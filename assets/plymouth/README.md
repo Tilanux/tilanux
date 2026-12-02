@@ -7,10 +7,12 @@ system's silent-boot GRUB defaults.
 
 ## Design
 
-The authoritative logo asset is `tilanux-logo/logo.png`: the supplied
-metallic Tilanux wordmark, used exactly as supplied — its transparent
-padding cropped, downscaled once with an area-average filter to the
-maximum size it is ever rendered at, encoded as a lossless PNG. It is
+The authoritative logo asset is `tilanux-logo/logo.png`: the official
+metallic Tilanux wordmark, derived from the committed master
+(`assets/branding/Tilanux_Logo.webp`) by `assets/branding/make-derivatives.sh`
+— its transparent padding cropped, downscaled once with an area-average
+filter to 845 px wide (845 × 132), the maximum size it is ever rendered
+at, encoded as a lossless PNG. It is
 shown centered at about 22% of the screen width (the 1920x1080 design
 reference) and never animated: no fades, no movement, no effects. The
 scale is the smaller of the display's two design-normalized factors, so
@@ -52,7 +54,7 @@ assets and the script interpreter built into Plymouth.
 The previous implementation pre-rendered a 52-frame wordmark
 introduction from the HTML design and carried its generator, the
 embedded Inter ExtraLight outlines and the design files; all of that is
-removed. The boot logo is the supplied static asset.
+removed. The boot logo is the official wordmark derivative.
 
 ## Licensing
 

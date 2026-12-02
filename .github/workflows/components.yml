@@ -55,8 +55,12 @@ jobs:
           docker run --rm -v "$PWD:/repo" -w /repo debian:trixie \
             bash -euo pipefail -c '
               apt-get update -q
-              apt-get install -y -q --no-install-recommends dpkg-dev
+              apt-get install -y -q --no-install-recommends dpkg-dev git python3
+              # The checkout is the runner'"'"'s; this container runs as root,
+              # and the branding check reads Git'"'"s tracked-file list.
+              git config --global --add safe.directory "*"
               distribution/packaging/debian/preflight.sh
+              assets/branding/check-branding.sh
             '
 
       - name: Select

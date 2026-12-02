@@ -45,8 +45,8 @@
 design_width = 1920;
 design_height = 1080;
 
-# The logo: about 22% of the design width. Its asset (logo.png, 845x115)
-# is the supplied wordmark; it is never animated in any way.
+# The logo: about 22% of the design width. Its asset (logo.png, 845x132)
+# is the official wordmark derivative; it is never animated in any way.
 logo_width = 422.0;
 
 # The loading indicator: 220x3 at the design resolution, its bottom edge

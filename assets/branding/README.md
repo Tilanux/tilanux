@@ -1,12 +1,10 @@
 # Tilanux branding
 
-The official Tilanux metallic wordmark — `Tilanux_Logo.webp`, roughly
-2048 × 333 with transparency — is the immutable master of every wordmark
-the system presents. **It is supplied by the project's owner and is not
-in this repository yet; until it is, the branding this tree carries is
-the inherited placeholder of the predecessor distribution and must not
-ship in a release.** The missing master is a release blocker, recorded
-in `progress.md`.
+The official Tilanux metallic wordmark — `Tilanux_Logo.webp`, a
+2048 × 333 WebP with transparency (content bounds 2021 × 316) — is the
+immutable master of every wordmark the system presents. It is supplied
+by the project's owner, committed here as supplied, and never redrawn,
+regenerated or approximated.
 
 ## The master's rules
 
@@ -25,15 +23,29 @@ in `progress.md`.
 
 ## The derivatives
 
-`make-derivatives.sh INPUT.webp` regenerates, from the master:
+`make-derivatives.sh` regenerates, from the committed master (a
+re-supplied copy must be byte-identical to it; an unrelated image is
+refused):
 
 - `wordmark.png` — the shared system wordmark: transparent padding
-  cropped, then downscaled once with an area-average (BOX) filter to
-  845 px wide — the largest size the wordmark is ever drawn at — and
-  encoded as a lossless PNG. This is the payload the release package
-  installs to `/usr/share/tilanux/wordmark.png`.
-- `plymouth-logo.png` — the boot screen's copy of the same asset, at
-  the same size, for the `tilanux-logo` Plymouth theme.
+  cropped, no resampling — the master's own 2021 × 316 resolution,
+  encoded as a lossless PNG with the master's ICC profile. The
+  consumers draw it small (the installer at 240 logical px, Settings at
+  200), so this covers every HiDPI factor without ever reducing the
+  system's mark to a low-resolution image. It is installed into the
+  `tilanux-release` packaging tree
+  (`debian/tilanux-release/branding.d/usr/share/tilanux/wordmark.png`),
+  which is the file the package actually ships.
+- `plymouth-logo.png` — the boot screen's logo: the same crop
+  downscaled once with an area-average (BOX) filter to 845 px wide
+  (845 × 132), the largest size the boot theme ever draws it at (22%
+  of the 1920 × 1080 design width at a 4K framebuffer). It is installed
+  as `assets/plymouth/tilanux-logo/logo.png`, the asset the
+  `plymouth-theme` package ships.
 
-The script needs Pillow (`python3-pil`) and refuses to run without the
-real master; it is the only way these files are made.
+`derivatives.sha256` records the SHA-256 of the master and of every
+generated file, as repository-root paths; `check-branding.sh` verifies
+the whole producer-to-package chain against it and refuses the
+predecessor's placeholder artwork. The script needs Pillow
+(`python3-pil`) and is the only way these files are made; repeated runs
+on the same master produce identical bytes.

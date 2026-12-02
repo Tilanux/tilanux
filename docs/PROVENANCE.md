@@ -42,7 +42,13 @@ Also imported:
 - `assets/branding/titanium-wordmark.png` and
   `assets/branding/titanium-os-release` from the `titanium-release`
   packaging tree (`TitaniumOS/packaging` 13f2a005) —
-  the shared branding resources of the release package.
+  the shared branding resources of the release package. The imported
+  wordmark was the predecessor's placeholder — lettering reading
+  "Titanium" — and has since been replaced by the official Tilanux
+  master (`assets/branding/Tilanux_Logo.webp`, supplied by the
+  project's owner) and its reproducible derivatives; the placeholder
+  file itself is gone. `assets/branding/tilanux-os-release` remains,
+  migrated, as the record copy of the release identity.
 
 The upstream derivation of the imported sources themselves — the
 modern Cutefish ecosystem, the licenses and the attribution each

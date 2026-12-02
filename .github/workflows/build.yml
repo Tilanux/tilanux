@@ -139,7 +139,7 @@ jobs:
           docker run --rm -v "$PWD/repo:/repo" -v "$PWD/state:/state" -w /repo "$IMAGE" \
             bash -euo pipefail -c '
               apt-get update
-              apt-get install -y --no-install-recommends ca-certificates dpkg-dev git
+              apt-get install -y --no-install-recommends ca-certificates dpkg-dev git python3
               # The checkout belongs to the runner'"'"'s user; this container runs as
               # root. Without this, every git command the content fingerprints run
               # against the mounted checkout fails on dubious ownership -- silently,
@@ -149,6 +149,7 @@ jobs:
               # the world.
               git config --global --add safe.directory "*"
               distribution/packaging/debian/preflight.sh
+              assets/branding/check-branding.sh
               distribution/packaging/debian/fingerprint.sh --prev /state/manifest.pub \
                 --recover /state/manifest.rec --out /state/manifest.new
             ' | tee plan.log
