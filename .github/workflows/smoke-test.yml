@@ -22,9 +22,12 @@ name: Smoke test
 #                  filesystem the booted image carries -- is read out of
 #                  the ISO's own squashfs and must answer Tilanux, the
 #                  release's version, Debian-derivation and trixie;
-#   shutdown   -- a clean ACPI powerdown reaches the shutdown targets on
-#                  the serial line; a shutdown that was not observed
-#                  fails the test.
+#   shutdown   -- a clean Ctrl+Alt+Del shutdown request reaches the
+#                  shutdown targets on the serial line (the ACPI power
+#                  button is not this system's power-off path: the
+#                  session holds logind's handle-power-key and the live
+#                  medium declines the lock it would trigger); a
+#                  shutdown that was not observed fails the test.
 #
 # It does NOT verify application functionality, input, or performance;
 # those remain the physical pass. One attempt per dispatch -- a failure
@@ -238,14 +241,21 @@ jobs:
 
           echo "=== Boot phase done (status $status) ==="
 
-          # A clean powerdown, through ACPI, as a user button press
-          # would. The shutdown must be observed on the serial line; a
-          # shutdown that was not observed fails the test.
-          monitor "system_powerdown"
-          if wait_serial 'Reached target.*Shutdown|Reached target.*Power-Off|Powering off|reboot: System halted|reboot: Power down' 300; then
-            echo "The system reached shutdown, observed on the serial line."
+          # A clean shutdown request, as Ctrl+Alt+Del from the console:
+          # the kernel hands it to systemd, which drives the reboot
+          # through the same shutdown targets a power-off takes, and
+          # QEMU's -no-reboot terminates the machine at the reset. The
+          # ACPI power button is not this system's power-off path: the
+          # session takes logind's handle-power-key over (the button
+          # locks the screen on an installed system, and the live medium
+          # declines the lock), so a power-button press is held by
+          # design and observes nothing. The shutdown must be observed
+          # on the serial line; one that is not observed fails the test.
+          monitor "sendkey ctrl-alt-delete"
+          if wait_serial 'Reached target.*Shutdown|Reached target.*Reboot|reboot: Restarting system|Powering off|reboot: System halted|reboot: Power down' 300; then
+            echo "The system reached its shutdown targets, observed on the serial line."
           else
-            echo "The ACPI powerdown was not observed on the serial line." >&2
+            echo "The Ctrl+Alt+Del shutdown was not observed on the serial line." >&2
             status=1
           fi
           sleep 20
