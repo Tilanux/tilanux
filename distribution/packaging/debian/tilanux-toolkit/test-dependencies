@@ -1,0 +1,10 @@
+# What the toolkit's enabled test suites need beyond its Build-Depends
+# and the common build environment. tools/build-deps.sh --tests resolves
+# the Debian packages; tools/build.sh builds and installs first-party
+# components named here (as in the versions manifest) before the tests
+# that use them.
+#
+# The menu and icon tests render the icon theme's own icons ("folder",
+# the theme's plates): the theme is a component of this distribution,
+# built from source like every other first-party dependency.
+tilanux-icon-theme

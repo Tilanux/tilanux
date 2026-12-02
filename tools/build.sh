@@ -129,8 +129,25 @@ build_released() {
   echo "::endgroup::"
 }
 
+# The first-party components the selection's enabled test suites need,
+# from their test-dependencies files: built and installed from source
+# before the tests that use them, like every dependency of the closure.
+declare -A TESTDEPS=()
+for project in "${SELECTION[@]}"; do
+  deps_file="$PACKAGING/debian/$project/test-dependencies"
+  [[ -f "$deps_file" ]] || continue
+  while read -r name; do
+    [[ -z "$name" || "$name" == \#* ]] && continue
+    [[ -n "${DIRS[$name]:-}" ]] || continue
+    TESTDEPS["$name"]=1
+  done < "$deps_file"
+done
+
 test_dirs=()
+declare -A BUILT=()
 for project in "${CLOSURE[@]}"; do
+  [[ -n "${BUILT[$project]:-}" ]] && continue
+  BUILT["$project"]=1
   kind="$(lv_kind "$project")"
   if [[ "$kind" == released ]]; then
     # A pinned external source, not a monorepo component: built and
@@ -145,6 +162,18 @@ for project in "${CLOSURE[@]}"; do
     build_component "$project" "$TESTS"
     [[ "$TESTS" == true ]] && test_dirs+=("$ROOT/build/$project")
   else
+    build_component "$project" OFF
+  fi
+done
+# The tests' own first-party dependencies, built and installed from
+# source like every dependency, without their own tests.
+for project in "${!TESTDEPS[@]}"; do
+  [[ -n "${BUILT[$project]:-}" ]] && continue
+  BUILT["$project"]=1
+  kind="$(lv_kind "$project")"
+  if [[ "$kind" == released ]]; then
+    build_released "$project"
+  elif [[ "$kind" == tree ]]; then
     build_component "$project" OFF
   fi
 done
