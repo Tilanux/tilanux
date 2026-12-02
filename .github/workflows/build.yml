@@ -573,7 +573,7 @@ jobs:
               dpkg -l | grep tilanux | head -40
               grep -q "^ID=tilanux$" /usr/lib/os-release
               grep -q "^ID_LIKE=debian$" /usr/lib/os-release
-              grep -q "^VERSION_CODENAME=trixie$" /usr/lib/os-release
+              grep -q '^VERSION_CODENAME="trixie"$' /usr/lib/os-release
               echo "The installed system identifies as Tilanux on Debian trixie."
 
               # The diversion removal sequence: with the release package

@@ -429,7 +429,7 @@ TEST_F(ImageViewTest, SharesTheFreedesktopThumbnailCache)
     fs::create_directories(kThumbnailDirectory);
     const std::string path = writePng("a b[1].png", 300, 150, kThumbnailDirectory);
     // The URI key is file:///tmp/tilanux-toolkit-thumbnail-test/a%20b[1].png.
-    const fs::path cached = fs::path(tilanux::base::paths::cacheHome()) / "thumbnails/large/aa0ccdca14e0b2adba9c8ecec0fc99bf.png";
+    const fs::path cached = fs::path(tilanux::base::paths::cacheHome()) / "thumbnails/large/99fe88931b8cec8e188ac3508fb4c678.png";
     fs::remove(cached);
 
     Shown shown = show(path, {200, 100}, ImageView::FillMode::PreserveAspectCrop, 1,
@@ -450,7 +450,7 @@ TEST_F(ImageViewTest, SharesTheFreedesktopThumbnailCache)
     std::fputs("not an image", file);
     std::fclose(file);
     const fs::path marker = fs::path(tilanux::base::paths::cacheHome())
-            / "thumbnails/fail/tilanux/aa0d72af6edc1303c136c3425e283e55.png";
+            / "thumbnails/fail/tilanux/ee2b19306ebe1538bbacae5222a42ed4.png";
     fs::remove(marker);
     Shown failed = show(broken, {100, 100}, ImageView::FillMode::Stretch, 1,
                         [](ImageView* view) { view->setThumbnail(true); });

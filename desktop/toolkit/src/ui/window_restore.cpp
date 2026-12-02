@@ -20,8 +20,13 @@ static constexpr auto kSaveDelay = std::chrono::milliseconds(300);
 static std::string storePath()
 {
     std::string process = Application::instance()->applicationId();
-    if (process.rfind("tilanux-", 0) == 0)
-        process.erase(0, 9);
+    // The first-party application-id prefix, stripped to one file per
+    // application id; the count is the prefix's own length (the 9 the
+    // titanium-era prefix carried once ate a character of every id here,
+    // saving every window's state under a mangled name).
+    static const std::string kPrefix = "tilanux-";
+    if (process.rfind(kPrefix, 0) == 0)
+        process.erase(0, kPrefix.size());
     return process.empty() ? std::string() : base::paths::tilanuxConfig(process);
 }
 

@@ -1,0 +1,14 @@
+# Packages the compositor's enabled test suites need beyond its
+# Build-Depends and the common build environment. tools/build-deps.sh
+# --tests resolves them for the component CI; the package build never
+# installs them (it compiles with tests off).
+#
+# The X11 suite runs a real Xwayland; the drag-and-drop suite drives a
+# real GTK client (gtk3-demo and its DnD sources) through the portal
+# stack's GLib introspection; the notification and screenshot suites
+# sound the freedesktop theme's names.
+xwayland
+sound-theme-freedesktop
+python3-gi
+gir1.2-gtk-3.0
+gtk-3-examples

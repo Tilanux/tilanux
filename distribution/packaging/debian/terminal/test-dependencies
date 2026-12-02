@@ -1,0 +1,6 @@
+# Packages the terminal's enabled test suites need beyond its
+# Build-Depends and the common build environment. The shell-integration
+# suite runs each shell it covers: bash is essential, zsh and fish are
+# the integration's own.
+zsh
+fish
