@@ -7,7 +7,7 @@ Debian 13 machine or inside its container:
 ./build.sh [NAME]                # NAME defaults to tilanux-<arch>
 ```
 
-The release workflow (`.github/workflows/iso.yml` in the repository root)
+The release workflow (`.github/workflows/release.yml` in the repository root)
 builds `Tilanux-<version>-amd64.iso` this way, signs nothing here (the
 packages it installs are already signed), writes `SHA256SUMS`, and publishes
 both to GitHub Releases.
@@ -17,7 +17,7 @@ both to GitHub Releases.
 - **The base**: Debian 13 trixie, `main contrib non-free-firmware`, the
   generic Debian kernel.
 - **The desktop**: the `tilanux-desktop` package set from the Tilanux APT
-  archive — the public archive at https://tilanux.github.io/packaging,
+  archive — the public archive at https://tilanux.github.io/apt,
   named by the chroot-only `config/archives/tilanux.list.chroot` and
   verified with the keyring package live-build installs into the chroot
   before the first apt update (`config/archives/*.deb`, its designed

@@ -29,46 +29,36 @@
 <main>
   <div class="page-head">
     <h1>Source and project</h1>
-    <p class="lede">Tilanux is developed as independent repositories under the
-    <a href="https://github.com/Tilanux">Tilanux organization</a> on GitHub. Each component owns its
-    source and its history; the packaging repository builds them all into the archive; the distribution
-    repository assembles the release.</p>
+    <p class="lede">Tilanux is developed in one monorepo,
+    <a href="https://github.com/Tilanux/tilanux">github.com/Tilanux/tilanux</a>:
+    every component a directory of it, the packaging, the signed archive's
+    pipeline, the ISO configuration, this website and the documentation
+    together. The component manifest
+    (<code>distribution/packaging/versions</code>) maps every component to
+    its directory, its version and its build dependencies; the exact
+    provenance of the initial import is recorded in the repository's
+    <code>docs/PROVENANCE.md</code>.</p>
   </div>
 
-  <section class="section">
-    <h2>The repositories</h2>
+<section class="section">
+  <div class="prose">
+    <h2>The layout</h2>
     <table class="table">
-      <tr><th>Repository</th><th>What it is</th></tr>
-      <tr><td><a href="https://github.com/Tilanux/tilanux">tilanux</a></td><td>The distribution: the live ISO, the release process, this website, the documentation.</td></tr>
-      <tr><td><a href="https://github.com/Tilanux/packaging">packaging</a></td><td>The centralized Debian packaging of every component, and the signed APT archive's build and publication.</td></tr>
-      <tr><td><a href="https://github.com/Tilanux/tilanux-compositor">tilanux-compositor</a></td><td>The Wayland compositor: window management, effects, the shell and its surfaces.</td></tr>
-      <tr><td><a href="https://github.com/Tilanux/tilanux-core">tilanux-core</a></td><td>The session supervisor and the system services.</td></tr>
-      <tr><td><a href="https://github.com/Tilanux/tilanux-dm">tilanux-dm</a></td><td>The display manager.</td></tr>
-      <tr><td><a href="https://github.com/Tilanux/tilanux-toolkit">tilanux-toolkit</a></td><td>The UI toolkit: a Wayland client toolkit drawing with Skia.</td></tr>
-      <tr><td><a href="https://github.com/Tilanux/tilanux-framework">tilanux-framework</a></td><td>The shared system APIs of the components and applications.</td></tr>
-      <tr><td><a href="https://github.com/Tilanux/tilanux-webkit">tilanux-webkit</a></td><td>The web engine port, kept in reserve: not part of the initial distribution, where no component needs it.</td></tr>
-      <tr><td><a href="https://github.com/Tilanux/tilanux-installer">tilanux-installer</a></td><td>The native installer.</td></tr>
-      <tr><td><a href="https://github.com/Tilanux/tilanux-computer-use">tilanux-computer-use</a></td><td>The compositor-level agent control server.</td></tr>
-      <tr><td><a href="https://github.com/Tilanux/settings">settings</a></td><td>The System Settings application.</td></tr>
-      <tr><td><a href="https://github.com/Tilanux/store">store</a></td><td>The App Store: the software catalog and its package operations, through PackageKit and Flatpak.</td></tr>
-      <tr><td><a href="https://github.com/Tilanux/filemanager">filemanager</a></td><td>The file manager.</td></tr>
-      <tr><td><a href="https://github.com/Tilanux/terminal">terminal</a></td><td>The terminal emulator, on libghostty-vt.</td></tr>
-      <tr><td><a href="https://github.com/Tilanux/text-editor">text-editor</a></td><td>The plain-text editor.</td></tr>
-      <tr><td><a href="https://github.com/Tilanux/video-player">video-player</a></td><td>The video player, on libmpv.</td></tr>
-      <tr><td><a href="https://github.com/Tilanux/preview">preview</a></td><td>The image and PDF viewer.</td></tr>
-      <tr><td><a href="https://github.com/Tilanux/calculator">calculator</a>, <a href="https://github.com/Tilanux/calendar">calendar</a>, <a href="https://github.com/Tilanux/clock">clock</a></td><td>The calculator, the calendar, and the clock with alarms.</td></tr>
-      <tr><td><a href="https://github.com/Tilanux/disk-utility">disk-utility</a>, <a href="https://github.com/Tilanux/system-monitor">system-monitor</a></td><td>The disk utility and the system monitor.</td></tr>
-      <tr><td><a href="https://github.com/Tilanux/qt-plugins">qt-plugins</a></td><td>Qt platform integration: dark mode, fonts, the global menu.</td></tr>
-      <tr><td><a href="https://github.com/Tilanux/xdg-desktop-portal-tilanux">xdg-desktop-portal-tilanux</a></td><td>The xdg-desktop-portal backend.</td></tr>
-      <tr><td><a href="https://github.com/Tilanux/icons">icons</a>, <a href="https://github.com/Tilanux/wallpapers">wallpapers</a></td><td>The icon theme and the wallpapers.</td></tr>
-      <tr><td><a href="https://github.com/Tilanux/plymouth-theme">plymouth-theme</a></td><td>The boot splash and the boot menu theme.</td></tr>
+      <tr><th>Directory</th><th>What it is</th></tr>
+      <tr><td><code>desktop/</code></td><td>The foundation: the UI toolkit (Skia), the shared framework (PDFium), the Wayland compositor and shell, the session supervisor, the display manager, the Qt platform integration and the XDG portal.</td></tr>
+      <tr><td><code>apps/</code></td><td>The native applications: the App Store (PackageKit and Flatpak), Settings, Files, Terminal, System Monitor, Disk Utility, Clock, Text Editor, Video Player, Calendar, Calculator, Preview.</td></tr>
+      <tr><td><code>services/</code></td><td>The computer-use agent server.</td></tr>
+      <tr><td><code>installer/</code></td><td>The native graphical installer.</td></tr>
+      <tr><td><code>assets/</code></td><td>The branding, the icon theme, the wallpapers and the Plymouth boot theme.</td></tr>
+      <tr><td><code>distribution/</code></td><td>The Debian packaging of every component and the signed APT archive's build-and-publication pipeline; the live-build ISO configuration.</td></tr>
+      <tr><td><a href="https://github.com/Tilanux/apt">Tilanux/apt</a></td><td>The archive's deployment host — the public APT repository this pipeline publishes, an artifact with one writer, not a second source of truth.</td></tr>
     </table>
   </section>
 
   <section class="section">
     <h2>How it is built</h2>
     <div class="prose">
-      <p>Every component is a normal CMake project; the packaging repository builds each into a Debian package,
+      <p>Every component is a normal CMake project; the packaging builds each into a Debian package,
       in dependency order, inside the same Debian 13 environment the release runs on. Expensive dependencies —
       Skia and PDFium — are pinned, fetched from their upstreams and cached by the build, so an unrelated
       application change never rebuilds them. Each package is fingerprinted over its inputs, so unchanged
@@ -85,7 +75,7 @@
     <div class="prose">
       <p>General issues, cross-component bugs and feedback belong in the
       <a href="https://github.com/Tilanux/tilanux/issues">distribution repository's issue tracker</a>;
-      component-specific ones in the component's own repository. Physical-hardware reports are the most useful
+      component-specific ones too — one repository, one tracker. Physical-hardware reports are the most useful
       when they name the machine, the affected piece of hardware, and what the live session and the installed
       system each did.</p>
     </div>

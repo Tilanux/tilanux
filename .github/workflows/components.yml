@@ -11,6 +11,12 @@ name: Components
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - README.md
+      - progress.md
+      - docs/**
+      - website/**
+      - LICENSES/**
   pull_request:
   workflow_dispatch:
     inputs:

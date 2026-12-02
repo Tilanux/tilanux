@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 606" width="640" height="606" role="img" aria-labelledby="t d">
-<title id="t">titanium-toolkit layers</title>
+<title id="t">tilanux-toolkit layers</title>
 <desc id="d">Six layers from the base library up to controls, and three platforms: Wayland for applications, Embedded for the compositor, Headless for tests.</desc>
 <style>
 .bg{fill:#f6f7f9}

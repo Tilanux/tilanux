@@ -1,6 +1,6 @@
 # Design Rules
 
-Layout rules for every Titanium surface: shell, Settings, applications and
+Layout rules for every Tilanux surface: shell, Settings, applications and
 toolkit controls. Sizes are in logical pixels unless they say device pixels.
 
 ## Restraint

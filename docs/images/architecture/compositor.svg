@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 560" width="640" height="560" role="img" aria-labelledby="t d">
-<title id="t">Inside titanium-compositor</title>
+<title id="t">Inside tilanux-compositor</title>
 <desc id="d">Window state flows down from client resources through surfaces, roles and windows into the scene; frames flow up from the output scheduler, which decides when a frame begins, through damage, plane assignment and GLES composition of the rest to the KMS commit and the display; input flows from libinput through the seat to shortcuts, the focused client or the shell.</desc>
 <style>
 .bg{fill:#f6f7f9}

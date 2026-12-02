@@ -1,6 +1,6 @@
 # Adding a Language
 
-Titanium is written in US English. The project maintains sixteen catalogs
+Tilanux is written in US English. The project maintains sixteen catalogs
 itself: `es`, `pt_BR`, `fr`, `de`, `ru`, `ja`, `ko`, `it`, `zh_CN`, `zh_TW`,
 `zh_HK`, `pl`, `cs`, `id`, `vi` and `ms`. A wrong translation in one of them is corrected by a pull request
 against `po/<code>.po`; later updates keep the correction. Any other
@@ -9,23 +9,23 @@ whether a person or an agent wrote it. The text lives in gettext catalogs:
 
 | Repository | Template |
 |---|---|
-| titanium-toolkit | `po/titanium-toolkit.pot` |
-| titanium-framework | `po/titanium-framework.pot` |
-| titanium-core | `po/titanium-core.pot` |
-| titanium-compositor | `po/titanium-compositor.pot` |
-| titanium-dm | `po/titanium-dm.pot` |
-| filemanager | `po/titanium-filemanager.pot` |
-| settings | `po/titanium-settings.pot` |
-| terminal | `po/titanium-terminal.pot` |
-| text-editor | `po/titanium-text-editor.pot` |
-| video-player | `po/titanium-video-player.pot` |
-| calendar | `po/titanium-calendar.pot` |
-| system-monitor | `po/titanium-system-monitor.pot` |
-| calculator | `po/titanium-calculator.pot` |
-| preview | `po/titanium-preview.pot` |
-| clock | `po/titanium-clock.pot` |
-| disk-utility | `po/titanium-disk-utility.pot` |
-| titanium-installer | `po/titanium-installer.pot` |
+| tilanux-toolkit | `po/tilanux-toolkit.pot` |
+| tilanux-framework | `po/tilanux-framework.pot` |
+| tilanux-core | `po/tilanux-core.pot` |
+| tilanux-compositor | `po/tilanux-compositor.pot` |
+| tilanux-dm | `po/tilanux-dm.pot` |
+| filemanager | `po/tilanux-filemanager.pot` |
+| settings | `po/tilanux-settings.pot` |
+| terminal | `po/tilanux-terminal.pot` |
+| text-editor | `po/tilanux-text-editor.pot` |
+| video-player | `po/tilanux-video-player.pot` |
+| calendar | `po/tilanux-calendar.pot` |
+| system-monitor | `po/tilanux-system-monitor.pot` |
+| calculator | `po/tilanux-calculator.pot` |
+| preview | `po/tilanux-preview.pot` |
+| clock | `po/tilanux-clock.pot` |
+| disk-utility | `po/tilanux-disk-utility.pot` |
+| tilanux-installer | `po/tilanux-installer.pot` |
 
 A language is `po/<code>.po` next to the template: `ja.po`, `de.po`, or
 with a territory where it matters, `zh_CN.po`, `zh_TW.po`, `pt_BR.po`. The
@@ -35,7 +35,7 @@ catalogs already in `po/` show the finished form.
 
    ```shell
    msginit --no-translator --no-wrap -l ja_JP.UTF-8 \
-       -i po/titanium-system-monitor.pot -o po/ja.po
+       -i po/tilanux-system-monitor.pot -o po/ja.po
    ```
 
    Check its `Plural-Forms` header: msginit leaves a placeholder for some
@@ -51,7 +51,7 @@ catalogs already in `po/` show the finished form.
      `#. TRANSLATORS:` comments explain short or ambiguous text; neither is
      shown.
    - Desktop `Keywords` stay a list of words, each followed by `;`.
-   - Leave product names (Titanium) and technical names (Wi-Fi, Bluetooth,
+   - Leave product names (Tilanux) and technical names (Wi-Fi, Bluetooth,
      VPN, PID, MiB) as they are unless the language has its own form.
    - Leave `Last-Translator` and `Language-Team` empty; the commit names the
      translator.

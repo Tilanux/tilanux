@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 912" width="640" height="912" role="img" aria-labelledby="t d">
 <title id="t">Starting a session</title>
-<desc id="d">titanium-dm runs the login screen on VT1 and, through titanium-dm-helper, the user's titanium-session on VT2, which starts the compositor, then the app runtime and services, then the file manager daemon and the polkit agent, then autostart entries.</desc>
+<desc id="d">tilanux-dm runs the login screen on VT1 and, through tilanux-dm-helper, the user's tilanux-session on VT2, which starts the compositor, then the app runtime and services, then the file manager daemon and the polkit agent, then autostart entries.</desc>
 <style>
 .bg{fill:#f6f7f9}
 .card{fill:#ffffff;stroke:#dfe2e7;stroke-width:1}
@@ -49,24 +49,24 @@ text{fill:#f0f0f3}
 <rect class="bg" width="640" height="912"/>
 <text x="24" y="30" class="cap">SYSTEM</text>
 <rect class="card" x="24" y="44" width="300" height="60" rx="10"/>
-<text x="40" y="69" class="m b">titanium-dm</text>
+<text x="40" y="69" class="m b">tilanux-dm</text>
 <text x="40" y="89" class="s">display manager, root</text>
 <rect class="card" x="52" y="128" width="272" height="60" rx="10"/>
-<text x="68" y="153" class="m b">titanium-compositor --login</text>
+<text x="68" y="153" class="m b">tilanux-compositor --login</text>
 <text x="68" y="173" class="s">login screen on VT1</text>
 <rect class="card" x="52" y="212" width="272" height="60" rx="10"/>
-<text x="68" y="237" class="m b">titanium-dm-helper</text>
+<text x="68" y="237" class="m b">tilanux-dm-helper</text>
 <text x="68" y="257" class="s">PAM, then the session</text>
 <path class="ln" d="M38 104 V242 H49" marker-end="url(#a)"/>
 <path class="ln" d="M38 158 H49" marker-end="url(#a)"/>
 <rect class="cfs" x="80" y="296" width="244" height="60" rx="10"/>
-<text x="96" y="321" class="m on">titanium-session</text>
+<text x="96" y="321" class="m on">tilanux-session</text>
 <text x="96" y="341" class="on">the user's session, VT2</text>
 <path class="ln" d="M66 272 V326 H77" marker-end="url(#a)"/>
 <rect class="sys" x="344" y="44" width="272" height="312" rx="10"/>
 <text x="360" y="70" class="b">Handover</text>
 <text x="360" y="96" class="s">The login screen asks</text>
-<text x="360" y="117" class="s">titanium-dm to log in over</text>
+<text x="360" y="117" class="s">tilanux-dm to log in over</text>
 <text x="360" y="138" class="s">greetd's protocol.</text>
 <text x="360" y="180" class="s">A VT in graphics mode</text>
 <text x="360" y="201" class="s">keeps the last frame until</text>
@@ -79,7 +79,7 @@ text{fill:#f0f0f3}
 <rect class="cf" x="24" y="408" width="592" height="130" rx="10"/>
 <circle class="cfs" cx="50" cy="434" r="12"/>
 <text x="50" y="438.5" class="on" text-anchor="middle">1</text>
-<text x="72" y="439" class="m b">titanium-compositor</text>
+<text x="72" y="439" class="m b">tilanux-compositor</text>
 <text x="243.266" y="439" class="s">with the shell inside it</text>
 <text x="72" y="464" class="xs">writes --ready-fd once it is up, and serves the</text>
 <text x="72" y="480" class="xs">desktop's trusted connection; its own children:</text>
@@ -88,23 +88,23 @@ text{fill:#f0f0f3}
 <rect class="chip" x="164.939" y="494" width="111.57" height="28" rx="14"/>
 <text x="220.724" y="512.5" class="c" text-anchor="middle">input method</text>
 <rect class="chip" x="283.509" y="494" width="169.17" height="28" rx="14"/>
-<text x="368.094" y="512.5" class="c" text-anchor="middle">titanium-auth-helper</text>
+<text x="368.094" y="512.5" class="c" text-anchor="middle">tilanux-auth-helper</text>
 <rect class="cf" x="24" y="548" width="592" height="90" rx="10"/>
 <circle class="cfs" cx="50" cy="574" r="12"/>
 <text x="50" y="578.5" class="on" text-anchor="middle">2</text>
 <text x="72" y="579" class="b">Session daemons</text>
 <rect class="chipb" x="72" y="594" width="179.266" height="28" rx="7"/>
-<text x="161.633" y="612.5" class="m" text-anchor="middle">titanium-appruntime</text>
+<text x="161.633" y="612.5" class="m" text-anchor="middle">tilanux-appruntime</text>
 <rect class="chipb" x="259.266" y="594" width="162.501" height="28" rx="7"/>
-<text x="340.516" y="612.5" class="m" text-anchor="middle">titanium-services</text>
+<text x="340.516" y="612.5" class="m" text-anchor="middle">tilanux-services</text>
 <rect class="cf" x="24" y="648" width="592" height="126" rx="10"/>
 <circle class="cfs" cx="50" cy="674" r="12"/>
 <text x="50" y="678.5" class="on" text-anchor="middle">3</text>
-<text x="72" y="679" class="b">Once org.titanium.Services is on the bus</text>
+<text x="72" y="679" class="b">Once org.tilanux.Services is on the bus</text>
 <rect class="chipb" x="72" y="694" width="405.59" height="28" rx="7"/>
-<text x="274.795" y="712.5" class="m" text-anchor="middle">titanium-filemanager --daemon --desktop-socket</text>
+<text x="274.795" y="712.5" class="m" text-anchor="middle">tilanux-filemanager --daemon --desktop-socket</text>
 <rect class="chipb" x="72" y="730" width="196.03" height="28" rx="7"/>
-<text x="170.015" y="748.5" class="m" text-anchor="middle">titanium-polkit-agent</text>
+<text x="170.015" y="748.5" class="m" text-anchor="middle">tilanux-polkit-agent</text>
 <rect class="cf" x="24" y="784" width="592" height="66" rx="10"/>
 <circle class="cfs" cx="50" cy="810" r="12"/>
 <text x="50" y="814.5" class="on" text-anchor="middle">4</text>

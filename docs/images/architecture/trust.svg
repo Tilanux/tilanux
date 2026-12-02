@@ -59,15 +59,15 @@ text{fill:#f0f0f3}
 <rect class="chip" x="458.015" y="56" width="111.015" height="26" rx="13"/>
 <text x="513.523" y="73.5" class="c" text-anchor="middle">text-input-v3</text>
 <rect class="chip" x="264" y="88" width="189.19" height="26" rx="13"/>
-<text x="358.595" y="105.5" class="c" text-anchor="middle">titanium_surface_blur_v1</text>
+<text x="358.595" y="105.5" class="c" text-anchor="middle">tilanux_surface_blur_v1</text>
 <rect class="chip" x="264" y="120" width="193.695" height="26" rx="13"/>
-<text x="360.848" y="137.5" class="c" text-anchor="middle">titanium_window_hints_v1</text>
+<text x="360.848" y="137.5" class="c" text-anchor="middle">tilanux_window_hints_v1</text>
 <path class="ln" d="M244 101.0 H258"/>
 <rect class="cf" x="24" y="168" width="216" height="72" rx="10"/>
 <text x="40" y="200" class="b">Desktop window</text>
 <text x="40" y="219" class="xs">socket pair from the session</text>
 <rect class="chip" x="264" y="191" width="133.805" height="26" rx="13"/>
-<text x="330.903" y="208.5" class="c" text-anchor="middle">titanium_shell_v1</text>
+<text x="330.903" y="208.5" class="c" text-anchor="middle">tilanux_shell_v1</text>
 <path class="ln" d="M244 204.0 H258"/>
 <rect class="warm" x="24" y="250" width="216" height="82" rx="10"/>
 <text x="40" y="287" class="b">Allowlisted programs</text>
@@ -77,7 +77,7 @@ text{fill:#f0f0f3}
 <rect class="chip" x="451.77" y="262" width="100.15" height="26" rx="13"/>
 <text x="501.845" y="279.5" class="c" text-anchor="middle">data control</text>
 <rect class="chip" x="264" y="294" width="222.845" height="26" rx="13"/>
-<text x="375.423" y="311.5" class="c" text-anchor="middle">titanium_computer_control_v1</text>
+<text x="375.423" y="311.5" class="c" text-anchor="middle">tilanux_computer_control_v1</text>
 <path class="ln" d="M244 291.0 H258"/>
 <rect class="sys" x="24" y="342" width="216" height="72" rx="10"/>
 <text x="40" y="374" class="b">Xwayland, input method</text>

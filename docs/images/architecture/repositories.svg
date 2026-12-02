@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 848" width="640" height="848" role="img" aria-labelledby="t d">
-<title id="t">Titanium repositories</title>
-<desc id="d">Which repositories build on titanium-framework and titanium-toolkit, which build on the toolkit alone, which stand alone, and the packaging repository that builds them all.</desc>
+<title id="t">Tilanux repositories</title>
+<desc id="d">Which repositories build on tilanux-framework and tilanux-toolkit, which build on the toolkit alone, which stand alone, and the packaging repository that builds them all.</desc>
 <style>
 .bg{fill:#f6f7f9}
 .card{fill:#ffffff;stroke:#dfe2e7;stroke-width:1}
@@ -53,9 +53,9 @@ text{fill:#f0f0f3}
 <rect class="card" x="24" y="114" width="246" height="263" rx="10"/>
 <text x="40" y="141" class="b">Toolkit and framework</text>
 <rect class="chipb" x="40" y="156" width="179.266" height="28" rx="7"/>
-<text x="129.633" y="174.5" class="m" text-anchor="middle">titanium-compositor</text>
+<text x="129.633" y="174.5" class="m" text-anchor="middle">tilanux-compositor</text>
 <rect class="chipb" x="40" y="191" width="128.971" height="28" rx="7"/>
-<text x="104.486" y="209.5" class="m" text-anchor="middle">titanium-core</text>
+<text x="104.486" y="209.5" class="m" text-anchor="middle">tilanux-core</text>
 <rect class="chipb" x="40" y="226" width="112.206" height="28" rx="7"/>
 <text x="96.1032" y="244.5" class="m" text-anchor="middle">filemanager</text>
 <rect class="chipb" x="159.206" y="226" width="87.0592" height="28" rx="7"/>
@@ -65,11 +65,11 @@ text{fill:#f0f0f3}
 <rect class="card" x="282" y="114" width="334" height="263" rx="10"/>
 <text x="298" y="141" class="b">Toolkit alone</text>
 <rect class="chipb" x="298" y="156" width="112.206" height="28" rx="7"/>
-<text x="354.103" y="174.5" class="m" text-anchor="middle">titanium-dm</text>
+<text x="354.103" y="174.5" class="m" text-anchor="middle">tilanux-dm</text>
 <rect class="chipb" x="298" y="191" width="246.325" height="28" rx="7"/>
-<text x="421.162" y="209.5" class="m" text-anchor="middle">xdg-desktop-portal-titanium</text>
+<text x="421.162" y="209.5" class="m" text-anchor="middle">xdg-desktop-portal-tilanux</text>
 <rect class="chipb" x="298" y="226" width="170.883" height="28" rx="7"/>
-<text x="383.442" y="244.5" class="m" text-anchor="middle">titanium-installer</text>
+<text x="383.442" y="244.5" class="m" text-anchor="middle">tilanux-installer</text>
 <rect class="chipb" x="475.883" y="226" width="87.0592" height="28" rx="7"/>
 <text x="519.413" y="244.5" class="m" text-anchor="middle">terminal</text>
 <rect class="chipb" x="298" y="261" width="112.206" height="28" rx="7"/>
@@ -87,16 +87,16 @@ text{fill:#f0f0f3}
 <rect class="chipb" x="425.589" y="331" width="137.354" height="28" rx="7"/>
 <text x="494.266" y="349.5" class="m" text-anchor="middle">system-monitor</text>
 <rect class="cf" x="24" y="407" width="246" height="58" rx="10"/>
-<text x="38" y="432" class="m b">titanium-framework</text>
+<text x="38" y="432" class="m b">tilanux-framework</text>
 <text x="38" y="451" class="s">clients/ · files/ · pdf/</text>
 <path class="lnb" d="M147.0 379 V403" marker-end="url(#ab)"/>
 <rect class="cf" x="24" y="495" width="592" height="104" rx="10"/>
-<text x="40" y="522" class="m b">titanium-toolkit</text>
+<text x="40" y="522" class="m b">tilanux-toolkit</text>
 <rect class="chipb" x="40" y="537" width="275" height="46" rx="8"/>
-<text x="54" y="556" class="m">Titanium::ToolkitBase</text>
+<text x="54" y="556" class="m">Tilanux::ToolkitBase</text>
 <text x="54" y="574" class="xs">loop, D-Bus, files, settings</text>
 <rect class="chipb" x="325" y="537" width="275" height="46" rx="8"/>
-<text x="339" y="556" class="m">Titanium::Toolkit</text>
+<text x="339" y="556" class="m">Tilanux::Toolkit</text>
 <text x="339" y="574" class="xs">Wayland, Skia GPU, views, text</text>
 <path class="lnb" d="M147.0 467 V491" marker-end="url(#ab)"/>
 <path class="lnb" d="M449.0 379 V491" marker-end="url(#ab)"/>
@@ -122,9 +122,9 @@ text{fill:#f0f0f3}
 <rect class="chip" x="40" y="747" width="103.824" height="28" rx="7"/>
 <text x="91.912" y="765.5" class="m" text-anchor="middle">qt-plugins</text>
 <rect class="chip" x="150.824" y="747" width="196.03" height="28" rx="7"/>
-<text x="248.839" y="765.5" class="m" text-anchor="middle">titanium-computer-use</text>
+<text x="248.839" y="765.5" class="m" text-anchor="middle">tilanux-computer-use</text>
 <rect class="chip" x="353.854" y="747" width="145.736" height="28" rx="7"/>
-<text x="426.722" y="765.5" class="m" text-anchor="middle">titanium-webkit</text>
+<text x="426.722" y="765.5" class="m" text-anchor="middle">tilanux-webkit</text>
 <rect class="chip" x="506.59" y="747" width="61.912" height="28" rx="7"/>
 <text x="537.546" y="765.5" class="m" text-anchor="middle">icons</text>
 <rect class="chip" x="40" y="782" width="103.824" height="28" rx="7"/>
