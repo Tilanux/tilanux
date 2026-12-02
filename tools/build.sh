@@ -91,6 +91,16 @@ build_component() {
 
   echo "::group::$project ($dir)"
 
+  # Asset-only components (the Plymouth theme) carry no compiled build:
+  # their files are packaged as they are, so there is nothing to
+  # configure, compile or test here -- the package build is their
+  # verification.
+  if [[ ! -f "$src/CMakeLists.txt" ]]; then
+    echo "  $project carries no CMake build; nothing to compile."
+    echo "::endgroup::"
+    return 0
+  fi
+
   # Skia (tilanux-toolkit) and PDFium (tilanux-framework), at their pinned
   # revisions, fetched into the component's own tree.
   for fetch in "$src"/scripts/fetch-skia.sh "$src"/scripts/fetch-pdfium.sh; do
@@ -160,7 +170,8 @@ for project in "${CLOSURE[@]}"; do
   [[ "$kind" == tree ]] || continue
   if [[ " ${SELECTION[*]} " == *" $project "* ]]; then
     build_component "$project" "$TESTS"
-    [[ "$TESTS" == true ]] && test_dirs+=("$ROOT/build/$project")
+    [[ "$TESTS" == true && -d "$ROOT/build/$project" ]] \
+      && test_dirs+=("$ROOT/build/$project")
   else
     build_component "$project" OFF
   fi
@@ -189,7 +200,11 @@ fi
 uid=$(id -u "$TEST_USER")
 runtime_dir=/run/user/$uid
 install -d -m 700 -o "$TEST_USER" -g "$TEST_USER" "$runtime_dir"
-chown -R "$TEST_USER:" "${test_dirs[@]}"
+# An asset-only selection builds nothing with tests; there is nothing to
+# hand over then.
+if (( ${#test_dirs[@]} > 0 )); then
+  chown -R "$TEST_USER:" "${test_dirs[@]}"
+fi
 
 # The locale a desktop session has; the bare C locale is not what the tests
 # expect.

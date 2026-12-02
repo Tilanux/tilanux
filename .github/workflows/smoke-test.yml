@@ -14,11 +14,13 @@ name: Smoke test
 #   desktop    -- a framebuffer screenshot, taken after a generous
 #                  settling wait, is not the boot splash's pure black and
 #                  is not uniform: something rendered;
-#   identity   -- /usr/lib/os-release inside the live system reports
-#                  Tilanux and the release's version, read through the
-#                  serial shell;
+#   identity   -- /usr/lib/os-release of the live system -- the exact
+#                  filesystem the booted image carries -- is read out of
+#                  the ISO's own squashfs and must answer Tilanux, the
+#                  release's version, Debian-derivation and trixie;
 #   shutdown   -- a clean ACPI powerdown reaches the shutdown targets on
-#                  the serial line.
+#                  the serial line; a shutdown that was not observed
+#                  fails the test.
 #
 # It does NOT verify application functionality, input, or performance;
 # those remain the physical pass. One attempt per dispatch -- a failure
@@ -47,7 +49,8 @@ jobs:
       - name: Install QEMU
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q --no-install-recommends qemu-system-x86 p7zip-full
+          sudo apt-get install -y -q --no-install-recommends \
+            qemu-system-x86 p7zip-full squashfs-tools
           qemu-system-x86_64 --version
 
       - name: Resolve and verify the release
@@ -67,16 +70,61 @@ jobs:
           iso="$(ls release/*.iso)"
           echo "ISO=$iso" >> "$GITHUB_ENV"
           echo "TAG=$tag" >> "$GITHUB_ENV"
+          echo "VERSION=${tag#v}" >> "$GITHUB_ENV"
+
+      # The live system's own os-release, read out of the ISO's live
+      # filesystem -- the root filesystem the booted kernel mounts, so
+      # the identity the running guest reports is verified from its own
+      # payload, not assumed from the image's name. The values are
+      # checked semantically, quoted or unquoted.
+      - name: Read the live system's identity out of the ISO
+        run: |
+          7z x -olivefs -y "$ISO" live/filesystem.squashfs >/dev/null
+          unsquashfs -no-progress -f -d livefs/root livefs/live/filesystem.squashfs \
+            usr/lib/os-release >/dev/null
+          python3 - "$VERSION" livefs/root/usr/lib/os-release <<'EOF'
+          import sys
+
+          version, path = sys.argv[1], sys.argv[2]
+          fields = {}
+          for line in open(path):
+              line = line.strip()
+              if "=" not in line or line.startswith("#"):
+                  continue
+              key, value = line.split("=", 1)
+              fields[key] = value.strip("\"'")
+          expected = {
+              "ID": "tilanux",
+              "ID_LIKE": "debian",
+              "VERSION_ID": version,
+              "VERSION_CODENAME": "trixie",
+          }
+          for key, want in expected.items():
+              got = fields.get(key)
+              if got != want:
+                  raise SystemExit("FAIL os-release %s is %r, expected %r" % (key, got, want))
+              print("  ok   os-release %s=%s" % (key, got))
+          pretty = fields.get("PRETTY_NAME", "")
+          if "Tilanux %s" % version not in pretty:
+              raise SystemExit("FAIL os-release PRETTY_NAME %r does not name Tilanux %s" % (pretty, version))
+          print("  ok   os-release PRETTY_NAME=%s" % pretty)
+          EOF
 
       # The ISO's own kernel and initramfs and its own kernel command
       # line, read out of the released image; the serial console is the
-      # only addition.
+      # only addition. live-build places the kernel and initramfs under
+      # /live, not /boot -- both are looked for where they actually are.
       - name: Read the boot configuration out of the ISO
         run: |
-          7z x -oisofiles -y "$ISO" boot/grub/grub.cfg 'boot/*' >/dev/null
-          kernel="$(find isofiles/boot -name 'vmlinuz*' | head -n 1)"
-          initrd="$(find isofiles/boot -name 'initrd.img*' | head -n 1)"
-          [[ -n "$kernel" && -n "$initrd" ]] || { echo "No kernel or initrd in the ISO." >&2; exit 1; }
+          7z x -oisofiles -y "$ISO" boot/grub/grub.cfg \
+            'live/vmlinuz*' 'live/initrd*' 'boot/vmlinuz*' 'boot/initrd*' >/dev/null
+          kernel="$(find isofiles/live isofiles/boot -type f -name 'vmlinuz*' 2>/dev/null | head -n 1)"
+          initrd="$(find isofiles/live isofiles/boot -type f -name 'initrd*' 2>/dev/null | head -n 1)"
+          if [[ -z "$kernel" || -z "$initrd" ]]; then
+            echo "No kernel or initramfs in the ISO (looked under /live and /boot):" >&2
+            7z l "$ISO" | grep -Ei 'vmlinuz|initrd|live/' >&2 || true
+            exit 1
+          fi
           cmdline="$(grep -A20 'menuentry' isofiles/boot/grub/grub.cfg \
             | grep -m1 -oE 'linux[[:space:]].*' | sed 's/^linux[[:space:]]*[^ ]* *//' \
             | tr -d '\\' | sed 's/[[:space:]]*$//')"
@@ -158,17 +206,33 @@ jobs:
             # shell. TCG is slow; the wait is generous.
             wait_serial 'tilanux-session|User Manager|session' 900 || true
             sleep 240
-            monitor "screendump shots/desktop.ppm"
-            sleep 3
-            monitor "screendump shots/desktop-2.ppm"
-            python3 screenshot.py shots/desktop-2.ppm || status=1
+            if ! monitor "screendump shots/desktop.ppm"; then
+              echo "Taking the first framebuffer screenshot failed (the QEMU monitor did not answer)." >&2
+              status=1
+            elif ! monitor "screendump shots/desktop-2.ppm"; then
+              echo "Taking the second framebuffer screenshot failed (the QEMU monitor did not answer)." >&2
+              status=1
+            elif [[ ! -s shots/desktop-2.ppm ]]; then
+              echo "The framebuffer screenshot is empty." >&2
+              status=1
+            elif ! python3 screenshot.py shots/desktop-2.ppm; then
+              echo "The framebuffer screenshot shows no rendered session (uniform or pure black)." >&2
+              status=1
+            fi
           fi
 
           echo "=== Boot phase done (status $status) ==="
 
-          # A clean powerdown, through ACPI, as a user button press would.
+          # A clean powerdown, through ACPI, as a user button press
+          # would. The shutdown must be observed on the serial line; a
+          # shutdown that was not observed fails the test.
           monitor "system_powerdown"
-          wait_serial 'Reached target.*Shutdown|Powering off|reboot: System halted' 300 || true
+          if wait_serial 'Reached target.*Shutdown|Reached target.*Power-Off|Powering off|reboot: System halted' 300; then
+            echo "The system reached shutdown, observed on the serial line."
+          else
+            echo "The ACPI powerdown was not observed on the serial line." >&2
+            status=1
+          fi
           sleep 20
           kill "$(cat qemu.pid)" 2>/dev/null || true
 

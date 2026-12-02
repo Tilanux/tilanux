@@ -49,6 +49,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      # The release cuts only from a tree whose branding is consistent:
+      # the official wordmark, its derivatives and every packaging input
+      # of theirs verified by checksum. A placeholder cannot ship again.
+      - name: The branding consistency check
+        run: assets/branding/check-branding.sh
+
       - name: Free disk space
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache
@@ -139,9 +145,113 @@ jobs:
         env:
           VERSION: ${{ inputs.version }}
         run: |
-          # The image must be a bootable hybrid ISO.
-          file "distribution/iso/Tilanux-$VERSION-amd64.iso"
-          file "distribution/iso/Tilanux-$VERSION-amd64.iso" | grep -q "ISO 9660"
+          sudo apt-get install -y -q --no-install-recommends p7zip-full squashfs-tools
+          iso="distribution/iso/Tilanux-$VERSION-amd64.iso"
+
+          # The image must be a bootable hybrid ISO: El Torito for the
+          # disc, an MBR for the USB stick the release notes name.
+          file "$iso"
+          file "$iso" | grep -q "ISO 9660"
+          file "$iso" | grep -q "bootable"
+          file "$iso" | grep -q "DOS/MBR boot sector"
+
+          # The live-boot layout live-build produces: the kernel, the
+          # initramfs and the live filesystem under /live, and the boot
+          # configuration beside them.
+          rm -rf isoverify && mkdir isoverify
+          7z x -oisoverify -y "$iso" live 'boot/grub/grub.cfg' >/dev/null
+          kernel="$(find isoverify/live -maxdepth 1 -name 'vmlinuz*' | head -n 1)"
+          initrd="$(find isoverify/live -maxdepth 1 -name 'initrd.img*' | head -n 1)"
+          squashfs="isoverify/live/filesystem.squashfs"
+          [[ -n "$kernel" && -n "$initrd" ]] \
+            || { echo "The ISO carries no kernel or initramfs under /live." >&2; exit 1; }
+          [[ -f "$squashfs" ]] \
+            || { echo "The ISO carries no live filesystem." >&2; exit 1; }
+          echo "Kernel: $(basename "$kernel"); initramfs: $(basename "$initrd")."
+
+          # The boot configuration: the live command line, and the
+          # Tilanux theme on the boot menu.
+          grep -q "boot=live" isoverify/boot/grub/grub.cfg \
+            || { echo "The boot configuration carries no live command line." >&2; exit 1; }
+          grep -q "themes/tilanux" isoverify/boot/grub/grub.cfg \
+            || { echo "The boot menu does not carry the Tilanux theme." >&2; exit 1; }
+
+          # The live system's payload, read out of its own filesystem.
+          unsquashfs -no-progress -f -d isoverify/root "$squashfs" \
+            usr/lib/os-release \
+            usr/share/tilanux/wordmark.png \
+            usr/share/plymouth/themes/tilanux-logo/logo.png \
+            usr/share/plymouth/themes/tilanux-logo/tilanux-logo.script \
+            usr/share/keyrings/tilanux-archive-keyring.gpg \
+            etc/apt/sources.list.d/tilanux.sources \
+            var/lib/dpkg/status >/dev/null
+
+          # The release identity the installed system reports. Semantic
+          # values, quoted or unquoted, not one exact textual form.
+          python3 - "$VERSION" isoverify/root/usr/lib/os-release <<'EOF'
+          import sys
+
+          version, path = sys.argv[1], sys.argv[2]
+          fields = {}
+          for line in open(path):
+              line = line.strip()
+              if "=" not in line or line.startswith("#"):
+                  continue
+              key, value = line.split("=", 1)
+              fields[key] = value.strip('"\'')
+          expected = {
+              "ID": "tilanux",
+              "ID_LIKE": "debian",
+              "VERSION_ID": version,
+              "VERSION_CODENAME": "trixie",
+          }
+          for key, want in expected.items():
+              got = fields.get(key)
+              if got != want:
+                  raise SystemExit("FAIL os-release %s is %r, expected %r" % (key, got, want))
+              print("  ok   os-release %s=%s" % (key, got))
+          pretty = fields.get("PRETTY_NAME", "")
+          if "Tilanux %s" % version not in pretty:
+              raise SystemExit("FAIL os-release PRETTY_NAME %r does not name Tilanux %s" % (pretty, version))
+          print("  ok   os-release PRETTY_NAME=%s" % pretty)
+          EOF
+
+          # The official wordmark, byte-for-byte the derivatives this
+          # repository ships, inside the live system.
+          cmp distribution/packaging/debian/tilanux-release/branding.d/usr/share/tilanux/wordmark.png \
+              isoverify/root/usr/share/tilanux/wordmark.png \
+            || { echo "The live system's shared wordmark is not the official derivative." >&2; exit 1; }
+          cmp assets/plymouth/tilanux-logo/logo.png \
+              isoverify/root/usr/share/plymouth/themes/tilanux-logo/logo.png \
+            || { echo "The live system's Plymouth logo is not the official derivative." >&2; exit 1; }
+          echo "  ok   the official wordmark and boot logo are inside the image."
+
+          # The installed package set: the desktop, the installer, the
+          # store, Firefox ESR and the release identity itself.
+          for package in tilanux-desktop tilanux-installer tilanux-store firefox-esr; do
+            grep -A2 "^Package: $package$" isoverify/root/var/lib/dpkg/status \
+              | grep -q "^Status: install ok installed$" \
+              || { echo "$package is not installed in the live system." >&2; exit 1; }
+            echo "  ok   $package is installed."
+          done
+          grep -A2 "^Package: tilanux-release$" isoverify/root/var/lib/dpkg/status \
+            | grep -q "^Status: install ok installed$" \
+            || { echo "tilanux-release is not installed in the live system." >&2; exit 1; }
+          release_version="$(grep -A3 '^Package: tilanux-release$' isoverify/root/var/lib/dpkg/status | sed -n 's/^Version: //p' | head -n1)"
+          [[ "$release_version" == "$VERSION"* ]] \
+            || { echo "tilanux-release $release_version is not $VERSION." >&2; exit 1; }
+          echo "  ok   tilanux-release $release_version."
+
+          # The archive the installed system updates from: the signed
+          # Tilanux repository, pinned to its keyring.
+          grep -q "^URIs: https://tilanux.github.io/apt$" isoverify/root/etc/apt/sources.list.d/tilanux.sources \
+            || { echo "The live system's APT source does not point at the archive." >&2; exit 1; }
+          grep -q "^Signed-By: /usr/share/keyrings/tilanux-archive-keyring.gpg$" isoverify/root/etc/apt/sources.list.d/tilanux.sources \
+            || { echo "The live system's APT source is not keyring-pinned." >&2; exit 1; }
+          cmp distribution/iso/config/archives/tilanux-archive-keyring.gpg \
+              isoverify/root/usr/share/keyrings/tilanux-archive-keyring.gpg \
+            || { echo "The installed keyring is not the archive's committed key." >&2; exit 1; }
+          echo "  ok   the signed archive and its keyring are configured."
 
       - name: Publish
         env:
