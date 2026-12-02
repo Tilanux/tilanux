@@ -110,11 +110,37 @@ build_component() {
   echo "::endgroup::"
 }
 
+# The tarball-pinned packages of the closure (tilanux-ghostty-vt): built
+# from their pins and installed before the components that link them, with
+# the same scripts the package builds use -- the pinned Zig, the
+# SHA-256-checked, minisign-verified release tarballs.
+build_released() {
+  local project="$1"
+  echo "::group::$project (pinned tarball)"
+  export DEBIAN_FRONTEND=noninteractive
+  apt-get install -y -q --no-install-recommends \
+    build-essential devscripts equivs minisign xz-utils >/dev/null
+  if [[ -x "$PACKAGING/debian/$project/fetch-zig.sh" ]]; then
+    export PATH="$("$PACKAGING/debian/$project/fetch-zig.sh" /opt):$PATH"
+  fi
+  DEB_BUILD_OPTIONS=nocheck \
+    LV_PACKAGING="$PACKAGING" LV_MONOREPO="$ROOT" \
+    "$PACKAGING/debian/build.sh" --install "$project"
+  echo "::endgroup::"
+}
+
 test_dirs=()
 for project in "${CLOSURE[@]}"; do
-  # Packages without a source directory (the native and tarball-pinned
-  # ones) are packaging artifacts, not components to compile.
-  [[ -n "${DIRS[$project]:-}" ]] || continue
+  kind="$(lv_kind "$project")"
+  if [[ "$kind" == released ]]; then
+    # A pinned external source, not a monorepo component: built and
+    # installed from its packaging's pins.
+    build_released "$project"
+    continue
+  fi
+  # Packages without a source directory (the native ones) are packaging
+  # artifacts, not components to compile.
+  [[ "$kind" == tree ]] || continue
   if [[ " ${SELECTION[*]} " == *" $project "* ]]; then
     build_component "$project" "$TESTS"
     [[ "$TESTS" == true ]] && test_dirs+=("$ROOT/build/$project")
