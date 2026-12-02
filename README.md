@@ -6,9 +6,16 @@ architecture: a C++20/Skia UI toolkit and applications over a Wayland
 compositor. Tilanux owns its source, packaging, signed APT repository,
 installer, installation ISO and website in this one repository.
 
-**Status: prerelease, in active development.** The first Tilanux
-prerelease is published for evaluation; it has not been verified on
-physical hardware beyond what the release notes state plainly.
+**Status: prerelease, in active development.** Stated plainly:
+
+- Source migration: complete (the monorepo, the identity, the licensing).
+- Build validation: in progress (component CI and the package pipeline).
+- Signed package publication: pending.
+- ISO release: pending.
+- Graphical testing: pending.
+
+No Tilanux release exists yet. When one does, it will appear on the
+GitHub Releases page with its checksum -- nowhere else.
 
 ## What is here
 
@@ -57,10 +64,11 @@ container, content-addressed and dependency-aware — is documented in
 
 ## Releases
 
-Signed APT repository, installation ISO and checksums are published
-through GitHub Releases; the current links are on the website and in
-`progress.md`. The initial release series is a prerelease pending
-real-world verification.
+No release has been published yet: neither a signed archive nor an
+installation ISO exists. The distribution's state, exactly as it stands,
+is recorded in `progress.md`; when the first prerelease is genuinely
+published it will carry its checksum on the GitHub Releases page, and
+the links will be added here and to the website then.
 
 ## License
 

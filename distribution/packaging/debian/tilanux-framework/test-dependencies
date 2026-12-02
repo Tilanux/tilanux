@@ -1,0 +1,15 @@
+# Packages the component's enabled test suite needs beyond its
+# Build-Depends and the common build environment -- executables and
+# plugins the tests themselves run. tools/build-deps.sh --tests resolves
+# them from here for the component CI; the package build never installs
+# them (it compiles with tests off).
+#
+# The framework's audio-client tests spawn their own private PipeWire and
+# WirePlumber daemons with test-local configurations (clients/audio/tests/):
+# pipewire-bin carries /usr/bin/pipewire and /usr/bin/pw-cli, wireplumber
+# carries /usr/bin/wireplumber, and libspa-0.2-modules carries the SPA
+# plugins the tests' pipewire.conf names (audioconvert, support,
+# audiotestsrc).
+pipewire-bin
+wireplumber
+libspa-0.2-modules

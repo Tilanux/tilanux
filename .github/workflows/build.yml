@@ -140,6 +140,7 @@ jobs:
             bash -euo pipefail -c '
               apt-get update
               apt-get install -y --no-install-recommends ca-certificates dpkg-dev git
+              distribution/packaging/debian/preflight.sh
               distribution/packaging/debian/fingerprint.sh --prev /state/manifest.pub \
                 --recover /state/manifest.rec --out /state/manifest.new
             ' | tee plan.log
@@ -244,67 +245,101 @@ jobs:
             done < <(grep -v '^#' state/manifest.new)
           fi
           if [[ "$RECOVER_RUNS" != none && -n "$RECOVER" ]]; then
-            mkdir -p recovered
+            # Each interrupted run's artifact is extracted into a directory
+            # of its own, keyed by the run id: every artifact carries a
+            # manifest.tsv at its root, and extracting several into one
+            # shared directory collides on it -- a collision is a fact about
+            # the extraction, not evidence the packages are gone, and it
+            # once discarded perfectly good packages with a misleading
+            # "gone" message.
             names_of() {
               awk '/^(Checksums-Sha512|Checksums-Sha256|Checksums-Sha1|Files):/{on=1;next}
                    /^[^[:space:]]/{on=0}
                    on && NF >= 3 {print $NF}' "$1" 2>/dev/null
             }
+            sha256_rows_of() {
+              awk '/^Checksums-Sha256:/{on=1;next}
+                   /^[^[:space:]]/{on=0}
+                   on && NF >= 3 {print $1, $3}' "$1" 2>/dev/null
+            }
             record_of() {
-              local path
-              for path in "recovered/${1}_${2}${3}" "recovered/restored/${1}_${2}${3}"; do
+              local rundir="$1" path
+              for path in "$rundir/${2}_${3}${4}" "$rundir/restored/${2}_${3}${4}"; do
                 [[ -f "$path" ]] && { echo "$path"; return 0; }
               done
               return 1
             }
+            # A record is verified, not merely present: every file its
+            # Checksums-Sha256 section names is checked against the sha256
+            # recorded when the package was built. Debug symbols stay out.
+            record_verified() {
+              local record="$1" rundir name sha want
+              rundir="$(dirname "$record")"
+              while read -r name; do
+                [[ "$name" == *-dbgsym_* ]] && continue
+                [[ -f "$rundir/$name" ]] || return 1
+              done < <(names_of "$record")
+              while read -r sha name; do
+                [[ "$name" == *-dbgsym_* ]] && continue
+                [[ -f "$rundir/$name" ]] || return 1
+                want="$(sha256sum "$rundir/$name" | cut -d" " -f1)"
+                [[ "$want" == "$sha" ]] || return 1
+              done < <(sha256_rows_of "$record")
+              return 0
+            }
             project_recovered() {
-              local project="$1" source="$2" version="$3" record name
+              local rundir="$1" project="$2" source="$3" version="$4" record
               case " $RECOVER " in
                 *" $project "*) ;;
                 *) return 0 ;;
               esac
-              record_of "$source" "$version" "_amd64.changes" >/dev/null || return 1
-              record_of "$source" "$version" ".dsc" >/dev/null || return 1
-              for record in "$(record_of "$source" "$version" "_amd64.changes")" \
-                            "$(record_of "$source" "$version" ".dsc")"; do
-                while read -r name; do
-                  [[ "$name" == *-dbgsym_* ]] && continue
-                  [[ -f "recovered/$name" || -f "recovered/restored/$name" ]] || return 1
-                done < <(names_of "$record")
+              record_of "$rundir" "$source" "$version" "_amd64.changes" >/dev/null || return 1
+              record_of "$rundir" "$source" "$version" ".dsc" >/dev/null || return 1
+              for record in "$(record_of "$rundir" "$source" "$version" "_amd64.changes")" \
+                            "$(record_of "$rundir" "$source" "$version" ".dsc")"; do
+                record_verified "$record" || return 1
               done
               return 0
             }
             all_recovered() {
-              while read -r project source version _; do
-                project_recovered "$project" "$source" "$version" || return 1
-              done < <(grep -v '^#' state/manifest.new)
+              local rundir
+              while read -r rundir; do
+                while read -r project source version _; do
+                  project_recovered "$rundir" "$project" "$source" "$version" || return 1
+                done < <(grep -v "^#" state/manifest.new)
+              done < <(find recovered -mindepth 1 -maxdepth 1 -type d 2>/dev/null)
               return 0
             }
             for run in $RECOVER_RUNS; do
               all_recovered && break
               gh run download "$run" --repo "$GITHUB_REPOSITORY" \
-                --name packages-amd64 --dir recovered \
-                || echo "Run $run's packages are gone; continuing without it."
+                --name packages-amd64 --dir "recovered/$run" \
+                || echo "Run $run's packages are unavailable; continuing without it."
             done
             while read -r project source version _; do
               case " $RECOVER " in
                 *" $project "*)
-                  if ! project_recovered "$project" "$source" "$version"; then
-                    echo "==> [$project] not recovered whole; building it."
+                  accepted=""
+                  for run in $RECOVER_RUNS; do
+                    [[ -d "recovered/$run" ]] || continue
+                    if project_recovered "recovered/$run" "$project" "$source" "$version"; then
+                      accepted="recovered/$run"
+                      break
+                    fi
+                  done
+                  if [[ -z "$accepted" ]]; then
+                    echo "==> [$project] not recovered whole from any run; building it."
                     continue
                   fi
                   mkdir -p "restored/$project"
-                  cp "$(record_of "$source" "$version" "_amd64.changes")" "restored/$project/"
-                  cp "$(record_of "$source" "$version" ".dsc")" "restored/$project/"
-                  for record in "recovered/${source}_${version}_amd64.changes" \
-                                "recovered/restored/${source}_${version}_amd64.changes" \
-                                "recovered/${source}_${version}.dsc" \
-                                "recovered/restored/${source}_${version}.dsc"; do
-                    [[ -f "$record" ]] || continue
+                  cp "$(record_of "$accepted" "$source" "$version" "_amd64.changes")" "restored/$project/"
+                  cp "$(record_of "$accepted" "$source" "$version" ".dsc")" "restored/$project/"
+                  for record in "$(record_of "$accepted" "$source" "$version" "_amd64.changes")" \
+                                "$(record_of "$accepted" "$source" "$version" ".dsc")"; do
                     while read -r name; do
                       [[ "$name" == *-dbgsym_* ]] && continue
-                      [[ -f "recovered/$name" ]] && cp "recovered/$name" "restored/$project/"
-                      [[ -f "recovered/restored/$name" ]] && cp "recovered/restored/$name" "restored/$project/"
+                      [[ -f "$accepted/$name" ]] && cp "$accepted/$name" "restored/$project/"
+                      [[ -f "$accepted/restored/$name" ]] && cp "$accepted/restored/$name" "restored/$project/"
                     done < <(names_of "$record")
                   done
                   ;;

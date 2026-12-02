@@ -31,6 +31,13 @@ PACKAGING="$ROOT/distribution/packaging"
 JOBS=$(nproc)
 TEST_USER=tilanux-ci
 
+# The metadata preflight: a broken control file fails here, before any
+# dependency is resolved or compiled.
+bash "$PACKAGING/debian/preflight.sh" >/dev/null || {
+  echo "The package metadata preflight failed; fix it before building." >&2
+  exit 1
+}
+
 # shellcheck source=../distribution/packaging/debian/libversion.sh
 source "$PACKAGING/debian/libversion.sh"
 LV_PACKAGING="$PACKAGING"

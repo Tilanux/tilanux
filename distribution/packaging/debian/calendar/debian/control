@@ -1,7 +1,7 @@
 Source: tilanux-calendar
 Section: utils
 Priority: optional
-Maintainer: Reion Wong <reionwong@gmail.com>
+Maintainer: Asaad Khan <developer.asaad@gmail.com>
 Build-Depends: cmake,
                debhelper-compat (= 13),
                tilanux-toolkit,
@@ -10,7 +10,7 @@ Build-Depends: cmake,
                libicu-dev,
                pkg-config
 Standards-Version: 4.7.2
-Homepage: https://github.com/Tilanux/calendar
+Homepage: https://github.com/Tilanux/tilanux
 
 Package: tilanux-calendar
 Conflicts: titanium-calendar

@@ -1,14 +1,14 @@
 Source: tilanux-installer
 Section: admin
 Priority: optional
-Maintainer: Reion Wong <reionwong@gmail.com>
+Maintainer: Asaad Khan <developer.asaad@gmail.com>
 Build-Depends: cmake,
                debhelper-compat (= 13),
                libicu-dev,
                tilanux-toolkit,
                pkg-config
 Standards-Version: 4.7.2
-Homepage: https://github.com/Tilanux/tilanux-installer
+Homepage: https://github.com/Tilanux/tilanux
 
 Package: tilanux-installer
 Conflicts: titanium-installer

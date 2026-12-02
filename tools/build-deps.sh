@@ -5,10 +5,24 @@
 # itself and the common set tools/install-packages.sh already carries.
 #
 #   tools/build-deps.sh <component>...
+#   tools/build-deps.sh --tests <component>...
+#
+# --tests adds each component's test dependencies (the executables and
+# plugins its enabled test suite runs, listed in its packaging's
+# test-dependencies file) -- what the component CI installs so a test
+# suite never fails for a missing runtime the package build itself never
+# needed.
 set -Eeuo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PACKAGING="$ROOT/distribution/packaging"
+
+TESTS=false
+if [[ "${1:-}" == --tests ]]; then
+  TESTS=true
+  shift
+fi
+(( $# >= 1 )) || { echo "Usage: $0 [--tests] <component>..." >&2; exit 2; }
 
 # The projects of the versions manifest, by their binary package names.
 declare -A FIRST_PARTY=()
@@ -22,7 +36,6 @@ for name in "$@"; do
   dir="$(awk -v p="$name" '$1 == p { print ($3 == "-") ? "" : $3; exit }' "$PACKAGING/versions")"
   control="$PACKAGING/debian/$name/debian/control"
   [[ -f "$control" ]] || { echo "Error: no packaging for $name" >&2; exit 1; }
-  [[ -n "$dir" || -f "$control" ]] || true
   # Build-Depends of the component's package, resolved to the packaging
   # that exists: the first-party ones are built from source here.
   awk '/^[A-Za-z-]+:/ { field = ($1 == "Build-Depends:" || $1 == "Build-Depends-Indep:") }
@@ -34,4 +47,12 @@ for name in "$@"; do
         [[ -n "${FIRST_PARTY[$word]:-}" ]] && continue
         echo "$word"
       done
+  # The component's test dependencies, when the tests are enabled.
+  if [[ "$TESTS" == true && -f "$PACKAGING/debian/$name/test-dependencies" ]]; then
+    while read -r word; do
+      [[ -z "$word" || "$word" == \#* ]] && continue
+      [[ -n "${FIRST_PARTY[$word]:-}" ]] && continue
+      echo "$word"
+    done < "$PACKAGING/debian/$name/test-dependencies"
+  fi
 done | awk '!seen[$0]++'

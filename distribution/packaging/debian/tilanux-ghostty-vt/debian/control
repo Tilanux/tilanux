@@ -1,7 +1,7 @@
 Source: tilanux-ghostty-vt
 Section: libdevel
 Priority: optional
-Maintainer: Reion Wong <reionwong@gmail.com>
+Maintainer: Asaad Khan <developer.asaad@gmail.com>
 # Zig 0.17 also builds it; Debian has no Zig, so it is not listed here and
 # debian/tilanux-ghostty-vt/fetch-zig.sh puts the pinned release on PATH.
 Build-Depends: debhelper-compat (= 13)

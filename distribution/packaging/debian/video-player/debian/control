@@ -1,7 +1,7 @@
 Source: tilanux-video-player
 Section: video
 Priority: optional
-Maintainer: Reion Wong <reionwong@gmail.com>
+Maintainer: Asaad Khan <developer.asaad@gmail.com>
 Build-Depends: cmake,
                debhelper-compat (= 13),
                tilanux-toolkit,
@@ -9,7 +9,7 @@ Build-Depends: cmake,
                libmpv-dev (>= 0.35),
                pkg-config
 Standards-Version: 4.7.2
-Homepage: https://github.com/Tilanux/video-player
+Homepage: https://github.com/Tilanux/tilanux
 
 Package: tilanux-video-player
 Conflicts: titanium-video-player

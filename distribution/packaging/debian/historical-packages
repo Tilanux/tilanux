@@ -1,0 +1,39 @@
+# Real historical package names that Tilanux's packages may name in their
+# Conflicts/Replaces/Breaks relationships: the binary packages the
+# predecessor TitaniumOS distribution actually shipped (verified against
+# its 0.2.1 archive's Packages index and its ISO's dpkg status). The
+# metadata preflight (debian/preflight.sh) accepts a relationship target
+# only if it is a first-party package of this manifest, a name in this
+# list, or a package Debian provides; anything else is a stale target --
+# the class of blind-rename damage that once shipped a Breaks against a
+# package that never existed in any archive.
+titanium-toolkit
+titanium-framework
+titanium-core
+titanium-compositor
+titanium-dm
+titanium-qt-plugins
+xdg-desktop-portal-titanium
+titanium-settings
+titanium-filemanager
+titanium-terminal
+titanium-system-monitor
+titanium-disk-utility
+titanium-clock
+titanium-text-editor
+titanium-video-player
+titanium-calendar
+titanium-calculator
+titanium-preview
+titanium-store
+titanium-installer
+titanium-computer-use
+titanium-icon-theme
+titanium-wallpapers
+titanium-plymouth-theme
+titanium-webkit
+titanium-desktop
+titanium-release
+titanium-archive-keyring
+titanium-ghostty-vt
+titanium-ghostty-vt-dev

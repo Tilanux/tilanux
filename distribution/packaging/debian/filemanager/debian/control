@@ -1,7 +1,7 @@
 Source: tilanux-filemanager
 Section: devel
 Priority: optional
-Maintainer: Reion Wong <reionwong@gmail.com>
+Maintainer: Asaad Khan <developer.asaad@gmail.com>
 Build-Depends: cmake,
                debhelper-compat (= 13),
                tilanux-toolkit,
@@ -20,7 +20,7 @@ Build-Depends: cmake,
                pkg-config,
                zlib1g-dev
 Standards-Version: 4.7.2
-Homepage: https://github.com/Tilanux/filemanager
+Homepage: https://github.com/Tilanux/tilanux
 
 Package: tilanux-filemanager
 Conflicts: titanium-filemanager

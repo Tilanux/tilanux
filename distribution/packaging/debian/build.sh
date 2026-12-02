@@ -57,6 +57,13 @@ while [[ "${1:-}" == --* ]]; do
   shift
 done
 
+# The metadata preflight: a broken control file fails here, before any
+# package is prepared or compiled.
+"$PACKAGING/debian/preflight.sh" >/dev/null || {
+  echo "The package metadata preflight failed; fix it before building." >&2
+  exit 1
+}
+
 # shellcheck source=debian/libversion.sh
 source "$PACKAGING/debian/libversion.sh"
 LV_PACKAGING="$PACKAGING"

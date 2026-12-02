@@ -1,7 +1,7 @@
 Source: tilanux-computer-use
 Section: utils
 Priority: optional
-Maintainer: Reion Wong <reionwong@gmail.com>
+Maintainer: Asaad Khan <developer.asaad@gmail.com>
 Build-Depends: debhelper-compat (= 13),
                cargo,
                rustc,
@@ -21,7 +21,7 @@ Build-Depends: debhelper-compat (= 13),
                librust-wayland-scanner-dev (>= 0.31)
 Standards-Version: 4.7.2
 Rules-Requires-Root: no
-Homepage: https://github.com/Tilanux/tilanux-computer-use
+Homepage: https://github.com/Tilanux/tilanux
 
 Package: tilanux-computer-use
 Conflicts: titanium-computer-use

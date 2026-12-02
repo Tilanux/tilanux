@@ -44,6 +44,21 @@ jobs:
         with:
           fetch-depth: 0
 
+      # The package metadata is validated on every push, whether or not a
+      # component changed: a broken control file is a packaging defect even
+      # when no C++ source path moved, and it must never reach a package
+      # build -- here or in the package pipeline, which runs the same
+      # preflight. This job fails on any metadata defect, whatever the
+      # selection.
+      - name: Preflight the package metadata
+        run: |
+          docker run --rm -v "$PWD:/repo" -w /repo debian:trixie \
+            bash -euo pipefail -c '
+              apt-get update -q
+              apt-get install -y -q --no-install-recommends dpkg-dev
+              distribution/packaging/debian/preflight.sh
+            '
+
       - name: Select
         id: select
         env:
@@ -73,6 +88,16 @@ jobs:
           selection="$(printf '%s\n' $selection | awk '!seen[$0]++' | tr '\n' ' ' | sed 's/^ *//;s/ *$//')"
           echo "Selection: ${selection:-none}"
           echo "components=$selection" >> "$GITHUB_OUTPUT"
+          {
+            echo "## Component verification"
+            if [[ -z "${selection// /}" ]]; then
+              echo "Nothing changed that requires compilation: no component's source directory moved."
+              echo "The package metadata preflight passed."
+            else
+              echo "Changed components: $selection"
+              echo "Compilation and tests run in the Build and test job; reaching its end means both passed."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
 
   build:
     name: Build and test
@@ -100,8 +125,11 @@ jobs:
         run: |
           tools/install-packages.sh
           # The components' own build dependencies, taken from the same
-          # packaging control files the package builds use.
-          mapfile -t extra < <(tools/build-deps.sh $COMPONENTS)
+          # packaging control files the package builds use -- and, with
+          # --tests, the executables and plugins their enabled test suites
+          # run themselves (a private PipeWire and WirePlumber for the
+          # audio-client tests, for example).
+          mapfile -t extra < <(tools/build-deps.sh --tests $COMPONENTS)
           if (( ${#extra[@]} > 0 )); then
             apt-get update -q
             apt-get install -y -q --no-install-recommends "${extra[@]}"
@@ -131,6 +159,11 @@ jobs:
         run: |
           export CCACHE_DIR="$PWD/.ccache" CCACHE_MAXSIZE=2G
           tools/build.sh $COMPONENTS
+          {
+            echo "## Component verification"
+            echo "Compilation passed for: $COMPONENTS"
+            echo "Tests passed (timing-labelled suites excluded, as ever)."
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Save the compiler cache
         uses: actions/cache/save@v4

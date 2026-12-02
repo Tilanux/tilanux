@@ -1,7 +1,7 @@
 Source: tilanux-archive-keyring
 Section: misc
 Priority: important
-Maintainer: Tilanux Project <tilanux@users.noreply.github.com>
+Maintainer: Asaad Khan <developer.asaad@gmail.com>
 Build-Depends: debhelper-compat (= 13)
 Standards-Version: 4.7.2
 Rules-Requires-Root: no

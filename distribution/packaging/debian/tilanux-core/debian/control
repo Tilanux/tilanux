@@ -1,7 +1,7 @@
 Source: tilanux-core
 Section: devel
 Priority: optional
-Maintainer: Reion Wong <reionwong@gmail.com>
+Maintainer: Asaad Khan <developer.asaad@gmail.com>
 Build-Depends: cmake (>= 3.22),
                debhelper-compat (= 13),
                tilanux-toolkit,
@@ -23,7 +23,7 @@ Build-Depends: cmake (>= 3.22),
                libpipewire-0.3-dev,
                libspa-0.2-dev
 Standards-Version: 4.7.2
-Homepage: https://github.com/Tilanux/tilanux-core
+Homepage: https://github.com/Tilanux/tilanux
 
 Package: tilanux-core
 Conflicts: titanium-core
