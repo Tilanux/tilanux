@@ -140,6 +140,14 @@ jobs:
             bash -euo pipefail -c '
               apt-get update
               apt-get install -y --no-install-recommends ca-certificates dpkg-dev git
+              # The checkout belongs to the runner'"'"'s user; this container runs as
+              # root. Without this, every git command the content fingerprints run
+              # against the mounted checkout fails on dubious ownership -- silently,
+              # because the fingerprints read git'"'"'s answer through command
+              # substitution -- and every tree-kind project answered an empty version,
+              # so no run ever matched the published manifest and every push rebuilt
+              # the world.
+              git config --global --add safe.directory "*"
               distribution/packaging/debian/preflight.sh
               distribution/packaging/debian/fingerprint.sh --prev /state/manifest.pub \
                 --recover /state/manifest.rec --out /state/manifest.new

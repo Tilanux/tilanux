@@ -52,6 +52,18 @@ LV_TOOLCHAIN="$("$PACKAGING/debian/toolchain.sh")"
 lv_order
 lv_compute_manifest "$OUT"
 
+# A row with an empty version is never a quiet skip: it means git could
+# not read the monorepo (ownership, missing checkout) or a source
+# directory is gone -- and an empty version once made every plan rebuild
+# the world while the builds themselves answered correctly. Fail loudly.
+while read -r project source version fingerprint; do
+  [[ "$project" == \#* || -z "$project" ]] && continue
+  if [[ -z "$version" ]]; then
+    echo "Error: $project answered an empty version -- its source directory is missing, or git cannot read the monorepo (ownership?)" >&2
+    exit 1
+  fi
+done < "$OUT"
+
 changed=no
 reused=0
 built=0
