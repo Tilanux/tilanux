@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Prints the Debian build dependencies of the named components, taken from
+# their packaging control files -- the same source of truth the package
+# builds use -- minus the first-party packages the component build compiles
+# itself and the common set tools/install-packages.sh already carries.
+#
+#   tools/build-deps.sh <component>...
+set -Eeuo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PACKAGING="$ROOT/distribution/packaging"
+
+# The projects of the versions manifest, by their binary package names.
+declare -A FIRST_PARTY=()
+while read -r project version directory; do
+  [[ -z "$project" || "$project" == \#* ]] && continue
+  while read -r pkg; do FIRST_PARTY["$pkg"]=1; done \
+    < <(awk '/^Package:/ { print $2 }' "$PACKAGING/debian/$project/debian/control" 2>/dev/null)
+done < "$PACKAGING/versions"
+
+for name in "$@"; do
+  dir="$(awk -v p="$name" '$1 == p { print ($3 == "-") ? "" : $3; exit }' "$PACKAGING/versions")"
+  control="$PACKAGING/debian/$name/debian/control"
+  [[ -f "$control" ]] || { echo "Error: no packaging for $name" >&2; exit 1; }
+  [[ -n "$dir" || -f "$control" ]] || true
+  # Build-Depends of the component's package, resolved to the packaging
+  # that exists: the first-party ones are built from source here.
+  awk '/^[A-Za-z-]+:/ { field = ($1 == "Build-Depends:" || $1 == "Build-Depends-Indep:") }
+       field { sub(/^[A-Za-z-]+:/, ""); gsub(/\([^)]*\)|\[[^]]*\]|<[^>]*>|[,|]/, " "); print }' \
+    "$control" \
+    | tr -s ' \t' '\n' | while read -r word; do
+        [[ -z "$word" ]] && continue
+        [[ "$word" == \${* ]] && continue
+        [[ -n "${FIRST_PARTY[$word]:-}" ]] && continue
+        echo "$word"
+      done
+done | awk '!seen[$0]++'

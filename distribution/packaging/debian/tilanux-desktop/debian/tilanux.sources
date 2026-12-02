@@ -1,5 +1,5 @@
 Types: deb
-URIs: https://tilanux.github.io/packaging
+URIs: https://tilanux.github.io/apt
 Suites: trixie-nightly
 Components: main
 Signed-By: /usr/share/keyrings/tilanux-archive-keyring.gpg

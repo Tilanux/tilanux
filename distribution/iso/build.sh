@@ -6,7 +6,7 @@
 #
 # The desktop comes from the Tilanux APT archive named in
 # config/archives/tilanux.list.chroot — the public archive at
-# https://tilanux.github.io/packaging. Its keyring package is fetched
+# https://tilanux.github.io/apt. Its keyring package is fetched
 # from the archive itself, verified by apt against the keyring committed in
 # this repository, and placed in config/archives/, where live-build
 # installs it into the chroot before the archive's source is first used.
