@@ -159,7 +159,8 @@ jobs:
           # initramfs and the live filesystem under /live, and the boot
           # configuration beside them.
           rm -rf isoverify && mkdir isoverify
-          7z x -oisoverify -y "$iso" live 'boot/grub/grub.cfg' >/dev/null
+          7z x -oisoverify -y "$iso" live 'boot/grub/grub.cfg' 'boot/grub/config.cfg' \
+            'boot/grub/themes/tilanux/*' >/dev/null
           kernel="$(find isoverify/live -maxdepth 1 -name 'vmlinuz*' | head -n 1)"
           initrd="$(find isoverify/live -maxdepth 1 -name 'initrd.img*' | head -n 1)"
           squashfs="isoverify/live/filesystem.squashfs"
@@ -169,12 +170,22 @@ jobs:
             || { echo "The ISO carries no live filesystem." >&2; exit 1; }
           echo "Kernel: $(basename "$kernel"); initramfs: $(basename "$initrd")."
 
-          # The boot configuration: the live command line, and the
-          # Tilanux theme on the boot menu.
+          # The boot configuration: the live command line in grub.cfg, and
+          # the Tilanux theme -- the customized config.cfg that live-build's
+          # grub.cfg sources, byte-for-byte this repository's, with the
+          # theme's payload actually present in the image.
           grep -q "boot=live" isoverify/boot/grub/grub.cfg \
             || { echo "The boot configuration carries no live command line." >&2; exit 1; }
-          grep -q "themes/tilanux" isoverify/boot/grub/grub.cfg \
-            || { echo "The boot menu does not carry the Tilanux theme." >&2; exit 1; }
+          grep -q "source /boot/grub/config.cfg" isoverify/boot/grub/grub.cfg \
+            || { echo "The boot configuration does not load the customized config." >&2; exit 1; }
+          cmp distribution/iso/config/bootloaders/grub-pc/config.cfg \
+              isoverify/boot/grub/config.cfg \
+            || { echo "The boot menu's config is not this repository's Tilanux config." >&2; exit 1; }
+          grep -q "themes/tilanux" isoverify/boot/grub/config.cfg \
+            || { echo "The boot menu's config does not carry the Tilanux theme." >&2; exit 1; }
+          [[ -f isoverify/boot/grub/themes/tilanux/theme.txt ]] \
+            || { echo "The Tilanux boot theme is not in the image." >&2; exit 1; }
+          echo "  ok   the boot menu carries the Tilanux theme."
 
           # The live system's payload, read out of its own filesystem.
           unsquashfs -no-progress -f -d isoverify/root "$squashfs" \
