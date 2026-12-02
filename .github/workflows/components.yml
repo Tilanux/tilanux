@@ -56,8 +56,9 @@ jobs:
             bash -euo pipefail -c '
               apt-get update -q
               apt-get install -y -q --no-install-recommends dpkg-dev git python3
-              # The checkout is the runner'"'"'s; this container runs as root,
-              # and the branding check reads Git'"'"s tracked-file list.
+              # The checkout belongs to the runner user; this container
+              # runs as root, and the branding check reads the list of
+              # Git-tracked files, so trust every directory here.
               git config --global --add safe.directory "*"
               distribution/packaging/debian/preflight.sh
               assets/branding/check-branding.sh

@@ -10,12 +10,13 @@
 #                                             # must be byte-identical
 #
 # Writes, next to itself, the canonical derivatives wordmark.png (the
-# shared system wordmark) and plymouth-logo.png (the boot theme's
-# logo), installs them into the two trees that actually package them —
-# the tilanux-release packaging's branding.d payload and the Plymouth
-# theme directory — and records every produced file's SHA-256 in
-# derivatives.sha256, the manifest the branding consistency check
-# verifies. Repeated runs on the same master produce identical bytes.
+# shared system wordmark) and plymouth-logo.png (the 845-px wordmark the
+# boot theme and the website draw), installs them into the trees that
+# actually ship them — the tilanux-release packaging's branding.d
+# payload, the Plymouth theme directory and the website's assets — and
+# records every produced file's SHA-256 in derivatives.sha256, the
+# manifest the branding consistency check verifies. Repeated runs on
+# the same master produce identical bytes.
 set -Eeuo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -47,11 +48,12 @@ command -v python3 >/dev/null
 python3 -c "import PIL" 2>/dev/null \
   || { echo "Error: make-derivatives.sh needs python3-pil" >&2; exit 1; }
 
-# Where the two derivatives are packaged from.
+# Where the derivatives are shipped from.
 RELEASE_WORDMARK="$ROOT/distribution/packaging/debian/tilanux-release/branding.d/usr/share/tilanux/wordmark.png"
 PLYMOUTH_LOGO="$ROOT/assets/plymouth/tilanux-logo/logo.png"
+WEBSITE_WORDMARK="$ROOT/website/assets/wordmark.png"
 
-python3 - "$MASTER" "$HERE" "$ROOT" "$RELEASE_WORDMARK" "$PLYMOUTH_LOGO" <<'EOF'
+python3 - "$MASTER" "$HERE" "$ROOT" "$RELEASE_WORDMARK" "$PLYMOUTH_LOGO" "$WEBSITE_WORDMARK" <<'EOF'
 import hashlib
 import os
 import shutil
@@ -59,7 +61,7 @@ import sys
 
 from PIL import Image
 
-master_path, here, root, release_wordmark, plymouth_logo = sys.argv[1:6]
+master_path, here, root, release_wordmark, plymouth_logo, website_wordmark = sys.argv[1:7]
 
 with open(master_path, "rb") as handle:
     master_bytes = handle.read()
@@ -101,7 +103,8 @@ shared = image
 # design's width, scaled by the tighter of the display's two normalized
 # factors: 844 px on a 4K framebuffer, the largest it is ever drawn
 # at. 845 px is therefore the one consumer that genuinely needs the
-# smaller derivative.
+# smaller derivative — and the right size for the website's header,
+# which shows the wordmark a few dozen pixels tall.
 PLYMOUTH_WIDTH = 845
 plymouth = image
 if image.width > PLYMOUTH_WIDTH:
@@ -118,12 +121,13 @@ def install(src, dst):
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     shutil.copyfile(src, dst)
 
-# The canonical derivatives, then the identical bytes into the two
-# packaging trees that ship them.
+# The canonical derivatives, then the identical bytes into the trees
+# that ship them.
 save(os.path.join(here, "wordmark.png"), shared)
 save(os.path.join(here, "plymouth-logo.png"), plymouth)
 install(os.path.join(here, "wordmark.png"), release_wordmark)
 install(os.path.join(here, "plymouth-logo.png"), plymouth_logo)
+install(os.path.join(here, "plymouth-logo.png"), website_wordmark)
 
 # The manifest the branding consistency check verifies: every official
 # branding file, by SHA-256, as paths from the repository root.
@@ -133,6 +137,7 @@ files = [
     "assets/branding/plymouth-logo.png",
     os.path.relpath(release_wordmark, root),
     os.path.relpath(plymouth_logo, root),
+    os.path.relpath(website_wordmark, root),
 ]
 lines = []
 for name in files:
@@ -147,4 +152,5 @@ print("  plymouth-logo.png %dx%d — the boot theme's logo" % (plymouth.width, p
 EOF
 
 echo "Wrote the derivatives and installed them into the tilanux-release"
-echo "and Plymouth theme packaging trees; derivatives.sha256 records them."
+echo "packaging, the Plymouth theme and the website's assets;"
+echo "derivatives.sha256 records them."

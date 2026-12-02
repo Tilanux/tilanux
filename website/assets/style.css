@@ -91,6 +91,10 @@ pre code { background: none; border: 0; padding: 0; }
   justify-content: space-between;
 }
 
+/* The wordmark. The header carries the official Tilanux wordmark image
+   (the owner-supplied metallic mark); the footer keeps the restrained
+   text identity at its small size. */
+
 .wordmark {
   font-weight: 200;
   letter-spacing: 0.5em;
@@ -100,6 +104,22 @@ pre code { background: none; border: 0; padding: 0; }
   background: linear-gradient(180deg, var(--ti-light), #9C9B96);
   -webkit-background-clip: text;
   background-clip: text;
+}
+
+.site-header .wordmark {
+  letter-spacing: 0;
+  padding-left: 0;
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  display: inline-flex;
+  align-items: center;
+}
+
+.site-header .wordmark img {
+  display: block;
+  height: 20px;
+  width: auto;
 }
 
 .site-nav {
