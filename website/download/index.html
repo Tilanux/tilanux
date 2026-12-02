@@ -35,14 +35,25 @@
   <section class="section">
     <div class="prose">
       <h2>Releases</h2>
-      <p>Every release — the image, its <code>SHA256SUMS</code>, and its release notes — lives on the
-      <a href="https://github.com/Tilanux/tilanux/releases">GitHub Releases page</a> of the
-      <a href="https://github.com/Tilanux/tilanux">Tilanux distribution repository</a>.</p>
+      <p><b>Tilanux 0.1.0</b> — the first prerelease, Debian 13 (trixie) foundation,
+      amd64. Download the image and its checksum:</p>
+      <ul>
+        <li><a href="https://github.com/Tilanux/tilanux/releases/download/v0.1.0/Tilanux-0.1.0-amd64.iso">Tilanux-0.1.0-amd64.iso</a>
+        (1.6&nbsp;GiB) — the installation image</li>
+        <li><a href="https://github.com/Tilanux/tilanux/releases/download/v0.1.0/SHA256SUMS">SHA256SUMS</a> — its checksum</li>
+      </ul>
+      <p>Verify the download before you write it:</p>
       <pre><code>sha256sum -c SHA256SUMS</code></pre>
+      <p>The image's SHA-256:</p>
+      <pre><code>65650cebd40bf13d5121f1f8c083de8954d8a24760e1125e2462f24f496460a7  Tilanux-0.1.0-amd64.iso</code></pre>
 
-      <p class="aside">Releases are listed on the GitHub Releases page. When no release is listed yet, the image is
-      not out — do not trust any mirror that claims to have it. Watch the
-      <a href="https://github.com/Tilanux/tilanux/releases">releases page</a> for the real thing.</p>
+      <p class="aside">This is a prerelease. It has been built, verified and
+      boot-tested automatically — the published image boots to a live session under
+      an automated QEMU check — but it has not yet been verified on physical
+      hardware. Every release, including this one, is listed on the
+      <a href="https://github.com/Tilanux/tilanux/releases">GitHub Releases page</a>;
+      do not trust any mirror that claims to have a release that is not listed
+      there.</p>
 
       <h2>System requirements</h2>
       <p>Any reasonably recent 64-bit (amd64) computer: a laptop or desktop with a 64-bit processor, 2&nbsp;GiB of

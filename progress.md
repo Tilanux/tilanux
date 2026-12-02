@@ -8,22 +8,27 @@ the index. A fresh session should be able to resume from here alone.
 Status model: **[V]** complete and verified; **[I]** implemented but not
 verified; **[P]** in progress; **[B]** blocked; **[N]** not started.
 
-Session: the engineering recovery, migration correction and release
-completion (2026-12-02, resumed) — continuing the Tilanux migration after
-an interrupted session, per the recovery mandate. The predecessor
-record, through the identity migration and the archive infrastructure,
-is preserved below under "The prior session's record".
+Session: the official branding and the 0.1.0 prerelease (2026-12-02,
+continued) — the owner-supplied `Tilanux_Logo.webp` integrated through
+every packaged consumer, the minimally changed packages published, the
+first ISO released as v0.1.0, the smoke test run against it and the
+record closed. The predecessor record, through the identity migration
+and the archive infrastructure, is preserved below under "The prior
+session's record"; the intermediate recovery record is preserved in
+place below.
 
 ## Repository state
 
 - Canonical repository: https://github.com/Tilanux/tilanux
-- HEAD at this session's start: `11bdf3e6` (verified against the remote).
-- The workspace was lost to a sandbox reset and recovered by cloning the
-  canonical repository; no work was lost — every prior commit was pushed
-  before the interruption, and the recovered tree is clean.
+- This session began at `b47aa11` (verified against the remote, clean
+  tree) and advanced through the branding integration (`5a69d6d`), the
+  verification corrections (`186d157`), the website's official wordmark
+  and the component-preflight repair (`66dd74e`), the release
+  verification's two focused corrections (`db2647a`, `5dba034`) and the
+  smoke test's boot-command-line correction (`e52812e`).
 - Deployment hosts: `Tilanux/apt` (the archive,
-  https://tilanux.github.io/apt — empty until the first signed
-  publication) and `Tilanux/tilanux.github.io` (the website,
+  https://tilanux.github.io/apt — live, published by this session's
+  branding run) and `Tilanux/tilanux.github.io` (the website,
   https://tilanux.github.io — live, deployed from `website/`).
 
 ## The verified CI failures, and their corrections
@@ -143,16 +148,20 @@ missing sets are still rebuilt. **Not yet verified**: the mechanism
 proves itself on the next interrupted-build recovery or a deliberate
 exercise; it is implemented, exercised in review, but unproven in CI.
 
-## The public record, corrected [V, this session]
+## The public record, corrected [V — then; updated this session]
 
 The README claimed "The first Tilanux prerelease is published for
-evaluation" — false; no release exists. It now states the five
-distinctions plainly (source migration complete; build validation in
-progress; signed package publication pending; ISO release pending;
-graphical testing pending) and says no release exists yet. The
-Releases section no longer promises published artifacts. The website's
-download page already said "when no release is listed yet, the image is
-not out — do not trust any mirror that claims to have it"; it stands.
+evaluation" — false; no release existed then. It was corrected to state
+the five distinctions plainly and to say no release existed yet; the
+website's download page said "when no release is listed yet, the image
+is not out — do not trust any mirror that claims to have it".
+
+[Updated this session: with v0.1.0 genuinely published, the README's
+status block and Releases section carry the real release, its size, its
+SHA-256 and its links; the website's download page links the actual ISO
+and checksum, calls it a prerelease, and distinguishes the automated
+QEMU boot test from the pending physical verification. No page anywhere
+promises an in-place Titanium-to-Tilanux upgrade.]
 
 ## Component verification [V — run 46869829167, at c1ff8d6]
 
@@ -236,19 +245,101 @@ secret's usability is proven the moment the first publication signs;
 the signature is then verified against the committed keyring by exact
 fingerprint in the pipeline itself.
 
-## Branding [B]
+## Branding [V — the official wordmark, integrated and verified]
 
-The official master, `Tilanux_Logo.webp`, is not present in this
-sandbox (checked again this session; the upload directory has no such
-file). The mandate forbids substituting a generated approximation, so
-the wordmark integration waits for the asset. The infrastructure is
-ready: the master-asset policy, the reproducible derivative script
-(`assets/branding/make-derivatives.sh`), the shared resource path
-(`/usr/share/tilanux/wordmark.png`) and its consumers. The wordmark
-files currently in the tree are the predecessor's placeholder and must
-not ship in a release; the ISO must not be cut with a falsely
-relabeled placeholder. The text-based `tilanux-text` Plymouth theme is
-the restrained identity for constrained displays until then.
+The owner supplied the master, `Tilanux_Logo.webp` (2048×333 WebP with
+alpha and an ICC profile, content bounds 2021×316, SHA-256
+`c67db01b9480b170b430e75486fb7c2831c802663b02d94a38205e98d6200233`);
+it is committed unmodified at `assets/branding/Tilanux_Logo.webp` and
+is the only source of every wordmark the system presents.
+
+`make-derivatives.sh` was the missing link's fix: it now installs its
+lossless derivatives into the trees that actually package them — the
+shared system wordmark (the master's own 2021×316 crop, ICC carried) at
+`debian/tilanux-release/branding.d/usr/share/tilanux/wordmark.png`, the
+path `debian/install` ships and both the installer and Settings draw;
+the boot logo (845×132 — the largest the Plymouth script ever draws,
+22% of the 1920×1080 design at a 4K framebuffer) at
+`assets/plymouth/tilanux-logo/logo.png`, which the plymouth-theme
+package builds from; and the website's copies. The predecessor's
+placeholder files — lettering reading "Titanium" — are retired, and
+the retired placeholder bytes can never ship again: a new branding
+consistency check (`assets/branding/check-branding.sh`) verifies the
+pinned master by checksum, every derivative file against the
+`derivatives.sha256` manifest, the installed copies' byte-identity, the
+consumer wiring (the release package's install file, the installer's
+and Settings' shared path, the Plymouth theme's own references), PNG
+header geometry, and that no tracked image matches the known
+placeholder checksums. It runs in the package pipeline's plan job, the
+component resolve job and every ISO release build — no OCR, no visual
+guesses, checksums and structure only. It failed its own negative test
+(a corrupted derivative) before being trusted.
+
+The visual pass, for the record: an offline vision-model inspection of
+the master and both derivatives on dark and light surfaces — all read
+"Tilanux", identical letterforms and metallic material, smooth edges,
+no borders or added backgrounds, no clipping. The boot theme's script,
+progress bar and black background are unchanged; the GRUB theme and
+the isolinux splash (plain black) carry no predecessor lettering.
+
+## The branding publication [V — run 46897794033, all seven jobs green]
+
+The push of the branding integration planned exactly the right closure
+— rebuilt: `tilanux-release` (its packaging tree carries the wordmark),
+`plymouth-theme` (its source tree carries the boot logo), and their
+genuine runtime dependants `settings`, `store`, `tilanux-installer`,
+`tilanux-desktop` — six builds, twenty-two reuses, nothing else
+invalidated; the plan job's own log is the evidence. The publication
+(snapshot `packages-20261202140120`) is verified: `InRelease`'s
+signature checks against the committed keyring by exact fingerprint
+`8CFB 37F5 8317 8D82 9B90 7EEA C26D A370 6BB7 88F1`; all 28 packages
+serve from the public archive; the published `tilanux-release` is
+`0.1.0+ta11b8ac1` and its installed `/usr/share/tilanux/wordmark.png`
+is byte-identical to the official derivative (SHA-256
+`79e5ec187bd2172ed43d94648961fff15e768b391779e3560e81fb9a0defdc09`),
+and the published `tilanux-plymouth-theme`
+`1.1~tree20261202140052.96055956-1+td0e84560` carries the official
+boot logo (`1b1fa12a5cadfd5a45236df9cda7e64848be45adc16987905dfae5aa50d80b33`)
+— both verified by downloading the archive's own packages and hashing
+their payloads. Two no-change runs after it (46902255697, 46910093509)
+reused all 28 packages and built nothing, again.
+
+One CI defect surfaced and was corrected on the way: the component
+resolve job's container command carried a shell-quoting defect (an
+apostrophe escape that consumed the rest of the script) — run 46897794046
+failed on it, and the corrected run 46902255676 passed the same checks.
+The component build tool also learned that an asset-only component
+(the Plymouth theme) carries no CMake build; the first selection of it
+would have failed configuring a nonexistent build system.
+
+## The ISO release [V — run 46910090194; **v0.1.0** published]
+
+`Tilanux-0.1.0-amd64.iso` — 1,619,443,712 bytes, SHA-256
+`65650cebd40bf13d5121f1f8c083de8954d8a24760e1125e2462f24f496460a7` —
+is published as the **v0.1.0 prerelease** with `SHA256SUMS`:
+https://github.com/Tilanux/tilanux/releases/tag/v0.1.0. The assets
+were downloaded from the release page and the checksum verified
+against `SHA256SUMS` and recomputed independently; the live
+filesystem's own os-release answers `ID=tilanux`, `ID_LIKE=debian`,
+`VERSION_ID=0.1.0`, `VERSION_CODENAME=trixie`, `PRETTY_NAME="Tilanux
+0.1.0"`, and its `usr/share/tilanux/wordmark.png` and Plymouth logo
+hash-match the official derivatives — verified locally from the
+downloaded image with the workspace's own ISO/squashfs readers, and
+independently by the release workflow's content verification.
+
+The release workflow now verifies the finished image before
+publishing: the hybrid boot record, the kernel and initramfs under
+`/live`, the boot menu's Tilanux config byte-for-byte, the os-release
+payload semantically, the official wordmark and boot logo
+byte-for-byte, the installed desktop, installer, store and Firefox
+ESR, `tilanux-release 0.1.0`, and the signed archive's APT source and
+keyring. Two runs refused to publish before the third succeeded —
+both were verification defects, not image defects, and both
+corrections were focused: the theme lives in the customized
+`config.cfg` that grub.cfg sources (not in grub.cfg itself), and the
+dpkg version field sits deeper in the stanza than a fixed -A3 grep
+reaches. The images were never wrong; the checks were, twice, and the
+published image is the one all the checks passed on.
 
 ## Licensing [V]
 
@@ -265,32 +356,56 @@ exclusively proprietary. Uncertainty is recorded where it exists
 (docs/COPYRIGHT.md's note on the wrong authorship metadata of the
 predecessor's history).
 
-## ISO and runtime testing [blocked on the official wordmark]
+## ISO and runtime testing [V — the QEMU smoke test, green against v0.1.0]
 
-The release workflow stands; it consumes only published packages,
-verifies the archive's release identity against the version being cut,
-and refuses otherwise. The first release is **v0.1.0**, a prerelease.
-No ISO exists.
+The bounded, one-shot QEMU-TCG smoke test booted the published ISO's
+own kernel and live filesystem — **run 46926548732, green**, its
+evidence kept as the run's artifact:
 
-**The blocker, stated precisely**: the wordmark files in the tree are
-the predecessor's placeholder — inspection of the boot theme's logo
-reads the lettering "Titanium" — and the official `Tilanux_Logo.webp`
-master is not available to this sandbox (the upload directory carries
-no such file). The mandate forbids publishing the placeholder as
-Tilanux branding and forbids approximating the master, so the ISO
-waits for the asset. Everything else the release needs is ready: the
-signed archive above, the verified release identity, the consumers of
-the shared wordmark path.
+- **boot**: the serial log carries `Started tilanux-dm.service - Tilanux
+  Display Manager` — the display manager started.
+- **desktop**: the framebuffer screenshots (1280×800) show a fully
+  rendered session — 4742 distinct sampled colours, zero pure black;
+  the run's screenshot shows the top bar ("Install Tilanux", the
+  clock), the dock with its application icons, the coastline wallpaper
+  and the installer's language wizard over the desktop.
+- **identity**: the live system's own `/usr/lib/os-release`, read out
+  of the ISO's own squashfs, answers `ID=tilanux`, `ID_LIKE=debian`,
+  `VERSION_ID=0.1.0`, `VERSION_CODENAME=trixie`,
+  `PRETTY_NAME="Tilanux 0.1.0"` (checked semantically, quoted or not).
+- **shutdown**: the live user logged in on the serial console — the
+  image's own live configuration: live-config's user-setup creates the
+  account with Debian live's documented default password `live` and
+  NOPASSWD sudo, both verified in the image's own squashfs — and ran
+  `sudo systemctl poweroff`; the serial log carries the whole sequence:
+  the stopping of the session's services, `Reached target
+  poweroff.target`, and the kernel's `reboot: Power down`.
 
-For when the ISO exists: a bounded, one-shot QEMU-TCG smoke test is
-prepared (`.github/workflows/smoke-test.yml`) — boots the released
-ISO's own kernel and live filesystem with the serial console added,
-waits adaptively for the display manager, screenshots the framebuffer
-and checks a rendered session is not a uniform screen, powers down
-through ACPI, and keeps the serial log and screenshots as evidence. It
-claims boot, a rendered session and clean shutdown — never application
-functionality. Compilation and publication prove nothing graphical;
-that standard stands.
+What it does NOT verify, and no page claims it does: application
+functionality, input, Store behavior, the installer's completion on a
+real disk, device drivers, physical hardware. Those remain the owner's
+physical pass.
+
+The path to green, stated plainly — three corrections, each made from
+the previous run's own evidence, none by weakening a condition:
+
+1. Run 46916165174 failed before systemd ran: `Unable to find a medium
+   containing a live file system` — the command line was taken
+   textually from grub.cfg, so live-build's `findiso=${iso_path}`
+   reached the kernel with the GRUB variable unexpanded (GRUB expands
+   it to an empty string on a real medium). The extraction now expands
+   it exactly as GRUB does, and drops `quiet` — the second,
+   explicitly observational change — so systemd's unit status reaches
+   the serial evidence channel.
+2. Run 46921273547 booted and rendered (4743 distinct colours) but the
+   ACPI powerdown observed nothing: the power button is not this
+   system's power-off path — the session takes logind's
+   handle-power-key over (the button locks the screen on an installed
+   system; the live medium declines the lock), so the press is held by
+   design. Ctrl+Alt+Del (run 46923554346) was held the same way.
+3. Run 46926548732 shut down through the one path a user of this
+   system actually takes: the serial login and `systemctl poweroff`
+   above — every step of it observed on the serial line.
 
 ## The in-place Titanium upgrade [unsupported, deliberately]
 
@@ -298,6 +413,42 @@ Not supported by this prerelease. The packages conflict with and
 replace their titanium-* predecessors, which is correctness for a
 fresh install; no upgrade path is promised, and none should be claimed
 until a transition is actually tested.
+
+## The session's closing status [2026-12-02]
+
+Everything the release mandate asked for is done and evidenced above:
+
+- **Official logo**: the owner-supplied master, committed unmodified
+  (SHA-256 `c67db01b…d6200233`), derived reproducibly into every
+  packaged and published consumer, verified by checksum at every layer
+  and guarded against regression by a CI check.
+- **Packages**: run 46897794033 — six rebuilt for the branding, 22
+  reused, all seven jobs green; the published archive re-verified by
+  signature, fingerprint, manifest and payload hashes; the no-change
+  runs after it reused all 28 again.
+- **Release**: **v0.1.0** published as a prerelease —
+  `Tilanux-0.1.0-amd64.iso`, 1,619,443,712 bytes, SHA-256
+  `65650cebd40bf13d5121f1f8c083de8954d8a24760e1125e2462f24f496460a7`,
+  downloaded and checksum-verified from the release page, its live
+  filesystem's identity and official branding verified both by the
+  release workflow and independently from the downloaded image.
+- **Smoke test**: run 46926548732 green — boot, rendered desktop,
+  identity and a clean serial-console poweroff, all evidenced above.
+- **Website and README**: the official wordmark in every header and
+  the hero, the real download links and checksum, prerelease wording,
+  the automated-boot-test/pending-physical-verification distinction,
+  and the unchanged upstream attribution; no built-from-scratch claim,
+  no Titanium-upgrade promise.
+- **Signing key**: unchanged; the standing caveat stands — the private
+  half exists only as the `APT_SIGNING_KEY` secret, and **the owner
+  must maintain an independent, securely stored backup of it** or
+  accept that losing the secret means rotating to a fresh key with a
+  full archive republication. No revocation certificate exists yet.
+- **Remaining, genuinely**: the physical verification — booting the
+  image on real hardware, running the installer to a real disk, using
+  the desktop and the Store, the driver and hardware matrix. The
+  in-place Titanium-to-Tilanux upgrade remains unsupported and
+  unclaimed.
 
 ## Infrastructure notes
 

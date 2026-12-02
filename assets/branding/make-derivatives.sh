@@ -52,8 +52,9 @@ python3 -c "import PIL" 2>/dev/null \
 RELEASE_WORDMARK="$ROOT/distribution/packaging/debian/tilanux-release/branding.d/usr/share/tilanux/wordmark.png"
 PLYMOUTH_LOGO="$ROOT/assets/plymouth/tilanux-logo/logo.png"
 WEBSITE_WORDMARK="$ROOT/website/assets/wordmark.png"
+WEBSITE_HERO="$ROOT/website/assets/wordmark-hero.png"
 
-python3 - "$MASTER" "$HERE" "$ROOT" "$RELEASE_WORDMARK" "$PLYMOUTH_LOGO" "$WEBSITE_WORDMARK" <<'EOF'
+python3 - "$MASTER" "$HERE" "$ROOT" "$RELEASE_WORDMARK" "$PLYMOUTH_LOGO" "$WEBSITE_WORDMARK" "$WEBSITE_HERO" <<'EOF'
 import hashlib
 import os
 import shutil
@@ -61,7 +62,7 @@ import sys
 
 from PIL import Image
 
-master_path, here, root, release_wordmark, plymouth_logo, website_wordmark = sys.argv[1:7]
+master_path, here, root, release_wordmark, plymouth_logo, website_wordmark, website_hero = sys.argv[1:8]
 
 with open(master_path, "rb") as handle:
     master_bytes = handle.read()
@@ -128,6 +129,9 @@ save(os.path.join(here, "plymouth-logo.png"), plymouth)
 install(os.path.join(here, "wordmark.png"), release_wordmark)
 install(os.path.join(here, "plymouth-logo.png"), plymouth_logo)
 install(os.path.join(here, "plymouth-logo.png"), website_wordmark)
+# The website's front door draws the wordmark large; it takes the
+# full-resolution derivative.
+install(os.path.join(here, "wordmark.png"), website_hero)
 
 # The manifest the branding consistency check verifies: every official
 # branding file, by SHA-256, as paths from the repository root.
@@ -138,6 +142,7 @@ files = [
     os.path.relpath(release_wordmark, root),
     os.path.relpath(plymouth_logo, root),
     os.path.relpath(website_wordmark, root),
+    os.path.relpath(website_hero, root),
 ]
 lines = []
 for name in files:

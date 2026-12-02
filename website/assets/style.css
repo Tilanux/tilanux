@@ -168,6 +168,14 @@ pre code { background: none; border: 0; padding: 0; }
   animation: settle 1.7s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* The hero's wordmark is the official image, drawn large: no text
+   gradient, the mark's own metallic rendering instead. */
+.hero .word img {
+  display: block;
+  width: min(420px, 76vw);
+  height: auto;
+}
+
 @keyframes settle {
   from { opacity: 0; letter-spacing: 0.85em; filter: blur(10px); }
 }
