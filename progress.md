@@ -101,7 +101,30 @@ the tree before this session's fixes and passes on the corrected tree.
   homepage and the project website (for the release and keyring
   packages) are preserved as they were.
 
-## The package recovery mechanism, corrected [I, this session]
+## The plan job's git trust, corrected [V, proven in CI]
+
+One more CI-only defect, found and fixed after the publication: the
+plan container runs as root against the runner-owned checkout, and git
+refused it as dubious ownership — silently, because the content
+fingerprints read git's answer through command substitution. Every
+tree-kind project then answered an empty version in the plan's
+manifest, so no plan ever matched the published one and every push
+planned a full rebuild — the publication run built 24 packages whose
+inputs had not changed, and the no-change push after it began doing
+the same before it was cancelled. The build job was never affected
+(its container has always configured safe.directory), which is why the
+published archive's manifest is correct.
+
+Corrected: the plan job configures safe.directory as the build job
+always did, and the plan's entry point (fingerprint.sh — not a
+toolchain input, so no package is invalidated) fails loudly on any
+empty version instead of planning a phantom rebuild. **Proven in CI**:
+the next no-change push answered "Reusable from the archive: [all 28];
+to build: 0" and skipped every job after the plan — the full-reuse
+path (Case D) working in CI for the first time, alongside the
+interrupted-build recovery the publication run itself exercised.
+
+## The package recovery mechanism, corrected [I → V, proven in the publication run]
 
 The interrupted session's recovery log — "error extracting
 manifest.tsv: openat manifest.tsv: file exists; Run X's packages are
