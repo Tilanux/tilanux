@@ -1,20 +1,13 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: titanium-wallpapers
-Source: https://github.com/TitaniumOS/wallpapers
-
+Source: https://github.com/Tilanux/tilanux (assets/wallpapers)
 Files: *
-Copyright: The photographers of the Unsplash photos; avatars/README.md credits
- the account pictures
+Copyright: The Unsplash photographers
+           2026 Asaad Khan <developer.asaad@gmail.com>
 License: Unsplash
- Unsplash photos are made to be used freely.
- .
- All photos can be downloaded and used for free, for commercial and
- non-commercial purposes, with no permission needed (though attribution is
- appreciated).
- .
- What is not permitted:
- .
-  - Photos cannot be sold without significant modification.
-  - Compiling photos from Unsplash to replicate a similar or competing service.
- .
- The full license is at https://unsplash.com/license.
+ The photographs are made available by Unsplash under the Unsplash
+ License (https://unsplash.com/license): they may be downloaded and used
+ for free, for commercial and non-commercial purposes, without
+ permission; they may not be sold without significant modification, and
+ photos from Unsplash may not be compiled to replicate a similar or
+ competing service. Attribution is appreciated.

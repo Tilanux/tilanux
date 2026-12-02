@@ -4,6 +4,8 @@ Source: https://github.com/TitaniumOS/titanium-compositor
 
 Files: *
 Copyright: 2012-2023 The Chromium Authors
+           2026 Reion Wong <reionwong@gmail.com> and Cutefish contributors
+           2026 Asaad Khan <developer.asaad@gmail.com>
            2014-2021 The ChromiumOS Authors
            2026 Reion Wong <reionwong@gmail.com>
 License: BSD-3-Clause
@@ -28,7 +30,7 @@ Copyright: 2015 The Qt Company Ltd.
 License: BSD-3-Clause
 
 Files: protocols/input-method-unstable-v2.xml
-       protocols/virtual-keyboard-unstable-v1.xml
+Files:        protocols/virtual-keyboard-unstable-v1.xml
 Copyright: 2008-2011 Kristian Høgsberg
 License: Expat
 Comment: Further holders are listed in each file.

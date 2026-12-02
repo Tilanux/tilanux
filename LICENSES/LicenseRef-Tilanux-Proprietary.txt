@@ -1,0 +1,47 @@
+Tilanux Proprietary License
+SPDX-License-Identifier: LicenseRef-Tilanux-Proprietary
+
+Copyright (c) 2026 Asaad Khan <developer.asaad@gmail.com>.
+All rights reserved.
+
+This license governs the independently authored original work of the
+Tilanux distribution (the "Software"): the files whose notices name it.
+It is not an open-source license; it makes the Software's source
+available for the distribution it belongs to.
+
+Permission is granted, free of charge, to any person obtaining a copy of
+this software and its documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the
+rights to use, copy, modify, merge, publish, and distribute copies of
+the Software, and to permit persons to whom the Software is furnished to
+do so, subject to the following conditions:
+
+1. The above copyright notice and this permission notice shall be
+   included in all copies or substantial portions of the Software, and
+   in the documentation of any modification.
+
+2. The Software, and modifications of it, may be distributed only as
+   part of the Tilanux distribution and through its official
+   distribution channels, or for the purpose of obtaining, building,
+   studying, testing and running the Tilanux distribution.
+   Redistribution of the Software as a standalone work, or as part of
+   another product or distribution, requires the copyright holder's
+   prior written permission.
+
+3. This license does not grant any trademark rights, and nothing in it
+   grants rights to remove or alter the attribution notices of the
+   Software.
+
+4. The copyright holder reserves all rights not expressly granted
+   herein.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+For inquiries regarding licensing beyond the permissions above, contact
+the copyright holder at developer.asaad@gmail.com.

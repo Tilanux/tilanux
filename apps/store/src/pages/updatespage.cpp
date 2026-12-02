@@ -1,5 +1,5 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
+// SPDX-FileCopyrightText: 2026 Asaad Khan <developer.asaad@gmail.com>
+// SPDX-License-Identifier: LicenseRef-Tilanux-Proprietary
 
 #include "pages/updatespage.h"
 
