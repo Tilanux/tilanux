@@ -1,0 +1,129 @@
+name: Components
+
+# Builds and tests the components whose monorepo directories a push
+# changed, from the one checkout: the component manifest
+# (distribution/packaging/versions) names the directory of every
+# component, and tools/build.sh builds the dependency closure of the
+# selection in the manifest's order, installing each before what needs
+# it, then builds the changed components with their tests and runs them
+# on a headless session. Nothing is compiled for components a push did
+# not touch.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      components:
+        description: "Components to build (as in the versions manifest), space-separated"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: components-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  resolve:
+    name: Resolve the changed components
+    runs-on: ubuntu-24.04
+    outputs:
+      components: ${{ steps.select.outputs.components }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Select
+        id: select
+        env:
+          BEFORE: ${{ github.event.before }}
+          EVENT: ${{ github.event_name }}
+          INPUT: ${{ inputs.components }}
+        run: |
+          mapfile -t dirs < <(git ls-tree -d --name-only HEAD desktop apps services installer assets)
+          if [[ "$EVENT" == workflow_dispatch ]]; then
+            # An explicit selection, named as the manifest names them.
+            selection="$INPUT"
+          else
+            range="${BEFORE:-}..HEAD"
+            if ! git rev-parse --verify --quiet "$BEFORE" >/dev/null 2>&1; then
+              range="HEAD~1..HEAD"
+            fi
+            changed="$(git diff --name-only "$range" || true)"
+            selection=""
+            for name in $(awk '!/^#/ && NF >= 3 && $3 != "-" { print $1 }' distribution/packaging/versions); do
+              dir="$(awk -v p="$name" '$1 == p { print $3; exit }' distribution/packaging/versions)"
+              if grep -qE "^$dir/" <<<"$changed"; then
+                selection="$selection $name"
+              fi
+            done
+          fi
+          # Components that share a dependency set build together, once.
+          selection="$(printf '%s\n' $selection | awk '!seen[$0]++' | tr '\n' ' ' | sed 's/^ *//;s/ *$//')"
+          echo "Selection: ${selection:-none}"
+          echo "components=$selection" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build and test
+    needs: resolve
+    if: needs.resolve.outputs.components != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    container:
+      image: debian:trixie
+      # Each test runs in user namespaces of its own, which the runner keeps
+      # from unprivileged containers.
+      options: --privileged
+
+    steps:
+      - name: Check out the monorepo
+        uses: actions/checkout@v4
+
+      - name: Install the build environment
+        run: tools/install-packages.sh
+
+      # Skia takes most of the build; its sources and objects are kept until
+      # the pinned revision or its build arguments change.
+      - name: Restore Skia
+        if: hashFiles('desktop/toolkit/scripts/fetch-skia.sh') != ''
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            desktop/toolkit/third_party/skia
+            build/titanium-toolkit/skia
+          key: skia-${{ hashFiles('desktop/toolkit/scripts/fetch-skia.sh', 'desktop/toolkit/cmake/Skia.cmake') }}
+
+      - name: Restore the compiler cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .ccache
+          key: ccache-${{ github.run_id }}
+          restore-keys: ccache-
+
+      - name: Build and test
+        env:
+          COMPONENTS: ${{ needs.resolve.outputs.components }}
+        run: |
+          export CCACHE_DIR="$PWD/.ccache" CCACHE_MAXSIZE=2G
+          tools/build.sh $COMPONENTS
+
+      - name: Save the compiler cache
+        uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: .ccache
+          key: ccache-${{ github.run_id }}
+
+      - name: Save Skia
+        if: always() && hashFiles('desktop/toolkit/scripts/fetch-skia.sh') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            desktop/toolkit/third_party/skia
+            build/titanium-toolkit/skia
+          key: skia-${{ hashFiles('desktop/toolkit/scripts/fetch-skia.sh', 'desktop/toolkit/cmake/Skia.cmake') }}

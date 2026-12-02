@@ -1,42 +1,66 @@
 #!/usr/bin/env bash
-# Builds and installs the dependencies, then builds the project and runs its
-# tests, leaving out those labelled timing.
+# Builds and installs the dependencies, then builds the components and runs
+# their tests, leaving out those labelled timing. The build runs against one
+# monorepo checkout: every component resolves to its directory through
+# distribution/packaging/versions, the one component manifest.
 #
-# Usage: build.sh [--test-project <path>]... <project> [dependency...]
+# Usage: build.sh <component> [component...]
 #
-# Every repository is checked out under src/ of the current directory and
-# built under build/; dependencies are built in the order given. A test
-# project is a directory of the project with a CMake project of its own,
-# built and run after the project. Tests run as an unprivileged user on a
-# private session bus.
+# A component is named as in the versions manifest (store, titanium-toolkit,
+# ...). The dependency closure of the selection is built and installed
+# first, in the manifest's dependency order, then the selection itself with
+# its tests, which run as an unprivileged user on a private session bus.
+# With --test-only-deps the dependencies are built but the named components
+# compile without tests (the package pipeline's own path).
 set -Eeuo pipefail
 
 usage() {
-  echo "Usage: $0 [--test-project <path>]... <project> [dependency...]" >&2
+  echo "Usage: $0 [--no-tests] <component> [component...]" >&2
   exit 2
 }
 
-TEST_PROJECTS=()
-while (( $# > 0 )) && [[ "$1" == --* ]]; do
-  case "$1" in
-    --test-project)
-      (( $# >= 2 )) || usage
-      TEST_PROJECTS+=("$2")
-      shift 2
-      ;;
-    *)
-      usage
-      ;;
-  esac
-done
+TESTS=true
+if [[ "${1:-}" == --no-tests ]]; then
+  TESTS=false
+  shift
+fi
 (( $# >= 1 )) || usage
 
-PROJECT=$1
-shift
-DEPENDENCIES=("$@")
-ROOT=$PWD
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PACKAGING="$ROOT/distribution/packaging"
 JOBS=$(nproc)
 TEST_USER=titanium-ci
+
+# shellcheck source=../distribution/packaging/debian/libversion.sh
+source "$PACKAGING/debian/libversion.sh"
+LV_PACKAGING="$PACKAGING"
+LV_MONOREPO="$ROOT"
+
+declare -A DIRS=()
+while read -r project version directory; do
+  [[ -z "$project" || "$project" == \#* ]] && continue
+  [[ "$directory" == "-" ]] && continue
+  DIRS[$project]="$directory"
+done < "$PACKAGING/versions"
+
+for name in "$@"; do
+  [[ -n "${DIRS[$name]:-}" ]] || { echo "Error: $name has no source directory in versions" >&2; exit 1; }
+done
+
+# The dependency closure of the selection, dependencies first, in the
+# manifest's own order.
+lv_order
+SELECTION=("$@")
+CLOSURE=()
+declare -A _seen=()
+_lv_visit() {
+  local project="$1" dependency
+  [[ -n "${_seen[$project]:-}" ]] && return
+  _seen[$project]=1
+  while read -r dependency; do _lv_visit "$dependency"; done < <(lv_dependencies "$project")
+  CLOSURE+=("$project")
+}
+for project in "${SELECTION[@]}"; do _lv_visit "$project"; done
 
 # Each test runs in user namespaces of its own with a fresh /run/user, the
 # build listing tests too. The runner's AppArmor otherwise leaves an
@@ -52,15 +76,16 @@ if command -v ccache >/dev/null; then
   launcher_options=(-DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache)
 fi
 
-build_project() {
-  local project=$1
-  local testing=$2
-  local src=$ROOT/src/$project
-  local build=$ROOT/build/$project
+build_component() {
+  local project="$1" testing="$2"
+  local dir="${DIRS[$project]}"
+  local src="$ROOT/$dir"
+  local build="$ROOT/build/$project"
 
-  echo "::group::$project"
+  echo "::group::$project ($dir)"
 
-  # Skia (titanium-toolkit) and PDFium (titanium-framework), at their pinned revisions.
+  # Skia (titanium-toolkit) and PDFium (titanium-framework), at their pinned
+  # revisions, fetched into the component's own tree.
   for fetch in "$src"/scripts/fetch-skia.sh "$src"/scripts/fetch-pdfium.sh; do
     if [[ -x "$fetch" ]]; then
       "$fetch"
@@ -78,23 +103,20 @@ build_project() {
   echo "::endgroup::"
 }
 
-for dependency in "${DEPENDENCIES[@]}"; do
-  build_project "$dependency" OFF
+test_dirs=()
+for project in "${CLOSURE[@]}"; do
+  if [[ " ${SELECTION[*]} " == *" $project "* ]]; then
+    build_component "$project" "$TESTS"
+    [[ "$TESTS" == true ]] && test_dirs+=("$ROOT/build/$project")
+  else
+    build_component "$project" OFF
+  fi
 done
 
-build_project "$PROJECT" ON
-
-test_dirs=("$ROOT/build/$PROJECT")
-for test_project in "${TEST_PROJECTS[@]}"; do
-  echo "::group::$PROJECT/$test_project"
-  build=$ROOT/build/$PROJECT-tests/$test_project
-  cmake -S "$ROOT/src/$PROJECT/$test_project" -B "$build" -G Ninja \
-    -DCMAKE_BUILD_TYPE=Release \
-    "${launcher_options[@]}"
-  cmake --build "$build" --parallel "$JOBS"
-  test_dirs+=("$build")
-  echo "::endgroup::"
-done
+if [[ "$TESTS" != true ]]; then
+  echo "Built without tests, as asked."
+  exit 0
+fi
 
 if ! id "$TEST_USER" >/dev/null 2>&1; then
   useradd --create-home "$TEST_USER"
@@ -119,7 +141,7 @@ echo "Asia/Singapore" > /etc/timezone
 fontconfig_dir=/home/$TEST_USER/.config/fontconfig/conf.d
 install -d -o "$TEST_USER" -g "$TEST_USER" "/home/$TEST_USER/.config" \
   "/home/$TEST_USER/.config/fontconfig" "$fontconfig_dir"
-install -m 644 -o "$TEST_USER" -g "$TEST_USER" "$(dirname "$0")/99-titanium.conf" "$fontconfig_dir"
+install -m 644 -o "$TEST_USER" -g "$TEST_USER" "$(dirname "${BASH_SOURCE[0]}")/99-titanium.conf" "$fontconfig_dir"
 
 status=0
 for dir in "${test_dirs[@]}"; do
