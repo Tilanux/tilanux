@@ -248,7 +248,13 @@ jobs:
           grep -A2 "^Package: tilanux-release$" isoverify/root/var/lib/dpkg/status \
             | grep -q "^Status: install ok installed$" \
             || { echo "tilanux-release is not installed in the live system." >&2; exit 1; }
-          release_version="$(grep -A3 '^Package: tilanux-release$' isoverify/root/var/lib/dpkg/status | sed -n 's/^Version: //p' | head -n1)"
+          # The version field sits several lines into the stanza; read it
+          # from within the stanza itself, not from a fixed line offset.
+          release_version="$(awk '
+            /^Package: tilanux-release$/ { in_stanza = 1 }
+            in_stanza && /^Version: / { sub(/^Version: /, ""); print; exit }
+            in_stanza && /^$/ { in_stanza = 0 }
+          ' isoverify/root/var/lib/dpkg/status)"
           [[ "$release_version" == "$VERSION"* ]] \
             || { echo "tilanux-release $release_version is not $VERSION." >&2; exit 1; }
           echo "  ok   tilanux-release $release_version."
