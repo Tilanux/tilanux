@@ -571,23 +571,30 @@ jobs:
               # The clean install of the desktop.
               apt-get install -y --no-install-recommends tilanux-desktop
               dpkg -l | grep tilanux | head -40
-              grep -q "^ID=tilanux$" /usr/lib/os-release
-              grep -q "^ID_LIKE=debian$" /usr/lib/os-release
-              grep -q '^VERSION_CODENAME="trixie"$' /usr/lib/os-release
-              echo "The installed system identifies as Tilanux on Debian trixie."
+
+              # The system identifies as Tilanux on Debian trixie. The
+              # os-release file is shell-sourceable, so its values are
+              # read semantically: quoted or unquoted, both valid, both
+              # answer the same.
+              os_value() { ( . /usr/lib/os-release && eval "printf %s \"\$$1\"" ); }
+              [[ "$(os_value ID)" == tilanux ]]
+              [[ "$(os_value ID_LIKE)" == debian ]]
+              [[ "$(os_value VERSION_ID)" == 0.1.0 ]]
+              [[ "$(os_value VERSION_CODENAME)" == trixie ]]
+              echo "The installed system identifies as Tilanux 0.1.0 on Debian trixie."
 
               # The diversion removal sequence: with the release package
               # removed, Debian owns os-release again, whole and valid.
               apt-get remove -y tilanux-release
               [[ -f /usr/lib/os-release ]]
-              grep -q "^ID=debian$" /usr/lib/os-release
-              grep -q "trixie" /usr/lib/os-release
+              [[ "$(os_value ID)" == debian ]]
+              [[ "$(os_value VERSION_CODENAME)" == trixie ]]
               ! dpkg-divert --list | grep -q os-release
               echo "With the release package removed, the base os-release is Debian'"'"'s again, divert-free."
 
               # The reinstatement sequence.
               apt-get install -y --no-install-recommends tilanux-release
-              grep -q "^ID=tilanux$" /usr/lib/os-release
+              [[ "$(os_value ID)" == tilanux ]]
               dpkg-divert --list | grep -q "by tilanux-release"
               echo "Reinstated, the system identifies as Tilanux again."
             '
