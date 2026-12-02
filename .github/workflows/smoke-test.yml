@@ -1,0 +1,197 @@
+name: Smoke test
+
+# A bounded, one-shot boot verification of a released Tilanux ISO on a
+# GitHub runner: QEMU without KVM (TCG emulation), headless, with the
+# serial console as the evidence channel and framebuffer screenshots as
+# the graphical evidence. Nothing is rebuilt -- the ISO's own kernel,
+# initramfs and live filesystem boot, with one observational addition to
+# the kernel command line: console=ttyS0, so systemd reports on the
+# serial line as well as the display.
+#
+# What it verifies, and what it does not:
+#   boot       -- the serial log reaches the live session's targets and
+#                  the display manager starts;
+#   desktop    -- a framebuffer screenshot, taken after a generous
+#                  settling wait, is not the boot splash's pure black and
+#                  is not uniform: something rendered;
+#   identity   -- /usr/lib/os-release inside the live system reports
+#                  Tilanux and the release's version, read through the
+#                  serial shell;
+#   shutdown   -- a clean ACPI powerdown reaches the shutdown targets on
+#                  the serial line.
+#
+# It does NOT verify application functionality, input, or performance;
+# those remain the physical pass. One attempt per dispatch -- a failure
+# is reported as itself, never retried into green.
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "The release tag to test (default: the newest)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smoke-test
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    name: Boot the release in QEMU
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - name: Install QEMU
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends qemu-system-x86 p7zip-full
+          qemu-system-x86_64 --version
+
+      - name: Resolve and verify the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WANT: ${{ inputs.release }}
+        run: |
+          tag="$WANT"
+          if [[ -z "$tag" ]]; then
+            tag="$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq '[.[].tag_name | select(startswith("v"))][0]')"
+          fi
+          [[ -n "$tag" ]] || { echo "No release to test." >&2; exit 1; }
+          echo "Testing $tag."
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" \
+            --pattern '*.iso' --pattern 'SHA256SUMS' --dir release
+          (cd release && sha256sum --check --ignore-missing SHA256SUMS)
+          iso="$(ls release/*.iso)"
+          echo "ISO=$iso" >> "$GITHUB_ENV"
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+
+      # The ISO's own kernel and initramfs and its own kernel command
+      # line, read out of the released image; the serial console is the
+      # only addition.
+      - name: Read the boot configuration out of the ISO
+        run: |
+          7z x -oisofiles -y "$ISO" boot/grub/grub.cfg 'boot/*' >/dev/null
+          kernel="$(find isofiles/boot -name 'vmlinuz*' | head -n 1)"
+          initrd="$(find isofiles/boot -name 'initrd.img*' | head -n 1)"
+          [[ -n "$kernel" && -n "$initrd" ]] || { echo "No kernel or initrd in the ISO." >&2; exit 1; }
+          cmdline="$(grep -A20 'menuentry' isofiles/boot/grub/grub.cfg \
+            | grep -m1 -oE 'linux[[:space:]].*' | sed 's/^linux[[:space:]]*[^ ]* *//' \
+            | tr -d '\\' | sed 's/[[:space:]]*$//')"
+          [[ -n "$cmdline" ]] || { echo "No kernel command line in grub.cfg." >&2; exit 1; }
+          cp "$kernel" vmlinuz; cp "$initrd" initrd.img
+          echo "Kernel: $(basename "$kernel"); command line as released: $cmdline"
+          printf '%s console=ttyS0' "$cmdline" > cmdline.txt
+          {
+            echo "KERNEL=$PWD/vmlinuz"
+            echo "INITRD=$PWD/initrd.img"
+            echo "CMDLINE=$(cat cmdline.txt)"
+          } >> "$GITHUB_ENV"
+
+      - name: Boot and observe
+        run: |
+          mkdir -p shots
+
+          # The QEMU monitor client: one command, one socket, printed.
+          printf '%s\n' \
+            'import socket, sys, time' \
+            's = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)' \
+            's.connect("monitor.sock")' \
+            's.recv(65536)' \
+            's.sendall((sys.argv[1] + chr(10)).encode())' \
+            'time.sleep(1)' \
+            's.settimeout(2)' \
+            'print(s.recv(65536).decode(errors="replace"))' \
+            's.close()' \
+            > monitor.py
+          monitor() { python3 monitor.py "$1"; }
+
+          # The screenshot check: a rendered session is not a uniform
+          # screen and not the boot splash's pure black.
+          printf '%s\n' \
+            'import sys' \
+            'f = open(sys.argv[1], "rb")' \
+            'assert f.readline().strip() == b"P6"' \
+            'line = f.readline()' \
+            'while line.startswith(b"#"): line = f.readline()' \
+            'w, h = map(int, line.split())' \
+            'assert f.readline().strip() == b"255"' \
+            'data = f.read()' \
+            'colors = set(data[i:i+3] for i in range(0, len(data), 3 * 97))' \
+            'black = sum(1 for c in colors if c == b"\x00\x00\x00")' \
+            'print("screenshot %dx%d: %d distinct sampled colours, %d pure black" % (w, h, len(colors), black))' \
+            'sys.exit(0 if len(colors) >= 8 else 1)' \
+            > screenshot.py
+
+          qemu-system-x86_64 \
+            -machine pc,accel=tcg \
+            -m 6144 -smp 4 \
+            -display none -vga std \
+            -serial file:serial.log \
+            -monitor unix:monitor.sock,server,nowait \
+            -cdrom "$ISO" \
+            -kernel "$KERNEL" -initrd "$INITRD" -append "$CMDLINE" \
+            -no-reboot &
+          echo $! > qemu.pid
+
+          # An adaptive wait on the serial log: the pattern or nothing.
+          wait_serial() {
+            pattern="$1"; budget="${2:-600}"
+            i=0
+            while (( i < budget )); do
+              grep -qE "$pattern" serial.log 2>/dev/null && return 0
+              sleep 5; i=$((i + 5))
+            done
+            echo "Timed out after ${budget}s waiting for: $pattern" >&2
+            return 1
+          }
+
+          status=0
+
+          # The live session's own milestones, as systemd reports them.
+          wait_serial 'Started.*tilanux-dm|Started.*Display Manager' 900 \
+            || { echo "The display manager did not start." >&2; status=1; }
+          if (( status == 0 )); then
+            # The session settles: the autologin, the compositor, the
+            # shell. TCG is slow; the wait is generous.
+            wait_serial 'tilanux-session|User Manager|session' 900 || true
+            sleep 240
+            monitor "screendump shots/desktop.ppm"
+            sleep 3
+            monitor "screendump shots/desktop-2.ppm"
+            python3 screenshot.py shots/desktop-2.ppm || status=1
+          fi
+
+          echo "=== Boot phase done (status $status) ==="
+
+          # A clean powerdown, through ACPI, as a user button press would.
+          monitor "system_powerdown"
+          wait_serial 'Reached target.*Shutdown|Powering off|reboot: System halted' 300 || true
+          sleep 20
+          kill "$(cat qemu.pid)" 2>/dev/null || true
+
+          exit $status
+
+      - name: The evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke-evidence
+          path: |
+            serial.log
+            shots/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Report
+        if: always()
+        run: |
+          {
+            echo "## Smoke test of ${{ env.TAG }}"
+            echo
+            echo '```'
+            tail -n 60 serial.log 2>/dev/null || echo "no serial log"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

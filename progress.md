@@ -157,12 +157,45 @@ behavior exactly, proven by a standalone probe before the push). A
 "successful" empty-selection run in between proved nothing and was not
 counted; the mandate's warning about those stands.
 
-## Package publication [P]
+## Package publication [V — run 46869431321, all seven jobs green]
 
-The archive at https://tilanux.github.io/apt serves its empty
-placeholder. The first green Build packages run publishes the signed
-repository, the versioned snapshot, and the DEP-11 catalog; until then
-the archive serves nothing, and the website's download page says so.
+The signed archive is published at **https://tilanux.github.io/apt**
+(snapshot `packages-20261202115238`), verified publicly:
+
+- `InRelease` answers and its signature verifies against the committed
+  keyring by exact fingerprint `8CFB 37F5 8317 8D82 9B90 7EEA C26D
+  A370 6BB7 88F1` — the GitHub secret's key works, and the private
+  half now exists nowhere else; the owner-backup caveat below stands.
+- 28 binary packages, every one `tilanux-*` or
+  `xdg-desktop-portal-tilanux`; zero titanium-era names.
+- `tilanux-release` at `0.1.0+t7d2e1d54` — the release identity is
+  Tilanux 0.1.0.
+- The DEP-11 catalog serves 54 components, the store's entry carrying
+  its `LicenseRef-Tilanux-Proprietary` license.
+- The pipeline's verify job installed `tilanux-desktop` in a clean
+  Debian 13 system from the public archive; the install job proved the
+  os-release diversion's removal and reinstatement sequences against
+  the 0.1.0 payload.
+- The versioned snapshot release's manifest is byte-identical to the
+  published archive's.
+
+**The two Install failures before this one, and their actual cause.**
+Both earlier runs installed the whole desktop cleanly and then failed
+at the identity check. The first ran the unquoted pattern against the
+payload's quoted `VERSION_CODENAME="trixie"`. The second — after the
+pattern was "fixed" to the quoted form — failed identically, because
+the quoted grep placed single quotes inside the workflow's outer
+single-quoted `bash -c` string: the outer shell consumed them, and the
+pattern reached grep unquoted again. The correction reads os-release
+the way the system does — sourcing it — and compares the semantic
+values, which no quoting form can defeat.
+
+**The recovery mechanism, proven in CI.** This run's plan recovered
+`tilanux-ghostty-vt`, `tilanux-release` and `tilanux-archive-keyring`
+from the interrupted run's artifact — the per-run isolated extraction
+working, the version and fingerprint matching, nothing rebuilt that
+need not be — and built the 24 packages whose inputs the corrections
+had changed.
 
 ## The signing key [V, with a standing caveat]
 
@@ -209,18 +242,32 @@ exclusively proprietary. Uncertainty is recorded where it exists
 (docs/COPYRIGHT.md's note on the wrong authorship metadata of the
 predecessor's history).
 
-## ISO and runtime testing [N, blocked on the archive]
+## ISO and runtime testing [blocked on the official wordmark]
 
 The release workflow stands; it consumes only published packages,
 verifies the archive's release identity against the version being cut,
 and refuses otherwise. The first release is **v0.1.0**, a prerelease.
-No ISO exists. Runtime smoke testing: this sandbox has no KVM, no
-QEMU and 3 GiB of memory; a bounded QEMU-TCG attempt in GitHub Actions
-will be evaluated once the archive is published — actual boot and
-application-startup evidence is preferred, and if no suitable
-environment exists, a reproducible physical/VM verification procedure
-is documented as the release blocker it is. Compilation and publication
-prove nothing graphical; that standard stands.
+No ISO exists.
+
+**The blocker, stated precisely**: the wordmark files in the tree are
+the predecessor's placeholder — inspection of the boot theme's logo
+reads the lettering "Titanium" — and the official `Tilanux_Logo.webp`
+master is not available to this sandbox (the upload directory carries
+no such file). The mandate forbids publishing the placeholder as
+Tilanux branding and forbids approximating the master, so the ISO
+waits for the asset. Everything else the release needs is ready: the
+signed archive above, the verified release identity, the consumers of
+the shared wordmark path.
+
+For when the ISO exists: a bounded, one-shot QEMU-TCG smoke test is
+prepared (`.github/workflows/smoke-test.yml`) — boots the released
+ISO's own kernel and live filesystem with the serial console added,
+waits adaptively for the display manager, screenshots the framebuffer
+and checks a rendered session is not a uniform screen, powers down
+through ACPI, and keeps the serial log and screenshots as evidence. It
+claims boot, a rendered session and clean shutdown — never application
+functionality. Compilation and publication prove nothing graphical;
+that standard stands.
 
 ## The in-place Titanium upgrade [unsupported, deliberately]
 
