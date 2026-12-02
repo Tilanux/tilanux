@@ -14,7 +14,7 @@
 
 #include "ui/geometry.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 class View;
 
@@ -60,4 +60,4 @@ struct FrameDamage
     std::vector<Watch> watches;
 };
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

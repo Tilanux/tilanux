@@ -10,9 +10,9 @@
 #include "base/event_loop.h"
 #include "base/i18n.h"
 #include "core/main_loop.h"
-#include "titanium/audio/audio_model.h"
-#include "titanium/audio/audio_object.h"
-#include "titanium/audio/backend.h"
+#include "tilanux/audio/audio_model.h"
+#include "tilanux/audio/audio_object.h"
+#include "tilanux/audio/backend.h"
 #include "shell/screenshot/capture_overlay.h"
 #include "shell/screenshot/capture_settings.h"
 #include "shell/screenshot/screen_capture.h"
@@ -29,12 +29,12 @@
 #include "ui/theme.h"
 #include "ui/window.h"
 
-using titanium::i18n::tr;
-using titanium::i18n::trc;
-using titanium::i18n::trn;
-using titanium::i18n::trNoop;
+using tilanux::i18n::tr;
+using tilanux::i18n::trc;
+using tilanux::i18n::trn;
+using tilanux::i18n::trNoop;
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 static constexpr double kRadius = 18;
 static constexpr double kButtonWidth = 40;
@@ -762,4 +762,4 @@ void CaptureTooltip::apply()
     popup->setBackgroundBlur(region, int(std::lround(radius)), glass, bubble.path());
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

@@ -24,7 +24,7 @@
 #include "base/strings.h"
 #include "core/preferences.h"
 
-namespace titanium::display {
+namespace tilanux::display {
 namespace {
 
 using base::json::Value;
@@ -377,4 +377,4 @@ std::optional<DisplayConfiguration> DisplayPreferences::restore(const HardwareSn
     return result;
 }
 
-} // namespace titanium::display
+} // namespace tilanux::display

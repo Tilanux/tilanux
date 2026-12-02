@@ -5,7 +5,7 @@
 
 #include "base/dbus.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 namespace {
 
@@ -22,9 +22,9 @@ struct Convention
         base::dbus::Connection* bus = base::dbus::Connection::session();
         if (!bus)
             return;
-        proxy = base::dbus::Proxy(bus, "org.titanium.Keyboard1", "/org/titanium/Keyboard1", "org.titanium.Keyboard1");
+        proxy = base::dbus::Proxy(bus, "org.tilanux.Keyboard1", "/org/tilanux/Keyboard1", "org.tilanux.Keyboard1");
         changed = proxy.onSignal("shortcutConventionChanged", [this](const base::dbus::Message&) { refresh(); });
-        watch = bus->watchName("org.titanium.Keyboard1", [this](const std::string& owner) {
+        watch = bus->watchName("org.tilanux.Keyboard1", [this](const std::string& owner) {
             if (!owner.empty())
                 refresh();
         });
@@ -47,4 +47,4 @@ bool commandKeys()
     return convention.command;
 }
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

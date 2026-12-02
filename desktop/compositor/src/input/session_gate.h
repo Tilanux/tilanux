@@ -7,18 +7,18 @@
 // chromium/src/ash/wm/window_util.cc (GetBlockingContainersForRoot).
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_INPUT_SESSION_GATE_H_
-#define TITANIUM_INPUT_SESSION_GATE_H_
+#ifndef TILANUX_INPUT_SESSION_GATE_H_
+#define TILANUX_INPUT_SESSION_GATE_H_
 
-namespace titanium::compositor {
+namespace tilanux::compositor {
 class Surface;
 }
 
-namespace titanium::scene {
+namespace tilanux::scene {
 class Node;
 }
 
-namespace titanium::input {
+namespace tilanux::input {
 
 class EventSink;
 
@@ -40,6 +40,6 @@ public:
     virtual bool allowsActivation() const = 0;
 };
 
-} // namespace titanium::input
+} // namespace tilanux::input
 
-#endif // TITANIUM_INPUT_SESSION_GATE_H_
+#endif // TILANUX_INPUT_SESSION_GATE_H_

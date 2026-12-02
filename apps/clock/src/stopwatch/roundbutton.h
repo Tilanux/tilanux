@@ -10,7 +10,7 @@
 #include <memory>
 #include <string>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Label;
 }
 
@@ -19,7 +19,7 @@ namespace clockapp {
 // The round button of the stopwatch and the timers: a tinted disc with a
 // hairline ring a little inside its edge, lit from above, its title in the
 // tint. Changing the role or title cross-fades rather than jumps.
-class RoundButton : public titanium::ui::View
+class RoundButton : public tilanux::ui::View
 {
 public:
     enum class Role {
@@ -30,7 +30,7 @@ public:
         Pause,
     };
 
-    explicit RoundButton(titanium::ui::Window* window, double diameter = 76);
+    explicit RoundButton(tilanux::ui::Window* window, double diameter = 76);
     ~RoundButton() override;
 
     void setTitle(const std::string& title);
@@ -48,7 +48,7 @@ public:
     double minimumTitleSize() const;
     double titleSize() const { return m_titleSize; }
 
-    titanium::ui::SizeF sizeHint() const override { return {m_diameter, m_diameter}; }
+    tilanux::ui::SizeF sizeHint() const override { return {m_diameter, m_diameter}; }
     bool acceptsPointer() const override { return true; }
     bool acceptsFocus() const override { return true; }
 
@@ -56,14 +56,14 @@ public:
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
     void enabledChanged() override;
     void pointerEnter() override;
     void pointerLeave() override;
-    void pointerPress(const titanium::ui::PointerEvent& event) override;
-    void pointerRelease(const titanium::ui::PointerEvent& event) override;
-    bool keyPress(const titanium::ui::KeyEvent& event) override;
-    void focusIn(titanium::ui::FocusReason) override { requestPaint(); }
+    void pointerPress(const tilanux::ui::PointerEvent& event) override;
+    void pointerRelease(const tilanux::ui::PointerEvent& event) override;
+    bool keyPress(const tilanux::ui::KeyEvent& event) override;
+    void focusIn(tilanux::ui::FocusReason) override { requestPaint(); }
     void focusOut() override { requestPaint(); }
 
 private:
@@ -75,7 +75,7 @@ private:
     std::string m_title;
     Role m_role = Role::Neutral;
     Role m_previousRole = Role::Neutral;
-    titanium::ui::Label* m_label = nullptr;
+    tilanux::ui::Label* m_label = nullptr;
     bool m_hovered = false;
     bool m_pressed = false;
     bool m_playGlyph = false;

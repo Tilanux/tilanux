@@ -29,7 +29,7 @@
 #include "wm/window_state.h"
 #include "wm/wm_event.h"
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 bool ShellSurface::setPopup(ShellSurface *parent, const base::Rect &bounds)
 {
@@ -188,4 +188,4 @@ void ShellSurface::removeChildShell(ShellSurface *child)
                         m_childShells.end());
 }
 
-} // namespace titanium::wm
+} // namespace tilanux::wm

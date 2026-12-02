@@ -5,20 +5,20 @@
 // Upstream: chromium/src/components/exo/wayland/wl_shm.h
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_WAYLAND_PROTOCOLS_WL_SHM_H_
-#define TITANIUM_WAYLAND_PROTOCOLS_WL_SHM_H_
+#ifndef TILANUX_WAYLAND_PROTOCOLS_WL_SHM_H_
+#define TILANUX_WAYLAND_PROTOCOLS_WL_SHM_H_
 
 #include <wayland-server-core.h>
 
 #include <cstdint>
 #include <memory>
 
-namespace titanium::compositor {
+namespace tilanux::compositor {
 class Buffer;
 class Compositor;
 }
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 
 constexpr uint32_t kWlShmVersion = 1;
 
@@ -34,6 +34,6 @@ void setBufferImplementation(wl_resource* resource, const void* implementation, 
 
 wl_global* createShmGlobal(wl_display* display, compositor::Compositor* compositor);
 
-} // namespace titanium::wayland
+} // namespace tilanux::wayland
 
-#endif // TITANIUM_WAYLAND_PROTOCOLS_WL_SHM_H_
+#endif // TILANUX_WAYLAND_PROTOCOLS_WL_SHM_H_

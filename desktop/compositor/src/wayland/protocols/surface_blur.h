@@ -2,22 +2,22 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_WAYLAND_SURFACE_BLUR_H_
-#define TITANIUM_WAYLAND_SURFACE_BLUR_H_
+#ifndef TILANUX_WAYLAND_SURFACE_BLUR_H_
+#define TILANUX_WAYLAND_SURFACE_BLUR_H_
 
 #include <wayland-server-core.h>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Path;
 }
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 
 wl_global* createSurfaceBlurGlobal(wl_display* display);
 
-// titanium_surface_blur_v1.path_command values and wl_fixed points; false when malformed or past 4096 values.
+// tilanux_surface_blur_v1.path_command values and wl_fixed points; false when malformed or past 4096 values.
 bool pathFromArray(const wl_array* array, ui::Path* result);
 
-} // namespace titanium::wayland
+} // namespace tilanux::wayland
 
 #endif

@@ -8,7 +8,7 @@
 
 #include "ui/view.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 class HeaderButton;
 
@@ -36,4 +36,4 @@ private:
     std::vector<HeaderButton*> m_buttons;
 };
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

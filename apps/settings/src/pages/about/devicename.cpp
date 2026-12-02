@@ -7,8 +7,8 @@
 #include <cstdio>
 #include <unistd.h>
 
-using namespace titanium;
-using namespace titanium::base;
+using namespace tilanux;
+using namespace tilanux::base;
 
 namespace settings {
 

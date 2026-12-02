@@ -17,8 +17,8 @@
 #include <cmath>
 #include <filesystem>
 
-using namespace titanium;
-using titanium::i18n::tr;
+using namespace tilanux;
+using tilanux::i18n::tr;
 using ui::rounding::centeredStart;
 
 static constexpr double kIconSize = 72;
@@ -186,7 +186,7 @@ WelcomePage::WelcomePage()
     setBottomCornerRadius(ui::Theme::current().windowRadius);
     setClipsChildren(true);
     m_column = setContent<Column>(*this);
-    m_icon = m_column->addChild<ui::ThemeIcon>("titanium-preview", kIconSize);
+    m_icon = m_column->addChild<ui::ThemeIcon>("tilanux-preview", kIconSize);
     m_title = m_column->addChild<ui::Label>();
     m_title->setFontSize(15 * 4.0 / 3);
     m_title->setWeight(500);

@@ -6,7 +6,7 @@
 #include <cctype>
 
 #include "base/i18n.h"
-#include "titanium/networkmanager/handler.h"
+#include "tilanux/networkmanager/handler.h"
 #include "ui/dialog_window.h"
 #include "ui/text_field.h"
 #include "ui/theme.h"
@@ -16,9 +16,9 @@
 #include "widgets/rowcombobox.h"
 #include "widgets/sections.h"
 
-using namespace titanium::ui;
-using titanium::i18n::tr;
-namespace nm = titanium::networkmanager;
+using namespace tilanux::ui;
+using tilanux::i18n::tr;
+namespace nm = tilanux::networkmanager;
 
 namespace settings::network {
 

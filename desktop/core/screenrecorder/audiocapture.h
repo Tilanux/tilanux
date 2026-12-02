@@ -1,5 +1,5 @@
-#ifndef TITANIUM_RECORDER_AUDIOCAPTURE_H
-#define TITANIUM_RECORDER_AUDIOCAPTURE_H
+#ifndef TILANUX_RECORDER_AUDIOCAPTURE_H
+#define TILANUX_RECORDER_AUDIOCAPTURE_H
 
 #include <cstdint>
 #include <functional>
@@ -35,4 +35,4 @@ private:
     pw_stream *m_stream = nullptr;
 };
 
-#endif // TITANIUM_RECORDER_AUDIOCAPTURE_H
+#endif // TILANUX_RECORDER_AUDIOCAPTURE_H

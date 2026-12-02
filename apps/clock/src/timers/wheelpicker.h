@@ -14,12 +14,12 @@ namespace clockapp {
 class DurationPicker : public WheelPicker
 {
 public:
-    explicit DurationPicker(titanium::ui::Window* window);
+    explicit DurationPicker(tilanux::ui::Window* window);
 
     int64_t durationMs() const;
     void setDurationMs(int64_t ms, bool animate = false);
 
-    titanium::ui::SizeF sizeHint() const override;
+    tilanux::ui::SizeF sizeHint() const override;
 };
 
 } // namespace clockapp

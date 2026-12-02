@@ -6,7 +6,7 @@
 #include <chrono>
 #include <cstdint>
 
-namespace titanium::base {
+namespace tilanux::base {
 
 // Time since start() on the monotonic clock. Invalid until started.
 class ElapsedTimer
@@ -38,4 +38,4 @@ private:
     Clock::time_point m_start;
 };
 
-} // namespace titanium::base
+} // namespace tilanux::base

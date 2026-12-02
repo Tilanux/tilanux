@@ -14,11 +14,11 @@
 #include <string>
 #include <vector>
 
-namespace titanium::base::dbus {
+namespace tilanux::base::dbus {
 class Connection;
 }
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Window;
 }
 
@@ -41,25 +41,25 @@ public:
         std::string data;
     };
 
-    PageContext(titanium::ui::Window& window, Paths paths, titanium::base::dbus::Connection* bus = nullptr);
+    PageContext(tilanux::ui::Window& window, Paths paths, tilanux::base::dbus::Connection* bus = nullptr);
     ~PageContext();
 
     PageContext(const PageContext&) = delete;
     PageContext& operator=(const PageContext&) = delete;
 
-    // ~/.config/titanium/clock.conf and ~/.local/share/titanium/clock.
+    // ~/.config/tilanux/clock.conf and ~/.local/share/tilanux/clock.
     static Paths defaultPaths();
 
     // The window, for dialogs (ui::DialogWindow over it) and menus.
-    titanium::ui::Window& window() const { return m_window; }
+    tilanux::ui::Window& window() const { return m_window; }
     const Paths& paths() const { return m_paths; }
     // Null without a session bus, as in some tests.
-    titanium::base::dbus::Connection* bus() const { return m_bus; }
+    tilanux::base::dbus::Connection* bus() const { return m_bus; }
 
     // clock.conf, read once and shared by the window and every page: a page
     // keeps to its own group ("WorldClock/Cities", "Stopwatch/..."). Write a
     // change out with saveSettings().
-    titanium::base::Settings& settings() { return *m_settings; }
+    tilanux::base::Settings& settings() { return *m_settings; }
     void saveSettings();
 
     // The wall clock, which tests replace.
@@ -68,7 +68,7 @@ public:
 
     // Once a second, just after the wall clock's second changes, and when a
     // test sets the clock: what shows the time of day redraws on it.
-    titanium::base::Signal<> tick;
+    tilanux::base::Signal<> tick;
     void emitTick();
 
     // The page's header buttons, its New row or its Edit rows changed.
@@ -86,12 +86,12 @@ public:
 private:
     void scheduleTick();
 
-    titanium::ui::Window& m_window;
+    tilanux::ui::Window& m_window;
     Paths m_paths;
-    titanium::base::dbus::Connection* m_bus;
-    std::unique_ptr<titanium::base::Settings> m_settings;
+    tilanux::base::dbus::Connection* m_bus;
+    std::unique_ptr<tilanux::base::Settings> m_settings;
     Clock m_clock;
-    titanium::base::Timer m_tickTimer;
+    tilanux::base::Timer m_tickTimer;
     struct Shortcut
     {
         int id;

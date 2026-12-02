@@ -19,7 +19,7 @@
 #include "window/page.h"
 #include "window/settingswindow.h"
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 using namespace settings;
 using settings::testing::isHidden;
 using settings::testing::windowRect;

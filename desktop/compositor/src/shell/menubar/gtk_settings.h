@@ -2,14 +2,14 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_MENUBAR_GTK_SETTINGS_H_
-#define TITANIUM_SHELL_MENUBAR_GTK_SETTINGS_H_
+#ifndef TILANUX_SHELL_MENUBAR_GTK_SETTINGS_H_
+#define TILANUX_SHELL_MENUBAR_GTK_SETTINGS_H_
 
 #include <memory>
 
 #include "base/dbus.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 // org.gtk.Settings at /org/gtk/Settings, where GTK 3 on Wayland reads the
 // modules it loads.
@@ -31,6 +31,6 @@ private:
     std::unique_ptr<base::dbus::Object> m_object;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_MENUBAR_GTK_SETTINGS_H_
+#endif // TILANUX_SHELL_MENUBAR_GTK_SETTINGS_H_

@@ -5,16 +5,16 @@
 // Upstream: chromium/src/ash/wm/desks/desk.h
 // Revision: 8abbac30b9cf2fe976422c58c000c94685648b65
 //
-// Adapted for Titanium: a desk owns no container; Window::setDeskHidden hides its windows.
+// Adapted for Tilanux: a desk owns no container; Window::setDeskHidden hides its windows.
 
-#ifndef TITANIUM_WM_DESKS_DESK_H_
-#define TITANIUM_WM_DESKS_DESK_H_
+#ifndef TILANUX_WM_DESKS_DESK_H_
+#define TILANUX_WM_DESKS_DESK_H_
 
 #include <cstdint>
 #include <string>
 #include <vector>
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 class DesksController;
 class Window;
@@ -65,6 +65,6 @@ private:
     bool m_active = false;
 };
 
-} // namespace titanium::wm
+} // namespace tilanux::wm
 
-#endif // TITANIUM_WM_DESKS_DESK_H_
+#endif // TILANUX_WM_DESKS_DESK_H_

@@ -11,7 +11,7 @@
 #include "include/core/SkPathBuilder.h"
 #include "include/core/SkRRect.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 static double continuousCornerExtent(double radius, double halfSize)
 {
@@ -86,4 +86,4 @@ SkPath roundedRectPath(const SkRect& rect, double radius, bool continuous)
     return path.detach().makeOffset(rect.left(), rect.top());
 }
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

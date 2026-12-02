@@ -12,7 +12,7 @@
 #include <string>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class DialogWindow;
 class Window;
 }

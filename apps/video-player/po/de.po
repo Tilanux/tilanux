@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: titanium-video-player\n"
-"Report-Msgid-Bugs-To: https://github.com/titaniumos\n"
+"Project-Id-Version: tilanux-video-player\n"
+"Report-Msgid-Bugs-To: https://github.com/tilanux\n"
 "POT-Creation-Date: 2026-11-13 16:33+0800\n"
 "PO-Revision-Date: 2026-11-13 15:22+0800\n"
 "Last-Translator: \n"
@@ -21,7 +21,7 @@ msgid "Playing a video"
 msgstr "Video wird wiedergegeben"
 
 #: src/sleepinhibitor.cpp src/views/dialogs.cpp src/views/mainwindow.cpp
-#: titanium-video-player.desktop
+#: tilanux-video-player.desktop
 msgid "Video Player"
 msgstr "Videoplayer"
 
@@ -654,10 +654,10 @@ msgstr "Nach links drehen"
 msgid "Rotate Right"
 msgstr "Nach rechts drehen"
 
-#: titanium-video-player.desktop
+#: tilanux-video-player.desktop
 msgid "Play videos and other media files"
 msgstr "Videos und andere Mediendateien abspielen"
 
-#: titanium-video-player.desktop
+#: tilanux-video-player.desktop
 msgid "Video;Movie;Film;Player;Subtitles;"
 msgstr "Video;Film;Movie;Player;Untertitel;"

@@ -5,7 +5,7 @@
 
 #include <cstdint>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 class Window;
 
@@ -54,4 +54,4 @@ private:
     bool m_ticking = false;
 };
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

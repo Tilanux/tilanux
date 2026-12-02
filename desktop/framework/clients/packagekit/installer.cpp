@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "titanium/packagekit/installer.h"
+#include "tilanux/packagekit/installer.h"
 
 #include <algorithm>
 #include <vector>
 
-using namespace titanium::base::dbus;
+using namespace tilanux::base::dbus;
 
-namespace titanium::packagekit {
+namespace tilanux::packagekit {
 
 // PackageKit's bitfields hold 1 << the enum value: PK_FILTER_ENUM_NONE and
 // PK_TRANSACTION_FLAG_ENUM_ONLY_TRUSTED.
@@ -183,4 +183,4 @@ void Installer::fail(const std::string& error)
     setState(State::Error);
 }
 
-} // namespace titanium::packagekit
+} // namespace tilanux::packagekit

@@ -5,12 +5,12 @@
 // Upstream: chromium/src/ui/wm/core/focus_controller.* and base_focus_rules.*
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_WM_ACTIVATION_H_
-#define TITANIUM_WM_ACTIVATION_H_
+#ifndef TILANUX_WM_ACTIVATION_H_
+#define TILANUX_WM_ACTIVATION_H_
 
 #include <vector>
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 class Window;
 class WindowManager;
@@ -63,6 +63,6 @@ private:
     bool m_updating = false;
 };
 
-} // namespace titanium::wm
+} // namespace tilanux::wm
 
-#endif // TITANIUM_WM_ACTIVATION_H_
+#endif // TILANUX_WM_ACTIVATION_H_

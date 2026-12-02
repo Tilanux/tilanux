@@ -16,7 +16,7 @@
 #include <string>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class AboutDialog;
 class HeaderButton;
 class Menu;

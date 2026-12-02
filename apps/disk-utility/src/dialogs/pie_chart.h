@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Label;
 }
 
@@ -21,7 +21,7 @@ namespace dialogs {
 // stretch of free space, clockwise from twelve o'clock in disk order, the
 // selected one lifted out a little. Handles on the rim mark the boundaries
 // that can be dragged.
-class PieChart : public titanium::ui::View
+class PieChart : public tilanux::ui::View
 {
 public:
     struct Wedge
@@ -48,10 +48,10 @@ public:
 
     // The middle of the wedge, and the boundary's handle, in the view's
     // coordinates.
-    titanium::ui::PointF wedgeCentre(uint32_t id) const;
-    std::optional<titanium::ui::PointF> handlePoint(size_t boundary) const;
+    tilanux::ui::PointF wedgeCentre(uint32_t id) const;
+    std::optional<tilanux::ui::PointF> handlePoint(size_t boundary) const;
 
-    titanium::ui::SizeF sizeHint() const override { return {kSize, kSize}; }
+    tilanux::ui::SizeF sizeHint() const override { return {kSize, kSize}; }
     bool acceptsPointer() const override { return true; }
 
     // A press, before the pie finds what is under it: whatever changes the
@@ -66,25 +66,25 @@ public:
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
-    void pointerPress(const titanium::ui::PointerEvent& event) override;
-    void pointerMove(const titanium::ui::PointerEvent& event) override;
-    void pointerRelease(const titanium::ui::PointerEvent& event) override;
+    void paint(tilanux::ui::Painter& painter) override;
+    void pointerPress(const tilanux::ui::PointerEvent& event) override;
+    void pointerMove(const tilanux::ui::PointerEvent& event) override;
+    void pointerRelease(const tilanux::ui::PointerEvent& event) override;
 
 private:
     // Clockwise from twelve o'clock, in radians.
     double angleOf(uint64_t position) const;
     uint64_t positionOf(double angle) const;
-    double angleAt(titanium::ui::PointF point) const;
-    titanium::ui::PointF centre() const;
+    double angleAt(tilanux::ui::PointF point) const;
+    tilanux::ui::PointF centre() const;
     double radius() const;
-    titanium::ui::Color wedgeColor(size_t index) const;
+    tilanux::ui::Color wedgeColor(size_t index) const;
 
     uint64_t m_start = 0;
     uint64_t m_end = 1;
     std::vector<Wedge> m_wedges;
-    std::vector<titanium::ui::Label*> m_names;
-    std::vector<titanium::ui::Label*> m_sizes;
+    std::vector<tilanux::ui::Label*> m_names;
+    std::vector<tilanux::ui::Label*> m_sizes;
     std::optional<uint32_t> m_selected;
     std::vector<size_t> m_movable;
     std::optional<size_t> m_dragging;

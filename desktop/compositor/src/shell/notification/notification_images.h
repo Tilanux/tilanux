@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_NOTIFICATION_NOTIFICATION_IMAGES_H_
-#define TITANIUM_SHELL_NOTIFICATION_NOTIFICATION_IMAGES_H_
+#ifndef TILANUX_SHELL_NOTIFICATION_NOTIFICATION_IMAGES_H_
+#define TILANUX_SHELL_NOTIFICATION_NOTIFICATION_IMAGES_H_
 
 #include <optional>
 #include <string>
@@ -12,7 +12,7 @@
 #include "base/dbus_types.h"
 #include "ui/bitmap.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 // Checked where the message arrives; the pixels are converted on a worker.
 struct ImageHint {
@@ -42,6 +42,6 @@ void prune(const std::string &directory, const std::vector<std::string> &keep);
 
 } // namespace notification_images
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_NOTIFICATION_NOTIFICATION_IMAGES_H_
+#endif // TILANUX_SHELL_NOTIFICATION_NOTIFICATION_IMAGES_H_

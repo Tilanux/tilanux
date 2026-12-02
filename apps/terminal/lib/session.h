@@ -81,11 +81,11 @@ public:
     // Hangs up the program; finished follows.
     void close();
 
-    titanium::base::Signal<> finished;
-    titanium::base::Signal<> titleChanged;
-    titanium::base::Signal<> bell;
+    tilanux::base::Signal<> finished;
+    tilanux::base::Signal<> titleChanged;
+    tilanux::base::Signal<> bell;
     // After each read of program output.
-    titanium::base::Signal<> outputReceived;
+    tilanux::base::Signal<> outputReceived;
 
 private:
     struct Foreground
@@ -116,9 +116,9 @@ private:
 
     bool m_closing = false;
     bool m_destroying = false;
-    titanium::base::Timer m_foregroundCheck;
-    titanium::base::Timer m_titleLater;
-    titanium::base::Timer m_finishLater;
+    tilanux::base::Timer m_foregroundCheck;
+    tilanux::base::Timer m_titleLater;
+    tilanux::base::Timer m_finishLater;
 };
 
 }

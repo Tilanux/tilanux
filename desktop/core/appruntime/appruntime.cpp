@@ -21,11 +21,11 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-namespace base = titanium::base;
-namespace strings = titanium::base::strings;
+namespace base = tilanux::base;
+namespace strings = tilanux::base::strings;
 using namespace std::chrono_literals;
 
-static const base::LogCategory kLog("titanium.appruntime");
+static const base::LogCategory kLog("tilanux.appruntime");
 
 static constexpr auto kTerminateTimeout = 5000ms;
 // Taken at start: once the session is gone we belong to whatever adopted us.
@@ -40,11 +40,11 @@ AppRuntime::AppRuntime()
     };
 }
 
-titanium::core::Environment AppRuntime::applicationEnvironment()
+tilanux::core::Environment AppRuntime::applicationEnvironment()
 {
-    titanium::core::Environment environment = titanium::core::processEnvironment();
-    titanium::core::language::apply(environment);
-    titanium::core::proxy::apply(environment);
+    tilanux::core::Environment environment = tilanux::core::processEnvironment();
+    tilanux::core::language::apply(environment);
+    tilanux::core::proxy::apply(environment);
     environment.erase("XDG_ACTIVATION_TOKEN");
     return environment;
 }
@@ -122,12 +122,12 @@ uint32_t AppRuntime::launchCommand(const std::string &appId, const std::vector<s
 uint32_t AppRuntime::startProcess(const std::string &appId, const std::vector<std::string> &command,
                                   const std::string &workingDirectory, const std::string &activationToken)
 {
-    titanium::core::Environment environment = applicationEnvironment();
+    tilanux::core::Environment environment = applicationEnvironment();
     const std::vector<std::string> arguments = withChromiumSwitches(command);
     if (!activationToken.empty())
         environment["XDG_ACTIVATION_TOKEN"] = activationToken;
 
-    const pid_t started = titanium::core::startDetached(arguments, workingDirectory, environment);
+    const pid_t started = tilanux::core::startDetached(arguments, workingDirectory, environment);
     if (started <= 0) {
         CF_WARNING(kLog) << "AppRuntime: failed to start" << strings::join(arguments, " ");
         return 0;

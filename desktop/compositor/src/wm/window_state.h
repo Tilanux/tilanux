@@ -5,8 +5,8 @@
 // Modelled on chromium/src/ash/wm/window_state.{h,cc}, base_state.* and
 // default_state.* (revision 7acd40ddefff49c9d36144999aafdbb674dbd07a).
 
-#ifndef TITANIUM_WM_WINDOW_STATE_H_
-#define TITANIUM_WM_WINDOW_STATE_H_
+#ifndef TILANUX_WM_WINDOW_STATE_H_
+#define TILANUX_WM_WINDOW_STATE_H_
 
 #include <optional>
 #include <vector>
@@ -14,11 +14,11 @@
 #include "base/geometry.h"
 #include "wm/types.h"
 
-namespace titanium::scene {
+namespace tilanux::scene {
 class WindowAnimation;
 }
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 class Window;
 class WMEvent;
@@ -73,6 +73,6 @@ private:
     std::vector<WindowStateType> m_restoreHistory;
 };
 
-} // namespace titanium::wm
+} // namespace tilanux::wm
 
-#endif // TITANIUM_WM_WINDOW_STATE_H_
+#endif // TILANUX_WM_WINDOW_STATE_H_

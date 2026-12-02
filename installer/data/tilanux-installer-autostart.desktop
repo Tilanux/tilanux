@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Install Tilanux
+Exec=tilanux-installer --autostart
+TryExec=tilanux-installer
+NoDisplay=true
+OnlyShowIn=Tilanux;

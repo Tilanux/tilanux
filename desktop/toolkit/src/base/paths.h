@@ -8,7 +8,7 @@
 
 // The user's and the system's standard directories. They are the XDG base
 // directory defaults; the XDG_* variables are not read.
-namespace titanium::base::paths {
+namespace tilanux::base::paths {
 
 std::string home();
 // ~/.config
@@ -26,8 +26,8 @@ std::string runtimeDirectory();
 std::vector<std::string> dataDirectories();
 // /etc/xdg
 std::vector<std::string> configDirectories();
-// ~/.config/titanium/<name>.conf, a Titanium process's own settings.
-std::string titaniumConfig(const std::string& name);
+// ~/.config/tilanux/<name>.conf, a Tilanux process's own settings.
+std::string tilanuxConfig(const std::string& name);
 
 enum class UserDirectory {
     Desktop,
@@ -51,4 +51,4 @@ std::string userDirectory(UserDirectory directory, const std::string& userDirsFi
 // directories, then /snap/bin, or itself when it has a slash; empty when not executable.
 std::string findExecutable(const std::string& program);
 
-} // namespace titanium::base::paths
+} // namespace tilanux::base::paths

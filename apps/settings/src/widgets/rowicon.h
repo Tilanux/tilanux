@@ -7,7 +7,7 @@
 
 #include "ui/view.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Icon;
 }
 
@@ -18,23 +18,23 @@ class Picture;
 // The sidebar's tile: a coloured rounded square with a white glyph, for the
 // sidebar and a list row's leading slot. The glyph is one of settings'
 // sidebar pictures, or a toolkit glyph when the name has no ".svg".
-class RowIcon : public titanium::ui::View
+class RowIcon : public tilanux::ui::View
 {
 public:
-    RowIcon(std::string glyph, titanium::ui::Color tint);
+    RowIcon(std::string glyph, tilanux::ui::Color tint);
 
-    void set(std::string glyph, titanium::ui::Color tint);
+    void set(std::string glyph, tilanux::ui::Color tint);
 
-    titanium::ui::SizeF sizeHint() const override { return {24, 24}; }
+    tilanux::ui::SizeF sizeHint() const override { return {24, 24}; }
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
 
 private:
-    titanium::ui::Color m_tint;
+    tilanux::ui::Color m_tint;
     Picture* m_picture;
-    titanium::ui::Icon* m_glyph;
+    tilanux::ui::Icon* m_glyph;
 };
 
 } // namespace settings

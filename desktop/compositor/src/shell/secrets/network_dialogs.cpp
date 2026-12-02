@@ -15,10 +15,10 @@
 #include "ui/dialog_window.h"
 #include "ui/text_field.h"
 
-using titanium::i18n::format;
-using titanium::i18n::tr;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 static bool printable(const std::string &text)
 {
@@ -270,4 +270,4 @@ void VpnPasswordDialog::requestChanged()
     open();
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.tilanux.files</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>BSD-3-Clause</project_license>
+  <name>Files</name>
+  <summary>Browse and manage your files</summary>
+  <description>
+    <p>Files is the Tilanux desktop's file manager: simple to use, and keeping the classic PC interactive design.</p>
+    <p>It browses the filesystem in a list or a grid, with a path bar, a places sidebar and file previews, opens files and folders with their applications, shows their properties, and runs file operations with their progress. Compressed archives are opened in place, with a password prompt for the encrypted ones, and remote servers can be connected to and browsed.</p>
+  </description>
+  <launchable type="desktop-id">tilanux-filemanager.desktop</launchable>
+  <icon type="stock">system-file-manager</icon>
+  <categories>
+    <category>System</category>
+    <category>FileTools</category>
+    <category>FileManager</category>
+  </categories>
+  <provides>
+    <binary>tilanux-filemanager</binary>
+  </provides>
+  <developer id="io.github.tilanux">
+    <name>Tilanux</name>
+  </developer>
+  <url type="homepage">https://github.com/Tilanux/filemanager</url>
+  <url type="bugtracker">https://github.com/Tilanux/filemanager/issues</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.0" date="2026-12-01">
+      <description>
+        <p>AppStream metadata with the Tilanux 0.2.0 desktop.</p>
+      </description>
+    </release>
+  </releases>
+</component>

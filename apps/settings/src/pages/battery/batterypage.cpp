@@ -18,7 +18,7 @@
 #include "ui/cell_layout.h"
 #include "ui/segmented_control.h"
 #include "ui/theme.h"
-#include "titanium/upower/battery_status.h"
+#include "tilanux/upower/battery_status.h"
 #include "widgets/card.h"
 #include "widgets/listrow.h"
 #include "widgets/metrics.h"
@@ -28,10 +28,10 @@
 #include "window/pagelist.h"
 #include "window/settingswindow.h"
 
-using namespace titanium;
-using namespace titanium::ui;
-using titanium::i18n::format;
-using titanium::i18n::tr;
+using namespace tilanux;
+using namespace tilanux::ui;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
 
 namespace settings {
 
@@ -266,7 +266,7 @@ private:
     Footnote* m_chargeLimitNote;
 };
 
-// The page is there while titanium-services reports a battery; until the
+// The page is there while tilanux-services reports a battery; until the
 // service has answered, there is none either way.
 class BatteryWatch : public AvailabilityWatch
 {

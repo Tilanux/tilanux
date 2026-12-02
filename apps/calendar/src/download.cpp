@@ -51,9 +51,9 @@ static size_t readHeader(char* data, size_t size, size_t count, void* user)
         return bytes;
     const std::string name(line.substr(0, colon));
     const std::string value = trimmed(line.substr(colon + 1));
-    if (titanium::base::strings::equalsIgnoreAsciiCase(name, "ETag"))
+    if (tilanux::base::strings::equalsIgnoreAsciiCase(name, "ETag"))
         transfer->result->etag = value;
-    else if (titanium::base::strings::equalsIgnoreAsciiCase(name, "Last-Modified"))
+    else if (tilanux::base::strings::equalsIgnoreAsciiCase(name, "Last-Modified"))
         transfer->result->lastModified = value;
     return bytes;
 }
@@ -92,7 +92,7 @@ Download download(const std::string& url, const std::string& etag, const std::st
     curl_easy_setopt(handle, CURLOPT_LOW_SPEED_TIME, 60L);
     // Name resolution may not raise signals on a worker thread.
     curl_easy_setopt(handle, CURLOPT_NOSIGNAL, 1L);
-    curl_easy_setopt(handle, CURLOPT_USERAGENT, "titanium-calendar/1.0");
+    curl_easy_setopt(handle, CURLOPT_USERAGENT, "tilanux-calendar/1.0");
     curl_easy_setopt(handle, CURLOPT_HTTPHEADER, headerList.get());
     curl_easy_setopt(handle, CURLOPT_WRITEFUNCTION, writeBody);
     curl_easy_setopt(handle, CURLOPT_WRITEDATA, &transfer);

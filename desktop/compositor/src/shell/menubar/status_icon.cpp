@@ -12,7 +12,7 @@
 #include "ui/cell_layout.h"
 #include "ui/window.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 static double windowScale(const ui::View *view)
 {
@@ -256,4 +256,4 @@ void StopItem::layout()
     m_icon->setGeometry(centred({BarContext::kIconSize, BarContext::kIconSize}));
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

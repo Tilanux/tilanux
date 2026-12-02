@@ -18,8 +18,8 @@
 #include "ui/path.h"
 #include "wm/shadow_types.h"
 
-using namespace titanium;
-using namespace titanium::decoration;
+using namespace tilanux;
+using namespace tilanux::decoration;
 
 namespace {
 

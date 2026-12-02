@@ -10,7 +10,7 @@
 
 namespace settings::testing {
 
-// The compositor's org.titanium.Touchpad1 as a stand-in, for a pad with
+// The compositor's org.tilanux.Touchpad1 as a stand-in, for a pad with
 // physical buttons: no choice of secondary click.
 struct FakeTouchpad
 {
@@ -18,13 +18,13 @@ struct FakeTouchpad
     bool tapToClick = false;
     double pointerAcceleration = 0;
     double scrollSpeed = 0.5;
-    titanium::base::dbus::Object* object = nullptr;
+    tilanux::base::dbus::Object* object = nullptr;
 };
 
-inline std::shared_ptr<void> serveTouchpad(titanium::base::dbus::Connection& bus, FakeTouchpad& fake)
+inline std::shared_ptr<void> serveTouchpad(tilanux::base::dbus::Connection& bus, FakeTouchpad& fake)
 {
-    auto object = std::make_shared<titanium::base::dbus::Object>(&bus, "/org/titanium/Touchpad1",
-                                                                 "org.titanium.Touchpad1");
+    auto object = std::make_shared<tilanux::base::dbus::Object>(&bus, "/org/tilanux/Touchpad1",
+                                                                 "org.tilanux.Touchpad1");
     object->addProperty("available", [] { return true; });
     object->addProperty("enabled", [] { return true; });
     object->addProperty("disableWithMouse", [] { return false; });

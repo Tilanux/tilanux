@@ -11,15 +11,15 @@
 #include <string>
 #include <vector>
 
-namespace titanium::input {
+namespace tilanux::input {
 class InputManager;
 }
 
-namespace titanium::wm {
+namespace tilanux::wm {
 class WindowManager;
 }
 
-namespace titanium::session {
+namespace tilanux::session {
 
 class WindowDebugService
 {
@@ -76,4 +76,4 @@ private:
     bool m_registered = false;
 };
 
-} // namespace titanium::session
+} // namespace tilanux::session

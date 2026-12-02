@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_CONTROLCENTER_LEVEL_SLIDER_H_
-#define TITANIUM_SHELL_CONTROLCENTER_LEVEL_SLIDER_H_
+#ifndef TILANUX_SHELL_CONTROLCENTER_LEVEL_SLIDER_H_
+#define TILANUX_SHELL_CONTROLCENTER_LEVEL_SLIDER_H_
 
 #include <functional>
 #include <string>
@@ -11,11 +11,11 @@
 #include "base/timer.h"
 #include "ui/view.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Label;
 }
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class DetailChevron;
 class LevelTrack;
@@ -100,6 +100,6 @@ double snapToDevice(double value, double scale);
 double alignedLabelTop(const ui::Label *label, double textBaseline, double scale);
 double alignedLabelHeight(const ui::Label *label, double textBaseline, double scale);
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_CONTROLCENTER_LEVEL_SLIDER_H_
+#endif // TILANUX_SHELL_CONTROLCENTER_LEVEL_SLIDER_H_

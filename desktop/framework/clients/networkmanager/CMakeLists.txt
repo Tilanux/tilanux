@@ -1,4 +1,4 @@
-titanium_add_client(networkmanager TARGET NetworkManagerClient
+tilanux_add_client(networkmanager TARGET NetworkManagerClient
     SOURCES
         client.cpp
         connections.cpp

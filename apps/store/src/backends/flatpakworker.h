@@ -45,7 +45,7 @@ struct FlatpakProgress
 class FlatpakWorker
 {
 public:
-    explicit FlatpakWorker(titanium::base::EventLoop* loop);
+    explicit FlatpakWorker(tilanux::base::EventLoop* loop);
     ~FlatpakWorker();
 
     using Error = std::string; // Empty: success.

@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_WM_WINDOW_H_
-#define TITANIUM_WM_WINDOW_H_
+#ifndef TILANUX_WM_WINDOW_H_
+#define TILANUX_WM_WINDOW_H_
 
 #include <cstdint>
 #include <functional>
@@ -19,15 +19,15 @@
 #include "wm/types.h"
 #include "wm/window_frame.h"
 
-namespace titanium::compositor {
+namespace tilanux::compositor {
 class Surface;
 }
 
-namespace titanium::scene {
+namespace tilanux::scene {
 class Node;
 }
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 class WindowManager;
 class WindowObserver;
@@ -370,6 +370,6 @@ private:
     std::vector<WindowObserver *> m_observers;
 };
 
-} // namespace titanium::wm
+} // namespace tilanux::wm
 
-#endif // TITANIUM_WM_WINDOW_H_
+#endif // TILANUX_WM_WINDOW_H_

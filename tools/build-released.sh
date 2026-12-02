@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds and installs packages the packaging builds from pinned upstream
-# release tarballs, such as titanium-ghostty-vt, with the same scripts the
+# release tarballs, such as tilanux-ghostty-vt, with the same scripts the
 # package builds use, from this checkout's own packaging tree. Tests of
 # those packages are left to the package builds.
 #

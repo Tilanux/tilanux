@@ -10,8 +10,8 @@
 #include <unistd.h>
 
 #include "core/main_loop.h"
-#include "titanium/accounts/account_picture.h"
-#include "titanium/accounts/user_account.h"
+#include "tilanux/accounts/account_picture.h"
+#include "tilanux/accounts/user_account.h"
 #include "shell/shell.h"
 #include "shell/menubar/bar_item.h"
 #include "shell/menubar/menu_bar.h"
@@ -20,7 +20,7 @@
 #include "ui/painter.h"
 #include "ui/window.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class AppMenusView::Entry final : public BarItem
 {
@@ -317,4 +317,4 @@ void AppMenusView::step(int step)
     }
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

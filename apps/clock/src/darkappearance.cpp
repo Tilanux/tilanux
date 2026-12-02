@@ -5,7 +5,7 @@
 
 #include "ui/theme.h"
 
-using titanium::ui::Theme;
+using tilanux::ui::Theme;
 
 namespace clockapp {
 
@@ -26,7 +26,7 @@ static void applyDark()
     Theme::setCurrent(theme);
 }
 
-titanium::base::Subscription pinDarkAppearance()
+tilanux::base::Subscription pinDarkAppearance()
 {
     applyDark();
     return Theme::changed().connect([] { applyDark(); });

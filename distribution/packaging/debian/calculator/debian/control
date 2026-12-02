@@ -1,16 +1,18 @@
-Source: titanium-calculator
+Source: tilanux-calculator
 Section: utils
 Priority: optional
 Maintainer: Reion Wong <reionwong@gmail.com>
 Build-Depends: cmake,
                debhelper-compat (= 13),
-               titanium-toolkit
+               tilanux-toolkit
 Standards-Version: 4.7.2
-Homepage: https://github.com/TitaniumOS/calculator
+Homepage: https://github.com/Tilanux/calculator
 
-Package: titanium-calculator
+Package: tilanux-calculator
+Conflicts: titanium-calculator
+Replaces: titanium-calculator
 Architecture: any
-Depends: titanium-toolkit,
+Depends: tilanux-toolkit,
          ${misc:Depends},
          ${shlibs:Depends}
-Description: Titanium Calculator
+Description: Tilanux Calculator

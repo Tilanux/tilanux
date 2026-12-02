@@ -2,7 +2,7 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(PIPEWIRE REQUIRED libpipewire-0.3>=0.3.65)
 pkg_check_modules(SPA REQUIRED libspa-0.2)
 
-titanium_add_client(audio TARGET AudioClient
+tilanux_add_client(audio TARGET AudioClient
     SOURCES
         audio_model.cpp
         audio_object.cpp
@@ -15,8 +15,8 @@ titanium_add_client(audio TARGET AudioClient
         volume_monitor.h
 )
 # By path and name rather than as imported targets, which the installed package would have to recreate.
-target_include_directories(titanium-audio-client PUBLIC ${PIPEWIRE_INCLUDE_DIRS} ${SPA_INCLUDE_DIRS})
-target_link_libraries(titanium-audio-client PUBLIC ${PIPEWIRE_LIBRARIES})
+target_include_directories(tilanux-audio-client PUBLIC ${PIPEWIRE_INCLUDE_DIRS} ${SPA_INCLUDE_DIRS})
+target_link_libraries(tilanux-audio-client PUBLIC ${PIPEWIRE_LIBRARIES})
 
 if(BUILD_TESTING)
     add_subdirectory(tests)

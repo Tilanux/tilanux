@@ -9,7 +9,7 @@
 #include <string>
 #include <vector>
 
-namespace titanium::base::dbus {
+namespace tilanux::base::dbus {
 class Connection;
 class Object;
 }
@@ -21,7 +21,7 @@ namespace clockapp {
 class App
 {
 public:
-    static constexpr const char* kService = "org.titanium.Clock";
+    static constexpr const char* kService = "org.tilanux.Clock";
     static constexpr const char* kPath = "/Clock";
 
     App();
@@ -31,19 +31,19 @@ public:
     App& operator=(const App&) = delete;
 
     // The single instance's object, before its name is asked for.
-    void publish(titanium::base::dbus::Connection* bus);
+    void publish(tilanux::base::dbus::Connection* bus);
     // The dock's object, once the name is ours.
-    void publishInstance(titanium::base::dbus::Connection* bus);
+    void publishInstance(tilanux::base::dbus::Connection* bus);
 
     // Another launch asked for the window; Clock opens no files.
-    titanium::base::Signal<const std::string&> activateRequested;
-    titanium::base::Signal<> quitRequested;
+    tilanux::base::Signal<const std::string&> activateRequested;
+    tilanux::base::Signal<> quitRequested;
     // The alarm service's Repeat on a finished timer's notification.
-    titanium::base::Signal<const std::string&> repeatTimerRequested;
+    tilanux::base::Signal<const std::string&> repeatTimerRequested;
 
 private:
-    std::unique_ptr<titanium::base::dbus::Object> m_object;
-    std::unique_ptr<titanium::base::dbus::Object> m_instance;
+    std::unique_ptr<tilanux::base::dbus::Object> m_object;
+    std::unique_ptr<tilanux::base::dbus::Object> m_instance;
 };
 
 } // namespace clockapp

@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_TESTS_SHELL_DBUS_TEST_CLIENT_H_
-#define TITANIUM_TESTS_SHELL_DBUS_TEST_CLIENT_H_
+#ifndef TILANUX_TESTS_SHELL_DBUS_TEST_CLIENT_H_
+#define TILANUX_TESTS_SHELL_DBUS_TEST_CLIENT_H_
 
 #include <memory>
 #include <optional>
@@ -16,7 +16,7 @@
 #include "core/main_loop.h"
 #include "loop_test_util.h"
 
-namespace titanium::test {
+namespace tilanux::test {
 
 class DBusTestClient
 {
@@ -81,6 +81,6 @@ inline void roundTrip(base::dbus::Connection *bus)
     EXPECT_TRUE(runUntil([&done] { return done; }));
 }
 
-} // namespace titanium::test
+} // namespace tilanux::test
 
-#endif // TITANIUM_TESTS_SHELL_DBUS_TEST_CLIENT_H_
+#endif // TILANUX_TESTS_SHELL_DBUS_TEST_CLIENT_H_

@@ -11,9 +11,9 @@
 
 #include "base/dbus.h"
 #include "base/signal.h"
-#include "titanium/packagekit/transaction.h"
+#include "tilanux/packagekit/transaction.h"
 
-namespace titanium::packagekit {
+namespace tilanux::packagekit {
 
 // One system-changing package operation: an install, an update or a removal
 // of chosen package ids, or the installation of local package files. The
@@ -117,4 +117,4 @@ private:
     bool m_done = false;
 };
 
-} // namespace titanium::packagekit
+} // namespace tilanux::packagekit

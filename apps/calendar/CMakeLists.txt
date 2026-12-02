@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(titanium-calendar VERSION 1.0 LANGUAGES CXX)
+project(tilanux-calendar VERSION 1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -8,7 +8,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 include(GNUInstallDirs)
 include(CTest)
 
-find_package(TitaniumToolkit REQUIRED)
+find_package(TilanuxToolkit REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(LIBICAL REQUIRED IMPORTED_TARGET libical)
 pkg_check_modules(ICU REQUIRED IMPORTED_TARGET icu-uc icu-i18n)
@@ -34,7 +34,7 @@ add_library(calendar-core STATIC
     src/uuid.cpp
 )
 target_include_directories(calendar-core PUBLIC src)
-target_link_libraries(calendar-core PUBLIC Titanium::ToolkitBase PkgConfig::LIBICAL PkgConfig::ICU PkgConfig::CURL)
+target_link_libraries(calendar-core PUBLIC Tilanux::ToolkitBase PkgConfig::LIBICAL PkgConfig::ICU PkgConfig::CURL)
 
 add_library(calendar-ui STATIC
     src/ui/calendarroot.cpp
@@ -52,29 +52,29 @@ add_library(calendar-ui STATIC
     src/ui/timegridview.cpp
     src/ui/yearview.cpp
 )
-target_link_libraries(calendar-ui PUBLIC calendar-core Titanium::Toolkit)
+target_link_libraries(calendar-ui PUBLIC calendar-core Tilanux::Toolkit)
 
-add_executable(titanium-calendar src/main.cpp)
-target_compile_definitions(titanium-calendar PRIVATE CALENDAR_VERSION="${PROJECT_VERSION}")
-target_link_libraries(titanium-calendar PRIVATE calendar-ui)
+add_executable(tilanux-calendar src/main.cpp)
+target_compile_definitions(tilanux-calendar PRIVATE CALENDAR_VERSION="${PROJECT_VERSION}")
+target_link_libraries(tilanux-calendar PRIVATE calendar-ui)
 
-add_executable(titanium-calendar-reminders
+add_executable(tilanux-calendar-reminders
     src/remindersmain.cpp
     src/reminderservice.cpp
 )
-target_link_libraries(titanium-calendar-reminders PRIVATE calendar-core)
+target_link_libraries(tilanux-calendar-reminders PRIVATE calendar-core)
 
-install(TARGETS titanium-calendar titanium-calendar-reminders RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(TARGETS tilanux-calendar tilanux-calendar-reminders RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
-titanium_add_translations(titanium-calendar SOURCES src
-                          DESKTOP_FILES titanium-calendar.desktop titanium-calendar-reminders.desktop)
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/titanium-calendar.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/titanium-calendar-reminders.desktop
+tilanux_add_translations(tilanux-calendar SOURCES src
+                          DESKTOP_FILES tilanux-calendar.desktop tilanux-calendar-reminders.desktop)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tilanux-calendar.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tilanux-calendar-reminders.desktop
         DESTINATION ${CMAKE_INSTALL_FULL_SYSCONFDIR}/xdg/autostart)
 
 # The application's AppStream metainfo, so the software catalog
 # (the App Store) describes it.
-install(FILES org.titanium.calendar.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
+install(FILES org.tilanux.calendar.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
 
 if(BUILD_TESTING)
     find_package(GTest REQUIRED)

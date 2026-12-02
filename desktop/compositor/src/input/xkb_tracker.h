@@ -5,8 +5,8 @@
 // Upstream: chromium/src/components/exo/xkb_tracker.h
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_INPUT_XKB_TRACKER_H_
-#define TITANIUM_INPUT_XKB_TRACKER_H_
+#ifndef TILANUX_INPUT_XKB_TRACKER_H_
+#define TILANUX_INPUT_XKB_TRACKER_H_
 
 #include <memory>
 #include <optional>
@@ -17,7 +17,7 @@
 
 #include "input/types.h"
 
-namespace titanium::input {
+namespace tilanux::input {
 
 // The evdev key that types a keysym, with the modifier keys to hold for it.
 struct KeyStroke {
@@ -94,6 +94,6 @@ private:
     std::string m_layoutName;
 };
 
-} // namespace titanium::input
+} // namespace tilanux::input
 
-#endif // TITANIUM_INPUT_XKB_TRACKER_H_
+#endif // TILANUX_INPUT_XKB_TRACKER_H_

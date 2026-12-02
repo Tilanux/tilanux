@@ -1,13 +1,13 @@
 # System Monitor
 
-The system monitor of Titanium Desktop. It shows CPU, memory, disk, network
+The system monitor of Tilanux Desktop. It shows CPU, memory, disk, network
 and GPU usage, and lists the running processes so they can be stopped.
 
 <img src="screenshots/system-monitor.png" alt="System Monitor" width="913">
 
 ## Dependencies
 
-System Monitor uses titanium-toolkit and ICU; GoogleTest for the tests.
+System Monitor uses tilanux-toolkit and ICU; GoogleTest for the tests.
 
 ```sh
 sudo apt install cmake pkg-config libicu-dev libgtest-dev

@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_DECORATION_DECORATION_THEME_H_
-#define TITANIUM_DECORATION_DECORATION_THEME_H_
+#ifndef TILANUX_DECORATION_DECORATION_THEME_H_
+#define TILANUX_DECORATION_DECORATION_THEME_H_
 
 #include <algorithm>
 #include <functional>
@@ -23,7 +23,7 @@
 #include "wm/shadow_types.h"
 #include "wm/types.h"
 
-namespace titanium::decoration {
+namespace tilanux::decoration {
 
 // Frame layout uses logical pixels; the exterior hairline uses physical pixels.
 struct Metrics {
@@ -153,7 +153,7 @@ private:
     Metrics m_metrics;
     TextRenderer m_textRenderer;
     bool m_darkMode = false;
-    int m_accentColor = 7; // Titanium Silver, the default accent.
+    int m_accentColor = 7; // Tilanux Silver, the default accent.
     bool m_reduceTransparency = false;
     bool m_coloredWindowControls = false;
     std::vector<ThemeObserver *> m_observers;
@@ -162,6 +162,6 @@ private:
     std::map<std::string, std::unique_ptr<render::Texture>> m_textures;
 };
 
-} // namespace titanium::decoration
+} // namespace tilanux::decoration
 
-#endif // TITANIUM_DECORATION_DECORATION_THEME_H_
+#endif // TILANUX_DECORATION_DECORATION_THEME_H_

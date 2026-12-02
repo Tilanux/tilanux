@@ -14,7 +14,7 @@
 #include "widgets/card.h"
 #include "widgets/metrics.h"
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 namespace settings {
 

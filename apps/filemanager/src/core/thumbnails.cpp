@@ -7,7 +7,7 @@
 #include "base/paths.h"
 #include "base/thread_pool.h"
 
-#include "titanium/files/thumbnails/thumbnail_cache.h"
+#include "tilanux/files/thumbnails/thumbnail_cache.h"
 
 #include <list>
 #include <map>

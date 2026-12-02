@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_CLIPBOARD_CLIPBOARD_PICKER_VIEW_H_
-#define TITANIUM_SHELL_CLIPBOARD_CLIPBOARD_PICKER_VIEW_H_
+#ifndef TILANUX_SHELL_CLIPBOARD_CLIPBOARD_PICKER_VIEW_H_
+#define TILANUX_SHELL_CLIPBOARD_CLIPBOARD_PICKER_VIEW_H_
 
 #include <functional>
 #include <map>
@@ -17,14 +17,14 @@
 #include "ui/text_field.h"
 #include "ui/view.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Button;
 class ImageView;
 class Label;
 class ListView;
-} // namespace titanium::ui
+} // namespace tilanux::ui
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class ClipboardHistory;
 
@@ -112,6 +112,6 @@ private:
     std::vector<base::Subscription> m_subscriptions;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_CLIPBOARD_CLIPBOARD_PICKER_VIEW_H_
+#endif // TILANUX_SHELL_CLIPBOARD_CLIPBOARD_PICKER_VIEW_H_

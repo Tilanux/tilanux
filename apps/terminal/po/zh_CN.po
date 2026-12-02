@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: titanium-terminal\n"
-"Report-Msgid-Bugs-To: https://github.com/titaniumos\n"
+"Project-Id-Version: tilanux-terminal\n"
+"Report-Msgid-Bugs-To: https://github.com/tilanux\n"
 "POT-Creation-Date: 2026-10-31 16:05+0800\n"
 "PO-Revision-Date: 2026-10-31 16:05+0800\n"
 "Last-Translator: \n"
@@ -186,7 +186,7 @@ msgstr "取消"
 msgid "OK"
 msgstr "确定"
 
-#: src/terminalwindow.cpp titanium-terminal.desktop
+#: src/terminalwindow.cpp tilanux-terminal.desktop
 msgid "Terminal"
 msgstr "终端"
 

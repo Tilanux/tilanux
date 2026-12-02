@@ -6,7 +6,7 @@
 #
 # Usage: build.sh <component> [component...]
 #
-# A component is named as in the versions manifest (store, titanium-toolkit,
+# A component is named as in the versions manifest (store, tilanux-toolkit,
 # ...). The dependency closure of the selection is built and installed
 # first, in the manifest's dependency order, then the selection itself with
 # its tests, which run as an unprivileged user on a private session bus.
@@ -29,7 +29,7 @@ fi
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PACKAGING="$ROOT/distribution/packaging"
 JOBS=$(nproc)
-TEST_USER=titanium-ci
+TEST_USER=tilanux-ci
 
 # shellcheck source=../distribution/packaging/debian/libversion.sh
 source "$PACKAGING/debian/libversion.sh"
@@ -84,7 +84,7 @@ build_component() {
 
   echo "::group::$project ($dir)"
 
-  # Skia (titanium-toolkit) and PDFium (titanium-framework), at their pinned
+  # Skia (tilanux-toolkit) and PDFium (tilanux-framework), at their pinned
   # revisions, fetched into the component's own tree.
   for fetch in "$src"/scripts/fetch-skia.sh "$src"/scripts/fetch-pdfium.sh; do
     if [[ -x "$fetch" ]]; then
@@ -139,12 +139,12 @@ echo "LANG=en_US.UTF-8" > /etc/default/locale
 ln -sf /usr/share/zoneinfo/Asia/Singapore /etc/localtime
 echo "Asia/Singapore" > /etc/timezone
 
-# The font settings a Titanium session writes, which the text tests measure
+# The font settings a Tilanux session writes, which the text tests measure
 # against.
 fontconfig_dir=/home/$TEST_USER/.config/fontconfig/conf.d
 install -d -o "$TEST_USER" -g "$TEST_USER" "/home/$TEST_USER/.config" \
   "/home/$TEST_USER/.config/fontconfig" "$fontconfig_dir"
-install -m 644 -o "$TEST_USER" -g "$TEST_USER" "$(dirname "${BASH_SOURCE[0]}")/99-titanium.conf" "$fontconfig_dir"
+install -m 644 -o "$TEST_USER" -g "$TEST_USER" "$(dirname "${BASH_SOURCE[0]}")/99-tilanux.conf" "$fontconfig_dir"
 
 status=0
 for dir in "${test_dirs[@]}"; do

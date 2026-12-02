@@ -5,9 +5,9 @@
 
 #include <string>
 
-#include "titanium/files/url.h"
+#include "tilanux/files/url.h"
 
-namespace titanium::files {
+namespace tilanux::files {
 
 // A URL the local file system serves: file:// paths, and trash:/, which lists
 // every trash. trash:/<id>/<name> is an item at the top of one: id is "home"
@@ -28,4 +28,4 @@ private:
     Url m_url;
 };
 
-} // namespace titanium::files
+} // namespace tilanux::files

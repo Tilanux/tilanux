@@ -31,7 +31,7 @@
 #include "input/touchpad_click.h"
 #include "input/xkb_tracker.h"
 
-namespace titanium::backend {
+namespace tilanux::backend {
 
 namespace {
 
@@ -700,4 +700,4 @@ void LibinputBackend::processEvent(libinput_event *event)
     }
 }
 
-} // namespace titanium::backend
+} // namespace tilanux::backend

@@ -10,7 +10,7 @@
 
 #include <gtest/gtest.h>
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 static std::string clipboardText()
 {

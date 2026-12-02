@@ -23,7 +23,7 @@
 #include <string>
 #include <vector>
 
-using namespace titanium;
+using namespace tilanux;
 using base::dbus::Connection;
 using base::dbus::MethodCall;
 using base::dbus::Variant;
@@ -220,9 +220,9 @@ TEST(DiskImageWindowTest, OpeningAnImageAsksForItsVolumesWindow)
     ASSERT_TRUE(writeFile(folder.filePath("Ghostty.dmg")));
 
     std::unique_ptr<Connection> service = Connection::open(Connection::Bus::Session, &loop);
-    ASSERT_TRUE(service && service->requestName("org.titanium.Mounts1"));
+    ASSERT_TRUE(service && service->requestName("org.tilanux.Mounts1"));
     std::vector<std::string> mounted;
-    base::dbus::Object mounts(service.get(), "/org/titanium/Mounts1", "org.titanium.Mounts1");
+    base::dbus::Object mounts(service.get(), "/org/tilanux/Mounts1", "org.tilanux.Mounts1");
     mounts.addMethod("Mount", "sa{sv}", "sa{sv}", [&](MethodCall& call) {
         std::string location;
         VariantMap options;

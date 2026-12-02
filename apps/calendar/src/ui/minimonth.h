@@ -11,7 +11,7 @@
 #include <optional>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Label;
 }
 
@@ -19,7 +19,7 @@ class CalendarModel;
 
 // Weekday initials over six weeks of days, as the sidebar, the date picker
 // and the year view show a month.
-class MiniMonth : public titanium::ui::View
+class MiniMonth : public tilanux::ui::View
 {
 public:
     explicit MiniMonth(CalendarModel* model);
@@ -42,7 +42,7 @@ public:
 
     Date gridStart() const { return m_gridStart; }
 
-    titanium::ui::SizeF sizeHint() const override;
+    tilanux::ui::SizeF sizeHint() const override;
     bool acceptsPointer() const override { return true; }
 
     std::function<void(Date date)> onDayClicked;
@@ -50,17 +50,17 @@ public:
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
-    void pointerPress(const titanium::ui::PointerEvent& event) override;
-    void pointerRelease(const titanium::ui::PointerEvent& event) override;
+    void paint(tilanux::ui::Painter& painter) override;
+    void pointerPress(const tilanux::ui::PointerEvent& event) override;
+    void pointerRelease(const tilanux::ui::PointerEvent& event) override;
 
 private:
     int indexOf(std::optional<Date> date) const;
     bool inMonth(int index) const { return index >= m_monthFirst && index <= m_monthLast; }
     double cellWidth() const;
     double plateSize() const;
-    titanium::ui::RectF cellRect(int index) const;
-    std::optional<Date> dateAt(titanium::ui::PointF point) const;
+    tilanux::ui::RectF cellRect(int index) const;
+    std::optional<Date> dateAt(tilanux::ui::PointF point) const;
     void update();
 
     CalendarModel* m_model;
@@ -77,8 +77,8 @@ private:
     Date m_gridStart;
     int m_monthFirst = 0;
     int m_monthLast = 0;
-    std::vector<titanium::ui::Label*> m_weekdays;
-    std::vector<titanium::ui::Label*> m_days;
+    std::vector<tilanux::ui::Label*> m_weekdays;
+    std::vector<tilanux::ui::Label*> m_days;
     // A second press inside the double-click time is not a click.
     bool m_doublePress = false;
 };

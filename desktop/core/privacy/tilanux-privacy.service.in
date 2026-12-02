@@ -1,0 +1,9 @@
+[Unit]
+Description=Tilanux camera and microphone switches
+
+[Service]
+Type=dbus
+BusName=org.tilanux.Privacy
+ExecStart=@CMAKE_INSTALL_FULL_LIBEXECDIR@/tilanux-privacy
+StateDirectory=tilanux-privacy
+Restart=on-failure

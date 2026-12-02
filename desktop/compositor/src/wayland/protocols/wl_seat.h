@@ -5,8 +5,8 @@
 // Upstream: chromium/src/components/exo/wayland/wl_seat.h
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_WAYLAND_PROTOCOLS_WL_SEAT_H_
-#define TITANIUM_WAYLAND_PROTOCOLS_WL_SEAT_H_
+#ifndef TILANUX_WAYLAND_PROTOCOLS_WL_SEAT_H_
+#define TILANUX_WAYLAND_PROTOCOLS_WL_SEAT_H_
 
 #include <cstdint>
 #include <vector>
@@ -14,15 +14,15 @@
 
 #include "input/seat_observer.h"
 
-namespace titanium::input {
+namespace tilanux::input {
 class Seat;
 }
 
-namespace titanium::input {
+namespace tilanux::input {
 class Pointer;
 }
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 
 input::Pointer* pointerFromResource(wl_resource* resource);
 
@@ -53,6 +53,6 @@ WaylandSeat* waylandSeatFromResource(wl_resource* resource);
 
 wl_global* createSeatGlobal(wl_display* display, WaylandSeat* data);
 
-} // namespace titanium::wayland
+} // namespace tilanux::wayland
 
-#endif // TITANIUM_WAYLAND_PROTOCOLS_WL_SEAT_H_
+#endif // TILANUX_WAYLAND_PROTOCOLS_WL_SEAT_H_

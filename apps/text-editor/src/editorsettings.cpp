@@ -8,7 +8,7 @@
 
 #include <algorithm>
 
-using titanium::base::Settings;
+using tilanux::base::Settings;
 
 EditorSettings::EditorSettings(std::string path)
     : m_path(std::move(path))
@@ -32,7 +32,7 @@ EditorSettings::EditorSettings(std::string path)
 
 std::string EditorSettings::defaultPath()
 {
-    return titanium::base::paths::titaniumConfig("text-editor");
+    return tilanux::base::paths::tilanuxConfig("text-editor");
 }
 
 void EditorSettings::commit()

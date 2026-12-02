@@ -18,7 +18,7 @@
 #include "wayland/protocols/wl_seat.h"
 #include "wayland/server_util.h"
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 namespace {
 
 // Consistent with X.h.
@@ -323,4 +323,4 @@ wl_global *createTextInputV1Global(wl_display *display, InputMethodRelay *relay)
                                         });
                             });
 }
-} // namespace titanium::wayland
+} // namespace tilanux::wayland

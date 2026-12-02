@@ -21,10 +21,10 @@
 #include "ui/theme.h"
 #include "ui/window.h"
 
-using titanium::i18n::tr;
-using titanium::i18n::trNoop;
+using tilanux::i18n::tr;
+using tilanux::i18n::trNoop;
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 using namespace status_panel;
 
@@ -1103,4 +1103,4 @@ void BatteryPanel::layoutBody(double top)
     }
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

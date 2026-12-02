@@ -15,10 +15,10 @@
 #include <tuple>
 #include <vector>
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 using namespace udisks::fake;
-using titanium::base::dbus::Variant;
-using titanium::base::dbus::VariantMap;
+using tilanux::base::dbus::Variant;
+using tilanux::base::dbus::VariantMap;
 
 static std::unique_ptr<TestDriver> over(TestDriver& driver)
 {

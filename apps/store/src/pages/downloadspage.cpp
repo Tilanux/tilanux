@@ -13,8 +13,8 @@
 #include "widgets/appwidgets.h"
 #include "window/storewindow.h"
 
-using namespace titanium::ui;
-using titanium::i18n::tr;
+using namespace tilanux::ui;
+using tilanux::i18n::tr;
 
 namespace store {
 

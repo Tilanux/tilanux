@@ -1,17 +1,17 @@
-#ifndef TITANIUM_WAYLAND_PROTOCOLS_DMABUF_SCANOUT_POLICY_H_
-#define TITANIUM_WAYLAND_PROTOCOLS_DMABUF_SCANOUT_POLICY_H_
+#ifndef TILANUX_WAYLAND_PROTOCOLS_DMABUF_SCANOUT_POLICY_H_
+#define TILANUX_WAYLAND_PROTOCOLS_DMABUF_SCANOUT_POLICY_H_
 
 #include <set>
 
 #include "base/signal.h"
 #include "wm/window_observer.h"
 
-namespace titanium::wm {
+namespace tilanux::wm {
 class Window;
 class WindowManager;
 }
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 
 class DmaBufFeedbackManager;
 
@@ -36,6 +36,6 @@ private:
     base::Subscription m_windowRemoved;
 };
 
-} // namespace titanium::wayland
+} // namespace tilanux::wayland
 
-#endif // TITANIUM_WAYLAND_PROTOCOLS_DMABUF_SCANOUT_POLICY_H_
+#endif // TILANUX_WAYLAND_PROTOCOLS_DMABUF_SCANOUT_POLICY_H_

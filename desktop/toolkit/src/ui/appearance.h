@@ -5,14 +5,14 @@
 
 #include <systemd/sd-bus.h>
 
-namespace titanium::base::dbus {
+namespace tilanux::base::dbus {
 class Connection;
 }
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 // Keeps the theme in step with the user's appearance settings, which
-// titanium-services keeps: dark mode, accent colour, font and icon theme.
+// tilanux-services keeps: dark mode, accent colour, font and icon theme.
 class AppearanceWatcher
 {
 public:
@@ -43,4 +43,4 @@ private:
     sd_bus_message* m_firstReply = nullptr;
 };
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

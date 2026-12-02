@@ -13,7 +13,7 @@
 #include "base/geometry.h"
 #include "ui/bitmap.h"
 
-using namespace titanium;
+using namespace tilanux;
 
 TEST(DamagePixels, PartialFramesMatchCompleteCaptureAcrossScaleAndRotation)
 {

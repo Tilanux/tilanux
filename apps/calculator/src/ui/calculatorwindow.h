@@ -17,7 +17,7 @@ class ExpressionField;
 class HistoryView;
 class Keypad;
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class AboutDialog;
 class Menu;
 struct KeyEvent;
@@ -32,12 +32,12 @@ public:
     static constexpr double ExpressionHeight = 40;
 
     // Fixed: the history's visible rows, the expression and the keypad at the width.
-    static titanium::ui::SizeF size();
+    static tilanux::ui::SizeF size();
 
     CalculatorWindow();
     ~CalculatorWindow();
 
-    titanium::ui::Window& window() { return m_window; }
+    tilanux::ui::Window& window() { return m_window; }
     Calculator& calculator() { return m_calculator; }
 
     // What a keypad key does to the expression; Keypad::Backspace for the glyph key.
@@ -59,8 +59,8 @@ private:
     class Root;
 
     // A keyboard key holds its keypad key down until it is let go.
-    bool keyPress(const titanium::ui::KeyEvent& event);
-    bool keyRelease(const titanium::ui::KeyEvent& event);
+    bool keyPress(const tilanux::ui::KeyEvent& event);
+    bool keyRelease(const tilanux::ui::KeyEvent& event);
     void releaseKeys();
     // After the expression or the history changed.
     void update();
@@ -69,11 +69,11 @@ private:
     void retranslate();
 
     Calculator m_calculator;
-    titanium::ui::Window m_window;
+    tilanux::ui::Window m_window;
     Root* m_root;
-    std::unique_ptr<titanium::ui::Menu> m_mainMenu;
-    std::unique_ptr<titanium::ui::AboutDialog> m_about;
+    std::unique_ptr<tilanux::ui::Menu> m_mainMenu;
+    std::unique_ptr<tilanux::ui::AboutDialog> m_about;
     // The keypad keys held down from the keyboard, by the keyboard key.
     std::map<uint64_t, std::string> m_heldKeys;
-    titanium::base::Subscription m_languageChanged;
+    tilanux::base::Subscription m_languageChanged;
 };

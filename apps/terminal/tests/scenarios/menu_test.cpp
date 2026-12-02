@@ -10,7 +10,7 @@
 
 #include "scenario.h"
 
-using namespace titanium;
+using namespace tilanux;
 
 TEST(MenuTest, EachWindowShowsItsMenusInTheMenuBar)
 {

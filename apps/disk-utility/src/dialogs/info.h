@@ -12,7 +12,7 @@
 #include <string>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class DialogWindow;
 class ScrollView;
 }
@@ -48,12 +48,12 @@ private:
 
     views::Context& m_context;
     udisks::Node m_node;
-    std::unique_ptr<titanium::ui::DialogWindow> m_dialog;
-    titanium::ui::ScrollView* m_scroll = nullptr;
+    std::unique_ptr<tilanux::ui::DialogWindow> m_dialog;
+    tilanux::ui::ScrollView* m_scroll = nullptr;
     std::vector<udisks::PropertyGroup> m_groups;
     std::unique_ptr<SmartDialog> m_smart;
     bool m_scheduled = false;
-    std::vector<titanium::base::Subscription> m_subscriptions;
+    std::vector<tilanux::base::Subscription> m_subscriptions;
     std::shared_ptr<bool> m_alive = std::make_shared<bool>(true);
 };
 

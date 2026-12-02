@@ -35,8 +35,8 @@
 
 #include "egl_test_util.h"
 
-using namespace titanium;
-using namespace titanium::decoration;
+using namespace tilanux;
+using namespace tilanux::decoration;
 
 namespace {
 
@@ -383,7 +383,7 @@ TEST_F(ShadowPixelTest, ActiveInactiveAndTransientOverlapUseWindowStacking)
     }
     scene.render(*renderer);
     image = pixels();
-    const char *artifact = std::getenv("TITANIUM_SHADOW_TEST_IMAGE");
+    const char *artifact = std::getenv("TILANUX_SHADOW_TEST_IMAGE");
     if (artifact && *artifact) {
         const ui::Bitmap bottomUp = ui::Bitmap::copyOf(image.data(), width, height, width * 4,
                                                        ui::Bitmap::Format::Rgba8888Premultiplied);

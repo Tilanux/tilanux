@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_CLIPBOARD_CLIPBOARD_HISTORY_H_
-#define TITANIUM_SHELL_CLIPBOARD_CLIPBOARD_HISTORY_H_
+#ifndef TILANUX_SHELL_CLIPBOARD_CLIPBOARD_HISTORY_H_
+#define TILANUX_SHELL_CLIPBOARD_CLIPBOARD_HISTORY_H_
 
 #include <functional>
 #include <map>
@@ -17,11 +17,11 @@
 #include "shell/clipboard/clipboard_store.h"
 #include "shell/common/list_model.h"
 
-namespace titanium::clipboard {
+namespace tilanux::clipboard {
 class SelectionController;
-} // namespace titanium::clipboard
+} // namespace tilanux::clipboard
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class ClipboardHistoryModel : public ListModelSignals
 {
@@ -97,6 +97,6 @@ private:
     uint64_t m_selectSerial = 0;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_CLIPBOARD_CLIPBOARD_HISTORY_H_
+#endif // TILANUX_SHELL_CLIPBOARD_CLIPBOARD_HISTORY_H_

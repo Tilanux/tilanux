@@ -176,6 +176,6 @@ private:
     Tree m_containerMap;
     Tree m_volumeMap;
     Tree m_files;
-    titanium::base::LruCache<uint64_t, Node> m_nodes {8 * 1024 * 1024};
-    titanium::base::LruCache<uint64_t, Directory> m_directories {256 * 1024};
+    tilanux::base::LruCache<uint64_t, Node> m_nodes {8 * 1024 * 1024};
+    tilanux::base::LruCache<uint64_t, Directory> m_directories {256 * 1024};
 };

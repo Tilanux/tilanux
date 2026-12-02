@@ -12,8 +12,8 @@
 #include "base/geometry.h"
 #include "wm/overview/overview_layout.h"
 
-using namespace titanium;
-using namespace titanium::wm::overview;
+using namespace tilanux;
+using namespace tilanux::wm::overview;
 
 namespace {
 

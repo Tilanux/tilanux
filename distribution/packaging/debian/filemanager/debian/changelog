@@ -1,3 +1,14 @@
+tilanux-filemanager (1.0-1) UNRELEASED; urgency=medium
+
+  * The package adopts the Tilanux identity: renamed from
+    titanium-filemanager as the distribution migrated from TitaniumOS to
+    Tilanux, every identifier with it -- the binary, the D-Bus
+    names, the paths, the session. Conflicts with and replaces the
+    titanium-filemanager package it supersedes; an in-place upgrade from a
+    Titanium installation is not supported by this prerelease.
+
+ -- Tilanux CI <tilanux@users.noreply.github.com>  Tue, 02 Dec 2026 09:45:00 +0000
+
 titanium-filemanager (1.0-1) UNRELEASED; urgency=medium
 
   * Move the packaging to https://github.com/TitaniumOS/packaging.

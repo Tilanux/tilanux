@@ -29,8 +29,8 @@
 #include <ctime>
 #include <numbers>
 
-using namespace titanium::ui;
-using titanium::i18n::tr;
+using namespace tilanux::ui;
+using tilanux::i18n::tr;
 
 namespace clockapp {
 
@@ -378,7 +378,7 @@ void AlarmsPage::openEditor(Alarm alarm)
     };
     m_editor->onClosed = [this] {
         // Not from inside the dialog's own callback.
-        titanium::base::EventLoop::current()->post([this] { m_editor.reset(); });
+        tilanux::base::EventLoop::current()->post([this] { m_editor.reset(); });
     };
     m_editor->show();
 }
@@ -411,8 +411,8 @@ void AlarmsPage::toggled(const std::string& id, bool on)
 
 static AlarmRow::Content rowContent(const Alarm& alarm, int64_t now)
 {
-    const titanium::base::Locale& locale = titanium::base::Locale::system();
-    const titanium::base::ClockTime time{alarm.hour, alarm.minute};
+    const tilanux::base::Locale& locale = tilanux::base::Locale::system();
+    const tilanux::base::ClockTime time{alarm.hour, alarm.minute};
     AlarmRow::Content content;
     if (locale.usesTwentyFourHourTime()) {
         content.time = locale.toString(time, "HH:mm");
@@ -424,7 +424,7 @@ static AlarmRow::Content rowContent(const Alarm& alarm, int64_t now)
     const std::string repeat = alarmtime::repeatSummary(alarm.repeat);
     if (!repeat.empty())
         // TRANSLATORS: an alarm's label and when it repeats, such as "Wake Up, Weekdays".
-        detail = titanium::i18n::format(tr("{label}, {repeat}"), {{"label", detail}, {"repeat", repeat}});
+        detail = tilanux::i18n::format(tr("{label}, {repeat}"), {{"label", detail}, {"repeat", repeat}});
     content.detail = detail;
     content.active = alarmtime::isActive(alarm, now);
     return content;

@@ -5,10 +5,10 @@
 // Modelled on chromium/src/ui/wm/core/transient_window_manager.*
 // (revision 7acd40ddefff49c9d36144999aafdbb674dbd07a).
 
-#ifndef TITANIUM_WM_TRANSIENT_MANAGER_H_
-#define TITANIUM_WM_TRANSIENT_MANAGER_H_
+#ifndef TILANUX_WM_TRANSIENT_MANAGER_H_
+#define TILANUX_WM_TRANSIENT_MANAGER_H_
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 class Window;
 
@@ -29,6 +29,6 @@ private:
     static bool wouldCreateCycle(const Window *child, const Window *parent);
 };
 
-} // namespace titanium::wm
+} // namespace tilanux::wm
 
-#endif // TITANIUM_WM_TRANSIENT_MANAGER_H_
+#endif // TILANUX_WM_TRANSIENT_MANAGER_H_

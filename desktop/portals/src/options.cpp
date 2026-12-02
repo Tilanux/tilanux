@@ -8,7 +8,7 @@
 #include <cmath>
 #include <optional>
 
-using namespace titanium;
+using namespace tilanux;
 using base::dbus::Variant;
 using base::dbus::VariantMap;
 

@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_COMMON_FILE_THREAD_H_
-#define TITANIUM_SHELL_COMMON_FILE_THREAD_H_
+#ifndef TILANUX_SHELL_COMMON_FILE_THREAD_H_
+#define TILANUX_SHELL_COMMON_FILE_THREAD_H_
 
 #include <functional>
 #include <string>
@@ -11,7 +11,7 @@
 #include "base/settings.h"
 #include "base/thread_pool.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 // Runs work in order, so a write never overtakes an earlier one to the same
 // file.
@@ -29,6 +29,6 @@ void waitForFileThread();
 // shell.conf keep each other's keys.
 void writeSettings(const std::string &path, std::function<void(base::Settings &settings)> change);
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_COMMON_FILE_THREAD_H_
+#endif // TILANUX_SHELL_COMMON_FILE_THREAD_H_

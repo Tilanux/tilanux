@@ -16,7 +16,7 @@
 #include "display/display_manager.h"
 #include "display/display_preferences.h"
 
-namespace titanium::display {
+namespace tilanux::display {
 
 class DisplayConfigurationController
 {
@@ -89,4 +89,4 @@ private:
     uint64_t m_hardwareEpoch = 0;
 };
 
-} // namespace titanium::display
+} // namespace tilanux::display

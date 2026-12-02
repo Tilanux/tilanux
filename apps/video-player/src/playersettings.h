@@ -59,17 +59,17 @@ public:
     void removeRecentFile(const std::string& url);
     void clearRecentFiles();
 
-    titanium::base::Signal<> volumeChanged;
-    titanium::base::Signal<> mutedChanged;
-    titanium::base::Signal<> resumePlaybackChanged;
-    titanium::base::Signal<> repeatModeChanged;
-    titanium::base::Signal<> subtitleScaleChanged;
-    titanium::base::Signal<> folderPlaylistChanged;
-    titanium::base::Signal<> audioLanguageChanged;
-    titanium::base::Signal<> subtitleLanguageChanged;
-    titanium::base::Signal<> screenshotFolderChanged;
-    titanium::base::Signal<> lastFolderChanged;
-    titanium::base::Signal<> recentFilesChanged;
+    tilanux::base::Signal<> volumeChanged;
+    tilanux::base::Signal<> mutedChanged;
+    tilanux::base::Signal<> resumePlaybackChanged;
+    tilanux::base::Signal<> repeatModeChanged;
+    tilanux::base::Signal<> subtitleScaleChanged;
+    tilanux::base::Signal<> folderPlaylistChanged;
+    tilanux::base::Signal<> audioLanguageChanged;
+    tilanux::base::Signal<> subtitleLanguageChanged;
+    tilanux::base::Signal<> screenshotFolderChanged;
+    tilanux::base::Signal<> lastFolderChanged;
+    tilanux::base::Signal<> recentFilesChanged;
 
 private:
     template<typename T>

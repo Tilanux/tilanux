@@ -13,8 +13,8 @@
 // Colours and sizes the calendar's views share.
 namespace Style
 {
-using titanium::ui::Color;
-using titanium::ui::Theme;
+using tilanux::ui::Color;
+using tilanux::ui::Theme;
 
 // Point sizes in logical pixels, four thirds of a pixel a point.
 inline double points(double size)
@@ -50,7 +50,7 @@ inline Color separatorColor()
 
 inline const Color& red()
 {
-    static const Color color = titanium::ui::accent::red;
+    static const Color color = tilanux::ui::accent::red;
     return color;
 }
 

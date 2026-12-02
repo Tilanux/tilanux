@@ -7,7 +7,7 @@
 
 namespace fm {
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 void addFmColors(ColorMixer& mixer, const Theme& theme)
 {

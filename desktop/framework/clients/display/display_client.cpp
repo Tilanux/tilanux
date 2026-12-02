@@ -5,10 +5,10 @@
 // Upstream: chromium/src/ash/display/cros_display_config.cc
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 //
-// Adapted for Titanium: asynchronous D-Bus calls, service-owner watching and
+// Adapted for Tilanux: asynchronous D-Bus calls, service-owner watching and
 // reconnecting after compositor restarts.
 
-#include "titanium/display/display_client.h"
+#include "tilanux/display/display_client.h"
 
 #include <algorithm>
 #include <chrono>
@@ -16,14 +16,14 @@
 
 #include "framework_i18n.h"
 
-using namespace titanium::base;
+using namespace tilanux::base;
 using namespace std::chrono_literals;
-using titanium::framework::tr;
+using tilanux::framework::tr;
 
-namespace titanium::display {
+namespace tilanux::display {
 
-static constexpr const char* kPath = "/org/titanium/DisplayConfig1";
-static constexpr const char* kInterface = "org.titanium.DisplayConfig1";
+static constexpr const char* kPath = "/org/tilanux/DisplayConfig1";
+static constexpr const char* kInterface = "org.tilanux.DisplayConfig1";
 
 DisplayClient::DisplayClient(std::string serviceName)
     : m_serviceName(std::move(serviceName))
@@ -313,4 +313,4 @@ void DisplayClient::failRequests()
         done(false, ErrorCode::Unavailable);
 }
 
-} // namespace titanium::display
+} // namespace tilanux::display

@@ -15,7 +15,7 @@
 #include <utility>
 #include <vector>
 
-namespace titanium::render {
+namespace tilanux::render {
 
 struct PresentationOutput {
 };
@@ -159,4 +159,4 @@ private:
     std::vector<PresentationParticipant> m_participants;
 };
 
-} // namespace titanium::render
+} // namespace tilanux::render

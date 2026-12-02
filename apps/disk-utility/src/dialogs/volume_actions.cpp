@@ -24,9 +24,9 @@
 
 #include <algorithm>
 
-using namespace titanium::ui;
-using titanium::i18n::format;
-using titanium::i18n::tr;
+using namespace tilanux::ui;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
 
 namespace dialogs {
 

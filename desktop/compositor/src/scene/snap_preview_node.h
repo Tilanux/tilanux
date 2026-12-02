@@ -11,7 +11,7 @@
 #include "scene/node.h"
 #include "base/geometry.h"
 
-namespace titanium::scene {
+namespace tilanux::scene {
 
 class SnapPreviewNode : public Node
 {
@@ -52,4 +52,4 @@ private:
     render::Color m_highlight {1, 1, 1, 0.16f};
 };
 
-} // namespace titanium::scene
+} // namespace tilanux::scene

@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_BACKEND_DRM_DRM_OUTPUT_H_
-#define TITANIUM_BACKEND_DRM_DRM_OUTPUT_H_
+#ifndef TILANUX_BACKEND_DRM_DRM_OUTPUT_H_
+#define TILANUX_BACKEND_DRM_DRM_OUTPUT_H_
 
 #include <chrono>
 #include <ctime>
@@ -36,14 +36,14 @@
 struct gbm_bo;
 struct gbm_surface;
 
-namespace titanium::render {
+namespace tilanux::render {
 
 class EglRenderer;
 class EglRenderTarget;
 class Renderer;
-} // namespace titanium::render
+} // namespace tilanux::render
 
-namespace titanium::backend {
+namespace tilanux::backend {
 
 class DrmBackend;
 class DrmCursor;
@@ -404,6 +404,6 @@ private:
     base::WeakPtrFactory<DrmOutput> m_weakFactory {this};
 };
 
-} // namespace titanium::backend
+} // namespace tilanux::backend
 
-#endif // TITANIUM_BACKEND_DRM_DRM_OUTPUT_H_
+#endif // TILANUX_BACKEND_DRM_DRM_OUTPUT_H_

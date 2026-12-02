@@ -1,0 +1,5 @@
+[D-BUS Service]
+Name=org.tilanux.Privacy
+Exec=@CMAKE_INSTALL_FULL_LIBEXECDIR@/tilanux-privacy
+User=root
+SystemdService=tilanux-privacy.service

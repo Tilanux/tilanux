@@ -9,12 +9,12 @@
 
 namespace udisks {
 
-using namespace titanium::base;
-using namespace titanium::base::dbus;
+using namespace tilanux::base;
+using namespace tilanux::base::dbus;
 
 static constexpr const char* kObjectManager = "org.freedesktop.DBus.ObjectManager";
 static constexpr const char* kProperties = "org.freedesktop.DBus.Properties";
-static const LogCategory cfUdisks("titanium.diskutility.udisks");
+static const LogCategory cfUdisks("tilanux.diskutility.udisks");
 
 BusClient::BusClient(Model& model, Connection* bus)
     : m_model(model)

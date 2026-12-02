@@ -14,7 +14,7 @@
 
 namespace fm {
 
-// The phones, servers and disk images titanium-mountd serves, shared by every view of the process.
+// The phones, servers and disk images tilanux-mountd serves, shared by every view of the process.
 class MountsClient
 {
 public:

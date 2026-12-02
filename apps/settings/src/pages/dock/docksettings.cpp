@@ -9,14 +9,14 @@
 #include "base/paths.h"
 #include "base/settings.h"
 
-using namespace titanium::base;
+using namespace tilanux::base;
 
 namespace settings {
 
 DockSettings::DockSettings()
-    : m_dock(dbus::Connection::session(), "org.titanium.Dock", "/Dock", "org.titanium.Dock")
+    : m_dock(dbus::Connection::session(), "org.tilanux.Dock", "/Dock", "org.tilanux.Dock")
 {
-    const Settings shell(paths::titaniumConfig("shell"));
+    const Settings shell(paths::tilanuxConfig("shell"));
     m_iconSize = int(shell.intValue("Dock/IconSize"));
     m_direction = int(shell.intValue("Dock/Direction"));
     m_visibility = int(shell.intValue("Dock/Visibility"));

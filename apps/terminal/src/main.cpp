@@ -16,11 +16,11 @@
 #include "terminalwindow.h"
 #include "windows.h"
 
-using namespace titanium;
+using namespace tilanux;
 
 static void printHelp(const char* program)
 {
-    std::printf("Usage: %s [options]\nTitanium Terminal\n\nOptions:\n"
+    std::printf("Usage: %s [options]\nTilanux Terminal\n\nOptions:\n"
                 "  -h, --help                 Displays help on commandline options.\n"
                 "  --help-all                 Displays help.\n"
                 "  -w, --workdir <directory>  Start in <directory>.\n"
@@ -95,14 +95,14 @@ int main(int argc, char** argv)
     }
 
     ui::Application app(argc, argv);
-    app.setApplicationId("titanium-terminal");
-    i18n::setDomain("titanium-terminal");
+    app.setApplicationId("tilanux-terminal");
+    i18n::setDomain("tilanux-terminal");
 
     TerminalSettings settings(TerminalSettings::defaultPath());
     Windows windows(settings);
 
     TerminalWindow::Options options;
-    // Given on the command line: titanium-terminal --workdir <dir> -e <command>.
+    // Given on the command line: tilanux-terminal --workdir <dir> -e <command>.
     options.startDirectory = workdir.empty() ? "$PWD" : workdir;
     options.command = command;
     windows.create(std::move(options));

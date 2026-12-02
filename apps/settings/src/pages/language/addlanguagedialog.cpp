@@ -22,9 +22,9 @@
 #include "widgets/searchfield.h"
 #include "widgets/sections.h"
 
-using namespace titanium;
-using namespace titanium::ui;
-using titanium::i18n::tr;
+using namespace tilanux;
+using namespace tilanux::ui;
+using tilanux::i18n::tr;
 
 namespace settings {
 

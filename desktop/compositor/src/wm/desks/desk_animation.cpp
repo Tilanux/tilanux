@@ -17,7 +17,7 @@
 #include "wm/window.h"
 #include "wm/window_manager.h"
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 DeskAnimationBase::DeskAnimationBase(DesksController *controller, int endingDesk,
                                      bool isContinuousGestureAnimation)
@@ -264,4 +264,4 @@ void DeskRemovalAnimation::onDeskSwitchAnimationFinishedInternal()
     m_controller->removeDeskInternal(removed, /*deskSwitched=*/true);
 }
 
-} // namespace titanium::wm
+} // namespace tilanux::wm

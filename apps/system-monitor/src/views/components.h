@@ -20,58 +20,58 @@ inline double points(double size)
 }
 
 // The colour laid over the base, as Qt.tint does.
-titanium::ui::Color tint(titanium::ui::Color base, titanium::ui::Color overlay);
+tilanux::ui::Color tint(tilanux::ui::Color base, tilanux::ui::Color overlay);
 
-titanium::ui::Label* addLabel(titanium::ui::View* parent, std::string text, double pointSize = 0, int weight = 400,
-                              std::optional<titanium::ui::Color> color = std::nullopt);
+tilanux::ui::Label* addLabel(tilanux::ui::View* parent, std::string text, double pointSize = 0, int weight = 400,
+                              std::optional<tilanux::ui::Color> color = std::nullopt);
 
 // A rounded plate in a colour, its corners the theme's unless told otherwise.
-class Plate : public titanium::ui::View
+class Plate : public tilanux::ui::View
 {
 public:
     explicit Plate(double radius = 0);
 
     void setRadius(double radius);
     // Unset: the theme's second background.
-    void setColor(std::optional<titanium::ui::Color> color);
+    void setColor(std::optional<tilanux::ui::Color> color);
     void setContinuousCorners(std::optional<bool> continuous);
 
 protected:
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
 
-    titanium::ui::Corners corners() const;
+    tilanux::ui::Corners corners() const;
 
 private:
     double m_radius;
-    std::optional<titanium::ui::Color> m_color;
+    std::optional<tilanux::ui::Color> m_color;
     std::optional<bool> m_continuous;
 };
 
 // One device pixel at any scale, across the bottom of its rect.
-void paintSeparator(titanium::ui::Painter& painter, double x, double bottom, double width);
+void paintSeparator(tilanux::ui::Painter& painter, double x, double bottom, double width);
 
 // One read-only row of a ListCard: the label, then its value in secondary text.
-class InfoRow : public titanium::ui::View
+class InfoRow : public tilanux::ui::View
 {
 public:
     InfoRow(std::string text = {}, std::string value = {});
 
     void setText(std::string text);
     void setValue(std::string value);
-    void setValueElide(titanium::ui::Label::Elide elide);
+    void setValueElide(tilanux::ui::Label::Elide elide);
     // Drawn below every visible row but the card's last.
     void setSeparatorVisible(bool visible);
 
-    titanium::ui::SizeF sizeHint() const override { return {0, 44}; }
+    tilanux::ui::SizeF sizeHint() const override { return {0, 44}; }
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
 
 private:
-    titanium::ui::RowLayout* m_row;
-    titanium::ui::Label* m_text;
-    titanium::ui::Label* m_value;
+    tilanux::ui::RowLayout* m_row;
+    tilanux::ui::Label* m_text;
+    tilanux::ui::Label* m_value;
     bool m_separator = false;
 };
 
@@ -85,7 +85,7 @@ public:
     // After rows were shown or hidden.
     void updateSeparators();
 
-    titanium::ui::SizeF sizeHint() const override;
+    tilanux::ui::SizeF sizeHint() const override;
     double heightForWidth(double width) const override;
 
 protected:
@@ -93,20 +93,20 @@ protected:
 };
 
 // Names the card below it; padded to the card's text edge.
-class SectionLabel : public titanium::ui::View
+class SectionLabel : public tilanux::ui::View
 {
 public:
     explicit SectionLabel(std::string text = {});
 
     void setText(std::string text);
-    void setElide(titanium::ui::Label::Elide elide);
+    void setElide(tilanux::ui::Label::Elide elide);
 
-    titanium::ui::SizeF sizeHint() const override;
+    tilanux::ui::SizeF sizeHint() const override;
     double heightForWidth(double width) const override;
 
 protected:
     void layout() override;
 
 private:
-    titanium::ui::Label* m_label;
+    tilanux::ui::Label* m_label;
 };

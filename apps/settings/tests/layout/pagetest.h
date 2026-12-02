@@ -15,7 +15,7 @@
 namespace settings::testing {
 
 // The layout dump's line of the view with this name.
-inline std::string dumpLine(const titanium::ui::Window& window, const std::string& name)
+inline std::string dumpLine(const tilanux::ui::Window& window, const std::string& name)
 {
     const std::string dump = window.layoutDump();
     const size_t at = dump.find("\"" + name + "\"");
@@ -26,7 +26,7 @@ inline std::string dumpLine(const titanium::ui::Window& window, const std::strin
 }
 
 // The view's logical rect in window coordinates, from its device pixels.
-inline titanium::ui::RectF windowRect(const titanium::ui::Window& window, const std::string& name)
+inline tilanux::ui::RectF windowRect(const tilanux::ui::Window& window, const std::string& name)
 {
     const std::string line = dumpLine(window, name);
     const size_t device = line.find(" device ");
@@ -38,13 +38,13 @@ inline titanium::ui::RectF windowRect(const titanium::ui::Window& window, const 
     return {x / scale, y / scale, width / scale, height / scale};
 }
 
-inline bool isHidden(const titanium::ui::Window& window, const std::string& name)
+inline bool isHidden(const tilanux::ui::Window& window, const std::string& name)
 {
     return dumpLine(window, name).ends_with(" hidden");
 }
 
-template<typename T = titanium::ui::View>
-T* findView(titanium::ui::View* view, const std::string& name)
+template<typename T = tilanux::ui::View>
+T* findView(tilanux::ui::View* view, const std::string& name)
 {
     if (view->name() == name)
         return dynamic_cast<T*>(view);

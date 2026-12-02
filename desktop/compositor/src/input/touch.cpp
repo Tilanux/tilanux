@@ -12,7 +12,7 @@
 #include "input/seat.h"
 #include "input/touch_delegate.h"
 
-namespace titanium::input {
+namespace tilanux::input {
 
 Touch::Touch(TouchDelegate* delegate, Seat* seat)
     : m_delegate(delegate)
@@ -99,4 +99,4 @@ void Touch::cancelAllTouches()
     m_surfaceCounts.clear();
 }
 
-} // namespace titanium::input
+} // namespace tilanux::input

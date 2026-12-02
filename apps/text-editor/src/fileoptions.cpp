@@ -7,7 +7,7 @@
 
 #include <map>
 
-namespace strings = titanium::base::strings;
+namespace strings = tilanux::base::strings;
 
 std::optional<Indentation> FileOptions::detectIndentation(const std::vector<std::string> &lines)
 {

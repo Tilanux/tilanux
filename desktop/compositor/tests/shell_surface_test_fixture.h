@@ -6,8 +6,8 @@
 //           chromium/src/components/exo/xdg_shell_surface_unittest.cc
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_TESTS_SHELL_SURFACE_TEST_FIXTURE_H_
-#define TITANIUM_TESTS_SHELL_SURFACE_TEST_FIXTURE_H_
+#ifndef TILANUX_TESTS_SHELL_SURFACE_TEST_FIXTURE_H_
+#define TILANUX_TESTS_SHELL_SURFACE_TEST_FIXTURE_H_
 
 #include <gtest/gtest.h>
 #include <linux/input-event-codes.h>
@@ -44,8 +44,8 @@
 #include "wm/window_state.h"
 #include "wm/wm_shadow_controller_delegate.h"
 
-using namespace titanium;
-using namespace titanium::wm;
+using namespace tilanux;
+using namespace tilanux::wm;
 
 namespace {
 
@@ -182,4 +182,4 @@ protected:
 
 } // namespace
 
-#endif // TITANIUM_TESTS_SHELL_SURFACE_TEST_FIXTURE_H_
+#endif // TILANUX_TESTS_SHELL_SURFACE_TEST_FIXTURE_H_

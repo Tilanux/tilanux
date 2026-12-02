@@ -31,17 +31,17 @@ public:
     bool hasContext() const { return m_context != nullptr; }
     // The current frame at width x height device pixels, opaque; black when
     // mpv has none.
-    const titanium::ui::Image& render(int width, int height);
+    const tilanux::ui::Image& render(int width, int height);
     // Drops the context, as a window going away does.
     void release();
 
     // mpv has a new frame to draw; render() again.
-    titanium::base::Signal<> frameDue;
+    tilanux::base::Signal<> frameDue;
 
 private:
-    titanium::base::WeakPtr<Player> m_player;
+    tilanux::base::WeakPtr<Player> m_player;
     std::shared_ptr<MpvHandle> m_handle;
     mpv_render_context* m_context = nullptr;
-    titanium::ui::Image m_image;
-    titanium::base::WeakPtrFactory<SoftwareVideo> m_weakFactory{this};
+    tilanux::ui::Image m_image;
+    tilanux::base::WeakPtrFactory<SoftwareVideo> m_weakFactory{this};
 };

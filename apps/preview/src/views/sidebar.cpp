@@ -17,7 +17,7 @@
 #include <algorithm>
 #include <cmath>
 
-using namespace titanium;
+using namespace tilanux;
 using ui::rounding::centeredStart;
 
 static constexpr double kSmallSpacing = 6;

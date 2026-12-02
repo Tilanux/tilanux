@@ -40,7 +40,7 @@ public:
     void setMagnifiedIconSize(int size);
 
 private:
-    titanium::base::dbus::Proxy m_dock;
+    tilanux::base::dbus::Proxy m_dock;
     int m_iconSize = 0;
     int m_direction = 0;
     int m_visibility = 0;

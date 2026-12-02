@@ -6,7 +6,7 @@
 
 #include <wayland-server-core.h>
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 
 class ResourceReference
 {
@@ -38,4 +38,4 @@ private:
     wl_resource *m_resource = nullptr;
 };
 
-} // namespace titanium::wayland
+} // namespace tilanux::wayland

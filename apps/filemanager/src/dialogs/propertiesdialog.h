@@ -14,7 +14,7 @@
 #include <optional>
 #include <string>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Label;
 }
 

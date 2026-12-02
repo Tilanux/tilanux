@@ -3,14 +3,14 @@
 
 #include <gtest/gtest.h>
 
-#include "titanium/timedate/time_date.h"
+#include "tilanux/timedate/time_date.h"
 #include "pages/datetime/timezonedialog.h"
 #include "pages/datetime/timezonemap.h"
 #include "ui/text_field.h"
 #include "ui/window.h"
 #include "window/settingswindow.h"
 
-using namespace titanium;
+using namespace tilanux;
 using namespace settings;
 
 namespace {

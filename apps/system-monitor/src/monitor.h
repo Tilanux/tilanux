@@ -107,9 +107,9 @@ public:
     static std::string formatDuration(int64_t seconds);
 
     // After every published sample, and after the interval changed.
-    titanium::base::Signal<> updated;
-    titanium::base::Signal<> intervalChanged;
-    titanium::base::Signal<> scopeChanged;
+    tilanux::base::Signal<> updated;
+    tilanux::base::Signal<> intervalChanged;
+    tilanux::base::Signal<> scopeChanged;
 
 private:
     struct Application
@@ -137,11 +137,11 @@ private:
     std::unordered_map<std::string, Application> m_programs;
     uint64_t m_samples = 0;
     std::shared_ptr<ProcReader> m_reader;
-    titanium::base::Job m_sampleJob;
-    titanium::base::Job m_volumeJob;
+    tilanux::base::Job m_sampleJob;
+    tilanux::base::Job m_volumeJob;
     std::vector<Volume> m_volumes;
-    titanium::base::Timer m_timer;
-    titanium::base::Timer m_baselineTimer;
+    tilanux::base::Timer m_timer;
+    tilanux::base::Timer m_baselineTimer;
     Metrics m_metrics;
     History m_history;
     std::chrono::steady_clock::time_point m_historyClock = std::chrono::steady_clock::now();

@@ -13,7 +13,7 @@
 
 namespace dm {
 
-// The daemon's side of one titanium-dm-helper: a login, then its session.
+// The daemon's side of one tilanux-dm-helper: a login, then its session.
 class HelperProcess
 {
 public:
@@ -37,7 +37,7 @@ public:
     void setStopTimeout(std::chrono::milliseconds timeout) { m_stopTimeout = timeout; }
 
     // A timer that ends with this helper, for waits on its session.
-    titanium::base::Timer *addTimer();
+    tilanux::base::Timer *addTimer();
 
     std::string user() const { return m_user; }
     bool isAuthenticated() const { return m_authenticated; }
@@ -62,10 +62,10 @@ private:
     void failed(bool authentication, const std::string &message);
     void finished();
 
-    titanium::base::Process m_process;
-    titanium::base::Timer m_stopDeadline;
+    tilanux::base::Process m_process;
+    tilanux::base::Timer m_stopDeadline;
     std::chrono::milliseconds m_stopTimeout;
-    std::vector<std::unique_ptr<titanium::base::Timer>> m_timers;
+    std::vector<std::unique_ptr<tilanux::base::Timer>> m_timers;
     std::string m_buffer;
     std::string m_user;
     std::string m_sessionId;

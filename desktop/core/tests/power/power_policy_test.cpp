@@ -15,15 +15,15 @@
 
 #include "base/dbus.h"
 #include "base/event_loop.h"
-#include "titanium/display/display_types.h"
+#include "tilanux/display/display_types.h"
 #include "power/displaypolicy.h"
 #include "support/wait.h"
 
-using namespace titanium::base;
-using namespace titanium::display;
+using namespace tilanux::base;
+using namespace tilanux::display;
 using namespace std::chrono_literals;
 
-static const char displayService[] = "org.titanium.DisplayConfig.PowerTest";
+static const char displayService[] = "org.tilanux.DisplayConfig.PowerTest";
 
 namespace {
 
@@ -222,8 +222,8 @@ private:
         m_logind = logind.get();
         m_objects.push_back(std::move(logind));
 
-        auto display = std::make_unique<dbus::Object>(m_bus.get(), "/org/titanium/DisplayConfig1",
-                                                      "org.titanium.DisplayConfig1");
+        auto display = std::make_unique<dbus::Object>(m_bus.get(), "/org/tilanux/DisplayConfig1",
+                                                      "org.tilanux.DisplayConfig1");
         display->addMethod("GetState", [this] {
             return std::make_tuple(std::string("test-instance"), std::string("seat0"), m_generation, m_revision,
                                    std::vector<PhysicalDisplay>(), std::vector<LogicalDisplay>(),
@@ -618,7 +618,7 @@ TEST_F(PowerPolicyTest, DockedLidStillSleepsWhenIdle)
     policy->idleFor(1200);
     ASSERT_TRUE(until([&] { return log().power == std::vector<uint32_t> {1}; }));
     ASSERT_TRUE(until([&] { return log().suspends == 1; }));
-    // An external display is in use, so the lid stays Titanium's.
+    // An external display is in use, so the lid stays Tilanux's.
     EXPECT_TRUE(services.holdsLidInhibitor());
 }
 

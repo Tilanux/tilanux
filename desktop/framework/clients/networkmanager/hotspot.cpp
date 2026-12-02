@@ -1,17 +1,17 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "titanium/networkmanager/hotspot.h"
-#include "titanium/networkmanager/client.h"
-#include "titanium/networkmanager/variants.h"
-#include "titanium/networkmanager/wifi_utils.h"
+#include "tilanux/networkmanager/hotspot.h"
+#include "tilanux/networkmanager/client.h"
+#include "tilanux/networkmanager/variants.h"
+#include "tilanux/networkmanager/wifi_utils.h"
 
 #include <memory>
 #include <unistd.h>
 
 #include "base/event_loop.h"
 
-namespace titanium::networkmanager {
+namespace tilanux::networkmanager {
 
 using namespace variants;
 
@@ -136,4 +136,4 @@ void HotspotConfiguration::load()
                    });
 }
 
-} // namespace titanium::networkmanager
+} // namespace tilanux::networkmanager

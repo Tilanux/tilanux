@@ -9,8 +9,8 @@
 
 #include "display/display_layout.h"
 
-using namespace titanium::display;
-namespace base = titanium::base;
+using namespace tilanux::display;
+namespace base = tilanux::base;
 
 namespace {
 

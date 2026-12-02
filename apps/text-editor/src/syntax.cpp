@@ -16,8 +16,8 @@
 #include <unordered_set>
 #include <utility>
 
-using titanium::i18n::tr;
-namespace strings = titanium::base::strings;
+using tilanux::i18n::tr;
+namespace strings = tilanux::base::strings;
 
 struct WordHash
 {
@@ -442,7 +442,7 @@ const std::vector<const Language *> &Syntax::languages()
         std::vector<const Language *> result;
         for (const Language &language : allLanguages())
             result.push_back(&language);
-        const titanium::base::Locale &locale = titanium::base::Locale::system();
+        const tilanux::base::Locale &locale = tilanux::base::Locale::system();
         std::stable_sort(result.begin(), result.end(), [&locale](const Language *a, const Language *b) {
             return locale.compare(a->name, b->name) < 0;
         });
@@ -526,10 +526,10 @@ std::string Syntax::detect(const std::string &fileName, std::string_view firstLi
         return "diff";
 
     if (!base.empty()) {
-        const std::string mime = titanium::base::mime::typeForFileName(base);
+        const std::string mime = tilanux::base::mime::typeForFileName(base);
         for (const Language &language : allLanguages()) {
             for (const std::string &type : language.mimeTypes) {
-                if (titanium::base::mime::inherits(mime, type))
+                if (tilanux::base::mime::inherits(mime, type))
                     return language.id;
             }
         }

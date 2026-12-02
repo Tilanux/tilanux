@@ -15,7 +15,7 @@
 #include "ui/window.h"
 #include "ui/window_header.h"
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 TEST(SubsurfaceTest, HeadlessWindowsHaveNone)
 {

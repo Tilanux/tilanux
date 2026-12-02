@@ -5,7 +5,7 @@
 #pragma once
 #include <wayland-server-core.h>
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 struct WaylandSeat;
 wl_global *createPrimarySelectionGlobal(wl_display *display, WaylandSeat *seat);
-} // namespace titanium::wayland
+} // namespace tilanux::wayland

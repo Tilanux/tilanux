@@ -22,7 +22,7 @@ std::string descriptionText(const char* markup)
     // measures the replacement with strlen -- on a catalog whose
     // descriptions carry <em> or <code> (a stock Debian desktop's does),
     // the worker thread that reads the catalog died at the first one, which
-    // is what SIGSEGV at titanium-store+0x8d58a was.
+    // is what SIGSEGV at tilanux-store+0x8d58a was.
     static const std::pair<const char*, const char*> kBlocks[] = {
         {"<p>", "\n"}, {"</p>", "\n\n"}, {"<li>", "- "}, {"</li>", "\n"},
         {"<ul>", "\n"}, {"</ul>", "\n"}, {"<ol>", "\n"}, {"</ol>", "\n"},

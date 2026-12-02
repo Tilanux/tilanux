@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_TESTS_TEMPORARY_DIRECTORY_H
-#define TITANIUM_TESTS_TEMPORARY_DIRECTORY_H
+#ifndef TILANUX_TESTS_TEMPORARY_DIRECTORY_H
+#define TILANUX_TESTS_TEMPORARY_DIRECTORY_H
 
 #include <filesystem>
 #include <fstream>
@@ -12,14 +12,14 @@
 
 #include "base/file.h"
 
-namespace titanium::test {
+namespace tilanux::test {
 
 class TemporaryDirectory : public base::file::TemporaryDirectory
 {
 public:
     TemporaryDirectory()
         : base::file::TemporaryDirectory(std::filesystem::temp_directory_path().string(),
-                                         "titanium-test-")
+                                         "tilanux-test-")
     {
     }
 
@@ -37,6 +37,6 @@ public:
     }
 };
 
-} // namespace titanium::test
+} // namespace tilanux::test
 
-#endif // TITANIUM_TESTS_TEMPORARY_DIRECTORY_H
+#endif // TILANUX_TESTS_TEMPORARY_DIRECTORY_H

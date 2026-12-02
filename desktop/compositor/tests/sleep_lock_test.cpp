@@ -13,7 +13,7 @@
 
 #include <gtest/gtest.h>
 
-using namespace titanium;
+using namespace tilanux;
 
 namespace {
 

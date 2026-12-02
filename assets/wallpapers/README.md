@@ -1,6 +1,6 @@
-# Titanium Wallpaper
+# Tilanux Wallpaper
 
-Titanium's system wallpapers and account pictures.
+Tilanux's system wallpapers and account pictures.
 
 ## License
 

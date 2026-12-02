@@ -26,16 +26,16 @@
 
 #include "base/event_loop.h"
 #include "base/timer.h"
-#include "titanium/audio/audio_model.h"
-#include "titanium/audio/backend.h"
-#include "titanium/audio/volume_monitor.h"
+#include "tilanux/audio/audio_model.h"
+#include "tilanux/audio/backend.h"
+#include "tilanux/audio/volume_monitor.h"
 #include "fake_audio_device.h"
 #include "test_stream.h"
 
 extern char** environ;
 
-using namespace titanium::audio;
-using namespace titanium::base;
+using namespace tilanux::audio;
+using namespace tilanux::base;
 using namespace std::chrono_literals;
 
 // Runs the loop until the condition holds or the time is up.
@@ -133,12 +133,12 @@ class AudioTest : public testing::Test
 protected:
     static void SetUpTestSuite()
     {
-        char directory[] = "/tmp/titanium-audio-test-XXXXXX";
+        char directory[] = "/tmp/tilanux-audio-test-XXXXXX";
         runtime = ::mkdtemp(directory);
         // The PipeWire libraries and daemons find each other through these.
         ::setenv("XDG_RUNTIME_DIR", runtime.c_str(), 1);
         ::setenv("PIPEWIRE_RUNTIME_DIR", runtime.c_str(), 1);
-        ::setenv("PIPEWIRE_REMOTE", "titanium-audio-test", 1);
+        ::setenv("PIPEWIRE_REMOTE", "tilanux-audio-test", 1);
         ::setenv("XDG_CONFIG_HOME", (runtime + "/config").c_str(), 1);
         ::setenv("XDG_STATE_HOME", (runtime + "/state").c_str(), 1);
         ::setenv("XDG_CACHE_HOME", (runtime + "/cache").c_str(), 1);
@@ -147,7 +147,7 @@ protected:
         ::unsetenv("WIREPLUMBER_CONFIG_DIR");
         const std::filesystem::path fragments = runtime + "/config/wireplumber/wireplumber.conf.d";
         std::filesystem::create_directories(fragments);
-        std::filesystem::copy_file(WIREPLUMBER_TEST_CONFIG, fragments / "50-titanium-test.conf");
+        std::filesystem::copy_file(WIREPLUMBER_TEST_CONFIG, fragments / "50-tilanux-test.conf");
         loop = new EventLoop;
         backend = Backend::shared();
         wait(*loop, 50ms);
@@ -175,7 +175,7 @@ protected:
     {
         const std::string log = runtime + "/servers.log";
         ASSERT_TRUE(server.start(PIPEWIRE_EXECUTABLE, {"-c", AUDIO_TEST_CONFIG}, log));
-        ASSERT_TRUE(waitFor(*loop, [] { return std::filesystem::exists(runtime + "/titanium-audio-test"); }));
+        ASSERT_TRUE(waitFor(*loop, [] { return std::filesystem::exists(runtime + "/tilanux-audio-test"); }));
         ASSERT_TRUE(policy.start(WIREPLUMBER_EXECUTABLE, {"--profile=policy"}, log));
     }
 
@@ -191,7 +191,7 @@ protected:
         for (const char* name : {"test-output-a", "test-output-b", "test-input"}) {
             ASSERT_TRUE(waitFor(*loop, [name] { return find(name) != nullptr; }, 10s));
             const auto node = find(name);
-            auto stream = std::make_unique<TestStream>(backend->core(), std::string("titanium.internal.test-") + name,
+            auto stream = std::make_unique<TestStream>(backend->core(), std::string("tilanux.internal.test-") + name,
                                                        node->property(PW_KEY_OBJECT_SERIAL),
                                                        node->kind() == AudioObject::Source);
             ASSERT_TRUE(stream->connected);

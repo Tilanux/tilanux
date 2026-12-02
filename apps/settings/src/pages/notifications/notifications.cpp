@@ -5,13 +5,13 @@
 
 #include <cstdint>
 
-using namespace titanium::base;
+using namespace tilanux::base;
 
 namespace settings {
 
 Notifications::Notifications()
-    : m_shell(dbus::Connection::session(), "org.titanium.Notification", "/Notification",
-              "org.titanium.Notification")
+    : m_shell(dbus::Connection::session(), "org.tilanux.Notification", "/Notification",
+              "org.tilanux.Notification")
 {
     m_doNotDisturb = m_shell.property<bool>("doNotDisturb").value_or(false);
     m_doNotDisturbMatch = m_shell.onSignal("doNotDisturbChanged", [this](const dbus::Message&) {

@@ -9,11 +9,11 @@
 #include "base/dbus.h"
 #include "base/locale.h"
 
-namespace titanium::base {
+namespace tilanux::base {
 
-static constexpr const char* kService = "org.titanium.Services";
-static constexpr const char* kPath = "/org/titanium/Services/Language";
-static constexpr const char* kInterface = "org.titanium.Services.Language";
+static constexpr const char* kService = "org.tilanux.Services";
+static constexpr const char* kPath = "/org/tilanux/Services/Language";
+static constexpr const char* kInterface = "org.tilanux.Services.Language";
 
 struct SessionLanguage::Private
 {
@@ -90,4 +90,4 @@ bool SessionLanguage::apply(const std::map<std::string, std::string>& variables)
     return true;
 }
 
-} // namespace titanium::base
+} // namespace tilanux::base

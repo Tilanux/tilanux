@@ -11,11 +11,11 @@
 
 namespace fm::dates {
 
-using titanium::base::DateTime;
-using titanium::base::Locale;
-using titanium::i18n::format;
-using titanium::i18n::tr;
-using titanium::i18n::trn;
+using tilanux::base::DateTime;
+using tilanux::base::Locale;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
+using tilanux::i18n::trn;
 
 static int64_t nowMilliseconds()
 {
@@ -49,7 +49,7 @@ std::string friendlyTime(int64_t milliseconds)
     return shortDateTime(milliseconds);
 }
 
-static int64_t dayNumber(const titanium::base::CalendarDate& date)
+static int64_t dayNumber(const tilanux::base::CalendarDate& date)
 {
     // Days since 1970-01-01 for the proleptic Gregorian calendar.
     const int y = date.year - (date.month <= 2);

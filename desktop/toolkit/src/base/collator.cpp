@@ -13,7 +13,7 @@
 
 #include "base/strings.h"
 
-namespace titanium::base {
+namespace tilanux::base {
 
 // Guards the lazy open; compare() on an open collator needs no lock.
 static std::mutex s_openMutex;
@@ -166,4 +166,4 @@ std::string Collator::sortKey(std::string_view text) const
     return key;
 }
 
-} // namespace titanium::base
+} // namespace tilanux::base

@@ -21,8 +21,8 @@
 #include "wm/window.h"
 #include "wm/window_manager.h"
 
-using namespace titanium;
-using namespace titanium::render;
+using namespace tilanux;
+using namespace tilanux::render;
 
 namespace {
 
@@ -81,7 +81,7 @@ protected:
         const display::LogicalDisplay logical {
                 display::DisplayId("a"),
                 {display::DisplayId("a")},
-                "Titanium-a",
+                "Tilanux-a",
                 kOutput,
                 kOutput,
                 *compositor::OutputScale::fromNumerator(uint32_t(base::roundToInt(scale * 120))),
@@ -187,13 +187,13 @@ protected:
 
 TEST_P(SwitcherGpuPixels, GpuPanelCompositesAsTheCpuOne)
 {
-    view->showWindowCycle(windows, 1, "Titanium-a");
+    view->showWindowCycle(windows, 1, "Tilanux-a");
     marker->setGeometry(view->bounds().adjusted(-20, -20, 20, 20));
 
     toolkit::setGpuRenderingAllowed(false);
     const ui::Bitmap cpu = composite();
     view->hideWindowCycle();
-    view->showWindowCycle(windows, 1, "Titanium-a");
+    view->showWindowCycle(windows, 1, "Tilanux-a");
     toolkit::setGpuRenderingAllowed(true);
     const ui::Bitmap gpu = composite();
     const ui::Bitmap again = composite();

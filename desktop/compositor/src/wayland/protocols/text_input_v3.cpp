@@ -9,7 +9,7 @@
 #include "wayland/protocols/wl_seat.h"
 #include "wayland/server_util.h"
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 namespace {
 class TextInputV3 final : public TextInput
 {
@@ -194,4 +194,4 @@ wl_global *createTextInputV3Global(wl_display *display, InputMethodRelay *relay)
                                         });
                             });
 }
-} // namespace titanium::wayland
+} // namespace tilanux::wayland

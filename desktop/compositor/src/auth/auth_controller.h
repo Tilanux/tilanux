@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_AUTH_AUTH_CONTROLLER_H
-#define TITANIUM_AUTH_AUTH_CONTROLLER_H
+#ifndef TILANUX_AUTH_AUTH_CONTROLLER_H
+#define TILANUX_AUTH_AUTH_CONTROLLER_H
 
 #include <map>
 #include <memory>
@@ -13,11 +13,11 @@
 #include "auth/login_sessions.h"
 #include "base/signal.h"
 
-namespace titanium::accounts {
+namespace tilanux::accounts {
 class UserAccount;
 }
 
-namespace titanium::auth {
+namespace tilanux::auth {
 
 class AuthBackend;
 
@@ -148,6 +148,6 @@ private:
     std::map<std::string, WatchedAccount> m_accounts;
 };
 
-} // namespace titanium::auth
+} // namespace tilanux::auth
 
-#endif // TITANIUM_AUTH_AUTH_CONTROLLER_H
+#endif // TILANUX_AUTH_AUTH_CONTROLLER_H

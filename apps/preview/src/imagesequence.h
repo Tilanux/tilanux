@@ -43,9 +43,9 @@ public:
 
     // The files or the current one changed. Changes on disk arrive together,
     // once a burst of them has been quiet for 100 ms.
-    titanium::base::Signal<> changed;
+    tilanux::base::Signal<> changed;
     // The current file was written over, once per burst.
-    titanium::base::Signal<> currentWritten;
+    tilanux::base::Signal<> currentWritten;
 
 private:
     ImageSequence(std::vector<std::string> paths, int index, bool followsFolder);
@@ -61,8 +61,8 @@ private:
     std::vector<std::string> m_paths;
     int m_index = 0;
     bool m_followsFolder = false;
-    std::vector<titanium::base::FileWatch> m_watches;
-    titanium::base::Timer m_settle;
-    titanium::base::Job m_listing;
+    std::vector<tilanux::base::FileWatch> m_watches;
+    tilanux::base::Timer m_settle;
+    tilanux::base::Job m_listing;
     bool m_currentTouched = false;
 };

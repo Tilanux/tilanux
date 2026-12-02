@@ -8,7 +8,7 @@
 #include <memory>
 #include <string>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class DialogButton;
 class Label;
 class TextField;
@@ -43,7 +43,7 @@ public:
     const std::string &notice() const { return m_notice; }
     bool noticeIsError() const { return m_noticeIsError; }
 
-    titanium::ui::Window *window() const { return m_window.get(); }
+    tilanux::ui::Window *window() const { return m_window.get(); }
 
     // Authenticate or Return with a password typed.
     std::function<void()> onAccepted;
@@ -67,10 +67,10 @@ private:
     std::string m_notice;
     bool m_noticeIsError = false;
 
-    std::unique_ptr<titanium::ui::Window> m_window;
-    titanium::ui::TextField *m_passwordInput = nullptr;
-    titanium::ui::Label *m_noticeLabel = nullptr;
-    titanium::ui::DialogButton *m_doneButton = nullptr;
+    std::unique_ptr<tilanux::ui::Window> m_window;
+    tilanux::ui::TextField *m_passwordInput = nullptr;
+    tilanux::ui::Label *m_noticeLabel = nullptr;
+    tilanux::ui::DialogButton *m_doneButton = nullptr;
 };
 
 #endif // DIALOG_H

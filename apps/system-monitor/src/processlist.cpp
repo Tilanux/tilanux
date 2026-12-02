@@ -95,7 +95,7 @@ std::string ProcessList::programName(const ProcessRecord& process)
 
     if (process.helperType.empty())
         return name;
-    return titanium::i18n::format(titanium::i18n::tr("{name} ({helper})"),
+    return tilanux::i18n::format(tilanux::i18n::tr("{name} ({helper})"),
                                   {{"name", name}, {"helper", ProcReader::helperName(process.helperType)}});
 }
 
@@ -126,7 +126,7 @@ bool ProcessList::lessThan(const ProcessRecord& left, const ProcessRecord& right
     if (m_sortColumn == "name") {
         if (left.displayName == right.displayName)
             return left.pid < right.pid;
-        return titanium::base::Locale::system().compare(left.displayName, right.displayName) < 0;
+        return tilanux::base::Locale::system().compare(left.displayName, right.displayName) < 0;
     }
     if (m_sortColumn == "pid")
         return left.pid < right.pid;

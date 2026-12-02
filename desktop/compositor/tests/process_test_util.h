@@ -16,7 +16,7 @@
 
 #include "base/process.h"
 
-namespace titanium::test {
+namespace tilanux::test {
 
 // This process's environment without `removed` and with `added`, as NAME=value entries.
 inline std::vector<std::string> environmentWith(const std::vector<std::string_view> &removed,
@@ -114,4 +114,4 @@ private:
     size_t m_read = 0;
 };
 
-} // namespace titanium::test
+} // namespace tilanux::test

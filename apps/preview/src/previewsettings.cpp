@@ -9,7 +9,7 @@
 #include <algorithm>
 #include <filesystem>
 
-using namespace titanium;
+using namespace tilanux;
 
 static constexpr const char* kRecentKey = "Recent/Files";
 static constexpr const char* kSidebarWidthKey = "Sidebar/Width";
@@ -36,7 +36,7 @@ PreviewSettings::PreviewSettings(std::string file)
 
 std::string PreviewSettings::defaultPath()
 {
-    return base::paths::titaniumConfig("preview");
+    return base::paths::tilanuxConfig("preview");
 }
 
 bool PreviewSettings::sidebarShown(DocumentKind kind, bool unset) const

@@ -9,7 +9,7 @@
 #include "base/event_loop.h"
 #include "base/timer.h"
 
-using namespace titanium::base;
+using namespace tilanux::base;
 using namespace std::chrono_literals;
 
 TEST(TimerTest, CurrentLoopFollowsCreation)

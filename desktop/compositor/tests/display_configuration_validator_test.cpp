@@ -9,7 +9,7 @@
 
 #include "display/display_configuration_validator.h"
 
-using namespace titanium;
+using namespace tilanux;
 
 namespace {
 

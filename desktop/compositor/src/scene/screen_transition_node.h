@@ -8,8 +8,8 @@
 //           chromium/src/ui/gfx/geometry/cubic_bezier.cc
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_SCENE_SCREEN_TRANSITION_NODE_H_
-#define TITANIUM_SCENE_SCREEN_TRANSITION_NODE_H_
+#ifndef TILANUX_SCENE_SCREEN_TRANSITION_NODE_H_
+#define TILANUX_SCENE_SCREEN_TRANSITION_NODE_H_
 
 #include <functional>
 #include <map>
@@ -21,7 +21,7 @@
 #include "base/geometry.h"
 #include "base/transform.h"
 
-namespace titanium::scene {
+namespace tilanux::scene {
 
 class ScreenTransitionNode : public Node
 {
@@ -92,6 +92,6 @@ private:
     mutable int64_t m_animationStarted = -1;
 };
 
-} // namespace titanium::scene
+} // namespace tilanux::scene
 
-#endif // TITANIUM_SCENE_SCREEN_TRANSITION_NODE_H_
+#endif // TILANUX_SCENE_SCREEN_TRANSITION_NODE_H_

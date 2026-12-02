@@ -17,12 +17,12 @@
 #include "input/dbus_export.h"
 #include "input/xkb_tracker.h"
 
-namespace titanium::accelerators {
+namespace tilanux::accelerators {
 
 namespace {
 
-constexpr auto kService = "org.titanium.Shortcuts1";
-constexpr auto kPath = "/org/titanium/Shortcuts1";
+constexpr auto kService = "org.tilanux.Shortcuts1";
+constexpr auto kPath = "/org/tilanux/Shortcuts1";
 
 constexpr size_t kMaxAcceleratorsAllowed = 5;
 
@@ -437,4 +437,4 @@ bool AcceleratorService::hasCustomAccelerators()
     return m_configuration->hasCustomAccelerators();
 }
 
-} // namespace titanium::accelerators
+} // namespace tilanux::accelerators

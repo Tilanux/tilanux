@@ -14,7 +14,7 @@
 #include <string>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 struct KeyEvent;
 }
 
@@ -24,7 +24,7 @@ class FolderModel;
 class FolderView;
 
 // A file view's side of Quick Look, which the
-// org.titanium.FilePreview service shows for the selection.
+// org.tilanux.FilePreview service shows for the selection.
 class PreviewClient
 {
 public:

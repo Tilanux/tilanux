@@ -9,7 +9,7 @@
 
 #include "ui/view.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Label;
 class ScrollView;
 }
@@ -24,7 +24,7 @@ class SidebarList;
 // groups. Typing lists matching pages, sub pages included, in place of the
 // groups; Up and Down move through them, Return opens one, Escape clears
 // the search.
-class Sidebar : public titanium::ui::View
+class Sidebar : public tilanux::ui::View
 {
 public:
     Sidebar();
@@ -46,20 +46,20 @@ public:
     bool isSearching() const;
     // A press at this point of the window, outside the search field, takes
     // the focus off it.
-    void releaseSearch(titanium::ui::PointF windowPosition);
+    void releaseSearch(tilanux::ui::PointF windowPosition);
 
     // The title's text, laid out as the header's title lines up with it.
-    titanium::ui::Label* titleLabel() const { return m_title; }
+    tilanux::ui::Label* titleLabel() const { return m_title; }
 
     // A click on a sidebar page, or a search result opened.
     std::function<void(const std::string& page, const std::string& rootPage)> onActivated;
 
-    titanium::ui::SizeF sizeHint() const override;
+    tilanux::ui::SizeF sizeHint() const override;
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
-    bool keyPress(const titanium::ui::KeyEvent& event) override;
+    void paint(tilanux::ui::Painter& painter) override;
+    bool keyPress(const tilanux::ui::KeyEvent& event) override;
 
 private:
     struct Result
@@ -77,13 +77,13 @@ private:
     int m_currentResult = -1;
     std::string m_currentPage;
     std::string m_currentRootPage;
-    titanium::ui::Label* m_title;
+    tilanux::ui::Label* m_title;
     SearchField* m_search;
-    titanium::ui::ScrollView* m_listScroll;
+    tilanux::ui::ScrollView* m_listScroll;
     SidebarList* m_list;
-    titanium::ui::ScrollView* m_resultsScroll;
+    tilanux::ui::ScrollView* m_resultsScroll;
     SidebarList* m_resultsList;
-    titanium::ui::Label* m_noResults;
+    tilanux::ui::Label* m_noResults;
 };
 
 } // namespace settings

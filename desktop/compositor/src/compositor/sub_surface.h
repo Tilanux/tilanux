@@ -11,7 +11,7 @@
 
 #include "base/geometry.h"
 
-namespace titanium::compositor {
+namespace tilanux::compositor {
 
 class Surface;
 
@@ -43,4 +43,4 @@ private:
     Surface* m_parent;
     bool m_isSynchronized = true;
 };
-} // namespace titanium::compositor
+} // namespace tilanux::compositor

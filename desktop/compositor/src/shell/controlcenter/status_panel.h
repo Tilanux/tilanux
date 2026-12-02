@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_CONTROLCENTER_STATUS_PANEL_H_
-#define TITANIUM_SHELL_CONTROLCENTER_STATUS_PANEL_H_
+#ifndef TILANUX_SHELL_CONTROLCENTER_STATUS_PANEL_H_
+#define TILANUX_SHELL_CONTROLCENTER_STATUS_PANEL_H_
 
 #include <functional>
 #include <memory>
@@ -15,16 +15,16 @@
 #include "shell/controlcenter/control_center_services.h"
 #include "ui/view.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Animation;
 class BusyIndicator;
 class Icon;
 class Label;
 class ScrollView;
 class Switch;
-} // namespace titanium::ui
+} // namespace tilanux::ui
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class LevelSlider;
 class PanelRowList;
@@ -282,6 +282,6 @@ private:
     std::vector<std::string> m_profiles;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_CONTROLCENTER_STATUS_PANEL_H_
+#endif // TILANUX_SHELL_CONTROLCENTER_STATUS_PANEL_H_

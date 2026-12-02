@@ -16,8 +16,8 @@
 #include "window/pagelist.h"
 #include "window/settingswindow.h"
 
-using namespace titanium::ui;
-using titanium::i18n::tr;
+using namespace tilanux::ui;
+using tilanux::i18n::tr;
 
 namespace settings::general {
 
@@ -60,7 +60,7 @@ private:
     }
 
     std::vector<std::pair<std::string, NavigationItem*>> m_items;
-    titanium::base::Subscription m_subscription;
+    tilanux::base::Subscription m_subscription;
 };
 
 } // namespace

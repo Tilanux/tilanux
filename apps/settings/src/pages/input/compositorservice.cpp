@@ -8,7 +8,7 @@
 
 #include "base/event_loop.h"
 
-using namespace titanium::base;
+using namespace tilanux::base;
 
 namespace settings {
 

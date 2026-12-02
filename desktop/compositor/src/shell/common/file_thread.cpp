@@ -7,7 +7,7 @@
 #include <future>
 #include <memory>
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 base::ThreadPool &fileThread()
 {
@@ -32,4 +32,4 @@ void writeSettings(const std::string &path, std::function<void(base::Settings &s
     });
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

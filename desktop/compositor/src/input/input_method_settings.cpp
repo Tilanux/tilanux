@@ -19,10 +19,10 @@
 #include "core/preferences.h"
 #include "input/dbus_export.h"
 
-namespace titanium::input {
+namespace tilanux::input {
 
-static constexpr auto service = "org.titanium.InputMethod1";
-static constexpr auto path = "/org/titanium/InputMethod1";
+static constexpr auto service = "org.tilanux.InputMethod1";
+static constexpr auto path = "/org/tilanux/InputMethod1";
 static constexpr auto selectionKey = "InputMethod/inputMethod";
 
 static bool isSpace(char c)
@@ -341,4 +341,4 @@ bool InputMethodSettings::setInputMethod(const std::string &id)
     return true;
 }
 
-} // namespace titanium::input
+} // namespace tilanux::input

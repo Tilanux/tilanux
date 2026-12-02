@@ -10,7 +10,7 @@
 
 #include "ui/glyph_run.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Painter;
 }
 
@@ -54,21 +54,21 @@ public:
 
     // Clusters of one style and colour, their origins at device x from the
     // painter's origin, on a baseline in device pixels.
-    void draw(titanium::ui::Painter& painter, int style, titanium::ui::Color color, double baseline,
-              std::span<const titanium::ui::GlyphCluster> clusters);
+    void draw(tilanux::ui::Painter& painter, int style, tilanux::ui::Color color, double baseline,
+              std::span<const tilanux::ui::GlyphCluster> clusters);
 
     // Shaped clusters kept for all styles.
     size_t cachedClusters() const;
 
 private:
-    titanium::ui::FontSpec spec(int style) const;
+    tilanux::ui::FontSpec spec(int style) const;
     void updateMetrics();
 
     std::string m_family = "Monospace";
     double m_pointSize = 10;
     double m_scale = 1;
     CellMetrics m_metrics;
-    std::unique_ptr<titanium::ui::GlyphRenderer> m_renderers[4];
+    std::unique_ptr<tilanux::ui::GlyphRenderer> m_renderers[4];
 };
 
 }

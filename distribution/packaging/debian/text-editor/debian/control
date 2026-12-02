@@ -1,19 +1,21 @@
-Source: titanium-text-editor
+Source: tilanux-text-editor
 Section: editors
 Priority: optional
 Maintainer: Reion Wong <reionwong@gmail.com>
 Build-Depends: cmake,
                debhelper-compat (= 13),
-               titanium-toolkit,
+               tilanux-toolkit,
                libicu-dev,
                libpcre2-dev,
                pkg-config
 Standards-Version: 4.7.2
-Homepage: https://github.com/TitaniumOS/text-editor
+Homepage: https://github.com/Tilanux/text-editor
 
-Package: titanium-text-editor
+Package: tilanux-text-editor
+Conflicts: titanium-text-editor
+Replaces: titanium-text-editor
 Architecture: any
-Depends: titanium-toolkit,
+Depends: tilanux-toolkit,
          ${misc:Depends},
          ${shlibs:Depends}
-Description: Titanium Text Editor
+Description: Tilanux Text Editor

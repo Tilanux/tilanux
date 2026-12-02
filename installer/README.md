@@ -1,17 +1,17 @@
-# Titanium Installer
+# Tilanux Installer
 
-Installs Titanium from the live system onto a disk. It opens full screen when
+Installs Tilanux from the live system onto a disk. It opens full screen when
 the live session starts, with the choice to try the system first; "Install
-Titanium" in the launcher brings it back.
+Tilanux" in the launcher brings it back.
 
 The installer erases the chosen disk, copies the live image onto it, creates
 the first user and installs the boot loader. The work is done as root by
-`titanium-installer-service`, a D-Bus activated system service, which only
+`tilanux-installer-service`, a D-Bus activated system service, which only
 runs from a live medium.
 
 ## Dependencies
 
-The installer uses titanium-toolkit; GoogleTest for the tests. At run time
+The installer uses tilanux-toolkit; GoogleTest for the tests. At run time
 the service needs util-linux, fdisk, e2fsprogs, dosfstools and squashfs-tools.
 
 ```sh

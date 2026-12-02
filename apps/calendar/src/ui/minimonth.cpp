@@ -14,7 +14,7 @@
 #include <algorithm>
 #include <cmath>
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 MiniMonth::MiniMonth(CalendarModel* model)
     : m_model(model)

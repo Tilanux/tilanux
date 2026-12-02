@@ -9,12 +9,12 @@ struct Config {
     // Separate VTs keep a session's end off the screen; VT1 has the boot splash.
     int greeterVt = 1;
     int sessionVt = 2;
-    std::string greeterUser = "titanium-greeter";
-    std::vector<std::string> greeterCommand = {"/usr/bin/titanium-compositor", "--login"};
-    std::string greeterService = "titanium-dm-greeter";
-    std::string sessionService = "titanium-dm";
+    std::string greeterUser = "tilanux-greeter";
+    std::vector<std::string> greeterCommand = {"/usr/bin/tilanux-compositor", "--login"};
+    std::string greeterService = "tilanux-dm-greeter";
+    std::string sessionService = "tilanux-dm";
     std::vector<std::string> sessionDirectories = {"/usr/local/share/wayland-sessions", "/usr/share/wayland-sessions"};
-    std::string defaultSession = "titanium-wayland";
+    std::string defaultSession = "tilanux-wayland";
     // Logged in without a password once per boot, to `autologinSession` or the
     // default; nobody when empty.
     std::string autologinUser;
@@ -22,12 +22,12 @@ struct Config {
     // The automatic login again whenever its session ends, rather than the
     // login screen; for the live medium, whose user knows no password.
     bool autologinRelogin = false;
-    std::string statePath = "/var/lib/titanium-dm/state.conf";
-    std::string backgroundDirectory = "/var/lib/titanium-dm/backgrounds";
-    std::string runtimeDirectory = "/run/titanium-dm";
+    std::string statePath = "/var/lib/tilanux-dm/state.conf";
+    std::string backgroundDirectory = "/var/lib/tilanux-dm/backgrounds";
+    std::string runtimeDirectory = "/run/tilanux-dm";
 
     // Defaults, overridden by whatever `path` sets.
-    static Config load(const std::string &path = "/etc/titanium-dm.conf");
+    static Config load(const std::string &path = "/etc/tilanux-dm.conf");
 };
 
 // Splits a command line at white space; double quotes group, and three in a

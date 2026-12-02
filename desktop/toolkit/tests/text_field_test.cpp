@@ -14,7 +14,7 @@
 #include "ui/theme.h"
 #include "ui/window.h"
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 // e and a combining acute accent: one grapheme of three bytes.
 static const std::string kAccented = "é";

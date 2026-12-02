@@ -20,10 +20,10 @@
 #include <cmath>
 #include <ctime>
 
-using namespace titanium::ui;
-using titanium::i18n::format;
-using titanium::i18n::tr;
-using titanium::i18n::trc;
+using namespace tilanux::ui;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
+using tilanux::i18n::trc;
 
 namespace clockapp {
 
@@ -39,10 +39,10 @@ static std::string timeOfDay(int64_t ms)
     const time_t seconds = time_t(ms / 1000);
     tm local{};
     localtime_r(&seconds, &local);
-    titanium::base::ClockTime time;
+    tilanux::base::ClockTime time;
     time.hour = local.tm_hour;
     time.minute = local.tm_min;
-    return titanium::base::Locale::system().toString(time, titanium::base::Locale::FormatType::Short);
+    return tilanux::base::Locale::system().toString(time, tilanux::base::Locale::FormatType::Short);
 }
 
 TimerCard::TimerCard(Window* window, std::string id)

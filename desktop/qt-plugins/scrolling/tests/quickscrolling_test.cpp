@@ -11,8 +11,8 @@
 #include <QWheelEvent>
 #include <private/qquickflickable_p.h>
 
-using Titanium::QuickScrolling;
-using Titanium::Scroller;
+using Tilanux::QuickScrolling;
+using Tilanux::Scroller;
 
 static qreal now = 0;
 

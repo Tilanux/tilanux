@@ -11,8 +11,8 @@
 #include "base/settings.h"
 #include "input_test_util.h"
 
-using namespace titanium::accelerators;
-namespace base = titanium::base;
+using namespace tilanux::accelerators;
+namespace base = tilanux::base;
 
 namespace {
 
@@ -149,7 +149,7 @@ TEST(HotCornerSettingsTest, KeepsCornersInTheSettingsFile)
 
     reloaded.setCorner("top-left", "no-such-action", 0);
     EXPECT_TRUE(reloaded.topLeft().empty());
-    titanium::base::Settings raw(file);
+    tilanux::base::Settings raw(file);
     EXPECT_FALSE(raw.contains("HotCorners/TopLeft"));
     EXPECT_EQ(raw.stringValue("HotCorners/BottomRight"), "lock-screen");
 }

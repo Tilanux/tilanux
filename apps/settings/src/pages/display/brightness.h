@@ -26,14 +26,14 @@ public:
     void setValue(int value);
 
     // available() or value() changed.
-    titanium::base::Signal<> changed;
+    tilanux::base::Signal<> changed;
 
 private:
     void refresh();
     void handleValueChanged(const std::string& display, int value);
 
-    titanium::base::dbus::Proxy m_service;
-    std::vector<titanium::base::dbus::Match> m_matches;
+    tilanux::base::dbus::Proxy m_service;
+    std::vector<tilanux::base::dbus::Match> m_matches;
     std::string m_display;
     bool m_available = false;
     int m_value = 0;

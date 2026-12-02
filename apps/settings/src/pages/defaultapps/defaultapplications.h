@@ -49,7 +49,7 @@ public:
     void setDefault(Kind kind, int index);
 
     // After the lists or the defaults changed.
-    titanium::base::Signal<> changed;
+    tilanux::base::Signal<> changed;
 
 private:
     void load();
@@ -58,9 +58,9 @@ private:
 
     std::vector<Application> m_lists[KindCount];
     int m_defaults[KindCount] = {-1, -1, -1, -1, -1, -1, -1};
-    titanium::base::Subscription m_registry;
-    std::vector<titanium::base::FileWatch> m_watches;
-    titanium::base::Timer m_reload;
+    tilanux::base::Subscription m_registry;
+    std::vector<tilanux::base::FileWatch> m_watches;
+    tilanux::base::Timer m_reload;
 };
 
 } // namespace settings

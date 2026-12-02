@@ -94,7 +94,7 @@ std::vector<HolidayFeed> HolidayFeeds::list(const std::string& language, const s
 {
     std::vector<HolidayFeed> list;
     for (const Feed& feed : feeds()) {
-        const std::string code = titanium::base::strings::toAsciiLower(feed.region);
+        const std::string code = tilanux::base::strings::toAsciiLower(feed.region);
         list.push_back({feed.region, feed.language, feed.name,
                         "https://calendars.icloud.com/holidays/" + code + "_" + feed.language + ".ics"});
     }

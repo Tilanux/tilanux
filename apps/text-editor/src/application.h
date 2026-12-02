@@ -16,7 +16,7 @@
 #include <utility>
 #include <vector>
 
-namespace titanium::base::dbus {
+namespace tilanux::base::dbus {
 class Object;
 }
 
@@ -73,10 +73,10 @@ public:
     void open(const std::vector<std::string> &arguments, const std::string &workingDirectory);
     void openText(const std::string &text);
     void newWindowFromBus();
-    // Registers org.titanium.TextEditor; false when another process has it.
+    // Registers org.tilanux.TextEditor; false when another process has it.
     bool registerService();
 
-    titanium::base::Signal<> windowCountChanged;
+    tilanux::base::Signal<> windowCountChanged;
 
 private:
     EditorWindow *targetWindow(EditorWindow *preferred = nullptr);
@@ -88,7 +88,7 @@ private:
     std::vector<EditorWindow *> m_order;
     EditorWindow *m_lastActive = nullptr;
     bool m_quitting = false;
-    std::unique_ptr<titanium::base::dbus::Object> m_service;
+    std::unique_ptr<tilanux::base::dbus::Object> m_service;
 };
 
 #endif

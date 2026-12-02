@@ -12,7 +12,7 @@
 #include "wm/window_manager.h"
 #include "wm/window_state.h"
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 namespace {
 
@@ -74,4 +74,4 @@ void WindowModalityController::updateModality(Window *window, bool modalChanged)
         activation->activate(active);
 }
 
-} // namespace titanium::wm
+} // namespace tilanux::wm

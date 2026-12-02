@@ -22,8 +22,8 @@
 #include <chrono>
 #include <cmath>
 
-using namespace titanium::ui;
-using titanium::i18n::tr;
+using namespace tilanux::ui;
+using tilanux::i18n::tr;
 using namespace std::chrono_literals;
 
 namespace views {
@@ -69,7 +69,7 @@ private:
 
 DetailPane::DetailPane(Context& context)
     : m_context(context)
-    , m_timer(std::make_unique<titanium::base::Timer>())
+    , m_timer(std::make_unique<tilanux::base::Timer>())
 {
     m_scroll = addChild<ScrollView>();
     m_scroll->setName("detail:scroll");

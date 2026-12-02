@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_SCREENSHOT_SCREEN_CAPTURE_H_
-#define TITANIUM_SHELL_SCREENSHOT_SCREEN_CAPTURE_H_
+#ifndef TILANUX_SHELL_SCREENSHOT_SCREEN_CAPTURE_H_
+#define TILANUX_SHELL_SCREENSHOT_SCREEN_CAPTURE_H_
 
 #include <chrono>
 #include <cstdint>
@@ -21,27 +21,27 @@
 #include "shell/shell.h"
 #include "ui/bitmap.h"
 
-namespace titanium::base::dbus {
+namespace tilanux::base::dbus {
 class Object;
 }
 
-namespace titanium::clipboard {
+namespace tilanux::clipboard {
 class SelectionController;
 }
 
-namespace titanium::compositor {
+namespace tilanux::compositor {
 class CaptureSource;
 }
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class FileChooser;
 }
 
-namespace titanium::wm {
+namespace tilanux::wm {
 class Window;
 }
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class CaptureClipboard;
 class CaptureNotifier;
@@ -234,6 +234,6 @@ private:
     std::shared_ptr<bool> m_alive = std::make_shared<bool>(true);
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_SCREENSHOT_SCREEN_CAPTURE_H_
+#endif // TILANUX_SHELL_SCREENSHOT_SCREEN_CAPTURE_H_

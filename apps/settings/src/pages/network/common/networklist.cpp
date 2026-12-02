@@ -7,7 +7,7 @@
 
 #include "window/options.h"
 
-using namespace titanium::networkmanager;
+using namespace tilanux::networkmanager;
 
 namespace settings::network {
 
@@ -61,7 +61,7 @@ std::vector<NetworkItem> mockNetworks()
     };
 
     std::vector<NetworkItem> items;
-    NetworkItem studio = wireless("Titanium Studio", ConnectionStatus::Activated, SecurityType::Wpa2Psk,
+    NetworkItem studio = wireless("Tilanux Studio", ConnectionStatus::Activated, SecurityType::Wpa2Psk,
                                   "WPA2 Personal", "Wi-Fi 6 (802.11ax)", 92, "network-wireless-connected-100");
     studio.uuid = "mock-wifi-connected";
     studio.ipV4Address = "192.168.1.86";

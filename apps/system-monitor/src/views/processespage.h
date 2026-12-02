@@ -17,12 +17,12 @@ class Plate;
 class ProcessList;
 struct ProcessRecord;
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Icon;
 class Label;
 class SearchField;
 class SegmentedControl;
-} // namespace titanium::ui
+} // namespace tilanux::ui
 
 // The process the window acts on: its PID and start time, as the list it was
 // picked from names it.
@@ -35,7 +35,7 @@ struct Selection
 
 // The process list's rows; Up and Down move the selection, Return opens it
 // and Delete asks to quit it.
-class ProcessListView : public titanium::ui::ListView
+class ProcessListView : public tilanux::ui::ListView
 {
 public:
     bool acceptsFocus() const override { return true; }
@@ -45,10 +45,10 @@ public:
     std::function<void()> onQuit;
 
 protected:
-    bool keyPress(const titanium::ui::KeyEvent& event) override;
+    bool keyPress(const tilanux::ui::KeyEvent& event) override;
 };
 
-class ProcessesPage : public titanium::ui::View
+class ProcessesPage : public tilanux::ui::View
 {
 public:
     ProcessesPage(Monitor& monitor, Selection& selection);
@@ -66,7 +66,7 @@ public:
     std::function<void()> onSelectionChanged;
     std::function<void()> onOpenDetails;
     std::function<void(bool force)> onConfirmEnd;
-    std::function<void(titanium::ui::PointF position)> onContextMenu;
+    std::function<void(tilanux::ui::PointF position)> onContextMenu;
 
 protected:
     void layout() override;
@@ -84,15 +84,15 @@ private:
 
     Monitor& m_monitor;
     Selection& m_selection;
-    titanium::ui::SegmentedControl* m_scope;
-    titanium::ui::SearchField* m_search;
+    tilanux::ui::SegmentedControl* m_scope;
+    tilanux::ui::SearchField* m_search;
     QuitButton* m_quit;
     Plate* m_table;
     std::vector<ColumnHeader*> m_headers;
     View* m_hairline;
     ProcessListView* m_list;
     View* m_empty;
-    titanium::ui::Label* m_emptyTitle;
-    titanium::ui::Label* m_emptyText;
-    std::vector<titanium::base::Subscription> m_subscriptions;
+    tilanux::ui::Label* m_emptyTitle;
+    tilanux::ui::Label* m_emptyText;
+    std::vector<tilanux::base::Subscription> m_subscriptions;
 };

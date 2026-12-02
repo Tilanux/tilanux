@@ -8,11 +8,11 @@
 #include "ui/painter.h"
 #include "widgets/card.h"
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 namespace settings {
 
-static constexpr char kWordmark[] = "/usr/share/titanium/wordmark.png";
+static constexpr char kWordmark[] = "/usr/share/tilanux/wordmark.png";
 
 static std::string &dataDirectory()
 {

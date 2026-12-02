@@ -17,11 +17,11 @@
 #define TEXT_EDITOR_VERSION "1.0"
 #endif
 
-namespace dbus = titanium::base::dbus;
+namespace dbus = tilanux::base::dbus;
 
 static void printHelp(const char *program)
 {
-    std::printf("Usage: %s [options] [+LINE] [FILE...] [-]\nTitanium Text Editor\n\nOptions:\n"
+    std::printf("Usage: %s [options] [+LINE] [FILE...] [-]\nTilanux Text Editor\n\nOptions:\n"
                 "  -h, --help     Displays help on commandline options.\n"
                 "  --help-all     Displays help.\n"
                 "  -v, --version  Displays version information.\n"
@@ -52,7 +52,7 @@ int main(int argc, char **argv)
             return 0;
         }
         if (argument == "-v" || argument == "--version") {
-            std::printf("titanium-text-editor %s\n", TEXT_EDITOR_VERSION);
+            std::printf("tilanux-text-editor %s\n", TEXT_EDITOR_VERSION);
             return 0;
         }
         if (argument == "--new-window") {
@@ -78,13 +78,13 @@ int main(int argc, char **argv)
     if (readInput)
         standardInput = std::string(std::istreambuf_iterator<char>(std::cin), std::istreambuf_iterator<char>());
 
-    titanium::ui::Application app(argc, argv);
+    tilanux::ui::Application app(argc, argv);
 #ifdef TEXT_EDITOR_LIVE_TEST
-    app.setApplicationId("titanium-text-editor-live");
+    app.setApplicationId("tilanux-text-editor-live");
 #else
-    app.setApplicationId("titanium-text-editor");
+    app.setApplicationId("tilanux-text-editor");
 #endif
-    titanium::i18n::setDomain("titanium-text-editor");
+    tilanux::i18n::setDomain("tilanux-text-editor");
 
     std::error_code error;
     const std::string workingDirectory = std::filesystem::current_path(error).string();
@@ -99,8 +99,8 @@ int main(int argc, char **argv)
     if (!application.registerService()) {
 #endif
         // A running editor takes the files and this process ends.
-        dbus::Proxy existing(dbus::Connection::session(), "org.titanium.TextEditor", "/TextEditor",
-                             "org.titanium.TextEditor");
+        dbus::Proxy existing(dbus::Connection::session(), "org.tilanux.TextEditor", "/TextEditor",
+                             "org.tilanux.TextEditor");
         existing.setTimeout(std::chrono::seconds(5));
         if (newWindow)
             existing.call("NewWindow");

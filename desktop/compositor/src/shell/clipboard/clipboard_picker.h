@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_CLIPBOARD_CLIPBOARD_PICKER_H_
-#define TITANIUM_SHELL_CLIPBOARD_CLIPBOARD_PICKER_H_
+#ifndef TILANUX_SHELL_CLIPBOARD_CLIPBOARD_PICKER_H_
+#define TILANUX_SHELL_CLIPBOARD_CLIPBOARD_PICKER_H_
 
 #include <memory>
 #include <vector>
@@ -12,7 +12,7 @@
 #include "base/signal.h"
 #include "shell/shell.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class ClipboardHistory;
 class ClipboardPickerView;
@@ -51,6 +51,6 @@ private:
     std::vector<base::Subscription> m_subscriptions;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_CLIPBOARD_CLIPBOARD_PICKER_H_
+#endif // TILANUX_SHELL_CLIPBOARD_CLIPBOARD_PICKER_H_

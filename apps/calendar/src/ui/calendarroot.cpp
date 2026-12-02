@@ -23,7 +23,7 @@
 #include <algorithm>
 #include <cmath>
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 CalendarContent::CalendarContent(CalendarWindow* window)
     : m_window(window)
@@ -211,8 +211,8 @@ bool CalendarRoot::canDrop(const DropOffer& offer) const
 static std::vector<std::string> calendarFiles(const std::string& list)
 {
     std::vector<std::string> files;
-    for (const std::string& url : titanium::base::url::parseUriList(list)) {
-        if (titanium::base::strings::endsWith(url, ".ics", titanium::base::strings::CaseSensitivity::Insensitive))
+    for (const std::string& url : tilanux::base::url::parseUriList(list)) {
+        if (tilanux::base::strings::endsWith(url, ".ics", tilanux::base::strings::CaseSensitivity::Insensitive))
             files.push_back(url);
     }
     return files;

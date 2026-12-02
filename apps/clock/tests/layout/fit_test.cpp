@@ -29,8 +29,8 @@
 #include <vector>
 
 using namespace clockapp;
-using namespace titanium;
-using namespace titanium::ui;
+using namespace tilanux;
+using namespace tilanux::ui;
 using namespace std::chrono_literals;
 
 // Every catalog in po/, and English for the source text.
@@ -50,15 +50,15 @@ public:
     BuiltCatalogs()
     {
         for (const char* language : kLanguages) {
-            const std::filesystem::path built = std::filesystem::path(CLOCK_CATALOGS) / language / "titanium-clock.mo";
+            const std::filesystem::path built = std::filesystem::path(CLOCK_CATALOGS) / language / "tilanux-clock.mo";
             if (!std::filesystem::exists(built))
                 continue;
             const std::filesystem::path folder = std::filesystem::path(m_dir.path()) / language / "LC_MESSAGES";
             std::filesystem::create_directories(folder);
-            std::filesystem::create_symlink(built, folder / "titanium-clock.mo");
+            std::filesystem::create_symlink(built, folder / "tilanux-clock.mo");
         }
-        i18n::setDomain("titanium-clock");
-        bindtextdomain("titanium-clock", m_dir.path().c_str());
+        i18n::setDomain("tilanux-clock");
+        bindtextdomain("tilanux-clock", m_dir.path().c_str());
     }
 
 private:

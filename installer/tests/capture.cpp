@@ -28,7 +28,7 @@
 #include <string>
 #include <vector>
 
-using namespace titanium;
+using namespace tilanux;
 
 static int s_problems = 0;
 
@@ -119,7 +119,7 @@ int main(int argc, char** argv)
     std::filesystem::create_directories(directory);
 
     ui::Application app(argc, argv, ui::Application::Platform::Headless);
-    i18n::setDomain("titanium-installer");
+    i18n::setDomain("tilanux-installer");
     ui::Theme::setCurrent(dark ? ui::Theme::dark() : ui::Theme::light());
     Backend backend(nullptr);
     InstallerWindow window(backend);
@@ -271,7 +271,7 @@ int main(int argc, char** argv)
     // window's 32 at both ends.
     const std::vector<std::vector<std::string>> rows {
             {tr("Continue")},
-            {tr("Try Titanium"), tr("Back"), tr("Continue")},
+            {tr("Try Tilanux"), tr("Back"), tr("Continue")},
             {tr("Partition Manually"), tr("Back"), tr("Continue")},
             {tr("Back"), tr("Install")},
             {tr("Back"), tr("Erase Disk and Install")},

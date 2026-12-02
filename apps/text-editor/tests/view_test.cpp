@@ -17,7 +17,7 @@
 #include <cstdio>
 #include <filesystem>
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 namespace
 {
@@ -48,11 +48,11 @@ struct Fixture
 static std::string writeFile(const std::string &name, std::string_view data)
 {
     const std::string path = TestSupport::directory() + "/" + name;
-    titanium::base::file::writeAtomically(path, data);
+    tilanux::base::file::writeAtomically(path, data);
     return path;
 }
 
-static double ms(const titanium::base::ElapsedTimer &timer)
+static double ms(const tilanux::base::ElapsedTimer &timer)
 {
     return std::chrono::duration<double, std::milli>(timer.elapsed()).count();
 }
@@ -110,7 +110,7 @@ TEST(ViewTest, LargeFilePerformance)
     const std::string path = writeFile("large.c", data);
 
     Fixture f;
-    titanium::base::ElapsedTimer timer;
+    tilanux::base::ElapsedTimer timer;
     timer.start();
     f.document.load(path);
     ASSERT_TRUE(f.document.waitForLoaded(60000));
@@ -173,7 +173,7 @@ TEST(ViewTest, LongLinePerformance)
     Fixture f;
     f.document.load(path);
     ASSERT_TRUE(f.document.waitForLoaded(60000));
-    titanium::base::ElapsedTimer timer;
+    tilanux::base::ElapsedTimer timer;
     timer.start();
     f.window.grab();
     const double firstMs = ms(timer);

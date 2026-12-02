@@ -8,11 +8,11 @@
 
 #include "base/signal.h"
 
-namespace titanium::base {
+namespace tilanux::base {
 class Settings;
 }
 
-// The terminal's settings in ~/.config/titanium/terminal.conf, one object for
+// The terminal's settings in ~/.config/tilanux/terminal.conf, one object for
 // every window of the process, so a change shows in all of them at once.
 class TerminalSettings
 {
@@ -49,12 +49,12 @@ public:
     void setBlur(bool blur);
 
     // After any setting changed.
-    titanium::base::Signal<> changed;
+    tilanux::base::Signal<> changed;
 
 private:
     void save(const std::string& key);
 
-    std::unique_ptr<titanium::base::Settings> m_settings;
+    std::unique_ptr<tilanux::base::Settings> m_settings;
     int m_fontPointSize = 10;
     std::string m_fontName = "Noto Mono";
     bool m_blinkingCursor = true;

@@ -5,7 +5,7 @@
 
 #include <string>
 
-// The monitor's choices in ~/.config/titanium/system-monitor.conf.
+// The monitor's choices in ~/.config/tilanux/system-monitor.conf.
 struct Preferences
 {
     // Milliseconds.

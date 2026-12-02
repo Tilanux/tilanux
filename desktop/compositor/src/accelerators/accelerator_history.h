@@ -5,14 +5,14 @@
 // Upstream: chromium/src/ash/accelerators/accelerator_history_impl.h
 // Revision: 8abbac30b9cf2fe976422c58c000c94685648b65
 
-#ifndef TITANIUM_ACCELERATORS_ACCELERATOR_HISTORY_H_
-#define TITANIUM_ACCELERATORS_ACCELERATOR_HISTORY_H_
+#ifndef TILANUX_ACCELERATORS_ACCELERATOR_HISTORY_H_
+#define TILANUX_ACCELERATORS_ACCELERATOR_HISTORY_H_
 
 #include <set>
 
 #include "accelerators/accelerator.h"
 
-namespace titanium::accelerators {
+namespace tilanux::accelerators {
 
 class AcceleratorHistory
 {
@@ -37,6 +37,6 @@ private:
     std::set<uint32_t> m_currentlyPressedKeys;
 };
 
-} // namespace titanium::accelerators
+} // namespace tilanux::accelerators
 
-#endif // TITANIUM_ACCELERATORS_ACCELERATOR_HISTORY_H_
+#endif // TILANUX_ACCELERATORS_ACCELERATOR_HISTORY_H_

@@ -10,12 +10,12 @@
 
 #include "surface_association.h"
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 class PrivilegedClients;
 class Server;
-} // namespace titanium::wayland
+} // namespace tilanux::wayland
 
-namespace titanium::xwayland {
+namespace tilanux::xwayland {
 
 class XwaylandShell
 {
@@ -43,4 +43,4 @@ private:
     std::vector<std::unique_ptr<Role>> m_roles;
 };
 
-} // namespace titanium::xwayland
+} // namespace tilanux::xwayland

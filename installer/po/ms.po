@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: titanium-installer\n"
-"Report-Msgid-Bugs-To: https://github.com/titaniumos\n"
+"Project-Id-Version: tilanux-installer\n"
+"Report-Msgid-Bugs-To: https://github.com/tilanux\n"
 "POT-Creation-Date: 2026-11-14 10:00+0800\n"
 "PO-Revision-Date: 2026-11-14 10:00+0800\n"
 "Last-Translator: \n"
@@ -101,10 +101,10 @@ msgstr "Sistem fail tidak dapat disenaraikan."
 msgid "The partitions cannot be read."
 msgstr "Partisyen tidak dapat dibaca."
 
-#: src/installerwindow.cpp data/titanium-installer.desktop
-#: data/titanium-installer-autostart.desktop
-msgid "Install Titanium"
-msgstr "Pasang Titanium"
+#: src/installerwindow.cpp data/tilanux-installer.desktop
+#: data/tilanux-installer-autostart.desktop
+msgid "Install Tilanux"
+msgstr "Pasang Tilanux"
 
 #: src/installerwindow.cpp
 msgid "Continue"
@@ -115,8 +115,8 @@ msgid "Back"
 msgstr "Kembali"
 
 #: src/installerwindow.cpp
-msgid "Try Titanium"
-msgstr "Cuba Titanium"
+msgid "Try Tilanux"
+msgstr "Cuba Tilanux"
 
 #. TRANSLATORS: A button: choose the partitions by hand instead of erasing the disk.
 #: src/installerwindow.cpp
@@ -161,16 +161,16 @@ msgid "Welcome"
 msgstr "Selamat Datang"
 
 #: src/pages.cpp
-msgid "Try Titanium without changing your computer, or install it now."
-msgstr "Cuba Titanium tanpa mengubah komputer anda, atau pasangkannya sekarang."
+msgid "Try Tilanux without changing your computer, or install it now."
+msgstr "Cuba Tilanux tanpa mengubah komputer anda, atau pasangkannya sekarang."
 
 #: src/pages.cpp
 msgid "Choose a Disk"
 msgstr "Pilih Cakera"
 
 #: src/pages.cpp
-msgid "Titanium uses the whole disk. Everything on it will be erased."
-msgstr "Titanium menggunakan seluruh cakera. Semua kandungannya akan dipadam."
+msgid "Tilanux uses the whole disk. Everything on it will be erased."
+msgstr "Tilanux menggunakan seluruh cakera. Semua kandungannya akan dipadam."
 
 #. TRANSLATORS: Beside a disk; {size} is a size such as "12.0 GB".
 #: src/pages.cpp
@@ -317,12 +317,12 @@ msgid "Finishing…"
 msgstr "Menyelesaikan…"
 
 #: src/pages.cpp
-msgid "Titanium Is Installed"
-msgstr "Titanium Telah Dipasang"
+msgid "Tilanux Is Installed"
+msgstr "Tilanux Telah Dipasang"
 
 #: src/pages.cpp
-msgid "Restart the computer and remove the installation medium to start using Titanium."
-msgstr "Mulakan semula komputer dan keluarkan media pemasangan untuk mula menggunakan Titanium."
+msgid "Restart the computer and remove the installation medium to start using Tilanux."
+msgstr "Mulakan semula komputer dan keluarkan media pemasangan untuk mula menggunakan Tilanux."
 
 #: src/pages.cpp
 msgid "The Installation Failed"
@@ -330,8 +330,8 @@ msgstr "Pemasangan Gagal"
 
 #: src/pages.cpp
 #, python-brace-format
-msgid "Titanium could not be installed. The details are in {path}."
-msgstr "Titanium tidak dapat dipasang. Butirannya ada dalam {path}."
+msgid "Tilanux could not be installed. The details are in {path}."
+msgstr "Tilanux tidak dapat dipasang. Butirannya ada dalam {path}."
 
 #. TRANSLATORS: What a partition is used for: nothing.
 #: src/partitionpage.cpp
@@ -442,8 +442,8 @@ msgstr "Cipta jadual partisyen baharu?"
 
 #: src/partitionpage.cpp
 #, python-brace-format
-msgid "Every partition on {disk} will be deleted when Titanium is installed."
-msgstr "Setiap partisyen pada {disk} akan dipadam apabila Titanium dipasang."
+msgid "Every partition on {disk} will be deleted when Tilanux is installed."
+msgstr "Setiap partisyen pada {disk} akan dipadam apabila Tilanux dipasang."
 
 #: src/partitionpage.cpp
 msgid "Add Partition"
@@ -453,10 +453,10 @@ msgstr "Tambah Partisyen"
 msgid "New Partition"
 msgstr "Partisyen Baharu"
 
-#: data/titanium-installer.desktop
-msgid "Install Titanium on this computer"
-msgstr "Pasang Titanium pada komputer ini"
+#: data/tilanux-installer.desktop
+msgid "Install Tilanux on this computer"
+msgstr "Pasang Tilanux pada komputer ini"
 
-#: data/titanium-installer.desktop
+#: data/tilanux-installer.desktop
 msgid "Installer;Install;Setup;Disk;"
 msgstr "Pemasang;Pasang;Persediaan;Cakera;Installer;Install;"

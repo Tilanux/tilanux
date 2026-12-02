@@ -12,18 +12,18 @@
 #include "base/event_loop.h"
 #include "base/file.h"
 #include "base/settings.h"
-#include "titanium/display/display_types.h"
+#include "tilanux/display/display_types.h"
 #include "nightlight.h"
 #include "scheduleutils.h"
 #include "support/wait.h"
 
-using namespace titanium::base;
-using namespace titanium::display;
+using namespace tilanux::base;
+using namespace tilanux::display;
 using namespace ScheduleUtils;
 using namespace std::chrono;
 using namespace std::chrono_literals;
 
-static const char displayService[] = "org.titanium.DisplayConfig.NightLightTest";
+static const char displayService[] = "org.tilanux.DisplayConfig.NightLightTest";
 
 static Date october(int day)
 {
@@ -66,7 +66,7 @@ class FakeDisplayConfig
 public:
     explicit FakeDisplayConfig(bool tintable)
         : m_bus(dbus::Connection::open(dbus::Connection::Bus::Session))
-        , m_object(m_bus.get(), "/org/titanium/DisplayConfig1", "org.titanium.DisplayConfig1")
+        , m_object(m_bus.get(), "/org/tilanux/DisplayConfig1", "org.tilanux.DisplayConfig1")
     {
         m_object.addMethod("GetState", [tintable] {
             PhysicalDisplay display;
@@ -400,8 +400,8 @@ TEST_F(NightLightTest, APreviewEndsWhenItsCallerLeaves)
     ASSERT_TRUE(nightLight->publish(service));
 
     auto client = dbus::Connection::open(dbus::Connection::Bus::Session);
-    dbus::Message call = client->newMethodCall(service->uniqueName(), "/org/titanium/Services/NightLight",
-                                                 "org.titanium.Services.NightLight", "setPreview");
+    dbus::Message call = client->newMethodCall(service->uniqueName(), "/org/tilanux/Services/NightLight",
+                                                 "org.tilanux.Services.NightLight", "setPreview");
     call.append(true);
     client->send(call);
     ASSERT_TRUE(testsupport::waitFor(loop, [&] { return nightLight->previewing(); }));

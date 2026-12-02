@@ -13,8 +13,8 @@
 #include <filesystem>
 
 namespace fs = std::filesystem;
-namespace base = titanium::base;
-namespace dbus = titanium::base::dbus;
+namespace base = tilanux::base;
+namespace dbus = tilanux::base::dbus;
 
 namespace {
 
@@ -96,7 +96,7 @@ TEST(ReminderServiceTest, NotifiesDueAlarms)
     EXPECT_EQ(notification.summary, "Call <Sam>");
     EXPECT_NE(notification.body.find("\nRoom 4"), std::string::npos) << notification.body;
     EXPECT_EQ(notification.actions, (std::vector<std::string>{"default", "", "snooze", "Snooze 10 Minutes"}));
-    EXPECT_EQ(notification.hints.at("desktop-entry").get<std::string>().value_or(""), "titanium-calendar");
+    EXPECT_EQ(notification.hints.at("desktop-entry").get<std::string>().value_or(""), "tilanux-calendar");
     EXPECT_EQ(notification.hints.at("urgency").get<uint8_t>().value_or(0), 1);
     EXPECT_EQ(notification.timeout, 0);
 

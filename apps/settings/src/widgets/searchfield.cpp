@@ -6,15 +6,15 @@
 #include "base/i18n.h"
 #include "widgets/metrics.h"
 
-using namespace titanium::ui;
-using titanium::i18n::tr;
+using namespace tilanux::ui;
+using tilanux::i18n::tr;
 
 namespace settings {
 
 static constexpr double kHeight = 28;
 
 SearchField::SearchField()
-    : titanium::ui::SearchField(tr("Search"))
+    : tilanux::ui::SearchField(tr("Search"))
 {
     setIconMetrics(metrics::s, metrics::xs, metrics::xs);
     setLayoutHints({.fillWidth = true});
@@ -22,7 +22,7 @@ SearchField::SearchField()
 
 SizeF SearchField::sizeHint() const
 {
-    return {titanium::ui::SearchField::sizeHint().width, kHeight};
+    return {tilanux::ui::SearchField::sizeHint().width, kHeight};
 }
 
 } // namespace settings

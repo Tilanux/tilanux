@@ -5,8 +5,8 @@
 // Upstream: chromium/src/ui/base/accelerators/accelerator_manager.h
 // Revision: 8abbac30b9cf2fe976422c58c000c94685648b65
 
-#ifndef TITANIUM_ACCELERATORS_ACCELERATOR_MANAGER_H_
-#define TITANIUM_ACCELERATORS_ACCELERATOR_MANAGER_H_
+#ifndef TILANUX_ACCELERATORS_ACCELERATOR_MANAGER_H_
+#define TILANUX_ACCELERATORS_ACCELERATOR_MANAGER_H_
 
 #include <list>
 #include <vector>
@@ -14,7 +14,7 @@
 #include "accelerators/accelerator.h"
 #include "accelerators/accelerator_map.h"
 
-namespace titanium::accelerators {
+namespace tilanux::accelerators {
 
 class AcceleratorTarget
 {
@@ -74,6 +74,6 @@ private:
     AcceleratorMap<TargetInfo> m_accelerators;
 };
 
-} // namespace titanium::accelerators
+} // namespace tilanux::accelerators
 
-#endif // TITANIUM_ACCELERATORS_ACCELERATOR_MANAGER_H_
+#endif // TILANUX_ACCELERATORS_ACCELERATOR_MANAGER_H_

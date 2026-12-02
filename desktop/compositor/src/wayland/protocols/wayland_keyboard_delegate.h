@@ -5,15 +5,15 @@
 // Upstream: chromium/src/components/exo/wayland/wayland_keyboard_delegate.h
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_WAYLAND_PROTOCOLS_WAYLAND_KEYBOARD_DELEGATE_H_
-#define TITANIUM_WAYLAND_PROTOCOLS_WAYLAND_KEYBOARD_DELEGATE_H_
+#ifndef TILANUX_WAYLAND_PROTOCOLS_WAYLAND_KEYBOARD_DELEGATE_H_
+#define TILANUX_WAYLAND_PROTOCOLS_WAYLAND_KEYBOARD_DELEGATE_H_
 
 #include <wayland-server-core.h>
 
 #include "clipboard/selection.h"
 #include "input/keyboard_delegate.h"
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 
 class SerialTracker;
 
@@ -52,6 +52,6 @@ private:
 // The rate in Hz that wl_keyboard.repeat_info carries.
 int32_t waylandRepeatRate(bool enabled, std::chrono::milliseconds interval);
 
-} // namespace titanium::wayland
+} // namespace tilanux::wayland
 
-#endif // TITANIUM_WAYLAND_PROTOCOLS_WAYLAND_KEYBOARD_DELEGATE_H_
+#endif // TILANUX_WAYLAND_PROTOCOLS_WAYLAND_KEYBOARD_DELEGATE_H_

@@ -6,15 +6,15 @@
 
 #include <wayland-server-core.h>
 
-namespace titanium::input {
+namespace tilanux::input {
 class Seat;
 }
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 class PrivilegedClients;
 }
 
-namespace titanium::xwayland {
+namespace tilanux::xwayland {
 
 // For Xwayland alone: an X11 client that grabs the keyboard inhibits the compositor's shortcuts while
 // its window has focus.
@@ -33,4 +33,4 @@ private:
     input::Seat* m_seat;
 };
 
-} // namespace titanium::xwayland
+} // namespace tilanux::xwayland

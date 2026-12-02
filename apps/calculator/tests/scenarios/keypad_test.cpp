@@ -8,7 +8,7 @@
 
 #include <gtest/gtest.h>
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 static size_t historyCount(TestDriver& driver)
 {

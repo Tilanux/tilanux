@@ -3,7 +3,7 @@
 
 #include "syntaxtheme.h"
 
-using titanium::ui::Color;
+using tilanux::ui::Color;
 
 struct Palette
 {

@@ -15,8 +15,8 @@
 #include "widgets/appwidgets.h"
 #include "window/storewindow.h"
 
-using namespace titanium::ui;
-using titanium::i18n::tr;
+using namespace tilanux::ui;
+using tilanux::i18n::tr;
 
 namespace store {
 
@@ -76,7 +76,7 @@ public:
                 // change.
                 store.catalog().packageKit().catalog().setRepositoryEnabled(
                         m_source.id, enabled,
-                        [this, enabled](const titanium::packagekit::Transaction::Result& result) {
+                        [this, enabled](const tilanux::packagekit::Transaction::Result& result) {
                             if (!result.success)
                                 m_switch->setChecked(!enabled);
                         });
@@ -210,7 +210,7 @@ void SourcesPage::refresh()
             m_flathubStatus->setText(tr("Configuring Flathub..."));
         } else if (!m_flathubError.empty()) {
             m_flathubStatus->setText(
-                    titanium::i18n::format(tr("Flathub could not be added: {error}"),
+                    tilanux::i18n::format(tr("Flathub could not be added: {error}"),
                                            {{"error", m_flathubError}}));
         } else {
             m_flathubStatus->setText(
@@ -231,7 +231,7 @@ void SourcesPage::addFlathub()
         return;
     m_flathubBusy = true;
     m_flathubError.clear();
-    m_store.flatpak().addRepoFile(std::string(TITANIUM_STORE_FLATHUB_REPO),
+    m_store.flatpak().addRepoFile(std::string(TILANUX_STORE_FLATHUB_REPO),
                                   [this](const std::string& error) {
                                       m_flathubBusy = false;
                                       if (error.empty()) {

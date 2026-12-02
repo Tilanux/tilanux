@@ -10,8 +10,8 @@
 
 #include <array>
 
-using titanium::ui::Color;
-using titanium::ui::Theme;
+using tilanux::ui::Color;
+using tilanux::ui::Theme;
 
 namespace views {
 
@@ -84,7 +84,7 @@ Color otherSpace()
 
 Color partition(size_t index)
 {
-    namespace accent = titanium::ui::accent;
+    namespace accent = tilanux::ui::accent;
     static constexpr std::array<Color, 6> colors = {accent::blue, accent::purple, accent::orange,
                                                     accent::green, accent::pink, accent::red};
     return colors[index % colors.size()];

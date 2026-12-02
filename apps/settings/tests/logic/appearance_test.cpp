@@ -3,20 +3,20 @@
 
 #include <gtest/gtest.h>
 
-#include "titanium/appearance/appearance.h"
+#include "tilanux/appearance/appearance.h"
 
 // The tests run on a private bus, where no appearance service answers: a
 // change goes out, and the value stays until the service reports one, as
 // the Qt version's did.
 TEST(AppearanceClient, WaitsForTheServiceToReportAChange)
 {
-    titanium::appearance::Appearance appearance;
+    tilanux::appearance::Appearance appearance;
     int changes = 0;
-    titanium::base::Subscription subscription = appearance.changed.connect([&changes] { ++changes; });
+    tilanux::base::Subscription subscription = appearance.changed.connect([&changes] { ++changes; });
     const int accent = appearance.accentColor();
     appearance.setAccentColor(accent + 1);
-    appearance.setDarkModeSchedule(titanium::appearance::Appearance::SunsetToSunrise);
+    appearance.setDarkModeSchedule(tilanux::appearance::Appearance::SunsetToSunrise);
     EXPECT_EQ(appearance.accentColor(), accent);
-    EXPECT_EQ(appearance.darkModeSchedule(), int(titanium::appearance::Appearance::Never));
+    EXPECT_EQ(appearance.darkModeSchedule(), int(tilanux::appearance::Appearance::Never));
     EXPECT_EQ(changes, 0);
 }

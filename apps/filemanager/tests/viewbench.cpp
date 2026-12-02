@@ -39,7 +39,7 @@
 #include <string>
 #include <vector>
 
-using namespace titanium;
+using namespace tilanux;
 
 class Host : public fm::FileManagerHost
 {

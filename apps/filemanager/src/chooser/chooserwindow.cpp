@@ -37,8 +37,8 @@
 namespace fm {
 
 using ui::rounding::centeredStart;
-using titanium::i18n::format;
-using titanium::i18n::tr;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
 
 static constexpr double kWidth = 860;
 static constexpr double kHeight = 520;

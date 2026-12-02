@@ -10,7 +10,7 @@
 #include "base/signal.h"
 #include "backends/flatpakworker.h"
 #include "catalog/catalog.h"
-#include "titanium/packagekit/operation.h"
+#include "tilanux/packagekit/operation.h"
 
 namespace store {
 
@@ -83,9 +83,9 @@ public:
     bool isBusy(const std::string& recordId) const;
 
     // Any task changed, on the loop's thread: state, progress or status.
-    titanium::base::Signal<> changed;
+    tilanux::base::Signal<> changed;
     // One task ended; its index.
-    titanium::base::Signal<size_t> finished;
+    tilanux::base::Signal<size_t> finished;
 
 private:
     void runNext();
@@ -97,7 +97,7 @@ private:
     Catalog* m_catalog;
     FlatpakWorker* m_flatpak;
     std::vector<Task> m_tasks;
-    std::unique_ptr<titanium::packagekit::Operation> m_native;
+    std::unique_ptr<tilanux::packagekit::Operation> m_native;
     bool m_nativeRunning = false;
     bool m_flatpakRunning = false;
     bool m_recheckAfterNative = false;

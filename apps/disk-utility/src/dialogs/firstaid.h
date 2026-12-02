@@ -15,7 +15,7 @@
 #include <string>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class ConfirmDialog;
 class DialogWindow;
 class Label;
@@ -127,16 +127,16 @@ private:
     std::string m_disk;
     udisks::Operations::Hold m_hold;
 
-    std::unique_ptr<titanium::ui::ConfirmDialog> m_confirm;
+    std::unique_ptr<tilanux::ui::ConfirmDialog> m_confirm;
     std::unique_ptr<IdentityGuard> m_confirmGuard;
-    std::unique_ptr<titanium::ui::DialogWindow> m_dialog;
-    titanium::ui::Label* m_status = nullptr;
-    titanium::ui::ProgressBar* m_progress = nullptr;
-    titanium::ui::View* m_details = nullptr;
-    titanium::ui::TextArea* m_logView = nullptr;
+    std::unique_ptr<tilanux::ui::DialogWindow> m_dialog;
+    tilanux::ui::Label* m_status = nullptr;
+    tilanux::ui::ProgressBar* m_progress = nullptr;
+    tilanux::ui::View* m_details = nullptr;
+    tilanux::ui::TextArea* m_logView = nullptr;
     Disclosure* m_disclosure = nullptr;
     bool m_detailsShown = false;
-    std::vector<titanium::base::Subscription> m_subscriptions;
+    std::vector<tilanux::base::Subscription> m_subscriptions;
     std::shared_ptr<bool> m_alive = std::make_shared<bool>(true);
 };
 

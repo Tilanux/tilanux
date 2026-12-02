@@ -11,7 +11,7 @@
 #include <memory>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Column;
 class Label;
 class RowLayout;
@@ -22,7 +22,7 @@ class CalendarWindow;
 class MiniMonth;
 
 // The month at a glance and the calendars, each shown or hidden.
-class Sidebar : public titanium::ui::ScrollView
+class Sidebar : public tilanux::ui::ScrollView
 {
 public:
     explicit Sidebar(CalendarWindow* window);
@@ -40,20 +40,20 @@ private:
     void updateMonth();
     void updateCalendars();
     // A heading with its add button, over a card of calendar rows.
-    titanium::ui::RowLayout* addHeading(const std::string& text, const std::string& buttonName);
+    tilanux::ui::RowLayout* addHeading(const std::string& text, const std::string& buttonName);
 
     CalendarWindow* m_window;
     // The month the small calendar shows; it follows the main view until
     // its own arrows move it.
     Date m_shownMonth;
-    titanium::ui::Label* m_monthLabel;
-    std::vector<titanium::ui::Label*> m_headings;
+    tilanux::ui::Label* m_monthLabel;
+    std::vector<tilanux::ui::Label*> m_headings;
     MiniMonth* m_miniMonth;
     Card* m_calendarList;
-    titanium::ui::RowLayout* m_subscriptionHeading;
+    tilanux::ui::RowLayout* m_subscriptionHeading;
     Card* m_subscriptionList;
     std::vector<CalendarRow*> m_rows;
     bool m_updatePosted = false;
     std::shared_ptr<bool> m_alive = std::make_shared<bool>(true);
-    std::vector<titanium::base::Subscription> m_subscriptions;
+    std::vector<tilanux::base::Subscription> m_subscriptions;
 };

@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: titanium-system-monitor\n"
-"Report-Msgid-Bugs-To: https://github.com/titaniumos\n"
+"Project-Id-Version: tilanux-system-monitor\n"
+"Report-Msgid-Bugs-To: https://github.com/tilanux\n"
 "POT-Creation-Date: 2026-11-23 23:43+0800\n"
 "PO-Revision-Date: 2026-11-13 15:22+0800\n"
 "Last-Translator: \n"
@@ -189,7 +189,7 @@ msgstr "Ổ đĩa"
 msgid "GPU {number}"
 msgstr "GPU {number}"
 
-#: src/views/mainwindow.cpp titanium-system-monitor.desktop
+#: src/views/mainwindow.cpp tilanux-system-monitor.desktop
 msgid "System Monitor"
 msgstr "Giám sát hệ thống"
 
@@ -615,11 +615,11 @@ msgstr "{used}/{total}"
 msgid "Active"
 msgstr "Đang hoạt động"
 
-#: titanium-system-monitor.desktop
+#: tilanux-system-monitor.desktop
 msgid "View resource usage and manage running processes"
 msgstr "Xem mức sử dụng tài nguyên và quản lý các tiến trình đang chạy"
 
-#: titanium-system-monitor.desktop
+#: tilanux-system-monitor.desktop
 msgid "CPU;Memory;Network;Disk;Processes;"
 msgstr "CPU;Bộ nhớ;Mạng;Ổ đĩa;Tiến trình;Bộ xử lý;Memory;Processes;"
 

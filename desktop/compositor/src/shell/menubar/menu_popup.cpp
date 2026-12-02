@@ -11,7 +11,7 @@
 #include "ui/icon.h"
 #include "ui/menu.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 namespace {
 
@@ -293,4 +293,4 @@ void MenuPopup::fill(const std::shared_ptr<State> &state, ui::Menu &menu, int32_
         refill(state, move.second);
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

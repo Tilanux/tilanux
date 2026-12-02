@@ -29,7 +29,7 @@ public:
     bool darkMode();
 
     // The appearance's accent for the current mode, and the ink that reads
-    // on it. Titanium Silver lightens in the dark appearance and takes dark
+    // on it. Tilanux Silver lightens in the dark appearance and takes dark
     // ink on it, so both follow the mode.
     QColor accentColor();
     QColor accentInk();

@@ -155,7 +155,7 @@ done
 
 # The suite's AppStream catalog (DEP-11): the first-party components the
 # pool's packages describe with their metainfo files, composed by
-# appstreamcli with their icons rasterized from the Titanium theme, every
+# appstreamcli with their icons rasterized from the Tilanux theme, every
 # component carrying its package name. It is served where apt's appstream
 # integration fetches it, <component>/dep11/, so `apt update` brings the
 # store its own catalog.
@@ -175,12 +175,12 @@ while read -r deb; do
         './usr/share/metainfo/*' './usr/share/applications/*' './usr/share/icons/*') 2>/dev/null || true
 done < <(find "$pool" -name '*.deb' | sort)
 
-# The composition looks stock icons up in hicolor, so the Titanium theme's
+# The composition looks stock icons up in hicolor, so the Tilanux theme's
 # application icons are staged there: resolved from the theme's own links,
 # scalable, so every requested size scales from them.
-if [[ -d "$dep11_root/usr/share/icons/Titanium" ]]; then
+if [[ -d "$dep11_root/usr/share/icons/Tilanux" ]]; then
   mkdir -p "$dep11_root/usr/share/icons/hicolor/scalable/apps"
-  cp -rL "$dep11_root"/usr/share/icons/Titanium/apps/scalable/. \
+  cp -rL "$dep11_root"/usr/share/icons/Tilanux/apps/scalable/. \
          "$dep11_root/usr/share/icons/hicolor/scalable/apps/"
 fi
 
@@ -188,10 +188,10 @@ python3 "$PACKAGING/debian/dep11.py" map "$pool" "$dep11_staging/pkgmap"
 appstreamcli compose --no-color --prefix=/usr \
   --data-dir="$dep11_staging/catalog" \
   --icons-dir="$dep11_staging/icons" \
-  --origin=titanium \
+  --origin=tilanux \
   "$dep11_root"
 python3 "$PACKAGING/debian/dep11.py" inject \
-  "$dep11_staging/catalog/titanium.xml.gz" \
+  "$dep11_staging/catalog/tilanux.xml.gz" \
   "$dep11_staging/catalog.xml" \
   "$dep11_staging/pkgmap"
 
@@ -210,8 +210,8 @@ for size_dir in "$dep11_staging/icons"/*; do
 done
 
 apt-ftparchive \
-  -o APT::FTPArchive::Release::Origin=Titanium \
-  -o APT::FTPArchive::Release::Label=Titanium \
+  -o APT::FTPArchive::Release::Origin=Tilanux \
+  -o APT::FTPArchive::Release::Label=Tilanux \
   -o APT::FTPArchive::Release::Suite="$SUITE" \
   -o APT::FTPArchive::Release::Codename="$SUITE" \
   -o APT::FTPArchive::Release::Architectures="${ARCHITECTURES[*]}" \
@@ -223,7 +223,7 @@ mv "$ROOT/Release.tmp" "$dists/Release"
 if [[ -n "$KEY" ]]; then
   gpg --batch --yes --local-user "$KEY" --clearsign -o "$dists/InRelease" "$dists/Release"
   gpg --batch --yes --armor --local-user "$KEY" --detach-sign -o "$dists/Release.gpg" "$dists/Release"
-  gpg --batch --yes --armor --export "$KEY" > "$ROOT/titanium.asc"
+  gpg --batch --yes --armor --export "$KEY" > "$ROOT/tilanux.asc"
 fi
 
 echo "==> $SUITE (${ARCHITECTURES[*]}): $(find "$pool" -name '*.deb' | wc -l) packages in $ROOT"

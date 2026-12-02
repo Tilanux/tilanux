@@ -18,8 +18,8 @@
 #include "ui/test_input.h"
 #include "ui/window.h"
 
-using namespace titanium;
-using namespace titanium::ui;
+using namespace tilanux;
+using namespace tilanux::ui;
 using namespace settings;
 using namespace std::chrono_literals;
 using settings::testing::LanguageConfig;

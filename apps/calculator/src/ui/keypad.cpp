@@ -14,7 +14,7 @@
 #include <algorithm>
 #include <cmath>
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 static constexpr int kColumns = 4;
 static constexpr int kRows = 5;

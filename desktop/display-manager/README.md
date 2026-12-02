@@ -1,12 +1,12 @@
-# titanium-dm
+# tilanux-dm
 
-The Titanium display manager. It runs the login screen and starts the Wayland
+The Tilanux display manager. It runs the login screen and starts the Wayland
 session the user picks.
 
 ## Dependencies
 
-The base library of [titanium-toolkit](https://github.com/TitaniumOS/titanium-toolkit)
-and PAM; `titanium-compositor` at runtime. GoogleTest for the tests.
+The base library of [tilanux-toolkit](https://github.com/Tilanux/tilanux-toolkit)
+and PAM; `tilanux-compositor` at runtime. GoogleTest for the tests.
 
 ## Build
 
@@ -19,24 +19,24 @@ sudo cmake --install build
 A source install needs the login screen's user once:
 
 ```shell
-sudo adduser --system --group --home /var/lib/titanium-greeter titanium-greeter
+sudo adduser --system --group --home /var/lib/tilanux-greeter tilanux-greeter
 ```
 
 ## Enable
 
 ```shell
 sudo systemctl disable sddm
-sudo systemctl enable titanium-dm
+sudo systemctl enable tilanux-dm
 ```
 
 To log a user in without a password once per boot, as a live system does,
-add to `/etc/titanium-dm.conf`:
+add to `/etc/tilanux-dm.conf`:
 
 ```ini
 [Autologin]
-User=titanium
+User=tilanux
 # Optional; the default session otherwise.
-Session=titanium-wayland
+Session=tilanux-wayland
 # Optional: log the user in again whenever the session ends, unless it ended
 # within five seconds of being shown.
 Relogin=true

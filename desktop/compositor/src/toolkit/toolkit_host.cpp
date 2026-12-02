@@ -16,7 +16,7 @@
 #include "ui/embedded_gpu.h"
 #include "ui/embedded_window.h"
 
-namespace titanium::toolkit {
+namespace tilanux::toolkit {
 
 namespace {
 
@@ -315,4 +315,4 @@ void PanelTexture::releaseRenderResources()
     }
 }
 
-} // namespace titanium::toolkit
+} // namespace tilanux::toolkit

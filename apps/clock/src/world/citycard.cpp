@@ -15,8 +15,8 @@
 #include "world/clockface.h"
 #include "world/palette.h"
 
-using namespace titanium;
-using namespace titanium::ui;
+using namespace tilanux;
+using namespace tilanux::ui;
 
 namespace clockapp::world {
 

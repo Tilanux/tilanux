@@ -1,0 +1,7 @@
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+find_dependency(TilanuxToolkit)
+
+include("${CMAKE_CURRENT_LIST_DIR}/TilanuxPdfTargets.cmake")
+check_required_components(TilanuxPdf)

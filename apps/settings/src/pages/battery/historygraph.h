@@ -12,7 +12,7 @@
 #include "ui/path.h"
 #include "ui/view.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Animation;
 class Label;
 }
@@ -23,7 +23,7 @@ namespace settings {
 // curve, coloured by whether the computer was plugged in, with a legend, a
 // value axis on the right and a time axis below. The pointer reads the curve
 // off: a marker on it, and the value and time in place of the legend.
-class HistoryGraph : public titanium::ui::View
+class HistoryGraph : public tilanux::ui::View
 {
 public:
     struct Point
@@ -47,7 +47,7 @@ public:
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
 
 private:
     class Legend;
@@ -60,10 +60,10 @@ private:
         std::vector<double> ys;
         std::vector<double> tangents;
         std::vector<uint32_t> states;
-        titanium::ui::Path batteryLine;
-        titanium::ui::Path powerLine;
-        titanium::ui::Path batteryArea;
-        titanium::ui::Path powerArea;
+        tilanux::ui::Path batteryLine;
+        tilanux::ui::Path powerLine;
+        tilanux::ui::Path batteryArea;
+        tilanux::ui::Path powerArea;
     };
 
     struct ProbePoint
@@ -88,10 +88,10 @@ private:
     double yFor(double value) const;
     void startReveal();
     void setHoverX(std::optional<double> x);
-    titanium::ui::Color batteryColor() const;
-    titanium::ui::Color powerColor() const;
+    tilanux::ui::Color batteryColor() const;
+    tilanux::ui::Color powerColor() const;
     double labelFontSize() const;
-    titanium::ui::Label* addAxisLabel();
+    tilanux::ui::Label* addAxisLabel();
 
     std::vector<Point> m_points;
     double m_end = 0;
@@ -104,10 +104,10 @@ private:
     Curve m_curve;
     bool m_curveDirty = true;
     double m_reveal = 0;
-    std::unique_ptr<titanium::ui::Animation> m_revealAnimation;
+    std::unique_ptr<tilanux::ui::Animation> m_revealAnimation;
 
     // Where the plot sits in the graph, from the last layout.
-    titanium::ui::RectF m_plot;
+    tilanux::ui::RectF m_plot;
     double m_headerHeight = 0;
     double m_textBaseline = 0;
     Ticks m_ticks;
@@ -118,13 +118,13 @@ private:
     Legend* m_legend;
     PlotArea* m_plotArea;
     Readout* m_readout;
-    std::vector<titanium::ui::Label*> m_valueLabels;
-    std::vector<titanium::ui::Label*> m_tickLabels;
+    std::vector<tilanux::ui::Label*> m_valueLabels;
+    std::vector<tilanux::ui::Label*> m_tickLabels;
     // For measuring only, never shown.
-    titanium::ui::Label* m_digits;
-    titanium::ui::Label* m_maximumLabel;
-    titanium::ui::Label* m_timeLabel;
-    titanium::ui::Label* m_dayLabel;
+    tilanux::ui::Label* m_digits;
+    tilanux::ui::Label* m_maximumLabel;
+    tilanux::ui::Label* m_timeLabel;
+    tilanux::ui::Label* m_dayLabel;
 };
 
 } // namespace settings

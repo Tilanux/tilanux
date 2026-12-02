@@ -18,8 +18,8 @@
 #include "widgets/appwidgets.h"
 #include "window/storewindow.h"
 
-using namespace titanium::ui;
-using titanium::i18n::tr;
+using namespace tilanux::ui;
+using tilanux::i18n::tr;
 
 namespace store {
 
@@ -204,13 +204,13 @@ void UpdatesPage::updateAll()
     if (names.empty())
         return;
     m_store.catalog().packageKit().catalog().resolve(
-            names, titanium::packagekit::filter::newest | titanium::packagekit::filter::arch,
-            [this, names](const std::vector<titanium::packagekit::Package>& candidates,
-                          const titanium::packagekit::Transaction::Result&) {
+            names, tilanux::packagekit::filter::newest | tilanux::packagekit::filter::arch,
+            [this, names](const std::vector<tilanux::packagekit::Package>& candidates,
+                          const tilanux::packagekit::Transaction::Result&) {
                 OperationManager::Task task;
                 task.kind = OperationManager::Kind::UpdateNative;
                 task.name = tr("System updates");
-                for (const titanium::packagekit::Package& candidate : candidates) {
+                for (const tilanux::packagekit::Package& candidate : candidates) {
                     if (std::find(names.begin(), names.end(), candidate.name()) != names.end()
                         && (candidate.info & 0xffff) != 1 /* installed */)
                         task.ids.push_back(candidate.id);

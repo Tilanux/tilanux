@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_SCREENSHOT_CAPTURE_NOTIFIER_H_
-#define TITANIUM_SHELL_SCREENSHOT_CAPTURE_NOTIFIER_H_
+#ifndef TILANUX_SHELL_SCREENSHOT_CAPTURE_NOTIFIER_H_
+#define TILANUX_SHELL_SCREENSHOT_CAPTURE_NOTIFIER_H_
 
 #include <cstdint>
 #include <functional>
@@ -16,7 +16,7 @@
 #include "shell/common/pending_calls.h"
 #include "ui/bitmap.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class CaptureNotifier
 {
@@ -54,6 +54,6 @@ private:
     PendingCalls m_calls;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_SCREENSHOT_CAPTURE_NOTIFIER_H_
+#endif // TILANUX_SHELL_SCREENSHOT_CAPTURE_NOTIFIER_H_

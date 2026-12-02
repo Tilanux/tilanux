@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "titanium/files/file_item.h"
+#include "tilanux/files/file_item.h"
 
 #include <fcntl.h>
 #include <sys/stat.h>
@@ -9,18 +9,18 @@
 
 #include "base/locale.h"
 #include "base/paths.h"
-#include "titanium/files/error.h"
-#include "titanium/files/file_system_url.h"
-#include "titanium/files/local_file_system.h"
+#include "tilanux/files/error.h"
+#include "tilanux/files/file_system_url.h"
+#include "tilanux/files/local_file_system.h"
 #include "applications_folder_p.h"
-#include "titanium/files/mime_types.h"
+#include "tilanux/files/mime_types.h"
 #include "mime_sniffer_p.h"
 #include "path_utils_p.h"
 #include "trash_directory_p.h"
 
-namespace titanium::files {
+namespace tilanux::files {
 
-using namespace titanium::base;
+using namespace tilanux::base;
 
 static const std::string s_empty;
 static const Url s_emptyUrl;
@@ -426,4 +426,4 @@ bool canMoveStandardFolderTo(const Url& source, const Url& destination)
         && internal::cleanPath(destination.toLocalFile()) == cleanedHome;
 }
 
-} // namespace titanium::files
+} // namespace tilanux::files

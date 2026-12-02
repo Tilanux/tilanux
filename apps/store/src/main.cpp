@@ -10,15 +10,15 @@
 #include "ui/application.h"
 #include "window/storewindow.h"
 
-using namespace titanium;
+using namespace tilanux;
 
-static constexpr const char* kService = "org.titanium.Store";
+static constexpr const char* kService = "org.tilanux.Store";
 static constexpr const char* kPath = "/Store";
 
 static void printHelp(const char* program)
 {
     printf("Usage: %s [options] [package file]\n"
-           "The Titanium App Store\n"
+           "The Tilanux App Store\n"
            "\n"
            "Options:\n"
            "  -h, --help    Displays help on commandline options.\n"
@@ -45,8 +45,8 @@ int main(int argc, char** argv)
     }
 
     ui::Application application(argc, argv);
-    application.setApplicationId("titanium-store");
-    i18n::setDomain("titanium-store");
+    application.setApplicationId("tilanux-store");
+    i18n::setDomain("tilanux-store");
 
     // A running instance takes the request, and this process ends.
     base::dbus::Connection* bus = application.sessionBus();

@@ -22,7 +22,7 @@
 
 namespace fm::launcher {
 
-static constexpr char kRuntime[] = "org.titanium.AppRuntime";
+static constexpr char kRuntime[] = "org.tilanux.AppRuntime";
 static constexpr char kRuntimePath[] = "/AppRuntime";
 
 static base::dbus::Proxy runtime()
@@ -177,8 +177,8 @@ bool launchFile(const std::string& path)
 
 bool canGetBundleRunner()
 {
-    base::dbus::Proxy offer(base::dbus::Connection::session(), "org.titanium.Services",
-                            "/org/titanium/Services/BundleRunner", "org.titanium.Services.BundleRunner");
+    base::dbus::Proxy offer(base::dbus::Connection::session(), "org.tilanux.Services",
+                            "/org/tilanux/Services/BundleRunner", "org.tilanux.Services.BundleRunner");
     offer.setTimeout(std::chrono::seconds(5));
     return offer.property<bool>("installable").value_or(false);
 }

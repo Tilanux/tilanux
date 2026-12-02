@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "titanium/networkmanager/handler.h"
-#include "titanium/networkmanager/client.h"
-#include "titanium/networkmanager/hotspot.h"
-#include "titanium/networkmanager/secret_reader.h"
-#include "titanium/networkmanager/text.h"
-#include "titanium/networkmanager/variants.h"
-#include "titanium/networkmanager/wifi_utils.h"
+#include "tilanux/networkmanager/handler.h"
+#include "tilanux/networkmanager/client.h"
+#include "tilanux/networkmanager/hotspot.h"
+#include "tilanux/networkmanager/secret_reader.h"
+#include "tilanux/networkmanager/text.h"
+#include "tilanux/networkmanager/variants.h"
+#include "tilanux/networkmanager/wifi_utils.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -19,19 +19,19 @@
 #include "base/process.h"
 #include "framework_i18n.h"
 
-namespace titanium::networkmanager {
+namespace tilanux::networkmanager {
 
 using namespace std::chrono_literals;
 using base::dbus::Reply;
 using base::dbus::Variant;
 using base::dbus::VariantMap;
 using namespace variants;
-using titanium::framework::tr;
+using tilanux::framework::tr;
 
 // The shell's secret agent, which asks for a new network's password up front.
-static const std::string promptService = "org.titanium.SecretAgent";
+static const std::string promptService = "org.tilanux.SecretAgent";
 static const std::string promptPath = "/SecretAgent";
-static const std::string promptInterface = "org.titanium.SecretAgent";
+static const std::string promptInterface = "org.tilanux.SecretAgent";
 
 static const std::string wirelessSecurity = "802-11-wireless-security";
 
@@ -1112,4 +1112,4 @@ void Handler::update()
     }
 }
 
-} // namespace titanium::networkmanager
+} // namespace tilanux::networkmanager

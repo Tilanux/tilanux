@@ -2,15 +2,15 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_WM_WINDOW_SHADOW_H_
-#define TITANIUM_WM_WINDOW_SHADOW_H_
+#ifndef TILANUX_WM_WINDOW_SHADOW_H_
+#define TILANUX_WM_WINDOW_SHADOW_H_
 
 #include <memory>
 
 #include "base/geometry.h"
 #include "wm/shadow_types.h"
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 class Window;
 
@@ -42,6 +42,6 @@ public:
     virtual std::unique_ptr<WindowShadow> createShadow(Window* window) = 0;
 };
 
-} // namespace titanium::wm
+} // namespace tilanux::wm
 
-#endif // TITANIUM_WM_WINDOW_SHADOW_H_
+#endif // TILANUX_WM_WINDOW_SHADOW_H_

@@ -14,7 +14,7 @@
 #include "base/timer.h"
 #include "wayland/selection.h"
 
-using namespace titanium;
+using namespace tilanux;
 using namespace std::chrono_literals;
 
 // A paste target that closes its end before the data is all written must

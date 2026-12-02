@@ -14,16 +14,16 @@
 #include "base/signal.h"
 #include "ui/geometry.h"
 
-namespace titanium::base {
+namespace tilanux::base {
 class EventLoop;
 class SessionLanguage;
 }
 
-namespace titanium::base::dbus {
+namespace tilanux::base::dbus {
 class Connection;
 }
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 class AppearanceWatcher;
 class Menu;
@@ -161,7 +161,7 @@ public:
     // the process's locale is set again, then this runs, for the views to
     // take their text again.
     base::Signal<> languageChanged;
-    // Applications on Wayland follow titanium-services on their own; a host
+    // Applications on Wayland follow tilanux-services on their own; a host
     // whose application has no session bus, as the compositor's, lends its.
     void followSessionLanguage(base::dbus::Connection* bus);
     // LANG, LANGUAGE and the LC_ variables, an empty value removing one.
@@ -200,4 +200,4 @@ private:
     bool m_activeUpdatePending = false;
 };
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

@@ -4,8 +4,8 @@
 #include "pages/accounts/userdialogs.h"
 
 #include "base/i18n.h"
-#include "titanium/accounts/account_picture.h"
-#include "titanium/accounts/accounts_manager.h"
+#include "tilanux/accounts/account_picture.h"
+#include "tilanux/accounts/accounts_manager.h"
 #include "pages/accounts/password.h"
 #include "ui/dialog_window.h"
 #include "ui/cell_layout.h"
@@ -17,9 +17,9 @@
 #include "widgets/rowcombobox.h"
 #include "widgets/sections.h"
 
-using namespace titanium;
-using namespace titanium::ui;
-using titanium::i18n::tr;
+using namespace tilanux;
+using namespace tilanux::ui;
+using tilanux::i18n::tr;
 
 namespace settings {
 

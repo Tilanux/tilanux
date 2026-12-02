@@ -15,14 +15,14 @@
 #include <tuple>
 #include <vector>
 
-using namespace titanium;
+using namespace tilanux;
 using base::dbus::MethodCall;
 using base::dbus::Variant;
 using base::dbus::VariantMap;
 using base::json::Value;
 
-static const std::string chooserService = "org.titanium.FileChooser";
-static const std::string chooserPath = "/org/titanium/FileChooser";
+static const std::string chooserService = "org.tilanux.FileChooser";
+static const std::string chooserPath = "/org/tilanux/FileChooser";
 
 static Value filterJson(const FileFilter &filter)
 {

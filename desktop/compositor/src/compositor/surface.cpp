@@ -27,7 +27,7 @@
 #include "render/renderer.h"
 #include "scene/surface_node.h"
 
-namespace titanium::compositor {
+namespace tilanux::compositor {
 
 namespace {
 
@@ -1373,4 +1373,4 @@ void Surface::notifyMenuChanged()
     }
 }
 
-} // namespace titanium::compositor
+} // namespace tilanux::compositor

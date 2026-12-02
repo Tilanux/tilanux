@@ -16,9 +16,9 @@
 #include <algorithm>
 #include <filesystem>
 
-using namespace titanium;
-using titanium::i18n::format;
-using titanium::i18n::tr;
+using namespace tilanux;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
 using ui::rounding::centeredStart;
 
 static constexpr double kCardInset = 12;

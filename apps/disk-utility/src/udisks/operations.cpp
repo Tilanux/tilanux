@@ -16,10 +16,10 @@
 
 #include <fcntl.h>
 
-using titanium::base::EventLoop;
-using titanium::base::dbus::ObjectPath;
-using titanium::base::dbus::UnixFd;
-using titanium::i18n::tr;
+using tilanux::base::EventLoop;
+using tilanux::base::dbus::ObjectPath;
+using tilanux::base::dbus::UnixFd;
+using tilanux::i18n::tr;
 using namespace std::chrono_literals;
 
 namespace udisks {
@@ -148,7 +148,7 @@ bool Operations::isBusy(const std::string& path) const
     return false;
 }
 
-Operations::Hold::Hold(titanium::base::WeakPtr<Operations> operations, uint64_t id)
+Operations::Hold::Hold(tilanux::base::WeakPtr<Operations> operations, uint64_t id)
     : m_operations(std::move(operations))
     , m_id(id)
 {
@@ -465,7 +465,7 @@ void Operations::loopSetup(const std::string& file, bool readOnly, Done done)
     const int fd = ::open(file.c_str(), (readOnly ? O_RDONLY : O_RDWR) | O_CLOEXEC);
     Call call = makeCall(kManagerPath, interface::kManager, "LoopSetup", {});
     if (fd < 0) {
-        refuse(std::move(call), "org.titanium.DiskUtility.Error.File", std::strerror(errno), std::move(done));
+        refuse(std::move(call), "org.tilanux.DiskUtility.Error.File", std::strerror(errno), std::move(done));
         return;
     }
     call.arguments = {Variant(UnixFd::adopt(fd)), options({{"read-only", Variant(readOnly)}})};

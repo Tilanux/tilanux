@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: titanium-core\n"
-"Report-Msgid-Bugs-To: https://github.com/titaniumos\n"
+"Project-Id-Version: tilanux-core\n"
+"Report-Msgid-Bugs-To: https://github.com/tilanux\n"
 "POT-Creation-Date: 2026-11-22 18:34+0800\n"
 "PO-Revision-Date: 2026-11-29 22:22+0800\n"
 "Last-Translator: \n"
@@ -12,255 +12,255 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: titanium-services/battery/battery.cpp
+#: tilanux-services/battery/battery.cpp
 msgid "Calculating…"
 msgstr "Berekenen…"
 
-#: titanium-services/battery/battery.cpp
+#: tilanux-services/battery/battery.cpp
 #, python-brace-format
 msgid "{time} until fully charged"
 msgstr "{time} tot volledig opgeladen"
 
-#: titanium-services/battery/battery.cpp
+#: tilanux-services/battery/battery.cpp
 #, python-brace-format
 msgid "{time} remaining"
 msgstr "{time} resterend"
 
-#: titanium-services/battery/battery.cpp
+#: tilanux-services/battery/battery.cpp
 msgid "Fully charged."
 msgstr "Volledig opgeladen."
 
-#: titanium-services/battery/battery.cpp
+#: tilanux-services/battery/battery.cpp
 #, python-brace-format
 msgid "Charging paused at {percent}%"
 msgstr "Opladen gepauzeerd op {percent}%"
 
-#: titanium-services/battery/battery.cpp
+#: tilanux-services/battery/battery.cpp
 msgid "Not charging"
 msgstr "Wordt niet opgeladen"
 
 #. TRANSLATORS: days in a short battery time such as "1d 2h 5m".
-#: titanium-services/battery/battery.cpp
+#: tilanux-services/battery/battery.cpp
 #, python-brace-format
 msgid "{n}d"
 msgstr "{n}d"
 
 #. TRANSLATORS: hours in a short battery time such as "2h 5m".
-#: titanium-services/battery/battery.cpp
+#: tilanux-services/battery/battery.cpp
 #, python-brace-format
 msgid "{n}h"
 msgstr "{n}u"
 
 #. TRANSLATORS: minutes in a short battery time such as "2h 5m".
-#: titanium-services/battery/battery.cpp
+#: tilanux-services/battery/battery.cpp
 #, python-brace-format
 msgid "{n}m"
 msgstr "{n}m"
 
 #. TRANSLATORS: when the battery was last fully charged, under a minute ago.
-#: titanium-services/battery/battery.cpp
+#: tilanux-services/battery/battery.cpp
 msgid "now"
 msgstr "nu"
 
-#: titanium-services/battery/battery.cpp
+#: tilanux-services/battery/battery.cpp
 #, python-brace-format
 msgid "{time} ago"
 msgstr "{time} geleden"
 
-#: titanium-services/battery/batterywarning.cpp
+#: tilanux-services/battery/batterywarning.cpp
 msgid "Low Battery"
 msgstr "Batterij bijna leeg"
 
-#: titanium-services/battery/batterywarning.cpp
+#: tilanux-services/battery/batterywarning.cpp
 msgid "Battery Critically Low"
 msgstr "Batterij kritiek laag"
 
-#: titanium-services/battery/batterywarning.cpp
+#: tilanux-services/battery/batterywarning.cpp
 msgid "Battery Empty"
 msgstr "Batterij leeg"
 
-#: titanium-services/battery/batterywarning.cpp
+#: tilanux-services/battery/batterywarning.cpp
 #, python-brace-format
 msgid "{percent}% of battery remaining ({time})."
 msgstr "{percent}% batterij resterend ({time})."
 
-#: titanium-services/battery/batterywarning.cpp
+#: tilanux-services/battery/batterywarning.cpp
 #, python-brace-format
 msgid "{percent}% of battery remaining."
 msgstr "{percent}% batterij resterend."
 
-#: titanium-services/battery/batterywarning.cpp
+#: tilanux-services/battery/batterywarning.cpp
 msgid "Save your work and connect to power. The computer will shut down when the battery is nearly empty."
 msgstr "Sla je werk op en sluit de computer aan op het stroomnet. De computer wordt uitgeschakeld als de batterij bijna leeg is."
 
-#: titanium-services/battery/batterywarning.cpp
+#: tilanux-services/battery/batterywarning.cpp
 msgid "Connect to power. The computer will hibernate when the battery is nearly empty."
 msgstr "Sluit de computer aan op het stroomnet. De computer gaat in sluimerstand als de batterij bijna leeg is."
 
-#: titanium-services/battery/batterywarning.cpp
+#: tilanux-services/battery/batterywarning.cpp
 msgid "Save your work and connect to power. The computer will go to sleep when the battery is nearly empty."
 msgstr "Sla je werk op en sluit de computer aan op het stroomnet. De computer gaat in slaapstand als de batterij bijna leeg is."
 
-#: titanium-services/battery/batterywarning.cpp
+#: tilanux-services/battery/batterywarning.cpp
 msgid "Connect to power soon."
 msgstr "Sluit de computer binnenkort aan op het stroomnet."
 
-#: titanium-services/battery/batterywarning.cpp
+#: tilanux-services/battery/batterywarning.cpp
 msgid "The computer is about to shut down. Connect to power to keep it running."
 msgstr "De computer wordt zo uitgeschakeld. Sluit hem aan op het stroomnet om door te werken."
 
-#: titanium-services/battery/batterywarning.cpp
+#: tilanux-services/battery/batterywarning.cpp
 msgid "The computer is about to hibernate. Connect to power to keep it running."
 msgstr "De computer gaat zo in sluimerstand. Sluit hem aan op het stroomnet om door te werken."
 
-#: titanium-services/battery/batterywarning.cpp
+#: tilanux-services/battery/batterywarning.cpp
 msgid "The computer is about to go to sleep. Connect to power to keep it running."
 msgstr "De computer gaat zo in slaapstand. Sluit hem aan op het stroomnet om door te werken."
 
-#: titanium-services/battery/batterywarning.cpp
+#: tilanux-services/battery/batterywarning.cpp
 msgid "Connect to power now."
 msgstr "Sluit de computer nu aan op het stroomnet."
 
-#: titanium-services/bundlerunner/installdialog.cpp
-#: titanium-services/permissions/permissionprompt.cpp
+#: tilanux-services/bundlerunner/installdialog.cpp
+#: tilanux-services/permissions/permissionprompt.cpp
 msgid "Cancel"
 msgstr "Annuleren"
 
-#: titanium-services/bundlerunner/installdialog.cpp
+#: tilanux-services/bundlerunner/installdialog.cpp
 msgid "Install"
 msgstr "Installeren"
 
-#: titanium-services/bundlerunner/installdialog.cpp
-#: titanium-services/crash/crashdialog.cpp
+#: tilanux-services/bundlerunner/installdialog.cpp
+#: tilanux-services/crash/crashdialog.cpp
 msgid "OK"
 msgstr "OK"
 
-#: titanium-services/bundlerunner/installdialog.cpp
+#: tilanux-services/bundlerunner/installdialog.cpp
 #, python-brace-format
 msgid "To open “{name}”, Reef has to be downloaded and installed."
 msgstr "Om “{name}” te openen, moet Reef worden gedownload en geïnstalleerd."
 
-#: titanium-services/bundlerunner/installdialog.cpp
+#: tilanux-services/bundlerunner/installdialog.cpp
 msgid "Installing…"
 msgstr "Installeren…"
 
-#: titanium-services/bundlerunner/installdialog.cpp
+#: tilanux-services/bundlerunner/installdialog.cpp
 msgid "Downloading…"
 msgstr "Downloaden…"
 
-#: titanium-services/bundlerunner/installdialog.cpp
+#: tilanux-services/bundlerunner/installdialog.cpp
 msgid "Looking for Reef…"
 msgstr "Reef zoeken…"
 
-#: titanium-services/bundlerunner/installdialog.cpp
+#: tilanux-services/bundlerunner/installdialog.cpp
 msgid "Reef is not available for this computer."
 msgstr "Reef is niet beschikbaar voor deze computer."
 
-#: titanium-services/bundlerunner/installdialog.cpp
+#: tilanux-services/bundlerunner/installdialog.cpp
 msgid "Reef could not be installed."
 msgstr "Reef kan niet worden geïnstalleerd."
 
-#: titanium-services/bundlerunner/installdialog.cpp
+#: tilanux-services/bundlerunner/installdialog.cpp
 msgid "Stop"
 msgstr "Stoppen"
 
-#: titanium-services/bundlerunner/installdialog.cpp
+#: tilanux-services/bundlerunner/installdialog.cpp
 msgid "Install Reef"
 msgstr "Reef installeren"
 
-#: titanium-services/crash/crashdialog.cpp
+#: tilanux-services/crash/crashdialog.cpp
 #, python-brace-format
 msgid "“{name}” quit unexpectedly"
 msgstr "“{name}” is onverwacht gestopt"
 
-#: titanium-services/crash/crashdialog.cpp
+#: tilanux-services/crash/crashdialog.cpp
 msgid "Close"
 msgstr "Sluiten"
 
-#: titanium-services/crash/crashdialog.cpp
+#: tilanux-services/crash/crashdialog.cpp
 msgid "Reopen"
 msgstr "Opnieuw openen"
 
-#: titanium-services/crash/crashdialog.cpp
+#: tilanux-services/crash/crashdialog.cpp
 #, python-brace-format
 msgid "Reason: {reason}"
 msgstr "Reden: {reason}"
 
-#: titanium-services/crash/crashdialog.cpp
+#: tilanux-services/crash/crashdialog.cpp
 msgid "It is restarted automatically."
 msgstr "Het wordt automatisch opnieuw gestart."
 
-#: titanium-services/crash/crashmanager.cpp
+#: tilanux-services/crash/crashmanager.cpp
 msgid "Application Runtime"
 msgstr "App-runtime"
 
-#: titanium-services/locale/language.cpp
+#: tilanux-services/locale/language.cpp
 msgid "Some applications may need to be restarted for the change to take effect."
 msgstr "Sommige apps moeten mogelijk opnieuw worden gestart voordat de wijziging van kracht wordt."
 
-#: titanium-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/permissionprompt.cpp
 #, python-brace-format
 msgid "Share your screen with “{name}”"
 msgstr "Je scherm delen met “{name}”"
 
-#: titanium-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/permissionprompt.cpp
 msgid "Choose a display or a window. What is shown on it will be visible to the application until it stops sharing."
 msgstr "Kies een beeldscherm of venster. Wat erop wordt getoond, is zichtbaar voor de app totdat die stopt met delen."
 
-#: titanium-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/permissionprompt.cpp
 msgid "Choose a window. Its contents will be visible to the application until it stops sharing."
 msgstr "Kies een venster. De inhoud is zichtbaar voor de app totdat die stopt met delen."
 
-#: titanium-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/permissionprompt.cpp
 msgid "Choose a display. Everything shown on it, including other windows, will be visible to the application until it stops sharing."
 msgstr "Kies een beeldscherm. Alles wat erop wordt getoond, ook andere vensters, is zichtbaar voor de app totdat die stopt met delen."
 
-#: titanium-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/permissionprompt.cpp
 msgid "Share"
 msgstr "Delen"
 
-#: titanium-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/permissionprompt.cpp
 msgid "Windows"
 msgstr "Vensters"
 
-#: titanium-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/permissionprompt.cpp
 msgid "Displays"
 msgstr "Beeldschermen"
 
-#: titanium-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/permissionprompt.cpp
 msgid "Always allow this app"
 msgstr "Deze app altijd toestaan"
 
-#: titanium-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/permissionprompt.cpp
 msgid "Let “An app” control this computer?"
 msgstr "“Een app” deze computer laten bedienen?"
 
-#: titanium-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/permissionprompt.cpp
 #, python-brace-format
 msgid "Let “{name}” control this computer?"
 msgstr "“{name}” deze computer laten bedienen?"
 
-#: titanium-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/permissionprompt.cpp
 msgid "It will see your screen and use the pointer and keyboard until you stop it with the Stop button in the menu bar. Using the pointer or keyboard yourself pauses it, and it cannot answer system dialogs like this one."
 msgstr "De app ziet je scherm en gebruikt de aanwijzer en het toetsenbord totdat je hem stopt met de knop Stop in de menubalk. Als je zelf de aanwijzer of het toetsenbord gebruikt, pauzeert hij, en hij kan geen systeemdialogen zoals deze beantwoorden."
 
-#: titanium-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/permissionprompt.cpp
 msgid "Allow"
 msgstr "Toestaan"
 
-#: titanium-services/softwareupdate/softwareupdate.cpp
+#: tilanux-services/softwareupdate/softwareupdate.cpp
 msgid "Updates Installed"
 msgstr "Updates geïnstalleerd"
 
-#: titanium-services/softwareupdate/softwareupdate.cpp
+#: tilanux-services/softwareupdate/softwareupdate.cpp
 msgid "Restart the computer to finish installing them."
 msgstr "Start de computer opnieuw op om de installatie te voltooien."
 
-#: titanium-services/softwareupdate/softwareupdate.cpp
+#: tilanux-services/softwareupdate/softwareupdate.cpp
 msgid "Software Updates Available"
 msgstr "Software-updates beschikbaar"
 
-#: titanium-services/softwareupdate/softwareupdate.cpp
+#: tilanux-services/softwareupdate/softwareupdate.cpp
 #, python-brace-format
 msgid "{n} update is available for this computer."
 msgid_plural "{n} updates are available for this computer."
@@ -302,10 +302,10 @@ msgstr "{name} is niet gestopt."
 msgid "System"
 msgstr "Systeem"
 
-#: session/titanium-wayland.desktop
-msgid "Titanium (Wayland)"
-msgstr "Titanium (Wayland)"
+#: session/tilanux-wayland.desktop
+msgid "Tilanux (Wayland)"
+msgstr "Tilanux (Wayland)"
 
-#: session/titanium-wayland.desktop
-msgid "Titanium desktop session"
-msgstr "Titanium-bureaubladsessie"
+#: session/tilanux-wayland.desktop
+msgid "Tilanux desktop session"
+msgstr "Tilanux-bureaubladsessie"

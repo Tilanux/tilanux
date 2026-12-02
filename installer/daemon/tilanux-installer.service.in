@@ -1,0 +1,8 @@
+[Unit]
+Description=Tilanux installer
+ConditionPathExists=/run/live/medium
+
+[Service]
+Type=dbus
+BusName=org.tilanux.Installer
+ExecStart=@CMAKE_INSTALL_FULL_LIBEXECDIR@/tilanux-installer-service

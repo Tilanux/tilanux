@@ -74,8 +74,8 @@ TEST(Plan, accountsServiceUser)
 
 TEST(Plan, installedPackages)
 {
-    const std::string output = "ii  live-boot\nun  live-tools\nii  titanium-installer:amd64\nrc  calamares\n";
-    EXPECT_EQ(plan::installedPackages(output), (std::vector<std::string> {"live-boot", "titanium-installer"}));
+    const std::string output = "ii  live-boot\nun  live-tools\nii  tilanux-installer:amd64\nrc  calamares\n";
+    EXPECT_EQ(plan::installedPackages(output), (std::vector<std::string> {"live-boot", "tilanux-installer"}));
 }
 
 TEST(Plan, unsquashfsProgress)
@@ -115,7 +115,7 @@ TEST(Plan, localeGen)
 
 TEST(Plan, writeLanguage)
 {
-    namespace file = titanium::base::file;
+    namespace file = tilanux::base::file;
     const std::filesystem::path root = std::filesystem::temp_directory_path()
             / ("installer-root-" + std::to_string(::getpid()));
     std::filesystem::create_directories(root / "etc/default");

@@ -1,3 +1,0 @@
-[D-BUS Service]
-Name=org.titanium.FileOperations
-Exec=@CMAKE_INSTALL_FULL_LIBEXECDIR@/titanium-filemanager-daemon

@@ -17,16 +17,16 @@
 #include <memory>
 #include <string>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class ScrollView;
 }
 
 namespace views
 {
 
-using titanium::ui::Color;
-using titanium::ui::RectF;
-using titanium::ui::SizeF;
+using tilanux::ui::Color;
+using tilanux::ui::RectF;
+using tilanux::ui::SizeF;
 
 // A font size in points, in the toolkit's logical pixels.
 inline double points(double pointSize)
@@ -48,7 +48,7 @@ inline constexpr Color rgba(double r, double g, double b, double a)
 // position rounded (a 17-high child in 44 lands at 14).
 inline double layoutCenter(double parentExtent, double itemExtent)
 {
-    return titanium::ui::rounding::halfAwayFromZero((parentExtent - std::ceil(itemExtent)) / 2);
+    return tilanux::ui::rounding::halfAwayFromZero((parentExtent - std::ceil(itemExtent)) / 2);
 }
 
 // The application's glyphs, registered once as "vp-<name>".
@@ -56,19 +56,19 @@ void registerGlyphs();
 std::string glyph(const std::string& name);
 
 // A label: size in points (0 for the theme's), weight 0 for normal.
-titanium::ui::Label* addLabel(titanium::ui::View* parent, std::string text, double pointSize = 0,
-                              std::optional<titanium::ui::ColorRecipe> color = std::nullopt, int weight = 0);
+tilanux::ui::Label* addLabel(tilanux::ui::View* parent, std::string text, double pointSize = 0,
+                              std::optional<tilanux::ui::ColorRecipe> color = std::nullopt, int weight = 0);
 // Tabular figures: the OpenType "tnum" feature.
-void setTabular(titanium::ui::Label* label);
+void setTabular(tilanux::ui::Label* label);
 
 // The plates over the video draw no body of their own when the compositor
 // frosts the video behind them (a Wayland window); headless and in tests
 // they are solid plates.
 bool compositorGlass();
-void paintPlate(titanium::ui::Painter& painter, const RectF& rect, double radius);
+void paintPlate(tilanux::ui::Painter& painter, const RectF& rect, double radius);
 
 // A view taking a click: pressed, hovered and released inside call onClicked.
-class Clickable : public titanium::ui::View
+class Clickable : public tilanux::ui::View
 {
 public:
     bool acceptsPointer() const override { return isEnabled(); }
@@ -77,15 +77,15 @@ public:
 
     std::function<void()> onClicked;
     // Pressing with the right button.
-    std::function<void(titanium::ui::PointF windowPosition)> onRightClicked;
+    std::function<void(tilanux::ui::PointF windowPosition)> onRightClicked;
     std::function<void()> onDoubleClicked;
     std::function<void()> onHoverChanged;
 
 protected:
     void pointerEnter() override;
     void pointerLeave() override;
-    void pointerPress(const titanium::ui::PointerEvent& event) override;
-    void pointerRelease(const titanium::ui::PointerEvent& event) override;
+    void pointerPress(const tilanux::ui::PointerEvent& event) override;
+    void pointerRelease(const tilanux::ui::PointerEvent& event) override;
     void enabledChanged() override;
 
     bool m_pressed = false;
@@ -106,23 +106,23 @@ public:
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
     void pointerEnter() override;
     void pointerLeave() override;
-    void pointerPress(const titanium::ui::PointerEvent& event) override;
+    void pointerPress(const tilanux::ui::PointerEvent& event) override;
     void enabledChanged() override;
 
 private:
     void hideToolTip();
 
-    titanium::ui::Icon* m_glyph;
+    tilanux::ui::Icon* m_glyph;
     std::string m_icon;
     double m_size;
     double m_iconSize;
     bool m_checked = false;
     std::string m_toolTip;
     bool m_toolTipShown = false;
-    titanium::base::Timer m_toolTipTimer;
+    tilanux::base::Timer m_toolTipTimer;
 };
 
 // A text button on the dark plates.
@@ -137,10 +137,10 @@ public:
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
 
 private:
-    titanium::ui::Label* m_label;
+    tilanux::ui::Label* m_label;
     bool m_prominent;
 };
 
@@ -150,32 +150,32 @@ class Tween
 {
 public:
     Tween(double value, std::chrono::milliseconds duration,
-          titanium::ui::Animation::Easing easing = titanium::ui::Animation::Easing::Linear);
+          tilanux::ui::Animation::Easing easing = tilanux::ui::Animation::Easing::Linear);
     ~Tween();
 
     double value() const { return m_value; }
     double target() const { return m_to; }
     bool isRunning() const;
     // Without a window (headless before show) the value jumps.
-    void setTarget(titanium::ui::View* owner, double target);
+    void setTarget(tilanux::ui::View* owner, double target);
     void jumpTo(double value);
 
     std::function<void()> onUpdate;
 
 private:
-    std::unique_ptr<titanium::ui::Animation> m_animation;
-    titanium::ui::Window* m_window = nullptr;
+    std::unique_ptr<tilanux::ui::Animation> m_animation;
+    tilanux::ui::Window* m_window = nullptr;
     std::chrono::milliseconds m_duration;
-    titanium::ui::Animation::Easing m_easing;
+    tilanux::ui::Animation::Easing m_easing;
     double m_value;
     double m_from;
     double m_to;
 };
 
 // A separator line one device pixel thick.
-void paintSeparator(titanium::ui::Painter& painter, double x, double y, double width, Color color);
+void paintSeparator(tilanux::ui::Painter& painter, double x, double y, double width, Color color);
 
 // The view's scroll bars drawn for the dark surfaces under them.
-void darkenBars(titanium::ui::ScrollView* view);
+void darkenBars(tilanux::ui::ScrollView* view);
 
 } // namespace views

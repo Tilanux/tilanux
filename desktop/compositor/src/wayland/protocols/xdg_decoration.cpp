@@ -20,11 +20,11 @@
 #include "wayland/server_util.h"
 #include "wm/shell_surface.h"
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 
 namespace {
 
-using titanium::wm::ShellSurface;
+using tilanux::wm::ShellSurface;
 using DecorationMode = ShellSurface::DecorationMode;
 
 uint32_t toWayland(DecorationMode mode)
@@ -242,4 +242,4 @@ wl_global* createXdgDecorationGlobal(wl_display* display)
                             kZxdgDecorationManagerVersion, nullptr, &bindXdgDecorationManager);
 }
 
-} // namespace titanium::wayland
+} // namespace tilanux::wayland

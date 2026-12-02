@@ -10,10 +10,10 @@
 #include "base/settings.h"
 #include "input_test_util.h"
 
-using titanium::base::EventLoop;
-using titanium::base::Settings;
-using titanium::input::KeyboardSettings;
-using titanium::input::ShortcutConvention;
+using tilanux::base::EventLoop;
+using tilanux::base::Settings;
+using tilanux::input::KeyboardSettings;
+using tilanux::input::ShortcutConvention;
 using input_test::RemoteObject;
 using input_test::TemporaryDirectory;
 
@@ -162,8 +162,8 @@ TEST(KeyboardSettings, DBusPropertiesAndMethods)
         return name != "broken";
     });
     ASSERT_TRUE(settings.registerService());
-    RemoteObject proxy(loop, "org.titanium.Keyboard1", "/org/titanium/Keyboard1",
-                       "org.titanium.Keyboard1");
+    RemoteObject proxy(loop, "org.tilanux.Keyboard1", "/org/tilanux/Keyboard1",
+                       "org.tilanux.Keyboard1");
     ASSERT_TRUE(proxy.isValid());
     const auto invoke = [&proxy](const std::string &method, auto value) {
         const auto reply = proxy.call(method, value);
@@ -191,8 +191,8 @@ TEST(KeyboardSettings, IntrospectionNamesTheArguments)
     ASSERT_TRUE(directory.isValid());
     KeyboardSettings settings(directory.filePath("compositor.conf"));
     ASSERT_TRUE(settings.registerService());
-    RemoteObject proxy(loop, "org.titanium.Keyboard1", "/org/titanium/Keyboard1",
-                       "org.titanium.Keyboard1");
+    RemoteObject proxy(loop, "org.tilanux.Keyboard1", "/org/tilanux/Keyboard1",
+                       "org.tilanux.Keyboard1");
     ASSERT_TRUE(proxy.isValid());
     const std::string xml = proxy.introspect();
     EXPECT_NE(xml.find("<method name=\"setRepeatDelay\">\n"

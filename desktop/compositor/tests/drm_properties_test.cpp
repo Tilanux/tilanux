@@ -7,7 +7,7 @@
 #include "backend/drm/drm_output.h"
 #include "backend/drm/drm_properties.h"
 
-using namespace titanium::backend;
+using namespace tilanux::backend;
 
 namespace {
 

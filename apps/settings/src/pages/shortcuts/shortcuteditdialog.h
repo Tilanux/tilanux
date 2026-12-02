@@ -12,7 +12,7 @@
 #include "pages/shortcuts/shortcutsmodel.h"
 #include "widgets/formdialog.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class DialogButton;
 class Label;
 struct KeyEvent;
@@ -35,8 +35,8 @@ public:
     ~ShortcutEditDialog() override;
 
     // What the recorder does with a key, from the keyboard or a test.
-    void keyPressed(const titanium::ui::KeyEvent& event);
-    void keyReleased(const titanium::ui::KeyEvent& event);
+    void keyPressed(const tilanux::ui::KeyEvent& event);
+    void keyReleased(const tilanux::ui::KeyEvent& event);
     void startRecording(std::optional<ShortcutsModel::Accelerator> replacing);
     void stopRecording();
     bool isRecording() const { return m_recording; }
@@ -52,7 +52,7 @@ private:
 
     ShortcutsModel& m_model;
     std::string m_action;
-    titanium::base::Subscription m_modelChanged;
+    tilanux::base::Subscription m_modelChanged;
     std::vector<ShortcutsModel::Accelerator> m_accelerators;
     bool m_isDefault = true;
     bool m_recording = false;
@@ -66,12 +66,12 @@ private:
     bool m_metaTapCandidate = false;
 
     Card* m_empty;
-    titanium::ui::Label* m_noShortcut;
+    tilanux::ui::Label* m_noShortcut;
     Card* m_list;
     ShortcutRecorder* m_recorder;
     Footnote* m_messageLabel;
-    titanium::ui::DialogButton* m_add;
-    titanium::ui::DialogButton* m_restore;
+    tilanux::ui::DialogButton* m_add;
+    tilanux::ui::DialogButton* m_restore;
 };
 
 } // namespace settings

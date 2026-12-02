@@ -11,7 +11,7 @@
 #include <memory>
 #include <string>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Label;
 class Switch;
 class Window;
@@ -24,12 +24,12 @@ class Spring;
 // One alarm on the page: a card with its time large, its label and repeat
 // under it, and its switch. Switched off, the text dims; switched on, the
 // line under the time says for a moment how long until it rings.
-class AlarmRow : public titanium::ui::View
+class AlarmRow : public tilanux::ui::View
 {
 public:
     static constexpr double Height = 92;
 
-    AlarmRow(titanium::ui::Window* window, std::string id);
+    AlarmRow(tilanux::ui::Window* window, std::string id);
     ~AlarmRow() override;
 
     const std::string& id() const { return m_id; }
@@ -47,7 +47,7 @@ public:
     // "in 7 hours 20 minutes" under the time for a few seconds.
     void flashHint(const std::string& text);
 
-    titanium::ui::SizeF sizeHint() const override { return {0, Height}; }
+    tilanux::ui::SizeF sizeHint() const override { return {0, Height}; }
     bool acceptsPointer() const override { return true; }
     bool acceptsFocus() const override { return true; }
 
@@ -56,11 +56,11 @@ public:
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
-    void pointerPress(const titanium::ui::PointerEvent& event) override;
-    void pointerRelease(const titanium::ui::PointerEvent& event) override;
-    bool keyPress(const titanium::ui::KeyEvent& event) override;
-    void focusIn(titanium::ui::FocusReason reason) override;
+    void paint(tilanux::ui::Painter& painter) override;
+    void pointerPress(const tilanux::ui::PointerEvent& event) override;
+    void pointerRelease(const tilanux::ui::PointerEvent& event) override;
+    bool keyPress(const tilanux::ui::KeyEvent& event) override;
+    void focusIn(tilanux::ui::FocusReason reason) override;
     void focusOut() override;
     void hoverChanged() override;
 
@@ -70,16 +70,16 @@ private:
     std::string m_id;
     bool m_active = false;
     bool m_pressed = false;
-    titanium::ui::Label* m_time;
-    titanium::ui::Label* m_half;
-    titanium::ui::Label* m_detail;
-    titanium::ui::Label* m_hint;
-    titanium::ui::Switch* m_switch;
+    tilanux::ui::Label* m_time;
+    tilanux::ui::Label* m_half;
+    tilanux::ui::Label* m_detail;
+    tilanux::ui::Label* m_hint;
+    tilanux::ui::Switch* m_switch;
     // 1 on, 0 off.
     std::unique_ptr<Spring> m_light;
     // 0 the detail line, 1 the hint.
     std::unique_ptr<Spring> m_hintMix;
-    titanium::base::Timer m_hintTimer;
+    tilanux::base::Timer m_hintTimer;
 };
 
 } // namespace clockapp

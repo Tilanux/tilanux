@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_MENUBAR_WIRELESS_STATUS_H_
-#define TITANIUM_SHELL_MENUBAR_WIRELESS_STATUS_H_
+#ifndef TILANUX_SHELL_MENUBAR_WIRELESS_STATUS_H_
+#define TILANUX_SHELL_MENUBAR_WIRELESS_STATUS_H_
 
 #include <memory>
 #include <string>
@@ -12,12 +12,12 @@
 #include "base/signal.h"
 #include "shell/menubar/menu_bar_panels.h"
 
-namespace titanium::networkmanager {
+namespace tilanux::networkmanager {
 class Client;
 class Handler;
-} // namespace titanium::networkmanager
+} // namespace tilanux::networkmanager
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class WirelessStatus
 {
@@ -46,6 +46,6 @@ private:
     std::vector<base::Subscription> m_subscriptions;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_MENUBAR_WIRELESS_STATUS_H_
+#endif // TILANUX_SHELL_MENUBAR_WIRELESS_STATUS_H_

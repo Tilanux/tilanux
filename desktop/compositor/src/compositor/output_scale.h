@@ -13,7 +13,7 @@
 
 #include "base/geometry.h"
 
-namespace titanium::compositor {
+namespace tilanux::compositor {
 
 class OutputScale
 {
@@ -84,4 +84,4 @@ private:
     uint32_t m_numerator = denominator;
 };
 
-} // namespace titanium::compositor
+} // namespace tilanux::compositor

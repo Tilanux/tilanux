@@ -7,7 +7,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 // Halves round up.
 static int jsRound(double value)
@@ -131,4 +131,4 @@ int moveLaunchpadSelection(int selected, int page, int total, int columns, int p
     return next;
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

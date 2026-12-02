@@ -7,9 +7,9 @@
 
 #include "base/i18n.h"
 #include "base/timer.h"
-#include "titanium/networkmanager/connections.h"
-#include "titanium/networkmanager/handler.h"
-#include "titanium/networkmanager/hotspot.h"
+#include "tilanux/networkmanager/connections.h"
+#include "tilanux/networkmanager/handler.h"
+#include "tilanux/networkmanager/hotspot.h"
 #include "pages/network/common/detailsdialog.h"
 #include "pages/network/common/networklist.h"
 #include "pages/network/common/rows.h"
@@ -28,10 +28,10 @@
 #include "window/pagelist.h"
 #include "window/settingswindow.h"
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 using namespace std::chrono_literals;
-using titanium::i18n::tr;
-namespace nm = titanium::networkmanager;
+using tilanux::i18n::tr;
+namespace nm = tilanux::networkmanager;
 
 namespace settings::network {
 
@@ -179,7 +179,7 @@ private:
             return;
         m_requestedWireless = checked;
         ++m_wirelessRequests;
-        m_handler.enableWireless(checked, [this](const titanium::base::dbus::Reply& reply) {
+        m_handler.enableWireless(checked, [this](const tilanux::base::dbus::Reply& reply) {
             --m_wirelessRequests;
             if (reply.isError())
                 m_requestedWireless.reset();
@@ -278,8 +278,8 @@ private:
     NetworkList m_list;
     nm::EnabledConnections m_enabled;
     nm::Handler m_handler;
-    titanium::base::Timer m_scanTimer;
-    std::vector<titanium::base::Subscription> m_subscriptions;
+    tilanux::base::Timer m_scanTimer;
+    std::vector<tilanux::base::Subscription> m_subscriptions;
     NewNetworkDialog m_newNetwork;
     std::unique_ptr<DetailsDialog> m_details;
     std::optional<bool> m_requestedWireless;
@@ -320,7 +320,7 @@ private:
     }
 
     nm::EnabledConnections m_enabled;
-    titanium::base::Subscription m_subscription;
+    tilanux::base::Subscription m_subscription;
     AvailabilityCallback m_callback;
 };
 

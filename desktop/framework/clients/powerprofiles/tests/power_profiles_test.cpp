@@ -9,12 +9,12 @@
 #include <thread>
 
 #include "base/event_loop.h"
-#include "titanium/powerprofiles/power_profiles.h"
+#include "tilanux/powerprofiles/power_profiles.h"
 
-using namespace titanium;
-using namespace titanium::base;
-using namespace titanium::base::dbus;
-using namespace titanium::powerprofiles;
+using namespace tilanux;
+using namespace tilanux::base;
+using namespace tilanux::base::dbus;
+using namespace tilanux::powerprofiles;
 using namespace std::chrono_literals;
 
 namespace {

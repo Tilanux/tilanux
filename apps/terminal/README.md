@@ -1,22 +1,22 @@
-# Titanium Terminal
+# Tilanux Terminal
 
-A terminal emulator for Titanium.
+A terminal emulator for Tilanux.
 
 <img src="screenshots/terminal.png" alt="Terminal" width="897">
 
 The terminal's state, its parsing, scrollback, selection, search and input
 encoding come from [libghostty-vt](https://github.com/ghostty-org/ghostty)
-(MIT). The pty, the drawing on titanium-toolkit and the windows are this
+(MIT). The pty, the drawing on tilanux-toolkit and the windows are this
 repository's own. `Terminal::promptClickInput` in `lib/terminal.cpp` ports
 the click-to-move logic of Ghostty's `Screen.promptClickLine` and
 `Surface.maybePromptClick` to libghostty-vt's C API.
 
 ## Dependencies
 
-Terminal is built on [titanium-toolkit](https://github.com/TitaniumOS/titanium-toolkit)
+Terminal is built on [tilanux-toolkit](https://github.com/Tilanux/tilanux-toolkit)
 and libghostty-vt 1.0, linked statically; install both first. libghostty-vt
-is found as the pkg-config module `titanium-ghostty-vt`, which the Titanium
-package `titanium-ghostty-vt-dev` provides.
+is found as the pkg-config module `tilanux-ghostty-vt`, which the Tilanux
+package `tilanux-ghostty-vt-dev` provides.
 
 Debian/Ubuntu Dependencies:
 ```sh

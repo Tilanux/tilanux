@@ -20,16 +20,16 @@
 #include "base/file.h"
 #include "base/paths.h"
 #include "base/strings.h"
-#include "titanium/files/mime_types.h"
-#include "titanium/files/url.h"
+#include "tilanux/files/mime_types.h"
+#include "tilanux/files/url.h"
 #include "../mime_sniffer_p.h"
 #include "../path_utils_p.h"
 
 extern char** environ;
 
-namespace titanium::files::internal {
+namespace tilanux::files::internal {
 
-using namespace titanium::base;
+using namespace tilanux::base;
 
 // Decoders of untrusted media can hang; a stuck one must not hold a pool thread for good.
 static constexpr int timeoutMs = 10000;
@@ -315,7 +315,7 @@ ui::Bitmap Thumbnailers::generate(const std::string& path, const std::string& mi
     if (command.empty())
         return {};
 
-    const file::TemporaryDirectory directory("/tmp", "titanium-thumbnail-");
+    const file::TemporaryDirectory directory("/tmp", "tilanux-thumbnail-");
     if (!directory.isValid())
         return {};
 
@@ -378,4 +378,4 @@ ui::Bitmap Thumbnailers::generate(const std::string& path, const std::string& mi
     return image;
 }
 
-} // namespace titanium::files::internal
+} // namespace tilanux::files::internal

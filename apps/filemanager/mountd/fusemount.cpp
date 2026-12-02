@@ -14,8 +14,8 @@
 #include <filesystem>
 #include <unistd.h>
 
-using titanium::i18n::format;
-using titanium::i18n::tr;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
 
 static FuseMount *current()
 {
@@ -262,7 +262,7 @@ FuseMount::~FuseMount()
 // Commas separate mount options, so the source shown in the mount table escapes them.
 static std::string optionValue(const std::string &value)
 {
-    using titanium::base::strings::replaceAll;
+    using tilanux::base::strings::replaceAll;
     return replaceAll(replaceAll(value, "\\", "\\\\"), ",", "\\,");
 }
 
@@ -275,10 +275,10 @@ bool FuseMount::start(std::string *message)
         return false;
     }
 
-    std::string options = "fsname=" + optionValue(m_source) + ",subtype=titanium-mountd";
+    std::string options = "fsname=" + optionValue(m_source) + ",subtype=tilanux-mountd";
     if (m_backend->readOnly())
         options += ",ro";
-    const char *argv[] = {"titanium-mountd", "-o", options.c_str()};
+    const char *argv[] = {"tilanux-mountd", "-o", options.c_str()};
     struct fuse_args args = FUSE_ARGS_INIT(3, const_cast<char **>(argv));
 
     m_fuse = fuse_new(&args, operations(), sizeof(struct fuse_operations), this);
@@ -312,7 +312,7 @@ bool FuseMount::stop(bool force, std::string *message)
         arguments.push_back("-z");
     arguments.push_back(m_mountPoint);
 
-    titanium::base::Process fusermount;
+    tilanux::base::Process fusermount;
     int exitCode = -1;
     fusermount.onFinished = [&exitCode](int code, bool crashed) {
         exitCode = crashed ? -1 : code;
@@ -320,7 +320,7 @@ bool FuseMount::stop(bool force, std::string *message)
     if (!fusermount.start("fusermount3", arguments) || !fusermount.waitForFinished(std::chrono::seconds(10))
         || exitCode != 0) {
         if (message)
-            *message = std::string(titanium::base::strings::trimmed(fusermount.standardError()));
+            *message = std::string(tilanux::base::strings::trimmed(fusermount.standardError()));
         return false;
     }
 

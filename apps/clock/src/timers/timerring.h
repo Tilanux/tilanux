@@ -14,12 +14,12 @@ namespace clockapp {
 // A timer's ring: a faint track, and over it the time left as an arc from
 // twelve that drains clockwise, lit at its leading end. It fills in when the
 // timer starts, dims while paused, and blooms in rings when the time is up.
-class TimerRing : public titanium::ui::View
+class TimerRing : public tilanux::ui::View
 {
 public:
     static constexpr double StrokeWidth = 7;
 
-    explicit TimerRing(titanium::ui::Window* window);
+    explicit TimerRing(tilanux::ui::Window* window);
     ~TimerRing() override;
 
     void setFraction(double fraction);
@@ -33,10 +33,10 @@ public:
     double radius() const;
 
     // The bloom and the light reach out past the ring.
-    titanium::ui::RectF visualRect() const override;
+    tilanux::ui::RectF visualRect() const override;
 
 protected:
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
 
 private:
     double m_fraction = 1;

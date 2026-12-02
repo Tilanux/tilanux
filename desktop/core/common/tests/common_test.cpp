@@ -11,7 +11,7 @@
 
 #include <gtest/gtest.h>
 
-using namespace titanium::core;
+using namespace tilanux::core;
 
 TEST(LanguageEnvironment, codesBecomePosixNames)
 {
@@ -150,9 +150,9 @@ TEST(ProxyEnvironment, manualModeSetsEveryVariable)
 
 TEST(GSettingsKeyfile, untouchedLinesStay)
 {
-    titanium::base::file::TemporaryDirectory directory(std::filesystem::temp_directory_path().string());
+    tilanux::base::file::TemporaryDirectory directory(std::filesystem::temp_directory_path().string());
     const std::string path = directory.path() + "/keyfile";
-    ASSERT_TRUE(titanium::base::file::writeAtomically(
+    ASSERT_TRUE(tilanux::base::file::writeAtomically(
             path, "# comment\n[system/proxy]\nmode='manual'\nother = 'kept'\n\n[org/gnome/desktop/interface]\n"
                   "gtk-theme='Adwaita'\n"));
 
@@ -170,7 +170,7 @@ TEST(GSettingsKeyfile, untouchedLinesStay)
               (std::vector<std::string> {"a", "b'c"}));
     EXPECT_TRUE(gsettings::toBool(gsettings::boolValue(true), false));
 
-    const std::string contents = titanium::base::file::read(path).value_or("");
+    const std::string contents = tilanux::base::file::read(path).value_or("");
     EXPECT_TRUE(contents.starts_with("# comment\n[system/proxy]\n"));
     EXPECT_NE(contents.find("other = 'kept'\n"), std::string::npos);
     EXPECT_NE(contents.find("gtk-theme='Adwaita'\n"), std::string::npos);

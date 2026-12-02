@@ -15,7 +15,7 @@
 #include <string>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class ConfirmDialog;
 class DialogButton;
 class DialogWindow;
@@ -61,7 +61,7 @@ public:
     void setImage(const std::string& path);
     // Asks to confirm, then calls onRestore.
     void restore();
-    titanium::ui::ConfirmDialog* confirmation() const { return m_confirm.get(); }
+    tilanux::ui::ConfirmDialog* confirmation() const { return m_confirm.get(); }
 
     std::function<void(const images::Endpoint& source, const std::string& sourceName, const udisks::Node& target,
                        const std::string& targetName)>
@@ -87,13 +87,13 @@ private:
     std::string m_removed;
     bool m_nothingChosen = false;
     std::vector<Source> m_sources;
-    std::unique_ptr<titanium::ui::DialogWindow> m_dialog;
-    std::unique_ptr<titanium::ui::ConfirmDialog> m_confirm;
+    std::unique_ptr<tilanux::ui::DialogWindow> m_dialog;
+    std::unique_ptr<tilanux::ui::ConfirmDialog> m_confirm;
     std::unique_ptr<IdentityGuard> m_guard;
     ChoiceButton* m_source = nullptr;
     Footnote* m_problem = nullptr;
-    titanium::ui::DialogButton* m_restore = nullptr;
-    std::vector<titanium::base::Subscription> m_subscriptions;
+    tilanux::ui::DialogButton* m_restore = nullptr;
+    std::vector<tilanux::base::Subscription> m_subscriptions;
 };
 
 } // namespace dialogs

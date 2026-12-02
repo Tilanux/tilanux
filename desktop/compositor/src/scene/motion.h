@@ -2,10 +2,10 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SCENE_MOTION_H_
-#define TITANIUM_SCENE_MOTION_H_
+#ifndef TILANUX_SCENE_MOTION_H_
+#define TILANUX_SCENE_MOTION_H_
 
-namespace titanium::scene::motion {
+namespace tilanux::scene::motion {
 
 // `response` is the undamped period in seconds; dampingRatio 1 is critically damped.
 struct SpringParameters {
@@ -88,6 +88,6 @@ private:
 
 Spring settlingSpring(double time, double from, double target, double velocity, double response);
 
-} // namespace titanium::scene::motion
+} // namespace tilanux::scene::motion
 
-#endif // TITANIUM_SCENE_MOTION_H_
+#endif // TILANUX_SCENE_MOTION_H_

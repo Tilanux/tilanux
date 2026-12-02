@@ -7,7 +7,7 @@
 #include <functional>
 
 #include "base/i18n.h"
-#include "titanium/appearance/appearance.h"
+#include "tilanux/appearance/appearance.h"
 #include "ui/icon.h"
 #include "ui/layout.h"
 #include "ui/cell_layout.h"
@@ -24,9 +24,9 @@
 #include "window/pagelist.h"
 #include "window/settingswindow.h"
 
-using namespace titanium::ui;
-using titanium::appearance::Appearance;
-using titanium::i18n::tr;
+using namespace tilanux::ui;
+using tilanux::appearance::Appearance;
+using tilanux::i18n::tr;
 
 namespace settings {
 
@@ -85,7 +85,7 @@ private:
 
 // One accent colour: a dot, ringed in its own colour while chosen or pressed.
 // The dot is a parallel curve of the ring, so both snap to the same circle
-// and the gap is even all round. Titanium Silver lightens in the dark
+// and the gap is even all round. Tilanux Silver lightens in the dark
 // appearance, so its colour resolves from the index at paint time.
 class AccentSwatch : public View
 {
@@ -253,7 +253,7 @@ private:
         m_dark->setChecked(!automatic && theme.darkMode);
         m_auto->setChecked(automatic);
         // The service's index decides; an out-of-range stored value reads as
-        // Titanium Silver, exactly as the theme resolves it.
+        // Tilanux Silver, exactly as the theme resolves it.
         const int stored = m_appearance.accentColor();
         const int selected = (stored >= 0 && stored < accent::count) ? stored : accent::silver;
         for (size_t i = 0; i < m_swatches.size(); ++i)
@@ -263,7 +263,7 @@ private:
     }
 
     Appearance m_appearance;
-    titanium::base::Subscription m_subscription;
+    tilanux::base::Subscription m_subscription;
     ImageSelectionItem* m_light;
     ImageSelectionItem* m_dark;
     ImageSelectionItem* m_auto;

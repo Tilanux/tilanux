@@ -21,8 +21,8 @@
 #include "window/pagelist.h"
 #include "window/settingswindow.h"
 
-using namespace titanium::ui;
-using titanium::i18n::tr;
+using namespace tilanux::ui;
+using tilanux::i18n::tr;
 
 namespace settings::network {
 
@@ -270,7 +270,7 @@ private:
 
     NetworkProxy m_proxy;
     FileChooser m_fileChooser;
-    titanium::base::Subscription m_subscription;
+    tilanux::base::Subscription m_subscription;
     ButtonGroup m_modes;
     bool m_needSave = false;
     bool m_saving = false;

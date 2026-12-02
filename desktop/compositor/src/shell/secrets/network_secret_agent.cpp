@@ -7,12 +7,12 @@
 #include <chrono>
 
 #include "base/logging.h"
-#include "titanium/networkmanager/client.h"
-#include "titanium/networkmanager/handler.h"
-#include "titanium/networkmanager/variants.h"
+#include "tilanux/networkmanager/client.h"
+#include "tilanux/networkmanager/handler.h"
+#include "tilanux/networkmanager/variants.h"
 #include "shell/secrets/secret_store.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 using base::dbus::ObjectPath;
 using base::dbus::Variant;
@@ -20,17 +20,17 @@ using base::dbus::VariantMap;
 using networkmanager::Settings;
 namespace variants = networkmanager::variants;
 
-static const base::LogCategory cfSecrets("titanium.shell.secrets");
+static const base::LogCategory cfSecrets("tilanux.shell.secrets");
 
 static const std::string kAgentPath = "/org/freedesktop/NetworkManager/SecretAgent";
 static const std::string kAgentInterface = "org.freedesktop.NetworkManager.SecretAgent";
 static const std::string kAgentManagerPath = "/org/freedesktop/NetworkManager/AgentManager";
 static const std::string kAgentManagerInterface = "org.freedesktop.NetworkManager.AgentManager";
-static const std::string kAgentIdentifier = "org.titanium.network";
+static const std::string kAgentIdentifier = "org.tilanux.network";
 
-static const std::string kPromptService = "org.titanium.SecretAgent";
+static const std::string kPromptService = "org.tilanux.SecretAgent";
 static const std::string kPromptPath = "/SecretAgent";
-static const std::string kPromptInterface = "org.titanium.SecretAgent";
+static const std::string kPromptInterface = "org.tilanux.SecretAgent";
 
 static const std::string kConnectionSetting = "connection";
 static const std::string kWirelessSecurity = "802-11-wireless-security";
@@ -661,4 +661,4 @@ void NetworkSecretAgent::dismissStalePrompts()
         requestChanged.emit();
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

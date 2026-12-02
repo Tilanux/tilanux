@@ -10,7 +10,7 @@
 #include "base/settings.h"
 #include "base/signal.h"
 
-namespace titanium::input {
+namespace tilanux::input {
 
 class DBusExport;
 
@@ -59,4 +59,4 @@ private:
     std::unique_ptr<DBusExport> m_object;
 };
 
-} // namespace titanium::input
+} // namespace tilanux::input

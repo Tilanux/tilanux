@@ -13,15 +13,15 @@
 #include "base/i18n.h"
 #include "base/paths.h"
 #include "base/settings.h"
-#include "titanium/upower/battery_status.h"
-#include "titanium/upower/device.h"
+#include "tilanux/upower/battery_status.h"
+#include "tilanux/upower/device.h"
 #include "pages/battery/timeformat.h"
 #include "window/options.h"
 
-using namespace titanium;
-using namespace titanium::base;
-using titanium::i18n::format;
-using titanium::i18n::tr;
+using namespace tilanux;
+using namespace tilanux::base;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
 
 namespace settings {
 
@@ -157,7 +157,7 @@ bool Battery::showPercent() const
     if (m_mock)
         return true;
 
-    Settings settings(paths::titaniumConfig("shell"));
+    Settings settings(paths::tilanuxConfig("shell"));
     return settings.boolValue("MenuBar/BatteryPercentage", false);
 }
 
@@ -166,7 +166,7 @@ void Battery::setPercentEnabled(bool enabled)
     if (m_mock)
         return;
 
-    dbus::Proxy(dbus::Connection::session(), "org.titanium.MenuBar", "/MenuBar", "org.titanium.MenuBar")
+    dbus::Proxy(dbus::Connection::session(), "org.tilanux.MenuBar", "/MenuBar", "org.tilanux.MenuBar")
             .send("setBatteryPercentage", enabled);
 }
 

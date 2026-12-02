@@ -17,7 +17,7 @@
 
 namespace fm {
 
-// org.titanium.FileOperations.Manager1's operation and conflict numbers.
+// org.tilanux.FileOperations.Manager1's operation and conflict numbers.
 enum class Operation {
     Copy,
     Move,
@@ -131,7 +131,7 @@ private:
 
 using OperationTaskPtr = std::shared_ptr<OperationTask>;
 
-// The file manager's way to the operations daemon, org.titanium.FileOperations.
+// The file manager's way to the operations daemon, org.tilanux.FileOperations.
 // Every call returns at once; the daemon is started by the bus when needed.
 class OperationsClient
 {

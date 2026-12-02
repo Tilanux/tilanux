@@ -13,13 +13,13 @@
 #include <vector>
 
 #include "base/event_loop.h"
-#include "titanium/upower/battery_status.h"
-#include "titanium/upower/device.h"
+#include "tilanux/upower/battery_status.h"
+#include "tilanux/upower/device.h"
 
-using namespace titanium;
-using namespace titanium::base;
-using namespace titanium::base::dbus;
-using namespace titanium::upower;
+using namespace tilanux;
+using namespace tilanux::base;
+using namespace tilanux::base::dbus;
+using namespace tilanux::upower;
 using namespace std::chrono_literals;
 
 namespace {
@@ -39,7 +39,7 @@ T await(std::future<T> future, const char* what)
     return future.get();
 }
 
-// titanium-services' battery and UPower on the session bus, on a thread of
+// tilanux-services' battery and UPower on the session bus, on a thread of
 // their own as in other processes.
 class FakeServices
 {
@@ -74,7 +74,7 @@ public:
         return await(result.get_future(), "inService");
     }
 
-    // titanium-services' battery.
+    // tilanux-services' battery.
     int32_t chargePercent = 64;
     int64_t lastChargedSecs = 1700000000;
     std::vector<ObjectPath> batteries{{kDevicePath}};
@@ -98,7 +98,7 @@ private:
         m_loop = &loop;
         m_handle = loop.handle();
         std::unique_ptr<Connection> connection = Connection::open(Connection::Bus::Session, &loop);
-        if (!connection || !connection->requestName("org.titanium.Services")
+        if (!connection || !connection->requestName("org.tilanux.Services")
             || !connection->requestName("org.freedesktop.UPower")) {
             ready.set_value(false);
             return;
@@ -106,8 +106,8 @@ private:
 
         bool published = true;
         if (m_battery) {
-            batteryObject = std::make_unique<Object>(connection.get(), "/org/titanium/Services/Battery",
-                                                     "org.titanium.Services.Battery");
+            batteryObject = std::make_unique<Object>(connection.get(), "/org/tilanux/Services/Battery",
+                                                     "org.tilanux.Services.Battery");
             Object& battery = *batteryObject;
             battery.addProperty("chargeState", [] { return int32_t(2); });
             battery.addProperty("chargePercent", [this] { return chargePercent; });

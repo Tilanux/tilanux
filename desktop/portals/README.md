@@ -1,12 +1,12 @@
-# xdg-desktop-portal-titanium
+# xdg-desktop-portal-tilanux
 
-The `xdg-desktop-portal` backend for Titanium: Settings, FileChooser, Inhibit
+The `xdg-desktop-portal` backend for Tilanux: Settings, FileChooser, Inhibit
 and ScreenCast.
 
 ## Dependencies
 
 It is built on the base library of
-[titanium-toolkit](https://github.com/TitaniumOS/titanium-toolkit); install it
+[tilanux-toolkit](https://github.com/Tilanux/tilanux-toolkit); install it
 first.
 
 ```sh
@@ -15,7 +15,7 @@ sudo apt install cmake ninja-build pkg-config libsystemd-dev libpipewire-0.3-dev
 ```
 
 At runtime it needs `xdg-desktop-portal`, `xdg-desktop-portal-gtk`, PipeWire,
-titanium-services and the File Manager daemon (file dialogs). Tests also need
+tilanux-services and the File Manager daemon (file dialogs). Tests also need
 `dbus-run-session` and GoogleTest (`libgtest-dev`).
 
 ## Build

@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_AUTH_UI_H
-#define TITANIUM_AUTH_UI_H
+#ifndef TILANUX_AUTH_UI_H
+#define TILANUX_AUTH_UI_H
 #include "base/dbus.h"
 #include "base/geometry.h"
 #include "base/signal.h"
@@ -21,33 +21,33 @@
 #include <memory>
 #include <vector>
 
-namespace titanium::input {
+namespace tilanux::input {
 class XkbTracker;
 }
 
-namespace titanium::render {
+namespace tilanux::render {
 class Renderer;
 class Texture;
-} // namespace titanium::render
+} // namespace tilanux::render
 
-namespace titanium::toolkit {
+namespace tilanux::toolkit {
 class PanelTexture;
 }
 
-namespace titanium::scene {
+namespace tilanux::scene {
 class Node;
 }
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class EmbeddedWindow;
 class View;
-} // namespace titanium::ui
+} // namespace tilanux::ui
 
-namespace titanium::session {
+namespace tilanux::session {
 class SessionController;
 }
 
-namespace titanium::auth {
+namespace tilanux::auth {
 class AuthBackend;
 class AuthController;
 class AuthScreen;
@@ -164,5 +164,5 @@ private:
     const void *m_judgedPixels = nullptr;
     bool m_judged = false;
 };
-} // namespace titanium::auth
+} // namespace tilanux::auth
 #endif

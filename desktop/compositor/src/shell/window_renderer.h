@@ -2,15 +2,15 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_WINDOW_RENDERER_H_
-#define TITANIUM_SHELL_WINDOW_RENDERER_H_
+#ifndef TILANUX_SHELL_WINDOW_RENDERER_H_
+#define TILANUX_SHELL_WINDOW_RENDERER_H_
 
 #include <cstdint>
 #include <vector>
 
 #include "compositor/compositor.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class ShellWindow;
 
@@ -42,6 +42,6 @@ private:
     uint64_t m_passCount = 0;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_WINDOW_RENDERER_H_
+#endif // TILANUX_SHELL_WINDOW_RENDERER_H_

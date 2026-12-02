@@ -4,7 +4,7 @@
 
 #pragma once
 
-namespace titanium::input {
+namespace tilanux::input {
 
 // Hidden is internal, never a protocol shape.
 enum class CursorShape {
@@ -45,4 +45,4 @@ enum class CursorShape {
     ZoomOut
 };
 
-} // namespace titanium::input
+} // namespace tilanux::input

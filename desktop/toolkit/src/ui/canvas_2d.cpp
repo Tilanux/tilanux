@@ -30,7 +30,7 @@
 #include "ui/painter.h"
 #include "ui/text_layout.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 struct Canvas2D::Owned
 {
@@ -742,4 +742,4 @@ void Canvas2D::drawText(TextLayout& layout, PointF origin)
     applyMatrix();
 }
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

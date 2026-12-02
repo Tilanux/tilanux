@@ -9,8 +9,8 @@
 
 #include "base/dbus.h"
 #include "base/signal.h"
-#include "titanium/packagekit/catalog.h"
-#include "titanium/packagekit/updates.h"
+#include "tilanux/packagekit/catalog.h"
+#include "tilanux/packagekit/updates.h"
 
 namespace store {
 
@@ -20,7 +20,7 @@ namespace store {
 class PackageKitState
 {
 public:
-    explicit PackageKitState(titanium::base::dbus::Connection* bus);
+    explicit PackageKitState(tilanux::base::dbus::Connection* bus);
 
     // Lists what the package lists already know without fetching them
     // again, and follows an update PackageKit is running, as after this
@@ -38,21 +38,21 @@ public:
     bool isInstalled(const std::string& packageName) const { return m_installed.count(packageName) != 0; }
 
     // The updates client, for the updates page's own state and actions.
-    titanium::packagekit::Updates& updates() { return m_updates; }
+    tilanux::packagekit::Updates& updates() { return m_updates; }
     // The catalog of read-only requests.
-    titanium::packagekit::Catalog& catalog() { return m_catalog; }
+    tilanux::packagekit::Catalog& catalog() { return m_catalog; }
 
     // Any of the above changed, on the loop's thread.
-    titanium::base::Signal<> changed;
+    tilanux::base::Signal<> changed;
 
 private:
     void listInstalled();
 
-    titanium::packagekit::Catalog m_catalog;
-    titanium::packagekit::Updates m_updates;
+    tilanux::packagekit::Catalog m_catalog;
+    tilanux::packagekit::Updates m_updates;
     std::map<std::string, std::string> m_installed;
     std::map<std::string, std::string> m_updatable;
-    std::vector<titanium::base::Subscription> m_subscriptions;
+    std::vector<tilanux::base::Subscription> m_subscriptions;
     bool m_installedAsked = false;
 };
 

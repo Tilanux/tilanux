@@ -6,8 +6,8 @@
 #include <memory>
 #include <string>
 
-#include "titanium/accounts/account_picture.h"
-#include "titanium/accounts/user_account.h"
+#include "tilanux/accounts/account_picture.h"
+#include "tilanux/accounts/user_account.h"
 #include "pages/accounts/userrow.h"
 #include "service_thread.h"
 #include "ui/image_view.h"
@@ -17,8 +17,8 @@
 #include "widgets/card.h"
 #include "widgets/iconbutton.h"
 
-using namespace titanium;
-using namespace titanium::ui;
+using namespace tilanux;
+using namespace tilanux::ui;
 using namespace settings;
 
 namespace {

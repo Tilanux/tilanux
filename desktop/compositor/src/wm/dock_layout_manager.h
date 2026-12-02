@@ -6,8 +6,8 @@
 // Upstream: chromium/src/ash/shelf/shelf_layout_manager.{h,cc}
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_WM_DOCK_LAYOUT_MANAGER_H_
-#define TITANIUM_WM_DOCK_LAYOUT_MANAGER_H_
+#ifndef TILANUX_WM_DOCK_LAYOUT_MANAGER_H_
+#define TILANUX_WM_DOCK_LAYOUT_MANAGER_H_
 
 #include <map>
 #include <memory>
@@ -21,7 +21,7 @@
 #include "wm/types.h"
 #include "wm/window_observer.h"
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 class Window;
 class WindowManager;
@@ -84,8 +84,8 @@ public:
     void onWindowTransientParentChanged(Window *window, Window *oldParent) override;
 
 private:
-    void onWindowAdded(titanium::wm::Window *window);
-    void onWindowRemoved(titanium::wm::Window *window);
+    void onWindowAdded(tilanux::wm::Window *window);
+    void onWindowRemoved(tilanux::wm::Window *window);
     void onPointerMoved(const base::PointF &location);
 
 private:
@@ -137,6 +137,6 @@ private:
     std::vector<base::Subscription> m_managerSignals;
 };
 
-} // namespace titanium::wm
+} // namespace tilanux::wm
 
-#endif // TITANIUM_WM_DOCK_LAYOUT_MANAGER_H_
+#endif // TILANUX_WM_DOCK_LAYOUT_MANAGER_H_

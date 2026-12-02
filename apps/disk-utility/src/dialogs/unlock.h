@@ -7,7 +7,7 @@
 #include <memory>
 #include <string>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class DialogButton;
 class DialogWindow;
 class TextField;
@@ -47,9 +47,9 @@ private:
 
     views::Context& m_context;
     std::string m_block;
-    std::unique_ptr<titanium::ui::DialogWindow> m_dialog;
-    titanium::ui::TextField* m_passphrase;
-    titanium::ui::DialogButton* m_unlock;
+    std::unique_ptr<tilanux::ui::DialogWindow> m_dialog;
+    tilanux::ui::TextField* m_passphrase;
+    tilanux::ui::DialogButton* m_unlock;
     Footnote* m_error;
     bool m_waiting = false;
     std::shared_ptr<bool> m_alive = std::make_shared<bool>(true);

@@ -13,14 +13,14 @@
 
 namespace store {
 
-namespace ui = titanium::ui;
+namespace ui = tilanux::ui;
 
 class StoreWindow;
 
 // An application's icon: whatever the record offers -- a themed name, a
 // file path, a remote address -- with the store's own plate behind it, and
 // the package icon for records that offer none of them.
-class AppIcon : public titanium::ui::View
+class AppIcon : public tilanux::ui::View
 {
 public:
     explicit AppIcon(double size);
@@ -29,15 +29,15 @@ public:
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
 
 private:
     double m_size;
-    titanium::ui::ImageView* m_image = nullptr;
+    tilanux::ui::ImageView* m_image = nullptr;
 };
 
 // One section heading of a page.
-class SectionHeading : public titanium::ui::Label
+class SectionHeading : public tilanux::ui::Label
 {
 public:
     SectionHeading(std::string text);
@@ -46,7 +46,7 @@ public:
 // The action button of a record's row and page: Install for what is
 // available, Open for what is installed, Update for what is behind, and a
 // progress bar while the store works on it, with Remove on the page.
-class InstallButton : public titanium::ui::View
+class InstallButton : public tilanux::ui::View
 {
 public:
     enum class State {
@@ -68,22 +68,22 @@ public:
     void setLabel(const std::string& label);
     void setDestructive(bool destructive);
 
-    titanium::ui::SizeF sizeHint() const override;
+    tilanux::ui::SizeF sizeHint() const override;
 
     std::function<void()> onClicked;
 
 protected:
     bool acceptsPointer() const override { return true; }
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
     void pointerEnter() override;
     void pointerLeave() override;
-    void pointerPress(const titanium::ui::PointerEvent& event) override;
-    void pointerRelease(const titanium::ui::PointerEvent& event) override;
+    void pointerPress(const tilanux::ui::PointerEvent& event) override;
+    void pointerRelease(const tilanux::ui::PointerEvent& event) override;
 
 private:
-    titanium::ui::Label* m_label = nullptr;
-    titanium::ui::ProgressBar* m_progress = nullptr;
+    tilanux::ui::Label* m_label = nullptr;
+    tilanux::ui::ProgressBar* m_progress = nullptr;
     State m_state = State::Install;
     int m_progressValue = -1;
     bool m_destructive = false;
@@ -93,7 +93,7 @@ private:
 
 // One application in a list: its icon, name, one-line summary, and the
 // action of the moment.
-class AppListRow : public titanium::ui::View
+class AppListRow : public tilanux::ui::View
 {
 public:
     AppListRow(StoreWindow& store);
@@ -105,13 +105,13 @@ public:
     std::function<void(const std::string& recordId)> onOpened;
 
 protected:
-    titanium::ui::SizeF sizeHint() const override;
+    tilanux::ui::SizeF sizeHint() const override;
     bool acceptsPointer() const override { return true; }
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
     void pointerEnter() override;
     void pointerLeave() override;
-    void pointerRelease(const titanium::ui::PointerEvent& event) override;
+    void pointerRelease(const tilanux::ui::PointerEvent& event) override;
 
 private:
     void updateButton();
@@ -119,9 +119,9 @@ private:
     StoreWindow& m_store;
     std::string m_recordId;
     AppIcon* m_icon = nullptr;
-    titanium::ui::Label* m_name = nullptr;
-    titanium::ui::Label* m_summary = nullptr;
-    titanium::ui::Label* m_detail = nullptr;
+    tilanux::ui::Label* m_name = nullptr;
+    tilanux::ui::Label* m_summary = nullptr;
+    tilanux::ui::Label* m_detail = nullptr;
     InstallButton* m_button = nullptr;
     bool m_hovered = false;
 };

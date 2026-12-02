@@ -12,7 +12,7 @@
 #include "window/pagelist.h"
 #include "window/settingswindow.h"
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 // A fixed frame time, so captures show animations at one phase.
 static constexpr uint64_t kFrameNs = 1000000000;

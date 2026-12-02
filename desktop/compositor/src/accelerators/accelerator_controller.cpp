@@ -18,7 +18,7 @@
 #include "wm/window.h"
 #include "wm/window_manager.h"
 
-namespace titanium::accelerators {
+namespace tilanux::accelerators {
 
 namespace {
 
@@ -383,4 +383,4 @@ AcceleratorController::acceleratorProcessingRestriction(AcceleratorAction action
     return Restriction::None;
 }
 
-} // namespace titanium::accelerators
+} // namespace tilanux::accelerators

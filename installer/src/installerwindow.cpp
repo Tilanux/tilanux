@@ -18,11 +18,11 @@
 #include <chrono>
 #include <filesystem>
 
-using namespace titanium::ui;
-using titanium::i18n::tr;
-namespace dbus = titanium::base::dbus;
+using namespace tilanux::ui;
+using tilanux::i18n::tr;
+namespace dbus = tilanux::base::dbus;
 
-static const titanium::base::LogCategory kLog("titanium.installer");
+static const tilanux::base::LogCategory kLog("tilanux.installer");
 
 static constexpr double kButtonMinimumWidth = 112;
 static constexpr double kButtonSpacing = 12;
@@ -85,7 +85,7 @@ InstallerWindow::InstallerWindow(Backend& backend)
 {
     // A window of fixed size over the live desktop, above the windows of
     // the system being tried; the compositor opens it centred.
-    m_window.setTitle(tr("Install Titanium"));
+    m_window.setTitle(tr("Install Tilanux"));
     m_window.setBackgroundColor(ColorId::SecondBackground);
     m_window.setMinimumSize({kWindowWidth, kWindowHeight});
     m_window.setMaximumSize({kWindowWidth, kWindowHeight});
@@ -148,7 +148,7 @@ void InstallerWindow::buildPages()
 void InstallerWindow::retranslate()
 {
     showStep(m_step);
-    m_window.setTitle(tr("Install Titanium"));
+    m_window.setTitle(tr("Install Tilanux"));
     m_language->retranslate();
 
     std::vector<std::unique_ptr<View>> previous;
@@ -182,15 +182,15 @@ void InstallerWindow::retranslate()
 
 void InstallerWindow::languageChosen()
 {
-    // titanium-services switches the whole session, this program included,
+    // tilanux-services switches the whole session, this program included,
     // whose languageChanged then calls retranslate(); quietly, as nothing
     // here needs a restart.
     dbus::Connection* bus = Application::instance()->sessionBus();
-    const dbus::Proxy service(bus, "org.titanium.Services", "/org/titanium/Services/Language",
-                              "org.titanium.Services.Language");
+    const dbus::Proxy service(bus, "org.tilanux.Services", "/org/tilanux/Services/Language",
+                              "org.tilanux.Services.Language");
     const std::vector<std::string> languages {m_language->selectedLanguage().code};
     if (!bus || !service.send("setPreferredLanguagesQuietly", languages))
-        CF_WARNING(kLog) << "titanium-installer: cannot ask the session to change the language";
+        CF_WARNING(kLog) << "tilanux-installer: cannot ask the session to change the language";
 }
 
 void InstallerWindow::activate()
@@ -300,7 +300,7 @@ void InstallerWindow::updateButtons()
         break;
     case Step::Welcome:
         other->setVisible(true);
-        other->setText(tr("Try Titanium"));
+        other->setText(tr("Try Tilanux"));
         break;
     case Step::Disk:
         other->setVisible(true);
@@ -493,8 +493,8 @@ void InstallerWindow::finished(bool success, const std::string& error)
 void InstallerWindow::restart()
 {
     dbus::Connection* bus = Application::instance()->sessionBus();
-    dbus::Proxy session(bus, "org.titanium.Session", "/Session", "org.titanium.Session");
+    dbus::Proxy session(bus, "org.tilanux.Session", "/Session", "org.tilanux.Session");
     if (!bus || !session.send("reboot"))
-        CF_WARNING(kLog) << "titanium-installer: cannot ask the session to restart";
+        CF_WARNING(kLog) << "tilanux-installer: cannot ask the session to restart";
 }
 

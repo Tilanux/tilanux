@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_NOTIFICATION_NOTIFICATION_CARD_H_
-#define TITANIUM_SHELL_NOTIFICATION_NOTIFICATION_CARD_H_
+#ifndef TILANUX_SHELL_NOTIFICATION_NOTIFICATION_CARD_H_
+#define TILANUX_SHELL_NOTIFICATION_NOTIFICATION_CARD_H_
 
 #include <cstdint>
 #include <functional>
@@ -15,12 +15,12 @@
 #include "ui/label.h"
 #include "ui/view.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class ImageView;
 class ThemeIcon;
-} // namespace titanium::ui
+} // namespace tilanux::ui
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class ClearButton;
 class Tween;
@@ -129,6 +129,6 @@ private:
 // and character references; other tags are dropped.
 std::vector<ui::Label::Span> styledTextSpans(const std::string &markup, ui::Color linkColor);
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_NOTIFICATION_NOTIFICATION_CARD_H_
+#endif // TILANUX_SHELL_NOTIFICATION_NOTIFICATION_CARD_H_

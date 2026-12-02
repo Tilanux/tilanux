@@ -16,11 +16,11 @@
 #include "widgets/listrow.h"
 #include "widgets/metrics.h"
 
-using namespace titanium;
-using namespace titanium::ui;
-using titanium::i18n::tr;
-using titanium::i18n::trc;
-using titanium::i18n::trNoop;
+using namespace tilanux;
+using namespace tilanux::ui;
+using tilanux::i18n::tr;
+using tilanux::i18n::trc;
+using tilanux::i18n::trNoop;
 
 namespace settings {
 

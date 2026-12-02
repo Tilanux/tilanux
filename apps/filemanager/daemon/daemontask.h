@@ -11,21 +11,21 @@
 #include <string>
 #include <vector>
 
-namespace titanium::files {
+namespace tilanux::files {
 class Task;
 struct TaskRequest;
 }
 
 class ArchiveJob;
 
-// One task on the bus, org.titanium.FileOperations.Task1: a file operation
+// One task on the bus, org.tilanux.FileOperations.Task1: a file operation
 // of the files library, or a compression or extraction.
 class DaemonTask
 {
 public:
-    DaemonTask(titanium::base::dbus::Connection *bus, std::string objectPath, titanium::files::Task *task);
+    DaemonTask(tilanux::base::dbus::Connection *bus, std::string objectPath, tilanux::files::Task *task);
     // operation 0 compresses, 1 extracts.
-    DaemonTask(titanium::base::dbus::Connection *bus, std::string objectPath, int operation,
+    DaemonTask(tilanux::base::dbus::Connection *bus, std::string objectPath, int operation,
                std::vector<std::string> sources, std::string outputPath);
     ~DaemonTask();
 
@@ -51,23 +51,23 @@ public:
 
     void cancel();
 
-    titanium::base::Signal<> finished;
+    tilanux::base::Signal<> finished;
 
 private:
     void initialize();
     void addMembers();
-    void changed(const titanium::base::dbus::VariantMap &update);
+    void changed(const tilanux::base::dbus::VariantMap &update);
     void passwordSettled();
-    titanium::base::dbus::VariantMap snapshot();
+    tilanux::base::dbus::VariantMap snapshot();
 
     std::string m_objectPath;
-    titanium::files::Task *m_task = nullptr;
+    tilanux::files::Task *m_task = nullptr;
     std::unique_ptr<ArchiveJob> m_archive;
-    titanium::base::dbus::Object m_object;
-    titanium::base::dbus::VariantMap m_snapshot;
+    tilanux::base::dbus::Object m_object;
+    tilanux::base::dbus::VariantMap m_snapshot;
     bool m_finished = false;
     bool m_outcomeRead = false;
     std::function<void()> m_outcomeReadCallback;
-    std::vector<titanium::base::Subscription> m_subscriptions;
+    std::vector<tilanux::base::Subscription> m_subscriptions;
     std::shared_ptr<bool> m_alive = std::make_shared<bool>(true);
 };

@@ -8,9 +8,9 @@
 #include <vector>
 
 #include "base/i18n.h"
-#include "titanium/audio/audio_model.h"
-#include "titanium/audio/backend.h"
-#include "titanium/audio/volume_monitor.h"
+#include "tilanux/audio/audio_model.h"
+#include "tilanux/audio/backend.h"
+#include "tilanux/audio/volume_monitor.h"
 #include "base/signal.h"
 #include "ui/button.h"
 #include "ui/icon.h"
@@ -25,12 +25,12 @@
 #include "window/page.h"
 #include "window/pagelist.h"
 
-using namespace titanium;
-using namespace titanium::audio;
-using namespace titanium::ui;
-using titanium::i18n::format;
-using titanium::i18n::tr;
-using titanium::i18n::trc;
+using namespace tilanux;
+using namespace tilanux::audio;
+using namespace tilanux::ui;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
+using tilanux::i18n::trc;
 
 namespace settings {
 

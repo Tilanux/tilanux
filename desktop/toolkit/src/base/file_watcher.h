@@ -7,7 +7,7 @@
 #include <memory>
 #include <string>
 
-namespace titanium::base {
+namespace tilanux::base {
 
 class EventLoop;
 
@@ -48,4 +48,4 @@ private:
     int m_id = 0;
 };
 
-} // namespace titanium::base
+} // namespace tilanux::base

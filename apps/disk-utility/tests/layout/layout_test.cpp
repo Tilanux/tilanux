@@ -9,7 +9,7 @@
 
 #include <gtest/gtest.h>
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 using namespace udisks::fake;
 
 // The eject plate keeps one gap to the row's top, end and bottom, and its

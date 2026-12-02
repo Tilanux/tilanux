@@ -10,7 +10,7 @@
 int main(int argc, char** argv)
 {
     testing::InitGoogleTest(&argc, argv);
-    titanium::ui::Application application(argc, argv, titanium::ui::Application::Platform::Headless);
+    tilanux::ui::Application application(argc, argv, tilanux::ui::Application::Platform::Headless);
     // Character widths follow the locale, as in the application.
     std::setlocale(LC_ALL, "");
     return RUN_ALL_TESTS();

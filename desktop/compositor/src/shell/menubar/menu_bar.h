@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_MENUBAR_MENU_BAR_H_
-#define TITANIUM_SHELL_MENUBAR_MENU_BAR_H_
+#ifndef TILANUX_SHELL_MENUBAR_MENU_BAR_H_
+#define TILANUX_SHELL_MENUBAR_MENU_BAR_H_
 
 #include <array>
 #include <memory>
@@ -22,15 +22,15 @@
 #include "shell/menubar/status_notifier_watcher.h"
 #include "shell/menubar/system_tray_model.h"
 
-namespace titanium::powerprofiles {
+namespace tilanux::powerprofiles {
 class PowerProfiles;
-} // namespace titanium::powerprofiles
+} // namespace tilanux::powerprofiles
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class TaskManager;
 
-// Exports org.titanium.MenuBar at /MenuBar.
+// Exports org.tilanux.MenuBar at /MenuBar.
 class MenuBar
 {
 public:
@@ -105,6 +105,6 @@ private:
     std::string m_timeFormat;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_MENUBAR_MENU_BAR_H_
+#endif // TILANUX_SHELL_MENUBAR_MENU_BAR_H_

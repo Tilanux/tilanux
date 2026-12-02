@@ -7,12 +7,12 @@
 #include <gtest/gtest.h>
 #include <unistd.h>
 
-#include "titanium/networkmanager/variants.h"
-#include "titanium/networkmanager/vpn_utils.h"
+#include "tilanux/networkmanager/variants.h"
+#include "tilanux/networkmanager/vpn_utils.h"
 
-using namespace titanium::networkmanager;
-using namespace titanium::networkmanager::variants;
-using titanium::base::dbus::VariantMap;
+using namespace tilanux::networkmanager;
+using namespace tilanux::networkmanager::variants;
+using tilanux::base::dbus::VariantMap;
 
 static const std::string openvpn = "org.freedesktop.NetworkManager.openvpn";
 

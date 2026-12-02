@@ -4,21 +4,21 @@
 
 #include "core/logging.h"
 
-namespace titanium::core {
+namespace tilanux::core {
 
 void setLoggingRules(std::string_view rules)
 {
     base::logging::setRules(rules);
 }
 
-} // namespace titanium::core
+} // namespace tilanux::core
 
-const titanium::core::LogCategory cfWayland("titanium.wayland");
-const titanium::core::LogCategory cfSession("titanium.session");
-const titanium::core::LogCategory cfDrm("titanium.drm");
-const titanium::core::LogCategory cfRender("titanium.render");
-const titanium::core::LogCategory cfScene("titanium.scene");
-const titanium::core::LogCategory cfCompositor("titanium.compositor");
-const titanium::core::LogCategory cfInput("titanium.input");
-const titanium::core::LogCategory cfInputTransitions("titanium.input.transitions");
-const titanium::core::LogCategory cfCursorTransitions("titanium.cursor.transitions");
+const tilanux::core::LogCategory cfWayland("tilanux.wayland");
+const tilanux::core::LogCategory cfSession("tilanux.session");
+const tilanux::core::LogCategory cfDrm("tilanux.drm");
+const tilanux::core::LogCategory cfRender("tilanux.render");
+const tilanux::core::LogCategory cfScene("tilanux.scene");
+const tilanux::core::LogCategory cfCompositor("tilanux.compositor");
+const tilanux::core::LogCategory cfInput("tilanux.input");
+const tilanux::core::LogCategory cfInputTransitions("tilanux.input.transitions");
+const tilanux::core::LogCategory cfCursorTransitions("tilanux.cursor.transitions");

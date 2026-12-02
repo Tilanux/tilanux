@@ -18,7 +18,7 @@
 class Application
 {
 public:
-    Application(int argc, char** argv, titanium::base::EventLoop& loop);
+    Application(int argc, char** argv, tilanux::base::EventLoop& loop);
     ~Application();
 
     int exec() { return m_loop.run(); }
@@ -40,11 +40,11 @@ private:
     int runSync(const std::string& program, const std::vector<std::string>& args);
 
 private:
-    titanium::base::EventLoop& m_loop;
+    tilanux::base::EventLoop& m_loop;
     std::unique_ptr<ProcessManager> m_processManager;
-    std::unique_ptr<titanium::base::dbus::Object> m_sessionObject;
-    std::unique_ptr<titanium::base::SessionLanguage> m_language;
-    titanium::base::Timer m_startTimer;
+    std::unique_ptr<tilanux::base::dbus::Object> m_sessionObject;
+    std::unique_ptr<tilanux::base::SessionLanguage> m_language;
+    tilanux::base::Timer m_startTimer;
     int m_terminationWatch = 0;
 };
 

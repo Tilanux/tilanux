@@ -11,11 +11,11 @@
 #include <thread>
 
 #include "base/event_loop.h"
-#include "titanium/fprint/fingerprint_reader.h"
+#include "tilanux/fprint/fingerprint_reader.h"
 
-using namespace titanium;
-using namespace titanium::base;
-using namespace titanium::base::dbus;
+using namespace tilanux;
+using namespace tilanux::base;
+using namespace tilanux::base::dbus;
 using namespace std::chrono_literals;
 
 namespace {

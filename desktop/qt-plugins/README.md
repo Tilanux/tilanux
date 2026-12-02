@@ -1,9 +1,9 @@
 # Qt Plugins
 
-Qt plugins that make Qt applications at home in the Titanium session. The
-`titanium` platform theme makes them follow the system's dark mode, fonts,
-icon and cursor themes, open the Titanium file chooser, and scroll with the
-same touchpad feel as Titanium's own apps. The image format plugins add SVG,
+Qt plugins that make Qt applications at home in the Tilanux session. The
+`tilanux` platform theme makes them follow the system's dark mode, fonts,
+icon and cursor themes, open the Tilanux file chooser, and scroll with the
+same touchpad feel as Tilanux's own apps. The image format plugins add SVG,
 HEIF/HEIC/AVIF and JPEG XL.
 
 ## Dependencies

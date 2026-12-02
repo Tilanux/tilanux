@@ -1,4 +1,4 @@
-add_library(titanium-shell-dock STATIC
+add_library(tilanux-shell-dock STATIC
     dock.cpp
     dock.h
     dock_model.cpp
@@ -10,4 +10,4 @@ add_library(titanium-shell-dock STATIC
     trash_monitor.cpp
     trash_monitor.h
 )
-target_link_libraries(titanium-shell-dock PUBLIC titanium-shell-common)
+target_link_libraries(tilanux-shell-dock PUBLIC tilanux-shell-common)

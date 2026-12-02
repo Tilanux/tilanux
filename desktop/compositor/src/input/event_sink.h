@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_INPUT_EVENT_SINK_H_
-#define TITANIUM_INPUT_EVENT_SINK_H_
+#ifndef TILANUX_INPUT_EVENT_SINK_H_
+#define TILANUX_INPUT_EVENT_SINK_H_
 
 #include <cstdint>
 
@@ -11,7 +11,7 @@
 #include "input/types.h"
 #include "base/geometry.h"
 
-namespace titanium::input {
+namespace tilanux::input {
 
 class EventSink
 {
@@ -43,6 +43,6 @@ public:
     virtual void onTouchCancel(Timestamp) { }
 };
 
-} // namespace titanium::input
+} // namespace tilanux::input
 
-#endif // TITANIUM_INPUT_EVENT_SINK_H_
+#endif // TILANUX_INPUT_EVENT_SINK_H_

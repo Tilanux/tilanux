@@ -15,7 +15,7 @@
 #include "shm_test_util.h"
 #include "base/region.h"
 
-using namespace titanium;
+using namespace tilanux;
 
 TEST(Damage, OldNewRemovedAndRestoredCoverage)
 {

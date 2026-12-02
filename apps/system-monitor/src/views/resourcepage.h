@@ -15,17 +15,17 @@ class Monitor;
 class SectionLabel;
 struct Gpu;
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Column;
 class ColumnLayout;
 class GridLayout;
 class Label;
 class ProgressBar;
-} // namespace titanium::ui
+} // namespace tilanux::ui
 
 // A resource's chart and details: CPU (1), memory (2), network (3), disks (4)
 // or one GPU (5 and on, in the order of Metrics::gpus).
-class ResourcePage : public titanium::ui::ScrollView
+class ResourcePage : public tilanux::ui::ScrollView
 {
 public:
     ResourcePage(Monitor& monitor, int page);
@@ -39,10 +39,10 @@ protected:
 private:
     struct Section
     {
-        titanium::ui::ColumnLayout* column = nullptr;
+        tilanux::ui::ColumnLayout* column = nullptr;
         SectionLabel* title = nullptr;
         ListCard* card = nullptr;
-        titanium::ui::ProgressBar* usage = nullptr;
+        tilanux::ui::ProgressBar* usage = nullptr;
         std::vector<InfoRow*> rows;
     };
     struct Tile;
@@ -52,20 +52,20 @@ private:
     const Gpu* gpu() const;
     void update();
     void updateChart();
-    Section addSection(titanium::ui::View* parent, size_t rows);
-    titanium::ui::Label* addHeading(const char* text);
+    Section addSection(tilanux::ui::View* parent, size_t rows);
+    tilanux::ui::Label* addHeading(const char* text);
 
     Monitor& m_monitor;
     int m_page;
-    titanium::ui::Column* m_content;
+    tilanux::ui::Column* m_content;
     // As the Qt version's ColumnLayout, inside the scrolled margins.
-    titanium::ui::ColumnLayout* m_layout;
+    tilanux::ui::ColumnLayout* m_layout;
     ChartCard* m_chart = nullptr;
-    titanium::ui::GridLayout* m_cores = nullptr;
+    tilanux::ui::GridLayout* m_cores = nullptr;
     std::vector<Tile*> m_tiles;
     ListCard* m_card = nullptr;
     std::vector<Section> m_sections;
     std::vector<Section> m_volumes;
     size_t m_built[3] = {0, 0, 0};
-    titanium::base::Subscription m_updated;
+    tilanux::base::Subscription m_updated;
 };

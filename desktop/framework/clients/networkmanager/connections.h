@@ -8,9 +8,9 @@
 
 #include "base/dbus.h"
 #include "base/signal.h"
-#include "titanium/networkmanager/types.h"
+#include "tilanux/networkmanager/types.h"
 
-namespace titanium::networkmanager {
+namespace tilanux::networkmanager {
 
 class Client;
 
@@ -87,4 +87,4 @@ private:
     bool m_availableToOtherUsers = false;
 };
 
-} // namespace titanium::networkmanager
+} // namespace tilanux::networkmanager

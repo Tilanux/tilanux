@@ -13,18 +13,18 @@ namespace settings::network {
 // A long form in a dialog: as tall as the form up to a limit, then scrolling.
 // It reaches `bleed` past its own sides, so the scroll bar runs along the
 // container's edge rather than the fields', which keep their inset.
-class FormScroll : public titanium::ui::View
+class FormScroll : public tilanux::ui::View
 {
 public:
-    FormScroll(std::unique_ptr<titanium::ui::View> form, double bleed);
+    FormScroll(std::unique_ptr<tilanux::ui::View> form, double bleed);
 
-    titanium::ui::View* form() const { return m_form; }
+    tilanux::ui::View* form() const { return m_form; }
     void scrollToTop();
 
     // The tallest it may be; unbounded while unset.
     std::function<double()> maximumHeight;
 
-    titanium::ui::SizeF sizeHint() const override;
+    tilanux::ui::SizeF sizeHint() const override;
     double heightForWidth(double width) const override;
 
 protected:
@@ -32,8 +32,8 @@ protected:
 
 private:
     double m_bleed;
-    titanium::ui::ScrollView* m_scroll;
-    titanium::ui::View* m_form;
+    tilanux::ui::ScrollView* m_scroll;
+    tilanux::ui::View* m_form;
 };
 
 } // namespace settings::network

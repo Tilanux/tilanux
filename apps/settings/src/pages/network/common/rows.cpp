@@ -8,8 +8,8 @@
 #include "ui/theme.h"
 #include "widgets/iconbutton.h"
 
-using namespace titanium::ui;
-namespace nm = titanium::networkmanager;
+using namespace tilanux::ui;
+namespace nm = tilanux::networkmanager;
 
 namespace settings::network {
 

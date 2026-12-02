@@ -11,9 +11,9 @@
 #include "base/settings.h"
 #include "input_test_util.h"
 
-using titanium::base::EventLoop;
-using titanium::base::Settings;
-using titanium::input::TouchpadSettings;
+using tilanux::base::EventLoop;
+using tilanux::base::Settings;
+using tilanux::input::TouchpadSettings;
 using input_test::RemoteObject;
 using input_test::TemporaryDirectory;
 
@@ -124,8 +124,8 @@ TEST(TouchpadSettings, DBusPropertiesMethodsAndServiceRestart)
     for (int iteration = 0; iteration < 2; ++iteration) {
         TouchpadSettings settings(file);
         ASSERT_TRUE(settings.registerService());
-        RemoteObject proxy(loop, "org.titanium.Touchpad1", "/org/titanium/Touchpad1",
-                           "org.titanium.Touchpad1");
+        RemoteObject proxy(loop, "org.tilanux.Touchpad1", "/org/tilanux/Touchpad1",
+                           "org.tilanux.Touchpad1");
         ASSERT_TRUE(proxy.isValid());
         EXPECT_EQ(proxy.property<bool>("tapToClick"), iteration != 0);
         const auto invoke = [&proxy](const std::string &method, auto value) {

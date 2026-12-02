@@ -5,14 +5,14 @@
 
 #include "ui/view.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Label;
 }
 
 namespace settings {
 
 // Gives every child its whole rect: a list, and an EmptyListOverlay over it.
-class StackView : public titanium::ui::View
+class StackView : public tilanux::ui::View
 {
 protected:
     void layout() override;
@@ -20,18 +20,18 @@ protected:
 
 // A label in the disabled text colour, centred over a list without
 // scrolling with it: "Loading…", "Nothing found".
-class EmptyListOverlay : public titanium::ui::View
+class EmptyListOverlay : public tilanux::ui::View
 {
 public:
     EmptyListOverlay();
 
-    titanium::ui::Label* label() const { return m_label; }
+    tilanux::ui::Label* label() const { return m_label; }
 
 protected:
     void layout() override;
 
 private:
-    titanium::ui::Label* m_label;
+    tilanux::ui::Label* m_label;
 };
 
 } // namespace settings

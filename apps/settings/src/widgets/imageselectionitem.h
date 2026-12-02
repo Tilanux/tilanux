@@ -9,7 +9,7 @@
 
 #include "ui/view.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class ColumnLayout;
 class Label;
 }
@@ -21,19 +21,19 @@ class SelectionPreview;
 
 // A choice shown as a picture with its name below, ringed in the accent
 // colour while checked.
-class ImageSelectionItem : public titanium::ui::View
+class ImageSelectionItem : public tilanux::ui::View
 {
 public:
     // A picture filling the preview inside the ring's inset.
-    ImageSelectionItem(std::string path, std::string text, titanium::ui::SizeF previewSize);
+    ImageSelectionItem(std::string path, std::string text, tilanux::ui::SizeF previewSize);
     // A view of its own size centred in the preview, such as an icon.
-    ImageSelectionItem(std::unique_ptr<titanium::ui::View> icon, std::string text, titanium::ui::SizeF previewSize,
+    ImageSelectionItem(std::unique_ptr<tilanux::ui::View> icon, std::string text, tilanux::ui::SizeF previewSize,
                        double previewInset = 4);
 
     void setChecked(bool checked);
     bool isChecked() const { return m_checked; }
 
-    titanium::ui::SizeF sizeHint() const override;
+    tilanux::ui::SizeF sizeHint() const override;
     double heightForWidth(double width) const override;
     bool acceptsPointer() const override { return true; }
 
@@ -41,15 +41,15 @@ public:
 
 protected:
     void layout() override;
-    void pointerPress(const titanium::ui::PointerEvent& event) override;
-    void pointerRelease(const titanium::ui::PointerEvent& event) override;
+    void pointerPress(const tilanux::ui::PointerEvent& event) override;
+    void pointerRelease(const tilanux::ui::PointerEvent& event) override;
 
 private:
     void build(std::string text);
 
-    titanium::ui::ColumnLayout* m_layout;
+    tilanux::ui::ColumnLayout* m_layout;
     SelectionPreview* m_preview;
-    titanium::ui::Label* m_label;
+    tilanux::ui::Label* m_label;
     bool m_checked = false;
     bool m_pressed = false;
 };

@@ -8,14 +8,14 @@
 
 #include "ui/view.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Label;
 }
 
 namespace settings {
 
 // One shortcut drawn as key caps: [Ctrl] + [Shift] + [Q].
-class ShortcutKeys : public titanium::ui::View
+class ShortcutKeys : public tilanux::ui::View
 {
 public:
     explicit ShortcutKeys(std::vector<std::string> parts = {});
@@ -24,17 +24,17 @@ public:
     // Half-transparent caps, for a shortcut being replaced or a disabled row.
     void setDimmed(bool dimmed);
 
-    titanium::ui::SizeF sizeHint() const override;
+    tilanux::ui::SizeF sizeHint() const override;
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
 
 private:
     struct Part
     {
-        titanium::ui::Label* plus = nullptr;
-        titanium::ui::Label* cap = nullptr;
+        tilanux::ui::Label* plus = nullptr;
+        tilanux::ui::Label* cap = nullptr;
         // The cap's box, which its label is centred in.
         double capX = 0;
     };

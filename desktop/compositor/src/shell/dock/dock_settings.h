@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_DOCK_DOCK_SETTINGS_H_
-#define TITANIUM_SHELL_DOCK_DOCK_SETTINGS_H_
+#ifndef TILANUX_SHELL_DOCK_DOCK_SETTINGS_H_
+#define TILANUX_SHELL_DOCK_DOCK_SETTINGS_H_
 
 #include <string>
 
@@ -11,7 +11,7 @@
 #include "base/thread_pool.h"
 #include "base/timer.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 // Missing keys are written with their defaults; the defaults stand until
 // isReady().
@@ -100,6 +100,6 @@ private:
     base::Job m_load;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_DOCK_DOCK_SETTINGS_H_
+#endif // TILANUX_SHELL_DOCK_DOCK_SETTINGS_H_

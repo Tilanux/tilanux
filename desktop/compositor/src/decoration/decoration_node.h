@@ -4,8 +4,8 @@
 
 // WindowVisualNode owns the shared body clip and final exterior outline.
 
-#ifndef TITANIUM_DECORATION_DECORATION_NODE_H_
-#define TITANIUM_DECORATION_DECORATION_NODE_H_
+#ifndef TILANUX_DECORATION_DECORATION_NODE_H_
+#define TILANUX_DECORATION_DECORATION_NODE_H_
 
 #include <memory>
 #include <vector>
@@ -14,7 +14,7 @@
 
 #include "scene/node.h"
 
-namespace titanium::decoration {
+namespace tilanux::decoration {
 
 class Decoration;
 class Theme;
@@ -51,6 +51,6 @@ private:
     mutable std::vector<Caption> m_captions;
 };
 
-} // namespace titanium::decoration
+} // namespace tilanux::decoration
 
-#endif // TITANIUM_DECORATION_DECORATION_NODE_H_
+#endif // TILANUX_DECORATION_DECORATION_NODE_H_

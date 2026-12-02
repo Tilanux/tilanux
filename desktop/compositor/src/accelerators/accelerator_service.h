@@ -6,8 +6,8 @@
 //           accelerator_configuration_provider.h
 // Revision: 8abbac30b9cf2fe976422c58c000c94685648b65
 
-#ifndef TITANIUM_ACCELERATORS_ACCELERATOR_SERVICE_H_
-#define TITANIUM_ACCELERATORS_ACCELERATOR_SERVICE_H_
+#ifndef TILANUX_ACCELERATORS_ACCELERATOR_SERVICE_H_
+#define TILANUX_ACCELERATORS_ACCELERATOR_SERVICE_H_
 
 #include <memory>
 #include <optional>
@@ -20,12 +20,12 @@
 #include "base/json.h"
 #include "base/signal.h"
 
-namespace titanium::input {
+namespace tilanux::input {
 class DBusExport;
 class XkbTracker;
 }
 
-namespace titanium::accelerators {
+namespace tilanux::accelerators {
 
 class AcceleratorController;
 
@@ -108,6 +108,6 @@ private:
     ConflictErrorState m_conflictState = ConflictErrorState::Standby;
 };
 
-} // namespace titanium::accelerators
+} // namespace tilanux::accelerators
 
-#endif // TITANIUM_ACCELERATORS_ACCELERATOR_SERVICE_H_
+#endif // TILANUX_ACCELERATORS_ACCELERATOR_SERVICE_H_

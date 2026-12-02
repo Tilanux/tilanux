@@ -17,7 +17,7 @@
 #include <functional>
 #include <map>
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 using namespace udisks::fake;
 using namespace std::chrono_literals;
 

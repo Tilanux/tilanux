@@ -20,9 +20,9 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-using titanium::base::dbus::UnixFd;
-using titanium::i18n::format;
-using titanium::i18n::tr;
+using tilanux::base::dbus::UnixFd;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
 using udisks::Model;
 using udisks::Object;
 

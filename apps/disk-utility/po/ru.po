@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: titanium-disk-utility\n"
-"Report-Msgid-Bugs-To: https://github.com/titaniumos\n"
+"Project-Id-Version: tilanux-disk-utility\n"
+"Report-Msgid-Bugs-To: https://github.com/tilanux\n"
 "POT-Creation-Date: 2026-11-21 01:52+0800\n"
 "PO-Revision-Date: 2026-11-21 00:19+0800\n"
 "Last-Translator: \n"
@@ -2373,7 +2373,7 @@ msgstr "Доступно"
 msgid "Owner"
 msgstr "Владелец"
 
-#: src/views/diskwindow.cpp src/views/toolbar.cpp titanium-disk-utility.desktop
+#: src/views/diskwindow.cpp src/views/toolbar.cpp tilanux-disk-utility.desktop
 msgid "Disk Utility"
 msgstr "Дисковая утилита"
 
@@ -2453,11 +2453,11 @@ msgstr "Свернуть"
 msgid "Zoom"
 msgstr "Изменить масштаб"
 
-#: titanium-disk-utility.desktop
+#: tilanux-disk-utility.desktop
 msgid "Manage disks, volumes and disk images"
 msgstr "Управление дисками, томами и образами дисков"
 
-#: titanium-disk-utility.desktop
+#: tilanux-disk-utility.desktop
 msgid "Disk;Drive;Volume;Partition;Format;Erase;Mount;Image;ISO;USB;"
 msgstr "Диск;Накопитель;Том;Раздел;Форматировать;Стереть;Подключить;Монтировать;Образ;ISO;USB;Флешка;"
 

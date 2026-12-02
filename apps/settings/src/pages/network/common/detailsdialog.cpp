@@ -5,8 +5,8 @@
 
 #include "base/event_loop.h"
 #include "base/i18n.h"
-#include "titanium/networkmanager/connections.h"
-#include "titanium/networkmanager/handler.h"
+#include "tilanux/networkmanager/connections.h"
+#include "tilanux/networkmanager/handler.h"
 #include "pages/network/common/ipsettingsview.h"
 #include "pages/network/common/networklist.h"
 #include "ui/dialog_window.h"
@@ -19,10 +19,10 @@
 #include "widgets/metrics.h"
 #include "window/settingswindow.h"
 
-using namespace titanium::ui;
-using titanium::i18n::format;
-using titanium::i18n::tr;
-namespace nm = titanium::networkmanager;
+using namespace tilanux::ui;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
+namespace nm = tilanux::networkmanager;
 
 namespace settings::network {
 
@@ -230,7 +230,7 @@ void DetailsDialog::showIpSettings(bool shown)
         // Not destroyed from inside its own callback.
         std::shared_ptr<View> gone = m_content->takeChild(m_ipSettings);
         m_ipSettings = nullptr;
-        titanium::base::EventLoop::current()->post([gone] {});
+        tilanux::base::EventLoop::current()->post([gone] {});
     }
     m_dialog->setBackVisible(shown);
     m_dialog->setTitle(shown ? std::string(tr("IP Settings")) : m_row.uniqueName);

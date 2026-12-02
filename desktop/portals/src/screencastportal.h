@@ -16,16 +16,16 @@ struct CaptureOutput;
 struct CaptureToplevel;
 
 // The permission dialog consumes arrays of dictionaries (aa{sv}), not av.
-titanium::base::dbus::VariantMap screenCastSourceOptions(
+tilanux::base::dbus::VariantMap screenCastSourceOptions(
         uint32_t types, const std::vector<CaptureOutput> &outputs,
         const std::vector<CaptureToplevel> &toplevels);
-uint32_t screenCastCursorMode(const titanium::base::dbus::VariantMap &options);
+uint32_t screenCastCursorMode(const tilanux::base::dbus::VariantMap &options);
 bool screenCastPaintsCursor(uint32_t cursorMode);
 
 class ScreenCastPortal
 {
 public:
-    explicit ScreenCastPortal(titanium::base::dbus::Connection *bus);
+    explicit ScreenCastPortal(tilanux::base::dbus::Connection *bus);
     ~ScreenCastPortal();
 
     bool publish();
@@ -40,15 +40,15 @@ private:
     friend class ScreenCastSession;
     friend class StartRequest;
 
-    void createSession(titanium::base::dbus::MethodCall &call);
-    void selectSources(titanium::base::dbus::MethodCall &call);
-    void start(titanium::base::dbus::MethodCall &call);
+    void createSession(tilanux::base::dbus::MethodCall &call);
+    void selectSources(tilanux::base::dbus::MethodCall &call);
+    void start(tilanux::base::dbus::MethodCall &call);
     ScreenCastSession *session(const std::string &path, const std::string &sender) const;
     // Destroys the session on the next loop turn.
     void deleteLater(ScreenCastSession *session);
 
-    titanium::base::dbus::Connection *m_bus;
-    titanium::base::dbus::Object m_object;
+    tilanux::base::dbus::Connection *m_bus;
+    tilanux::base::dbus::Object m_object;
     std::unique_ptr<WaylandCapture> m_wayland;
     std::unique_ptr<PipeWireCore> m_pipewire;
     // After the connections they use, so they go first.

@@ -11,10 +11,10 @@
 #include "base/geometry.h"
 #include "wayland/protocols/xdg_positioner.h"
 
-using titanium::base::Point;
-using titanium::base::Rect;
-using titanium::base::Size;
-using titanium::wayland::WaylandPositioner;
+using tilanux::base::Point;
+using tilanux::base::Rect;
+using tilanux::base::Size;
+using tilanux::wayland::WaylandPositioner;
 
 namespace {
 

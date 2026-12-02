@@ -45,8 +45,8 @@
 #include "wm/window_state.h"
 #include "wm/wm_event.h"
 
-using namespace titanium;
-using namespace titanium::wm;
+using namespace tilanux;
+using namespace tilanux::wm;
 
 namespace {
 

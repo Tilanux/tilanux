@@ -1,16 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "titanium/files/directory_model.h"
+#include "tilanux/files/directory_model.h"
 
 #include <algorithm>
 #include <unordered_set>
 
-#include "titanium/files/background_release.h"
-#include "titanium/files/task.h"
+#include "tilanux/files/background_release.h"
+#include "tilanux/files/task.h"
 #include "path_utils_p.h"
 
-namespace titanium::files {
+namespace tilanux::files {
 
 void DirectoryModel::setDirLister(DirectoryLister* lister)
 {
@@ -214,4 +214,4 @@ void DirectoryModel::synchronize()
     releaseInBackground(std::move(positions));
 }
 
-} // namespace titanium::files
+} // namespace tilanux::files

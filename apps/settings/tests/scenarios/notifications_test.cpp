@@ -8,7 +8,7 @@
 TEST(NotificationsPage, ShowsTheEmptyCardWithoutApplications)
 {
     Scenario scenario("notifications");
-    titanium::ui::TestDriver& driver = scenario.driver;
+    tilanux::ui::TestDriver& driver = scenario.driver;
     EXPECT_TRUE(driver.shows("notifications:doNotDisturb"));
     EXPECT_TRUE(driver.shows("notifications:empty"));
     EXPECT_EQ(driver.countShown("notifications:mode"), 0u);

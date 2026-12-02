@@ -8,9 +8,9 @@
 
 #include "base/dbus.h"
 #include "base/signal.h"
-#include "titanium/networkmanager/types.h"
+#include "tilanux/networkmanager/types.h"
 
-namespace titanium::networkmanager {
+namespace tilanux::networkmanager {
 
 class Client;
 
@@ -56,4 +56,4 @@ private:
     const std::string m_generatedPassword;
 };
 
-} // namespace titanium::networkmanager
+} // namespace tilanux::networkmanager

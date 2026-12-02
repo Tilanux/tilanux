@@ -6,7 +6,7 @@
 #include "base/dbus.h"
 #include "logs.h"
 
-namespace dbus = titanium::base::dbus;
+namespace dbus = tilanux::base::dbus;
 
 static bool callLogind(const std::string& method)
 {

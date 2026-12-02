@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_SHELL_H_
-#define TITANIUM_SHELL_SHELL_H_
+#ifndef TILANUX_SHELL_SHELL_H_
+#define TILANUX_SHELL_SHELL_H_
 
 #include <functional>
 #include <memory>
@@ -14,35 +14,35 @@
 #include "base/signal.h"
 #include "base/timer.h"
 
-namespace titanium::base::dbus {
+namespace tilanux::base::dbus {
 class Connection;
 }
 
-namespace titanium::compositor {
+namespace tilanux::compositor {
 class Compositor;
 }
 
-namespace titanium::decoration {
+namespace tilanux::decoration {
 class Theme;
 }
 
-namespace titanium::display {
+namespace tilanux::display {
 class DisplayManager;
 }
 
-namespace titanium::input {
+namespace tilanux::input {
 class Seat;
 }
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 class InputMethodRelay;
 }
 
-namespace titanium::wm {
+namespace tilanux::wm {
 class WindowManager;
 }
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class ApplicationBadges;
 class ApplicationLauncher;
@@ -171,6 +171,6 @@ private:
     std::vector<std::unique_ptr<Component>> m_components;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_SHELL_H_
+#endif // TILANUX_SHELL_SHELL_H_

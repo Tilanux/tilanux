@@ -16,7 +16,7 @@
 #include <string>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class DialogButton;
 class DialogWindow;
 class Label;
@@ -86,31 +86,31 @@ private:
     bool m_zeroFill = false;
     bool m_stopped = false;
     std::optional<EraseRequest> m_lastRequest;
-    std::unique_ptr<titanium::ui::DialogWindow> m_dialog;
+    std::unique_ptr<tilanux::ui::DialogWindow> m_dialog;
     std::unique_ptr<PlanRunner> m_runner;
     std::unique_ptr<IdentityGuard> m_guard;
-    std::unique_ptr<titanium::ui::Menu> m_securityMenu;
+    std::unique_ptr<tilanux::ui::Menu> m_securityMenu;
 
-    titanium::ui::TextField* m_label = nullptr;
+    tilanux::ui::TextField* m_label = nullptr;
     ChoiceButton* m_format = nullptr;
     ChoiceButton* m_scheme = nullptr;
     Footnote* m_schemeNote = nullptr;
-    titanium::ui::Switch* m_encrypt = nullptr;
+    tilanux::ui::Switch* m_encrypt = nullptr;
     TextFieldRow* m_passphraseRow = nullptr;
     TextFieldRow* m_verifyRow = nullptr;
     Footnote* m_securityNote = nullptr;
     Footnote* m_problem = nullptr;
-    titanium::ui::DialogButton* m_eraseButton = nullptr;
-    titanium::ui::DialogButton* m_securityButton = nullptr;
+    tilanux::ui::DialogButton* m_eraseButton = nullptr;
+    tilanux::ui::DialogButton* m_securityButton = nullptr;
 
-    titanium::ui::Label* m_status = nullptr;
-    titanium::ui::ProgressBar* m_bar = nullptr;
+    tilanux::ui::Label* m_status = nullptr;
+    tilanux::ui::ProgressBar* m_bar = nullptr;
     Footnote* m_stepNote = nullptr;
     Footnote* m_error = nullptr;
-    titanium::ui::DialogButton* m_done = nullptr;
-    titanium::ui::DialogButton* m_stop = nullptr;
+    tilanux::ui::DialogButton* m_done = nullptr;
+    tilanux::ui::DialogButton* m_stop = nullptr;
 
-    std::vector<titanium::base::Subscription> m_subscriptions;
+    std::vector<tilanux::base::Subscription> m_subscriptions;
 };
 
 } // namespace dialogs

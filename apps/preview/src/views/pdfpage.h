@@ -13,7 +13,7 @@
 #include <string>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class DialogButton;
 class Label;
 }
@@ -26,7 +26,7 @@ class PdfView;
 // A PDF under the header: its pages, the find and go to page cards over
 // their top right, and the password dialog of a protected file; a file that
 // cannot be read, or stays locked, says so instead.
-class PdfPage : public titanium::ui::View
+class PdfPage : public tilanux::ui::View
 {
 public:
     PdfPage();
@@ -76,16 +76,16 @@ private:
 
     std::string m_path;
     std::unique_ptr<PdfDocument> m_document;
-    std::vector<titanium::base::Subscription> m_subscriptions;
+    std::vector<tilanux::base::Subscription> m_subscriptions;
     PdfView* m_view;
     FindCard* m_find;
     GoToPageCard* m_goToPage;
-    titanium::ui::Label* m_message;
-    titanium::ui::DialogButton* m_unlock;
+    tilanux::ui::Label* m_message;
+    tilanux::ui::DialogButton* m_unlock;
     std::unique_ptr<PasswordDialog> m_password;
     // To keep across a reload of the file shown.
     bool m_keepsView = false;
     double m_keptZoom = 0;
     bool m_keptFitted = true;
-    titanium::ui::PointF m_keptPosition;
+    tilanux::ui::PointF m_keptPosition;
 };

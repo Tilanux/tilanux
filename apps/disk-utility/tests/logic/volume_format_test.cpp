@@ -108,7 +108,7 @@ TEST(VolumeFormatTest, Alignment)
 
 TEST(VolumeFormatTest, AvailabilityFollowsCanFormat)
 {
-    titanium::base::EventLoop loop;
+    tilanux::base::EventLoop loop;
     Model model;
     loadSample(model);
     FakeBackend backend;

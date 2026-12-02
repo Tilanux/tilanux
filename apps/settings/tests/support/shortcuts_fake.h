@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-// A stand-in for the compositor's org.titanium.Shortcuts1 service, answering
+// A stand-in for the compositor's org.tilanux.Shortcuts1 service, answering
 // in the JSON the real one produces.
 
 #pragma once
@@ -34,7 +34,7 @@ struct FakeShortcuts
     std::vector<std::string> calls;
     std::string nextResult = "{\"result\":\"success\"}";
     // On the service thread only.
-    titanium::base::dbus::Object* object = nullptr;
+    tilanux::base::dbus::Object* object = nullptr;
 
     std::vector<std::string> takeCalls()
     {
@@ -54,14 +54,14 @@ struct FakeShortcuts
         return "{\"actions\":[{\"name\":\"lock-screen\",\"accelerators\":" + lock + ",\"defaults\":" + lock
                 + "},{\"name\":\"toggle-maximized\",\"accelerators\":" + maximize
                 + ",\"defaults\":" + maximizeDefaults
-                + "},{\"name\":\"not-a-titanium-action\",\"accelerators\":[],\"defaults\":[]}]}";
+                + "},{\"name\":\"not-a-tilanux-action\",\"accelerators\":[],\"defaults\":[]}]}";
     }
 };
 
-inline std::shared_ptr<void> serveShortcuts(titanium::base::dbus::Connection& bus, FakeShortcuts& fake)
+inline std::shared_ptr<void> serveShortcuts(tilanux::base::dbus::Connection& bus, FakeShortcuts& fake)
 {
-    auto object = std::make_shared<titanium::base::dbus::Object>(&bus, "/org/titanium/Shortcuts1",
-                                                                 "org.titanium.Shortcuts1");
+    auto object = std::make_shared<tilanux::base::dbus::Object>(&bus, "/org/tilanux/Shortcuts1",
+                                                                 "org.tilanux.Shortcuts1");
     object->addProperty("shortcutConvention", [&fake] {
         std::lock_guard guard(fake.mutex);
         return fake.convention;

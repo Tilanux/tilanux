@@ -50,22 +50,22 @@ if(WaylandClient_FOUND AND WaylandProtocols_FOUND)
         ${THEME_PROTOCOL_DIR}/xdg-foreign-unstable-v2-client-protocol.h)
 endif()
 
-add_library(titaniumplatformtheme MODULE ${SRCS})
+add_library(tilanuxplatformtheme MODULE ${SRCS})
 
 if(WaylandClient_FOUND AND WaylandProtocols_FOUND)
-    target_compile_definitions(titaniumplatformtheme PRIVATE TITANIUM_PLATFORMTHEME_WAYLAND)
-    target_include_directories(titaniumplatformtheme PRIVATE ${THEME_PROTOCOL_DIR})
-    target_link_libraries(titaniumplatformtheme PRIVATE PkgConfig::WaylandClient)
+    target_compile_definitions(tilanuxplatformtheme PRIVATE TILANUX_PLATFORMTHEME_WAYLAND)
+    target_include_directories(tilanuxplatformtheme PRIVATE ${THEME_PROTOCOL_DIR})
+    target_link_libraries(tilanuxplatformtheme PRIVATE PkgConfig::WaylandClient)
 endif()
 
-target_compile_definitions(titaniumplatformtheme
+target_compile_definitions(tilanuxplatformtheme
     PRIVATE
         "QT_NO_FOREACH"
 )
 
-target_link_libraries(titaniumplatformtheme PRIVATE
-    Titanium::Scrolling
-    Titanium::ScrollingWidgets
+target_link_libraries(tilanuxplatformtheme PRIVATE
+    Tilanux::Scrolling
+    Tilanux::ScrollingWidgets
     Qt6::GuiPrivate
     Qt6::Widgets
     Qt6::Core
@@ -81,7 +81,7 @@ else()
     message(FATAL_ERROR "Qt6 plugin directory cannot be detected.")
 endif()
 
-install(TARGETS titaniumplatformtheme LIBRARY DESTINATION "${QT_PLUGINS_DIR}/platformthemes")
+install(TARGETS tilanuxplatformtheme LIBRARY DESTINATION "${QT_PLUGINS_DIR}/platformthemes")
 
 if(BUILD_TESTING)
     add_subdirectory(tests)

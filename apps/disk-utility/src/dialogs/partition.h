@@ -16,7 +16,7 @@
 #include <string>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class DialogButton;
 class DialogWindow;
 class HeaderButton;
@@ -92,29 +92,29 @@ private:
     // Stop was clicked on the running step's job.
     bool m_stopped = false;
     FormatAvailability m_formats;
-    std::unique_ptr<titanium::ui::DialogWindow> m_dialog;
+    std::unique_ptr<tilanux::ui::DialogWindow> m_dialog;
     std::unique_ptr<PlanRunner> m_runner;
     std::unique_ptr<IdentityGuard> m_guard;
 
     PieChart* m_pie = nullptr;
-    titanium::ui::HeaderButton* m_add = nullptr;
-    titanium::ui::HeaderButton* m_remove = nullptr;
-    titanium::ui::TextField* m_name = nullptr;
+    tilanux::ui::HeaderButton* m_add = nullptr;
+    tilanux::ui::HeaderButton* m_remove = nullptr;
+    tilanux::ui::TextField* m_name = nullptr;
     ChoiceButton* m_format = nullptr;
-    titanium::ui::TextField* m_size = nullptr;
+    tilanux::ui::TextField* m_size = nullptr;
     Footnote* m_note = nullptr;
     Footnote* m_problem = nullptr;
-    titanium::ui::DialogButton* m_apply = nullptr;
-    titanium::ui::DialogButton* m_revert = nullptr;
+    tilanux::ui::DialogButton* m_apply = nullptr;
+    tilanux::ui::DialogButton* m_revert = nullptr;
 
-    titanium::ui::Label* m_status = nullptr;
-    titanium::ui::ProgressBar* m_bar = nullptr;
+    tilanux::ui::Label* m_status = nullptr;
+    tilanux::ui::ProgressBar* m_bar = nullptr;
     Footnote* m_stepNote = nullptr;
     Footnote* m_error = nullptr;
-    titanium::ui::DialogButton* m_done = nullptr;
-    titanium::ui::DialogButton* m_stop = nullptr;
+    tilanux::ui::DialogButton* m_done = nullptr;
+    tilanux::ui::DialogButton* m_stop = nullptr;
 
-    std::vector<titanium::base::Subscription> m_subscriptions;
+    std::vector<tilanux::base::Subscription> m_subscriptions;
     std::shared_ptr<bool> m_alive = std::make_shared<bool>(true);
 };
 

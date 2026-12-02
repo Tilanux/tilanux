@@ -1,5 +1,5 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: titanium-text-editor
+Upstream-Name: tilanux-text-editor
 Source: https://github.com/Tilanux/tilanux (apps/text-editor)
 Files: *
 Copyright: 2026 Reion Wong <reionwong@gmail.com> and Cutefish contributors
@@ -29,7 +29,7 @@ License: BSD-3-Clause
  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-Files: org.titanium.text-editor.metainfo.xml
+Files: org.tilanux.text-editor.metainfo.xml
 Copyright: 2026 Asaad Khan <developer.asaad@gmail.com>
 License: CC0-1.0
  To the extent possible under law, the author(s) have dedicated all

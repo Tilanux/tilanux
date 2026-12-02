@@ -7,15 +7,15 @@
 #include <memory>
 #include <string>
 
-#include "titanium/networkmanager/handler.h"
-#include "titanium/networkmanager/vpn_schema.h"
+#include "tilanux/networkmanager/handler.h"
+#include "tilanux/networkmanager/vpn_schema.h"
 #include "pages/network/vpn/vpneditor.h"
 #include "scenario.h"
 #include "ui/window.h"
 
 using namespace settings::network;
-namespace nm = titanium::networkmanager;
-namespace schema = titanium::networkmanager::vpn::schema;
+namespace nm = tilanux::networkmanager;
+namespace schema = tilanux::networkmanager::vpn::schema;
 
 // The editor alone in a headless window, loaded with the form.
 struct EditorWindow
@@ -32,9 +32,9 @@ struct EditorWindow
         driver.layout();
     }
 
-    titanium::ui::Window window;
+    tilanux::ui::Window window;
     VpnEditor* editor = nullptr;
-    titanium::ui::TestDriver driver{window, scenarioFailure};
+    tilanux::ui::TestDriver driver{window, scenarioFailure};
 };
 
 TEST(VpnEditor, TypingFillsThePluginForm)

@@ -9,7 +9,7 @@
 #include <algorithm>
 #include <cmath>
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 void HistoryGraph::setValues(std::vector<double> values)
 {

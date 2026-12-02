@@ -5,7 +5,7 @@
 
 #include "base/logging.h"
 
-using namespace titanium::base;
+using namespace tilanux::base;
 
 namespace store {
 
@@ -124,19 +124,19 @@ void OperationManager::runNative(Task& task)
     task.status = "preparing";
     taskChanged(index);
 
-    m_native = std::make_unique<titanium::packagekit::Operation>();
+    m_native = std::make_unique<tilanux::packagekit::Operation>();
     m_native->onChanged = [this, index] {
         if (index >= m_tasks.size() || !m_native)
             return;
         Task& running = m_tasks[index];
         switch (m_native->state()) {
-        case titanium::packagekit::Operation::State::Preparing:
+        case tilanux::packagekit::Operation::State::Preparing:
             running.status = "preparing";
             break;
-        case titanium::packagekit::Operation::State::Downloading:
+        case tilanux::packagekit::Operation::State::Downloading:
             running.status = "downloading";
             break;
-        case titanium::packagekit::Operation::State::Committing:
+        case tilanux::packagekit::Operation::State::Committing:
             running.status = "installing";
             break;
         default:
@@ -145,7 +145,7 @@ void OperationManager::runNative(Task& task)
         running.progress = m_native->progress();
         taskChanged(index);
     };
-    m_native->onFinished = [this, index](const titanium::packagekit::Operation::Result& result) {
+    m_native->onFinished = [this, index](const tilanux::packagekit::Operation::Result& result) {
         m_native.reset();
         m_nativeRunning = false;
         const bool success = result.success;
@@ -153,7 +153,7 @@ void OperationManager::runNative(Task& task)
         // The authorization the user dismissed is neither a failure nor a
         // completion: nothing was changed, by the user's own choice, so the
         // task ends as cancelled rather than claiming it was done.
-        if (result.errorCode == titanium::packagekit::Transaction::kErrorNotAuthorized)
+        if (result.errorCode == tilanux::packagekit::Transaction::kErrorNotAuthorized)
             taskFinished(index, false, "cancelled");
         else
             taskFinished(index, success || cancelled, result.error);

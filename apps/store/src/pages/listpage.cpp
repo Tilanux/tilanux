@@ -8,7 +8,7 @@
 #include "ui/theme.h"
 #include "window/storewindow.h"
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 namespace store {
 

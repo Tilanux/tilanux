@@ -2,10 +2,10 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_DOCK_DOCK_MAGNIFICATION_H_
-#define TITANIUM_SHELL_DOCK_DOCK_MAGNIFICATION_H_
+#ifndef TILANUX_SHELL_DOCK_DOCK_MAGNIFICATION_H_
+#define TILANUX_SHELL_DOCK_DOCK_MAGNIFICATION_H_
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class DockMagnification
 {
@@ -70,6 +70,6 @@ private:
     double m_lastMs = -1;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_DOCK_DOCK_MAGNIFICATION_H_
+#endif // TILANUX_SHELL_DOCK_DOCK_MAGNIFICATION_H_

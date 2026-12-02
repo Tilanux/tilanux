@@ -28,7 +28,7 @@
 #include "ui/rounded_shape.h"
 #include "ui/theme.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 static SkRect toSkRect(const Rect& rect)
 {
@@ -500,4 +500,4 @@ void Painter::drawLine(PointF from, PointF to, Color color, double widthPx)
                        SkScalar((m_offset.y + to.y) * m_scale), paint);
 }
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

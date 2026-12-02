@@ -3,7 +3,7 @@
 
 #include "imagepage.h"
 
-#include "titanium/files/file_item.h"
+#include "tilanux/files/file_item.h"
 
 #include "base/i18n.h"
 #include "base/mime_database.h"
@@ -19,8 +19,8 @@
 #include <cmath>
 #include <filesystem>
 
-using namespace titanium;
-using titanium::i18n::tr;
+using namespace tilanux;
+using tilanux::i18n::tr;
 using ui::rounding::centeredStart;
 
 static constexpr double kSwipeDistance = 60;

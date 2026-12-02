@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_MENUBAR_BRIGHTNESS_H_
-#define TITANIUM_SHELL_MENUBAR_BRIGHTNESS_H_
+#ifndef TILANUX_SHELL_MENUBAR_BRIGHTNESS_H_
+#define TILANUX_SHELL_MENUBAR_BRIGHTNESS_H_
 
 #include <string>
 #include <vector>
@@ -12,7 +12,7 @@
 #include "base/signal.h"
 #include "shell/common/pending_calls.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class Brightness
 {
@@ -63,6 +63,6 @@ private:
     int m_maximum = 0;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_MENUBAR_BRIGHTNESS_H_
+#endif // TILANUX_SHELL_MENUBAR_BRIGHTNESS_H_

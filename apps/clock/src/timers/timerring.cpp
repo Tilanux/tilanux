@@ -13,7 +13,7 @@
 #include <algorithm>
 #include <cmath>
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 namespace clockapp {
 

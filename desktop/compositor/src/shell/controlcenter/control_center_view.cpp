@@ -17,9 +17,9 @@
 #include "ui/theme.h"
 #include "ui/window.h"
 
-using titanium::i18n::tr;
+using tilanux::i18n::tr;
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 ControlCenterView::ControlCenterView(ControlCenterServices &services)
     : m_services(services)
@@ -376,4 +376,4 @@ std::string volumeIconName(bool hasSink, double volume)
     return "audio-volume-high-symbolic";
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

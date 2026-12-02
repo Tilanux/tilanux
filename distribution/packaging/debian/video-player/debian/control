@@ -1,20 +1,22 @@
-Source: titanium-video-player
+Source: tilanux-video-player
 Section: video
 Priority: optional
 Maintainer: Reion Wong <reionwong@gmail.com>
 Build-Depends: cmake,
                debhelper-compat (= 13),
-               titanium-toolkit,
+               tilanux-toolkit,
                libicu-dev,
                libmpv-dev (>= 0.35),
                pkg-config
 Standards-Version: 4.7.2
-Homepage: https://github.com/TitaniumOS/video-player
+Homepage: https://github.com/Tilanux/video-player
 
-Package: titanium-video-player
+Package: tilanux-video-player
+Conflicts: titanium-video-player
+Replaces: titanium-video-player
 Architecture: any
-Depends: titanium-toolkit,
+Depends: tilanux-toolkit,
          libmpv2,
          ${misc:Depends},
          ${shlibs:Depends}
-Description: Titanium Video Player
+Description: Tilanux Video Player

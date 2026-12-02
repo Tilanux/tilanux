@@ -1,3 +1,0 @@
-[D-BUS Service]
-Name=org.titanium.ClockAlarms
-Exec=@CMAKE_INSTALL_FULL_BINDIR@/titanium-clock-alarms

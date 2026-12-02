@@ -9,7 +9,7 @@
 
 #include "cursor/output_cursor_router.h"
 
-using namespace titanium;
+using namespace tilanux;
 
 namespace {
 class Sink final : public render::CursorSink

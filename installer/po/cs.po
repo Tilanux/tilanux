@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: titanium-installer\n"
-"Report-Msgid-Bugs-To: https://github.com/titaniumos\n"
+"Project-Id-Version: tilanux-installer\n"
+"Report-Msgid-Bugs-To: https://github.com/tilanux\n"
 "POT-Creation-Date: 2026-11-14 10:00+0800\n"
 "PO-Revision-Date: 2026-11-14 10:00+0800\n"
 "Last-Translator: \n"
@@ -101,10 +101,10 @@ msgstr "Souborové systémy nelze vypsat."
 msgid "The partitions cannot be read."
 msgstr "Oddíly nelze načíst."
 
-#: src/installerwindow.cpp data/titanium-installer.desktop
-#: data/titanium-installer-autostart.desktop
-msgid "Install Titanium"
-msgstr "Instalovat Titanium"
+#: src/installerwindow.cpp data/tilanux-installer.desktop
+#: data/tilanux-installer-autostart.desktop
+msgid "Install Tilanux"
+msgstr "Instalovat Tilanux"
 
 #: src/installerwindow.cpp
 msgid "Continue"
@@ -115,8 +115,8 @@ msgid "Back"
 msgstr "Zpět"
 
 #: src/installerwindow.cpp
-msgid "Try Titanium"
-msgstr "Vyzkoušet Titanium"
+msgid "Try Tilanux"
+msgstr "Vyzkoušet Tilanux"
 
 #. TRANSLATORS: A button: choose the partitions by hand instead of erasing the disk.
 #: src/installerwindow.cpp
@@ -161,16 +161,16 @@ msgid "Welcome"
 msgstr "Vítejte"
 
 #: src/pages.cpp
-msgid "Try Titanium without changing your computer, or install it now."
-msgstr "Vyzkoušejte Titanium bez změn v počítači, nebo ho nainstalujte hned."
+msgid "Try Tilanux without changing your computer, or install it now."
+msgstr "Vyzkoušejte Tilanux bez změn v počítači, nebo ho nainstalujte hned."
 
 #: src/pages.cpp
 msgid "Choose a Disk"
 msgstr "Zvolte disk"
 
 #: src/pages.cpp
-msgid "Titanium uses the whole disk. Everything on it will be erased."
-msgstr "Titanium použije celý disk. Vše na něm bude smazáno."
+msgid "Tilanux uses the whole disk. Everything on it will be erased."
+msgstr "Tilanux použije celý disk. Vše na něm bude smazáno."
 
 #. TRANSLATORS: Beside a disk; {size} is a size such as "12.0 GB".
 #: src/pages.cpp
@@ -317,12 +317,12 @@ msgid "Finishing…"
 msgstr "Dokončování…"
 
 #: src/pages.cpp
-msgid "Titanium Is Installed"
-msgstr "Titanium je nainstalován"
+msgid "Tilanux Is Installed"
+msgstr "Tilanux je nainstalován"
 
 #: src/pages.cpp
-msgid "Restart the computer and remove the installation medium to start using Titanium."
-msgstr "Restartujte počítač a vyjměte instalační médium, abyste mohli začít používat Titanium."
+msgid "Restart the computer and remove the installation medium to start using Tilanux."
+msgstr "Restartujte počítač a vyjměte instalační médium, abyste mohli začít používat Tilanux."
 
 #: src/pages.cpp
 msgid "The Installation Failed"
@@ -330,8 +330,8 @@ msgstr "Instalace selhala"
 
 #: src/pages.cpp
 #, python-brace-format
-msgid "Titanium could not be installed. The details are in {path}."
-msgstr "Titanium nelze nainstalovat. Podrobnosti najdete v {path}."
+msgid "Tilanux could not be installed. The details are in {path}."
+msgstr "Tilanux nelze nainstalovat. Podrobnosti najdete v {path}."
 
 #. TRANSLATORS: What a partition is used for: nothing.
 #: src/partitionpage.cpp
@@ -442,8 +442,8 @@ msgstr "Vytvořit novou tabulku oddílů?"
 
 #: src/partitionpage.cpp
 #, python-brace-format
-msgid "Every partition on {disk} will be deleted when Titanium is installed."
-msgstr "Při instalaci Titanium budou všechny oddíly na disku {disk} odstraněny."
+msgid "Every partition on {disk} will be deleted when Tilanux is installed."
+msgstr "Při instalaci Tilanux budou všechny oddíly na disku {disk} odstraněny."
 
 #: src/partitionpage.cpp
 msgid "Add Partition"
@@ -453,10 +453,10 @@ msgstr "Přidat oddíl"
 msgid "New Partition"
 msgstr "Nový oddíl"
 
-#: data/titanium-installer.desktop
-msgid "Install Titanium on this computer"
-msgstr "Nainstalovat Titanium do tohoto počítače"
+#: data/tilanux-installer.desktop
+msgid "Install Tilanux on this computer"
+msgstr "Nainstalovat Tilanux do tohoto počítače"
 
-#: data/titanium-installer.desktop
+#: data/tilanux-installer.desktop
 msgid "Installer;Install;Setup;Disk;"
 msgstr "Instalátor;Instalace;Nastavení;Disk;Installer;Install;Setup;"

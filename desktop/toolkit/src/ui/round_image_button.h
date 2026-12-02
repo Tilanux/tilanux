@@ -9,7 +9,7 @@
 
 #include "ui/view.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 class ThemeIcon;
 
@@ -92,4 +92,4 @@ private:
     ThemeIcon* m_image;
 };
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

@@ -10,7 +10,7 @@
 #include <algorithm>
 #include <chrono>
 
-using namespace titanium;
+using namespace tilanux;
 namespace strings = base::strings;
 
 static constexpr const char* kGroup = "Resume";

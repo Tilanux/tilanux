@@ -11,7 +11,7 @@
 #include "base/logging.h"
 #include "base/thread_pool.h"
 
-using namespace titanium::base;
+using namespace tilanux::base;
 
 namespace store {
 

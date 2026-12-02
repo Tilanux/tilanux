@@ -1,28 +1,28 @@
 # Clients of system services, one library per directory, linking only
-# the toolkit's base library. They form the TitaniumClients package; a
+# the toolkit's base library. They form the TilanuxClients package; a
 # consumer asks for them by directory name:
-#   find_package(TitaniumClients REQUIRED COMPONENTS appearance)
-#   target_link_libraries(app PRIVATE Titanium::AppearanceClient)
+#   find_package(TilanuxClients REQUIRED COMPONENTS appearance)
+#   target_link_libraries(app PRIVATE Tilanux::AppearanceClient)
 
-find_package(TitaniumToolkit REQUIRED)
+find_package(TilanuxToolkit REQUIRED)
 
-set(TITANIUM_FRAMEWORK_CLIENTS "all" CACHE STRING
+set(TILANUX_FRAMEWORK_CLIENTS "all" CACHE STRING
     "The clients/ directories to build: all, or a list of their names")
 
-# titanium_add_client(<name> TARGET <Target> SOURCES ... HEADERS ... [LIBRARIES ...])
-# builds libtitanium-<name>-client as Titanium::<Target>, its headers included
-# as <titanium/<name>/...>.
-function(titanium_add_client name)
+# tilanux_add_client(<name> TARGET <Target> SOURCES ... HEADERS ... [LIBRARIES ...])
+# builds libtilanux-<name>-client as Tilanux::<Target>, its headers included
+# as <tilanux/<name>/...>.
+function(tilanux_add_client name)
     cmake_parse_arguments(arg "" "TARGET" "SOURCES;HEADERS;LIBRARIES" ${ARGN})
-    titanium_framework_add_library(titanium-${name}-client
+    tilanux_framework_add_library(tilanux-${name}-client
         TARGET ${arg_TARGET}
         MODULE ${name}
-        EXPORT TitaniumClient${name}Targets
+        EXPORT TilanuxClient${name}Targets
         SOURCES ${arg_SOURCES}
         HEADERS ${arg_HEADERS}
-        PUBLIC_LIBRARIES Titanium::ToolkitBase ${arg_LIBRARIES}
+        PUBLIC_LIBRARIES Tilanux::ToolkitBase ${arg_LIBRARIES}
     )
-    titanium_framework_export(TitaniumClients TitaniumClient${name}Targets)
+    tilanux_framework_export(TilanuxClients TilanuxClient${name}Targets)
 endfunction()
 
 file(GLOB client_directories LIST_DIRECTORIES true ${CMAKE_CURRENT_SOURCE_DIR}/*)
@@ -31,9 +31,9 @@ foreach(directory ${client_directories})
     if(NOT EXISTS ${directory}/CMakeLists.txt)
         continue()
     endif()
-    if(TITANIUM_FRAMEWORK_CLIENTS STREQUAL "all" OR name IN_LIST TITANIUM_FRAMEWORK_CLIENTS)
+    if(TILANUX_FRAMEWORK_CLIENTS STREQUAL "all" OR name IN_LIST TILANUX_FRAMEWORK_CLIENTS)
         add_subdirectory(${name})
     endif()
 endforeach()
 
-titanium_framework_add_package(TitaniumClients)
+tilanux_framework_add_package(TilanuxClients)

@@ -11,5 +11,5 @@ static const char* const AddGlyph =
 
 void registerCalendarGlyphs()
 {
-    titanium::ui::Icon::registerGlyph("calendar-add", AddGlyph);
+    tilanux::ui::Icon::registerGlyph("calendar-add", AddGlyph);
 }

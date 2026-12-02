@@ -5,12 +5,12 @@
 // Upstream: chromium/src/ui/ozone/platform/drm/common/drm_wrapper.h
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_BACKEND_DRM_DRM_DEVICE_H_
-#define TITANIUM_BACKEND_DRM_DRM_DEVICE_H_
+#ifndef TILANUX_BACKEND_DRM_DRM_DEVICE_H_
+#define TILANUX_BACKEND_DRM_DRM_DEVICE_H_
 
 #include "backend/drm/drm_device_api.h"
 
-namespace titanium::backend {
+namespace tilanux::backend {
 
 // The fd is owned by the session and the GBM device by DrmBackend.
 class DrmDevice final : public DrmDeviceApi
@@ -60,6 +60,6 @@ private:
     bool m_flipTimesMarkRefresh = false;
 };
 
-} // namespace titanium::backend
+} // namespace tilanux::backend
 
-#endif // TITANIUM_BACKEND_DRM_DRM_DEVICE_H_
+#endif // TILANUX_BACKEND_DRM_DRM_DEVICE_H_

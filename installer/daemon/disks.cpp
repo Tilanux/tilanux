@@ -12,8 +12,8 @@
 #include <sys/stat.h>
 #include <sys/sysmacros.h>
 
-namespace file = titanium::base::file;
-namespace strings = titanium::base::strings;
+namespace file = tilanux::base::file;
+namespace strings = tilanux::base::strings;
 
 static std::string readTrimmed(const std::string& path)
 {

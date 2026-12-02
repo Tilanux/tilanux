@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_BACKEND_INPUT_LIBINPUT_BACKEND_H_
-#define TITANIUM_BACKEND_INPUT_LIBINPUT_BACKEND_H_
+#ifndef TILANUX_BACKEND_INPUT_LIBINPUT_BACKEND_H_
+#define TILANUX_BACKEND_INPUT_LIBINPUT_BACKEND_H_
 
 #include "input/mouse_settings.h"
 #include "input/seat_observer.h"
@@ -23,11 +23,11 @@ struct libinput_event;
 struct libinput_device;
 struct udev;
 
-namespace titanium::input {
+namespace tilanux::input {
 class InputManager;
 }
 
-namespace titanium::backend {
+namespace tilanux::backend {
 
 class Session;
 class TouchpadContacts;
@@ -96,6 +96,6 @@ private:
     uint32_t m_leds = 0;
 };
 
-} // namespace titanium::backend
+} // namespace tilanux::backend
 
-#endif // TITANIUM_BACKEND_INPUT_LIBINPUT_BACKEND_H_
+#endif // TILANUX_BACKEND_INPUT_LIBINPUT_BACKEND_H_

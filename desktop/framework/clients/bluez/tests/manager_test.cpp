@@ -10,12 +10,12 @@
 #include <optional>
 
 #include "base/timer.h"
-#include "titanium/bluez/devices_model.h"
-#include "titanium/bluez/manager.h"
+#include "tilanux/bluez/devices_model.h"
+#include "tilanux/bluez/manager.h"
 #include "fake_bluez.h"
 
-using namespace titanium::base;
-using namespace titanium::bluez;
+using namespace tilanux::base;
+using namespace tilanux::bluez;
 using namespace fake;
 using namespace std::chrono_literals;
 

@@ -1,5 +1,5 @@
-project(titanium-appruntime)
-set(TARGET titanium-appruntime)
+project(tilanux-appruntime)
+set(TARGET tilanux-appruntime)
 
 pkg_check_modules(Systemd REQUIRED IMPORTED_TARGET libsystemd)
 
@@ -15,8 +15,8 @@ set(SOURCES
 
 add_executable(${TARGET} ${SOURCES})
 target_link_libraries(${TARGET}
-    titanium-core-common
-    Titanium::ToolkitBase
+    tilanux-core-common
+    Tilanux::ToolkitBase
     PkgConfig::Systemd
 )
 

@@ -34,7 +34,7 @@
 #include "ui/text_lines.h"
 #include "ui/theme.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 // Characters a font set remembers the fallback of before it starts over.
 static constexpr size_t kMaximumFallbacks = 65536;
@@ -1008,4 +1008,4 @@ FontSpec systemFixedFont()
             false, false};
 }
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

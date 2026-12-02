@@ -15,7 +15,7 @@
 #include "core/preferences.h"
 #include "wm/desks/desk.h"
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 namespace {
 
@@ -72,4 +72,4 @@ void DeskPreferences::save()
     m_settings.sync();
 }
 
-} // namespace titanium::wm
+} // namespace tilanux::wm

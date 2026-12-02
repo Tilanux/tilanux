@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: titanium-text-editor\n"
-"Report-Msgid-Bugs-To: https://github.com/titaniumos\n"
+"Project-Id-Version: tilanux-text-editor\n"
+"Report-Msgid-Bugs-To: https://github.com/tilanux\n"
 "POT-Creation-Date: 2026-11-18 15:15+0800\n"
 "PO-Revision-Date: 2026-11-29 22:22+0800\n"
 "Last-Translator: \n"
@@ -169,7 +169,7 @@ msgstr "Verwijderen"
 msgid "Select All"
 msgstr "Alles selecteren"
 
-#: src/editorwindow.cpp titanium-text-editor.desktop
+#: src/editorwindow.cpp tilanux-text-editor.desktop
 msgid "Text Editor"
 msgstr "Teksteditor"
 
@@ -205,7 +205,7 @@ msgstr "Bestand"
 msgid "New Tab"
 msgstr "Nieuw tabblad"
 
-#: src/editorwindow.cpp titanium-text-editor.desktop
+#: src/editorwindow.cpp tilanux-text-editor.desktop
 msgid "New Window"
 msgstr "Nieuw venster"
 
@@ -686,10 +686,10 @@ msgstr "Vietnamees (Windows-1258)"
 msgid "Thai (Windows-874)"
 msgstr "Thai (Windows-874)"
 
-#: titanium-text-editor.desktop
+#: tilanux-text-editor.desktop
 msgid "Edit plain text files"
 msgstr "Platte tekstbestanden bewerken"
 
-#: titanium-text-editor.desktop
+#: tilanux-text-editor.desktop
 msgid "Text;Editor;Plain;Notes;Code;"
 msgstr "Tekst;Editor;Platte tekst;Notities;Code;Text;Plain;Notes;"

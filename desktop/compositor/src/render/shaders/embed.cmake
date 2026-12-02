@@ -1,4 +1,4 @@
-file(WRITE "${OUTPUT}" "#pragma once\n\nnamespace titanium::render::shaders {\n")
+file(WRITE "${OUTPUT}" "#pragma once\n\nnamespace tilanux::render::shaders {\n")
 foreach(name IN LISTS SHADERS)
     file(READ "${SOURCE_DIR}/${name}.glsl" source)
     file(APPEND "${OUTPUT}" "inline constexpr char ${name}[] = R\"GLSL(${source})GLSL\";\n")

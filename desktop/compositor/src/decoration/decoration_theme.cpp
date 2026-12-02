@@ -9,7 +9,7 @@
 
 #include <algorithm>
 
-namespace titanium::decoration {
+namespace tilanux::decoration {
 
 namespace {
 
@@ -173,4 +173,4 @@ void Theme::clearTextures()
     m_renderer = nullptr;
 }
 
-} // namespace titanium::decoration
+} // namespace tilanux::decoration

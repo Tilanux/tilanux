@@ -12,7 +12,7 @@
 
 class GrDirectContext;
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 class EmbeddedGpuScope;
 
@@ -62,4 +62,4 @@ private:
     float m_clearColor[4] = {};
 };
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

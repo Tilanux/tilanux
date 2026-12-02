@@ -9,7 +9,7 @@
 #include <vector>
 
 #include "base/dbus.h"
-#include "titanium/fprint/fingerprint_finger.h"
+#include "tilanux/fprint/fingerprint_finger.h"
 
 namespace settings {
 
@@ -18,20 +18,20 @@ namespace settings {
 inline constexpr size_t kMaxFingerprints = 5;
 
 // The system bus fprintd is on; tests point it at their own.
-titanium::base::dbus::Connection* fingerprintBus();
-void setFingerprintBus(titanium::base::dbus::Connection* bus);
+tilanux::base::dbus::Connection* fingerprintBus();
+void setFingerprintBus(tilanux::base::dbus::Connection* bus);
 
 // The fingers in the order new fingerprints take them: the index fingers
 // first, then the middle ones, the thumbs, and the rest.
-const std::vector<titanium::fprint::Finger>& fingerOrder();
+const std::vector<tilanux::fprint::Finger>& fingerOrder();
 
 // The stored fingers in that order, which is the order of the page's list.
-std::vector<titanium::fprint::Finger> inFingerOrder(const std::vector<titanium::fprint::Finger>& enrolled);
+std::vector<tilanux::fprint::Finger> inFingerOrder(const std::vector<tilanux::fprint::Finger>& enrolled);
 
 // The finger a new fingerprint is stored under: the first of fingerOrder()
 // that has none yet. The page numbers its fingerprints, so which finger it
 // is does not matter to the user.
-std::optional<titanium::fprint::Finger> freeFinger(const std::vector<titanium::fprint::Finger>& enrolled);
+std::optional<tilanux::fprint::Finger> freeFinger(const std::vector<tilanux::fprint::Finger>& enrolled);
 
 // "Fingerprint 1" for the first row of the list.
 std::string fingerprintName(int number);

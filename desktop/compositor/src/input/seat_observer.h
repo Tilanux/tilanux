@@ -5,14 +5,14 @@
 // Upstream: chromium/src/components/exo/seat_observer.h
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_INPUT_SEAT_OBSERVER_H_
-#define TITANIUM_INPUT_SEAT_OBSERVER_H_
+#ifndef TILANUX_INPUT_SEAT_OBSERVER_H_
+#define TILANUX_INPUT_SEAT_OBSERVER_H_
 
-namespace titanium::compositor {
+namespace tilanux::compositor {
 class Surface;
 }
 
-namespace titanium::input {
+namespace tilanux::input {
 
 class SeatObserver
 {
@@ -38,6 +38,6 @@ public:
     virtual void onCapabilitiesChanged() {}
 };
 
-} // namespace titanium::input
+} // namespace tilanux::input
 
-#endif // TITANIUM_INPUT_SEAT_OBSERVER_H_
+#endif // TILANUX_INPUT_SEAT_OBSERVER_H_

@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_BACKEND_SESSION_LIBSEAT_SESSION_H_
-#define TITANIUM_BACKEND_SESSION_LIBSEAT_SESSION_H_
+#ifndef TILANUX_BACKEND_SESSION_LIBSEAT_SESSION_H_
+#define TILANUX_BACKEND_SESSION_LIBSEAT_SESSION_H_
 
 
 #include <memory>
@@ -14,7 +14,7 @@
 
 struct libseat;
 
-namespace titanium::backend {
+namespace tilanux::backend {
 
 class LibseatSession : public Session
 {
@@ -48,6 +48,6 @@ private:
     std::unordered_map<int, int> m_deviceFds;
 };
 
-} // namespace titanium::backend
+} // namespace tilanux::backend
 
-#endif // TITANIUM_BACKEND_SESSION_LIBSEAT_SESSION_H_
+#endif // TILANUX_BACKEND_SESSION_LIBSEAT_SESSION_H_

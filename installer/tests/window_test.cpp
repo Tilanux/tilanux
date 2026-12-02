@@ -12,7 +12,7 @@
 
 #include <gtest/gtest.h>
 
-using namespace titanium;
+using namespace tilanux;
 
 static void findFields(ui::View* view, std::vector<ui::TextField*>& fields)
 {

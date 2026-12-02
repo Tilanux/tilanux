@@ -6,8 +6,8 @@
 //           chromium/src/components/exo/wayland/wayland_watcher.h
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_WAYLAND_SERVER_H_
-#define TITANIUM_WAYLAND_SERVER_H_
+#ifndef TILANUX_WAYLAND_SERVER_H_
+#define TILANUX_WAYLAND_SERVER_H_
 
 #include <chrono>
 #include <memory>
@@ -19,7 +19,7 @@
 #include "scoped_wl.h"
 #include "serial_tracker.h"
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 
 class Server
 {
@@ -122,6 +122,6 @@ private:
     std::string m_socketName;
 };
 
-} // namespace titanium::wayland
+} // namespace tilanux::wayland
 
-#endif // TITANIUM_WAYLAND_SERVER_H_
+#endif // TILANUX_WAYLAND_SERVER_H_

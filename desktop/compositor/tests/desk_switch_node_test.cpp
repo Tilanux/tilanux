@@ -13,7 +13,7 @@
 #include "scene/slide_out_node.h"
 #include "base/geometry.h"
 
-using namespace titanium;
+using namespace tilanux;
 using Node = scene::DeskSwitchNode;
 
 namespace {

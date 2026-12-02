@@ -12,8 +12,8 @@
 #include "base/strings.h"
 
 namespace fs = std::filesystem;
-namespace base = titanium::base;
-namespace strings = titanium::base::strings;
+namespace base = tilanux::base;
+namespace strings = tilanux::base::strings;
 
 static std::vector<std::string> desktopFiles(const std::string& directory)
 {
@@ -37,8 +37,8 @@ static bool isExecutableFile(const std::string& path)
 
 bool isStartedBySession(const std::string& executable)
 {
-    static const char* const programs[] = {"titanium-services", "titanium-appruntime", "titanium-filemanager",
-                                           "titanium-compositor", "titanium-polkit-agent", "xdg-user-dirs-update"};
+    static const char* const programs[] = {"tilanux-services", "tilanux-appruntime", "tilanux-filemanager",
+                                           "tilanux-compositor", "tilanux-polkit-agent", "xdg-user-dirs-update"};
     return std::find(std::begin(programs), std::end(programs), executable) != std::end(programs);
 }
 

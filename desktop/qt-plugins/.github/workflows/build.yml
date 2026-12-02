@@ -8,6 +8,6 @@ on:
 
 jobs:
   build:
-    uses: titaniumos/.github/.github/workflows/build.yml@main
+    uses: tilanux/.github/.github/workflows/build.yml@main
     with:
       packages: qt6-base-dev qt6-base-private-dev qt6-declarative-dev qt6-declarative-private-dev librsvg2-dev

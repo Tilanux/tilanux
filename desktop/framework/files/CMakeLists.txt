@@ -2,17 +2,17 @@
 # file watching and UDisks2 volumes, on the toolkit's base library alone.
 # FilesThumbnails adds the freedesktop thumbnail cache and external
 # thumbnailers, which decode through the toolkit's UI library.
-#   find_package(TitaniumFiles REQUIRED)
-#   target_link_libraries(app PRIVATE Titanium::Files Titanium::FilesThumbnails)
+#   find_package(TilanuxFiles REQUIRED)
+#   target_link_libraries(app PRIVATE Tilanux::Files Tilanux::FilesThumbnails)
 
 if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    message(FATAL_ERROR "Titanium Files requires Linux")
+    message(FATAL_ERROR "Tilanux Files requires Linux")
 endif()
 
 set(CMAKE_AUTOMOC OFF)
 set(CMAKE_AUTORCC OFF)
 
-find_package(TitaniumToolkit REQUIRED)
+find_package(TilanuxToolkit REQUIRED)
 find_package(PkgConfig REQUIRED)
 find_package(Threads REQUIRED)
 # Unicode case folding for name search and MIME glob matching, as the toolkit
@@ -40,10 +40,10 @@ set(FILES_PUBLIC_HEADERS
     volume_manager.h
 )
 
-titanium_framework_add_library(titanium-files
+tilanux_framework_add_library(tilanux-files
     TARGET Files
     MODULE files
-    EXPORT TitaniumFilesTargets
+    EXPORT TilanuxFilesTargets
     SOURCES
         applications_folder.cpp
         applications_folder_p.h
@@ -72,15 +72,15 @@ titanium_framework_add_library(titanium-files
         url.cpp
         volume_manager.cpp
     HEADERS ${FILES_PUBLIC_HEADERS}
-    PUBLIC_LIBRARIES Titanium::ToolkitBase Threads::Threads
+    PUBLIC_LIBRARIES Tilanux::ToolkitBase Threads::Threads
     PRIVATE_LIBRARIES PkgConfig::FilesIcu
 )
-target_compile_definitions(titanium-files PRIVATE _FILE_OFFSET_BITS=64)
+target_compile_definitions(tilanux-files PRIVATE _FILE_OFFSET_BITS=64)
 
-titanium_framework_add_library(titanium-files-thumbnails
+tilanux_framework_add_library(tilanux-files-thumbnails
     TARGET FilesThumbnails
     MODULE files
-    EXPORT TitaniumFilesTargets
+    EXPORT TilanuxFilesTargets
     SOURCES
         thumbnails/md5_p.cpp
         thumbnails/md5_p.h
@@ -88,7 +88,7 @@ titanium_framework_add_library(titanium-files-thumbnails
         thumbnails/thumbnailers.cpp
         thumbnails/thumbnailers_p.h
     HEADERS thumbnails/thumbnail_cache.h
-    PUBLIC_LIBRARIES Titanium::Files Titanium::Toolkit
+    PUBLIC_LIBRARIES Tilanux::Files Tilanux::Toolkit
     PRIVATE_LIBRARIES PkgConfig::FilesPng
 )
 
@@ -96,5 +96,5 @@ if(BUILD_TESTING)
     add_subdirectory(tests)
 endif()
 
-titanium_framework_export(TitaniumFiles TitaniumFilesTargets)
-titanium_framework_add_package(TitaniumFiles)
+tilanux_framework_export(TilanuxFiles TilanuxFilesTargets)
+tilanux_framework_add_package(TilanuxFiles)

@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: titanium-disk-utility\n"
-"Report-Msgid-Bugs-To: https://github.com/titaniumos\n"
+"Project-Id-Version: tilanux-disk-utility\n"
+"Report-Msgid-Bugs-To: https://github.com/tilanux\n"
 "POT-Creation-Date: 2026-11-21 01:52+0800\n"
 "PO-Revision-Date: 2026-11-21 00:19+0800\n"
 "Last-Translator: \n"
@@ -2355,7 +2355,7 @@ msgstr "사용 가능"
 msgid "Owner"
 msgstr "소유자"
 
-#: src/views/diskwindow.cpp src/views/toolbar.cpp titanium-disk-utility.desktop
+#: src/views/diskwindow.cpp src/views/toolbar.cpp tilanux-disk-utility.desktop
 msgid "Disk Utility"
 msgstr "디스크 유틸리티"
 
@@ -2435,11 +2435,11 @@ msgstr "최소화"
 msgid "Zoom"
 msgstr "확대/축소"
 
-#: titanium-disk-utility.desktop
+#: tilanux-disk-utility.desktop
 msgid "Manage disks, volumes and disk images"
 msgstr "디스크, 볼륨 및 디스크 이미지 관리"
 
-#: titanium-disk-utility.desktop
+#: tilanux-disk-utility.desktop
 msgid "Disk;Drive;Volume;Partition;Format;Erase;Mount;Image;ISO;USB;"
 msgstr "Disk;Drive;Volume;Partition;Format;Erase;Mount;Image;ISO;USB;디스크;드라이브;볼륨;파티션;포맷;지우기;마운트;이미지;"
 

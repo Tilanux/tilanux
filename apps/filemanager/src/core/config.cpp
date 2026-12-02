@@ -15,7 +15,7 @@ static std::string& overridden()
 
 std::string settingsFile()
 {
-    return overridden().empty() ? titanium::base::paths::titaniumConfig("filemanager") : overridden();
+    return overridden().empty() ? tilanux::base::paths::tilanuxConfig("filemanager") : overridden();
 }
 
 void setSettingsFile(std::string path)

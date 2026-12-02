@@ -9,7 +9,7 @@ struct pw_core;
 struct pw_loop;
 struct spa_hook;
 
-namespace titanium::base {
+namespace tilanux::base {
 class EventLoop;
 }
 
@@ -35,13 +35,13 @@ public:
     // From inside a PipeWire callback, where the core cannot go yet.
     void failLater();
 
-    titanium::base::Signal<> disconnected;
+    tilanux::base::Signal<> disconnected;
 
 private:
     void iterate();
     void disconnect();
 
-    titanium::base::EventLoop *m_eventLoop;
+    tilanux::base::EventLoop *m_eventLoop;
     pw_loop *m_loop = nullptr;
     pw_context *m_context = nullptr;
     pw_core *m_core = nullptr;

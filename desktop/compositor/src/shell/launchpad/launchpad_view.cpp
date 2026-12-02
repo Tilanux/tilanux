@@ -28,10 +28,10 @@
 #include "ui/theme.h"
 #include "ui/window.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 using Clock = std::chrono::steady_clock;
-using titanium::i18n::tr;
+using tilanux::i18n::tr;
 
 static const ui::Color kWhite {255, 255, 255, 255};
 static constexpr std::chrono::milliseconds kSlideDuration {300};
@@ -1318,4 +1318,4 @@ void LaunchpadView::retire(std::unique_ptr<ui::View> view)
     });
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

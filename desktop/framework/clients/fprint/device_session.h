@@ -4,9 +4,9 @@
 #pragma once
 
 #include "base/dbus.h"
-#include "titanium/fprint/fingerprint_enrollment.h"
+#include "tilanux/fprint/fingerprint_enrollment.h"
 
-namespace titanium::fprint {
+namespace tilanux::fprint {
 
 inline constexpr const char* kService = "net.reactivated.Fprint";
 inline constexpr const char* kDeviceInterface = "net.reactivated.Fprint.Device";
@@ -19,4 +19,4 @@ Failure failureFromError(const base::dbus::Error& error);
 // release waits for the stop's answer. Goes on after the caller is gone.
 void releaseDevice(const base::dbus::Proxy& device, bool enrolling);
 
-} // namespace titanium::fprint
+} // namespace tilanux::fprint

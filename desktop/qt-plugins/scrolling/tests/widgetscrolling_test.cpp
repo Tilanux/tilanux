@@ -11,8 +11,8 @@
 #include <QTest>
 #include <QWheelEvent>
 
-using Titanium::Scroller;
-using Titanium::WidgetScrolling;
+using Tilanux::Scroller;
+using Tilanux::WidgetScrolling;
 
 static qreal now = 0;
 

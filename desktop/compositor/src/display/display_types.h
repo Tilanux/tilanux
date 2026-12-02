@@ -17,7 +17,7 @@
 #include "base/geometry.h"
 #include "compositor/output_scale.h"
 
-namespace titanium::display {
+namespace tilanux::display {
 
 class DisplayId
 {
@@ -269,12 +269,12 @@ struct ConfigurationResult {
     std::optional<DisplayConfiguration> selected;
 };
 
-} // namespace titanium::display
+} // namespace tilanux::display
 
 template<>
-struct std::hash<titanium::display::DisplayId>
+struct std::hash<tilanux::display::DisplayId>
 {
-    size_t operator()(const titanium::display::DisplayId &id) const noexcept
+    size_t operator()(const tilanux::display::DisplayId &id) const noexcept
     {
         return std::hash<std::string>()(id.value());
     }

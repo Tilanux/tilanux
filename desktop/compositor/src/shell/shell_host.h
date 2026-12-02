@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_SHELL_HOST_H_
-#define TITANIUM_SHELL_SHELL_HOST_H_
+#ifndef TILANUX_SHELL_SHELL_HOST_H_
+#define TILANUX_SHELL_SHELL_HOST_H_
 
 #include <map>
 #include <memory>
@@ -11,11 +11,11 @@
 
 #include "ui/embedded_host.h"
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 class InputMethodRelay;
 }
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class Shell;
 class ShellDrag;
@@ -58,6 +58,6 @@ private:
     std::shared_ptr<bool> m_alive = std::make_shared<bool>(true);
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_SHELL_HOST_H_
+#endif // TILANUX_SHELL_SHELL_HOST_H_

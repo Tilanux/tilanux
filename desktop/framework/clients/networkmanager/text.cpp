@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "titanium/networkmanager/text.h"
+#include "tilanux/networkmanager/text.h"
 
 #include <algorithm>
 #include <cctype>
@@ -10,7 +10,7 @@
 
 #include "base/strings.h"
 
-namespace titanium::networkmanager::text {
+namespace tilanux::networkmanager::text {
 
 static bool isSpace(char c)
 {
@@ -107,4 +107,4 @@ std::string newUuid()
     return text;
 }
 
-} // namespace titanium::networkmanager::text
+} // namespace tilanux::networkmanager::text

@@ -15,7 +15,7 @@
 #include "base/timer.h"
 #include "ui/icon.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 RegistryApplications::RegistryApplications()
     : m_registry(base::ApplicationRegistry::instance())
@@ -138,4 +138,4 @@ const std::vector<DesktopEntryPtr> &RegistryApplications::applications() const
     return m_applications;
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

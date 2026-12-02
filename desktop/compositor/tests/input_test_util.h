@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_TESTS_INPUT_TEST_UTIL_H_
-#define TITANIUM_TESTS_INPUT_TEST_UTIL_H_
+#ifndef TILANUX_TESTS_INPUT_TEST_UTIL_H_
+#define TILANUX_TESTS_INPUT_TEST_UTIL_H_
 
 #include <chrono>
 #include <cstdlib>
@@ -24,7 +24,7 @@ class TemporaryDirectory
 public:
     TemporaryDirectory()
     {
-        char directory[] = "/tmp/titanium-compositor-test-XXXXXX";
+        char directory[] = "/tmp/tilanux-compositor-test-XXXXXX";
         if (mkdtemp(directory))
             m_path = directory;
     }
@@ -48,11 +48,11 @@ private:
 inline bool writeFile(const std::string &path, const std::string &contents)
 {
     std::filesystem::create_directories(std::filesystem::path(path).parent_path());
-    return titanium::base::file::writeAtomically(path, contents);
+    return tilanux::base::file::writeAtomically(path, contents);
 }
 
 // Runs the loop until `done` holds or the time is up; whether `done` held.
-inline bool runUntil(titanium::base::EventLoop &loop, const std::function<bool()> &done,
+inline bool runUntil(tilanux::base::EventLoop &loop, const std::function<bool()> &done,
                      std::chrono::milliseconds limit = std::chrono::seconds(5))
 {
     if (done())
@@ -72,11 +72,11 @@ inline bool runUntil(titanium::base::EventLoop &loop, const std::function<bool()
 class RemoteObject
 {
 public:
-    RemoteObject(titanium::base::EventLoop &loop, std::string service, std::string path,
+    RemoteObject(tilanux::base::EventLoop &loop, std::string service, std::string path,
                  std::string interface)
         : m_loop(loop)
-        , m_connection(titanium::base::dbus::Connection::open(
-                  titanium::base::dbus::Connection::Bus::Session, &loop))
+        , m_connection(tilanux::base::dbus::Connection::open(
+                  tilanux::base::dbus::Connection::Bus::Session, &loop))
         , m_proxy(m_connection.get(), service, path, std::move(interface))
         , m_introspectable(m_connection.get(), std::move(service), std::move(path),
                            "org.freedesktop.DBus.Introspectable")
@@ -84,10 +84,10 @@ public:
     }
 
     bool isValid() const { return m_connection != nullptr; }
-    titanium::base::dbus::Connection *connection() const { return m_connection.get(); }
+    tilanux::base::dbus::Connection *connection() const { return m_connection.get(); }
 
     template<typename... Args>
-    titanium::base::dbus::Reply call(const std::string &method, const Args &...args)
+    tilanux::base::dbus::Reply call(const std::string &method, const Args &...args)
     {
         return wait([&](auto done) { return m_proxy.callAsync(method, std::move(done), args...); });
     }
@@ -95,36 +95,36 @@ public:
     template<typename T>
     std::optional<T> property(const std::string &name)
     {
-        const titanium::base::dbus::Reply reply =
+        const tilanux::base::dbus::Reply reply =
                 wait([&](auto done) { return m_proxy.getPropertyAsync(name, std::move(done)); });
-        const auto value = reply.value<titanium::base::dbus::Variant>();
+        const auto value = reply.value<tilanux::base::dbus::Variant>();
         return value ? value->get<T>() : std::nullopt;
     }
 
     std::string introspect()
     {
-        const titanium::base::dbus::Reply reply = wait(
+        const tilanux::base::dbus::Reply reply = wait(
                 [&](auto done) { return m_introspectable.callAsync("Introspect", std::move(done)); });
         return reply.value<std::string>().value_or(std::string());
     }
 
 private:
     template<typename Start>
-    titanium::base::dbus::Reply wait(Start start)
+    tilanux::base::dbus::Reply wait(Start start)
     {
-        std::optional<titanium::base::dbus::Reply> result;
-        titanium::base::dbus::PendingCall pending =
-                start([&result](const titanium::base::dbus::Reply &reply) { result = reply; });
+        std::optional<tilanux::base::dbus::Reply> result;
+        tilanux::base::dbus::PendingCall pending =
+                start([&result](const tilanux::base::dbus::Reply &reply) { result = reply; });
         runUntil(m_loop, [&] { return result.has_value(); });
-        return result.value_or(titanium::base::dbus::Reply());
+        return result.value_or(tilanux::base::dbus::Reply());
     }
 
-    titanium::base::EventLoop &m_loop;
-    std::unique_ptr<titanium::base::dbus::Connection> m_connection;
-    titanium::base::dbus::Proxy m_proxy;
-    titanium::base::dbus::Proxy m_introspectable;
+    tilanux::base::EventLoop &m_loop;
+    std::unique_ptr<tilanux::base::dbus::Connection> m_connection;
+    tilanux::base::dbus::Proxy m_proxy;
+    tilanux::base::dbus::Proxy m_introspectable;
 };
 
 } // namespace input_test
 
-#endif // TITANIUM_TESTS_INPUT_TEST_UTIL_H_
+#endif // TILANUX_TESTS_INPUT_TEST_UTIL_H_

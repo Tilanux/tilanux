@@ -12,7 +12,7 @@
 #include "compositor/output_scale.h"
 #include "render/presentation.h"
 
-namespace titanium::compositor {
+namespace tilanux::compositor {
 
 // Metrics for the selected native mode; UI scale never changes pixelSize.
 struct Output {
@@ -56,7 +56,7 @@ struct Output {
     OutputScale scale;
     std::shared_ptr<render::PresentationOutput> presentation =
             std::make_shared<render::PresentationOutput>();
-    std::string name = "Titanium-1";
+    std::string name = "Tilanux-1";
     std::string description;
     Transform transform = Transform::Normal;
     double renderScale = 1.0;
@@ -64,4 +64,4 @@ struct Output {
     base::Size logicalExtent;
     std::string displayId;
 };
-} // namespace titanium::compositor
+} // namespace tilanux::compositor

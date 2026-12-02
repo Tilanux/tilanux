@@ -7,7 +7,7 @@
 
 #include <cmath>
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 TextMetrics textMetrics(const Label* label)
 {

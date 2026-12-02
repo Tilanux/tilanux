@@ -10,7 +10,7 @@
 #include <memory>
 #include <string>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class DialogButton;
 class DialogWindow;
 class Label;
@@ -52,12 +52,12 @@ private:
 
     views::Context& m_context;
     std::string m_doneMessage;
-    std::unique_ptr<titanium::ui::DialogWindow> m_dialog;
-    titanium::ui::ProgressBar* m_bar;
-    titanium::ui::Label* m_status;
-    titanium::ui::Label* m_timeLeft;
+    std::unique_ptr<tilanux::ui::DialogWindow> m_dialog;
+    tilanux::ui::ProgressBar* m_bar;
+    tilanux::ui::Label* m_status;
+    tilanux::ui::Label* m_timeLeft;
     Footnote* m_error;
-    titanium::ui::DialogButton* m_stop;
+    tilanux::ui::DialogButton* m_stop;
     images::Transfer m_transfer;
     images::RateMeter m_meter;
     bool m_ontoBlock = false;

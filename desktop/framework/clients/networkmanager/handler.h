@@ -14,16 +14,16 @@
 #include "base/dbus.h"
 #include "base/signal.h"
 #include "base/timer.h"
-#include "titanium/networkmanager/ip_utils.h"
-#include "titanium/networkmanager/types.h"
-#include "titanium/networkmanager/vpn_schema.h"
-#include "titanium/networkmanager/vpn_utils.h"
+#include "tilanux/networkmanager/ip_utils.h"
+#include "tilanux/networkmanager/types.h"
+#include "tilanux/networkmanager/vpn_schema.h"
+#include "tilanux/networkmanager/vpn_utils.h"
 
-namespace titanium::base {
+namespace tilanux::base {
 class Process;
 }
 
-namespace titanium::networkmanager {
+namespace tilanux::networkmanager {
 
 class Client;
 class SecretReader;
@@ -223,4 +223,4 @@ private:
     std::vector<PendingJoin> m_pendingJoins;
 };
 
-} // namespace titanium::networkmanager
+} // namespace tilanux::networkmanager

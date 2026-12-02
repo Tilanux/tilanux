@@ -20,9 +20,9 @@
 #include <algorithm>
 #include <filesystem>
 
-using namespace titanium::ui;
-using titanium::i18n::format;
-using titanium::i18n::tr;
+using namespace tilanux::ui;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
 
 namespace dialogs {
 
@@ -80,7 +80,7 @@ void RestoreDialog::dropConfirmation()
         return;
     // Its window and callback may be running the click that brought us here.
     std::shared_ptr<ConfirmDialog> confirm(std::move(m_confirm));
-    titanium::base::EventLoop::current()->post([confirm] {});
+    tilanux::base::EventLoop::current()->post([confirm] {});
 }
 
 void RestoreDialog::build()

@@ -21,8 +21,8 @@
 #include "wm/window.h"
 #include "wm/window_manager.h"
 
-using namespace titanium;
-using namespace titanium::wm;
+using namespace tilanux;
+using namespace tilanux::wm;
 
 namespace {
 

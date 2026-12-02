@@ -8,9 +8,9 @@
 #include <algorithm>
 #include <set>
 
-namespace dbus = titanium::base::dbus;
-using titanium::i18n::format;
-using titanium::i18n::tr;
+namespace dbus = tilanux::base::dbus;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
 
 static constexpr char kBiosBootType[] = "21686148-6449-6e6f-744e-656564454649";
 

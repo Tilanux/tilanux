@@ -74,7 +74,7 @@
 #include "xwayland/xwm.h"
 #include "xwayland/xwayland_shell.h"
 
-using namespace titanium;
+using namespace tilanux;
 
 namespace {
 
@@ -265,7 +265,7 @@ TEST(SurfaceAssociation, SerialsDoNotRunOutInALongSession)
 TEST_F(XwaylandTest, MissingExecutable)
 {
     xwayland::XwaylandServer::Options options;
-    options.executable = "/nonexistent/titanium-Xwayland";
+    options.executable = "/nonexistent/tilanux-Xwayland";
     ASSERT_TRUE(xwayland->start(options));
     ASSERT_TRUE(until([&] {
         return !xwayland->error().empty();
@@ -288,7 +288,7 @@ TEST_F(XwaylandTest, EarlyExit)
 TEST_F(XwaylandTest, MalformedPartialAndTimeout)
 {
     for (const auto *mode : {"partial", "malformed", "timeout"}) {
-        setenv("TITANIUM_XWAYLAND_FAULT", mode, 1);
+        setenv("TILANUX_XWAYLAND_FAULT", mode, 1);
         xwayland::XwaylandServer::Options options;
         options.executable = XWAYLAND_FAULT_PATH;
         options.timeoutMs = 100;
@@ -299,7 +299,7 @@ TEST_F(XwaylandTest, MalformedPartialAndTimeout)
         EXPECT_FALSE(xwayland->isReady());
         EXPECT_EQ(server->trackedClientCount(), 0);
     }
-    unsetenv("TITANIUM_XWAYLAND_FAULT");
+    unsetenv("TILANUX_XWAYLAND_FAULT");
 }
 
 TEST_F(XwaylandTest, RealStartupRepeatedAndCrash)
@@ -1515,7 +1515,7 @@ TEST_F(XwaylandTest, NetWmSyncRequestHoldsResizesForTheClientCounter)
 TEST_F(XwaylandTest, X11CursorImagesShowAtTheCompositorCursorSize)
 {
     std::string theme = "Adwaita";
-    const double cursorScale = titanium::xwayland::x11CursorSize(24, 1.75, theme) / 24.0;
+    const double cursorScale = tilanux::xwayland::x11CursorSize(24, 1.75, theme) / 24.0;
     if (cursorScale == 1.75)
         GTEST_SKIP() << "no Adwaita cursor size that differs from the scale";
     xwayland->setScale(1.75);
@@ -1764,7 +1764,7 @@ TEST_F(XwaylandTest, ClipboardBothDirectionsAndIncrementalTransfers)
     auto targets = intern(c, "TARGETS");
     auto utf8 = intern(c, "UTF8_STRING");
     auto incr = intern(c, "INCR");
-    auto property = intern(c, "TITANIUM_TEST_SELECTION");
+    auto property = intern(c, "TILANUX_TEST_SELECTION");
     auto managerAtom = intern(c, "CLIPBOARD_MANAGER");
     auto saveTargets = intern(c, "SAVE_TARGETS");
     const std::string mime = "text/plain;charset=utf-8";
@@ -2185,10 +2185,10 @@ TEST_F(XwaylandTest, RealWindowMetadataConfigureAndClose)
     xcb_create_window(c, XCB_COPY_FROM_PARENT, id, screen->root, 20, 30, 320, 200, 0,
                       XCB_WINDOW_CLASS_INPUT_OUTPUT, screen->root_visual,
                       XCB_CW_BACK_PIXEL | XCB_CW_EVENT_MASK, values);
-    const char title[] = "Titanium X11 test";
+    const char title[] = "Tilanux X11 test";
     xcb_change_property(c, XCB_PROP_MODE_REPLACE, id, XCB_ATOM_WM_NAME, XCB_ATOM_STRING, 8,
                         sizeof(title) - 1, title);
-    const char clazz[] = "test\0TitaniumTest\0";
+    const char clazz[] = "test\0TilanuxTest\0";
     xcb_change_property(c, XCB_PROP_MODE_REPLACE, id, XCB_ATOM_WM_CLASS, XCB_ATOM_STRING, 8,
                         sizeof(clazz) - 1, clazz);
     const auto protocols = intern(c, "WM_PROTOCOLS");
@@ -2207,7 +2207,7 @@ TEST_F(XwaylandTest, RealWindowMetadataConfigureAndClose)
     })) << xwayland->error();
     auto *window = manager->windows()[0];
     EXPECT_EQ(window->title(), title);
-    EXPECT_EQ(window->applicationId(), "titaniumtest");
+    EXPECT_EQ(window->applicationId(), "tilanuxtest");
     EXPECT_EQ(window->processId(), 0);
     EXPECT_TRUE(window->rootSurface()->hasContents());
     EXPECT_TRUE(window->isDecorated());
@@ -2385,7 +2385,7 @@ TEST_F(XwaylandTest, RealWindowMetadataConfigureAndClose)
     window = manager->windows()[0];
     EXPECT_EQ(window->transientParent(), nullptr);
     EXPECT_EQ(window->title(), "Changed");
-    EXPECT_EQ(window->applicationId(), "titaniumtest");
+    EXPECT_EQ(window->applicationId(), "tilanuxtest");
     window->minimize();
     EXPECT_TRUE(window->state()->isMinimized());
     EXPECT_EQ(manager->windows().size(), 1u);
@@ -2672,7 +2672,7 @@ TEST_F(XwaylandTest, RealSoftwareRenderingAndInput)
         output.pixelSize = base::Size(base::roundToInt(800 * scale), base::roundToInt(600 * scale));
         compositor->setOutputScale(output.scale);
         wayland::updateOutputGlobal(outputGlobal, &output);
-        const char *variable = getenv("TITANIUM_TEST_DRM_DEVICE");
+        const char *variable = getenv("TILANUX_TEST_DRM_DEVICE");
         const std::string devicePath = variable ? variable : "";
         int drmFd = devicePath.empty() ? -1 : open(devicePath.c_str(), O_RDWR | O_CLOEXEC);
         gbm_device *device = drmFd >= 0 ? gbm_create_device(drmFd) : nullptr;
@@ -3024,7 +3024,7 @@ TEST_F(XwaylandTest, WaylandDragDropsOnAnX11Window)
     EXPECT_NE(dropTime, xcb_timestamp_t(XCB_CURRENT_TIME));
     EXPECT_EQ(position.data.data32[3], dropTime);
     xcb_convert_selection(x.c, x.window, x["XdndSelection"], x["text/plain"],
-                          x["TITANIUM_TEST_DROP"], dropTime);
+                          x["TILANUX_TEST_DROP"], dropTime);
     xcb_flush(x.c);
     ASSERT_TRUE(until([&] {
         native.pump();
@@ -3108,7 +3108,7 @@ TEST_F(XwaylandTest, X11DragDropsOnAWaylandSurface)
     EXPECT_NE(std::find(offered.begin(), offered.end(), "text/plain"), offered.end());
     EXPECT_NE(std::find(offered.begin(), offered.end(), "text/plain;charset=utf-8"),
               offered.end());
-    EXPECT_EQ(native.dragEnterPosition, titanium::base::PointF(50, 50));
+    EXPECT_EQ(native.dragEnterPosition, tilanux::base::PointF(50, 50));
     EXPECT_EQ(x.last("XdndStatus")->data.data32[1] & 1, 0u);
 
     wl_data_offer_accept(native.dragOffer, native.dragSerial, "text/plain");
@@ -3592,7 +3592,7 @@ protected:
         EXPECT_EQ(window->processId(), client.process.pid());
         EXPECT_FALSE(window->title().empty());
         {
-            const char *variable = getenv("TITANIUM_TEST_DRM_DEVICE");
+            const char *variable = getenv("TILANUX_TEST_DRM_DEVICE");
             const std::string devicePath = variable ? variable : "";
             int drmFd = devicePath.empty() ? -1 : open(devicePath.c_str(), O_RDWR | O_CLOEXEC);
             gbm_device *device = drmFd >= 0 ? gbm_create_device(drmFd) : nullptr;
@@ -3691,13 +3691,13 @@ TEST_F(XwaylandApplicationTest, GtkX11)
 
 TEST_F(XwaylandApplicationTest, Xterm)
 {
-    const char *xterm = getenv("TITANIUM_XTERM");
+    const char *xterm = getenv("TILANUX_XTERM");
     const std::string executable = xterm ? xterm : base::paths::findExecutable("xterm");
     if (executable.empty())
-        GTEST_SKIP() << "xterm unavailable; set TITANIUM_XTERM to a test binary";
+        GTEST_SKIP() << "xterm unavailable; set TILANUX_XTERM to a test binary";
     exercise(executable,
-             {"-title", "Titanium X11 terminal", "-e", "/bin/sh", "-c",
-              "printf 'Titanium X11 rendering and input\\n'; exec cat"});
+             {"-title", "Tilanux X11 terminal", "-e", "/bin/sh", "-c",
+              "printf 'Tilanux X11 rendering and input\\n'; exec cat"});
 }
 
 class XwaylandProtocolTest : public XwaylandTest

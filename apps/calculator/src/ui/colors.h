@@ -11,7 +11,7 @@
 // for each theme.
 enum class CalculatorColor : uint16_t {
     // Translucent over the window's blur.
-    WindowBackground = uint16_t(titanium::ui::ColorId::ApplicationFirst),
+    WindowBackground = uint16_t(tilanux::ui::ColorId::ApplicationFirst),
     // The digit keys.
     Key,
     // The edge lit at the top and the bottom of a key.
@@ -36,8 +36,8 @@ enum class CalculatorColor : uint16_t {
     AccentKeyShadow,
 };
 
-void addCalculatorColors(titanium::ui::ColorMixer& mixer, const titanium::ui::Theme& theme);
+void addCalculatorColors(tilanux::ui::ColorMixer& mixer, const tilanux::ui::Theme& theme);
 
 // Added before main by every program that names one of the colours.
 [[maybe_unused]] inline const bool calculatorColorsAdded =
-    (titanium::ui::ColorProvider::addMixer(addCalculatorColors), true);
+    (tilanux::ui::ColorProvider::addMixer(addCalculatorColors), true);

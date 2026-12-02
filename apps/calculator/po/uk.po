@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: titanium-calculator\n"
-"Report-Msgid-Bugs-To: https://github.com/titaniumos\n"
+"Project-Id-Version: tilanux-calculator\n"
+"Report-Msgid-Bugs-To: https://github.com/tilanux\n"
 "POT-Creation-Date: 2026-11-06 21:53+0800\n"
 "PO-Revision-Date: 2026-11-29 12:00+0800\n"
 "Last-Translator: \n"
@@ -12,7 +12,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: src/ui/calculatorwindow.cpp titanium-calculator.desktop
+#: src/ui/calculatorwindow.cpp tilanux-calculator.desktop
 msgid "Calculator"
 msgstr "Калькулятор"
 
@@ -56,10 +56,10 @@ msgstr "Згорнути"
 msgid "A simple calculator"
 msgstr "Простий калькулятор"
 
-#: titanium-calculator.desktop
+#: tilanux-calculator.desktop
 msgid "Perform calculations"
 msgstr "Виконання обчислень"
 
-#: titanium-calculator.desktop
+#: tilanux-calculator.desktop
 msgid "Math;Arithmetic;"
 msgstr "Математика;Арифметика;Обчислення;Калькулятор;Math;"

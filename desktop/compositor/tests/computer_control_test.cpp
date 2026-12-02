@@ -25,8 +25,8 @@
 #include "scene/node.h"
 #include "scene/scene.h"
 
-using namespace titanium;
-using namespace titanium::computer_control;
+using namespace tilanux;
+using namespace tilanux::computer_control;
 using namespace std::chrono_literals;
 
 namespace {

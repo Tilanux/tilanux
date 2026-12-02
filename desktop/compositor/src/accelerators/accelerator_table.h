@@ -6,11 +6,11 @@
 //           chromium/src/ash/accelerators/accelerator_table.h
 // Revision: 8abbac30b9cf2fe976422c58c000c94685648b65
 //
-// Adapted for Titanium: without a key-ack extension, every accelerator here is
+// Adapted for Tilanux: without a key-ack extension, every accelerator here is
 // handled before the focused window sees it.
 
-#ifndef TITANIUM_ACCELERATORS_ACCELERATOR_TABLE_H_
-#define TITANIUM_ACCELERATORS_ACCELERATOR_TABLE_H_
+#ifndef TILANUX_ACCELERATORS_ACCELERATOR_TABLE_H_
+#define TILANUX_ACCELERATORS_ACCELERATOR_TABLE_H_
 
 #include <array>
 
@@ -19,7 +19,7 @@
 #include "accelerators/accelerator.h"
 #include "accelerators/accelerator_actions.h"
 
-namespace titanium::accelerators {
+namespace tilanux::accelerators {
 
 struct AcceleratorData {
     bool triggerOnPress;
@@ -232,6 +232,6 @@ inline constexpr std::array kActionsBlockedInOverview = {
         AcceleratorAction::HideOtherApplications,
 };
 
-} // namespace titanium::accelerators
+} // namespace tilanux::accelerators
 
-#endif // TITANIUM_ACCELERATORS_ACCELERATOR_TABLE_H_
+#endif // TILANUX_ACCELERATORS_ACCELERATOR_TABLE_H_

@@ -7,9 +7,9 @@
 #include <string>
 #include <vector>
 
-#include "titanium/display/output_model.h"
+#include "tilanux/display/output_model.h"
 
-using namespace titanium::display;
+using namespace tilanux::display;
 
 // Displays side by side from x = 0, each its own logical display, display 0 primary.
 static DisplayClient::State extendedDisplays(int count)

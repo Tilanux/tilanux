@@ -15,7 +15,7 @@
 #include <ctime>
 #include <sys/resource.h>
 
-using namespace titanium;
+using namespace tilanux;
 
 static double cpuMs()
 {

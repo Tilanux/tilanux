@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: titanium-text-editor\n"
-"Report-Msgid-Bugs-To: https://github.com/titaniumos\n"
+"Project-Id-Version: tilanux-text-editor\n"
+"Report-Msgid-Bugs-To: https://github.com/tilanux\n"
 "POT-Creation-Date: 2026-11-18 15:15+0800\n"
 "PO-Revision-Date: 2026-11-29 12:00+0800\n"
 "Last-Translator: \n"
@@ -170,7 +170,7 @@ msgstr "Видалити"
 msgid "Select All"
 msgstr "Вибрати все"
 
-#: src/editorwindow.cpp titanium-text-editor.desktop
+#: src/editorwindow.cpp tilanux-text-editor.desktop
 msgid "Text Editor"
 msgstr "Текстовий редактор"
 
@@ -206,7 +206,7 @@ msgstr "Файл"
 msgid "New Tab"
 msgstr "Нова вкладка"
 
-#: src/editorwindow.cpp titanium-text-editor.desktop
+#: src/editorwindow.cpp tilanux-text-editor.desktop
 msgid "New Window"
 msgstr "Нове вікно"
 
@@ -690,10 +690,10 @@ msgstr "В’єтнамська (Windows-1258)"
 msgid "Thai (Windows-874)"
 msgstr "Тайська (Windows-874)"
 
-#: titanium-text-editor.desktop
+#: tilanux-text-editor.desktop
 msgid "Edit plain text files"
 msgstr "Редагування файлів звичайного тексту"
 
-#: titanium-text-editor.desktop
+#: tilanux-text-editor.desktop
 msgid "Text;Editor;Plain;Notes;Code;"
 msgstr "Текст;Редактор;Звичайний;Нотатки;Код;Text;Editor;"

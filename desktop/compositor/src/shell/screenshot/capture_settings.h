@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_SCREENSHOT_CAPTURE_SETTINGS_H_
-#define TITANIUM_SHELL_SCREENSHOT_CAPTURE_SETTINGS_H_
+#ifndef TILANUX_SHELL_SCREENSHOT_CAPTURE_SETTINGS_H_
+#define TILANUX_SHELL_SCREENSHOT_CAPTURE_SETTINGS_H_
 
 #include <string>
 
@@ -11,7 +11,7 @@
 #include "base/signal.h"
 #include "base/thread_pool.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 // Read on the file thread; the defaults stand until isReady().
 class CaptureSettings
@@ -113,6 +113,6 @@ private:
     base::Job m_load;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_SCREENSHOT_CAPTURE_SETTINGS_H_
+#endif // TILANUX_SHELL_SCREENSHOT_CAPTURE_SETTINGS_H_

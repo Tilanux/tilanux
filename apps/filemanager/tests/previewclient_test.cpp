@@ -13,12 +13,12 @@
 
 #include <gtest/gtest.h>
 
-using namespace titanium;
+using namespace tilanux;
 using fmtest::runUntil;
 
 namespace {
 
-// org.titanium.FilePreview as the views see it, which keeps what they send.
+// org.tilanux.FilePreview as the views see it, which keeps what they send.
 class PreviewService
 {
 public:
@@ -29,7 +29,7 @@ public:
     };
 
     explicit PreviewService(base::dbus::Connection* bus)
-        : m_object(bus, "/org/titanium/FilePreview", "org.titanium.FilePreview")
+        : m_object(bus, "/org/tilanux/FilePreview", "org.tilanux.FilePreview")
     {
         for (const char* method : {"Toggle", "Activate", "Update"}) {
             m_object.addMethod(method, "ss", "", [this, method](base::dbus::MethodCall& call) {
@@ -45,7 +45,7 @@ public:
         m_object.addSignal("Navigate", "sii");
         m_object.addSignal("RestoreFocus", "s");
         m_object.publish();
-        bus->requestName("org.titanium.FilePreview");
+        bus->requestName("org.tilanux.FilePreview");
     }
 
     void setVisible(bool visible)

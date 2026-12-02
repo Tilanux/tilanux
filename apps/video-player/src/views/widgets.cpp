@@ -14,7 +14,7 @@
 
 #include <cmath>
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 using namespace std::chrono_literals;
 
 namespace views

@@ -11,7 +11,7 @@
 
 #include <algorithm>
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 namespace {
 
@@ -115,4 +115,4 @@ base::Rect Placement::placeTransient(const base::Size &requestedSize, const base
     return bounds;
 }
 
-} // namespace titanium::wm
+} // namespace tilanux::wm

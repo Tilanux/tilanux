@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_TESTS_FAKE_FENCE_H_
-#define TITANIUM_TESTS_FAKE_FENCE_H_
+#ifndef TILANUX_TESTS_FAKE_FENCE_H_
+#define TILANUX_TESTS_FAKE_FENCE_H_
 
 #include <gtest/gtest.h>
 
@@ -12,7 +12,7 @@
 
 #include "render/sync_fence.h"
 
-namespace titanium::testsupport {
+namespace tilanux::testsupport {
 
 // A pipe read end stands in for a sync_file: poll() sees it unsignalled until something is written.
 class FakeFence
@@ -54,6 +54,6 @@ private:
     int m_fds[2] = {-1, -1};
 };
 
-} // namespace titanium::testsupport
+} // namespace tilanux::testsupport
 
-#endif // TITANIUM_TESTS_FAKE_FENCE_H_
+#endif // TILANUX_TESTS_FAKE_FENCE_H_

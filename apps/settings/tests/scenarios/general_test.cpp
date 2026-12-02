@@ -8,7 +8,7 @@
 #include "scenario.h"
 #include "ui/keys.h"
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 TEST(GeneralPage, LeadsToTheSystemWidePages)
 {

@@ -10,8 +10,8 @@
 
 #include "window/options.h"
 
-using titanium::upower::Device;
-using titanium::upower::HistorySample;
+using tilanux::upower::Device;
+using tilanux::upower::HistorySample;
 
 namespace settings {
 

@@ -1,4 +1,4 @@
-add_library(titanium-shell-clipboard STATIC
+add_library(tilanux-shell-clipboard STATIC
     clipboard_history.cpp
     clipboard_history.h
     clipboard_monitor.cpp
@@ -6,4 +6,4 @@ add_library(titanium-shell-clipboard STATIC
     clipboard_store.cpp
     clipboard_store.h
 )
-target_link_libraries(titanium-shell-clipboard PUBLIC titanium-shell-common)
+target_link_libraries(tilanux-shell-clipboard PUBLIC tilanux-shell-common)

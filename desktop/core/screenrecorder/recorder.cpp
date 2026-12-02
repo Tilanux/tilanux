@@ -13,14 +13,14 @@
 
 #include <wayland-client.h>
 
-using titanium::base::Rect;
-using titanium::base::RectF;
-using titanium::base::Size;
+using tilanux::base::Rect;
+using tilanux::base::RectF;
+using tilanux::base::Size;
 
 // Buffer ids travel to the encoder with the session they belong to.
 static constexpr int kSessionStride = 1 << 16;
 
-Recorder::Recorder(const Options &options, titanium::base::EventLoop &loop)
+Recorder::Recorder(const Options &options, tilanux::base::EventLoop &loop)
     : m_options(options)
     , m_loop(loop)
 {
@@ -122,7 +122,7 @@ bool Recorder::start(std::string *error)
         };
         std::string audioError;
         if (!m_audio->start(m_options.microphoneTarget, &audioError))
-            fprintf(stderr, "titanium-screenrecorder: %s\n", audioError.c_str());
+            fprintf(stderr, "tilanux-screenrecorder: %s\n", audioError.c_str());
     }
     return true;
 }

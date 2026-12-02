@@ -2,7 +2,7 @@ find_package(GTest REQUIRED)
 include(GoogleTest)
 
 # Linked against the base library alone, which proves it needs no display.
-add_executable(titanium-toolkit-base-tests
+add_executable(tilanux-toolkit-base-tests
     base/application_bundle_test.cpp
     base/collator_test.cpp
     base/dbus_test.cpp
@@ -30,11 +30,11 @@ add_executable(titanium-toolkit-base-tests
     base/user_directory_test.cpp
 )
 
-target_link_libraries(titanium-toolkit-base-tests PRIVATE titanium-toolkit-base GTest::gtest_main)
+target_link_libraries(tilanux-toolkit-base-tests PRIVATE tilanux-toolkit-base GTest::gtest_main)
 
-gtest_discover_tests(titanium-toolkit-base-tests PROPERTIES FIXTURES_REQUIRED isolation)
+gtest_discover_tests(tilanux-toolkit-base-tests PROPERTIES FIXTURES_REQUIRED isolation)
 
-add_executable(titanium-toolkit-tests
+add_executable(tilanux-toolkit-tests
     main.cpp
     about_dialog_test.cpp
     animation_test.cpp
@@ -88,18 +88,18 @@ configure_file(data/fonts.conf.in ${CMAKE_CURRENT_BINARY_DIR}/fonts.conf @ONLY)
 
 # The image tests write their files with the codecs' own encoders.
 pkg_check_modules(ImageTestEncoders REQUIRED IMPORTED_TARGET libjpeg libpng libwebp libtiff-4 libjxl zlib)
-target_link_libraries(titanium-toolkit-tests PRIVATE titanium-toolkit GTest::gtest PkgConfig::ImageTestEncoders)
-target_compile_definitions(titanium-toolkit-tests
-    PRIVATE TITANIUM_TOOLKIT_PROTOCOL_DIR="${PROJECT_SOURCE_DIR}/protocols"
-    TITANIUM_TOOLKIT_TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data"
-    TITANIUM_TOOLKIT_TEST_FONTS_CONF="${CMAKE_CURRENT_BINARY_DIR}/fonts.conf")
+target_link_libraries(tilanux-toolkit-tests PRIVATE tilanux-toolkit GTest::gtest PkgConfig::ImageTestEncoders)
+target_compile_definitions(tilanux-toolkit-tests
+    PRIVATE TILANUX_TOOLKIT_PROTOCOL_DIR="${PROJECT_SOURCE_DIR}/protocols"
+    TILANUX_TOOLKIT_TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data"
+    TILANUX_TOOLKIT_TEST_FONTS_CONF="${CMAKE_CURRENT_BINARY_DIR}/fonts.conf")
 
-gtest_discover_tests(titanium-toolkit-tests PROPERTIES FIXTURES_REQUIRED isolation)
+gtest_discover_tests(tilanux-toolkit-tests PROPERTIES FIXTURES_REQUIRED isolation)
 # Read after the discovered tests, which it needs to exist.
 set_property(DIRECTORY APPEND PROPERTY TEST_INCLUDE_FILES ${CMAKE_CURRENT_SOURCE_DIR}/serial_tests.cmake)
 
 # One Application per process: the embedded platform gets its own binary.
-add_executable(titanium-toolkit-embedded-tests
+add_executable(tilanux-toolkit-embedded-tests
     embedded/main.cpp
     embedded/embedded_window_test.cpp
     embedded/embedded_controls_test.cpp
@@ -107,22 +107,22 @@ add_executable(titanium-toolkit-embedded-tests
     embedded/embedded_host_test.cpp
 )
 
-target_link_libraries(titanium-toolkit-embedded-tests PRIVATE titanium-toolkit GTest::gtest PkgConfig::Xkbcommon
+target_link_libraries(tilanux-toolkit-embedded-tests PRIVATE tilanux-toolkit GTest::gtest PkgConfig::Xkbcommon
     PkgConfig::Egl PkgConfig::GlesV2)
-target_compile_definitions(titanium-toolkit-embedded-tests
-    PRIVATE TITANIUM_TOOLKIT_TEST_FONTS_CONF="${CMAKE_CURRENT_BINARY_DIR}/fonts.conf")
+target_compile_definitions(tilanux-toolkit-embedded-tests
+    PRIVATE TILANUX_TOOLKIT_TEST_FONTS_CONF="${CMAKE_CURRENT_BINARY_DIR}/fonts.conf")
 
-gtest_discover_tests(titanium-toolkit-embedded-tests PROPERTIES FIXTURES_REQUIRED isolation)
+gtest_discover_tests(tilanux-toolkit-embedded-tests PROPERTIES FIXTURES_REQUIRED isolation)
 
 # The GL interface Skia gets, read with a Skia of the test's own.
-add_executable(titanium-toolkit-gl-interface-tests gpu/gl_interface_test.cpp)
-target_link_libraries(titanium-toolkit-gl-interface-tests PRIVATE titanium-toolkit skia GTest::gtest GTest::gtest_main)
-gtest_discover_tests(titanium-toolkit-gl-interface-tests PROPERTIES FIXTURES_REQUIRED isolation)
+add_executable(tilanux-toolkit-gl-interface-tests gpu/gl_interface_test.cpp)
+target_link_libraries(tilanux-toolkit-gl-interface-tests PRIVATE tilanux-toolkit skia GTest::gtest GTest::gtest_main)
+gtest_discover_tests(tilanux-toolkit-gl-interface-tests PROPERTIES FIXTURES_REQUIRED isolation)
 
 # A headless application on the test's session bus, in a process of its own.
-add_executable(titanium-toolkit-headless-bus-tests headless_bus/headless_bus_test.cpp)
-target_link_libraries(titanium-toolkit-headless-bus-tests PRIVATE titanium-toolkit GTest::gtest)
-gtest_discover_tests(titanium-toolkit-headless-bus-tests PROPERTIES FIXTURES_REQUIRED isolation)
+add_executable(tilanux-toolkit-headless-bus-tests headless_bus/headless_bus_test.cpp)
+target_link_libraries(tilanux-toolkit-headless-bus-tests PRIVATE tilanux-toolkit GTest::gtest)
+gtest_discover_tests(tilanux-toolkit-headless-bus-tests PROPERTIES FIXTURES_REQUIRED isolation)
 
 # A connection against a minimal compositor in the test, on libwayland-server.
 pkg_check_modules(WaylandServer REQUIRED IMPORTED_TARGET wayland-server)
@@ -147,8 +147,8 @@ foreach(xml
     list(APPEND TEST_PROTOCOL_SOURCES ${code} ${header})
 endforeach()
 # The project's own protocols, for a compositor that records their requests.
-foreach(name titanium-window-hints-v1 titanium-window-placement-v1 titanium-status-item-v1
-        titanium-main-menu-v1 titanium-surface-blur-v1)
+foreach(name tilanux-window-hints-v1 tilanux-window-placement-v1 tilanux-status-item-v1
+        tilanux-main-menu-v1 tilanux-surface-blur-v1)
     set(code ${TEST_PROTOCOL_DIR}/${name}-protocol.c)
     set(header ${TEST_PROTOCOL_DIR}/${name}-server-protocol.h)
     set(xml ${PROJECT_SOURCE_DIR}/protocols/${name}.xml)
@@ -161,7 +161,7 @@ foreach(name titanium-window-hints-v1 titanium-window-placement-v1 titanium-stat
     list(APPEND TEST_PROTOCOL_SOURCES ${code} ${header})
 endforeach()
 
-add_executable(titanium-toolkit-wayland-tests
+add_executable(tilanux-toolkit-wayland-tests
     wayland/connection_test.cpp
     wayland/data_device_test.cpp
     wayland/main_menu_test.cpp
@@ -172,19 +172,19 @@ add_executable(titanium-toolkit-wayland-tests
     wayland/window_hints_test.cpp
     ${TEST_PROTOCOL_SOURCES}
 )
-target_include_directories(titanium-toolkit-wayland-tests PRIVATE ${TEST_PROTOCOL_DIR})
-target_link_libraries(titanium-toolkit-wayland-tests PRIVATE titanium-toolkit GTest::gtest_main
+target_include_directories(tilanux-toolkit-wayland-tests PRIVATE ${TEST_PROTOCOL_DIR})
+target_link_libraries(tilanux-toolkit-wayland-tests PRIVATE tilanux-toolkit GTest::gtest_main
     PkgConfig::WaylandServer PkgConfig::WaylandClient PkgConfig::Xkbcommon Threads::Threads)
 
-gtest_discover_tests(titanium-toolkit-wayland-tests PROPERTIES FIXTURES_REQUIRED isolation)
+gtest_discover_tests(tilanux-toolkit-wayland-tests PROPERTIES FIXTURES_REQUIRED isolation)
 
 # The last test fails when a test left a process behind or ran outside the
 # launcher; ctest runs it after every other test, also when only some are
 # chosen.
-add_test(NAME isolation-start COMMAND ${TITANIUM_PYTHON} ${CMAKE_CURRENT_SOURCE_DIR}/isolate.py
-    --start ${TITANIUM_TEST_RECORD})
+add_test(NAME isolation-start COMMAND ${TILANUX_PYTHON} ${CMAKE_CURRENT_SOURCE_DIR}/isolate.py
+    --start ${TILANUX_TEST_RECORD})
 add_test(NAME isolation-check
-    COMMAND ${TITANIUM_PYTHON} ${CMAKE_CURRENT_SOURCE_DIR}/isolate.py --check ${TITANIUM_TEST_RECORD}/writes.log
-        --since ${TITANIUM_TEST_RECORD}/since --ctest ${CMAKE_CTEST_COMMAND} ${CMAKE_BINARY_DIR})
+    COMMAND ${TILANUX_PYTHON} ${CMAKE_CURRENT_SOURCE_DIR}/isolate.py --check ${TILANUX_TEST_RECORD}/writes.log
+        --since ${TILANUX_TEST_RECORD}/since --ctest ${CMAKE_CTEST_COMMAND} ${CMAKE_BINARY_DIR})
 set_tests_properties(isolation-start PROPERTIES FIXTURES_SETUP isolation)
 set_tests_properties(isolation-check PROPERTIES FIXTURES_CLEANUP isolation)

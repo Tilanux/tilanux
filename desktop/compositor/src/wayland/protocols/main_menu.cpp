@@ -11,7 +11,7 @@
 #include <unordered_map>
 #include <vector>
 
-#include <titanium-main-menu-v1-server-protocol.h>
+#include <tilanux-main-menu-v1-server-protocol.h>
 
 #include "compositor/menu_model.h"
 #include "compositor/surface.h"
@@ -22,7 +22,7 @@
 #include "wayland/serial_tracker.h"
 #include "wayland/server_util.h"
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 namespace {
 
 constexpr uint32_t kMainMenuVersion = 1;
@@ -219,7 +219,7 @@ public:
         if (id != 0 && it != itemsById().end()) {
             wl_resource *resource = it->second->resource();
             wl_client *client = wl_resource_get_client(resource);
-            titanium_menu_item_v1_send_activated(resource, choiceSerial(client));
+            tilanux_menu_item_v1_send_activated(resource, choiceSerial(client));
             wl_client_flush(client);
         }
     }
@@ -340,7 +340,7 @@ void MenuObject::willOpen()
 {
     const uint32_t serial = wl_display_next_serial(wl_client_get_display(wl_resource_get_client(m_resource)));
     m_pendingSerials.insert(serial);
-    titanium_menu_v1_send_will_open(m_resource, serial);
+    tilanux_menu_v1_send_will_open(m_resource, serial);
     wl_client_flush(wl_resource_get_client(m_resource));
 }
 
@@ -355,7 +355,7 @@ bool MenuObject::ready(uint32_t serial)
 
 void MenuObject::closed()
 {
-    titanium_menu_v1_send_closed(m_resource);
+    tilanux_menu_v1_send_closed(m_resource);
     wl_client_flush(wl_resource_get_client(m_resource));
 }
 
@@ -432,7 +432,7 @@ void itemSetTitle(wl_client *, wl_resource *resource, const char *title)
 void itemSetEnabled(wl_client *, wl_resource *resource, uint32_t enabled)
 {
     if (enabled > 1) {
-        wl_resource_post_error(resource, TITANIUM_MENU_ITEM_V1_ERROR_INVALID_VALUE, "enabled is 0 or 1");
+        wl_resource_post_error(resource, TILANUX_MENU_ITEM_V1_ERROR_INVALID_VALUE, "enabled is 0 or 1");
         return;
     }
     ItemObject *item = getUserDataAs<ItemObject>(resource);
@@ -443,7 +443,7 @@ void itemSetEnabled(wl_client *, wl_resource *resource, uint32_t enabled)
 void itemSetHidden(wl_client *, wl_resource *resource, uint32_t hidden)
 {
     if (hidden > 1) {
-        wl_resource_post_error(resource, TITANIUM_MENU_ITEM_V1_ERROR_INVALID_VALUE, "hidden is 0 or 1");
+        wl_resource_post_error(resource, TILANUX_MENU_ITEM_V1_ERROR_INVALID_VALUE, "hidden is 0 or 1");
         return;
     }
     ItemObject *item = getUserDataAs<ItemObject>(resource);
@@ -453,15 +453,15 @@ void itemSetHidden(wl_client *, wl_resource *resource, uint32_t hidden)
 
 void itemSetState(wl_client *, wl_resource *resource, uint32_t state)
 {
-    if (state > TITANIUM_MENU_ITEM_V1_STATE_MIXED) {
-        wl_resource_post_error(resource, TITANIUM_MENU_ITEM_V1_ERROR_INVALID_VALUE, "unknown state %u", state);
+    if (state > TILANUX_MENU_ITEM_V1_STATE_MIXED) {
+        wl_resource_post_error(resource, TILANUX_MENU_ITEM_V1_ERROR_INVALID_VALUE, "unknown state %u", state);
         return;
     }
     ItemObject *item = getUserDataAs<ItemObject>(resource);
-    item->data().toggle = state == TITANIUM_MENU_ITEM_V1_STATE_OFF ? compositor::MenuItem::Toggle::None
+    item->data().toggle = state == TILANUX_MENU_ITEM_V1_STATE_OFF ? compositor::MenuItem::Toggle::None
                                                                     : compositor::MenuItem::Toggle::Checkmark;
-    item->data().toggleState = state == TITANIUM_MENU_ITEM_V1_STATE_ON ? 1
-            : state == TITANIUM_MENU_ITEM_V1_STATE_OFF                ? 0
+    item->data().toggleState = state == TILANUX_MENU_ITEM_V1_STATE_ON ? 1
+            : state == TILANUX_MENU_ITEM_V1_STATE_OFF                ? 0
                                                                        : -1;
     item->changed();
 }
@@ -478,10 +478,10 @@ void itemSetIconName(wl_client *, wl_resource *resource, const char *name)
 
 void itemSetKeyEquivalent(wl_client *, wl_resource *resource, const char *key, uint32_t modifiers)
 {
-    constexpr uint32_t kKnownModifiers = TITANIUM_MENU_ITEM_V1_MODIFIER_SHIFT | TITANIUM_MENU_ITEM_V1_MODIFIER_CONTROL
-            | TITANIUM_MENU_ITEM_V1_MODIFIER_ALT | TITANIUM_MENU_ITEM_V1_MODIFIER_SUPER;
+    constexpr uint32_t kKnownModifiers = TILANUX_MENU_ITEM_V1_MODIFIER_SHIFT | TILANUX_MENU_ITEM_V1_MODIFIER_CONTROL
+            | TILANUX_MENU_ITEM_V1_MODIFIER_ALT | TILANUX_MENU_ITEM_V1_MODIFIER_SUPER;
     if (modifiers & ~kKnownModifiers) {
-        wl_resource_post_error(resource, TITANIUM_MENU_ITEM_V1_ERROR_INVALID_VALUE, "unknown modifiers 0x%x",
+        wl_resource_post_error(resource, TILANUX_MENU_ITEM_V1_ERROR_INVALID_VALUE, "unknown modifiers 0x%x",
                                modifiers);
         return;
     }
@@ -492,13 +492,13 @@ void itemSetKeyEquivalent(wl_client *, wl_resource *resource, const char *key, u
     if (!name.empty() && name.size() <= kMaxTitleBytes) {
         // In the order dbusmenu lists them.
         std::vector<std::string> keys;
-        if (modifiers & TITANIUM_MENU_ITEM_V1_MODIFIER_CONTROL)
+        if (modifiers & TILANUX_MENU_ITEM_V1_MODIFIER_CONTROL)
             keys.push_back("Control");
-        if (modifiers & TITANIUM_MENU_ITEM_V1_MODIFIER_ALT)
+        if (modifiers & TILANUX_MENU_ITEM_V1_MODIFIER_ALT)
             keys.push_back("Alt");
-        if (modifiers & TITANIUM_MENU_ITEM_V1_MODIFIER_SHIFT)
+        if (modifiers & TILANUX_MENU_ITEM_V1_MODIFIER_SHIFT)
             keys.push_back("Shift");
-        if (modifiers & TITANIUM_MENU_ITEM_V1_MODIFIER_SUPER)
+        if (modifiers & TILANUX_MENU_ITEM_V1_MODIFIER_SUPER)
             keys.push_back("Super");
         keys.push_back(name);
         shortcut.push_back(std::move(keys));
@@ -513,7 +513,7 @@ void itemSetSubmenu(wl_client *, wl_resource *resource, wl_resource *menuResourc
     if (submenu == item->submenu())
         return;
     if (submenu && (submenu->owner() || contains(submenu, item))) {
-        wl_resource_post_error(resource, TITANIUM_MENU_ITEM_V1_ERROR_SUBMENU_IN_USE,
+        wl_resource_post_error(resource, TILANUX_MENU_ITEM_V1_ERROR_SUBMENU_IN_USE,
                                "the menu is another item's submenu or contains this item");
         return;
     }
@@ -522,7 +522,7 @@ void itemSetSubmenu(wl_client *, wl_resource *resource, wl_resource *menuResourc
         menu->structureChanged();
 }
 
-const struct titanium_menu_item_v1_interface itemImplementation = {
+const struct tilanux_menu_item_v1_interface itemImplementation = {
     itemDestroy, itemSetTitle, itemSetEnabled, itemSetHidden, itemSetState, itemSetIconName,
     itemSetKeyEquivalent, itemSetSubmenu,
 };
@@ -534,18 +534,18 @@ void menuInsertItem(wl_client *, wl_resource *resource, wl_resource *itemResourc
     MenuObject *menu = getUserDataAs<MenuObject>(resource);
     ItemObject *item = getUserDataAs<ItemObject>(itemResource);
     if (item->menu()) {
-        wl_resource_post_error(resource, TITANIUM_MENU_V1_ERROR_ITEM_IN_USE, "the item is in a menu already");
+        wl_resource_post_error(resource, TILANUX_MENU_V1_ERROR_ITEM_IN_USE, "the item is in a menu already");
         return;
     }
     if (index > menu->items().size()) {
-        wl_resource_post_error(resource, TITANIUM_MENU_V1_ERROR_INVALID_INDEX, "index %u past %zu items", index,
+        wl_resource_post_error(resource, TILANUX_MENU_V1_ERROR_INVALID_INDEX, "index %u past %zu items", index,
                                menu->items().size());
         return;
     }
     // A menu the item opens, or one under it, can not hold it.
     for (MenuObject *above = menu; above; above = above->owner() ? above->owner()->menu() : nullptr) {
         if (above == item->submenu()) {
-            wl_resource_post_error(resource, TITANIUM_MENU_V1_ERROR_ITEM_IN_USE, "the item opens this menu");
+            wl_resource_post_error(resource, TILANUX_MENU_V1_ERROR_ITEM_IN_USE, "the item opens this menu");
             return;
         }
     }
@@ -559,7 +559,7 @@ void menuRemoveItem(wl_client *, wl_resource *resource, wl_resource *itemResourc
     MenuObject *menu = getUserDataAs<MenuObject>(resource);
     ItemObject *item = getUserDataAs<ItemObject>(itemResource);
     if (item->menu() != menu) {
-        wl_resource_post_error(resource, TITANIUM_MENU_V1_ERROR_NOT_AN_ITEM, "the item is not in this menu");
+        wl_resource_post_error(resource, TILANUX_MENU_V1_ERROR_NOT_AN_ITEM, "the item is not in this menu");
         return;
     }
     menu->remove(item);
@@ -567,8 +567,8 @@ void menuRemoveItem(wl_client *, wl_resource *resource, wl_resource *itemResourc
 
 void menuSetRole(wl_client *, wl_resource *resource, uint32_t role)
 {
-    if (role > TITANIUM_MENU_V1_ROLE_SERVICES) {
-        wl_resource_post_error(resource, TITANIUM_MENU_V1_ERROR_INVALID_VALUE, "unknown role %u", role);
+    if (role > TILANUX_MENU_V1_ROLE_SERVICES) {
+        wl_resource_post_error(resource, TILANUX_MENU_V1_ERROR_INVALID_VALUE, "unknown role %u", role);
         return;
     }
     getUserDataAs<MenuObject>(resource)->setRole(compositor::MenuItem::Role(role));
@@ -577,10 +577,10 @@ void menuSetRole(wl_client *, wl_resource *resource, uint32_t role)
 void menuReady(wl_client *, wl_resource *resource, uint32_t serial)
 {
     if (!getUserDataAs<MenuObject>(resource)->ready(serial))
-        wl_resource_post_error(resource, TITANIUM_MENU_V1_ERROR_INVALID_SERIAL, "serial %u was not sent", serial);
+        wl_resource_post_error(resource, TILANUX_MENU_V1_ERROR_INVALID_SERIAL, "serial %u was not sent", serial);
 }
 
-const struct titanium_menu_v1_interface menuImplementation = {
+const struct tilanux_menu_v1_interface menuImplementation = {
     menuDestroy, menuInsertItem, menuRemoveItem, menuSetRole, menuReady,
 };
 
@@ -589,7 +589,7 @@ void managerDestroy(wl_client *, wl_resource *resource) { wl_resource_destroy(re
 void managerCreateMenu(wl_client *client, wl_resource *manager, uint32_t id)
 {
     wl_resource *resource =
-            wl_resource_create(client, &titanium_menu_v1_interface, wl_resource_get_version(manager), id);
+            wl_resource_create(client, &tilanux_menu_v1_interface, wl_resource_get_version(manager), id);
     if (!resource) {
         wl_client_post_no_memory(client);
         return;
@@ -600,23 +600,23 @@ void managerCreateMenu(wl_client *client, wl_resource *manager, uint32_t id)
 void managerCreateItem(wl_client *client, wl_resource *manager, uint32_t id, uint32_t kind)
 {
     wl_resource *resource =
-            wl_resource_create(client, &titanium_menu_item_v1_interface, wl_resource_get_version(manager), id);
+            wl_resource_create(client, &tilanux_menu_item_v1_interface, wl_resource_get_version(manager), id);
     if (!resource) {
         wl_client_post_no_memory(client);
         return;
     }
     setImplementation(resource, &itemImplementation,
                       std::make_unique<ItemObject>(resource, nextItemId(),
-                                                   kind == TITANIUM_MENU_ITEM_V1_KIND_SEPARATOR));
-    if (kind > TITANIUM_MENU_ITEM_V1_KIND_SEPARATOR)
-        wl_resource_post_error(resource, TITANIUM_MENU_ITEM_V1_ERROR_INVALID_VALUE, "unknown kind %u", kind);
+                                                   kind == TILANUX_MENU_ITEM_V1_KIND_SEPARATOR));
+    if (kind > TILANUX_MENU_ITEM_V1_KIND_SEPARATOR)
+        wl_resource_post_error(resource, TILANUX_MENU_ITEM_V1_ERROR_INVALID_VALUE, "unknown kind %u", kind);
 }
 
 void managerSetMainMenu(wl_client *, wl_resource *manager, wl_resource *surfaceResource, wl_resource *menuResource)
 {
     compositor::Surface *surface = surfaceFromResource(surfaceResource);
     if (!surface || !toplevelShellSurfaceForSurface(surfaceResource)) {
-        wl_resource_post_error(manager, TITANIUM_MAIN_MENU_MANAGER_V1_ERROR_INVALID_SURFACE,
+        wl_resource_post_error(manager, TILANUX_MAIN_MENU_MANAGER_V1_ERROR_INVALID_SURFACE,
                                "the surface is not a toplevel");
         return;
     }
@@ -633,7 +633,7 @@ void managerSetDockMenu(wl_client *, wl_resource *manager, wl_resource *surfaceR
 {
     compositor::Surface *surface = surfaceFromResource(surfaceResource);
     if (!surface || !toplevelShellSurfaceForSurface(surfaceResource)) {
-        wl_resource_post_error(manager, TITANIUM_MAIN_MENU_MANAGER_V1_ERROR_INVALID_SURFACE,
+        wl_resource_post_error(manager, TILANUX_MAIN_MENU_MANAGER_V1_ERROR_INVALID_SURFACE,
                                "the surface is not a toplevel");
         return;
     }
@@ -646,13 +646,13 @@ void managerSetDockMenu(wl_client *, wl_resource *manager, wl_resource *surfaceR
     surface->setDockMenu(std::move(root));
 }
 
-const struct titanium_main_menu_manager_v1_interface managerImplementation = {
+const struct tilanux_main_menu_manager_v1_interface managerImplementation = {
     managerDestroy, managerCreateMenu, managerCreateItem, managerSetMainMenu, managerSetDockMenu,
 };
 
 void bindManager(wl_client *client, void *, uint32_t version, uint32_t id)
 {
-    wl_resource *resource = wl_resource_create(client, &titanium_main_menu_manager_v1_interface,
+    wl_resource *resource = wl_resource_create(client, &tilanux_main_menu_manager_v1_interface,
                                                std::min(version, kMainMenuVersion), id);
     if (!resource) {
         wl_client_post_no_memory(client);
@@ -666,8 +666,8 @@ void bindManager(wl_client *client, void *, uint32_t version, uint32_t id)
 wl_global *createMainMenuGlobal(wl_display *display, WaylandSeat *seat)
 {
     menuSeat() = seat;
-    return wl_global_create(display, &titanium_main_menu_manager_v1_interface, kMainMenuVersion, nullptr,
+    return wl_global_create(display, &tilanux_main_menu_manager_v1_interface, kMainMenuVersion, nullptr,
                             bindManager);
 }
 
-} // namespace titanium::wayland
+} // namespace tilanux::wayland

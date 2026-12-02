@@ -14,9 +14,9 @@
 #include "base/i18n.h"
 #include "base/strings.h"
 
-using titanium::i18n::format;
-using titanium::i18n::tr;
-using titanium::i18n::trNoop;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
+using tilanux::i18n::trNoop;
 
 namespace settings::about {
 
@@ -74,11 +74,11 @@ std::string prettyProductName()
     return {};
 }
 
-// Titanium's own os-release fields: the file titanium-release installs is
+// Tilanux's own os-release fields: the file tilanux-release installs is
 // the authority — on a system installed from an older image, /etc/os-release
 // can still be the base snapshot live-build's bootstrap left there, which
-// says nothing about Titanium.
-static std::string titaniumOsRelease(const std::string& key)
+// says nothing about Tilanux.
+static std::string tilanuxOsRelease(const std::string& key)
 {
     for (const char* path : {"/usr/lib/os-release", "/etc/os-release"}) {
         const std::string value = osReleaseField(path, key);
@@ -88,18 +88,18 @@ static std::string titaniumOsRelease(const std::string& key)
     return {};
 }
 
-std::string titaniumRelease()
+std::string tilanuxRelease()
 {
-    std::string version = titaniumOsRelease("VERSION");
+    std::string version = tilanuxOsRelease("VERSION");
     if (!version.empty())
         return version;
-    return titaniumOsRelease("PRETTY_NAME");
+    return tilanuxOsRelease("PRETTY_NAME");
 }
 
 std::string baseSystem()
 {
-    // The Debian os-release that titanium-release's dpkg diversion keeps
-    // beside Titanium's own. Only this file says what the base is; without
+    // The Debian os-release that tilanux-release's dpkg diversion keeps
+    // beside Tilanux's own. Only this file says what the base is; without
     // it there is nothing honest to show.
     return osReleaseField("/usr/lib/os-release.debian", "PRETTY_NAME");
 }
@@ -133,7 +133,7 @@ static bool isPlaceholder(const std::string& value)
         "o.e.m.",
         "none",
     };
-    const std::string lowered = titanium::base::strings::toAsciiLower(value);
+    const std::string lowered = tilanux::base::strings::toAsciiLower(value);
     for (const char* placeholder : placeholders) {
         if (lowered == placeholder)
             return true;
@@ -150,8 +150,8 @@ std::string computerModel(const std::string& vendor, const std::string& family, 
     if (isPlaceholder(vendor))
         return model;
 
-    const std::string vendorWord = titanium::base::strings::toAsciiLower(vendor.substr(0, vendor.find(' ')));
-    const std::string loweredModel = titanium::base::strings::toAsciiLower(model);
+    const std::string vendorWord = tilanux::base::strings::toAsciiLower(vendor.substr(0, vendor.find(' ')));
+    const std::string loweredModel = tilanux::base::strings::toAsciiLower(model);
     if (loweredModel.starts_with(vendorWord)
         && (loweredModel.size() == vendorWord.size() || loweredModel[vendorWord.size()] == ' '))
         return model;

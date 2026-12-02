@@ -8,7 +8,7 @@
 
 #include "input/pointer_acceleration.h"
 
-using namespace titanium::input;
+using namespace tilanux::input;
 
 namespace {
 

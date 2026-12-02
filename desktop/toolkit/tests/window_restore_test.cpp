@@ -16,8 +16,8 @@
 #include "ui/test_input.h"
 #include "ui/window.h"
 
-using namespace titanium;
-using namespace titanium::ui;
+using namespace tilanux;
+using namespace tilanux::ui;
 using namespace std::chrono_literals;
 
 namespace {
@@ -30,8 +30,8 @@ protected:
         m_previousId = Application::instance()->applicationId();
         // One file per process: ctest runs the tests of this suite side by side.
         const std::string name = "toolkit-restore-test-" + std::to_string(getpid());
-        Application::instance()->setApplicationId("titanium-" + name);
-        m_path = base::paths::titaniumConfig(name);
+        Application::instance()->setApplicationId("tilanux-" + name);
+        m_path = base::paths::tilanuxConfig(name);
         std::filesystem::remove(m_path);
     }
     void TearDown() override

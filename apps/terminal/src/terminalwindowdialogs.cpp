@@ -13,10 +13,10 @@
 #include "processhelper.h"
 #include "settingsdialog.h"
 
-using namespace titanium::ui;
-using titanium::i18n::tr;
-using titanium::i18n::trn;
-namespace strings = titanium::base::strings;
+using namespace tilanux::ui;
+using tilanux::i18n::tr;
+using tilanux::i18n::trn;
+namespace strings = tilanux::base::strings;
 
 void TerminalWindow::showSettings()
 {
@@ -38,7 +38,7 @@ void TerminalWindow::showAbout()
     m_aboutDialog->setIconSource("utilities-terminal");
     m_aboutDialog->onClosed = [this] {
         std::shared_ptr<AboutDialog> doomed(std::move(m_aboutDialog));
-        titanium::base::EventLoop::current()->post([doomed] {});
+        tilanux::base::EventLoop::current()->post([doomed] {});
     };
     m_aboutDialog->show();
 }

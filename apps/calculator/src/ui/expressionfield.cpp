@@ -8,7 +8,7 @@
 
 #include <algorithm>
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 ExpressionField::ExpressionField()
     : m_clip(addChild<View>())

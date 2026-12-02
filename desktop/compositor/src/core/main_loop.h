@@ -2,16 +2,16 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_CORE_MAIN_LOOP_H_
-#define TITANIUM_CORE_MAIN_LOOP_H_
+#ifndef TILANUX_CORE_MAIN_LOOP_H_
+#define TILANUX_CORE_MAIN_LOOP_H_
 
 #include <memory>
 
-namespace titanium::base {
+namespace tilanux::base {
 class EventLoop;
-} // namespace titanium::base
+} // namespace tilanux::base
 
-namespace titanium::core {
+namespace tilanux::core {
 
 // Made before anything that uses it and destroyed after. A second one stands in
 // for the first while it exists.
@@ -34,6 +34,6 @@ private:
 // Null when no MainLoop exists.
 base::EventLoop *mainLoop();
 
-} // namespace titanium::core
+} // namespace tilanux::core
 
-#endif // TITANIUM_CORE_MAIN_LOOP_H_
+#endif // TILANUX_CORE_MAIN_LOOP_H_

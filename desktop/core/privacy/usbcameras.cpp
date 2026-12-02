@@ -15,14 +15,14 @@
 #include <unistd.h>
 #include <vector>
 
-static const titanium::base::LogCategory kLog("titanium.privacy");
+static const tilanux::base::LogCategory kLog("tilanux.privacy");
 
 static constexpr char kVideoClass[] = "0e";
 
 static std::string readAttribute(const std::string &path)
 {
-    const auto contents = titanium::base::file::read(path);
-    return contents ? std::string(titanium::base::strings::trimmed(*contents)) : std::string();
+    const auto contents = tilanux::base::file::read(path);
+    return contents ? std::string(tilanux::base::strings::trimmed(*contents)) : std::string();
 }
 
 static bool writeAttribute(const std::string &path, const std::string &value)
@@ -33,7 +33,7 @@ static bool writeAttribute(const std::string &path, const std::string &value)
     if (fd >= 0)
         ::close(fd);
     if (!written) {
-        CF_WARNING(kLog) << "titanium-privacy: cannot write" << path << std::strerror(error);
+        CF_WARNING(kLog) << "tilanux-privacy: cannot write" << path << std::strerror(error);
         return false;
     }
 

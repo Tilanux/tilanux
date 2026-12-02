@@ -7,7 +7,7 @@
 #include <memory>
 #include <string>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class DialogWindow;
 class Window;
 }
@@ -17,7 +17,7 @@ class Window;
 class PasswordDialog
 {
 public:
-    PasswordDialog(titanium::ui::Window* parent, std::string name);
+    PasswordDialog(tilanux::ui::Window* parent, std::string name);
     ~PasswordDialog();
 
     void show();
@@ -26,7 +26,7 @@ public:
     void close();
     bool isOpen() const;
     // Null once closed.
-    titanium::ui::Window* window() const;
+    tilanux::ui::Window* window() const;
     // The password typed stays.
     void retranslate();
 
@@ -37,7 +37,7 @@ private:
 
     void build(const std::string& password);
 
-    std::unique_ptr<titanium::ui::DialogWindow> m_dialog;
+    std::unique_ptr<tilanux::ui::DialogWindow> m_dialog;
     Content* m_content = nullptr;
     std::string m_name;
     bool m_wrong = false;

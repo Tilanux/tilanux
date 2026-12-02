@@ -22,9 +22,9 @@ class PolKitAgentListener
 {
 public:
     // a(sa{sv}): each identity's kind and details.
-    using Identity = std::tuple<std::string, titanium::base::dbus::VariantMap>;
+    using Identity = std::tuple<std::string, tilanux::base::dbus::VariantMap>;
 
-    explicit PolKitAgentListener(titanium::base::dbus::Connection *bus);
+    explicit PolKitAgentListener(tilanux::base::dbus::Connection *bus);
     ~PolKitAgentListener();
 
     PolKitAgentListener(const PolKitAgentListener &) = delete;
@@ -46,10 +46,10 @@ private:
         std::string message;
         std::string cookie;
         std::string user;
-        titanium::base::dbus::MethodCall call;
+        tilanux::base::dbus::MethodCall call;
     };
 
-    void beginAuthentication(titanium::base::dbus::MethodCall &call);
+    void beginAuthentication(tilanux::base::dbus::MethodCall &call);
     void cancelAuthentication(const std::string &cookie);
 
     bool sendRegistration();
@@ -68,10 +68,10 @@ private:
     void onCompleted(bool gainedAuthorization);
     void onDialogAccepted();
 
-    titanium::base::dbus::Connection *m_bus;
+    tilanux::base::dbus::Connection *m_bus;
     std::string m_objectPath;
-    std::unique_ptr<titanium::base::dbus::Object> m_object;
-    titanium::base::dbus::Match m_ownerChanged;
+    std::unique_ptr<tilanux::base::dbus::Object> m_object;
+    tilanux::base::dbus::Match m_ownerChanged;
 
     // polkitd sends requests concurrently; the first one owns the dialog.
     std::deque<Request> m_queue;

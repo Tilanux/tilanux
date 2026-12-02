@@ -1,2 +1,2 @@
-find_package(TitaniumClients REQUIRED COMPONENTS display)
-target_link_libraries(settings-core PUBLIC Titanium::DisplayClient)
+find_package(TilanuxClients REQUIRED COMPONENTS display)
+target_link_libraries(settings-core PUBLIC Tilanux::DisplayClient)

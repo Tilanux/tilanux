@@ -3,8 +3,8 @@
 
 #include "core/fileitem.h"
 
-#include "titanium/files/file_item.h"
-#include "titanium/files/mime_types.h"
+#include "tilanux/files/file_item.h"
+#include "tilanux/files/mime_types.h"
 
 namespace fm {
 

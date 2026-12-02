@@ -16,23 +16,23 @@ struct wl_display;
 struct wl_global;
 struct wl_resource;
 
-namespace titanium::compositor {
+namespace tilanux::compositor {
 class CaptureSource;
 }
 
-namespace titanium::render {
+namespace tilanux::render {
 class Renderer;
 }
 
-namespace titanium::scene {
+namespace tilanux::scene {
 class Node;
 }
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Bitmap;
 }
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 
 class ImageCaptureManager
 {
@@ -110,4 +110,4 @@ private:
     wl_global *m_copyGlobal = nullptr;
 };
 
-} // namespace titanium::wayland
+} // namespace tilanux::wayland

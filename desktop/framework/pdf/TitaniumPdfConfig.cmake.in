@@ -1,7 +1,0 @@
-@PACKAGE_INIT@
-
-include(CMakeFindDependencyMacro)
-find_dependency(TitaniumToolkit)
-
-include("${CMAKE_CURRENT_LIST_DIR}/TitaniumPdfTargets.cmake")
-check_required_components(TitaniumPdf)

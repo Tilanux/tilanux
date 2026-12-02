@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_MENUBAR_STATUS_NOTIFIER_ITEM_H_
-#define TITANIUM_SHELL_MENUBAR_STATUS_NOTIFIER_ITEM_H_
+#ifndef TILANUX_SHELL_MENUBAR_STATUS_NOTIFIER_ITEM_H_
+#define TILANUX_SHELL_MENUBAR_STATUS_NOTIFIER_ITEM_H_
 
 #include <functional>
 #include <memory>
@@ -18,7 +18,7 @@
 #include "shell/common/sender_filter.h"
 #include "ui/bitmap.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class DBusMenu;
 class TaskManager;
@@ -99,6 +99,6 @@ private:
     base::Subscription m_applicationsChanged;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_MENUBAR_STATUS_NOTIFIER_ITEM_H_
+#endif // TILANUX_SHELL_MENUBAR_STATUS_NOTIFIER_ITEM_H_

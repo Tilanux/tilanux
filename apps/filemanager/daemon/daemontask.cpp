@@ -6,15 +6,15 @@
 
 #include "base/event_loop.h"
 
-#include "titanium/files/task.h"
+#include "tilanux/files/task.h"
 
 #include <algorithm>
 
-using namespace titanium;
+using namespace tilanux;
 using base::dbus::Variant;
 using base::dbus::VariantMap;
 
-static constexpr char kInterface[] = "org.titanium.FileOperations.Task1";
+static constexpr char kInterface[] = "org.tilanux.FileOperations.Task1";
 
 static VariantMap progressMap(const files::TaskProgress &progress)
 {

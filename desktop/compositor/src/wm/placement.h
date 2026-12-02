@@ -7,12 +7,12 @@
 //           chromium/src/ui/gfx/geometry/rect.cc (AdjustToFit)
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_WM_PLACEMENT_H_
-#define TITANIUM_WM_PLACEMENT_H_
+#ifndef TILANUX_WM_PLACEMENT_H_
+#define TILANUX_WM_PLACEMENT_H_
 
 #include "base/geometry.h"
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 inline constexpr int kMinimumOnScreenArea = 30;
 
@@ -34,6 +34,6 @@ public:
                          const base::Rect &workArea);
 };
 
-} // namespace titanium::wm
+} // namespace tilanux::wm
 
-#endif // TITANIUM_WM_PLACEMENT_H_
+#endif // TILANUX_WM_PLACEMENT_H_

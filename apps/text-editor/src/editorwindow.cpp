@@ -34,12 +34,12 @@
 #include <cmath>
 #include <filesystem>
 
-using namespace titanium::ui;
-using titanium::i18n::tr;
-namespace strings = titanium::base::strings;
+using namespace tilanux::ui;
+using tilanux::i18n::tr;
+namespace strings = tilanux::base::strings;
 
 static constexpr double headerHeight = 40;
-static constexpr const char *tabMimeType = "application/x-titanium-text-editor-tab";
+static constexpr const char *tabMimeType = "application/x-tilanux-text-editor-tab";
 
 // The header above the tabs' pages, the current one shown.
 class EditorWindow::Content : public View
@@ -158,7 +158,7 @@ protected:
                     const std::string_view url = strings::trimmed(line);
                     if (url.empty() || url[0] == '#')
                         continue;
-                    if (const std::optional<std::string> path = titanium::base::url::toLocalFile(url))
+                    if (const std::optional<std::string> path = tilanux::base::url::toLocalFile(url))
                         paths.push_back(*path);
                 }
                 window->openPaths(paths);
@@ -312,7 +312,7 @@ EditorWindow::EditorWindow(EditorApplication &application, Options options)
         }
         // Later, not from inside the tab bar's handler: taking the tab out
         // removes the tab it runs in.
-        titanium::base::EventLoop::current()->post([this, index, position, alive = std::weak_ptr<bool>(m_alive)] {
+        tilanux::base::EventLoop::current()->post([this, index, position, alive = std::weak_ptr<bool>(m_alive)] {
             if (!alive.expired())
                 detachTab(index, position);
         });
@@ -605,7 +605,7 @@ void EditorWindow::closeTab(int index, bool ask)
     std::unique_ptr<EditorPage> taken = takePage(index);
     // The page may be the one handling this event; it goes once the event is over.
     std::shared_ptr<EditorPage> doomed(std::move(taken));
-    titanium::base::EventLoop::current()->post([doomed] {});
+    tilanux::base::EventLoop::current()->post([doomed] {});
     if (m_pages.empty()) {
         m_closeConfirmed = true;
         requestClose();

@@ -7,7 +7,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace titanium::input {
+namespace tilanux::input {
 
 namespace {
 
@@ -66,4 +66,4 @@ bool isTwoFingerClick(const TouchpadContact &first, const TouchpadContact &secon
     return true;
 }
 
-} // namespace titanium::input
+} // namespace tilanux::input

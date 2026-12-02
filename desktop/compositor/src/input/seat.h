@@ -5,8 +5,8 @@
 // Upstream: chromium/src/components/exo/seat.h
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_INPUT_SEAT_H_
-#define TITANIUM_INPUT_SEAT_H_
+#ifndef TILANUX_INPUT_SEAT_H_
+#define TILANUX_INPUT_SEAT_H_
 
 #include <functional>
 #include <map>
@@ -28,15 +28,15 @@
 #include "input/key_translator.h"
 #include "input/xkb_tracker.h"
 
-namespace titanium::compositor {
+namespace tilanux::compositor {
 class Compositor;
 }
 
-namespace titanium::scene {
+namespace tilanux::scene {
 class Node;
 }
 
-namespace titanium::input {
+namespace tilanux::input {
 
 class Keyboard;
 class Pointer;
@@ -326,6 +326,6 @@ private:
     std::set<uint32_t> m_suppressedKeys;
 };
 
-} // namespace titanium::input
+} // namespace tilanux::input
 
-#endif // TITANIUM_INPUT_SEAT_H_
+#endif // TILANUX_INPUT_SEAT_H_

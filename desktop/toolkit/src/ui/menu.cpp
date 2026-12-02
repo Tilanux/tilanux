@@ -25,7 +25,7 @@
 #include "ui/view.h"
 #include "ui/window.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 // Row, separator and surface metrics.
 static constexpr double kRowHeight = 26;
@@ -1276,4 +1276,4 @@ void Menu::scheduleSubmenuCheck()
     });
 }
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

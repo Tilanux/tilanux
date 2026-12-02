@@ -7,7 +7,7 @@
 struct wl_display;
 struct wl_global;
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 class IdleInhibition;
 wl_global *createIdleNotifierGlobal(wl_display *display, IdleInhibition *inhibition);
-} // namespace titanium::wayland
+} // namespace tilanux::wayland

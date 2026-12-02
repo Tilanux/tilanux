@@ -32,7 +32,7 @@
 #include "ui/window.h"
 #include "ui/window_controls.h"
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 template<typename T>
 static T* host(Window& window, std::unique_ptr<T> view, SizeF size = {300, 120})
@@ -690,9 +690,9 @@ TEST(ControlsTest, CalendarIconShowsTheDate)
     // The icon is drawn again for a region with the next change of the
     // language.
     const auto inRegion = [&application, &language](const std::string& region) {
-        titanium::base::RegionalPreferences preferences;
+        tilanux::base::RegionalPreferences preferences;
         preferences.region = region;
-        titanium::base::Locale::setSystemPreferences(preferences);
+        tilanux::base::Locale::setSystemPreferences(preferences);
         language = language == "en_GB" ? "en_AU" : "en_GB";
         application.setLanguageEnvironment({{"LANGUAGE", language}});
     };
@@ -703,7 +703,7 @@ TEST(ControlsTest, CalendarIconShowsTheDate)
         return window.grab();
     };
     const auto digitsOfToday = [] {
-        return titanium::base::DateTime::fromSecondsSinceEpoch(std::time(nullptr)).date.day >= 10 ? 2 : 1;
+        return tilanux::base::DateTime::fromSecondsSinceEpoch(std::time(nullptr)).date.day >= 10 ? 2 : 1;
     };
     const int digitsBefore = digitsOfToday();
     const Image image = grab("office-calendar", 64);
@@ -764,8 +764,8 @@ TEST(ControlsTest, CalendarIconShowsTheDate)
     EXPECT_GT(darkWeekday, 10);
     EXPECT_GT(reddish(grab("office-calendar", 64)), 10);
 
-    using titanium::base::RegionalPreferences;
-    titanium::base::Locale::setSystemPreferences(RegionalPreferences::read(RegionalPreferences::sessionPath()));
+    using tilanux::base::RegionalPreferences;
+    tilanux::base::Locale::setSystemPreferences(RegionalPreferences::read(RegionalPreferences::sessionPath()));
     application.setLanguageEnvironment({{"LANGUAGE", previous}});
 }
 

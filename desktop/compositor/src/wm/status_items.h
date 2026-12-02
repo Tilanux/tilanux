@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_WM_STATUS_ITEMS_H_
-#define TITANIUM_WM_STATUS_ITEMS_H_
+#ifndef TILANUX_WM_STATUS_ITEMS_H_
+#define TILANUX_WM_STATUS_ITEMS_H_
 
 #include <cstdint>
 #include <deque>
@@ -17,12 +17,12 @@
 #include "base/signal.h"
 #include "compositor/surface_observer.h"
 
-namespace titanium::compositor {
+namespace tilanux::compositor {
 class SubSurface;
 class Surface;
-} // namespace titanium::compositor
+} // namespace tilanux::compositor
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 class ShellSurface;
 class StatusItems;
@@ -158,6 +158,6 @@ private:
     base::Subscription m_popupGrabsChanged;
 };
 
-} // namespace titanium::wm
+} // namespace tilanux::wm
 
-#endif // TITANIUM_WM_STATUS_ITEMS_H_
+#endif // TILANUX_WM_STATUS_ITEMS_H_

@@ -5,8 +5,8 @@
 // Upstream: chromium/src/components/exo/touch.h
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_INPUT_TOUCH_H_
-#define TITANIUM_INPUT_TOUCH_H_
+#ifndef TILANUX_INPUT_TOUCH_H_
+#define TILANUX_INPUT_TOUCH_H_
 
 #include <map>
 
@@ -15,7 +15,7 @@
 #include "base/geometry.h"
 #include "input/types.h"
 
-namespace titanium::input {
+namespace tilanux::input {
 
 class Seat;
 class TouchDelegate;
@@ -55,6 +55,6 @@ private:
     bool m_framePending = false;
 };
 
-} // namespace titanium::input
+} // namespace tilanux::input
 
-#endif // TITANIUM_INPUT_TOUCH_H_
+#endif // TILANUX_INPUT_TOUCH_H_

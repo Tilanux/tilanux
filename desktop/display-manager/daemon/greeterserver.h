@@ -49,8 +49,8 @@ private:
     void dropClient();
     void dispatch(const Json &request);
 
-    titanium::base::LocalServer m_server;
-    std::unique_ptr<titanium::base::LocalSocket> m_client;
+    tilanux::base::LocalServer m_server;
+    std::unique_ptr<tilanux::base::LocalSocket> m_client;
     FrameReader m_reader;
     std::deque<Json> m_queued;
     std::string m_path;

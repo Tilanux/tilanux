@@ -7,8 +7,8 @@
 //           chromium/src/components/exo/xdg_shell_surface.{h,cc}
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_WM_SHELL_SURFACE_H_
-#define TITANIUM_WM_SHELL_SURFACE_H_
+#ifndef TILANUX_WM_SHELL_SURFACE_H_
+#define TILANUX_WM_SHELL_SURFACE_H_
 
 #include <cstdint>
 #include <deque>
@@ -24,11 +24,11 @@
 #include "wm/types.h"
 #include "wm/window_observer.h"
 
-namespace titanium::compositor {
+namespace tilanux::compositor {
 class Surface;
 }
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 class Window;
 class WindowManager;
@@ -354,6 +354,6 @@ private:
     bool m_popupMapped = false;
 };
 
-} // namespace titanium::wm
+} // namespace tilanux::wm
 
-#endif // TITANIUM_WM_SHELL_SURFACE_H_
+#endif // TILANUX_WM_SHELL_SURFACE_H_

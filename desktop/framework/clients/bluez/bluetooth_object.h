@@ -11,7 +11,7 @@
 #include "base/dbus.h"
 #include "base/signal.h"
 
-namespace titanium::bluez {
+namespace tilanux::bluez {
 
 class Manager;
 
@@ -109,4 +109,4 @@ private:
     std::string m_firmwareRevision;
 };
 
-} // namespace titanium::bluez
+} // namespace tilanux::bluez

@@ -5,7 +5,7 @@
 
 #include <memory>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class DialogWindow;
 class Window;
 }
@@ -15,7 +15,7 @@ class Window;
 class ShortcutsDialog
 {
 public:
-    explicit ShortcutsDialog(titanium::ui::Window* parent);
+    explicit ShortcutsDialog(tilanux::ui::Window* parent);
     ~ShortcutsDialog();
 
     void show();
@@ -26,6 +26,6 @@ private:
     class Row;
     class Scroller;
 
-    titanium::ui::Window* m_parent;
-    std::unique_ptr<titanium::ui::DialogWindow> m_dialog;
+    tilanux::ui::Window* m_parent;
+    std::unique_ptr<tilanux::ui::DialogWindow> m_dialog;
 };

@@ -31,7 +31,7 @@
 #include "render/egl_renderer.h"
 #include "scene/surface_node.h"
 
-namespace titanium::backend {
+namespace tilanux::backend {
 
 namespace {
 
@@ -201,7 +201,7 @@ compositor::Output::Subpixel DrmOutput::subpixel() const
 
 double DrmOutput::refreshRate() const
 {
-    return titanium::backend::refreshRate(m_config.mode);
+    return tilanux::backend::refreshRate(m_config.mode);
 }
 
 double DrmOutput::pacingRate() const
@@ -1395,4 +1395,4 @@ void DrmOutput::moveCursor(const base::PointF &position)
         m_cursor->move(position.toPoint());
 }
 
-} // namespace titanium::backend
+} // namespace tilanux::backend

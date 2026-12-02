@@ -10,7 +10,7 @@
 using IntPair = std::tuple<int32_t, int32_t>;
 
 // (ua{sv}): a PipeWire node id and its stream properties.
-using StreamInfo = std::tuple<uint32_t, titanium::base::dbus::VariantMap>;
+using StreamInfo = std::tuple<uint32_t, tilanux::base::dbus::VariantMap>;
 
 // (suv): vendor, format version and private data of a restorable selection.
-using RestoreData = std::tuple<std::string, uint32_t, titanium::base::dbus::Variant>;
+using RestoreData = std::tuple<std::string, uint32_t, tilanux::base::dbus::Variant>;

@@ -18,8 +18,8 @@
 #include "ui/theme.h"
 #include "window/storewindow.h"
 
-using namespace titanium::ui;
-using titanium::i18n::tr;
+using namespace tilanux::ui;
+using tilanux::i18n::tr;
 
 namespace store {
 
@@ -168,10 +168,10 @@ void SideloadPage::inspectDeb(const std::string& path)
     // from it and nothing installed.
     m_detail = tr("Reading the package...");
     m_store.catalog().packageKit().catalog().localDetails(
-            {path}, [this, path](const std::vector<titanium::packagekit::Details>& details,
-                                 const titanium::packagekit::Transaction::Result&) {
+            {path}, [this, path](const std::vector<tilanux::packagekit::Details>& details,
+                                 const tilanux::packagekit::Transaction::Result&) {
                 if (!details.empty()) {
-                    const titanium::packagekit::Details& file = details.front();
+                    const tilanux::packagekit::Details& file = details.front();
                     // The package id is "name;version;arch;".
                     const size_t first = file.id.find(';');
                     const size_t second = first == std::string::npos ? std::string::npos
@@ -183,34 +183,34 @@ void SideloadPage::inspectDeb(const std::string& path)
                 }
                 // Then what installing it would do, without doing it.
                 m_detail = tr("Checking what the installation would do...");
-                auto simulation = std::make_shared<titanium::packagekit::Operation>();
+                auto simulation = std::make_shared<tilanux::packagekit::Operation>();
                 m_wouldInstall = std::make_shared<std::vector<std::string>>();
                 m_wouldRemove = std::make_shared<std::vector<std::string>>();
-                simulation->onPackages = [this](const std::vector<titanium::packagekit::Package>& packages) {
+                simulation->onPackages = [this](const std::vector<tilanux::packagekit::Package>& packages) {
                     if (!m_wouldInstall || !m_wouldRemove)
                         return;
-                    for (const titanium::packagekit::Package& package : packages) {
+                    for (const tilanux::packagekit::Package& package : packages) {
                         if (plannedInstall(package.info))
                             m_wouldInstall->push_back(package.id);
                         else if (plannedRemoval(package.info))
                             m_wouldRemove->push_back(package.id);
                     }
                 };
-                simulation->onFinished = [this, simulation](const titanium::packagekit::Operation::Result& result) {
+                simulation->onFinished = [this, simulation](const tilanux::packagekit::Operation::Result& result) {
                     m_inspected = true;
                     if (!result.success) {
                         m_error = result.error.empty() ? tr("The package could not be read.")
                                                        : result.error;
                     } else {
-                        // The Titanium desktop's own components never go
+                        // The Tilanux desktop's own components never go
                         // through a local file.
                         for (const std::string& id : *m_wouldRemove) {
                             const std::string name = id.substr(0, id.find(';'));
-                            if (name.rfind("titanium-", 0) == 0) {
+                            if (name.rfind("tilanux-", 0) == 0) {
                                 m_blocked = true;
-                                m_warning = titanium::i18n::format(
+                                m_warning = tilanux::i18n::format(
                                         tr("Installing this package would remove {other}, which the "
-                                           "Titanium desktop needs. It is not installed from here."),
+                                           "Tilanux desktop needs. It is not installed from here."),
                                         {{"other", name}});
                                 break;
                             }
@@ -309,11 +309,11 @@ void SideloadPage::refresh()
         if (m_inspected && m_error.empty()) {
             if (!m_blocked) {
                 if (m_wouldInstall && !m_wouldInstall->empty() && m_wouldInstall->size() > 1)
-                    paragraph(titanium::i18n::format(
+                    paragraph(tilanux::i18n::format(
                             tr("Installing it would install {count} packages in all."),
                             {{"count", std::to_string(m_wouldInstall->size())}}));
                 if (m_wouldRemove && !m_wouldRemove->empty())
-                    paragraph(titanium::i18n::format(
+                    paragraph(tilanux::i18n::format(
                             tr("Installing it would remove {count} packages."),
                             {{"count", std::to_string(m_wouldRemove->size())}}));
             }
@@ -383,11 +383,11 @@ void SideloadPage::install()
     std::string question;
     std::string body;
     if (m_kind == Kind::Deb) {
-        question = titanium::i18n::format(tr("Install {name}?"), {{"name", m_name.empty() ? m_path : m_name}});
+        question = tilanux::i18n::format(tr("Install {name}?"), {{"name", m_name.empty() ? m_path : m_name}});
         body = tr("The package file is installed exactly as it is. It is not checked against "
                   "any repository's signature.");
     } else {
-        question = titanium::i18n::format(tr("Install {name}?"),
+        question = tilanux::i18n::format(tr("Install {name}?"),
                                           {{"name", m_name.empty() ? m_path : m_name}});
         body = tr("The application installs from this file.");
     }

@@ -15,7 +15,7 @@
 #include <format>
 #include <unistd.h>
 
-using namespace titanium;
+using namespace tilanux;
 namespace fs = std::filesystem;
 
 static std::string currentDirectory()

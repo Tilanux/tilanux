@@ -13,13 +13,13 @@
 // another type is converted where that makes sense (numbers of any width,
 // numbers as booleans, a string for a string list), and gives false, 0 or
 // empty otherwise, which is what clients have always been able to rely on.
-bool optionBool(const titanium::base::dbus::VariantMap &options, const std::string &key, bool fallback);
-uint32_t optionUInt(const titanium::base::dbus::VariantMap &options, const std::string &key, uint32_t fallback);
-std::string optionString(const titanium::base::dbus::VariantMap &options, const std::string &key);
+bool optionBool(const tilanux::base::dbus::VariantMap &options, const std::string &key, bool fallback);
+uint32_t optionUInt(const tilanux::base::dbus::VariantMap &options, const std::string &key, uint32_t fallback);
+std::string optionString(const tilanux::base::dbus::VariantMap &options, const std::string &key);
 
-bool toBool(const titanium::base::dbus::Variant &value);
-uint32_t toUInt(const titanium::base::dbus::Variant &value);
-std::string toString(const titanium::base::dbus::Variant &value);
-std::vector<std::string> toStringList(const titanium::base::dbus::Variant &value);
+bool toBool(const tilanux::base::dbus::Variant &value);
+uint32_t toUInt(const tilanux::base::dbus::Variant &value);
+std::string toString(const tilanux::base::dbus::Variant &value);
+std::vector<std::string> toStringList(const tilanux::base::dbus::Variant &value);
 // The bytes of an "ay", or a string's.
-std::string toBytes(const titanium::base::dbus::Variant &value);
+std::string toBytes(const tilanux::base::dbus::Variant &value);

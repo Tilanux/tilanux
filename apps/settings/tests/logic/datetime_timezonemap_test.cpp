@@ -9,10 +9,10 @@
 #include <vector>
 
 #include "base/geometry.h"
-#include "titanium/timedate/time_date.h"
+#include "tilanux/timedate/time_date.h"
 #include "pages/datetime/timezonemap.h"
 
-using namespace titanium;
+using namespace tilanux;
 using namespace settings;
 
 namespace {

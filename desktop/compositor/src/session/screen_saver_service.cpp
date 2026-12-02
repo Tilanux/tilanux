@@ -8,7 +8,7 @@
 #include "base/logging.h"
 #include <algorithm>
 
-namespace titanium::session {
+namespace tilanux::session {
 
 namespace {
 
@@ -183,4 +183,4 @@ void ScreenSaverService::onSessionStateChanged(SessionState state)
             request.reply();
     }
 }
-} // namespace titanium::session
+} // namespace tilanux::session

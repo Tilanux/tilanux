@@ -19,9 +19,9 @@ public:
 
 private:
     void check();
-    titanium::base::file::TemporaryDirectory m_directory;
-    titanium::base::FileWatch m_watch;
-    titanium::base::Timer m_timeout;
+    tilanux::base::file::TemporaryDirectory m_directory;
+    tilanux::base::FileWatch m_watch;
+    tilanux::base::Timer m_timeout;
     bool m_waiting = false;
     bool m_available = false;
 };

@@ -12,7 +12,7 @@
 #include "base/geometry.h"
 #include "base/logging.h"
 
-using namespace titanium::base;
+using namespace tilanux::base;
 
 namespace {
 
@@ -108,11 +108,11 @@ TEST_F(LoggingTest, DisabledMessagesAreNotEvaluated)
 
 TEST_F(LoggingTest, Rules)
 {
-    const LogCategory input("titanium.input");
-    const LogCategory transitions("titanium.input.transitions");
-    const LogCategory drm("titanium.drm", LogLevel::Warning);
+    const LogCategory input("tilanux.input");
+    const LogCategory transitions("tilanux.input.transitions");
+    const LogCategory drm("tilanux.drm", LogLevel::Warning);
 
-    logging::setRules("titanium.input*.debug=true\ntitanium.drm=true; titanium.drm.warning=false");
+    logging::setRules("tilanux.input*.debug=true\ntilanux.drm=true; tilanux.drm.warning=false");
     EXPECT_TRUE(input.isEnabled(LogLevel::Debug));
     EXPECT_TRUE(transitions.isEnabled(LogLevel::Debug));
     EXPECT_TRUE(drm.isEnabled(LogLevel::Debug));
@@ -121,7 +121,7 @@ TEST_F(LoggingTest, Rules)
     EXPECT_TRUE(drm.isEnabled(LogLevel::Critical));
 
     // A category created later gets the rules too.
-    const LogCategory later("titanium.input.later");
+    const LogCategory later("tilanux.input.later");
     EXPECT_TRUE(later.isEnabled(LogLevel::Debug));
 
     // New rules replace the old ones.
@@ -154,9 +154,9 @@ TEST_F(LoggingTest, ProgrammaticLevels)
 
 TEST_F(LoggingTest, LineFormat)
 {
-    const LogCategory category("titanium.session");
-    EXPECT_EQ(logging::formatLine(category, LogLevel::Info, "started"), "titanium.session: started");
-    EXPECT_EQ(logging::formatLine(category, LogLevel::Warning, "x"), "titanium.session: warning: x");
+    const LogCategory category("tilanux.session");
+    EXPECT_EQ(logging::formatLine(category, LogLevel::Info, "started"), "tilanux.session: started");
+    EXPECT_EQ(logging::formatLine(category, LogLevel::Warning, "x"), "tilanux.session: warning: x");
     EXPECT_EQ(logging::formatLine(LogCategory::defaultCategory(), LogLevel::Critical, "y"), "critical: y");
 }
 

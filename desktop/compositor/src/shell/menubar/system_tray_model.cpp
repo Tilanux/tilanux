@@ -11,7 +11,7 @@
 #include "shell/menubar/status_notifier_watcher.h"
 #include "ui/icon.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 bool themeIconExists(const std::string &name, const std::string &themePath)
 {
@@ -125,4 +125,4 @@ void SystemTrayModel::move(int from, int to)
     rowMoved(from, to);
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

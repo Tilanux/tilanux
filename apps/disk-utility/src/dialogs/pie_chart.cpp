@@ -14,7 +14,7 @@
 #include <cmath>
 #include <numbers>
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 namespace dialogs {
 

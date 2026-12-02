@@ -19,17 +19,17 @@ struct wl_display;
 struct wl_global;
 struct wl_resource;
 
-namespace titanium::compositor {
+namespace tilanux::compositor {
 class CaptureSource;
 class Compositor;
 }
 
-namespace titanium::wm {
+namespace tilanux::wm {
 class Window;
 class WindowManager;
 }
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 
 // Only announced to clients allowed to capture.
 class ForeignToplevelList : private wm::WindowObserver
@@ -90,4 +90,4 @@ private:
     base::Subscription m_windowRemoved;
 };
 
-} // namespace titanium::wayland
+} // namespace tilanux::wayland

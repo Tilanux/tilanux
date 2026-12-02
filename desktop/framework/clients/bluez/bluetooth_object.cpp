@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "titanium/bluez/bluetooth_object.h"
+#include "tilanux/bluez/bluetooth_object.h"
 
-#include "titanium/bluez/manager.h"
+#include "tilanux/bluez/manager.h"
 
-using namespace titanium::base;
+using namespace tilanux::base;
 
-namespace titanium::bluez {
+namespace tilanux::bluez {
 
 BluetoothObject::BluetoothObject(std::string path, Manager* manager)
     : m_path(std::move(path))
@@ -290,4 +290,4 @@ void BluetoothObject::setFirmwareRevision(const std::string& firmwareRevision)
     changed.emit();
 }
 
-} // namespace titanium::bluez
+} // namespace tilanux::bluez

@@ -21,7 +21,7 @@
 #include <utility>
 #include <vector>
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 using CalendarsTest = Scenario;
 

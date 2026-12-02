@@ -1,7 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Clock Alarms
-Exec=titanium-clock-alarms
-TryExec=titanium-clock-alarms
-NoDisplay=true
-OnlyShowIn=Titanium;

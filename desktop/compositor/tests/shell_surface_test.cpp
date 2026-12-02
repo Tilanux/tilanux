@@ -418,10 +418,10 @@ TEST_F(ShellSurfaceTest, TitleAndApplicationIdReachTheWindow)
     ShellSurface *shell = makeMappedToplevel(base::Size(300, 200));
 
     shell->setTitle("Editor");
-    shell->setApplicationId("org.titanium.Editor");
+    shell->setApplicationId("org.tilanux.Editor");
 
     EXPECT_EQ("Editor", shell->window()->title());
-    EXPECT_EQ("org.titanium.Editor", shell->window()->applicationId());
+    EXPECT_EQ("org.tilanux.Editor", shell->window()->applicationId());
 }
 
 TEST_F(ShellSurfaceTest, TitleSetBeforeMappingSurvivesTheMap)

@@ -11,7 +11,7 @@
 
 class HistoryGraph;
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class ColumnLayout;
 }
 
@@ -24,7 +24,7 @@ public:
     void setTitle(std::string title);
     void setValue(std::string value);
     void setSubtitle(std::string subtitle);
-    void setColors(titanium::ui::Color primary, titanium::ui::Color secondary);
+    void setColors(tilanux::ui::Color primary, tilanux::ui::Color secondary);
     void setSeries(std::vector<double> values, std::vector<double> secondaryValues, std::vector<int64_t> timestamps,
                    int64_t duration);
     void setMaximum(double maximum);
@@ -35,7 +35,7 @@ public:
 
     HistoryGraph* graph() const { return m_graph; }
 
-    titanium::ui::SizeF sizeHint() const override { return {0, 276}; }
+    tilanux::ui::SizeF sizeHint() const override { return {0, 276}; }
 
 protected:
     void layout() override;
@@ -43,18 +43,18 @@ protected:
 private:
     void updateScale();
 
-    titanium::ui::ColumnLayout* m_column;
-    titanium::ui::Label* m_title;
-    titanium::ui::Label* m_value;
-    titanium::ui::Label* m_subtitle;
-    titanium::ui::Label* m_scale;
+    tilanux::ui::ColumnLayout* m_column;
+    tilanux::ui::Label* m_title;
+    tilanux::ui::Label* m_value;
+    tilanux::ui::Label* m_subtitle;
+    tilanux::ui::Label* m_scale;
     HistoryGraph* m_graph;
-    titanium::ui::Label* m_duration;
-    titanium::ui::Label* m_primaryLegend;
-    titanium::ui::Label* m_secondaryLegend;
-    titanium::ui::Label* m_now;
+    tilanux::ui::Label* m_duration;
+    tilanux::ui::Label* m_primaryLegend;
+    tilanux::ui::Label* m_secondaryLegend;
+    tilanux::ui::Label* m_now;
     std::string m_scaleText;
     double m_maximum = 100;
-    titanium::ui::Color m_primary;
-    titanium::ui::Color m_secondary;
+    tilanux::ui::Color m_primary;
+    tilanux::ui::Color m_secondary;
 };

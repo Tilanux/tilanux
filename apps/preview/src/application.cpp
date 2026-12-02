@@ -16,7 +16,7 @@
 
 #include <algorithm>
 
-using namespace titanium;
+using namespace tilanux;
 
 Application::Application(PreviewSettings& settings)
     : m_settings(settings)

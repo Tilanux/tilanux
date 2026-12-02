@@ -16,7 +16,7 @@
 #include <string>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Label;
 class Menu;
 class ProgressBar;
@@ -26,19 +26,19 @@ class Document;
 class EditorPage;
 
 // A text field that hands Return, Shift+Return and Escape to its owner.
-class CardField : public titanium::ui::TextField
+class CardField : public tilanux::ui::TextField
 {
 public:
     std::function<void(bool shift)> onReturn;
     std::function<void()> onEscape;
 
 protected:
-    bool keyPress(const titanium::ui::KeyEvent &event) override;
+    bool keyPress(const tilanux::ui::KeyEvent &event) override;
 };
 
 // One line under the text: where the cursor is, and the document's
 // indentation, language, line endings and encoding, each a menu to change it.
-class StatusBar : public titanium::ui::View
+class StatusBar : public tilanux::ui::View
 {
 public:
     explicit StatusBar(EditorPage &page);
@@ -46,19 +46,19 @@ public:
 
     // The document or the view changed what the bar shows.
     void update();
-    void openEncodingMenu(titanium::ui::PointF windowPosition);
+    void openEncodingMenu(tilanux::ui::PointF windowPosition);
 
-    titanium::ui::SizeF sizeHint() const override { return {0, 28}; }
+    tilanux::ui::SizeF sizeHint() const override { return {0, 28}; }
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter &painter) override;
+    void paint(tilanux::ui::Painter &painter) override;
 
 private:
     RoundButton *addItem(const std::string &name);
-    void openIndentMenu(titanium::ui::PointF position);
-    void openLanguageMenu(titanium::ui::PointF position);
-    void openLineEndingMenu(titanium::ui::PointF position);
+    void openIndentMenu(tilanux::ui::PointF position);
+    void openLanguageMenu(tilanux::ui::PointF position);
+    void openLineEndingMenu(tilanux::ui::PointF position);
 
     EditorPage &m_page;
     RoundButton *m_position;
@@ -69,12 +69,12 @@ private:
     RoundButton *m_lineEnding;
     RoundButton *m_encoding;
     std::vector<RoundButton *> m_items;
-    std::unique_ptr<titanium::ui::Menu> m_menu;
+    std::unique_ptr<tilanux::ui::Menu> m_menu;
 };
 
 // A problem with the document, shown above its text with what can be done
 // about it: changed or deleted on disk, unreadable characters, permissions.
-class InfoBar : public titanium::ui::View
+class InfoBar : public tilanux::ui::View
 {
 public:
     explicit InfoBar(EditorPage &page);
@@ -86,13 +86,13 @@ public:
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter &painter) override;
+    void paint(tilanux::ui::Painter &painter) override;
 
 private:
     bool warning() const;
 
     EditorPage &m_page;
-    titanium::ui::Label *m_label;
+    tilanux::ui::Label *m_label;
     std::vector<TextButton *> m_buttons;
     std::vector<std::function<void()>> m_actions;
     std::string m_message;
@@ -132,7 +132,7 @@ private:
     bool m_inSelection = false;
     RoundButton *m_disclosure;
     CardField *m_field;
-    titanium::ui::Label *m_count;
+    tilanux::ui::Label *m_count;
     RoundButton *m_caseToggle;
     RoundButton *m_wordsToggle;
     RoundButton *m_regexToggle;
@@ -143,7 +143,7 @@ private:
     CardField *m_replaceField;
     TextButton *m_replace;
     TextButton *m_replaceAll;
-    titanium::base::Timer m_wrapped;
+    tilanux::base::Timer m_wrapped;
 };
 
 // "Line" or "line:column" in a small card where the find card floats; Enter
@@ -174,7 +174,7 @@ private:
 };
 
 // "Opening …", its progress and Cancel, over the editor while a file loads.
-class LoadingView : public titanium::ui::View
+class LoadingView : public tilanux::ui::View
 {
 public:
     explicit LoadingView(EditorPage &page);
@@ -187,8 +187,8 @@ protected:
 
 private:
     EditorPage &m_page;
-    titanium::ui::Label *m_label;
-    titanium::ui::ProgressBar *m_progress;
+    tilanux::ui::Label *m_label;
+    tilanux::ui::ProgressBar *m_progress;
     TextButton *m_cancel;
 };
 

@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: titanium-compositor\n"
-"Report-Msgid-Bugs-To: https://github.com/titaniumos\n"
+"Project-Id-Version: tilanux-compositor\n"
+"Report-Msgid-Bugs-To: https://github.com/tilanux\n"
 "POT-Creation-Date: 2026-11-18 12:59+0800\n"
 "PO-Revision-Date: 2026-11-13 16:33+0800\n"
 "Last-Translator: \n"
@@ -444,7 +444,7 @@ msgstr "等待"
 msgid "Screen Recording"
 msgstr "螢幕錄影"
 
-#: src/shell/screenshot/capture_notifier.cpp data/titanium-screenshot.desktop
+#: src/shell/screenshot/capture_notifier.cpp data/tilanux-screenshot.desktop
 msgid "Screenshot"
 msgstr "截圖"
 
@@ -747,10 +747,10 @@ msgstr "一次性密碼"
 msgid "Desk {number}"
 msgstr "桌面 {number}"
 
-#: data/titanium-screenshot.desktop
+#: data/tilanux-screenshot.desktop
 msgid "Capture or record the screen, a window or a selected portion"
 msgstr "擷取或錄製螢幕、視窗或所選部分"
 
-#: data/titanium-screenshot.desktop
+#: data/tilanux-screenshot.desktop
 msgid "screenshot;screen recording;capture;record;"
 msgstr "screenshot;screen recording;capture;record;截圖;螢幕截圖;螢幕錄影;擷取;錄製;"

@@ -11,8 +11,8 @@
 int main(int argc, char** argv)
 {
     testing::InitGoogleTest(&argc, argv);
-    titanium::ui::Application application(argc, argv, titanium::ui::Application::Platform::Headless);
+    tilanux::ui::Application application(argc, argv, tilanux::ui::Application::Platform::Headless);
     for (const auto& [name, svg] : embeddedIcons())
-        titanium::ui::Icon::registerGlyph(std::string(name), std::string(svg));
+        tilanux::ui::Icon::registerGlyph(std::string(name), std::string(svg));
     return RUN_ALL_TESTS();
 }

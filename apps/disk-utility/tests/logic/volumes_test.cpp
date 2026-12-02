@@ -24,8 +24,8 @@
 
 using namespace udisks;
 using namespace udisks::fake;
-using titanium::base::dbus::Variant;
-using titanium::base::dbus::VariantMap;
+using tilanux::base::dbus::Variant;
+using tilanux::base::dbus::VariantMap;
 
 namespace fs = std::filesystem;
 
@@ -67,7 +67,7 @@ protected:
         return {};
     }
 
-    titanium::base::EventLoop loop;
+    tilanux::base::EventLoop loop;
     Model model;
     FakeBackend backend;
     Operations operations{model, backend};

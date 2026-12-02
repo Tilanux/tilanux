@@ -6,13 +6,13 @@
 #include <cstdint>
 #include <tuple>
 
-using namespace titanium::base;
+using namespace tilanux::base;
 
 namespace settings {
 
-static constexpr const char* kService = "org.titanium.Services";
-static constexpr const char* kPath = "/org/titanium/Services/SoftwareUpdate";
-static constexpr const char* kInterface = "org.titanium.Services.SoftwareUpdate";
+static constexpr const char* kService = "org.tilanux.Services";
+static constexpr const char* kPath = "/org/tilanux/Services/SoftwareUpdate";
+static constexpr const char* kInterface = "org.tilanux.Services.SoftwareUpdate";
 
 static dbus::Connection* s_packageKitBus = nullptr;
 

@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: titanium-filemanager\n"
-"Report-Msgid-Bugs-To: https://github.com/titaniumos\n"
+"Project-Id-Version: tilanux-filemanager\n"
+"Report-Msgid-Bugs-To: https://github.com/tilanux\n"
 "POT-Creation-Date: 2026-11-22 18:34+0800\n"
 "PO-Revision-Date: 2026-11-13 16:33+0800\n"
 "Last-Translator: \n"
@@ -1111,7 +1111,7 @@ msgstr "“{name}”"
 msgid "Empty"
 msgstr "清空"
 
-#: src/views/folderwindow.cpp data/titanium-filemanager.desktop
+#: src/views/folderwindow.cpp data/tilanux-filemanager.desktop
 msgid "Files"
 msgstr "文件"
 
@@ -1290,10 +1290,10 @@ msgstr "仍然连接"
 msgid "Device operation failed"
 msgstr "设备操作失败"
 
-#: data/titanium-filemanager.desktop
+#: data/tilanux-filemanager.desktop
 msgid "File Manager"
 msgstr "文件管理器"
 
-#: data/titanium-filemanager.desktop
+#: data/tilanux-filemanager.desktop
 msgid "Browse and manage your files"
 msgstr "浏览和管理你的文件"

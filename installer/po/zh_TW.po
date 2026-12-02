@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: titanium-installer\n"
-"Report-Msgid-Bugs-To: https://github.com/titaniumos\n"
+"Project-Id-Version: tilanux-installer\n"
+"Report-Msgid-Bugs-To: https://github.com/tilanux\n"
 "POT-Creation-Date: 2026-11-14 10:00+0800\n"
 "PO-Revision-Date: 2026-11-13 17:29+0800\n"
 "Last-Translator: \n"
@@ -101,10 +101,10 @@ msgstr "無法列出檔案系統。"
 msgid "The partitions cannot be read."
 msgstr "無法讀取分割區。"
 
-#: src/installerwindow.cpp data/titanium-installer.desktop
-#: data/titanium-installer-autostart.desktop
-msgid "Install Titanium"
-msgstr "安裝 Titanium"
+#: src/installerwindow.cpp data/tilanux-installer.desktop
+#: data/tilanux-installer-autostart.desktop
+msgid "Install Tilanux"
+msgstr "安裝 Tilanux"
 
 #: src/installerwindow.cpp
 msgid "Continue"
@@ -115,8 +115,8 @@ msgid "Back"
 msgstr "返回"
 
 #: src/installerwindow.cpp
-msgid "Try Titanium"
-msgstr "試用 Titanium"
+msgid "Try Tilanux"
+msgstr "試用 Tilanux"
 
 #. TRANSLATORS: A button: choose the partitions by hand instead of erasing the disk.
 #: src/installerwindow.cpp
@@ -161,16 +161,16 @@ msgid "Welcome"
 msgstr "歡迎"
 
 #: src/pages.cpp
-msgid "Try Titanium without changing your computer, or install it now."
-msgstr "您可以在不變更電腦的情況下試用 Titanium，或立即安裝。"
+msgid "Try Tilanux without changing your computer, or install it now."
+msgstr "您可以在不變更電腦的情況下試用 Tilanux，或立即安裝。"
 
 #: src/pages.cpp
 msgid "Choose a Disk"
 msgstr "選擇磁碟"
 
 #: src/pages.cpp
-msgid "Titanium uses the whole disk. Everything on it will be erased."
-msgstr "Titanium 會使用整個磁碟。磁碟上的所有內容都將被清除。"
+msgid "Tilanux uses the whole disk. Everything on it will be erased."
+msgstr "Tilanux 會使用整個磁碟。磁碟上的所有內容都將被清除。"
 
 #. TRANSLATORS: Beside a disk; {size} is a size such as "12.0 GB".
 #: src/pages.cpp
@@ -317,12 +317,12 @@ msgid "Finishing…"
 msgstr "正在完成…"
 
 #: src/pages.cpp
-msgid "Titanium Is Installed"
-msgstr "Titanium 已安裝完成"
+msgid "Tilanux Is Installed"
+msgstr "Tilanux 已安裝完成"
 
 #: src/pages.cpp
-msgid "Restart the computer and remove the installation medium to start using Titanium."
-msgstr "請重新啟動電腦並移除安裝媒體，即可開始使用 Titanium。"
+msgid "Restart the computer and remove the installation medium to start using Tilanux."
+msgstr "請重新啟動電腦並移除安裝媒體，即可開始使用 Tilanux。"
 
 #: src/pages.cpp
 msgid "The Installation Failed"
@@ -330,8 +330,8 @@ msgstr "安裝失敗"
 
 #: src/pages.cpp
 #, python-brace-format
-msgid "Titanium could not be installed. The details are in {path}."
-msgstr "無法安裝 Titanium。詳細資訊位於 {path}。"
+msgid "Tilanux could not be installed. The details are in {path}."
+msgstr "無法安裝 Tilanux。詳細資訊位於 {path}。"
 
 #. TRANSLATORS: What a partition is used for: nothing.
 #: src/partitionpage.cpp
@@ -442,8 +442,8 @@ msgstr "要建立新的分割表嗎？"
 
 #: src/partitionpage.cpp
 #, python-brace-format
-msgid "Every partition on {disk} will be deleted when Titanium is installed."
-msgstr "安裝 Titanium 時，{disk} 上的所有分割區都將被刪除。"
+msgid "Every partition on {disk} will be deleted when Tilanux is installed."
+msgstr "安裝 Tilanux 時，{disk} 上的所有分割區都將被刪除。"
 
 #: src/partitionpage.cpp
 msgid "Add Partition"
@@ -453,10 +453,10 @@ msgstr "加入分割區"
 msgid "New Partition"
 msgstr "新的分割區"
 
-#: data/titanium-installer.desktop
-msgid "Install Titanium on this computer"
-msgstr "在這部電腦上安裝 Titanium"
+#: data/tilanux-installer.desktop
+msgid "Install Tilanux on this computer"
+msgstr "在這部電腦上安裝 Tilanux"
 
-#: data/titanium-installer.desktop
+#: data/tilanux-installer.desktop
 msgid "Installer;Install;Setup;Disk;"
 msgstr "Installer;Install;Setup;Disk;安裝程式;安裝;設定;磁碟;系統安裝;"

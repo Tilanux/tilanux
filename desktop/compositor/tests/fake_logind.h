@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_TESTS_FAKE_LOGIND_H
-#define TITANIUM_TESTS_FAKE_LOGIND_H
+#ifndef TILANUX_TESTS_FAKE_LOGIND_H
+#define TILANUX_TESTS_FAKE_LOGIND_H
 
 #include <fcntl.h>
 #include <memory>
@@ -15,7 +15,7 @@
 #include "base/dbus.h"
 #include "core/main_loop.h"
 
-namespace titanium::test {
+namespace tilanux::test {
 
 class FakeLogind
 {
@@ -77,6 +77,6 @@ private:
     bool m_valid = false;
 };
 
-} // namespace titanium::test
+} // namespace tilanux::test
 
-#endif // TITANIUM_TESTS_FAKE_LOGIND_H
+#endif // TILANUX_TESTS_FAKE_LOGIND_H

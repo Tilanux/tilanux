@@ -7,7 +7,7 @@
 #include "ui/painter.h"
 #include "widgets/picture.h"
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 namespace settings {
 

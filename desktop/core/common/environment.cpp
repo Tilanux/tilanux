@@ -7,7 +7,7 @@
 
 extern char** environ;
 
-namespace titanium::core {
+namespace tilanux::core {
 
 Environment processEnvironment()
 {
@@ -30,4 +30,4 @@ std::vector<std::string> environmentEntries(const Environment& environment)
     return entries;
 }
 
-} // namespace titanium::core
+} // namespace tilanux::core

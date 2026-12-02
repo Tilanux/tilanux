@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-// An MCP server over stdio that lets an agent see the Titanium desktop and use
+// An MCP server over stdio that lets an agent see the Tilanux desktop and use
 // its pointer and keyboard, once the user allows it.
 
 mod apps;
@@ -53,7 +53,7 @@ const READ_ONLY_TOOLS: &[&str] = &[
 const MAX_CLIPBOARD_BYTES: usize = 16 * 1024 * 1024;
 const MAX_ACTION_STEPS: usize = 50;
 
-const INSTRUCTIONS: &str = "Controls the Titanium desktop the user is sitting at. \
+const INSTRUCTIONS: &str = "Controls the Tilanux desktop the user is sitting at. \
 Take a screenshot first: every x and y is a pixel of the latest screenshot. \
 A screenshot of one window shows it at full resolution in fewer pixels. \
 Use zoom to read small text. Prefer open_application, open and \
@@ -429,7 +429,7 @@ fn segments(text: &str) -> Vec<&str> {
 fn memory_file(bytes: &[u8]) -> Result<File, String> {
     let failed = |_| "Could not hold the text.".to_string();
     // SAFETY: the name is a NUL-terminated literal.
-    let fd = unsafe { libc::memfd_create(c"titanium-clipboard".as_ptr(), libc::MFD_CLOEXEC) };
+    let fd = unsafe { libc::memfd_create(c"tilanux-clipboard".as_ptr(), libc::MFD_CLOEXEC) };
     if fd < 0 {
         return Err("Could not hold the text.".into());
     }
@@ -954,7 +954,7 @@ impl Server {
                 json!({
                     "protocolVersion": version,
                     "capabilities": { "tools": {} },
-                    "serverInfo": { "name": "titanium-computer-use", "version": env!("CARGO_PKG_VERSION") },
+                    "serverInfo": { "name": "tilanux-computer-use", "version": env!("CARGO_PKG_VERSION") },
                     "instructions": INSTRUCTIONS
                 })
             }
@@ -987,7 +987,7 @@ fn main() {
         libc::prctl(libc::PR_SET_DUMPABLE, 0, 0, 0, 0);
     }
     if let Err(error) = &desktop {
-        eprintln!("titanium-computer-use: {error}");
+        eprintln!("tilanux-computer-use: {error}");
     }
     let mut server = Server { desktop };
 

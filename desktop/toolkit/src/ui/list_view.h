@@ -11,7 +11,7 @@
 
 #include "ui/scroll_view.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 // A scrolling list of rows of one height. Only the rows in sight have views:
 // they are made by createItem, filled by bindItem, and reused for other rows
@@ -58,4 +58,4 @@ private:
     std::vector<View*> m_spare;
 };
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

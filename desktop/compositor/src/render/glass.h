@@ -2,12 +2,12 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_RENDER_GLASS_H_
-#define TITANIUM_RENDER_GLASS_H_
+#ifndef TILANUX_RENDER_GLASS_H_
+#define TILANUX_RENDER_GLASS_H_
 
 #include <algorithm>
 
-namespace titanium::render {
+namespace tilanux::render {
 
 // Lengths are logical pixels and angles degrees; the defaults are the shell
 // panel material.
@@ -95,6 +95,6 @@ inline bool operator!=(const GlassParams &a, const GlassParams &b)
     return !(a == b);
 }
 
-} // namespace titanium::render
+} // namespace tilanux::render
 
-#endif // TITANIUM_RENDER_GLASS_H_
+#endif // TILANUX_RENDER_GLASS_H_

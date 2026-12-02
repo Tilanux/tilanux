@@ -23,9 +23,9 @@
 namespace fm {
 
 using ui::rounding::centeredStart;
-using titanium::i18n::format;
-using titanium::i18n::tr;
-using titanium::i18n::trc;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
+using tilanux::i18n::trc;
 
 // One recent server: a 32 px row, lit when the field holds it.
 class RecentServer : public ui::View

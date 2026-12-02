@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_COMPUTER_CONTROL_REMEMBERED_APPS_H_
-#define TITANIUM_COMPUTER_CONTROL_REMEMBERED_APPS_H_
+#ifndef TILANUX_COMPUTER_CONTROL_REMEMBERED_APPS_H_
+#define TILANUX_COMPUTER_CONTROL_REMEMBERED_APPS_H_
 
 #include <cstdint>
 #include <memory>
@@ -14,11 +14,11 @@
 #include "base/settings.h"
 #include "base/signal.h"
 
-namespace titanium::input {
+namespace tilanux::input {
 class DBusExport;
 }
 
-namespace titanium::computer_control {
+namespace tilanux::computer_control {
 
 std::optional<int64_t> parentProcess(int64_t pid);
 
@@ -65,6 +65,6 @@ private:
     std::unique_ptr<input::DBusExport> m_object;
 };
 
-} // namespace titanium::computer_control
+} // namespace tilanux::computer_control
 
-#endif // TITANIUM_COMPUTER_CONTROL_REMEMBERED_APPS_H_
+#endif // TILANUX_COMPUTER_CONTROL_REMEMBERED_APPS_H_

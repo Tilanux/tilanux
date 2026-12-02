@@ -1,0 +1,5 @@
+[D-BUS Service]
+Name=org.tilanux.Locales
+Exec=@CMAKE_INSTALL_FULL_LIBEXECDIR@/tilanux-locales
+User=root
+SystemdService=tilanux-locales.service

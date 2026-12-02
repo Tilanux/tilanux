@@ -16,8 +16,8 @@
 
 #include <gtest/gtest.h>
 
-using namespace titanium;
-using namespace titanium::auth;
+using namespace tilanux;
+using namespace tilanux::auth;
 using base::json::Value;
 
 TEST(GreetdBackendTest, CancellationAcknowledgementCannotAuthenticate)

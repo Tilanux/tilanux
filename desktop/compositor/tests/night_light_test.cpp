@@ -8,7 +8,7 @@
 
 #include "display/night_light.h"
 
-using namespace titanium;
+using namespace tilanux;
 using namespace std::chrono_literals;
 
 namespace {

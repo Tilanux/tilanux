@@ -15,7 +15,7 @@
 #include <string>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Icon;
 class Label;
 class Menu;

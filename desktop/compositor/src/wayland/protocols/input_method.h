@@ -10,11 +10,11 @@
 #include <string>
 #include <wayland-server-core.h>
 
-namespace titanium::scene {
+namespace tilanux::scene {
 class Node;
 }
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 struct WaylandSeat;
 class InputMethodRelay;
 
@@ -67,4 +67,4 @@ private:
     struct Impl;
     std::unique_ptr<Impl> m_impl;
 };
-} // namespace titanium::wayland
+} // namespace tilanux::wayland

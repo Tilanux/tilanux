@@ -24,7 +24,7 @@
 #include "ui/theme.h"
 #include "ui/window.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 static constexpr int kBarHeight = 32;
 
@@ -510,4 +510,4 @@ void ControlCenter::updatePower()
                                                             : PowerDialog::Action::Logout);
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

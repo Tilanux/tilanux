@@ -22,11 +22,11 @@
 #include "input/cursor_shape.h"
 #include "input/types.h"
 
-namespace titanium::scene {
+namespace tilanux::scene {
 class SurfaceNode;
 }
 
-namespace titanium::input {
+namespace tilanux::input {
 
 class Seat;
 
@@ -238,4 +238,4 @@ private:
     base::WeakPtrFactory<DragController> m_weakFactory {this};
 };
 
-} // namespace titanium::input
+} // namespace tilanux::input

@@ -12,10 +12,10 @@
 #include <algorithm>
 #include <cmath>
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 using views::white;
 using namespace std::chrono_literals;
-using titanium::i18n::tr;
+using tilanux::i18n::tr;
 
 Osd::Osd()
     : m_label(views::addLabel(this, {}, 0, white()))

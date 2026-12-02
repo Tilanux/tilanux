@@ -5,8 +5,8 @@
 // Upstream: chromium/src/components/exo/wayland/server_util.h
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_WAYLAND_SERVER_UTIL_H_
-#define TITANIUM_WAYLAND_SERVER_UTIL_H_
+#ifndef TILANUX_WAYLAND_SERVER_UTIL_H_
+#define TILANUX_WAYLAND_SERVER_UTIL_H_
 
 #include <wayland-server-core.h>
 
@@ -16,11 +16,11 @@
 
 #include "base/geometry.h"
 
-namespace titanium::compositor {
+namespace tilanux::compositor {
 class Surface;
 }
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 
 // Registered when the wl_surface is created and cleared when the resource dies.
 compositor::Surface* surfaceFromResource(wl_resource* resource);
@@ -80,6 +80,6 @@ base::Point clientToLogical(const base::Point& point, double scale);
 // Logical surface coordinates in a scaled client's units.
 base::PointF logicalToClient(const base::PointF& point, double scale);
 
-} // namespace titanium::wayland
+} // namespace tilanux::wayland
 
-#endif // TITANIUM_WAYLAND_SERVER_UTIL_H_
+#endif // TILANUX_WAYLAND_SERVER_UTIL_H_

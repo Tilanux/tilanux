@@ -11,7 +11,7 @@
 #include "ui/layout.h"
 #include "ui/cell_layout.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Animation;
 class Icon;
 class Label;
@@ -36,7 +36,7 @@ public:
 // its visible sibling rows; a separator runs between rows. Content goes into
 // the row after the label, a leading view before it, and details unfold
 // below the row while it is expanded.
-class ListRow : public titanium::ui::View
+class ListRow : public tilanux::ui::View
 {
 public:
     explicit ListRow(std::string text = {});
@@ -50,7 +50,7 @@ public:
     {
         return m_row->addChild<T>(std::forward<Args>(args)...);
     }
-    titanium::ui::RowLayout* contentRow() const { return m_row; }
+    tilanux::ui::RowLayout* contentRow() const { return m_row; }
     void setContentSpacing(double spacing);
 
     // Goes before the label: an icon, a colour swatch.
@@ -62,10 +62,10 @@ public:
         setLeadingView(std::move(view));
         return leading;
     }
-    void setLeadingView(std::unique_ptr<titanium::ui::View> view);
+    void setLeadingView(std::unique_ptr<tilanux::ui::View> view);
 
     // A panel that unfolds below the row while the row is expanded.
-    titanium::ui::ColumnLayout* details();
+    tilanux::ui::ColumnLayout* details();
     void setExpanded(bool expanded);
     bool isExpanded() const { return m_expanded; }
 
@@ -86,13 +86,13 @@ public:
     // For a row a ListView made: the view reuses rows, so they are not
     // siblings in row order, and the row's neighbours come from the view.
     // Call from bindItem with the row's index; a null view drops it.
-    void setViewIndex(titanium::ui::ListView* view, int index);
+    void setViewIndex(tilanux::ui::ListView* view, int index);
 
     bool isHighlighted() const;
     // The row itself, without its details.
     double rowHeight() const;
 
-    titanium::ui::SizeF sizeHint() const override;
+    tilanux::ui::SizeF sizeHint() const override;
     double heightForWidth(double width) const override;
     bool acceptsPointer() const override { return m_interactive; }
     bool acceptsFocus() const override { return m_interactive; }
@@ -104,14 +104,14 @@ public:
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
     void enabledChanged() override;
     void hoverChanged() override;
-    void pointerPress(const titanium::ui::PointerEvent& event) override;
-    void pointerRelease(const titanium::ui::PointerEvent& event) override;
-    bool keyPress(const titanium::ui::KeyEvent& event) override;
+    void pointerPress(const tilanux::ui::PointerEvent& event) override;
+    void pointerRelease(const tilanux::ui::PointerEvent& event) override;
+    bool keyPress(const tilanux::ui::KeyEvent& event) override;
 
-    titanium::ui::Label* label() const { return m_label; }
+    tilanux::ui::Label* label() const { return m_label; }
 
 private:
     // The visible list rows among the parent's children, around this one.
@@ -130,14 +130,14 @@ private:
     void updateLabelHints();
 
     std::string m_text;
-    titanium::ui::RowLayout* m_row;
+    tilanux::ui::RowLayout* m_row;
     // QML's Row of leading items, shown while it holds one.
-    titanium::ui::Row* m_leadingBox;
-    titanium::ui::View* m_leading = nullptr;
-    titanium::ui::Label* m_label;
-    titanium::ui::View* m_detailsClip = nullptr;
-    titanium::ui::ColumnLayout* m_details = nullptr;
-    std::unique_ptr<titanium::ui::Animation> m_detailsAnimation;
+    tilanux::ui::Row* m_leadingBox;
+    tilanux::ui::View* m_leading = nullptr;
+    tilanux::ui::Label* m_label;
+    tilanux::ui::View* m_detailsClip = nullptr;
+    tilanux::ui::ColumnLayout* m_details = nullptr;
+    std::unique_ptr<tilanux::ui::Animation> m_detailsAnimation;
     // 0 folded, 1 unfolded; animated between.
     double m_unfolded = 0;
     double m_unfoldedFrom = 0;
@@ -149,13 +149,13 @@ private:
     bool m_pressed = false;
     double m_minimumRowHeight;
     double m_labelBottomMargin = 0;
-    titanium::ui::ListView* m_view = nullptr;
+    tilanux::ui::ListView* m_view = nullptr;
     int m_viewIndex = -1;
 };
 
 // FishUI's switch with `rightPadding: 0` at the end of a row: its 8 px left
 // padding, then the indicator flush with the content edge.
-void setTrailingSwitchPadding(titanium::ui::Switch* toggle);
+void setTrailingSwitchPadding(tilanux::ui::Switch* toggle);
 
 // A row holding only a switch at its end, flush with the content edge; the
 // row itself does not react to clicks.
@@ -164,7 +164,7 @@ class SwitchRow : public ListRow
 public:
     explicit SwitchRow(std::string text = {});
 
-    titanium::ui::Switch* control() const { return m_switch; }
+    tilanux::ui::Switch* control() const { return m_switch; }
     void setChecked(bool checked);
     bool isChecked() const;
 
@@ -172,7 +172,7 @@ public:
     std::function<void(bool checked)> onToggled;
 
 private:
-    titanium::ui::Switch* m_switch;
+    tilanux::ui::Switch* m_switch;
 };
 
 // A row whose value is typed into it: the label, then a text field of the
@@ -183,17 +183,17 @@ class TextFieldRow : public ListRow
 public:
     TextFieldRow(std::string text, double fieldWidth);
 
-    titanium::ui::TextField* field() const { return m_field; }
+    tilanux::ui::TextField* field() const { return m_field; }
     void setFieldWidth(double width);
 
     bool acceptsPointer() const override { return true; }
 
 protected:
-    void pointerPress(const titanium::ui::PointerEvent& event) override;
-    void pointerRelease(const titanium::ui::PointerEvent& event) override;
+    void pointerPress(const tilanux::ui::PointerEvent& event) override;
+    void pointerRelease(const tilanux::ui::PointerEvent& event) override;
 
 private:
-    titanium::ui::TextField* m_field;
+    tilanux::ui::TextField* m_field;
 };
 
 // A read-only row: the label, then its value in secondary text. Hidden while
@@ -209,25 +209,25 @@ protected:
     void layout() override;
 
 private:
-    titanium::ui::Label* m_value;
+    tilanux::ui::Label* m_value;
 };
 
 // One of FishUI's glyphs at the end of a row.
-class TrailingIcon : public titanium::ui::View, public TrailingOverhang
+class TrailingIcon : public tilanux::ui::View, public TrailingOverhang
 {
 public:
     explicit TrailingIcon(std::string name, double size = 16);
 
-    titanium::ui::Icon* icon() const { return m_icon; }
+    tilanux::ui::Icon* icon() const { return m_icon; }
 
-    titanium::ui::SizeF sizeHint() const override { return {m_size, m_size}; }
+    tilanux::ui::SizeF sizeHint() const override { return {m_size, m_size}; }
     double trailingOverhang() const override { return m_overhang; }
 
 protected:
     void layout() override;
 
 private:
-    titanium::ui::Icon* m_icon;
+    tilanux::ui::Icon* m_icon;
     double m_size;
     double m_overhang;
 };
@@ -245,7 +245,7 @@ protected:
     void layout() override;
 
 private:
-    titanium::ui::Label* m_value;
+    tilanux::ui::Label* m_value;
 };
 
 } // namespace settings

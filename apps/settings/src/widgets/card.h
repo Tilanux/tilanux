@@ -12,7 +12,7 @@ namespace settings {
 // RoundedItem's ColumnLayout, its rows its children. A list card holds
 // ListRows edge to edge, without padding, so a row's press background
 // reaches the card's edge and its corners follow the card's.
-class Card : public titanium::ui::ColumnLayout
+class Card : public tilanux::ui::ColumnLayout
 {
 public:
     enum class Style {
@@ -23,15 +23,15 @@ public:
     explicit Card(Style style = Style::Padded);
 
 protected:
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
 };
 
 
 // Kept for pages written before the toolkit had it; new code calls
-// titanium::ui::themeCorners().
-inline titanium::ui::Corners panelCorners()
+// tilanux::ui::themeCorners().
+inline tilanux::ui::Corners panelCorners()
 {
-    return titanium::ui::themeCorners();
+    return tilanux::ui::themeCorners();
 }
 
 } // namespace settings

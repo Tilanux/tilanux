@@ -11,7 +11,7 @@
 #include <memory>
 #include <string>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class HeaderBackdrop;
 class ScrollView;
 }
@@ -43,7 +43,7 @@ public:
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
 
 private:
     int64_t nowMs() const;
@@ -53,14 +53,14 @@ private:
 
     PageContext& m_context;
     ClockStore& m_store;
-    titanium::ui::ScrollView* m_scroll;
+    tilanux::ui::ScrollView* m_scroll;
     AlarmList* m_list;
-    titanium::ui::HeaderBackdrop* m_backdrop;
+    tilanux::ui::HeaderBackdrop* m_backdrop;
     AlarmsEmptyState* m_empty;
     std::unique_ptr<Spring> m_emptyFade;
     std::unique_ptr<AlarmEditor> m_editor;
-    titanium::base::Subscription m_changed;
-    titanium::base::Subscription m_tick;
+    tilanux::base::Subscription m_changed;
+    tilanux::base::Subscription m_tick;
 };
 
 } // namespace clockapp

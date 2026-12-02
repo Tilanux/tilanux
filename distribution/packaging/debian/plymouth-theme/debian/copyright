@@ -1,8 +1,8 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: titanium-plymouth-theme
+Upstream-Name: tilanux-plymouth-theme
 Source: https://github.com/Tilanux/tilanux (assets/plymouth)
-Files: titanium-logo/* titanium-text/*
-Copyright: 2026 The Titanium Project and its contributors
+Files: tilanux-logo/* tilanux-text/*
+Copyright: 2026 The Tilanux Project and its contributors
            2016 Uri Herrera <uri_herrera@nitrux.in>
            2013 Frederic Gaudet <fred.linuxmint@gmail.com>
            2026 Asaad Khan <developer.asaad@gmail.com>

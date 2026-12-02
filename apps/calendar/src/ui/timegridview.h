@@ -12,7 +12,7 @@
 #include <string>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Label;
 class ScrollView;
 }
@@ -23,7 +23,7 @@ class EventLine;
 
 // Days side by side over the hours, the week view with seven and the day
 // view with one: all-day events in a strip on top, timed ones as blocks.
-class TimeGridView : public titanium::ui::View
+class TimeGridView : public tilanux::ui::View
 {
 public:
     static constexpr double Gutter = 56;
@@ -57,7 +57,7 @@ public:
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
 
 private:
     class Canvas;
@@ -75,12 +75,12 @@ private:
     DayLayout m_layout;
 
     std::vector<Header*> m_headers;
-    titanium::ui::Label* m_allDayLabel;
+    tilanux::ui::Label* m_allDayLabel;
     Strip* m_strip;
-    titanium::ui::ScrollView* m_scroll;
+    tilanux::ui::ScrollView* m_scroll;
     Canvas* m_canvas;
     std::vector<EventLine*> m_bars;
-    std::vector<titanium::ui::Label*> m_more;
+    std::vector<tilanux::ui::Label*> m_more;
     std::vector<EventBlock*> m_blocks;
 
     std::string m_dragKey;
@@ -90,6 +90,6 @@ private:
     int m_resizeMinutes = 0;
     std::optional<double> m_pendingScroll;
 
-    titanium::base::Timer m_nowTimer;
-    std::vector<titanium::base::Subscription> m_subscriptions;
+    tilanux::base::Timer m_nowTimer;
+    std::vector<tilanux::base::Subscription> m_subscriptions;
 };

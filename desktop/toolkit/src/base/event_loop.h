@@ -11,7 +11,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace titanium::base {
+namespace tilanux::base {
 
 class EventLoop;
 
@@ -146,4 +146,4 @@ private:
     std::vector<Task> m_posted;
 };
 
-} // namespace titanium::base
+} // namespace tilanux::base

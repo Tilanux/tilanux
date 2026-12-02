@@ -6,8 +6,8 @@
 // Upstream: chromium/src/ui/wm/core/shadow_controller.{h,cc}
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_WM_SHADOW_CONTROLLER_H_
-#define TITANIUM_WM_SHADOW_CONTROLLER_H_
+#ifndef TILANUX_WM_SHADOW_CONTROLLER_H_
+#define TILANUX_WM_SHADOW_CONTROLLER_H_
 
 #include <map>
 #include <memory>
@@ -19,7 +19,7 @@
 #include "wm/window_observer.h"
 #include "wm/window_shadow.h"
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 class ShadowControllerDelegate;
 class Window;
@@ -51,8 +51,8 @@ public:
     void onWindowFrameChanged(Window* window) override;
 
 private:
-    void onWindowAdded(titanium::wm::Window* window);
-    void onWindowRemoved(titanium::wm::Window* window);
+    void onWindowAdded(tilanux::wm::Window* window);
+    void onWindowRemoved(tilanux::wm::Window* window);
 
 private:
     WindowShadow* createShadowForWindow(Window* window);
@@ -65,6 +65,6 @@ private:
     base::Subscription m_windowRemoved;
 };
 
-} // namespace titanium::wm
+} // namespace tilanux::wm
 
-#endif // TITANIUM_WM_SHADOW_CONTROLLER_H_
+#endif // TILANUX_WM_SHADOW_CONTROLLER_H_

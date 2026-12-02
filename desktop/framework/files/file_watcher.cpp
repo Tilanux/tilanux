@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "titanium/files/file_watcher.h"
+#include "tilanux/files/file_watcher.h"
 
 #include <algorithm>
 #include <fcntl.h>
@@ -13,11 +13,11 @@
 #include "framework_i18n.h"
 #include "path_utils_p.h"
 
-namespace titanium::files {
+namespace tilanux::files {
 
-using namespace titanium::base;
-using titanium::framework::tr;
-using titanium::i18n::format;
+using namespace tilanux::base;
+using tilanux::framework::tr;
+using tilanux::i18n::format;
 
 FileWatcher::FileWatcher(EventLoop* loop)
     : m_loop(loop ? loop : EventLoop::current())
@@ -126,4 +126,4 @@ bool FileWatcher::watch(const std::vector<std::string>& paths, const Entries& en
     return m_valid;
 }
 
-} // namespace titanium::files
+} // namespace tilanux::files

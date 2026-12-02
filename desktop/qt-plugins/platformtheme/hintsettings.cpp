@@ -18,11 +18,11 @@ static const QByteArray s_systemFixedFontName = QByteArrayLiteral("FixedFont");
 static const QByteArray s_systemPointFontSize = QByteArrayLiteral("FontSize");
 static const QByteArray s_darkModeName = QByteArrayLiteral("DarkMode");
 static const QByteArray s_accentColorName = QByteArrayLiteral("AccentColor");
-static const QString s_defaultIconName = QStringLiteral("Titanium");
+static const QString s_defaultIconName = QStringLiteral("Tilanux");
 
 // The accents, in the Appearance setting's index order, mirroring the
 // toolkit's ui::accent::entries: the colour in the light and dark
-// appearances and the ink that reads on each. Index 7, Titanium Silver, is
+// appearances and the ink that reads on each. Index 7, Tilanux Silver, is
 // the default; Silver lightens in the dark appearance and takes dark ink.
 struct QtAccent
 {
@@ -74,7 +74,7 @@ static QVariantMap settingsValues(QSettings *settings)
 HintsSettings::HintsSettings(QObject *parent)
     : QObject(parent)
     , m_settings(new QSettings(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
-                                       + "/titanium/services.conf",
+                                       + "/tilanux/services.conf",
                                QSettings::IniFormat, this))
 {
     m_settings->beginGroup("Appearance");
@@ -92,14 +92,14 @@ HintsSettings::HintsSettings(QObject *parent)
     updateCursorHints();
     for (const auto *signal : {"cursorThemeChanged", "cursorSizeChanged"})
         QDBusConnection::sessionBus().connect(
-                "org.titanium.Services", "/org/titanium/Services/Appearance",
-                "org.titanium.Services.Appearance", QLatin1String(signal), this,
+                "org.tilanux.Services", "/org/tilanux/Services/Appearance",
+                "org.tilanux.Services.Appearance", QLatin1String(signal), this,
                 SLOT(updateCursorHints()));
     // Delivered in order before any application-side icon reload that listens to the same
     // signal, so QIconLoader is on the new theme first whatever the file watcher does.
-    QDBusConnection::sessionBus().connect("org.titanium.Services",
-                                          "/org/titanium/Services/Appearance",
-                                          "org.titanium.Services.Appearance", "iconThemeChanged",
+    QDBusConnection::sessionBus().connect("org.tilanux.Services",
+                                          "/org/tilanux/Services/Appearance",
+                                          "org.tilanux.Services.Appearance", "iconThemeChanged",
                                           this, SLOT(updateIconTheme()));
 
     QMetaObject::invokeMethod(this, "lazyInit", Qt::QueuedConnection);

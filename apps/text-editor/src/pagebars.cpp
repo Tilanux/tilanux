@@ -23,13 +23,13 @@
 
 #include <cmath>
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 using namespace std::chrono_literals;
-using titanium::i18n::format;
-using titanium::i18n::tr;
-using titanium::i18n::trn;
-using titanium::i18n::trNoop;
-namespace strings = titanium::base::strings;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
+using tilanux::i18n::trn;
+using tilanux::i18n::trNoop;
+namespace strings = tilanux::base::strings;
 
 static const char *const lineEndingShortNames[] = {"LF", "CRLF", "CR"};
 

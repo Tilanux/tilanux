@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_SECRETS_SECRET_STORE_H_
-#define TITANIUM_SHELL_SECRETS_SECRET_STORE_H_
+#ifndef TILANUX_SHELL_SECRETS_SECRET_STORE_H_
+#define TILANUX_SHELL_SECRETS_SECRET_STORE_H_
 
 #include <cstdint>
 #include <functional>
@@ -14,7 +14,7 @@
 
 #include "base/dbus.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 // Items carry connection-uuid, setting-name and setting-key, the attributes other
 // NetworkManager agents use. Callbacks never run once the store is gone.
@@ -64,6 +64,6 @@ private:
     uint64_t m_nextId = 0;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_SECRETS_SECRET_STORE_H_
+#endif // TILANUX_SHELL_SECRETS_SECRET_STORE_H_

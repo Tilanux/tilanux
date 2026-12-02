@@ -10,7 +10,7 @@
 #include "base/file.h"
 #include "base/strings.h"
 
-namespace titanium::base {
+namespace tilanux::base {
 
 static bool startsWith(std::string_view text, std::string_view prefix)
 {
@@ -789,4 +789,4 @@ std::string Settings::formatDouble(double value)
     return std::string(buffer, end);
 }
 
-} // namespace titanium::base
+} // namespace tilanux::base

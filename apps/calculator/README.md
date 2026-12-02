@@ -1,6 +1,6 @@
 # Calculator
 
-A simple calculator for Titanium Desktop, and nothing more: + − × ÷ and
+A simple calculator for Tilanux Desktop, and nothing more: + − × ÷ and
 percentages on a keypad you can also drive from the keyboard, with the last
 calculations above the one you are typing.
 
@@ -8,7 +8,7 @@ calculations above the one you are typing.
 
 ## Dependencies
 
-Calculator uses titanium-toolkit; GoogleTest for the tests.
+Calculator uses tilanux-toolkit; GoogleTest for the tests.
 
 ```sh
 sudo apt install cmake libgtest-dev

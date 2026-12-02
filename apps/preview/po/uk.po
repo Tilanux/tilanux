@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: titanium-preview\n"
-"Report-Msgid-Bugs-To: https://github.com/titaniumos\n"
+"Project-Id-Version: tilanux-preview\n"
+"Report-Msgid-Bugs-To: https://github.com/tilanux\n"
 "POT-Creation-Date: 2026-11-13 18:50+0800\n"
 "PO-Revision-Date: 2026-11-29 12:00+0800\n"
 "Last-Translator: \n"
@@ -75,7 +75,7 @@ msgstr "Немає збігів"
 msgid "{index} of {count}"
 msgstr "{index} з {count}"
 
-#: src/views/previewwindow.cpp titanium-preview.desktop
+#: src/views/previewwindow.cpp tilanux-preview.desktop
 msgid "Preview"
 msgstr "Перегляд"
 
@@ -128,7 +128,7 @@ msgstr "Копіювати посилання"
 msgid "Select All"
 msgstr "Вибрати все"
 
-#: src/views/previewwindow.cpp titanium-preview.desktop
+#: src/views/previewwindow.cpp tilanux-preview.desktop
 msgid "View images and PDF documents"
 msgstr "Перегляд зображень і документів PDF"
 
@@ -373,6 +373,6 @@ msgstr "Недавні"
 msgid "Clear"
 msgstr "Очистити"
 
-#: titanium-preview.desktop
+#: tilanux-preview.desktop
 msgid "Image;Picture;Photo;Viewer;PDF;Document;"
 msgstr "Зображення;Картинка;Фото;Переглядач;PDF;Документ;Image;Photo;"

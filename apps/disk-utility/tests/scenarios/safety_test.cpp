@@ -12,9 +12,9 @@
 
 #include <sys/sysmacros.h>
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 using namespace udisks::fake;
-using titanium::base::dbus::Variant;
+using tilanux::base::dbus::Variant;
 
 static constexpr uint64_t kMiB = 1024 * 1024;
 

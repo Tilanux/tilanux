@@ -15,10 +15,10 @@
 #include "window/page.h"
 #include "window/pagelist.h"
 
-using namespace titanium::ui;
-using titanium::i18n::format;
-using titanium::i18n::tr;
-using titanium::i18n::trNoop;
+using namespace tilanux::ui;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
+using tilanux::i18n::trNoop;
 
 namespace settings {
 
@@ -39,7 +39,7 @@ public:
         m_unavailable = content()->addChild<Card>();
         m_unavailable->setName("hotcorners:unavailable");
         m_unavailableLabel = m_unavailable->addChild<Label>(
-                tr("Hot corners are managed by the Titanium compositor, which is not running."));
+                tr("Hot corners are managed by the Tilanux compositor, which is not running."));
         m_unavailableLabel->setWrap(true);
         m_unavailableLabel->setLayoutHints({.fillWidth = true});
 
@@ -100,7 +100,7 @@ private:
     }
 
     HotCorners m_corners;
-    titanium::base::Subscription m_subscription;
+    tilanux::base::Subscription m_subscription;
     Card* m_unavailable;
     Label* m_unavailableLabel;
     Card* m_list;

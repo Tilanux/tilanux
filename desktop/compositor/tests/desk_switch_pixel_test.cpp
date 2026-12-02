@@ -11,8 +11,8 @@
 #include "scene/scene.h"
 #include "base/geometry.h"
 
-using namespace titanium;
-using namespace titanium::render;
+using namespace tilanux;
+using namespace tilanux::render;
 
 namespace {
 

@@ -11,9 +11,9 @@
 #include "base/settings.h"
 #include "input_test_util.h"
 
-using titanium::base::EventLoop;
-using titanium::base::Settings;
-using titanium::input::MouseSettings;
+using tilanux::base::EventLoop;
+using tilanux::base::Settings;
+using tilanux::input::MouseSettings;
 using input_test::RemoteObject;
 using input_test::TemporaryDirectory;
 
@@ -136,8 +136,8 @@ TEST(MouseSettings, DBusPropertiesMethodsAndServiceRestart)
     for (int iteration = 0; iteration < 2; ++iteration) {
         MouseSettings settings(file);
         ASSERT_TRUE(settings.registerService());
-        RemoteObject proxy(loop, "org.titanium.Mouse1", "/org/titanium/Mouse1",
-                           "org.titanium.Mouse1");
+        RemoteObject proxy(loop, "org.tilanux.Mouse1", "/org/tilanux/Mouse1",
+                           "org.tilanux.Mouse1");
         ASSERT_TRUE(proxy.isValid());
         EXPECT_EQ(proxy.property<bool>("leftHanded"), iteration != 0);
         const auto invoke = [&proxy](const std::string &method, auto value) {
@@ -164,12 +164,12 @@ TEST(MouseSettings, SendsTheChangeSignalsSettingsListensTo)
     ASSERT_TRUE(directory.isValid());
     MouseSettings settings(directory.filePath("compositor.conf"));
     ASSERT_TRUE(settings.registerService());
-    RemoteObject proxy(loop, "org.titanium.Mouse1", "/org/titanium/Mouse1", "org.titanium.Mouse1");
+    RemoteObject proxy(loop, "org.tilanux.Mouse1", "/org/tilanux/Mouse1", "org.tilanux.Mouse1");
     ASSERT_TRUE(proxy.isValid());
     std::vector<std::string> received;
-    titanium::base::dbus::MatchRule rule;
-    rule.path = "/org/titanium/Mouse1";
-    rule.interface = "org.titanium.Mouse1";
+    tilanux::base::dbus::MatchRule rule;
+    rule.path = "/org/tilanux/Mouse1";
+    rule.interface = "org.tilanux.Mouse1";
     auto match = proxy.connection()->subscribe(rule, [&received](const auto &message) {
         received.push_back(message.member() + "(" + message.signature() + ")");
     });

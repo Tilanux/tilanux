@@ -21,11 +21,11 @@
 #include "widgets/rowcombobox.h"
 #include "widgets/sections.h"
 
-using namespace titanium::ui;
-using titanium::i18n::format;
-using titanium::i18n::tr;
-namespace nm = titanium::networkmanager;
-namespace schema = titanium::networkmanager::vpn::schema;
+using namespace tilanux::ui;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
+namespace nm = tilanux::networkmanager;
+namespace schema = tilanux::networkmanager::vpn::schema;
 
 namespace settings::network {
 
@@ -494,7 +494,7 @@ private:
             // The card holds the button being clicked.
             std::shared_ptr<View> gone = m_peers->takeChild(owner);
             update();
-            titanium::base::EventLoop::current()->post([gone] {});
+            tilanux::base::EventLoop::current()->post([gone] {});
         };
         card.publicKey = addField(card.card, tr("Public key"), tr("Required"),
                                   [this, owner](const std::string& text) { peerOf(owner).publicKey = text; });

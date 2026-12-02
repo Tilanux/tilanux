@@ -15,8 +15,8 @@
 #include "sidebar.h"
 #include "welcomepage.h"
 
-#include "titanium/files/task.h"
-#include "titanium/files/url.h"
+#include "tilanux/files/task.h"
+#include "tilanux/files/url.h"
 
 #include "base/event_loop.h"
 #include "base/file.h"
@@ -44,10 +44,10 @@
 #include <utility>
 
 
-using namespace titanium;
+using namespace tilanux;
 using namespace std::chrono_literals;
-using titanium::i18n::format;
-using titanium::i18n::tr;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
 
 // The terminal's default window shape, at nine tenths of its size.
 static constexpr ui::SizeF kWelcomeSize {684, 405};
@@ -810,7 +810,7 @@ void PreviewWindow::showAbout()
         m_about = std::make_unique<ui::AboutDialog>(m_window.get());
         m_about->setName(tr("Preview"));
         m_about->setDescription(tr("View images and PDF documents"));
-        m_about->setIconSource("titanium-preview");
+        m_about->setIconSource("tilanux-preview");
         m_about->onLinkActivated = [this](const std::string& link) {
             m_application.openUri(link, m_about->window() ? m_about->window() : m_window.get());
         };

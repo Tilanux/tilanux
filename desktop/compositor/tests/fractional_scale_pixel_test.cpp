@@ -13,7 +13,7 @@
 #include "scene/scene.h"
 #include "shm_test_util.h"
 
-using namespace titanium;
+using namespace tilanux;
 
 namespace {
 

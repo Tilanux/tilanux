@@ -13,7 +13,7 @@
 #include "base/transform.h"
 #include "scene/surface_node.h"
 
-namespace titanium::scene {
+namespace tilanux::scene {
 
 namespace {
 
@@ -634,4 +634,4 @@ void WindowAnimation::render(render::Renderer &renderer) const
     }
 }
 
-} // namespace titanium::scene
+} // namespace tilanux::scene

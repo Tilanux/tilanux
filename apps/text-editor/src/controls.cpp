@@ -14,7 +14,7 @@
 
 #include <cmath>
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 RoundButton::RoundButton(double size)
     : m_size(size)

@@ -15,12 +15,12 @@
 #include <map>
 #include <tuple>
 
-namespace dbus = titanium::base::dbus;
-namespace strings = titanium::base::strings;
+namespace dbus = tilanux::base::dbus;
+namespace strings = tilanux::base::strings;
 
-static const titanium::base::LogCategory kLog("titanium.installer");
+static const tilanux::base::LogCategory kLog("tilanux.installer");
 
-static constexpr char kAction[] = "org.titanium.installer.install";
+static constexpr char kAction[] = "org.tilanux.installer.install";
 
 // polkit's Subject: a kind and its details.
 using PolkitSubject = std::tuple<std::string, dbus::VariantMap>;
@@ -28,7 +28,7 @@ using PolkitSubject = std::tuple<std::string, dbus::VariantMap>;
 // A name the live image's system accounts already take.
 static bool isSystemAccount(const std::string& name)
 {
-    const std::optional<std::string> passwd = titanium::base::file::read("/etc/passwd");
+    const std::optional<std::string> passwd = tilanux::base::file::read("/etc/passwd");
     if (!passwd)
         return false;
     for (const std::string& line : strings::split(*passwd, '\n')) {
@@ -108,7 +108,7 @@ std::vector<Disk> InstallerService::disks() const
         disk.model = "Test disk";
         const std::string name = path.substr(path.rfind('/') + 1);
         const std::optional<uint64_t> sectors = strings::toNumber<uint64_t>(
-                titanium::base::file::read("/sys/block/" + name + "/size").value_or(""));
+                tilanux::base::file::read("/sys/block/" + name + "/size").value_or(""));
         disk.size = sectors.value_or(0) * 512;
         disks.push_back(disk);
     }
@@ -142,7 +142,7 @@ void InstallerService::install(dbus::MethodCall& call)
         return;
     }
     if (m_running || m_authorizing) {
-        call.replyError("org.titanium.Installer.Error.Busy", "An installation is running");
+        call.replyError("org.tilanux.Installer.Error.Busy", "An installation is running");
         return;
     }
     if (const std::string problem = checkOptions(*options, nullptr); !problem.empty()) {
@@ -169,7 +169,7 @@ void InstallerService::install(dbus::MethodCall& call)
                 if (reply.read(result))
                     authorized = std::get<0>(result);
                 else
-                    CF_WARNING(kLog) << "titanium-installer: polkit check failed:" << reply.error().message;
+                    CF_WARNING(kLog) << "tilanux-installer: polkit check failed:" << reply.error().message;
 
                 if (!authorized) {
                     request.replyError("org.freedesktop.DBus.Error.AccessDenied", "Not authorized to install");
@@ -235,7 +235,7 @@ void InstallerService::start(const installer::Options& options)
     if (m_thread.joinable())
         m_thread.join();
 
-    const titanium::base::LoopHandle loop = titanium::base::EventLoop::current()->handle();
+    const tilanux::base::LoopHandle loop = tilanux::base::EventLoop::current()->handle();
     m_thread = std::thread([this, loop, paths = m_settings.paths, options, plan = std::move(plan)] {
         InstallJob job(paths, options, plan);
         job.onProgress = [this, loop](const std::string& stage, double fraction) {
@@ -253,7 +253,7 @@ void InstallerService::finished(const std::string& error)
     m_running = false;
     m_keepAwake->release();
     if (!error.empty())
-        CF_WARNING(kLog) << "titanium-installer: installation failed:" << error;
+        CF_WARNING(kLog) << "tilanux-installer: installation failed:" << error;
     m_object->emitPropertiesChanged({"Running"});
     m_object->emitSignal("Finished", error.empty(), error);
     m_idleTimer.start();

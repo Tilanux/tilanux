@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#ifndef TITANIUM_RECORDER_CAPTURE_SESSION_H
-#define TITANIUM_RECORDER_CAPTURE_SESSION_H
+#ifndef TILANUX_RECORDER_CAPTURE_SESSION_H
+#define TILANUX_RECORDER_CAPTURE_SESSION_H
 
 #include "image.h"
 
@@ -61,7 +61,7 @@ public:
     bool usesDmaBuf() const { return m_gbm && m_memory == Memory::DmaBuf; }
     //! The render node the DMA-BUFs belong to.
     const std::string &renderNode() const { return m_renderNode; }
-    titanium::base::Size bufferSize() const { return m_size; }
+    tilanux::base::Size bufferSize() const { return m_size; }
     bool isCapturing() const { return m_frame != nullptr; }
 
     //! Asks for the next frame. False while one is pending, before the
@@ -88,7 +88,7 @@ private:
         size_t length = 0;
         gbm_bo *bo = nullptr;
         DmaBuf dmabuf;
-        titanium::base::Size size;
+        tilanux::base::Size size;
         bool held = false;
         //! From before a size change; freed once nobody uses it.
         bool retired = false;
@@ -112,8 +112,8 @@ private:
     std::map<int, std::unique_ptr<Buffer>> m_buffers;
     int m_nextBuffer = 0;
     int m_frameBuffer = -1;
-    titanium::base::Size m_size;
-    titanium::base::Size m_pendingSize;
+    tilanux::base::Size m_size;
+    tilanux::base::Size m_pendingSize;
     bool m_pendingArgb = false;
     Memory m_memory;
     dev_t m_pendingDevice = 0;
@@ -128,4 +128,4 @@ private:
     int64_t m_framePresentedNs = 0;
 };
 
-#endif // TITANIUM_RECORDER_CAPTURE_SESSION_H
+#endif // TILANUX_RECORDER_CAPTURE_SESSION_H

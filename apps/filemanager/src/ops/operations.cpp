@@ -14,12 +14,12 @@ namespace fm {
 
 using base::dbus::Variant;
 using base::dbus::VariantMap;
-using titanium::i18n::tr;
+using tilanux::i18n::tr;
 
-static constexpr char kService[] = "org.titanium.FileOperations";
-static constexpr char kManagerPath[] = "/org/titanium/FileOperations";
-static constexpr char kManagerInterface[] = "org.titanium.FileOperations.Manager1";
-static constexpr char kTaskInterface[] = "org.titanium.FileOperations.Task1";
+static constexpr char kService[] = "org.tilanux.FileOperations";
+static constexpr char kManagerPath[] = "/org/tilanux/FileOperations";
+static constexpr char kManagerInterface[] = "org.tilanux.FileOperations.Manager1";
+static constexpr char kTaskInterface[] = "org.tilanux.FileOperations.Task1";
 
 template<typename T>
 static T value(const VariantMap& map, const std::string& key, T fallback = T())

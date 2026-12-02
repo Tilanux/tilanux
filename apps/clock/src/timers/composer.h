@@ -12,7 +12,7 @@
 #include <string>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Label;
 class RowComboBox;
 class ScrollView;
@@ -26,10 +26,10 @@ class RoundButton;
 
 // The recent timers in a card of their own at the page's start, each started
 // again by a click.
-class RecentsPanel : public titanium::ui::View
+class RecentsPanel : public tilanux::ui::View
 {
 public:
-    explicit RecentsPanel(titanium::ui::Window* window);
+    explicit RecentsPanel(tilanux::ui::Window* window);
     ~RecentsPanel() override;
 
     void setRecents(const std::vector<timermath::Recent>& recents);
@@ -38,21 +38,21 @@ public:
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
 
 private:
     class RecentList;
 
-    titanium::ui::RectF cardRect() const;
+    tilanux::ui::RectF cardRect() const;
 
-    titanium::ui::Label* m_title = nullptr;
-    titanium::ui::ScrollView* m_view = nullptr;
+    tilanux::ui::Label* m_title = nullptr;
+    tilanux::ui::ScrollView* m_view = nullptr;
     RecentList* m_list = nullptr;
 };
 
 // Where a timer is set: the drums, a card of rows for its label and sound,
 // and Start, centred in the area beside Recent (or the whole page when none).
-class TimerComposer : public titanium::ui::View
+class TimerComposer : public tilanux::ui::View
 {
 public:
     static constexpr double ColumnWidth = 420;
@@ -61,7 +61,7 @@ public:
     static constexpr double RecentRowHeight = 56;
     static constexpr double StartDiameter = 76;
 
-    explicit TimerComposer(titanium::ui::Window* window);
+    explicit TimerComposer(tilanux::ui::Window* window);
     ~TimerComposer() override;
 
     DurationPicker* picker() const { return m_picker; }
@@ -76,7 +76,7 @@ public:
     std::string sound() const;
 
     // The picker, its rows and Start, in the composer's coordinates.
-    titanium::ui::RectF groupRect() const;
+    tilanux::ui::RectF groupRect() const;
 
     std::function<void()> onStart;
     std::function<void()> onCancel;
@@ -92,8 +92,8 @@ private:
     double m_rightMargin = 0;
     DurationPicker* m_picker = nullptr;
     OptionsCard* m_options = nullptr;
-    titanium::ui::TextField* m_label = nullptr;
-    titanium::ui::RowComboBox* m_sound = nullptr;
+    tilanux::ui::TextField* m_label = nullptr;
+    tilanux::ui::RowComboBox* m_sound = nullptr;
     RoundButton* m_cancel = nullptr;
     RoundButton* m_start = nullptr;
 

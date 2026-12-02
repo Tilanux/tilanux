@@ -42,14 +42,14 @@ public:
 
     // A driver of the window open over the settings window, such as a
     // dialog, which has the keyboard focus; null while none is open.
-    std::unique_ptr<titanium::ui::TestDriver> dialog()
+    std::unique_ptr<tilanux::ui::TestDriver> dialog()
     {
-        titanium::ui::Window* window = driver.dialog();
+        tilanux::ui::Window* window = driver.dialog();
         if (!window) {
             ADD_FAILURE() << "no window open over the settings window";
             return nullptr;
         }
-        auto dialog = std::make_unique<titanium::ui::TestDriver>(*window, scenarioFailure);
+        auto dialog = std::make_unique<tilanux::ui::TestDriver>(*window, scenarioFailure);
         dialog->setKeyboardFocus(true);
         return dialog;
     }
@@ -58,34 +58,34 @@ private:
     std::unique_ptr<settings::SettingsWindow> m_window;
 
 public:
-    titanium::ui::TestDriver driver{m_window->window(), scenarioFailure};
+    tilanux::ui::TestDriver driver{m_window->window(), scenarioFailure};
 };
 
 // A click into the field, then its text selected and typed over.
-inline void replaceText(titanium::ui::TestDriver& driver, const std::string& name, const std::string& text)
+inline void replaceText(tilanux::ui::TestDriver& driver, const std::string& name, const std::string& text)
 {
     driver.click(name);
-    driver.typeKey(titanium::ui::key::letter('a'), titanium::ui::ControlModifier);
-    driver.typeKey(titanium::ui::key::BackSpace);
+    driver.typeKey(tilanux::ui::key::letter('a'), tilanux::ui::ControlModifier);
+    driver.typeKey(tilanux::ui::key::BackSpace);
     driver.typeText(text);
 }
 
 // Turns the wheel over the view named `area` until the view named `name`
 // shows whole inside it, as the user scrolls a list or a page to it.
-inline bool scrollTo(titanium::ui::TestDriver& driver, const std::string& area, const std::string& name)
+inline bool scrollTo(tilanux::ui::TestDriver& driver, const std::string& area, const std::string& name)
 {
     const auto inside = [&] {
-        const titanium::ui::RectF frame = driver.frame(area);
-        const titanium::ui::RectF item = driver.frame(name);
+        const tilanux::ui::RectF frame = driver.frame(area);
+        const tilanux::ui::RectF item = driver.frame(name);
         return item.y >= frame.y && item.bottom() <= frame.bottom();
     };
     for (int turn = 0; turn < 40 && !inside(); ++turn) {
         const bool below = driver.frame(name).y > driver.frame(area).y;
-        titanium::ui::ScrollEvent wheel;
+        tilanux::ui::ScrollEvent wheel;
         wheel.deltaY = below ? 120 : -120;
         wheel.value120Y = below ? 120 : -120;
         driver.scroll(area, wheel);
-        titanium::ui::TestDriver::waitFor(inside, std::chrono::milliseconds(100));
+        tilanux::ui::TestDriver::waitFor(inside, std::chrono::milliseconds(100));
     }
     if (!inside())
         ADD_FAILURE() << "\"" << name << "\" does not scroll into \"" << area << "\"";

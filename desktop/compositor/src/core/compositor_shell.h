@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_CORE_COMPOSITOR_SHELL_H_
-#define TITANIUM_CORE_COMPOSITOR_SHELL_H_
+#ifndef TILANUX_CORE_COMPOSITOR_SHELL_H_
+#define TILANUX_CORE_COMPOSITOR_SHELL_H_
 
 #include <memory>
 #include <string>
@@ -47,7 +47,7 @@
 
 struct wl_global;
 
-namespace titanium {
+namespace tilanux {
 
 namespace backend {
 class DrmBackend;
@@ -345,6 +345,6 @@ private:
 };
 
 } // namespace core
-} // namespace titanium
+} // namespace tilanux
 
-#endif // TITANIUM_CORE_COMPOSITOR_SHELL_H_
+#endif // TILANUX_CORE_COMPOSITOR_SHELL_H_

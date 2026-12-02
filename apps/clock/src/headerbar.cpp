@@ -21,7 +21,7 @@
 #include <cmath>
 #include <memory>
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 namespace clockapp {
 

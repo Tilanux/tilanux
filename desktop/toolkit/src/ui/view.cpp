@@ -12,7 +12,7 @@
 #include "ui/painter.h"
 #include "ui/window.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 // Measurement stamps and the epoch come from one counter, so a view's
 // generation changes both when it is stamped and when the epoch moves.
@@ -486,4 +486,4 @@ bool View::contains(const View* view) const
     return false;
 }
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

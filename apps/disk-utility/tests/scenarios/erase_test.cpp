@@ -21,10 +21,10 @@
 
 #include <sys/sysmacros.h>
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 using namespace udisks::fake;
-using titanium::base::dbus::Variant;
-using titanium::base::dbus::VariantMap;
+using tilanux::base::dbus::Variant;
+using tilanux::base::dbus::VariantMap;
 
 // The window over the sample disks, its backend answering every call: the
 // tools for every filesystem but Btrfs and XFS are there, and the calls

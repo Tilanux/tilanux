@@ -1,7 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Calendar Reminders
-Exec=titanium-calendar-reminders
-TryExec=titanium-calendar-reminders
-NoDisplay=true
-OnlyShowIn=Titanium;

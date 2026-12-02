@@ -18,7 +18,7 @@
 #include "base/timer.h"
 #include "core/main_loop.h"
 
-namespace titanium::clipboard {
+namespace tilanux::clipboard {
 
 namespace {
 
@@ -97,4 +97,4 @@ void StoredSource::send(const std::string &mime, int fd)
     new Writer(*core::mainLoop(), fd, it->second);
 }
 
-} // namespace titanium::clipboard
+} // namespace tilanux::clipboard

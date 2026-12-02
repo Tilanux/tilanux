@@ -85,7 +85,7 @@ public:
     // For a video output: the handle its render context is made on, once
     // the player has started (renderWanted then fires). Null before.
     std::shared_ptr<MpvHandle> handle() const;
-    titanium::base::WeakPtr<Player> weakPtr() { return m_weakFactory.getWeakPtr(); }
+    tilanux::base::WeakPtr<Player> weakPtr() { return m_weakFactory.getWeakPtr(); }
     // A video output can draw: files load only after that.
     void setRenderReady();
     // The render context went away; video comes back with the next one.
@@ -153,13 +153,13 @@ public:
     // at a new size every frame, mpv's own afterwards.
     void setResizing(bool resizing);
 
-    titanium::base::Signal<Property> changed;
-    titanium::base::Signal<> fileLoaded;
-    titanium::base::Signal<const std::string&> playbackFailed;
-    titanium::base::Signal<const std::string&, bool> screenshotSaved;
-    titanium::base::Signal<bool> subtitleAdded;
+    tilanux::base::Signal<Property> changed;
+    tilanux::base::Signal<> fileLoaded;
+    tilanux::base::Signal<const std::string&> playbackFailed;
+    tilanux::base::Signal<const std::string&, bool> screenshotSaved;
+    tilanux::base::Signal<bool> subtitleAdded;
     // mpv has started and wants a video output.
-    titanium::base::Signal<> renderWanted;
+    tilanux::base::Signal<> renderWanted;
 
 private:
     // Reply ids: screenshots count up from FirstScreenshot.
@@ -237,5 +237,5 @@ private:
     std::string m_hardwareDecoder;
     bool m_videoActive = false;
 
-    titanium::base::WeakPtrFactory<Player> m_weakFactory{this};
+    tilanux::base::WeakPtrFactory<Player> m_weakFactory{this};
 };

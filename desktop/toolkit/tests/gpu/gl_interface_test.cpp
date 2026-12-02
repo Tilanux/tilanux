@@ -16,7 +16,7 @@
 
 #include "gpu/gl_interface.h"
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 namespace {
 

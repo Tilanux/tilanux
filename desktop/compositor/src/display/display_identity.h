@@ -8,7 +8,7 @@
 #include <set>
 #include <vector>
 
-namespace titanium::display {
+namespace tilanux::display {
 
 class DisplayIdentity
 {
@@ -23,4 +23,4 @@ private:
     std::set<std::string> m_ambiguous;
 };
 
-} // namespace titanium::display
+} // namespace tilanux::display

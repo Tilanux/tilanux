@@ -230,32 +230,32 @@ public:
 
     static void setRecentFilesHook(std::function<void(const std::string &)> hook);
 
-    titanium::base::Signal<> titleChanged;
-    titanium::base::Signal<> filePathChanged;
-    titanium::base::Signal<> modifiedChanged;
-    titanium::base::Signal<> loadingChanged;
-    titanium::base::Signal<> loadProgressChanged;
-    titanium::base::Signal<> lockedChanged;
-    titanium::base::Signal<> writableChanged;
-    titanium::base::Signal<> encodingChanged;
-    titanium::base::Signal<> lineEndingChanged;
-    titanium::base::Signal<> languageChanged;
-    titanium::base::Signal<> largeChanged;
-    titanium::base::Signal<> indentationChanged;
-    titanium::base::Signal<> undoChanged;
-    titanium::base::Signal<> cursorChanged;
-    titanium::base::Signal<> noticeChanged;
-    titanium::base::Signal<> searchChanged;
-    titanium::base::Signal<> matchesChanged;
+    tilanux::base::Signal<> titleChanged;
+    tilanux::base::Signal<> filePathChanged;
+    tilanux::base::Signal<> modifiedChanged;
+    tilanux::base::Signal<> loadingChanged;
+    tilanux::base::Signal<> loadProgressChanged;
+    tilanux::base::Signal<> lockedChanged;
+    tilanux::base::Signal<> writableChanged;
+    tilanux::base::Signal<> encodingChanged;
+    tilanux::base::Signal<> lineEndingChanged;
+    tilanux::base::Signal<> languageChanged;
+    tilanux::base::Signal<> largeChanged;
+    tilanux::base::Signal<> indentationChanged;
+    tilanux::base::Signal<> undoChanged;
+    tilanux::base::Signal<> cursorChanged;
+    tilanux::base::Signal<> noticeChanged;
+    tilanux::base::Signal<> searchChanged;
+    tilanux::base::Signal<> matchesChanged;
     // Lines [line, line + removed) became [line, line + added).
-    titanium::base::Signal<int, int, int> linesChanged;
-    titanium::base::Signal<> contentsChanged;
+    tilanux::base::Signal<int, int, int> linesChanged;
+    tilanux::base::Signal<> contentsChanged;
     // The entering highlight state of lines [first, last] changed.
-    titanium::base::Signal<int, int> syntaxChanged;
+    tilanux::base::Signal<int, int> syntaxChanged;
     // A view should scroll the cursor into view.
-    titanium::base::Signal<> revealCursor;
-    titanium::base::Signal<> loaded;
-    titanium::base::Signal<> saved;
+    tilanux::base::Signal<> revealCursor;
+    tilanux::base::Signal<> loaded;
+    tilanux::base::Signal<> saved;
 
 private:
     void applyStep(const EditStep &step, bool reverse);
@@ -312,24 +312,24 @@ private:
     int m_matchCount = 0;
     int m_matchIndex = 0;
     bool m_wrapped = false;
-    titanium::base::Timer m_matchTimer;
+    tilanux::base::Timer m_matchTimer;
 
     SyntaxStates m_states;
     int m_highlightTarget = 0;
-    titanium::base::Timer m_highlightTimer;
+    tilanux::base::Timer m_highlightTimer;
 
-    titanium::base::FileWatch m_watch;
+    tilanux::base::FileWatch m_watch;
     std::string m_watchedFile;
     // What the buffer started from: the file as loaded, saved or kept over.
     DiskStamp m_diskStamp;
     // A newer file the ChangedOnDisk notice was raised for.
     DiskStamp m_changedStamp;
-    titanium::base::Timer m_diskCheckTimer;
+    tilanux::base::Timer m_diskCheckTimer;
 
-    titanium::base::Job m_loadJob;
+    tilanux::base::Job m_loadJob;
     std::shared_ptr<std::atomic<int>> m_loadProgressShared;
     std::shared_ptr<std::atomic<bool>> m_loadCancel;
-    titanium::base::Timer m_progressTimer;
+    tilanux::base::Timer m_progressTimer;
     // A reload keeps the cursor and scroll position.
     bool m_reloading = false;
     TextPosition m_reloadCursor;

@@ -5,8 +5,8 @@
 // Upstream: chromium/src/components/exo/keyboard_delegate.h
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_INPUT_KEYBOARD_DELEGATE_H_
-#define TITANIUM_INPUT_KEYBOARD_DELEGATE_H_
+#ifndef TILANUX_INPUT_KEYBOARD_DELEGATE_H_
+#define TILANUX_INPUT_KEYBOARD_DELEGATE_H_
 
 #include <chrono>
 #include <map>
@@ -14,11 +14,11 @@
 
 #include "input/types.h"
 
-namespace titanium::compositor {
+namespace tilanux::compositor {
 class Surface;
 }
 
-namespace titanium::input {
+namespace tilanux::input {
 
 class KeyboardDelegate
 {
@@ -45,6 +45,6 @@ public:
     virtual void onKeyboardLayoutUpdated(const std::string& keymap) = 0;
 };
 
-} // namespace titanium::input
+} // namespace tilanux::input
 
-#endif // TITANIUM_INPUT_KEYBOARD_DELEGATE_H_
+#endif // TILANUX_INPUT_KEYBOARD_DELEGATE_H_

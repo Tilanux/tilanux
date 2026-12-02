@@ -1,0 +1,17 @@
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+find_dependency(TilanuxToolkit)
+
+foreach(_component IN LISTS TilanuxClients_FIND_COMPONENTS)
+    set(_targets "${CMAKE_CURRENT_LIST_DIR}/TilanuxClient${_component}Targets.cmake")
+    if(EXISTS "${_targets}")
+        include("${_targets}")
+        set(TilanuxClients_${_component}_FOUND TRUE)
+    else()
+        set(TilanuxClients_${_component}_FOUND FALSE)
+    endif()
+    unset(_targets)
+endforeach()
+
+check_required_components(TilanuxClients)

@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_COMMON_RUNNING_APPLICATIONS_H_
-#define TITANIUM_SHELL_COMMON_RUNNING_APPLICATIONS_H_
+#ifndef TILANUX_SHELL_COMMON_RUNNING_APPLICATIONS_H_
+#define TILANUX_SHELL_COMMON_RUNNING_APPLICATIONS_H_
 
 #include <cstdint>
 #include <map>
@@ -14,18 +14,18 @@
 #include "base/signal.h"
 #include "shell/common/applications.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class TaskManager;
 
-// Each owns org.titanium.Application.<id> on the session bus while it runs;
-// /org/titanium/Application holds its AppId and ShowsInDock.
+// Each owns org.tilanux.Application.<id> on the session bus while it runs;
+// /org/tilanux/Application holds its AppId and ShowsInDock.
 class RunningApplications
 {
 public:
-    static constexpr const char *kNamePrefix = "org.titanium.Application.";
-    static constexpr const char *kPath = "/org/titanium/Application";
-    static constexpr const char *kInterface = "org.titanium.Application";
+    static constexpr const char *kNamePrefix = "org.tilanux.Application.";
+    static constexpr const char *kPath = "/org/tilanux/Application";
+    static constexpr const char *kInterface = "org.tilanux.Application";
 
     // `bus` may be null; `tasks` must outlive this.
     RunningApplications(base::dbus::Connection *bus, TaskManager &tasks);
@@ -71,6 +71,6 @@ private:
     std::vector<base::Subscription> m_subscriptions;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_COMMON_RUNNING_APPLICATIONS_H_
+#endif // TILANUX_SHELL_COMMON_RUNNING_APPLICATIONS_H_

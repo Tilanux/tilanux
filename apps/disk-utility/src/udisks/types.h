@@ -15,8 +15,8 @@
 // paths are strings, empty where UDisks2 says "/" (none).
 namespace udisks {
 
-using titanium::base::dbus::Variant;
-using titanium::base::dbus::VariantMap;
+using tilanux::base::dbus::Variant;
+using tilanux::base::dbus::VariantMap;
 
 inline constexpr const char* kService = "org.freedesktop.UDisks2";
 inline constexpr const char* kRoot = "/org/freedesktop/UDisks2";

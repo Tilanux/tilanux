@@ -11,11 +11,11 @@
 #include "accelerators/hot_corner_settings.h"
 #include "base/geometry.h"
 
-namespace titanium::input {
+namespace tilanux::input {
 class Seat;
-} // namespace titanium::input
+} // namespace tilanux::input
 
-namespace titanium::accelerators {
+namespace tilanux::accelerators {
 
 // Only the outer corners of the whole layout count. A corner fires once per visit.
 class HotCornerController
@@ -53,4 +53,4 @@ private:
     base::PointF m_lastPosition {-1e9, -1e9};
 };
 
-} // namespace titanium::accelerators
+} // namespace tilanux::accelerators

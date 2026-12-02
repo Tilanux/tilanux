@@ -9,11 +9,11 @@
 #include <thread>
 
 #include "base/event_loop.h"
-#include "titanium/timedate/time_date.h"
+#include "tilanux/timedate/time_date.h"
 
-using namespace titanium;
-using namespace titanium::base;
-using namespace titanium::base::dbus;
+using namespace tilanux;
+using namespace tilanux::base;
+using namespace tilanux::base::dbus;
 using namespace std::chrono_literals;
 
 namespace {

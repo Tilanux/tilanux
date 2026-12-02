@@ -1,5 +1,5 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: titanium-filemanager
+Upstream-Name: tilanux-filemanager
 Source: https://github.com/Tilanux/tilanux (apps/filemanager)
 Files: *
 Copyright: 2026 Reion Wong <reionwong@gmail.com> and Cutefish contributors
@@ -29,7 +29,7 @@ License: BSD-3-Clause
  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-Files: daemon/org.titanium.FileOperations.service.in data/org.titanium.FileManager1.service.in data/org.titanium.FilePreview.service.in mountd/org.titanium.Mounts1.service.in
+Files: daemon/org.tilanux.FileOperations.service.in data/org.tilanux.FileManager1.service.in data/org.tilanux.FilePreview.service.in mountd/org.tilanux.Mounts1.service.in
 Copyright: 2026 Asaad Khan <developer.asaad@gmail.com>
 License: LicenseRef-Tilanux-Proprietary
  The independently authored original work of the Tilanux distribution,
@@ -40,7 +40,7 @@ License: LicenseRef-Tilanux-Proprietary
  of another distribution requires the copyright holder's written
  permission. The complete text is LICENSES/LicenseRef-Tilanux-Proprietary.txt
  in the Tilanux source repository.
-Files: org.titanium.files.metainfo.xml
+Files: org.tilanux.files.metainfo.xml
 Copyright: 2026 Asaad Khan <developer.asaad@gmail.com>
 License: CC0-1.0
  To the extent possible under law, the author(s) have dedicated all

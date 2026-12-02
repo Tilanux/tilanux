@@ -7,10 +7,10 @@
 #include <string>
 
 #include "base/signal.h"
-#include "titanium/fprint/fingerprint_reader.h"
+#include "tilanux/fprint/fingerprint_reader.h"
 #include "widgets/formdialog.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Animation;
 class DialogButton;
 class Label;
@@ -28,8 +28,8 @@ class FingerprintView;
 class EnrollDialog : public FormDialog
 {
 public:
-    EnrollDialog(SettingsWindow& parent, titanium::fprint::Reader& reader,
-                 std::unique_ptr<titanium::fprint::Enrollment> enrollment);
+    EnrollDialog(SettingsWindow& parent, tilanux::fprint::Reader& reader,
+                 std::unique_ptr<tilanux::fprint::Enrollment> enrollment);
     ~EnrollDialog() override;
 
 private:
@@ -38,16 +38,16 @@ private:
     void tryAgain();
     void showAction(bool show);
 
-    titanium::fprint::Reader& m_reader;
-    std::unique_ptr<titanium::fprint::Enrollment> m_enrollment;
-    titanium::base::Subscription m_changed;
+    tilanux::fprint::Reader& m_reader;
+    std::unique_ptr<tilanux::fprint::Enrollment> m_enrollment;
+    tilanux::base::Subscription m_changed;
     FingerprintView* m_print;
-    titanium::ui::Label* m_title;
-    titanium::ui::Label* m_detail;
-    titanium::ui::RowLayout* m_buttons;
-    std::unique_ptr<titanium::ui::Animation> m_fade;
-    titanium::ui::DialogButton* m_cancel;
-    titanium::ui::DialogButton* m_action;
+    tilanux::ui::Label* m_title;
+    tilanux::ui::Label* m_detail;
+    tilanux::ui::RowLayout* m_buttons;
+    std::unique_ptr<tilanux::ui::Animation> m_fade;
+    tilanux::ui::DialogButton* m_cancel;
+    tilanux::ui::DialogButton* m_action;
 };
 
 } // namespace settings

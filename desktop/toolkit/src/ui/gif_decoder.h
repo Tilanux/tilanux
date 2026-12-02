@@ -7,7 +7,7 @@
 #include <string_view>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 // GIF frames composited onto the logical screen one after another: each
 // frame's disposal applied when the next one starts, "restore to
@@ -65,4 +65,4 @@ private:
     int m_lastHeight = 0;
 };
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

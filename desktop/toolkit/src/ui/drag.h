@@ -12,7 +12,7 @@
 #include "ui/bitmap.h"
 #include "ui/geometry.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 class Window;
 
@@ -119,4 +119,4 @@ struct DragEvent
     uint32_t modifiers = 0;
 };
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

@@ -14,21 +14,21 @@
 
 #include <chrono>
 
-using namespace titanium;
+using namespace tilanux;
 using namespace std::chrono_literals;
 
 int main(int argc, char** argv)
 {
     base::CommandLineParser parser;
-    parser.setApplicationDescription("Titanium Clock");
+    parser.setApplicationDescription("Tilanux Clock");
     parser.setApplicationVersion(CLOCK_VERSION);
     parser.addHelpOption();
     parser.addVersionOption();
     parser.process(argc, argv);
 
     ui::Application app(argc, argv);
-    app.setApplicationId("titanium-clock");
-    i18n::setDomain("titanium-clock");
+    app.setApplicationId("tilanux-clock");
+    i18n::setDomain("tilanux-clock");
     auto dark = clockapp::pinDarkAppearance();
     for (const auto& [name, svg] : embeddedIcons())
         ui::Icon::registerGlyph(std::string(name), std::string(svg));

@@ -10,7 +10,7 @@
 #include <memory>
 #include <string>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class DialogButton;
 class Label;
 class RowComboBox;
@@ -33,7 +33,7 @@ class AlarmEditor
 public:
     using Clock = std::function<int64_t()>;
 
-    AlarmEditor(titanium::ui::Window* parent, ClockStore& store, Alarm alarm, Clock now);
+    AlarmEditor(tilanux::ui::Window* parent, ClockStore& store, Alarm alarm, Clock now);
     ~AlarmEditor();
 
     AlarmEditor(const AlarmEditor&) = delete;
@@ -41,7 +41,7 @@ public:
 
     void show();
     void close();
-    titanium::ui::Window* window() const;
+    tilanux::ui::Window* window() const;
 
     // The alarm saved, by its id.
     std::function<void(const std::string& id)> onSaved;
@@ -57,14 +57,14 @@ private:
     ClockStore& m_store;
     Alarm m_alarm;
     Clock m_now;
-    std::unique_ptr<titanium::ui::Window> m_window;
+    std::unique_ptr<tilanux::ui::Window> m_window;
     std::unique_ptr<TonePlayer> m_preview;
     TimePicker* m_picker = nullptr;
-    titanium::ui::Label* m_countdown = nullptr;
+    tilanux::ui::Label* m_countdown = nullptr;
     DayChips* m_days = nullptr;
-    titanium::ui::TextField* m_label = nullptr;
-    titanium::ui::RowComboBox* m_sound = nullptr;
-    titanium::ui::Switch* m_snooze = nullptr;
+    tilanux::ui::TextField* m_label = nullptr;
+    tilanux::ui::RowComboBox* m_sound = nullptr;
+    tilanux::ui::Switch* m_snooze = nullptr;
 };
 
 } // namespace clockapp

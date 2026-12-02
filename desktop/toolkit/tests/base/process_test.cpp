@@ -16,7 +16,7 @@
 #include "base/process.h"
 #include "base/timer.h"
 
-using namespace titanium::base;
+using namespace tilanux::base;
 using namespace std::chrono_literals;
 
 namespace {
@@ -87,7 +87,7 @@ TEST(ProcessTest, RefusesMissingPrograms)
 {
     EventLoop loop;
     Process process(&loop);
-    EXPECT_FALSE(process.start("titanium-no-such-program"));
+    EXPECT_FALSE(process.start("tilanux-no-such-program"));
     EXPECT_FALSE(process.isRunning());
 }
 
@@ -110,8 +110,8 @@ TEST(ProcessTest, UsesTheGivenEnvironment)
 {
     EventLoop loop;
     Process process(&loop);
-    process.setEnvironment({"TITANIUM_TEST_VALUE=given", "PATH=/usr/bin:/bin"});
-    ASSERT_TRUE(process.start("sh", {"-c", "printf '%s' \"$TITANIUM_TEST_VALUE\"; printf '%s' \"${HOME:-none}\""}));
+    process.setEnvironment({"TILANUX_TEST_VALUE=given", "PATH=/usr/bin:/bin"});
+    ASSERT_TRUE(process.start("sh", {"-c", "printf '%s' \"$TILANUX_TEST_VALUE\"; printf '%s' \"${HOME:-none}\""}));
     ASSERT_TRUE(runUntilFinished(loop, process));
     EXPECT_EQ(process.standardOutput(), "givennone");
 }
@@ -342,9 +342,9 @@ TEST(ProcessTest, DetachedProgramsGetTheGivenEnvironment)
     file::TemporaryDirectory directory(std::filesystem::temp_directory_path().string());
     const std::string written = directory.path() + "/environment";
     ASSERT_GT(Process::startDetached("sh",
-                                     {"-c", "printf '%s %s %s' \"$TITANIUM_GIVEN\" \"$HOME\" \"${PATH:+path}\" > "
+                                     {"-c", "printf '%s %s %s' \"$TILANUX_GIVEN\" \"$HOME\" \"${PATH:+path}\" > "
                                                     + written + ".part; mv " + written + ".part " + written},
-                                     {}, {"TITANIUM_GIVEN=token", "HOME=/given"}),
+                                     {}, {"TILANUX_GIVEN=token", "HOME=/given"}),
               0);
     Timer poll(&loop);
     poll.onTimeout = [&] {
@@ -362,7 +362,7 @@ TEST(ProcessTest, DetachedProgramsGetTheGivenEnvironment)
 
 TEST(ProcessTest, DetachedStartsReportFailures)
 {
-    EXPECT_EQ(Process::startDetached("titanium-no-such-program"), -1);
+    EXPECT_EQ(Process::startDetached("tilanux-no-such-program"), -1);
     EXPECT_EQ(Process::startDetached("true", {}, "/nonexistent/directory"), -1);
 }
 

@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_SHELL_INPUT_H_
-#define TITANIUM_SHELL_SHELL_INPUT_H_
+#ifndef TILANUX_SHELL_SHELL_INPUT_H_
+#define TILANUX_SHELL_SHELL_INPUT_H_
 
 #include <cstdint>
 #include <map>
@@ -15,17 +15,17 @@
 #include "base/timer.h"
 #include "ui/event.h"
 
-namespace titanium::compositor {
+namespace tilanux::compositor {
 class Surface;
 }
 
-namespace titanium::input {
+namespace tilanux::input {
 class Keyboard;
 class Pointer;
 class Touch;
-} // namespace titanium::input
+} // namespace tilanux::input
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class Shell;
 class ShellWindow;
@@ -81,6 +81,6 @@ private:
     std::chrono::milliseconds m_repeatInterval {40};
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_SHELL_INPUT_H_
+#endif // TILANUX_SHELL_SHELL_INPUT_H_

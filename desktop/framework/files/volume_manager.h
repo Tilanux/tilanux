@@ -14,7 +14,7 @@
 #include "base/signal.h"
 #include "base/weak_ptr.h"
 
-namespace titanium::files {
+namespace tilanux::files {
 
 struct Volume
 {
@@ -117,4 +117,4 @@ private:
     base::WeakPtrFactory<VolumeManager> m_weakFactory{this};
 };
 
-} // namespace titanium::files
+} // namespace tilanux::files

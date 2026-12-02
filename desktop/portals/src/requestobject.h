@@ -15,13 +15,13 @@
 // not a request handle or is taken. `close` may reply itself; otherwise Close
 // gets an empty reply after it. Destroying the object, from `close` too,
 // unexports it.
-std::unique_ptr<titanium::base::dbus::Object>
-exportRequest(titanium::base::dbus::Connection *bus, const std::string &path,
-              std::function<void(titanium::base::dbus::MethodCall &)> close);
+std::unique_ptr<tilanux::base::dbus::Object>
+exportRequest(tilanux::base::dbus::Connection *bus, const std::string &path,
+              std::function<void(tilanux::base::dbus::MethodCall &)> close);
 
 // Runs `gone` when the service has no owner, at once when it has none already.
 // It can run more than once, so it must ignore a repeat.
-titanium::base::dbus::NameWatch watchRequester(titanium::base::dbus::Connection *bus, const std::string &service,
+tilanux::base::dbus::NameWatch watchRequester(tilanux::base::dbus::Connection *bus, const std::string &service,
                                                std::function<void()> gone);
 
 // Runs `task` on the next loop turn while `alive` is still set.

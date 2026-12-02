@@ -10,7 +10,7 @@
 #include "ui/geometry.h"
 #include "ui/window.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 class View;
 
@@ -100,4 +100,4 @@ private:
     RectF m_screenRect;
 };
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

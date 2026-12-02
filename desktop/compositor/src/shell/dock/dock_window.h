@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_DOCK_DOCK_WINDOW_H_
-#define TITANIUM_SHELL_DOCK_DOCK_WINDOW_H_
+#ifndef TILANUX_SHELL_DOCK_DOCK_WINDOW_H_
+#define TILANUX_SHELL_DOCK_DOCK_WINDOW_H_
 
 #include <cstdint>
 #include <map>
@@ -27,22 +27,22 @@
 #include "ui/geometry.h"
 #include "shell/shell.h"
 
-namespace titanium::base::dbus {
+namespace tilanux::base::dbus {
 class Connection;
 }
 
-namespace titanium::compositor {
+namespace tilanux::compositor {
 class MenuModel;
 }
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class DropOffer;
 class Menu;
 struct PointerEvent;
 class View;
-} // namespace titanium::ui
+} // namespace tilanux::ui
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class Dock;
 class DockIcon;
@@ -85,9 +85,9 @@ public:
     ui::Menu *openMenu() const { return m_menuOpen ? m_menu.get() : nullptr; }
     const DockMagnifier &magnifier() const { return m_magnifier; }
 
-    static constexpr const char *kApplicationMime = "application/x-titanium-dock-app-id";
-    static constexpr const char *kWindowMime = "application/x-titanium-dock-window-id";
-    static constexpr const char *kDesktopMime = "application/x-titanium-desktop-id";
+    static constexpr const char *kApplicationMime = "application/x-tilanux-dock-app-id";
+    static constexpr const char *kWindowMime = "application/x-tilanux-dock-window-id";
+    static constexpr const char *kDesktopMime = "application/x-tilanux-desktop-id";
 
     DockPresentation *applicationPresentation() const { return m_applications.get(); }
     DockPresentation *minimizedPresentation() const { return m_minimized.get(); }
@@ -270,6 +270,6 @@ private:
     std::vector<base::Subscription> m_subscriptions;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_DOCK_DOCK_WINDOW_H_
+#endif // TILANUX_SHELL_DOCK_DOCK_WINDOW_H_

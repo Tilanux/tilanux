@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Clock Alarms
+Exec=tilanux-clock-alarms
+TryExec=tilanux-clock-alarms
+NoDisplay=true
+OnlyShowIn=Tilanux;

@@ -12,9 +12,9 @@
 
 namespace installer {
 
-inline constexpr char kService[] = "org.titanium.Installer";
-inline constexpr char kPath[] = "/org/titanium/Installer";
-inline constexpr char kInterface[] = "org.titanium.Installer";
+inline constexpr char kService[] = "org.tilanux.Installer";
+inline constexpr char kPath[] = "/org/tilanux/Installer";
+inline constexpr char kInterface[] = "org.tilanux.Installer";
 
 // The stages Progress names, in order.
 inline constexpr char kStagePrepare[] = "prepare";
@@ -39,11 +39,11 @@ struct Options
     // choice to the service.
     std::string picture;
     // A PartitionPlan's toMap(), empty to erase the disk.
-    titanium::base::dbus::VariantMap partitioning;
+    tilanux::base::dbus::VariantMap partitioning;
 };
 
-titanium::base::dbus::VariantMap toMap(const Options& options);
-std::optional<Options> optionsFromMap(const titanium::base::dbus::VariantMap& map);
+tilanux::base::dbus::VariantMap toMap(const Options& options);
+std::optional<Options> optionsFromMap(const tilanux::base::dbus::VariantMap& map);
 
 // A login name useradd takes with its default rules, lower case only.
 bool isValidUserName(std::string_view name);

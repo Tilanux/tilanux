@@ -6,16 +6,16 @@
 
 #include "input/touchpad_click.h"
 
-using namespace titanium::input;
+using namespace tilanux::input;
 using namespace std::chrono_literals;
 
 namespace {
 
 // Millimetres; the presses below were recorded on this clickpad.
-const titanium::base::SizeF kPad(116.2, 60.9);
+const tilanux::base::SizeF kPad(116.2, 60.9);
 const Timestamp kPress = Timestamp(10s);
 
-TouchpadContact finger(titanium::base::PointF position, std::chrono::milliseconds age)
+TouchpadContact finger(tilanux::base::PointF position, std::chrono::milliseconds age)
 {
     return {position, position, kPress - age};
 }
@@ -52,7 +52,7 @@ TEST(TouchpadClick, IgnoresARestingThumb)
                                  kPad));
 
     TouchpadContact moved = thumb;
-    moved.origin = titanium::base::PointF(60.0, 30.0);
+    moved.origin = tilanux::base::PointF(60.0, 30.0);
     EXPECT_TRUE(isTwoFingerClick(moved, finger({50.0, 40.0}, 150ms), kPress, kPad));
 
     EXPECT_FALSE(isTwoFingerClick(finger({45.0, 55.0}, 300ms), finger({50.0, 30.0}, 150ms),
@@ -62,6 +62,6 @@ TEST(TouchpadClick, IgnoresARestingThumb)
 TEST(TouchpadClick, IgnoresAFingerFromThePalmEdge)
 {
     TouchpadContact palm = finger({30.0, 30.0}, 60ms);
-    palm.origin = titanium::base::PointF(3.0, 30.0);
+    palm.origin = tilanux::base::PointF(3.0, 30.0);
     EXPECT_FALSE(isTwoFingerClick(palm, finger({45.0, 25.0}, 60ms), kPress, kPad));
 }

@@ -24,8 +24,8 @@
 #include "ui/icon.h"
 #include "ui/progress_bar.h"
 
-using namespace titanium;
-using namespace titanium::ui;
+using namespace tilanux;
+using namespace tilanux::ui;
 using namespace settings;
 using namespace std::chrono_literals;
 using settings::testing::FakeService;

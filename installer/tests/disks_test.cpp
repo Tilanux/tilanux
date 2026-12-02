@@ -13,12 +13,12 @@ namespace fs = std::filesystem;
 static void write(const fs::path& path, const std::string& contents)
 {
     fs::create_directories(path.parent_path());
-    ASSERT_TRUE(titanium::base::file::writeAtomically(path, contents));
+    ASSERT_TRUE(tilanux::base::file::writeAtomically(path, contents));
 }
 
 TEST(Disks, list)
 {
-    titanium::base::file::TemporaryDirectory sys("/tmp", "installer-test");
+    tilanux::base::file::TemporaryDirectory sys("/tmp", "installer-test");
     ASSERT_TRUE(sys.isValid());
     const fs::path block = fs::path(sys.path()) / "block";
     write(block / "nvme0n1/size", "1000215216\n");

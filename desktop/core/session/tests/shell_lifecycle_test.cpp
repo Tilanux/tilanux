@@ -15,7 +15,7 @@
 #include "shellprocess.h"
 #include "testutil.h"
 
-using titanium::base::EventLoop;
+using tilanux::base::EventLoop;
 using sessiontest::runUntil;
 
 static std::string selfPath()
@@ -28,7 +28,7 @@ static std::string selfPath()
 static std::string controlSocketPath()
 {
     const char* runtime = std::getenv("XDG_RUNTIME_DIR");
-    return std::string(runtime && *runtime ? runtime : "/tmp") + "/titanium-session-lifecycle-test.control";
+    return std::string(runtime && *runtime ? runtime : "/tmp") + "/tilanux-session-lifecycle-test.control";
 }
 
 static bool hasVariable(const char* name)
@@ -159,7 +159,7 @@ TEST(ShellLifecycle, stopAndMissingExecutable)
     EXPECT_FALSE(process.isRunning());
     process.stop();
 
-    EXPECT_FALSE(process.startForSession("/does-not-exist/titanium-filemanager", "shell-test-socket", nullptr));
+    EXPECT_FALSE(process.startForSession("/does-not-exist/tilanux-filemanager", "shell-test-socket", nullptr));
     EXPECT_FALSE(process.isRunning());
 }
 
@@ -248,12 +248,12 @@ static int runPrivilegedChild(int argc, char** argv)
         return 7;
 
     EventLoop loop;
-    titanium::base::Process grandchild(&loop);
-    titanium::core::Environment environment = titanium::core::processEnvironment();
+    tilanux::base::Process grandchild(&loop);
+    tilanux::core::Environment environment = tilanux::core::processEnvironment();
     environment.erase("WAYLAND_SOCKET");
     environment["SHELL_TEST_CHILD"] = "grandchild";
     environment["SHELL_TEST_PRIVILEGED_FD"] = std::to_string(fd);
-    grandchild.setEnvironment(titanium::core::environmentEntries(environment));
+    grandchild.setEnvironment(tilanux::core::environmentEntries(environment));
     int exitCode = 8;
     grandchild.onFinished = [&exitCode](int code, bool) {
         exitCode = code;

@@ -17,7 +17,7 @@
 #include "ui/theme.h"
 #include "ui/window.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 ProgressBar::ProgressBar() = default;
 
@@ -146,4 +146,4 @@ void BusyIndicator::paint(Painter& painter)
     canvas->restore();
 }
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

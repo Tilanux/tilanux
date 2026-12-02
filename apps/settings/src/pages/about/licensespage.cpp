@@ -8,8 +8,8 @@
 #include "window/page.h"
 #include "window/pagelist.h"
 
-using namespace titanium::ui;
-using titanium::i18n::tr;
+using namespace tilanux::ui;
+using tilanux::i18n::tr;
 
 namespace settings {
 
@@ -21,10 +21,10 @@ public:
     explicit LicensesPage(SettingsWindow& window)
         : Page(window, tr("Open-Source Licenses"))
     {
-        Section* titanium = content()->addChild<Section>("Titanium");
-        Card* titaniumCard = titanium->addChild<Card>(Card::Style::List);
-        titaniumCard->addChild<InfoRow>(tr("Desktop and applications"), "BSD-3-Clause")->setName("licenses:notice");
-        titanium->addChild<Footnote>(tr("Terminal and the icon theme are under the GNU General Public License 3.0."))
+        Section* tilanux = content()->addChild<Section>("Tilanux");
+        Card* tilanuxCard = tilanux->addChild<Card>(Card::Style::List);
+        tilanuxCard->addChild<InfoRow>(tr("Desktop and applications"), "BSD-3-Clause")->setName("licenses:notice");
+        tilanux->addChild<Footnote>(tr("Terminal and the icon theme are under the GNU General Public License 3.0."))
                 ->setName("licenses:footnote");
 
         Section* compositor = content()->addChild<Section>(tr("Compositor"));
@@ -39,7 +39,7 @@ public:
         // Apple Public Source License 2.0, section 2.3: the executable carries a notice of where its source is.
         compositor->addChild<Footnote>(
                 tr("The source code of the pointer acceleration curve is available under the Apple Public Source "
-                   "License 2.0 at https://github.com/TitaniumOS/titanium-compositor."))
+                   "License 2.0 at https://github.com/Tilanux/tilanux-compositor."))
                 ->setName("licenses:footnote");
     }
 };

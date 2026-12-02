@@ -6,10 +6,10 @@
 //           window_cycle_list.h and window_cycle_event_filter.h
 // Revision: 8abbac30b9cf2fe976422c58c000c94685648b65
 //
-// Adapted for Titanium: one entry per application, not per window.
+// Adapted for Tilanux: one entry per application, not per window.
 
-#ifndef TITANIUM_WM_WINDOW_CYCLE_CONTROLLER_H_
-#define TITANIUM_WM_WINDOW_CYCLE_CONTROLLER_H_
+#ifndef TILANUX_WM_WINDOW_CYCLE_CONTROLLER_H_
+#define TILANUX_WM_WINDOW_CYCLE_CONTROLLER_H_
 
 #include <cstdint>
 #include <optional>
@@ -21,7 +21,7 @@
 #include "base/signal.h"
 #include "base/timer.h"
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 class MruWindowTracker;
 class Window;
@@ -104,6 +104,6 @@ private:
     std::optional<base::PointF> m_pointerOrigin;
 };
 
-} // namespace titanium::wm
+} // namespace tilanux::wm
 
-#endif // TITANIUM_WM_WINDOW_CYCLE_CONTROLLER_H_
+#endif // TILANUX_WM_WINDOW_CYCLE_CONTROLLER_H_

@@ -7,7 +7,7 @@
 
 #include "ui/clipboard.h"
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 static bool contains(const std::vector<std::string>& types, const std::string& type)
 {

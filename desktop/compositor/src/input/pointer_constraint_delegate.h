@@ -5,8 +5,8 @@
 // Upstream: chromium/src/components/exo/pointer_constraint_delegate.h
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_INPUT_POINTER_CONSTRAINT_DELEGATE_H_
-#define TITANIUM_INPUT_POINTER_CONSTRAINT_DELEGATE_H_
+#ifndef TILANUX_INPUT_POINTER_CONSTRAINT_DELEGATE_H_
+#define TILANUX_INPUT_POINTER_CONSTRAINT_DELEGATE_H_
 
 #include <optional>
 
@@ -14,11 +14,11 @@
 #include "base/geometry.h"
 #include "base/region.h"
 
-namespace titanium::compositor {
+namespace tilanux::compositor {
 class Surface;
 }
 
-namespace titanium::input {
+namespace tilanux::input {
 
 class PointerConstraintDelegate
 {
@@ -54,6 +54,6 @@ protected:
     virtual ~PointerConstraintDelegate() = default;
 };
 
-} // namespace titanium::input
+} // namespace tilanux::input
 
-#endif // TITANIUM_INPUT_POINTER_CONSTRAINT_DELEGATE_H_
+#endif // TILANUX_INPUT_POINTER_CONSTRAINT_DELEGATE_H_

@@ -111,11 +111,11 @@
 #include "wm/window.h"
 #include "wm/window_cycle_controller.h"
 
-#ifdef TITANIUM_ENABLE_XWAYLAND
+#ifdef TILANUX_ENABLE_XWAYLAND
 #include "xwayland/xwayland_server.h"
 #endif
 
-namespace titanium::core {
+namespace tilanux::core {
 
 namespace {
 constexpr int kSwitcherPreloadDelayMs = 3000;
@@ -132,8 +132,8 @@ void callAppRuntime(const std::string &method, int64_t pid)
     base::dbus::Connection *bus = base::dbus::Connection::session(mainLoop());
     if (!bus)
         return;
-    base::dbus::Message message = bus->newMethodCall("org.titanium.AppRuntime", "/AppRuntime",
-                                                     "org.titanium.AppRuntime", method);
+    base::dbus::Message message = bus->newMethodCall("org.tilanux.AppRuntime", "/AppRuntime",
+                                                     "org.tilanux.AppRuntime", method);
     message.append(uint32_t(pid));
     bus->send(message);
 }
@@ -617,7 +617,7 @@ bool CompositorShell::init()
         m_windowDebugService = std::make_unique<session::WindowDebugService>(&m_windowManager);
         m_windowDebugService->setInput(&m_inputManager);
         if (!m_options.noDrm)
-            m_windowDebugService->setInputGate("/etc/titanium/window-debug-input");
+            m_windowDebugService->setInputGate("/etc/tilanux/window-debug-input");
         m_windowDebugService->setOutputStats([this] {
             std::vector<std::string> lines;
             if (m_backend) {
@@ -805,7 +805,7 @@ shell::ScreenCaptureServices CompositorShell::screenCaptureServices(shell::DockW
         services.grabber = shell::createScreenGrabber(m_globals->imageCapture(), m_globals->toplevelList());
     services.selection = m_seat.selection();
     services.settingsPath = preferencesFile("shell");
-    services.recorder = TITANIUM_SCREEN_RECORDER;
+    services.recorder = TILANUX_SCREEN_RECORDER;
     services.recorderEnvironment = childEnvironment();
     services.recorderConnection = [this] {
         return m_globals ? m_globals->privileged()->createCaptureConnection() : -1;
@@ -830,12 +830,12 @@ bool CompositorShell::initWayland()
         return false;
 
     m_security = std::make_unique<wayland::ExecutableSecurityDelegate>(
-            withExecutables({"/usr/bin/titanium-services"}, m_options.clipboardClients),
+            withExecutables({"/usr/bin/tilanux-services"}, m_options.clipboardClients),
             captureExecutables(m_options),
-            std::vector<std::string> {"/usr/bin/titanium-services",
-                                      "/usr/bin/titanium-polkit-agent"},
+            std::vector<std::string> {"/usr/bin/tilanux-services",
+                                      "/usr/bin/tilanux-polkit-agent"},
             !m_options.noDrm,
-            withExecutables({"/usr/bin/titanium-computer-use"}, m_options.computerControlClients),
+            withExecutables({"/usr/bin/tilanux-computer-use"}, m_options.computerControlClients),
             withExecutables({"/usr/bin/reef"}, m_options.windowPlacementClients));
 
     wayland::ProtocolGlobals::Dependencies dependencies;
@@ -949,7 +949,7 @@ bool CompositorShell::initWayland()
 
 void CompositorShell::initXwayland()
 {
-#ifdef TITANIUM_ENABLE_XWAYLAND
+#ifdef TILANUX_ENABLE_XWAYLAND
     m_xwayland = std::make_unique<xwayland::XwaylandServer>(
             m_server->display(), m_globals->privileged(), &m_windowManager);
     // Xwayland starts on demand, so the input method runs without X11 until it does.
@@ -1066,7 +1066,7 @@ void CompositorShell::applyScale()
     m_cursor.setScale(m_outputModel.scale.value());
     if (m_backend && m_backend->renderer())
         m_backend->renderer()->setRasterScale(m_outputModel.scale.value());
-#ifdef TITANIUM_ENABLE_XWAYLAND
+#ifdef TILANUX_ENABLE_XWAYLAND
     // Before the outputs are re-sent: Xwayland sizes its screen from them.
     if (m_xwayland)
         m_xwayland->setScale(m_outputModel.scale.value());
@@ -1238,7 +1238,7 @@ bool CompositorShell::initDisplay()
                 m_dockLayout.setSessionStarting(false);
         }));
     }
-#ifdef TITANIUM_ENABLE_XWAYLAND
+#ifdef TILANUX_ENABLE_XWAYLAND
     m_displayRuntime->maximumScaleChanged = [this](double scale) {
         if (m_xwayland)
             m_xwayland->setScale(scale);
@@ -1434,4 +1434,4 @@ void CompositorShell::onKeyboardLayoutUpdated()
     }
 }
 
-} // namespace titanium::core
+} // namespace tilanux::core

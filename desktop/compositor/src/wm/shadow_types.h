@@ -6,10 +6,10 @@
 // Upstream: chromium/src/ui/wm/core/shadow_types.{h,cc}
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_WM_SHADOW_TYPES_H_
-#define TITANIUM_WM_SHADOW_TYPES_H_
+#ifndef TILANUX_WM_SHADOW_TYPES_H_
+#define TILANUX_WM_SHADOW_TYPES_H_
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 enum class ShadowElevation {
     None,
@@ -22,6 +22,6 @@ enum class ShadowElevation {
 
 const char *toString(ShadowElevation elevation);
 
-} // namespace titanium::wm
+} // namespace tilanux::wm
 
-#endif // TITANIUM_WM_SHADOW_TYPES_H_
+#endif // TILANUX_WM_SHADOW_TYPES_H_

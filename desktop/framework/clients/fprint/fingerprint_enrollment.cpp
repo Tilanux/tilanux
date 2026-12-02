@@ -1,16 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "titanium/fprint/fingerprint_enrollment.h"
+#include "tilanux/fprint/fingerprint_enrollment.h"
 
 #include <chrono>
 #include <cstdio>
 
 #include "device_session.h"
 
-using namespace titanium::base;
+using namespace tilanux::base;
 
-namespace titanium::fprint {
+namespace tilanux::fprint {
 
 // Enrolling asks polkit, which may take a password's worth of time.
 static constexpr std::chrono::seconds kTimeout{120};
@@ -126,4 +126,4 @@ void Enrollment::finish(State state)
     changed.emit();
 }
 
-} // namespace titanium::fprint
+} // namespace tilanux::fprint

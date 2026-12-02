@@ -7,7 +7,7 @@
 #include "include/gpu/ganesh/gl/GrGLInterface.h"
 #include "include/gpu/ganesh/gl/egl/GrGLMakeEGLInterface.h"
 
-namespace titanium::ui::gpu {
+namespace tilanux::ui::gpu {
 
 void removeInPlaceDestinationReads(GrGLExtensions& extensions)
 {
@@ -29,4 +29,4 @@ sk_sp<const GrGLInterface> makeGLInterface()
     return made;
 }
 
-} // namespace titanium::ui::gpu
+} // namespace tilanux::ui::gpu

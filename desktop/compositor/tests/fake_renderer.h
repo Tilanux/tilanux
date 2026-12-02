@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_TESTS_FAKE_RENDERER_H_
-#define TITANIUM_TESTS_FAKE_RENDERER_H_
+#ifndef TILANUX_TESTS_FAKE_RENDERER_H_
+#define TILANUX_TESTS_FAKE_RENDERER_H_
 
 #include <algorithm>
 #include <cstring>
@@ -14,7 +14,7 @@
 #include "render/renderer.h"
 #include "base/region.h"
 
-namespace titanium::testsupport {
+namespace tilanux::testsupport {
 
 class FakeTexture : public render::Texture
 {
@@ -172,6 +172,6 @@ public:
     std::vector<render::ShadowLobe> lastShadowLobes;
 };
 
-} // namespace titanium::testsupport
+} // namespace tilanux::testsupport
 
-#endif // TITANIUM_TESTS_FAKE_RENDERER_H_
+#endif // TILANUX_TESTS_FAKE_RENDERER_H_

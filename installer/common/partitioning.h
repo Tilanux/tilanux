@@ -53,8 +53,8 @@ struct DiskLayout
     std::vector<ExistingPartition> partitions;
 };
 
-titanium::base::dbus::VariantMap toMap(const DiskLayout& layout);
-std::optional<DiskLayout> layoutFromMap(const titanium::base::dbus::VariantMap& map);
+tilanux::base::dbus::VariantMap toMap(const DiskLayout& layout);
+std::optional<DiskLayout> layoutFromMap(const tilanux::base::dbus::VariantMap& map);
 
 // One partition as it will be: one there now that is kept, or a new one.
 struct PlannedPartition
@@ -121,10 +121,10 @@ public:
     // The partitions that will be erased, by path or as "new partition".
     std::vector<std::string> erasedPartitions() const;
 
-    titanium::base::dbus::VariantMap toMap() const;
+    tilanux::base::dbus::VariantMap toMap() const;
     // The plan sent as toMap() made again on the disk as it is now; empty
     // when it does not fit that disk.
-    static std::optional<PartitionPlan> fromMap(const titanium::base::dbus::VariantMap& map, DiskLayout layout);
+    static std::optional<PartitionPlan> fromMap(const tilanux::base::dbus::VariantMap& map, DiskLayout layout);
 
 private:
     void sort();

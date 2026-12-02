@@ -6,7 +6,7 @@
 namespace settings {
 
 Touchpad::Touchpad()
-    : m_service("org.titanium.Touchpad1")
+    : m_service("org.tilanux.Touchpad1")
 {
 }
 

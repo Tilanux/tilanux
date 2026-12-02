@@ -7,7 +7,7 @@
 
 #include "ui/view.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class DialogButton;
 class Label;
 }
@@ -16,7 +16,7 @@ namespace clockapp::world {
 
 // No cities: a drawn globe, its meridians turning slowly once when the state
 // appears, over a line of text and the Add City button.
-class EmptyState : public titanium::ui::View
+class EmptyState : public tilanux::ui::View
 {
 public:
     EmptyState();
@@ -29,14 +29,14 @@ public:
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
 
 private:
-    titanium::ui::RectF globeRect() const;
+    tilanux::ui::RectF globeRect() const;
 
-    titanium::ui::Label* m_title;
-    titanium::ui::Label* m_text;
-    titanium::ui::DialogButton* m_add;
+    tilanux::ui::Label* m_title;
+    tilanux::ui::Label* m_text;
+    tilanux::ui::DialogButton* m_add;
     double m_progress = 1;
 };
 

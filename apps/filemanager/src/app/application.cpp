@@ -36,10 +36,10 @@
 
 namespace fm {
 
-static constexpr const char* kServiceName = "org.titanium.FileManager";
+static constexpr const char* kServiceName = "org.tilanux.FileManager";
 static constexpr const char* kFreedesktopServiceName = "org.freedesktop.FileManager1";
-static constexpr const char* kPreviewServiceName = "org.titanium.FilePreview";
-static constexpr const char* kChooserServiceName = "org.titanium.FileChooser";
+static constexpr const char* kPreviewServiceName = "org.tilanux.FilePreview";
+static constexpr const char* kChooserServiceName = "org.tilanux.FileChooser";
 
 Application::Application(ui::Application& app, bool daemon, bool dbusActivated)
     : m_app(app)
@@ -215,7 +215,7 @@ void Application::openFiles(const std::vector<std::string>& paths)
                 if (status == "mounted")
                     openDiskImageWindow(value);
                 else
-                    notifications::show("titanium-filemanager", "drive-removable-media", value, 5000);
+                    notifications::show("tilanux-filemanager", "drive-removable-media", value, 5000);
             });
             continue;
         }

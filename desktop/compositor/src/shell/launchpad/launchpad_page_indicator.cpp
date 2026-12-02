@@ -9,7 +9,7 @@
 
 #include "ui/painter.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 static const ui::Color kWhite {255, 255, 255, 255};
 
@@ -97,4 +97,4 @@ void LaunchpadPageIndicator::pick(ui::PointF position)
     }
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

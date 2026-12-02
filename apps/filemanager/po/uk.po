@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: titanium-filemanager\n"
-"Report-Msgid-Bugs-To: https://github.com/titaniumos\n"
+"Project-Id-Version: tilanux-filemanager\n"
+"Report-Msgid-Bugs-To: https://github.com/tilanux\n"
 "POT-Creation-Date: 2026-11-22 18:34+0800\n"
 "PO-Revision-Date: 2026-11-29 12:00+0800\n"
 "Last-Translator: \n"
@@ -1139,7 +1139,7 @@ msgstr "«{name}»"
 msgid "Empty"
 msgstr "Очистити"
 
-#: src/views/folderwindow.cpp data/titanium-filemanager.desktop
+#: src/views/folderwindow.cpp data/tilanux-filemanager.desktop
 msgid "Files"
 msgstr "Файли"
 
@@ -1318,10 +1318,10 @@ msgstr "Однаково під’єднатися"
 msgid "Device operation failed"
 msgstr "Не вдалося виконати операцію з пристроєм"
 
-#: data/titanium-filemanager.desktop
+#: data/tilanux-filemanager.desktop
 msgid "File Manager"
 msgstr "Файловий менеджер"
 
-#: data/titanium-filemanager.desktop
+#: data/tilanux-filemanager.desktop
 msgid "Browse and manage your files"
 msgstr "Переглядайте свої файли та керуйте ними"

@@ -1,4 +1,4 @@
-add_library(titanium-shell-common STATIC
+add_library(tilanux-shell-common STATIC
     app_launcher.cpp
     app_launcher.h
     application_badges.cpp
@@ -30,5 +30,5 @@ add_library(titanium-shell-common STATIC
     wm_task_windows.cpp
     wm_task_windows.h
 )
-target_link_libraries(titanium-shell-common PUBLIC titanium-core titanium-wm Titanium::ToolkitBase
-    Titanium::Toolkit PkgConfig::TitleText)
+target_link_libraries(tilanux-shell-common PUBLIC tilanux-core tilanux-wm Tilanux::ToolkitBase
+    Tilanux::Toolkit PkgConfig::TitleText)

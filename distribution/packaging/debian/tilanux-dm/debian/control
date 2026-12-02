@@ -1,0 +1,24 @@
+Source: tilanux-dm
+Section: x11
+Priority: optional
+Maintainer: Reion Wong <reionwong@gmail.com>
+Build-Depends: cmake (>= 3.22),
+               debhelper-compat (= 13),
+               tilanux-toolkit,
+               libpam0g-dev,
+               libsystemd-dev
+Standards-Version: 4.7.2
+Homepage: https://github.com/Tilanux/tilanux-dm
+
+Package: tilanux-dm
+Conflicts: titanium-dm
+Replaces: titanium-dm
+Architecture: any
+Depends: adduser,
+         tilanux-compositor,
+         ${misc:Depends},
+         ${shlibs:Depends}
+Description: Tilanux display manager
+ Runs the Tilanux login screen and the Wayland session a user logs in to,
+ Tilanux or any other desktop in wayland-sessions, and hands the display
+ between them without a black frame or the console in between.

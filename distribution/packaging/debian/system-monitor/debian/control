@@ -1,18 +1,20 @@
-Source: titanium-system-monitor
+Source: tilanux-system-monitor
 Section: utils
 Priority: optional
 Maintainer: Reion Wong <reionwong@gmail.com>
 Build-Depends: cmake,
                debhelper-compat (= 13),
-               titanium-toolkit,
+               tilanux-toolkit,
                libicu-dev,
                pkg-config
 Standards-Version: 4.7.2
-Homepage: https://github.com/TitaniumOS/system-monitor
+Homepage: https://github.com/Tilanux/system-monitor
 
-Package: titanium-system-monitor
+Package: tilanux-system-monitor
+Conflicts: titanium-system-monitor
+Replaces: titanium-system-monitor
 Architecture: any
-Depends: titanium-toolkit,
+Depends: tilanux-toolkit,
          ${misc:Depends},
          ${shlibs:Depends}
-Description: Titanium System Monitor
+Description: Tilanux System Monitor

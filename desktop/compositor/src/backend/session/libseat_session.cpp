@@ -23,7 +23,7 @@ extern "C" {
 #include "core/logging.h"
 #include "core/main_loop.h"
 
-namespace titanium::backend {
+namespace tilanux::backend {
 
 namespace {
 
@@ -178,4 +178,4 @@ void LibseatSession::onDisableSeat(libseat* seat, void* userData)
     libseat_disable_seat(seat);
 }
 
-} // namespace titanium::backend
+} // namespace tilanux::backend

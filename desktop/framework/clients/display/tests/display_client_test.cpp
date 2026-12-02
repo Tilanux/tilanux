@@ -14,15 +14,15 @@
 #include "base/dbus.h"
 #include "base/event_loop.h"
 #include "base/timer.h"
-#include "titanium/display/display_client.h"
+#include "tilanux/display/display_client.h"
 
-using namespace titanium::base;
-using namespace titanium::display;
+using namespace tilanux::base;
+using namespace tilanux::display;
 using namespace std::chrono_literals;
 
-static constexpr const char* kService = "org.titanium.DisplayConfig.ClientTest";
-static constexpr const char* kPath = "/org/titanium/DisplayConfig1";
-static constexpr const char* kInterface = "org.titanium.DisplayConfig1";
+static constexpr const char* kService = "org.tilanux.DisplayConfig.ClientTest";
+static constexpr const char* kPath = "/org/tilanux/DisplayConfig1";
+static constexpr const char* kInterface = "org.tilanux.DisplayConfig1";
 
 // Runs the loop until the condition holds or the time is up.
 static bool waitFor(EventLoop& loop, const std::function<bool()>& condition, std::chrono::milliseconds timeout = 5s)

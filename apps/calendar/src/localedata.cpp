@@ -9,9 +9,9 @@
 #include <cctype>
 #include <regex>
 
-using titanium::base::CalendarDate;
-using titanium::base::ClockTime;
-using titanium::base::Locale;
+using tilanux::base::CalendarDate;
+using tilanux::base::ClockTime;
+using tilanux::base::Locale;
 
 static Locale::FormatType formatType(LocaleData::Width width)
 {

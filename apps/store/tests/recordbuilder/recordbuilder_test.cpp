@@ -47,7 +47,7 @@ FlatpakRefData installedFlatpak(const std::string& ref, const std::string& name)
 bool sortedByNames(const std::vector<std::shared_ptr<const AppRecord>>& records)
 {
     for (size_t i = 1; i < records.size(); ++i) {
-        if (titanium::base::strings::compare(records[i - 1]->name, records[i]->name) > 0)
+        if (tilanux::base::strings::compare(records[i - 1]->name, records[i]->name) > 0)
             return false;
     }
     return true;
@@ -66,8 +66,8 @@ TEST(RecordBuilderTest, ManyLocalApplicationsSortAndLookup)
     CatalogInputs inputs;
     // A few components, so the local entries grow the set between them.
     inputs.components = {
-        component("org.titanium.Files", "Files", {"titanium-filemanager"}),
-        component("org.titanium.Terminal", "Terminal", {"titanium-terminal"}),
+        component("org.tilanux.Files", "Files", {"tilanux-filemanager"}),
+        component("org.tilanux.Terminal", "Terminal", {"tilanux-terminal"}),
         component("firefox-esr.desktop", "Firefox ESR", {"firefox-esr"}),
     };
     // Three hundred locally discovered applications: the desktop entries
@@ -110,27 +110,27 @@ TEST(RecordBuilderTest, ManyLocalApplicationsSortAndLookup)
 TEST(RecordBuilderTest, HeldRecordsSurviveRebuilds)
 {
     CatalogInputs first;
-    first.components = {component("org.titanium.Files", "Files", {"titanium-filemanager"})};
+    first.components = {component("org.tilanux.Files", "Files", {"tilanux-filemanager"})};
     for (int i = 0; i < 200; ++i)
         first.desktopEntries.push_back(
                 desktopEntry("com.example.Held" + std::to_string(i), "Held " + std::to_string(i)));
 
     const CatalogSet set = buildCatalogRecords(first);
     std::vector<std::shared_ptr<const AppRecord>> held = set.records;
-    const std::shared_ptr<const AppRecord> heldFirst = set.byId.at("org.titanium.Files");
+    const std::shared_ptr<const AppRecord> heldFirst = set.byId.at("org.tilanux.Files");
 
     // A rebuild with different answers: most of what was held is gone from
     // the new set, one record changed underneath, and the set grew again
     // with a wave of new local entries.
     CatalogInputs second;
-    second.components = {component("org.titanium.Files", "Files (renamed)", {"titanium-filemanager"})};
+    second.components = {component("org.tilanux.Files", "Files (renamed)", {"tilanux-filemanager"})};
     for (int i = 0; i < 250; ++i)
         second.desktopEntries.push_back(
                 desktopEntry("com.example.Fresh" + std::to_string(i), "Fresh " + std::to_string(i)));
     const CatalogSet rebuilt = buildCatalogRecords(second);
 
     EXPECT_NE(rebuilt.records.size(), held.size());
-    EXPECT_NE(rebuilt.byId.at("org.titanium.Files")->name, heldFirst->name);
+    EXPECT_NE(rebuilt.byId.at("org.tilanux.Files")->name, heldFirst->name);
 
     // The held records are as they were read, and still readable.
     for (const std::shared_ptr<const AppRecord>& record : held)
@@ -143,9 +143,9 @@ TEST(RecordBuilderTest, HeldRecordsSurviveRebuilds)
 TEST(RecordBuilderTest, RepeatedBuildsAgree)
 {
     CatalogInputs inputs;
-    inputs.components = {component("org.titanium.Terminal", "Terminal", {"titanium-terminal"}),
-                         component("org.titanium.Settings", "Settings", {"titanium-settings"})};
-    inputs.installedPackages = {{"titanium-terminal", "1.0-1"}};
+    inputs.components = {component("org.tilanux.Terminal", "Terminal", {"tilanux-terminal"}),
+                         component("org.tilanux.Settings", "Settings", {"tilanux-settings"})};
+    inputs.installedPackages = {{"tilanux-terminal", "1.0-1"}};
     inputs.desktopEntries = {desktopEntry("com.example.Installed", "An installed one")};
 
     const CatalogSet first = buildCatalogRecords(inputs);
@@ -166,26 +166,26 @@ TEST(RecordBuilderTest, SourcesJoinByIdentity)
 {
     CatalogInputs inputs;
     inputs.components = {
-        component("org.titanium.Files", "Files", {"titanium-filemanager"}),
+        component("org.tilanux.Files", "Files", {"tilanux-filemanager"}),
         component("org.example.FlatCarried", "Flat Carried", {"flat-carried"}),
     };
     inputs.components[1].flatpakRefs = {"app/org.example.FlatCarried/x86_64/stable"};
-    inputs.installedPackages = {{"titanium-filemanager", "1.0-1"}};
-    inputs.updatablePackages = {{"titanium-filemanager", "1.1-1"}};
+    inputs.installedPackages = {{"tilanux-filemanager", "1.0-1"}};
+    inputs.updatablePackages = {{"tilanux-filemanager", "1.1-1"}};
     inputs.flatpakInstalled = {
         installedFlatpak("app/org.example.FlatCarried/x86_64/stable", "Flat Carried"),
         installedFlatpak("app/org.example.OnlyFlatpak/x86_64/stable", "Only Flatpak"),
     };
     // A desktop entry whose id a component carries, and one that is only
     // the desktop's own.
-    inputs.desktopEntries = {desktopEntry("org.titanium.Files", "Files"),
+    inputs.desktopEntries = {desktopEntry("org.tilanux.Files", "Files"),
                              desktopEntry("com.example.DeskOnly", "Desk Only")};
 
     const CatalogSet set = buildCatalogRecords(inputs);
 
     ASSERT_EQ(set.records.size(), 4u); // 2 components + 1 flatpak-only + 1 local
 
-    const std::shared_ptr<const AppRecord> files = set.byId.at("org.titanium.Files");
+    const std::shared_ptr<const AppRecord> files = set.byId.at("org.tilanux.Files");
     EXPECT_TRUE(files->nativeInstalled);
     EXPECT_TRUE(files->nativeUpdate);
     EXPECT_EQ(files->installedVersion, "1.0-1");

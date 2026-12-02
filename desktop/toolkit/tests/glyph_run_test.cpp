@@ -14,7 +14,7 @@
 #include "ui/view.h"
 #include "ui/window.h"
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 namespace {
 

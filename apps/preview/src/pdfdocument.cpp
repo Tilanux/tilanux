@@ -9,7 +9,7 @@
 #include <cmath>
 #include <filesystem>
 
-using namespace titanium;
+using namespace tilanux;
 using Urgency = PdfWorker::Urgency;
 
 static constexpr size_t kPagesKept = 64;

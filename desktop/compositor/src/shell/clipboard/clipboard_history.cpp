@@ -16,13 +16,13 @@
 #include "shell/common/mime_icons.h"
 #include "shell/common/text_match.h"
 
-using titanium::i18n::format;
-using titanium::i18n::tr;
-using titanium::i18n::trn;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
+using tilanux::i18n::trn;
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
-static const base::LogCategory cfClipboard("titanium.shell.clipboard");
+static const base::LogCategory cfClipboard("tilanux.shell.clipboard");
 
 static constexpr size_t kTitleLength = 300;
 
@@ -191,7 +191,7 @@ ClipboardHistory::ClipboardHistory(base::dbus::Connection *bus, clipboard::Selec
 ClipboardHistory::~ClipboardHistory()
 {
     if (m_object && m_bus)
-        m_bus->releaseName("org.titanium.ClipboardHistory");
+        m_bus->releaseName("org.tilanux.ClipboardHistory");
 }
 
 bool ClipboardHistory::registerService()
@@ -200,11 +200,11 @@ bool ClipboardHistory::registerService()
         return true;
     if (!m_bus)
         return false;
-    auto object = std::make_unique<base::dbus::Object>(m_bus, "/ClipboardHistory", "org.titanium.ClipboardHistory");
+    auto object = std::make_unique<base::dbus::Object>(m_bus, "/ClipboardHistory", "org.tilanux.ClipboardHistory");
     object->addMethod("toggle", [this] { toggle(); });
     if (!object->publish()
-        || !m_bus->requestName("org.titanium.ClipboardHistory", base::dbus::Connection::DoNotQueue)) {
-        CF_WARNING(cfClipboard) << "Cannot own org.titanium.ClipboardHistory";
+        || !m_bus->requestName("org.tilanux.ClipboardHistory", base::dbus::Connection::DoNotQueue)) {
+        CF_WARNING(cfClipboard) << "Cannot own org.tilanux.ClipboardHistory";
         return false;
     }
     m_object = std::move(object);
@@ -261,4 +261,4 @@ void ClipboardHistory::clear()
     m_store.clear();
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

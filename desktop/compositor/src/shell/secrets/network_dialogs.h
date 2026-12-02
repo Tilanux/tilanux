@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_SECRETS_NETWORK_DIALOGS_H_
-#define TITANIUM_SHELL_SECRETS_NETWORK_DIALOGS_H_
+#ifndef TILANUX_SHELL_SECRETS_NETWORK_DIALOGS_H_
+#define TILANUX_SHELL_SECRETS_NETWORK_DIALOGS_H_
 
 #include <string>
 #include <vector>
@@ -11,12 +11,12 @@
 #include "shell/secrets/network_secret_agent.h"
 #include "shell/secrets/secret_dialog.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class CheckBox;
 class TextField;
-} // namespace titanium::ui
+} // namespace tilanux::ui
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 // Connect stays off until the field holds a valid WEP key or WPA passphrase.
 class WirelessPasswordDialog final : public SecretDialog
@@ -81,6 +81,6 @@ private:
     ui::CheckBox *m_show = nullptr;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_SECRETS_NETWORK_DIALOGS_H_
+#endif // TILANUX_SHELL_SECRETS_NETWORK_DIALOGS_H_

@@ -18,9 +18,9 @@
 #include <filesystem>
 
 
-using namespace titanium;
-using titanium::i18n::tr;
-using titanium::i18n::trc;
+using namespace tilanux;
+using tilanux::i18n::tr;
+using tilanux::i18n::trc;
 
 void PreviewWindow::buildMainMenu()
 {

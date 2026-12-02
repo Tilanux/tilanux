@@ -34,7 +34,7 @@ public:
 
     ::Application application{std::make_unique<udisks::fake::FakeBackend>()};
     std::unique_ptr<views::DiskWindow> window;
-    titanium::ui::TestDriver driver{window->window(), [](const std::string& message) { ADD_FAILURE() << message; }};
+    tilanux::ui::TestDriver driver{window->window(), [](const std::string& message) { ADD_FAILURE() << message; }};
 
 private:
     std::unique_ptr<views::DiskWindow> makeWindow()

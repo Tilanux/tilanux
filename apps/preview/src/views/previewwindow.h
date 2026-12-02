@@ -15,7 +15,7 @@
 #include <string>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class AboutDialog;
 class Animation;
 class FileChooser;
@@ -49,7 +49,7 @@ public:
     PreviewWindow(const PreviewWindow&) = delete;
     PreviewWindow& operator=(const PreviewWindow&) = delete;
 
-    titanium::ui::Window& window() const { return *m_window; }
+    tilanux::ui::Window& window() const { return *m_window; }
     bool isWelcome() const { return !m_sequence; }
     // The file on screen; empty on the welcome page.
     std::string currentPath() const;
@@ -103,16 +103,16 @@ public:
     std::string positionText() const;
     std::string titleText() const;
     double chromeOpacity() const { return m_chromeOpacity; }
-    titanium::ui::View* sidebarButton() const;
-    titanium::ui::View* zoomInButton() const;
+    tilanux::ui::View* sidebarButton() const;
+    tilanux::ui::View* zoomInButton() const;
     // The header's previous arrow and place label, in the window.
     bool showsArrows() const;
-    titanium::ui::RectF previousArrowGeometry() const;
-    titanium::ui::RectF positionGeometry() const;
+    tilanux::ui::RectF previousArrowGeometry() const;
+    tilanux::ui::RectF positionGeometry() const;
     // The file name, and a PDF's page text after it, in the window: the
     // name's drawn end, whether it is elided, and the two baselines.
-    titanium::ui::RectF titleGeometry() const;
-    titanium::ui::RectF pageTextGeometry() const;
+    tilanux::ui::RectF titleGeometry() const;
+    tilanux::ui::RectF pageTextGeometry() const;
     double titleTextEnd() const;
     bool titleElided() const;
     double titleBaseline() const;
@@ -138,8 +138,8 @@ private:
     void updateHeader();
     void updateTitle();
     void updateBackground();
-    void openContextMenu(titanium::ui::PointF position);
-    void openPdfContextMenu(titanium::ui::PointF position, const std::string& uri);
+    void openContextMenu(tilanux::ui::PointF position);
+    void openPdfContextMenu(tilanux::ui::PointF position, const std::string& uri);
     // The name of what is shown, for the header and the title.
     std::string shownName() const;
     void showAbout();
@@ -149,19 +149,19 @@ private:
     void updateChrome();
     // The sidebar slides to where m_sidebarShown puts it, or is set there.
     void updateSidebarReveal(bool animate);
-    titanium::ui::SizeF windowSizeFor(const titanium::ui::ImageInfo& info) const;
-    titanium::ui::SizeF windowSizeForPage(titanium::ui::SizeF page) const;
-    titanium::ui::SizeF viewportFor(const titanium::ui::ImageInfo& info) const;
+    tilanux::ui::SizeF windowSizeFor(const tilanux::ui::ImageInfo& info) const;
+    tilanux::ui::SizeF windowSizeForPage(tilanux::ui::SizeF page) const;
+    tilanux::ui::SizeF viewportFor(const tilanux::ui::ImageInfo& info) const;
 
     Application& m_application;
     // The window shows it until the window goes, so it outlives the window.
-    std::unique_ptr<titanium::ui::Menu> m_mainMenu;
-    std::unique_ptr<titanium::ui::Window> m_window;
+    std::unique_ptr<tilanux::ui::Menu> m_mainMenu;
+    std::unique_ptr<tilanux::ui::Window> m_window;
     Root* m_root = nullptr;
     std::unique_ptr<ImageSequence> m_sequence;
     DocumentKind m_kind = DocumentKind::Image;
     std::unique_ptr<PdfRequest> m_jump;
-    std::vector<titanium::base::Subscription> m_sequenceConnections;
+    std::vector<tilanux::base::Subscription> m_sequenceConnections;
     // The files opened that the window has not displayed yet, for the
     // recent files.
     std::set<std::string> m_opened;
@@ -169,7 +169,7 @@ private:
     double m_sidebarReveal = 0;
     double m_revealFrom = 0;
     double m_revealTo = 0;
-    std::unique_ptr<titanium::ui::Animation> m_revealAnimation;
+    std::unique_ptr<tilanux::ui::Animation> m_revealAnimation;
     // Of every kind, as last dragged in any window.
     double m_sidebarWidth;
     // The window took its size from its file.
@@ -178,18 +178,18 @@ private:
     // Shown once its first file is ready, which sizes it.
     bool m_mapPending = false;
     std::string m_activationToken;
-    titanium::base::Job m_copy;
-    std::unique_ptr<titanium::ui::Toast> m_toast;
-    std::unique_ptr<titanium::ui::Menu> m_contextMenu;
-    std::unique_ptr<titanium::ui::FileChooser> m_chooser;
-    std::unique_ptr<titanium::ui::AboutDialog> m_about;
+    tilanux::base::Job m_copy;
+    std::unique_ptr<tilanux::ui::Toast> m_toast;
+    std::unique_ptr<tilanux::ui::Menu> m_contextMenu;
+    std::unique_ptr<tilanux::ui::FileChooser> m_chooser;
+    std::unique_ptr<tilanux::ui::AboutDialog> m_about;
     std::unique_ptr<ShortcutsDialog> m_shortcuts;
     bool m_pointerActive = true;
     double m_chromeOpacity = 1;
     double m_chromeFrom = 1;
     double m_chromeTo = 1;
-    std::unique_ptr<titanium::ui::Animation> m_chrome;
-    titanium::base::Timer m_idle;
-    std::vector<titanium::base::Subscription> m_subscriptions;
+    std::unique_ptr<tilanux::ui::Animation> m_chrome;
+    tilanux::base::Timer m_idle;
+    std::vector<tilanux::base::Subscription> m_subscriptions;
     std::shared_ptr<bool> m_alive = std::make_shared<bool>(true);
 };

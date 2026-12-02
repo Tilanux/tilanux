@@ -15,7 +15,7 @@
 #include <string>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class ConfirmDialog;
 class Menu;
 }
@@ -30,7 +30,7 @@ class LoadingView;
 class StatusBar;
 
 // One tab: a document, the bars that belong to it and its view.
-class EditorPage : public titanium::ui::View
+class EditorPage : public tilanux::ui::View
 {
 public:
     // How the tab starts: a file or text from standard input.
@@ -63,7 +63,7 @@ public:
     void setEncodingForReload(const std::string &encoding);
     void showEncodingMenu();
     void revert();
-    void popupContextMenu(titanium::ui::PointF position);
+    void popupContextMenu(tilanux::ui::PointF position);
     // Follows the preferences, the theme and the window's zoom.
     void applySettings();
     // The bars and an open question take the language of the moment; the
@@ -72,7 +72,7 @@ public:
     // Puts the cards in their corner and tells the view what they cover.
     void placeCards();
     // The card floating over the text, if one is open.
-    titanium::ui::View *card() const;
+    tilanux::ui::View *card() const;
     FindBar *findBarIfMade() const { return m_findBar; }
     GoToLineBar *goToLineIfMade() const { return m_goToLine; }
     StatusBar &statusBar() const { return *m_statusBar; }
@@ -81,11 +81,11 @@ public:
     std::weak_ptr<bool> lifetime() const { return m_alive; }
 
     // The title or the modified state changed.
-    titanium::base::Signal<> tabChanged;
+    tilanux::base::Signal<> tabChanged;
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter &painter) override;
+    void paint(tilanux::ui::Painter &painter) override;
 
 private:
     class EditorArea;
@@ -100,7 +100,7 @@ private:
     EditorApplication &m_application;
     EditorWindow *m_window;
     std::unique_ptr<Document> m_document;
-    std::vector<titanium::base::Subscription> m_connections;
+    std::vector<tilanux::base::Subscription> m_connections;
     InfoBar *m_infoBar;
     EditorArea *m_area;
     EditorView *m_editor;
@@ -109,11 +109,11 @@ private:
     // Made on first use.
     FindBar *m_findBar = nullptr;
     GoToLineBar *m_goToLine = nullptr;
-    std::unique_ptr<titanium::ui::Menu> m_contextMenu;
-    std::unique_ptr<titanium::ui::ConfirmDialog> m_reloadConfirm;
+    std::unique_ptr<tilanux::ui::Menu> m_contextMenu;
+    std::unique_ptr<tilanux::ui::ConfirmDialog> m_reloadConfirm;
     std::string m_reloadEncoding;
     // A file that takes a moment shows its progress; a quick one shows nothing.
-    titanium::base::Timer m_loadingDelay;
+    tilanux::base::Timer m_loadingDelay;
 
     // The line (from 0) the cursor goes to once the file is loaded.
     std::optional<int> m_pendingLine;

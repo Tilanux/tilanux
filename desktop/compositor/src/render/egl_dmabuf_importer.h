@@ -10,7 +10,7 @@
 #include "base/geometry.h"
 struct gbm_device;
 
-namespace titanium::render {
+namespace tilanux::render {
 class EglImageTexture : public GlTexture
 {
 public:
@@ -41,4 +41,4 @@ private:
     DmaBufFormats m_dmaBufFormats;
     dev_t m_dmaBufMainDevice = 0;
 };
-} // namespace titanium::render
+} // namespace tilanux::render

@@ -733,7 +733,7 @@ static icalcomponent* newCalendar()
 {
     icalcomponent* calendar = icalcomponent_new(ICAL_VCALENDAR_COMPONENT);
     icalcomponent_add_property(calendar, icalproperty_new_version("2.0"));
-    icalcomponent_add_property(calendar, icalproperty_new_prodid("-//Titanium//Calendar//EN"));
+    icalcomponent_add_property(calendar, icalproperty_new_prodid("-//Tilanux//Calendar//EN"));
     return calendar;
 }
 
@@ -833,9 +833,9 @@ FeedInfo EventFile::feedInfo(std::string_view data)
         const char* value = icalproperty_get_x(property);
         if (!name || !value)
             continue;
-        if (titanium::base::strings::equalsIgnoreAsciiCase(name, "X-WR-CALNAME"))
+        if (tilanux::base::strings::equalsIgnoreAsciiCase(name, "X-WR-CALNAME"))
             xName = value;
-        else if (titanium::base::strings::equalsIgnoreAsciiCase(name, "X-PUBLISHED-TTL"))
+        else if (tilanux::base::strings::equalsIgnoreAsciiCase(name, "X-PUBLISHED-TTL"))
             xTtl = value;
     }
     // RFC 7986 first, then the older extensions most publishers write.

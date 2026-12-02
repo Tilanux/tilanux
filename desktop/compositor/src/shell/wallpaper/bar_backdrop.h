@@ -2,16 +2,16 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_WALLPAPER_BAR_BACKDROP_H_
-#define TITANIUM_SHELL_WALLPAPER_BAR_BACKDROP_H_
+#ifndef TILANUX_SHELL_WALLPAPER_BAR_BACKDROP_H_
+#define TILANUX_SHELL_WALLPAPER_BAR_BACKDROP_H_
 
 #include "ui/geometry.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Bitmap;
 }
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class BarBackdrop
 {
@@ -47,6 +47,6 @@ public:
     static bool prefersWhite(double luminance);
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_WALLPAPER_BAR_BACKDROP_H_
+#endif // TILANUX_SHELL_WALLPAPER_BAR_BACKDROP_H_

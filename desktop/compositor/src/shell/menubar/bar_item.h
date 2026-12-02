@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_MENUBAR_BAR_ITEM_H_
-#define TITANIUM_SHELL_MENUBAR_BAR_ITEM_H_
+#ifndef TILANUX_SHELL_MENUBAR_BAR_ITEM_H_
+#define TILANUX_SHELL_MENUBAR_BAR_ITEM_H_
 
 #include <functional>
 #include <optional>
@@ -16,11 +16,11 @@
 #include "ui/styled_label.h"
 #include "ui/view.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Icon;
-} // namespace titanium::ui
+} // namespace tilanux::ui
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class BarContext
 {
@@ -154,6 +154,6 @@ private:
     int m_weight = 400;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_MENUBAR_BAR_ITEM_H_
+#endif // TILANUX_SHELL_MENUBAR_BAR_ITEM_H_

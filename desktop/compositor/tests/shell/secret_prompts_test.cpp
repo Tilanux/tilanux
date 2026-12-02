@@ -17,9 +17,9 @@
 #include "compositor/compositor.h"
 #include "compositor/surface.h"
 #include "core/main_loop.h"
-#include "titanium/bluez/manager.h"
-#include "titanium/networkmanager/client.h"
-#include "titanium/networkmanager/variants.h"
+#include "tilanux/bluez/manager.h"
+#include "tilanux/networkmanager/client.h"
+#include "tilanux/networkmanager/variants.h"
 #include "dbus_test_client.h"
 #include "fake_renderer.h"
 #include "input/input_manager.h"
@@ -47,7 +47,7 @@
 #include "wm/window.h"
 #include "wm/window_manager.h"
 
-using namespace titanium;
+using namespace tilanux;
 using base::dbus::MethodCall;
 using base::dbus::ObjectPath;
 using base::dbus::Variant;
@@ -525,7 +525,7 @@ TEST(WirelessPasswordTest, ValidKeysAndWhatCanBeTyped)
 TEST_F(SecretPromptsTest, RegistersAsTheSessionsAgent)
 {
     start();
-    EXPECT_EQ("org.titanium.network", networkManager->agentIdentifier);
+    EXPECT_EQ("org.tilanux.network", networkManager->agentIdentifier);
     EXPECT_EQ(1u, networkManager->last("RegisterWithCapabilities")->argument<uint32_t>(1).value_or(0));
 
     networkManager->stop();
@@ -537,7 +537,7 @@ TEST_F(SecretPromptsTest, RegistersAsTheSessionsAgent)
     const std::string xml = other.introspect(systemBus->uniqueName(), kAgentPath);
     EXPECT_NE(std::string::npos, xml.find("<method name=\"GetSecrets\">")) << xml;
     EXPECT_NE(std::string::npos, xml.find("name=\"settingName\"")) << xml;
-    const std::string prompt = other.introspect("org.titanium.SecretAgent", "/SecretAgent");
+    const std::string prompt = other.introspect("org.tilanux.SecretAgent", "/SecretAgent");
     EXPECT_NE(std::string::npos, prompt.find("<method name=\"ConnectWireless\">")) << prompt;
     EXPECT_NE(std::string::npos, prompt.find("name=\"accessPointPath\"")) << prompt;
 }
@@ -700,7 +700,7 @@ TEST_F(SecretPromptsTest, AsksBeforeANetworkIsAddedAndAnotherNetworkTakesOver)
     start();
     test::DBusTestClient controlCentre;
     EXPECT_FALSE(controlCentre
-                         .call("org.titanium.SecretAgent", "/SecretAgent", "org.titanium.SecretAgent", "ConnectWireless",
+                         .call("org.tilanux.SecretAgent", "/SecretAgent", "org.tilanux.SecretAgent", "ConnectWireless",
                                kDevice, kAccessPoint, std::string("Old router"), true)
                          .isError());
     ASSERT_TRUE(agent->pending());

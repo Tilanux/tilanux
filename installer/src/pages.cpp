@@ -23,13 +23,13 @@
 #include <filesystem>
 #include <random>
 
-using namespace titanium::ui;
-using titanium::i18n::format;
-using titanium::i18n::tr;
-namespace strings = titanium::base::strings;
+using namespace tilanux::ui;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
+namespace strings = tilanux::base::strings;
 
-// The Titanium wordmark above the welcome and progress headings: a wide
-// wordmark that already reads "Titanium", so the headings under it need not
+// The Tilanux wordmark above the welcome and progress headings: a wide
+// wordmark that already reads "Tilanux", so the headings under it need not
 // repeat the name.
 static constexpr double kWordmarkWidth = 240;
 static constexpr double kWordmarkHeight = 33;
@@ -89,7 +89,7 @@ static ListView* addChoiceList(Card* card, double rowHeight)
 // has too.
 static bool isSystemAccount(const std::string& name)
 {
-    const std::string passwd = titanium::base::file::read("/etc/passwd").value_or("");
+    const std::string passwd = tilanux::base::file::read("/etc/passwd").value_or("");
     for (const std::string& line : strings::split(passwd, '\n')) {
         const std::vector<std::string> fields = strings::split(line, ':');
         if (fields.size() < 3 || fields[0] != name)
@@ -197,7 +197,7 @@ WelcomePage::WelcomePage()
 {
     setIcon(std::make_unique<Picture>(wordmarkPath()), kWordmarkWidth, kWordmarkHeight);
     setTitle(tr("Welcome"));
-    setSubtitle(tr("Try Titanium without changing your computer, or install it now."));
+    setSubtitle(tr("Try Tilanux without changing your computer, or install it now."));
 }
 
 // A disk as a plate to choose: its icon over its name and its size.
@@ -311,7 +311,7 @@ DiskPage::DiskPage()
 {
     setThemeIcon("drive-harddisk");
     setTitle(tr("Choose a Disk"));
-    setSubtitle(tr("Titanium uses the whole disk. Everything on it will be erased."));
+    setSubtitle(tr("Tilanux uses the whole disk. Everything on it will be erased."));
     m_row = content()->addChild<View>();
     m_card = content()->addChild<Card>();
     m_list = addChoiceList(m_card, ChoiceRow::kTallHeight);
@@ -1025,8 +1025,8 @@ void ResultPage::setBadge(const char* glyph, Color color)
 void ResultPage::setSucceeded()
 {
     setBadge("check", accent::green);
-    setTitle(tr("Titanium Is Installed"));
-    setSubtitle(tr("Restart the computer and remove the installation medium to start using Titanium."));
+    setTitle(tr("Tilanux Is Installed"));
+    setSubtitle(tr("Restart the computer and remove the installation medium to start using Tilanux."));
     m_error->setText({});
     requestLayout();
 }
@@ -1035,8 +1035,8 @@ void ResultPage::setFailed(const std::string& error)
 {
     setBadge("close", accent::red);
     setTitle(tr("The Installation Failed"));
-    setSubtitle(format(tr("Titanium could not be installed. The details are in {path}."),
-                       {{"path", "/var/log/titanium-installer.log"}}));
+    setSubtitle(format(tr("Tilanux could not be installed. The details are in {path}."),
+                       {{"path", "/var/log/tilanux-installer.log"}}));
     m_error->setText(error);
     requestLayout();
 }

@@ -12,7 +12,7 @@
 #include "base/desktop_entry.h"
 #include "base/i18n.h"
 #include "base/signal.h"
-#include "titanium/packagekit/updates.h"
+#include "tilanux/packagekit/updates.h"
 #include "pages/softwareupdate/softwareupdate.h"
 #include "ui/button.h"
 #include "ui/color_mixer.h"
@@ -32,11 +32,11 @@
 #include "window/pagelist.h"
 #include "window/settingswindow.h"
 
-using namespace titanium;
-using namespace titanium::ui;
-using titanium::i18n::format;
-using titanium::i18n::tr;
-using titanium::i18n::trn;
+using namespace tilanux;
+using namespace tilanux::ui;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
+using tilanux::i18n::trn;
 
 namespace settings {
 

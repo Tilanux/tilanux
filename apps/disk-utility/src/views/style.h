@@ -63,24 +63,24 @@ inline constexpr double infoTwoColumnWidth = 520;
 // Colours that follow the theme.
 namespace palette {
 
-titanium::ui::Color text();
-titanium::ui::Color muted();
-titanium::ui::Color faint();
-titanium::ui::Color hairline();
-titanium::ui::Color hoverFill();
-titanium::ui::Color pressFill();
-titanium::ui::Color accent();
+tilanux::ui::Color text();
+tilanux::ui::Color muted();
+tilanux::ui::Color faint();
+tilanux::ui::Color hairline();
+tilanux::ui::Color hoverFill();
+tilanux::ui::Color pressFill();
+tilanux::ui::Color accent();
 // Text and glyphs on an accent fill.
-titanium::ui::Color onAccent();
+tilanux::ui::Color onAccent();
 // The detail pane's background, under its cards.
-titanium::ui::Color page();
-titanium::ui::Color card();
+tilanux::ui::Color page();
+tilanux::ui::Color card();
 // The usage bar: what is free, and what the filesystem keeps for itself.
-titanium::ui::Color freeSpace();
-titanium::ui::Color otherSpace();
+tilanux::ui::Color freeSpace();
+tilanux::ui::Color otherSpace();
 // The partitions of a disk on its usage bar, in order, round again past
 // the last.
-titanium::ui::Color partition(size_t index);
+tilanux::ui::Color partition(size_t index);
 
 } // namespace palette
 

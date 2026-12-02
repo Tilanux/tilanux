@@ -36,7 +36,7 @@ public:
     explicit MainWindow(Application& application);
     ~MainWindow();
 
-    titanium::ui::Window& window() { return m_window; }
+    tilanux::ui::Window& window() { return m_window; }
     // Expires with the window, for answers that arrive later.
     std::weak_ptr<bool> aliveToken() const { return m_alive; }
     Application& app() { return m_app; }
@@ -68,8 +68,8 @@ public:
     void openShortcuts();
     void openAbout();
     void showMediaInfo();
-    void openContextMenu(titanium::ui::PointF windowPosition);
-    void openPlaylistMenu(int index, titanium::ui::PointF windowPosition);
+    void openContextMenu(tilanux::ui::PointF windowPosition);
+    void openPlaylistMenu(int index, tilanux::ui::PointF windowPosition);
     void playIndex(int index);
     void playNext(bool automatic);
     void playPrevious();
@@ -97,7 +97,7 @@ public:
     static std::string delayText(double seconds);
 
     // Something the views show changed: the window's state, the player's.
-    titanium::base::Signal<> stateChanged;
+    tilanux::base::Signal<> stateChanged;
 
 private:
     class Root;
@@ -106,10 +106,10 @@ private:
     void retranslate();
     void buildMenus();
     void buildMainMenu();
-    void fillSubtitleMenu(titanium::ui::Menu& subtitles);
-    void fillAudioMenu(titanium::ui::Menu& audio);
-    void fillSpeedMenu(titanium::ui::Menu& speed);
-    void fillChapterMenu(titanium::ui::Menu& chapters);
+    void fillSubtitleMenu(tilanux::ui::Menu& subtitles);
+    void fillAudioMenu(tilanux::ui::Menu& audio);
+    void fillSpeedMenu(tilanux::ui::Menu& speed);
+    void fillChapterMenu(tilanux::ui::Menu& chapters);
     void bindShortcuts();
     void bindMpris();
     void applyLanguages();
@@ -118,7 +118,7 @@ private:
     void saveResume();
     void fileEnded();
     void fitToVideo();
-    titanium::ui::SizeF fittedSize(Player::Size video) const;
+    tilanux::ui::SizeF fittedSize(Player::Size video) const;
     void onPlayerChanged(Player::Property property);
     void updateChrome();
     void updateInhibitor();
@@ -129,10 +129,10 @@ private:
     Application& m_app;
     Player m_player;
     // Outlives the window that shows it.
-    std::unique_ptr<titanium::ui::Menu> m_mainMenu;
+    std::unique_ptr<tilanux::ui::Menu> m_mainMenu;
     // Goes after the window, which then closes with the picture still in it.
     std::unique_ptr<VideoSurface> m_closingVideo;
-    titanium::ui::Window m_window;
+    tilanux::ui::Window m_window;
     Root* m_root = nullptr;
     VideoView* m_video = nullptr;
     ControlBar* m_controlBar = nullptr;
@@ -153,19 +153,19 @@ private:
     std::vector<std::string> m_pendingSubtitles;
     double m_appliedInset = -1;
 
-    titanium::ui::Menu m_contextMenu;
-    titanium::ui::Menu m_playlistMenu;
+    tilanux::ui::Menu m_contextMenu;
+    tilanux::ui::Menu m_playlistMenu;
     int m_playlistMenuIndex = -1;
-    std::unique_ptr<titanium::ui::FileChooser> m_fileChooser;
+    std::unique_ptr<tilanux::ui::FileChooser> m_fileChooser;
 
-    titanium::base::Timer m_idleTimer;
-    titanium::base::Timer m_resumeTimer;
-    titanium::base::Timer m_bufferingDelay;
-    titanium::base::Timer m_panelDismissed;
+    tilanux::base::Timer m_idleTimer;
+    tilanux::base::Timer m_resumeTimer;
+    tilanux::base::Timer m_bufferingDelay;
+    tilanux::base::Timer m_panelDismissed;
     bool m_bufferingElapsed = false;
     bool m_dismissOutside = false;
-    titanium::ui::PointF m_dismissPress;
-    std::vector<titanium::base::Subscription> m_subscriptions;
-    titanium::base::Subscription m_languageChanged;
+    tilanux::ui::PointF m_dismissPress;
+    std::vector<tilanux::base::Subscription> m_subscriptions;
+    tilanux::base::Subscription m_languageChanged;
     std::shared_ptr<bool> m_alive = std::make_shared<bool>(true);
 };

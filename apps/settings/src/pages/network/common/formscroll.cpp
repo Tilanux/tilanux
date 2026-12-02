@@ -7,7 +7,7 @@
 
 #include "ui/layout.h"
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 namespace settings::network {
 

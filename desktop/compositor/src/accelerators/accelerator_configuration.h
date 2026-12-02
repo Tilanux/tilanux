@@ -6,8 +6,8 @@
 //           chromium/src/ash/public/cpp/accelerator_configuration.h
 // Revision: 8abbac30b9cf2fe976422c58c000c94685648b65
 
-#ifndef TITANIUM_ACCELERATORS_ACCELERATOR_CONFIGURATION_H_
-#define TITANIUM_ACCELERATORS_ACCELERATOR_CONFIGURATION_H_
+#ifndef TILANUX_ACCELERATORS_ACCELERATOR_CONFIGURATION_H_
+#define TILANUX_ACCELERATORS_ACCELERATOR_CONFIGURATION_H_
 
 #include <map>
 #include <optional>
@@ -23,7 +23,7 @@
 #include "base/signal.h"
 #include "input/types.h"
 
-namespace titanium::accelerators {
+namespace tilanux::accelerators {
 
 enum class AcceleratorConfigResult {
     Success,
@@ -139,6 +139,6 @@ private:
     AcceleratorActionMap m_defaultAcceleratorsToId;
 };
 
-} // namespace titanium::accelerators
+} // namespace tilanux::accelerators
 
-#endif // TITANIUM_ACCELERATORS_ACCELERATOR_CONFIGURATION_H_
+#endif // TILANUX_ACCELERATORS_ACCELERATOR_CONFIGURATION_H_

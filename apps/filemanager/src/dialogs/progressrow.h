@@ -7,7 +7,7 @@
 
 #include "ui/cell_layout.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class HeaderButton;
 class ProgressBar;
 }

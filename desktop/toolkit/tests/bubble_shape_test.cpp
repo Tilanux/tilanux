@@ -8,7 +8,7 @@
 
 #include "ui/bubble_shape.h"
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 namespace {
 

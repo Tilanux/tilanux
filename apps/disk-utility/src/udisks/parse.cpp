@@ -5,7 +5,7 @@
 
 namespace udisks {
 
-using titanium::base::dbus::ObjectPath;
+using tilanux::base::dbus::ObjectPath;
 
 std::string decodeBytes(const std::vector<uint8_t>& bytes)
 {

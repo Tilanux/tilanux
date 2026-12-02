@@ -4,7 +4,7 @@
 pkg_check_modules(ICU REQUIRED IMPORTED_TARGET icu-uc)
 pkg_check_modules(CommonSystemd REQUIRED IMPORTED_TARGET libsystemd)
 
-add_library(titanium-core-common STATIC
+add_library(tilanux-core-common STATIC
     detached_call.cpp
     detached_call.h
     detached_process.cpp
@@ -20,8 +20,8 @@ add_library(titanium-core-common STATIC
     runtime_client.cpp
     runtime_client.h
 )
-target_include_directories(titanium-core-common PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
-target_link_libraries(titanium-core-common
-    PUBLIC Titanium::ToolkitBase
+target_include_directories(tilanux-core-common PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
+target_link_libraries(tilanux-core-common
+    PUBLIC Tilanux::ToolkitBase
     PRIVATE PkgConfig::ICU PkgConfig::CommonSystemd
 )

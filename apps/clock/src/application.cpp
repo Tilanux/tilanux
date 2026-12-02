@@ -11,45 +11,45 @@ App::App() = default;
 
 App::~App() = default;
 
-void App::publish(titanium::base::dbus::Connection* bus)
+void App::publish(tilanux::base::dbus::Connection* bus)
 {
     if (!bus)
         return;
-    m_object = std::make_unique<titanium::base::dbus::Object>(bus, kPath, kService);
+    m_object = std::make_unique<tilanux::base::dbus::Object>(bus, kPath, kService);
     m_object->addMethod(
         "open",
         [this](const std::vector<std::string>&, const std::string& activationToken) {
             activateRequested.emit(activationToken);
         },
-        titanium::base::dbus::ArgumentNames{{"paths", "activationToken"}, {}});
+        tilanux::base::dbus::ArgumentNames{{"paths", "activationToken"}, {}});
     // Only this process writes the alarms file, so the alarm service asks
     // here to start a finished timer again.
     m_object->addMethod(
         "RepeatTimer", [this](const std::string& id) { repeatTimerRequested.emit(id); },
-        titanium::base::dbus::ArgumentNames{{"id"}, {}});
+        tilanux::base::dbus::ArgumentNames{{"id"}, {}});
     m_object->publish();
 }
 
-void App::publishInstance(titanium::base::dbus::Connection* bus)
+void App::publishInstance(tilanux::base::dbus::Connection* bus)
 {
     if (!bus)
         return;
     // The dock's view of a running application: it stays in the dock with
     // its window closed, and the dock's Quit (and Command+Q) ends it here
     // rather than closing its window.
-    m_instance = std::make_unique<titanium::base::dbus::Object>(bus, "/org/titanium/Application",
-                                                                "org.titanium.Application");
-    m_instance->addProperty("AppId", [] { return std::string("titanium-clock"); });
+    m_instance = std::make_unique<tilanux::base::dbus::Object>(bus, "/org/tilanux/Application",
+                                                                "org.tilanux.Application");
+    m_instance->addProperty("AppId", [] { return std::string("tilanux-clock"); });
     m_instance->addProperty("ShowsInDock", [] { return true; });
     m_instance->addMethod(
         "Launch",
         [this](const std::vector<std::string>&, const std::string& activationToken) {
             activateRequested.emit(activationToken);
         },
-        titanium::base::dbus::ArgumentNames{{"paths", "activationToken"}, {}});
+        tilanux::base::dbus::ArgumentNames{{"paths", "activationToken"}, {}});
     m_instance->addMethod("Quit", [this] { quitRequested.emit(); });
     m_instance->publish();
-    bus->requestName("org.titanium.Application.titanium_clock");
+    bus->requestName("org.tilanux.Application.tilanux_clock");
 }
 
 } // namespace clockapp

@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_DOCK_DOCK_ICON_H_
-#define TITANIUM_SHELL_DOCK_DOCK_ICON_H_
+#ifndef TILANUX_SHELL_DOCK_DOCK_ICON_H_
+#define TILANUX_SHELL_DOCK_DOCK_ICON_H_
 
 #include <cstdint>
 #include <memory>
@@ -14,12 +14,12 @@
 #include "ui/image.h"
 #include "ui/view.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Animation;
 class ThemeIcon;
-} // namespace titanium::ui
+} // namespace tilanux::ui
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class CountBadge;
 class DockWindow;
@@ -166,6 +166,6 @@ private:
     bool m_held = false;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_DOCK_DOCK_ICON_H_
+#endif // TILANUX_SHELL_DOCK_DOCK_ICON_H_

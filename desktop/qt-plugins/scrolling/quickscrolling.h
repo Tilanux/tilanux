@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#ifndef TITANIUM_QUICKSCROLLING_H
-#define TITANIUM_QUICKSCROLLING_H
+#ifndef TILANUX_QUICKSCROLLING_H
+#define TILANUX_QUICKSCROLLING_H
 
 #include <QHash>
 #include <QObject>
@@ -13,7 +13,7 @@ class QQuickItem;
 class QQuickWindow;
 class QWheelEvent;
 
-namespace Titanium {
+namespace Tilanux {
 
 class FlickableScroller;
 
@@ -54,9 +54,9 @@ private:
     friend class QuickScrollingSingleton;
 };
 
-} // namespace Titanium
+} // namespace Tilanux
 
 // For loading the library at run time: turns automatic scrolling on.
-extern "C" Q_DECL_EXPORT void titanium_scrolling_quick_set_automatic();
+extern "C" Q_DECL_EXPORT void tilanux_scrolling_quick_set_automatic();
 
-#endif // TITANIUM_QUICKSCROLLING_H
+#endif // TILANUX_QUICKSCROLLING_H

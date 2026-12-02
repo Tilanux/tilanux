@@ -1,15 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Asaad Khan <developer.asaad@gmail.com>
 // SPDX-License-Identifier: LicenseRef-Tilanux-Proprietary
 
-#include "titanium/packagekit/catalog.h"
+#include "tilanux/packagekit/catalog.h"
 
 #include <algorithm>
 #include <fcntl.h>
 #include <utility>
 
-using namespace titanium::base::dbus;
+using namespace tilanux::base::dbus;
 
-namespace titanium::packagekit {
+namespace tilanux::packagekit {
 
 Catalog::Catalog(Connection* bus)
     : m_bus(bus)
@@ -154,4 +154,4 @@ void Catalog::setRepositoryEnabled(const std::string& id, bool enabled,
     m_requests.push_back(std::move(request));
 }
 
-} // namespace titanium::packagekit
+} // namespace tilanux::packagekit

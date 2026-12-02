@@ -17,7 +17,7 @@ namespace fm {
 class ChooserWindow;
 class FileChooser;
 
-// org.titanium.FileChooser: xdg-desktop-portal-titanium's file dialogs,
+// org.tilanux.FileChooser: xdg-desktop-portal-tilanux's file dialogs,
 // served by the session daemon. Open takes the request as a JSON object and
 // replies with the result once the dialog is answered or closed.
 class ChooserService

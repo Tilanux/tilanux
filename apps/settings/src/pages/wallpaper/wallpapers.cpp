@@ -18,7 +18,7 @@ namespace settings::wallpapers {
 
 static bool isImage(const fs::path& path)
 {
-    const std::string extension = titanium::base::strings::toAsciiLower(path.extension().string());
+    const std::string extension = tilanux::base::strings::toAsciiLower(path.extension().string());
     for (const char* known : {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff", ".avif"}) {
         if (extension == known)
             return true;
@@ -45,12 +45,12 @@ static void collect(const fs::path& directory, std::vector<std::string>& out)
 
 std::vector<std::string> system()
 {
-    const std::string userData = fs::path(titanium::base::paths::dataHome()).lexically_normal().string();
+    const std::string userData = fs::path(tilanux::base::paths::dataHome()).lexically_normal().string();
     std::vector<std::string> result;
-    for (const std::string& dataPath : titanium::base::paths::dataDirectories()) {
+    for (const std::string& dataPath : tilanux::base::paths::dataDirectories()) {
         if (fs::path(dataPath).lexically_normal().string() == userData)
             continue;
-        const fs::path directory = fs::path(dataPath) / "backgrounds/titaniumos";
+        const fs::path directory = fs::path(dataPath) / "backgrounds/tilanux";
         std::error_code error;
         if (fs::is_directory(directory, error))
             collect(directory, result);

@@ -5,8 +5,8 @@
 // Upstream: chromium/src/components/exo/buffer.h
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_COMPOSITOR_DMABUF_BUFFER_H_
-#define TITANIUM_COMPOSITOR_DMABUF_BUFFER_H_
+#ifndef TILANUX_COMPOSITOR_DMABUF_BUFFER_H_
+#define TILANUX_COMPOSITOR_DMABUF_BUFFER_H_
 
 #include <memory>
 #include <utility>
@@ -14,7 +14,7 @@
 #include "compositor/buffer.h"
 #include "render/dmabuf.h"
 
-namespace titanium::compositor {
+namespace tilanux::compositor {
 
 // Samples the client's storage directly, so wl_buffer.release waits until the
 // buffer is off every surface.
@@ -66,6 +66,6 @@ private:
     render::PixelFormat m_format = render::PixelFormat::Rgba8888;
 };
 
-} // namespace titanium::compositor
+} // namespace tilanux::compositor
 
-#endif // TITANIUM_COMPOSITOR_DMABUF_BUFFER_H_
+#endif // TILANUX_COMPOSITOR_DMABUF_BUFFER_H_

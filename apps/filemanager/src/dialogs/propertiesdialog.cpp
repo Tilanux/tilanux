@@ -16,9 +16,9 @@
 #include <dirent.h>
 #include <sys/stat.h>
 
-using titanium::i18n::tr;
-using titanium::i18n::trn;
-using titanium::i18n::trNoop;
+using tilanux::i18n::tr;
+using tilanux::i18n::trn;
+using tilanux::i18n::trNoop;
 
 namespace fm {
 

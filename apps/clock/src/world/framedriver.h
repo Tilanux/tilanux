@@ -13,10 +13,10 @@ namespace clockapp::world {
 // The page's one source of frames: woken by whatever starts to move, it calls
 // back every frame with the time since the last one and stops as soon as the
 // callback says nothing moves any more.
-class FrameDriver : public titanium::ui::FrameClient
+class FrameDriver : public tilanux::ui::FrameClient
 {
 public:
-    using titanium::ui::FrameClient::FrameClient;
+    using tilanux::ui::FrameClient::FrameClient;
 
     void wake();
     bool isRunning() const { return isTicking(); }

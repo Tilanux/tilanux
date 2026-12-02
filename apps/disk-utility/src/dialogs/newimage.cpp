@@ -24,9 +24,9 @@
 #include <algorithm>
 #include <filesystem>
 
-using namespace titanium::ui;
-using titanium::i18n::format;
-using titanium::i18n::tr;
+using namespace tilanux::ui;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
 
 namespace dialogs {
 
@@ -45,7 +45,7 @@ static std::vector<ChoiceButton::Item> items(const std::vector<std::string>& tex
 // The folder as the user knows it: ~ for the home folder.
 static std::string shownFolder(const std::string& folder)
 {
-    const std::string home = titanium::base::paths::home();
+    const std::string home = tilanux::base::paths::home();
     if (!home.empty() && (folder == home || folder.starts_with(home + "/")))
         return "~" + folder.substr(home.size());
     return folder;
@@ -54,10 +54,10 @@ static std::string shownFolder(const std::string& folder)
 static std::string defaultFolder()
 {
     std::error_code error;
-    const std::string documents = titanium::base::paths::userDirectory(titanium::base::paths::UserDirectory::Documents);
+    const std::string documents = tilanux::base::paths::userDirectory(tilanux::base::paths::UserDirectory::Documents);
     if (std::filesystem::is_directory(documents, error))
         return documents;
-    return titanium::base::paths::home();
+    return tilanux::base::paths::home();
 }
 
 NewImageDialog::NewImageDialog(views::Context& context, ChooseFolder chooseFolder)

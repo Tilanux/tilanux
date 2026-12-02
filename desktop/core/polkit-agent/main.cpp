@@ -8,12 +8,12 @@
 
 int main(int argc, char *argv[])
 {
-    titanium::ui::Application app(argc, argv);
-    app.setApplicationId("titanium-polkit-agent");
+    tilanux::ui::Application app(argc, argv);
+    app.setApplicationId("tilanux-polkit-agent");
 
-    PolKitAgentListener listener(titanium::base::dbus::Connection::system());
+    PolKitAgentListener listener(tilanux::base::dbus::Connection::system());
 
-    if (!listener.registerAgent("/org/titanium/PolicyKit1/AuthenticationAgent"))
+    if (!listener.registerAgent("/org/tilanux/PolicyKit1/AuthenticationAgent"))
         return -1;
 
     return app.run();

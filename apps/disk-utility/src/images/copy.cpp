@@ -16,8 +16,8 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-using titanium::i18n::format;
-using titanium::i18n::tr;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
 
 namespace images {
 
@@ -152,7 +152,7 @@ void CopyJob::start(int source, int target, uint64_t length, CopyOptions options
     }
     m_running = true;
     m_cancel = false;
-    const titanium::base::LoopHandle loop = titanium::base::EventLoop::current()->handle();
+    const tilanux::base::LoopHandle loop = tilanux::base::EventLoop::current()->handle();
     const std::weak_ptr<bool> alive = m_alive;
     m_thread = std::thread([this, source, target, length, options, loop, alive] {
         using Clock = std::chrono::steady_clock;

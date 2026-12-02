@@ -11,7 +11,7 @@
 
 #include "base/dbus.h"
 #include "base/signal.h"
-#include "titanium/upower/device.h"
+#include "tilanux/upower/device.h"
 
 namespace settings {
 
@@ -50,35 +50,35 @@ public:
     const Query& query() const { return m_query; }
 
     // Empty until the first answer arrives.
-    const std::vector<titanium::upower::HistorySample>& samples() const { return m_samples; }
-    titanium::base::Signal<> samplesChanged;
+    const std::vector<tilanux::upower::HistorySample>& samples() const { return m_samples; }
+    tilanux::base::Signal<> samplesChanged;
 
     // The samples to plot from UPower's answers: the span's samples, newest
     // first, and the whole history when it came, over `duration` seconds up
     // to `now`.
-    static std::vector<titanium::upower::HistorySample> plotted(
-            const std::vector<titanium::upower::HistorySample>& window,
-            const std::optional<std::vector<titanium::upower::HistorySample>>& all, uint32_t now,
+    static std::vector<tilanux::upower::HistorySample> plotted(
+            const std::vector<tilanux::upower::HistorySample>& window,
+            const std::optional<std::vector<tilanux::upower::HistorySample>>& all, uint32_t now,
             uint32_t duration);
 
 private:
     struct Answers {
-        std::optional<std::vector<titanium::upower::HistorySample>> window;
-        std::optional<std::vector<titanium::upower::HistorySample>> all;
+        std::optional<std::vector<tilanux::upower::HistorySample>> window;
+        std::optional<std::vector<tilanux::upower::HistorySample>> all;
         int outstanding = 2;
     };
 
     void request();
     void answered(const std::shared_ptr<Answers>& answers);
-    std::vector<titanium::upower::HistorySample> mockSamples() const;
+    std::vector<tilanux::upower::HistorySample> mockSamples() const;
 
     Query m_query;
     bool m_loaded = false;
-    std::unique_ptr<titanium::upower::Device> m_device;
-    std::vector<titanium::upower::HistorySample> m_samples;
+    std::unique_ptr<tilanux::upower::Device> m_device;
+    std::vector<tilanux::upower::HistorySample> m_samples;
     std::shared_ptr<Answers> m_answers;
-    titanium::base::dbus::PendingCall m_windowCall;
-    titanium::base::dbus::PendingCall m_allCall;
+    tilanux::base::dbus::PendingCall m_windowCall;
+    tilanux::base::dbus::PendingCall m_allCall;
 };
 
 } // namespace settings

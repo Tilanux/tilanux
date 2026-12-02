@@ -7,7 +7,7 @@
 
 #include <gtest/gtest.h>
 
-using namespace titanium;
+using namespace tilanux;
 
 TEST(MtpMonitorTest, DeviceBackWithinTheDelayStartsANewSession)
 {

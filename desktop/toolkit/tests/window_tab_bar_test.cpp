@@ -8,7 +8,7 @@
 #include "ui/window.h"
 #include "ui/window_tab_bar.h"
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 namespace {
 

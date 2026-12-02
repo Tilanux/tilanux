@@ -6,8 +6,8 @@
 // drag-lifecycle half of ash/wm/workspace/workspace_window_resizer.*
 // (revision 7acd40ddefff49c9d36144999aafdbb674dbd07a).
 
-#ifndef TITANIUM_WM_TOPLEVEL_EVENT_HANDLER_H_
-#define TITANIUM_WM_TOPLEVEL_EVENT_HANDLER_H_
+#ifndef TILANUX_WM_TOPLEVEL_EVENT_HANDLER_H_
+#define TILANUX_WM_TOPLEVEL_EVENT_HANDLER_H_
 
 #include <memory>
 #include <optional>
@@ -16,7 +16,7 @@
 #include "base/signal.h"
 #include "wm/window_snap.h"
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 class SnapDragController;
 class Window;
@@ -89,6 +89,6 @@ private:
     WindowStateType m_initialStateType = WindowStateType::Normal;
 };
 
-} // namespace titanium::wm
+} // namespace tilanux::wm
 
-#endif // TITANIUM_WM_TOPLEVEL_EVENT_HANDLER_H_
+#endif // TILANUX_WM_TOPLEVEL_EVENT_HANDLER_H_

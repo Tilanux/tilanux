@@ -10,14 +10,14 @@
 #include <vector>
 
 #include "base/signal.h"
-#include "titanium/networkmanager/network_model.h"
+#include "tilanux/networkmanager/network_model.h"
 
-namespace titanium::networkmanager {
+namespace tilanux::networkmanager {
 class ConnectionSettings;
 class Handler;
 }
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class ColumnLayout;
 class DialogButton;
 class DialogWindow;
@@ -49,21 +49,21 @@ public:
 
     // A saved network is followed by its connection, others by name.
     DetailsDialog(SettingsWindow& window, NetworkList& list, Kind kind,
-                  const titanium::networkmanager::NetworkItem& item);
+                  const tilanux::networkmanager::NetworkItem& item);
     ~DetailsDialog();
 
     DetailsDialog(const DetailsDialog&) = delete;
     DetailsDialog& operator=(const DetailsDialog&) = delete;
 
     void show();
-    titanium::ui::DialogWindow* dialog() const { return m_dialog.get(); }
+    tilanux::ui::DialogWindow* dialog() const { return m_dialog.get(); }
 
     std::function<void()> onClosed;
 
 private:
     class Content;
 
-    std::optional<titanium::networkmanager::NetworkItem> find() const;
+    std::optional<tilanux::networkmanager::NetworkItem> find() const;
     void update();
     void showIpSettings(bool shown);
     void setSaved(bool saved);
@@ -74,29 +74,29 @@ private:
     Kind m_kind;
     std::string m_connectionPath;
     std::string m_ssid;
-    std::unique_ptr<titanium::networkmanager::Handler> m_handler;
-    std::unique_ptr<titanium::networkmanager::ConnectionSettings> m_settings;
-    std::unique_ptr<titanium::ui::DialogWindow> m_dialog;
-    titanium::base::Subscription m_subscription;
-    titanium::networkmanager::NetworkItem m_row;
+    std::unique_ptr<tilanux::networkmanager::Handler> m_handler;
+    std::unique_ptr<tilanux::networkmanager::ConnectionSettings> m_settings;
+    std::unique_ptr<tilanux::ui::DialogWindow> m_dialog;
+    tilanux::base::Subscription m_subscription;
+    tilanux::networkmanager::NetworkItem m_row;
     bool m_found = false;
     bool m_saved = false;
     bool m_ipSettingsShown = false;
 
     Content* m_content = nullptr;
-    titanium::ui::ColumnLayout* m_details = nullptr;
-    titanium::ui::ColumnLayout* m_savedCard = nullptr;
+    tilanux::ui::ColumnLayout* m_details = nullptr;
+    tilanux::ui::ColumnLayout* m_savedCard = nullptr;
     SwitchRow* m_autoConnect = nullptr;
     InfoRow* m_wifiType = nullptr;
     InfoRow* m_security = nullptr;
     InfoRow* m_signal = nullptr;
-    titanium::ui::ColumnLayout* m_addressCard = nullptr;
+    tilanux::ui::ColumnLayout* m_addressCard = nullptr;
     InfoRow* m_ipv4 = nullptr;
     InfoRow* m_ipv6 = nullptr;
     InfoRow* m_mac = nullptr;
     InfoRow* m_gateway = nullptr;
     InfoRow* m_dns = nullptr;
-    titanium::ui::DialogButton* m_disconnect = nullptr;
+    tilanux::ui::DialogButton* m_disconnect = nullptr;
     ListRow* m_forget = nullptr;
     IpSettingsView* m_ipSettings = nullptr;
 };

@@ -17,11 +17,11 @@ class GrDirectContext;
 struct wl_display;
 struct wl_egl_window;
 
-namespace titanium::base {
+namespace tilanux::base {
 class EventLoop;
 }
 
-namespace titanium::ui::gpu {
+namespace tilanux::ui::gpu {
 
 class ProgramCache;
 
@@ -104,4 +104,4 @@ private:
     bool m_idleArmed = false;
 };
 
-} // namespace titanium::ui::gpu
+} // namespace tilanux::ui::gpu

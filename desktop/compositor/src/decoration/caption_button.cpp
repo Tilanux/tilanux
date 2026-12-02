@@ -4,7 +4,7 @@
 
 #include "decoration/caption_button.h"
 
-namespace titanium::decoration {
+namespace tilanux::decoration {
 
 CaptionButton::CaptionButton(CaptionButtonType type)
     : m_type(type)
@@ -27,4 +27,4 @@ bool CaptionButton::setPressed(bool pressed)
     return true;
 }
 
-} // namespace titanium::decoration
+} // namespace tilanux::decoration

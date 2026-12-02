@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include "base/i18n.h"
-#include "titanium/networkmanager/connections.h"
-#include "titanium/networkmanager/handler.h"
-#include "titanium/networkmanager/hotspot.h"
+#include "tilanux/networkmanager/connections.h"
+#include "tilanux/networkmanager/handler.h"
+#include "tilanux/networkmanager/hotspot.h"
 #include "pages/network/common/textchecks.h"
 #include "ui/dialog_window.h"
 #include "ui/label.h"
@@ -22,10 +22,10 @@
 #include "window/pagelist.h"
 #include "window/settingswindow.h"
 
-using namespace titanium::ui;
-using titanium::i18n::format;
-using titanium::i18n::tr;
-namespace nm = titanium::networkmanager;
+using namespace tilanux::ui;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
+namespace nm = tilanux::networkmanager;
 
 namespace settings::network {
 
@@ -246,7 +246,7 @@ private:
     nm::Handler m_handler;
     nm::EnabledConnections m_enabled;
     nm::HotspotConfiguration* m_configuration;
-    std::vector<titanium::base::Subscription> m_subscriptions;
+    std::vector<tilanux::base::Subscription> m_subscriptions;
     std::unique_ptr<ConfirmDialog> m_confirm;
     std::string m_errorMessage;
     SwitchRow* m_switch;
@@ -277,7 +277,7 @@ private:
 
     nm::Handler m_handler;
     nm::EnabledConnections m_enabled;
-    std::vector<titanium::base::Subscription> m_subscriptions;
+    std::vector<tilanux::base::Subscription> m_subscriptions;
     AvailabilityCallback m_callback;
 };
 

@@ -2,13 +2,13 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_DOCK_DOCK_METRICS_H_
-#define TITANIUM_SHELL_DOCK_DOCK_METRICS_H_
+#ifndef TILANUX_SHELL_DOCK_DOCK_METRICS_H_
+#define TILANUX_SHELL_DOCK_DOCK_METRICS_H_
 
 #include <algorithm>
 #include <cmath>
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 struct DockMetrics {
     static constexpr int kBaseIconSize = 54;
@@ -91,6 +91,6 @@ struct DrawnDockMetrics {
     }
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_DOCK_DOCK_METRICS_H_
+#endif // TILANUX_SHELL_DOCK_DOCK_METRICS_H_

@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(TitaniumFramework
+project(TilanuxFramework
     VERSION 1.0
     LANGUAGES CXX
 )
@@ -12,10 +12,10 @@ list(APPEND CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/cmake)
 
 include(GNUInstallDirs)
 include(CTest)
-include(TitaniumFrameworkHelpers)
+include(TilanuxFrameworkHelpers)
 
 add_subdirectory(clients)
 add_subdirectory(files)
 add_subdirectory(pdf)
 
-titanium_add_translations(titanium-framework SOURCES clients common files)
+tilanux_add_translations(tilanux-framework SOURCES clients common files)

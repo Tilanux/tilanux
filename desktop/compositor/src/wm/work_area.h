@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_WM_WORK_AREA_H_
-#define TITANIUM_WM_WORK_AREA_H_
+#ifndef TILANUX_WM_WORK_AREA_H_
+#define TILANUX_WM_WORK_AREA_H_
 
 #include <map>
 #include <string>
@@ -11,7 +11,7 @@
 #include "base/geometry.h"
 #include "wm/types.h"
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 // Keys are opaque tokens owned by the caller.
 class ExclusiveZones
@@ -41,6 +41,6 @@ private:
     std::map<const void*, Zone> m_zones;
 };
 
-} // namespace titanium::wm
+} // namespace tilanux::wm
 
-#endif // TITANIUM_WM_WORK_AREA_H_
+#endif // TILANUX_WM_WORK_AREA_H_

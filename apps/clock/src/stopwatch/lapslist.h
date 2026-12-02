@@ -11,7 +11,7 @@
 #include <optional>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Label;
 }
 
@@ -22,12 +22,12 @@ struct LapExtremes;
 // The laps, newest first: the lap running now on top, then the completed
 // ones, the fastest in green and the slowest in red. A new lap slides the
 // list down a row and fades in at the top.
-class LapsList : public titanium::ui::View
+class LapsList : public tilanux::ui::View
 {
 public:
     static constexpr double RowHeight = 44;
 
-    explicit LapsList(titanium::ui::Window* window);
+    explicit LapsList(tilanux::ui::Window* window);
     ~LapsList() override;
 
     // The completed laps, the first first; the running lap's time, or a
@@ -41,25 +41,25 @@ public:
 
     size_t rowCount() const { return m_rows.size(); }
 
-    titanium::ui::SizeF sizeHint() const override;
+    tilanux::ui::SizeF sizeHint() const override;
     double heightForWidth(double) const override { return sizeHint().height; }
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
 
 private:
     struct Row
     {
-        titanium::ui::View* view = nullptr;
-        titanium::ui::Label* name = nullptr;
-        titanium::ui::Label* time = nullptr;
+        tilanux::ui::View* view = nullptr;
+        tilanux::ui::Label* name = nullptr;
+        tilanux::ui::Label* time = nullptr;
     };
 
     Row makeRow();
     void setRow(Row& row, size_t lapNumber, int64_t ns, int mark);
 
-    titanium::ui::Window* m_window;
+    tilanux::ui::Window* m_window;
     std::vector<Row> m_rows;
     bool m_hasCurrent = false;
     double m_left = 0;

@@ -13,18 +13,18 @@
 int main(int argc, char** argv)
 {
     testing::InitGoogleTest(&argc, argv);
-    titanium::ui::setTextConfigurationFile(TITANIUM_TOOLKIT_TEST_FONTS_CONF);
+    tilanux::ui::setTextConfigurationFile(TILANUX_TOOLKIT_TEST_FONTS_CONF);
     // --verify-layout: every pass is checked against a full one.
     bool verifiesLayout = false;
     for (int i = 1; i < argc; ++i) {
         if (strcmp(argv[i], "--verify-layout") == 0)
             verifiesLayout = true;
     }
-    titanium::ui::Application application(argc, argv,
-                                          titanium::ui::Application::Platform::Headless);
-    titanium::ui::TestInput::setVerifiesLayout(verifiesLayout);
+    tilanux::ui::Application application(argc, argv,
+                                          tilanux::ui::Application::Platform::Headless);
+    tilanux::ui::TestInput::setVerifiesLayout(verifiesLayout);
     const int result = RUN_ALL_TESTS();
     if (verifiesLayout)
-        printf("%d views laid out differently in full\n", titanium::ui::TestInput::layoutMismatches());
+        printf("%d views laid out differently in full\n", tilanux::ui::TestInput::layoutMismatches());
     return result;
 }

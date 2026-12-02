@@ -16,13 +16,13 @@
 #include "base/dbus.h"
 #include "base/signal.h"
 #include "base/timer.h"
-#include "titanium/bluez/bluetooth_object.h"
+#include "tilanux/bluez/bluetooth_object.h"
 
-namespace titanium::bluez {
+namespace tilanux::bluez {
 
 inline constexpr const char* kAdapterInterface = "org.bluez.Adapter1";
 inline constexpr const char* kDeviceInterface = "org.bluez.Device1";
-inline constexpr const char* kAgentPath = "/org/titanium/BluetoothAgent";
+inline constexpr const char* kAgentPath = "/org/tilanux/BluetoothAgent";
 
 class Rfkill;
 
@@ -167,4 +167,4 @@ private:
     base::Subscription m_notifications;
 };
 
-} // namespace titanium::bluez
+} // namespace tilanux::bluez

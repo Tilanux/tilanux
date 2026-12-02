@@ -13,7 +13,7 @@
 #include <string_view>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Painter;
 }
 
@@ -22,10 +22,10 @@ class Painter;
 class CodeFont
 {
 public:
-    CodeFont(const titanium::ui::FontSpec &font, double scale, bool hintedLayout);
+    CodeFont(const tilanux::ui::FontSpec &font, double scale, bool hintedLayout);
     ~CodeFont();
 
-    const titanium::ui::FontSpec &font() const { return m_font; }
+    const tilanux::ui::FontSpec &font() const { return m_font; }
     double scale() const { return m_scale; }
     bool hintedLayout() const { return m_hintedLayout; }
 
@@ -35,10 +35,10 @@ public:
     double horizontalAdvance(std::string_view text) const;
 
 private:
-    titanium::ui::FontSpec m_font;
+    tilanux::ui::FontSpec m_font;
     double m_scale;
     bool m_hintedLayout;
-    std::unique_ptr<titanium::ui::FontMetrics> m_metrics;
+    std::unique_ptr<tilanux::ui::FontMetrics> m_metrics;
     double m_height = 0;
     double m_ascent = 0;
 };
@@ -53,7 +53,7 @@ public:
     {
         int start = 0;
         int length = 0;
-        titanium::ui::Color color;
+        tilanux::ui::Color color;
         bool bold = false;
         bool italic = false;
         bool underline = false;
@@ -103,15 +103,15 @@ public:
 
     // Every line at its position from the origin, the text in the default
     // colour where no format colours it.
-    void draw(titanium::ui::Painter &painter, titanium::ui::PointF origin, titanium::ui::Color color) const;
+    void draw(tilanux::ui::Painter &painter, tilanux::ui::PointF origin, tilanux::ui::Color color) const;
 
 private:
     std::shared_ptr<CodeFont> m_font;
     // Drawing caches glyphs in it.
-    mutable titanium::ui::TextLayout m_layout;
+    mutable tilanux::ui::TextLayout m_layout;
     std::vector<Line> m_lines;
     double m_maximumWidth = 0;
-    mutable titanium::ui::Color m_drawColor;
+    mutable tilanux::ui::Color m_drawColor;
     mutable bool m_hasDrawColor = false;
 };
 

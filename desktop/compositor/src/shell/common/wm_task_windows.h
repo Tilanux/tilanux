@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_COMMON_WM_TASK_WINDOWS_H_
-#define TITANIUM_SHELL_COMMON_WM_TASK_WINDOWS_H_
+#ifndef TILANUX_SHELL_COMMON_WM_TASK_WINDOWS_H_
+#define TILANUX_SHELL_COMMON_WM_TASK_WINDOWS_H_
 
 #include <unordered_map>
 #include <vector>
@@ -12,12 +12,12 @@
 #include "shell/common/task_windows.h"
 #include "wm/window_observer.h"
 
-namespace titanium::wm {
+namespace tilanux::wm {
 class Window;
 class WindowManager;
-} // namespace titanium::wm
+} // namespace tilanux::wm
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 // Shell windows and popups are left out.
 class WmTaskWindows : public TaskWindows, private wm::WindowObserver, private compositor::SurfaceObserver
@@ -81,6 +81,6 @@ private:
     base::Subscription m_activeChanged;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_COMMON_WM_TASK_WINDOWS_H_
+#endif // TILANUX_SHELL_COMMON_WM_TASK_WINDOWS_H_

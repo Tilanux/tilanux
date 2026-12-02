@@ -33,9 +33,9 @@
 #include "wm/window.h"
 #include "wm/window_manager.h"
 
-using titanium::i18n::tr;
+using tilanux::i18n::tr;
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 namespace {
 
@@ -199,7 +199,7 @@ void DockWindow::callLaunchpad(base::dbus::Connection *bus, const char *method)
 {
     if (!bus)
         return;
-    bus->send(bus->newMethodCall("org.titanium.Launchpad", "/Launchpad", "org.titanium.Launchpad",
+    bus->send(bus->newMethodCall("org.tilanux.Launchpad", "/Launchpad", "org.tilanux.Launchpad",
                                  method));
 }
 
@@ -737,4 +737,4 @@ void DockWindow::retranslate()
 }
 
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

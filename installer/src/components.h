@@ -13,7 +13,7 @@
 #include <string>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Icon;
 class ThemeIcon;
 }
@@ -36,12 +36,12 @@ inline constexpr double kCardInset = 4;
 inline constexpr double kCardPadding = 20;
 
 // The path of one of the installer's own files, such as
-// "titanium-installer-autostart.desktop".
+// "tilanux-installer-autostart.desktop".
 std::string dataPath(const std::string& name);
 void setDataDirectory(std::string directory);
 
-// The Titanium wordmark, the OS identity every program shares; packaged by
-// titanium-release at /usr/share/titanium/wordmark.png.
+// The Tilanux wordmark, the OS identity every program shares; packaged by
+// tilanux-release at /usr/share/tilanux/wordmark.png.
 std::string wordmarkPath();
 
 // The account pictures the system comes with, by path and in order.
@@ -49,34 +49,34 @@ std::vector<std::string> accountPictures();
 // The path of the one named, as Options::picture names it.
 std::string accountPicturePath(const std::string& name);
 
-titanium::ui::Label* addLabel(titanium::ui::View* parent, std::string text, double size = 0, int weight = 400);
+tilanux::ui::Label* addLabel(tilanux::ui::View* parent, std::string text, double size = 0, int weight = 400);
 
 // The fill of cards and fields on the window's second background.
-titanium::ui::Color cardColor();
+tilanux::ui::Color cardColor();
 
 // A raster picture, decoded once when it is created and drawn to fit the
 // view, its shape kept.
-class Picture : public titanium::ui::View
+class Picture : public tilanux::ui::View
 {
 public:
     explicit Picture(std::string path = {});
 
 protected:
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
 
 private:
-    titanium::ui::Image m_image;
+    tilanux::ui::Image m_image;
 };
 
 // A plate of cardColor() on the window, the rows of a list or a form on it.
-class Card : public titanium::ui::View
+class Card : public tilanux::ui::View
 {
 public:
     // Lines between rows of this height, from the rows' text edge.
     void setRowSeparators(double rowHeight);
 
 protected:
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
 
 private:
     double m_rowHeight = 0;
@@ -85,7 +85,7 @@ private:
 // A row of a card to choose: an icon and a title over a detail, with a check
 // mark at its end on the one chosen. It reaches the card's edges, and a line
 // parts it from the row under it.
-class ChoiceRow : public titanium::ui::View
+class ChoiceRow : public tilanux::ui::View
 {
 public:
     ChoiceRow();
@@ -97,7 +97,7 @@ public:
     bool isSelected() const { return m_selected; }
     void setSeparatorVisible(bool visible);
     // The card it lies on, whose corners its pressed background keeps to.
-    void setCard(const titanium::ui::View* card);
+    void setCard(const tilanux::ui::View* card);
 
     // With a title alone, and with a detail under it.
     static constexpr double kHeight = 44;
@@ -109,26 +109,26 @@ public:
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
     void enabledChanged() override;
-    void pointerPress(const titanium::ui::PointerEvent& event) override;
-    void pointerRelease(const titanium::ui::PointerEvent& event) override;
+    void pointerPress(const tilanux::ui::PointerEvent& event) override;
+    void pointerRelease(const tilanux::ui::PointerEvent& event) override;
 
 private:
     double textLeft() const;
 
-    titanium::ui::ThemeIcon* m_icon;
-    titanium::ui::Label* m_title;
-    titanium::ui::Label* m_detail;
-    titanium::ui::Icon* m_check;
-    const titanium::ui::View* m_card = nullptr;
+    tilanux::ui::ThemeIcon* m_icon;
+    tilanux::ui::Label* m_title;
+    tilanux::ui::Label* m_detail;
+    tilanux::ui::Icon* m_check;
+    const tilanux::ui::View* m_card = nullptr;
     bool m_selected = false;
     bool m_separator = true;
     bool m_pressed = false;
 };
 
 // An account picture, cut to a circle. With onClicked it is a button.
-class AccountPicture : public titanium::ui::View
+class AccountPicture : public tilanux::ui::View
 {
 public:
     explicit AccountPicture(const std::string& file = {});
@@ -143,26 +143,26 @@ public:
     std::function<void()> onClicked;
 
 protected:
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
     void hoverChanged() override;
-    void pointerPress(const titanium::ui::PointerEvent& event) override;
-    void pointerRelease(const titanium::ui::PointerEvent& event) override;
+    void pointerPress(const tilanux::ui::PointerEvent& event) override;
+    void pointerRelease(const tilanux::ui::PointerEvent& event) override;
 
 private:
     std::string m_file;
-    titanium::ui::Image m_image;
+    tilanux::ui::Image m_image;
     bool m_selected = false;
     bool m_pressed = false;
 };
 
 // A row of the summary: a picture, a title and a line under it. Text too
 // long for one line wraps, and the row grows by its lines.
-class SummaryItem : public titanium::ui::View
+class SummaryItem : public tilanux::ui::View
 {
 public:
     SummaryItem();
 
-    void setPicture(std::unique_ptr<titanium::ui::View> picture);
+    void setPicture(std::unique_ptr<tilanux::ui::View> picture);
     void setText(std::string title, std::string detail);
     void setSeparatorVisible(bool visible);
     double heightForWidth(double width) const override;
@@ -173,20 +173,20 @@ public:
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
 
 private:
     double textHeight(double width) const;
 
-    titanium::ui::View* m_picture = nullptr;
-    titanium::ui::Label* m_title;
-    titanium::ui::Label* m_detail;
+    tilanux::ui::View* m_picture = nullptr;
+    tilanux::ui::Label* m_title;
+    tilanux::ui::Label* m_detail;
     bool m_separator = true;
 };
 
 // A line under a card that must not be missed: on a tint of red, a warning
 // sign before it. Not a warning, it is a plain centred line.
-class Callout : public titanium::ui::View
+class Callout : public tilanux::ui::View
 {
 public:
     Callout();
@@ -196,17 +196,17 @@ public:
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
 
 private:
-    titanium::ui::Icon* m_sign;
-    titanium::ui::Label* m_text;
+    tilanux::ui::Icon* m_sign;
+    tilanux::ui::Label* m_text;
     bool m_warning = true;
 };
 
 // A page of the installer: an icon, a title and a line under it, then the
 // page's content.
-class Page : public titanium::ui::View
+class Page : public tilanux::ui::View
 {
 public:
     enum class Kind {
@@ -219,13 +219,13 @@ public:
 
     explicit Page(Kind kind = Kind::Task);
 
-    void setIcon(std::unique_ptr<titanium::ui::View> icon, double width, double height);
+    void setIcon(std::unique_ptr<tilanux::ui::View> icon, double width, double height);
     void setThemeIcon(const std::string& name);
     void setTitle(std::string title);
     void setSubtitle(std::string subtitle);
 
     // Under the header, contentWidth() wide.
-    titanium::ui::View* content() const { return m_content; }
+    tilanux::ui::View* content() const { return m_content; }
     virtual double contentWidth() const { return kContentWidth; }
     virtual double contentHeight() const { return 0; }
 
@@ -238,12 +238,12 @@ protected:
 
 private:
     Kind m_kind;
-    titanium::ui::View* m_icon = nullptr;
+    tilanux::ui::View* m_icon = nullptr;
     double m_iconWidth = 0;
     double m_iconHeight = 0;
-    titanium::ui::Label* m_title;
-    titanium::ui::Label* m_subtitle;
-    titanium::ui::View* m_content;
+    tilanux::ui::Label* m_title;
+    tilanux::ui::Label* m_subtitle;
+    tilanux::ui::View* m_content;
 };
 
 // "476.9 GB", in powers of ten as disks are sold; a line never breaks before

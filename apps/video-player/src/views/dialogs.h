@@ -10,7 +10,7 @@
 
 class MainWindow;
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class AboutDialog;
 class DialogWindow;
 class FileChooser;
@@ -37,9 +37,9 @@ private:
 
     MainWindow& m_owner;
     std::unique_ptr<OpenUrl> m_openUrl;
-    std::unique_ptr<titanium::ui::DialogWindow> m_mediaInfo;
-    std::unique_ptr<titanium::ui::DialogWindow> m_preferences;
-    std::unique_ptr<titanium::ui::DialogWindow> m_shortcuts;
-    std::unique_ptr<titanium::ui::AboutDialog> m_about;
-    std::unique_ptr<titanium::ui::FileChooser> m_folderChooser;
+    std::unique_ptr<tilanux::ui::DialogWindow> m_mediaInfo;
+    std::unique_ptr<tilanux::ui::DialogWindow> m_preferences;
+    std::unique_ptr<tilanux::ui::DialogWindow> m_shortcuts;
+    std::unique_ptr<tilanux::ui::AboutDialog> m_about;
+    std::unique_ptr<tilanux::ui::FileChooser> m_folderChooser;
 };

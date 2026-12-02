@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: titanium-disk-utility\n"
-"Report-Msgid-Bugs-To: https://github.com/titaniumos\n"
+"Project-Id-Version: tilanux-disk-utility\n"
+"Report-Msgid-Bugs-To: https://github.com/tilanux\n"
 "POT-Creation-Date: 2026-11-21 01:52+0800\n"
 "PO-Revision-Date: 2026-11-21 00:19+0800\n"
 "Last-Translator: \n"
@@ -2355,7 +2355,7 @@ msgstr "可用"
 msgid "Owner"
 msgstr "擁有者"
 
-#: src/views/diskwindow.cpp src/views/toolbar.cpp titanium-disk-utility.desktop
+#: src/views/diskwindow.cpp src/views/toolbar.cpp tilanux-disk-utility.desktop
 msgid "Disk Utility"
 msgstr "磁碟工具程式"
 
@@ -2435,11 +2435,11 @@ msgstr "最小化"
 msgid "Zoom"
 msgstr "縮放"
 
-#: titanium-disk-utility.desktop
+#: tilanux-disk-utility.desktop
 msgid "Manage disks, volumes and disk images"
 msgstr "管理磁碟、卷宗和磁碟映像檔"
 
-#: titanium-disk-utility.desktop
+#: tilanux-disk-utility.desktop
 msgid "Disk;Drive;Volume;Partition;Format;Erase;Mount;Image;ISO;USB;"
 msgstr "磁碟;硬碟;磁碟機;卷宗;分割區;格式化;清除;掛載;映像檔;ISO;USB;隨身碟;"
 

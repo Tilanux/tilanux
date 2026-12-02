@@ -6,8 +6,8 @@
 // chromium/src/ash/wm/workspace/workspace_window_resizer.cc (revision
 // 7acd40ddefff49c9d36144999aafdbb674dbd07a).
 
-#ifndef TITANIUM_WM_SNAP_DRAG_CONTROLLER_H_
-#define TITANIUM_WM_SNAP_DRAG_CONTROLLER_H_
+#ifndef TILANUX_WM_SNAP_DRAG_CONTROLLER_H_
+#define TILANUX_WM_SNAP_DRAG_CONTROLLER_H_
 
 #include <optional>
 
@@ -15,11 +15,11 @@
 #include "base/timer.h"
 #include "wm/window_snap.h"
 
-namespace titanium::scene {
+namespace tilanux::scene {
 class SnapPreviewNode;
 }
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 class Window;
 class WindowManager;
@@ -65,6 +65,6 @@ private:
     scene::SnapPreviewNode *m_preview = nullptr;
 };
 
-} // namespace titanium::wm
+} // namespace tilanux::wm
 
-#endif // TITANIUM_WM_SNAP_DRAG_CONTROLLER_H_
+#endif // TILANUX_WM_SNAP_DRAG_CONTROLLER_H_

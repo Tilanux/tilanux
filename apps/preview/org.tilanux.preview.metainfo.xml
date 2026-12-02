@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.tilanux.preview</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>BSD-3-Clause</project_license>
+  <name>Preview</name>
+  <summary>View images and PDF documents</summary>
+  <description>
+    <p>Preview is the image and PDF viewer of Tilanux Desktop. It opens an
+    image together with the other images of its folder, steps through them
+    from the keyboard, the arrows or a swipe, and zooms and pans with the
+    pointer, the touchpad or the keys, with thumbnails in a sidebar and a
+    full screen view.</p>
+    <p>A PDF scrolls as one column of pages, with page thumbnails and its
+    contents in the sidebar, search, text selection and links.</p>
+  </description>
+  <launchable type="desktop-id">tilanux-preview.desktop</launchable>
+  <icon type="stock">tilanux-preview</icon>
+  <categories>
+    <category>Graphics</category>
+    <category>Viewer</category>
+    <category>Office</category>
+  </categories>
+  <provides>
+    <binary>tilanux-preview</binary>
+  </provides>
+  <developer id="io.github.tilanux">
+    <name>Tilanux</name>
+  </developer>
+  <url type="homepage">https://github.com/Tilanux/preview</url>
+  <url type="bugtracker">https://github.com/Tilanux/preview/issues</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.0" date="2026-12-01">
+      <description>
+        <p>AppStream metadata with the Tilanux 0.2.0 desktop.</p>
+      </description>
+    </release>
+  </releases>
+</component>

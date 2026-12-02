@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Install Tilanux
+Comment=Install Tilanux on this computer
+Exec=tilanux-installer
+Icon=system-software-install
+Terminal=false
+Categories=System;
+Keywords=Installer;Install;Setup;Disk;
+StartupNotify=true

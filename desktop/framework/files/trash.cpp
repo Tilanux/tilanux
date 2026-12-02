@@ -11,15 +11,15 @@
 #include "base/strings.h"
 #include "base/url.h"
 #include "base/uuid.h"
-#include "titanium/files/local_file_system.h"
+#include "tilanux/files/local_file_system.h"
 #include "framework_i18n.h"
 #include "posix_p.h"
 #include "trash_directory_p.h"
 
-namespace titanium::files {
+namespace tilanux::files {
 
 using namespace internal;
-using titanium::framework::tr;
+using tilanux::framework::tr;
 
 static void ensureHomeTrash()
 {
@@ -431,4 +431,4 @@ void LocalFileSystem::emptyTrash(OperationContext& ctx)
         throw *failure;
 }
 
-} // namespace titanium::files
+} // namespace tilanux::files

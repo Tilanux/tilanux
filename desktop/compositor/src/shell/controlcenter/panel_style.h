@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_CONTROLCENTER_PANEL_STYLE_H_
-#define TITANIUM_SHELL_CONTROLCENTER_PANEL_STYLE_H_
+#ifndef TILANUX_SHELL_CONTROLCENTER_PANEL_STYLE_H_
+#define TILANUX_SHELL_CONTROLCENTER_PANEL_STYLE_H_
 
 #include <string>
 #include <string_view>
@@ -11,11 +11,11 @@
 #include "render/glass.h"
 #include "ui/geometry.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Painter;
 }
 
-namespace titanium::shell::panel {
+namespace tilanux::shell::panel {
 
 inline constexpr double kPopupMargin = 6;
 inline constexpr double kPanelRadius = 16;
@@ -48,6 +48,6 @@ double glide(double t);
 std::string artwork(std::string_view name, bool white);
 std::string artwork(std::string_view name);
 
-} // namespace titanium::shell::panel
+} // namespace tilanux::shell::panel
 
-#endif // TITANIUM_SHELL_CONTROLCENTER_PANEL_STYLE_H_
+#endif // TILANUX_SHELL_CONTROLCENTER_PANEL_STYLE_H_

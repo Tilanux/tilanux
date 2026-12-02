@@ -8,11 +8,11 @@
 
 #include "base/logging.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 namespace dbus = base::dbus;
 
-static const base::LogCategory cfGtkSettings("titanium.shell.gtksettings");
+static const base::LogCategory cfGtkSettings("tilanux.shell.gtksettings");
 
 static constexpr const char *kService = "org.gtk.Settings";
 static constexpr const char *kPath = "/org/gtk/Settings";
@@ -45,4 +45,4 @@ bool GtkSettings::registerService()
     return true;
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

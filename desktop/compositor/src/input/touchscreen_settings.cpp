@@ -9,10 +9,10 @@
 #include "core/preferences.h"
 #include "input/dbus_export.h"
 
-namespace titanium::input {
+namespace tilanux::input {
 
-static constexpr auto service = "org.titanium.Touchscreen1";
-static constexpr auto path = "/org/titanium/Touchscreen1";
+static constexpr auto service = "org.tilanux.Touchscreen1";
+static constexpr auto path = "/org/tilanux/Touchscreen1";
 static constexpr auto disabledDevicesKey = "Touchscreen/disabledDevices";
 
 TouchscreenSettings::TouchscreenSettings(const std::string &settingsFile)
@@ -78,4 +78,4 @@ void TouchscreenSettings::setDeviceEnabled(const std::string &name, bool enabled
     notify(disabledDevicesChanged, "disabledDevicesChanged");
     notify(settingsChanged, "settingsChanged");
 }
-} // namespace titanium::input
+} // namespace tilanux::input

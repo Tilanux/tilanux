@@ -7,7 +7,7 @@
 
 namespace views {
 
-Context::Context(Application& application, titanium::ui::Window& window, ActionDispatcher& actions)
+Context::Context(Application& application, tilanux::ui::Window& window, ActionDispatcher& actions)
     : application(application)
     , model(application.model())
     , operations(application.operations())

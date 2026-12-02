@@ -1,11 +1,11 @@
-Source: titanium-settings
+Source: tilanux-settings
 Section: devel
 Priority: optional
 Maintainer: Reion Wong <reionwong@gmail.com>
 Build-Depends: cmake,
                debhelper-compat (= 13),
-               titanium-toolkit,
-               titanium-framework,
+               tilanux-toolkit,
+               tilanux-framework,
                libicu-dev,
                libcrypt-dev,
                libexpat1-dev,
@@ -17,18 +17,20 @@ Build-Depends: cmake,
                libxkbcommon-dev,
                pkg-config
 Standards-Version: 4.7.2
-Homepage: https://github.com/TitaniumOS/settings
+Homepage: https://github.com/Tilanux/settings
 
-Package: titanium-settings
+Package: tilanux-settings
+Conflicts: titanium-settings
+Replaces: titanium-settings
 Architecture: any
 Depends: power-profiles-daemon,
-         titanium-release,
-         titanium-toolkit,
-         titanium-framework,
-         titanium-wallpapers,
+         tilanux-release,
+         tilanux-toolkit,
+         tilanux-framework,
+         tilanux-wallpapers,
          ${misc:Depends},
          ${shlibs:Depends}
-Description: Titanium Settings
- The system's settings, About page included: it shows the Titanium wordmark
- of the titanium-release package's shared /usr/share/titanium/wordmark.png,
- the Titanium release and the Debian base as separate facts.
+Description: Tilanux Settings
+ The system's settings, About page included: it shows the Tilanux wordmark
+ of the tilanux-release package's shared /usr/share/tilanux/wordmark.png,
+ the Tilanux release and the Debian base as separate facts.

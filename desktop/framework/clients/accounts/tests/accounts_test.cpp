@@ -10,13 +10,13 @@
 #include <thread>
 
 #include "base/event_loop.h"
-#include "titanium/accounts/accounts_manager.h"
-#include "titanium/accounts/user_account.h"
+#include "tilanux/accounts/accounts_manager.h"
+#include "tilanux/accounts/user_account.h"
 
-using namespace titanium;
-using namespace titanium::accounts;
-using namespace titanium::base;
-using namespace titanium::base::dbus;
+using namespace tilanux;
+using namespace tilanux::accounts;
+using namespace tilanux::base;
+using namespace tilanux::base::dbus;
 using namespace std::chrono_literals;
 
 namespace {

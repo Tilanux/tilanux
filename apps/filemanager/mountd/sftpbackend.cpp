@@ -14,7 +14,7 @@
 #include <linux/fs.h>
 #include <sys/time.h>
 
-using titanium::i18n::tr;
+using tilanux::i18n::tr;
 
 // OpenSSH drops the session on requests much larger than the 32 KiB the protocol draft
 // promises to accept.

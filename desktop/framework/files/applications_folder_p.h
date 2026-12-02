@@ -5,12 +5,12 @@
 
 #include <string>
 
-#include "titanium/files/operation_context.h"
+#include "tilanux/files/operation_context.h"
 
-namespace titanium::files::internal {
+namespace tilanux::files::internal {
 
 // The shared Applications folder, which only its group may change; others
-// change it through org.titanium.ApplicationsFolder once an administrator
+// change it through org.tilanux.ApplicationsFolder once an administrator
 // agreed. Each call blocks while the administrator is asked, and throws a
 // Failure when refused.
 namespace applications_folder {
@@ -38,4 +38,4 @@ void discard(const std::string& staging);
 
 } // namespace applications_folder
 
-} // namespace titanium::files::internal
+} // namespace tilanux::files::internal

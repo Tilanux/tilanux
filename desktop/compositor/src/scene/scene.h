@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SCENE_SCENE_H_
-#define TITANIUM_SCENE_SCENE_H_
+#ifndef TILANUX_SCENE_SCENE_H_
+#define TILANUX_SCENE_SCENE_H_
 
 #include <memory>
 
@@ -11,7 +11,7 @@
 #include "scene/node.h"
 #include "base/geometry.h"
 
-namespace titanium::scene {
+namespace tilanux::scene {
 
 class Scene
 {
@@ -53,6 +53,6 @@ private:
     render::Color m_background;
 };
 
-} // namespace titanium::scene
+} // namespace tilanux::scene
 
-#endif // TITANIUM_SCENE_SCENE_H_
+#endif // TILANUX_SCENE_SCENE_H_

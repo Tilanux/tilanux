@@ -7,16 +7,16 @@
 #include <string>
 #include <vector>
 
-namespace titanium::accounts {
+namespace tilanux::accounts {
 
 // The pictures every account can pick from, sorted by file name.
-std::vector<std::string> presetPictures(const std::string& directory = "/usr/share/titanium/avatars");
+std::vector<std::string> presetPictures(const std::string& directory = "/usr/share/tilanux/avatars");
 
 // One of the presets at random, empty when none is installed.
-std::string randomPresetPicture(const std::string& directory = "/usr/share/titanium/avatars");
+std::string randomPresetPicture(const std::string& directory = "/usr/share/tilanux/avatars");
 
 // The colour, as 0xRRGGBB, an account without a picture shows: chosen from a
 // small palette by the user name, so every surface shows the same one.
 uint32_t pictureColor(const std::string& userName);
 
-} // namespace titanium::accounts
+} // namespace tilanux::accounts

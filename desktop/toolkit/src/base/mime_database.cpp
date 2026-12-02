@@ -12,7 +12,7 @@
 #include "base/file.h"
 #include "base/paths.h"
 
-namespace titanium::base::mime {
+namespace tilanux::base::mime {
 
 namespace {
 
@@ -120,4 +120,4 @@ std::vector<std::string> parents(std::string_view name)
     return {};
 }
 
-} // namespace titanium::base::mime
+} // namespace tilanux::base::mime

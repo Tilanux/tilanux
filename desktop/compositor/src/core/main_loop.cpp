@@ -6,7 +6,7 @@
 
 #include "base/event_loop.h"
 
-namespace titanium::core {
+namespace tilanux::core {
 
 namespace {
 
@@ -33,4 +33,4 @@ base::EventLoop *mainLoop()
     return s_instance ? &s_instance->loop() : nullptr;
 }
 
-} // namespace titanium::core
+} // namespace tilanux::core

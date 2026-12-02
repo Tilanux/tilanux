@@ -19,12 +19,12 @@
 #include <algorithm>
 #include <filesystem>
 
-using titanium::i18n::tr;
+using tilanux::i18n::tr;
 namespace fs = std::filesystem;
-namespace strings = titanium::base::strings;
-namespace dbus = titanium::base::dbus;
+namespace strings = tilanux::base::strings;
+namespace dbus = tilanux::base::dbus;
 
-static constexpr const char *serviceName = "org.titanium.TextEditor";
+static constexpr const char *serviceName = "org.tilanux.TextEditor";
 static constexpr const char *servicePath = "/TextEditor";
 
 // Shown as it is, so a maximized window stays maximized.
@@ -51,16 +51,16 @@ EditorApplication::~EditorApplication()
     m_windows.clear();
 }
 
-static const std::vector<titanium::ui::FontFamily> &families()
+static const std::vector<tilanux::ui::FontFamily> &families()
 {
-    static const std::vector<titanium::ui::FontFamily> list = titanium::ui::fontFamilies();
+    static const std::vector<tilanux::ui::FontFamily> list = tilanux::ui::fontFamilies();
     return list;
 }
 
 std::vector<std::string> EditorApplication::monospaceFamilies() const
 {
     std::vector<std::string> result;
-    for (const titanium::ui::FontFamily &family : families()) {
+    for (const tilanux::ui::FontFamily &family : families()) {
         if (family.fixedPitch && !strings::startsWith(family.name, "."))
             result.push_back(family.name);
     }
@@ -120,7 +120,7 @@ void EditorApplication::releaseWindow(EditorWindow *window)
     // Destroyed after the event it closed in, which may be one of its own.
     std::shared_ptr<EditorWindow> doomed(std::move(*it));
     m_windows.erase(it);
-    titanium::base::EventLoop::current()->post([doomed] {});
+    tilanux::base::EventLoop::current()->post([doomed] {});
     windowCountChanged();
 }
 
@@ -202,8 +202,8 @@ void EditorApplication::open(const std::vector<std::string> &arguments, const st
                 continue;
             }
         }
-        const std::optional<std::string> local = titanium::base::url::isLocalFile(argument)
-                ? titanium::base::url::toLocalFile(argument)
+        const std::optional<std::string> local = tilanux::base::url::isLocalFile(argument)
+                ? tilanux::base::url::toLocalFile(argument)
                 : std::nullopt;
         pending.push_back(local ? *local : (directory / argument).lexically_normal().string());
         any = true;
@@ -252,7 +252,7 @@ void EditorApplication::quit()
 {
     m_quitting = true;
     // Later: this is called from handlers of the windows quitting closes.
-    titanium::base::EventLoop::current()->post([] { titanium::ui::Application::instance()->quit(); });
+    tilanux::base::EventLoop::current()->post([] { tilanux::ui::Application::instance()->quit(); });
 }
 
 void EditorApplication::showInFileManager(const std::string &path) const
@@ -261,10 +261,10 @@ void EditorApplication::showInFileManager(const std::string &path) const
     if (!bus)
         return;
     dbus::Proxy proxy(bus, "org.freedesktop.FileManager1", "/org/freedesktop/FileManager1", "org.freedesktop.FileManager1");
-    proxy.send("ShowItems", std::vector<std::string>{titanium::base::url::fromLocalFile(path)}, std::string());
+    proxy.send("ShowItems", std::vector<std::string>{tilanux::base::url::fromLocalFile(path)}, std::string());
 }
 
 void EditorApplication::copyText(const std::string &text) const
 {
-    titanium::ui::Clipboard::setText(text);
+    tilanux::ui::Clipboard::setText(text);
 }

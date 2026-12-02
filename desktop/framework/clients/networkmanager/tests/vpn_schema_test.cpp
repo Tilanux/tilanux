@@ -3,11 +3,11 @@
 
 #include <gtest/gtest.h>
 
-#include "titanium/networkmanager/types.h"
-#include "titanium/networkmanager/vpn_schema.h"
+#include "tilanux/networkmanager/types.h"
+#include "tilanux/networkmanager/vpn_schema.h"
 
-using namespace titanium::networkmanager;
-namespace schema = titanium::networkmanager::vpn::schema;
+using namespace tilanux::networkmanager;
+namespace schema = tilanux::networkmanager::vpn::schema;
 using Strings = std::map<std::string, std::string>;
 
 static schema::FormField formItem(const std::string& kind, const Strings& data, const std::string& key)

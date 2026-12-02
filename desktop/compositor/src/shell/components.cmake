@@ -1,5 +1,5 @@
-find_package(TitaniumClients REQUIRED COMPONENTS appearance)
-add_library(titanium-shell-wallpaper STATIC
+find_package(TilanuxClients REQUIRED COMPONENTS appearance)
+add_library(tilanux-shell-wallpaper STATIC
     src/shell/wallpaper/bar_backdrop.cpp
     src/shell/wallpaper/bar_backdrop.h
     src/shell/wallpaper/wallpaper.cpp
@@ -7,21 +7,21 @@ add_library(titanium-shell-wallpaper STATIC
     src/shell/wallpaper/wallpaper_cache.cpp
     src/shell/wallpaper/wallpaper_cache.h
 )
-target_link_libraries(titanium-shell-wallpaper PUBLIC titanium-shell Titanium::AppearanceClient)
-target_link_libraries(titanium-compositor PRIVATE titanium-shell-wallpaper)
+target_link_libraries(tilanux-shell-wallpaper PUBLIC tilanux-shell Tilanux::AppearanceClient)
+target_link_libraries(tilanux-compositor PRIVATE tilanux-shell-wallpaper)
 
-add_library(titanium-shell-osd STATIC
+add_library(tilanux-shell-osd STATIC
     src/shell/osd/level_track.cpp
     src/shell/osd/level_track.h
     src/shell/osd/osd.cpp
     src/shell/osd/osd.h
     src/shell/osd/osd_levels.cpp
 )
-target_link_libraries(titanium-shell-osd PUBLIC titanium-shell titanium-shell-menubar
-    Titanium::AudioClient)
-target_link_libraries(titanium-compositor PRIVATE titanium-shell-osd)
+target_link_libraries(tilanux-shell-osd PUBLIC tilanux-shell tilanux-shell-menubar
+    Tilanux::AudioClient)
+target_link_libraries(tilanux-compositor PRIVATE tilanux-shell-osd)
 
-add_library(titanium-shell-dock-view STATIC
+add_library(tilanux-shell-dock-view STATIC
     src/shell/dock/dock_icon.cpp
     src/shell/dock/dock_icon.h
     src/shell/dock/dock_magnification.cpp
@@ -36,25 +36,25 @@ add_library(titanium-shell-dock-view STATIC
     src/shell/dock/dock_window_interaction.cpp
     src/shell/dock/dock_window_layout.cpp
 )
-target_link_libraries(titanium-shell-dock-view PUBLIC titanium-shell titanium-shell-dock)
-target_link_libraries(titanium-compositor PRIVATE titanium-shell-dock-view)
+target_link_libraries(tilanux-shell-dock-view PUBLIC tilanux-shell tilanux-shell-dock)
+target_link_libraries(tilanux-compositor PRIVATE tilanux-shell-dock-view)
 
-add_library(titanium-shell-clipboard-view STATIC
+add_library(tilanux-shell-clipboard-view STATIC
     src/shell/clipboard/clipboard_picker.cpp
     src/shell/clipboard/clipboard_picker.h
     src/shell/clipboard/clipboard_picker_view.cpp
     src/shell/clipboard/clipboard_picker_view.h
 )
-target_link_libraries(titanium-shell-clipboard-view PUBLIC titanium-shell titanium-shell-clipboard)
-target_link_libraries(titanium-compositor PRIVATE titanium-shell-clipboard-view)
+target_link_libraries(tilanux-shell-clipboard-view PUBLIC tilanux-shell tilanux-shell-clipboard)
+target_link_libraries(tilanux-compositor PRIVATE tilanux-shell-clipboard-view)
 
-add_library(titanium-shell-notresponding STATIC
+add_library(tilanux-shell-notresponding STATIC
     src/shell/notresponding/not_responding_sheets.cpp
     src/shell/notresponding/not_responding_sheets.h
 )
-target_link_libraries(titanium-shell-notresponding PUBLIC titanium-shell)
-target_link_libraries(titanium-compositor PRIVATE titanium-shell-notresponding)
-add_library(titanium-shell-screenshot STATIC
+target_link_libraries(tilanux-shell-notresponding PUBLIC tilanux-shell)
+target_link_libraries(tilanux-compositor PRIVATE tilanux-shell-notresponding)
+add_library(tilanux-shell-screenshot STATIC
     src/shell/screenshot/capture_clipboard.cpp
     src/shell/screenshot/capture_clipboard.h
     src/shell/screenshot/capture_notifier.cpp
@@ -72,11 +72,11 @@ add_library(titanium-shell-screenshot STATIC
     src/shell/screenshot/screen_recording.cpp
     src/shell/screenshot/screen_recording.h
 )
-target_link_libraries(titanium-shell-screenshot PUBLIC titanium-shell titanium-shell-common
-    titanium-wayland titanium-wayland-private-shell Titanium::AudioClient)
-target_link_libraries(titanium-compositor PRIVATE titanium-shell-screenshot)
-find_package(TitaniumClients REQUIRED COMPONENTS networkmanager bluez)
-add_library(titanium-shell-secrets STATIC
+target_link_libraries(tilanux-shell-screenshot PUBLIC tilanux-shell tilanux-shell-common
+    tilanux-wayland tilanux-wayland-private-shell Tilanux::AudioClient)
+target_link_libraries(tilanux-compositor PRIVATE tilanux-shell-screenshot)
+find_package(TilanuxClients REQUIRED COMPONENTS networkmanager bluez)
+add_library(tilanux-shell-secrets STATIC
     src/shell/secrets/bluetooth_pairing_dialog.cpp
     src/shell/secrets/bluetooth_pairing_dialog.h
     src/shell/secrets/network_dialogs.cpp
@@ -92,10 +92,10 @@ add_library(titanium-shell-secrets STATIC
     src/shell/secrets/vpn_secret_fields.cpp
     src/shell/secrets/vpn_secret_fields.h
 )
-target_link_libraries(titanium-shell-secrets PUBLIC titanium-shell
-    Titanium::NetworkManagerClient Titanium::BluezClient)
-target_link_libraries(titanium-compositor PRIVATE titanium-shell-secrets)
-add_library(titanium-shell-notification-view STATIC
+target_link_libraries(tilanux-shell-secrets PUBLIC tilanux-shell
+    Tilanux::NetworkManagerClient Tilanux::BluezClient)
+target_link_libraries(tilanux-compositor PRIVATE tilanux-shell-secrets)
+add_library(tilanux-shell-notification-view STATIC
     src/shell/notification/notification_card.cpp
     src/shell/notification/notification_card.h
     src/shell/notification/notification_centre.cpp
@@ -109,9 +109,9 @@ add_library(titanium-shell-notification-view STATIC
     src/shell/notification/notification_ui.cpp
     src/shell/notification/notification_ui.h
 )
-target_link_libraries(titanium-shell-notification-view PUBLIC titanium-shell titanium-shell-notification)
-target_link_libraries(titanium-compositor PRIVATE titanium-shell-notification-view)
-add_library(titanium-shell-launchpad-view STATIC
+target_link_libraries(tilanux-shell-notification-view PUBLIC tilanux-shell tilanux-shell-notification)
+target_link_libraries(tilanux-compositor PRIVATE tilanux-shell-notification-view)
+add_library(tilanux-shell-launchpad-view STATIC
     src/shell/launchpad/launchpad_cell.cpp
     src/shell/launchpad/launchpad_cell.h
     src/shell/launchpad/launchpad_folder_view.cpp
@@ -130,11 +130,11 @@ add_library(titanium-shell-launchpad-view STATIC
     src/shell/launchpad/launchpad_window.cpp
     src/shell/launchpad/launchpad_window.h
 )
-target_link_libraries(titanium-shell-launchpad-view PUBLIC titanium-shell titanium-shell-launchpad
-    titanium-shell-wallpaper)
-target_link_libraries(titanium-compositor PRIVATE titanium-shell-launchpad-view)
-find_package(TitaniumClients REQUIRED COMPONENTS networkmanager bluez audio)
-add_library(titanium-shell-controlcenter STATIC
+target_link_libraries(tilanux-shell-launchpad-view PUBLIC tilanux-shell tilanux-shell-launchpad
+    tilanux-shell-wallpaper)
+target_link_libraries(tilanux-compositor PRIVATE tilanux-shell-launchpad-view)
+find_package(TilanuxClients REQUIRED COMPONENTS networkmanager bluez audio)
+add_library(tilanux-shell-controlcenter STATIC
     src/shell/controlcenter/control_center.cpp
     src/shell/controlcenter/control_center.h
     src/shell/controlcenter/control_center_services.h
@@ -154,20 +154,20 @@ add_library(titanium-shell-controlcenter STATIC
     src/shell/controlcenter/tiles.h
     src/shell/menubar/menu_bar_panels.h
 )
-target_link_libraries(titanium-shell-controlcenter PUBLIC titanium-shell titanium-shell-osd
-    titanium-shell-menubar titanium-shell-notification Titanium::NetworkManagerClient
-    Titanium::BluezClient Titanium::AudioClient)
-target_link_libraries(titanium-compositor PRIVATE titanium-shell-controlcenter)
-add_library(titanium-shell-bar-items STATIC
+target_link_libraries(tilanux-shell-controlcenter PUBLIC tilanux-shell tilanux-shell-osd
+    tilanux-shell-menubar tilanux-shell-notification Tilanux::NetworkManagerClient
+    Tilanux::BluezClient Tilanux::AudioClient)
+target_link_libraries(tilanux-compositor PRIVATE tilanux-shell-controlcenter)
+add_library(tilanux-shell-bar-items STATIC
     src/shell/menubar/bar_item.cpp
     src/shell/menubar/bar_item.h
     src/shell/menubar/menu_bar_panels.h
     src/shell/menubar/status_icon.cpp
     src/shell/menubar/status_icon.h
 )
-target_link_libraries(titanium-shell-bar-items PUBLIC titanium-shell titanium-shell-menubar)
-find_package(TitaniumClients REQUIRED COMPONENTS appearance)
-add_library(titanium-shell-menubar-view STATIC
+target_link_libraries(tilanux-shell-bar-items PUBLIC tilanux-shell tilanux-shell-menubar)
+find_package(TilanuxClients REQUIRED COMPONENTS appearance)
+add_library(tilanux-shell-menubar-view STATIC
     src/shell/menubar/menu_popup.cpp
     src/shell/menubar/menu_popup.h
     src/shell/menubar/device_usage.cpp
@@ -183,7 +183,7 @@ add_library(titanium-shell-menubar-view STATIC
     src/shell/menubar/system_tray_view.cpp
     src/shell/menubar/system_tray_view.h
 )
-target_link_libraries(titanium-shell-menubar-view PUBLIC titanium-shell titanium-shell-bar-items
-    titanium-shell-menubar titanium-shell-wallpaper Titanium::AudioClient)
-target_link_libraries(titanium-compositor PRIVATE titanium-shell-menubar-view)
+target_link_libraries(tilanux-shell-menubar-view PUBLIC tilanux-shell tilanux-shell-bar-items
+    tilanux-shell-menubar tilanux-shell-wallpaper Tilanux::AudioClient)
+target_link_libraries(tilanux-compositor PRIVATE tilanux-shell-menubar-view)
 include(src/shell/menubar/app_menus.cmake)

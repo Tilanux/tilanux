@@ -14,12 +14,12 @@
 #include "scene/window_animation.h"
 #include "base/geometry.h"
 
-using namespace titanium;
-using namespace titanium::scene;
+using namespace tilanux;
+using namespace tilanux::scene;
 
 namespace {
 
-using RecordingRenderer = titanium::testsupport::FakeRenderer;
+using RecordingRenderer = tilanux::testsupport::FakeRenderer;
 
 class NamedNode : public Node
 {

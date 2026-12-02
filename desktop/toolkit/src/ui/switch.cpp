@@ -10,7 +10,7 @@
 #include "ui/animation.h"
 #include "ui/painter.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 static constexpr SizeF kIndicator = {38, 20};
 static constexpr double kHandle = 16;
@@ -77,4 +77,4 @@ void Switch::paintIndicator(Painter& painter, const RectF& rect)
     painter.restore();
 }
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

@@ -9,7 +9,7 @@
 #include "input/input_manager.h"
 #include "input/seat.h"
 
-using namespace titanium;
+using namespace tilanux;
 
 TEST(OutputScale, ParsingCanonicalValuesAndLimits)
 {

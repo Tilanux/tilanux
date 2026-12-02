@@ -10,7 +10,7 @@
 
 #include "scene/motion.h"
 
-using namespace titanium::scene::motion;
+using namespace tilanux::scene::motion;
 
 namespace {
 

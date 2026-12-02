@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "titanium/networkmanager/client.h"
-#include "titanium/networkmanager/variants.h"
+#include "tilanux/networkmanager/client.h"
+#include "tilanux/networkmanager/variants.h"
 
 #include <algorithm>
 
@@ -13,7 +13,7 @@
 #include "base/event_loop.h"
 #include "base/strings.h"
 
-namespace titanium::networkmanager {
+namespace tilanux::networkmanager {
 
 using namespace std::chrono_literals;
 using base::dbus::Error;
@@ -658,4 +658,4 @@ void Client::pruneRemembered()
     }
 }
 
-} // namespace titanium::networkmanager
+} // namespace tilanux::networkmanager

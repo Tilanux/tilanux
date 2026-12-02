@@ -7,7 +7,7 @@
 
 namespace store {
 
-namespace ui = titanium::ui;
+namespace ui = tilanux::ui;
 
 // What is installed on the machine: the catalog's installed records and
 // the desktop entries no source describes, each with its own action.

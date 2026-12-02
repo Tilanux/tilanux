@@ -8,7 +8,7 @@
 
 #include "ui/view.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 class Label;
 
@@ -44,4 +44,4 @@ private:
     bool m_pressed = false;
 };
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

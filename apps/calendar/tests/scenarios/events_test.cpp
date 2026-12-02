@@ -13,7 +13,7 @@
 
 #include <string>
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 using EventsTest = Scenario;
 

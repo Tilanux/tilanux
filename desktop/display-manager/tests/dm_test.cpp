@@ -27,7 +27,7 @@
 #include "daemon/sessions.h"
 #include "daemon/state.h"
 
-using namespace titanium;
+using namespace tilanux;
 using namespace std::chrono_literals;
 using dm::Json;
 
@@ -231,15 +231,15 @@ TEST_F(DisplayManagerTest, HiddenMissingOrCommandlessSessionsAreNotOffered)
 TEST_F(DisplayManagerTest, EarlierDirectoriesWinAndIdsNameFilesOnly)
 {
     base::file::TemporaryDirectory system("/tmp", "dm-test");
-    writeFile(directory.path() + "/titanium.desktop", "[Desktop Entry]\nName=Local\nExec=/bin/true\n");
-    writeFile(system.path() + "/titanium.desktop", "[Desktop Entry]\nName=System\nExec=/bin/false\n");
+    writeFile(directory.path() + "/tilanux.desktop", "[Desktop Entry]\nName=Local\nExec=/bin/true\n");
+    writeFile(system.path() + "/tilanux.desktop", "[Desktop Entry]\nName=System\nExec=/bin/false\n");
     writeFile(directory.path() + "/gnome.desktop", "[Desktop Entry]\nName=GNOME\nExec=/bin/true\nHidden=true\n");
     writeFile(system.path() + "/gnome.desktop", "[Desktop Entry]\nName=GNOME\nExec=/bin/true\n");
     const std::vector<std::string> directories {directory.path(), system.path()};
-    EXPECT_EQ(dm::findSession(directories, "titanium")->name, "Local");
+    EXPECT_EQ(dm::findSession(directories, "tilanux")->name, "Local");
     // A hidden local entry masks the system one.
     EXPECT_FALSE(dm::findSession(directories, "gnome"));
-    EXPECT_FALSE(dm::findSession(directories, "../titanium"));
+    EXPECT_FALSE(dm::findSession(directories, "../tilanux"));
     EXPECT_FALSE(dm::findSession(directories, ".hidden"));
     EXPECT_FALSE(dm::findSession(directories, ""));
 }
@@ -279,14 +279,14 @@ TEST_F(DisplayManagerTest, StateRemembersTheLastLogin)
     dm::State state(path);
     EXPECT_NE(access(path.c_str(), F_OK), 0);
     state.remember("alice", "gnome");
-    state.remember("bob", "titanium-wayland");
+    state.remember("bob", "tilanux-wayland");
     // The keys the login screen reads.
     const base::Settings reread(path);
     EXPECT_EQ(reread.stringValue("Last/User"), "bob");
     EXPECT_EQ(reread.stringValue("Sessions/alice"), "gnome");
-    EXPECT_EQ(reread.stringValue("Sessions/bob"), "titanium-wayland");
+    EXPECT_EQ(reread.stringValue("Sessions/bob"), "tilanux-wayland");
     EXPECT_EQ(base::file::read(path).value_or(""),
-              "[Last]\nUser=bob\n\n[Sessions]\nalice=gnome\nbob=titanium-wayland\n");
+              "[Last]\nUser=bob\n\n[Sessions]\nalice=gnome\nbob=tilanux-wayland\n");
     // The login screen reads it as its own user.
     struct stat info = {};
     ASSERT_EQ(stat(path.c_str(), &info), 0);
@@ -298,14 +298,14 @@ TEST_F(DisplayManagerTest, ConfigFallsBackToDefaults)
     const dm::Config defaults = dm::Config::load("/nonexistent/dm.conf");
     EXPECT_EQ(defaults.greeterVt, 1);
     EXPECT_EQ(defaults.sessionVt, 2);
-    EXPECT_EQ(defaults.greeterUser, "titanium-greeter");
-    EXPECT_EQ(defaults.greeterCommand, (std::vector<std::string> {"/usr/bin/titanium-compositor", "--login"}));
+    EXPECT_EQ(defaults.greeterUser, "tilanux-greeter");
+    EXPECT_EQ(defaults.greeterCommand, (std::vector<std::string> {"/usr/bin/tilanux-compositor", "--login"}));
 
     EXPECT_TRUE(defaults.autologinUser.empty());
     EXPECT_FALSE(defaults.autologinRelogin);
 
     writeFile(directory.path() + "/dm.conf",
-              "[Greeter]\nVt=8\nCommand=/usr/bin/titanium-compositor --login --no-xwayland\n"
+              "[Greeter]\nVt=8\nCommand=/usr/bin/tilanux-compositor --login --no-xwayland\n"
               "[Session]\nVt=9\nDirectories=/a::/b\n[Daemon]\nRuntimeDirectory=/run/test\n"
               "[Autologin]\nUser=live\nSession=gnome\nRelogin=true\n");
     const dm::Config config = dm::Config::load(directory.path() + "/dm.conf");
@@ -314,7 +314,7 @@ TEST_F(DisplayManagerTest, ConfigFallsBackToDefaults)
     EXPECT_EQ(config.greeterCommand.back(), "--no-xwayland");
     EXPECT_EQ(config.sessionDirectories, (std::vector<std::string> {"/a", "/b"}));
     EXPECT_EQ(config.runtimeDirectory, "/run/test");
-    EXPECT_EQ(config.greeterUser, "titanium-greeter");
+    EXPECT_EQ(config.greeterUser, "tilanux-greeter");
     EXPECT_EQ(config.autologinUser, "live");
     EXPECT_EQ(config.autologinSession, "gnome");
     EXPECT_TRUE(config.autologinRelogin);
@@ -576,7 +576,7 @@ TEST_F(HelperTest, HelperProtocolRunsALogin)
     helper.onStarted = [&](const std::string &) { ++started; };
     helper.onFinished = [&] { ++finished; };
 
-    helper.login("titanium-dm", "alice", true, 2);
+    helper.login("tilanux-dm", "alice", true, 2);
     ASSERT_TRUE(runUntil([&] { return questions.size() == 1; }));
     EXPECT_EQ(questions.front(), "secret");
     helper.answer(Json("right"));
@@ -604,7 +604,7 @@ TEST_F(HelperTest, AHelperIgnoringTerminationIsKilledAtTheDeadline)
     helper.onStarted = [&](const std::string &) { ++started; };
     helper.onFinished = [&] { ++finished; };
 
-    helper.login("titanium-dm", "alice", true, 2);
+    helper.login("tilanux-dm", "alice", true, 2);
     ASSERT_TRUE(runUntil([&] { return questions == 1; }));
     helper.answer(Json("right"));
     ASSERT_TRUE(runUntil([&] { return authenticated == 1; }));
@@ -627,7 +627,7 @@ TEST_F(HelperTest, HelperReportsAWrongPassword)
     helper.onFinished = [&] { ++finished; };
     helper.onQuestion = [&](const std::string &, const std::string &) { ++questions; };
 
-    helper.login("titanium-dm", "alice", true, 2);
+    helper.login("tilanux-dm", "alice", true, 2);
     ASSERT_TRUE(runUntil([&] { return questions == 1; }));
     helper.answer(Json("wrong"));
     ASSERT_TRUE(runUntil([&] { return finished == 1; }));
@@ -638,13 +638,13 @@ TEST_F(HelperTest, HelperReportsAWrongPassword)
 
 TEST_F(HelperTest, AHelperThatCannotStartFailsAndFinishes)
 {
-    dm::HelperProcess::setProgram("/nonexistent/titanium-dm-helper");
+    dm::HelperProcess::setProgram("/nonexistent/tilanux-dm-helper");
     dm::HelperProcess helper;
     std::vector<std::string> failures;
     int finished = 0;
     helper.onFailed = [&](bool, const std::string &message) { failures.push_back(message); };
     helper.onFinished = [&] { ++finished; };
-    helper.login("titanium-dm", "alice", true, 2);
+    helper.login("tilanux-dm", "alice", true, 2);
     EXPECT_TRUE(failures.empty());
     ASSERT_TRUE(runUntil([&] { return finished == 1; }));
     EXPECT_EQ(failures, std::vector<std::string> {"The login helper did not start"});
@@ -765,11 +765,11 @@ TEST_F(DaemonTest, ASessionThatFailsToOpenAnswersNoLaterRequest)
 
 TEST_F(DaemonTest, AutologinStartsTheSessionOncePerBoot)
 {
-    writeFile(directory.path() + "/titanium-wayland.desktop", "[Desktop Entry]\nName=Titanium\nExec=/bin/sh\n");
+    writeFile(directory.path() + "/tilanux-wayland.desktop", "[Desktop Entry]\nName=Tilanux\nExec=/bin/sh\n");
     config.autologinUser = "alice";
     restart();
     const auto loggedIn = [&] {
-        return base::file::read(config.statePath).value_or("").find("alice=titanium-wayland") != std::string::npos;
+        return base::file::read(config.statePath).value_or("").find("alice=tilanux-wayland") != std::string::npos;
     };
     EXPECT_TRUE(runUntil(loggedIn));
 
@@ -786,8 +786,8 @@ class AutologinTest : public DaemonTest
 protected:
     void startWith(int sessionMs, bool relogin)
     {
-        writeFile(directory.path() + "/titanium-wayland.desktop",
-                  "[Desktop Entry]\nName=Titanium\nExec=/bin/sh --end-after=" + std::to_string(sessionMs) + "\n");
+        writeFile(directory.path() + "/tilanux-wayland.desktop",
+                  "[Desktop Entry]\nName=Tilanux\nExec=/bin/sh --end-after=" + std::to_string(sessionMs) + "\n");
         config.autologinUser = "alice";
         config.autologinRelogin = relogin;
         restart();
@@ -796,7 +796,7 @@ protected:
     // Whether the automatic login has logged in since the last call.
     bool loggedIn()
     {
-        const bool written = base::file::read(config.statePath).value_or("").find("alice=titanium-wayland")
+        const bool written = base::file::read(config.statePath).value_or("").find("alice=tilanux-wayland")
                 != std::string::npos;
         if (written)
             std::filesystem::remove(config.statePath);

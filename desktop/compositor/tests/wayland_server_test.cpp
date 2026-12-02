@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-// A Titanium stand-in for chromium/src/components/exo/wayland/test/
+// A Tilanux stand-in for chromium/src/components/exo/wayland/test/
 // wayland_server_test_base.*: a real libwayland client on its own thread,
 // driven by a Server running on the event loop of the main thread.
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
@@ -22,7 +22,7 @@
 #include <string>
 #include <thread>
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 namespace {
 
 // Runs the client on its own thread; the server dispatches on the main thread.
@@ -119,8 +119,8 @@ TEST_F(WaylandServerTest, AddSocketAutoPicksAName)
 
 TEST_F(WaylandServerTest, AddSocketHonoursAnExplicitName)
 {
-    ASSERT_TRUE(m_server->addSocket("titanium-test-0"));
-    EXPECT_EQ("titanium-test-0", m_server->socketName());
+    ASSERT_TRUE(m_server->addSocket("tilanux-test-0"));
+    EXPECT_EQ("tilanux-test-0", m_server->socketName());
 }
 
 TEST_F(WaylandServerTest, EventLoopFdIsExposedOnlyWithADisplay)
@@ -253,12 +253,12 @@ TEST_F(WaylandServerTest, FlushDoesNotCrashDuringClientDisconnect)
 }
 
 } // namespace
-} // namespace titanium::wayland
+} // namespace tilanux::wayland
 
 TEST(ClientRect, EdgesStayWithinRangeAndNegativeSizesAreEmpty)
 {
-    using titanium::base::Rect;
-    using titanium::wayland::clientRect;
+    using tilanux::base::Rect;
+    using tilanux::wayland::clientRect;
     EXPECT_EQ(clientRect(10, 20, 30, 40), Rect(10, 20, 30, 40));
     EXPECT_EQ(clientRect(-5, -6, 10, 12), Rect(-5, -6, 10, 12));
     EXPECT_TRUE(clientRect(10, 20, -30, 40).isEmpty());

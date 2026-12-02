@@ -10,7 +10,7 @@
 
 #include "base/dbus.h"
 
-namespace titanium::packagekit {
+namespace tilanux::packagekit {
 
 struct Package
 {
@@ -148,4 +148,4 @@ private:
     bool m_attached = false;
 };
 
-} // namespace titanium::packagekit
+} // namespace tilanux::packagekit

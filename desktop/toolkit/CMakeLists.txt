@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(titanium-toolkit
+project(tilanux-toolkit
     VERSION 1.0
-    DESCRIPTION "Titanium UI toolkit"
+    DESCRIPTION "Tilanux UI toolkit"
     LANGUAGES C CXX
 )
 
@@ -35,12 +35,12 @@ pkg_check_modules(ImageCodecs REQUIRED IMPORTED_TARGET
 # libraries give themselves.
 pkg_check_modules(Jxl REQUIRED libjxl libjxl_threads)
 foreach(library jxl jxl_threads)
-    find_library(TITANIUM_${library}_PATH NAMES ${library} HINTS ${Jxl_LIBRARY_DIRS} REQUIRED)
-    execute_process(COMMAND ${CMAKE_OBJDUMP} -p ${TITANIUM_${library}_PATH} OUTPUT_VARIABLE dynamic)
+    find_library(TILANUX_${library}_PATH NAMES ${library} HINTS ${Jxl_LIBRARY_DIRS} REQUIRED)
+    execute_process(COMMAND ${CMAKE_OBJDUMP} -p ${TILANUX_${library}_PATH} OUTPUT_VARIABLE dynamic)
     if(NOT dynamic MATCHES "SONAME +([^\n]+)")
-        message(FATAL_ERROR "No SONAME in ${TITANIUM_${library}_PATH}")
+        message(FATAL_ERROR "No SONAME in ${TILANUX_${library}_PATH}")
     endif()
-    set(TITANIUM_${library}_SONAME ${CMAKE_MATCH_1})
+    set(TILANUX_${library}_SONAME ${CMAKE_MATCH_1})
 endforeach()
 pkg_check_modules(SkiaDependencies REQUIRED IMPORTED_TARGET
     freetype2 harfbuzz icu-uc libpng libjpeg zlib expat)
@@ -49,7 +49,7 @@ pkg_get_variable(WAYLAND_PROTOCOLS_DATADIR wayland-protocols pkgdatadir)
 pkg_get_variable(WAYLAND_SCANNER wayland-scanner wayland_scanner)
 
 include(cmake/Skia.cmake)
-include(cmake/TitaniumTranslations.cmake)
+include(cmake/TilanuxTranslations.cmake)
 
 add_subdirectory(src)
 add_subdirectory(examples)
@@ -58,29 +58,29 @@ if(BUILD_TESTING)
     # Each test runs apart from the running desktop (tests/isolate.py): its
     # own session bus, runtime directory and home, with the account's home
     # out of reach.
-    find_program(TITANIUM_PYTHON python3 REQUIRED)
-    find_program(TITANIUM_DBUS_RUN_SESSION dbus-run-session REQUIRED)
-    set(TITANIUM_TEST_RECORD ${CMAKE_BINARY_DIR}/Testing/isolation)
-    set(CMAKE_TEST_LAUNCHER ${TITANIUM_PYTHON} ${CMAKE_SOURCE_DIR}/tests/isolate.py
+    find_program(TILANUX_PYTHON python3 REQUIRED)
+    find_program(TILANUX_DBUS_RUN_SESSION dbus-run-session REQUIRED)
+    set(TILANUX_TEST_RECORD ${CMAKE_BINARY_DIR}/Testing/isolation)
+    set(CMAKE_TEST_LAUNCHER ${TILANUX_PYTHON} ${CMAKE_SOURCE_DIR}/tests/isolate.py
         --keep ${CMAKE_SOURCE_DIR} --keep ${CMAKE_BINARY_DIR}
-        --record ${TITANIUM_TEST_RECORD}/writes.log -- ${TITANIUM_DBUS_RUN_SESSION} --)
+        --record ${TILANUX_TEST_RECORD}/writes.log -- ${TILANUX_DBUS_RUN_SESSION} --)
     add_subdirectory(tests)
 endif()
 
-titanium_add_translations(titanium-toolkit SOURCES src/base src/ui)
+tilanux_add_translations(tilanux-toolkit SOURCES src/base src/ui)
 
-configure_package_config_file(cmake/TitaniumToolkitConfig.cmake.in
-    ${CMAKE_CURRENT_BINARY_DIR}/TitaniumToolkitConfig.cmake
-    INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/TitaniumToolkit
+configure_package_config_file(cmake/TilanuxToolkitConfig.cmake.in
+    ${CMAKE_CURRENT_BINARY_DIR}/TilanuxToolkitConfig.cmake
+    INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/TilanuxToolkit
 )
-write_basic_package_version_file(${CMAKE_CURRENT_BINARY_DIR}/TitaniumToolkitConfigVersion.cmake
+write_basic_package_version_file(${CMAKE_CURRENT_BINARY_DIR}/TilanuxToolkitConfigVersion.cmake
     COMPATIBILITY SameMajorVersion
 )
 install(FILES
-    ${CMAKE_CURRENT_BINARY_DIR}/TitaniumToolkitConfig.cmake
-    ${CMAKE_CURRENT_BINARY_DIR}/TitaniumToolkitConfigVersion.cmake
-    cmake/TitaniumTranslations.cmake
-    cmake/TitaniumTranslationsUpdate.cmake
-    cmake/TitaniumTranslationsCheck.cmake
-    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/TitaniumToolkit
+    ${CMAKE_CURRENT_BINARY_DIR}/TilanuxToolkitConfig.cmake
+    ${CMAKE_CURRENT_BINARY_DIR}/TilanuxToolkitConfigVersion.cmake
+    cmake/TilanuxTranslations.cmake
+    cmake/TilanuxTranslationsUpdate.cmake
+    cmake/TilanuxTranslationsCheck.cmake
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/TilanuxToolkit
 )

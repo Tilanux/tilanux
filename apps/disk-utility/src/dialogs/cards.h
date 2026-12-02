@@ -12,7 +12,7 @@
 #include <string>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class DialogButton;
 class DialogWindow;
 class RowLayout;
@@ -40,42 +40,42 @@ inline constexpr double buttonSpacing = 8;
 } // namespace metrics
 
 // A rounded panel of rows, edge to edge, in the second background colour.
-class Card : public titanium::ui::ColumnLayout
+class Card : public tilanux::ui::ColumnLayout
 {
 public:
     Card();
 
 protected:
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
 };
 
 // A row of a card: its label, then whatever is added after it, against the
 // row's end. The hairline under it stops short of the card's padding.
-class CardRow : public titanium::ui::View
+class CardRow : public tilanux::ui::View
 {
 public:
     explicit CardRow(std::string text = {});
 
-    titanium::ui::Label* label() const { return m_label; }
-    titanium::ui::RowLayout* content() const { return m_row; }
+    tilanux::ui::Label* label() const { return m_label; }
+    tilanux::ui::RowLayout* content() const { return m_row; }
     template<typename T, typename... Args>
     T* addContent(Args&&... args)
     {
         return m_row->addChild<T>(std::forward<Args>(args)...);
     }
 
-    titanium::ui::SizeF sizeHint() const override;
+    tilanux::ui::SizeF sizeHint() const override;
     double heightForWidth(double width) const override;
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
 
 private:
     bool isLastRow() const;
 
-    titanium::ui::RowLayout* m_row;
-    titanium::ui::Label* m_label;
+    tilanux::ui::RowLayout* m_row;
+    tilanux::ui::Label* m_label;
 };
 
 // A label and its value in secondary text, which can be selected and
@@ -86,13 +86,13 @@ public:
     InfoRow(std::string text, std::string value);
 
     void setValue(std::string value);
-    titanium::ui::TextArea* value() const { return m_value; }
+    tilanux::ui::TextArea* value() const { return m_value; }
 
 protected:
     void layout() override;
 
 private:
-    titanium::ui::TextArea* m_value;
+    tilanux::ui::TextArea* m_value;
 };
 
 // A label and a frameless text field, its text against the row's end.
@@ -101,26 +101,26 @@ class TextFieldRow : public CardRow
 public:
     TextFieldRow(std::string text, double fieldWidth);
 
-    titanium::ui::TextField* field() const { return m_field; }
+    tilanux::ui::TextField* field() const { return m_field; }
 
     bool acceptsPointer() const override { return true; }
 
 protected:
-    void pointerPress(const titanium::ui::PointerEvent& event) override;
+    void pointerPress(const tilanux::ui::PointerEvent& event) override;
 
 private:
-    titanium::ui::TextField* m_field;
+    tilanux::ui::TextField* m_field;
 };
 
 // A section's name over its card, lined up with the rows' text.
-class SectionLabel : public titanium::ui::Label
+class SectionLabel : public tilanux::ui::Label
 {
 public:
     explicit SectionLabel(std::string text);
 };
 
 // Small secondary text under a card; hidden while empty.
-class Footnote : public titanium::ui::Label
+class Footnote : public tilanux::ui::Label
 {
 public:
     explicit Footnote(std::string text = {});
@@ -132,7 +132,7 @@ public:
 
 // A row of dialog buttons: the primary one and its companions at the end,
 // anything destructive or extra at the start.
-class Footer : public titanium::ui::View
+class Footer : public tilanux::ui::View
 {
 public:
     template<typename T, typename... Args>
@@ -150,22 +150,22 @@ public:
         return view;
     }
 
-    titanium::ui::SizeF sizeHint() const override;
+    tilanux::ui::SizeF sizeHint() const override;
     double heightForWidth(double) const override { return sizeHint().height; }
 
 protected:
     void layout() override;
 
 private:
-    std::vector<titanium::ui::View*> m_start;
-    std::vector<titanium::ui::View*> m_end;
+    std::vector<tilanux::ui::View*> m_start;
+    std::vector<tilanux::ui::View*> m_end;
 };
 
 // The dialogs' column: cards, section labels, notes and the footer, one
 // under another with the dialog's spacing; a label sits close over its
 // card and a note close under it. Labels and notes line up with the rows'
 // text.
-class Form : public titanium::ui::View
+class Form : public tilanux::ui::View
 {
 public:
     template<typename T, typename... Args>
@@ -179,7 +179,7 @@ public:
     // Added last.
     Footer* addFooter() { return add<Footer>(); }
 
-    titanium::ui::SizeF sizeHint() const override;
+    tilanux::ui::SizeF sizeHint() const override;
     double heightForWidth(double width) const override;
 
 protected:
@@ -187,19 +187,19 @@ protected:
 
 private:
     double spacingAfter(size_t index) const;
-    static double inset(const titanium::ui::View* child);
+    static double inset(const tilanux::ui::View* child);
 };
 
 // The content of an edge-to-edge dialog: cards that scroll, above a footer
 // of buttons. The scroll view spans the window from edge to edge, so its bar
 // runs along the window's edge, and reaches the window's bottom while the
 // footer is empty; the cards and the footer keep the dialog's padding.
-class ScrollingForm : public titanium::ui::View
+class ScrollingForm : public tilanux::ui::View
 {
 public:
     explicit ScrollingForm(std::string scrollName);
 
-    titanium::ui::ScrollView* scroll;
+    tilanux::ui::ScrollView* scroll;
     Form* form;
     // Shown once it has buttons.
     Footer* footer;

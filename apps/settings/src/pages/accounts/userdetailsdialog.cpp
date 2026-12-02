@@ -13,9 +13,9 @@
 #include "widgets/metrics.h"
 #include "window/settingswindow.h"
 
-using namespace titanium;
-using namespace titanium::ui;
-using titanium::i18n::tr;
+using namespace tilanux;
+using namespace tilanux::ui;
+using tilanux::i18n::tr;
 
 namespace settings {
 

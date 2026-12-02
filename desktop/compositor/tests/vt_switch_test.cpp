@@ -19,8 +19,8 @@
 #include "scene/node.h"
 #include "scene/scene.h"
 
-using namespace titanium;
-using namespace titanium::input;
+using namespace tilanux;
+using namespace tilanux::input;
 
 namespace {
 

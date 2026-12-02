@@ -13,8 +13,8 @@
 #include "base/locale.h"
 #include "base/signal.h"
 #include "base/timer.h"
-#include "titanium/display/night_light.h"
-#include "titanium/display/screen.h"
+#include "tilanux/display/night_light.h"
+#include "tilanux/display/screen.h"
 #include "pages/display/brightness.h"
 #include "ui/dialog_window.h"
 #include "ui/label.h"
@@ -34,14 +34,14 @@
 #include "window/pagelist.h"
 #include "window/settingswindow.h"
 
-using namespace titanium;
-using namespace titanium::display;
-using namespace titanium::ui;
+using namespace tilanux;
+using namespace tilanux::display;
+using namespace tilanux::ui;
 using namespace std::chrono_literals;
-using titanium::i18n::format;
-using titanium::i18n::tr;
-using titanium::i18n::trc;
-using titanium::i18n::trn;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
+using tilanux::i18n::trc;
+using tilanux::i18n::trn;
 
 namespace settings {
 

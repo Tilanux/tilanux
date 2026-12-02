@@ -10,11 +10,11 @@
 #include "pages/accounts/passwordchanger.h"
 #include "widgets/formdialog.h"
 
-namespace titanium::accounts {
+namespace tilanux::accounts {
 class AccountsManager;
 }
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class DialogButton;
 class TextField;
 }
@@ -45,12 +45,12 @@ private:
 
     std::unique_ptr<PasswordChanger> m_changer;
     Card* m_form;
-    titanium::ui::TextField* m_current = nullptr;
-    titanium::ui::TextField* m_password;
-    titanium::ui::TextField* m_verify;
+    tilanux::ui::TextField* m_current = nullptr;
+    tilanux::ui::TextField* m_password;
+    tilanux::ui::TextField* m_verify;
     Footnote* m_error = nullptr;
-    titanium::ui::DialogButton* m_cancel;
-    titanium::ui::DialogButton* m_change;
+    tilanux::ui::DialogButton* m_cancel;
+    tilanux::ui::DialogButton* m_change;
 };
 
 // A new account: its name, password and type. Stays open, and refuses to
@@ -58,22 +58,22 @@ private:
 class AddUserDialog : public FormDialog
 {
 public:
-    AddUserDialog(SettingsWindow& parent, titanium::accounts::AccountsManager& manager);
+    AddUserDialog(SettingsWindow& parent, tilanux::accounts::AccountsManager& manager);
 
 private:
     void update();
     void add();
     void setWaiting(bool waiting);
 
-    titanium::accounts::AccountsManager& m_manager;
+    tilanux::accounts::AccountsManager& m_manager;
     Card* m_form;
-    titanium::ui::TextField* m_name;
-    titanium::ui::TextField* m_password;
-    titanium::ui::TextField* m_verify;
+    tilanux::ui::TextField* m_name;
+    tilanux::ui::TextField* m_password;
+    tilanux::ui::TextField* m_verify;
     RowComboBox* m_type;
     Footnote* m_error;
-    titanium::ui::DialogButton* m_cancel;
-    titanium::ui::DialogButton* m_add;
+    tilanux::ui::DialogButton* m_cancel;
+    tilanux::ui::DialogButton* m_add;
     bool m_waiting = false;
 };
 

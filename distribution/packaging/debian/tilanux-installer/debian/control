@@ -1,0 +1,30 @@
+Source: tilanux-installer
+Section: admin
+Priority: optional
+Maintainer: Reion Wong <reionwong@gmail.com>
+Build-Depends: cmake,
+               debhelper-compat (= 13),
+               libicu-dev,
+               tilanux-toolkit,
+               pkg-config
+Standards-Version: 4.7.2
+Homepage: https://github.com/Tilanux/tilanux-installer
+
+Package: tilanux-installer
+Conflicts: titanium-installer
+Replaces: titanium-installer
+Architecture: any
+Depends: tilanux-release,
+         tilanux-toolkit,
+         dosfstools,
+         e2fsprogs,
+         fdisk,
+         squashfs-tools,
+         util-linux,
+         ${misc:Depends},
+         ${shlibs:Depends}
+Description: Tilanux installer
+ Installs Tilanux from the live system onto a disk. It is meant for the live
+ image only: installing the system removes it. The Tilanux wordmark it
+ presents comes from the tilanux-release package's shared
+ /usr/share/tilanux/wordmark.png.

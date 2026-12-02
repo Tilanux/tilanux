@@ -1,11 +1,11 @@
-add_executable(titanium-toolkit-demo
+add_executable(tilanux-toolkit-demo
     demo/main.cpp
 )
 
-target_link_libraries(titanium-toolkit-demo PRIVATE titanium-toolkit)
+target_link_libraries(tilanux-toolkit-demo PRIVATE tilanux-toolkit)
 
-add_executable(titanium-toolkit-gallery
+add_executable(tilanux-toolkit-gallery
     gallery/main.cpp
 )
 
-target_link_libraries(titanium-toolkit-gallery PRIVATE titanium-toolkit)
+target_link_libraries(tilanux-toolkit-gallery PRIVATE tilanux-toolkit)

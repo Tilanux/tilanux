@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_MENUBAR_APP_MENUS_VIEW_H_
-#define TITANIUM_SHELL_MENUBAR_APP_MENUS_VIEW_H_
+#ifndef TILANUX_SHELL_MENUBAR_APP_MENUS_VIEW_H_
+#define TILANUX_SHELL_MENUBAR_APP_MENUS_VIEW_H_
 
 #include <memory>
 #include <string>
@@ -14,15 +14,15 @@
 #include "shell/menubar/menu_bar_app_menus.h"
 #include "ui/geometry.h"
 
-namespace titanium::accounts {
+namespace tilanux::accounts {
 class UserAccount;
 }
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Menu;
 }
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class BarItem;
 class Shell;
@@ -71,6 +71,6 @@ private:
     std::vector<base::Subscription> m_subscriptions;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_MENUBAR_APP_MENUS_VIEW_H_
+#endif // TILANUX_SHELL_MENUBAR_APP_MENUS_VIEW_H_

@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
-# Assembles the Titanium live installation ISO with live-build.
+# Assembles the Tilanux live installation ISO with live-build.
 #
-#   ./build.sh [NAME]                     # NAME defaults to titanium-<arch>
-#   TITANIUM_ARCHIVE_URL=http://... ./build.sh
+#   ./build.sh [NAME]                     # NAME defaults to tilanux-<arch>
+#   TILANUX_ARCHIVE_URL=http://... ./build.sh
 #
-# The desktop comes from the Titanium APT archive named in
-# config/archives/titanium.list.chroot — the public archive at
-# https://titaniumos.github.io/packaging. Its keyring package is fetched
+# The desktop comes from the Tilanux APT archive named in
+# config/archives/tilanux.list.chroot — the public archive at
+# https://tilanux.github.io/packaging. Its keyring package is fetched
 # from the archive itself, verified by apt against the keyring committed in
 # this repository, and placed in config/archives/, where live-build
 # installs it into the chroot before the archive's source is first used.
-# The list is chroot-only; the installed system's Titanium source is the
-# deb822 file the titanium-desktop metapackage ships, Signed-By the same
-# keyring. TITANIUM_ARCHIVE_URL builds against another signed archive
+# The list is chroot-only; the installed system's Tilanux source is the
+# deb822 file the tilanux-desktop metapackage ships, Signed-By the same
+# keyring. TILANUX_ARCHIVE_URL builds against another signed archive
 # instead. The base system is Debian 13 trixie.
 set -euo pipefail
 
@@ -35,11 +35,11 @@ else
     ISO="live-image-$ARCH.iso"
 fi
 
-NAME="${1:-titanium-$ARCH}"
-VERSION="${TITANIUM_VERSION:-}"
+NAME="${1:-tilanux-$ARCH}"
+VERSION="${TILANUX_VERSION:-}"
 
-ARCHIVE_LIST="config/archives/titanium.list.chroot"
-ARCHIVE_KEYRING="titanium-archive-keyring.gpg"
+ARCHIVE_LIST="config/archives/tilanux.list.chroot"
+ARCHIVE_KEYRING="tilanux-archive-keyring.gpg"
 
 archive_url() {
     awk '$1 == "deb" { if ($2 ~ /^\[/) print $3; else print $2; exit }' "$ARCHIVE_LIST"
@@ -51,11 +51,11 @@ archive_suite() {
 # A build-time archive address: the chroot-only list is rewritten to it, so
 # the ISO is built against exactly the archive the caller prepared, while
 # the installed system keeps the public source the metapackage ships.
-if [[ -n "${TITANIUM_ARCHIVE_URL:-}" ]]; then
+if [[ -n "${TILANUX_ARCHIVE_URL:-}" ]]; then
     suite="$(archive_suite)"
-    echo "Building against $TITANIUM_ARCHIVE_URL (suite $suite) instead of the published archive."
-    printf 'deb [signed-by=/usr/share/keyrings/titanium-archive-keyring.gpg] %s %s main\n' \
-        "$TITANIUM_ARCHIVE_URL" "$suite" > "$ARCHIVE_LIST"
+    echo "Building against $TILANUX_ARCHIVE_URL (suite $suite) instead of the published archive."
+    printf 'deb [signed-by=/usr/share/keyrings/tilanux-archive-keyring.gpg] %s %s main\n' \
+        "$TILANUX_ARCHIVE_URL" "$suite" > "$ARCHIVE_LIST"
 fi
 
 # The archive's keyring package, for live-build to install into the chroot
@@ -77,10 +77,10 @@ if ! ls config/archives/*.deb >/dev/null 2>&1; then
     chmod 644 "$work/$ARCHIVE_KEYRING"
     printf 'deb [signed-by=%s/%s] %s %s main\n' \
         "$work" "$ARCHIVE_KEYRING" "$(archive_url)" "$(archive_suite)" \
-        > /etc/apt/sources.list.d/titanium-keyring-fetch.list
+        > /etc/apt/sources.list.d/tilanux-keyring-fetch.list
     apt-get update
-    (cd config/archives && apt-get download titanium-archive-keyring)
-    rm -f /etc/apt/sources.list.d/titanium-keyring-fetch.list
+    (cd config/archives && apt-get download tilanux-archive-keyring)
+    rm -f /etc/apt/sources.list.d/tilanux-keyring-fetch.list
     rm -rf "$work"
 fi
 
@@ -95,10 +95,10 @@ lb config \
     --archive-areas "main contrib non-free-firmware" \
     --apt-recommends false \
     --debootstrap-options "--include=ca-certificates" \
-    --bootappend-live "boot=live components quiet loglevel=3 splash plymouth.force-scale=1 vt.global_cursor_default=0 username=titanium hostname=titanium nouveau.atomic=1" \
-    --iso-application "Titanium${VERSION:+ $VERSION}" \
-    --iso-publisher "Titanium; https://titaniumos.github.io/" \
-    --iso-volume "Titanium${VERSION:+ $VERSION} $ARCH"
+    --bootappend-live "boot=live components quiet loglevel=3 splash plymouth.force-scale=1 vt.global_cursor_default=0 username=tilanux hostname=tilanux nouveau.atomic=1" \
+    --iso-application "Tilanux${VERSION:+ $VERSION}" \
+    --iso-publisher "Tilanux; https://tilanux.github.io/" \
+    --iso-volume "Tilanux${VERSION:+ $VERSION} $ARCH"
 
 lb build
 

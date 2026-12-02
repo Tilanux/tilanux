@@ -14,7 +14,7 @@
 #include <string>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Column;
 class ColumnLayout;
 class ComboBox;
@@ -35,18 +35,18 @@ class MiniMonth;
 class SmallDialog
 {
 public:
-    SmallDialog(titanium::ui::Window* parent, std::string title, double width);
+    SmallDialog(tilanux::ui::Window* parent, std::string title, double width);
     virtual ~SmallDialog();
 
     SmallDialog(const SmallDialog&) = delete;
     SmallDialog& operator=(const SmallDialog&) = delete;
 
-    titanium::ui::Window* window() const { return m_window.get(); }
-    titanium::ui::ColumnLayout* column() const { return m_column; }
+    tilanux::ui::Window* window() const { return m_window.get(); }
+    tilanux::ui::ColumnLayout* column() const { return m_column; }
     // The title in the dialog's bold, clear of the close button.
-    titanium::ui::Label* addTitle(const std::string& text);
+    tilanux::ui::Label* addTitle(const std::string& text);
     // A quieter line under the title.
-    titanium::ui::Label* addText(const std::string& text);
+    tilanux::ui::Label* addText(const std::string& text);
 
     void setWidth(double width);
     void show();
@@ -58,10 +58,10 @@ public:
 private:
     class Root;
 
-    titanium::ui::Window* m_parent;
-    std::unique_ptr<titanium::ui::Window> m_window;
-    titanium::ui::ColumnLayout* m_column;
-    titanium::ui::Column* m_texts = nullptr;
+    tilanux::ui::Window* m_parent;
+    std::unique_ptr<tilanux::ui::Window> m_window;
+    tilanux::ui::ColumnLayout* m_column;
+    tilanux::ui::Column* m_texts = nullptr;
     double m_width;
 };
 
@@ -81,7 +81,7 @@ public:
         bool destructive = false;
     };
 
-    ScopeDialog(titanium::ui::Window* parent, const Question& question);
+    ScopeDialog(tilanux::ui::Window* parent, const Question& question);
 
     // EventFile::Scope: 0 this event, 1 this and later ones.
     std::function<void(int scope)> onChosen;
@@ -91,7 +91,7 @@ class CalendarDialog : public SmallDialog
 {
 public:
     // A new calendar without an id.
-    CalendarDialog(titanium::ui::Window* parent, CalendarModel* model, std::optional<CalendarItem> calendar);
+    CalendarDialog(tilanux::ui::Window* parent, CalendarModel* model, std::optional<CalendarItem> calendar);
 
 private:
     void accept();
@@ -100,9 +100,9 @@ private:
     CalendarModel* m_model;
     std::string m_id;
     Rgb m_color;
-    titanium::ui::TextField* m_name;
-    titanium::ui::DialogButton* m_save;
-    std::vector<titanium::ui::View*> m_swatches;
+    tilanux::ui::TextField* m_name;
+    tilanux::ui::DialogButton* m_save;
+    std::vector<tilanux::ui::View*> m_swatches;
 };
 
 // Asks for the address of a calendar published on the web and subscribes to
@@ -110,7 +110,7 @@ private:
 class SubscriptionDialog : public SmallDialog
 {
 public:
-    SubscriptionDialog(titanium::ui::Window* parent, CalendarModel* model);
+    SubscriptionDialog(tilanux::ui::Window* parent, CalendarModel* model);
     ~SubscriptionDialog() override;
 
     bool isBusy() const { return m_pending >= 0; }
@@ -129,21 +129,21 @@ private:
 
     CalendarModel* m_model;
     Rgb m_color;
-    titanium::ui::TextField* m_url;
-    titanium::ui::Label* m_error;
+    tilanux::ui::TextField* m_url;
+    tilanux::ui::Label* m_error;
     HolidayToggle* m_holidayToggle;
-    titanium::ui::View* m_holidayList;
+    tilanux::ui::View* m_holidayList;
     std::vector<HolidayFeed> m_feeds;
     std::vector<HolidayRow*> m_holidayRows;
-    titanium::ui::DialogButton* m_subscribe;
-    std::vector<titanium::ui::View*> m_swatches;
+    tilanux::ui::DialogButton* m_subscribe;
+    std::vector<tilanux::ui::View*> m_swatches;
     int m_pending = -1;
 };
 
 class ImportDialog : public SmallDialog
 {
 public:
-    ImportDialog(titanium::ui::Window* parent, CalendarModel* model, std::vector<std::string> files);
+    ImportDialog(tilanux::ui::Window* parent, CalendarModel* model, std::vector<std::string> files);
 
     const std::vector<std::string>& files() const { return m_files; }
     // In the list of writable calendars.
@@ -157,46 +157,46 @@ private:
 
     CalendarModel* m_model;
     std::vector<std::string> m_files;
-    titanium::ui::ComboBox* m_calendar;
+    tilanux::ui::ComboBox* m_calendar;
 };
 
 // Week start and week numbers.
 class SettingsDialog
 {
 public:
-    SettingsDialog(titanium::ui::Window* parent, CalendarModel* model);
+    SettingsDialog(tilanux::ui::Window* parent, CalendarModel* model);
     ~SettingsDialog();
 
     void show();
-    titanium::ui::Window* window() const;
+    tilanux::ui::Window* window() const;
     std::function<void()> onClosed;
 
 private:
-    std::unique_ptr<titanium::ui::DialogWindow> m_dialog;
+    std::unique_ptr<tilanux::ui::DialogWindow> m_dialog;
 };
 
 // A card of rows: a label on the left, its controls on the right, a
 // hairline between rows.
-class FormCard : public titanium::ui::View
+class FormCard : public tilanux::ui::View
 {
 public:
     FormCard() = default;
 
     // The row, to add its controls to, right-aligned.
-    titanium::ui::View* addRow(const std::string& label, double height = 44);
+    tilanux::ui::View* addRow(const std::string& label, double height = 44);
     // A full-width child, such as a text field.
-    void addWide(std::unique_ptr<titanium::ui::View> view, double height);
-    void setRowVisible(titanium::ui::View* row, bool visible);
+    void addWide(std::unique_ptr<tilanux::ui::View> view, double height);
+    void setRowVisible(tilanux::ui::View* row, bool visible);
 
     double heightForWidth(double width) const override;
-    titanium::ui::SizeF sizeHint() const override { return {0, heightForWidth(0)}; }
+    tilanux::ui::SizeF sizeHint() const override { return {0, heightForWidth(0)}; }
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
 
 private:
-    std::vector<titanium::ui::View*> visibleRows() const;
+    std::vector<tilanux::ui::View*> visibleRows() const;
 };
 
 // A month to pick a day from, dropped down from a date field the way a
@@ -204,12 +204,12 @@ private:
 class DatePopup
 {
 public:
-    DatePopup(CalendarModel* model, titanium::ui::View* anchor, Date selected);
+    DatePopup(CalendarModel* model, tilanux::ui::View* anchor, Date selected);
     ~DatePopup();
 
     bool isOpen() const;
     void close();
-    titanium::ui::Window* window() const;
+    tilanux::ui::Window* window() const;
 
     std::function<void(Date date)> onPicked;
     std::function<void()> onClosed;
@@ -218,11 +218,11 @@ private:
     class Content;
 
     CalendarModel* m_model;
-    std::unique_ptr<titanium::ui::DropDownPopup> m_popup;
+    std::unique_ptr<tilanux::ui::DropDownPopup> m_popup;
 };
 
 // The day of a date field, opening a month to pick another from.
-class DateButton : public titanium::ui::View
+class DateButton : public tilanux::ui::View
 {
 public:
     DateButton(CalendarModel* model, Date date);
@@ -232,10 +232,10 @@ public:
     void setDate(Date date);
     bool isPopupOpen() const;
     // The open month's window, for tests.
-    titanium::ui::Window* popupWindow() const;
+    tilanux::ui::Window* popupWindow() const;
     void dismiss();
 
-    titanium::ui::SizeF sizeHint() const override;
+    tilanux::ui::SizeF sizeHint() const override;
     bool acceptsPointer() const override { return true; }
     bool acceptsFocus() const override { return true; }
 
@@ -243,17 +243,17 @@ public:
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
-    void pointerPress(const titanium::ui::PointerEvent& event) override;
-    void pointerRelease(const titanium::ui::PointerEvent& event) override;
-    bool keyPress(const titanium::ui::KeyEvent& event) override;
+    void paint(tilanux::ui::Painter& painter) override;
+    void pointerPress(const tilanux::ui::PointerEvent& event) override;
+    void pointerRelease(const tilanux::ui::PointerEvent& event) override;
+    bool keyPress(const tilanux::ui::KeyEvent& event) override;
 
 private:
     void open();
 
     CalendarModel* m_model;
     Date m_date;
-    titanium::ui::Label* m_label;
+    tilanux::ui::Label* m_label;
     std::unique_ptr<DatePopup> m_popup;
     bool m_pressed = false;
 };

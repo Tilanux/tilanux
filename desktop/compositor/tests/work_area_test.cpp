@@ -8,8 +8,8 @@
 #include "wm/stacking.h"
 #include "wm/work_area.h"
 
-using namespace titanium;
-using namespace titanium::wm;
+using namespace tilanux;
+using namespace tilanux::wm;
 
 namespace {
 

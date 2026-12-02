@@ -13,7 +13,7 @@
 
 #include <algorithm>
 
-namespace titanium::backend {
+namespace tilanux::backend {
 
 namespace {
 
@@ -81,4 +81,4 @@ std::vector<PlaneAssignment> assignPlanes(const std::vector<DrmPlane>& planes, i
     return assignments;
 }
 
-} // namespace titanium::backend
+} // namespace tilanux::backend

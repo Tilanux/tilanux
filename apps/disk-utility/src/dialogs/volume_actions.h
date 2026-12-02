@@ -14,7 +14,7 @@
 #include <string>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class DialogButton;
 class DialogWindow;
 class TextField;
@@ -63,18 +63,18 @@ private:
     FreeRegion m_region;
     std::string m_refusal;
     FormatAvailability m_formats;
-    std::unique_ptr<titanium::ui::DialogWindow> m_dialog;
+    std::unique_ptr<tilanux::ui::DialogWindow> m_dialog;
     std::unique_ptr<PlanRunner> m_runner;
     std::unique_ptr<IdentityGuard> m_guard;
-    titanium::ui::TextField* m_name = nullptr;
+    tilanux::ui::TextField* m_name = nullptr;
     ChoiceButton* m_format = nullptr;
-    titanium::ui::TextField* m_size = nullptr;
+    tilanux::ui::TextField* m_size = nullptr;
     uint64_t m_chosenSize = 0;
     bool m_sizeTyped = false;
     Footnote* m_note = nullptr;
     Footnote* m_problem = nullptr;
-    titanium::ui::DialogButton* m_add = nullptr;
-    std::vector<titanium::base::Subscription> m_subscriptions;
+    tilanux::ui::DialogButton* m_add = nullptr;
+    std::vector<tilanux::base::Subscription> m_subscriptions;
 };
 
 // Sets the handlers of Erase, Partition, Add Partition and Delete

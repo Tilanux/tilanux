@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_LAUNCHPAD_LAUNCHPAD_WALLPAPER_H_
-#define TITANIUM_SHELL_LAUNCHPAD_LAUNCHPAD_WALLPAPER_H_
+#ifndef TILANUX_SHELL_LAUNCHPAD_LAUNCHPAD_WALLPAPER_H_
+#define TILANUX_SHELL_LAUNCHPAD_LAUNCHPAD_WALLPAPER_H_
 
 #include <memory>
 #include <optional>
@@ -15,12 +15,12 @@
 #include "ui/geometry.h"
 #include "ui/image.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Bitmap;
 class Painter;
-} // namespace titanium::ui
+} // namespace tilanux::ui
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class Wallpaper;
 
@@ -75,6 +75,6 @@ private:
     std::string m_pendingKey;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_LAUNCHPAD_LAUNCHPAD_WALLPAPER_H_
+#endif // TILANUX_SHELL_LAUNCHPAD_LAUNCHPAD_WALLPAPER_H_

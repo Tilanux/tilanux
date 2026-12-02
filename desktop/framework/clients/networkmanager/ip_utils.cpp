@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "titanium/networkmanager/ip_utils.h"
-#include "titanium/networkmanager/client.h"
-#include "titanium/networkmanager/inet.h"
-#include "titanium/networkmanager/text.h"
-#include "titanium/networkmanager/variants.h"
-#include "titanium/networkmanager/vpn_utils.h"
+#include "tilanux/networkmanager/ip_utils.h"
+#include "tilanux/networkmanager/client.h"
+#include "tilanux/networkmanager/inet.h"
+#include "tilanux/networkmanager/text.h"
+#include "tilanux/networkmanager/variants.h"
+#include "tilanux/networkmanager/vpn_utils.h"
 #include "framework_i18n.h"
 
 #include <algorithm>
@@ -16,13 +16,13 @@
 #include <cstring>
 #include <endian.h>
 
-namespace titanium::networkmanager::ip {
+namespace tilanux::networkmanager::ip {
 
 using base::dbus::Variant;
 using base::dbus::VariantMap;
 using namespace variants;
-using titanium::framework::tr;
-using titanium::i18n::format;
+using tilanux::framework::tr;
+using tilanux::i18n::format;
 
 static const std::string ipv4Setting = "ipv4";
 static const std::string ipv6Setting = "ipv6";
@@ -406,4 +406,4 @@ std::optional<Settings> settings(const Form& form, const Settings& existing, boo
     return profile;
 }
 
-} // namespace titanium::networkmanager::ip
+} // namespace tilanux::networkmanager::ip

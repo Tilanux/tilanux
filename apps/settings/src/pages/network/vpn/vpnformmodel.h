@@ -8,9 +8,9 @@
 #include <string>
 #include <vector>
 
-#include "titanium/networkmanager/handler.h"
-#include "titanium/networkmanager/vpn_schema.h"
-#include "titanium/networkmanager/vpn_utils.h"
+#include "tilanux/networkmanager/handler.h"
+#include "tilanux/networkmanager/vpn_schema.h"
+#include "tilanux/networkmanager/vpn_utils.h"
 
 namespace settings::network {
 
@@ -28,12 +28,12 @@ public:
     };
 
     // The form's values, without secrets.
-    void load(const titanium::networkmanager::VpnForm& form);
-    void setSecrets(const titanium::networkmanager::VpnSecrets& secrets);
-    titanium::networkmanager::VpnValues collect() const;
+    void load(const tilanux::networkmanager::VpnForm& form);
+    void setSecrets(const tilanux::networkmanager::VpnSecrets& secrets);
+    tilanux::networkmanager::VpnValues collect() const;
     bool complete() const;
 
-    const titanium::networkmanager::VpnForm& form() const { return m_form; }
+    const tilanux::networkmanager::VpnForm& form() const { return m_form; }
     bool installed() const { return m_form.installed; }
     // Which form the kind fills in; neither while its plugin is missing.
     bool isPlugin() const { return m_form.installed && m_form.kind != "wireguard"; }
@@ -47,44 +47,44 @@ public:
     void setOwnNetworkOnly(bool ownNetworkOnly) { m_ownNetworkOnly = ownNetworkOnly; }
 
     // A plugin VPN's fields, by key: text as typed, "true" or "false" for Bools.
-    const std::vector<titanium::networkmanager::vpn::schema::FormField>& fields() const { return m_form.fields; }
+    const std::vector<tilanux::networkmanager::vpn::schema::FormField>& fields() const { return m_form.fields; }
     std::string value(const std::string& key) const;
     void setValue(const std::string& key, const std::string& value);
     // A password field's text.
     std::string secret(const std::string& key) const;
     void setSecret(const std::string& key, const std::string& secret);
     // Whether the field shows, given the values of the fields it depends on.
-    bool shown(const titanium::networkmanager::vpn::schema::Field& field) const;
+    bool shown(const tilanux::networkmanager::vpn::schema::Field& field) const;
     // The Choice field's choice its value is; the first when it is none.
-    int choiceIndex(const titanium::networkmanager::vpn::schema::FormField& field) const;
+    int choiceIndex(const tilanux::networkmanager::vpn::schema::FormField& field) const;
     // Where the password may be kept, which depends on shared(), and which
     // of those it is kept in.
-    std::vector<StorageChoice> storageChoices(const titanium::networkmanager::vpn::schema::FormField& field) const;
-    int storageIndex(const titanium::networkmanager::vpn::schema::FormField& field) const;
-    void setStorageIndex(const titanium::networkmanager::vpn::schema::FormField& field, int index);
+    std::vector<StorageChoice> storageChoices(const tilanux::networkmanager::vpn::schema::FormField& field) const;
+    int storageIndex(const tilanux::networkmanager::vpn::schema::FormField& field) const;
+    void setStorageIndex(const tilanux::networkmanager::vpn::schema::FormField& field, int index);
     // The password is kept, so its field asks for it.
     bool saved(const std::string& key) const;
 
     // WireGuard's interface and peers, the text as typed; one peer at least
     // once loaded.
-    const titanium::networkmanager::vpn::WireGuardForm& wireGuard() const { return m_wireGuard; }
-    titanium::networkmanager::vpn::WireGuardForm& wireGuard() { return m_wireGuard; }
+    const tilanux::networkmanager::vpn::WireGuardForm& wireGuard() const { return m_wireGuard; }
+    tilanux::networkmanager::vpn::WireGuardForm& wireGuard() { return m_wireGuard; }
     // A key typed over the stored one, if any; clearing it drops the stored one.
     void setPresharedKey(size_t peer, const std::string& key);
     void addPeer();
     void removePeer(size_t peer);
 
 private:
-    titanium::networkmanager::VpnForm m_form;
+    tilanux::networkmanager::VpnForm m_form;
     std::string m_name;
     bool m_shared = false;
     bool m_ownNetworkOnly = false;
 
-    titanium::networkmanager::vpn::schema::Values m_values;
+    tilanux::networkmanager::vpn::schema::Values m_values;
     std::map<std::string, uint32_t> m_storage;
     std::map<std::string, std::string> m_secrets;
 
-    titanium::networkmanager::vpn::WireGuardForm m_wireGuard;
+    tilanux::networkmanager::vpn::WireGuardForm m_wireGuard;
     // The stored private key, which is kept while none is typed.
     bool m_hasPrivateKey = false;
 };

@@ -26,10 +26,10 @@
 #include "wm/window_manager.h"
 #include "wm/window_state.h"
 
-using titanium::i18n::format;
-using titanium::i18n::tr;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 namespace {
 
@@ -1217,4 +1217,4 @@ void OverviewController::onWindowDeskChanged(Window *)
         rebuild(true);
 }
 
-} // namespace titanium::wm
+} // namespace tilanux::wm

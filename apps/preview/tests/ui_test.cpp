@@ -30,7 +30,7 @@
 #include <functional>
 #include <unistd.h>
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 using namespace std::chrono_literals;
 
 namespace {
@@ -42,22 +42,22 @@ protected:
         : settings(directory.filePath("preview.conf"))
         , application(settings)
     {
-        previousId = titanium::ui::Application::instance()->applicationId();
+        previousId = tilanux::ui::Application::instance()->applicationId();
         // Window sizes are kept under the application id; one file per
         // process, as ctest runs the tests side by side.
         const std::string name = "preview-ui-test-" + std::to_string(getpid());
-        titanium::ui::Application::instance()->setApplicationId("titanium-" + name);
-        windowSizes = titanium::base::paths::titaniumConfig(name);
+        tilanux::ui::Application::instance()->setApplicationId("tilanux-" + name);
+        windowSizes = tilanux::base::paths::tilanuxConfig(name);
         std::filesystem::remove(windowSizes);
     }
 
     ~UiTest() override
     {
         std::filesystem::remove(windowSizes);
-        titanium::ui::Application::instance()->setApplicationId(previousId);
+        tilanux::ui::Application::instance()->setApplicationId(previousId);
     }
 
-    titanium::base::EventLoop& loop() { return titanium::ui::Application::instance()->loop(); }
+    tilanux::base::EventLoop& loop() { return tilanux::ui::Application::instance()->loop(); }
 
     PreviewWindow& onlyWindow()
     {
@@ -613,7 +613,7 @@ TEST_F(UiTest, ShortcutsScrollFromEveryEdge)
     ShortcutsDialog shortcuts(&parent);
     shortcuts.show();
     Window* dialog = nullptr;
-    for (Window* window : titanium::ui::Application::instance()->windows()) {
+    for (Window* window : tilanux::ui::Application::instance()->windows()) {
         if (window->transientParent() == &parent && !window->isHidden())
             dialog = window;
     }

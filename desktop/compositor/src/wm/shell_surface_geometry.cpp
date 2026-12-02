@@ -29,7 +29,7 @@
 #include "wm/window_state.h"
 #include "wm/wm_event.h"
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 void ShellSurface::setGeometry(const base::Rect &geometry)
 {
@@ -267,4 +267,4 @@ base::Size ShellSurface::initialSizeForState(WindowStateType stateType) const
     return base::Size(0, 0);
 }
 
-} // namespace titanium::wm
+} // namespace tilanux::wm

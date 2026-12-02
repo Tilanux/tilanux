@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_AUTH_PAM_BACKEND_H
-#define TITANIUM_AUTH_PAM_BACKEND_H
+#ifndef TILANUX_AUTH_PAM_BACKEND_H
+#define TILANUX_AUTH_PAM_BACKEND_H
 #include "auth/auth_backend.h"
 #include "base/dbus.h"
 #include "base/process.h"
@@ -12,7 +12,7 @@
 #include <memory>
 #include <vector>
 
-namespace titanium::auth {
+namespace tilanux::auth {
 class PamBackend : public AuthBackend
 {
 public:
@@ -55,5 +55,5 @@ private:
     size_t m_enrollmentUnanswered = 0;
     bool m_enrollmentFound = false;
 };
-} // namespace titanium::auth
+} // namespace tilanux::auth
 #endif

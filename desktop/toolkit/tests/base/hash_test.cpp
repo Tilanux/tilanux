@@ -6,7 +6,7 @@
 #include "base/hash.h"
 #include "base/strings.h"
 
-using namespace titanium::base;
+using namespace tilanux::base;
 
 using Algorithm = CryptographicHash::Algorithm;
 

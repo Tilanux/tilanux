@@ -16,7 +16,7 @@
 #include <cassert>
 #include "base/geometry.h"
 
-namespace titanium::render {
+namespace tilanux::render {
 namespace {
 
 // Every draw sets its own program, textures, blend and attributes, so only the
@@ -549,4 +549,4 @@ void GlRenderPass::limitMipmapLevel(Texture *texture, int level)
     glBindTexture(GL_TEXTURE_2D, 0);
 }
 
-} // namespace titanium::render
+} // namespace tilanux::render

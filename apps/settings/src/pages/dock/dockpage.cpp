@@ -6,7 +6,7 @@
 #include <vector>
 
 #include "base/i18n.h"
-#include "titanium/appearance/appearance.h"
+#include "tilanux/appearance/appearance.h"
 #include "pages/dock/docksettings.h"
 #include "ui/layout.h"
 #include "ui/cell_layout.h"
@@ -22,9 +22,9 @@
 #include "window/pagelist.h"
 #include "window/settingswindow.h"
 
-using namespace titanium::ui;
-using titanium::appearance::Appearance;
-using titanium::i18n::tr;
+using namespace tilanux::ui;
+using tilanux::appearance::Appearance;
+using tilanux::i18n::tr;
 
 namespace settings {
 
@@ -222,7 +222,7 @@ private:
 
     DockSettings m_settings;
     Appearance m_appearance;
-    titanium::base::Subscription m_subscription;
+    tilanux::base::Subscription m_subscription;
     std::vector<ImageSelectionItem*> m_directions;
     SliderRow* m_glass;
 };

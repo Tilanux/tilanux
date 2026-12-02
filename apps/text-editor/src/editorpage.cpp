@@ -18,10 +18,10 @@
 
 #include <cmath>
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 using namespace std::chrono_literals;
-using titanium::i18n::format;
-using titanium::i18n::tr;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
 
 // From the editor's edges, as the other margins of the window.
 static constexpr double cardInset = 12;
@@ -354,7 +354,7 @@ void EditorPage::onLoaded()
     m_pendingLine.reset();
     m_document->setCursor({line, 0});
     m_document->revealCursor();
-    titanium::base::EventLoop::current()->post([this, alive = std::weak_ptr<bool>(m_alive)] {
+    tilanux::base::EventLoop::current()->post([this, alive = std::weak_ptr<bool>(m_alive)] {
         if (!alive.expired())
             m_editor->ensureCursorVisible(true);
     });

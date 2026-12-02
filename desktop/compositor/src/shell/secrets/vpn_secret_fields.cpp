@@ -9,9 +9,9 @@
 
 #include "base/i18n.h"
 
-using titanium::i18n::tr;
+using tilanux::i18n::tr;
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 static const std::string kServicePrefix = "org.freedesktop.NetworkManager.";
 
@@ -139,4 +139,4 @@ std::vector<VpnSecretField> vpnSecretFields(const std::string &serviceType,
     return fields;
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

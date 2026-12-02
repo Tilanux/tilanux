@@ -6,8 +6,8 @@
 // Upstream: chromium/src/ui/compositor_extra/shadow.{h,cc}
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_DECORATION_SHADOW_NODE_H_
-#define TITANIUM_DECORATION_SHADOW_NODE_H_
+#ifndef TILANUX_DECORATION_SHADOW_NODE_H_
+#define TILANUX_DECORATION_SHADOW_NODE_H_
 
 #include "base/geometry.h"
 #include "decoration/raster.h"
@@ -16,11 +16,11 @@
 #include "ui/path.h"
 #include "wm/window_shadow.h"
 
-namespace titanium::wm {
+namespace tilanux::wm {
 class Window;
 }
 
-namespace titanium::decoration {
+namespace tilanux::decoration {
 
 class Theme;
 
@@ -117,6 +117,6 @@ private:
     Theme *m_theme = nullptr;
 };
 
-} // namespace titanium::decoration
+} // namespace tilanux::decoration
 
-#endif // TITANIUM_DECORATION_SHADOW_NODE_H_
+#endif // TILANUX_DECORATION_SHADOW_NODE_H_

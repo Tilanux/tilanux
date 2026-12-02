@@ -11,12 +11,12 @@
 #include <string>
 #include <vector>
 
-namespace titanium::pdf {
+namespace tilanux::pdf {
 struct Destination;
 struct OutlineItem;
 }
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class ListView;
 }
 
@@ -26,7 +26,7 @@ class PdfDocument;
 // selection style of the Files sidebar; the current one is selected and
 // kept in view. For a PDF the items are its pages, numbered, and a document
 // with an outline gets Thumbnails and Contents at the top.
-class Sidebar : public titanium::ui::View
+class Sidebar : public tilanux::ui::View
 {
 public:
     // The Files sidebar's range, which a divider on its edge resizes within.
@@ -62,16 +62,16 @@ public:
     void activateContentsRow(size_t row);
     // The thumbnail and the number of a page row in sight, in the window;
     // empty when the row is not.
-    titanium::ui::RectF pageThumbnailGeometry(int page, double ratio) const;
-    titanium::ui::RectF pageNumberGeometry(int page) const;
-    titanium::ui::RectF rowGeometry(int page) const;
+    tilanux::ui::RectF pageThumbnailGeometry(int page, double ratio) const;
+    tilanux::ui::RectF pageNumberGeometry(int page) const;
+    tilanux::ui::RectF rowGeometry(int page) const;
 
     std::function<void(int index)> onActivated;
-    std::function<void(const titanium::pdf::Destination& destination)> onDestinationActivated;
+    std::function<void(const tilanux::pdf::Destination& destination)> onDestinationActivated;
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
 
 private:
     class Row;
@@ -79,7 +79,7 @@ private:
 
     struct OutlineEntry
     {
-        const titanium::pdf::OutlineItem* item;
+        const tilanux::pdf::OutlineItem* item;
         int depth;
     };
 
@@ -92,13 +92,13 @@ private:
     double numberHeight(double ratio);
 
     double m_headerHeight;
-    titanium::ui::ListView* m_list;
-    titanium::ui::ListView* m_outline;
+    tilanux::ui::ListView* m_list;
+    tilanux::ui::ListView* m_outline;
     std::vector<std::string> m_paths;
     PdfDocument* m_document = nullptr;
-    std::vector<titanium::base::Subscription> m_subscriptions;
+    std::vector<tilanux::base::Subscription> m_subscriptions;
     std::vector<OutlineEntry> m_outlineRows;
-    std::set<const titanium::pdf::OutlineItem*> m_open;
+    std::set<const tilanux::pdf::OutlineItem*> m_open;
     bool m_showsContents = false;
     int m_current = -1;
     // A page thumbnail's box, for the document's rows: the width less the

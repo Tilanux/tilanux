@@ -1,5 +1,5 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: titanium-store
+Upstream-Name: tilanux-store
 Source: https://github.com/Tilanux/tilanux (apps/store)
 Comment: The App Store is original work of the Tilanux distribution; it has no upstream.
 Files: *
@@ -13,7 +13,7 @@ License: LicenseRef-Tilanux-Proprietary
  of another distribution requires the copyright holder's written
  permission. The complete text is LICENSES/LicenseRef-Tilanux-Proprietary.txt
  in the Tilanux source repository.
-Files: data/org.titanium.store.metainfo.xml
+Files: data/org.tilanux.store.metainfo.xml
 Copyright: 2026 Asaad Khan <developer.asaad@gmail.com>
 License: CC0-1.0
  To the extent possible under law, the author(s) have dedicated all

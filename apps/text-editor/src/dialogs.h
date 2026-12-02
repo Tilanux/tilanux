@@ -9,7 +9,7 @@
 #include <string>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class DialogWindow;
 class Window;
 }
@@ -22,12 +22,12 @@ class EditorPage;
 class SaveChangesDialog
 {
 public:
-    explicit SaveChangesDialog(titanium::ui::Window *parent);
+    explicit SaveChangesDialog(tilanux::ui::Window *parent);
     ~SaveChangesDialog();
 
     void ask(const std::vector<EditorPage *> &pages, std::function<void()> then);
     bool isOpen() const { return m_window != nullptr; }
-    titanium::ui::Window *window() const { return m_window.get(); }
+    tilanux::ui::Window *window() const { return m_window.get(); }
     // The question in the language of the moment, its answers so far kept.
     void retranslate();
 
@@ -44,8 +44,8 @@ private:
     // Expired once the page is closed, which another window may do meanwhile.
     std::weak_ptr<bool> lifetimeOf(const EditorPage *page) const;
 
-    titanium::ui::Window *m_parent;
-    std::unique_ptr<titanium::ui::Window> m_window;
+    tilanux::ui::Window *m_parent;
+    std::unique_ptr<tilanux::ui::Window> m_window;
     std::vector<EditorPage *> m_pages;
     std::vector<std::weak_ptr<bool>> m_lifetimes;
     std::vector<EditorPage *> m_checked;
@@ -57,18 +57,18 @@ private:
 class PreferencesDialog
 {
 public:
-    PreferencesDialog(titanium::ui::Window *parent, EditorApplication &application);
+    PreferencesDialog(tilanux::ui::Window *parent, EditorApplication &application);
     ~PreferencesDialog();
 
     void show();
-    titanium::ui::Window *window() const;
+    tilanux::ui::Window *window() const;
 
 private:
     class Content;
 
-    titanium::ui::Window *m_parent;
+    tilanux::ui::Window *m_parent;
     EditorApplication &m_application;
-    std::unique_ptr<titanium::ui::DialogWindow> m_dialog;
+    std::unique_ptr<tilanux::ui::DialogWindow> m_dialog;
 };
 
 #endif

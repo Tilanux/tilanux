@@ -12,12 +12,12 @@
 #include "config.h"
 #include "daemon.h"
 
-using namespace titanium;
+using namespace tilanux;
 
 int main(int argc, char *argv[])
 {
     base::Locale::setProcessLocale();
-    i18n::setDomain("titanium-dm");
+    i18n::setDomain("tilanux-dm");
 
     // Through signalfd, so SIGTERM runs the daemon's teardown.
     sigset_t mask;
@@ -32,12 +32,12 @@ int main(int argc, char *argv[])
     base::CommandLineParser parser;
     parser.addHelpOption();
     const base::CommandLineOption configOption("config", "Configuration file to read.", "path",
-                                               "/etc/titanium-dm.conf");
+                                               "/etc/tilanux-dm.conf");
     parser.addOption(configOption);
     parser.process(argc, argv);
 
     if (geteuid() != 0) {
-        CF_CRITICAL(base::LogCategory::defaultCategory()) << "titanium-dm has to run as root";
+        CF_CRITICAL(base::LogCategory::defaultCategory()) << "tilanux-dm has to run as root";
         return 1;
     }
 

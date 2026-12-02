@@ -6,12 +6,12 @@
 // Upstream: chromium/src/ash/wm/wm_shadow_controller_delegate.{h,cc}
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_WM_WM_SHADOW_CONTROLLER_DELEGATE_H_
-#define TITANIUM_WM_WM_SHADOW_CONTROLLER_DELEGATE_H_
+#ifndef TILANUX_WM_WM_SHADOW_CONTROLLER_DELEGATE_H_
+#define TILANUX_WM_WM_SHADOW_CONTROLLER_DELEGATE_H_
 
 #include "wm/shadow_controller_delegate.h"
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 class WmShadowControllerDelegate : public ShadowControllerDelegate
 {
@@ -20,6 +20,6 @@ public:
     ShadowElevation elevationForWindow(const Window* window) override;
 };
 
-} // namespace titanium::wm
+} // namespace tilanux::wm
 
-#endif // TITANIUM_WM_WM_SHADOW_CONTROLLER_DELEGATE_H_
+#endif // TILANUX_WM_WM_SHADOW_CONTROLLER_DELEGATE_H_

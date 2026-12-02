@@ -7,12 +7,12 @@
 #include <memory>
 #include <vector>
 
-#include "titanium/accounts/user_account.h"
+#include "tilanux/accounts/user_account.h"
 
 namespace settings {
 
 // The accounts in the service's order, the one logged in first.
-std::vector<std::shared_ptr<titanium::accounts::UserAccount>>
-loggedInFirst(const std::vector<std::shared_ptr<titanium::accounts::UserAccount>>& accounts, int64_t loggedInUid);
+std::vector<std::shared_ptr<tilanux::accounts::UserAccount>>
+loggedInFirst(const std::vector<std::shared_ptr<tilanux::accounts::UserAccount>>& accounts, int64_t loggedInUid);
 
 } // namespace settings

@@ -6,9 +6,9 @@
 
 int main(int argc, char* argv[])
 {
-    useOwnJournalStream("titanium-session");
+    useOwnJournalStream("tilanux-session");
 
-    titanium::base::EventLoop loop;
+    tilanux::base::EventLoop loop;
     Application a(argc, argv, loop);
 
     return a.exec();

@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_LAUNCHPAD_LAUNCHPAD_PAGE_INDICATOR_H_
-#define TITANIUM_SHELL_LAUNCHPAD_LAUNCHPAD_PAGE_INDICATOR_H_
+#ifndef TILANUX_SHELL_LAUNCHPAD_LAUNCHPAD_PAGE_INDICATOR_H_
+#define TILANUX_SHELL_LAUNCHPAD_LAUNCHPAD_PAGE_INDICATOR_H_
 
 #include <functional>
 #include <vector>
@@ -11,7 +11,7 @@
 #include "shell/launchpad/launchpad_tween.h"
 #include "ui/view.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class LaunchpadPageIndicator final : public ui::View
 {
@@ -47,6 +47,6 @@ private:
     LaunchpadTween m_colorTween;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_LAUNCHPAD_LAUNCHPAD_PAGE_INDICATOR_H_
+#endif // TILANUX_SHELL_LAUNCHPAD_LAUNCHPAD_PAGE_INDICATOR_H_

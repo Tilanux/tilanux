@@ -5,7 +5,7 @@
 #include <cmath>
 
 #include "base/i18n.h"
-#include "titanium/appearance/appearance.h"
+#include "tilanux/appearance/appearance.h"
 #include "pages/cursortheme/cursorthemes.h"
 #include "ui/image_view.h"
 #include "ui/label.h"
@@ -21,9 +21,9 @@
 #include "window/page.h"
 #include "window/pagelist.h"
 
-using namespace titanium::ui;
-using titanium::appearance::Appearance;
-using titanium::i18n::tr;
+using namespace tilanux::ui;
+using tilanux::appearance::Appearance;
+using tilanux::i18n::tr;
 
 namespace settings {
 
@@ -105,7 +105,7 @@ private:
     }
 
     Appearance m_appearance;
-    titanium::base::Subscription m_subscription;
+    tilanux::base::Subscription m_subscription;
     CursorTheme::List m_themes;
     std::vector<ImageSelectionItem*> m_items;
     RowSlider* m_slider;

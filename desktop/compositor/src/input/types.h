@@ -6,8 +6,8 @@
 //           chromium/src/components/exo/keyboard_modifiers.h
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_INPUT_TYPES_H_
-#define TITANIUM_INPUT_TYPES_H_
+#ifndef TILANUX_INPUT_TYPES_H_
+#define TILANUX_INPUT_TYPES_H_
 
 #include <chrono>
 #include <cstdint>
@@ -15,7 +15,7 @@
 
 #include "base/geometry.h"
 
-namespace titanium::input {
+namespace tilanux::input {
 
 // libinput timestamps come from CLOCK_MONOTONIC, which is what steady_clock
 // reads on Linux, so the two are directly comparable.
@@ -101,6 +101,6 @@ inline bool fuzzyEqual(const base::PointF &a, const base::PointF &b)
     return equal(a.x(), b.x()) && equal(a.y(), b.y());
 }
 
-} // namespace titanium::input
+} // namespace tilanux::input
 
-#endif // TITANIUM_INPUT_TYPES_H_
+#endif // TILANUX_INPUT_TYPES_H_

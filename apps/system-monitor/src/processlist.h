@@ -42,8 +42,8 @@ public:
     static std::string programName(const ProcessRecord& process);
 
     // After the rows or their data changed.
-    titanium::base::Signal<> changed;
-    titanium::base::Signal<> sortingChanged;
+    tilanux::base::Signal<> changed;
+    tilanux::base::Signal<> sortingChanged;
 
 private:
     bool accepts(const ProcessRecord& process) const;

@@ -12,7 +12,7 @@
 #include <map>
 #include <vector>
 
-using titanium::i18n::tr;
+using tilanux::i18n::tr;
 
 namespace fm {
 

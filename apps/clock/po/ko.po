@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: titanium-clock\n"
-"Report-Msgid-Bugs-To: https://github.com/titaniumos\n"
+"Project-Id-Version: tilanux-clock\n"
+"Report-Msgid-Bugs-To: https://github.com/tilanux\n"
 "POT-Creation-Date: 2026-11-23 23:17+0800\n"
 "PO-Revision-Date: 2026-11-21 01:08+0800\n"
 "Last-Translator: \n"
@@ -161,7 +161,7 @@ msgstr "빛"
 msgid "Dawn"
 msgstr "새벽"
 
-#: src/clockwindow.cpp titanium-clock.desktop
+#: src/clockwindow.cpp tilanux-clock.desktop
 msgid "Clock"
 msgstr "시계"
 
@@ -435,15 +435,15 @@ msgstr "{hours}:{minutes}시간"
 msgid "{day}, {offset}"
 msgstr "{day}, {offset}"
 
-#: titanium-clock.desktop
+#: tilanux-clock.desktop
 msgid "World clocks, alarms, a stopwatch and timers"
 msgstr "세계 시계, 알람, 스톱워치 및 타이머"
 
-#: titanium-clock.desktop
+#: tilanux-clock.desktop
 msgid "Clock;Time;Alarm;Timer;Stopwatch;World;Time Zone;"
 msgstr "시계;시간;알람;타이머;스톱워치;세계;시간대;Clock;Time;Alarm;Timer;Stopwatch;World;Time Zone;"
 
-#: src/service/titanium-clock-alarms.desktop
+#: src/service/tilanux-clock-alarms.desktop
 msgid "Clock Alarms"
 msgstr "시계 알람"
 

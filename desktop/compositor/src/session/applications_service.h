@@ -9,11 +9,11 @@
 #include <memory>
 #include <vector>
 
-namespace titanium::wm {
+namespace tilanux::wm {
 class QuitAll;
 }
 
-namespace titanium::session {
+namespace tilanux::session {
 
 class ApplicationsService
 {
@@ -42,4 +42,4 @@ private:
     bool m_registered = false;
 };
 
-} // namespace titanium::session
+} // namespace tilanux::session

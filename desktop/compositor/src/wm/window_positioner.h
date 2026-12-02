@@ -6,15 +6,15 @@
 //           (GetBoundsAndShowStateForNewWindow, GetReferenceWindow)
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 //
-// Adapted for Titanium: a new window cascades from its application's latest one
+// Adapted for Tilanux: a new window cascades from its application's latest one
 // instead of taking its bounds, since the client chose its size before mapping.
 
-#ifndef TITANIUM_WM_WINDOW_POSITIONER_H_
-#define TITANIUM_WM_WINDOW_POSITIONER_H_
+#ifndef TILANUX_WM_WINDOW_POSITIONER_H_
+#define TILANUX_WM_WINDOW_POSITIONER_H_
 
 #include "base/geometry.h"
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 class Window;
 
@@ -24,6 +24,6 @@ base::Rect boundsForNewWindow(const Window *window, base::Rect bounds);
 
 } // namespace window_positioner
 
-} // namespace titanium::wm
+} // namespace tilanux::wm
 
-#endif // TITANIUM_WM_WINDOW_POSITIONER_H_
+#endif // TILANUX_WM_WINDOW_POSITIONER_H_

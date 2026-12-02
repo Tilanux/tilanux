@@ -22,7 +22,7 @@
 #include "wm/window_manager.h"
 #include "wm/window_state.h"
 
-namespace titanium::accelerators {
+namespace tilanux::accelerators {
 
 namespace {
 
@@ -269,4 +269,4 @@ bool AcceleratorFilter::shouldProcessAcceleratorNow(const Accelerator &accelerat
     return !fullscreen;
 }
 
-} // namespace titanium::accelerators
+} // namespace tilanux::accelerators

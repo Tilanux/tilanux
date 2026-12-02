@@ -13,15 +13,15 @@
 #include "base/process.h"
 #include "base/strings.h"
 
-using namespace titanium::base;
-using namespace titanium::base::strings;
+using namespace tilanux::base;
+using namespace tilanux::base::strings;
 
 static std::string s_helperPath = "/usr/lib/polkit-1/polkit-agent-helper-1";
 static std::string s_helperSocketPath = "/run/polkit/agent-helper.socket";
 
 static const LogCategory &log()
 {
-    static const LogCategory category("titanium.polkit");
+    static const LogCategory category("tilanux.polkit");
     return category;
 }
 

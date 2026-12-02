@@ -6,7 +6,7 @@
 #include "pages/keyboard/keyboard.h"
 #include "scenario.h"
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 using namespace settings;
 
 TEST(KeyboardLayoutPage, FiltersByNameOrIdAndSaysWhenNothingMatches)

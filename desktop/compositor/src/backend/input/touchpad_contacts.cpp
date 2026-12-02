@@ -9,7 +9,7 @@
 
 #include <array>
 
-namespace titanium::backend {
+namespace tilanux::backend {
 
 namespace {
 
@@ -128,4 +128,4 @@ bool TouchpadContacts::clicked() const
     return testBit(keys.data(), BTN_LEFT);
 }
 
-} // namespace titanium::backend
+} // namespace tilanux::backend

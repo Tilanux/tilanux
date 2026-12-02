@@ -16,7 +16,7 @@
 
 #include "server.h"
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 
 namespace {
 
@@ -121,4 +121,4 @@ bool isClientDestroyed(wl_client* client)
     return server ? server->isClientDestroyed(client) : true;
 }
 
-} // namespace titanium::wayland
+} // namespace tilanux::wayland

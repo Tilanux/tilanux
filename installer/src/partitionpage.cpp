@@ -19,10 +19,10 @@
 #include <cmath>
 #include <cstdio>
 
-using namespace titanium::ui;
-using titanium::i18n::format;
-using titanium::i18n::tr;
-namespace strings = titanium::base::strings;
+using namespace tilanux::ui;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
+namespace strings = tilanux::base::strings;
 
 static constexpr double kPartitionContentWidth = 720;
 static constexpr double kBarHeight = 24;
@@ -565,19 +565,19 @@ void PartitionPage::setPlanForCapture(installer::PartitionPlan plan)
     changed();
 }
 
-titanium::ui::Window* PartitionPage::openAddDialogForCapture()
+tilanux::ui::Window* PartitionPage::openAddDialogForCapture()
 {
     addPartition();
     return m_dialog->window();
 }
 
-titanium::ui::Window* PartitionPage::openEditDialogForCapture()
+tilanux::ui::Window* PartitionPage::openEditDialogForCapture()
 {
     editPartition();
     return m_dialog->window();
 }
 
-titanium::ui::Window* PartitionPage::openNewTableDialogForCapture()
+tilanux::ui::Window* PartitionPage::openNewTableDialogForCapture()
 {
     newTable();
     return m_confirm->window();
@@ -645,7 +645,7 @@ void PartitionPage::newTable()
 {
     m_confirm = std::make_unique<ConfirmDialog>(
             m_window, tr("Create a new partition table?"),
-            format(tr("Every partition on {disk} will be deleted when Titanium is installed."),
+            format(tr("Every partition on {disk} will be deleted when Tilanux is installed."),
                    {{"disk", m_plan.layout().disk}}));
     m_confirm->setConfirmText(tr("New Partition Table"));
     m_confirm->setDestructive(true);

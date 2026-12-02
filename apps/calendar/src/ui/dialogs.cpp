@@ -31,9 +31,9 @@
 #include <algorithm>
 #include <cmath>
 
-using namespace titanium::ui;
-using titanium::i18n::tr;
-using titanium::i18n::trn;
+using namespace tilanux::ui;
+using tilanux::i18n::tr;
+using tilanux::i18n::trn;
 
 static constexpr double TitleSize = 14;
 
@@ -899,7 +899,7 @@ public:
         setMonth(m_month);
     }
 
-    titanium::ui::SizeF sizeHint() const override { return {252, heightForWidth(252)}; }
+    tilanux::ui::SizeF sizeHint() const override { return {252, heightForWidth(252)}; }
     double heightForWidth(double) const override { return 10 + 24 + 4 + m_days->sizeHint().height + 14; }
     bool acceptsPointer() const override { return true; }
 

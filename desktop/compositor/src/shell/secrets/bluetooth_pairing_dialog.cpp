@@ -9,11 +9,11 @@
 #include "ui/label.h"
 #include "ui/text_field.h"
 
-using titanium::i18n::format;
-using titanium::i18n::tr;
-using titanium::i18n::trn;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
+using tilanux::i18n::trn;
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 static constexpr int kDemiBold = 600;
 static constexpr int kNormal = 400;
@@ -119,4 +119,4 @@ void BluetoothPairingDialog::update()
     primaryButton()->setEnabled(!inputRequired() || !m_field->text().empty());
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

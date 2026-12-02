@@ -25,9 +25,9 @@
 #include "terminalsettings.h"
 #include "terminalwindow.h"
 
-using namespace titanium::ui;
-using titanium::i18n::format;
-using titanium::i18n::tr;
+using namespace tilanux::ui;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
 
 static std::vector<std::string> themeLabels()
 {
@@ -204,7 +204,7 @@ public:
         // A point size on a 96 dpi screen.
         m_sample->setFontSize(settings.fontPointSize() * 4.0 / 3.0);
         m_sample->setColor(text);
-        m_sample->setSpans({{"user@titanium", 0, green},
+        m_sample->setSpans({{"user@tilanux", 0, green},
                             {" ", 0, {}},
                             {"~", 0, blue},
                             {" $ ls\n", 0, {}},
@@ -448,7 +448,7 @@ void SettingsDialog::show()
         m_content = m_dialog->setContent<SettingsContent>(m_window);
         m_dialog->onClosed = [this] {
             m_content = nullptr;
-            titanium::base::EventLoop::current()->post([this] { m_dialog.reset(); });
+            tilanux::base::EventLoop::current()->post([this] { m_dialog.reset(); });
         };
     }
     update();

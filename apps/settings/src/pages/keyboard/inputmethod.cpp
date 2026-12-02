@@ -9,7 +9,7 @@
 #include "base/file.h"
 #include "base/paths.h"
 
-using namespace titanium::base;
+using namespace tilanux::base;
 
 namespace settings {
 
@@ -37,7 +37,7 @@ static InputMethod::Method describe(const std::string& id)
 }
 
 InputMethod::InputMethod()
-    : m_service("org.titanium.InputMethod1")
+    : m_service("org.tilanux.InputMethod1")
 {
     refreshMethods();
     m_wasAvailable = m_service.isAvailable();

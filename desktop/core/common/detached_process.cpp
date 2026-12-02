@@ -14,7 +14,7 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
-namespace titanium::core {
+namespace tilanux::core {
 
 void dropOomProtection(const char* path)
 {
@@ -116,4 +116,4 @@ pid_t startDetached(const std::vector<std::string>& command, const std::string& 
     return pid;
 }
 
-} // namespace titanium::core
+} // namespace tilanux::core

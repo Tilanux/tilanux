@@ -59,52 +59,52 @@ public:
     }
 
     // A new window of the process, shown, with the keyboard.
-    titanium::ui::TestDriver& open(TerminalWindow::Options options)
+    tilanux::ui::TestDriver& open(TerminalWindow::Options options)
     {
-        titanium::ui::TestDriver& driver = attach(m_windows.create(std::move(options))->window());
+        tilanux::ui::TestDriver& driver = attach(m_windows.create(std::move(options))->window());
         driver.setKeyboardFocus(true);
         return driver;
     }
 
     // The dialog the window shows, which must be there.
-    titanium::ui::TestDriver& dialog(titanium::ui::TestDriver& driver)
+    tilanux::ui::TestDriver& dialog(tilanux::ui::TestDriver& driver)
     {
-        titanium::ui::Window* window = driver.dialog();
+        tilanux::ui::Window* window = driver.dialog();
         EXPECT_NE(window, nullptr);
         return attach(window ? *window : driver.window());
     }
 
     // Answers the window's question with Return, as its default button does.
-    void confirm(titanium::ui::TestDriver& driver)
+    void confirm(tilanux::ui::TestDriver& driver)
     {
-        titanium::ui::TestDriver& question = dialog(driver);
+        tilanux::ui::TestDriver& question = dialog(driver);
         ASSERT_NE(&question.window(), &driver.window());
         question.setKeyboardFocus(true);
-        question.typeKey(titanium::ui::key::Return);
+        question.typeKey(tilanux::ui::key::Return);
     }
 
 private:
-    titanium::ui::TestDriver& attach(titanium::ui::Window& window)
+    tilanux::ui::TestDriver& attach(tilanux::ui::Window& window)
     {
         m_drivers.emplace_back(window, [](const std::string& message) { ADD_FAILURE() << message; });
         m_drivers.back().layout();
         return m_drivers.back();
     }
 
-    titanium::base::file::TemporaryDirectory m_directory{"/tmp", "terminal-scenario"};
+    tilanux::base::file::TemporaryDirectory m_directory{"/tmp", "terminal-scenario"};
     TerminalSettings m_settings{m_directory.path() + "/terminal.conf"};
     Windows m_windows{m_settings};
-    std::deque<titanium::ui::TestDriver> m_drivers;
+    std::deque<tilanux::ui::TestDriver> m_drivers;
 };
 
 // The window's tabs, in no particular order.
-inline std::vector<TerminalPage*> tabs(titanium::ui::TestDriver& driver)
+inline std::vector<TerminalPage*> tabs(tilanux::ui::TestDriver& driver)
 {
     return driver.findAll<TerminalPage>("tab:page");
 }
 
 // The tab the window shows.
-inline TerminalPage* shownTab(titanium::ui::TestDriver& driver)
+inline TerminalPage* shownTab(tilanux::ui::TestDriver& driver)
 {
     for (TerminalPage* page : tabs(driver)) {
         if (page->isVisible())
@@ -114,21 +114,21 @@ inline TerminalPage* shownTab(titanium::ui::TestDriver& driver)
 }
 
 // A command line typed into the shown tab, and Enter.
-inline void run(titanium::ui::TestDriver& driver, const std::string& command)
+inline void run(tilanux::ui::TestDriver& driver, const std::string& command)
 {
     driver.typeText(command);
-    driver.typeKey(titanium::ui::key::Return, titanium::ui::NoModifier, "\r");
+    driver.typeKey(tilanux::ui::key::Return, tilanux::ui::NoModifier, "\r");
 }
 
 // Shells take longer than views to answer.
 inline bool waitFor(const std::function<bool()>& condition)
 {
-    return titanium::ui::TestDriver::waitFor(condition, std::chrono::seconds(5));
+    return tilanux::ui::TestDriver::waitFor(condition, std::chrono::seconds(5));
 }
 
 inline std::string contents(const std::string& path)
 {
-    return titanium::base::file::read(path).value_or(std::string());
+    return tilanux::base::file::read(path).value_or(std::string());
 }
 
 // A program that prints the text and then sits there, so nothing else lands on the screen.
@@ -139,7 +139,7 @@ inline TerminalWindow::Options printer(const Scenario& scenario, const std::stri
     return options;
 }
 
-inline bool shows(titanium::ui::TestDriver& driver, const std::string& text)
+inline bool shows(tilanux::ui::TestDriver& driver, const std::string& text)
 {
     TerminalPage* page = shownTab(driver);
     if (!page)
@@ -152,14 +152,14 @@ inline bool shows(titanium::ui::TestDriver& driver, const std::string& text)
     return false;
 }
 
-inline std::string selection(titanium::ui::TestDriver& driver)
+inline std::string selection(tilanux::ui::TestDriver& driver)
 {
     return shownTab(driver)->terminal()->selectedText();
 }
 
 // The viewport cell where the text starts, in (column, line); (-1, -1) when
 // it shows nowhere.
-inline std::pair<int, int> cellOf(titanium::ui::TestDriver& driver, const std::string& text)
+inline std::pair<int, int> cellOf(tilanux::ui::TestDriver& driver, const std::string& text)
 {
     term::Terminal& terminal = shownTab(driver)->session().terminal();
     for (int line = 0; line < terminal.lines(); ++line) {
@@ -172,7 +172,7 @@ inline std::pair<int, int> cellOf(titanium::ui::TestDriver& driver, const std::s
 }
 
 // The middle of a viewport cell, in the window's coordinates.
-inline titanium::ui::PointF cellCentre(titanium::ui::TestDriver& driver, std::pair<int, int> cell)
+inline tilanux::ui::PointF cellCentre(tilanux::ui::TestDriver& driver, std::pair<int, int> cell)
 {
     term::TerminalView* view = shownTab(driver)->terminal();
     const term::CellMetrics& metrics = view->cellMetrics();
@@ -183,28 +183,28 @@ inline titanium::ui::PointF cellCentre(titanium::ui::TestDriver& driver, std::pa
 }
 
 // Pressed as many times as the count, released but for the last when held.
-inline void clickAt(titanium::ui::TestDriver& driver, titanium::ui::PointF point, int count, bool hold = false)
+inline void clickAt(tilanux::ui::TestDriver& driver, tilanux::ui::PointF point, int count, bool hold = false)
 {
-    titanium::ui::TestInput::movePointer(driver.window(), point);
+    tilanux::ui::TestInput::movePointer(driver.window(), point);
     for (int i = 0; i < count; ++i) {
-        titanium::ui::TestInput::press(driver.window(), point);
+        tilanux::ui::TestInput::press(driver.window(), point);
         if (!hold || i + 1 < count)
-            titanium::ui::TestInput::release(driver.window(), point);
+            tilanux::ui::TestInput::release(driver.window(), point);
     }
 }
 
 inline std::string primarySelection()
 {
     std::string text;
-    titanium::ui::Clipboard::requestText([&](std::string received) { text = std::move(received); },
-                                         titanium::ui::ClipboardMode::Selection);
+    tilanux::ui::Clipboard::requestText([&](std::string received) { text = std::move(received); },
+                                         tilanux::ui::ClipboardMode::Selection);
     return text;
 }
 
-inline std::string copied(titanium::ui::TestDriver& driver)
+inline std::string copied(tilanux::ui::TestDriver& driver)
 {
     driver.chooseMenuItem("Edit", "Copy");
     std::string text;
-    titanium::ui::Clipboard::requestText([&](std::string received) { text = std::move(received); });
+    tilanux::ui::Clipboard::requestText([&](std::string received) { text = std::move(received); });
     return text;
 }

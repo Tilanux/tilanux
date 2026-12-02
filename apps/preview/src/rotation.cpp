@@ -20,7 +20,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-using namespace titanium;
+using namespace tilanux;
 namespace fs = std::filesystem;
 
 namespace rotation {

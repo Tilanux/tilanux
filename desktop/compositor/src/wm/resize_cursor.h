@@ -7,7 +7,7 @@
 #include "input/cursor_shape.h"
 #include "wm/types.h"
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 inline input::CursorShape resizeCursor(ResizeEdge edge)
 {
@@ -30,4 +30,4 @@ inline input::CursorShape resizeCursor(ResizeEdge edge)
     }
 }
 
-} // namespace titanium::wm
+} // namespace tilanux::wm

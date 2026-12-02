@@ -10,7 +10,7 @@
 #include "widgets/listrow.h"
 #include "window/options.h"
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 using namespace settings;
 
 namespace {

@@ -76,7 +76,7 @@ struct ProxySettings
 
     static ProxySettings load();
     // Writes the mode, the PAC URL and the servers. Ignore hosts and
-    // credentials are left as they are, since nothing in Titanium edits them.
+    // credentials are left as they are, since nothing in Tilanux edits them.
     void save() const;
 
     bool operator==(const ProxySettings&) const = default;
@@ -124,7 +124,7 @@ public:
     void setSocksProxyPort(const std::string& port);
 
     // The fields whose values changed, as Field bits.
-    titanium::base::Signal<unsigned> changed;
+    tilanux::base::Signal<unsigned> changed;
 
 private:
     void watch();
@@ -133,10 +133,10 @@ private:
 
     ProxySettings m_settings;
     bool m_useSameProxy = false;
-    titanium::base::FileWatch m_watch;
-    titanium::base::Timer m_reloadTimer;
+    tilanux::base::FileWatch m_watch;
+    tilanux::base::Timer m_reloadTimer;
     // The page sets every field in a row on Save; one write covers them all.
-    titanium::base::Timer m_saveTimer;
+    tilanux::base::Timer m_saveTimer;
 };
 
 } // namespace settings::network

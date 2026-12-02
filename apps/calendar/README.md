@@ -1,6 +1,6 @@
 # Calendar
 
-The calendar of Titanium Desktop. It shows events by day, week, month and
+The calendar of Tilanux Desktop. It shows events by day, week, month and
 year, with repeating events, alerts and several coloured calendars, and reads
 and writes standard iCalendar files. Calendars published on the web, such as
 public holidays, can be subscribed to and are kept up to date.
@@ -8,13 +8,13 @@ public holidays, can be subscribed to and are kept up to date.
 <img src="screenshots/calendar.png" alt="Calendar" width="945">
 
 Events are kept as one `.ics` file per event in
-`~/.local/share/titanium-calendar/calendars/`, one directory per calendar.
-`titanium-calendar-reminders` starts with the session and shows alerts as
+`~/.local/share/tilanux-calendar/calendars/`, one directory per calendar.
+`tilanux-calendar-reminders` starts with the session and shows alerts as
 notifications while the calendar is closed.
 
 ## Dependencies
 
-Calendar uses the Titanium toolkit (`titanium-toolkit`), libical, ICU and
+Calendar uses the Tilanux toolkit (`tilanux-toolkit`), libical, ICU and
 libcurl (for subscribed web calendars).
 
 ```sh

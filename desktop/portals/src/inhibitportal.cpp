@@ -4,7 +4,7 @@
 
 #include "base/strings.h"
 
-using namespace titanium;
+using namespace tilanux;
 using base::dbus::MethodCall;
 using base::dbus::Reply;
 

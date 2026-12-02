@@ -2,10 +2,10 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_CORE_CLIENT_WORK_H_
-#define TITANIUM_CORE_CLIENT_WORK_H_
+#ifndef TILANUX_CORE_CLIENT_WORK_H_
+#define TILANUX_CORE_CLIENT_WORK_H_
 
-namespace titanium::core {
+namespace tilanux::core {
 
 // Scene changes made inside the scope are the clients' work, not the compositor's.
 class ClientWorkScope
@@ -23,6 +23,6 @@ private:
     static inline int s_depth = 0;
 };
 
-} // namespace titanium::core
+} // namespace tilanux::core
 
-#endif // TITANIUM_CORE_CLIENT_WORK_H_
+#endif // TILANUX_CORE_CLIENT_WORK_H_

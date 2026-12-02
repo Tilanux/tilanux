@@ -9,7 +9,7 @@
 #include <functional>
 #include <string>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Window;
 }
 
@@ -20,10 +20,10 @@ class WheelPicker;
 // The alarm's time on the shared drums: hours and minutes, and AM/PM where
 // the locale uses a 12-hour clock. Digits typed on any drum set the whole
 // time ("7", "730", "0730", "1945"); A and P pick the half of the day.
-class TimePicker : public titanium::ui::View
+class TimePicker : public tilanux::ui::View
 {
 public:
-    TimePicker(titanium::ui::Window* window, bool twelveHour);
+    TimePicker(tilanux::ui::Window* window, bool twelveHour);
     ~TimePicker() override;
 
     int hour() const;
@@ -32,7 +32,7 @@ public:
 
     WheelPicker* wheels() const { return m_wheels; }
 
-    titanium::ui::SizeF sizeHint() const override;
+    tilanux::ui::SizeF sizeHint() const override;
     double heightForWidth(double) const override { return sizeHint().height; }
 
     std::function<void()> onChanged;
@@ -41,7 +41,7 @@ protected:
     void layout() override;
 
 private:
-    bool typed(const titanium::ui::KeyEvent& event);
+    bool typed(const tilanux::ui::KeyEvent& event);
 
     bool m_twelveHour;
     WheelPicker* m_wheels;

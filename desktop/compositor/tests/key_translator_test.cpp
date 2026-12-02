@@ -9,7 +9,7 @@
 #include "input/key_translator.h"
 #include "input/xkb_tracker.h"
 
-using namespace titanium::input;
+using namespace tilanux::input;
 
 namespace {
 
@@ -409,7 +409,7 @@ TEST_F(KeyTranslatorTest, DeliveredKeysIncludeTheSentModifiers)
 
 TEST(IsTerminal, KnownTerminalsAreRecognised)
 {
-    EXPECT_TRUE(isTerminal("titanium-terminal"));
+    EXPECT_TRUE(isTerminal("tilanux-terminal"));
     EXPECT_TRUE(isTerminal("org.gnome.Console"));
     EXPECT_FALSE(isTerminal("google-chrome"));
     EXPECT_FALSE(isTerminal("code"));

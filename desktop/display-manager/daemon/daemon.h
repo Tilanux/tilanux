@@ -29,16 +29,16 @@ public:
 
     bool start();
 
-    // org.titanium.DisplayManager.SwitchToGreeter: called by the session
+    // org.tilanux.DisplayManager.SwitchToGreeter: called by the session
     // before it ends; replies once the login screen is up.
-    void switchToGreeter(titanium::base::dbus::MethodCall &call);
-    // org.titanium.DisplayManager.SetBackgroundPicture and SetBackgroundColor:
+    void switchToGreeter(tilanux::base::dbus::MethodCall &call);
+    // org.tilanux.DisplayManager.SetBackgroundPicture and SetBackgroundColor:
     // the caller's own desktop background, for the login screen to show.
-    void setBackgroundPicture(titanium::base::dbus::MethodCall &call);
-    void setBackgroundColor(titanium::base::dbus::MethodCall &call);
-    // org.titanium.DisplayManager.SetLanguage: the caller's locale environment,
+    void setBackgroundPicture(tilanux::base::dbus::MethodCall &call);
+    void setBackgroundColor(tilanux::base::dbus::MethodCall &call);
+    // org.tilanux.DisplayManager.SetLanguage: the caller's locale environment,
     // for the login screen to follow.
-    void setLanguage(titanium::base::dbus::MethodCall &call);
+    void setLanguage(tilanux::base::dbus::MethodCall &call);
 
 private:
     struct PendingStart {
@@ -59,7 +59,7 @@ private:
     void onGreeterFinished();
     void replySwitchRequests(bool switched);
     // The calling user's name; empty, with the call refused, when it cannot be told.
-    std::string callerName(titanium::base::dbus::MethodCall &call);
+    std::string callerName(tilanux::base::dbus::MethodCall &call);
 
     void createSession(const std::string &username);
     void postAuthMessageResponse(const Json &response);
@@ -79,16 +79,16 @@ private:
     State m_state;
     Backgrounds m_backgrounds;
     GreeterServer m_server;
-    titanium::base::dbus::Connection *m_bus = nullptr;
-    std::unique_ptr<titanium::base::dbus::Object> m_object;
+    tilanux::base::dbus::Connection *m_bus = nullptr;
+    std::unique_ptr<tilanux::base::dbus::Object> m_object;
     std::unique_ptr<HelperProcess> m_greeter;
     std::unique_ptr<HelperProcess> m_login;
     std::unique_ptr<HelperProcess> m_session;
     std::vector<std::unique_ptr<HelperProcess>> m_released;
     std::optional<PendingStart> m_pendingStart;
-    std::vector<titanium::base::dbus::MethodCall> m_switchRequests;
-    titanium::base::Timer m_greeterRestart;
-    std::vector<std::unique_ptr<titanium::base::Timer>> m_lingers;
+    std::vector<tilanux::base::dbus::MethodCall> m_switchRequests;
+    tilanux::base::Timer m_greeterRestart;
+    std::vector<std::unique_ptr<tilanux::base::Timer>> m_lingers;
     int m_greeterFailures = 0;
     bool m_greeterExpected = false;
     // The login screen has handed a login over and cannot take another.

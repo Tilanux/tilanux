@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Wait for Titanium Xwayland readiness and exec an X11 application."""
+"""Wait for Tilanux Xwayland readiness and exec an X11 application."""
 
 import argparse
 import ctypes

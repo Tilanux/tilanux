@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "titanium/packagekit/updates.h"
+#include "tilanux/packagekit/updates.h"
 
 #include <algorithm>
 
-using namespace titanium::base::dbus;
+using namespace tilanux::base::dbus;
 
-namespace titanium::packagekit {
+namespace tilanux::packagekit {
 
 static constexpr const char* kService = "org.freedesktop.PackageKit";
 static constexpr const char* kPath = "/org/freedesktop/PackageKit";
@@ -245,4 +245,4 @@ void Updates::fail(const std::string& error, bool checked)
         checkFinished.emit(false);
 }
 
-} // namespace titanium::packagekit
+} // namespace tilanux::packagekit

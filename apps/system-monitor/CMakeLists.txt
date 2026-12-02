@@ -3,7 +3,7 @@
 
 cmake_minimum_required(VERSION 3.16)
 
-project(titanium-system-monitor VERSION 1.0 LANGUAGES CXX)
+project(tilanux-system-monitor VERSION 1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -11,7 +11,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 include(GNUInstallDirs)
 include(CTest)
 
-find_package(TitaniumToolkit REQUIRED)
+find_package(TilanuxToolkit REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(ICU REQUIRED IMPORTED_TARGET icu-uc icu-i18n)
 
@@ -28,7 +28,7 @@ add_library(monitor-backend STATIC
     src/textutil.cpp
 )
 target_include_directories(monitor-backend PUBLIC src)
-target_link_libraries(monitor-backend PUBLIC Titanium::ToolkitBase PRIVATE PkgConfig::ICU ${CMAKE_DL_LIBS})
+target_link_libraries(monitor-backend PUBLIC Tilanux::ToolkitBase PRIVATE PkgConfig::ICU ${CMAKE_DL_LIBS})
 
 # The glyphs, built in.
 file(GLOB SYSTEM_MONITOR_ICONS CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/icons/*.svg)
@@ -55,7 +55,7 @@ add_library(monitor-ui STATIC
     ${SYSTEM_MONITOR_EMBEDDED}
 )
 target_include_directories(monitor-ui PUBLIC src src/views)
-target_link_libraries(monitor-ui PUBLIC monitor-backend Titanium::Toolkit)
+target_link_libraries(monitor-ui PUBLIC monitor-backend Tilanux::Toolkit)
 
 add_executable(${PROJECT_NAME} src/main.cpp)
 target_compile_definitions(${PROJECT_NAME} PRIVATE SYSTEM_MONITOR_VERSION="${PROJECT_VERSION}")
@@ -63,12 +63,12 @@ target_link_libraries(${PROJECT_NAME} PRIVATE monitor-ui)
 
 install(TARGETS ${PROJECT_NAME} RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
-titanium_add_translations(titanium-system-monitor SOURCES src DESKTOP_FILES titanium-system-monitor.desktop)
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/titanium-system-monitor.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+tilanux_add_translations(tilanux-system-monitor SOURCES src DESKTOP_FILES tilanux-system-monitor.desktop)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tilanux-system-monitor.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 
 # The application's AppStream metainfo, so the software catalog
 # (the App Store) describes it.
-install(FILES org.titanium.system-monitor.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
+install(FILES org.tilanux.system-monitor.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
 
 if(BUILD_TESTING)
     add_subdirectory(tests)

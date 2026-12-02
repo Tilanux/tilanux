@@ -12,14 +12,14 @@ int main(int argc, char *argv[])
     (void)argc;
     (void)argv;
 
-    titanium::base::EventLoop loop;
-    static const titanium::base::LogCategory log("titanium.locales");
+    tilanux::base::EventLoop loop;
+    static const tilanux::base::LogCategory log("tilanux.locales");
 
     LocalesService service;
 
-    titanium::base::dbus::Connection *bus = titanium::base::dbus::Connection::system(&loop);
-    if (!bus || !service.exportTo(bus) || !bus->requestName("org.titanium.Locales")) {
-        CF_WARNING(log) << "titanium-locales: cannot register on the system bus";
+    tilanux::base::dbus::Connection *bus = tilanux::base::dbus::Connection::system(&loop);
+    if (!bus || !service.exportTo(bus) || !bus->requestName("org.tilanux.Locales")) {
+        CF_WARNING(log) << "tilanux-locales: cannot register on the system bus";
         return 1;
     }
 

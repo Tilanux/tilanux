@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_WAYLAND_PROTOCOLS_WINDOW_PLACEMENT_H_
-#define TITANIUM_WAYLAND_PROTOCOLS_WINDOW_PLACEMENT_H_
+#ifndef TILANUX_WAYLAND_PROTOCOLS_WINDOW_PLACEMENT_H_
+#define TILANUX_WAYLAND_PROTOCOLS_WINDOW_PLACEMENT_H_
 
 #include <functional>
 #include <vector>
@@ -12,12 +12,12 @@
 
 #include "base/signal.h"
 
-namespace titanium::wm {
+namespace tilanux::wm {
 class Window;
 class WindowManager;
 }
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 
 class WaylandWindowPlacement
 {
@@ -47,6 +47,6 @@ private:
     base::Subscription m_windowMoved;
 };
 
-} // namespace titanium::wayland
+} // namespace tilanux::wayland
 
-#endif // TITANIUM_WAYLAND_PROTOCOLS_WINDOW_PLACEMENT_H_
+#endif // TILANUX_WAYLAND_PROTOCOLS_WINDOW_PLACEMENT_H_

@@ -1,23 +1,25 @@
-Source: titanium-clock
+Source: tilanux-clock
 Section: utils
 Priority: optional
 Maintainer: Reion Wong <reionwong@gmail.com>
 Build-Depends: cmake,
                debhelper-compat (= 13),
-               titanium-toolkit,
+               tilanux-toolkit,
                libicu-dev,
                libpipewire-0.3-dev,
                pkg-config
 Standards-Version: 4.7.2
-Homepage: https://github.com/TitaniumOS/clock
+Homepage: https://github.com/Tilanux/clock
 
-Package: titanium-clock
+Package: tilanux-clock
+Conflicts: titanium-clock
+Replaces: titanium-clock
 Architecture: any
-Depends: titanium-toolkit,
+Depends: tilanux-toolkit,
          tzdata,
          ${misc:Depends},
          ${shlibs:Depends}
-Description: Titanium Clock
+Description: Tilanux Clock
  World clock, alarms, stopwatch and timers. Alarms and timers ring from
- titanium-clock-alarms, a small service started with the session, while the
+ tilanux-clock-alarms, a small service started with the session, while the
  window is closed.

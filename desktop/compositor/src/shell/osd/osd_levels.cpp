@@ -4,13 +4,13 @@
 
 #include <memory>
 
-#include "titanium/audio/audio_model.h"
-#include "titanium/audio/audio_object.h"
-#include "titanium/audio/backend.h"
+#include "tilanux/audio/audio_model.h"
+#include "tilanux/audio/audio_object.h"
+#include "tilanux/audio/backend.h"
 #include "shell/osd/osd.h"
 #include "shell/menubar/brightness.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 namespace {
 
@@ -88,4 +88,4 @@ std::unique_ptr<OsdLevels> createSessionOsdLevels(base::dbus::Connection *sessio
     return std::make_unique<SessionOsdLevels>(sessionBus);
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

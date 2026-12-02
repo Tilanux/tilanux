@@ -20,7 +20,7 @@
 #include "wm/window_frame.h"
 #include "wm/window_manager.h"
 
-namespace titanium::session {
+namespace tilanux::session {
 
 namespace {
 
@@ -29,8 +29,8 @@ const base::LogCategory &logs()
     return base::LogCategory::defaultCategory();
 }
 
-const std::string serviceName = "org.titanium.WindowDebug1";
-const std::string objectPath = "/org/titanium/WindowDebug1";
+const std::string serviceName = "org.tilanux.WindowDebug1";
+const std::string objectPath = "/org/tilanux/WindowDebug1";
 
 using base::json::Value;
 
@@ -293,4 +293,4 @@ bool WindowDebugService::Key(uint32_t code, bool pressed)
     return true;
 }
 
-} // namespace titanium::session
+} // namespace tilanux::session

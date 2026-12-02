@@ -100,8 +100,8 @@ const udisks::Object* jobOf(const udisks::Model& model, const std::vector<std::s
 class PlanRunner
 {
 public:
-    static constexpr const char* kChangedError = "org.titanium.DiskUtility.Error.Changed";
-    static constexpr const char* kStaleTableError = "org.titanium.DiskUtility.Error.StaleTable";
+    static constexpr const char* kChangedError = "org.tilanux.DiskUtility.Error.Changed";
+    static constexpr const char* kStaleTableError = "org.tilanux.DiskUtility.Error.StaleTable";
 
     PlanRunner(const udisks::Model& model, udisks::Operations& operations, udisks::Identity subject,
                std::vector<PlanStep> steps);
@@ -124,9 +124,9 @@ public:
     bool succeeded() const { return !m_running && m_started && m_result.ok() && m_current == m_steps.size(); }
 
     // The index of the step that started.
-    titanium::base::Signal<size_t> stepStarted;
+    tilanux::base::Signal<size_t> stepStarted;
     // Every step ran, or one failed: result() says which.
-    titanium::base::Signal<> finished;
+    tilanux::base::Signal<> finished;
 
 private:
     void runStep();
@@ -146,7 +146,7 @@ private:
     bool m_clearedTable = false;
     std::unique_ptr<images::CopyJob> m_clearing;
     udisks::Operations::Hold m_clearingHold;
-    titanium::base::WeakPtrFactory<PlanRunner> m_weakFactory{this};
+    tilanux::base::WeakPtrFactory<PlanRunner> m_weakFactory{this};
 };
 
 } // namespace dialogs

@@ -14,13 +14,13 @@
 #include <vector>
 
 #include "base/event_loop.h"
-#include "titanium/packagekit/installer.h"
-#include "titanium/packagekit/updates.h"
+#include "tilanux/packagekit/installer.h"
+#include "tilanux/packagekit/updates.h"
 
-using namespace titanium;
-using namespace titanium::base;
-using namespace titanium::base::dbus;
-using namespace titanium::packagekit;
+using namespace tilanux;
+using namespace tilanux::base;
+using namespace tilanux::base::dbus;
+using namespace tilanux::packagekit;
 using namespace std::chrono_literals;
 
 namespace {

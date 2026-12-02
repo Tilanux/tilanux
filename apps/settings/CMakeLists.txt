@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(titanium-settings
+project(tilanux-settings
     VERSION 1.1
     LANGUAGES CXX
 )
@@ -11,11 +11,11 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 include(GNUInstallDirs)
 include(CTest)
 
-find_package(TitaniumToolkit REQUIRED)
+find_package(TilanuxToolkit REQUIRED)
 
 # Where the pictures are looked up; a scratch build that is never installed
 # can point it at src/ instead.
-set(SETTINGS_DATA_DIR ${CMAKE_INSTALL_FULL_DATADIR}/titanium-settings CACHE PATH "Settings' installed data")
+set(SETTINGS_DATA_DIR ${CMAKE_INSTALL_FULL_DATADIR}/tilanux-settings CACHE PATH "Settings' installed data")
 
 # Each page lives in src/pages/<page>/ and registers itself, so pages are
 # added without touching this file. A build may take some of them only.
@@ -81,7 +81,7 @@ foreach(source ${SETTINGS_CORE_PAGE_SOURCES})
 endforeach()
 add_library(settings-core STATIC ${SETTINGS_CORE_SOURCES})
 target_include_directories(settings-core PUBLIC src)
-target_link_libraries(settings-core PUBLIC Titanium::ToolkitBase)
+target_link_libraries(settings-core PUBLIC Tilanux::ToolkitBase)
 
 # Objects rather than an archive: a page is only referenced by its static
 # registration, which a linker would drop from an archive.
@@ -109,7 +109,7 @@ add_library(settings-ui OBJECT
 )
 target_include_directories(settings-ui PUBLIC src)
 target_compile_definitions(settings-ui PUBLIC SETTINGS_DATA_DIR="${SETTINGS_DATA_DIR}")
-target_link_libraries(settings-ui PUBLIC settings-core Titanium::Toolkit)
+target_link_libraries(settings-ui PUBLIC settings-core Tilanux::Toolkit)
 
 # A page's own dependencies: src/pages/<page>/page.cmake finds and links
 # them to settings-core, whose models need them, and through it to settings-ui.
@@ -125,22 +125,22 @@ target_link_libraries(${PROJECT_NAME} PRIVATE settings-ui)
 install(TARGETS ${PROJECT_NAME} RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(DIRECTORY src/images/ DESTINATION ${SETTINGS_DATA_DIR}/images)
 
-titanium_add_translations(titanium-settings SOURCES src DESKTOP_FILES titanium-settings.desktop)
+tilanux_add_translations(tilanux-settings SOURCES src DESKTOP_FILES tilanux-settings.desktop)
 install(FILES
-    ${CMAKE_CURRENT_BINARY_DIR}/titanium-settings.desktop
+    ${CMAKE_CURRENT_BINARY_DIR}/tilanux-settings.desktop
     DESTINATION ${CMAKE_INSTALL_DATADIR}/applications
 )
 
 # The application's AppStream metainfo, so the software catalog
 # (the App Store) describes it.
 install(FILES
-    org.titanium.settings.metainfo.xml
+    org.tilanux.settings.metainfo.xml
     DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo
 )
 
 install(FILES
-    src/datetime/60-titanium-datetime.rules
-    src/about/60-titanium-device-name.rules
+    src/datetime/60-tilanux-datetime.rules
+    src/about/60-tilanux-device-name.rules
     DESTINATION ${CMAKE_INSTALL_DATADIR}/polkit-1/rules.d
 )
 

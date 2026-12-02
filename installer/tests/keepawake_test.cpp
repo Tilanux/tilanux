@@ -18,7 +18,7 @@
 #include <string>
 #include <vector>
 
-using namespace titanium;
+using namespace tilanux;
 
 // logind's Inhibit on a session bus connection of its own: it hands out the
 // write end of a pipe, and the read end tells whether anyone still holds it.
@@ -104,7 +104,7 @@ TEST(KeepAwake, holdsSleepIdleAndTheLidUntilReleased)
 
     keepAwake.hold();
     ASSERT_TRUE(runUntil(loop, [&] { return keepAwake.isHeld(); }));
-    EXPECT_EQ(logind.lastInhibit, (std::vector<std::string> {"sleep:idle:handle-lid-switch", "Titanium Installer",
+    EXPECT_EQ(logind.lastInhibit, (std::vector<std::string> {"sleep:idle:handle-lid-switch", "Tilanux Installer",
                                                              "Installing the system", "block"}));
     EXPECT_TRUE(logind.held());
     keepAwake.hold();

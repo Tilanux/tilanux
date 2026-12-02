@@ -24,7 +24,7 @@
 #include <filesystem>
 #include <sys/stat.h>
 
-using namespace titanium;
+using namespace tilanux;
 using fmtest::runUntil;
 using fmtest::TemporaryDir;
 
@@ -200,8 +200,8 @@ TEST(DropTest, DesktopDropTakesTheDefaultOrThePickedAction)
     ASSERT_TRUE(daemon.start(FILEMANAGER_DAEMON));
     auto bus = base::dbus::Connection::open(base::dbus::Connection::Bus::Session, &loop);
     ASSERT_TRUE(bus);
-    const base::dbus::Proxy manager(bus.get(), "org.titanium.FileOperations", "/org/titanium/FileOperations",
-                                    "org.titanium.FileOperations.Manager1");
+    const base::dbus::Proxy manager(bus.get(), "org.tilanux.FileOperations", "/org/tilanux/FileOperations",
+                                    "org.tilanux.FileOperations.Manager1");
     ASSERT_TRUE(runUntil(loop, [&] { return manager.call("CanUndo").value<bool>().has_value(); }));
 
     WindowHost host;

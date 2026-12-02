@@ -20,11 +20,11 @@
 
 #include <tuple>
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 using namespace udisks::fake;
-using titanium::base::dbus::ObjectPath;
-using titanium::base::dbus::Variant;
-using titanium::base::dbus::VariantMap;
+using tilanux::base::dbus::ObjectPath;
+using tilanux::base::dbus::Variant;
+using tilanux::base::dbus::VariantMap;
 
 static udisks::Result value(Variant item)
 {
@@ -144,7 +144,7 @@ TEST_F(VolumeToolsTest, MountAsksForThePassphrase)
 
     dialog->click("unlock:passphrase");
     dialog->typeText("right");
-    dialog->typeKey(titanium::ui::key::Return);
+    dialog->typeKey(tilanux::ui::key::Return);
     const std::string cleartext = TreeBuilder::blockPath("dm_2d1");
     unlock = answer(value(Variant(ObjectPath{cleartext})));
     EXPECT_EQ(unlock.arguments.at(0).value<std::string>(), "right");
@@ -573,7 +573,7 @@ TEST_F(VolumeToolsTest, RenameClosedLeavesNoGuard)
     {
         auto dialog = over(scenario.driver);
         ASSERT_TRUE(dialog);
-        dialog->typeKey(titanium::ui::key::Escape);
+        dialog->typeKey(tilanux::ui::key::Escape);
     }
     runPosted();
     ASSERT_EQ(scenario.driver.dialog(), nullptr);
@@ -669,7 +669,7 @@ TEST_F(VolumeToolsTest, FirstAidKeepsTheDiskThroughARefusedCall)
     backend().reply(0, available(true));
     bool busyBetween = false;
     // Runs after the answer and before the refusal's result.
-    titanium::base::EventLoop::current()->post(
+    tilanux::base::EventLoop::current()->post(
             [&] { busyBetween = scenario.application.operations().isBusy(sample::kStick); });
     runPosted();
     EXPECT_TRUE(busyBetween);

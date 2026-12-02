@@ -5,8 +5,8 @@
 // Upstream: chromium/src/ash/public/cpp/accelerator_actions.h
 // Revision: 8abbac30b9cf2fe976422c58c000c94685648b65
 
-#ifndef TITANIUM_ACCELERATORS_ACCELERATOR_ACTIONS_H_
-#define TITANIUM_ACCELERATORS_ACCELERATOR_ACTIONS_H_
+#ifndef TILANUX_ACCELERATORS_ACCELERATOR_ACTIONS_H_
+#define TILANUX_ACCELERATORS_ACCELERATOR_ACTIONS_H_
 
 #include <cstdint>
 #include <optional>
@@ -15,7 +15,7 @@
 #include <string>
 #include <string_view>
 
-namespace titanium::accelerators {
+namespace tilanux::accelerators {
 
 // Persisted and exposed over D-Bus by name, never by value, so the order here
 // is free to change.
@@ -92,6 +92,6 @@ std::optional<AcceleratorAction> acceleratorActionFromName(std::string_view name
 // An action need not have a default binding to exist.
 std::vector<AcceleratorAction> allAcceleratorActions();
 
-} // namespace titanium::accelerators
+} // namespace tilanux::accelerators
 
-#endif // TITANIUM_ACCELERATORS_ACCELERATOR_ACTIONS_H_
+#endif // TILANUX_ACCELERATORS_ACCELERATOR_ACTIONS_H_

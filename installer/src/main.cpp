@@ -13,15 +13,15 @@
 #include <filesystem>
 #include <memory>
 
-using namespace titanium;
+using namespace tilanux;
 
-static const char* const kService = "org.titanium.InstallerWindow";
+static const char* const kService = "org.tilanux.InstallerWindow";
 static const char* const kPath = "/InstallerWindow";
 
 int main(int argc, char** argv)
 {
     base::CommandLineParser parser;
-    parser.setApplicationDescription("Installs Titanium from the live system.");
+    parser.setApplicationDescription("Installs Tilanux from the live system.");
     parser.setApplicationVersion(INSTALLER_VERSION);
     parser.addHelpOption();
     parser.addVersionOption();
@@ -31,8 +31,8 @@ int main(int argc, char** argv)
         return 0;
 
     ui::Application app(argc, argv);
-    app.setApplicationId("titanium-installer");
-    i18n::setDomain("titanium-installer");
+    app.setApplicationId("tilanux-installer");
+    i18n::setDomain("tilanux-installer");
 
     base::dbus::Connection* bus = app.sessionBus();
     if (bus && !bus->requestName(kService)) {

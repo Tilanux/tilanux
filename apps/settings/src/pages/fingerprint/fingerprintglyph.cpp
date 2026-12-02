@@ -3,7 +3,7 @@
 
 #include "pages/fingerprint/fingerprintglyph.h"
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 namespace settings {
 

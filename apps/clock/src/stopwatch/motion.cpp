@@ -7,7 +7,7 @@
 
 namespace clockapp {
 
-Glide::Glide(titanium::ui::Window* window, double settleMs, double value)
+Glide::Glide(tilanux::ui::Window* window, double settleMs, double value)
     : FrameClient(window)
     , m_settleMs(settleMs)
     , m_value(value)

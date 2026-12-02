@@ -12,7 +12,7 @@ namespace fm {
 // The file manager's own colours, after the toolkit's; colors.cpp gives
 // them for each theme.
 enum class FmColor : uint16_t {
-    ChooserSidebarBackground = uint16_t(titanium::ui::ColorId::ApplicationFirst),
+    ChooserSidebarBackground = uint16_t(tilanux::ui::ColorId::ApplicationFirst),
     AlternateRow,
     RubberBandFill,
     RubberBandBorder,
@@ -21,9 +21,9 @@ enum class FmColor : uint16_t {
     SearchScopeSelected,
 };
 
-void addFmColors(titanium::ui::ColorMixer& mixer, const titanium::ui::Theme& theme);
+void addFmColors(tilanux::ui::ColorMixer& mixer, const tilanux::ui::Theme& theme);
 
 // Added before main by every program that names one of the colours.
-[[maybe_unused]] inline const bool fmColorsAdded = (titanium::ui::ColorProvider::addMixer(addFmColors), true);
+[[maybe_unused]] inline const bool fmColorsAdded = (tilanux::ui::ColorProvider::addMixer(addFmColors), true);
 
 } // namespace fm

@@ -9,9 +9,9 @@
 #include "base/i18n.h"
 
 // The toolkit's own text, in its own catalog whatever the program's domain.
-namespace titanium::ui {
+namespace tilanux::ui {
 
-inline constexpr const char* kTranslationDomain = "titanium-toolkit";
+inline constexpr const char* kTranslationDomain = "tilanux-toolkit";
 
 inline const char* tr(const char* text)
 {
@@ -28,4 +28,4 @@ inline std::string trn(const char* singular, const char* plural, uint64_t n)
     return i18n::dtrn(kTranslationDomain, singular, plural, n);
 }
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

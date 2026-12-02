@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=org.tilanux.ClockAlarms
+Exec=@CMAKE_INSTALL_FULL_BINDIR@/tilanux-clock-alarms

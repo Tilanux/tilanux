@@ -11,10 +11,10 @@
 #include "core/preferences.h"
 #include "input/dbus_export.h"
 
-namespace titanium::input {
+namespace tilanux::input {
 
-static constexpr auto service = "org.titanium.Mouse1";
-static constexpr auto path = "/org/titanium/Mouse1";
+static constexpr auto service = "org.tilanux.Mouse1";
+static constexpr auto path = "/org/tilanux/Mouse1";
 static constexpr auto group = "Mouse/";
 
 MouseSettings::MouseSettings(const std::string &settingsFile)
@@ -127,4 +127,4 @@ void MouseSettings::setPointerAcceleration(double value)
     save("pointerAcceleration", value);
     notify(pointerAccelerationChanged, "pointerAccelerationChanged");
 }
-} // namespace titanium::input
+} // namespace tilanux::input

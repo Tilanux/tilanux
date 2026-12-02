@@ -2,14 +2,14 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_WM_TYPES_H_
-#define TITANIUM_WM_TYPES_H_
+#ifndef TILANUX_WM_TYPES_H_
+#define TILANUX_WM_TYPES_H_
 
 #include <cstdint>
 
 #include "base/geometry.h"
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 enum class WindowType {
     Normal,
@@ -168,6 +168,6 @@ const char* toString(WindowStateType type);
 const char* toString(WindowRole role);
 const char* toString(ResizeEdge edge);
 
-} // namespace titanium::wm
+} // namespace tilanux::wm
 
-#endif // TITANIUM_WM_TYPES_H_
+#endif // TILANUX_WM_TYPES_H_

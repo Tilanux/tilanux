@@ -12,7 +12,7 @@
 #include <string>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Label;
 }
 
@@ -22,7 +22,7 @@ class MoreLabel;
 
 // Six weeks around the current month: events that last a day or more as bars
 // across their days, timed ones as lines under them.
-class MonthView : public titanium::ui::View
+class MonthView : public tilanux::ui::View
 {
 public:
     static constexpr double HeaderHeight = 30;
@@ -37,16 +37,16 @@ public:
 
     Date gridStart() const;
     // The day under a point of the view, or none outside the grid.
-    std::optional<Date> dateAt(titanium::ui::PointF point) const;
+    std::optional<Date> dateAt(tilanux::ui::PointF point) const;
 
     bool acceptsPointer() const override { return true; }
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
-    void pointerPress(const titanium::ui::PointerEvent& event) override;
-    void pointerRelease(const titanium::ui::PointerEvent& event) override;
-    bool scroll(const titanium::ui::ScrollEvent& event) override;
+    void paint(tilanux::ui::Painter& painter) override;
+    void pointerPress(const tilanux::ui::PointerEvent& event) override;
+    void pointerRelease(const tilanux::ui::PointerEvent& event) override;
+    bool scroll(const tilanux::ui::ScrollEvent& event) override;
 
 private:
     double gutter() const;
@@ -62,9 +62,9 @@ private:
     bool m_live = false;
     std::string m_laidOutKey;
     MonthLayout m_layout;
-    std::vector<titanium::ui::Label*> m_weekdays;
-    std::vector<titanium::ui::Label*> m_days;
-    std::vector<titanium::ui::Label*> m_weekNumbers;
+    std::vector<tilanux::ui::Label*> m_weekdays;
+    std::vector<tilanux::ui::Label*> m_days;
+    std::vector<tilanux::ui::Label*> m_weekNumbers;
     std::vector<EventLine*> m_bars;
     std::vector<MoreLabel*> m_more;
     // Where a dragged event would land.
@@ -74,7 +74,7 @@ private:
     // A wheel step or a touchpad swipe turns the month.
     double m_travel = 0;
     bool m_spent = false;
-    titanium::base::Timer m_settle;
+    tilanux::base::Timer m_settle;
 
-    std::vector<titanium::base::Subscription> m_subscriptions;
+    std::vector<tilanux::base::Subscription> m_subscriptions;
 };

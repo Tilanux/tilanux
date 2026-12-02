@@ -1,4 +1,4 @@
-add_library(titanium-shell-menubar STATIC
+add_library(tilanux-shell-menubar STATIC
     app_menu_registrar.cpp
     app_menu_registrar.h
     application_menu.cpp
@@ -32,5 +32,5 @@ add_library(titanium-shell-menubar STATIC
     wireless_status.cpp
     wireless_status.h
 )
-target_link_libraries(titanium-shell-menubar PUBLIC titanium-shell-common Titanium::UPowerClient
-    Titanium::PowerProfilesClient Titanium::NetworkManagerClient)
+target_link_libraries(tilanux-shell-menubar PUBLIC tilanux-shell-common Tilanux::UPowerClient
+    Tilanux::PowerProfilesClient Tilanux::NetworkManagerClient)

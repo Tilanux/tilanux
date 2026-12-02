@@ -10,7 +10,7 @@
 #include "widgets/metrics.h"
 #include "window/settingswindow.h"
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 namespace settings {
 

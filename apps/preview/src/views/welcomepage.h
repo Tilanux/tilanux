@@ -9,7 +9,7 @@
 #include <string>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class DialogButton;
 class Label;
 class ThemeIcon;
@@ -17,7 +17,7 @@ class ThemeIcon;
 
 // A window without a file: how to open one, and the files opened recently;
 // scrolls when the window is too short for them.
-class WelcomePage : public titanium::ui::ScrollView
+class WelcomePage : public tilanux::ui::ScrollView
 {
 public:
     WelcomePage();
@@ -40,13 +40,13 @@ private:
     void layoutColumn(double pageWidth, double pageHeight);
 
     Column* m_column;
-    titanium::ui::ThemeIcon* m_icon;
-    titanium::ui::Label* m_title;
-    titanium::ui::Label* m_subtitle;
-    titanium::ui::DialogButton* m_open;
-    titanium::ui::Label* m_recentLabel;
+    tilanux::ui::ThemeIcon* m_icon;
+    tilanux::ui::Label* m_title;
+    tilanux::ui::Label* m_subtitle;
+    tilanux::ui::DialogButton* m_open;
+    tilanux::ui::Label* m_recentLabel;
     Clickable* m_clear;
-    titanium::ui::Label* m_clearLabel;
-    titanium::ui::View* m_card;
+    tilanux::ui::Label* m_clearLabel;
+    tilanux::ui::View* m_card;
     std::vector<RecentRow*> m_rows;
 };

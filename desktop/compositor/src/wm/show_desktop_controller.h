@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_WM_SHOW_DESKTOP_CONTROLLER_H_
-#define TITANIUM_WM_SHOW_DESKTOP_CONTROLLER_H_
+#ifndef TILANUX_WM_SHOW_DESKTOP_CONTROLLER_H_
+#define TILANUX_WM_SHOW_DESKTOP_CONTROLLER_H_
 
 #include <vector>
 
@@ -13,7 +13,7 @@
 #include "wm/desks/desks_controller.h"
 #include "wm/window_observer.h"
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 class Window;
 class WindowManager;
@@ -74,6 +74,6 @@ private:
     base::Subscription m_frameStarted;
 };
 
-} // namespace titanium::wm
+} // namespace tilanux::wm
 
-#endif // TITANIUM_WM_SHOW_DESKTOP_CONTROLLER_H_
+#endif // TILANUX_WM_SHOW_DESKTOP_CONTROLLER_H_

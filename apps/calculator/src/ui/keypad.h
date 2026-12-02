@@ -11,13 +11,13 @@
 #include <string>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Icon;
 class Label;
 }
 
 // A key of the keypad: a round plate as large as the key, with a label or a glyph.
-class KeypadButton : public titanium::ui::View
+class KeypadButton : public tilanux::ui::View
 {
 public:
     enum class Kind {
@@ -42,16 +42,16 @@ public:
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
     void pointerEnter() override;
     void pointerLeave() override;
-    void pointerPress(const titanium::ui::PointerEvent& event) override;
-    void pointerRelease(const titanium::ui::PointerEvent& event) override;
+    void pointerPress(const tilanux::ui::PointerEvent& event) override;
+    void pointerRelease(const tilanux::ui::PointerEvent& event) override;
 
 private:
     Kind m_kind;
-    titanium::ui::Label* m_label = nullptr;
-    titanium::ui::Icon* m_icon = nullptr;
+    tilanux::ui::Label* m_label = nullptr;
+    tilanux::ui::Icon* m_icon = nullptr;
     // The glyph's size as a share of the key's.
     double m_glyphScale = 0.29;
     bool m_hovered = false;
@@ -61,7 +61,7 @@ private:
 
 // The standard keypad: four columns and five rows of round keys, as large as
 // the width or the height allows, centred.
-class Keypad : public titanium::ui::View
+class Keypad : public tilanux::ui::View
 {
 public:
     // What the keys send: the digits and operators as they read, Clear for
@@ -81,7 +81,7 @@ public:
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
 
 private:
     std::vector<KeypadButton*> m_buttons;

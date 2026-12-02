@@ -22,8 +22,8 @@
 #include "ui/text_field.h"
 #include "ui/window.h"
 
-using namespace titanium;
-using namespace titanium::ui;
+using namespace tilanux;
+using namespace tilanux::ui;
 
 namespace {
 

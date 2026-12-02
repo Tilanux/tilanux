@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_OSD_OSD_H_
-#define TITANIUM_SHELL_OSD_OSD_H_
+#ifndef TILANUX_SHELL_OSD_OSD_H_
+#define TILANUX_SHELL_OSD_OSD_H_
 
 #include <memory>
 #include <string>
@@ -12,11 +12,11 @@
 #include "base/timer.h"
 #include "shell/shell.h"
 
-namespace titanium::base::dbus {
+namespace tilanux::base::dbus {
 class Object;
 }
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class LevelTrack;
 class ShellWindow;
@@ -56,7 +56,7 @@ public:
 
 std::unique_ptr<OsdLevels> createSessionOsdLevels(base::dbus::Connection *sessionBus);
 
-// Serves org.titanium.Osd at /Osd, which the compositor's media keys call.
+// Serves org.tilanux.Osd at /Osd, which the compositor's media keys call.
 class Osd : public Component
 {
 public:
@@ -132,6 +132,6 @@ private:
     std::vector<base::Subscription> m_subscriptions;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_OSD_OSD_H_
+#endif // TILANUX_SHELL_OSD_OSD_H_

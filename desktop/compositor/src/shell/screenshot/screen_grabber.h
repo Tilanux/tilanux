@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_SCREENSHOT_SCREEN_GRABBER_H_
-#define TITANIUM_SHELL_SCREENSHOT_SCREEN_GRABBER_H_
+#ifndef TILANUX_SHELL_SCREENSHOT_SCREEN_GRABBER_H_
+#define TILANUX_SHELL_SCREENSHOT_SCREEN_GRABBER_H_
 
 #include <cstdint>
 #include <functional>
@@ -13,20 +13,20 @@
 
 #include "ui/bitmap.h"
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 class ForeignToplevelList;
 class ImageCaptureManager;
-} // namespace titanium::wayland
+} // namespace tilanux::wayland
 
-namespace titanium::compositor {
+namespace tilanux::compositor {
 class CaptureSource;
 }
 
-namespace titanium::wm {
+namespace tilanux::wm {
 class Window;
 }
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class ScreenGrabber
 {
@@ -55,6 +55,6 @@ std::unique_ptr<ScreenGrabber> createScreenGrabber(wayland::ImageCaptureManager 
 // From its buffer orientation and its wl_output transform.
 ui::Bitmap uprightImage(const ui::Bitmap &image, uint32_t transform);
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_SCREENSHOT_SCREEN_GRABBER_H_
+#endif // TILANUX_SHELL_SCREENSHOT_SCREEN_GRABBER_H_

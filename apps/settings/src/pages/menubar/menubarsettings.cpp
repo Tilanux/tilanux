@@ -6,14 +6,14 @@
 #include "base/paths.h"
 #include "base/settings.h"
 
-using namespace titanium::base;
+using namespace tilanux::base;
 
 namespace settings {
 
 MenuBarSettings::MenuBarSettings()
-    : m_menuBar(dbus::Connection::session(), "org.titanium.MenuBar", "/MenuBar", "org.titanium.MenuBar")
+    : m_menuBar(dbus::Connection::session(), "org.tilanux.MenuBar", "/MenuBar", "org.tilanux.MenuBar")
 {
-    const Settings shell(paths::titaniumConfig("shell"));
+    const Settings shell(paths::tilanuxConfig("shell"));
     m_wifi = shell.boolValue("MenuBar/ShowWiFi", true);
     m_battery = shell.boolValue("MenuBar/ShowBattery", true);
     m_sound = shell.boolValue("MenuBar/ShowSound", true);

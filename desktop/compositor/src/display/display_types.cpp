@@ -11,7 +11,7 @@
 #include <set>
 #include <unordered_set>
 
-namespace titanium::display {
+namespace tilanux::display {
 
 bool DisplayMode::isValid() const
 {
@@ -60,4 +60,4 @@ bool HardwareSnapshot::isValid() const
     return true;
 }
 
-} // namespace titanium::display
+} // namespace tilanux::display

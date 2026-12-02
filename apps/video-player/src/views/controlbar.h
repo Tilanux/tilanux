@@ -13,7 +13,7 @@ class Thumbnailer;
 
 // A press jumps there, a drag scrubs on keyframes and lands
 // exactly on release; hovering shows the frame and time under the pointer.
-class SeekBar : public titanium::ui::View
+class SeekBar : public tilanux::ui::View
 {
 public:
     explicit SeekBar(MainWindow& owner);
@@ -27,20 +27,20 @@ public:
 
     // The bar is 20 tall; its view is 6 taller above and below for the hit area.
     static constexpr double kHitMargin = 6;
-    titanium::ui::SizeF sizeHint() const override { return {0, 20 + 2 * kHitMargin}; }
+    tilanux::ui::SizeF sizeHint() const override { return {0, 20 + 2 * kHitMargin}; }
     bool acceptsPointer() const override { return m_enabled; }
 
     std::function<void()> onDraggingChanged;
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
     void pointerEnter() override;
     void pointerLeave() override;
-    void pointerPress(const titanium::ui::PointerEvent& event) override;
-    void pointerMove(const titanium::ui::PointerEvent& event) override;
-    void pointerRelease(const titanium::ui::PointerEvent& event) override;
-    void hoverMove(const titanium::ui::PointerEvent& event) override;
+    void pointerPress(const tilanux::ui::PointerEvent& event) override;
+    void pointerMove(const tilanux::ui::PointerEvent& event) override;
+    void pointerRelease(const tilanux::ui::PointerEvent& event) override;
+    void hoverMove(const tilanux::ui::PointerEvent& event) override;
 
 private:
     class Preview;
@@ -60,14 +60,14 @@ private:
     bool m_dragging = false;
     double m_dragTime = 0;
     double m_mouseX = 0;
-    views::Tween m_trackHeight{4, std::chrono::milliseconds(120), titanium::ui::Animation::Easing::OutCubic};
-    views::Tween m_handleScale{0, std::chrono::milliseconds(120), titanium::ui::Animation::Easing::OutCubic};
+    views::Tween m_trackHeight{4, std::chrono::milliseconds(120), tilanux::ui::Animation::Easing::OutCubic};
+    views::Tween m_handleScale{0, std::chrono::milliseconds(120), tilanux::ui::Animation::Easing::OutCubic};
     Preview* m_preview;
 };
 
 // The speaker mutes; its wheel and the slider set the
 // volume, which boosts past the notch at 100% up to 150%.
-class VolumeControl : public titanium::ui::View
+class VolumeControl : public tilanux::ui::View
 {
 public:
     explicit VolumeControl(MainWindow& owner);
@@ -75,24 +75,24 @@ public:
     void update(int volume, bool muted);
     void retranslate();
     bool isDragging() const { return m_dragging; }
-    titanium::ui::SizeF sizeHint() const override { return {36 + 2 + 72, 36}; }
+    tilanux::ui::SizeF sizeHint() const override { return {36 + 2 + 72, 36}; }
     bool acceptsPointer() const override { return true; }
 
     std::function<void()> onDraggingChanged;
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
     void pointerEnter() override;
     void pointerLeave() override;
-    void pointerPress(const titanium::ui::PointerEvent& event) override;
-    void pointerMove(const titanium::ui::PointerEvent& event) override;
-    void pointerRelease(const titanium::ui::PointerEvent& event) override;
-    bool scroll(const titanium::ui::ScrollEvent& event) override;
+    void pointerPress(const tilanux::ui::PointerEvent& event) override;
+    void pointerMove(const tilanux::ui::PointerEvent& event) override;
+    void pointerRelease(const tilanux::ui::PointerEvent& event) override;
+    bool scroll(const tilanux::ui::ScrollEvent& event) override;
 
 private:
     void apply(double x);
-    titanium::ui::RectF trackRect() const;
+    tilanux::ui::RectF trackRect() const;
 
     MainWindow& m_owner;
     views::ControlButton* m_mute;
@@ -104,7 +104,7 @@ private:
 
 // The floating panel at the bottom: volume, the transport,
 // the side panel and full screen; the timeline below.
-class ControlBar : public titanium::ui::View
+class ControlBar : public tilanux::ui::View
 {
 public:
     explicit ControlBar(MainWindow& owner);
@@ -118,14 +118,14 @@ public:
     void retranslate();
     bool isBusy() const { return m_seekBar->isDragging() || m_volume->isDragging(); }
     bool isHoveredBar() const { return isHovered(); }
-    titanium::ui::SizeF sizeHint() const override { return {kWidth, kHeight}; }
+    tilanux::ui::SizeF sizeHint() const override { return {kWidth, kHeight}; }
     // Presses and wheels on the plate stay off the video below it.
     bool acceptsPointer() const override { return true; }
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
-    bool scroll(const titanium::ui::ScrollEvent&) override { return true; }
+    void paint(tilanux::ui::Painter& painter) override;
+    bool scroll(const tilanux::ui::ScrollEvent&) override { return true; }
 
 private:
     MainWindow& m_owner;
@@ -135,10 +135,10 @@ private:
     views::ControlButton* m_skipForward;
     views::ControlButton* m_panel;
     views::ControlButton* m_fullScreen;
-    titanium::ui::Label* m_elapsed;
+    tilanux::ui::Label* m_elapsed;
     SeekBar* m_seekBar;
     views::Clickable* m_totalArea;
-    titanium::ui::Label* m_total;
-    titanium::ui::Label* m_metrics;
+    tilanux::ui::Label* m_total;
+    tilanux::ui::Label* m_metrics;
     bool m_showRemaining = false;
 };

@@ -11,7 +11,7 @@
 #include "pages/accounts/accountorder.h"
 #include "pages/accounts/password.h"
 
-using namespace titanium;
+using namespace tilanux;
 using namespace settings;
 
 TEST(Accounts, PasswordsAreSha512WithAFreshSalt)

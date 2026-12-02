@@ -8,7 +8,7 @@
 #include <memory>
 #include <string>
 
-namespace titanium::base {
+namespace tilanux::base {
 class LocalSocket;
 class Process;
 }
@@ -43,8 +43,8 @@ private:
     void processLine(const std::string &line);
     void finish(bool gainedAuthorization);
 
-    std::unique_ptr<titanium::base::LocalSocket> m_socket;
-    std::unique_ptr<titanium::base::Process> m_process;
+    std::unique_ptr<tilanux::base::LocalSocket> m_socket;
+    std::unique_ptr<tilanux::base::Process> m_process;
     std::string m_buffer;
     bool m_succeeded = false;
     bool m_finished = false;

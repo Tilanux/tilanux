@@ -13,7 +13,7 @@
 #include "base/file.h"
 #include "base/paths.h"
 
-using namespace titanium::base;
+using namespace tilanux::base;
 using namespace std::chrono_literals;
 
 static constexpr const char* kEntry = R"(# A comment
@@ -97,9 +97,9 @@ TEST(ApplicationRegistryTest, ScansAndResolves)
     const auto& first = registry.entries().front();
     EXPECT_EQ(registry.byId(first->id), first);
     EXPECT_EQ(registry.byPath(first->path), first);
-    if (const auto settings = registry.byId("titanium-settings")) {
-        EXPECT_EQ(registry.resolveWindow("", "", "/usr/bin/titanium-settings", "titanium-settings"), settings);
-        EXPECT_EQ(registry.resolveWindow("titanium-settings", "", "", ""), settings);
+    if (const auto settings = registry.byId("tilanux-settings")) {
+        EXPECT_EQ(registry.resolveWindow("", "", "/usr/bin/tilanux-settings", "tilanux-settings"), settings);
+        EXPECT_EQ(registry.resolveWindow("tilanux-settings", "", "", ""), settings);
     }
 }
 
@@ -135,7 +135,7 @@ TEST(ApplicationRegistryTest, IncludesSnapExportsAfterNativeAndFlatpakEntries)
 
 TEST(ApplicationRegistryTest, TracksSnapExportInstallRefreshAndRemoval)
 {
-    file::TemporaryDirectory directory(std::filesystem::temp_directory_path().string(), "titanium-snap-test-");
+    file::TemporaryDirectory directory(std::filesystem::temp_directory_path().string(), "tilanux-snap-test-");
     ASSERT_TRUE(directory.isValid());
     const std::string applications = directory.path() + "/desktop/applications";
     const std::string path = applications + "/example_example.desktop";
@@ -172,7 +172,7 @@ TEST(ApplicationRegistryTest, TracksSnapExportInstallRefreshAndRemoval)
 
 TEST(ApplicationRegistryTest, NamesAWindowOfASharedLauncherByItsAppId)
 {
-    file::TemporaryDirectory directory(std::filesystem::temp_directory_path().string(), "titanium-test-");
+    file::TemporaryDirectory directory(std::filesystem::temp_directory_path().string(), "tilanux-test-");
     ASSERT_TRUE(directory.isValid());
     ASSERT_TRUE(file::writeAtomically(directory.path() + "/org.example.Clip.desktop",
                                       launcherEntry("Clip", "org.example.Clip")));
@@ -193,7 +193,7 @@ TEST(ApplicationRegistryTest, NamesAWindowOfASharedLauncherByItsAppId)
 
 TEST(ApplicationRegistryTest, NamesAWindowByTheOnlyEntryForItsProgram)
 {
-    file::TemporaryDirectory directory(std::filesystem::temp_directory_path().string(), "titanium-test-");
+    file::TemporaryDirectory directory(std::filesystem::temp_directory_path().string(), "tilanux-test-");
     ASSERT_TRUE(directory.isValid());
     ASSERT_TRUE(file::writeAtomically(directory.path() + "/org.example.Edit.desktop",
                                       launcherEntry("Edit", "org.example.Edit")));
@@ -206,7 +206,7 @@ TEST(ApplicationRegistryTest, NamesAWindowByTheOnlyEntryForItsProgram)
 
 TEST(ApplicationRegistryTest, WatchesADirectoryOnceItCanBeWatched)
 {
-    file::TemporaryDirectory directory(std::filesystem::temp_directory_path().string(), "titanium-test-");
+    file::TemporaryDirectory directory(std::filesystem::temp_directory_path().string(), "tilanux-test-");
     ASSERT_TRUE(directory.isValid());
     namespace fs = std::filesystem;
     // Without read access inotify refuses the watch, as it does when the

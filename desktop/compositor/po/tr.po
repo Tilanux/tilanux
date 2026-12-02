@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: titanium-compositor\n"
-"Report-Msgid-Bugs-To: https://github.com/titaniumos\n"
+"Project-Id-Version: tilanux-compositor\n"
+"Report-Msgid-Bugs-To: https://github.com/tilanux\n"
 "POT-Creation-Date: 2026-11-18 12:59+0800\n"
 "PO-Revision-Date: 2026-11-29 12:00+0800\n"
 "Last-Translator: \n"
@@ -449,7 +449,7 @@ msgstr "Bekle"
 msgid "Screen Recording"
 msgstr "Ekran Kaydı"
 
-#: src/shell/screenshot/capture_notifier.cpp data/titanium-screenshot.desktop
+#: src/shell/screenshot/capture_notifier.cpp data/tilanux-screenshot.desktop
 msgid "Screenshot"
 msgstr "Ekran Görüntüsü"
 
@@ -754,10 +754,10 @@ msgstr "Tek kullanımlık parola"
 msgid "Desk {number}"
 msgstr "Çalışma Alanı {number}"
 
-#: data/titanium-screenshot.desktop
+#: data/tilanux-screenshot.desktop
 msgid "Capture or record the screen, a window or a selected portion"
 msgstr "Ekranın, bir pencerenin veya seçili bir bölümün görüntüsünü alın ya da kaydını yapın"
 
-#: data/titanium-screenshot.desktop
+#: data/tilanux-screenshot.desktop
 msgid "screenshot;screen recording;capture;record;"
 msgstr "ekran görüntüsü;ekran kaydı;yakala;kaydet;screenshot;"

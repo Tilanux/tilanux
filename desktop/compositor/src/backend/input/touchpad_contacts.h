@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_BACKEND_INPUT_TOUCHPAD_CONTACTS_H_
-#define TITANIUM_BACKEND_INPUT_TOUCHPAD_CONTACTS_H_
+#ifndef TILANUX_BACKEND_INPUT_TOUCHPAD_CONTACTS_H_
+#define TILANUX_BACKEND_INPUT_TOUCHPAD_CONTACTS_H_
 
 #include "base/geometry.h"
 #include "input/touchpad_click.h"
@@ -12,7 +12,7 @@
 #include <memory>
 #include <vector>
 
-namespace titanium::backend {
+namespace tilanux::backend {
 
 // libinput does not hand out a touchpad's contacts, so the kernel's multitouch
 // slots are queried on the fd libinput has open.
@@ -55,6 +55,6 @@ private:
     std::vector<Slot> m_slots;
 };
 
-} // namespace titanium::backend
+} // namespace tilanux::backend
 
-#endif // TITANIUM_BACKEND_INPUT_TOUCHPAD_CONTACTS_H_
+#endif // TILANUX_BACKEND_INPUT_TOUCHPAD_CONTACTS_H_

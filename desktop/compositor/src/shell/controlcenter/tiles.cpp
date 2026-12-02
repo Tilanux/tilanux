@@ -19,10 +19,10 @@
 #include "ui/painter.h"
 #include "ui/theme.h"
 
-using titanium::i18n::format;
-using titanium::i18n::tr;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 static constexpr std::chrono::milliseconds kChevronFade {150};
 
@@ -572,4 +572,4 @@ void DeviceUsersTile::paint(ui::Painter &painter)
     }
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

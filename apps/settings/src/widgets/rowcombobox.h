@@ -9,12 +9,12 @@
 namespace settings {
 
 // The toolkit's list-row choice, which a list row lets reach past its content edge.
-class RowComboBox : public titanium::ui::RowComboBox, public TrailingOverhang
+class RowComboBox : public tilanux::ui::RowComboBox, public TrailingOverhang
 {
 public:
-    using titanium::ui::RowComboBox::RowComboBox;
+    using tilanux::ui::RowComboBox::RowComboBox;
 
-    double trailingOverhang() const override { return titanium::ui::RowComboBox::trailingOverhang(); }
+    double trailingOverhang() const override { return tilanux::ui::RowComboBox::trailingOverhang(); }
 };
 
 } // namespace settings

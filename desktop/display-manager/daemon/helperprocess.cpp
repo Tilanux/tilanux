@@ -4,8 +4,8 @@
 #include "base/i18n.h"
 #include "base/logging.h"
 
-using namespace titanium;
-using titanium::i18n::tr;
+using namespace tilanux;
+using tilanux::i18n::tr;
 
 namespace dm {
 

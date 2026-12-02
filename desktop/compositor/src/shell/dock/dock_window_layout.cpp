@@ -19,7 +19,7 @@
 #include "wm/window.h"
 #include "wm/window_manager.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 namespace {
 
@@ -581,4 +581,4 @@ void DockWindow::handOffLanded()
     }
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

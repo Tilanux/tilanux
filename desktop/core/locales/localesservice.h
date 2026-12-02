@@ -36,9 +36,9 @@ public:
     explicit LocalesService(Paths paths, std::chrono::milliseconds idleTimeout = std::chrono::seconds(60));
     ~LocalesService();
 
-    // Exports org.titanium.Locales at /org/titanium/Locales on the bus; false
+    // Exports org.tilanux.Locales at /org/tilanux/Locales on the bus; false
     // when the object cannot be added.
-    bool exportTo(titanium::base::dbus::Connection *bus);
+    bool exportTo(tilanux::base::dbus::Connection *bus);
 
     // Names such as "ja_JP.UTF-8" that can be generated here.
     bool isSupported(const std::string &name) const;
@@ -53,19 +53,19 @@ public:
 private:
     struct Job
     {
-        titanium::base::dbus::MethodCall call;
+        tilanux::base::dbus::MethodCall call;
         std::vector<std::string> names;
     };
 
-    void generate(titanium::base::dbus::MethodCall &call);
+    void generate(tilanux::base::dbus::MethodCall &call);
     void runNext();
     void finishJob(bool succeeded);
 
     Paths m_paths;
-    titanium::base::Timer m_idleTimer;
-    titanium::base::dbus::Connection *m_bus = nullptr;
-    std::unique_ptr<titanium::base::dbus::Object> m_object;
+    tilanux::base::Timer m_idleTimer;
+    tilanux::base::dbus::Connection *m_bus = nullptr;
+    std::unique_ptr<tilanux::base::dbus::Object> m_object;
     std::deque<Job> m_jobs;
-    std::unique_ptr<titanium::base::Process> m_localedef;
+    std::unique_ptr<tilanux::base::Process> m_localedef;
     int m_pendingAuthorizations = 0;
 };

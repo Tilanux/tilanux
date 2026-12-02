@@ -8,7 +8,7 @@
 #include "ui/path.h"
 #include "ui/view.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Animation;
 }
 
@@ -17,7 +17,7 @@ namespace settings {
 // A print of dashed ridges. It starts grey and takes the
 // accent colour from the middle outwards as the print is recorded; a
 // complete print turns green.
-class FingerprintView : public titanium::ui::View
+class FingerprintView : public tilanux::ui::View
 {
 public:
     FingerprintView();
@@ -31,20 +31,20 @@ public:
     double shownProgress() const { return m_shown; }
     void setComplete(bool complete);
 
-    titanium::ui::SizeF sizeHint() const override { return {kSize, kSize}; }
+    tilanux::ui::SizeF sizeHint() const override { return {kSize, kSize}; }
 
     static constexpr double kSize = 160;
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
 
 private:
     void build();
 
-    titanium::ui::Path m_glyph;
-    titanium::ui::SizeF m_builtFor;
-    std::unique_ptr<titanium::ui::Animation> m_animation;
+    tilanux::ui::Path m_glyph;
+    tilanux::ui::SizeF m_builtFor;
+    std::unique_ptr<tilanux::ui::Animation> m_animation;
     double m_target = 0;
     double m_shown = 0;
     double m_from = 0;

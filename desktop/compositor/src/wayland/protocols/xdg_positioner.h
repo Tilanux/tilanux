@@ -5,14 +5,14 @@
 // Upstream: chromium/src/components/exo/wayland/wayland_positioner.h
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_WAYLAND_PROTOCOLS_XDG_POSITIONER_H_
-#define TITANIUM_WAYLAND_PROTOCOLS_XDG_POSITIONER_H_
+#ifndef TILANUX_WAYLAND_PROTOCOLS_XDG_POSITIONER_H_
+#define TILANUX_WAYLAND_PROTOCOLS_XDG_POSITIONER_H_
 
 #include <cstdint>
 
 #include "base/geometry.h"
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 
 class WaylandPositioner
 {
@@ -64,6 +64,6 @@ private:
     base::Point m_offset;
 };
 
-} // namespace titanium::wayland
+} // namespace tilanux::wayland
 
-#endif // TITANIUM_WAYLAND_PROTOCOLS_XDG_POSITIONER_H_
+#endif // TILANUX_WAYLAND_PROTOCOLS_XDG_POSITIONER_H_

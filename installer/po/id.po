@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: titanium-installer\n"
-"Report-Msgid-Bugs-To: https://github.com/titaniumos\n"
+"Project-Id-Version: tilanux-installer\n"
+"Report-Msgid-Bugs-To: https://github.com/tilanux\n"
 "POT-Creation-Date: 2026-11-14 10:00+0800\n"
 "PO-Revision-Date: 2026-11-14 10:00+0800\n"
 "Last-Translator: \n"
@@ -101,10 +101,10 @@ msgstr "Daftar sistem file tidak dapat dimuat."
 msgid "The partitions cannot be read."
 msgstr "Partisi tidak dapat dibaca."
 
-#: src/installerwindow.cpp data/titanium-installer.desktop
-#: data/titanium-installer-autostart.desktop
-msgid "Install Titanium"
-msgstr "Instal Titanium"
+#: src/installerwindow.cpp data/tilanux-installer.desktop
+#: data/tilanux-installer-autostart.desktop
+msgid "Install Tilanux"
+msgstr "Instal Tilanux"
 
 #: src/installerwindow.cpp
 msgid "Continue"
@@ -115,8 +115,8 @@ msgid "Back"
 msgstr "Kembali"
 
 #: src/installerwindow.cpp
-msgid "Try Titanium"
-msgstr "Coba Titanium"
+msgid "Try Tilanux"
+msgstr "Coba Tilanux"
 
 #. TRANSLATORS: A button: choose the partitions by hand instead of erasing the disk.
 #: src/installerwindow.cpp
@@ -161,16 +161,16 @@ msgid "Welcome"
 msgstr "Selamat Datang"
 
 #: src/pages.cpp
-msgid "Try Titanium without changing your computer, or install it now."
-msgstr "Coba Titanium tanpa mengubah komputer Anda, atau instal sekarang."
+msgid "Try Tilanux without changing your computer, or install it now."
+msgstr "Coba Tilanux tanpa mengubah komputer Anda, atau instal sekarang."
 
 #: src/pages.cpp
 msgid "Choose a Disk"
 msgstr "Pilih Disk"
 
 #: src/pages.cpp
-msgid "Titanium uses the whole disk. Everything on it will be erased."
-msgstr "Titanium menggunakan seluruh disk. Semua isinya akan dihapus."
+msgid "Tilanux uses the whole disk. Everything on it will be erased."
+msgstr "Tilanux menggunakan seluruh disk. Semua isinya akan dihapus."
 
 #. TRANSLATORS: Beside a disk; {size} is a size such as "12.0 GB".
 #: src/pages.cpp
@@ -317,12 +317,12 @@ msgid "Finishing…"
 msgstr "Menyelesaikan…"
 
 #: src/pages.cpp
-msgid "Titanium Is Installed"
-msgstr "Titanium Telah Terinstal"
+msgid "Tilanux Is Installed"
+msgstr "Tilanux Telah Terinstal"
 
 #: src/pages.cpp
-msgid "Restart the computer and remove the installation medium to start using Titanium."
-msgstr "Mulai ulang komputer dan lepaskan media instalasi untuk mulai menggunakan Titanium."
+msgid "Restart the computer and remove the installation medium to start using Tilanux."
+msgstr "Mulai ulang komputer dan lepaskan media instalasi untuk mulai menggunakan Tilanux."
 
 #: src/pages.cpp
 msgid "The Installation Failed"
@@ -330,8 +330,8 @@ msgstr "Instalasi Gagal"
 
 #: src/pages.cpp
 #, python-brace-format
-msgid "Titanium could not be installed. The details are in {path}."
-msgstr "Titanium tidak dapat diinstal. Detailnya ada di {path}."
+msgid "Tilanux could not be installed. The details are in {path}."
+msgstr "Tilanux tidak dapat diinstal. Detailnya ada di {path}."
 
 #. TRANSLATORS: What a partition is used for: nothing.
 #: src/partitionpage.cpp
@@ -442,8 +442,8 @@ msgstr "Buat tabel partisi baru?"
 
 #: src/partitionpage.cpp
 #, python-brace-format
-msgid "Every partition on {disk} will be deleted when Titanium is installed."
-msgstr "Semua partisi di {disk} akan dihapus saat Titanium diinstal."
+msgid "Every partition on {disk} will be deleted when Tilanux is installed."
+msgstr "Semua partisi di {disk} akan dihapus saat Tilanux diinstal."
 
 #: src/partitionpage.cpp
 msgid "Add Partition"
@@ -453,10 +453,10 @@ msgstr "Tambah Partisi"
 msgid "New Partition"
 msgstr "Partisi Baru"
 
-#: data/titanium-installer.desktop
-msgid "Install Titanium on this computer"
-msgstr "Instal Titanium di komputer ini"
+#: data/tilanux-installer.desktop
+msgid "Install Tilanux on this computer"
+msgstr "Instal Tilanux di komputer ini"
 
-#: data/titanium-installer.desktop
+#: data/tilanux-installer.desktop
 msgid "Installer;Install;Setup;Disk;"
 msgstr "Installer;Install;Setup;Disk;Penginstal;Instal;Pasang;"

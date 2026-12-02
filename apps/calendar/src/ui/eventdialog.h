@@ -10,7 +10,7 @@
 #include <string>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class ComboBox;
 class DialogButton;
 class DialogWindow;
@@ -30,12 +30,12 @@ class FormCard;
 class EventDialog
 {
 public:
-    EventDialog(titanium::ui::Window* parent, CalendarModel* model, EventForm event);
+    EventDialog(tilanux::ui::Window* parent, CalendarModel* model, EventForm event);
     ~EventDialog();
 
     const EventForm& event() const { return m_event; }
     bool isNew() const { return m_event.key.empty(); }
-    titanium::ui::Window* window() const;
+    tilanux::ui::Window* window() const;
 
     void show();
     void close();
@@ -67,12 +67,12 @@ private:
     // The event keeps its length when its start moves.
     void setStart(Date date, int minute);
     void update();
-    void setUpTimeBox(titanium::ui::ComboBox* box, std::function<int()> minute, std::function<void(int)> changed);
-    static void showTime(titanium::ui::ComboBox* box, int minute);
+    void setUpTimeBox(tilanux::ui::ComboBox* box, std::function<int()> minute, std::function<void(int)> changed);
+    static void showTime(tilanux::ui::ComboBox* box, int minute);
 
     CalendarModel* m_model;
     EventForm m_event;
-    std::unique_ptr<titanium::ui::DialogWindow> m_dialog;
+    std::unique_ptr<tilanux::ui::DialogWindow> m_dialog;
 
     bool m_allDay = false;
     Date m_startDate;
@@ -88,23 +88,23 @@ private:
     int m_shownEndMinute = -1;
     std::vector<int> m_repeatValues;
 
-    titanium::ui::TextField* m_title = nullptr;
-    titanium::ui::TextField* m_location = nullptr;
-    titanium::ui::TextArea* m_notes = nullptr;
-    titanium::ui::Switch* m_allDaySwitch = nullptr;
+    tilanux::ui::TextField* m_title = nullptr;
+    tilanux::ui::TextField* m_location = nullptr;
+    tilanux::ui::TextArea* m_notes = nullptr;
+    tilanux::ui::Switch* m_allDaySwitch = nullptr;
     DateButton* m_startDateButton = nullptr;
     DateButton* m_endDateButton = nullptr;
     DateButton* m_untilButton = nullptr;
-    titanium::ui::ComboBox* m_startTime = nullptr;
-    titanium::ui::ComboBox* m_endTime = nullptr;
-    titanium::ui::ComboBox* m_repeatBox = nullptr;
-    titanium::ui::ComboBox* m_repeatEndBox = nullptr;
-    titanium::ui::TextField* m_countField = nullptr;
-    titanium::ui::Label* m_timesLabel = nullptr;
-    titanium::ui::ComboBox* m_alarmBox = nullptr;
-    titanium::ui::ComboBox* m_calendarBox = nullptr;
-    titanium::ui::Label* m_error = nullptr;
-    titanium::ui::View* m_repeatEndRow = nullptr;
+    tilanux::ui::ComboBox* m_startTime = nullptr;
+    tilanux::ui::ComboBox* m_endTime = nullptr;
+    tilanux::ui::ComboBox* m_repeatBox = nullptr;
+    tilanux::ui::ComboBox* m_repeatEndBox = nullptr;
+    tilanux::ui::TextField* m_countField = nullptr;
+    tilanux::ui::Label* m_timesLabel = nullptr;
+    tilanux::ui::ComboBox* m_alarmBox = nullptr;
+    tilanux::ui::ComboBox* m_calendarBox = nullptr;
+    tilanux::ui::Label* m_error = nullptr;
+    tilanux::ui::View* m_repeatEndRow = nullptr;
     FormCard* m_repeatCard = nullptr;
-    titanium::ui::DialogButton* m_saveButton = nullptr;
+    tilanux::ui::DialogButton* m_saveButton = nullptr;
 };

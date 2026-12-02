@@ -22,9 +22,9 @@
 #include "window/page.h"
 #include "window/pagelist.h"
 
-using namespace titanium::ui;
-using titanium::base::ApplicationRegistry;
-using titanium::i18n::tr;
+using namespace tilanux::ui;
+using tilanux::base::ApplicationRegistry;
+using tilanux::i18n::tr;
 
 namespace settings {
 
@@ -81,7 +81,7 @@ public:
         Section* section = content()->addChild<Section>(tr("Computer control"));
         m_unavailable = section->addChild<Card>();
         m_unavailableLabel = m_unavailable->addChild<Label>(
-                tr("Computer control is managed by the Titanium compositor, which is not running."));
+                tr("Computer control is managed by the Tilanux compositor, which is not running."));
         m_unavailableLabel->setWrap(true);
         m_unavailableLabel->setLayoutHints({.fillWidth = true});
 
@@ -130,8 +130,8 @@ private:
     }
 
     ComputerControl m_control;
-    titanium::base::Subscription m_subscription;
-    titanium::base::Subscription m_registry;
+    tilanux::base::Subscription m_subscription;
+    tilanux::base::Subscription m_registry;
     Card* m_unavailable;
     Label* m_unavailableLabel;
     Card* m_empty;

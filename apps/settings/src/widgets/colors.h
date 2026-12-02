@@ -12,7 +12,7 @@ namespace settings {
 // Settings' own colours, after the toolkit's; colors.cpp gives them for
 // each theme. Retune the look there rather than at the use sites.
 enum class SettingsColor : uint16_t {
-    SidebarBackground = uint16_t(titanium::ui::ColorId::ApplicationFirst),
+    SidebarBackground = uint16_t(tilanux::ui::ColorId::ApplicationFirst),
     SidebarItemCurrent,
     SidebarSearch,
 
@@ -31,10 +31,10 @@ enum class SettingsColor : uint16_t {
     GraphProbe,
 };
 
-void addSettingsColors(titanium::ui::ColorMixer& mixer, const titanium::ui::Theme& theme);
+void addSettingsColors(tilanux::ui::ColorMixer& mixer, const tilanux::ui::Theme& theme);
 
 // Added before main by every program that names one of the colours.
 [[maybe_unused]] inline const bool settingsColorsAdded =
-    (titanium::ui::ColorProvider::addMixer(addSettingsColors), true);
+    (tilanux::ui::ColorProvider::addMixer(addSettingsColors), true);
 
 } // namespace settings

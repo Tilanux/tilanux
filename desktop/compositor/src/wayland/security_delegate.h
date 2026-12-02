@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_WAYLAND_SECURITY_DELEGATE_H_
-#define TITANIUM_WAYLAND_SECURITY_DELEGATE_H_
+#ifndef TILANUX_WAYLAND_SECURITY_DELEGATE_H_
+#define TILANUX_WAYLAND_SECURITY_DELEGATE_H_
 
 #include <cstdint>
 #include <string>
@@ -11,7 +11,7 @@
 
 struct wl_client;
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 
 class SecurityDelegate
 {
@@ -65,6 +65,6 @@ private:
     const bool m_captureEnabled;
 };
 
-} // namespace titanium::wayland
+} // namespace tilanux::wayland
 
-#endif // TITANIUM_WAYLAND_SECURITY_DELEGATE_H_
+#endif // TILANUX_WAYLAND_SECURITY_DELEGATE_H_

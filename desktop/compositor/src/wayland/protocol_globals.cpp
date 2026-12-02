@@ -17,8 +17,8 @@
 #include "wayland/protocols/application_menu.h"
 #include "wayland/protocols/main_menu.h"
 #include "wayland/protocols/cursor_shape.h"
-#include "wayland/protocols/titanium_computer_control.h"
-#include "wayland/protocols/titanium_shell.h"
+#include "wayland/protocols/tilanux_computer_control.h"
+#include "wayland/protocols/tilanux_shell.h"
 #include "wayland/protocols/data_control.h"
 #include "wayland/protocols/idle_notify.h"
 #include "wayland/protocols/foreign_toplevel_list.h"
@@ -56,7 +56,7 @@
 #include "wayland/security_delegate.h"
 #include "wayland/server.h"
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 
 ProtocolGlobals::ProtocolGlobals(const Dependencies &dependencies)
     : m_deps(dependencies)
@@ -253,9 +253,9 @@ bool ProtocolGlobals::registerWindowPlacement()
 
 bool ProtocolGlobals::registerPrivateShell()
 {
-    m_titaniumShell =
-            std::make_unique<WaylandTitaniumShell>(m_deps.windowManager, m_privileged.get());
-    if (!createTitaniumShellGlobal(m_deps.server->display(), m_titaniumShell.get())) {
+    m_tilanuxShell =
+            std::make_unique<WaylandTilanuxShell>(m_deps.windowManager, m_privileged.get());
+    if (!createTilanuxShellGlobal(m_deps.server->display(), m_tilanuxShell.get())) {
         CF_CRITICAL(cfWayland) << "Failed to register the private shell global";
         return false;
     }
@@ -352,4 +352,4 @@ void ProtocolGlobals::shutdown()
         m_privileged->shutdown();
 }
 
-} // namespace titanium::wayland
+} // namespace tilanux::wayland

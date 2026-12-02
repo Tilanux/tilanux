@@ -2,14 +2,14 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_CONTROLCENTER_SESSION_SERVICES_H_
-#define TITANIUM_SHELL_CONTROLCENTER_SESSION_SERVICES_H_
+#ifndef TILANUX_SHELL_CONTROLCENTER_SESSION_SERVICES_H_
+#define TILANUX_SHELL_CONTROLCENTER_SESSION_SERVICES_H_
 
 #include <memory>
 
 #include "shell/controlcenter/control_center_services.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class NotificationSettings;
 class Shell;
@@ -19,6 +19,6 @@ class MenuBar;
 std::unique_ptr<ControlCenterServices> createSessionServices(Shell *shell, MenuBar &menuBar,
                                                              NotificationSettings *notifications);
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_CONTROLCENTER_SESSION_SERVICES_H_
+#endif // TILANUX_SHELL_CONTROLCENTER_SESSION_SERVICES_H_

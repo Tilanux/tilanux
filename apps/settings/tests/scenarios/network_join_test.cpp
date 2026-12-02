@@ -7,15 +7,15 @@
 #include <string>
 #include <vector>
 
-#include "titanium/networkmanager/handler.h"
+#include "tilanux/networkmanager/handler.h"
 #include "pages/network/wlan/newnetworkdialog.h"
 #include "scenario.h"
 #include "widgets/rowcombobox.h"
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 using namespace settings;
 using namespace settings::network;
-namespace nm = titanium::networkmanager;
+namespace nm = tilanux::networkmanager;
 
 namespace {
 

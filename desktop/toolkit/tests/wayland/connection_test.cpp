@@ -21,8 +21,8 @@
 #include "base/event_loop.h"
 #include "wayland/connection.h"
 
-using namespace titanium;
-using namespace titanium::ui;
+using namespace tilanux;
+using namespace tilanux::ui;
 
 namespace {
 

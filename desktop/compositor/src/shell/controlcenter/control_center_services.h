@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_CONTROLCENTER_CONTROL_CENTER_SERVICES_H_
-#define TITANIUM_SHELL_CONTROLCENTER_CONTROL_CENTER_SERVICES_H_
+#ifndef TILANUX_SHELL_CONTROLCENTER_CONTROL_CENTER_SERVICES_H_
+#define TILANUX_SHELL_CONTROLCENTER_CONTROL_CENTER_SERVICES_H_
 
 #include <cstdint>
 #include <functional>
@@ -12,7 +12,7 @@
 
 #include "base/signal.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 struct WirelessNetwork {
     enum class State {
@@ -160,6 +160,6 @@ public:
 
 std::string volumeIconName(bool hasSink, double volume);
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_CONTROLCENTER_CONTROL_CENTER_SERVICES_H_
+#endif // TILANUX_SHELL_CONTROLCENTER_CONTROL_CENTER_SERVICES_H_

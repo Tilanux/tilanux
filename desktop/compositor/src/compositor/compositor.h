@@ -5,8 +5,8 @@
 // Upstream: chromium/src/components/exo/display.h
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_COMPOSITOR_COMPOSITOR_H_
-#define TITANIUM_COMPOSITOR_COMPOSITOR_H_
+#ifndef TILANUX_COMPOSITOR_COMPOSITOR_H_
+#define TILANUX_COMPOSITOR_COMPOSITOR_H_
 
 #include <cstdint>
 #include <memory>
@@ -20,19 +20,19 @@
 
 #include "compositor/output_scale.h"
 
-namespace titanium::render {
+namespace tilanux::render {
 class DmaBufDevice;
 class PresentationSubmission;
 class Renderer;
 struct DmaBufAttributes;
-} // namespace titanium::render
+} // namespace tilanux::render
 
-namespace titanium::scene {
+namespace tilanux::scene {
 class Node;
 class SurfaceNode;
-} // namespace titanium::scene
+} // namespace tilanux::scene
 
-namespace titanium::compositor {
+namespace tilanux::compositor {
 
 class Buffer;
 class ShmPool;
@@ -153,6 +153,6 @@ private:
     int m_placementIndex = 0;
 };
 
-} // namespace titanium::compositor
+} // namespace tilanux::compositor
 
-#endif // TITANIUM_COMPOSITOR_COMPOSITOR_H_
+#endif // TILANUX_COMPOSITOR_COMPOSITOR_H_

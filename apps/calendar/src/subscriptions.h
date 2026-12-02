@@ -76,11 +76,11 @@ private:
 
     CalendarStore* m_store;
     Fetch m_fetch;
-    titanium::base::Timer m_timer;
-    std::map<std::string, titanium::base::Job> m_refreshing;
-    std::map<int, titanium::base::Job> m_subscribing;
+    tilanux::base::Timer m_timer;
+    std::map<std::string, tilanux::base::Job> m_refreshing;
+    std::map<int, tilanux::base::Job> m_subscribing;
     int m_nextSubscription = 0;
     // When a refresh last failed, so it is tried again later and not at every check.
     std::unordered_map<std::string, int64_t> m_failed;
-    titanium::base::Subscription m_ready;
+    tilanux::base::Subscription m_ready;
 };

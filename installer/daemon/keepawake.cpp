@@ -8,9 +8,9 @@
 #include <string>
 #include <utility>
 
-namespace dbus = titanium::base::dbus;
+namespace dbus = tilanux::base::dbus;
 
-static const titanium::base::LogCategory kLog("titanium.installer");
+static const tilanux::base::LogCategory kLog("tilanux.installer");
 
 // idle holds off the power service's idle suspend, sleep refuses its Suspend
 // calls, and handle-lid-switch keeps logind's own lid action from sleeping.
@@ -32,14 +32,14 @@ void KeepAwake::hold()
                 dbus::PendingCall done = std::move(m_inhibiting);
                 const auto inhibitor = reply.value<dbus::UnixFd>();
                 if (!inhibitor) {
-                    CF_WARNING(kLog) << "titanium-installer: cannot keep the machine awake:"
+                    CF_WARNING(kLog) << "tilanux-installer: cannot keep the machine awake:"
                                      << reply.error().message;
                     return;
                 }
                 if (m_wanted)
                     m_inhibitor = *inhibitor;
             },
-            std::string(kWhat), std::string("Titanium Installer"), std::string("Installing the system"),
+            std::string(kWhat), std::string("Tilanux Installer"), std::string("Installing the system"),
             std::string("block"));
 }
 

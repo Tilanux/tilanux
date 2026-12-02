@@ -1,6 +1,6 @@
 # packaging
 
-Centralized Debian packaging for the Titanium desktop. The component
+Centralized Debian packaging for the Tilanux desktop. The component
 repositories carry no packaging of their own; it all lives here.
 
 - `versions` lists each project's upstream version.
@@ -14,7 +14,7 @@ repositories carry no packaging of their own; it all lives here.
   entry points, and `debian/build-env.txt` pins the build container.
 
 The live ISO is assembled and released by the
-[main distribution repository](https://github.com/TitaniumOS/titanium),
+[main distribution repository](https://github.com/Tilanux/tilanux),
 which consumes the archive this repository builds.
 
 Distribution runs entirely on GitHub infrastructure: Actions build the
@@ -27,8 +27,8 @@ into place. Nothing external is involved.
 Check out the projects next to this repository, under their repository names:
 
 ```
-titanium-toolkit/
-titanium-framework/
+tilanux-toolkit/
+tilanux-framework/
 ...
 packaging/
 ```
@@ -38,7 +38,7 @@ Install the build tools, then build:
 ```shell
 sudo apt install devscripts equivs --no-install-recommends
 debian/build.sh --install               # every package, in dependency order
-debian/build.sh titanium-core settings  # just these
+debian/build.sh tilanux-core settings  # just these
 ```
 
 Packages are built in the order of the Build-Depends and Depends in their
@@ -49,17 +49,17 @@ against it; without it, those must already be installed.
 Each package is built from its checkout's committed HEAD, as a
 `3.0 (quilt)` source package with a `.orig.tar.xz` exported by `git archive`.
 A `debian/<project>/vendor` file names untracked trees of the checkout that go
-into that tarball as well, such as the Skia sources titanium-toolkit's
+into that tarball as well, such as the Skia sources tilanux-toolkit's
 `scripts/fetch-skia.sh` fetches; a line starting with `!` leaves a path out.
 Source and binary packages land in `out/debian/`.
 
-titanium-ghostty-vt, libghostty-vt as a static library that only
-titanium-terminal's build uses, has no checkout: it is built from the release
-tarballs that `debian/titanium-ghostty-vt/upstream` pins by SHA-256, their
+tilanux-ghostty-vt, libghostty-vt as a static library that only
+tilanux-terminal's build uses, has no checkout: it is built from the release
+tarballs that `debian/tilanux-ghostty-vt/upstream` pins by SHA-256, their
 signatures checked with minisign. Its names and paths are its own, so a
 distribution's libghostty-vt can be installed beside it. The build needs
 `curl`, `minisign` and Zig 0.17 on `PATH`;
-`debian/titanium-ghostty-vt/fetch-zig.sh` downloads the pinned Zig and checks
+`debian/tilanux-ghostty-vt/fetch-zig.sh` downloads the pinned Zig and checks
 it.
 
 `debian/publish.sh trixie-nightly repo/` lays those packages out as the
@@ -76,7 +76,7 @@ A snapshot version names the exact inputs that produced the package:
 `1.0+t<pkg8>` for a native package. The `<pkg8>` suffix covers the
 project's packaging tree, its pins, the toolchain (the pinned container of
 `debian/build-env.txt`, the build script, the environment) and the exact
-versions of the Titanium packages it builds against — so an ABI-relevant
+versions of the Tilanux packages it builds against — so an ABI-relevant
 dependency change produces a new version, and a package is never overwritten
 with different content under the same version.
 
@@ -101,9 +101,9 @@ versioned package snapshot to GitHub Releases, and verifies the deployed
 archive through normal APT. An unsigned repository fails the run; it is
 never published or consumed.
 
-- Address: `https://titaniumos.github.io/packaging` (GitHub Pages of this
+- Address: `https://tilanux.github.io/packaging` (GitHub Pages of this
   repository). Consumers reference it through the
-  `titanium-desktop` metapackage's `debian/titanium.sources`, which
+  `tilanux-desktop` metapackage's `debian/tilanux.sources`, which
   `Signed-By` pins to the keyring package.
 - Suite: `trixie-nightly` (Debian 13 trixie base), `main` component,
   `amd64` binaries plus the sources.
@@ -114,11 +114,11 @@ never published or consumed.
 
 ### The signing key
 
-The archive is signed by `Titanium Archive <archive@titanium.invalid>`,
+The archive is signed by `Tilanux Archive <archive@tilanux.invalid>`,
 ed25519, fingerprint `7A1C 9F9D 27AD 71B1 7CD0 C935 B1C6 B421 18EF 4D7F`.
 The public key is committed in
-`debian/titanium-archive-keyring/keys/` and distributed by the
-`titanium-archive-keyring` package; every reference to the archive uses
+`debian/tilanux-archive-keyring/keys/` and distributed by the
+`tilanux-archive-keyring` package; every reference to the archive uses
 `Signed-By` with it. The private key exists only as the `APT_SIGNING_KEY`
 secret of this repository — GitHub Actions holds the only copy, and the CI
 refuses to sign, and therefore to publish, without it. It imports the key
@@ -131,10 +131,10 @@ rotated once, because the previous key's private half had been generated
 inside a development workspace. Should the key ever need rotating again —
 compromise, or the owner deciding to — the procedure is: generate a fresh
 ed25519 key in an isolated temporary GnuPG home, pipe the armored private
-key directly into `gh secret set APT_SIGNING_KEY --repo TitaniumOS/packaging`
+key directly into `gh secret set APT_SIGNING_KEY --repo Tilanux/packaging`
 without storing it anywhere else, replace the committed public key and every
 fingerprint reference (the keyring package, the website, the documentation),
-bump `titanium-archive-keyring`, and republish. **No offline backup of the
+bump `tilanux-archive-keyring`, and republish. **No offline backup of the
 private key exists**; if the secret is lost, rotation with a full archive
 republication is the recovery path. There is no revocation certificate on
 file — generating one alongside the next rotation is recommended.
@@ -153,19 +153,19 @@ Change the project's line in `versions` and add a matching entry to its
 
 A distribution release — the number the ISO and its release carry — has
 one source: the `VERSION`, `VERSION_ID` and `PRETTY_NAME` of
-`debian/titanium-release/os-release.d/usr/lib/os-release`, which the
-`titanium-release` package installs as the system's os-release (and whose
+`debian/tilanux-release/os-release.d/usr/lib/os-release`, which the
+`tilanux-release` package installs as the system's os-release (and whose
 `VERSION_CODENAME=trixie` keeps the Debian package suites and the
 installer's medium selection working). To cut a release, set that file to
 the release's number, publish the archive, and dispatch the ISO release
 of the same number: the ISO workflow verifies the archive's
-`titanium-release` agrees with the release it is asked to cut, and
+`tilanux-release` agrees with the release it is asked to cut, and
 refuses otherwise. Debian's own identity stays where the diversion put
 it, `/usr/lib/os-release.debian`, and is what the Settings page shows as
 the base system.
 
-The shared Titanium wordmark — `/usr/share/titanium/wordmark.png`,
-installed by `titanium-release` — is the exact transparent crop of the
+The shared Tilanux wordmark — `/usr/share/tilanux/wordmark.png`,
+installed by `tilanux-release` — is the exact transparent crop of the
 supplied metallic wordmark master, without resampling; the boot theme
 carries its own pre-filtered copy of the same artwork (Plymouth scales
 bilinearly, so its asset is pre-averaged; see its repository). Both

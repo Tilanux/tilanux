@@ -8,11 +8,11 @@
 
 #include "ui/geometry.h"
 
-namespace titanium::base {
+namespace tilanux::base {
 class AffineTransform;
 }
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 enum class LineCap {
     Butt,
@@ -161,4 +161,4 @@ struct LinearGradient
     }
 };
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

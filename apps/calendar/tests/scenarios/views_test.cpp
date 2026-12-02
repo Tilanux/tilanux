@@ -14,7 +14,7 @@
 #include <string>
 #include <utility>
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 using ViewsTest = Scenario;
 

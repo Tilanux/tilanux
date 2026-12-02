@@ -10,9 +10,9 @@
 #include <vector>
 
 #include "base/dbus.h"
-#include "titanium/packagekit/transaction.h"
+#include "tilanux/packagekit/transaction.h"
 
-namespace titanium::packagekit {
+namespace tilanux::packagekit {
 
 // PK_FILTER_ENUM values, as the bit the D-Bus filter field carries.
 namespace filter {
@@ -83,4 +83,4 @@ private:
     std::vector<std::unique_ptr<Request>> m_requests;
 };
 
-} // namespace titanium::packagekit
+} // namespace tilanux::packagekit

@@ -35,7 +35,7 @@ public:
     static constexpr int64_t AlarmToneMs = 10 * 60 * 1000;
     static constexpr int64_t TimerToneMs = 2 * 60 * 1000;
 
-    AlarmService(ClockStore& store, titanium::base::dbus::Connection* bus, TonePlayer& player, Clock clock = {});
+    AlarmService(ClockStore& store, tilanux::base::dbus::Connection* bus, TonePlayer& player, Clock clock = {});
     ~AlarmService();
 
     AlarmService(const AlarmService&) = delete;
@@ -89,11 +89,11 @@ private:
     void openClock();
 
     ClockStore& m_store;
-    titanium::base::dbus::Connection* m_bus;
+    tilanux::base::dbus::Connection* m_bus;
     TonePlayer& m_player;
     Clock m_clock;
-    titanium::base::dbus::Proxy m_notifications;
-    titanium::base::Timer m_timer;
+    tilanux::base::dbus::Proxy m_notifications;
+    tilanux::base::Timer m_timer;
     int64_t m_checkedMs = 0;
     // Rings already rung, "<key>@<time>", kept a day against a clock set back.
     std::map<std::string, int64_t> m_rung;
@@ -102,13 +102,13 @@ private:
     std::string m_toneKey;
     struct Pending
     {
-        titanium::base::dbus::PendingCall call;
+        tilanux::base::dbus::PendingCall call;
         std::shared_ptr<bool> done;
     };
     std::vector<Pending> m_pending;
-    titanium::base::dbus::Match m_actionInvoked;
-    titanium::base::dbus::Match m_closed;
-    titanium::base::Subscription m_changed;
+    tilanux::base::dbus::Match m_actionInvoked;
+    tilanux::base::dbus::Match m_closed;
+    tilanux::base::Subscription m_changed;
 };
 
 } // namespace clockapp

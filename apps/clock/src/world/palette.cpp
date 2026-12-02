@@ -6,7 +6,7 @@
 #include <algorithm>
 #include <cmath>
 
-using titanium::ui::Color;
+using tilanux::ui::Color;
 
 namespace clockapp::world {
 

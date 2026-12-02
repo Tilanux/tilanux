@@ -30,9 +30,9 @@
 
 #include "base/i18n.h"
 
-using namespace titanium::ui;
-using titanium::i18n::tr;
-using namespace titanium;
+using namespace tilanux::ui;
+using tilanux::i18n::tr;
+using namespace tilanux;
 
 namespace store {
 
@@ -52,13 +52,13 @@ std::string taskSummary(const OperationManager::Task& task, bool* failed)
     case Kind::InstallFlatpak:
     case Kind::InstallFlatpakRef:
     case Kind::InstallFlatpakBundle:
-        return titanium::i18n::format(tr("{name} installed"), {{"name", task.name}});
+        return tilanux::i18n::format(tr("{name} installed"), {{"name", task.name}});
     case Kind::UpdateNative:
     case Kind::UpdateFlatpak:
-        return titanium::i18n::format(tr("{name} updated"), {{"name", task.name}});
+        return tilanux::i18n::format(tr("{name} updated"), {{"name", task.name}});
     case Kind::RemoveNative:
     case Kind::RemoveFlatpak:
-        return titanium::i18n::format(tr("{name} removed"), {{"name", task.name}});
+        return tilanux::i18n::format(tr("{name} removed"), {{"name", task.name}});
     }
     return task.name;
 }
@@ -218,14 +218,14 @@ public:
         categories->setMargins(Margins{0, 12, 12, 4});
         categories->setSpacing(2);
         for (const auto& [id, name, icon] : std::vector<std::tuple<const char*, const char*, const char*>> {
-                     {"category-game", titanium::i18n::trNoop("Games"), "applications-games"},
-                     {"category-development", titanium::i18n::trNoop("Development"), "applications-development"},
-                     {"category-graphics", titanium::i18n::trNoop("Graphics"), "applications-graphics"},
-                     {"category-audiovideo", titanium::i18n::trNoop("Multimedia"), "applications-multimedia"},
-                     {"category-network", titanium::i18n::trNoop("Internet"), "applications-internet"},
-                     {"category-office", titanium::i18n::trNoop("Productivity"), "applications-office"},
-                     {"category-science", titanium::i18n::trNoop("Education"), "applications-science"},
-                     {"category-utility", titanium::i18n::trNoop("Utilities"), "applications-utilities"},
+                     {"category-game", tilanux::i18n::trNoop("Games"), "applications-games"},
+                     {"category-development", tilanux::i18n::trNoop("Development"), "applications-development"},
+                     {"category-graphics", tilanux::i18n::trNoop("Graphics"), "applications-graphics"},
+                     {"category-audiovideo", tilanux::i18n::trNoop("Multimedia"), "applications-multimedia"},
+                     {"category-network", tilanux::i18n::trNoop("Internet"), "applications-internet"},
+                     {"category-office", tilanux::i18n::trNoop("Productivity"), "applications-office"},
+                     {"category-science", tilanux::i18n::trNoop("Education"), "applications-science"},
+                     {"category-utility", tilanux::i18n::trNoop("Utilities"), "applications-utilities"},
              }) {
             SidebarItem* item = categories->addChild<SidebarItem>(icon, tr(name));
             item->onClicked = [&store, id] { store.showSection(id); };
@@ -340,7 +340,7 @@ void StoreWindow::notifyFinished(const OperationManager::Task& task)
     const std::string body = failed ? task.status : task.detail;
     base::dbus::VariantMap hints {
             {"urgency", base::dbus::Variant(uint8_t(0))},
-            {"desktop-entry", base::dbus::Variant(std::string("titanium-store"))},
+            {"desktop-entry", base::dbus::Variant(std::string("tilanux-store"))},
     };
     m_notificationCall = server.callAsync(
             "Notify",
@@ -348,7 +348,7 @@ void StoreWindow::notifyFinished(const OperationManager::Task& task)
                 if (!reply.isError())
                     m_notificationId = reply.value<uint32_t>().value_or(0);
             },
-            std::string("Titanium App Store"), m_notificationId,
+            std::string("Tilanux App Store"), m_notificationId,
             std::string("system-software-install"), summary, body,
             std::vector<std::string>{}, hints, int32_t(-1));
 }
@@ -453,7 +453,7 @@ void launchApplication(const std::string& desktopId)
     base::dbus::Connection* bus = base::dbus::Connection::session();
     if (!bus)
         return;
-    base::dbus::Proxy runtime(bus, "org.titanium.AppRuntime", "/AppRuntime", "org.titanium.AppRuntime");
+    base::dbus::Proxy runtime(bus, "org.tilanux.AppRuntime", "/AppRuntime", "org.tilanux.AppRuntime");
     runtime.setTimeout(std::chrono::seconds(5));
     std::shared_ptr<const base::DesktopEntry> entry = base::ApplicationRegistry::instance().byId(desktopId);
     if (!entry)
@@ -492,11 +492,11 @@ void StoreWindow::primaryAction(const std::string& recordId)
             // The newest candidate's id, as the package system lists it.
             const std::string packageName = record->native->packageName;
             m_catalog->packageKit().catalog().resolve(
-                    {packageName}, titanium::packagekit::filter::newest | titanium::packagekit::filter::arch,
+                    {packageName}, tilanux::packagekit::filter::newest | tilanux::packagekit::filter::arch,
                     [this, recordId, record, packageName](
-                            const std::vector<titanium::packagekit::Package>& candidates,
-                            const titanium::packagekit::Transaction::Result&) {
-                        for (const titanium::packagekit::Package& candidate : candidates) {
+                            const std::vector<tilanux::packagekit::Package>& candidates,
+                            const tilanux::packagekit::Transaction::Result&) {
+                        for (const tilanux::packagekit::Package& candidate : candidates) {
                             if (candidate.name() != packageName)
                                 continue;
                             OperationManager::Task update;
@@ -520,11 +520,11 @@ void StoreWindow::primaryAction(const std::string& recordId)
     if (record->native) {
         const std::string packageName = record->native->packageName;
         m_catalog->packageKit().catalog().resolve(
-                {packageName}, titanium::packagekit::filter::newest | titanium::packagekit::filter::arch,
+                {packageName}, tilanux::packagekit::filter::newest | tilanux::packagekit::filter::arch,
                 [this, recordId, record, packageName](
-                        const std::vector<titanium::packagekit::Package>& candidates,
-                        const titanium::packagekit::Transaction::Result&) {
-                    for (const titanium::packagekit::Package& candidate : candidates) {
+                        const std::vector<tilanux::packagekit::Package>& candidates,
+                        const tilanux::packagekit::Transaction::Result&) {
+                    for (const tilanux::packagekit::Package& candidate : candidates) {
                         // Installed already: the record's state was stale.
                         if (candidate.name() != packageName
                             || (candidate.info & 0xffff) == 1 /* installed */)
@@ -587,15 +587,15 @@ void StoreWindow::removeRecord(const std::string& recordId)
 
     // A native removal asks what it would take first: the simulation
     // answers with every package that goes with it, and the store refuses
-    // to remove the Titanium desktop's own components.
+    // to remove the Tilanux desktop's own components.
     const std::string packageName = record->native->packageName;
     m_catalog->packageKit().catalog().resolve(
-            {packageName}, titanium::packagekit::filter::installed,
+            {packageName}, tilanux::packagekit::filter::installed,
             [this, recordId, record, packageName](
-                    const std::vector<titanium::packagekit::Package>& candidates,
-                    const titanium::packagekit::Transaction::Result&) {
+                    const std::vector<tilanux::packagekit::Package>& candidates,
+                    const tilanux::packagekit::Transaction::Result&) {
                 std::string installedId;
-                for (const titanium::packagekit::Package& candidate : candidates) {
+                for (const tilanux::packagekit::Package& candidate : candidates) {
                     if (candidate.name() == packageName) {
                         installedId = candidate.id;
                         break;
@@ -610,10 +610,10 @@ void StoreWindow::removeRecord(const std::string& recordId)
                 dialog->setConfirmText(tr("Remove"));
                 dialog->setDestructive(true);
 
-                auto simulation = std::make_shared<titanium::packagekit::Operation>();
+                auto simulation = std::make_shared<tilanux::packagekit::Operation>();
                 auto taken = std::make_shared<std::vector<std::string>>();
-                simulation->onPackages = [taken](const std::vector<titanium::packagekit::Package>& packages) {
-                    for (const titanium::packagekit::Package& package : packages) {
+                simulation->onPackages = [taken](const std::vector<tilanux::packagekit::Package>& packages) {
+                    for (const tilanux::packagekit::Package& package : packages) {
                         // PK_INFO_ENUM_REMOVE (28) is what 1.3's simulated
                         // transactions report for what goes; REMOVING (13)
                         // is the older answer.
@@ -623,7 +623,7 @@ void StoreWindow::removeRecord(const std::string& recordId)
                     }
                 };
                 simulation->onFinished = [this, dialog, recordId, record, packageName, taken,
-                                          simulation](const titanium::packagekit::Operation::Result& result) {
+                                          simulation](const tilanux::packagekit::Operation::Result& result) {
                     if (!result.success) {
                         dialog->setText(tr("The removal could not be checked. Nothing was removed."));
                         dialog->setCancelVisible(false);
@@ -633,9 +633,9 @@ void StoreWindow::removeRecord(const std::string& recordId)
                     // store; the consequence is said plainly.
                     for (const std::string& id : *taken) {
                         const std::string name = id.substr(0, id.find(';'));
-                        if (name.rfind("titanium-", 0) == 0) {
+                        if (name.rfind("tilanux-", 0) == 0) {
                             dialog->setText(i18n::format(
-                                    tr("Removing {name} would also remove {other}, which the Titanium "
+                                    tr("Removing {name} would also remove {other}, which the Tilanux "
                                        "desktop needs. It is not removed from here."),
                                     {{"name", record->name}, {"other", name}}));
                             dialog->setCancelVisible(false);

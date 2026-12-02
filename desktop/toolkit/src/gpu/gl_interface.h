@@ -8,7 +8,7 @@
 class GrGLExtensions;
 struct GrGLInterface;
 
-namespace titanium::ui::gpu {
+namespace tilanux::ui::gpu {
 
 // Skia's GL interface for the current EGL context, every context the
 // toolkit draws with made through it.
@@ -18,4 +18,4 @@ sk_sp<const GrGLInterface> makeGLInterface();
 // draw over in place, so it copies them out first instead.
 void removeInPlaceDestinationReads(GrGLExtensions& extensions);
 
-} // namespace titanium::ui::gpu
+} // namespace tilanux::ui::gpu

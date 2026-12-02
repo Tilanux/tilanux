@@ -15,7 +15,7 @@
 #include <string>
 #include <vector>
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 namespace clockapp {
 
@@ -52,7 +52,7 @@ TimePicker::TimePicker(Window* window, bool twelveHour)
 
     std::vector<WheelColumn> columns{hours, minutes};
     if (twelveHour) {
-        const titanium::base::Locale& locale = titanium::base::Locale::system();
+        const tilanux::base::Locale& locale = tilanux::base::Locale::system();
         WheelColumn half;
         half.name = "picker:half";
         half.values = {locale.amText(), locale.pmText()};
@@ -99,7 +99,7 @@ bool TimePicker::typed(const KeyEvent& event)
 {
     if (event.text.size() != 1 || (event.modifiers & ~ShiftModifier))
         return false;
-    const char c = titanium::base::strings::toAsciiLower(event.text[0]);
+    const char c = tilanux::base::strings::toAsciiLower(event.text[0]);
     if (m_twelveHour && (c == 'a' || c == 'p')) {
         m_wheels->setValue(Half, c == 'p' ? 1 : 0, true);
         if (onChanged)

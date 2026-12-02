@@ -16,10 +16,10 @@ class Monitor;
 class ProcessDetails
 {
 public:
-    ProcessDetails(titanium::ui::Window* parent, Monitor& monitor, const Selection& target);
+    ProcessDetails(tilanux::ui::Window* parent, Monitor& monitor, const Selection& target);
 
     void show();
-    titanium::ui::Window* window() const { return m_dialog.window(); }
+    tilanux::ui::Window* window() const { return m_dialog.window(); }
     const Selection& target() const { return m_target; }
 
     std::function<void()> onClosed;
@@ -31,7 +31,7 @@ private:
 
     Monitor& m_monitor;
     Selection m_target;
-    titanium::ui::DialogWindow m_dialog;
+    tilanux::ui::DialogWindow m_dialog;
     Content* m_content;
-    titanium::base::Subscription m_updated;
+    tilanux::base::Subscription m_updated;
 };

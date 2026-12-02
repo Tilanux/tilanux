@@ -8,7 +8,7 @@
 #include <vector>
 
 #include "base/signal.h"
-#include "titanium/networkmanager/network_model.h"
+#include "tilanux/networkmanager/network_model.h"
 
 namespace settings::network {
 
@@ -21,23 +21,23 @@ public:
     ~NetworkList();
 
     bool isMock() const { return !m_model; }
-    const std::vector<titanium::networkmanager::NetworkItem>& items() const;
+    const std::vector<tilanux::networkmanager::NetworkItem>& items() const;
     // One type of row, sorted for a list.
-    std::vector<titanium::networkmanager::NetworkItem> rows(titanium::networkmanager::ConnectionType type) const;
+    std::vector<tilanux::networkmanager::NetworkItem> rows(tilanux::networkmanager::ConnectionType type) const;
     // The row whose key, connection path or SSID is the value.
-    std::optional<titanium::networkmanager::NetworkItem> find(const std::string& connectionPath,
+    std::optional<tilanux::networkmanager::NetworkItem> find(const std::string& connectionPath,
                                                               const std::string& ssid = {}) const;
 
-    titanium::base::Signal<> changed;
+    tilanux::base::Signal<> changed;
 
 private:
-    std::unique_ptr<titanium::networkmanager::NetworkModel> m_model;
-    std::vector<titanium::networkmanager::NetworkItem> m_mock;
-    titanium::base::Subscription m_subscription;
+    std::unique_ptr<tilanux::networkmanager::NetworkModel> m_model;
+    std::vector<tilanux::networkmanager::NetworkItem> m_mock;
+    tilanux::base::Subscription m_subscription;
 };
 
 // The sample networks: a connected and a saved Wi-Fi network, two others,
 // and two wired connections.
-std::vector<titanium::networkmanager::NetworkItem> mockNetworks();
+std::vector<tilanux::networkmanager::NetworkItem> mockNetworks();
 
 } // namespace settings::network

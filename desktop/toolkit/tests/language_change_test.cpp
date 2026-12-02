@@ -8,7 +8,7 @@
 
 #include "ui/application.h"
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 TEST(LanguageChangeTest, OnlyAChangeNotifies)
 {

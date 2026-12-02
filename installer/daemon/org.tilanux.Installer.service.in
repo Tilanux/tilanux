@@ -1,0 +1,5 @@
+[D-BUS Service]
+Name=org.tilanux.Installer
+Exec=@CMAKE_INSTALL_FULL_LIBEXECDIR@/tilanux-installer-service
+User=root
+SystemdService=tilanux-installer.service

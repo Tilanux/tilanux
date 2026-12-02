@@ -30,7 +30,7 @@
 #include "terminalwindow.h"
 #include "windows.h"
 
-using namespace titanium;
+using namespace tilanux;
 
 // Runs the loop until the condition holds, for at most five seconds.
 static bool waitFor(const std::function<bool()>& condition)

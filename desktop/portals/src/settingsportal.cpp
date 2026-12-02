@@ -11,20 +11,20 @@
 #include <map>
 #include <vector>
 
-using namespace titanium;
+using namespace tilanux;
 using base::dbus::MethodCall;
 using base::dbus::Variant;
 using base::dbus::VariantMap;
 
-static const std::string AppearanceService = "org.titanium.Services";
-static const std::string AppearancePath = "/org/titanium/Services/Appearance";
-static const std::string AppearanceInterface = "org.titanium.Services.Appearance";
+static const std::string AppearanceService = "org.tilanux.Services";
+static const std::string AppearancePath = "/org/tilanux/Services/Appearance";
+static const std::string AppearanceInterface = "org.tilanux.Services.Appearance";
 static const std::string AppearanceNamespace = "org.freedesktop.appearance";
 static const std::string ColorSchemeKey = "color-scheme";
 static const std::string AccentColorKey = "accent-color";
 
 // The accents, in the Appearance setting's index order, mirroring the
-// toolkit's ui::accent::entries. Titanium Silver, index 7, lightens in the
+// toolkit's ui::accent::entries. Tilanux Silver, index 7, lightens in the
 // dark appearance; every other accent keeps its colour in both.
 struct AccentColor
 {
@@ -40,7 +40,7 @@ static constexpr AccentColor kAccents[] = {
     {{0xCA, 0x64, 0xAC}, {0xCA, 0x64, 0xAC}}, // Pink
     {{0xFE, 0xA0, 0x42}, {0xFE, 0xA0, 0x42}}, // Orange
     {{0x4F, 0x59, 0x6B}, {0x4F, 0x59, 0x6B}}, // Grey
-    {{0x50, 0x56, 0x5E}, {0xB8, 0xBE, 0xC7}}, // Titanium Silver
+    {{0x50, 0x56, 0x5E}, {0xB8, 0xBE, 0xC7}}, // Tilanux Silver
 };
 static constexpr int kDefaultAccent = 7;
 static constexpr int kAccentCount = int(std::size(kAccents));
@@ -130,7 +130,7 @@ void SettingsPortal::setDarkMode(bool darkMode)
 
     m_colorScheme = colorScheme;
     m_object.emitSignal("SettingChanged", AppearanceNamespace, ColorSchemeKey, Variant(m_colorScheme));
-    // Titanium Silver's colour follows the mode.
+    // Tilanux Silver's colour follows the mode.
     m_object.emitSignal("SettingChanged", AppearanceNamespace, AccentColorKey, Variant(accentColorString()));
 }
 

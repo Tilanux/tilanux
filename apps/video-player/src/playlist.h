@@ -68,14 +68,14 @@ public:
     static std::string titleFor(const std::string& url);
 
     // Rows added, removed, moved or replaced.
-    titanium::base::Signal<> rowsChanged;
+    tilanux::base::Signal<> rowsChanged;
     // One row's data (current mark, length) changed.
-    titanium::base::Signal<int> rowChanged;
-    titanium::base::Signal<> countChanged;
+    tilanux::base::Signal<int> rowChanged;
+    tilanux::base::Signal<> countChanged;
     // Also when the same file is made current again (Repeat One).
-    titanium::base::Signal<> currentIndexChanged;
-    titanium::base::Signal<> repeatModeChanged;
-    titanium::base::Signal<> navigationChanged;
+    tilanux::base::Signal<> currentIndexChanged;
+    tilanux::base::Signal<> repeatModeChanged;
+    tilanux::base::Signal<> navigationChanged;
 
 private:
     int indexOf(const std::string& url) const;

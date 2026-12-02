@@ -21,7 +21,7 @@
 #include "input/seat_observer.h"
 #include "input/touch.h"
 
-namespace titanium::input {
+namespace tilanux::input {
 
 Seat::Seat(compositor::Compositor *compositor)
     : m_drag(this)
@@ -736,4 +736,4 @@ void Seat::onKey(Timestamp timestamp, uint32_t evdevCode, bool pressed)
         dispatchKey(timestamp, evdevCode, pressed);
 }
 
-} // namespace titanium::input
+} // namespace tilanux::input

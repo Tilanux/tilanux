@@ -15,7 +15,7 @@
 #include "scene/motion.h"
 #include "base/geometry.h"
 
-namespace titanium::scene {
+namespace tilanux::scene {
 
 static double slideDuration()
 {
@@ -86,4 +86,4 @@ void SlideOutNode::releaseRenderResources()
     Node::releaseRenderResources();
 }
 
-} // namespace titanium::scene
+} // namespace tilanux::scene

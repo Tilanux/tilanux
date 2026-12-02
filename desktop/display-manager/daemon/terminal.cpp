@@ -11,7 +11,7 @@
 #include <sys/ioctl.h>
 #include <unistd.h>
 
-using namespace titanium;
+using namespace tilanux;
 
 namespace dm {
 

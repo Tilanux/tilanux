@@ -8,12 +8,12 @@
 
 #include "render/renderer.h"
 
-namespace titanium::decoration {
+namespace tilanux::decoration {
 
 // Every tunable lives in window_visual_style.cpp, so changing one only relinks.
 struct WindowVisualStyle {
     // `accentIndex` is the Appearance service's AccentColor setting.
-    explicit WindowVisualStyle(bool dark = false, int accentIndex = 7); // 7: Titanium Silver
+    explicit WindowVisualStyle(bool dark = false, int accentIndex = 7); // 7: Tilanux Silver
 
     // Clamped so the corners never overlap on a small window.
     static int radiusFor(const base::Size &size);
@@ -33,4 +33,4 @@ struct WindowVisualStyle {
     render::Color snapPreviewHighlight;
 };
 
-} // namespace titanium::decoration
+} // namespace tilanux::decoration

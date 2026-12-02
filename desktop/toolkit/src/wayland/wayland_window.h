@@ -17,11 +17,11 @@
 class SkSurface;
 struct wl_egl_window;
 
-namespace titanium::ui::gpu {
+namespace tilanux::ui::gpu {
 class EglContext;
 }
 
-namespace titanium::ui::wayland {
+namespace tilanux::ui::wayland {
 
 class Connection;
 class MainMenuMirror;
@@ -189,4 +189,4 @@ private:
     int m_bufferHeight = 0;
 };
 
-} // namespace titanium::ui::wayland
+} // namespace tilanux::ui::wayland

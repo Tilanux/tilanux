@@ -10,6 +10,6 @@
 struct wl_display;
 struct wl_global;
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 wl_global* createPresentationGlobal(wl_display* display);
 }

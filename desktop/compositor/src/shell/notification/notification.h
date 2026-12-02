@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_NOTIFICATION_NOTIFICATION_H_
-#define TITANIUM_SHELL_NOTIFICATION_NOTIFICATION_H_
+#ifndef TILANUX_SHELL_NOTIFICATION_NOTIFICATION_H_
+#define TILANUX_SHELL_NOTIFICATION_NOTIFICATION_H_
 
 #include <cstdint>
 #include <optional>
@@ -12,7 +12,7 @@
 
 #include "base/json.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 struct Notification {
     uint32_t id = 0;
@@ -49,6 +49,6 @@ struct Notification {
     static Notification fromJson(const base::json::Value &value);
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_NOTIFICATION_NOTIFICATION_H_
+#endif // TILANUX_SHELL_NOTIFICATION_NOTIFICATION_H_

@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_COMMON_SERVICE_OWNER_H_
-#define TITANIUM_SHELL_COMMON_SERVICE_OWNER_H_
+#ifndef TILANUX_SHELL_COMMON_SERVICE_OWNER_H_
+#define TILANUX_SHELL_COMMON_SERVICE_OWNER_H_
 
 #include <functional>
 #include <string>
@@ -11,7 +11,7 @@
 
 #include "base/dbus.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 // The session's services are not D-Bus activatable and start after the
 // compositor: `appeared` runs each time `name` gets an owner.
@@ -26,6 +26,6 @@ inline base::dbus::NameWatch followServiceOwner(base::dbus::Connection *bus, con
     });
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_COMMON_SERVICE_OWNER_H_
+#endif // TILANUX_SHELL_COMMON_SERVICE_OWNER_H_

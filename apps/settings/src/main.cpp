@@ -10,15 +10,15 @@
 #include "window/options.h"
 #include "window/settingswindow.h"
 
-using namespace titanium;
+using namespace tilanux;
 
-static constexpr const char* kService = "org.titanium.SettingsUI";
+static constexpr const char* kService = "org.tilanux.SettingsUI";
 static constexpr const char* kPath = "/SettingsUI";
 
 static void printHelp(const char* program)
 {
     printf("Usage: %s [options]\n"
-           "Titanium Settings\n"
+           "Tilanux Settings\n"
            "\n"
            "Options:\n"
            "  -h, --help                     Displays help on commandline options.\n"
@@ -72,8 +72,8 @@ int main(int argc, char** argv)
     settings::setOptions(options);
 
     ui::Application application(argc, argv);
-    application.setApplicationId("titanium-settings");
-    i18n::setDomain("titanium-settings");
+    application.setApplicationId("tilanux-settings");
+    i18n::setDomain("tilanux-settings");
 
     // A running instance takes the request, and this process ends.
     base::dbus::Connection* bus = application.sessionBus();

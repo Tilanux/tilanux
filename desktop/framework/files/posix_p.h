@@ -12,10 +12,10 @@
 #include <type_traits>
 #include <unistd.h>
 
-#include "titanium/files/operation_context.h"
+#include "tilanux/files/operation_context.h"
 #include "path_utils_p.h"
 
-namespace titanium::files::internal {
+namespace tilanux::files::internal {
 
 struct Fd
 {
@@ -111,4 +111,4 @@ void children(int fd, const std::string& path, Visitor visitor)
 void eraseAt(int parent, const std::string& name, const std::string& path, OperationContext& ctx,
              bool cleanup = false);
 
-} // namespace titanium::files::internal
+} // namespace tilanux::files::internal

@@ -16,7 +16,7 @@ class Session;
 class TerminalView;
 }
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Menu;
 class ScrollBar;
 }
@@ -26,7 +26,7 @@ class TerminalWindow;
 
 // One tab: a shell on a pty, its terminal view with the scroll bar over its
 // right margin, the find bar and the context menu.
-class TerminalPage : public titanium::ui::View
+class TerminalPage : public tilanux::ui::View
 {
 public:
     // `path` is where the shell starts ("$PWD", "$HOME" or a directory),
@@ -57,18 +57,18 @@ public:
     // A drop: paths and links as one shell word each, text pasted.
     void dropUrls(const std::vector<std::string>& urls);
 
-    titanium::base::Signal<> titleChanged;
+    tilanux::base::Signal<> titleChanged;
     // The shell ended.
-    titanium::base::Signal<> terminalClosed;
+    tilanux::base::Signal<> terminalClosed;
 
 protected:
     void layout() override;
-    bool canDrop(const titanium::ui::DropOffer& offer) const override;
-    uint32_t dragUpdate(const titanium::ui::DragEvent& event) override;
-    uint32_t drop(const titanium::ui::DragEvent& event) override;
+    bool canDrop(const tilanux::ui::DropOffer& offer) const override;
+    uint32_t dragUpdate(const tilanux::ui::DragEvent& event) override;
+    uint32_t drop(const tilanux::ui::DragEvent& event) override;
 
 private:
-    bool handleShortcut(const titanium::ui::KeyEvent& event);
+    bool handleShortcut(const tilanux::ui::KeyEvent& event);
     void openMenu(double x, double y);
     void updateScrollBar();
 
@@ -77,11 +77,11 @@ private:
     std::vector<std::string> m_command;
     std::unique_ptr<term::Session> m_session;
     term::TerminalView* m_terminal;
-    titanium::ui::ScrollBar* m_scrollBar;
+    tilanux::ui::ScrollBar* m_scrollBar;
     FindBar* m_findBar = nullptr;
-    std::unique_ptr<titanium::ui::Menu> m_menu;
-    titanium::base::Timer m_scrollActivity;
-    std::vector<titanium::base::Subscription> m_connections;
+    std::unique_ptr<tilanux::ui::Menu> m_menu;
+    tilanux::base::Timer m_scrollActivity;
+    std::vector<tilanux::base::Subscription> m_connections;
 
     std::shared_ptr<bool> m_alive = std::make_shared<bool>(true);
 

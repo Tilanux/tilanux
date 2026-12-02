@@ -24,9 +24,9 @@ inline bool waitFor(const std::function<bool()>& condition,
 {
     if (condition())
         return true;
-    titanium::base::EventLoop& loop = *titanium::base::EventLoop::current();
+    tilanux::base::EventLoop& loop = *tilanux::base::EventLoop::current();
     const auto deadline = std::chrono::steady_clock::now() + timeout;
-    titanium::base::Timer timer(&loop);
+    tilanux::base::Timer timer(&loop);
     timer.onTimeout = [&] {
         if (condition() || std::chrono::steady_clock::now() >= deadline)
             loop.quit();
@@ -42,7 +42,7 @@ inline bool waitFor(const std::function<bool()>& condition,
 class ServiceThread
 {
 public:
-    using Setup = std::function<std::shared_ptr<void>(titanium::base::dbus::Connection& bus)>;
+    using Setup = std::function<std::shared_ptr<void>(tilanux::base::dbus::Connection& bus)>;
 
     ServiceThread(std::string name, Setup setup)
         : m_name(std::move(name))
@@ -60,9 +60,9 @@ public:
         m_ready = false;
         m_owned = false;
         m_thread = std::thread([this] {
-            titanium::base::EventLoop loop;
-            std::unique_ptr<titanium::base::dbus::Connection> bus =
-                    titanium::base::dbus::Connection::open(titanium::base::dbus::Connection::Bus::Session, &loop);
+            tilanux::base::EventLoop loop;
+            std::unique_ptr<tilanux::base::dbus::Connection> bus =
+                    tilanux::base::dbus::Connection::open(tilanux::base::dbus::Connection::Bus::Session, &loop);
             std::shared_ptr<void> objects = m_setup(*bus);
             const bool owned = bus->requestName(m_name);
             {
@@ -84,7 +84,7 @@ public:
     {
         if (!m_thread.joinable())
             return;
-        post([] { titanium::base::EventLoop::current()->quit(); });
+        post([] { tilanux::base::EventLoop::current()->quit(); });
         m_thread.join();
         std::lock_guard guard(m_mutex);
         m_loop = nullptr;
@@ -104,7 +104,7 @@ private:
     std::thread m_thread;
     std::mutex m_mutex;
     std::condition_variable m_readyChanged;
-    titanium::base::EventLoop* m_loop = nullptr;
+    tilanux::base::EventLoop* m_loop = nullptr;
     bool m_ready = false;
     bool m_owned = false;
 };
@@ -112,7 +112,7 @@ private:
 // Waits for a stopped service's name to leave the bus.
 inline bool waitForNameGone(const std::string& name)
 {
-    const titanium::base::dbus::Proxy bus(titanium::base::dbus::Connection::session(), "org.freedesktop.DBus",
+    const tilanux::base::dbus::Proxy bus(tilanux::base::dbus::Connection::session(), "org.freedesktop.DBus",
                                           "/org/freedesktop/DBus", "org.freedesktop.DBus");
     return waitFor([&] { return !bus.call("NameHasOwner", name).value<bool>().value_or(false); });
 }
@@ -120,7 +120,7 @@ inline bool waitForNameGone(const std::string& name)
 // Whether a session bus is there for services to run on.
 inline bool hasSessionBus()
 {
-    return titanium::base::dbus::Connection::session() != nullptr;
+    return tilanux::base::dbus::Connection::session() != nullptr;
 }
 
 } // namespace settings::testing

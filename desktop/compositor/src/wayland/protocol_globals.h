@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_WAYLAND_PROTOCOL_GLOBALS_H_
-#define TITANIUM_WAYLAND_PROTOCOL_GLOBALS_H_
+#ifndef TILANUX_WAYLAND_PROTOCOL_GLOBALS_H_
+#define TILANUX_WAYLAND_PROTOCOL_GLOBALS_H_
 
 #include <memory>
 #include <string>
@@ -12,7 +12,7 @@
 
 #include "base/signal.h"
 
-namespace titanium {
+namespace tilanux {
 
 namespace compositor {
 class Compositor;
@@ -50,7 +50,7 @@ class SecurityDelegate;
 class Server;
 class WaylandComputerControl;
 class WaylandWindowPlacement;
-class WaylandTitaniumShell;
+class WaylandTilanuxShell;
 class WaylandXdgActivation;
 class WaylandXdgShell;
 struct WaylandSeat;
@@ -144,10 +144,10 @@ private:
     std::unique_ptr<ForeignToplevelList> m_toplevelList;
     std::unique_ptr<WaylandComputerControl> m_computerControl;
     std::unique_ptr<WaylandWindowPlacement> m_windowPlacement;
-    std::unique_ptr<WaylandTitaniumShell> m_titaniumShell;
+    std::unique_ptr<WaylandTilanuxShell> m_tilanuxShell;
 };
 
 } // namespace wayland
-} // namespace titanium
+} // namespace tilanux
 
-#endif // TITANIUM_WAYLAND_PROTOCOL_GLOBALS_H_
+#endif // TILANUX_WAYLAND_PROTOCOL_GLOBALS_H_

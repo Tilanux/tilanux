@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_AUTH_AUTH_BACKEND_H
-#define TITANIUM_AUTH_AUTH_BACKEND_H
+#ifndef TILANUX_AUTH_AUTH_BACKEND_H
+#define TILANUX_AUTH_AUTH_BACKEND_H
 
 #include "auth/login_sessions.h"
 #include "auth/secret.h"
@@ -11,7 +11,7 @@
 
 #include <string>
 
-namespace titanium::auth {
+namespace tilanux::auth {
 
 class AuthBackend
 {
@@ -72,6 +72,6 @@ public:
     base::Signal<const std::string &> failed;
 };
 
-} // namespace titanium::auth
+} // namespace tilanux::auth
 
-#endif // TITANIUM_AUTH_AUTH_BACKEND_H
+#endif // TILANUX_AUTH_AUTH_BACKEND_H

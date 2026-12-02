@@ -10,10 +10,10 @@
 
 #include "base/dbus.h"
 #include "base/signal.h"
-#include "titanium/fprint/fingerprint_enrollment.h"
-#include "titanium/fprint/fingerprint_finger.h"
+#include "tilanux/fprint/fingerprint_enrollment.h"
+#include "tilanux/fprint/fingerprint_finger.h"
 
-namespace titanium::fprint {
+namespace tilanux::fprint {
 
 enum class ScanType {
     // The finger rests on the sensor.
@@ -88,4 +88,4 @@ private:
     bool m_listed = false;
 };
 
-} // namespace titanium::fprint
+} // namespace tilanux::fprint

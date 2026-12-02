@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_MENUBAR_APP_MENUS_MODEL_H_
-#define TITANIUM_SHELL_MENUBAR_APP_MENUS_MODEL_H_
+#ifndef TILANUX_SHELL_MENUBAR_APP_MENUS_MODEL_H_
+#define TILANUX_SHELL_MENUBAR_APP_MENUS_MODEL_H_
 
 #include <cstddef>
 #include <cstdint>
@@ -16,15 +16,15 @@
 #include "base/signal.h"
 #include "base/timer.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Menu;
 }
 
-namespace titanium::compositor {
+namespace tilanux::compositor {
 class MenuModel;
 }
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class ApplicationMenu;
 class AppMenuRegistrar;
@@ -112,6 +112,6 @@ private:
     std::vector<base::Subscription> m_subscriptions;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_MENUBAR_APP_MENUS_MODEL_H_
+#endif // TILANUX_SHELL_MENUBAR_APP_MENUS_MODEL_H_

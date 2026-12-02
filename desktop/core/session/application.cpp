@@ -27,8 +27,8 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
-namespace base = titanium::base;
-namespace dbus = titanium::base::dbus;
+namespace base = tilanux::base;
+namespace dbus = tilanux::base::dbus;
 using namespace std::chrono_literals;
 
 static std::optional<std::vector<std::string>> getSystemdEnvironment()
@@ -90,7 +90,7 @@ Application::Application(int argc, char **argv, base::EventLoop &loop)
     exportSession();
 
     base::CommandLineParser parser;
-    parser.setApplicationDescription("Titanium Session");
+    parser.setApplicationDescription("Tilanux Session");
     parser.addHelpOption();
 
     parser.process(argc, argv);
@@ -111,7 +111,7 @@ Application::Application(int argc, char **argv, base::EventLoop &loop)
     importSystemdEnvironment();
     // The language the session runs in is known only now.
     base::Locale::setProcessLocale();
-    titanium::i18n::setDomain("titanium-core");
+    tilanux::i18n::setDomain("tilanux-core");
 
     m_startTimer.setSingleShot(true);
     m_startTimer.onTimeout = [this] {
@@ -160,20 +160,20 @@ void Application::exportSession()
     if (!bus)
         return;
 
-    m_sessionObject = std::make_unique<dbus::Object>(bus, "/Session", "org.titanium.Session");
+    m_sessionObject = std::make_unique<dbus::Object>(bus, "/Session", "org.tilanux.Session");
     m_sessionObject->addMethod("logout", [this] { logout(); });
     m_sessionObject->addMethod("reboot", [this] { reboot(); });
     m_sessionObject->addMethod("powerOff", [this] { powerOff(); });
     m_sessionObject->addMethod("suspend", [this] { return suspend(); }, {{}, {"result"}});
     m_sessionObject->addMethod("startDesktopProcess", [this] { startDesktopProcess(); });
     m_sessionObject->publish();
-    bus->requestName("org.titanium.Session");
+    bus->requestName("org.tilanux.Session");
     m_language = std::make_unique<base::SessionLanguage>(bus);
 }
 
 void Application::endSessionOnTerminationSignals()
 {
-    // titanium-dm and systemd end a session with SIGTERM; dying of it would leave
+    // tilanux-dm and systemd end a session with SIGTERM; dying of it would leave
     // the compositor and services holding the Wayland socket against the next login.
     // A handler, unlike signalfd's blocked mask, is not inherited by child processes.
     if (::socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC | SOCK_NONBLOCK, 0, s_terminationSocket)
@@ -213,18 +213,18 @@ void Application::initEnvironments()
         setenv("XDG_CONFIG_DIRS", "/etc/xdg", 1);
 
     // Environment
-    setenv("DESKTOP_SESSION", "Titanium", 1);
-    setenv("XDG_CURRENT_DESKTOP", "Titanium", 1);
-    setenv("XDG_SESSION_DESKTOP", "Titanium", 1);
+    setenv("DESKTOP_SESSION", "Tilanux", 1);
+    setenv("XDG_CURRENT_DESKTOP", "Tilanux", 1);
+    setenv("XDG_SESSION_DESKTOP", "Tilanux", 1);
 
-    // GLib's plain-text backend: titanium-services writes the GTK appearance keys into
+    // GLib's plain-text backend: tilanux-services writes the GTK appearance keys into
     // ~/.config/glib-2.0/settings/keyfile, and no dconf daemon is needed.
     setenv("GSETTINGS_BACKEND", "keyfile", 1);
 
     // Qt
     if (isEmptyVariable("WAYLAND_DISPLAY"))
-        setenv("WAYLAND_DISPLAY", "titanium-0", 1);
-    setenv("QT_QPA_PLATFORMTHEME", "titanium", 1);
+        setenv("WAYLAND_DISPLAY", "tilanux-0", 1);
+    setenv("QT_QPA_PLATFORMTHEME", "tilanux", 1);
 
     // ref:
     // https://stackoverflow.com/questions/34399993/qml-performance-issue-when-updating-an-item-in-presence-of-many-non-overlapping
@@ -238,8 +238,8 @@ void Application::initEnvironments()
 
 void Application::initLanguage()
 {
-    titanium::core::Environment environment = titanium::core::processEnvironment();
-    titanium::core::language::apply(environment);
+    tilanux::core::Environment environment = tilanux::core::processEnvironment();
+    tilanux::core::language::apply(environment);
     for (const auto &[name, value] : environment) {
         if (name == "LANG" || name == "LANGUAGE" || name.starts_with("LC_"))
             setenv(name.c_str(), value.c_str(), 1);
@@ -267,7 +267,7 @@ bool Application::syncDBusEnvironment()
 
 // Import systemd user environment.
 // Systemd read ~/.config/environment.d which applies to all systemd user unit.
-// But it won't work if titaniumDE is not started by systemd.
+// But it won't work if tilanuxDE is not started by systemd.
 void Application::importSystemdEnvironment()
 {
     const auto environment = getSystemdEnvironment();
@@ -314,7 +314,7 @@ int Application::runSync(const std::string &program, const std::vector<std::stri
     p.waitForFinished(std::chrono::hours(24));
 
     if (exitCode)
-        CF_WARNING(sessionLog()) << program << titanium::base::strings::join(args, " ") << "exited with code" << exitCode;
+        CF_WARNING(sessionLog()) << program << tilanux::base::strings::join(args, " ") << "exited with code" << exitCode;
 
     return exitCode;
 }

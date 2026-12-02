@@ -6,14 +6,14 @@
 #include "ui/application.h"
 #include "ui/text_context.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 static Theme s_current = Theme::light();
 static uint64_t s_generation = 0;
 
 Theme Theme::light()
 {
-    // The Titanium Silver light palette: neutral metallic surfaces, graphite
+    // The Tilanux Silver light palette: neutral metallic surfaces, graphite
     // ink, and the Silver accent's graphite tone.
     Theme theme;
     theme.darkMode = false;
@@ -30,7 +30,7 @@ Theme Theme::light()
 
 Theme Theme::dark()
 {
-    // The Titanium Silver dark palette: graphite surfaces, silver ink, and
+    // The Tilanux Silver dark palette: graphite surfaces, silver ink, and
     // the Silver accent's lightened tone with dark ink on it.
     Theme theme;
     theme.darkMode = true;
@@ -73,4 +73,4 @@ base::Signal<>& Theme::changed()
     return signal;
 }
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

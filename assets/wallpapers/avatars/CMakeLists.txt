@@ -11,4 +11,4 @@ set(AVATARS
 	white-bird.jpg
 )
 
-install(FILES ${AVATARS} DESTINATION /usr/share/titanium/avatars)
+install(FILES ${AVATARS} DESTINATION /usr/share/tilanux/avatars)

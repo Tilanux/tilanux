@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_CORE_COMPOSITOR_OPTIONS_H_
-#define TITANIUM_CORE_COMPOSITOR_OPTIONS_H_
+#ifndef TILANUX_CORE_COMPOSITOR_OPTIONS_H_
+#define TILANUX_CORE_COMPOSITOR_OPTIONS_H_
 
 #include <optional>
 #include <string>
@@ -11,7 +11,7 @@
 
 #include "compositor/output_scale.h"
 
-namespace titanium::core {
+namespace tilanux::core {
 
 struct CompositorOptions {
     // Empty after reporting a validation failure; exits for --help, --version and unknown options.
@@ -39,7 +39,7 @@ struct CompositorOptions {
     bool xwayland = true;
     bool xwaylandSoftware = false;
     std::string xwaylandReadyFile;
-    // base::logging rules, e.g. "titanium.compositor.debug=true".
+    // base::logging rules, e.g. "tilanux.compositor.debug=true".
     std::string logRules;
 
     bool demoEnabled() const { return wmDemo || wmDemoScript; }
@@ -48,6 +48,6 @@ struct CompositorOptions {
 // The screenshot tool and the recorder are not among them: anyone could run them.
 std::vector<std::string> captureExecutables(const CompositorOptions &options);
 
-} // namespace titanium::core
+} // namespace tilanux::core
 
-#endif // TITANIUM_CORE_COMPOSITOR_OPTIONS_H_
+#endif // TILANUX_CORE_COMPOSITOR_OPTIONS_H_

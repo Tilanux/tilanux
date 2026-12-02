@@ -8,13 +8,13 @@
 #include "include/core/SkImage.h"
 #include "include/core/SkRefCnt.h"
 
-namespace titanium::ui::thumbnails {
+namespace tilanux::ui::thumbnails {
 
 // The thumbnail of a file for a box of device pixels, from the freedesktop
-// cache in ~/.cache/thumbnails or made and stored there, as titanium-framework's
+// cache in ~/.cache/thumbnails or made and stored there, as tilanux-framework's
 // ThumbnailCache does, so both share entries: the flavour is
 // the first of 128, 256, 512 and 1024 that holds the box's longer side, and a
-// file that cannot be read is marked in fail/titanium. Null for such a file.
+// file that cannot be read is marked in fail/tilanux. Null for such a file.
 // On any thread; it decodes and writes files.
 sk_sp<SkImage> request(const std::string& path, int width, int height);
 
@@ -22,4 +22,4 @@ sk_sp<SkImage> request(const std::string& path, int width, int height);
 // 3986's path characters and brackets.
 std::string fileUri(const std::string& absolutePath);
 
-} // namespace titanium::ui::thumbnails
+} // namespace tilanux::ui::thumbnails

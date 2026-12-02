@@ -16,9 +16,9 @@
 #include <cmath>
 #include <cstdint>
 
-using namespace titanium::ui;
-using titanium::i18n::format;
-using titanium::i18n::tr;
+using namespace tilanux::ui;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
 
 static constexpr double kButtonSize = 28;
 static constexpr double kFieldHeight = 32;

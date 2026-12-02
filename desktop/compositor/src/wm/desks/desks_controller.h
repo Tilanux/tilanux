@@ -5,8 +5,8 @@
 // Upstream: chromium/src/ash/wm/desks/desks_controller.h and desks_util.cc
 // Revision: 8abbac30b9cf2fe976422c58c000c94685648b65
 
-#ifndef TITANIUM_WM_DESKS_DESKS_CONTROLLER_H_
-#define TITANIUM_WM_DESKS_DESKS_CONTROLLER_H_
+#ifndef TILANUX_WM_DESKS_DESKS_CONTROLLER_H_
+#define TILANUX_WM_DESKS_DESKS_CONTROLLER_H_
 
 #include <algorithm>
 #include <functional>
@@ -20,11 +20,11 @@
 #include "wm/activation.h"
 #include "wm/window_observer.h"
 
-namespace titanium::scene {
+namespace tilanux::scene {
 class SlideOutNode;
 }
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 class Desk;
 class DeskAnimationBase;
@@ -201,6 +201,6 @@ private:
     std::vector<DesksObserver *> m_observers;
 };
 
-} // namespace titanium::wm
+} // namespace tilanux::wm
 
-#endif // TITANIUM_WM_DESKS_DESKS_CONTROLLER_H_
+#endif // TILANUX_WM_DESKS_DESKS_CONTROLLER_H_

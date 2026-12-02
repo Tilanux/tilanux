@@ -18,22 +18,22 @@
 
 #include <gtest/gtest.h>
 
-namespace dbus = titanium::base::dbus;
+namespace dbus = tilanux::base::dbus;
 using namespace std::chrono_literals;
 
 // polkit, answering every check with "authorized" after @p delay, as when an
 // administrator types a password. Runs in a child process of its own.
 [[noreturn]] static void runSlowPolkit(int readyFd, std::chrono::milliseconds delay)
 {
-    titanium::base::EventLoop loop;
+    tilanux::base::EventLoop loop;
     dbus::Connection *bus = dbus::Connection::session(&loop);
     if (!bus)
         _exit(1);
 
     dbus::Object authority(bus, "/org/freedesktop/PolicyKit1/Authority", "org.freedesktop.PolicyKit1.Authority");
-    std::vector<std::unique_ptr<titanium::base::Timer>> answers;
+    std::vector<std::unique_ptr<tilanux::base::Timer>> answers;
     authority.addMethod("CheckAuthorization", "(sa{sv})sa{ss}us", "(bba{ss})", [&](dbus::MethodCall &call) {
-        auto timer = std::make_unique<titanium::base::Timer>();
+        auto timer = std::make_unique<tilanux::base::Timer>();
         timer->setSingleShot(true);
         timer->onTimeout = [call]() mutable {
             call.reply(std::tuple<bool, bool, std::map<std::string, std::string>>(true, false, {}));
@@ -66,17 +66,17 @@ TEST(PrivacyServiceTest, StaysUpUntilAPendingAuthorizationIsAnswered)
     ASSERT_EQ(::read(ready[0], &marker, 1), 1);
     ::close(ready[0]);
 
-    titanium::base::file::TemporaryDirectory state(std::filesystem::temp_directory_path().string(), "privacy-test-");
+    tilanux::base::file::TemporaryDirectory state(std::filesystem::temp_directory_path().string(), "privacy-test-");
     ASSERT_TRUE(state.isValid());
 
-    titanium::base::EventLoop loop;
+    tilanux::base::EventLoop loop;
     dbus::Connection *bus = dbus::Connection::session(&loop);
     ASSERT_NE(bus, nullptr);
 
     // Turning the camera on while it is on changes no device.
     PrivacyService service(state.path(), 200ms);
     ASSERT_TRUE(service.exportTo(bus));
-    ASSERT_TRUE(bus->requestName("org.titanium.Privacy"));
+    ASSERT_TRUE(bus->requestName("org.tilanux.Privacy"));
 
     bool replied = false;
     bool idleBeforeReply = false;
@@ -86,14 +86,14 @@ TEST(PrivacyServiceTest, StaysUpUntilAPendingAuthorizationIsAnswered)
         loop.quit(0);
     };
 
-    titanium::base::Timer deadline;
+    tilanux::base::Timer deadline;
     deadline.setSingleShot(true);
     deadline.onTimeout = [&] {
         loop.quit(1);
     };
     deadline.start(10s);
 
-    const dbus::Proxy privacy(bus, "org.titanium.Privacy", "/org/titanium/Privacy", "org.titanium.Privacy");
+    const dbus::Proxy privacy(bus, "org.tilanux.Privacy", "/org/tilanux/Privacy", "org.tilanux.Privacy");
     const dbus::PendingCall call = privacy.callAsync(
             "setCameraEnabled",
             [&](const dbus::Reply &reply) {

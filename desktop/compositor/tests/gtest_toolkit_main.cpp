@@ -14,10 +14,10 @@ int main(int argc, char** argv)
 {
     setlocale(LC_ALL, "");
     testing::InitGoogleTest(&argc, argv);
-    const titanium::test::TemporaryDirectory configHome;
-    titanium::setConfigHomeForTesting(configHome.path());
-    const titanium::core::MainLoop loop;
+    const tilanux::test::TemporaryDirectory configHome;
+    tilanux::setConfigHomeForTesting(configHome.path());
+    const tilanux::core::MainLoop loop;
     const int result = RUN_ALL_TESTS();
-    titanium::setConfigHomeForTesting({});
+    tilanux::setConfigHomeForTesting({});
     return result;
 }

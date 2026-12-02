@@ -13,11 +13,11 @@ using namespace std::chrono_literals;
 
 namespace clockapp {
 
-PageContext::PageContext(titanium::ui::Window& window, Paths paths, titanium::base::dbus::Connection* bus)
+PageContext::PageContext(tilanux::ui::Window& window, Paths paths, tilanux::base::dbus::Connection* bus)
     : m_window(window)
     , m_paths(std::move(paths))
     , m_bus(bus)
-    , m_settings(std::make_unique<titanium::base::Settings>(m_paths.config))
+    , m_settings(std::make_unique<tilanux::base::Settings>(m_paths.config))
     , m_clock([] { return std::chrono::system_clock::now(); })
 {
     m_tickTimer.setSingleShot(true);
@@ -37,10 +37,10 @@ PageContext::~PageContext()
 
 PageContext::Paths PageContext::defaultPaths()
 {
-    namespace paths = titanium::base::paths;
+    namespace paths = tilanux::base::paths;
     return {
-        .config = paths::titaniumConfig("clock"),
-        .data = paths::dataHome() + "/titanium/clock",
+        .config = paths::tilanuxConfig("clock"),
+        .data = paths::dataHome() + "/tilanux/clock",
     };
 }
 

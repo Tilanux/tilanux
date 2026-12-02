@@ -1,5 +1,5 @@
-project(titanium-locales)
-set(TARGET titanium-locales)
+project(tilanux-locales)
+set(TARGET tilanux-locales)
 
 set(SOURCES
     localesservice.cpp
@@ -9,16 +9,16 @@ set(SOURCES
 
 add_executable(${TARGET} ${SOURCES})
 target_link_libraries(${TARGET}
-    Titanium::ToolkitBase
-    titanium-core-common
+    Tilanux::ToolkitBase
+    tilanux-core-common
 )
 
-configure_file(org.titanium.Locales.service.in org.titanium.Locales.service @ONLY)
-configure_file(titanium-locales.service.in titanium-locales.service @ONLY)
+configure_file(org.tilanux.Locales.service.in org.tilanux.Locales.service @ONLY)
+configure_file(tilanux-locales.service.in tilanux-locales.service @ONLY)
 
 install(TARGETS ${TARGET} DESTINATION ${CMAKE_INSTALL_LIBEXECDIR})
-install(FILES org.titanium.Locales.conf DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/dbus-1/system.d)
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/org.titanium.Locales.service
+install(FILES org.tilanux.Locales.conf DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/dbus-1/system.d)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/org.tilanux.Locales.service
         DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/dbus-1/system-services)
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/titanium-locales.service DESTINATION lib/systemd/system)
-install(FILES org.titanium.locales.policy DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/polkit-1/actions)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tilanux-locales.service DESTINATION lib/systemd/system)
+install(FILES org.tilanux.locales.policy DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/polkit-1/actions)

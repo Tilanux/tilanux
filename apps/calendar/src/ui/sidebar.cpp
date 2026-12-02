@@ -19,8 +19,8 @@
 
 #include <cmath>
 
-using namespace titanium::ui;
-using titanium::i18n::tr;
+using namespace tilanux::ui;
+using tilanux::i18n::tr;
 
 // A rounded card in the calendar's second background colour.
 class Sidebar::Card : public View
@@ -228,7 +228,7 @@ Sidebar::Sidebar(CalendarWindow* window)
         if (m_updatePosted)
             return;
         m_updatePosted = true;
-        titanium::base::EventLoop::current()->post([this, alive = std::weak_ptr<bool>(m_alive)] {
+        tilanux::base::EventLoop::current()->post([this, alive = std::weak_ptr<bool>(m_alive)] {
             if (alive.expired())
                 return;
             m_updatePosted = false;

@@ -19,7 +19,7 @@
 #include "ui/window.h"
 #include "ui/window_header.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 // The tab bar's timings and sizes.
 static constexpr int kSlideMs = 150;
@@ -1062,4 +1062,4 @@ void WindowTabBar::paint(Painter&)
 {
 }
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

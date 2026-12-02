@@ -1,17 +1,17 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "titanium/appearance/appearance.h"
+#include "tilanux/appearance/appearance.h"
 
 #include <cstdint>
 
-using namespace titanium::base;
+using namespace tilanux::base;
 
-namespace titanium::appearance {
+namespace tilanux::appearance {
 
-static constexpr const char* kService = "org.titanium.Services";
-static constexpr const char* kPath = "/org/titanium/Services/Appearance";
-static constexpr const char* kInterface = "org.titanium.Services.Appearance";
+static constexpr const char* kService = "org.tilanux.Services";
+static constexpr const char* kPath = "/org/tilanux/Services/Appearance";
+static constexpr const char* kInterface = "org.tilanux.Services.Appearance";
 
 Appearance::Appearance()
     : m_service(dbus::Connection::session(), kService, kPath, kInterface)
@@ -125,7 +125,7 @@ void Appearance::setColoredWindowControls(bool colored)
 
 int Appearance::accentColor() const
 {
-    // 7 is Titanium Silver, the appearance service's default accent; the
+    // 7 is Tilanux Silver, the appearance service's default accent; the
     // client links only the toolkit's base library, so the constant is
     // mirrored here rather than taken from the UI toolkit's theme header.
     static constexpr int32_t kDefaultAccent = 7;
@@ -280,4 +280,4 @@ void Appearance::setBackgroundColor(const std::string& color)
     m_service.send("setBackgroundColor", color);
 }
 
-} // namespace titanium::appearance
+} // namespace tilanux::appearance

@@ -3,7 +3,7 @@
 
 cmake_minimum_required(VERSION 3.16)
 
-project(titanium-store
+project(tilanux-store
     VERSION 0.1.2
     LANGUAGES C CXX
 )
@@ -14,8 +14,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 include(GNUInstallDirs)
 include(CTest)
 
-find_package(TitaniumToolkit REQUIRED)
-find_package(TitaniumClients REQUIRED COMPONENTS packagekit)
+find_package(TilanuxToolkit REQUIRED)
+find_package(TilanuxClients REQUIRED COMPONENTS packagekit)
 find_package(PkgConfig REQUIRED)
 
 # The AppStream catalog and the Flatpak remotes are read through their own
@@ -26,7 +26,7 @@ pkg_check_modules(GLib REQUIRED IMPORTED_TARGET glib-2.0 gobject-2.0 gio-2.0)
 
 # The installed data: the curated landing page and the Flathub
 # configuration the sources page offers.
-set(TITANIUM_STORE_DATA_DIR ${CMAKE_INSTALL_FULL_DATADIR}/titanium-store CACHE PATH "The store's installed data")
+set(TILANUX_STORE_DATA_DIR ${CMAKE_INSTALL_FULL_DATADIR}/tilanux-store CACHE PATH "The store's installed data")
 
 add_library(store-core STATIC
     src/backends/flatpakworker.cpp
@@ -50,12 +50,12 @@ add_library(store-core STATIC
 )
 target_include_directories(store-core PUBLIC src)
 target_compile_definitions(store-core PUBLIC
-    TITANIUM_STORE_FEATURED="${TITANIUM_STORE_DATA_DIR}/featured.json"
-    TITANIUM_STORE_FLATHUB_REPO="${TITANIUM_STORE_DATA_DIR}/flathub.flatpakrepo"
+    TILANUX_STORE_FEATURED="${TILANUX_STORE_DATA_DIR}/featured.json"
+    TILANUX_STORE_FLATHUB_REPO="${TILANUX_STORE_DATA_DIR}/flathub.flatpakrepo"
 )
 target_link_libraries(store-core PUBLIC
-    Titanium::Toolkit
-    Titanium::PackageKitClient
+    Tilanux::Toolkit
+    Tilanux::PackageKitClient
     PkgConfig::AppStream
     PkgConfig::Flatpak
     PkgConfig::GLib
@@ -68,18 +68,18 @@ install(TARGETS ${PROJECT_NAME} RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES
     data/featured.json
     data/flathub.flatpakrepo
-    DESTINATION ${TITANIUM_STORE_DATA_DIR}
+    DESTINATION ${TILANUX_STORE_DATA_DIR}
 )
 # The store's own AppStream metainfo, so the catalog it reads describes it
 # too: one first-party component, found by its desktop entry.
 install(FILES
-    data/org.titanium.store.metainfo.xml
+    data/org.tilanux.store.metainfo.xml
     DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo
 )
 
-titanium_add_translations(titanium-store SOURCES src DESKTOP_FILES titanium-store.desktop)
+tilanux_add_translations(tilanux-store SOURCES src DESKTOP_FILES tilanux-store.desktop)
 install(FILES
-    ${CMAKE_CURRENT_BINARY_DIR}/titanium-store.desktop
+    ${CMAKE_CURRENT_BINARY_DIR}/tilanux-store.desktop
     DESTINATION ${CMAKE_INSTALL_DATADIR}/applications
 )
 

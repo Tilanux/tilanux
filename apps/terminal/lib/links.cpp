@@ -12,7 +12,7 @@
 
 #include "base/strings.h"
 
-namespace strings = titanium::base::strings;
+namespace strings = tilanux::base::strings;
 
 namespace term {
 

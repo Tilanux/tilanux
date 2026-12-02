@@ -22,9 +22,9 @@
 #include "base/paths.h"
 #include "base/strings.h"
 
-namespace titanium::files::internal {
+namespace tilanux::files::internal {
 
-using namespace titanium::base;
+using namespace tilanux::base;
 
 // How much of a file content matching reads.
 static constexpr size_t SniffLength = 16384;
@@ -1025,4 +1025,4 @@ std::string MimeSniffer::canonicalName(const std::string& name)
     return database()->canonicalName(name);
 }
 
-} // namespace titanium::files::internal
+} // namespace tilanux::files::internal

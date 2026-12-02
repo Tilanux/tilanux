@@ -13,7 +13,7 @@
 #include "base/settings.h"
 #include "base/strings.h"
 
-namespace titanium::base {
+namespace tilanux::base {
 
 static std::string trimmed(std::string_view text)
 {
@@ -229,13 +229,13 @@ static std::string substituteToken(const std::string& token, const DesktopEntry&
 
 std::vector<std::string> DesktopEntry::currentDesktops()
 {
-    return {"Titanium"};
+    return {"Tilanux"};
 }
 
 std::string DesktopEntry::displayLanguage()
 {
-    // The session language lives in titanium-services' settings.
-    const Settings settings(paths::titaniumConfig("services"));
+    // The session language lives in tilanux-services' settings.
+    const Settings settings(paths::tilanuxConfig("services"));
     std::string language = settings.stringValue("Language/language");
     if (language.empty())
         return Locale::systemLanguage();
@@ -389,4 +389,4 @@ std::optional<DesktopEntry> DesktopEntry::parse(const std::string& id, const std
     return data;
 }
 
-} // namespace titanium::base
+} // namespace tilanux::base

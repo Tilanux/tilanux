@@ -12,20 +12,20 @@
 // variant that follow the system appearance.
 struct SyntaxTheme
 {
-    titanium::ui::Color background;
-    titanium::ui::Color text;
-    titanium::ui::Color gutterText;
-    titanium::ui::Color currentLine;
-    titanium::ui::Color selection;
-    titanium::ui::Color match;
-    titanium::ui::Color currentMatch;
-    titanium::ui::Color bracket;
-    titanium::ui::Color whitespace;
-    titanium::ui::Color styles[int(SyntaxStyle::Count)];
+    tilanux::ui::Color background;
+    tilanux::ui::Color text;
+    tilanux::ui::Color gutterText;
+    tilanux::ui::Color currentLine;
+    tilanux::ui::Color selection;
+    tilanux::ui::Color match;
+    tilanux::ui::Color currentMatch;
+    tilanux::ui::Color bracket;
+    tilanux::ui::Color whitespace;
+    tilanux::ui::Color styles[int(SyntaxStyle::Count)];
 
-    static SyntaxTheme theme(bool dark, titanium::ui::Color accent);
+    static SyntaxTheme theme(bool dark, tilanux::ui::Color accent);
     // The background the theme gives the text area, which the window takes.
-    static titanium::ui::Color windowBackground(bool dark);
+    static tilanux::ui::Color windowBackground(bool dark);
 };
 
 #endif

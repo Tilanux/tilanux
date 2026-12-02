@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_NOTIFICATION_NOTIFICATION_POPUPS_H_
-#define TITANIUM_SHELL_NOTIFICATION_NOTIFICATION_POPUPS_H_
+#ifndef TILANUX_SHELL_NOTIFICATION_NOTIFICATION_POPUPS_H_
+#define TILANUX_SHELL_NOTIFICATION_NOTIFICATION_POPUPS_H_
 
 #include <chrono>
 #include <cstdint>
@@ -15,7 +15,7 @@
 #include "base/timer.h"
 #include "shell/notification/notification.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class NotificationBanners;
 class NotificationCard;
@@ -102,6 +102,6 @@ private:
     std::vector<base::Subscription> m_subscriptions;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_NOTIFICATION_NOTIFICATION_POPUPS_H_
+#endif // TILANUX_SHELL_NOTIFICATION_NOTIFICATION_POPUPS_H_

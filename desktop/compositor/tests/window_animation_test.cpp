@@ -17,7 +17,7 @@
 #include "scene/window_visual_node.h"
 #include "base/region.h"
 
-using namespace titanium;
+using namespace tilanux;
 using Animation = scene::WindowAnimation;
 using Type = Animation::Type;
 

@@ -5,8 +5,8 @@
 
 #include "base/logging.h"
 
-inline const titanium::base::LogCategory& sessionLog()
+inline const tilanux::base::LogCategory& sessionLog()
 {
-    static const titanium::base::LogCategory category("titanium.session");
+    static const tilanux::base::LogCategory category("tilanux.session");
     return category;
 }

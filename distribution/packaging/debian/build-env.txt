@@ -13,5 +13,5 @@ packages:
   minisign
   xz-utils
 
-# The Zig toolchain of titanium-ghostty-vt is fetched separately, pinned by
-# debian/titanium-ghostty-vt/fetch-zig.sh and checked by it.
+# The Zig toolchain of tilanux-ghostty-vt is fetched separately, pinned by
+# debian/tilanux-ghostty-vt/fetch-zig.sh and checked by it.

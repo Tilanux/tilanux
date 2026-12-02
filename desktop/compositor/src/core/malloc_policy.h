@@ -2,12 +2,12 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_CORE_MALLOC_POLICY_H_
-#define TITANIUM_CORE_MALLOC_POLICY_H_
+#ifndef TILANUX_CORE_MALLOC_POLICY_H_
+#define TILANUX_CORE_MALLOC_POLICY_H_
 
 #include <malloc.h>
 
-namespace titanium::core {
+namespace tilanux::core {
 
 // Before any thread starts. Keeps glibc from raising its mmap threshold to the
 // largest block freed and from giving each thread an arena that keeps its frees.
@@ -17,6 +17,6 @@ inline void applyMallocPolicy()
     mallopt(M_ARENA_MAX, 4);
 }
 
-} // namespace titanium::core
+} // namespace tilanux::core
 
-#endif // TITANIUM_CORE_MALLOC_POLICY_H_
+#endif // TILANUX_CORE_MALLOC_POLICY_H_

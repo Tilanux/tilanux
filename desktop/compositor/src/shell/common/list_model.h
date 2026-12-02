@@ -2,12 +2,12 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_COMMON_LIST_MODEL_H_
-#define TITANIUM_SHELL_COMMON_LIST_MODEL_H_
+#ifndef TILANUX_SHELL_COMMON_LIST_MODEL_H_
+#define TILANUX_SHELL_COMMON_LIST_MODEL_H_
 
 #include "base/signal.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 // Each signal follows the change: the model already holds the new rows.
 struct ListModelSignals {
@@ -22,6 +22,6 @@ struct ListModelSignals {
     base::Signal<> modelReset;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_COMMON_LIST_MODEL_H_
+#endif // TILANUX_SHELL_COMMON_LIST_MODEL_H_

@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "titanium/powerprofiles/power_profiles.h"
+#include "tilanux/powerprofiles/power_profiles.h"
 
 #include <algorithm>
 
-using namespace titanium::base::dbus;
+using namespace tilanux::base::dbus;
 
-namespace titanium::powerprofiles {
+namespace tilanux::powerprofiles {
 
 static constexpr const char* kService = "org.freedesktop.UPower.PowerProfiles";
 static constexpr const char* kPath = "/org/freedesktop/UPower/PowerProfiles";
@@ -78,4 +78,4 @@ void PowerProfiles::update(const VariantMap& properties)
     }
 }
 
-} // namespace titanium::powerprofiles
+} // namespace tilanux::powerprofiles

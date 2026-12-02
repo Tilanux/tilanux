@@ -11,7 +11,7 @@
 #include <type_traits>
 #include <vector>
 
-namespace titanium::base {
+namespace tilanux::base {
 
 // An INI file in the common desktop dialect, read and written both ways with
 // other programs: keys outside a group in [General], "group/key" keys, %XX
@@ -110,4 +110,4 @@ private:
     std::map<std::string, std::optional<std::string>> m_changes;
 };
 
-} // namespace titanium::base
+} // namespace tilanux::base

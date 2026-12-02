@@ -10,7 +10,7 @@
 #include "base/strings.h"
 #include "base/url.h"
 
-namespace strings = titanium::base::strings;
+namespace strings = tilanux::base::strings;
 
 namespace term {
 
@@ -144,9 +144,9 @@ std::map<std::string, std::optional<std::string>> proxyEnvironment(const std::st
         const std::string user = stringOf(value("system/proxy/http", "authentication-user"));
         if (value("system/proxy/http", "use-authentication") == "true" && !user.empty()) {
             const std::string password = stringOf(value("system/proxy/http", "authentication-password"));
-            login = titanium::base::url::percentEncoded(user);
+            login = tilanux::base::url::percentEncoded(user);
             if (!password.empty())
-                login += ":" + titanium::base::url::percentEncoded(password);
+                login += ":" + tilanux::base::url::percentEncoded(password);
             login += "@";
         }
 
@@ -187,8 +187,8 @@ std::map<std::string, std::optional<std::string>> proxyEnvironment(const std::st
 
 std::map<std::string, std::optional<std::string>> proxyEnvironment()
 {
-    const std::string path = titanium::base::paths::configHome() + "/glib-2.0/settings/keyfile";
-    return proxyEnvironment(titanium::base::file::read(path).value_or(std::string()));
+    const std::string path = tilanux::base::paths::configHome() + "/glib-2.0/settings/keyfile";
+    return proxyEnvironment(tilanux::base::file::read(path).value_or(std::string()));
 }
 
 }

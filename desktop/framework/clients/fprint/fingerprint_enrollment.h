@@ -7,9 +7,9 @@
 
 #include "base/dbus.h"
 #include "base/signal.h"
-#include "titanium/fprint/fingerprint_finger.h"
+#include "tilanux/fprint/fingerprint_finger.h"
 
-namespace titanium::fprint {
+namespace tilanux::fprint {
 
 // Why an action on the reader did not go through.
 enum class Failure {
@@ -100,4 +100,4 @@ private:
     bool m_enrolling = false;
 };
 
-} // namespace titanium::fprint
+} // namespace tilanux::fprint

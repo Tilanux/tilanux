@@ -10,8 +10,8 @@
 
 #include <algorithm>
 
-using titanium::i18n::format;
-using titanium::i18n::tr;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
 using udisks::Model;
 using udisks::Object;
 

@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: titanium-settings\n"
-"Report-Msgid-Bugs-To: https://github.com/titaniumos\n"
+"Project-Id-Version: tilanux-settings\n"
+"Report-Msgid-Bugs-To: https://github.com/tilanux\n"
 "POT-Creation-Date: 2026-11-23 18:28+0800\n"
 "PO-Revision-Date: 2026-11-13 16:33+0800\n"
 "Last-Translator: \n"
@@ -83,8 +83,8 @@ msgid "Model"
 msgstr "Model"
 
 #: src/pages/about/aboutpage.cpp
-msgid "Titanium release"
-msgstr "Verze Titanium"
+msgid "Tilanux release"
+msgstr "Verze Tilanux"
 
 #: src/pages/about/aboutpage.cpp
 msgid "Base system"
@@ -140,8 +140,8 @@ msgid "Pointer acceleration curve"
 msgstr "Křivka akcelerace ukazatele"
 
 #: src/pages/about/licensespage.cpp
-msgid "The source code of the pointer acceleration curve is available under the Apple Public Source License 2.0 at https://github.com/TitaniumOS/titanium-compositor."
-msgstr "Zdrojový kód křivky akcelerace ukazatele je dostupný pod licencí Apple Public Source License 2.0 na https://github.com/TitaniumOS/titanium-compositor."
+msgid "The source code of the pointer acceleration curve is available under the Apple Public Source License 2.0 at https://github.com/Tilanux/tilanux-compositor."
+msgstr "Zdrojový kód křivky akcelerace ukazatele je dostupný pod licencí Apple Public Source License 2.0 na https://github.com/Tilanux/tilanux-compositor."
 
 #: src/pages/accounts/accountspage.cpp src/window/pagelist.cpp
 msgid "Users"
@@ -1239,8 +1239,8 @@ msgid "Lock Screen"
 msgstr "Zamknout obrazovku"
 
 #: src/pages/hotcorners/hotcornerspage.cpp
-msgid "Hot corners are managed by the Titanium compositor, which is not running."
-msgstr "Aktivní rohy spravuje kompozitor Titanium, který neběží."
+msgid "Hot corners are managed by the Tilanux compositor, which is not running."
+msgstr "Aktivní rohy spravuje kompozitor Tilanux, který neběží."
 
 #: src/pages/hotcorners/hotcornerspage.cpp
 msgid "Top left"
@@ -1277,8 +1277,8 @@ msgid "Input method"
 msgstr "Vstupní metoda"
 
 #: src/pages/keyboard/keyboardpage.cpp
-msgid "Input methods can only be selected in a Titanium Wayland session."
-msgstr "Vstupní metody lze vybrat jen v relaci Titanium Wayland."
+msgid "Input methods can only be selected in a Tilanux Wayland session."
+msgstr "Vstupní metody lze vybrat jen v relaci Tilanux Wayland."
 
 #: src/pages/keyboard/keyboardpage.cpp
 msgid "The selected input method is not running."
@@ -2050,8 +2050,8 @@ msgid "Computer control"
 msgstr "Ovládání počítače"
 
 #: src/pages/privacy/privacypage.cpp
-msgid "Computer control is managed by the Titanium compositor, which is not running."
-msgstr "Ovládání počítače spravuje kompozitor Titanium, který neběží."
+msgid "Computer control is managed by the Tilanux compositor, which is not running."
+msgstr "Ovládání počítače spravuje kompozitor Tilanux, který neběží."
 
 #: src/pages/privacy/privacypage.cpp
 msgid "No apps are allowed to control this computer without asking."
@@ -2449,8 +2449,8 @@ msgid "The shortcut could not be changed."
 msgstr "Zkratku nelze změnit."
 
 #: src/pages/shortcuts/shortcutspage.cpp
-msgid "Keyboard shortcuts are managed by the Titanium compositor, which is not running."
-msgstr "Klávesové zkratky spravuje kompozitor Titanium, který neběží."
+msgid "Keyboard shortcuts are managed by the Tilanux compositor, which is not running."
+msgstr "Klávesové zkratky spravuje kompozitor Tilanux, který neběží."
 
 #: src/pages/shortcuts/shortcutspage.cpp
 msgid "Restore all defaults"
@@ -2876,7 +2876,7 @@ msgid "license, copyright, source code, open source"
 msgstr "licence, autorská práva, zdrojový kód, open source"
 
 #: src/window/settingswindow.cpp src/window/sidebar.cpp
-#: titanium-settings.desktop
+#: tilanux-settings.desktop
 msgid "Settings"
 msgstr "Nastavení"
 

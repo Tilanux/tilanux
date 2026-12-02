@@ -17,25 +17,25 @@ std::string dataPath(const std::string& name);
 // Where dataPath() looks; tests point it at the source tree.
 void setDataDirectory(std::string directory);
 
-// The Titanium wordmark, the OS identity every program shares; packaged by
-// titanium-release at /usr/share/titanium/wordmark.png.
+// The Tilanux wordmark, the OS identity every program shares; packaged by
+// tilanux-release at /usr/share/tilanux/wordmark.png.
 std::string wordmarkPath();
 
 // One of settings' own pictures, drawn to fill the view, optionally tinted
 // and clipped to rounded corners. SVG files rasterise into the view; a
 // raster file (PNG, JPEG, WebP) is decoded once and drawn fitted into it,
 // its shape kept.
-class Picture : public titanium::ui::View
+class Picture : public tilanux::ui::View
 {
 public:
     explicit Picture(std::string path = {});
 
     void setPath(std::string path);
-    void setTint(std::optional<titanium::ui::ColorRecipe> tint);
+    void setTint(std::optional<tilanux::ui::ColorRecipe> tint);
     void setCornerRadius(double radius);
 
 protected:
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
 
 private:
     // The raster pixels, decoded the first time they are drawn; empty for an
@@ -43,9 +43,9 @@ private:
     void ensureDecoded();
 
     std::string m_path;
-    titanium::ui::Image m_image;
+    tilanux::ui::Image m_image;
     bool m_decoded = false;
-    std::optional<titanium::ui::ColorRecipe> m_tint;
+    std::optional<tilanux::ui::ColorRecipe> m_tint;
     double m_radius = 0;
 };
 

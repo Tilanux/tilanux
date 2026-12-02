@@ -11,7 +11,7 @@
 
 namespace settings {
 
-// The compositor's org.titanium.HotCorners1: what each screen corner runs.
+// The compositor's org.tilanux.HotCorners1: what each screen corner runs.
 class HotCorners
 {
 public:
@@ -30,18 +30,18 @@ public:
     // "Option + Shift" and the like, in the session's shortcut convention.
     std::string modifierText(int modifiers) const;
 
-    titanium::base::Signal<> changed;
+    tilanux::base::Signal<> changed;
 
 private:
     void reload();
 
-    titanium::base::dbus::Proxy m_corners;
-    titanium::base::dbus::NameWatch m_watch;
-    titanium::base::dbus::Match m_changedMatch;
-    titanium::base::dbus::PendingCall m_reload;
+    tilanux::base::dbus::Proxy m_corners;
+    tilanux::base::dbus::NameWatch m_watch;
+    tilanux::base::dbus::Match m_changedMatch;
+    tilanux::base::dbus::PendingCall m_reload;
     // By corner: a newer change of a corner replaces its older one.
-    std::map<std::string, titanium::base::dbus::PendingCall> m_calls;
-    titanium::base::dbus::VariantMap m_properties;
+    std::map<std::string, tilanux::base::dbus::PendingCall> m_calls;
+    tilanux::base::dbus::VariantMap m_properties;
     bool m_available = false;
     bool m_commandKeys = false;
 };

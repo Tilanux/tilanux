@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_BACKEND_HEADLESS_BACKEND_H_
-#define TITANIUM_BACKEND_HEADLESS_BACKEND_H_
+#ifndef TILANUX_BACKEND_HEADLESS_BACKEND_H_
+#define TILANUX_BACKEND_HEADLESS_BACKEND_H_
 
 #include <memory>
 #include <vector>
@@ -12,7 +12,7 @@
 #include "base/signal.h"
 #include "base/timer.h"
 
-namespace titanium {
+namespace tilanux {
 
 namespace compositor {
 class Compositor;
@@ -48,6 +48,6 @@ private:
 };
 
 } // namespace backend
-} // namespace titanium
+} // namespace tilanux
 
-#endif // TITANIUM_BACKEND_HEADLESS_BACKEND_H_
+#endif // TILANUX_BACKEND_HEADLESS_BACKEND_H_

@@ -16,7 +16,7 @@
 #include <cstdlib>
 #include <unistd.h>
 
-using namespace titanium;
+using namespace tilanux;
 
 enum class Request {
     Open,
@@ -42,13 +42,13 @@ static bool forward(base::dbus::Connection& bus, Request request, const std::vec
 {
     // Not activatable: a D-Bus started file manager would also open its cwd.
     base::dbus::Proxy daemon(&bus, "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus");
-    const base::dbus::Reply owned = daemon.call("NameHasOwner", std::string("org.titanium.FileManager"));
+    const base::dbus::Reply owned = daemon.call("NameHasOwner", std::string("org.tilanux.FileManager"));
     bool hasOwner = false;
     if (owned.isError() || !owned.read(hasOwner) || !hasOwner)
         return false;
 
     base::dbus::Message call =
-            bus.newMethodCall("org.titanium.FileManager", "/FileManager", "org.titanium.FileManager",
+            bus.newMethodCall("org.tilanux.FileManager", "/FileManager", "org.tilanux.FileManager",
                               request == Request::EmptyTrash    ? "emptyTrash"
                               : request == Request::MoveToTrash ? "moveToTrash"
                                                                 : "openFiles");
@@ -104,8 +104,8 @@ int main(int argc, char** argv)
     }
 
     ui::Application app(argc, argv);
-    app.setApplicationId("titanium-filemanager");
-    i18n::setDomain("titanium-filemanager");
+    app.setApplicationId("tilanux-filemanager");
+    i18n::setDomain("tilanux-filemanager");
     fm::Application application(app, daemon, dbusActivated);
 
     if (daemon) {

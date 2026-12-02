@@ -5,7 +5,7 @@
 #include <memory>
 #include <unistd.h>
 
-#include "titanium/accounts/accounts_manager.h"
+#include "tilanux/accounts/accounts_manager.h"
 #include "base/event_loop.h"
 #include "base/i18n.h"
 #include "pages/accounts/accountorder.h"
@@ -24,10 +24,10 @@
 #include "window/pagelist.h"
 #include "window/settingswindow.h"
 
-using namespace titanium;
-using namespace titanium::ui;
-using titanium::i18n::format;
-using titanium::i18n::tr;
+using namespace tilanux;
+using namespace tilanux::ui;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
 
 namespace settings {
 

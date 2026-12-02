@@ -5,12 +5,12 @@
 // Upstream: chromium/src/components/exo/surface_observer.h
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_COMPOSITOR_SURFACE_OBSERVER_H_
-#define TITANIUM_COMPOSITOR_SURFACE_OBSERVER_H_
+#ifndef TILANUX_COMPOSITOR_SURFACE_OBSERVER_H_
+#define TILANUX_COMPOSITOR_SURFACE_OBSERVER_H_
 
 #include <functional>
 
-namespace titanium::compositor {
+namespace tilanux::compositor {
 
 class Surface;
 
@@ -38,6 +38,6 @@ public:
     virtual bool onSurfaceStateApplying(Surface* surface) { return true; }
 };
 
-} // namespace titanium::compositor
+} // namespace tilanux::compositor
 
-#endif // TITANIUM_COMPOSITOR_SURFACE_OBSERVER_H_
+#endif // TILANUX_COMPOSITOR_SURFACE_OBSERVER_H_

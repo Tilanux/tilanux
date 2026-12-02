@@ -22,9 +22,9 @@
 #include <algorithm>
 #include <array>
 
-using namespace titanium::ui;
-using titanium::i18n::tr;
-using titanium::i18n::trNoop;
+using namespace tilanux::ui;
+using tilanux::i18n::tr;
+using tilanux::i18n::trNoop;
 
 static constexpr double kMargin = 12;
 static constexpr double kTop = 22;

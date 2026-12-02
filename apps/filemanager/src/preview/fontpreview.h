@@ -8,7 +8,7 @@
 #include <string>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 struct FontFace;
 }
 

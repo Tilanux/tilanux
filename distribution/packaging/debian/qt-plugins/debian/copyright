@@ -1,5 +1,5 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: titanium-qt-plugins
+Upstream-Name: tilanux-qt-plugins
 Source: https://github.com/Tilanux/tilanux (desktop/qt-plugins)
 Files: *
 Copyright: 2026 Reion Wong <reionwong@gmail.com> and Cutefish contributors

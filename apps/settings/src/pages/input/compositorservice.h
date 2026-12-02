@@ -14,15 +14,15 @@
 
 namespace settings {
 
-// One of the compositor's input services, such as org.titanium.Keyboard1:
+// One of the compositor's input services, such as org.tilanux.Keyboard1:
 // its properties, read when it appears and again after each of its change
 // signals, and calls to its setters. The first read blocks, so a page shows
 // the service's values from its first frame.
 class CompositorService
 {
 public:
-    // The object path follows the name: org.titanium.Mouse1 lives at
-    // /org/titanium/Mouse1, and its interface has the same name.
+    // The object path follows the name: org.tilanux.Mouse1 lives at
+    // /org/tilanux/Mouse1, and its interface has the same name.
     explicit CompositorService(std::string name);
     ~CompositorService();
 
@@ -38,7 +38,7 @@ public:
     std::string stringValue(const std::string& name, const std::string& fallback = {}) const;
     std::vector<std::string> stringListValue(const std::string& name) const;
 
-    const titanium::base::dbus::Proxy& proxy() const { return m_proxy; }
+    const tilanux::base::dbus::Proxy& proxy() const { return m_proxy; }
 
     // Calls a setter. When the service refuses, every property is read
     // again, so the page goes back to what the service has. done, when
@@ -49,13 +49,13 @@ public:
         callWithReply(method, {}, args...);
     }
     template<typename... Args>
-    void callWithReply(const std::string& method, std::function<void(const titanium::base::dbus::Reply&)> done,
+    void callWithReply(const std::string& method, std::function<void(const tilanux::base::dbus::Reply&)> done,
                        const Args&... args)
     {
         if (!m_available)
             return;
         const uint64_t id = ++m_lastCall;
-        m_calls[id] = m_proxy.callAsync(method, [this, id, method, done](const titanium::base::dbus::Reply& reply) {
+        m_calls[id] = m_proxy.callAsync(method, [this, id, method, done](const tilanux::base::dbus::Reply& reply) {
             finishCall(id, method, reply);
             if (done)
                 done(reply);
@@ -63,22 +63,22 @@ public:
     }
 
     // After the values were read again, or the service came or went.
-    titanium::base::Signal<> changed;
+    tilanux::base::Signal<> changed;
 
 private:
-    const titanium::base::dbus::Variant* find(const std::string& name) const;
+    const tilanux::base::dbus::Variant* find(const std::string& name) const;
     void reload();
-    void finishCall(uint64_t id, const std::string& method, const titanium::base::dbus::Reply& reply);
+    void finishCall(uint64_t id, const std::string& method, const tilanux::base::dbus::Reply& reply);
 
-    titanium::base::dbus::Proxy m_proxy;
-    titanium::base::dbus::NameWatch m_watch;
-    titanium::base::dbus::Match m_signals;
-    titanium::base::dbus::PendingCall m_reload;
-    std::map<uint64_t, titanium::base::dbus::PendingCall> m_calls;
+    tilanux::base::dbus::Proxy m_proxy;
+    tilanux::base::dbus::NameWatch m_watch;
+    tilanux::base::dbus::Match m_signals;
+    tilanux::base::dbus::PendingCall m_reload;
+    std::map<uint64_t, tilanux::base::dbus::PendingCall> m_calls;
     uint64_t m_lastCall = 0;
     // Tells a posted task whether this is still there.
     std::shared_ptr<int> m_alive = std::make_shared<int>(0);
-    titanium::base::dbus::VariantMap m_properties;
+    tilanux::base::dbus::VariantMap m_properties;
     bool m_available = false;
 };
 

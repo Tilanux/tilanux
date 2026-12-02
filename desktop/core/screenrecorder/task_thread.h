@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#ifndef TITANIUM_RECORDER_TASK_THREAD_H
-#define TITANIUM_RECORDER_TASK_THREAD_H
+#ifndef TILANUX_RECORDER_TASK_THREAD_H
+#define TILANUX_RECORDER_TASK_THREAD_H
 
 #include <condition_variable>
 #include <deque>
@@ -75,4 +75,4 @@ private:
     bool m_quit = false;
 };
 
-#endif // TITANIUM_RECORDER_TASK_THREAD_H
+#endif // TILANUX_RECORDER_TASK_THREAD_H

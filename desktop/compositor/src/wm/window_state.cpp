@@ -15,7 +15,7 @@
 #include "wm/window_snap.h"
 #include "wm/wm_event.h"
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 namespace {
 
@@ -311,4 +311,4 @@ void WindowState::setBoundsDirect(const base::Rect &bounds)
     m_window->setBounds(adjusted);
 }
 
-} // namespace titanium::wm
+} // namespace tilanux::wm

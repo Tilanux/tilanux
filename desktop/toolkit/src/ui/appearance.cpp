@@ -10,11 +10,11 @@
 #include "base/dbus.h"
 #include "ui/theme.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
-static constexpr const char* kService = "org.titanium.Services";
-static constexpr const char* kPath = "/org/titanium/Services/Appearance";
-static constexpr const char* kInterface = "org.titanium.Services.Appearance";
+static constexpr const char* kService = "org.tilanux.Services";
+static constexpr const char* kPath = "/org/tilanux/Services/Appearance";
+static constexpr const char* kInterface = "org.tilanux.Services.Appearance";
 
 AppearanceWatcher::AppearanceWatcher(base::dbus::Connection& connection)
     : m_connection(connection)
@@ -147,7 +147,7 @@ void AppearanceWatcher::apply(sd_bus_message* reply)
     sd_bus_message_exit_container(reply);
 
     Theme theme = dark ? Theme::dark() : Theme::light();
-    // The accent carries its own readable ink; Titanium Silver in the dark
+    // The accent carries its own readable ink; Tilanux Silver in the dark
     // appearance is light and takes dark ink, every other accent white.
     theme.highlight = accent::entry(accent).color(dark);
     theme.highlightedText = accent::entry(accent).foreground(dark);
@@ -160,4 +160,4 @@ void AppearanceWatcher::apply(sd_bus_message* reply)
     Theme::setCurrent(theme);
 }
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

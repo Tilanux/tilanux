@@ -13,8 +13,8 @@
 #include "window/page.h"
 #include "window/pagelist.h"
 
-using namespace titanium::ui;
-using titanium::i18n::tr;
+using namespace tilanux::ui;
+using tilanux::i18n::tr;
 
 namespace settings {
 
@@ -80,7 +80,7 @@ private:
     }
 
     Notifications m_notifications;
-    std::vector<titanium::base::Subscription> m_subscriptions;
+    std::vector<tilanux::base::Subscription> m_subscriptions;
     SwitchRow* m_doNotDisturb;
     Card* m_empty;
     Label* m_emptyLabel;

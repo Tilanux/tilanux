@@ -9,12 +9,12 @@ namespace settings {
 
 // Settings' search field: the toolkit's pill at 28 high, its glyphs 8 from
 // the ends and 4 from the text.
-class SearchField : public titanium::ui::SearchField
+class SearchField : public tilanux::ui::SearchField
 {
 public:
     SearchField();
 
-    titanium::ui::SizeF sizeHint() const override;
+    tilanux::ui::SizeF sizeHint() const override;
 };
 
 } // namespace settings

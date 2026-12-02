@@ -6,7 +6,7 @@
 
 #include "shell/wallpaper/wallpaper.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 MenuBarBackdrop::MenuBarBackdrop() = default;
 
@@ -42,4 +42,4 @@ void MenuBarBackdrop::setUnavailable()
     present(false, Style());
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

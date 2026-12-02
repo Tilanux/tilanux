@@ -15,8 +15,8 @@
 #include "base/url.h"
 #include "ui/drag.h"
 
-#include "titanium/files/file_item.h"
-#include "titanium/files/volume_manager.h"
+#include "tilanux/files/file_item.h"
+#include "tilanux/files/volume_manager.h"
 
 #include <algorithm>
 #include <set>
@@ -27,10 +27,10 @@ namespace fm {
 
 using base::dbus::Variant;
 using base::dbus::VariantMap;
-using titanium::base::paths::UserDirectory;
-using titanium::i18n::format;
-using titanium::i18n::tr;
-using titanium::i18n::trNoop;
+using tilanux::base::paths::UserDirectory;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
+using tilanux::i18n::trNoop;
 
 static constexpr const char* kFavorites = trNoop("Favorites");
 static constexpr const char* kLocations = trNoop("Locations");

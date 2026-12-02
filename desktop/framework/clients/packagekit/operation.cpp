@@ -1,15 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Asaad Khan <developer.asaad@gmail.com>
 // SPDX-License-Identifier: LicenseRef-Tilanux-Proprietary
 
-#include "titanium/packagekit/operation.h"
+#include "tilanux/packagekit/operation.h"
 
 #include <algorithm>
 #include <fcntl.h>
 #include <utility>
 
-using namespace titanium::base::dbus;
+using namespace tilanux::base::dbus;
 
-namespace titanium::packagekit {
+namespace tilanux::packagekit {
 
 // PK_TRANSACTION_FLAG_ENUM values, as the bit the flags field carries.
 static constexpr uint64_t kFlagSimulate = uint64_t(1) << 0;
@@ -169,4 +169,4 @@ void Operation::finish(const Result& result)
         onFinished(result);
 }
 
-} // namespace titanium::packagekit
+} // namespace tilanux::packagekit

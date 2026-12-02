@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SCENE_SURFACE_NODE_H_
-#define TITANIUM_SCENE_SURFACE_NODE_H_
+#ifndef TILANUX_SCENE_SURFACE_NODE_H_
+#define TILANUX_SCENE_SURFACE_NODE_H_
 
 #include <memory>
 #include <optional>
@@ -19,7 +19,7 @@
 #include "base/transform.h"
 #include "ui/path.h"
 
-namespace titanium::scene {
+namespace tilanux::scene {
 
 // Unlike TextureNode it owns its texture.
 class SurfaceNode : public Node
@@ -156,6 +156,6 @@ private:
     std::optional<base::Region> m_contentShape;
 };
 
-} // namespace titanium::scene
+} // namespace tilanux::scene
 
-#endif // TITANIUM_SCENE_SURFACE_NODE_H_
+#endif // TILANUX_SCENE_SURFACE_NODE_H_

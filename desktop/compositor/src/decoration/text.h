@@ -7,8 +7,8 @@
 //           chromium/src/ui/gfx/font_fallback_linux.h
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_DECORATION_TEXT_H_
-#define TITANIUM_DECORATION_TEXT_H_
+#ifndef TILANUX_DECORATION_TEXT_H_
+#define TILANUX_DECORATION_TEXT_H_
 
 #include <memory>
 #include <string>
@@ -18,7 +18,7 @@
 
 #include "decoration/raster.h"
 
-namespace titanium::decoration {
+namespace tilanux::decoration {
 
 // Owned by the decoration theme on the compositor thread.
 class TextRenderer
@@ -41,6 +41,6 @@ private:
     std::unique_ptr<Impl> m_impl;
 };
 
-} // namespace titanium::decoration
+} // namespace tilanux::decoration
 
-#endif // TITANIUM_DECORATION_TEXT_H_
+#endif // TILANUX_DECORATION_TEXT_H_

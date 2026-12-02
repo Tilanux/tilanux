@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 
-#include "titanium/accounts/accounts_manager.h"
+#include "tilanux/accounts/accounts_manager.h"
 #include "pages/accounts/picturedialog.h"
 #include "pages/accounts/userdetailsdialog.h"
 #include "pages/accounts/userdialogs.h"
@@ -19,8 +19,8 @@
 #include "ui/window.h"
 #include "widgets/card.h"
 
-using namespace titanium;
-using namespace titanium::ui;
+using namespace tilanux;
+using namespace tilanux::ui;
 using namespace settings;
 
 static bool isEnabled(TestDriver& driver, const std::string& name)

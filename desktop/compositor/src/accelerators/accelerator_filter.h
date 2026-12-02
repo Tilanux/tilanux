@@ -6,8 +6,8 @@
 //           chromium/src/ash/accelerators/pre_target_accelerator_handler.h
 // Revision: 8abbac30b9cf2fe976422c58c000c94685648b65
 
-#ifndef TITANIUM_ACCELERATORS_ACCELERATOR_FILTER_H_
-#define TITANIUM_ACCELERATORS_ACCELERATOR_FILTER_H_
+#ifndef TILANUX_ACCELERATORS_ACCELERATOR_FILTER_H_
+#define TILANUX_ACCELERATORS_ACCELERATOR_FILTER_H_
 
 #include "accelerators/accelerator.h"
 #include "base/geometry.h"
@@ -15,16 +15,16 @@
 #include "input/event_sink.h"
 #include "input/types.h"
 
-namespace titanium::input {
+namespace tilanux::input {
 class XkbTracker;
 }
 
-namespace titanium::wm {
+namespace tilanux::wm {
 class WindowCycleController;
 class WindowManager;
-} // namespace titanium::wm
+} // namespace tilanux::wm
 
-namespace titanium::accelerators {
+namespace tilanux::accelerators {
 
 class AcceleratorController;
 
@@ -84,6 +84,6 @@ private:
     Accelerator m_repeatAccelerator;
 };
 
-} // namespace titanium::accelerators
+} // namespace tilanux::accelerators
 
-#endif // TITANIUM_ACCELERATORS_ACCELERATOR_FILTER_H_
+#endif // TILANUX_ACCELERATORS_ACCELERATOR_FILTER_H_

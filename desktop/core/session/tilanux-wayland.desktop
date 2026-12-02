@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Tilanux (Wayland)
+Comment=Tilanux desktop session
+Exec=/usr/bin/tilanux-wayland-session
+TryExec=/usr/bin/tilanux-compositor
+Type=Application
+DesktopNames=Tilanux;
+X-GDM-SessionRegisters=true

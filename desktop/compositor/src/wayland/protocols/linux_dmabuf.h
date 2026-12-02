@@ -5,23 +5,23 @@
 // Upstream: chromium/src/components/exo/wayland/zwp_linux_dmabuf.h
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_WAYLAND_PROTOCOLS_LINUX_DMABUF_H_
-#define TITANIUM_WAYLAND_PROTOCOLS_LINUX_DMABUF_H_
+#ifndef TILANUX_WAYLAND_PROTOCOLS_LINUX_DMABUF_H_
+#define TILANUX_WAYLAND_PROTOCOLS_LINUX_DMABUF_H_
 
 #include <wayland-server-core.h>
 
 #include <cstdint>
 #include <memory>
 
-namespace titanium::compositor {
+namespace tilanux::compositor {
 class Compositor;
 }
 
-namespace titanium::render {
+namespace tilanux::render {
 class DmaBufDevice;
 }
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 
 class DmaBufFeedbackManager;
 
@@ -53,6 +53,6 @@ private:
     std::unique_ptr<DmaBufFeedbackManager> m_feedbackManager;
 };
 
-} // namespace titanium::wayland
+} // namespace tilanux::wayland
 
-#endif // TITANIUM_WAYLAND_PROTOCOLS_LINUX_DMABUF_H_
+#endif // TILANUX_WAYLAND_PROTOCOLS_LINUX_DMABUF_H_

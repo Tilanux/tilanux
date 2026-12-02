@@ -19,9 +19,9 @@
 #include "base/timer.h"
 #include "ipc/display_dbus_types.h"
 
-namespace ipc = titanium::display::ipc;
-namespace base = titanium::base;
-namespace dbus = titanium::base::dbus;
+namespace ipc = tilanux::display::ipc;
+namespace base = tilanux::base;
+namespace dbus = tilanux::base::dbus;
 using base::json::Value;
 
 namespace {
@@ -174,7 +174,7 @@ int main(int argc, char **argv)
 {
     base::CommandLineParser parser;
     parser.addHelpOption();
-    parser.addOption({"service", "D-Bus service name", "name", "org.titanium.DisplayConfig"});
+    parser.addOption({"service", "D-Bus service name", "name", "org.tilanux.DisplayConfig"});
     parser.addPositionalArgument("command", "list, test, apply, confirm, revert, reset, or power");
     parser.addPositionalArgument("arguments", "Command arguments", "[arguments...]");
     parser.process(argc, argv);
@@ -189,7 +189,7 @@ int main(int argc, char **argv)
         return 1;
     }
     const dbus::Proxy service(bus, parser.value("service"),
-                              "/org/titanium/DisplayConfig1", "org.titanium.DisplayConfig1");
+                              "/org/tilanux/DisplayConfig1", "org.tilanux.DisplayConfig1");
 
     const std::string &command = args.front();
     std::string powerToken;

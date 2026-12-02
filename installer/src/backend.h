@@ -27,8 +27,8 @@ struct DiskInfo
 class Backend
 {
 public:
-    explicit Backend(titanium::base::dbus::Connection* systemBus,
-                     titanium::base::dbus::Connection* sessionBus = nullptr);
+    explicit Backend(tilanux::base::dbus::Connection* systemBus,
+                     tilanux::base::dbus::Connection* sessionBus = nullptr);
     ~Backend();
 
     // The disks, or the error that kept them back.
@@ -50,18 +50,18 @@ private:
     void finish(bool success, const std::string& error);
     void keepDisplayOn(bool on);
 
-    titanium::base::dbus::Connection* m_bus;
-    std::unique_ptr<titanium::base::dbus::Proxy> m_proxy;
-    titanium::base::dbus::PendingCall m_disksCall;
-    titanium::base::dbus::PendingCall m_layoutCall;
-    titanium::base::dbus::PendingCall m_fileSystemsCall;
-    titanium::base::dbus::PendingCall m_installCall;
-    titanium::base::dbus::Match m_progress;
-    titanium::base::dbus::Match m_finished;
-    titanium::base::dbus::NameWatch m_owner;
+    tilanux::base::dbus::Connection* m_bus;
+    std::unique_ptr<tilanux::base::dbus::Proxy> m_proxy;
+    tilanux::base::dbus::PendingCall m_disksCall;
+    tilanux::base::dbus::PendingCall m_layoutCall;
+    tilanux::base::dbus::PendingCall m_fileSystemsCall;
+    tilanux::base::dbus::PendingCall m_installCall;
+    tilanux::base::dbus::Match m_progress;
+    tilanux::base::dbus::Match m_finished;
+    tilanux::base::dbus::NameWatch m_owner;
     std::string m_ownerName;
-    std::unique_ptr<titanium::base::dbus::Proxy> m_screenSaver;
-    titanium::base::dbus::PendingCall m_screenSaverCall;
+    std::unique_ptr<tilanux::base::dbus::Proxy> m_screenSaver;
+    tilanux::base::dbus::PendingCall m_screenSaverCall;
     uint32_t m_screenSaverCookie = 0;
     bool m_running = false;
 };

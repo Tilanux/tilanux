@@ -12,7 +12,7 @@
 #include "display/display_layout.h"
 #include "display/display_types.h"
 
-namespace titanium::display {
+namespace tilanux::display {
 
 class DisplayConfigurationValidator
 {
@@ -28,4 +28,4 @@ public:
                                    const DisplayConfiguration& requested);
 };
 
-} // namespace titanium::display
+} // namespace tilanux::display

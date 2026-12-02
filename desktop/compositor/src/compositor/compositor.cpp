@@ -17,7 +17,7 @@
 #include "scene/node.h"
 #include "scene/surface_node.h"
 
-namespace titanium::compositor {
+namespace tilanux::compositor {
 
 namespace {
 
@@ -249,4 +249,4 @@ void Compositor::scheduleRepaint(bool decoration)
     repaintNeeded(decoration);
 }
 
-} // namespace titanium::compositor
+} // namespace tilanux::compositor

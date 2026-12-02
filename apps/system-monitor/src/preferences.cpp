@@ -8,7 +8,7 @@
 
 #include <algorithm>
 
-using titanium::base::Settings;
+using tilanux::base::Settings;
 
 Preferences Preferences::load(const std::string& path)
 {
@@ -33,5 +33,5 @@ void Preferences::save(const std::string& path) const
 
 std::string Preferences::defaultPath()
 {
-    return titanium::base::paths::titaniumConfig("system-monitor");
+    return tilanux::base::paths::tilanuxConfig("system-monitor");
 }

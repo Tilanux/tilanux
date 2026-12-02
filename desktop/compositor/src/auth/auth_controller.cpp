@@ -9,19 +9,19 @@
 #include "base/logging.h"
 #include "base/strings.h"
 #include "core/main_loop.h"
-#include "titanium/accounts/user_account.h"
+#include "tilanux/accounts/user_account.h"
 #include <algorithm>
 #include <cassert>
 #include <pwd.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
-namespace titanium::auth {
+namespace tilanux::auth {
 
 namespace {
 
 // Nothing logged from this category ever carries a credential.
-const base::LogCategory cfAuth("titanium.auth", base::LogLevel::Warning);
+const base::LogCategory cfAuth("tilanux.auth", base::LogLevel::Warning);
 
 using base::strings::trimmed;
 
@@ -198,7 +198,7 @@ void AuthController::selectSessionFor(const std::string &userName)
         return;
     const std::string remembered = userName.empty() ? std::string() : lastLoginSession(userName);
     int index = -1;
-    for (const std::string &id : {remembered, std::string("titanium-wayland")}) {
+    for (const std::string &id : {remembered, std::string("tilanux-wayland")}) {
         for (int i = 0; index < 0 && !id.empty() && i < int(m_sessions.size()); ++i) {
             if (m_sessions[size_t(i)].id == id)
                 index = i;
@@ -361,4 +361,4 @@ void AuthController::setState(State state, const std::string &errorMessage)
     stateChanged();
 }
 
-} // namespace titanium::auth
+} // namespace tilanux::auth

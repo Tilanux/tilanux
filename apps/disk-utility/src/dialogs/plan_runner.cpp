@@ -16,8 +16,8 @@
 #include <fcntl.h>
 #include <unistd.h>
 
-using titanium::i18n::format;
-using titanium::i18n::tr;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
 
 namespace dialogs {
 
@@ -260,7 +260,7 @@ static int descriptorOf(const udisks::Result& result)
 {
     if (result.values.empty())
         return -1;
-    const std::optional<titanium::base::dbus::UnixFd> fd = result.values.front().get<titanium::base::dbus::UnixFd>();
+    const std::optional<tilanux::base::dbus::UnixFd> fd = result.values.front().get<tilanux::base::dbus::UnixFd>();
     return fd && fd->isValid() ? fd->release() : -1;
 }
 

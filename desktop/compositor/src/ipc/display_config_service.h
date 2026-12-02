@@ -19,9 +19,9 @@
 #include "display/display_configuration_controller.h"
 #include "ipc/display_dbus_types.h"
 
-namespace titanium::display::ipc {
+namespace tilanux::display::ipc {
 
-// org.titanium.DisplayConfig1 at /org/titanium/DisplayConfig1.
+// org.tilanux.DisplayConfig1 at /org/tilanux/DisplayConfig1.
 class DisplayConfigService
 {
 public:
@@ -64,4 +64,4 @@ private:
     std::vector<base::Subscription> m_subscriptions;
 };
 
-} // namespace titanium::display::ipc
+} // namespace tilanux::display::ipc

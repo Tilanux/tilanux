@@ -19,7 +19,7 @@
 #include "base/file.h"
 #include "base/locale.h"
 
-using namespace titanium;
+using namespace tilanux;
 
 namespace clockapp::world {
 

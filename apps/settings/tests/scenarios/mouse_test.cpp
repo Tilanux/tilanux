@@ -11,8 +11,8 @@
 #include "service_thread.h"
 #include "widgets/sliderrow.h"
 
-using namespace titanium::base;
-using namespace titanium::ui;
+using namespace tilanux::base;
+using namespace tilanux::ui;
 using namespace settings;
 using settings::testing::FakeMouse;
 using settings::testing::ServiceThread;
@@ -25,7 +25,7 @@ struct MouseTest : ::testing::Test
     {
         if (!settings::testing::hasSessionBus())
             GTEST_SKIP() << "no session bus";
-        service.emplace("org.titanium.Mouse1",
+        service.emplace("org.tilanux.Mouse1",
                         [this](dbus::Connection& bus) { return settings::testing::serveMouse(bus, fake); });
     }
 
@@ -34,7 +34,7 @@ struct MouseTest : ::testing::Test
         if (!service)
             return;
         service.reset();
-        settings::testing::waitForNameGone("org.titanium.Mouse1");
+        settings::testing::waitForNameGone("org.tilanux.Mouse1");
     }
 
     FakeMouse fake;

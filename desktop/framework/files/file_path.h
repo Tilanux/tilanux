@@ -5,7 +5,7 @@
 
 #include <string>
 
-namespace titanium::files {
+namespace tilanux::files {
 
 // A path as the kernel takes it: bytes, never empty, no NUL.
 class FilePath
@@ -22,4 +22,4 @@ private:
     std::string m_bytes;
 };
 
-} // namespace titanium::files
+} // namespace tilanux::files

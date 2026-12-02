@@ -16,19 +16,19 @@
 
 #include "base/event_loop.h"
 #include "base/timer.h"
-#include "titanium/networkmanager/client.h"
-#include "titanium/networkmanager/connections.h"
-#include "titanium/networkmanager/handler.h"
-#include "titanium/networkmanager/hotspot.h"
-#include "titanium/networkmanager/network_model.h"
-#include "titanium/networkmanager/vpn_utils.h"
+#include "tilanux/networkmanager/client.h"
+#include "tilanux/networkmanager/connections.h"
+#include "tilanux/networkmanager/handler.h"
+#include "tilanux/networkmanager/hotspot.h"
+#include "tilanux/networkmanager/network_model.h"
+#include "tilanux/networkmanager/vpn_utils.h"
 #include "fake_network_manager.h"
 
 using namespace std::chrono_literals;
-using namespace titanium::networkmanager;
-using namespace titanium::networkmanager::variants;
-using titanium::base::EventLoop;
-using titanium::base::Timer;
+using namespace tilanux::networkmanager;
+using namespace tilanux::networkmanager::variants;
+using tilanux::base::EventLoop;
+using tilanux::base::Timer;
 using fakenm::FakeNetworkManager;
 
 static EventLoop* loop = nullptr;
@@ -85,8 +85,8 @@ static constexpr uint32_t rsnEap = 0x8 | 0x80 | 0x200;
 // WEP40, WEP104, TKIP, CCMP, WPA, RSN and AP.
 static constexpr uint32_t wifiCapabilities = 0x1 | 0x2 | 0x4 | 0x8 | 0x10 | 0x20 | 0x40;
 
-using Variant = titanium::base::dbus::Variant;
-using VariantMap = titanium::base::dbus::VariantMap;
+using Variant = tilanux::base::dbus::Variant;
+using VariantMap = tilanux::base::dbus::VariantMap;
 
 static Variant addressData(const std::string& address)
 {
@@ -218,8 +218,8 @@ struct ClientTest : testing::Test
 {
     void SetUp() override
     {
-        server = titanium::base::dbus::Connection::open(titanium::base::dbus::Connection::Bus::Session);
-        clientBus = titanium::base::dbus::Connection::open(titanium::base::dbus::Connection::Bus::Session);
+        server = tilanux::base::dbus::Connection::open(tilanux::base::dbus::Connection::Bus::Session);
+        clientBus = tilanux::base::dbus::Connection::open(tilanux::base::dbus::Connection::Bus::Session);
         ASSERT_TRUE(server && clientBus);
         nm = std::make_unique<FakeNetworkManager>(server.get());
         populate(*nm);
@@ -301,8 +301,8 @@ struct ClientTest : testing::Test
         nm->add(path, {{fakenm::connection, {{"Flags", Variant(uint32_t(0))}}}});
     }
 
-    std::unique_ptr<titanium::base::dbus::Connection> server;
-    std::unique_ptr<titanium::base::dbus::Connection> clientBus;
+    std::unique_ptr<tilanux::base::dbus::Connection> server;
+    std::unique_ptr<tilanux::base::dbus::Connection> clientBus;
     std::unique_ptr<FakeNetworkManager> nm;
 };
 

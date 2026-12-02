@@ -11,7 +11,7 @@
 
 namespace settings {
 
-// titanium-services' org.titanium.Services.SoftwareUpdate: the pending system
+// tilanux-services' org.tilanux.Services.SoftwareUpdate: the pending system
 // updates, which the service checks and installs while the session runs.
 // Read asynchronously and kept up to date, so the getters never block.
 class SoftwareUpdate
@@ -62,19 +62,19 @@ public:
 
     // Where the page looks for PackageKit: the system bus, unless a test
     // put its own.
-    static titanium::base::dbus::Connection* packageKitBus();
-    static void setPackageKitBus(titanium::base::dbus::Connection* bus);
+    static tilanux::base::dbus::Connection* packageKitBus();
+    static void setPackageKitBus(tilanux::base::dbus::Connection* bus);
 
-    titanium::base::Signal<> changed;
+    tilanux::base::Signal<> changed;
 
 private:
     void reload();
-    void apply(const titanium::base::dbus::VariantMap& properties);
+    void apply(const tilanux::base::dbus::VariantMap& properties);
 
-    titanium::base::dbus::Proxy m_service;
-    titanium::base::dbus::NameWatch m_watch;
-    titanium::base::dbus::Match m_changedMatch;
-    titanium::base::dbus::PendingCall m_reload;
+    tilanux::base::dbus::Proxy m_service;
+    tilanux::base::dbus::NameWatch m_watch;
+    tilanux::base::dbus::Match m_changedMatch;
+    tilanux::base::dbus::PendingCall m_reload;
     State m_state = State::Unknown;
     std::vector<Update> m_updates;
     Phase m_phase = Phase::Downloading;

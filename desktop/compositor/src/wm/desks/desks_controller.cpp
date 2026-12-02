@@ -22,7 +22,7 @@
 #include "wm/window_manager.h"
 #include "wm/window_state.h"
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 DesksController::DesksController(WindowManager *manager)
     : m_manager(manager)
@@ -574,4 +574,4 @@ void DesksController::performHitTheWallAnimation(bool goingLeft)
     m_switchNode->hitTheWall(goingLeft, std::move(frames), referenceWidth());
 }
 
-} // namespace titanium::wm
+} // namespace tilanux::wm

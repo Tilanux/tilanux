@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_DECORATION_DECORATION_H_
-#define TITANIUM_DECORATION_DECORATION_H_
+#ifndef TILANUX_DECORATION_DECORATION_H_
+#define TILANUX_DECORATION_DECORATION_H_
 
 #include <memory>
 #include <optional>
@@ -17,11 +17,11 @@
 #include "wm/window_frame.h"
 #include "wm/window_observer.h"
 
-namespace titanium::wm {
+namespace tilanux::wm {
 class Window;
 }
 
-namespace titanium::decoration {
+namespace tilanux::decoration {
 
 class DecorationNode;
 
@@ -127,6 +127,6 @@ private:
     Theme* m_theme = nullptr;
 };
 
-} // namespace titanium::decoration
+} // namespace tilanux::decoration
 
-#endif // TITANIUM_DECORATION_DECORATION_H_
+#endif // TILANUX_DECORATION_DECORATION_H_

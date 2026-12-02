@@ -1,21 +1,23 @@
-Source: titanium-terminal
+Source: tilanux-terminal
 Section: devel
 Priority: optional
 Maintainer: Reion Wong <reionwong@gmail.com>
 Build-Depends: cmake,
                debhelper-compat (= 13),
-               titanium-toolkit,
-               titanium-ghostty-vt-dev,
+               tilanux-toolkit,
+               tilanux-ghostty-vt-dev,
                libpcre2-dev,
                libxkbcommon-dev,
                pkg-config
 Standards-Version: 4.7.2
-Homepage: https://github.com/TitaniumOS/terminal
+Homepage: https://github.com/Tilanux/terminal
 
-Package: titanium-terminal
+Package: tilanux-terminal
+Conflicts: titanium-terminal
+Replaces: titanium-terminal
 Architecture: any
-Depends: titanium-toolkit,
+Depends: tilanux-toolkit,
          ${misc:Depends},
          ${shlibs:Depends}
 Provides: x-terminal-emulator
-Description: Titanium Terminal
+Description: Tilanux Terminal

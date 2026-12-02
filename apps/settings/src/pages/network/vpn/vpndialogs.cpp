@@ -24,10 +24,10 @@
 #include "widgets/sections.h"
 #include "window/settingswindow.h"
 
-using namespace titanium::ui;
-using titanium::i18n::format;
-using titanium::i18n::tr;
-namespace nm = titanium::networkmanager;
+using namespace tilanux::ui;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
+namespace nm = tilanux::networkmanager;
 
 namespace settings::network {
 

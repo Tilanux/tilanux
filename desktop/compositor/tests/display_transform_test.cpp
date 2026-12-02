@@ -9,7 +9,7 @@
 
 #include "display/display_transform.h"
 
-using namespace titanium;
+using namespace tilanux;
 
 TEST(DisplayTransform, FractionalScaleUsesRotatedLogicalExtent)
 {

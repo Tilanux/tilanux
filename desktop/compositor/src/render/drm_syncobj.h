@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_RENDER_DRM_SYNCOBJ_H_
-#define TITANIUM_RENDER_DRM_SYNCOBJ_H_
+#ifndef TILANUX_RENDER_DRM_SYNCOBJ_H_
+#define TILANUX_RENDER_DRM_SYNCOBJ_H_
 
 #include <cstdint>
 #include <memory>
@@ -11,7 +11,7 @@
 #include "core/scoped_fd.h"
 #include "render/sync_fence.h"
 
-namespace titanium::render {
+namespace tilanux::render {
 
 class DrmSyncobj
 {
@@ -47,6 +47,6 @@ private:
     uint32_t m_handle = 0;
 };
 
-} // namespace titanium::render
+} // namespace tilanux::render
 
-#endif // TITANIUM_RENDER_DRM_SYNCOBJ_H_
+#endif // TILANUX_RENDER_DRM_SYNCOBJ_H_

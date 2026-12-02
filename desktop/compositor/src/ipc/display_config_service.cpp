@@ -16,13 +16,13 @@
 #include "base/uuid.h"
 #include "display/recommended_scale.h"
 
-namespace titanium::display::ipc {
+namespace tilanux::display::ipc {
 
 namespace dbus = base::dbus;
 
-static constexpr const char* kPath = "/org/titanium/DisplayConfig1";
-static constexpr const char* kInterface = "org.titanium.DisplayConfig1";
-static constexpr const char* kUnauthorized = "org.titanium.DisplayConfig1.Error.Unauthorized";
+static constexpr const char* kPath = "/org/tilanux/DisplayConfig1";
+static constexpr const char* kInterface = "org.tilanux.DisplayConfig1";
+static constexpr const char* kUnauthorized = "org.tilanux.DisplayConfig1.Error.Unauthorized";
 
 DisplayConfigService::DisplayConfigService(DisplayManager* manager,
                                            DisplayConfigurationController* controller,
@@ -297,4 +297,4 @@ std::string DisplayConfigService::reject(DisplayErrorCode code, const std::strin
     return token;
 }
 
-} // namespace titanium::display::ipc
+} // namespace tilanux::display::ipc

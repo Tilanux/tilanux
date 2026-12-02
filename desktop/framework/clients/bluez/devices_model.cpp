@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "titanium/bluez/devices_model.h"
+#include "tilanux/bluez/devices_model.h"
 
 #include <algorithm>
 
 #include "base/locale.h"
-#include "titanium/bluez/manager.h"
+#include "tilanux/bluez/manager.h"
 
-namespace titanium::bluez {
+namespace tilanux::bluez {
 
 DevicesModel::DevicesModel(std::shared_ptr<Manager> manager)
 {
@@ -82,4 +82,4 @@ void DevicesModel::rebuild()
         dataChanged.emit();
 }
 
-} // namespace titanium::bluez
+} // namespace tilanux::bluez

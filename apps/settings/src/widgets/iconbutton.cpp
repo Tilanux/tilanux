@@ -7,7 +7,7 @@
 #include "widgets/metrics.h"
 #include "widgets/picture.h"
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 namespace settings {
 

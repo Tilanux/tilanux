@@ -15,7 +15,7 @@
 class MainWindow;
 
 // A short message over the video, with an optional action.
-class Osd : public titanium::ui::View
+class Osd : public tilanux::ui::View
 {
 public:
     Osd();
@@ -25,26 +25,26 @@ public:
 
     void show(const std::string& message, int timeoutMs, std::string actionText, std::function<void()> action);
     void hide();
-    titanium::ui::SizeF sizeHint() const override;
+    tilanux::ui::SizeF sizeHint() const override;
     bool acceptsPointer() const override { return isVisible() && m_opacity.target() > 0; }
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
     void hoverChanged() override;
 
 private:
     void fadeTo(double opacity);
 
-    titanium::ui::Label* m_label;
+    tilanux::ui::Label* m_label;
     views::PillButton* m_action;
     std::function<void()> m_callback;
-    titanium::base::Timer m_hideTimer;
+    tilanux::base::Timer m_hideTimer;
     views::Tween m_opacity{0, std::chrono::milliseconds(180)};
 };
 
 // The play or pause glyph a click on the video flashes.
-class Flash : public titanium::ui::View
+class Flash : public tilanux::ui::View
 {
 public:
     Flash();
@@ -53,13 +53,13 @@ public:
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
 
 private:
     void apply();
 
-    titanium::ui::Icon* m_icon;
-    std::unique_ptr<titanium::ui::Animation> m_animation;
+    tilanux::ui::Icon* m_icon;
+    std::unique_ptr<tilanux::ui::Animation> m_animation;
     double m_value = 0;
     double m_scale = 1;
 };
@@ -69,22 +69,22 @@ class RecentRow : public views::Clickable
 public:
     explicit RecentRow(const PlayerSettings::RecentFile& file, double resumeAt, bool last);
 
-    titanium::ui::SizeF sizeHint() const override { return {0, 52}; }
+    tilanux::ui::SizeF sizeHint() const override { return {0, 52}; }
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
 
 private:
-    titanium::ui::Label* m_name;
-    titanium::ui::Label* m_folder;
-    titanium::ui::Label* m_resume;
+    tilanux::ui::Label* m_name;
+    tilanux::ui::Label* m_folder;
+    tilanux::ui::Label* m_resume;
     bool m_last;
 };
 
 // How to open a video, and the recently watched ones; scrolls when the
 // window is too short for them.
-class EmptyPage : public titanium::ui::ScrollView
+class EmptyPage : public tilanux::ui::ScrollView
 {
 public:
     explicit EmptyPage(MainWindow& owner);
@@ -101,20 +101,20 @@ private:
 
     MainWindow& m_owner;
     Column* m_column;
-    titanium::ui::ThemeIcon* m_icon;
-    titanium::ui::Label* m_title;
-    titanium::ui::Label* m_subtitle;
+    tilanux::ui::ThemeIcon* m_icon;
+    tilanux::ui::Label* m_title;
+    tilanux::ui::Label* m_subtitle;
     views::PillButton* m_openFile;
     views::PillButton* m_openUrl;
-    titanium::ui::Label* m_recentLabel;
+    tilanux::ui::Label* m_recentLabel;
     views::Clickable* m_clear;
-    titanium::ui::Label* m_clearLabel;
-    titanium::ui::View* m_card;
+    tilanux::ui::Label* m_clearLabel;
+    tilanux::ui::View* m_card;
     std::vector<RecentRow*> m_rows;
 };
 
 // The page in place of the picture when a file cannot be played.
-class ErrorPage : public titanium::ui::View
+class ErrorPage : public tilanux::ui::View
 {
 public:
     explicit ErrorPage(MainWindow& owner);
@@ -126,8 +126,8 @@ protected:
     void layout() override;
 
 private:
-    titanium::ui::Label* m_title;
-    titanium::ui::Label* m_detail;
+    tilanux::ui::Label* m_title;
+    tilanux::ui::Label* m_detail;
     views::PillButton* m_another;
     views::PillButton* m_next;
 };

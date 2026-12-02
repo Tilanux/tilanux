@@ -11,13 +11,13 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 include(GNUInstallDirs)
 include(CTest)
 
-find_package(TitaniumToolkit REQUIRED)
-find_package(TitaniumFiles REQUIRED)
+find_package(TilanuxToolkit REQUIRED)
+find_package(TilanuxFiles REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(ICU REQUIRED IMPORTED_TARGET icu-uc icu-i18n)
 
 # ---------------------------------------------------------------------------
-# titanium-mountd: phones, servers and disk images mounted with FUSE, so their
+# tilanux-mountd: phones, servers and disk images mounted with FUSE, so their
 # files are local paths to everything else.
 # ---------------------------------------------------------------------------
 pkg_check_modules(Fuse3 REQUIRED IMPORTED_TARGET fuse3)
@@ -50,7 +50,7 @@ add_library(mountd-core STATIC
 target_include_directories(mountd-core PUBLIC mountd)
 target_include_directories(mountd-core PUBLIC ${LZFSE_INCLUDE_DIR})
 target_link_libraries(mountd-core PUBLIC
-    Titanium::ToolkitBase
+    Tilanux::ToolkitBase
     PkgConfig::Fuse3
     PkgConfig::LibSsh
     PkgConfig::SmbClient
@@ -63,18 +63,18 @@ target_link_libraries(mountd-core PUBLIC
     ${LZFSE_LIBRARY}
 )
 
-add_executable(titanium-mountd mountd/main.cpp)
-target_link_libraries(titanium-mountd PRIVATE mountd-core)
+add_executable(tilanux-mountd mountd/main.cpp)
+target_link_libraries(tilanux-mountd PRIVATE mountd-core)
 
-configure_file(mountd/org.titanium.Mounts1.service.in org.titanium.Mounts1.service @ONLY)
+configure_file(mountd/org.tilanux.Mounts1.service.in org.tilanux.Mounts1.service @ONLY)
 
-install(TARGETS titanium-mountd RUNTIME DESTINATION ${CMAKE_INSTALL_LIBEXECDIR})
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/org.titanium.Mounts1.service
+install(TARGETS tilanux-mountd RUNTIME DESTINATION ${CMAKE_INSTALL_LIBEXECDIR})
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/org.tilanux.Mounts1.service
         DESTINATION ${CMAKE_INSTALL_DATADIR}/dbus-1/services)
 
 # ---------------------------------------------------------------------------
-# titanium-filemanager-daemon: file operations that outlive the windows,
-# org.titanium.FileOperations.
+# tilanux-filemanager-daemon: file operations that outlive the windows,
+# org.tilanux.FileOperations.
 # ---------------------------------------------------------------------------
 find_path(LIBZIP_INCLUDE_DIR zip.h)
 find_library(LIBZIP_LIBRARY NAMES zip)
@@ -89,15 +89,15 @@ add_library(fileoperations-core STATIC
     daemon/fileoperationsservice.cpp
 )
 target_include_directories(fileoperations-core PUBLIC ${PROJECT_SOURCE_DIR} daemon ${LIBZIP_INCLUDE_DIR})
-target_link_libraries(fileoperations-core PUBLIC Titanium::ToolkitBase Titanium::Files ${LIBZIP_LIBRARY}
+target_link_libraries(fileoperations-core PUBLIC Tilanux::ToolkitBase Tilanux::Files ${LIBZIP_LIBRARY}
                       PkgConfig::LibArchive)
 
-add_executable(titanium-filemanager-daemon daemon/main.cpp)
-target_link_libraries(titanium-filemanager-daemon PRIVATE fileoperations-core)
+add_executable(tilanux-filemanager-daemon daemon/main.cpp)
+target_link_libraries(tilanux-filemanager-daemon PRIVATE fileoperations-core)
 
-configure_file(daemon/org.titanium.FileOperations.service.in org.titanium.FileOperations.service @ONLY)
-install(TARGETS titanium-filemanager-daemon RUNTIME DESTINATION ${CMAKE_INSTALL_LIBEXECDIR})
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/org.titanium.FileOperations.service
+configure_file(daemon/org.tilanux.FileOperations.service.in org.tilanux.FileOperations.service @ONLY)
+install(TARGETS tilanux-filemanager-daemon RUNTIME DESTINATION ${CMAKE_INSTALL_LIBEXECDIR})
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/org.tilanux.FileOperations.service
         DESTINATION ${CMAKE_INSTALL_DATADIR}/dbus-1/services)
 
 # ---------------------------------------------------------------------------
@@ -127,7 +127,7 @@ add_library(fm-core STATIC
     src/ops/operations.cpp
 )
 target_include_directories(fm-core PUBLIC src)
-target_link_libraries(fm-core PUBLIC Titanium::Toolkit Titanium::Files Titanium::FilesThumbnails)
+target_link_libraries(fm-core PUBLIC Tilanux::Toolkit Tilanux::Files Tilanux::FilesThumbnails)
 
 # The browser window, its views and dialogs.
 add_library(fm-ui STATIC
@@ -164,29 +164,29 @@ add_library(fm-ui STATIC
 )
 target_link_libraries(fm-ui PUBLIC fm-core PkgConfig::ICU)
 
-add_executable(titanium-filemanager
+add_executable(tilanux-filemanager
     src/app/application.cpp
     src/app/chooserservice.cpp
     src/app/dialogs.cpp
     src/app/main.cpp
     src/app/previewservice.cpp
 )
-target_link_libraries(titanium-filemanager PRIVATE fm-ui)
-install(TARGETS titanium-filemanager RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-configure_file(data/org.titanium.FileManager1.service.in org.titanium.FileManager1.service @ONLY)
-configure_file(data/org.titanium.FilePreview.service.in org.titanium.FilePreview.service @ONLY)
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/org.titanium.FileManager1.service
-              ${CMAKE_CURRENT_BINARY_DIR}/org.titanium.FilePreview.service
+target_link_libraries(tilanux-filemanager PRIVATE fm-ui)
+install(TARGETS tilanux-filemanager RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+configure_file(data/org.tilanux.FileManager1.service.in org.tilanux.FileManager1.service @ONLY)
+configure_file(data/org.tilanux.FilePreview.service.in org.tilanux.FilePreview.service @ONLY)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/org.tilanux.FileManager1.service
+              ${CMAKE_CURRENT_BINARY_DIR}/org.tilanux.FilePreview.service
         DESTINATION ${CMAKE_INSTALL_DATADIR}/dbus-1/services)
-install(FILES data/60-titanium-filemanager.rules DESTINATION ${CMAKE_INSTALL_DATADIR}/polkit-1/rules.d)
+install(FILES data/60-tilanux-filemanager.rules DESTINATION ${CMAKE_INSTALL_DATADIR}/polkit-1/rules.d)
 
-titanium_add_translations(titanium-filemanager SOURCES src daemon mountd
-                          DESKTOP_FILES data/titanium-filemanager.desktop)
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/titanium-filemanager.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+tilanux_add_translations(tilanux-filemanager SOURCES src daemon mountd
+                          DESKTOP_FILES data/tilanux-filemanager.desktop)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tilanux-filemanager.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 
 # The application's AppStream metainfo, so the software catalog
 # (the App Store) describes it.
-install(FILES data/org.titanium.files.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
+install(FILES data/org.tilanux.files.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
 
 if(BUILD_TESTING)
     add_subdirectory(tests)

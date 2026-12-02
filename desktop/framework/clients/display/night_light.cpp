@@ -1,18 +1,18 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "titanium/display/night_light.h"
+#include "tilanux/display/night_light.h"
 
 #include <cstdint>
 #include <string>
 
-using namespace titanium::base;
+using namespace tilanux::base;
 
-namespace titanium::display {
+namespace tilanux::display {
 
-static constexpr const char* kService = "org.titanium.Services";
-static constexpr const char* kPath = "/org/titanium/Services/NightLight";
-static constexpr const char* kInterface = "org.titanium.Services.NightLight";
+static constexpr const char* kService = "org.tilanux.Services";
+static constexpr const char* kPath = "/org/tilanux/Services/NightLight";
+static constexpr const char* kInterface = "org.tilanux.Services.NightLight";
 
 template<typename T>
 void NightLight::update(T& member, T value)
@@ -132,4 +132,4 @@ void NightLight::setPreview(bool preview)
     m_service.send("setPreview", preview);
 }
 
-} // namespace titanium::display
+} // namespace tilanux::display

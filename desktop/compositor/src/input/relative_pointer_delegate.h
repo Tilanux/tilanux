@@ -5,14 +5,14 @@
 // Upstream: chromium/src/components/exo/relative_pointer_delegate.h
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_INPUT_RELATIVE_POINTER_DELEGATE_H_
-#define TITANIUM_INPUT_RELATIVE_POINTER_DELEGATE_H_
+#ifndef TILANUX_INPUT_RELATIVE_POINTER_DELEGATE_H_
+#define TILANUX_INPUT_RELATIVE_POINTER_DELEGATE_H_
 
 
 #include "input/types.h"
 #include "base/geometry.h"
 
-namespace titanium::input {
+namespace tilanux::input {
 
 class Pointer;
 
@@ -39,6 +39,6 @@ protected:
     virtual ~RelativePointerDelegate() = default;
 };
 
-} // namespace titanium::input
+} // namespace tilanux::input
 
-#endif // TITANIUM_INPUT_RELATIVE_POINTER_DELEGATE_H_
+#endif // TILANUX_INPUT_RELATIVE_POINTER_DELEGATE_H_

@@ -17,11 +17,11 @@
 #include "wayland/server_util.h"
 #include "wm/shell_surface.h"
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 
 namespace {
 
-using titanium::wm::ShellSurface;
+using tilanux::wm::ShellSurface;
 
 class ExportedSurface;
 
@@ -328,4 +328,4 @@ wl_global *createXdgImporterV2Global(wl_display *display)
                             &bindXdgImporter);
 }
 
-} // namespace titanium::wayland
+} // namespace tilanux::wayland

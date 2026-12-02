@@ -11,14 +11,14 @@
 
 class HistoryGraph;
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Icon;
 class Label;
-} // namespace titanium::ui
+} // namespace tilanux::ui
 
 // A selectable plate in the sidebar: draws its selection and focus, and
 // clicks select it.
-class SidebarButton : public titanium::ui::View
+class SidebarButton : public tilanux::ui::View
 {
 public:
     void setSelected(bool selected);
@@ -32,12 +32,12 @@ public:
 
 protected:
     // The selection tint and its border.
-    virtual titanium::ui::Color accentColor() const = 0;
-    void paint(titanium::ui::Painter& painter) override;
-    void pointerPress(const titanium::ui::PointerEvent& event) override;
-    void pointerRelease(const titanium::ui::PointerEvent& event) override;
-    bool keyPress(const titanium::ui::KeyEvent& event) override;
-    bool keyRelease(const titanium::ui::KeyEvent& event) override;
+    virtual tilanux::ui::Color accentColor() const = 0;
+    void paint(tilanux::ui::Painter& painter) override;
+    void pointerPress(const tilanux::ui::PointerEvent& event) override;
+    void pointerRelease(const tilanux::ui::PointerEvent& event) override;
+    bool keyPress(const tilanux::ui::KeyEvent& event) override;
+    bool keyRelease(const tilanux::ui::KeyEvent& event) override;
 
 private:
     bool m_selected = false;
@@ -53,25 +53,25 @@ public:
 
     void setCount(std::string count);
 
-    titanium::ui::SizeF sizeHint() const override { return {0, 36}; }
+    tilanux::ui::SizeF sizeHint() const override { return {0, 36}; }
     // Not a Tab stop, unlike the cards.
     bool acceptsFocus() const override { return false; }
 
 protected:
-    titanium::ui::Color accentColor() const override;
+    tilanux::ui::Color accentColor() const override;
     void layout() override;
 
 private:
-    titanium::ui::Icon* m_icon;
-    titanium::ui::Label* m_title;
-    titanium::ui::Label* m_count;
+    tilanux::ui::Icon* m_icon;
+    tilanux::ui::Label* m_title;
+    tilanux::ui::Label* m_count;
 };
 
 // A resource's card in the sidebar: its value now and a minute of history.
 class SummaryCard : public SidebarButton
 {
 public:
-    SummaryCard(std::string title, std::string icon, titanium::ui::Color color);
+    SummaryCard(std::string title, std::string icon, tilanux::ui::Color color);
 
     void setValue(std::string value);
     void setSubtitle(std::string subtitle);
@@ -79,17 +79,17 @@ public:
     void setMaximum(double maximum);
     void setScaleFloor(double floor);
 
-    titanium::ui::SizeF sizeHint() const override { return {0, 96}; }
+    tilanux::ui::SizeF sizeHint() const override { return {0, 96}; }
 
 protected:
-    titanium::ui::Color accentColor() const override { return m_color; }
+    tilanux::ui::Color accentColor() const override { return m_color; }
     void layout() override;
 
 private:
-    titanium::ui::Color m_color;
-    titanium::ui::Icon* m_icon;
-    titanium::ui::Label* m_title;
-    titanium::ui::Label* m_value;
-    titanium::ui::Label* m_subtitle;
+    tilanux::ui::Color m_color;
+    tilanux::ui::Icon* m_icon;
+    tilanux::ui::Label* m_title;
+    tilanux::ui::Label* m_value;
+    tilanux::ui::Label* m_subtitle;
     HistoryGraph* m_graph;
 };

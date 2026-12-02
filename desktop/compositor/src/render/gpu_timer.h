@@ -9,7 +9,7 @@
 #include <optional>
 #include <vector>
 
-namespace titanium::render {
+namespace tilanux::render {
 
 class EglContext;
 
@@ -58,4 +58,4 @@ private:
     void *m_getQueryObjectui64 = nullptr;
 };
 
-} // namespace titanium::render
+} // namespace tilanux::render

@@ -17,8 +17,8 @@
 #include "ui/theme.h"
 #include "widgets/metrics.h"
 
-using namespace titanium::ui;
-using titanium::i18n::trc;
+using namespace tilanux::ui;
+using tilanux::i18n::trc;
 
 namespace settings {
 
@@ -228,7 +228,7 @@ void RowSlider::layout()
 
 SliderRow::SliderRow(std::string text)
     : ListRow(std::move(text))
-    , m_settle(std::make_unique<titanium::base::Timer>())
+    , m_settle(std::make_unique<tilanux::base::Timer>())
 {
     setInteractive(false);
     setMinimumRowHeight(metrics::controlRowHeight);

@@ -9,7 +9,7 @@
 
 namespace store {
 
-namespace ui = titanium::ui;
+namespace ui = tilanux::ui;
 
 // The page of one category, and the page the search field answers with:
 // a ranked list of the records that carry what was asked for.

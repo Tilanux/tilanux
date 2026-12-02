@@ -16,7 +16,7 @@
 #include "base/file.h"
 #include "base/settings.h"
 
-using namespace titanium;
+using namespace tilanux;
 
 namespace dm {
 

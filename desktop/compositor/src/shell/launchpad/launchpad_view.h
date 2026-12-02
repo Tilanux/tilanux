@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_LAUNCHPAD_LAUNCHPAD_VIEW_H_
-#define TITANIUM_SHELL_LAUNCHPAD_LAUNCHPAD_VIEW_H_
+#ifndef TILANUX_SHELL_LAUNCHPAD_LAUNCHPAD_VIEW_H_
+#define TILANUX_SHELL_LAUNCHPAD_LAUNCHPAD_VIEW_H_
 
 #include <chrono>
 #include <map>
@@ -19,12 +19,12 @@
 #include "ui/scroller.h"
 #include "ui/view.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Label;
 class Menu;
-} // namespace titanium::ui
+} // namespace tilanux::ui
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class ApplicationBadges;
 class Launchpad;
@@ -38,7 +38,7 @@ class LaunchpadView final : public ui::View, private ui::Scroller::Target
 {
 public:
     // Carries the desktop id as UTF-8.
-    static constexpr const char *kDesktopIdMimeType = "application/x-titanium-desktop-id";
+    static constexpr const char *kDesktopIdMimeType = "application/x-tilanux-desktop-id";
 
     LaunchpadView(Launchpad &launchpad, LaunchpadWallpaper &wallpaper, ApplicationBadges &badges);
     ~LaunchpadView() override;
@@ -211,6 +211,6 @@ private:
     std::shared_ptr<bool> m_alive = std::make_shared<bool>(true);
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_LAUNCHPAD_LAUNCHPAD_VIEW_H_
+#endif // TILANUX_SHELL_LAUNCHPAD_LAUNCHPAD_VIEW_H_

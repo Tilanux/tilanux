@@ -2,12 +2,12 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_DECORATION_CAPTION_BUTTON_H_
-#define TITANIUM_DECORATION_CAPTION_BUTTON_H_
+#ifndef TILANUX_DECORATION_CAPTION_BUTTON_H_
+#define TILANUX_DECORATION_CAPTION_BUTTON_H_
 
 #include "base/geometry.h"
 
-namespace titanium::decoration {
+namespace tilanux::decoration {
 
 enum class CaptionButtonType {
     Close,
@@ -39,6 +39,6 @@ private:
     bool m_pressed = false;
 };
 
-} // namespace titanium::decoration
+} // namespace tilanux::decoration
 
-#endif // TITANIUM_DECORATION_CAPTION_BUTTON_H_
+#endif // TILANUX_DECORATION_CAPTION_BUTTON_H_

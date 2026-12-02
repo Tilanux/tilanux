@@ -10,7 +10,7 @@
 
 #include "base/file.h"
 
-namespace titanium::base::paths {
+namespace tilanux::base::paths {
 
 std::string home()
 {
@@ -64,9 +64,9 @@ std::vector<std::string> configDirectories()
     return {"/etc/xdg"};
 }
 
-std::string titaniumConfig(const std::string& name)
+std::string tilanuxConfig(const std::string& name)
 {
-    return configHome() + "/titanium/" + name + ".conf";
+    return configHome() + "/tilanux/" + name + ".conf";
 }
 
 std::string userDirectory(UserDirectory directory)
@@ -137,4 +137,4 @@ std::string findExecutable(const std::string& program)
     return {};
 }
 
-} // namespace titanium::base::paths
+} // namespace tilanux::base::paths

@@ -23,11 +23,11 @@ extern "C" {
 #include <libswscale/swscale.h>
 }
 
-using titanium::base::Point;
-using titanium::base::Rect;
-using titanium::base::Size;
+using tilanux::base::Point;
+using tilanux::base::Rect;
+using tilanux::base::Size;
 
-static const titanium::base::LogCategory cfRecorder("titanium.recorder");
+static const tilanux::base::LogCategory cfRecorder("tilanux.recorder");
 
 static constexpr AVRational kVideoTimeBase {1, 90000};
 // H.264 levels and the GPU encoders stop around here.

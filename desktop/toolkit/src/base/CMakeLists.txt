@@ -1,6 +1,6 @@
 # The part of the toolkit that needs neither a display nor Skia, for
 # services and daemons as well as applications.
-set(TITANIUM_TOOLKIT_BASE_PUBLIC_HEADERS
+set(TILANUX_TOOLKIT_BASE_PUBLIC_HEADERS
     application_bundle.h
     application_registry.h
     auto_reset.h
@@ -40,7 +40,7 @@ set(TITANIUM_TOOLKIT_BASE_PUBLIC_HEADERS
     weak_ptr.h
 )
 
-add_library(titanium-toolkit-base SHARED
+add_library(tilanux-toolkit-base SHARED
     application_bundle.cpp
     application_registry.cpp
     collator.cpp
@@ -74,35 +74,35 @@ add_library(titanium-toolkit-base SHARED
     uuid.cpp
 )
 
-add_library(Titanium::ToolkitBase ALIAS titanium-toolkit-base)
+add_library(Tilanux::ToolkitBase ALIAS tilanux-toolkit-base)
 
-set_target_properties(titanium-toolkit-base PROPERTIES
+set_target_properties(tilanux-toolkit-base PROPERTIES
     VERSION ${PROJECT_VERSION}
     SOVERSION ${PROJECT_VERSION_MAJOR}
     EXPORT_NAME ToolkitBase
 )
 
-target_include_directories(titanium-toolkit-base
+target_include_directories(tilanux-toolkit-base
     PUBLIC
         $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/src>
-        $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/titanium-toolkit-base>
+        $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/tilanux-toolkit-base>
 )
 
-target_compile_definitions(titanium-toolkit-base PRIVATE
-    TITANIUM_LOCALE_DIR="${CMAKE_INSTALL_FULL_LOCALEDIR}"
+target_compile_definitions(tilanux-toolkit-base PRIVATE
+    TILANUX_LOCALE_DIR="${CMAKE_INSTALL_FULL_LOCALEDIR}"
 )
 
-target_link_libraries(titanium-toolkit-base
+target_link_libraries(tilanux-toolkit-base
     PRIVATE
         PkgConfig::Icu
         PkgConfig::Systemd
         Threads::Threads
 )
 
-install(TARGETS titanium-toolkit-base EXPORT TitaniumToolkitTargets
+install(TARGETS tilanux-toolkit-base EXPORT TilanuxToolkitTargets
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
 )
 
-install(FILES ${TITANIUM_TOOLKIT_BASE_PUBLIC_HEADERS}
-    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/titanium-toolkit-base/base
+install(FILES ${TILANUX_TOOLKIT_BASE_PUBLIC_HEADERS}
+    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/tilanux-toolkit-base/base
 )

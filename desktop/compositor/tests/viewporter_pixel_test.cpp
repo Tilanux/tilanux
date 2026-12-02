@@ -32,7 +32,7 @@
 
 #include "egl_test_util.h"
 
-using namespace titanium;
+using namespace tilanux;
 
 namespace {
 

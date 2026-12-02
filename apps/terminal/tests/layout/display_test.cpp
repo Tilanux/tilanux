@@ -15,7 +15,7 @@
 #include "boxdrawing.h"
 #include "cellfont.h"
 
-using namespace titanium;
+using namespace tilanux;
 using term::BoxDrawing;
 using term::CellFont;
 

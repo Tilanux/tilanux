@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_RENDER_RENDERER_H_
-#define TITANIUM_RENDER_RENDERER_H_
+#ifndef TILANUX_RENDER_RENDERER_H_
+#define TILANUX_RENDER_RENDERER_H_
 
 #include <algorithm>
 #include <cmath>
@@ -29,7 +29,7 @@
 #include "ui/bitmap.h"
 #include "ui/path.h"
 
-namespace titanium::render {
+namespace tilanux::render {
 
 struct Color {
     float r = 0.0f;
@@ -437,6 +437,6 @@ private:
     uint64_t m_saved;
 };
 
-} // namespace titanium::render
+} // namespace tilanux::render
 
-#endif // TITANIUM_RENDER_RENDERER_H_
+#endif // TILANUX_RENDER_RENDERER_H_

@@ -30,15 +30,15 @@
 #include "userdirectories.h"
 #include "xwaylandenvironment.h"
 
-namespace base = titanium::base;
-namespace strings = titanium::base::strings;
-namespace dbus = titanium::base::dbus;
-namespace runtime = titanium::core::runtime;
+namespace base = tilanux::base;
+namespace strings = tilanux::base::strings;
+namespace dbus = tilanux::base::dbus;
+namespace runtime = tilanux::core::runtime;
 using namespace std::chrono_literals;
-using titanium::i18n::format;
-using titanium::i18n::tr;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
 
-static constexpr char kCompositor[] = "/usr/bin/titanium-compositor";
+static constexpr char kCompositor[] = "/usr/bin/tilanux-compositor";
 
 struct Publisher
 {
@@ -94,7 +94,7 @@ ProcessManager::ProcessManager()
     : m_compositorProcess(std::make_unique<CompositorProcess>())
     , m_shellConnection(std::make_unique<ShellConnection>())
     , m_shellProcess(std::make_unique<ShellProcess>())
-    , m_shellRestart(std::make_unique<RestartPolicy>("titanium-filemanager", [this] { startShell(); }))
+    , m_shellRestart(std::make_unique<RestartPolicy>("tilanux-filemanager", [this] { startShell(); }))
 {
     m_shellProcess->onFinished = [this](int code, bool crashed) {
         onShellFinished(code, crashed);
@@ -108,7 +108,7 @@ ProcessManager::ProcessManager()
         m_servicesWatch = {};
         if (m_loggingOut)
             return;
-        CF_WARNING(sessionLog()) << "titanium-services did not take its bus name; starting the desktop without it";
+        CF_WARNING(sessionLog()) << "tilanux-services did not take its bus name; starting the desktop without it";
         startDesktopProcess();
     };
     m_exitTimer.setSingleShot(true);
@@ -126,7 +126,7 @@ void ProcessManager::start()
         return;
     m_started = true;
 
-    m_waylandSocket = environmentValue("WAYLAND_DISPLAY", "titanium-0");
+    m_waylandSocket = environmentValue("WAYLAND_DISPLAY", "tilanux-0");
     const std::string runtimeDir = environmentValue("XDG_RUNTIME_DIR", "/tmp");
     m_controlSocket = runtimeDir + '/' + m_waylandSocket + "-shell.control";
 
@@ -158,7 +158,7 @@ void ProcessManager::start()
     // rendering, first-boot caches) takes well over the upstream 15 s
     // before the compositor is fully up; a session whose compositor is
     // still starting was ended with "Compositor startup timed out". The
-    // budget matches titanium-dm's 150 s session-takeover budget: a
+    // budget matches tilanux-dm's 150 s session-takeover budget: a
     // session that kills its still-starting compositor before the display
     // manager gave up on it falls back to the login screen, which the live
     // medium must not. A compositor that crashes is caught by the exit
@@ -217,12 +217,12 @@ void ProcessManager::startAfterCompositorReady()
     // gets a fresh Wayland socketpair over it.
     if (!m_shellConnection->connectToCompositor(m_controlSocket)) {
         CF_WARNING(sessionLog()) << "No compositor control channel; the shell will run without "
-                                    "the private Titanium protocols";
+                                    "the private Tilanux protocols";
     }
 
     // Application autostart waits for the existing external services daemon.
     if (dbus::Connection *bus = dbus::Connection::session()) {
-        m_servicesWatch = bus->watchName("org.titanium.Services", [this](const std::string &owner) {
+        m_servicesWatch = bus->watchName("org.tilanux.Services", [this](const std::string &owner) {
             if (owner.empty())
                 return;
             m_servicesWatch = {};
@@ -243,7 +243,7 @@ void ProcessManager::startShell()
         return;
 
     m_shellRestart->started();
-    m_shellProcess->startForSession("titanium-filemanager", m_waylandSocket,
+    m_shellProcess->startForSession("tilanux-filemanager", m_waylandSocket,
                                     m_shellConnection->isConnected() ? m_shellConnection.get() : nullptr);
 }
 
@@ -277,8 +277,8 @@ void ProcessManager::endAfterApplications(Ending ending, std::function<bool()> t
         m_ending = then();
         return;
     }
-    const dbus::Message quitAll = bus->newMethodCall("org.titanium.Applications1", "/org/titanium/Applications1",
-                                                     "org.titanium.Applications1", "QuitAll");
+    const dbus::Message quitAll = bus->newMethodCall("org.tilanux.Applications1", "/org/tilanux/Applications1",
+                                                     "org.tilanux.Applications1", "QuitAll");
     // No timeout: the user may take as long as they like over an unsaved document.
     m_quitAllCall = bus->callAsync(
             quitAll,
@@ -355,14 +355,14 @@ void ProcessManager::leave()
     m_loggingOut = true;
     stopRestarts();
 
-    // Under titanium-dm the login screen comes up on its own VT first, and the
+    // Under tilanux-dm the login screen comes up on its own VT first, and the
     // reply comes once it is on screen: this session then ends where nobody sees
     // it. Another display manager does not answer, and the session ends as before.
     bool switched = false;
     if (dbus::Connection *system = dbus::Connection::system()) {
         const dbus::Message switchToGreeter =
-                system->newMethodCall("org.titanium.DisplayManager", "/org/titanium/DisplayManager",
-                                      "org.titanium.DisplayManager", "SwitchToGreeter");
+                system->newMethodCall("org.tilanux.DisplayManager", "/org/tilanux/DisplayManager",
+                                      "org.tilanux.DisplayManager", "SwitchToGreeter");
         const dbus::Reply reply = system->call(switchToGreeter, 15s);
         switched = !reply.isError();
         if (reply.isError() && reply.error().name != "org.freedesktop.DBus.Error.ServiceUnknown")
@@ -470,7 +470,7 @@ void ProcessManager::startDesktopProcess()
     startShell();
     // Without it every administrator prompt fails, so it is restarted as the
     // core processes are.
-    startCoreProcess("titanium-polkit-agent");
+    startCoreProcess("tilanux-polkit-agent");
 
     // Auto start
     m_autostartTimer.start(100ms);
@@ -480,8 +480,8 @@ void ProcessManager::startDaemonProcess()
 {
     // The application runtime owns every application start, so it has to be up
     // before anything that may want to launch one.
-    startCoreProcess("titanium-appruntime");
-    startCoreProcess("titanium-services");
+    startCoreProcess("tilanux-appruntime");
+    startCoreProcess("tilanux-services");
 }
 
 void ProcessManager::startCoreProcess(const std::string &program, const std::vector<std::string> &arguments)
@@ -532,7 +532,7 @@ void ProcessManager::loadAutoStartProcess()
         if (std::filesystem::is_directory(path, error) && std::find(dirs.begin(), dirs.end(), path) == dirs.end())
             dirs.push_back(path);
     }
-    const auto desktops = strings::split(environmentValue("XDG_CURRENT_DESKTOP", "Titanium"), ':',
+    const auto desktops = strings::split(environmentValue("XDG_CURRENT_DESKTOP", "Tilanux"), ':',
                                       strings::SplitBehavior::SkipEmptyParts);
     const auto execList = autostartEntries(dirs, desktops);
 

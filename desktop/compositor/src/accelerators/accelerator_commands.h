@@ -5,23 +5,23 @@
 // Upstream: chromium/src/ash/accelerators/accelerator_commands.h
 // Revision: 8abbac30b9cf2fe976422c58c000c94685648b65
 
-#ifndef TITANIUM_ACCELERATORS_ACCELERATOR_COMMANDS_H_
-#define TITANIUM_ACCELERATORS_ACCELERATOR_COMMANDS_H_
+#ifndef TILANUX_ACCELERATORS_ACCELERATOR_COMMANDS_H_
+#define TILANUX_ACCELERATORS_ACCELERATOR_COMMANDS_H_
 
 #include "accelerators/accelerator_actions.h"
 
-namespace titanium::session {
+namespace tilanux::session {
 class ScreenSaverService;
 class SessionController;
-} // namespace titanium::session
+} // namespace tilanux::session
 
-namespace titanium::wm {
+namespace tilanux::wm {
 class Window;
 class WindowCycleController;
 class WindowManager;
-} // namespace titanium::wm
+} // namespace tilanux::wm
 
-namespace titanium::accelerators {
+namespace tilanux::accelerators {
 
 class AcceleratorDelegate;
 
@@ -89,6 +89,6 @@ void keyboardBrightnessDown(const CommandContext &context);
 void keyboardBrightnessUp(const CommandContext &context);
 
 } // namespace commands
-} // namespace titanium::accelerators
+} // namespace tilanux::accelerators
 
-#endif // TITANIUM_ACCELERATORS_ACCELERATOR_COMMANDS_H_
+#endif // TILANUX_ACCELERATORS_ACCELERATOR_COMMANDS_H_

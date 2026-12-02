@@ -7,7 +7,7 @@
 #include "base/url.h"
 #include "common/gsettings_keyfile.h"
 
-namespace titanium::core {
+namespace tilanux::core {
 
 static const std::string kProxyGroup = "system/proxy";
 
@@ -133,9 +133,9 @@ std::map<std::string, std::string> variables(const ProxySettings& settings)
 
     std::string credentials;
     if (settings.httpUseAuthentication && !settings.httpUser.empty()) {
-        credentials = titanium::base::url::percentEncoded(settings.httpUser);
+        credentials = tilanux::base::url::percentEncoded(settings.httpUser);
         if (!settings.httpPassword.empty())
-            credentials += ':' + titanium::base::url::percentEncoded(settings.httpPassword);
+            credentials += ':' + tilanux::base::url::percentEncoded(settings.httpPassword);
         credentials += '@';
     }
 
@@ -192,4 +192,4 @@ void apply(Environment& environment)
 
 } // namespace proxy
 
-} // namespace titanium::core
+} // namespace tilanux::core

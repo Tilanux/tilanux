@@ -8,10 +8,10 @@
 #include <string>
 
 #include "base/signal.h"
-#include "titanium/accounts/user_account.h"
+#include "tilanux/accounts/user_account.h"
 #include "widgets/listrow.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Label;
 }
 
@@ -25,10 +25,10 @@ class UserAvatar;
 class UserRow : public ListRow
 {
 public:
-    UserRow(std::shared_ptr<titanium::accounts::UserAccount> account, int64_t loggedInUid);
+    UserRow(std::shared_ptr<tilanux::accounts::UserAccount> account, int64_t loggedInUid);
     ~UserRow() override;
 
-    const std::shared_ptr<titanium::accounts::UserAccount>& account() const { return m_account; }
+    const std::shared_ptr<tilanux::accounts::UserAccount>& account() const { return m_account; }
     // Shows a picture before the account has it.
     void showPicture(const std::string& path);
 
@@ -41,13 +41,13 @@ protected:
 private:
     void update();
 
-    std::shared_ptr<titanium::accounts::UserAccount> m_account;
+    std::shared_ptr<tilanux::accounts::UserAccount> m_account;
     int64_t m_loggedInUid;
-    titanium::base::Subscription m_changed;
+    tilanux::base::Subscription m_changed;
     UserAvatar* m_avatar;
-    titanium::ui::Label* m_userName;
-    titanium::ui::Label* m_realName;
-    titanium::ui::Label* m_loggedIn;
+    tilanux::ui::Label* m_userName;
+    tilanux::ui::Label* m_realName;
+    tilanux::ui::Label* m_loggedIn;
     IconButton* m_info;
 };
 

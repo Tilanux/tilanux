@@ -5,7 +5,7 @@
 
 #include "pdfworker.h"
 
-#include "titanium/pdf/document.h"
+#include "tilanux/pdf/document.h"
 
 #include "base/geometry.h"
 #include "base/lru_cache.h"
@@ -60,26 +60,26 @@ public:
 
     int pageCount() const { return int(m_sizes.size()); }
     // In points, as shown.
-    const std::vector<titanium::ui::SizeF>& pageSizes() const { return m_sizes; }
+    const std::vector<tilanux::ui::SizeF>& pageSizes() const { return m_sizes; }
     // Empty until read, after the first pages are drawn.
-    const std::vector<titanium::pdf::OutlineItem>& outline() const { return m_outline; }
+    const std::vector<tilanux::pdf::OutlineItem>& outline() const { return m_outline; }
     bool outlineRead() const { return m_outlineRead; }
 
     // Null until it arrives.
-    const titanium::pdf::PageText* text(int page, PdfWorker::Urgency urgency = PdfWorker::Urgency::Near);
-    const std::vector<titanium::pdf::Link>* links(int page, PdfWorker::Urgency urgency = PdfWorker::Urgency::Near);
+    const tilanux::pdf::PageText* text(int page, PdfWorker::Urgency urgency = PdfWorker::Urgency::Near);
+    const std::vector<tilanux::pdf::Link>* links(int page, PdfWorker::Urgency urgency = PdfWorker::Urgency::Near);
     // Text and links asked for pages outside these are not read after all.
     void keepPageRequests(int first, int last);
     // The page fitted into `box` device pixels; another box asks again.
-    const titanium::ui::RasterImage* thumbnail(int page, titanium::base::Size box);
+    const tilanux::ui::RasterImage* thumbnail(int page, tilanux::base::Size box);
     // The page's thumbnail in whatever box it came, as a stand-in.
-    const titanium::ui::RasterImage* anyThumbnail(int page);
+    const tilanux::ui::RasterImage* anyThumbnail(int page);
     // Thumbnails asked for pages outside these are not drawn after all.
     void keepThumbnailRequests(int first, int last);
 
     // The point of the page as shown it goes to. The caller keeps the request.
-    [[nodiscard]] PdfRequest resolve(const titanium::pdf::Destination& destination,
-                 std::function<void(int page, titanium::ui::PointF point)> done);
+    [[nodiscard]] PdfRequest resolve(const tilanux::pdf::Destination& destination,
+                 std::function<void(int page, tilanux::ui::PointF point)> done);
     // UTF-8 from `from` up to `to`, lines of separate pages apart, read a
     // page at a time so what is in sight is drawn in between. A newer read,
     // or the document going, drops it.
@@ -89,34 +89,34 @@ public:
     void setSearch(const std::string& query, int firstPage);
     const std::string& searchText() const { return m_query; }
     // Matches of the pages searched so far.
-    const std::vector<titanium::pdf::Match>* matches(int page) const;
+    const std::vector<tilanux::pdf::Match>* matches(int page) const;
     int matchCount() const { return m_matchCount; }
     bool searchFinished() const { return m_searched >= pageCount(); }
 
     PdfWorker& worker() { return *m_worker; }
 
-    titanium::base::Signal<> stateChanged;
-    titanium::base::Signal<> outlineChanged;
+    tilanux::base::Signal<> stateChanged;
+    tilanux::base::Signal<> outlineChanged;
     // Its text or links arrived.
-    titanium::base::Signal<int> pageDataChanged;
-    titanium::base::Signal<int> thumbnailChanged;
+    tilanux::base::Signal<int> pageDataChanged;
+    tilanux::base::Signal<int> thumbnailChanged;
     // More pages were searched.
-    titanium::base::Signal<> searchChanged;
+    tilanux::base::Signal<> searchChanged;
 
 private:
     struct PageData
     {
-        std::optional<titanium::pdf::PageText> text;
-        std::optional<std::vector<titanium::pdf::Link>> links;
+        std::optional<tilanux::pdf::PageText> text;
+        std::optional<std::vector<tilanux::pdf::Link>> links;
     };
     struct Thumbnail
     {
-        titanium::base::Size box;
-        titanium::ui::RasterImage image;
+        tilanux::base::Size box;
+        tilanux::ui::RasterImage image;
     };
     struct PendingThumbnail
     {
-        titanium::base::Size box;
+        tilanux::base::Size box;
         PdfRequest request;
     };
 
@@ -137,24 +137,24 @@ private:
     std::string m_path;
     std::unique_ptr<PdfWorker> m_worker;
     State m_state = State::Opening;
-    std::vector<titanium::ui::SizeF> m_sizes;
-    std::vector<titanium::pdf::OutlineItem> m_outline;
+    std::vector<tilanux::ui::SizeF> m_sizes;
+    std::vector<tilanux::pdf::OutlineItem> m_outline;
     bool m_outlineRead = false;
     PdfRequest m_opening;
     PdfRequest m_info;
     PdfRequest m_outlineRequest;
     PdfRequest m_textRead;
     // The pages near what was asked for last; far ones are read again.
-    titanium::base::LruCache<int, PageData> m_pages;
+    tilanux::base::LruCache<int, PageData> m_pages;
     std::unordered_map<int, PdfRequest> m_textRequests;
     std::unordered_map<int, PdfRequest> m_linkRequests;
-    titanium::base::LruCache<int, Thumbnail> m_thumbnails;
+    tilanux::base::LruCache<int, Thumbnail> m_thumbnails;
     std::unordered_map<int, PendingThumbnail> m_thumbnailRequests;
 
     std::string m_query;
     int m_searchStart = 0;
     int m_searched = 0;
     int m_matchCount = 0;
-    std::unordered_map<int, std::vector<titanium::pdf::Match>> m_matches;
+    std::unordered_map<int, std::vector<tilanux::pdf::Match>> m_matches;
     PdfRequest m_search;
 };

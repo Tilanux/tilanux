@@ -24,7 +24,7 @@
 
 #include <filesystem>
 
-using namespace titanium;
+using namespace tilanux;
 using fmtest::runUntil;
 
 namespace {
@@ -56,17 +56,17 @@ public:
     void windowClosed(fm::FolderWindow*) override {}
 };
 
-// The session's keyboard settings, as org.titanium.Keyboard1 publishes them.
+// The session's keyboard settings, as org.tilanux.Keyboard1 publishes them.
 class Keyboard
 {
 public:
     explicit Keyboard(base::dbus::Connection* bus)
-        : m_object(bus, "/org/titanium/Keyboard1", "org.titanium.Keyboard1")
+        : m_object(bus, "/org/tilanux/Keyboard1", "org.tilanux.Keyboard1")
     {
         m_object.addProperty("shortcutConvention", [this] { return m_convention; });
         m_object.addSignal("shortcutConventionChanged", "");
         m_object.publish();
-        bus->requestName("org.titanium.Keyboard1");
+        bus->requestName("org.tilanux.Keyboard1");
     }
 
     void set(const std::string& convention)

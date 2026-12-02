@@ -9,7 +9,7 @@
 #include <string>
 #include <string_view>
 
-namespace titanium::render {
+namespace tilanux::render {
 
 class GlProgram
 {
@@ -43,4 +43,4 @@ std::string fragmentPrecisionDefines();
 
 std::string clippedFragment(const char *body, const char *extensions = "");
 
-} // namespace titanium::render
+} // namespace tilanux::render

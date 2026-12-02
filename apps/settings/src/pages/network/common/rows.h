@@ -9,10 +9,10 @@
 #include <string>
 #include <vector>
 
-#include "titanium/networkmanager/network_model.h"
+#include "tilanux/networkmanager/network_model.h"
 #include "widgets/listrow.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class BusyIndicator;
 class Icon;
 }
@@ -24,7 +24,7 @@ class IconButton;
 namespace settings::network {
 
 // Puts the views in this order at the end of their parent's children.
-void arrange(titanium::ui::View* parent, const std::vector<titanium::ui::View*>& order);
+void arrange(tilanux::ui::View* parent, const std::vector<tilanux::ui::View*>& order);
 
 // The rows a card shows for a list of networks, one per network key, kept
 // across changes so a row's state and animation carry on.
@@ -32,13 +32,13 @@ template<typename RowType>
 class KeyedRows
 {
 public:
-    explicit KeyedRows(std::function<RowType*(titanium::ui::View* parent)> make)
+    explicit KeyedRows(std::function<RowType*(tilanux::ui::View* parent)> make)
         : m_make(std::move(make))
     {
     }
 
     // The rows for the keys in this order; rows of other keys go.
-    std::vector<RowType*> update(titanium::ui::View* parent, const std::vector<std::string>& keys)
+    std::vector<RowType*> update(tilanux::ui::View* parent, const std::vector<std::string>& keys)
     {
         std::map<std::string, RowType*> kept;
         std::vector<RowType*> rows;
@@ -57,7 +57,7 @@ public:
     }
 
 private:
-    std::function<RowType*(titanium::ui::View* parent)> m_make;
+    std::function<RowType*(tilanux::ui::View* parent)> m_make;
     std::map<std::string, RowType*> m_rows;
 };
 
@@ -69,10 +69,10 @@ public:
     WifiRow();
 
     // `displayed` is the state the row shows, which may lag behind NetworkManager's.
-    void setItem(const titanium::networkmanager::NetworkItem& item,
-                 titanium::networkmanager::ConnectionStatus displayed);
-    const titanium::networkmanager::NetworkItem& item() const { return m_item; }
-    titanium::networkmanager::ConnectionStatus displayedState() const { return m_displayed; }
+    void setItem(const tilanux::networkmanager::NetworkItem& item,
+                 tilanux::networkmanager::ConnectionStatus displayed);
+    const tilanux::networkmanager::NetworkItem& item() const { return m_item; }
+    tilanux::networkmanager::ConnectionStatus displayedState() const { return m_displayed; }
 
     std::function<void(WifiRow* row)> onInfo;
 
@@ -80,16 +80,16 @@ protected:
     void layout() override;
 
 private:
-    titanium::networkmanager::NetworkItem m_item;
-    titanium::networkmanager::ConnectionStatus m_displayed = titanium::networkmanager::ConnectionStatus::Deactivated;
-    titanium::ui::Icon* m_icon;
-    titanium::ui::BusyIndicator* m_busy;
-    titanium::ui::Icon* m_check;
-    titanium::ui::Icon* m_lock;
+    tilanux::networkmanager::NetworkItem m_item;
+    tilanux::networkmanager::ConnectionStatus m_displayed = tilanux::networkmanager::ConnectionStatus::Deactivated;
+    tilanux::ui::Icon* m_icon;
+    tilanux::ui::BusyIndicator* m_busy;
+    tilanux::ui::Icon* m_check;
+    tilanux::ui::Icon* m_lock;
     IconButton* m_info;
 };
 
 // Joined with a user name, which the join window asks for.
-bool isEnterprise(titanium::networkmanager::SecurityType type);
+bool isEnterprise(tilanux::networkmanager::SecurityType type);
 
 } // namespace settings::network

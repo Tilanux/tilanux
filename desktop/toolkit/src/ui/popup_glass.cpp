@@ -5,7 +5,7 @@
 
 #include "ui/theme.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 GlassMaterial popupGlass(bool darkMode)
 {
@@ -46,4 +46,4 @@ void PopupGlass::prepare(Window& window)
     window.setTranslucentSubpixelText(!window.backgroundGlassAvailable());
 }
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

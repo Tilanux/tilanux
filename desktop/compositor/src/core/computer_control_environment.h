@@ -2,14 +2,14 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_CORE_COMPUTER_CONTROL_ENVIRONMENT_H_
-#define TITANIUM_CORE_COMPUTER_CONTROL_ENVIRONMENT_H_
+#ifndef TILANUX_CORE_COMPUTER_CONTROL_ENVIRONMENT_H_
+#define TILANUX_CORE_COMPUTER_CONTROL_ENVIRONMENT_H_
 
 #include <functional>
 
 #include "computer_control/controller.h"
 
-namespace titanium {
+namespace tilanux {
 
 namespace computer_control {
 class PermissionConsent;
@@ -49,6 +49,6 @@ struct ComputerControlHosts {
 computer_control::Environment computerControlEnvironment(ComputerControlHosts hosts);
 
 } // namespace core
-} // namespace titanium
+} // namespace tilanux
 
-#endif // TITANIUM_CORE_COMPUTER_CONTROL_ENVIRONMENT_H_
+#endif // TILANUX_CORE_COMPUTER_CONTROL_ENVIRONMENT_H_

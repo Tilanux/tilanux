@@ -8,10 +8,10 @@
 #include <string>
 #include <vector>
 
-#include "titanium/accounts/user_account.h"
+#include "tilanux/accounts/user_account.h"
 #include "widgets/formdialog.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class DialogButton;
 class FileChooser;
 }
@@ -26,7 +26,7 @@ class PictureTile;
 class PictureDialog : public FormDialog
 {
 public:
-    PictureDialog(SettingsWindow& parent, std::shared_ptr<titanium::accounts::UserAccount> account);
+    PictureDialog(SettingsWindow& parent, std::shared_ptr<tilanux::accounts::UserAccount> account);
     ~PictureDialog() override;
 
     // The picture given to the account, before the service has copied it.
@@ -37,13 +37,13 @@ private:
     void chooseFile();
     void save();
 
-    std::shared_ptr<titanium::accounts::UserAccount> m_account;
+    std::shared_ptr<tilanux::accounts::UserAccount> m_account;
     PicturePreview* m_preview;
     std::vector<PictureTile*> m_tiles;
     std::string m_initial;
     std::string m_selected;
-    titanium::ui::DialogButton* m_save;
-    std::unique_ptr<titanium::ui::FileChooser> m_chooser;
+    tilanux::ui::DialogButton* m_save;
+    std::unique_ptr<tilanux::ui::FileChooser> m_chooser;
 };
 
 } // namespace settings

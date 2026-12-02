@@ -12,19 +12,19 @@
 #include <systemd/sd-bus.h>
 
 #include "base/dbus.h"
-#include "titanium/networkmanager/types.h"
-#include "titanium/networkmanager/variants.h"
+#include "tilanux/networkmanager/types.h"
+#include "tilanux/networkmanager/variants.h"
 
 // NetworkManager on a bus connection of its own: its objects, profiles and the
 // calls made to it, with the signals NetworkManager sends when they change.
 namespace fakenm {
 
-using titanium::base::dbus::Connection;
-using titanium::base::dbus::Message;
-using titanium::base::dbus::ObjectPath;
-using titanium::base::dbus::Variant;
-using titanium::base::dbus::VariantMap;
-using titanium::networkmanager::Settings;
+using tilanux::base::dbus::Connection;
+using tilanux::base::dbus::Message;
+using tilanux::base::dbus::ObjectPath;
+using tilanux::base::dbus::Variant;
+using tilanux::base::dbus::VariantMap;
+using tilanux::networkmanager::Settings;
 using Interfaces = std::map<std::string, VariantMap>;
 
 inline const std::string managerPath = "/org/freedesktop/NetworkManager";
@@ -70,7 +70,7 @@ struct Call
 // profile, or the error NetworkManager would refuse it with.
 inline std::string completeForAccessPoint(Settings& profile, const VariantMap& ap)
 {
-    using namespace titanium::networkmanager::variants;
+    using namespace tilanux::networkmanager::variants;
     constexpr uint32_t privacy = 0x1;
     constexpr uint32_t keyPsk = 0x100, key8021x = 0x200, keySae = 0x400, keyOwe = 0x800 | 0x1000, keySuiteB = 0x2000;
 
@@ -307,7 +307,7 @@ private:
 
     int handle(const Message& message)
     {
-        using namespace titanium::networkmanager::variants;
+        using namespace tilanux::networkmanager::variants;
         const std::string member = message.member();
         const std::string objectPath = message.path();
         const Variant::Items& args = message.arguments();
@@ -372,7 +372,7 @@ private:
     void appendPath(const std::string& owner, const std::string& interface, const std::string& name,
                     const std::string& objectPath, bool announce)
     {
-        std::vector<std::string> list = titanium::networkmanager::variants::toStringList(objects[owner][interface][name]);
+        std::vector<std::string> list = tilanux::networkmanager::variants::toStringList(objects[owner][interface][name]);
         list.push_back(objectPath);
         if (announce)
             set(owner, interface, name, paths(list));
@@ -383,7 +383,7 @@ private:
     void removePath(const std::string& owner, const std::string& interface, const std::string& name,
                     const std::string& objectPath)
     {
-        std::vector<std::string> list = titanium::networkmanager::variants::toStringList(objects[owner][interface][name]);
+        std::vector<std::string> list = tilanux::networkmanager::variants::toStringList(objects[owner][interface][name]);
         if (std::erase(list, objectPath))
             set(owner, interface, name, paths(list));
     }

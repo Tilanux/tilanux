@@ -11,8 +11,8 @@
 //               drm_gpu_util.cc (CreateCTMBlob CreateLutBlob)
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_BACKEND_DRM_SCANOUT_CONTROLLER_H_
-#define TITANIUM_BACKEND_DRM_SCANOUT_CONTROLLER_H_
+#ifndef TILANUX_BACKEND_DRM_SCANOUT_CONTROLLER_H_
+#define TILANUX_BACKEND_DRM_SCANOUT_CONTROLLER_H_
 
 #include <cstdint>
 #include <memory>
@@ -27,7 +27,7 @@
 #include "render/sync_fence.h"
 #include "scene/overlay_candidate.h"
 
-namespace titanium::backend {
+namespace tilanux::backend {
 
 struct PlaneContent {
     uint32_t planeId = 0;
@@ -138,6 +138,6 @@ private:
     uint64_t m_importFailures = 0;
 };
 
-} // namespace titanium::backend
+} // namespace tilanux::backend
 
-#endif // TITANIUM_BACKEND_DRM_SCANOUT_CONTROLLER_H_
+#endif // TILANUX_BACKEND_DRM_SCANOUT_CONTROLLER_H_

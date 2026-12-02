@@ -7,7 +7,7 @@
 
 #include "fake_native_display_delegate.h"
 
-namespace titanium::test {
+namespace tilanux::test {
 
 void FakeNativeDisplayDelegate::queryHardware(QueryCallback callback)
 {
@@ -43,4 +43,4 @@ void FakeNativeDisplayDelegate::setDisplayPower(const std::vector<display::Displ
     callback({true, false, {}, std::nullopt});
 }
 
-} // namespace titanium::test
+} // namespace tilanux::test

@@ -3,7 +3,7 @@
 
 cmake_minimum_required(VERSION 3.16)
 
-project(titanium-text-editor VERSION 1.0 LANGUAGES CXX)
+project(tilanux-text-editor VERSION 1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -11,7 +11,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 include(GNUInstallDirs)
 include(CTest)
 
-find_package(TitaniumToolkit REQUIRED)
+find_package(TilanuxToolkit REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(ICU REQUIRED IMPORTED_TARGET icu-uc)
 # PCRE2 runs regular-expression find.
@@ -30,7 +30,7 @@ add_library(editor-core STATIC
     src/unicode.cpp
 )
 target_include_directories(editor-core PUBLIC src)
-target_link_libraries(editor-core PUBLIC Titanium::ToolkitBase PRIVATE PkgConfig::ICU PkgConfig::PCRE2)
+target_link_libraries(editor-core PUBLIC Tilanux::ToolkitBase PRIVATE PkgConfig::ICU PkgConfig::PCRE2)
 
 add_library(editor-ui STATIC
     src/application.cpp
@@ -46,7 +46,7 @@ add_library(editor-ui STATIC
     src/syntaxtheme.cpp
 )
 target_include_directories(editor-ui PUBLIC src)
-target_link_libraries(editor-ui PUBLIC editor-core Titanium::Toolkit PRIVATE PkgConfig::ICU)
+target_link_libraries(editor-ui PUBLIC editor-core Tilanux::Toolkit PRIVATE PkgConfig::ICU)
 
 add_executable(${PROJECT_NAME} src/main.cpp)
 target_compile_definitions(${PROJECT_NAME} PRIVATE TEXT_EDITOR_VERSION="${PROJECT_VERSION}")
@@ -54,12 +54,12 @@ target_link_libraries(${PROJECT_NAME} PRIVATE editor-ui)
 
 install(TARGETS ${PROJECT_NAME} RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
-titanium_add_translations(titanium-text-editor SOURCES src DESKTOP_FILES titanium-text-editor.desktop)
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/titanium-text-editor.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+tilanux_add_translations(tilanux-text-editor SOURCES src DESKTOP_FILES tilanux-text-editor.desktop)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tilanux-text-editor.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 
 # The application's AppStream metainfo, so the software catalog
 # (the App Store) describes it.
-install(FILES org.titanium.text-editor.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
+install(FILES org.tilanux.text-editor.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
 
 if(BUILD_TESTING)
     add_subdirectory(tests)

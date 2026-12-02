@@ -1,2 +1,2 @@
-find_package(TitaniumClients REQUIRED COMPONENTS appearance)
-target_link_libraries(settings-core PUBLIC Titanium::AppearanceClient)
+find_package(TilanuxClients REQUIRED COMPONENTS appearance)
+target_link_libraries(settings-core PUBLIC Tilanux::AppearanceClient)

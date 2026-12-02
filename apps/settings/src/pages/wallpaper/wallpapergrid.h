@@ -9,7 +9,7 @@
 
 #include "ui/view.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Icon;
 class Label;
 class RowLayout;
@@ -25,7 +25,7 @@ class WallpaperTile;
 // A titled section of wallpapers: one row of thumbnails, or all of them once
 // shown in full. Thumbnails stay 160 wide while they fit; a column is added
 // once every column can be at least 128 wide.
-class WallpaperGrid : public titanium::ui::View
+class WallpaperGrid : public tilanux::ui::View
 {
 public:
     // icon: a glyph before the title, for sections that stand for something
@@ -43,12 +43,12 @@ public:
     // A close button after the hovered title.
     void setClosable(bool closable);
 
-    titanium::ui::SizeF sizeHint() const override;
+    tilanux::ui::SizeF sizeHint() const override;
     double heightForWidth(double width) const override;
 
     std::function<void(const std::string& path)> onSelected;
     // At the point of the window where the add tile was clicked.
-    std::function<void(titanium::ui::PointF position)> onAddRequested;
+    std::function<void(tilanux::ui::PointF position)> onAddRequested;
     std::function<void(const std::string& path)> onRemoveRequested;
     std::function<void()> onCloseRequested;
 
@@ -81,26 +81,26 @@ private:
     bool m_closable = false;
     bool m_expanded = false;
 
-    titanium::ui::RowLayout* m_header;
-    titanium::ui::View* m_title;
-    titanium::ui::Icon* m_icon;
-    titanium::ui::Label* m_label;
-    titanium::ui::Label* m_count;
+    tilanux::ui::RowLayout* m_header;
+    tilanux::ui::View* m_title;
+    tilanux::ui::Icon* m_icon;
+    tilanux::ui::Label* m_label;
+    tilanux::ui::Label* m_count;
     WallpaperCloseButton* m_close;
     WallpaperLinkButton* m_showAll;
-    titanium::ui::View* m_tiles;
+    tilanux::ui::View* m_tiles;
     std::vector<WallpaperTile*> m_tileViews;
 };
 
 // The plain colours a background can be.
-class ColorSwatches : public titanium::ui::View
+class ColorSwatches : public tilanux::ui::View
 {
 public:
     ColorSwatches();
 
     void setCurrent(const std::string& color, bool colorSelected);
 
-    titanium::ui::SizeF sizeHint() const override;
+    tilanux::ui::SizeF sizeHint() const override;
     double heightForWidth(double width) const override;
 
     std::function<void(const std::string& color)> onSelected;

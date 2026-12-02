@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: titanium-clock\n"
-"Report-Msgid-Bugs-To: https://github.com/titaniumos\n"
+"Project-Id-Version: tilanux-clock\n"
+"Report-Msgid-Bugs-To: https://github.com/tilanux\n"
 "POT-Creation-Date: 2026-11-23 23:17+0800\n"
 "PO-Revision-Date: 2026-11-21 01:08+0800\n"
 "Last-Translator: \n"
@@ -161,7 +161,7 @@ msgstr "微光"
 msgid "Dawn"
 msgstr "黎明"
 
-#: src/clockwindow.cpp titanium-clock.desktop
+#: src/clockwindow.cpp tilanux-clock.desktop
 msgid "Clock"
 msgstr "時鐘"
 
@@ -435,15 +435,15 @@ msgstr "{hours}:{minutes}小時"
 msgid "{day}, {offset}"
 msgstr "{day}，{offset}"
 
-#: titanium-clock.desktop
+#: tilanux-clock.desktop
 msgid "World clocks, alarms, a stopwatch and timers"
 msgstr "世界時鐘、鬧鐘、碼錶和計時器"
 
-#: titanium-clock.desktop
+#: tilanux-clock.desktop
 msgid "Clock;Time;Alarm;Timer;Stopwatch;World;Time Zone;"
 msgstr "Clock;Time;Alarm;Timer;Stopwatch;World;Time Zone;時鐘;時間;鬧鐘;計時器;碼錶;世界時鐘;時區;"
 
-#: src/service/titanium-clock-alarms.desktop
+#: src/service/tilanux-clock-alarms.desktop
 msgid "Clock Alarms"
 msgstr "時鐘鬧鐘"
 

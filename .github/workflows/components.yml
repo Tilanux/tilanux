@@ -95,7 +95,7 @@ jobs:
         with:
           path: |
             desktop/toolkit/third_party/skia
-            build/titanium-toolkit/skia
+            build/tilanux-toolkit/skia
           key: skia-${{ hashFiles('desktop/toolkit/scripts/fetch-skia.sh', 'desktop/toolkit/cmake/Skia.cmake') }}
 
       - name: Restore the compiler cache
@@ -125,5 +125,5 @@ jobs:
         with:
           path: |
             desktop/toolkit/third_party/skia
-            build/titanium-toolkit/skia
+            build/tilanux-toolkit/skia
           key: skia-${{ hashFiles('desktop/toolkit/scripts/fetch-skia.sh', 'desktop/toolkit/cmake/Skia.cmake') }}

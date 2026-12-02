@@ -22,10 +22,10 @@
 
 #include <sys/sysmacros.h>
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 using namespace udisks::fake;
-using titanium::base::dbus::Variant;
-using titanium::base::dbus::VariantMap;
+using tilanux::base::dbus::Variant;
+using tilanux::base::dbus::VariantMap;
 
 static constexpr uint64_t kGB = 1000 * 1000 * 1000;
 

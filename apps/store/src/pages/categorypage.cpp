@@ -7,8 +7,8 @@
 #include "catalog/catalog.h"
 #include "window/storewindow.h"
 
-using namespace titanium::ui;
-using titanium::i18n::tr;
+using namespace tilanux::ui;
+using tilanux::i18n::tr;
 
 namespace store {
 
@@ -56,7 +56,7 @@ void CategoryPage::setSearch(const std::string& terms)
 {
     m_search = terms;
     m_searching = true;
-    m_title = titanium::i18n::format(tr("Results for “{terms}”"), {{"terms", terms}});
+    m_title = tilanux::i18n::format(tr("Results for “{terms}”"), {{"terms", terms}});
     refresh();
 }
 

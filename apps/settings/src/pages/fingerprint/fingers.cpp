@@ -7,10 +7,10 @@
 
 #include "base/i18n.h"
 
-using namespace titanium;
-using titanium::fprint::Finger;
-using titanium::i18n::format;
-using titanium::i18n::tr;
+using namespace tilanux;
+using tilanux::fprint::Finger;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
 
 namespace settings {
 

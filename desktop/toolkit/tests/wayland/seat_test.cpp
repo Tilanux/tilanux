@@ -33,8 +33,8 @@
 #include "wayland/connection.h"
 #include "wayland/shell_surface.h"
 
-using namespace titanium;
-using namespace titanium::ui;
+using namespace tilanux;
+using namespace tilanux::ui;
 
 namespace {
 

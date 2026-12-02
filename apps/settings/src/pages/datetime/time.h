@@ -8,19 +8,19 @@
 #include "base/dbus.h"
 #include "base/signal.h"
 
-namespace titanium::timedate {
+namespace tilanux::timedate {
 class TimeDate;
 }
 
 namespace settings {
 
 // Network time, through timedated, and the session's 24-hour clock, which
-// titanium-services keeps with the region.
+// tilanux-services keeps with the region.
 class TimeSettings
 {
 public:
-    // `configPath` is titanium-services' settings.
-    explicit TimeSettings(titanium::timedate::TimeDate& timeDate, std::string configPath = defaultConfigPath());
+    // `configPath` is tilanux-services' settings.
+    explicit TimeSettings(tilanux::timedate::TimeDate& timeDate, std::string configPath = defaultConfigPath());
 
     bool useNtp() const { return m_useNtp; }
     // Shows at once; a refused or cancelled password puts it back.
@@ -34,15 +34,15 @@ public:
 
     static std::string defaultConfigPath();
 
-    titanium::base::Signal<> useNtpChanged;
-    titanium::base::Signal<> twentyFourChanged;
+    tilanux::base::Signal<> useNtpChanged;
+    tilanux::base::Signal<> twentyFourChanged;
 
 private:
-    titanium::timedate::TimeDate& m_timeDate;
-    titanium::base::Subscription m_timeDateChanged;
+    tilanux::timedate::TimeDate& m_timeDate;
+    tilanux::base::Subscription m_timeDateChanged;
     std::string m_configPath;
-    titanium::base::dbus::Proxy m_service;
-    titanium::base::dbus::Match m_changedMatch;
+    tilanux::base::dbus::Proxy m_service;
+    tilanux::base::dbus::Match m_changedMatch;
     bool m_canNtp;
     bool m_useNtp;
     bool m_twentyFour;

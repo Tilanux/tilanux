@@ -11,7 +11,7 @@
 
 #include "ui/geometry.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 class Painter;
 struct GlyphRendererPrivate;
@@ -139,4 +139,4 @@ struct FontFamily
 // it is fixed pitch.
 std::vector<FontFamily> fontFamilies();
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

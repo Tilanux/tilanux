@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: titanium-installer\n"
-"Report-Msgid-Bugs-To: https://github.com/titaniumos\n"
+"Project-Id-Version: tilanux-installer\n"
+"Report-Msgid-Bugs-To: https://github.com/tilanux\n"
 "POT-Creation-Date: 2026-11-14 10:00+0800\n"
 "PO-Revision-Date: 2026-11-13 17:29+0800\n"
 "Last-Translator: \n"
@@ -101,10 +101,10 @@ msgstr "Impossibile elencare i file system."
 msgid "The partitions cannot be read."
 msgstr "Impossibile leggere le partizioni."
 
-#: src/installerwindow.cpp data/titanium-installer.desktop
-#: data/titanium-installer-autostart.desktop
-msgid "Install Titanium"
-msgstr "Installa Titanium"
+#: src/installerwindow.cpp data/tilanux-installer.desktop
+#: data/tilanux-installer-autostart.desktop
+msgid "Install Tilanux"
+msgstr "Installa Tilanux"
 
 #: src/installerwindow.cpp
 msgid "Continue"
@@ -115,8 +115,8 @@ msgid "Back"
 msgstr "Indietro"
 
 #: src/installerwindow.cpp
-msgid "Try Titanium"
-msgstr "Prova Titanium"
+msgid "Try Tilanux"
+msgstr "Prova Tilanux"
 
 #. TRANSLATORS: A button: choose the partitions by hand instead of erasing the disk.
 #: src/installerwindow.cpp
@@ -161,16 +161,16 @@ msgid "Welcome"
 msgstr "Ti diamo il benvenuto"
 
 #: src/pages.cpp
-msgid "Try Titanium without changing your computer, or install it now."
-msgstr "Prova Titanium senza modificare il computer, oppure installalo subito."
+msgid "Try Tilanux without changing your computer, or install it now."
+msgstr "Prova Tilanux senza modificare il computer, oppure installalo subito."
 
 #: src/pages.cpp
 msgid "Choose a Disk"
 msgstr "Scegli un disco"
 
 #: src/pages.cpp
-msgid "Titanium uses the whole disk. Everything on it will be erased."
-msgstr "Titanium usa l’intero disco. Tutto il suo contenuto verrà cancellato."
+msgid "Tilanux uses the whole disk. Everything on it will be erased."
+msgstr "Tilanux usa l’intero disco. Tutto il suo contenuto verrà cancellato."
 
 #. TRANSLATORS: Beside a disk; {size} is a size such as "12.0 GB".
 #: src/pages.cpp
@@ -317,12 +317,12 @@ msgid "Finishing…"
 msgstr "Completamento…"
 
 #: src/pages.cpp
-msgid "Titanium Is Installed"
-msgstr "Titanium è installato"
+msgid "Tilanux Is Installed"
+msgstr "Tilanux è installato"
 
 #: src/pages.cpp
-msgid "Restart the computer and remove the installation medium to start using Titanium."
-msgstr "Riavvia il computer e rimuovi il supporto di installazione per iniziare a usare Titanium."
+msgid "Restart the computer and remove the installation medium to start using Tilanux."
+msgstr "Riavvia il computer e rimuovi il supporto di installazione per iniziare a usare Tilanux."
 
 #: src/pages.cpp
 msgid "The Installation Failed"
@@ -330,8 +330,8 @@ msgstr "Installazione non riuscita"
 
 #: src/pages.cpp
 #, python-brace-format
-msgid "Titanium could not be installed. The details are in {path}."
-msgstr "Impossibile installare Titanium. I dettagli si trovano in {path}."
+msgid "Tilanux could not be installed. The details are in {path}."
+msgstr "Impossibile installare Tilanux. I dettagli si trovano in {path}."
 
 #. TRANSLATORS: What a partition is used for: nothing.
 #: src/partitionpage.cpp
@@ -442,8 +442,8 @@ msgstr "Creare una nuova tabella delle partizioni?"
 
 #: src/partitionpage.cpp
 #, python-brace-format
-msgid "Every partition on {disk} will be deleted when Titanium is installed."
-msgstr "Tutte le partizioni di {disk} verranno eliminate durante l’installazione di Titanium."
+msgid "Every partition on {disk} will be deleted when Tilanux is installed."
+msgstr "Tutte le partizioni di {disk} verranno eliminate durante l’installazione di Tilanux."
 
 #: src/partitionpage.cpp
 msgid "Add Partition"
@@ -453,10 +453,10 @@ msgstr "Aggiungi partizione"
 msgid "New Partition"
 msgstr "Nuova partizione"
 
-#: data/titanium-installer.desktop
-msgid "Install Titanium on this computer"
-msgstr "Installa Titanium su questo computer"
+#: data/tilanux-installer.desktop
+msgid "Install Tilanux on this computer"
+msgstr "Installa Tilanux su questo computer"
 
-#: data/titanium-installer.desktop
+#: data/tilanux-installer.desktop
 msgid "Installer;Install;Setup;Disk;"
 msgstr "Installazione;Installa;Programma di installazione;Configurazione;Disco;Installer;"

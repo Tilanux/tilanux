@@ -8,9 +8,9 @@ from gi.repository import Gdk, GLib, Gtk
 window = Gtk.Window(title=sys.argv[1])
 window.set_default_size(180, 120)
 area = Gtk.EventBox()
-area.add(Gtk.Label(label="Titanium drag"))
+area.add(Gtk.Label(label="Tilanux drag"))
 window.add(area)
-targets = [Gtk.TargetEntry.new("application/x-titanium-dnd", 0, 0)]
+targets = [Gtk.TargetEntry.new("application/x-tilanux-dnd", 0, 0)]
 actions = Gdk.DragAction.COPY | Gdk.DragAction.MOVE
 
 if sys.argv[1].endswith("source"):

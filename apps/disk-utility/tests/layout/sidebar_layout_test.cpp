@@ -14,7 +14,7 @@
 #include <cstdio>
 #include <string>
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 using namespace udisks::fake;
 
 namespace {

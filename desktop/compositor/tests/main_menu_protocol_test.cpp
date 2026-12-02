@@ -18,7 +18,7 @@
 #include <vector>
 #include <wayland-client.h>
 #include <wayland-server-core.h>
-#include <titanium-main-menu-v1-client-protocol.h>
+#include <tilanux-main-menu-v1-client-protocol.h>
 #include <xdg-shell-client-protocol.h>
 
 #include "compositor/compositor.h"
@@ -34,30 +34,30 @@
 #include "wayland/server.h"
 #include "wm/window_manager.h"
 
-using namespace titanium;
+using namespace tilanux;
 
 namespace {
 
 struct Menu {
-    titanium_menu_v1 *menu = nullptr;
+    tilanux_menu_v1 *menu = nullptr;
     uint32_t count = 0;
     std::vector<uint32_t> willOpen;
     int closed = 0;
 };
 
 struct Item {
-    titanium_menu_item_v1 *item = nullptr;
+    tilanux_menu_item_v1 *item = nullptr;
     int activated = 0;
     uint32_t serial = 0;
 };
 
-const titanium_menu_v1_listener menuListener = {
-        [](void *data, titanium_menu_v1 *, uint32_t serial) { static_cast<Menu *>(data)->willOpen.push_back(serial); },
-        [](void *data, titanium_menu_v1 *) { ++static_cast<Menu *>(data)->closed; },
+const tilanux_menu_v1_listener menuListener = {
+        [](void *data, tilanux_menu_v1 *, uint32_t serial) { static_cast<Menu *>(data)->willOpen.push_back(serial); },
+        [](void *data, tilanux_menu_v1 *) { ++static_cast<Menu *>(data)->closed; },
 };
 
-const titanium_menu_item_v1_listener itemListener = {
-        [](void *data, titanium_menu_item_v1 *, uint32_t serial) {
+const tilanux_menu_item_v1_listener itemListener = {
+        [](void *data, tilanux_menu_item_v1 *, uint32_t serial) {
             ++static_cast<Item *>(data)->activated;
             static_cast<Item *>(data)->serial = serial;
         },
@@ -68,7 +68,7 @@ struct Client {
     wl_registry *registry = nullptr;
     wl_compositor *compositor = nullptr;
     xdg_wm_base *wmBase = nullptr;
-    titanium_main_menu_manager_v1 *menus = nullptr;
+    tilanux_main_menu_manager_v1 *menus = nullptr;
     std::map<std::string, uint32_t> globals;
     std::vector<std::unique_ptr<Menu>> madeMenus;
     std::vector<std::unique_ptr<Item>> madeItems;
@@ -92,8 +92,8 @@ struct Client {
                 wl_registry_bind(registry, globals["wl_compositor"], &wl_compositor_interface, 4));
         wmBase = static_cast<xdg_wm_base *>(
                 wl_registry_bind(registry, globals["xdg_wm_base"], &xdg_wm_base_interface, 3));
-        menus = static_cast<titanium_main_menu_manager_v1 *>(wl_registry_bind(
-                registry, globals["titanium_main_menu_manager_v1"], &titanium_main_menu_manager_v1_interface, 1));
+        menus = static_cast<tilanux_main_menu_manager_v1 *>(wl_registry_bind(
+                registry, globals["tilanux_main_menu_manager_v1"], &tilanux_main_menu_manager_v1_interface, 1));
         surface = wl_compositor_create_surface(compositor);
         xdgSurface = xdg_wm_base_get_xdg_surface(wmBase, surface);
         toplevel = xdg_surface_get_toplevel(xdgSurface);
@@ -104,16 +104,16 @@ struct Client {
     {
         for (auto &item : madeItems) {
             if (item->item)
-                titanium_menu_item_v1_destroy(item->item);
+                tilanux_menu_item_v1_destroy(item->item);
         }
         for (auto &menu : madeMenus) {
             if (menu->menu)
-                titanium_menu_v1_destroy(menu->menu);
+                tilanux_menu_v1_destroy(menu->menu);
         }
         xdg_toplevel_destroy(toplevel);
         xdg_surface_destroy(xdgSurface);
         wl_surface_destroy(surface);
-        titanium_main_menu_manager_v1_destroy(menus);
+        tilanux_main_menu_manager_v1_destroy(menus);
         xdg_wm_base_destroy(wmBase);
         wl_compositor_destroy(compositor);
         wl_registry_destroy(registry);
@@ -124,26 +124,26 @@ struct Client {
     {
         madeMenus.push_back(std::make_unique<Menu>());
         Menu *menu = madeMenus.back().get();
-        menu->menu = titanium_main_menu_manager_v1_create_menu(menus);
-        titanium_menu_v1_add_listener(menu->menu, &menuListener, menu);
+        menu->menu = tilanux_main_menu_manager_v1_create_menu(menus);
+        tilanux_menu_v1_add_listener(menu->menu, &menuListener, menu);
         return menu;
     }
 
-    Item *makeItem(const char *title, uint32_t kind = TITANIUM_MENU_ITEM_V1_KIND_NORMAL)
+    Item *makeItem(const char *title, uint32_t kind = TILANUX_MENU_ITEM_V1_KIND_NORMAL)
     {
         madeItems.push_back(std::make_unique<Item>());
         Item *item = madeItems.back().get();
-        item->item = titanium_main_menu_manager_v1_create_item(menus, kind);
-        titanium_menu_item_v1_add_listener(item->item, &itemListener, item);
+        item->item = tilanux_main_menu_manager_v1_create_item(menus, kind);
+        tilanux_menu_item_v1_add_listener(item->item, &itemListener, item);
         if (title)
-            titanium_menu_item_v1_set_title(item->item, title);
+            tilanux_menu_item_v1_set_title(item->item, title);
         return item;
     }
 
     Item *append(Menu *menu, const char *title)
     {
         Item *item = makeItem(title);
-        titanium_menu_v1_insert_item(menu->menu, item->item, menu->count++);
+        tilanux_menu_v1_insert_item(menu->menu, item->item, menu->count++);
         return item;
     }
 
@@ -263,18 +263,18 @@ TEST_F(MainMenuProtocolTest, AWindowsMainMenuIsItsSurfacesModel)
         Item *application = c.append(main, "Archiver");
         Item *file = c.append(main, "File_Edit");
         Menu *applicationMenu = c.makeMenu();
-        titanium_menu_v1_set_role(applicationMenu->menu, TITANIUM_MENU_V1_ROLE_APPLICATION);
+        tilanux_menu_v1_set_role(applicationMenu->menu, TILANUX_MENU_V1_ROLE_APPLICATION);
         c.append(applicationMenu, "About");
         Item *quit = c.append(applicationMenu, "Quit");
-        titanium_menu_item_v1_set_key_equivalent(quit->item, "q",
-            TITANIUM_MENU_ITEM_V1_MODIFIER_CONTROL | TITANIUM_MENU_ITEM_V1_MODIFIER_SHIFT);
-        titanium_menu_item_v1_set_submenu(application->item, applicationMenu->menu);
+        tilanux_menu_item_v1_set_key_equivalent(quit->item, "q",
+            TILANUX_MENU_ITEM_V1_MODIFIER_CONTROL | TILANUX_MENU_ITEM_V1_MODIFIER_SHIFT);
+        tilanux_menu_item_v1_set_submenu(application->item, applicationMenu->menu);
         Menu *fileMenu = c.makeMenu();
         Item *open = c.append(fileMenu, "Open");
-        titanium_menu_item_v1_set_enabled(open->item, 0);
-        titanium_menu_item_v1_set_state(open->item, TITANIUM_MENU_ITEM_V1_STATE_ON);
-        titanium_menu_item_v1_set_submenu(file->item, fileMenu->menu);
-        titanium_main_menu_manager_v1_set_main_menu(c.menus, c.surface, main->menu);
+        tilanux_menu_item_v1_set_enabled(open->item, 0);
+        tilanux_menu_item_v1_set_state(open->item, TILANUX_MENU_ITEM_V1_STATE_ON);
+        tilanux_menu_item_v1_set_submenu(file->item, fileMenu->menu);
+        tilanux_main_menu_manager_v1_set_main_menu(c.menus, c.surface, main->menu);
         c.sync();
 
         int32_t applicationId = 0;
@@ -313,9 +313,9 @@ TEST_F(MainMenuProtocolTest, AWindowsMainMenuIsItsSurfacesModel)
             subscriptions.push_back(model->menuUpdated.connect([&](int32_t id) { updated.push_back(id); }));
             subscriptions.push_back(model->itemChanged.connect([&](int32_t id) { changed.push_back(id); }));
         });
-        titanium_menu_item_v1_set_title(quit->item, "Quit Archiver");
+        tilanux_menu_item_v1_set_title(quit->item, "Quit Archiver");
         c.append(applicationMenu, "Hide");
-        titanium_menu_v1_ready(applicationMenu->menu, applicationMenu->willOpen.back());
+        tilanux_menu_v1_ready(applicationMenu->menu, applicationMenu->willOpen.back());
         c.sync();
         check([&] {
             EXPECT_EQ(std::vector<int32_t> {quitId}, changed);
@@ -330,7 +330,7 @@ TEST_F(MainMenuProtocolTest, AWindowsMainMenuIsItsSurfacesModel)
             updated.clear();
             subscriptions.push_back(shown->menuUpdated.connect([&](int32_t id) { updated.push_back(id); }));
         });
-        titanium_menu_v1_destroy(main->menu);
+        tilanux_menu_v1_destroy(main->menu);
         main->menu = nullptr;
         c.sync();
         check([&] {
@@ -349,7 +349,7 @@ TEST_F(MainMenuProtocolTest, AWindowsDockMenuIsItsOwnModel)
         Menu *dock = c.makeMenu();
         Item *newWindow = c.append(dock, "New Window");
         c.append(dock, "New Private Window");
-        titanium_main_menu_manager_v1_set_dock_menu(c.menus, c.surface, dock->menu);
+        tilanux_main_menu_manager_v1_set_dock_menu(c.menus, c.surface, dock->menu);
         c.sync();
 
         check([&] {
@@ -363,9 +363,9 @@ TEST_F(MainMenuProtocolTest, AWindowsDockMenuIsItsOwnModel)
         c.sync();
         EXPECT_EQ(1u, dock->willOpen.size());
         EXPECT_EQ(1, newWindow->activated);
-        titanium_menu_v1_ready(dock->menu, dock->willOpen.back());
+        tilanux_menu_v1_ready(dock->menu, dock->willOpen.back());
 
-        titanium_main_menu_manager_v1_set_dock_menu(c.menus, c.surface, nullptr);
+        tilanux_main_menu_manager_v1_set_dock_menu(c.menus, c.surface, nullptr);
         c.sync();
         check([&] { EXPECT_FALSE(dockMenu()); });
     });
@@ -377,8 +377,8 @@ TEST_F(MainMenuProtocolTest, AnItemIsInOneMenuAtATime)
         Menu *first = c.makeMenu();
         Menu *second = c.makeMenu();
         Item *item = c.append(first, "Item");
-        titanium_menu_v1_insert_item(second->menu, item->item, 0);
-        EXPECT_EQ(uint32_t(TITANIUM_MENU_V1_ERROR_ITEM_IN_USE), c.syncExpectingError());
+        tilanux_menu_v1_insert_item(second->menu, item->item, 0);
+        EXPECT_EQ(uint32_t(TILANUX_MENU_V1_ERROR_ITEM_IN_USE), c.syncExpectingError());
     });
 }
 
@@ -387,8 +387,8 @@ TEST_F(MainMenuProtocolTest, AMenuCanNotOpenFromAnItemInsideIt)
     run([&](Client &c) {
         Menu *menu = c.makeMenu();
         Item *item = c.append(menu, "Item");
-        titanium_menu_item_v1_set_submenu(item->item, menu->menu);
-        EXPECT_EQ(uint32_t(TITANIUM_MENU_ITEM_V1_ERROR_SUBMENU_IN_USE), c.syncExpectingError());
+        tilanux_menu_item_v1_set_submenu(item->item, menu->menu);
+        EXPECT_EQ(uint32_t(TILANUX_MENU_ITEM_V1_ERROR_SUBMENU_IN_USE), c.syncExpectingError());
     });
 }
 
@@ -397,8 +397,8 @@ TEST_F(MainMenuProtocolTest, OnlyAToplevelHasAMainMenu)
     run([&](Client &c) {
         wl_surface *plain = wl_compositor_create_surface(c.compositor);
         Menu *menu = c.makeMenu();
-        titanium_main_menu_manager_v1_set_main_menu(c.menus, plain, menu->menu);
-        EXPECT_EQ(uint32_t(TITANIUM_MAIN_MENU_MANAGER_V1_ERROR_INVALID_SURFACE), c.syncExpectingError());
+        tilanux_main_menu_manager_v1_set_main_menu(c.menus, plain, menu->menu);
+        EXPECT_EQ(uint32_t(TILANUX_MAIN_MENU_MANAGER_V1_ERROR_INVALID_SURFACE), c.syncExpectingError());
         wl_surface_destroy(plain);
     });
 }
@@ -407,8 +407,8 @@ TEST_F(MainMenuProtocolTest, AnUnansweredSerialIsAnError)
 {
     run([&](Client &c) {
         Menu *menu = c.makeMenu();
-        titanium_menu_v1_ready(menu->menu, 42);
-        EXPECT_EQ(uint32_t(TITANIUM_MENU_V1_ERROR_INVALID_SERIAL), c.syncExpectingError());
+        tilanux_menu_v1_ready(menu->menu, 42);
+        EXPECT_EQ(uint32_t(TILANUX_MENU_V1_ERROR_INVALID_SERIAL), c.syncExpectingError());
     });
 }
 

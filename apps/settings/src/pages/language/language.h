@@ -22,12 +22,12 @@ struct LanguageEntry
     std::string searchText;
 };
 
-// The languages of the session, most preferred first, as titanium-services
+// The languages of the session, most preferred first, as tilanux-services
 // keeps them, and the catalog of languages that can be added.
 class Language
 {
 public:
-    // Reads the languages from titanium-services' settings at the path.
+    // Reads the languages from tilanux-services' settings at the path.
     explicit Language(std::string configPath = defaultConfigPath());
 
     // The first one is the system language.
@@ -47,17 +47,17 @@ public:
     void removeLanguage(int index);
     void moveLanguage(int from, int to);
 
-    titanium::base::Signal<> preferredLanguagesChanged;
+    tilanux::base::Signal<> preferredLanguagesChanged;
     // The catalog arrived, the search changed or the preferred languages did.
-    titanium::base::Signal<> availableLanguagesChanged;
-    titanium::base::Signal<> loadingChanged;
-    titanium::base::Signal<> savingChanged;
-    titanium::base::Signal<> errorMessageChanged;
+    tilanux::base::Signal<> availableLanguagesChanged;
+    tilanux::base::Signal<> loadingChanged;
+    tilanux::base::Signal<> savingChanged;
+    tilanux::base::Signal<> errorMessageChanged;
 
     // The system's default language, until the user picks one.
     static std::string systemLanguage();
     static std::string defaultConfigPath();
-    // From titanium-services' settings, most preferred first.
+    // From tilanux-services' settings, most preferred first.
     static std::vector<std::string> preferredLanguageCodes(const std::string& configPath);
     // The locale names are shown in.
     static std::string displayLanguage();
@@ -69,10 +69,10 @@ private:
     void saveLanguages(const std::vector<std::string>& codes);
 
     std::string m_configPath;
-    titanium::base::dbus::Proxy m_service;
-    titanium::base::dbus::Match m_changedMatch;
-    titanium::base::dbus::PendingCall m_saveCall;
-    titanium::base::Job m_catalogJob;
+    tilanux::base::dbus::Proxy m_service;
+    tilanux::base::dbus::Match m_changedMatch;
+    tilanux::base::dbus::PendingCall m_saveCall;
+    tilanux::base::Job m_catalogJob;
     std::vector<std::string> m_preferredCodes;
     std::vector<LanguageEntry> m_preferred;
     std::vector<LanguageEntry> m_catalog;

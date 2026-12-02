@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_LAUNCHPAD_LAUNCHPAD_CELL_H_
-#define TITANIUM_SHELL_LAUNCHPAD_LAUNCHPAD_CELL_H_
+#ifndef TILANUX_SHELL_LAUNCHPAD_LAUNCHPAD_CELL_H_
+#define TILANUX_SHELL_LAUNCHPAD_LAUNCHPAD_CELL_H_
 
 #include <chrono>
 #include <cstdint>
@@ -15,12 +15,12 @@
 #include "ui/bitmap.h"
 #include "ui/view.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Label;
 class ThemeIcon;
-} // namespace titanium::ui
+} // namespace tilanux::ui
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class CountBadge;
 class LaunchpadView;
@@ -114,6 +114,6 @@ private:
     size_t m_childCount = 0;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_LAUNCHPAD_LAUNCHPAD_CELL_H_
+#endif // TILANUX_SHELL_LAUNCHPAD_LAUNCHPAD_CELL_H_

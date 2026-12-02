@@ -1,13 +1,13 @@
 # Settings
 
-The System Settings application for Titanium Desktop.
+The System Settings application for Tilanux Desktop.
 
 <img src="screenshots/settings.png" alt="Settings" width="937">
 
 ## Dependencies
 
-Settings is built on [titanium-toolkit](https://github.com/TitaniumOS/titanium-toolkit)
-and the clients of [titanium-framework](https://github.com/TitaniumOS/titanium-framework);
+Settings is built on [tilanux-toolkit](https://github.com/Tilanux/tilanux-toolkit)
+and the clients of [tilanux-framework](https://github.com/Tilanux/tilanux-framework);
 install those first.
 
 Arch/Manjaro Dependencies:

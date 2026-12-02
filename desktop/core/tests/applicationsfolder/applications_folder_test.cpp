@@ -14,7 +14,7 @@
 #include <unistd.h>
 
 namespace fs = std::filesystem;
-namespace file = titanium::base::file;
+namespace file = tilanux::base::file;
 
 class ApplicationsFolderTest : public ::testing::Test
 {
@@ -52,8 +52,8 @@ protected:
         return staging;
     }
 
-    titanium::base::EventLoop m_loop;
-    file::TemporaryDirectory m_root {fs::temp_directory_path().string(), "titanium-test-"};
+    tilanux::base::EventLoop m_loop;
+    file::TemporaryDirectory m_root {fs::temp_directory_path().string(), "tilanux-test-"};
     std::string m_folder;
     std::unique_ptr<ApplicationsFolderService> m_service;
 };

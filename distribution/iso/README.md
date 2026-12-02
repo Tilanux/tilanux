@@ -4,11 +4,11 @@
 Debian 13 machine or inside its container:
 
 ```shell
-./build.sh [NAME]                # NAME defaults to titanium-<arch>
+./build.sh [NAME]                # NAME defaults to tilanux-<arch>
 ```
 
 The release workflow (`.github/workflows/iso.yml` in the repository root)
-builds `Titanium-<version>-amd64.iso` this way, signs nothing here (the
+builds `Tilanux-<version>-amd64.iso` this way, signs nothing here (the
 packages it installs are already signed), writes `SHA256SUMS`, and publishes
 both to GitHub Releases.
 
@@ -16,24 +16,24 @@ both to GitHub Releases.
 
 - **The base**: Debian 13 trixie, `main contrib non-free-firmware`, the
   generic Debian kernel.
-- **The desktop**: the `titanium-desktop` package set from the Titanium APT
-  archive — the public archive at https://titaniumos.github.io/packaging,
-  named by the chroot-only `config/archives/titanium.list.chroot` and
+- **The desktop**: the `tilanux-desktop` package set from the Tilanux APT
+  archive — the public archive at https://tilanux.github.io/packaging,
+  named by the chroot-only `config/archives/tilanux.list.chroot` and
   verified with the keyring package live-build installs into the chroot
   before the first apt update (`config/archives/*.deb`, its designed
   mechanism for archive keys). `iso/build.sh` fetches that keyring package
   from the archive itself before building, verified by apt against the
   keyring committed beside the list. The list is removed again once the
-  packages are installed; the installed system's Titanium source is the
-  deb822 file the `titanium-desktop` metapackage ships, Signed-By the same
+  packages are installed; the installed system's Tilanux source is the
+  deb822 file the `tilanux-desktop` metapackage ships, Signed-By the same
   keyring.
 - **Hardware**: the audited firmware list
   (`config/package-lists/firmware.list.chroot`) — Intel and AMD graphics,
   Intel SOF audio, NVIDIA including GSP, Wi-Fi, Bluetooth, and the non-free
   catch-all — plus microcode, Mesa, PipeWire and libinput.
-- **The installer**: `titanium-installer`, with the boot loader packages on
+- **The installer**: `tilanux-installer`, with the boot loader packages on
   the medium's pool for the installed system.
-- **The boot experience**: the Titanium Plymouth theme (the static metallic
+- **The boot experience**: the Tilanux Plymouth theme (the static metallic
   logo and its loading indicator on a pure black screen), a hidden
   one-second GRUB menu with recovery access preserved, a silent boot
   chain (quiet kernel output, no beep, no blinking cursor) and a direct
@@ -42,10 +42,10 @@ both to GitHub Releases.
 ## The live session
 
 The live session is directly usable: it logs itself in through
-`titanium-dm`'s automatic login (written at boot by the live-config
-component `0086-titanium-dm`), never blanks or idles to sleep, and never
+`tilanux-dm`'s automatic login (written at boot by the live-config
+component `0086-tilanux-dm`), never blanks or idles to sleep, and never
 locks — the compositor declines locking while `/run/live/medium` exists,
-and the live-config component `0087-titanium-live-session` passes the live
+and the live-config component `0087-tilanux-live-session` passes the live
 user through both authentication services and writes the never-blank power
 policy. Everything it writes lands in the live overlay at boot; the
 installer copies the medium's static squashfs, so an installed system keeps
@@ -53,12 +53,12 @@ normal authentication, user passwords and screen locking.
 
 ## Building against another archive
 
-`TITANIUM_ARCHIVE_URL` rewrites the chroot-only archive list for the build
+`TILANUX_ARCHIVE_URL` rewrites the chroot-only archive list for the build
 alone, so the ISO can be assembled against any signed APT repository — a
 versioned package snapshot served over HTTPS, for example:
 
 ```shell
-TITANIUM_ARCHIVE_URL=https://example.org/titanium-archive ./build.sh
+TILANUX_ARCHIVE_URL=https://example.org/tilanux-archive ./build.sh
 ```
 
 The repository's signature is always verified, with the archive key. The
@@ -68,8 +68,8 @@ what the rewrite touches stays out of the installed system.
 
 ## The GRUB theme and the silent boot
 
-The theme of the boot menu comes from the `titanium-plymouth-theme`
-package's `/usr/share/grub/themes/titanium`, which the binary hook copies
+The theme of the boot menu comes from the `tilanux-plymouth-theme`
+package's `/usr/share/grub/themes/tilanux`, which the binary hook copies
 into the image. Installed systems get the silent-boot defaults of the same
 package's `/etc/default/grub.d` fragment — the hidden menu, the quiet
 kernel command line — carried there by the installer's filesystem copy and

@@ -5,8 +5,8 @@
 // Upstream: chromium/src/ui/base/accelerators/accelerator.h
 // Revision: 8abbac30b9cf2fe976422c58c000c94685648b65
 
-#ifndef TITANIUM_ACCELERATORS_ACCELERATOR_H_
-#define TITANIUM_ACCELERATORS_ACCELERATOR_H_
+#ifndef TILANUX_ACCELERATORS_ACCELERATOR_H_
+#define TILANUX_ACCELERATORS_ACCELERATOR_H_
 
 #include <cstddef>
 #include <cstdint>
@@ -16,7 +16,7 @@
 #include <string>
 #include <string_view>
 
-namespace titanium::accelerators {
+namespace tilanux::accelerators {
 
 enum Modifier : uint32_t {
     NoModifier = 0,
@@ -125,16 +125,16 @@ uint32_t positionalUsKeysym(uint32_t evdevCode, uint32_t layoutKeysym);
 bool isModifierKeysym(uint32_t keysym);
 bool isFunctionKeysym(uint32_t keysym);
 
-} // namespace titanium::accelerators
+} // namespace tilanux::accelerators
 
 namespace std {
 template<>
-struct hash<titanium::accelerators::Accelerator> {
-    size_t operator()(const titanium::accelerators::Accelerator &accelerator) const
+struct hash<tilanux::accelerators::Accelerator> {
+    size_t operator()(const tilanux::accelerators::Accelerator &accelerator) const
     {
         return accelerator.hash();
     }
 };
 } // namespace std
 
-#endif // TITANIUM_ACCELERATORS_ACCELERATOR_H_
+#endif // TILANUX_ACCELERATORS_ACCELERATOR_H_

@@ -1,4 +1,4 @@
-titanium_add_client(display TARGET DisplayClient
+tilanux_add_client(display TARGET DisplayClient
     SOURCES
         display_client.cpp
         night_light.cpp

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "titanium/display/screen.h"
+#include "tilanux/display/screen.h"
 
 #include <algorithm>
 #include <chrono>
@@ -9,9 +9,9 @@
 #include "framework_i18n.h"
 
 using namespace std::chrono_literals;
-using titanium::framework::tr;
+using tilanux::framework::tr;
 
-namespace titanium::display {
+namespace tilanux::display {
 
 Screen::Screen(std::string serviceName)
     : m_client(std::move(serviceName))
@@ -113,4 +113,4 @@ void Screen::revert()
         m_client.revert(m_client.state().previewToken);
 }
 
-} // namespace titanium::display
+} // namespace tilanux::display

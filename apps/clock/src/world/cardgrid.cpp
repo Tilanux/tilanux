@@ -10,7 +10,7 @@
 #include "ui/window.h"
 #include "world/citycard.h"
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 namespace clockapp::world {
 

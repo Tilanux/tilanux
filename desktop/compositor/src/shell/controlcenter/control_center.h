@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_CONTROLCENTER_CONTROL_CENTER_H_
-#define TITANIUM_SHELL_CONTROLCENTER_CONTROL_CENTER_H_
+#ifndef TILANUX_SHELL_CONTROLCENTER_CONTROL_CENTER_H_
+#define TILANUX_SHELL_CONTROLCENTER_CONTROL_CENTER_H_
 
 #include <array>
 #include <memory>
@@ -15,11 +15,11 @@
 #include "shell/shell.h"
 #include "shell/menubar/menu_bar_panels.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Window;
-} // namespace titanium::ui
+} // namespace tilanux::ui
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class ControlCenterPager;
 class ControlCenterView;
@@ -104,6 +104,6 @@ private:
     std::shared_ptr<bool> m_alive = std::make_shared<bool>(true);
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_CONTROLCENTER_CONTROL_CENTER_H_
+#endif // TILANUX_SHELL_CONTROLCENTER_CONTROL_CENTER_H_

@@ -5,8 +5,8 @@
 // Upstream: chromium/src/ash/wm/desks/desks_restore_util.h
 // Revision: 8abbac30b9cf2fe976422c58c000c94685648b65
 
-#ifndef TITANIUM_WM_DESKS_DESK_PREFERENCES_H_
-#define TITANIUM_WM_DESKS_DESK_PREFERENCES_H_
+#ifndef TILANUX_WM_DESKS_DESK_PREFERENCES_H_
+#define TILANUX_WM_DESKS_DESK_PREFERENCES_H_
 
 #include <string>
 
@@ -14,7 +14,7 @@
 
 #include "wm/desks/desks_controller.h"
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 class DeskPreferences : public DesksObserver
 {
@@ -40,6 +40,6 @@ private:
     bool m_restoring = false;
 };
 
-} // namespace titanium::wm
+} // namespace tilanux::wm
 
-#endif // TITANIUM_WM_DESKS_DESK_PREFERENCES_H_
+#endif // TILANUX_WM_DESKS_DESK_PREFERENCES_H_

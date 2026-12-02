@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_MENUBAR_STATUS_ICON_H_
-#define TITANIUM_SHELL_MENUBAR_STATUS_ICON_H_
+#ifndef TILANUX_SHELL_MENUBAR_STATUS_ICON_H_
+#define TILANUX_SHELL_MENUBAR_STATUS_ICON_H_
 
 #include <functional>
 #include <optional>
@@ -12,11 +12,11 @@
 #include "shell/menubar/bar_item.h"
 #include "shell/menubar/menu_bar_panels.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class RowLayout;
 }
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class Battery;
 
@@ -95,6 +95,6 @@ private:
     BarIcon *m_icon;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_MENUBAR_STATUS_ICON_H_
+#endif // TILANUX_SHELL_MENUBAR_STATUS_ICON_H_

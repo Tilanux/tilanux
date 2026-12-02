@@ -15,7 +15,7 @@
 #include <optional>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class ImageView;
 class Window;
 }

@@ -18,8 +18,8 @@
 #include "window/pagelist.h"
 #include "window/settingswindow.h"
 
-using namespace titanium::ui;
-using titanium::i18n::tr;
+using namespace tilanux::ui;
+using tilanux::i18n::tr;
 
 namespace settings {
 
@@ -36,7 +36,7 @@ public:
     {
         // A nested layout never grows past its children's width, so it is
         // centred itself rather than filled. The wordmark already reads
-        // "Titanium", so nothing under it repeats the name; the release and
+        // "Tilanux", so nothing under it repeats the name; the release and
         // base rows carry the identity.
         ColumnLayout* brand = content()->addChild<ColumnLayout>();
         brand->setSpacing(metrics::s);
@@ -90,7 +90,7 @@ public:
         const std::string model = about::computerModel();
         if (!model.empty())
             card->addChild<InfoRow>(tr("Model"), model)->setName("about:info");
-        card->addChild<InfoRow>(tr("Titanium release"), about::titaniumRelease())->setName("about:info");
+        card->addChild<InfoRow>(tr("Tilanux release"), about::tilanuxRelease())->setName("about:info");
         // Only the preserved Debian os-release can say what the base is; a
         // system without it shows no invented value.
         if (const std::string base = about::baseSystem(); !base.empty())
@@ -129,7 +129,7 @@ private:
     ListRow* m_nameRow;
     TextField* m_name;
     bool m_selectOnFinish = false;
-    titanium::base::Subscription m_nameChanged;
+    tilanux::base::Subscription m_nameChanged;
 };
 
 } // namespace

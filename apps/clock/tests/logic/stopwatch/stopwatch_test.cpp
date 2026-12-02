@@ -40,11 +40,11 @@ protected:
     Stopwatch roundTrip(const Stopwatch& stopwatch, const Reading& now)
     {
         {
-            titanium::base::Settings settings(path());
+            tilanux::base::Settings settings(path());
             stopwatch.save(settings);
             settings.sync();
         }
-        titanium::base::Settings settings(path());
+        tilanux::base::Settings settings(path());
         Stopwatch loaded;
         loaded.load(settings, now);
         return loaded;
@@ -156,14 +156,14 @@ TEST_F(StopwatchFile, KeepsAStoppedTimeAndForgetsAReset)
     EXPECT_EQ(loaded.lapCount(), 1u);
 
     {
-        titanium::base::Settings settings(path());
+        tilanux::base::Settings settings(path());
         settings.setValue("Stopwatch/Face", "dial");
         settings.sync();
     }
     stopwatch.reset();
     loaded = roundTrip(stopwatch, at(1000, 1000));
     EXPECT_FALSE(loaded.hasTime());
-    titanium::base::Settings settings(path());
+    tilanux::base::Settings settings(path());
     EXPECT_FALSE(settings.contains("Stopwatch/Running"));
     EXPECT_EQ(settings.stringValue("Stopwatch/Face"), "dial");
 }

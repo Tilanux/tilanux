@@ -18,7 +18,7 @@
 #include <limits>
 #include <tuple>
 
-using namespace titanium;
+using namespace tilanux;
 using namespace std::chrono_literals;
 
 static constexpr int64_t kScaleSteps = 4096;

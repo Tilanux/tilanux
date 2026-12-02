@@ -16,7 +16,7 @@
 
 namespace fake {
 
-using namespace titanium::base;
+using namespace tilanux::base;
 
 inline const std::string adapter = "/org/bluez/hci0";
 inline const std::string device = adapter + "/dev_AA_BB_CC_DD_EE_FF";

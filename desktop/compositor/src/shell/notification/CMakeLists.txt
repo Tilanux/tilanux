@@ -1,4 +1,4 @@
-add_library(titanium-shell-notification STATIC
+add_library(tilanux-shell-notification STATIC
     notification.cpp
     notification.h
     notification_images.cpp
@@ -12,4 +12,4 @@ add_library(titanium-shell-notification STATIC
     notifications.cpp
     notifications.h
 )
-target_link_libraries(titanium-shell-notification PUBLIC titanium-shell-common)
+target_link_libraries(tilanux-shell-notification PUBLIC tilanux-shell-common)

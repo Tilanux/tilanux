@@ -12,8 +12,8 @@
 #include <cctype>
 #include <chrono>
 
-using titanium::i18n::format;
-using titanium::i18n::tr;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
 
 // How often due calendars are looked for.
 static const auto CheckInterval = std::chrono::minutes(15);
@@ -64,7 +64,7 @@ std::string Subscriptions::normalizedUrl(std::string_view text)
     if (separator == std::string::npos) {
         url = "https://" + url;
     } else {
-        const std::string scheme = titanium::base::strings::toAsciiLower(std::string_view(url).substr(0, separator));
+        const std::string scheme = tilanux::base::strings::toAsciiLower(std::string_view(url).substr(0, separator));
         const std::string rest = url.substr(separator + 3);
         if (scheme == "webcal" || scheme == "webcals" || scheme == "https")
             url = "https://" + rest;
@@ -122,7 +122,7 @@ int Subscriptions::subscribe(const std::string& url, Rgb color, Subscribed done)
         return number;
     }
 
-    m_subscribing[number] = titanium::base::runInThread(
+    m_subscribing[number] = tilanux::base::runInThread(
         [fetch = m_fetch, address] { return fetchFeed(fetch, address, {}, {}); },
         [this, number, address, color, done](Result result) {
             const auto finished = [this, number] { m_subscribing.erase(number); };
@@ -169,7 +169,7 @@ void Subscriptions::refresh(const std::string& id, Refreshed done)
             done({});
         return;
     }
-    m_refreshing[id] = titanium::base::runInThread(
+    m_refreshing[id] = tilanux::base::runInThread(
         [fetch = m_fetch, state] { return fetchFeed(fetch, state.url, state.etag, state.lastModified); },
         [this, id, done](Result result) {
             finishRefresh(id, std::move(result), done);

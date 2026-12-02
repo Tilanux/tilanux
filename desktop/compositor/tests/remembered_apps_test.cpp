@@ -13,7 +13,7 @@
 
 #include "computer_control/remembered_apps.h"
 
-using namespace titanium::computer_control;
+using namespace tilanux::computer_control;
 
 namespace {
 

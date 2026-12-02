@@ -1,21 +1,21 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "titanium/upower/battery_status.h"
+#include "tilanux/upower/battery_status.h"
 
 #include <algorithm>
 #include <cmath>
 
 #include "base/event_loop.h"
-#include "titanium/upower/device.h"
+#include "tilanux/upower/device.h"
 
-using namespace titanium::base::dbus;
+using namespace tilanux::base::dbus;
 
-namespace titanium::upower {
+namespace tilanux::upower {
 
-static constexpr const char* kService = "org.titanium.Services";
-static constexpr const char* kPath = "/org/titanium/Services/Battery";
-static constexpr const char* kInterface = "org.titanium.Services.Battery";
+static constexpr const char* kService = "org.tilanux.Services";
+static constexpr const char* kPath = "/org/tilanux/Services/Battery";
+static constexpr const char* kInterface = "org.tilanux.Services.Battery";
 
 static constexpr const char* kUPowerService = "org.freedesktop.UPower";
 static constexpr const char* kUPowerPath = "/org/freedesktop/UPower";
@@ -184,4 +184,4 @@ void BatteryStatus::setOnBattery(bool onBattery)
     onBatteryChanged.emit();
 }
 
-} // namespace titanium::upower
+} // namespace tilanux::upower

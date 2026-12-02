@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_MENUBAR_SYSTEM_TRAY_VIEW_H_
-#define TITANIUM_SHELL_MENUBAR_SYSTEM_TRAY_VIEW_H_
+#ifndef TILANUX_SHELL_MENUBAR_SYSTEM_TRAY_VIEW_H_
+#define TILANUX_SHELL_MENUBAR_SYSTEM_TRAY_VIEW_H_
 
 #include <functional>
 #include <map>
@@ -20,12 +20,12 @@
 #include "ui/image.h"
 #include "ui/view.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Menu;
 class ThemeIcon;
-} // namespace titanium::ui
+} // namespace tilanux::ui
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class DBusMenu;
 class MenuPopup;
@@ -137,6 +137,6 @@ private:
     bool m_iconHidden = false;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_MENUBAR_SYSTEM_TRAY_VIEW_H_
+#endif // TILANUX_SHELL_MENUBAR_SYSTEM_TRAY_VIEW_H_

@@ -2,30 +2,30 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_CORE_LOGGING_H_
-#define TITANIUM_CORE_LOGGING_H_
+#ifndef TILANUX_CORE_LOGGING_H_
+#define TILANUX_CORE_LOGGING_H_
 
 #include <string_view>
 
 #include "base/logging.h"
 
-namespace titanium::core {
+namespace tilanux::core {
 
 using LogCategory = base::LogCategory;
 
 // Applies `rules` (base::logging::setRules syntax) to every category.
 void setLoggingRules(std::string_view rules);
 
-} // namespace titanium::core
+} // namespace tilanux::core
 
-extern const titanium::core::LogCategory cfWayland;
-extern const titanium::core::LogCategory cfSession;
-extern const titanium::core::LogCategory cfDrm;
-extern const titanium::core::LogCategory cfRender;
-extern const titanium::core::LogCategory cfScene;
-extern const titanium::core::LogCategory cfCompositor;
-extern const titanium::core::LogCategory cfInput;
-extern const titanium::core::LogCategory cfInputTransitions;
-extern const titanium::core::LogCategory cfCursorTransitions;
+extern const tilanux::core::LogCategory cfWayland;
+extern const tilanux::core::LogCategory cfSession;
+extern const tilanux::core::LogCategory cfDrm;
+extern const tilanux::core::LogCategory cfRender;
+extern const tilanux::core::LogCategory cfScene;
+extern const tilanux::core::LogCategory cfCompositor;
+extern const tilanux::core::LogCategory cfInput;
+extern const tilanux::core::LogCategory cfInputTransitions;
+extern const tilanux::core::LogCategory cfCursorTransitions;
 
-#endif // TITANIUM_CORE_LOGGING_H_
+#endif // TILANUX_CORE_LOGGING_H_

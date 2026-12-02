@@ -11,8 +11,8 @@
 #include "session.h"
 #include "terminalview.h"
 
-namespace ui = titanium::ui;
-using titanium::base::Rect;
+namespace ui = tilanux::ui;
+using tilanux::base::Rect;
 
 namespace term {
 
@@ -22,7 +22,7 @@ void TerminalView::scheduleUpdate()
         return;
     m_updatePending = true;
     std::weak_ptr<bool> alive = m_alive;
-    titanium::base::EventLoop::current()->post([this, alive] {
+    tilanux::base::EventLoop::current()->post([this, alive] {
         if (alive.lock())
             updateRenderState();
     });

@@ -7,12 +7,12 @@
 #include "base/i18n.h"
 #include "base/strings.h"
 
-#include "titanium/files/url.h"
+#include "tilanux/files/url.h"
 
 namespace fm {
 
 using base::dbus::VariantMap;
-using titanium::i18n::tr;
+using tilanux::i18n::tr;
 
 // Connecting asks the server and maybe the keyring; a slow server answers late.
 static constexpr std::chrono::seconds kMountTimeout(120);
@@ -24,8 +24,8 @@ MountsClient& MountsClient::instance()
 }
 
 MountsClient::MountsClient()
-    : m_proxy(base::dbus::Connection::session(), "org.titanium.Mounts1", "/org/titanium/Mounts1",
-              "org.titanium.Mounts1")
+    : m_proxy(base::dbus::Connection::session(), "org.tilanux.Mounts1", "/org/tilanux/Mounts1",
+              "org.tilanux.Mounts1")
 {
     if (!m_proxy.isValid())
         return;

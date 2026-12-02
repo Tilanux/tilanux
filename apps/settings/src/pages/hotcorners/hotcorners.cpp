@@ -8,13 +8,13 @@
 
 #include "base/i18n.h"
 
-using namespace titanium::base;
-using titanium::i18n::trc;
+using namespace tilanux::base;
+using tilanux::i18n::trc;
 
 namespace settings {
 
-static constexpr const char* kService = "org.titanium.HotCorners1";
-static constexpr const char* kPath = "/org/titanium/HotCorners1";
+static constexpr const char* kService = "org.tilanux.HotCorners1";
+static constexpr const char* kPath = "/org/tilanux/HotCorners1";
 
 // The compositor's modifier bits, as in the shortcuts service.
 static constexpr int kShiftDown = 1 << 0;
@@ -49,7 +49,7 @@ HotCorners::HotCorners()
         m_properties = reply.value<dbus::VariantMap>().value_or(dbus::VariantMap());
         m_available = true;
     }
-    const dbus::Proxy shortcuts(bus, "org.titanium.Shortcuts1", "/org/titanium/Shortcuts1", "org.titanium.Shortcuts1");
+    const dbus::Proxy shortcuts(bus, "org.tilanux.Shortcuts1", "/org/tilanux/Shortcuts1", "org.tilanux.Shortcuts1");
     m_commandKeys = shortcuts.property<std::string>("shortcutConvention").value_or(std::string()) == "command";
     m_changedMatch = m_corners.onSignal("changed", [this](const dbus::Message&) { reload(); });
     m_watch = bus->watchName(kService, [this](const std::string& owner) {

@@ -20,9 +20,9 @@
 #include <string>
 #include <vector>
 
-using namespace titanium;
-using titanium::i18n::tr;
-using titanium::i18n::trNoop;
+using namespace tilanux;
+using tilanux::i18n::tr;
+using tilanux::i18n::trNoop;
 using ui::rounding::centeredStart;
 
 static constexpr double kRowHeight = 44;

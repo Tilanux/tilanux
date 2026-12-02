@@ -29,7 +29,7 @@
 #include <utility>
 
 
-using namespace titanium;
+using namespace tilanux;
 using ui::rounding::centeredStart;
 
 // The header's spacing: the window buttons' inset from the window's edge,

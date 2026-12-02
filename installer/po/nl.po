@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: titanium-installer\n"
-"Report-Msgid-Bugs-To: https://github.com/titaniumos\n"
+"Project-Id-Version: tilanux-installer\n"
+"Report-Msgid-Bugs-To: https://github.com/tilanux\n"
 "POT-Creation-Date: 2026-11-14 10:00+0800\n"
 "PO-Revision-Date: 2026-11-29 22:22+0800\n"
 "Last-Translator: \n"
@@ -100,10 +100,10 @@ msgstr "De bestandssystemen kunnen niet worden weergegeven."
 msgid "The partitions cannot be read."
 msgstr "De partities kunnen niet worden gelezen."
 
-#: src/installerwindow.cpp data/titanium-installer.desktop
-#: data/titanium-installer-autostart.desktop
-msgid "Install Titanium"
-msgstr "Titanium installeren"
+#: src/installerwindow.cpp data/tilanux-installer.desktop
+#: data/tilanux-installer-autostart.desktop
+msgid "Install Tilanux"
+msgstr "Tilanux installeren"
 
 #: src/installerwindow.cpp
 msgid "Continue"
@@ -114,8 +114,8 @@ msgid "Back"
 msgstr "Terug"
 
 #: src/installerwindow.cpp
-msgid "Try Titanium"
-msgstr "Titanium proberen"
+msgid "Try Tilanux"
+msgstr "Tilanux proberen"
 
 #. TRANSLATORS: A button: choose the partitions by hand instead of erasing the disk.
 #: src/installerwindow.cpp
@@ -160,16 +160,16 @@ msgid "Welcome"
 msgstr "Welkom"
 
 #: src/pages.cpp
-msgid "Try Titanium without changing your computer, or install it now."
-msgstr "Probeer Titanium zonder je computer te wijzigen, of installeer het nu."
+msgid "Try Tilanux without changing your computer, or install it now."
+msgstr "Probeer Tilanux zonder je computer te wijzigen, of installeer het nu."
 
 #: src/pages.cpp
 msgid "Choose a Disk"
 msgstr "Kies een schijf"
 
 #: src/pages.cpp
-msgid "Titanium uses the whole disk. Everything on it will be erased."
-msgstr "Titanium gebruikt de hele schijf. Alles wat erop staat, wordt gewist."
+msgid "Tilanux uses the whole disk. Everything on it will be erased."
+msgstr "Tilanux gebruikt de hele schijf. Alles wat erop staat, wordt gewist."
 
 #. TRANSLATORS: Beside a disk; {size} is a size such as "12.0 GB".
 #: src/pages.cpp
@@ -316,12 +316,12 @@ msgid "Finishing…"
 msgstr "Afronden…"
 
 #: src/pages.cpp
-msgid "Titanium Is Installed"
-msgstr "Titanium is geïnstalleerd"
+msgid "Tilanux Is Installed"
+msgstr "Tilanux is geïnstalleerd"
 
 #: src/pages.cpp
-msgid "Restart the computer and remove the installation medium to start using Titanium."
-msgstr "Start de computer opnieuw op en verwijder het installatiemedium om Titanium te gaan gebruiken."
+msgid "Restart the computer and remove the installation medium to start using Tilanux."
+msgstr "Start de computer opnieuw op en verwijder het installatiemedium om Tilanux te gaan gebruiken."
 
 #: src/pages.cpp
 msgid "The Installation Failed"
@@ -329,8 +329,8 @@ msgstr "De installatie is mislukt"
 
 #: src/pages.cpp
 #, python-brace-format
-msgid "Titanium could not be installed. The details are in {path}."
-msgstr "Titanium kan niet worden geïnstalleerd. De details staan in {path}."
+msgid "Tilanux could not be installed. The details are in {path}."
+msgstr "Tilanux kan niet worden geïnstalleerd. De details staan in {path}."
 
 #. TRANSLATORS: What a partition is used for: nothing.
 #: src/partitionpage.cpp
@@ -441,8 +441,8 @@ msgstr "Een nieuwe partitietabel aanmaken?"
 
 #: src/partitionpage.cpp
 #, python-brace-format
-msgid "Every partition on {disk} will be deleted when Titanium is installed."
-msgstr "Alle partities op {disk} worden verwijderd wanneer Titanium wordt geïnstalleerd."
+msgid "Every partition on {disk} will be deleted when Tilanux is installed."
+msgstr "Alle partities op {disk} worden verwijderd wanneer Tilanux wordt geïnstalleerd."
 
 #: src/partitionpage.cpp
 msgid "Add Partition"
@@ -452,10 +452,10 @@ msgstr "Partitie toevoegen"
 msgid "New Partition"
 msgstr "Nieuwe partitie"
 
-#: data/titanium-installer.desktop
-msgid "Install Titanium on this computer"
-msgstr "Titanium op deze computer installeren"
+#: data/tilanux-installer.desktop
+msgid "Install Tilanux on this computer"
+msgstr "Tilanux op deze computer installeren"
 
-#: data/titanium-installer.desktop
+#: data/tilanux-installer.desktop
 msgid "Installer;Install;Setup;Disk;"
 msgstr "Installatieprogramma;Installeren;Instellen;Schijf;Installer;Install;Setup;Disk;"

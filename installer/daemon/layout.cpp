@@ -11,8 +11,8 @@
 #include <chrono>
 #include <unistd.h>
 
-namespace json = titanium::base::json;
-namespace strings = titanium::base::strings;
+namespace json = tilanux::base::json;
+namespace strings = tilanux::base::strings;
 
 // The partition number at the end of a device node: 2 for /dev/sda2 and
 // /dev/nvme0n1p2.
@@ -26,7 +26,7 @@ static int numberOf(const std::string& node)
 
 static std::optional<std::string> output(const std::string& program, const std::vector<std::string>& arguments)
 {
-    titanium::base::Process process;
+    tilanux::base::Process process;
     if (!process.start(program, arguments) || !process.waitForFinished(std::chrono::seconds(10)))
         return std::nullopt;
     return process.standardOutput();
@@ -78,7 +78,7 @@ std::optional<installer::DiskLayout> readLayout(const std::string& disk, const s
 {
     const std::string name = disk.substr(disk.rfind('/') + 1);
     const std::optional<uint64_t> sectors =
-            strings::toNumber<uint64_t>(titanium::base::file::read(sys + "/block/" + name + "/size").value_or(""));
+            strings::toNumber<uint64_t>(tilanux::base::file::read(sys + "/block/" + name + "/size").value_or(""));
     if (!sectors || *sectors == 0)
         return std::nullopt;
 

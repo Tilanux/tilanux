@@ -13,7 +13,7 @@
 #include "base/settings.h"
 
 namespace fs = std::filesystem;
-using namespace titanium::base;
+using namespace tilanux::base;
 
 namespace settings {
 

@@ -15,8 +15,8 @@
 #include "scene/surface_node.h"
 #include "shm_test_util.h"
 
-using namespace titanium;
-using namespace titanium::compositor;
+using namespace tilanux;
+using namespace tilanux::compositor;
 
 namespace {
 

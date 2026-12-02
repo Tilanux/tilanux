@@ -9,7 +9,7 @@
 
 #include "base/uuid.h"
 
-namespace titanium::display {
+namespace tilanux::display {
 namespace {
 std::string baseKey(const DisplaySnapshot &display)
 {
@@ -75,4 +75,4 @@ void DisplayIdentity::assign(std::vector<DisplaySnapshot> &displays)
             *it = display;
     }
 }
-} // namespace titanium::display
+} // namespace tilanux::display

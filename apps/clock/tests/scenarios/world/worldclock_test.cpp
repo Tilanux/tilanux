@@ -14,7 +14,7 @@
 #include "world/citydatabase.h"
 #include "world/worldclockpage.h"
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 using namespace clockapp::world;
 
 using List = std::vector<std::string>;
@@ -51,7 +51,7 @@ static bool settle(PageFixture& fixture, WorldClockPage* page)
 
 static List savedCities(PageFixture& fixture)
 {
-    titanium::base::Settings settings(fixture.scratch.file("clock.conf"));
+    tilanux::base::Settings settings(fixture.scratch.file("clock.conf"));
     return settings.stringListValue("WorldClock/Cities", {"(none)"});
 }
 

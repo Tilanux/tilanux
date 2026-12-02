@@ -14,7 +14,7 @@
 
 #include "base/auto_reset.h"
 
-namespace titanium::display {
+namespace tilanux::display {
 
 namespace {
 
@@ -405,4 +405,4 @@ const DisplaySnapshot *DisplayManager::physicalDisplay(const DisplayId &id) cons
     return nullptr;
 }
 
-} // namespace titanium::display
+} // namespace tilanux::display

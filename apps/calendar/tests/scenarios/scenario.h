@@ -33,29 +33,29 @@ class Scenario : public testing::Test
 {
 public:
     // A driver of the newest dialog over the window the driver works.
-    static std::unique_ptr<titanium::ui::TestDriver> dialogOver(titanium::ui::TestDriver& driver)
+    static std::unique_ptr<tilanux::ui::TestDriver> dialogOver(tilanux::ui::TestDriver& driver)
     {
         runPosted();
-        titanium::ui::Window* window = driver.dialog();
+        tilanux::ui::Window* window = driver.dialog();
         if (!window) {
             ADD_FAILURE() << "no dialog over the window";
             return nullptr;
         }
-        auto dialog = std::make_unique<titanium::ui::TestDriver>(*window, failure);
+        auto dialog = std::make_unique<tilanux::ui::TestDriver>(*window, failure);
         dialog->layout();
         return dialog;
     }
 
     // The dialogs over the window went, as after a close or a choice.
-    static bool closes(titanium::ui::TestDriver& driver)
+    static bool closes(tilanux::ui::TestDriver& driver)
     {
-        return titanium::ui::TestDriver::waitFor([&driver] { return !driver.dialog(); });
+        return tilanux::ui::TestDriver::waitFor([&driver] { return !driver.dialog(); });
     }
 
     // What the loop has queued, as it runs between a user's inputs.
     static void runPosted()
     {
-        titanium::base::EventLoop& loop = titanium::ui::Application::instance()->loop();
+        tilanux::base::EventLoop& loop = tilanux::ui::Application::instance()->loop();
         loop.post([&loop] { loop.quit(); });
         loop.run();
     }
@@ -64,12 +64,12 @@ public:
     // is a click of its own.
     static void pauseBetweenClicks()
     {
-        titanium::ui::TestDriver::waitFor([] { return false; }, std::chrono::milliseconds(450));
+        tilanux::ui::TestDriver::waitFor([] { return false; }, std::chrono::milliseconds(450));
     }
 
     // The day selected, as the day view shows it; the View menu item of the
     // view to go back to.
-    static Date selectedDay(titanium::ui::TestDriver& driver, const std::string& backTo)
+    static Date selectedDay(tilanux::ui::TestDriver& driver, const std::string& backTo)
     {
         driver.chooseMenuItem("View", "Day");
         const TimeGridView* day = driver.find<TimeGridView>("view:day");
@@ -80,7 +80,7 @@ public:
 
     // A new event for tomorrow, nine to ten, from the File menu of the day
     // view; the editor's driver.
-    static std::unique_ptr<titanium::ui::TestDriver> newEventTomorrow(titanium::ui::TestDriver& driver)
+    static std::unique_ptr<tilanux::ui::TestDriver> newEventTomorrow(tilanux::ui::TestDriver& driver)
     {
         driver.chooseMenuItem("View", "Day");
         driver.click("navigation:next");
@@ -89,9 +89,9 @@ public:
     }
 
     // An item of the box's list, picked from the list it opens.
-    static void choose(titanium::ui::TestDriver& dialog, const std::string& box, size_t index)
+    static void choose(tilanux::ui::TestDriver& dialog, const std::string& box, size_t index)
     {
-        const titanium::ui::ComboBox* combo = dialog.find<titanium::ui::ComboBox>(box);
+        const tilanux::ui::ComboBox* combo = dialog.find<tilanux::ui::ComboBox>(box);
         ASSERT_TRUE(combo);
         ASSERT_LT(index, combo->items().size());
         const std::string item = combo->items()[index];
@@ -100,12 +100,12 @@ public:
     }
 
     // Typed over what the editable box shows, and taken with Return.
-    static void typeOver(titanium::ui::TestDriver& dialog, const std::string& box, const std::string& text)
+    static void typeOver(tilanux::ui::TestDriver& dialog, const std::string& box, const std::string& text)
     {
         dialog.click(box);
-        dialog.typeKey(titanium::ui::key::letter('a'), titanium::ui::ControlModifier);
+        dialog.typeKey(tilanux::ui::key::letter('a'), tilanux::ui::ControlModifier);
         dialog.typeText(text);
-        dialog.typeKey(titanium::ui::key::Return);
+        dialog.typeKey(tilanux::ui::key::Return);
     }
 
 protected:
@@ -124,18 +124,18 @@ protected:
         m_window.reset();
         m_model.reset();
         m_store.reset();
-        titanium::ui::Theme::setCurrent(titanium::ui::Theme::light());
+        tilanux::ui::Theme::setCurrent(tilanux::ui::Theme::light());
         std::error_code error;
         std::filesystem::remove_all(m_dir, error);
     }
 
     // The window at its default size, shown.
-    titanium::ui::TestDriver& open()
+    tilanux::ui::TestDriver& open()
     {
         m_driver.reset();
         m_window = std::make_unique<CalendarWindow>(m_model.get(), false);
         m_window->show();
-        m_driver = std::make_unique<titanium::ui::TestDriver>(*m_window->window(), failure);
+        m_driver = std::make_unique<tilanux::ui::TestDriver>(*m_window->window(), failure);
         m_driver->layout();
         return *m_driver;
     }
@@ -161,5 +161,5 @@ private:
     static void failure(const std::string& message) { ADD_FAILURE() << message; }
 
     std::unique_ptr<CalendarWindow> m_window;
-    std::unique_ptr<titanium::ui::TestDriver> m_driver;
+    std::unique_ptr<tilanux::ui::TestDriver> m_driver;
 };

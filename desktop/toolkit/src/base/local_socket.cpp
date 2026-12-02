@@ -15,7 +15,7 @@
 
 #include "base/event_loop.h"
 
-namespace titanium::base {
+namespace tilanux::base {
 
 LocalSocket::LocalSocket(EventLoop* loop)
     : m_loop(loop ? *loop : *EventLoop::current())
@@ -267,4 +267,4 @@ void LocalServer::acceptPending()
     }
 }
 
-} // namespace titanium::base
+} // namespace tilanux::base

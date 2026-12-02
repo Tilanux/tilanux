@@ -1,14 +1,14 @@
-# Titanium Plymouth Theme
+# Tilanux Plymouth Theme
 
-The boot splash of Titanium: the static metallic Titanium logo, centered
+The boot splash of Tilanux: the static metallic Tilanux logo, centered
 on a pure black screen, above the indeterminate loading indicator near
 the bottom. Also the GRUB theme of the boot menu, and the installed
 system's silent-boot GRUB defaults.
 
 ## Design
 
-The authoritative logo asset is `titanium-logo/logo.png`: the supplied
-metallic Titanium wordmark, used exactly as supplied — its transparent
+The authoritative logo asset is `tilanux-logo/logo.png`: the supplied
+metallic Tilanux wordmark, used exactly as supplied — its transparent
 padding cropped, downscaled once with an area-average filter to the
 maximum size it is ever rendered at, encoded as a lossless PNG. It is
 shown centered at about 22% of the screen width (the 1920x1080 design
@@ -27,19 +27,19 @@ from the first frame; it is never a determinate progress bar.
 
 ## Implementation
 
-The theme is the Plymouth script plugin (`titanium-logo.script`):
+The theme is the Plymouth script plugin (`tilanux-logo.script`):
 
-- `titanium-logo/logo.png` — the static logo, drawn once, centered.
-- `titanium-logo/track.png`, `sweep.png`, `cover.png` — the loading
+- `tilanux-logo/logo.png` — the static logo, drawn once, centered.
+- `tilanux-logo/track.png`, `sweep.png`, `cover.png` — the loading
   indicator's translucent track, the sliding gradient segment, and the
   pure-black covers that reproduce the design's `overflow: hidden`.
-- `titanium-logo/{box,entry,bullet,lock}.png` — the password dialog of
-  an encrypted boot, in the Titanium palette.
-- `titanium-text` — the fallback for consoles without graphics, with
+- `tilanux-logo/{box,entry,bullet,lock}.png` — the password dialog of
+  an encrypted boot, in the Tilanux palette.
+- `tilanux-text` — the fallback for consoles without graphics, with
   the same identity.
-- `grub/titanium` — the boot menu's nine-patch frames and colors, on
+- `grub/tilanux` — the boot menu's nine-patch frames and colors, on
   the same black background.
-- `defaults/titanium-plymouth-theme.cfg` — the installed system's
+- `defaults/tilanux-plymouth-theme.cfg` — the installed system's
   `/etc/default/grub.d` fragment: a hidden one-second boot menu and no
   blinking console cursor, with recovery access preserved.
 
@@ -58,6 +58,6 @@ removed. The boot logo is the supplied static asset.
 
 The script theme is adapted from the Cutefish boot theme (Uri Herrera,
 Frederic Gaudet; GPL-2.0-or-later) and keeps its copyright and license.
-The logo asset is the Titanium project's supplied wordmark. The
-remaining assets are original work of the Titanium project under
+The logo asset is the Tilanux project's supplied wordmark. The
+remaining assets are original work of the Tilanux project under
 BSD-3-Clause.

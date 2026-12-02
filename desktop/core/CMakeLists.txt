@@ -7,7 +7,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(PkgConfig REQUIRED)
-find_package(TitaniumToolkit REQUIRED)
+find_package(TilanuxToolkit REQUIRED)
 
 include(GNUInstallDirs)
 include_directories("${CMAKE_CURRENT_SOURCE_DIR}")
@@ -20,8 +20,8 @@ add_subdirectory(privacy)
 add_subdirectory(session)
 add_subdirectory(screenrecorder)
 add_subdirectory(polkit-agent)
-add_subdirectory(titanium-services)
+add_subdirectory(tilanux-services)
 
-titanium_add_translations(titanium-core SOURCES titanium-services session
-                          DESKTOP_FILES session/titanium-wayland.desktop)
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/titanium-wayland.desktop DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/wayland-sessions/)
+tilanux_add_translations(tilanux-core SOURCES tilanux-services session
+                          DESKTOP_FILES session/tilanux-wayland.desktop)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tilanux-wayland.desktop DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/wayland-sessions/)

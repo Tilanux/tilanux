@@ -13,7 +13,7 @@
 #include "world/sky.h"
 #include "world/zonetime.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Label;
 }
 
@@ -26,7 +26,7 @@ class RemoveButton;
 // time in figures. The card's top glows faintly in the colour of its sky.
 // In edit mode a remove button sits in its top left corner, concentric with
 // it.
-class CityCard : public titanium::ui::View
+class CityCard : public tilanux::ui::View
 {
 public:
     static constexpr double kRadius = 18;
@@ -61,22 +61,22 @@ public:
     bool removing = false;
 
     std::function<void()> onRemove;
-    std::function<bool(const titanium::ui::KeyEvent& event)> onKey;
+    std::function<bool(const tilanux::ui::KeyEvent& event)> onKey;
 
     std::string captionText() const;
     std::string timeText() const;
     ClockFace* face() const { return m_face; }
-    titanium::ui::RectF removeButtonRect() const;
+    tilanux::ui::RectF removeButtonRect() const;
     RemoveButton* removeButton() const { return m_remove; }
 
-    titanium::ui::RectF visualRect() const override;
+    tilanux::ui::RectF visualRect() const override;
     bool acceptsFocus() const override { return true; }
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
-    bool keyPress(const titanium::ui::KeyEvent& event) override;
-    void focusIn(titanium::ui::FocusReason reason) override;
+    void paint(tilanux::ui::Painter& painter) override;
+    bool keyPress(const tilanux::ui::KeyEvent& event) override;
+    void focusIn(tilanux::ui::FocusReason reason) override;
     void focusOut() override;
 
 private:
@@ -86,11 +86,11 @@ private:
     City m_city;
     uint32_t m_seed;
     ClockFace* m_face;
-    titanium::ui::Label* m_name;
-    titanium::ui::Label* m_caption;
-    titanium::ui::Label* m_previousCaption;
-    titanium::ui::Label* m_time;
-    titanium::ui::Label* m_period;
+    tilanux::ui::Label* m_name;
+    tilanux::ui::Label* m_caption;
+    tilanux::ui::Label* m_previousCaption;
+    tilanux::ui::Label* m_time;
+    tilanux::ui::Label* m_period;
     SpringState m_captionFade;
     Sky m_sky;
     ZoneTime m_there;

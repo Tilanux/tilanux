@@ -8,7 +8,7 @@
 
 #include "base/i18n.h"
 #include "base/transform.h"
-#include "titanium/accounts/account_picture.h"
+#include "tilanux/accounts/account_picture.h"
 #include "ui/animation.h"
 #include "ui/cell_layout.h"
 #include "ui/image_view.h"
@@ -20,9 +20,9 @@
 #include "widgets/iconbutton.h"
 #include "widgets/metrics.h"
 
-using namespace titanium;
-using namespace titanium::ui;
-using titanium::i18n::tr;
+using namespace tilanux;
+using namespace tilanux::ui;
+using tilanux::i18n::tr;
 
 namespace settings {
 

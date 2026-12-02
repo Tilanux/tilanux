@@ -10,9 +10,9 @@
 
 std::string documentsDirectory()
 {
-    const std::string home = titanium::base::paths::home();
+    const std::string home = tilanux::base::paths::home();
     const std::optional<std::string> contents =
-        titanium::base::file::read(titanium::base::paths::configHome() + "/user-dirs.dirs");
+        tilanux::base::file::read(tilanux::base::paths::configHome() + "/user-dirs.dirs");
     if (contents) {
         std::istringstream lines(*contents);
         std::string line;

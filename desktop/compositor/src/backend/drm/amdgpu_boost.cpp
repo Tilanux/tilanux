@@ -7,7 +7,7 @@
 #include <amdgpu_drm.h>
 #include <xf86drm.h>
 
-namespace titanium::backend {
+namespace tilanux::backend {
 
 namespace {
 
@@ -140,4 +140,4 @@ void AmdgpuBoost::run()
     }
 }
 
-} // namespace titanium::backend
+} // namespace tilanux::backend

@@ -26,10 +26,10 @@
 #include <algorithm>
 #include <cmath>
 
-using namespace titanium::ui;
-using titanium::i18n::format;
-using titanium::i18n::tr;
-using titanium::i18n::trn;
+using namespace tilanux::ui;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
+using tilanux::i18n::trn;
 
 static const std::vector<std::string> Views{"day", "week", "month", "year"};
 

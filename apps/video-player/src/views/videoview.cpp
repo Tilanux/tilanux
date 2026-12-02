@@ -18,11 +18,11 @@
 #include <chrono>
 #include <cmath>
 
-using namespace titanium;
-using namespace titanium::ui;
+using namespace tilanux;
+using namespace tilanux::ui;
 using namespace std::chrono_literals;
 
-static const base::LogCategory cfVideo("titanium.videoplayer.video", base::LogLevel::Warning);
+static const base::LogCategory cfVideo("tilanux.videoplayer.video", base::LogLevel::Warning);
 
 static void* procAddress(void*, const char* name)
 {

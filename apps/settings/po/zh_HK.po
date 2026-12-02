@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: titanium-settings\n"
-"Report-Msgid-Bugs-To: https://github.com/titaniumos\n"
+"Project-Id-Version: tilanux-settings\n"
+"Report-Msgid-Bugs-To: https://github.com/tilanux\n"
 "POT-Creation-Date: 2026-11-23 18:28+0800\n"
 "PO-Revision-Date: 2026-11-13 16:33+0800\n"
 "Last-Translator: \n"
@@ -83,8 +83,8 @@ msgid "Model"
 msgstr "型號"
 
 #: src/pages/about/aboutpage.cpp
-msgid "Titanium release"
-msgstr "Titanium 版本"
+msgid "Tilanux release"
+msgstr "Tilanux 版本"
 
 #: src/pages/about/aboutpage.cpp
 msgid "Base system"
@@ -140,8 +140,8 @@ msgid "Pointer acceleration curve"
 msgstr "指標加速曲線"
 
 #: src/pages/about/licensespage.cpp
-msgid "The source code of the pointer acceleration curve is available under the Apple Public Source License 2.0 at https://github.com/TitaniumOS/titanium-compositor."
-msgstr "指標加速曲線的源代碼依 Apple Public Source License 2.0 提供於 https://github.com/TitaniumOS/titanium-compositor。"
+msgid "The source code of the pointer acceleration curve is available under the Apple Public Source License 2.0 at https://github.com/Tilanux/tilanux-compositor."
+msgstr "指標加速曲線的源代碼依 Apple Public Source License 2.0 提供於 https://github.com/Tilanux/tilanux-compositor。"
 
 #: src/pages/accounts/accountspage.cpp src/window/pagelist.cpp
 msgid "Users"
@@ -1229,8 +1229,8 @@ msgid "Lock Screen"
 msgstr "鎖定螢幕"
 
 #: src/pages/hotcorners/hotcornerspage.cpp
-msgid "Hot corners are managed by the Titanium compositor, which is not running."
-msgstr "觸發角由 Titanium 合成器管理，但它目前未在執行。"
+msgid "Hot corners are managed by the Tilanux compositor, which is not running."
+msgstr "觸發角由 Tilanux 合成器管理，但它目前未在執行。"
 
 #: src/pages/hotcorners/hotcornerspage.cpp
 msgid "Top left"
@@ -1267,8 +1267,8 @@ msgid "Input method"
 msgstr "輸入法"
 
 #: src/pages/keyboard/keyboardpage.cpp
-msgid "Input methods can only be selected in a Titanium Wayland session."
-msgstr "只能在 Titanium Wayland 工作階段中選擇輸入法。"
+msgid "Input methods can only be selected in a Tilanux Wayland session."
+msgstr "只能在 Tilanux Wayland 工作階段中選擇輸入法。"
 
 #: src/pages/keyboard/keyboardpage.cpp
 msgid "The selected input method is not running."
@@ -2038,8 +2038,8 @@ msgid "Computer control"
 msgstr "電腦控制"
 
 #: src/pages/privacy/privacypage.cpp
-msgid "Computer control is managed by the Titanium compositor, which is not running."
-msgstr "電腦控制由 Titanium 合成器管理，但它目前未在執行。"
+msgid "Computer control is managed by the Tilanux compositor, which is not running."
+msgstr "電腦控制由 Tilanux 合成器管理，但它目前未在執行。"
 
 #: src/pages/privacy/privacypage.cpp
 msgid "No apps are allowed to control this computer without asking."
@@ -2437,8 +2437,8 @@ msgid "The shortcut could not be changed."
 msgstr "無法更改快速鍵。"
 
 #: src/pages/shortcuts/shortcutspage.cpp
-msgid "Keyboard shortcuts are managed by the Titanium compositor, which is not running."
-msgstr "鍵盤快速鍵由 Titanium 合成器管理，但它目前未在執行。"
+msgid "Keyboard shortcuts are managed by the Tilanux compositor, which is not running."
+msgstr "鍵盤快速鍵由 Tilanux 合成器管理，但它目前未在執行。"
 
 #: src/pages/shortcuts/shortcutspage.cpp
 msgid "Restore all defaults"
@@ -2862,7 +2862,7 @@ msgid "license, copyright, source code, open source"
 msgstr "授權, 版權, 源代碼, 開放源碼, license"
 
 #: src/window/settingswindow.cpp src/window/sidebar.cpp
-#: titanium-settings.desktop
+#: tilanux-settings.desktop
 msgid "Settings"
 msgstr "設定"
 

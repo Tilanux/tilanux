@@ -7,7 +7,7 @@
 
 #include "base/geometry.h"
 
-using namespace titanium::base;
+using namespace tilanux::base;
 
 TEST(GeometryTest, Rounding)
 {

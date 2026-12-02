@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "titanium/files/directory_lister.h"
+#include "tilanux/files/directory_lister.h"
 
 #include <atomic>
 #include <chrono>
@@ -10,19 +10,19 @@
 
 #include "async_p.h"
 #include "base/strings.h"
-#include "titanium/files/file_enumerator.h"
-#include "titanium/files/file_system_url.h"
+#include "tilanux/files/file_enumerator.h"
+#include "tilanux/files/file_system_url.h"
 #include "framework_i18n.h"
 #include "mime_sniffer_p.h"
 #include "path_utils_p.h"
 #include "trash_directory_p.h"
 
-namespace titanium::files {
+namespace tilanux::files {
 
 using namespace std::chrono_literals;
-using namespace titanium::base;
-using titanium::framework::tr;
-using titanium::i18n::format;
+using namespace tilanux::base;
+using tilanux::framework::tr;
+using tilanux::i18n::format;
 
 namespace {
 
@@ -455,4 +455,4 @@ void DirectoryLister::refresh()
     started.emit();
 }
 
-} // namespace titanium::files
+} // namespace tilanux::files

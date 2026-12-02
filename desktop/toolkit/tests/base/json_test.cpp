@@ -9,7 +9,7 @@
 
 #include "base/json.h"
 
-using namespace titanium::base::json;
+using namespace tilanux::base::json;
 
 TEST(JsonTest, ReadsDocuments)
 {

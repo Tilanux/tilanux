@@ -3,8 +3,8 @@
 
 #include "style.h"
 
-using titanium::ui::Color;
-using titanium::ui::Theme;
+using tilanux::ui::Color;
+using tilanux::ui::Theme;
 
 namespace clockapp::style {
 
@@ -45,12 +45,12 @@ Color accent()
 
 Color green()
 {
-    return titanium::ui::accent::green;
+    return tilanux::ui::accent::green;
 }
 
 Color red()
 {
-    return titanium::ui::accent::red;
+    return tilanux::ui::accent::red;
 }
 
 } // namespace clockapp::style

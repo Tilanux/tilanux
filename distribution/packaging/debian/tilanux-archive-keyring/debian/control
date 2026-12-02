@@ -1,0 +1,19 @@
+Source: tilanux-archive-keyring
+Section: misc
+Priority: important
+Maintainer: Tilanux Project <tilanux@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://tilanux.github.io/
+
+Package: tilanux-archive-keyring
+Conflicts: titanium-archive-keyring
+Replaces: titanium-archive-keyring
+Architecture: all
+Depends: ${misc:Depends}
+Description: Tilanux archive signing key
+ The public signing key of Tilanux's APT repository, installed under
+ /usr/share/keyrings/tilanux-archive-keyring.gpg. The archive's sources
+ entry names this file in its Signed-By option, so the repository's
+ InRelease metadata and packages are always verified against it.

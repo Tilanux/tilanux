@@ -8,9 +8,9 @@
 #include <fstream>
 #include <unistd.h>
 
-#include "titanium/accounts/account_picture.h"
+#include "tilanux/accounts/account_picture.h"
 
-using namespace titanium::accounts;
+using namespace tilanux::accounts;
 namespace fs = std::filesystem;
 
 class AccountPictureTest : public ::testing::Test

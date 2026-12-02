@@ -10,7 +10,7 @@
 
 #include "base/signal.h"
 
-using namespace titanium::base;
+using namespace tilanux::base;
 
 TEST(SignalTest, CompilesAfterKeywordMacros)
 {

@@ -1,6 +1,6 @@
 name: Build packages
 
-# Builds the Titanium desktop packages for AMD64 and publishes the signed
+# Builds the Tilanux desktop packages for AMD64 and publishes the signed
 # APT repository, entirely on GitHub infrastructure:
 #
 #   plan       resolves the component revisions, computes each project's
@@ -39,7 +39,7 @@ concurrency:
 
 env:
   SUITE: trixie-nightly
-  ARCHIVE_URL: https://titaniumos.github.io/packaging
+  ARCHIVE_URL: https://tilanux.github.io/packaging
   IMAGE: debian@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2
 
 jobs:
@@ -196,7 +196,7 @@ jobs:
           while read -r project commit _; do
             [[ -z "$project" ]] && continue
             git init --quiet "$project"
-            git -C "$project" fetch --quiet --depth 1 "https://github.com/TitaniumOS/$project.git" "$commit"
+            git -C "$project" fetch --quiet --depth 1 "https://github.com/Tilanux/$project.git" "$commit"
             git -C "$project" checkout --quiet --detach FETCH_HEAD
           done < state/commits
 
@@ -204,14 +204,14 @@ jobs:
       - name: Cache Skia
         uses: actions/cache@v6
         with:
-          path: titanium-toolkit/third_party/skia
-          key: skia-amd64-${{ hashFiles('titanium-toolkit/scripts/fetch-skia.sh') }}
+          path: tilanux-toolkit/third_party/skia
+          key: skia-amd64-${{ hashFiles('tilanux-toolkit/scripts/fetch-skia.sh') }}
 
       - name: Fetch Skia
-        run: titanium-toolkit/scripts/fetch-skia.sh
+        run: tilanux-toolkit/scripts/fetch-skia.sh
 
       - name: Fetch PDFium
-        run: titanium-framework/scripts/fetch-pdfium.sh
+        run: tilanux-framework/scripts/fetch-pdfium.sh
 
       # The packages of the reusable projects come from the published
       # snapshot (or, before anything is published, from the last runs that
@@ -227,7 +227,7 @@ jobs:
         run: |
           mkdir -p restored pool
           if [[ "$SNAPSHOT" != none && -n "$REUSE" ]]; then
-            gh release download "$SNAPSHOT" --repo TitaniumOS/packaging \
+            gh release download "$SNAPSHOT" --repo Tilanux/packaging \
               --pattern 'pool.tar.zst*' --pattern SHA256SUMS --dir snapshot
             (cd snapshot && sha256sum --check --ignore-missing SHA256SUMS)
             cat snapshot/pool.tar.zst* | tar --zstd -xf - -C .
@@ -294,7 +294,7 @@ jobs:
             }
             for run in $RECOVER_RUNS; do
               all_recovered && break
-              gh run download "$run" --repo TitaniumOS/packaging \
+              gh run download "$run" --repo Tilanux/packaging \
                 --name packages-amd64 --dir recovered \
                 || echo "Run $run's packages are gone; continuing without it."
             done
@@ -345,8 +345,8 @@ jobs:
                 minisign \
                 xz-utils
 
-              # titanium-ghostty-vt builds with a pinned Zig, which Debian does not package.
-              export PATH="$(packaging/debian/titanium-ghostty-vt/fetch-zig.sh /opt):$PATH"
+              # tilanux-ghostty-vt builds with a pinned Zig, which Debian does not package.
+              export PATH="$(packaging/debian/tilanux-ghostty-vt/fetch-zig.sh /opt):$PATH"
 
               git config --global --add safe.directory "*"
               packaging/debian/build.sh --install --snapshot --resume restored \
@@ -405,7 +405,7 @@ jobs:
             exit 1
           fi
           fingerprint="$(gpg --show-keys --with-colons \
-            packaging/debian/titanium-archive-keyring/keys/titanium-archive-key.asc \
+            packaging/debian/tilanux-archive-keyring/keys/tilanux-archive-key.asc \
             | awk -F: '$1 == "fpr" { print $10; exit }')"
           echo "Expected archive key: $fingerprint"
 
@@ -454,10 +454,10 @@ jobs:
 
           # The signature must verify against the committed public keyring,
           # by exactly the expected fingerprint.
-          gpgv --keyring packaging/debian/titanium-archive-keyring/keys/titanium-archive-keyring.gpg \
+          gpgv --keyring packaging/debian/tilanux-archive-keyring/keys/tilanux-archive-keyring.gpg \
             "repo/dists/$SUITE/InRelease" >/dev/null
           gpgv --status-fd 3 3>gpgv.status \
-            --keyring packaging/debian/titanium-archive-keyring/keys/titanium-archive-keyring.gpg \
+            --keyring packaging/debian/tilanux-archive-keyring/keys/tilanux-archive-keyring.gpg \
             "repo/dists/$SUITE/InRelease" >/dev/null 2>&1 || true
           signed="$(awk '/^\[GNUPG:\] VALIDSIG / { print $3; exit }' gpgv.status)"
           [[ "$signed" == "$fingerprint" ]] || {
@@ -469,15 +469,15 @@ jobs:
           # The signed set must resolve, verified by apt itself.
           docker run --rm \
             -v "$PWD/repo:/repo:ro" \
-            -v "$PWD/packaging/debian/titanium-archive-keyring/keys/titanium-archive-keyring.gpg:/keyring.gpg:ro" \
+            -v "$PWD/packaging/debian/tilanux-archive-keyring/keys/tilanux-archive-keyring.gpg:/keyring.gpg:ro" \
             -e SUITE \
             "$IMAGE" \
             bash -euo pipefail -c '
               apt-get update
               apt-get install -y --no-install-recommends gnupg
-              echo "deb [signed-by=/keyring.gpg] file:/repo $SUITE main" > /etc/apt/sources.list.d/titanium.list
+              echo "deb [signed-by=/keyring.gpg] file:/repo $SUITE main" > /etc/apt/sources.list.d/tilanux.list
               apt-get update
-              apt-get --simulate install titanium-desktop
+              apt-get --simulate install tilanux-desktop
             '
 
           bytes="$(du -sb repo | cut -f1)"
@@ -534,26 +534,26 @@ jobs:
           }
           docker run --rm \
             -v "$PWD/repo:/repo:ro" \
-            -v "$PWD/packaging/debian/titanium-archive-keyring/keys/titanium-archive-keyring.gpg:/keyring.gpg:ro" \
+            -v "$PWD/packaging/debian/tilanux-archive-keyring/keys/tilanux-archive-keyring.gpg:/keyring.gpg:ro" \
             -e SUITE \
             -e DEBIAN_FRONTEND=noninteractive \
             "$IMAGE" \
             bash -euo pipefail -c '
               apt-get update
               apt-get install -y --no-install-recommends gnupg
-              echo "deb [signed-by=/keyring.gpg] file:/repo $SUITE main" > /etc/apt/sources.list.d/titanium.list
+              echo "deb [signed-by=/keyring.gpg] file:/repo $SUITE main" > /etc/apt/sources.list.d/tilanux.list
               apt-get update
-              apt-get install -y --no-install-recommends titanium-desktop
-              dpkg -l | grep titanium
+              apt-get install -y --no-install-recommends tilanux-desktop
+              dpkg -l | grep tilanux
               # The initial distribution ships no web engine.
-              if dpkg -l | grep -q "^ii  titanium-webkit"; then
-                echo "titanium-webkit must not be part of the desktop set." >&2
+              if dpkg -l | grep -q "^ii  tilanux-webkit"; then
+                echo "tilanux-webkit must not be part of the desktop set." >&2
                 exit 1
               fi
             '
 
   # The signed repository goes to GitHub Pages: the public APT archive at
-  # https://titaniumos.github.io/packaging.
+  # https://tilanux.github.io/packaging.
   deploy:
     name: Deploy the archive
     needs: [plan, install]
@@ -616,7 +616,7 @@ jobs:
             split -b 1900m pool.tar.zst pool.tar.zst.part-
             rm pool.tar.zst
           fi
-          tar -C repo --zstd -cf dists.tar.zst dists titanium.asc
+          tar -C repo --zstd -cf dists.tar.zst dists tilanux.asc
           cp "repo/dists/$SUITE/manifest.tsv" manifest.tsv
           sha256sum pool.tar.zst* dists.tar.zst manifest.tsv > SHA256SUMS
           {
@@ -665,12 +665,12 @@ jobs:
             sleep 15
           done
           [[ -s InRelease ]] || { echo "The deployed archive did not answer." >&2; exit 1; }
-          gpgv --keyring packaging/debian/titanium-archive-keyring/keys/titanium-archive-keyring.gpg InRelease
+          gpgv --keyring packaging/debian/tilanux-archive-keyring/keys/tilanux-archive-keyring.gpg InRelease
 
       - name: Install from the public archive
         run: |
           docker run --rm \
-            -v "$PWD/packaging/debian/titanium-archive-keyring/keys/titanium-archive-keyring.gpg:/keyring.gpg:ro" \
+            -v "$PWD/packaging/debian/tilanux-archive-keyring/keys/tilanux-archive-keyring.gpg:/keyring.gpg:ro" \
             -e SUITE \
             -e ARCHIVE_URL \
             -e DEBIAN_FRONTEND=noninteractive \
@@ -678,10 +678,10 @@ jobs:
             bash -euo pipefail -c '
               apt-get update
               apt-get install -y --no-install-recommends ca-certificates gnupg
-              echo "deb [signed-by=/keyring.gpg] $ARCHIVE_URL $SUITE main" > /etc/apt/sources.list.d/titanium.list
+              echo "deb [signed-by=/keyring.gpg] $ARCHIVE_URL $SUITE main" > /etc/apt/sources.list.d/tilanux.list
               apt-get update
-              apt-get install -y --no-install-recommends titanium-desktop
-              dpkg -l | grep titanium | head -40
+              apt-get install -y --no-install-recommends tilanux-desktop
+              dpkg -l | grep tilanux | head -40
             '
           {
             echo "## Public archive"

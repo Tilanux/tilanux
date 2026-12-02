@@ -39,7 +39,7 @@ const std::vector<InstallerLanguage>& installerLanguages()
                 {"zh_Hans_CN", "zh_CN.UTF-8", "zh_Hans"},
                 {"zh_Hant_TW", "zh_TW.UTF-8", "zh_Hant"},
         };
-        using titanium::base::Locale;
+        using tilanux::base::Locale;
         std::vector<InstallerLanguage> list;
         for (const auto& language : kLanguages) {
             list.push_back({language.code, language.locale,
@@ -77,12 +77,12 @@ size_t installerLanguageFor(std::string_view code)
 
 std::string sessionLanguage(const std::string& servicesConfig)
 {
-    const titanium::base::Settings settings(servicesConfig);
+    const tilanux::base::Settings settings(servicesConfig);
     const std::string code = settings.stringValue("Language/language");
-    return code.empty() ? titanium::base::Locale::systemLanguage() : code;
+    return code.empty() ? tilanux::base::Locale::systemLanguage() : code;
 }
 
 std::string sessionLanguage()
 {
-    return sessionLanguage(titanium::base::paths::titaniumConfig("services"));
+    return sessionLanguage(tilanux::base::paths::tilanuxConfig("services"));
 }

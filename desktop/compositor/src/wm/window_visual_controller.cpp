@@ -13,7 +13,7 @@
 #include "wm/window_manager.h"
 #include "wm/window_modality_controller.h"
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 namespace {
 
@@ -150,4 +150,4 @@ void WindowVisualController::onWindowTransientParentChanged(Window *window, Wind
     refresh(window->transientParent());
 }
 
-} // namespace titanium::wm
+} // namespace tilanux::wm

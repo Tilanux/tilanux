@@ -29,9 +29,9 @@
 #include "ui/menu.h"
 #include "ui/theme.h"
 
-using titanium::i18n::tr;
+using tilanux::i18n::tr;
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 namespace {
 
@@ -810,4 +810,4 @@ void DockWindow::updateDropGap()
     m_drop.hasLastAlong = false;
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

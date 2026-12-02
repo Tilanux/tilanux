@@ -15,8 +15,8 @@
 #include "sessions.h"
 #include "terminal.h"
 
-using namespace titanium;
-using titanium::i18n::tr;
+using namespace tilanux;
+using tilanux::i18n::tr;
 
 namespace dm {
 
@@ -121,8 +121,8 @@ bool Daemon::start()
 
     m_bus = base::dbus::Connection::system();
     if (m_bus) {
-        m_object = std::make_unique<base::dbus::Object>(m_bus, "/org/titanium/DisplayManager",
-                                                        "org.titanium.DisplayManager");
+        m_object = std::make_unique<base::dbus::Object>(m_bus, "/org/tilanux/DisplayManager",
+                                                        "org.tilanux.DisplayManager");
         m_object->addMethod("SwitchToGreeter", "", "",
                             [this](base::dbus::MethodCall &call) { switchToGreeter(call); });
         m_object->addMethod("SetBackgroundPicture", "h", "",
@@ -132,9 +132,9 @@ bool Daemon::start()
         m_object->addMethod("SetLanguage", "a{ss}", "",
                             [this](base::dbus::MethodCall &call) { setLanguage(call); });
     }
-    if (!m_bus || !m_object->publish() || !m_bus->requestName("org.titanium.DisplayManager"))
+    if (!m_bus || !m_object->publish() || !m_bus->requestName("org.tilanux.DisplayManager"))
         CF_WARNING(base::LogCategory::defaultCategory())
-                << "Cannot register org.titanium.DisplayManager; sessions will end on screen";
+                << "Cannot register org.tilanux.DisplayManager; sessions will end on screen";
 
     if (bootSplashRunning()) {
         m_bootSplash = true;

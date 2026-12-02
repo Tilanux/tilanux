@@ -9,10 +9,10 @@
 
 #include "base/signal.h"
 #include "base/timer.h"
-#include "titanium/display/display_client.h"
-#include "titanium/display/output_model.h"
+#include "tilanux/display/display_client.h"
+#include "tilanux/display/output_model.h"
 
-namespace titanium::display {
+namespace tilanux::display {
 
 // The displays as Settings shows them: the compositor's state, edits that
 // apply as soon as they are made, and the confirmation a mode change waits for.
@@ -20,7 +20,7 @@ class Screen
 {
 public:
     // Tests name a display service of their own.
-    explicit Screen(std::string serviceName = "org.titanium.DisplayConfig");
+    explicit Screen(std::string serviceName = "org.tilanux.DisplayConfig");
     ~Screen();
 
     Screen(const Screen&) = delete;
@@ -62,4 +62,4 @@ private:
     std::vector<base::Subscription> m_subscriptions;
 };
 
-} // namespace titanium::display
+} // namespace tilanux::display

@@ -10,11 +10,11 @@
 #include "base/settings.h"
 #include "base/signal.h"
 
-namespace titanium::input {
+namespace tilanux::input {
 
 class DBusExport;
 
-// Exported as org.titanium.Touchpad1.
+// Exported as org.tilanux.Touchpad1.
 class TouchpadSettings
 {
 public:
@@ -97,4 +97,4 @@ private:
     std::unique_ptr<DBusExport> m_object;
 };
 
-} // namespace titanium::input
+} // namespace tilanux::input

@@ -6,14 +6,14 @@
 //           chromium/src/components/exo/wayland/scoped_wl.cc
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_WAYLAND_SCOPED_WL_H_
-#define TITANIUM_WAYLAND_SCOPED_WL_H_
+#ifndef TILANUX_WAYLAND_SCOPED_WL_H_
+#define TILANUX_WAYLAND_SCOPED_WL_H_
 
 #include <wayland-server-core.h>
 
 #include <memory>
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 
 struct WlDisplayDeleter {
     void operator()(wl_display* display) const
@@ -32,6 +32,6 @@ struct WlDisplayDeleter {
 
 using ScopedWlDisplay = std::unique_ptr<wl_display, WlDisplayDeleter>;
 
-} // namespace titanium::wayland
+} // namespace tilanux::wayland
 
-#endif // TITANIUM_WAYLAND_SCOPED_WL_H_
+#endif // TILANUX_WAYLAND_SCOPED_WL_H_

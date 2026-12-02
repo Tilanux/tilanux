@@ -16,7 +16,7 @@
 #include <string>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class AboutDialog;
 class ConfirmDialog;
 class FileChooser;
@@ -48,7 +48,7 @@ public:
 
     void show();
     void activate();
-    titanium::ui::Window* window() const { return m_window.get(); }
+    tilanux::ui::Window* window() const { return m_window.get(); }
     CalendarModel* model() const { return m_model; }
     CalendarRoot* root() const { return m_root; }
     // The event editor while it is open.
@@ -57,8 +57,8 @@ public:
     CalendarDialog* calendarDialog() const { return m_calendarDialog.get(); }
     ImportDialog* importDialog() const { return m_importDialog.get(); }
     SubscriptionDialog* subscriptionDialog() const { return m_subscriptionDialog.get(); }
-    titanium::ui::ConfirmDialog* confirmDialog() const { return m_confirmDialog.get(); }
-    titanium::ui::Toast* toast() const { return m_toast.get(); }
+    tilanux::ui::ConfirmDialog* confirmDialog() const { return m_confirmDialog.get(); }
+    tilanux::ui::Toast* toast() const { return m_toast.get(); }
 
     static constexpr double SidebarWidth = 240;
     // The narrowest window that keeps the sidebar beside the calendar.
@@ -107,9 +107,9 @@ public:
     void moveEvent(const EventItem& item, int startDays, int startMinutes, int endDays, int endMinutes);
 
     // Positions are in the main window's coordinates.
-    void showEventMenu(const EventItem& item, titanium::ui::PointF position);
-    void showDayMenu(Date date, titanium::ui::PointF position);
-    void showCalendarMenu(const CalendarItem& calendar, titanium::ui::PointF position);
+    void showEventMenu(const EventItem& item, tilanux::ui::PointF position);
+    void showDayMenu(Date date, tilanux::ui::PointF position);
+    void showCalendarMenu(const CalendarItem& calendar, tilanux::ui::PointF position);
 
     void newCalendar();
     void newSubscription();
@@ -124,10 +124,10 @@ public:
     // After the window's size changed: a narrow window loses the docked sidebar.
     void sizeChanged();
 
-    titanium::base::Signal<> currentDateChanged;
-    titanium::base::Signal<> viewChanged;
-    titanium::base::Signal<> selectionChanged;
-    titanium::base::Signal<> sidebarChanged;
+    tilanux::base::Signal<> currentDateChanged;
+    tilanux::base::Signal<> viewChanged;
+    tilanux::base::Signal<> selectionChanged;
+    tilanux::base::Signal<> sidebarChanged;
 
 private:
     struct ScopeQuestion
@@ -156,8 +156,8 @@ private:
 
     CalendarModel* m_model;
     // The window shows it until the window goes, so it outlives the window.
-    std::unique_ptr<titanium::ui::Menu> m_mainMenu;
-    std::unique_ptr<titanium::ui::Window> m_window;
+    std::unique_ptr<tilanux::ui::Menu> m_mainMenu;
+    std::unique_ptr<tilanux::ui::Window> m_window;
     CalendarRoot* m_root = nullptr;
 
     Date m_currentDate;
@@ -169,21 +169,21 @@ private:
     double m_sidebarReveal = 0;
     double m_revealFrom = 0;
     double m_revealTo = 0;
-    std::unique_ptr<titanium::ui::Animation> m_revealAnimation;
+    std::unique_ptr<tilanux::ui::Animation> m_revealAnimation;
 
-    std::unique_ptr<titanium::ui::Menu> m_contextMenu;
+    std::unique_ptr<tilanux::ui::Menu> m_contextMenu;
     std::unique_ptr<EventDialog> m_editor;
     std::unique_ptr<ScopeDialog> m_scopeDialog;
     std::unique_ptr<CalendarDialog> m_calendarDialog;
     std::unique_ptr<ImportDialog> m_importDialog;
     std::unique_ptr<SubscriptionDialog> m_subscriptionDialog;
     std::unique_ptr<SettingsDialog> m_settingsDialog;
-    std::unique_ptr<titanium::ui::ConfirmDialog> m_confirmDialog;
-    std::unique_ptr<titanium::ui::FileChooser> m_fileChooser;
-    std::unique_ptr<titanium::ui::AboutDialog> m_aboutDialog;
-    std::unique_ptr<titanium::ui::Toast> m_toast;
+    std::unique_ptr<tilanux::ui::ConfirmDialog> m_confirmDialog;
+    std::unique_ptr<tilanux::ui::FileChooser> m_fileChooser;
+    std::unique_ptr<tilanux::ui::AboutDialog> m_aboutDialog;
+    std::unique_ptr<tilanux::ui::Toast> m_toast;
 
-    std::vector<titanium::base::Subscription> m_subscriptions;
-    titanium::base::Subscription m_languageChanged;
+    std::vector<tilanux::base::Subscription> m_subscriptions;
+    tilanux::base::Subscription m_languageChanged;
     std::shared_ptr<bool> m_alive = std::make_shared<bool>(true);
 };

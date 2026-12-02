@@ -10,14 +10,14 @@
 #include <optional>
 #include <string>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Icon;
 class Label;
 }
 
 // A round plate inset a tenth of its size, tinted with the text colour when
 // hovered or pressed, around a glyph: the Text Editor's card buttons.
-class RoundButton : public titanium::ui::View
+class RoundButton : public tilanux::ui::View
 {
 public:
     explicit RoundButton(double size = 28);
@@ -30,46 +30,46 @@ public:
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
     void enabledChanged() override;
     void pointerEnter() override;
     void pointerLeave() override;
-    void pointerPress(const titanium::ui::PointerEvent& event) override;
-    void pointerRelease(const titanium::ui::PointerEvent& event) override;
+    void pointerPress(const tilanux::ui::PointerEvent& event) override;
+    void pointerRelease(const tilanux::ui::PointerEvent& event) override;
 
 private:
     double m_size;
     double m_iconSize = 16;
-    titanium::ui::Icon* m_icon = nullptr;
+    tilanux::ui::Icon* m_icon = nullptr;
     bool m_hovered = false;
     bool m_pressed = false;
 };
 
 // A text field that hands Return, Shift+Return and Escape to its owner.
-class CardField : public titanium::ui::TextField
+class CardField : public tilanux::ui::TextField
 {
 public:
     std::function<void(bool shift)> onReturn;
     std::function<void()> onEscape;
 
 protected:
-    bool keyPress(const titanium::ui::KeyEvent& event) override;
+    bool keyPress(const tilanux::ui::KeyEvent& event) override;
 };
 
 // The menus' surface colour, rounded, a hairline edge and a soft shadow, as
 // the Text Editor's floating cards; its content inset by `padding`.
-class FloatingCard : public titanium::ui::View
+class FloatingCard : public tilanux::ui::View
 {
 public:
     static constexpr double padding = 6;
 
     FloatingCard();
 
-    titanium::ui::RectF visualRect() const override;
+    tilanux::ui::RectF visualRect() const override;
     bool acceptsPointer() const override { return true; }
 
 protected:
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
 };
 
 // The Text Editor's find card without its options: the field with the
@@ -98,7 +98,7 @@ protected:
 
 private:
     CardField* m_field;
-    titanium::ui::Label* m_count;
+    tilanux::ui::Label* m_count;
     RoundButton* m_previous;
     RoundButton* m_next;
     RoundButton* m_close;

@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: titanium-settings\n"
-"Report-Msgid-Bugs-To: https://github.com/titaniumos\n"
+"Project-Id-Version: tilanux-settings\n"
+"Report-Msgid-Bugs-To: https://github.com/tilanux\n"
 "POT-Creation-Date: 2026-11-23 18:28+0800\n"
 "PO-Revision-Date: 2026-11-13 16:33+0800\n"
 "Last-Translator: \n"
@@ -83,8 +83,8 @@ msgid "Model"
 msgstr "Model"
 
 #: src/pages/about/aboutpage.cpp
-msgid "Titanium release"
-msgstr "Versi Titanium"
+msgid "Tilanux release"
+msgstr "Versi Tilanux"
 
 #: src/pages/about/aboutpage.cpp
 msgid "Base system"
@@ -140,8 +140,8 @@ msgid "Pointer acceleration curve"
 msgstr "Lengkung pecutan penuding"
 
 #: src/pages/about/licensespage.cpp
-msgid "The source code of the pointer acceleration curve is available under the Apple Public Source License 2.0 at https://github.com/TitaniumOS/titanium-compositor."
-msgstr "Kod sumber lengkung pecutan penuding tersedia di bawah Apple Public Source License 2.0 di https://github.com/TitaniumOS/titanium-compositor."
+msgid "The source code of the pointer acceleration curve is available under the Apple Public Source License 2.0 at https://github.com/Tilanux/tilanux-compositor."
+msgstr "Kod sumber lengkung pecutan penuding tersedia di bawah Apple Public Source License 2.0 di https://github.com/Tilanux/tilanux-compositor."
 
 #: src/pages/accounts/accountspage.cpp src/window/pagelist.cpp
 msgid "Users"
@@ -1229,8 +1229,8 @@ msgid "Lock Screen"
 msgstr "Kunci Skrin"
 
 #: src/pages/hotcorners/hotcornerspage.cpp
-msgid "Hot corners are managed by the Titanium compositor, which is not running."
-msgstr "Sudut panas diurus oleh pengkomposit Titanium, yang tidak berjalan."
+msgid "Hot corners are managed by the Tilanux compositor, which is not running."
+msgstr "Sudut panas diurus oleh pengkomposit Tilanux, yang tidak berjalan."
 
 #: src/pages/hotcorners/hotcornerspage.cpp
 msgid "Top left"
@@ -1267,8 +1267,8 @@ msgid "Input method"
 msgstr "Kaedah input"
 
 #: src/pages/keyboard/keyboardpage.cpp
-msgid "Input methods can only be selected in a Titanium Wayland session."
-msgstr "Kaedah input hanya boleh dipilih dalam sesi Titanium Wayland."
+msgid "Input methods can only be selected in a Tilanux Wayland session."
+msgstr "Kaedah input hanya boleh dipilih dalam sesi Tilanux Wayland."
 
 #: src/pages/keyboard/keyboardpage.cpp
 msgid "The selected input method is not running."
@@ -2038,8 +2038,8 @@ msgid "Computer control"
 msgstr "Kawalan komputer"
 
 #: src/pages/privacy/privacypage.cpp
-msgid "Computer control is managed by the Titanium compositor, which is not running."
-msgstr "Kawalan komputer diurus oleh pengkomposit Titanium, yang tidak berjalan."
+msgid "Computer control is managed by the Tilanux compositor, which is not running."
+msgstr "Kawalan komputer diurus oleh pengkomposit Tilanux, yang tidak berjalan."
 
 #: src/pages/privacy/privacypage.cpp
 msgid "No apps are allowed to control this computer without asking."
@@ -2437,8 +2437,8 @@ msgid "The shortcut could not be changed."
 msgstr "Pintasan tidak dapat diubah."
 
 #: src/pages/shortcuts/shortcutspage.cpp
-msgid "Keyboard shortcuts are managed by the Titanium compositor, which is not running."
-msgstr "Pintasan papan kekunci diurus oleh pengkomposit Titanium, yang tidak berjalan."
+msgid "Keyboard shortcuts are managed by the Tilanux compositor, which is not running."
+msgstr "Pintasan papan kekunci diurus oleh pengkomposit Tilanux, yang tidak berjalan."
 
 #: src/pages/shortcuts/shortcutspage.cpp
 msgid "Restore all defaults"
@@ -2862,7 +2862,7 @@ msgid "license, copyright, source code, open source"
 msgstr "lesen, hak cipta, kod sumber, sumber terbuka, license, open source"
 
 #: src/window/settingswindow.cpp src/window/sidebar.cpp
-#: titanium-settings.desktop
+#: tilanux-settings.desktop
 msgid "Settings"
 msgstr "Tetapan"
 

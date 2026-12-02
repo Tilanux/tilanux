@@ -14,9 +14,9 @@
 #include "shell/menubar/dbus_menu.h"
 #include "shell/menubar/gtk_menu.h"
 
-using titanium::i18n::tr;
+using tilanux::i18n::tr;
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 ApplicationMenu::ApplicationMenu(base::dbus::Connection *bus, TaskWindows &windows, TaskManager &tasks,
                                  AppMenuRegistrar *registrar)
@@ -341,4 +341,4 @@ void ApplicationMenu::hideOtherApplications()
     m_windows.hideOtherApplications(keepActive ? window : 0);
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

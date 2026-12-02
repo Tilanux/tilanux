@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_AUTH_LOGIN_SESSIONS_H
-#define TITANIUM_AUTH_LOGIN_SESSIONS_H
+#ifndef TILANUX_AUTH_LOGIN_SESSIONS_H
+#define TILANUX_AUTH_LOGIN_SESSIONS_H
 
 #include <map>
 #include <optional>
@@ -11,15 +11,15 @@
 #include <string_view>
 #include <vector>
 
-namespace titanium::auth {
+namespace tilanux::auth {
 
-// Read as titanium-dm reads wayland-sessions entries, so both agree on what exists.
+// Read as tilanux-dm reads wayland-sessions entries, so both agree on what exists.
 struct LoginSession {
     std::string id;
     std::string name;
     std::vector<std::string> command;
     // What pam_systemd and the session need for a daemon that, like greetd,
-    // sets none of it; titanium-dm sets its own from the id.
+    // sets none of it; tilanux-dm sets its own from the id.
     std::vector<std::string> environment;
 };
 
@@ -32,7 +32,7 @@ void setLoginSessionDirectoriesForTesting(std::vector<std::string> directories);
 // UIDs within login.defs' UID_MIN..UID_MAX that have a login shell, in UID order.
 std::vector<std::string> findLoginUsers();
 
-// Empty under any daemon other than titanium-dm.
+// Empty under any daemon other than tilanux-dm.
 std::string lastLoginUser();
 std::string lastLoginSession(const std::string &user);
 
@@ -41,7 +41,7 @@ std::string loginBackgroundFile(const std::string &user);
 // Empty restores the installed directory.
 void setLoginBackgroundDirectoryForTesting(std::string directory);
 
-// The user's saved locale variables from titanium-dm, or unset when none is stored.
+// The user's saved locale variables from tilanux-dm, or unset when none is stored.
 std::optional<std::map<std::string, std::string>> loginLanguageEnvironment(const std::string &user);
 // The current process's locale variables, for restoring the system default.
 std::map<std::string, std::string> currentLanguageEnvironment();
@@ -50,6 +50,6 @@ std::map<std::string, std::string> currentLanguageEnvironment();
 // argument holding spaces and three in a row standing for one.
 std::vector<std::string> splitCommand(std::string_view command);
 
-} // namespace titanium::auth
+} // namespace tilanux::auth
 
-#endif // TITANIUM_AUTH_LOGIN_SESSIONS_H
+#endif // TILANUX_AUTH_LOGIN_SESSIONS_H

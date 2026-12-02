@@ -20,11 +20,11 @@
 #include "base/json.h"
 #include "input/dbus_export.h"
 
-namespace titanium::computer_control {
+namespace tilanux::computer_control {
 namespace {
 
-constexpr auto service = "org.titanium.ComputerControl1";
-constexpr auto path = "/org/titanium/ComputerControl1";
+constexpr auto service = "org.tilanux.ComputerControl1";
+constexpr auto path = "/org/tilanux/ComputerControl1";
 constexpr auto key = "ComputerControl/AllowedApps";
 
 // Programs that run what they are handed, matched on the executable's name
@@ -182,4 +182,4 @@ void RememberedApps::save()
         m_object->emitSignal("changed");
 }
 
-} // namespace titanium::computer_control
+} // namespace tilanux::computer_control

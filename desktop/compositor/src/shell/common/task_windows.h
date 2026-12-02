@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_COMMON_TASK_WINDOWS_H_
-#define TITANIUM_SHELL_COMMON_TASK_WINDOWS_H_
+#ifndef TILANUX_SHELL_COMMON_TASK_WINDOWS_H_
+#define TILANUX_SHELL_COMMON_TASK_WINDOWS_H_
 
 #include <cstdint>
 #include <memory>
@@ -14,11 +14,11 @@
 #include "base/signal.h"
 #include "compositor/menu_model.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Bitmap;
-} // namespace titanium::ui
+} // namespace tilanux::ui
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 struct TaskWindow {
     uint64_t id = 0;
@@ -91,6 +91,6 @@ public:
     base::Signal<uint64_t> minimizeLanded;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_COMMON_TASK_WINDOWS_H_
+#endif // TILANUX_SHELL_COMMON_TASK_WINDOWS_H_

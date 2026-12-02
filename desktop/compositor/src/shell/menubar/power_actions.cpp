@@ -8,14 +8,14 @@
 
 #include "base/logging.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 namespace dbus = base::dbus;
 
-static const base::LogCategory cfPower("titanium.shell.power");
+static const base::LogCategory cfPower("tilanux.shell.power");
 
 PowerActions::PowerActions(dbus::Connection *bus)
-    : m_session(bus, "org.titanium.Session", "/Session", "org.titanium.Session")
+    : m_session(bus, "org.tilanux.Session", "/Session", "org.tilanux.Session")
     , m_screenSaver(bus, "org.freedesktop.ScreenSaver", "/ScreenSaver", "org.freedesktop.ScreenSaver")
 {
     m_clear.setSingleShot(true);
@@ -108,4 +108,4 @@ void PowerActions::lockScreen()
     });
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

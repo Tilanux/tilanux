@@ -9,6 +9,6 @@
 struct wl_display;
 struct wl_global;
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 wl_global *createRelativePointerManagerGlobal(wl_display *display);
-} // namespace titanium::wayland
+} // namespace tilanux::wayland

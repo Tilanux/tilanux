@@ -13,7 +13,7 @@
 #include "ui/theme.h"
 #include "wm/window_manager.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 ClipboardPicker::ClipboardPicker(Shell *shell, std::unique_ptr<ClipboardHistory> history)
     : m_shell(shell)
@@ -117,4 +117,4 @@ void ClipboardPicker::toggle()
         open();
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

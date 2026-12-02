@@ -8,7 +8,7 @@
 
 #include "base/dbus.h"
 
-namespace titanium::core {
+namespace tilanux::core {
 
 // Calls without keeping the pending call: `done` runs once the answer came,
 // however long the caller lives, or at once when the call cannot be sent. A
@@ -17,4 +17,4 @@ namespace titanium::core {
 void callDetached(base::dbus::Connection* connection, const base::dbus::Message& call,
                   std::function<void(const base::dbus::Reply&)> done, std::chrono::microseconds timeout = {});
 
-} // namespace titanium::core
+} // namespace tilanux::core

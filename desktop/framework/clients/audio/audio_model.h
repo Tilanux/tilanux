@@ -7,9 +7,9 @@
 #include <vector>
 
 #include "base/signal.h"
-#include "titanium/audio/audio_object.h"
+#include "tilanux/audio/audio_object.h"
 
-namespace titanium::audio {
+namespace tilanux::audio {
 
 class Backend;
 
@@ -44,4 +44,4 @@ private:
     std::vector<base::Subscription> m_subscriptions;
 };
 
-} // namespace titanium::audio
+} // namespace tilanux::audio

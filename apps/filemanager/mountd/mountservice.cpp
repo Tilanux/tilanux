@@ -22,9 +22,9 @@
 #include <thread>
 #include <unistd.h>
 
-using namespace titanium::base;
-using titanium::i18n::format;
-using titanium::i18n::tr;
+using namespace tilanux::base;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
 
 static std::unique_ptr<Backend> createBackend(const RemoteUrl &url)
 {
@@ -117,7 +117,7 @@ static bool optionBool(const dbus::VariantMap &options, const std::string &key)
 
 MountService::MountService(dbus::Connection *bus)
     : m_bus(bus)
-    , m_object(bus, "/org/titanium/Mounts1", "org.titanium.Mounts1")
+    , m_object(bus, "/org/tilanux/Mounts1", "org.tilanux.Mounts1")
     , m_root(paths::runtimeDirectory() + "/mounts")
 {
     // Mounts a crashed run left behind answer nothing; detach them.
@@ -457,7 +457,7 @@ void MountService::unmount(dbus::MethodCall &call)
 
     std::string message;
     if (!entry->mount->stop(false, &message)) {
-        call.replyError("org.titanium.Mounts1.Error.Busy", message);
+        call.replyError("org.tilanux.Mounts1.Error.Busy", message);
         return;
     }
     call.reply();

@@ -17,11 +17,11 @@
 #include <algorithm>
 #include <cmath>
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 using views::white;
-using titanium::i18n::format;
-using titanium::i18n::tr;
-using titanium::i18n::trNoop;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
+using tilanux::i18n::trNoop;
 
 // The plate's corner radius, and the gap its tabs and rows keep to its edges.
 static constexpr double kRadius = 20;

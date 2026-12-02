@@ -9,9 +9,9 @@
 #include <algorithm>
 #include <ctime>
 
-using titanium::i18n::format;
-using titanium::i18n::tr;
-using titanium::i18n::trn;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
+using tilanux::i18n::trn;
 
 namespace clockapp::alarmtime {
 
@@ -126,7 +126,7 @@ std::string repeatSummary(uint8_t repeat)
     if (repeat == Weekends)
         return tr("Weekends");
 
-    const titanium::base::Locale& locale = titanium::base::Locale::system();
+    const tilanux::base::Locale& locale = tilanux::base::Locale::system();
     const int first = locale.firstDayOfWeek();
     std::string text;
     for (int i = 0; i < 7; ++i) {
@@ -136,7 +136,7 @@ std::string repeatSummary(uint8_t repeat)
             continue;
         if (!text.empty())
             text += ' ';
-        text += locale.standaloneDayName(day, titanium::base::Locale::FormatType::Short);
+        text += locale.standaloneDayName(day, tilanux::base::Locale::FormatType::Short);
     }
     return text;
 }

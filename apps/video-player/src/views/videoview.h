@@ -20,7 +20,7 @@ class SoftwareVideo;
 struct MpvHandle;
 struct mpv_render_context;
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Subsurface;
 }
 
@@ -30,12 +30,12 @@ class Subsurface;
 class VideoSurface
 {
 public:
-    VideoSurface(Player& player, titanium::ui::Window* window);
+    VideoSurface(Player& player, tilanux::ui::Window* window);
     // Stops the thread; the player hears its picture is gone.
     ~VideoSurface();
 
     bool isValid() const;
-    void setGeometry(const titanium::ui::RectF& rect);
+    void setGeometry(const tilanux::ui::RectF& rect);
 
     // On the window's loop: the thread could not set up mpv's OpenGL output.
     std::function<void()> onFailed;
@@ -47,9 +47,9 @@ private:
     void fail();
 
     Player& m_player;
-    titanium::base::WeakPtr<Player> m_playerWeak;
+    tilanux::base::WeakPtr<Player> m_playerWeak;
     std::shared_ptr<MpvHandle> m_handle;
-    std::unique_ptr<titanium::ui::Subsurface> m_surface;
+    std::unique_ptr<tilanux::ui::Subsurface> m_surface;
     std::thread m_thread;
     std::mutex m_mutex;
     std::condition_variable m_wake;
@@ -57,13 +57,13 @@ private:
     bool m_dirty = true;
     std::atomic<bool> m_contextReady = false;
     // Taken on the window's loop for the thread to hand back.
-    titanium::base::WeakPtr<VideoSurface> m_selfWeak;
-    titanium::base::WeakPtrFactory<VideoSurface> m_weakFactory{this};
+    tilanux::base::WeakPtr<VideoSurface> m_selfWeak;
+    tilanux::base::WeakPtrFactory<VideoSurface> m_weakFactory{this};
 };
 
 // The video under everything else: on Wayland a hole the subsurface shows
 // through, headless the software picture.
-class VideoView : public titanium::ui::View
+class VideoView : public tilanux::ui::View
 {
 public:
     explicit VideoView(MainWindow& owner);
@@ -77,14 +77,14 @@ public:
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
 
 private:
-    titanium::ui::RectF windowRect() const;
+    tilanux::ui::RectF windowRect() const;
     void attachSoftware();
 
     MainWindow& m_owner;
     std::unique_ptr<VideoSurface> m_surface;
     std::unique_ptr<SoftwareVideo> m_software;
-    titanium::base::Subscription m_frames;
+    tilanux::base::Subscription m_frames;
 };

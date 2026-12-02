@@ -25,9 +25,9 @@
 #include <algorithm>
 #include <regex>
 
-using namespace titanium::ui;
-using titanium::i18n::tr;
-using titanium::i18n::trn;
+using namespace tilanux::ui;
+using tilanux::i18n::tr;
+using tilanux::i18n::trn;
 
 static std::string timeText(int minute)
 {
@@ -55,7 +55,7 @@ int EventDialog::parseTime(const std::string& text, int fallback)
         for (size_t at = lower.find(space); at != std::string::npos; at = lower.find(space, at))
             lower.replace(at, space.size(), " ");
     }
-    lower = titanium::base::strings::toAsciiLower(trimmed(lower));
+    lower = tilanux::base::strings::toAsciiLower(trimmed(lower));
     std::smatch match;
     if (!std::regex_match(lower, match, pattern))
         return fallback;

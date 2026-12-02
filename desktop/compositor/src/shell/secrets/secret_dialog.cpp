@@ -21,9 +21,9 @@
 #include "ui/theme.h"
 #include "wm/shell_surface.h"
 
-using titanium::i18n::tr;
+using tilanux::i18n::tr;
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 static constexpr double kTitleGap = 4;
 static constexpr double kButtonSpacing = 8;
@@ -255,4 +255,4 @@ void SecretDialog::refresh()
     m_frame->requestLayout();
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

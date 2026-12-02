@@ -13,12 +13,12 @@
 #include "base/signal.h"
 #include "base/thread_pool.h"
 #include "base/timer.h"
-#include "titanium/files/error.h"
-#include "titanium/files/file_item.h"
-#include "titanium/files/file_watcher.h"
-#include "titanium/files/operation_context.h"
+#include "tilanux/files/error.h"
+#include "tilanux/files/file_item.h"
+#include "tilanux/files/file_watcher.h"
+#include "tilanux/files/operation_context.h"
 
-namespace titanium::files {
+namespace tilanux::files {
 
 // Lists a folder, or the whole trash for trash:/, on a pool thread and keeps the
 // listing up to date while auto update is on. A refresh keeps the detected
@@ -118,4 +118,4 @@ private:
     base::Timer m_foundTimer;
 };
 
-} // namespace titanium::files
+} // namespace tilanux::files

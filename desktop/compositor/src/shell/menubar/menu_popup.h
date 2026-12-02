@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_MENUBAR_MENU_POPUP_H_
-#define TITANIUM_SHELL_MENUBAR_MENU_POPUP_H_
+#ifndef TILANUX_SHELL_MENUBAR_MENU_POPUP_H_
+#define TILANUX_SHELL_MENUBAR_MENU_POPUP_H_
 
 #include <cstdint>
 #include <functional>
@@ -14,15 +14,15 @@
 
 #include "base/signal.h"
 
-namespace titanium::compositor {
+namespace tilanux::compositor {
 class MenuModel;
 }
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Menu;
 }
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class MenuPopup
 {
@@ -59,6 +59,6 @@ private:
     std::vector<base::Subscription> m_subscriptions;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_MENUBAR_MENU_POPUP_H_
+#endif // TILANUX_SHELL_MENUBAR_MENU_POPUP_H_

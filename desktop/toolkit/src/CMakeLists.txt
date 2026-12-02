@@ -1,10 +1,10 @@
 # Generated protocol marshalling; the sources live in the build tree.
-set(TITANIUM_PROTOCOL_DIR ${CMAKE_CURRENT_BINARY_DIR}/wayland-protocols)
-file(MAKE_DIRECTORY ${TITANIUM_PROTOCOL_DIR})
+set(TILANUX_PROTOCOL_DIR ${CMAKE_CURRENT_BINARY_DIR}/wayland-protocols)
+file(MAKE_DIRECTORY ${TILANUX_PROTOCOL_DIR})
 
-function(titanium_wayland_protocol name xml)
-    set(code ${TITANIUM_PROTOCOL_DIR}/${name}-protocol.c)
-    set(client ${TITANIUM_PROTOCOL_DIR}/${name}-client-protocol.h)
+function(tilanux_wayland_protocol name xml)
+    set(code ${TILANUX_PROTOCOL_DIR}/${name}-protocol.c)
+    set(client ${TILANUX_PROTOCOL_DIR}/${name}-client-protocol.h)
     add_custom_command(OUTPUT ${code}
         COMMAND ${WAYLAND_SCANNER} private-code ${xml} ${code}
         DEPENDS ${xml} VERBATIM)
@@ -14,55 +14,55 @@ function(titanium_wayland_protocol name xml)
     set(${name}_SOURCES ${code} ${client} PARENT_SCOPE)
 endfunction()
 
-titanium_wayland_protocol(xdg-shell
+tilanux_wayland_protocol(xdg-shell
     ${WAYLAND_PROTOCOLS_DATADIR}/stable/xdg-shell/xdg-shell.xml)
-titanium_wayland_protocol(viewporter
+tilanux_wayland_protocol(viewporter
     ${WAYLAND_PROTOCOLS_DATADIR}/stable/viewporter/viewporter.xml)
-titanium_wayland_protocol(presentation-time
+tilanux_wayland_protocol(presentation-time
     ${WAYLAND_PROTOCOLS_DATADIR}/stable/presentation-time/presentation-time.xml)
-titanium_wayland_protocol(fractional-scale-v1
+tilanux_wayland_protocol(fractional-scale-v1
     ${WAYLAND_PROTOCOLS_DATADIR}/staging/fractional-scale/fractional-scale-v1.xml)
-titanium_wayland_protocol(cursor-shape-v1
+tilanux_wayland_protocol(cursor-shape-v1
     ${WAYLAND_PROTOCOLS_DATADIR}/staging/cursor-shape/cursor-shape-v1.xml)
-titanium_wayland_protocol(xdg-dialog-v1
+tilanux_wayland_protocol(xdg-dialog-v1
     ${WAYLAND_PROTOCOLS_DATADIR}/staging/xdg-dialog/xdg-dialog-v1.xml)
-titanium_wayland_protocol(xdg-activation-v1
+tilanux_wayland_protocol(xdg-activation-v1
     ${WAYLAND_PROTOCOLS_DATADIR}/staging/xdg-activation/xdg-activation-v1.xml)
-titanium_wayland_protocol(xdg-foreign-unstable-v2
+tilanux_wayland_protocol(xdg-foreign-unstable-v2
     ${WAYLAND_PROTOCOLS_DATADIR}/unstable/xdg-foreign/xdg-foreign-unstable-v2.xml)
-titanium_wayland_protocol(text-input-unstable-v3
+tilanux_wayland_protocol(text-input-unstable-v3
     ${WAYLAND_PROTOCOLS_DATADIR}/unstable/text-input/text-input-unstable-v3.xml)
-titanium_wayland_protocol(xdg-toplevel-drag-v1
+tilanux_wayland_protocol(xdg-toplevel-drag-v1
     ${WAYLAND_PROTOCOLS_DATADIR}/staging/xdg-toplevel-drag/xdg-toplevel-drag-v1.xml)
-titanium_wayland_protocol(primary-selection-unstable-v1
+tilanux_wayland_protocol(primary-selection-unstable-v1
     ${WAYLAND_PROTOCOLS_DATADIR}/unstable/primary-selection/primary-selection-unstable-v1.xml)
-titanium_wayland_protocol(pointer-gestures-unstable-v1
+tilanux_wayland_protocol(pointer-gestures-unstable-v1
     ${WAYLAND_PROTOCOLS_DATADIR}/unstable/pointer-gestures/pointer-gestures-unstable-v1.xml)
-titanium_wayland_protocol(xdg-output-unstable-v1
+tilanux_wayland_protocol(xdg-output-unstable-v1
     ${WAYLAND_PROTOCOLS_DATADIR}/unstable/xdg-output/xdg-output-unstable-v1.xml)
 # cursor-shape-v1 refers to the tablet tool interface.
-titanium_wayland_protocol(tablet-unstable-v2
+tilanux_wayland_protocol(tablet-unstable-v2
     ${WAYLAND_PROTOCOLS_DATADIR}/unstable/tablet/tablet-unstable-v2.xml)
-# Not in wayland-protocols; the same copy as titanium-compositor's.
-titanium_wayland_protocol(virtual-keyboard-unstable-v1
+# Not in wayland-protocols; the same copy as tilanux-compositor's.
+tilanux_wayland_protocol(virtual-keyboard-unstable-v1
     ${PROJECT_SOURCE_DIR}/protocols/virtual-keyboard-unstable-v1.xml)
-# Copies of titanium-compositor's protocols; the copies must stay identical.
-titanium_wayland_protocol(titanium-window-hints-v1
-    ${PROJECT_SOURCE_DIR}/protocols/titanium-window-hints-v1.xml)
-titanium_wayland_protocol(titanium-surface-blur-v1
-    ${PROJECT_SOURCE_DIR}/protocols/titanium-surface-blur-v1.xml)
-titanium_wayland_protocol(titanium-shell-v1
-    ${PROJECT_SOURCE_DIR}/protocols/titanium-shell-v1.xml)
-titanium_wayland_protocol(titanium-main-menu-v1
-    ${PROJECT_SOURCE_DIR}/protocols/titanium-main-menu-v1.xml)
-titanium_wayland_protocol(titanium-status-item-v1
-    ${PROJECT_SOURCE_DIR}/protocols/titanium-status-item-v1.xml)
-titanium_wayland_protocol(titanium-window-placement-v1
-    ${PROJECT_SOURCE_DIR}/protocols/titanium-window-placement-v1.xml)
+# Copies of tilanux-compositor's protocols; the copies must stay identical.
+tilanux_wayland_protocol(tilanux-window-hints-v1
+    ${PROJECT_SOURCE_DIR}/protocols/tilanux-window-hints-v1.xml)
+tilanux_wayland_protocol(tilanux-surface-blur-v1
+    ${PROJECT_SOURCE_DIR}/protocols/tilanux-surface-blur-v1.xml)
+tilanux_wayland_protocol(tilanux-shell-v1
+    ${PROJECT_SOURCE_DIR}/protocols/tilanux-shell-v1.xml)
+tilanux_wayland_protocol(tilanux-main-menu-v1
+    ${PROJECT_SOURCE_DIR}/protocols/tilanux-main-menu-v1.xml)
+tilanux_wayland_protocol(tilanux-status-item-v1
+    ${PROJECT_SOURCE_DIR}/protocols/tilanux-status-item-v1.xml)
+tilanux_wayland_protocol(tilanux-window-placement-v1
+    ${PROJECT_SOURCE_DIR}/protocols/tilanux-window-placement-v1.xml)
 
 add_subdirectory(base)
 
-set(TITANIUM_TOOLKIT_PUBLIC_HEADERS
+set(TILANUX_TOOLKIT_PUBLIC_HEADERS
     ui/about_dialog.h
     ui/animated_image.h
     ui/animation.h
@@ -148,7 +148,7 @@ set(TITANIUM_TOOLKIT_PUBLIC_HEADERS
     ui/zoomable_image_view.h
 )
 
-add_library(titanium-toolkit SHARED
+add_library(tilanux-toolkit SHARED
     gpu/egl_context.cpp
     gpu/gl_interface.cpp
     gpu/program_cache.cpp
@@ -276,54 +276,54 @@ add_library(titanium-toolkit SHARED
     ${xdg-output-unstable-v1_SOURCES}
     ${tablet-unstable-v2_SOURCES}
     ${virtual-keyboard-unstable-v1_SOURCES}
-    ${titanium-window-hints-v1_SOURCES}
-    ${titanium-surface-blur-v1_SOURCES}
-    ${titanium-shell-v1_SOURCES}
-    ${titanium-main-menu-v1_SOURCES}
-    ${titanium-status-item-v1_SOURCES}
-    ${titanium-window-placement-v1_SOURCES}
+    ${tilanux-window-hints-v1_SOURCES}
+    ${tilanux-surface-blur-v1_SOURCES}
+    ${tilanux-shell-v1_SOURCES}
+    ${tilanux-main-menu-v1_SOURCES}
+    ${tilanux-status-item-v1_SOURCES}
+    ${tilanux-window-placement-v1_SOURCES}
 )
 
 # The glyph icons and the runtime shaders, built in so they need no install
 # location.
-file(GLOB TITANIUM_TOOLKIT_ICONS CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/data/icons/*.svg
+file(GLOB TILANUX_TOOLKIT_ICONS CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/data/icons/*.svg
     ${PROJECT_SOURCE_DIR}/data/shaders/*.sksl)
-set(TITANIUM_TOOLKIT_EMBEDDED ${CMAKE_CURRENT_BINARY_DIR}/embedded_files.cpp)
+set(TILANUX_TOOLKIT_EMBEDDED ${CMAKE_CURRENT_BINARY_DIR}/embedded_files.cpp)
 # A list would be split into separate arguments on the way to the script.
-string(REPLACE ";" "|" TITANIUM_TOOLKIT_ICON_LIST "${TITANIUM_TOOLKIT_ICONS}")
-add_custom_command(OUTPUT ${TITANIUM_TOOLKIT_EMBEDDED}
-    COMMAND ${CMAKE_COMMAND} -DOUTPUT=${TITANIUM_TOOLKIT_EMBEDDED}
-            -DFILES=${TITANIUM_TOOLKIT_ICON_LIST} -P ${PROJECT_SOURCE_DIR}/cmake/EmbedFiles.cmake
-    DEPENDS ${TITANIUM_TOOLKIT_ICONS} ${PROJECT_SOURCE_DIR}/cmake/EmbedFiles.cmake
+string(REPLACE ";" "|" TILANUX_TOOLKIT_ICON_LIST "${TILANUX_TOOLKIT_ICONS}")
+add_custom_command(OUTPUT ${TILANUX_TOOLKIT_EMBEDDED}
+    COMMAND ${CMAKE_COMMAND} -DOUTPUT=${TILANUX_TOOLKIT_EMBEDDED}
+            -DFILES=${TILANUX_TOOLKIT_ICON_LIST} -P ${PROJECT_SOURCE_DIR}/cmake/EmbedFiles.cmake
+    DEPENDS ${TILANUX_TOOLKIT_ICONS} ${PROJECT_SOURCE_DIR}/cmake/EmbedFiles.cmake
     VERBATIM)
-target_sources(titanium-toolkit PRIVATE ${TITANIUM_TOOLKIT_EMBEDDED})
+target_sources(tilanux-toolkit PRIVATE ${TILANUX_TOOLKIT_EMBEDDED})
 
-add_library(Titanium::Toolkit ALIAS titanium-toolkit)
+add_library(Tilanux::Toolkit ALIAS tilanux-toolkit)
 
 # Only the toolkit's own symbols: Skia's inline functions and the
 # generated protocol code stay out of the processes that load it, the
 # compositor's included.
-target_link_options(titanium-toolkit PRIVATE
-    -Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/titanium-toolkit.map)
-set_property(TARGET titanium-toolkit APPEND PROPERTY
-    LINK_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/titanium-toolkit.map)
+target_link_options(tilanux-toolkit PRIVATE
+    -Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/tilanux-toolkit.map)
+set_property(TARGET tilanux-toolkit APPEND PROPERTY
+    LINK_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tilanux-toolkit.map)
 
-set_target_properties(titanium-toolkit PROPERTIES
+set_target_properties(tilanux-toolkit PROPERTIES
     VERSION ${PROJECT_VERSION}
     SOVERSION ${PROJECT_VERSION_MAJOR}
     EXPORT_NAME Toolkit
 )
 
-target_include_directories(titanium-toolkit
+target_include_directories(tilanux-toolkit
     PUBLIC
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
-        $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/titanium-toolkit>
-    PRIVATE ${TITANIUM_PROTOCOL_DIR}
+        $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/tilanux-toolkit>
+    PRIVATE ${TILANUX_PROTOCOL_DIR}
 )
 
-target_link_libraries(titanium-toolkit
+target_link_libraries(tilanux-toolkit
     PUBLIC
-        titanium-toolkit-base
+        tilanux-toolkit-base
     PRIVATE
         skia
         PkgConfig::WaylandClient
@@ -336,22 +336,22 @@ target_link_libraries(titanium-toolkit
         PkgConfig::Icu
         ${CMAKE_DL_LIBS}
 )
-target_include_directories(titanium-toolkit PRIVATE ${Jxl_INCLUDE_DIRS})
-target_compile_definitions(titanium-toolkit PRIVATE
-    TITANIUM_JXL_LIBRARY="${TITANIUM_jxl_SONAME}"
-    TITANIUM_JXL_THREADS_LIBRARY="${TITANIUM_jxl_threads_SONAME}"
+target_include_directories(tilanux-toolkit PRIVATE ${Jxl_INCLUDE_DIRS})
+target_compile_definitions(tilanux-toolkit PRIVATE
+    TILANUX_JXL_LIBRARY="${TILANUX_jxl_SONAME}"
+    TILANUX_JXL_THREADS_LIBRARY="${TILANUX_jxl_threads_SONAME}"
 )
 
-install(TARGETS titanium-toolkit EXPORT TitaniumToolkitTargets
+install(TARGETS tilanux-toolkit EXPORT TilanuxToolkitTargets
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
 )
 
-foreach(header ${TITANIUM_TOOLKIT_PUBLIC_HEADERS})
+foreach(header ${TILANUX_TOOLKIT_PUBLIC_HEADERS})
     get_filename_component(directory ${header} DIRECTORY)
-    install(FILES ${header} DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/titanium-toolkit/${directory})
+    install(FILES ${header} DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/tilanux-toolkit/${directory})
 endforeach()
 
-install(EXPORT TitaniumToolkitTargets
-    NAMESPACE Titanium::
-    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/TitaniumToolkit
+install(EXPORT TilanuxToolkitTargets
+    NAMESPACE Tilanux::
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/TilanuxToolkit
 )

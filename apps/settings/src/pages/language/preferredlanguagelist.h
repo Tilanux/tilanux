@@ -11,7 +11,7 @@
 #include "base/timer.h"
 #include "ui/view.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Menu;
 class ScrollView;
 class ColumnLayout;
@@ -26,7 +26,7 @@ class ReorderHandle;
 // The preferred languages, most preferred first, reordered by dragging a
 // row's handle: a line shows where it lands, and the list scrolls while the
 // pointer rests near its ends. Seven rows show; more scroll.
-class PreferredLanguageList : public titanium::ui::View
+class PreferredLanguageList : public tilanux::ui::View
 {
 public:
     static constexpr double kRowHeight = 52;
@@ -41,7 +41,7 @@ public:
     double scrollY() const;
     int count() const;
 
-    titanium::ui::SizeF sizeHint() const override;
+    tilanux::ui::SizeF sizeHint() const override;
     double heightForWidth(double width) const override;
 
     // A drag or a key moved a language; unset, the language moves.
@@ -56,8 +56,8 @@ private:
     class Indicator;
 
     // Pointer positions are in the list's coordinates.
-    void press(int index, titanium::ui::PointF point);
-    void updatePointer(titanium::ui::PointF point);
+    void press(int index, tilanux::ui::PointF point);
+    void updatePointer(tilanux::ui::PointF point);
     void release();
     void cancel();
     void updateTarget();
@@ -65,21 +65,21 @@ private:
     void scrollAtEdge();
     void rebuild();
     void updateStates();
-    void showActions(int index, titanium::ui::PointF windowPosition);
+    void showActions(int index, tilanux::ui::PointF windowPosition);
     void move(int from, int to);
 
     Language& m_language;
-    std::vector<titanium::base::Subscription> m_subscriptions;
-    titanium::ui::ScrollView* m_scroll;
-    titanium::ui::ColumnLayout* m_rows;
+    std::vector<tilanux::base::Subscription> m_subscriptions;
+    tilanux::ui::ScrollView* m_scroll;
+    tilanux::ui::ColumnLayout* m_rows;
     Indicator* m_indicator;
-    std::unique_ptr<titanium::ui::Menu> m_actions;
-    titanium::base::Timer m_edgeTimer;
+    std::unique_ptr<tilanux::ui::Menu> m_actions;
+    tilanux::base::Timer m_edgeTimer;
     int m_pressedIndex = -1;
     int m_targetIndex = -1;
     bool m_dragging = false;
     bool m_pointerHeld = false;
-    titanium::ui::PointF m_pointer;
+    tilanux::ui::PointF m_pointer;
     double m_pressY = 0;
     double m_grabOffset = 0;
 };

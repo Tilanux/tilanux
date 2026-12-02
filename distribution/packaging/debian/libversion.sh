@@ -11,7 +11,7 @@
 #
 #   version       = base version + "+t<pkg8>", where pkg8 covers the
 #                   project's packaging tree, its pins, the toolchain and
-#                   the exact versions of the Titanium packages it builds
+#                   the exact versions of the Tilanux packages it builds
 #                   against (so an ABI-relevant dependency change produces
 #                   a new version, never an overwrite of an old one).
 #                   A component built from the monorepo carries its source
@@ -21,7 +21,7 @@
 #                   contents (its documentation is not a build input, so
 #                   documentation changes rebuild nothing), its packaging
 #                   tree, its pins, the toolchain and the fingerprints of
-#                   its Titanium dependencies.
+#                   its Tilanux dependencies.
 #
 # A project whose fingerprint matches a previously published row was built
 # from identical inputs and its published packages are reused; anything
@@ -59,7 +59,7 @@ lv_packages() {
 }
 
 lv_dependencies() {
-  # The other Titanium projects a project names in its Build-Depends or
+  # The other Tilanux projects a project names in its Build-Depends or
   # Depends, each once, in versions-file order.
   local project="$1" word
   declare -A owner=()
@@ -173,7 +173,7 @@ lv_changelog_field() {
 lv_pkg8() {
   # The 8-hex packaging fingerprint embedded in the version: packaging
   # tree, pins, vendor file, toolchain and the exact versions of the
-  # Titanium dependencies, which are in $2 as "project<TAB>version" rows.
+  # Tilanux dependencies, which are in $2 as "project<TAB>version" rows.
   local project="$1" rows="$2"
   {
     echo "project $project"
@@ -215,7 +215,7 @@ lv_version() {
 
 lv_fingerprint() {
   # The build fingerprint of a project over its inputs, including the
-  # fingerprints of its Titanium dependencies ($3, "project<TAB>fpr").
+  # fingerprints of its Tilanux dependencies ($3, "project<TAB>fpr").
   local project="$1" kind="$2" dep_fingerprints="$3"
   {
     echo "project $project"
@@ -256,7 +256,7 @@ lv_compute_manifest() {
     [[ -n "${wanted[$project]:-}" ]] || continue
     kind="$(lv_kind "$project")"
     source="$(lv_changelog_field "$project" Source)"
-    # Only the project's own Titanium dependencies, in the order they were
+    # Only the project's own Tilanux dependencies, in the order they were
     # resolved by this pass (their rows are complete already).
     : > "$work/deps.v" ; : > "$work/deps.f"
     while read -r dependency; do

@@ -12,7 +12,7 @@
 #pragma push_macro("emit")
 #undef emit
 
-namespace titanium::base {
+namespace tilanux::base {
 
 // Keeps a callback connected to a Signal; destroying, reassigning or
 // resetting it disconnects the callback.
@@ -89,6 +89,6 @@ private:
         std::make_shared<std::vector<std::shared_ptr<Slot>>>();
 };
 
-} // namespace titanium::base
+} // namespace tilanux::base
 
 #pragma pop_macro("emit")

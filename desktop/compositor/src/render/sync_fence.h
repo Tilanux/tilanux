@@ -8,8 +8,8 @@
 //               (CreateMergedGpuFenceFromFDs)
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_RENDER_SYNC_FENCE_H_
-#define TITANIUM_RENDER_SYNC_FENCE_H_
+#ifndef TILANUX_RENDER_SYNC_FENCE_H_
+#define TILANUX_RENDER_SYNC_FENCE_H_
 
 #include <cstdint>
 #include <optional>
@@ -18,7 +18,7 @@
 
 #include "core/scoped_fd.h"
 
-namespace titanium::render {
+namespace tilanux::render {
 
 // An invalid fence means nothing to wait for and counts as signalled.
 class SyncFence
@@ -62,6 +62,6 @@ private:
     ScopedFd m_fd;
 };
 
-} // namespace titanium::render
+} // namespace tilanux::render
 
-#endif // TITANIUM_RENDER_SYNC_FENCE_H_
+#endif // TILANUX_RENDER_SYNC_FENCE_H_

@@ -50,6 +50,6 @@ clock_add_test(clock-fit-tests layout
     SOURCES layout/fit_test.cpp
     LIBRARIES clock-ui)
 target_compile_definitions(clock-fit-tests PRIVATE CLOCK_CATALOGS="${PROJECT_BINARY_DIR}/locale")
-if(TARGET titanium-clock-translations)
-    add_dependencies(clock-fit-tests titanium-clock-translations)
+if(TARGET tilanux-clock-translations)
+    add_dependencies(clock-fit-tests tilanux-clock-translations)
 endif()

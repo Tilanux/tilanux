@@ -16,7 +16,7 @@
 #include "gpu/gl_interface.h"
 #include "ui/embedded_gpu_private.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 EmbeddedGpu::Private::~Private() = default;
 
@@ -50,7 +50,7 @@ std::unique_ptr<EmbeddedGpu> EmbeddedGpu::createForCurrentContext()
     gpu->d->units = std::min(gpu->d->units, 16);
     gpu->d->context = GrDirectContexts::MakeGL(gpu::makeGLInterface());
     if (!gpu->d->context) {
-        fprintf(stderr, "titanium-toolkit: Skia cannot use the host's GL context\n");
+        fprintf(stderr, "tilanux-toolkit: Skia cannot use the host's GL context\n");
         return nullptr;
     }
     return gpu;
@@ -218,4 +218,4 @@ GrDirectContext* EmbeddedGpuScope::context() const
     return m_gpu.d->context.get();
 }
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

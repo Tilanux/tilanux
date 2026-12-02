@@ -2,17 +2,17 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_AUTH_GREETD_BACKEND_H
-#define TITANIUM_AUTH_GREETD_BACKEND_H
+#ifndef TILANUX_AUTH_GREETD_BACKEND_H
+#define TILANUX_AUTH_GREETD_BACKEND_H
 #include "auth/auth_backend.h"
 #include "base/json.h"
 #include "base/timer.h"
 
-namespace titanium::base {
+namespace tilanux::base {
 class EventLoop;
 }
 
-namespace titanium::auth {
+namespace tilanux::auth {
 class GreetdBackend : public AuthBackend
 {
 public:
@@ -59,5 +59,5 @@ private:
     bool m_sessionOpen = false;
     bool m_retry = false;
 };
-} // namespace titanium::auth
+} // namespace tilanux::auth
 #endif

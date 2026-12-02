@@ -2,15 +2,15 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_MENUBAR_MENU_BAR_PANELS_H_
-#define TITANIUM_SHELL_MENUBAR_MENU_BAR_PANELS_H_
+#ifndef TILANUX_SHELL_MENUBAR_MENU_BAR_PANELS_H_
+#define TILANUX_SHELL_MENUBAR_MENU_BAR_PANELS_H_
 
 #include <string>
 
 #include "base/geometry.h"
 #include "base/signal.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class ShellWindow;
 
@@ -79,6 +79,6 @@ public:
     base::Signal<> changed;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_MENUBAR_MENU_BAR_PANELS_H_
+#endif // TILANUX_SHELL_MENUBAR_MENU_BAR_PANELS_H_

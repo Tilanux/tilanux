@@ -10,7 +10,7 @@
 #include <string>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Icon;
 class Label;
 class Menu;
@@ -21,7 +21,7 @@ namespace dialogs {
 // A card row's choice, as Settings draws one: the current item's text and a
 // chevron, no fill until the pointer is over it or its menu is open. Items
 // can be disabled, with why after their text in the menu.
-class ChoiceButton : public titanium::ui::View
+class ChoiceButton : public tilanux::ui::View
 {
 public:
     struct Item
@@ -47,7 +47,7 @@ public:
     std::string currentText() const;
     bool isMenuOpen() const;
 
-    titanium::ui::SizeF sizeHint() const override;
+    tilanux::ui::SizeF sizeHint() const override;
     bool acceptsPointer() const override { return true; }
     bool acceptsFocus() const override { return true; }
 
@@ -56,12 +56,12 @@ public:
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
     void enabledChanged() override;
     void pointerEnter() override;
     void pointerLeave() override;
-    void pointerPress(const titanium::ui::PointerEvent& event) override;
-    bool keyPress(const titanium::ui::KeyEvent& event) override;
+    void pointerPress(const tilanux::ui::PointerEvent& event) override;
+    bool keyPress(const tilanux::ui::KeyEvent& event) override;
 
 private:
     void update();
@@ -69,9 +69,9 @@ private:
 
     std::vector<Item> m_items;
     int m_current = -1;
-    titanium::ui::Label* m_label;
-    titanium::ui::Icon* m_chevron;
-    std::unique_ptr<titanium::ui::Menu> m_menu;
+    tilanux::ui::Label* m_label;
+    tilanux::ui::Icon* m_chevron;
+    std::unique_ptr<tilanux::ui::Menu> m_menu;
     bool m_hovered = false;
 };
 

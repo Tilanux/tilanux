@@ -20,14 +20,14 @@
 #include <sys/statvfs.h>
 #include <unistd.h>
 
-using titanium::i18n::format;
-using titanium::i18n::tr;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
 
 namespace images {
 
 static std::string lowerExtension(const std::string& path)
 {
-    return titanium::base::strings::toAsciiLower(std::filesystem::path(path).extension().string());
+    return tilanux::base::strings::toAsciiLower(std::filesystem::path(path).extension().string());
 }
 
 const std::vector<std::string>& imagePatterns()

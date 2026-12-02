@@ -12,15 +12,15 @@
 
 #include "base/elapsed_timer.h"
 #include "base/strings.h"
-#include "titanium/files/mime_sniffer_p.h"
-#include "titanium/files/thumbnails/md5_p.h"
-#include "titanium/files/thumbnails/thumbnail_cache.h"
-#include "titanium/files/url.h"
+#include "tilanux/files/mime_sniffer_p.h"
+#include "tilanux/files/thumbnails/md5_p.h"
+#include "tilanux/files/thumbnails/thumbnail_cache.h"
+#include "tilanux/files/url.h"
 #include "testing.h"
 
-using namespace titanium;
-using namespace titanium::files;
-using namespace titanium::files::testing;
+using namespace tilanux;
+using namespace tilanux::files;
+using namespace tilanux::files::testing;
 using namespace std::chrono_literals;
 
 static std::string localUrl(const std::string& path)
@@ -277,7 +277,7 @@ TEST_F(ThumbnailersTest, FailureIsRemembered)
     EXPECT_TRUE(thumbnail.image.isNull());
 
     const std::string name = internal::md5Hex(localUrl(table));
-    EXPECT_TRUE(exists(s_cache + "/fail/titanium/" + name + ".png"));
+    EXPECT_TRUE(exists(s_cache + "/fail/tilanux/" + name + ".png"));
 }
 
 TEST_F(ThumbnailersTest, HangingThumbnailerIsStopped)
@@ -306,7 +306,7 @@ TEST_F(ThumbnailersTest, HangingThumbnailerIsStopped)
 TEST_F(ThumbnailersTest, SkipsMissingPrograms)
 {
     EXPECT_FALSE(ThumbnailCache::self()->canThumbnail("application/json"));
-    EXPECT_FALSE(ThumbnailCache::self()->canThumbnail("application/x-titanium-unknown"));
+    EXPECT_FALSE(ThumbnailCache::self()->canThumbnail("application/x-tilanux-unknown"));
 }
 
 TEST_F(ThumbnailersTest, PicksUpNewThumbnailers)

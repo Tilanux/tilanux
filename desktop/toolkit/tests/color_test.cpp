@@ -7,7 +7,7 @@
 
 #include "ui/geometry.h"
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 static void expectNear(Color actual, Color expected)
 {

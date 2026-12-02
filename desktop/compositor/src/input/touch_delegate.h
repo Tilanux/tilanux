@@ -5,8 +5,8 @@
 // Upstream: chromium/src/components/exo/touch_delegate.h
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_INPUT_TOUCH_DELEGATE_H_
-#define TITANIUM_INPUT_TOUCH_DELEGATE_H_
+#ifndef TILANUX_INPUT_TOUCH_DELEGATE_H_
+#define TILANUX_INPUT_TOUCH_DELEGATE_H_
 
 #include <cstdint>
 
@@ -14,11 +14,11 @@
 #include "input/types.h"
 #include "base/geometry.h"
 
-namespace titanium::compositor {
+namespace tilanux::compositor {
 class Surface;
 }
 
-namespace titanium::input {
+namespace tilanux::input {
 
 class Touch;
 
@@ -48,6 +48,6 @@ protected:
     virtual ~TouchDelegate() = default;
 };
 
-} // namespace titanium::input
+} // namespace tilanux::input
 
-#endif // TITANIUM_INPUT_TOUCH_DELEGATE_H_
+#endif // TILANUX_INPUT_TOUCH_DELEGATE_H_

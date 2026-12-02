@@ -21,7 +21,7 @@
 #include <filesystem>
 #include <memory>
 
-using namespace titanium;
+using namespace tilanux;
 using fmtest::runUntil;
 
 extern ui::Application* s_app;

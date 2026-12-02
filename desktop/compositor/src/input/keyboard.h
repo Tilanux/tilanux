@@ -5,8 +5,8 @@
 // Upstream: chromium/src/components/exo/keyboard.h
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_INPUT_KEYBOARD_H_
-#define TITANIUM_INPUT_KEYBOARD_H_
+#ifndef TILANUX_INPUT_KEYBOARD_H_
+#define TILANUX_INPUT_KEYBOARD_H_
 
 #include <memory>
 #include <set>
@@ -16,7 +16,7 @@
 #include "input/seat_observer.h"
 #include "input/types.h"
 
-namespace titanium::input {
+namespace tilanux::input {
 
 class Seat;
 
@@ -58,6 +58,6 @@ private:
     KeyboardDelegate::PressedKeys m_pressedKeys;
 };
 
-} // namespace titanium::input
+} // namespace tilanux::input
 
-#endif // TITANIUM_INPUT_KEYBOARD_H_
+#endif // TILANUX_INPUT_KEYBOARD_H_

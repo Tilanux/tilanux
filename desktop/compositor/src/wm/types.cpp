@@ -4,7 +4,7 @@
 
 #include "wm/types.h"
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 const char* toString(WindowStateType type)
 {
@@ -77,4 +77,4 @@ const char* toString(ResizeEdge edge)
     return "unknown";
 }
 
-} // namespace titanium::wm
+} // namespace tilanux::wm

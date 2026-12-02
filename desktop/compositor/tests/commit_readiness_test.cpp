@@ -22,16 +22,16 @@
 #include "render/drm_syncobj.h"
 #include "scene/scene.h"
 
-using namespace titanium;
-using namespace titanium::compositor;
-using titanium::testsupport::FakeFence;
+using namespace tilanux;
+using namespace tilanux::compositor;
+using tilanux::testsupport::FakeFence;
 
 namespace {
 
 class FencedBuffer final : public Buffer
 {
 public:
-    titanium::base::Size size() const override { return {64, 64}; }
+    tilanux::base::Size size() const override { return {64, 64}; }
     render::PixelFormat format() const override { return render::PixelFormat::Bgrx8888; }
     const uint8_t *pixels() const override { return nullptr; }
     int stride() const override { return 256; }
@@ -95,7 +95,7 @@ private:
 
 bool waitFor(const std::function<bool()> &condition)
 {
-    return titanium::test::runUntil(condition, std::chrono::seconds(2));
+    return tilanux::test::runUntil(condition, std::chrono::seconds(2));
 }
 
 class CommitReadinessTest : public testing::Test

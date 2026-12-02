@@ -17,7 +17,7 @@
 #include <cstdlib>
 #include <cstring>
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 namespace clockapp {
 

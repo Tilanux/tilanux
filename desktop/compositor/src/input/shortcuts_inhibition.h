@@ -2,14 +2,14 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_INPUT_SHORTCUTS_INHIBITION_H_
-#define TITANIUM_INPUT_SHORTCUTS_INHIBITION_H_
+#ifndef TILANUX_INPUT_SHORTCUTS_INHIBITION_H_
+#define TILANUX_INPUT_SHORTCUTS_INHIBITION_H_
 
 #include <map>
 
 #include "compositor/surface_observer.h"
 
-namespace titanium::input {
+namespace tilanux::input {
 
 class Seat;
 
@@ -58,6 +58,6 @@ private:
     bool m_permitted = true;
 };
 
-} // namespace titanium::input
+} // namespace tilanux::input
 
-#endif // TITANIUM_INPUT_SHORTCUTS_INHIBITION_H_
+#endif // TILANUX_INPUT_SHORTCUTS_INHIBITION_H_

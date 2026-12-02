@@ -18,7 +18,7 @@
 #include <cmath>
 #include <filesystem>
 
-using namespace titanium;
+using namespace tilanux;
 namespace fs = std::filesystem;
 
 static constexpr int kFrameWidth = 240;
@@ -53,7 +53,7 @@ Thumbnailer::~Thumbnailer()
 
 std::string Thumbnailer::defaultCoverFolder()
 {
-    return base::paths::cacheHome() + "/titanium/titanium-video-player/covers";
+    return base::paths::cacheHome() + "/tilanux/tilanux-video-player/covers";
 }
 
 void Thumbnailer::setSource(const std::string& source)

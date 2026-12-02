@@ -31,9 +31,9 @@ use wayland_protocols::xdg::xdg_output::zv1::client::{
 use crate::image::{self, Frame, Layout, Rect};
 use crate::keys::Key;
 use crate::session;
-use crate::protocol::titanium_computer_control_manager_v1::TitaniumComputerControlManagerV1 as ControlManager;
-use crate::protocol::titanium_computer_control_v1::{
-    self as control_v1, TitaniumComputerControlV1 as Control, Rejection, RevokeReason,
+use crate::protocol::tilanux_computer_control_manager_v1::TilanuxComputerControlManagerV1 as ControlManager;
+use crate::protocol::tilanux_computer_control_v1::{
+    self as control_v1, TilanuxComputerControlV1 as Control, Rejection, RevokeReason,
     State as KeyState, WindowState,
 };
 
@@ -250,7 +250,7 @@ impl Desktop {
         let (globals, queue) = registry_queue_init::<State>(&connection).map_err(protocol_error)?;
         let qh = queue.handle();
         let control_manager = globals.bind::<ControlManager, _, _>(&qh, 1..=1, ()).map_err(|_| {
-            "This session does not let titanium-computer-use control the computer.".to_string()
+            "This session does not let tilanux-computer-use control the computer.".to_string()
         })?;
         let missing = |name: &str| format!("The compositor has no {name}.");
         let shm = globals.bind(&qh, 1..=1, ()).map_err(|_| missing("wl_shm"))?;
@@ -574,7 +574,7 @@ impl Desktop {
         let size = stride * height;
 
         // SAFETY: memfd_create takes a NUL-terminated name and returns a new fd.
-        let fd = unsafe { libc::memfd_create(c"titanium-computer-use".as_ptr(), libc::MFD_CLOEXEC) };
+        let fd = unsafe { libc::memfd_create(c"tilanux-computer-use".as_ptr(), libc::MFD_CLOEXEC) };
         if fd < 0 {
             return Err(failed());
         }

@@ -11,11 +11,11 @@
 #include <memory>
 #include <optional>
 
-namespace titanium::base {
+namespace tilanux::base {
 class Timer;
 }
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class HeaderBackdrop;
 class ScrollView;
 }
@@ -31,7 +31,7 @@ class EmptyState;
 // (detailcontent.h and detailcards.h); "detail:empty" while there is no
 // disk. The usage is read again every few seconds; nothing is built again
 // unless something shown changed.
-class DetailPane : public titanium::ui::View
+class DetailPane : public tilanux::ui::View
 {
 public:
     explicit DetailPane(Context& context);
@@ -42,7 +42,7 @@ public:
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
 
 private:
     void refresh();
@@ -50,10 +50,10 @@ private:
     Context& m_context;
     Selection m_selection;
     std::optional<DetailContent> m_shown;
-    titanium::ui::ScrollView* m_scroll;
-    titanium::ui::HeaderBackdrop* m_backdrop;
+    tilanux::ui::ScrollView* m_scroll;
+    tilanux::ui::HeaderBackdrop* m_backdrop;
     EmptyState* m_empty;
-    std::unique_ptr<titanium::base::Timer> m_timer;
+    std::unique_ptr<tilanux::base::Timer> m_timer;
 };
 
 } // namespace views

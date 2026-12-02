@@ -1,6 +1,6 @@
 # Desktop
-titanium-desktop
-titanium-computer-use
+tilanux-desktop
+tilanux-computer-use
 # The browser the desktop recommends, selected explicitly: live-build
 # installs without Recommends, so firefox-esr would otherwise be absent
 # from the live session -- and from every system installed from it, the
@@ -125,7 +125,7 @@ fonts-noto-color-emoji
 fastfetch
 
 # Installer, with the boot loader programs it puts on the disk
-titanium-installer
+tilanux-installer
 efibootmgr
 os-prober
 shim-signed

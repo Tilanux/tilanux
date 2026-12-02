@@ -25,7 +25,7 @@
 
 #include "../common/wire.h"
 
-using titanium::i18n::tr;
+using tilanux::i18n::tr;
 using dm::Json;
 
 static constexpr size_t kMaxLine = 64 * 1024;
@@ -164,7 +164,7 @@ static void send(const Json &message)
 // PAM's text is the system's; the greeter's protocol carries UTF-8.
 static std::string text(const char *message)
 {
-    return titanium::base::strings::sanitizedUtf8(message ? message : "");
+    return tilanux::base::strings::sanitizedUtf8(message ? message : "");
 }
 
 static void fail(bool authentication, const std::string &message)
@@ -280,8 +280,8 @@ static std::vector<std::string> strings(const Json &array)
 
 int main()
 {
-    titanium::base::Locale::setProcessLocale();
-    titanium::i18n::setDomain("titanium-dm");
+    tilanux::base::Locale::setProcessLocale();
+    tilanux::i18n::setDomain("tilanux-dm");
 
     // The daemon's signalfd mask is inherited; without this SIGTERM never lands.
     sigset_t none;

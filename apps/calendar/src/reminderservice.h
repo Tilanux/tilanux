@@ -22,7 +22,7 @@ class CalendarStore;
 class ReminderService
 {
 public:
-    ReminderService(CalendarStore* store, titanium::base::dbus::Connection* bus);
+    ReminderService(CalendarStore* store, tilanux::base::dbus::Connection* bus);
 
     ReminderService(const ReminderService&) = delete;
     ReminderService& operator=(const ReminderService&) = delete;
@@ -34,9 +34,9 @@ private:
     void actionInvoked(uint32_t id, const std::string& key);
 
     CalendarStore* m_store;
-    titanium::base::dbus::Connection* m_bus;
-    titanium::base::dbus::Proxy m_notifications;
-    titanium::base::Timer m_timer;
+    tilanux::base::dbus::Connection* m_bus;
+    tilanux::base::dbus::Proxy m_notifications;
+    tilanux::base::Timer m_timer;
     DateTime m_checked;
     // Fired alarms, kept until a day after they went off.
     std::unordered_map<std::string, DateTime> m_fired;
@@ -45,11 +45,11 @@ private:
     std::map<uint32_t, Reminder> m_shown;
     struct Pending
     {
-        titanium::base::dbus::PendingCall call;
+        tilanux::base::dbus::PendingCall call;
         std::shared_ptr<bool> done;
     };
     std::vector<Pending> m_pending;
-    titanium::base::dbus::Match m_actionInvoked;
-    titanium::base::dbus::Match m_closed;
-    titanium::base::Subscription m_changed;
+    tilanux::base::dbus::Match m_actionInvoked;
+    tilanux::base::dbus::Match m_closed;
+    tilanux::base::Subscription m_changed;
 };

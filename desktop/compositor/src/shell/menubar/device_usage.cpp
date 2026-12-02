@@ -23,7 +23,7 @@
 #include "core/main_loop.h"
 #include "shell/common/task_manager.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 using Properties = std::map<std::string, std::string>;
 
@@ -189,8 +189,8 @@ void PipeWireCapture::connectToDaemon()
         m_context = pw_context_new(m_loop, nullptr, 0);
     if (m_context) {
         m_core = pw_context_connect(m_context,
-                                    pw_properties_new(PW_KEY_APP_NAME, "Titanium Privacy", PW_KEY_APP_ID,
-                                                      "org.titanium.Privacy", nullptr),
+                                    pw_properties_new(PW_KEY_APP_NAME, "Tilanux Privacy", PW_KEY_APP_ID,
+                                                      "org.tilanux.Privacy", nullptr),
                                     0);
     }
     if (!m_core) {
@@ -322,7 +322,7 @@ void PipeWireCapture::update()
         const Properties &properties = stream->properties;
         if (!valueOf(properties, PW_KEY_MEDIA_CLASS).starts_with("Stream/Input/"))
             continue;
-        if (valueOf(properties, PW_KEY_NODE_NAME).starts_with("titanium.internal.")
+        if (valueOf(properties, PW_KEY_NODE_NAME).starts_with("tilanux.internal.")
             || valueOf(properties, PW_KEY_STREAM_MONITOR) == "true" || properties.count(PW_KEY_NODE_LINK_GROUP))
             continue;
         for (const auto &[linkId, link] : m_links) {
@@ -596,4 +596,4 @@ void DeviceUsage::updateApplications()
     applicationsChanged();
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

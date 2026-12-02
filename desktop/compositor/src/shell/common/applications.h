@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_COMMON_APPLICATIONS_H_
-#define TITANIUM_SHELL_COMMON_APPLICATIONS_H_
+#ifndef TILANUX_SHELL_COMMON_APPLICATIONS_H_
+#define TILANUX_SHELL_COMMON_APPLICATIONS_H_
 
 #include <memory>
 #include <string>
@@ -13,12 +13,12 @@
 #include "base/file_watcher.h"
 #include "base/signal.h"
 
-namespace titanium::base {
+namespace tilanux::base {
 class ApplicationRegistry;
 class Timer;
-} // namespace titanium::base
+} // namespace tilanux::base
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 using DesktopEntryPtr = std::shared_ptr<const base::DesktopEntry>;
 
@@ -67,6 +67,6 @@ private:
     std::unique_ptr<base::Timer> m_iconReloadTimer;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_COMMON_APPLICATIONS_H_
+#endif // TILANUX_SHELL_COMMON_APPLICATIONS_H_

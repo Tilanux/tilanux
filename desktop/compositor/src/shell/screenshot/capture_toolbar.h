@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_SCREENSHOT_CAPTURE_TOOLBAR_H_
-#define TITANIUM_SHELL_SCREENSHOT_CAPTURE_TOOLBAR_H_
+#ifndef TILANUX_SHELL_SCREENSHOT_CAPTURE_TOOLBAR_H_
+#define TILANUX_SHELL_SCREENSHOT_CAPTURE_TOOLBAR_H_
 
 #include <chrono>
 #include <functional>
@@ -16,17 +16,17 @@
 #include "ui/geometry.h"
 #include "ui/view.h"
 
-namespace titanium::audio {
+namespace tilanux::audio {
 class AudioModel;
 }
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Label;
 class Menu;
 class Window;
-} // namespace titanium::ui
+} // namespace tilanux::ui
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class CaptureOverlay;
 class CaptureTooltip;
@@ -191,6 +191,6 @@ private:
     bool m_released = false;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_SCREENSHOT_CAPTURE_TOOLBAR_H_
+#endif // TILANUX_SHELL_SCREENSHOT_CAPTURE_TOOLBAR_H_

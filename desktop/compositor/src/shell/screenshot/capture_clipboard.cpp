@@ -14,7 +14,7 @@
 #include "clipboard/selection.h"
 #include "clipboard/stored_source.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 static const char kPngType[] = "image/png";
 
@@ -75,4 +75,4 @@ bool CaptureClipboard::setImage(const ui::Bitmap &image)
     return true;
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

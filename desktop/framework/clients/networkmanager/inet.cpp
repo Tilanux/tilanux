@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "titanium/networkmanager/inet.h"
+#include "tilanux/networkmanager/inet.h"
 
 #include <arpa/inet.h>
 #include <cctype>
 #include <cstring>
 
-namespace titanium::networkmanager::inet {
+namespace tilanux::networkmanager::inet {
 
 std::optional<uint32_t> parseIpv4(const std::string& text)
 {
@@ -93,4 +93,4 @@ bool isLinkLocal(const std::string& text)
     return false;
 }
 
-} // namespace titanium::networkmanager::inet
+} // namespace tilanux::networkmanager::inet

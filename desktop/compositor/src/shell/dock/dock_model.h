@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_DOCK_DOCK_MODEL_H_
-#define TITANIUM_SHELL_DOCK_DOCK_MODEL_H_
+#ifndef TILANUX_SHELL_DOCK_DOCK_MODEL_H_
+#define TILANUX_SHELL_DOCK_DOCK_MODEL_H_
 
 #include <cstdint>
 #include <functional>
@@ -17,11 +17,11 @@
 #include "shell/common/applications.h"
 #include "shell/common/list_model.h"
 
-namespace titanium::compositor {
+namespace tilanux::compositor {
 class MenuModel;
 }
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class ApplicationLauncher;
 class RunningApplications;
@@ -59,7 +59,7 @@ struct DockItem {
 class DockModel : public ListModelSignals
 {
 public:
-    static constexpr const char *kLaunchpadId = "titanium-launchpad";
+    static constexpr const char *kLaunchpadId = "tilanux-launchpad";
     static constexpr std::chrono::milliseconds kQuitGrace{3000};
     // An upgrade can remove a desktop file and put it back seconds later.
     static constexpr std::chrono::milliseconds kUninstallGrace{3000};
@@ -164,6 +164,6 @@ private:
     std::vector<base::Subscription> m_subscriptions;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_DOCK_DOCK_MODEL_H_
+#endif // TILANUX_SHELL_DOCK_DOCK_MODEL_H_

@@ -25,5 +25,5 @@ public:
         driver.layout();
     }
 
-    titanium::ui::TestDriver driver{m_window.window(), [](const std::string& message) { ADD_FAILURE() << message; }};
+    tilanux::ui::TestDriver driver{m_window.window(), [](const std::string& message) { ADD_FAILURE() << message; }};
 };

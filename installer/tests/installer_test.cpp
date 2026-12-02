@@ -63,11 +63,11 @@ TEST(Installer, optionsRoundTrip)
     EXPECT_EQ(back->password, options.password);
     EXPECT_EQ(back->timeZone, options.timeZone);
 
-    titanium::base::dbus::VariantMap partial = toMap(options);
+    tilanux::base::dbus::VariantMap partial = toMap(options);
     partial.erase("hostName");
     EXPECT_FALSE(optionsFromMap(partial));
     partial = toMap(options);
-    partial["disk"] = titanium::base::dbus::Variant(uint32_t(1));
+    partial["disk"] = tilanux::base::dbus::Variant(uint32_t(1));
     EXPECT_FALSE(optionsFromMap(partial));
 }
 
@@ -78,9 +78,9 @@ TEST(Installer, languageOption)
     EXPECT_EQ(optionsFromMap(toMap(options))->language, "");
 
     options.language = "de_DE.UTF-8";
-    titanium::base::dbus::VariantMap map = toMap(options);
+    tilanux::base::dbus::VariantMap map = toMap(options);
     EXPECT_EQ(optionsFromMap(map)->language, "de_DE.UTF-8");
-    map["language"] = titanium::base::dbus::Variant(true);
+    map["language"] = tilanux::base::dbus::Variant(true);
     EXPECT_FALSE(optionsFromMap(map));
 }
 
@@ -91,9 +91,9 @@ TEST(Installer, pictureOption)
     EXPECT_EQ(optionsFromMap(toMap(options))->picture, "");
 
     options.picture = "city-night.jpg";
-    titanium::base::dbus::VariantMap map = toMap(options);
+    tilanux::base::dbus::VariantMap map = toMap(options);
     EXPECT_EQ(optionsFromMap(map)->picture, "city-night.jpg");
-    map["picture"] = titanium::base::dbus::Variant(true);
+    map["picture"] = tilanux::base::dbus::Variant(true);
     EXPECT_FALSE(optionsFromMap(map));
 
     EXPECT_TRUE(isValidPictureName("city-night.jpg"));

@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SESSION_SECURE_CONTAINER_H_
-#define TITANIUM_SESSION_SECURE_CONTAINER_H_
+#ifndef TILANUX_SESSION_SECURE_CONTAINER_H_
+#define TILANUX_SESSION_SECURE_CONTAINER_H_
 
 #include <functional>
 #include <memory>
@@ -16,16 +16,16 @@
 #include "base/signal.h"
 #include "ui/bitmap.h"
 
-namespace titanium::render {
+namespace tilanux::render {
 class Renderer;
 }
 
-namespace titanium::scene {
+namespace tilanux::scene {
 class ColorNode;
 class Node;
-} // namespace titanium::scene
+} // namespace tilanux::scene
 
-namespace titanium::session {
+namespace tilanux::session {
 
 struct SecureOutput {
     std::string name;
@@ -98,7 +98,7 @@ public:
     // Empty for the plain colour.
     const std::string &picture() const { return m_picture; }
 
-    // At the login screen, the copy titanium-dm keeps for the account picked.
+    // At the login screen, the copy tilanux-dm keeps for the account picked.
     void setSettingsFile(const std::string &path, bool crossfade);
     const std::string &settingsFile() const { return m_settingsFile; }
 
@@ -128,6 +128,6 @@ private:
     mutable std::optional<double> m_start;
 };
 
-} // namespace titanium::session
+} // namespace tilanux::session
 
-#endif // TITANIUM_SESSION_SECURE_CONTAINER_H_
+#endif // TILANUX_SESSION_SECURE_CONTAINER_H_

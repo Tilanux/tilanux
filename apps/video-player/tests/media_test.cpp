@@ -22,8 +22,8 @@
 #include <fstream>
 #include <memory>
 
-namespace base = titanium::base;
-namespace ui = titanium::ui;
+namespace base = tilanux::base;
+namespace ui = tilanux::ui;
 namespace fs = std::filesystem;
 using namespace std::chrono_literals;
 

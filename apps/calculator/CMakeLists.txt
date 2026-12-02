@@ -3,7 +3,7 @@
 
 cmake_minimum_required(VERSION 3.16)
 
-project(titanium-calculator VERSION 1.0 LANGUAGES CXX)
+project(tilanux-calculator VERSION 1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -11,7 +11,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 include(GNUInstallDirs)
 include(CTest)
 
-find_package(TitaniumToolkit REQUIRED)
+find_package(TilanuxToolkit REQUIRED)
 
 add_library(calculator-engine STATIC
     src/calculator.cpp
@@ -40,7 +40,7 @@ add_library(calculator-ui STATIC
     ${CALCULATOR_EMBEDDED}
 )
 target_include_directories(calculator-ui PUBLIC src src/ui)
-target_link_libraries(calculator-ui PUBLIC calculator-engine Titanium::Toolkit)
+target_link_libraries(calculator-ui PUBLIC calculator-engine Tilanux::Toolkit)
 
 add_executable(${PROJECT_NAME} src/main.cpp)
 target_compile_definitions(${PROJECT_NAME} PRIVATE CALCULATOR_VERSION="${PROJECT_VERSION}")
@@ -48,12 +48,12 @@ target_link_libraries(${PROJECT_NAME} PRIVATE calculator-ui)
 
 install(TARGETS ${PROJECT_NAME} RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
-titanium_add_translations(titanium-calculator SOURCES src DESKTOP_FILES titanium-calculator.desktop)
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/titanium-calculator.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+tilanux_add_translations(tilanux-calculator SOURCES src DESKTOP_FILES tilanux-calculator.desktop)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tilanux-calculator.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 
 # The application's AppStream metainfo, so the software catalog
 # (the App Store) describes it.
-install(FILES org.titanium.calculator.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
+install(FILES org.tilanux.calculator.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
 
 if(BUILD_TESTING)
     add_subdirectory(tests)

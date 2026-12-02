@@ -8,11 +8,11 @@
 #include <string>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Window;
 }
 
-namespace titanium::base::dbus {
+namespace tilanux::base::dbus {
 class Connection;
 class Object;
 }
@@ -26,7 +26,7 @@ class TurnSaver;
 class Application
 {
 public:
-    static constexpr const char* kService = "org.titanium.Preview";
+    static constexpr const char* kService = "org.tilanux.Preview";
     static constexpr const char* kPath = "/Preview";
 
     explicit Application(PreviewSettings& settings);
@@ -54,12 +54,12 @@ public:
     void showInFiles(const std::string& path) const;
     // With uriOpener when set, else as the desktop starts the application it
     // has for the scheme, given the focus from `window`, which the user is in.
-    void openUri(const std::string& uri, titanium::ui::Window* window) const;
+    void openUri(const std::string& uri, tilanux::ui::Window* window) const;
     std::function<void(const std::string& uri)> uriOpener;
 
-    // Publishes org.titanium.Preview at /Preview; false when another process
+    // Publishes org.tilanux.Preview at /Preview; false when another process
     // has the name.
-    bool registerService(titanium::base::dbus::Connection* bus);
+    bool registerService(tilanux::base::dbus::Connection* bus);
 
 private:
     PreviewWindow* windowShowing(const std::string& path) const;
@@ -70,5 +70,5 @@ private:
     // Before the windows, which hold on to it, and outliving them.
     std::unique_ptr<TurnSaver> m_turnSaver;
     std::vector<std::unique_ptr<PreviewWindow>> m_windows;
-    std::unique_ptr<titanium::base::dbus::Object> m_service;
+    std::unique_ptr<tilanux::base::dbus::Object> m_service;
 };

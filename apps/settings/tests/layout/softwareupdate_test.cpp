@@ -23,8 +23,8 @@
 #include "window/page.h"
 #include "window/settingswindow.h"
 
-using namespace titanium;
-using namespace titanium::ui;
+using namespace tilanux;
+using namespace tilanux::ui;
 using namespace settings;
 using namespace std::chrono_literals;
 using settings::testing::FakeService;

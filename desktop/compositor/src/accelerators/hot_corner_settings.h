@@ -15,11 +15,11 @@
 #include "base/settings.h"
 #include "base/signal.h"
 
-namespace titanium::input {
+namespace tilanux::input {
 class DBusExport;
 }
 
-namespace titanium::accelerators {
+namespace tilanux::accelerators {
 
 enum class HotCorner {
     TopLeft,
@@ -78,4 +78,4 @@ private:
     std::unique_ptr<input::DBusExport> m_object;
 };
 
-} // namespace titanium::accelerators
+} // namespace tilanux::accelerators

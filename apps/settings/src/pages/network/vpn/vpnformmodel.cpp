@@ -6,11 +6,11 @@
 #include <algorithm>
 
 #include "base/i18n.h"
-#include "titanium/networkmanager/types.h"
+#include "tilanux/networkmanager/types.h"
 
-using titanium::i18n::tr;
-namespace nm = titanium::networkmanager;
-namespace schema = titanium::networkmanager::vpn::schema;
+using tilanux::i18n::tr;
+namespace nm = tilanux::networkmanager;
+namespace schema = tilanux::networkmanager::vpn::schema;
 
 namespace settings::network {
 

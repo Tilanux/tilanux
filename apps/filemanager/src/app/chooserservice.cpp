@@ -25,7 +25,7 @@ struct ChooserService::Dialog
 
 ChooserService::ChooserService(base::dbus::Connection* bus)
     : m_bus(bus)
-    , m_object(bus, "/org/titanium/FileChooser", "org.titanium.FileChooser")
+    , m_object(bus, "/org/tilanux/FileChooser", "org.tilanux.FileChooser")
 {
     m_object.addMethod("Open", "ss", "s", [this](base::dbus::MethodCall& call) { open(call); });
     m_object.addMethod("Close", "s", "", [this](base::dbus::MethodCall& call) {

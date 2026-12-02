@@ -6,7 +6,7 @@
 #include <cstdint>
 #include <cstdlib>
 
-namespace titanium::base::plist {
+namespace tilanux::base::plist {
 
 using Strings = std::map<std::string, std::string>;
 
@@ -519,4 +519,4 @@ std::optional<Strings> rootStrings(std::string_view data)
     return result;
 }
 
-} // namespace titanium::base::plist
+} // namespace tilanux::base::plist

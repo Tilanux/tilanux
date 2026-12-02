@@ -18,9 +18,9 @@
 
 #include <gtest/gtest.h>
 
-using namespace titanium::base;
+using namespace tilanux::base;
 
-static constexpr char kService[] = "org.titanium.AppRuntime";
+static constexpr char kService[] = "org.tilanux.AppRuntime";
 static constexpr char kPath[] = "/AppRuntime";
 
 // (ssssssouso): a unit as systemd's manager lists it.
@@ -174,7 +174,7 @@ TEST_F(RuntimeTest, quitAllStopsEveryApplicationScope)
             [](std::vector<std::string>, std::vector<std::string> patterns) {
                 std::vector<UnitInfo> units;
                 if (std::find(patterns.begin(), patterns.end(), "app-*.scope") != patterns.end()) {
-                    units.push_back(activeScope("app-titanium-sleeper-123.scope"));
+                    units.push_back(activeScope("app-tilanux-sleeper-123.scope"));
                     units.push_back(activeScope("app-org.example.Browser-456.scope"));
                 }
                 return units;
@@ -193,7 +193,7 @@ TEST_F(RuntimeTest, quitAllStopsEveryApplicationScope)
     runtime().call("quitAll");
     ASSERT_TRUE(runUntil([&] { return stopped.size() == 2; }, 5000));
     std::sort(stopped.begin(), stopped.end());
-    EXPECT_EQ(stopped, (std::vector<std::string> {"app-org.example.Browser-456.scope", "app-titanium-sleeper-123.scope"}));
+    EXPECT_EQ(stopped, (std::vector<std::string> {"app-org.example.Browser-456.scope", "app-tilanux-sleeper-123.scope"}));
 }
 
 TEST_F(RuntimeTest, refusesWhatItCannotStart)
@@ -218,7 +218,7 @@ TEST_F(RuntimeTest, refusesWhatItCannotStart)
 TEST_F(BundleRuntimeTest, offersTheBundleRunner)
 {
     std::vector<std::pair<std::string, std::string>> offers;
-    dbus::Object offer(bus.get(), "/org/titanium/Services/BundleRunner", "org.titanium.Services.BundleRunner");
+    dbus::Object offer(bus.get(), "/org/tilanux/Services/BundleRunner", "org.tilanux.Services.BundleRunner");
     offer.addMethod(
             "offer",
             [&offers](std::string path, std::string activationToken) {
@@ -227,7 +227,7 @@ TEST_F(BundleRuntimeTest, offersTheBundleRunner)
             },
             dbus::ArgumentNames {{"path", "activationToken"}, {"offered"}});
     ASSERT_TRUE(offer.publish());
-    ASSERT_TRUE(bus->requestName("org.titanium.Services", dbus::Connection::DoNotQueue));
+    ASSERT_TRUE(bus->requestName("org.tilanux.Services", dbus::Connection::DoNotQueue));
 
     const std::string bundle = folder + "/Sample.app";
     writeBundle(bundle);

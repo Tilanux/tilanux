@@ -13,8 +13,8 @@
 #include "ui/path.h"
 #include "world/zonetime.h"
 
-using namespace titanium;
-using namespace titanium::ui;
+using namespace tilanux;
+using namespace tilanux::ui;
 
 namespace clockapp::world {
 
@@ -86,7 +86,7 @@ void ClockFace::setSky(const Sky& sky, uint32_t seed)
     }
 }
 
-void ClockFace::setTime(const titanium::base::ClockTime& time, double secondStep)
+void ClockFace::setTime(const tilanux::base::ClockTime& time, double secondStep)
 {
     if (time == m_time && secondStep == m_secondStep)
         return;

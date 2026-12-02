@@ -67,7 +67,7 @@ private:
     void startCoreProcess(const std::string& program, const std::vector<std::string>& arguments = {});
     void stopRestarts();
     void stopShellAndDaemons();
-    void stopProcesses(std::map<std::string, std::unique_ptr<titanium::base::Process>>& processes);
+    void stopProcesses(std::map<std::string, std::unique_ptr<tilanux::base::Process>>& processes);
 
 private:
     std::unique_ptr<XwaylandEnvironment> m_xwaylandEnvironment;
@@ -75,15 +75,15 @@ private:
     std::unique_ptr<ShellConnection> m_shellConnection;
     std::unique_ptr<ShellProcess> m_shellProcess;
     std::unique_ptr<RestartPolicy> m_shellRestart;
-    titanium::base::dbus::NameWatch m_servicesWatch;
-    titanium::base::Timer m_servicesTimeout;
-    titanium::base::dbus::PendingCall m_quitAllCall;
-    titanium::base::dbus::PendingCall m_applicationsCall;
-    titanium::base::Timer m_applicationsPoll;
+    tilanux::base::dbus::NameWatch m_servicesWatch;
+    tilanux::base::Timer m_servicesTimeout;
+    tilanux::base::dbus::PendingCall m_quitAllCall;
+    tilanux::base::dbus::PendingCall m_applicationsCall;
+    tilanux::base::Timer m_applicationsPoll;
     std::chrono::steady_clock::time_point m_applicationsDeadline;
-    titanium::base::Subscription m_registryChanged;
-    titanium::base::Timer m_autostartTimer;
-    titanium::base::Timer m_exitTimer;
+    tilanux::base::Subscription m_registryChanged;
+    tilanux::base::Timer m_autostartTimer;
+    tilanux::base::Timer m_exitTimer;
     std::vector<std::unique_ptr<Publisher>> m_publishers;
     bool m_started = false;
     bool m_compositorReady = false;
@@ -92,7 +92,7 @@ private:
     bool m_ending = false;
     std::string m_waylandSocket;
     std::string m_controlSocket;
-    std::map<std::string, std::unique_ptr<titanium::base::Process>> m_coreProcesses;
+    std::map<std::string, std::unique_ptr<tilanux::base::Process>> m_coreProcesses;
     std::map<std::string, std::unique_ptr<RestartPolicy>> m_restartPolicies;
 };
 

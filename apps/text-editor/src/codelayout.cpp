@@ -7,7 +7,7 @@
 
 #include <algorithm>
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 CodeFont::CodeFont(const FontSpec &font, double scale, bool hintedLayout)
     : m_font(font)

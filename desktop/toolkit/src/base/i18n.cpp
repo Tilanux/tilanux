@@ -8,7 +8,7 @@
 
 #include "base/locale.h"
 
-namespace titanium::i18n {
+namespace tilanux::i18n {
 
 void setDomain(const char* domain)
 {
@@ -18,7 +18,7 @@ void setDomain(const char* domain)
 
 void bindDomain(const char* domain)
 {
-    bindtextdomain(domain, TITANIUM_LOCALE_DIR);
+    bindtextdomain(domain, TILANUX_LOCALE_DIR);
     bind_textdomain_codeset(domain, "UTF-8");
 }
 
@@ -84,4 +84,4 @@ std::string format(std::string_view pattern,
     return result;
 }
 
-} // namespace titanium::i18n
+} // namespace tilanux::i18n

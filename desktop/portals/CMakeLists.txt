@@ -1,12 +1,12 @@
 cmake_minimum_required(VERSION 3.18)
-project(xdg-desktop-portal-titanium VERSION 1.0 LANGUAGES C CXX)
+project(xdg-desktop-portal-tilanux VERSION 1.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 include(GNUInstallDirs)
-find_package(TitaniumToolkit REQUIRED)
+find_package(TilanuxToolkit REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(Systemd REQUIRED IMPORTED_TARGET libsystemd)
 pkg_check_modules(PipeWire REQUIRED IMPORTED_TARGET libpipewire-0.3)
@@ -62,28 +62,28 @@ portal_wayland_protocol(portal-core xdg-output-unstable-v1 unstable/xdg-output)
 portal_wayland_protocol(portal-core linux-dmabuf-v1 stable/linux-dmabuf)
 target_include_directories(portal-core PRIVATE ${PROTOCOL_DIR})
 target_include_directories(portal-core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-target_link_libraries(portal-core PUBLIC Titanium::ToolkitBase PkgConfig::Systemd
+target_link_libraries(portal-core PUBLIC Tilanux::ToolkitBase PkgConfig::Systemd
     PRIVATE PkgConfig::PipeWire PkgConfig::WaylandClient PkgConfig::Gbm PkgConfig::Libdrm)
 
-add_executable(xdg-desktop-portal-titanium src/main.cpp)
-target_link_libraries(xdg-desktop-portal-titanium PRIVATE portal-core)
-target_compile_definitions(xdg-desktop-portal-titanium PRIVATE
+add_executable(xdg-desktop-portal-tilanux src/main.cpp)
+target_link_libraries(xdg-desktop-portal-tilanux PRIVATE portal-core)
+target_compile_definitions(xdg-desktop-portal-tilanux PRIVATE
     PROJECT_VERSION="${PROJECT_VERSION}"
 )
 
-configure_file(data/org.freedesktop.impl.portal.desktop.titanium.service.in
-    org.freedesktop.impl.portal.desktop.titanium.service @ONLY)
-configure_file(data/xdg-desktop-portal-titanium.service.in
-    xdg-desktop-portal-titanium.service @ONLY)
+configure_file(data/org.freedesktop.impl.portal.desktop.tilanux.service.in
+    org.freedesktop.impl.portal.desktop.tilanux.service @ONLY)
+configure_file(data/xdg-desktop-portal-tilanux.service.in
+    xdg-desktop-portal-tilanux.service @ONLY)
 
-install(TARGETS xdg-desktop-portal-titanium RUNTIME DESTINATION ${CMAKE_INSTALL_LIBEXECDIR})
-install(FILES data/titanium.portal DESTINATION ${CMAKE_INSTALL_DATADIR}/xdg-desktop-portal/portals)
-install(FILES data/titanium-portals.conf DESTINATION ${CMAKE_INSTALL_DATADIR}/xdg-desktop-portal)
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/org.freedesktop.impl.portal.desktop.titanium.service
+install(TARGETS xdg-desktop-portal-tilanux RUNTIME DESTINATION ${CMAKE_INSTALL_LIBEXECDIR})
+install(FILES data/tilanux.portal DESTINATION ${CMAKE_INSTALL_DATADIR}/xdg-desktop-portal/portals)
+install(FILES data/tilanux-portals.conf DESTINATION ${CMAKE_INSTALL_DATADIR}/xdg-desktop-portal)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/org.freedesktop.impl.portal.desktop.tilanux.service
     DESTINATION ${CMAKE_INSTALL_DATADIR}/dbus-1/services)
 set(SYSTEMD_USER_UNIT_DIR "lib/systemd/user" CACHE STRING
     "Installation directory for systemd user units")
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/xdg-desktop-portal-titanium.service
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/xdg-desktop-portal-tilanux.service
     DESTINATION ${SYSTEMD_USER_UNIT_DIR})
 
 include(CTest)

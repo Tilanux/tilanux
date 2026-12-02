@@ -15,8 +15,8 @@
 #include <unistd.h>
 #include <vector>
 
-namespace base = titanium::base;
-namespace dbus = titanium::base::dbus;
+namespace base = tilanux::base;
+namespace dbus = tilanux::base::dbus;
 
 class MprisTest : public testing::Test
 {
@@ -57,7 +57,7 @@ static MprisServer::Description description()
 {
     MprisServer::Description description;
     description.identity = "Video Player";
-    description.desktopEntry = "titanium-video-player";
+    description.desktopEntry = "tilanux-video-player";
     description.supportedUriSchemes = {"file", "http", "https"};
     description.canQuit = true;
     description.canRaise = true;
@@ -79,7 +79,7 @@ TEST_F(MprisTest, PropertiesAndRequests)
     server.setLoopStatus(MprisServer::LoopStatus::Playlist);
     server.setVolume(1.3);
     server.setPosition(5'000'000);
-    server.setMetadata({"/org/titanium/VideoPlayer/Track/0", "Film", 60'000'000, "file:///v/Film.mkv", {}});
+    server.setMetadata({"/org/tilanux/VideoPlayer/Track/0", "Film", 60'000'000, "file:///v/Film.mkv", {}});
 
     const char* root = "org.mpris.MediaPlayer2";
     const char* player = "org.mpris.MediaPlayer2.Player";
@@ -92,7 +92,7 @@ TEST_F(MprisTest, PropertiesAndRequests)
     EXPECT_EQ(property(player, "CanGoNext")->get<bool>(), false);
     const auto metadata = property(player, "Metadata")->get<dbus::VariantMap>();
     ASSERT_TRUE(metadata);
-    EXPECT_EQ(metadata->at("mpris:trackid").get<dbus::ObjectPath>()->path, "/org/titanium/VideoPlayer/Track/0");
+    EXPECT_EQ(metadata->at("mpris:trackid").get<dbus::ObjectPath>()->path, "/org/tilanux/VideoPlayer/Track/0");
     EXPECT_EQ(metadata->at("mpris:length").get<int64_t>(), 60'000'000);
     EXPECT_FALSE(metadata->contains("mpris:artUrl"));
 
@@ -122,9 +122,9 @@ TEST_F(MprisTest, PropertiesAndRequests)
 
     const dbus::Reply wrongTrack = call(player, "SetPosition", dbus::ObjectPath{"/other"}, int64_t(1));
     EXPECT_TRUE(wrongTrack.isError());
-    EXPECT_FALSE(call(player, "SetPosition", dbus::ObjectPath{"/org/titanium/VideoPlayer/Track/0"}, int64_t(1)).isError());
+    EXPECT_FALSE(call(player, "SetPosition", dbus::ObjectPath{"/org/tilanux/VideoPlayer/Track/0"}, int64_t(1)).isError());
     EXPECT_EQ(positions.size(), 1u);
-    EXPECT_TRUE(call(player, "SetPosition", dbus::ObjectPath{"/org/titanium/VideoPlayer/Track/0"}, int64_t(-1)).isError());
+    EXPECT_TRUE(call(player, "SetPosition", dbus::ObjectPath{"/org/tilanux/VideoPlayer/Track/0"}, int64_t(-1)).isError());
     EXPECT_EQ(positions.size(), 1u);
 
     EXPECT_FALSE(call("org.freedesktop.DBus.Properties", "Set", std::string(player), std::string("Volume"),

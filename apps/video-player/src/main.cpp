@@ -15,13 +15,13 @@
 #include <chrono>
 #include <filesystem>
 
-using namespace titanium;
+using namespace tilanux;
 using namespace std::chrono_literals;
 
 int main(int argc, char** argv)
 {
     base::CommandLineParser parser;
-    parser.setApplicationDescription("Titanium Video Player");
+    parser.setApplicationDescription("Tilanux Video Player");
     parser.setApplicationVersion(VIDEO_PLAYER_VERSION);
     parser.addHelpOption();
     parser.addVersionOption();
@@ -29,8 +29,8 @@ int main(int argc, char** argv)
     parser.process(argc, argv);
 
     ui::Application app(argc, argv);
-    app.setApplicationId("titanium-video-player");
-    i18n::setDomain("titanium-video-player");
+    app.setApplicationId("tilanux-video-player");
+    i18n::setDomain("tilanux-video-player");
     views::registerGlyphs();
 
     std::error_code error;
@@ -41,7 +41,7 @@ int main(int argc, char** argv)
 
     // The object goes up before the name, so a second launch that finds the
     // name always finds someone to hand its files to.
-    Application application(base::paths::titaniumConfig("video-player"));
+    Application application(base::paths::tilanuxConfig("video-player"));
     base::dbus::Connection* bus = app.sessionBus();
     if (bus) {
         application.publish(bus);

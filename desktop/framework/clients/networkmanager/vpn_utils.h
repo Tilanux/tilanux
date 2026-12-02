@@ -9,9 +9,9 @@
 #include <string>
 #include <vector>
 
-#include "titanium/networkmanager/types.h"
+#include "tilanux/networkmanager/types.h"
 
-namespace titanium::networkmanager {
+namespace tilanux::networkmanager {
 
 class Client;
 
@@ -102,4 +102,4 @@ std::optional<Settings> wireGuardSettings(const WireGuardForm& form, const Setti
 std::string wireGuardConfig(const Settings& settings);
 
 } // namespace vpn
-} // namespace titanium::networkmanager
+} // namespace tilanux::networkmanager

@@ -27,7 +27,7 @@
 #include <string>
 
 using namespace clockapp;
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 static constexpr int64_t Millisecond = 1000000;
 static constexpr int64_t Now = 1795167660000;

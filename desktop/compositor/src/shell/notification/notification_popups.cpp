@@ -20,7 +20,7 @@
 #include "wm/window_manager.h"
 #include "toolkit/compositor_colors.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 static ui::Color bannerSurface()
 {
@@ -288,4 +288,4 @@ void NotificationPopups::positionPopups()
     }
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

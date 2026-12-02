@@ -9,10 +9,10 @@
 #include "base/i18n.h"
 #include "base/signal.h"
 #include "pages/power/powersettings.h"
-#include "titanium/powerprofiles/power_profiles.h"
+#include "tilanux/powerprofiles/power_profiles.h"
 #include "ui/layout.h"
 #include "ui/cell_layout.h"
-#include "titanium/upower/battery_status.h"
+#include "tilanux/upower/battery_status.h"
 #include "widgets/card.h"
 #include "widgets/imageselectionitem.h"
 #include "widgets/listrow.h"
@@ -25,11 +25,11 @@
 #include "window/pagelist.h"
 #include "window/settingswindow.h"
 
-using namespace titanium;
-using namespace titanium::ui;
-using titanium::i18n::tr;
-using titanium::i18n::trn;
-using titanium::i18n::trNoop;
+using namespace tilanux;
+using namespace tilanux::ui;
+using tilanux::i18n::tr;
+using tilanux::i18n::trn;
+using tilanux::i18n::trNoop;
 
 namespace settings {
 

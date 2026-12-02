@@ -2,19 +2,19 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_SCREENSHOT_CAPTURE_CLIPBOARD_H_
-#define TITANIUM_SHELL_SCREENSHOT_CAPTURE_CLIPBOARD_H_
+#ifndef TILANUX_SHELL_SCREENSHOT_CAPTURE_CLIPBOARD_H_
+#define TILANUX_SHELL_SCREENSHOT_CAPTURE_CLIPBOARD_H_
 
 #include <memory>
 
 #include "base/thread_pool.h"
 #include "ui/bitmap.h"
 
-namespace titanium::clipboard {
+namespace tilanux::clipboard {
 class SelectionController;
 }
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 // The selection is offered at once and encoded on a worker; a reader that asks
 // before that waits for it.
@@ -32,6 +32,6 @@ private:
     base::Job m_encode;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_SCREENSHOT_CAPTURE_CLIPBOARD_H_
+#endif // TILANUX_SHELL_SCREENSHOT_CAPTURE_CLIPBOARD_H_

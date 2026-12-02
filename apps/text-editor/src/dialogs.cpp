@@ -26,10 +26,10 @@
 #include <algorithm>
 #include <cmath>
 
-using namespace titanium::ui;
-using titanium::i18n::format;
-using titanium::i18n::tr;
-using titanium::i18n::trn;
+using namespace tilanux::ui;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
+using tilanux::i18n::trn;
 
 // Destroys a window from the event loop, after the event being handled.
 static void releaseLater(std::unique_ptr<Window> &window)
@@ -37,7 +37,7 @@ static void releaseLater(std::unique_ptr<Window> &window)
     if (!window)
         return;
     std::shared_ptr<Window> doomed(std::move(window));
-    titanium::ui::Application::instance()->loop().post([doomed] {});
+    tilanux::ui::Application::instance()->loop().post([doomed] {});
 }
 
 // One device pixel at any scale, snapped as a RoundedRectangle.
@@ -447,7 +447,7 @@ private:
     std::vector<std::string> m_families;
     std::vector<Card *> m_cards;
     std::vector<std::pair<Switch *, bool EditorSettings::*>> m_switches;
-    titanium::base::Subscription m_connection;
+    tilanux::base::Subscription m_connection;
 };
 
 PreferencesDialog::PreferencesDialog(Window *parent, EditorApplication &application)

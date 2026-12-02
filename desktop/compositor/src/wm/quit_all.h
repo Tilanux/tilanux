@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_WM_QUIT_ALL_H_
-#define TITANIUM_WM_QUIT_ALL_H_
+#ifndef TILANUX_WM_QUIT_ALL_H_
+#define TILANUX_WM_QUIT_ALL_H_
 
 #include <cstdint>
 #include <functional>
@@ -15,7 +15,7 @@
 #include "base/timer.h"
 #include "base/weak_ptr.h"
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 class Window;
 class WindowManager;
@@ -66,6 +66,6 @@ private:
     base::WeakPtrFactory<QuitAll> m_weakFactory {this};
 };
 
-} // namespace titanium::wm
+} // namespace tilanux::wm
 
-#endif // TITANIUM_WM_QUIT_ALL_H_
+#endif // TILANUX_WM_QUIT_ALL_H_

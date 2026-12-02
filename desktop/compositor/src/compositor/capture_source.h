@@ -11,11 +11,11 @@
 
 #include "base/signal.h"
 
-namespace titanium::scene {
+namespace tilanux::scene {
 class Node;
 }
 
-namespace titanium::compositor {
+namespace tilanux::compositor {
 
 // The owner keeps the fields current and emits changed() when the buffer
 // constraints move or the source goes away.
@@ -49,4 +49,4 @@ public:
     base::Signal<> changed;
 };
 
-} // namespace titanium::compositor
+} // namespace tilanux::compositor

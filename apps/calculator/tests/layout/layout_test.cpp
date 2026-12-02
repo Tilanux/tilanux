@@ -18,7 +18,7 @@
 
 #include <cmath>
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 static RectF windowRect(const View* view)
 {

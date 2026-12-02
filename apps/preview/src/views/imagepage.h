@@ -14,7 +14,7 @@
 #include <string>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class BusyIndicator;
 class ImageView;
 class Label;
@@ -27,19 +27,19 @@ struct ShownFile
     std::string name;
     std::string mimeType;
     std::string size;
-    titanium::ui::ImageInfo info;
+    tilanux::ui::ImageInfo info;
 };
 
 // The zoomable image, and on a fitted one a horizontal two-finger swipe
 // that steps once per gesture.
-class ImageViewer : public titanium::ui::ZoomableImageView
+class ImageViewer : public tilanux::ui::ZoomableImageView
 {
 public:
     // -1 for the previous image, 1 for the next.
     std::function<void(int step)> onSwipe;
 
 protected:
-    bool scroll(const titanium::ui::ScrollEvent& event) override;
+    bool scroll(const tilanux::ui::ScrollEvent& event) override;
 
 private:
     double m_swipe = 0;
@@ -50,7 +50,7 @@ private:
 // it is decoded at the size it is shown at, so the step that brings it
 // changes everything in one frame; its neighbours are decoded ahead. A file
 // that is not an image gets a card with its icon, name and size.
-class ImagePage : public titanium::ui::View
+class ImagePage : public tilanux::ui::View
 {
 public:
     ImagePage();
@@ -71,7 +71,7 @@ public:
     // rest centres, below it.
     void setTopInset(double inset);
     // The page's size below the inset.
-    titanium::ui::SizeF viewport() const;
+    tilanux::ui::SizeF viewport() const;
 
     // What is on screen; it trails load() while the next image decodes.
     const ShownFile& shown() const { return m_shown; }
@@ -80,7 +80,7 @@ public:
 
     // The page's size when it shows the image, for the first image, which
     // sizes the window.
-    std::function<titanium::ui::SizeF(const titanium::ui::ImageInfo& info)> viewportFor;
+    std::function<tilanux::ui::SizeF(const tilanux::ui::ImageInfo& info)> viewportFor;
     // What is shown changed, before the frame that shows it.
     std::function<void()> onShown;
 
@@ -95,24 +95,24 @@ private:
     void updateStatus();
     double ratio() const;
     // The image's decode in device pixels when it fits the viewport.
-    titanium::ui::SizeF fittedPixels(const titanium::ui::ImageInfo& info, titanium::ui::SizeF viewport) const;
-    static bool decodesAhead(const titanium::ui::ImageInfo& info);
+    tilanux::ui::SizeF fittedPixels(const tilanux::ui::ImageInfo& info, tilanux::ui::SizeF viewport) const;
+    static bool decodesAhead(const tilanux::ui::ImageInfo& info);
 
     ImageViewer* m_viewer;
-    titanium::ui::BusyIndicator* m_busy;
-    titanium::ui::Label* m_failed;
+    tilanux::ui::BusyIndicator* m_busy;
+    tilanux::ui::Label* m_failed;
     FileCard* m_card;
     // Decode into the image cache: the image staged, and the neighbours.
-    titanium::ui::ImageView* m_preloader;
-    std::vector<titanium::ui::ImageView*> m_ahead;
+    tilanux::ui::ImageView* m_preloader;
+    std::vector<tilanux::ui::ImageView*> m_ahead;
     ShownFile m_shown;
     // The device pixel ratio the shown image was laid out for.
     double m_shownRatio = 1;
     std::optional<ShownFile> m_pending;
-    titanium::base::Job m_describe;
-    std::vector<titanium::base::Job> m_aheadJobs;
-    titanium::base::Timer m_stall;
-    titanium::base::Timer m_busyDelay;
+    tilanux::base::Job m_describe;
+    std::vector<tilanux::base::Job> m_aheadJobs;
+    tilanux::base::Timer m_stall;
+    tilanux::base::Timer m_busyDelay;
     bool m_keepsView = false;
     bool m_busyElapsed = false;
     bool m_wasLoading = false;

@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_LAUNCHPAD_LAUNCHPAD_MODEL_H_
-#define TITANIUM_SHELL_LAUNCHPAD_LAUNCHPAD_MODEL_H_
+#ifndef TILANUX_SHELL_LAUNCHPAD_LAUNCHPAD_MODEL_H_
+#define TILANUX_SHELL_LAUNCHPAD_LAUNCHPAD_MODEL_H_
 
 #include <optional>
 #include <set>
@@ -16,7 +16,7 @@
 #include "shell/common/list_model.h"
 #include "shell/common/synced_list.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class Applications;
 class ApplicationLauncher;
@@ -159,6 +159,6 @@ private:
     std::vector<base::Subscription> m_subscriptions;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_LAUNCHPAD_LAUNCHPAD_MODEL_H_
+#endif // TILANUX_SHELL_LAUNCHPAD_LAUNCHPAD_MODEL_H_

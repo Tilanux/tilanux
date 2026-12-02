@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_XWAYLAND_FD_WATCH_H_
-#define TITANIUM_XWAYLAND_FD_WATCH_H_
+#ifndef TILANUX_XWAYLAND_FD_WATCH_H_
+#define TILANUX_XWAYLAND_FD_WATCH_H_
 
 #include <cstdint>
 #include <functional>
@@ -13,7 +13,7 @@
 #include "base/event_loop.h"
 #include "core/main_loop.h"
 
-namespace titanium::xwayland {
+namespace tilanux::xwayland {
 
 // Created disabled; disabled means not watched at all, since epoll reports a hang-up whatever events
 // are asked for. Destroy it before its descriptor is closed: epoll keeps watching a closed descriptor
@@ -56,6 +56,6 @@ private:
     int m_watch = 0;
 };
 
-} // namespace titanium::xwayland
+} // namespace tilanux::xwayland
 
-#endif // TITANIUM_XWAYLAND_FD_WATCH_H_
+#endif // TILANUX_XWAYLAND_FD_WATCH_H_

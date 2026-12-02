@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_BACKEND_DRM_DRM_BACKEND_H_
-#define TITANIUM_BACKEND_DRM_DRM_BACKEND_H_
+#ifndef TILANUX_BACKEND_DRM_DRM_BACKEND_H_
+#define TILANUX_BACKEND_DRM_DRM_BACKEND_H_
 
 #include "backend/drm/drm_output.h"
 #include "base/signal.h"
@@ -15,11 +15,11 @@
 
 struct gbm_device;
 
-namespace titanium::render {
+namespace tilanux::render {
 class EglRenderer;
 }
 
-namespace titanium::backend {
+namespace tilanux::backend {
 
 class AmdgpuBoost;
 class DrmDevice;
@@ -138,6 +138,6 @@ private:
     std::vector<std::unique_ptr<DrmOutput::FlipEvent>> m_retiredEvents;
 };
 
-} // namespace titanium::backend
+} // namespace tilanux::backend
 
-#endif // TITANIUM_BACKEND_DRM_DRM_BACKEND_H_
+#endif // TILANUX_BACKEND_DRM_DRM_BACKEND_H_

@@ -12,7 +12,7 @@
 
 #include "scenario.h"
 
-using namespace titanium;
+using namespace tilanux;
 
 static bool asksForBracketedPaste(ui::TestDriver& driver)
 {

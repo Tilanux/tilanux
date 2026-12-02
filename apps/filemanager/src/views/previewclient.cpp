@@ -14,13 +14,13 @@
 #include "ui/keys.h"
 #include "ui/window.h"
 
-using titanium::i18n::format;
-using titanium::i18n::tr;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
 
 namespace fm {
 
-static constexpr const char* kService = "org.titanium.FilePreview";
-static constexpr const char* kPath = "/org/titanium/FilePreview";
+static constexpr const char* kService = "org.tilanux.FilePreview";
+static constexpr const char* kPath = "/org/tilanux/FilePreview";
 
 PreviewClient::PreviewClient(base::dbus::Connection* bus)
     : m_id(base::Uuid::generate().toString())

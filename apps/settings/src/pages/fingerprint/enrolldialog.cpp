@@ -14,11 +14,11 @@
 #include "ui/label.h"
 #include "widgets/metrics.h"
 
-using namespace titanium::ui;
-using titanium::fprint::Enrollment;
-using titanium::fprint::Failure;
-using titanium::fprint::ScanType;
-using titanium::i18n::tr;
+using namespace tilanux::ui;
+using tilanux::fprint::Enrollment;
+using tilanux::fprint::Failure;
+using tilanux::fprint::ScanType;
+using tilanux::i18n::tr;
 
 namespace settings {
 
@@ -99,7 +99,7 @@ Message scanningMessage(const Enrollment& enrollment, ScanType scanType)
 
 } // namespace
 
-EnrollDialog::EnrollDialog(SettingsWindow& parent, titanium::fprint::Reader& reader,
+EnrollDialog::EnrollDialog(SettingsWindow& parent, tilanux::fprint::Reader& reader,
                            std::unique_ptr<Enrollment> enrollment)
     : FormDialog(parent, tr("Add Fingerprint"), kWidth)
     , m_reader(reader)

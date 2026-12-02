@@ -21,8 +21,8 @@
 #include "ui/clipboard.h"
 #include "ui/drag.h"
 
-#include "titanium/files/local_file_system.h"
-#include "titanium/files/url.h"
+#include "tilanux/files/local_file_system.h"
+#include "tilanux/files/url.h"
 
 #include <algorithm>
 #include <fcntl.h>
@@ -31,14 +31,14 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-using titanium::i18n::format;
-using titanium::i18n::tr;
-using titanium::i18n::trc;
-using titanium::i18n::trn;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
+using tilanux::i18n::trc;
+using tilanux::i18n::trn;
 
 namespace fm {
 
-static constexpr char kCutSelection[] = "application/x-titanium-cutselection";
+static constexpr char kCutSelection[] = "application/x-tilanux-cutselection";
 
 static const std::vector<std::string> kArchiveMimeTypes = {
     "application/gzip",
@@ -1335,8 +1335,8 @@ void FolderModel::setWallpaperSelected()
     if (!file->isLocalFile())
         return;
 
-    base::dbus::Proxy appearance(base::dbus::Connection::session(), "org.titanium.Services",
-                                 "/org/titanium/Services/Appearance", "org.titanium.Services.Appearance");
+    base::dbus::Proxy appearance(base::dbus::Connection::session(), "org.tilanux.Services",
+                                 "/org/tilanux/Services/Appearance", "org.tilanux.Services.Appearance");
     appearance.send("setWallpaper", file->path);
 }
 
@@ -1370,7 +1370,7 @@ void FolderModel::openInTerminal()
 
 void FolderModel::openChangeWallpaperDialog()
 {
-    launcher::startCommand({"titanium-settings", "-m", "background"});
+    launcher::startCommand({"tilanux-settings", "-m", "background"});
 }
 
 void FolderModel::openDeleteDialog()

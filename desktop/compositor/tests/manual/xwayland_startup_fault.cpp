@@ -13,7 +13,7 @@ int main(int argc, char** argv)
         if (strcmp(argv[i], "-displayfd") == 0)
             fd = atoi(argv[i + 1]);
     }
-    const char* mode = getenv("TITANIUM_XWAYLAND_FAULT");
+    const char* mode = getenv("TILANUX_XWAYLAND_FAULT");
     if (fd < 0 || !mode)
         return 1;
     if (strcmp(mode, "partial") == 0) {

@@ -12,7 +12,7 @@
 #include <filesystem>
 #include <system_error>
 
-namespace titanium::cursor {
+namespace tilanux::cursor {
 Preferences::Preferences(Cursor &cursor)
     : m_cursor(cursor)
     , m_settings(preferencesFile("services"))
@@ -30,9 +30,9 @@ Preferences::Preferences(Cursor &cursor)
         if (base::dbus::Connection *bus = base::dbus::Connection::session(loop)) {
             for (const char *signal : {"cursorThemeChanged", "cursorSizeChanged"}) {
                 base::dbus::MatchRule rule;
-                rule.sender = "org.titanium.Services";
-                rule.path = "/org/titanium/Services/Appearance";
-                rule.interface = "org.titanium.Services.Appearance";
+                rule.sender = "org.tilanux.Services";
+                rule.path = "/org/tilanux/Services/Appearance";
+                rule.interface = "org.tilanux.Services.Appearance";
                 rule.member = signal;
                 m_appearanceSignals.push_back(
                         bus->subscribe(rule, [this](const base::dbus::Message &) { reload(); }));
@@ -51,4 +51,4 @@ void Preferences::reload()
             m_settings.contains(sizeKey) ? m_settings.intValue(sizeKey, 0) : defaultSize();
     m_cursor.setTheme(theme, size >= INT_MIN && size <= INT_MAX ? int(size) : 0);
 }
-} // namespace titanium::cursor
+} // namespace tilanux::cursor

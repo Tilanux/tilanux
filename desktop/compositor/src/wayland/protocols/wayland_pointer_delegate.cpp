@@ -16,7 +16,7 @@
 #include "wayland/serial_tracker.h"
 #include "wayland/server_util.h"
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 
 namespace {
 
@@ -206,4 +206,4 @@ void WaylandPointerDelegate::onPointerFrame()
     wl_client_flush(client());
 }
 
-} // namespace titanium::wayland
+} // namespace tilanux::wayland

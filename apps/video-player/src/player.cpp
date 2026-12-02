@@ -13,10 +13,10 @@
 #include <clocale>
 #include <cmath>
 
-using namespace titanium;
-using titanium::i18n::tr;
+using namespace tilanux;
+using tilanux::i18n::tr;
 
-static const base::LogCategory cfMpv("titanium.videoplayer.mpv", base::LogLevel::Warning);
+static const base::LogCategory cfMpv("tilanux.videoplayer.mpv", base::LogLevel::Warning);
 
 // Runs on an mpv thread when events are waiting.
 static void wakeup(void* context)
@@ -111,7 +111,7 @@ bool Player::ensurePlayer()
     setOption("sub-codepage", "auto");
     setOption("sub-file-paths", "subs:Subs:Subtitles:subtitles");
     setOption("screenshot-format", "png");
-    setOption("audio-client-name", "titanium-video-player");
+    setOption("audio-client-name", "tilanux-video-player");
     setOption("volume-max", 150);
 
     // What was set before mpv started.

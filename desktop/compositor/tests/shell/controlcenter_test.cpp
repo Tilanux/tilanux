@@ -46,7 +46,7 @@
 #include "wm/window.h"
 #include "wm/window_manager.h"
 
-using namespace titanium;
+using namespace tilanux;
 using Panel = shell::MenuBarPanels::Panel;
 
 namespace {
@@ -188,7 +188,7 @@ protected:
 
     void SetUp() override
     {
-        shell::setShellDataDirectoryForTesting(TITANIUM_SOURCE_DIR "/data/shell");
+        shell::setShellDataDirectoryForTesting(TILANUX_SOURCE_DIR "/data/shell");
         scene.setSize(kOutput.size());
         manager.setOutputBounds(kOutput);
         manager.setExclusiveZone(&dock, wm::ScreenEdge::Bottom, kDock);

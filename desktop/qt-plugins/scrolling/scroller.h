@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#ifndef TITANIUM_SCROLLER_H
-#define TITANIUM_SCROLLER_H
+#ifndef TILANUX_SCROLLER_H
+#define TILANUX_SCROLLER_H
 
 #include <QList>
 #include <QObject>
@@ -13,7 +13,7 @@
 class QWheelEvent;
 class QWindow;
 
-namespace Titanium {
+namespace Tilanux {
 
 class ScrollFrames;
 
@@ -140,6 +140,6 @@ private:
     friend class ScrollFrames;
 };
 
-} // namespace Titanium
+} // namespace Tilanux
 
-#endif // TITANIUM_SCROLLER_H
+#endif // TILANUX_SCROLLER_H

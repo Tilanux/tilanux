@@ -7,9 +7,9 @@
 #include <memory>
 
 #include "base/signal.h"
-#include "titanium/accounts/user_account.h"
+#include "tilanux/accounts/user_account.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class DialogButton;
 class DialogWindow;
 }
@@ -26,15 +26,15 @@ class SettingsWindow;
 class UserDetailsDialog
 {
 public:
-    UserDetailsDialog(SettingsWindow& window, std::shared_ptr<titanium::accounts::UserAccount> account,
+    UserDetailsDialog(SettingsWindow& window, std::shared_ptr<tilanux::accounts::UserAccount> account,
                       int64_t loggedInUid);
     ~UserDetailsDialog();
 
     UserDetailsDialog(const UserDetailsDialog&) = delete;
     UserDetailsDialog& operator=(const UserDetailsDialog&) = delete;
 
-    const std::shared_ptr<titanium::accounts::UserAccount>& account() const { return m_account; }
-    titanium::ui::DialogWindow* dialog() const { return m_dialog.get(); }
+    const std::shared_ptr<tilanux::accounts::UserAccount>& account() const { return m_account; }
+    tilanux::ui::DialogWindow* dialog() const { return m_dialog.get(); }
 
     void show();
     void close();
@@ -46,13 +46,13 @@ public:
 private:
     void update();
 
-    std::shared_ptr<titanium::accounts::UserAccount> m_account;
+    std::shared_ptr<tilanux::accounts::UserAccount> m_account;
     int64_t m_loggedInUid;
-    std::unique_ptr<titanium::ui::DialogWindow> m_dialog;
-    titanium::base::Subscription m_changed;
+    std::unique_ptr<tilanux::ui::DialogWindow> m_dialog;
+    tilanux::base::Subscription m_changed;
     InfoRow* m_type = nullptr;
     ListRow* m_password = nullptr;
-    titanium::ui::DialogButton* m_delete = nullptr;
+    tilanux::ui::DialogButton* m_delete = nullptr;
 };
 
 } // namespace settings

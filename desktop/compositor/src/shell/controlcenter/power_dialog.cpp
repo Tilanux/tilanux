@@ -21,10 +21,10 @@
 #include "ui/theme.h"
 #include "wm/shell_surface.h"
 
-using titanium::i18n::tr;
-using titanium::i18n::trNoop;
+using tilanux::i18n::tr;
+using tilanux::i18n::trNoop;
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 static constexpr double kDragDistance = 10;
 
@@ -218,4 +218,4 @@ void PowerDialog::finish(bool accepted)
         onRejected();
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#ifndef TITANIUM_RECORDER_IMAGE_H
-#define TITANIUM_RECORDER_IMAGE_H
+#ifndef TILANUX_RECORDER_IMAGE_H
+#define TILANUX_RECORDER_IMAGE_H
 
 #include "base/geometry.h"
 
@@ -24,8 +24,8 @@ struct Image
     static Image allocate(int width, int height);
 
     bool isNull() const { return !bits; }
-    titanium::base::Size size() const { return {width, height}; }
-    titanium::base::Rect rect() const { return titanium::base::Rect(0, 0, width, height); }
+    tilanux::base::Size size() const { return {width, height}; }
+    tilanux::base::Rect rect() const { return tilanux::base::Rect(0, 0, width, height); }
     // Only for an image that owns its pixels.
     uint8_t *mutableBits() const { return storage ? storage->data() : nullptr; }
 };
@@ -38,7 +38,7 @@ struct DmaBuf
     uint64_t modifier = 0;
     uint32_t offset = 0;
     uint32_t stride = 0;
-    titanium::base::Size size;
+    tilanux::base::Size size;
 
     bool isValid() const { return fd >= 0; }
 };
@@ -46,4 +46,4 @@ struct DmaBuf
 //! @p image, which is in wl_output @p transform, the way it is shown.
 Image upright(const Image &image, uint32_t transform);
 
-#endif // TITANIUM_RECORDER_IMAGE_H
+#endif // TILANUX_RECORDER_IMAGE_H

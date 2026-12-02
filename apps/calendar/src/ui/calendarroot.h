@@ -10,7 +10,7 @@
 #include <string>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class WindowHeader;
 }
 
@@ -25,7 +25,7 @@ class YearView;
 
 // The calendar's side: the period's title and buttons, the views and the
 // search results; it takes the keys that move through the days.
-class CalendarContent : public titanium::ui::View
+class CalendarContent : public tilanux::ui::View
 {
 public:
     explicit CalendarContent(CalendarWindow* window);
@@ -35,20 +35,20 @@ public:
     void setSearchText(const std::string& text);
     bool isSearching() const { return m_searching; }
     SearchResults* searchResults() const { return m_search; }
-    titanium::ui::View* currentView() const;
+    tilanux::ui::View* currentView() const;
 
     bool acceptsFocus() const override { return true; }
 
 protected:
     void layout() override;
-    bool keyPress(const titanium::ui::KeyEvent& event) override;
+    bool keyPress(const tilanux::ui::KeyEvent& event) override;
 
 private:
     void ensureViews();
 
     CalendarWindow* m_window;
     NavigationRow* m_navigation;
-    titanium::ui::View* m_viewArea;
+    tilanux::ui::View* m_viewArea;
     SearchResults* m_search;
     TimeGridView* m_day = nullptr;
     TimeGridView* m_week = nullptr;
@@ -57,12 +57,12 @@ private:
     std::string m_current;
     bool m_searching = false;
     // The views not shown yet are built once the window is idle.
-    titanium::base::Timer m_preload;
+    tilanux::base::Timer m_preload;
 };
 
 // Everything in the main window: the calendar's background, the sidebar
 // docked or over the calendar, and the title bar.
-class CalendarRoot : public titanium::ui::View
+class CalendarRoot : public tilanux::ui::View
 {
 public:
     explicit CalendarRoot(CalendarWindow* window);
@@ -72,22 +72,22 @@ public:
     HeaderBar* headerBar() const { return m_headerBar; }
     Sidebar* sidebar() const { return m_sidebar; }
 
-    bool canDrop(const titanium::ui::DropOffer& offer) const override;
-    void dragEnter(const titanium::ui::DragEvent& event) override;
-    uint32_t dragUpdate(const titanium::ui::DragEvent& event) override;
+    bool canDrop(const tilanux::ui::DropOffer& offer) const override;
+    void dragEnter(const tilanux::ui::DragEvent& event) override;
+    uint32_t dragUpdate(const tilanux::ui::DragEvent& event) override;
     void dragLeave() override;
-    uint32_t drop(const titanium::ui::DragEvent& event) override;
+    uint32_t drop(const tilanux::ui::DragEvent& event) override;
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
 
 private:
 
     CalendarWindow* m_window;
     CalendarContent* m_content;
     Sidebar* m_sidebar;
-    titanium::ui::WindowHeader* m_header;
+    tilanux::ui::WindowHeader* m_header;
     HeaderBar* m_headerBar;
     double m_buttonMargin = -1;
     // The calendar files of the drag over the window, once read.

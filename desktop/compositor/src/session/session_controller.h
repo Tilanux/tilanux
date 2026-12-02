@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SESSION_SESSION_CONTROLLER_H_
-#define TITANIUM_SESSION_SESSION_CONTROLLER_H_
+#ifndef TILANUX_SESSION_SESSION_CONTROLLER_H_
+#define TILANUX_SESSION_SESSION_CONTROLLER_H_
 
 #include <set>
 #include <string>
@@ -14,19 +14,19 @@
 #include "session/secure_container.h"
 #include "session/session_state.h"
 
-namespace titanium::compositor {
+namespace tilanux::compositor {
 class Surface;
 }
 
-namespace titanium::display {
+namespace tilanux::display {
 struct AppliedConfiguration;
 }
 
-namespace titanium::scene {
+namespace tilanux::scene {
 class Node;
 }
 
-namespace titanium::session {
+namespace tilanux::session {
 
 class SecureContainer;
 
@@ -98,6 +98,6 @@ private:
     SessionState m_unlockingFrom = SessionState::Locked;
 };
 
-} // namespace titanium::session
+} // namespace tilanux::session
 
-#endif // TITANIUM_SESSION_SESSION_CONTROLLER_H_
+#endif // TILANUX_SESSION_SESSION_CONTROLLER_H_

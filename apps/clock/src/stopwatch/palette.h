@@ -9,6 +9,6 @@
 namespace clockapp::palette {
 
 // The seconds hand, a running timer's ring, Pause.
-inline constexpr titanium::ui::Color orange = titanium::ui::Color::rgb(0xff9f0a);
+inline constexpr tilanux::ui::Color orange = tilanux::ui::Color::rgb(0xff9f0a);
 
 } // namespace clockapp::palette

@@ -15,7 +15,7 @@
 #include <string>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class AboutDialog;
 class FileChooser;
 class HeaderButton;
@@ -38,7 +38,7 @@ public:
     {
         // A tab pulled out of another window, which this window opens with.
         std::unique_ptr<EditorPage> detachedPage;
-        titanium::ui::SizeF size;
+        tilanux::ui::SizeF size;
         double zoom = 1;
         bool restoresSize = true;
     };
@@ -50,12 +50,12 @@ public:
     EditorWindow &operator=(const EditorWindow &) = delete;
 
     EditorApplication &application() const { return m_application; }
-    titanium::ui::Window &window() const { return *m_window; }
+    tilanux::ui::Window &window() const { return *m_window; }
 
     // Zoom is per window and not kept.
     double zoom() const { return m_zoom; }
     void zoomBy(int step);
-    titanium::ui::FontSpec editorFont() const;
+    tilanux::ui::FontSpec editorFont() const;
 
     EditorPage *currentPage() const;
     int currentIndex() const { return m_currentIndex; }
@@ -93,22 +93,22 @@ public:
     void openDialog();
 
     // Copy Path, Show in Folder and Close Tab.
-    void openTabMenu(int index, titanium::ui::PointF position);
+    void openTabMenu(int index, tilanux::ui::PointF position);
     void showPreferences();
     void showAbout();
     void showNotification(const std::string &text, int milliseconds);
 
     void insertTab(std::unique_ptr<EditorPage> page, int index);
     std::unique_ptr<EditorPage> takePage(int index);
-    void detachTab(int index, titanium::ui::PointF position);
+    void detachTab(int index, tilanux::ui::PointF position);
     // The page this window was carried with, taken by the tab bar it was dropped on.
     std::unique_ptr<EditorPage> takeDetachedPage();
 
     bool isFullScreen() const;
     void toggleFullScreen();
 
-    titanium::ui::WindowTabBar *tabBar() const;
-    titanium::ui::View *headerContent() const;
+    tilanux::ui::WindowTabBar *tabBar() const;
+    tilanux::ui::View *headerContent() const;
 
     // The preferences changed.
     void applySettings();
@@ -131,26 +131,26 @@ private:
 
     EditorApplication &m_application;
     // The window shows it until the window goes, so it outlives the window.
-    std::unique_ptr<titanium::ui::Menu> m_mainMenu;
-    std::unique_ptr<titanium::ui::Window> m_window;
+    std::unique_ptr<tilanux::ui::Menu> m_mainMenu;
+    std::unique_ptr<tilanux::ui::Window> m_window;
     Content *m_content = nullptr;
     HeaderContent *m_header = nullptr;
     std::vector<EditorPage *> m_pages;
-    std::vector<titanium::base::Subscription> m_pageConnections;
+    std::vector<tilanux::base::Subscription> m_pageConnections;
     int m_currentIndex = -1;
     double m_zoom = 1;
     bool m_closeConfirmed = false;
 
-    std::unique_ptr<titanium::ui::Menu> m_tabMenu;
+    std::unique_ptr<tilanux::ui::Menu> m_tabMenu;
     int m_tabMenuIndex = -1;
-    std::unique_ptr<titanium::ui::FileChooser> m_openChooser;
-    std::unique_ptr<titanium::ui::FileChooser> m_saveChooser;
+    std::unique_ptr<tilanux::ui::FileChooser> m_openChooser;
+    std::unique_ptr<tilanux::ui::FileChooser> m_saveChooser;
     std::unique_ptr<SaveChangesDialog> m_saveDialog;
     std::unique_ptr<PreferencesDialog> m_preferences;
-    std::unique_ptr<titanium::ui::AboutDialog> m_about;
-    std::unique_ptr<titanium::ui::Toast> m_toast;
-    std::vector<titanium::base::Subscription> m_connections;
-    titanium::base::Subscription m_languageChanged;
+    std::unique_ptr<tilanux::ui::AboutDialog> m_about;
+    std::unique_ptr<tilanux::ui::Toast> m_toast;
+    std::vector<tilanux::base::Subscription> m_connections;
+    tilanux::base::Subscription m_languageChanged;
     std::shared_ptr<bool> m_alive = std::make_shared<bool>(true);
 };
 

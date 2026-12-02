@@ -3,9 +3,9 @@
 
 #include <gtest/gtest.h>
 
-#include "titanium/networkmanager/wifi_utils.h"
+#include "tilanux/networkmanager/wifi_utils.h"
 
-using namespace titanium::networkmanager;
+using namespace tilanux::networkmanager;
 
 TEST(WifiUtils, SsidLabels)
 {

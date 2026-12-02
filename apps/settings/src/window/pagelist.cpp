@@ -8,8 +8,8 @@
 #include "base/i18n.h"
 #include "window/page.h"
 
-using namespace titanium::ui;
-using titanium::i18n::trNoop;
+using namespace tilanux::ui;
+using tilanux::i18n::trNoop;
 
 namespace settings {
 

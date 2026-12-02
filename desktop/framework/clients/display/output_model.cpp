@@ -5,9 +5,9 @@
 // Upstream: chromium/src/ash/display/cros_display_config.cc
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 //
-// Adapted for Titanium: built on the compositor's native display requests.
+// Adapted for Tilanux: built on the compositor's native display requests.
 
-#include "titanium/display/output_model.h"
+#include "tilanux/display/output_model.h"
 
 #include <algorithm>
 #include <charconv>
@@ -20,10 +20,10 @@
 
 #include "framework_i18n.h"
 
-using titanium::framework::tr;
-using titanium::i18n::format;
+using tilanux::framework::tr;
+using tilanux::i18n::format;
 
-namespace titanium::display {
+namespace tilanux::display {
 
 namespace {
 
@@ -662,4 +662,4 @@ MirrorGroups OutputModel::mirrorGroups() const
     return result;
 }
 
-} // namespace titanium::display
+} // namespace tilanux::display

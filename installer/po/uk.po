@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: titanium-installer\n"
-"Report-Msgid-Bugs-To: https://github.com/titaniumos\n"
+"Project-Id-Version: tilanux-installer\n"
+"Report-Msgid-Bugs-To: https://github.com/tilanux\n"
 "POT-Creation-Date: 2026-11-14 10:00+0800\n"
 "PO-Revision-Date: 2026-11-29 12:00+0800\n"
 "Last-Translator: \n"
@@ -101,10 +101,10 @@ msgstr "Не вдається отримати список файлових с�
 msgid "The partitions cannot be read."
 msgstr "Не вдається прочитати розділи."
 
-#: src/installerwindow.cpp data/titanium-installer.desktop
-#: data/titanium-installer-autostart.desktop
-msgid "Install Titanium"
-msgstr "Установити Titanium"
+#: src/installerwindow.cpp data/tilanux-installer.desktop
+#: data/tilanux-installer-autostart.desktop
+msgid "Install Tilanux"
+msgstr "Установити Tilanux"
 
 #: src/installerwindow.cpp
 msgid "Continue"
@@ -115,8 +115,8 @@ msgid "Back"
 msgstr "Назад"
 
 #: src/installerwindow.cpp
-msgid "Try Titanium"
-msgstr "Спробувати Titanium"
+msgid "Try Tilanux"
+msgstr "Спробувати Tilanux"
 
 #. TRANSLATORS: A button: choose the partitions by hand instead of erasing the disk.
 #: src/installerwindow.cpp
@@ -161,16 +161,16 @@ msgid "Welcome"
 msgstr "Ласкаво просимо"
 
 #: src/pages.cpp
-msgid "Try Titanium without changing your computer, or install it now."
-msgstr "Спробуйте Titanium без змін на комп’ютері або встановіть його зараз."
+msgid "Try Tilanux without changing your computer, or install it now."
+msgstr "Спробуйте Tilanux без змін на комп’ютері або встановіть його зараз."
 
 #: src/pages.cpp
 msgid "Choose a Disk"
 msgstr "Виберіть диск"
 
 #: src/pages.cpp
-msgid "Titanium uses the whole disk. Everything on it will be erased."
-msgstr "Titanium займе весь диск. Усе, що на ньому є, буде стерто."
+msgid "Tilanux uses the whole disk. Everything on it will be erased."
+msgstr "Tilanux займе весь диск. Усе, що на ньому є, буде стерто."
 
 #. TRANSLATORS: Beside a disk; {size} is a size such as "12.0 GB".
 #: src/pages.cpp
@@ -317,12 +317,12 @@ msgid "Finishing…"
 msgstr "Завершення…"
 
 #: src/pages.cpp
-msgid "Titanium Is Installed"
-msgstr "Titanium установлено"
+msgid "Tilanux Is Installed"
+msgstr "Tilanux установлено"
 
 #: src/pages.cpp
-msgid "Restart the computer and remove the installation medium to start using Titanium."
-msgstr "Перезапустіть комп’ютер і вийміть інсталяційний носій, щоб почати користуватися Titanium."
+msgid "Restart the computer and remove the installation medium to start using Tilanux."
+msgstr "Перезапустіть комп’ютер і вийміть інсталяційний носій, щоб почати користуватися Tilanux."
 
 #: src/pages.cpp
 msgid "The Installation Failed"
@@ -330,8 +330,8 @@ msgstr "Не вдалося встановити"
 
 #: src/pages.cpp
 #, python-brace-format
-msgid "Titanium could not be installed. The details are in {path}."
-msgstr "Не вдалося встановити Titanium. Подробиці — у {path}."
+msgid "Tilanux could not be installed. The details are in {path}."
+msgstr "Не вдалося встановити Tilanux. Подробиці — у {path}."
 
 #. TRANSLATORS: What a partition is used for: nothing.
 #: src/partitionpage.cpp
@@ -442,8 +442,8 @@ msgstr "Створити нову таблицю розділів?"
 
 #: src/partitionpage.cpp
 #, python-brace-format
-msgid "Every partition on {disk} will be deleted when Titanium is installed."
-msgstr "Під час установлення Titanium усі розділи на {disk} буде видалено."
+msgid "Every partition on {disk} will be deleted when Tilanux is installed."
+msgstr "Під час установлення Tilanux усі розділи на {disk} буде видалено."
 
 #: src/partitionpage.cpp
 msgid "Add Partition"
@@ -453,10 +453,10 @@ msgstr "Додати розділ"
 msgid "New Partition"
 msgstr "Новий розділ"
 
-#: data/titanium-installer.desktop
-msgid "Install Titanium on this computer"
-msgstr "Установити Titanium на цей комп’ютер"
+#: data/tilanux-installer.desktop
+msgid "Install Tilanux on this computer"
+msgstr "Установити Tilanux на цей комп’ютер"
 
-#: data/titanium-installer.desktop
+#: data/tilanux-installer.desktop
 msgid "Installer;Install;Setup;Disk;"
 msgstr "Інсталятор;Установлення;Встановити;Налаштування;Диск;Installer;"

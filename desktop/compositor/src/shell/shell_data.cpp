@@ -6,11 +6,11 @@
 
 #include <cmath>
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 static std::string &dataDirectory()
 {
-    static std::string directory = TITANIUM_SHELL_DATA_DIR;
+    static std::string directory = TILANUX_SHELL_DATA_DIR;
     return directory;
 }
 
@@ -75,4 +75,4 @@ render::GlassParams popupGlass(double red, double green, double blue, double alp
     return glass;
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

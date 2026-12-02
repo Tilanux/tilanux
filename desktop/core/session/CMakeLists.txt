@@ -1,5 +1,5 @@
-project(titanium-session)
-set(TARGET titanium-session)
+project(tilanux-session)
+set(TARGET tilanux-session)
 
 pkg_check_modules(Systemd REQUIRED IMPORTED_TARGET libsystemd)
 
@@ -20,14 +20,14 @@ set(SOURCES
 
 add_executable(${TARGET} ${SOURCES})
 target_link_libraries(${TARGET}
-        titanium-core-common
-        Titanium::ToolkitBase
+        tilanux-core-common
+        Tilanux::ToolkitBase
         PkgConfig::Systemd
 )
 
 install(TARGETS ${TARGET} DESTINATION ${CMAKE_INSTALL_BINDIR})
-install(PROGRAMS titanium-wayland-session DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(PROGRAMS tilanux-wayland-session DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES document-portal-stop.conf
         DESTINATION /usr/lib/systemd/user/xdg-document-portal.service.d
-        RENAME titanium-session.conf)
-install(FILES titanium-mimeapps.list DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/applications)
+        RENAME tilanux-session.conf)
+install(FILES tilanux-mimeapps.list DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/applications)

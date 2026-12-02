@@ -6,8 +6,8 @@
 // Upstream: chromium/src/ash/wm/desks/desks_animations.cc (WindowMoveToDeskAnimation)
 // Revision: 8abbac30b9cf2fe976422c58c000c94685648b65
 
-#ifndef TITANIUM_SCENE_SLIDE_OUT_NODE_H_
-#define TITANIUM_SCENE_SLIDE_OUT_NODE_H_
+#ifndef TILANUX_SCENE_SLIDE_OUT_NODE_H_
+#define TILANUX_SCENE_SLIDE_OUT_NODE_H_
 
 #include <functional>
 #include <vector>
@@ -15,7 +15,7 @@
 #include "scene/desk_switch_node.h"
 #include "base/geometry.h"
 
-namespace titanium::scene {
+namespace tilanux::scene {
 
 class SlideOutNode : public Node
 {
@@ -48,6 +48,6 @@ private:
     mutable std::vector<Slide> m_slides;
 };
 
-} // namespace titanium::scene
+} // namespace tilanux::scene
 
-#endif // TITANIUM_SCENE_SLIDE_OUT_NODE_H_
+#endif // TILANUX_SCENE_SLIDE_OUT_NODE_H_

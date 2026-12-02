@@ -27,24 +27,24 @@
 #include "base/locale.h"
 #include "base/paths.h"
 #include "base/strings.h"
-#include "titanium/files/directory_lister.h"
-#include "titanium/files/directory_model.h"
-#include "titanium/files/file_enumerator.h"
-#include "titanium/files/file_path.h"
-#include "titanium/files/file_watcher.h"
-#include "titanium/files/local_file_system.h"
-#include "titanium/files/applications_folder_p.h"
-#include "titanium/files/mime_sniffer_p.h"
-#include "titanium/files/mime_types.h"
-#include "titanium/files/path_utils_p.h"
-#include "titanium/files/task.h"
-#include "titanium/files/trash_directory_p.h"
-#include "titanium/files/trash_monitor.h"
+#include "tilanux/files/directory_lister.h"
+#include "tilanux/files/directory_model.h"
+#include "tilanux/files/file_enumerator.h"
+#include "tilanux/files/file_path.h"
+#include "tilanux/files/file_watcher.h"
+#include "tilanux/files/local_file_system.h"
+#include "tilanux/files/applications_folder_p.h"
+#include "tilanux/files/mime_sniffer_p.h"
+#include "tilanux/files/mime_types.h"
+#include "tilanux/files/path_utils_p.h"
+#include "tilanux/files/task.h"
+#include "tilanux/files/trash_directory_p.h"
+#include "tilanux/files/trash_monitor.h"
 #include "testing.h"
 
-using namespace titanium;
-using namespace titanium::files;
-using namespace titanium::files::testing;
+using namespace tilanux;
+using namespace tilanux::files;
+using namespace tilanux::files::testing;
 
 static Url local(const std::string& path)
 {
@@ -351,7 +351,7 @@ TEST_F(FilesTest, Conflicts)
     EXPECT_EQ(readFile(target), "new");
 
     for (const std::string& name : entries(dir.path()))
-        EXPECT_FALSE(name.starts_with(".titanium-")) << name;
+        EXPECT_FALSE(name.starts_with(".tilanux-")) << name;
 }
 
 TEST_F(FilesTest, DirectoryConflictPreservesDestination)
@@ -475,7 +475,7 @@ TEST_F(FilesTest, ReplacingAFolderThatHoldsTheSourceIsRefused)
     EXPECT_EQ(readFile(dir.filePath("b (1)/b/inner")), "inner");
 
     for (const std::string& name : entries(dir.path()))
-        EXPECT_FALSE(name.starts_with(".titanium-")) << name;
+        EXPECT_FALSE(name.starts_with(".tilanux-")) << name;
 }
 
 TEST_F(FilesTest, DestinationSymlinkIsNotFollowed)
@@ -513,7 +513,7 @@ TEST_F(FilesTest, CancellationCleansStaging)
     EXPECT_EQ(readFile(dir.filePath("target")), "original");
     EXPECT_EQ(fileSize(dir.filePath("source")), 8 * 1024 * 1024);
     for (const std::string& name : entries(dir.path()))
-        EXPECT_FALSE(name.starts_with(".titanium-")) << name;
+        EXPECT_FALSE(name.starts_with(".tilanux-")) << name;
 }
 
 TEST_F(FilesTest, CancelBeforeMutation)
@@ -1994,7 +1994,7 @@ TEST_F(FilesTest, AdministratorFolderAsksBeforeTheHelper)
     ASSERT_TRUE(makePath(dir.filePath("Shared")));
     writeFile(dir.filePath("source"), "new");
     ASSERT_EQ(::chmod(dir.filePath("Shared").c_str(), 0555), 0);
-    titanium::files::internal::applications_folder::setFolder(
+    tilanux::files::internal::applications_folder::setFolder(
             std::filesystem::canonical(dir.filePath("Shared")).string());
 
     Task task({Operation::Copy, {local(dir.filePath("source"))}, local(dir.filePath("Shared")), ConflictPolicy::Ask});
@@ -2013,7 +2013,7 @@ TEST_F(FilesTest, AdministratorFolderAsksBeforeTheHelper)
     EXPECT_FALSE(std::filesystem::exists(dir.filePath("Shared/source")));
 
     ::chmod(dir.filePath("Shared").c_str(), 0755);
-    titanium::files::internal::applications_folder::setFolder("/Applications");
+    tilanux::files::internal::applications_folder::setFolder("/Applications");
 }
 
 TEST_F(FilesTest, ControllerTrashUndo)
@@ -2445,7 +2445,7 @@ TEST_F(FilesTest, LinkDoesNotReplaceWhatItPointsTo)
     EXPECT_FALSE(isSymbolicLink(dir.filePath("real/file")));
     EXPECT_EQ(readFile(dir.filePath("real/file")), "data");
     for (const std::string& name : entries(dir.filePath("real")))
-        EXPECT_FALSE(name.starts_with(".titanium-")) << name;
+        EXPECT_FALSE(name.starts_with(".tilanux-")) << name;
 }
 
 TEST_F(FilesTest, TypeDescriptionsAndIcons)

@@ -20,9 +20,9 @@
 #include "widgets/colors.h"
 #include "widgets/metrics.h"
 
-using namespace titanium::ui;
-using titanium::i18n::format;
-using titanium::i18n::tr;
+using namespace tilanux::ui;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
 
 namespace settings {
 
@@ -717,7 +717,7 @@ ColorSwatches::ColorSwatches()
 void ColorSwatches::setCurrent(const std::string& color, bool colorSelected)
 {
     for (WallpaperSwatch* swatch : m_swatches)
-        swatch->setSelected(colorSelected && titanium::base::strings::equalsIgnoreAsciiCase(swatch->name(), color));
+        swatch->setSelected(colorSelected && tilanux::base::strings::equalsIgnoreAsciiCase(swatch->name(), color));
 }
 
 SizeF ColorSwatches::sizeHint() const

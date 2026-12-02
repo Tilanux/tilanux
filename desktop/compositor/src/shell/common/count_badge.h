@@ -2,19 +2,19 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_COMMON_COUNT_BADGE_H_
-#define TITANIUM_SHELL_COMMON_COUNT_BADGE_H_
+#ifndef TILANUX_SHELL_COMMON_COUNT_BADGE_H_
+#define TILANUX_SHELL_COMMON_COUNT_BADGE_H_
 
 #include <cstdint>
 #include <string>
 
 #include "ui/view.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Label;
-} // namespace titanium::ui
+} // namespace tilanux::ui
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class CountBadge final : public ui::View
 {
@@ -50,6 +50,6 @@ private:
     ui::RectF m_iconRect;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_COMMON_COUNT_BADGE_H_
+#endif // TILANUX_SHELL_COMMON_COUNT_BADGE_H_

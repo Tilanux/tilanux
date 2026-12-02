@@ -2,15 +2,15 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_MENUBAR_POWER_ACTIONS_H_
-#define TITANIUM_SHELL_MENUBAR_POWER_ACTIONS_H_
+#ifndef TILANUX_SHELL_MENUBAR_POWER_ACTIONS_H_
+#define TILANUX_SHELL_MENUBAR_POWER_ACTIONS_H_
 
 #include "base/dbus.h"
 #include "base/signal.h"
 #include "base/timer.h"
 #include "shell/common/pending_calls.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class PowerActions
 {
@@ -53,6 +53,6 @@ private:
     base::Timer m_clear;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_MENUBAR_POWER_ACTIONS_H_
+#endif // TILANUX_SHELL_MENUBAR_POWER_ACTIONS_H_

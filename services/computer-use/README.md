@@ -1,8 +1,8 @@
 # Computer Use
 
-An MCP server that lets agent apps see the Titanium desktop and use its
+An MCP server that lets agent apps see the Tilanux desktop and use its
 pointer and keyboard, once the user allows it. It speaks MCP over stdio and
-drives titanium-compositor's `titanium_computer_control_v1` and
+drives tilanux-compositor's `tilanux_computer_control_v1` and
 `ext_image_copy_capture`; the compositor asks the user for consent and can
 stop the agent at any time.
 
@@ -27,17 +27,17 @@ cargo build --release
 ## Install
 
 ```shell
-sudo install -m 755 target/release/titanium-computer-use /usr/bin/
+sudo install -m 755 target/release/tilanux-computer-use /usr/bin/
 ```
 
-The compositor only trusts the server at `/usr/bin/titanium-computer-use`.
+The compositor only trusts the server at `/usr/bin/tilanux-computer-use`.
 
 ## Use
 
 Add it to an agent app as a stdio MCP server, for example:
 
 ```shell
-claude mcp add titanium -- /usr/bin/titanium-computer-use
+claude mcp add tilanux -- /usr/bin/tilanux-computer-use
 ```
 
 ## License

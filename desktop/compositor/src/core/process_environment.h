@@ -2,16 +2,16 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_CORE_PROCESS_ENVIRONMENT_H_
-#define TITANIUM_CORE_PROCESS_ENVIRONMENT_H_
+#ifndef TILANUX_CORE_PROCESS_ENVIRONMENT_H_
+#define TILANUX_CORE_PROCESS_ENVIRONMENT_H_
 
 #include <string>
 #include <vector>
 
-namespace titanium {
+namespace tilanux {
 
 std::vector<std::string> childEnvironment();
 
-} // namespace titanium
+} // namespace tilanux
 
-#endif // TITANIUM_CORE_PROCESS_ENVIRONMENT_H_
+#endif // TILANUX_CORE_PROCESS_ENVIRONMENT_H_

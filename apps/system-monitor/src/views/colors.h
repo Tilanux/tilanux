@@ -12,10 +12,10 @@
 enum class MonitorColor : uint16_t {
     // A plate that is there but takes no part: a disabled button, the
     // search scope's track.
-    MutedPlate = uint16_t(titanium::ui::ColorId::ApplicationFirst),
+    MutedPlate = uint16_t(tilanux::ui::ColorId::ApplicationFirst),
 };
 
-void addMonitorColors(titanium::ui::ColorMixer& mixer, const titanium::ui::Theme& theme);
+void addMonitorColors(tilanux::ui::ColorMixer& mixer, const tilanux::ui::Theme& theme);
 
 // Added before main by every program that names one of the colours.
-[[maybe_unused]] inline const bool monitorColorsAdded = (titanium::ui::ColorProvider::addMixer(addMonitorColors), true);
+[[maybe_unused]] inline const bool monitorColorsAdded = (tilanux::ui::ColorProvider::addMixer(addMonitorColors), true);

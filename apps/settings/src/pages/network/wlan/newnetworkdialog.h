@@ -9,9 +9,9 @@
 #include <string>
 #include <vector>
 
-#include "titanium/networkmanager/handler.h"
+#include "tilanux/networkmanager/handler.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class DialogButton;
 class TextField;
 }
@@ -39,7 +39,7 @@ public:
 
     // An enterprise network in range; shows nothing once the access point is gone.
     void openNetwork(const std::string& accessPoint,
-                     const std::optional<titanium::networkmanager::WirelessNetwork>& network);
+                     const std::optional<tilanux::networkmanager::WirelessNetwork>& network);
     void show();
     void close();
     bool isOpen() const;
@@ -51,10 +51,10 @@ public:
     bool canJoin() const;
     void join();
 
-    titanium::ui::TextField* nameField() const { return m_name; }
+    tilanux::ui::TextField* nameField() const { return m_name; }
     RowComboBox* securityBox() const { return m_security; }
-    titanium::ui::TextField* userNameField() const { return m_userName; }
-    titanium::ui::TextField* passwordField() const { return m_password; }
+    tilanux::ui::TextField* userNameField() const { return m_userName; }
+    tilanux::ui::TextField* passwordField() const { return m_password; }
     FormDialog* dialog() const { return m_dialog.get(); }
 
     // Joining a hidden network: its name, the user name of an enterprise
@@ -82,15 +82,15 @@ private:
 
     Card* m_form = nullptr;
     TextFieldRow* m_nameRow = nullptr;
-    titanium::ui::TextField* m_name = nullptr;
+    tilanux::ui::TextField* m_name = nullptr;
     ListRow* m_securityRow = nullptr;
     RowComboBox* m_security = nullptr;
     TextFieldRow* m_userNameRow = nullptr;
-    titanium::ui::TextField* m_userName = nullptr;
+    tilanux::ui::TextField* m_userName = nullptr;
     TextFieldRow* m_passwordRow = nullptr;
-    titanium::ui::TextField* m_password = nullptr;
+    tilanux::ui::TextField* m_password = nullptr;
     Footnote* m_certificateNote = nullptr;
-    titanium::ui::DialogButton* m_joinButton = nullptr;
+    tilanux::ui::DialogButton* m_joinButton = nullptr;
 };
 
 } // namespace settings::network

@@ -8,7 +8,7 @@
 #include "base/transform.h"
 #include "ui/path.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 struct PathAccess
 {
@@ -26,4 +26,4 @@ private:
                             unsigned* start);
 };
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

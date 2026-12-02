@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_AUTH_STATUS_H
-#define TITANIUM_AUTH_STATUS_H
+#ifndef TILANUX_AUTH_STATUS_H
+#define TILANUX_AUTH_STATUS_H
 
 #include <memory>
 #include <vector>
@@ -11,17 +11,17 @@
 #include "base/signal.h"
 #include "shell/menubar/bar_item.h"
 
-namespace titanium::powerprofiles {
+namespace tilanux::powerprofiles {
 class PowerProfiles;
-} // namespace titanium::powerprofiles
+} // namespace tilanux::powerprofiles
 
-namespace titanium::shell {
+namespace tilanux::shell {
 class Battery;
 class StatusIcon;
 class WirelessStatus;
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-namespace titanium::auth {
+namespace tilanux::auth {
 
 class AuthStatus final : public ui::View, public shell::BarContext
 {
@@ -60,6 +60,6 @@ private:
     std::vector<base::Subscription> m_subscriptions;
 };
 
-} // namespace titanium::auth
+} // namespace tilanux::auth
 
-#endif // TITANIUM_AUTH_STATUS_H
+#endif // TILANUX_AUTH_STATUS_H

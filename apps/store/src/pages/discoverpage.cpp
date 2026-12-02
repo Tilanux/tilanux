@@ -15,8 +15,8 @@
 #include "widgets/appwidgets.h"
 #include "window/storewindow.h"
 
-using namespace titanium::ui;
-using titanium::i18n::tr;
+using namespace tilanux::ui;
+using tilanux::i18n::tr;
 
 namespace store {
 
@@ -176,14 +176,14 @@ void DiscoverPage::refresh()
         const char* name;
     };
     static const Category categories[] = {
-            {"category-game", "applications-games", titanium::i18n::trNoop("Games")},
-            {"category-development", "applications-development", titanium::i18n::trNoop("Development")},
-            {"category-graphics", "applications-graphics", titanium::i18n::trNoop("Graphics")},
-            {"category-audiovideo", "applications-multimedia", titanium::i18n::trNoop("Multimedia")},
-            {"category-network", "applications-internet", titanium::i18n::trNoop("Internet")},
-            {"category-office", "applications-office", titanium::i18n::trNoop("Productivity")},
-            {"category-science", "applications-science", titanium::i18n::trNoop("Education")},
-            {"category-utility", "applications-utilities", titanium::i18n::trNoop("Utilities")},
+            {"category-game", "applications-games", tilanux::i18n::trNoop("Games")},
+            {"category-development", "applications-development", tilanux::i18n::trNoop("Development")},
+            {"category-graphics", "applications-graphics", tilanux::i18n::trNoop("Graphics")},
+            {"category-audiovideo", "applications-multimedia", tilanux::i18n::trNoop("Multimedia")},
+            {"category-network", "applications-internet", tilanux::i18n::trNoop("Internet")},
+            {"category-office", "applications-office", tilanux::i18n::trNoop("Productivity")},
+            {"category-science", "applications-science", tilanux::i18n::trNoop("Education")},
+            {"category-utility", "applications-utilities", tilanux::i18n::trNoop("Utilities")},
     };
     auto* categoriesHeading = m_content->addChild<SectionHeading>(tr("Categories"));
     m_dynamic.push_back(categoriesHeading);

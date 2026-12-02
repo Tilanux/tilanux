@@ -9,7 +9,7 @@
 
 #include "display/mirror_transform.h"
 
-using namespace titanium;
+using namespace tilanux;
 
 TEST(MirrorTransform, MapsLogicalSourceIntoLetterboxedDestination)
 {

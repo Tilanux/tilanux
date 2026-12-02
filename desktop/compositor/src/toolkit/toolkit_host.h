@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_TOOLKIT_TOOLKIT_HOST_H_
-#define TITANIUM_TOOLKIT_TOOLKIT_HOST_H_
+#ifndef TILANUX_TOOLKIT_TOOLKIT_HOST_H_
+#define TILANUX_TOOLKIT_TOOLKIT_HOST_H_
 
 #include <cstdint>
 #include <memory>
@@ -12,17 +12,17 @@
 #include "ui/bitmap.h"
 #include "ui/embedded_gpu.h"
 
-namespace titanium::render {
+namespace tilanux::render {
 class Renderer;
 class Texture;
-} // namespace titanium::render
+} // namespace tilanux::render
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Application;
 class EmbeddedWindow;
-} // namespace titanium::ui
+} // namespace tilanux::ui
 
-namespace titanium::toolkit {
+namespace tilanux::toolkit {
 
 // One per process, created on first use and kept for the process's life.
 ui::Application &application();
@@ -93,6 +93,6 @@ private:
     const render::Renderer *m_cpuRenderer = nullptr;
 };
 
-} // namespace titanium::toolkit
+} // namespace tilanux::toolkit
 
-#endif // TITANIUM_TOOLKIT_TOOLKIT_HOST_H_
+#endif // TILANUX_TOOLKIT_TOOLKIT_HOST_H_

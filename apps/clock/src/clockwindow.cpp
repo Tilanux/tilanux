@@ -24,8 +24,8 @@
 #include <algorithm>
 #include <cmath>
 
-using namespace titanium::ui;
-using titanium::i18n::tr;
+using namespace tilanux::ui;
+using tilanux::i18n::tr;
 
 namespace clockapp {
 
@@ -289,7 +289,7 @@ void ClockWindow::openAbout()
         m_about = std::make_unique<AboutDialog>(m_window.get());
         m_about->setName(tr("Clock"));
         m_about->setDescription(tr("The time around the world, alarms, a stopwatch and timers."));
-        m_about->setIconSource("titanium-clock");
+        m_about->setIconSource("tilanux-clock");
     }
     m_about->show();
 }

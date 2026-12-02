@@ -11,12 +11,12 @@
 
 #include <cstdio>
 
-using namespace titanium;
+using namespace tilanux;
 
 int main()
 {
     base::Locale::setProcessLocale();
-    i18n::setDomain("titanium-filemanager");
+    i18n::setDomain("tilanux-filemanager");
     base::EventLoop loop;
     base::dbus::Connection *bus = base::dbus::Connection::session(&loop);
     if (!bus) {
@@ -26,8 +26,8 @@ int main()
 
     base::SessionLanguage language(bus);
     FileOperationsService service(bus);
-    if (!service.publish() || !bus->requestName("org.titanium.FileOperations")) {
-        std::fprintf(stderr, "Cannot own org.titanium.FileOperations.\n");
+    if (!service.publish() || !bus->requestName("org.tilanux.FileOperations")) {
+        std::fprintf(stderr, "Cannot own org.tilanux.FileOperations.\n");
         return 1;
     }
 

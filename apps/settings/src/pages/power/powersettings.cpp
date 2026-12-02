@@ -10,7 +10,7 @@
 #include "base/paths.h"
 #include "base/settings.h"
 
-using namespace titanium::base;
+using namespace tilanux::base;
 
 namespace settings {
 
@@ -25,10 +25,10 @@ static int readTimeout(const Settings& settings, const std::string& key, int fal
 }
 
 PowerSettings::PowerSettings()
-    : m_service(dbus::Connection::session(), "org.titanium.Services", "/org/titanium/Services/Power",
-                "org.titanium.Services.Power")
+    : m_service(dbus::Connection::session(), "org.tilanux.Services", "/org/tilanux/Services/Power",
+                "org.tilanux.Services.Power")
 {
-    const Settings settings(paths::titaniumConfig("services"));
+    const Settings settings(paths::tilanuxConfig("services"));
     m_batteryScreenOff = readTimeout(settings, "Power/BatteryScreenOff", kDefaultBatteryScreenOff);
     m_acScreenOff = readTimeout(settings, "Power/ACScreenOff", kDefaultACScreenOff);
     m_acPreventSleep = settings.boolValue("Power/ACPreventSleep", false);

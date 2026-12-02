@@ -17,12 +17,12 @@
 #include <string>
 #include <vector>
 
-namespace dbus = titanium::base::dbus;
+namespace dbus = tilanux::base::dbus;
 
 int main(int argc, char** argv)
 {
-    titanium::base::CommandLineParser parser;
-    parser.setApplicationDescription("Titanium Calendar");
+    tilanux::base::CommandLineParser parser;
+    parser.setApplicationDescription("Tilanux Calendar");
     parser.setApplicationVersion(CALENDAR_VERSION);
     parser.addHelpOption();
     parser.addVersionOption();
@@ -35,7 +35,7 @@ int main(int argc, char** argv)
         // Local files as absolute paths, other URLs as they are.
         std::string path = argument;
         if (argument.find("://") != std::string::npos) {
-            const std::optional<std::string> local = titanium::base::url::toLocalFile(argument);
+            const std::optional<std::string> local = tilanux::base::url::toLocalFile(argument);
             if (!local) {
                 files.push_back(argument);
                 continue;
@@ -47,14 +47,14 @@ int main(int argc, char** argv)
     }
     const std::string date = parser.value("date");
 
-    titanium::ui::Application application(argc, argv);
-    application.setApplicationId("titanium-calendar");
-    titanium::i18n::setDomain("titanium-calendar");
+    tilanux::ui::Application application(argc, argv);
+    application.setApplicationId("tilanux-calendar");
+    tilanux::i18n::setDomain("tilanux-calendar");
 
     // A running calendar takes the files and the day, and this process ends.
     dbus::Connection* bus = application.sessionBus();
-    if (bus && !bus->requestName("org.titanium.Calendar")) {
-        dbus::Proxy existing(bus, "org.titanium.Calendar", "/Calendar", "org.titanium.Calendar");
+    if (bus && !bus->requestName("org.tilanux.Calendar")) {
+        dbus::Proxy existing(bus, "org.tilanux.Calendar", "/Calendar", "org.tilanux.Calendar");
         existing.setTimeout(std::chrono::seconds(5));
         existing.call("open", files, date);
         return 0;
@@ -66,7 +66,7 @@ int main(int argc, char** argv)
     CalendarModel model(&store);
     std::unique_ptr<dbus::Object> object;
     if (bus) {
-        object = std::make_unique<dbus::Object>(bus, "/Calendar", "org.titanium.Calendar");
+        object = std::make_unique<dbus::Object>(bus, "/Calendar", "org.tilanux.Calendar");
         object->addMethod("activateWindow", [&model] { model.activateWindow(); });
         object->addMethod("open", [&model](const std::vector<std::string>& files, const std::string& date) {
             model.open(files, date);
@@ -78,7 +78,7 @@ int main(int argc, char** argv)
     window.show();
 
     // Imports wait for the calendars to be read.
-    titanium::base::Subscription ready;
+    tilanux::base::Subscription ready;
     if (!files.empty() || !date.empty()) {
         ready = model.readyChanged.connect([&model, &ready, files, date] {
             model.open(files, date);

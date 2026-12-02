@@ -17,13 +17,13 @@
 #include "base/paths.h"
 #include "base/strings.h"
 #include "base/url.h"
-#include "titanium/files/error.h"
+#include "tilanux/files/error.h"
 #include "path_utils_p.h"
 #include "posix_p.h"
 
-namespace titanium::files::internal {
+namespace tilanux::files::internal {
 
-using namespace titanium::base;
+using namespace tilanux::base;
 
 static std::mutex s_overridesMutex;
 static std::string s_mountTable = "/proc/self/mountinfo";
@@ -130,7 +130,7 @@ static bool holdsNoTrash(const std::string& mountPoint, const std::string& type)
         "pstore",   "autofs",    "mqueue",     "hugetlbfs",   "configfs",
         "fusectl",  "efivarfs",  "nsfs",       "binfmt_misc", "rpc_pipefs",
         "tmpfs",    "ramfs",
-        "fuse.portal", "fuse.gvfsd-fuse", "fuse.titanium-mountd",
+        "fuse.portal", "fuse.gvfsd-fuse", "fuse.tilanux-mountd",
         "nfs",      "nfs4",      "cifs",       "smb3",        "smbfs",
         "ncpfs",    "afs",       "ceph",       "9p",          "glusterfs",
         "coda",     "davfs",     "fuse.sshfs", "fuse.rclone", "fuse.davfs2",
@@ -491,4 +491,4 @@ bool readTrashInfo(const TrashDirectory& trash, const std::string& name, TrashIn
     return true;
 }
 
-} // namespace titanium::files::internal
+} // namespace tilanux::files::internal

@@ -22,7 +22,7 @@
 #include "shell/shell_window.h"
 #include "ui/embedded_window.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 namespace {
 
@@ -574,4 +574,4 @@ void ShellInput::stopRepeat()
     m_repeatCode = 0;
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

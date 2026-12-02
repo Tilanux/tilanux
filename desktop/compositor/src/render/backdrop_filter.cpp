@@ -16,7 +16,7 @@
 #include "base/transform.h"
 #include "ui/geometry_conversions.h"
 
-namespace titanium::render {
+namespace tilanux::render {
 
 bool BackdropFilter::initialize(const char *fragmentOverride)
 {
@@ -680,4 +680,4 @@ void BackdropFilter::draw(Renderer &renderer, const base::RectF &exactLens, int 
         glDisable(GL_SCISSOR_TEST);
 }
 
-} // namespace titanium::render
+} // namespace tilanux::render

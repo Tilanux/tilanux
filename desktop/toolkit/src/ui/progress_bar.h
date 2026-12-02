@@ -9,7 +9,7 @@
 
 #include "ui/view.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 class Animation;
 
@@ -67,4 +67,4 @@ private:
     std::unique_ptr<Animation> m_animation;
 };
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

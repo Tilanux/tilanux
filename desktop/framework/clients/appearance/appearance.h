@@ -9,9 +9,9 @@
 #include "base/dbus.h"
 #include "base/signal.h"
 
-namespace titanium::appearance {
+namespace tilanux::appearance {
 
-// The session's look, as org.titanium.Services.Appearance keeps it: dark
+// The session's look, as org.tilanux.Services.Appearance keeps it: dark
 // mode, accent colour, fonts, icon and cursor themes and the wallpaper. The
 // values are read when the service appears and kept up to date from its
 // signals; changes go to the service, which owns them, and show here once it
@@ -105,4 +105,4 @@ private:
     bool m_available = false;
 };
 
-} // namespace titanium::appearance
+} // namespace tilanux::appearance

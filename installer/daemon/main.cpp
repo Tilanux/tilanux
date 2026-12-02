@@ -10,8 +10,8 @@
 
 int main(int argc, char *argv[])
 {
-    titanium::base::CommandLineParser parser;
-    parser.setApplicationDescription("Installs the live system on a disk, for titanium-installer.");
+    tilanux::base::CommandLineParser parser;
+    parser.setApplicationDescription("Installs the live system on a disk, for tilanux-installer.");
     parser.addHelpOption();
     parser.addOption({"squashfs", "The live system image.", "file"});
     parser.addOption({"medium", "The live medium, with the boot loader packages.", "directory"});
@@ -19,8 +19,8 @@ int main(int argc, char *argv[])
     parser.addOption({"no-nvram", "Leave the firmware's boot entries alone."});
     parser.process(argc, argv);
 
-    titanium::base::EventLoop loop;
-    static const titanium::base::LogCategory log("titanium.installer");
+    tilanux::base::EventLoop loop;
+    static const tilanux::base::LogCategory log("tilanux.installer");
 
     InstallerService::Settings settings;
     if (parser.isSet("squashfs"))
@@ -32,9 +32,9 @@ int main(int argc, char *argv[])
 
     InstallerService service(std::move(settings));
 
-    titanium::base::dbus::Connection *bus = titanium::base::dbus::Connection::system(&loop);
+    tilanux::base::dbus::Connection *bus = tilanux::base::dbus::Connection::system(&loop);
     if (!bus || !service.exportTo(bus) || !bus->requestName(installer::kService)) {
-        CF_WARNING(log) << "titanium-installer-service: cannot register on the system bus";
+        CF_WARNING(log) << "tilanux-installer-service: cannot register on the system bus";
         return 1;
     }
 

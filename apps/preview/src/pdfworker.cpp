@@ -3,9 +3,9 @@
 
 #include "pdfworker.h"
 
-#include "titanium/pdf/document.h"
+#include "tilanux/pdf/document.h"
 
-using namespace titanium;
+using namespace tilanux;
 
 PdfWorker::PdfWorker()
     : m_thread([this] { threadMain(); })

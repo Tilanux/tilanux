@@ -14,7 +14,7 @@
 
 #include "core/logging.h"
 
-namespace titanium::backend {
+namespace tilanux::backend {
 
 DrmCursor::DrmCursor(DrmDeviceApi* device, uint32_t crtcId, const base::Size& size,
                      std::array<Buffer, 2> buffers)
@@ -194,4 +194,4 @@ void DrmCursor::setFlipPending(bool pending)
         m_device->moveCursor(m_crtcId, m_position - m_hotspot);
 }
 
-} // namespace titanium::backend
+} // namespace tilanux::backend

@@ -15,7 +15,7 @@
 #include <regex>
 
 namespace fs = std::filesystem;
-namespace base = titanium::base;
+namespace base = tilanux::base;
 
 static const Rgb DefaultColor{0x3c, 0x81, 0xf6};
 static const char SubscriptionFile[] = "/subscription";
@@ -71,7 +71,7 @@ CalendarStore::~CalendarStore() = default;
 
 std::string CalendarStore::defaultRoot()
 {
-    return base::paths::dataHome() + "/titanium-calendar/calendars";
+    return base::paths::dataHome() + "/tilanux-calendar/calendars";
 }
 
 CalendarStore::Entry CalendarStore::makeEntry(std::shared_ptr<const EventFile> file)

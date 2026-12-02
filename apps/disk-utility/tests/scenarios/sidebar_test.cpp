@@ -14,7 +14,7 @@
 
 #include <algorithm>
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 using namespace udisks::fake;
 
 static std::string row(const std::string& id)

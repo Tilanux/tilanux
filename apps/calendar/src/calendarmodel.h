@@ -118,7 +118,7 @@ struct EventForm
 class CalendarModel
 {
 public:
-    // The settings live in ~/.config/titanium/calendar.conf unless a path is given.
+    // The settings live in ~/.config/tilanux/calendar.conf unless a path is given.
     explicit CalendarModel(CalendarStore* store, std::string settingsPath = {});
 
     CalendarModel(const CalendarModel&) = delete;
@@ -187,18 +187,18 @@ public:
     void activateWindow();
     void open(const std::vector<std::string>& files, const std::string& date);
 
-    titanium::base::Signal<> readyChanged;
-    titanium::base::Signal<> revisionChanged;
-    titanium::base::Signal<> defaultCalendarChanged;
-    titanium::base::Signal<> todayChanged;
-    titanium::base::Signal<> weekStartChanged;
-    titanium::base::Signal<> showWeekNumbersChanged;
-    titanium::base::Signal<> viewChanged;
-    titanium::base::Signal<> sidebarVisibleChanged;
-    titanium::base::Signal<> undoChanged;
-    titanium::base::Signal<> activationRequested;
-    titanium::base::Signal<Date> dateRequested;
-    titanium::base::Signal<std::vector<std::string>> importRequested;
+    tilanux::base::Signal<> readyChanged;
+    tilanux::base::Signal<> revisionChanged;
+    tilanux::base::Signal<> defaultCalendarChanged;
+    tilanux::base::Signal<> todayChanged;
+    tilanux::base::Signal<> weekStartChanged;
+    tilanux::base::Signal<> showWeekNumbersChanged;
+    tilanux::base::Signal<> viewChanged;
+    tilanux::base::Signal<> sidebarVisibleChanged;
+    tilanux::base::Signal<> undoChanged;
+    tilanux::base::Signal<> activationRequested;
+    tilanux::base::Signal<Date> dateRequested;
+    tilanux::base::Signal<std::vector<std::string>> importRequested;
 
 private:
     struct Change
@@ -223,16 +223,16 @@ private:
 
     CalendarStore* m_store;
     Subscriptions m_subscriptions;
-    titanium::base::Settings m_settings;
+    tilanux::base::Settings m_settings;
     int m_revision = 0;
     Date m_today;
-    titanium::base::Timer m_dayTimer;
+    tilanux::base::Timer m_dayTimer;
     int m_weekStart = 0;
     bool m_showWeekNumbers = false;
     std::string m_view;
     bool m_sidebarVisible = true;
     std::unordered_set<std::string> m_hidden;
     std::vector<UndoStep> m_undo;
-    titanium::base::Subscription m_readySubscription;
-    titanium::base::Subscription m_changedSubscription;
+    tilanux::base::Subscription m_readySubscription;
+    tilanux::base::Subscription m_changedSubscription;
 };

@@ -11,18 +11,18 @@
 
 #include "base/dbus.h"
 #include "base/file.h"
-#include "titanium/timedate/time_date.h"
+#include "tilanux/timedate/time_date.h"
 #include "pages/datetime/time.h"
 #include "service_thread.h"
 
-using namespace titanium;
-using namespace titanium::base;
+using namespace tilanux;
+using namespace tilanux::base;
 using settings::testing::ServiceThread;
 using settings::testing::waitFor;
 
 namespace {
 
-// timedated and titanium-services on a private session bus: timedated
+// timedated and tilanux-services on a private session bus: timedated
 // refuses to turn network time off, as a cancelled password does.
 struct TimeSettingsFixture : ::testing::Test
 {
@@ -30,7 +30,7 @@ struct TimeSettingsFixture : ::testing::Test
     {
         dbus::Connection* bus = dbus::Connection::session();
         const dbus::Proxy daemon(bus, "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus");
-        if (!bus || daemon.call("NameHasOwner", std::string("org.titanium.Services")).value<bool>().value_or(true))
+        if (!bus || daemon.call("NameHasOwner", std::string("org.tilanux.Services")).value<bool>().value_or(true))
             GTEST_SKIP() << "Needs a private session bus: run the tests in dbus-run-session";
 
         timedated = std::make_unique<ServiceThread>("org.freedesktop.timedate1", [this](dbus::Connection& bus) {
@@ -52,9 +52,9 @@ struct TimeSettingsFixture : ::testing::Test
             object->publish();
             return std::shared_ptr<void>(object);
         });
-        services = std::make_unique<ServiceThread>("org.titanium.Services", [this](dbus::Connection& bus) {
-            auto object = std::make_shared<dbus::Object>(&bus, "/org/titanium/Services/Language",
-                                                         "org.titanium.Services.Language");
+        services = std::make_unique<ServiceThread>("org.tilanux.Services", [this](dbus::Connection& bus) {
+            auto object = std::make_shared<dbus::Object>(&bus, "/org/tilanux/Services/Language",
+                                                         "org.tilanux.Services.Language");
             object->addMethod("setTwentyFourHour", [this](int32_t value) { twentyFour = value; });
             object->publish();
             return std::shared_ptr<void>(object);
@@ -75,7 +75,7 @@ struct TimeSettingsFixture : ::testing::Test
         if (services) {
             services->stop();
             timedated->stop();
-            settings::testing::waitForNameGone("org.titanium.Services");
+            settings::testing::waitForNameGone("org.tilanux.Services");
             settings::testing::waitForNameGone("org.freedesktop.timedate1");
         }
     }

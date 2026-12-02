@@ -10,7 +10,7 @@
 #include <cstdint>
 #include <memory>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Window;
 }
 

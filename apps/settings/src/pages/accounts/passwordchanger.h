@@ -10,7 +10,7 @@
 
 #include "base/timer.h"
 
-namespace titanium::base {
+namespace tilanux::base {
 class EventLoop;
 }
 
@@ -38,7 +38,7 @@ public:
     // `timeout` is how long passwd may stay silent.
     explicit PasswordChanger(std::string program = "/usr/bin/passwd",
                              std::chrono::milliseconds timeout = std::chrono::seconds(20),
-                             titanium::base::EventLoop* loop = nullptr);
+                             tilanux::base::EventLoop* loop = nullptr);
     // Ends a passwd still running and waits for it.
     ~PasswordChanger();
 
@@ -65,10 +65,10 @@ private:
     void stop(Result result, std::string message, int signal);
     void closeAll();
 
-    titanium::base::EventLoop& m_loop;
+    tilanux::base::EventLoop& m_loop;
     std::string m_program;
     std::chrono::milliseconds m_timeout;
-    titanium::base::Timer m_silence;
+    tilanux::base::Timer m_silence;
     std::string m_current;
     std::string m_new;
     pid_t m_pid = -1;

@@ -5,8 +5,8 @@
 // Upstream: chromium/src/components/exo/wayland/xdg_shell.h
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_WAYLAND_PROTOCOLS_XDG_SHELL_H_
-#define TITANIUM_WAYLAND_PROTOCOLS_XDG_SHELL_H_
+#ifndef TILANUX_WAYLAND_PROTOCOLS_XDG_SHELL_H_
+#define TILANUX_WAYLAND_PROTOCOLS_XDG_SHELL_H_
 
 #include <wayland-server-core.h>
 
@@ -16,20 +16,20 @@
 
 #include "base/geometry.h"
 
-namespace titanium::compositor {
+namespace tilanux::compositor {
 class Compositor;
 }
 
-namespace titanium::input {
+namespace tilanux::input {
 class Seat;
 }
 
-namespace titanium::wm {
+namespace tilanux::wm {
 class ShellSurface;
 class WindowManager;
 }
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 
 class SerialTracker;
 
@@ -92,6 +92,6 @@ ParentlessPopupResult adoptParentlessPopup(wl_resource* popupResource, wm::Shell
                                            const base::Point& anchorOffset,
                                            const std::function<bool(wm::ShellSurface*, const base::Rect&)>& adopt);
 
-} // namespace titanium::wayland
+} // namespace tilanux::wayland
 
-#endif // TITANIUM_WAYLAND_PROTOCOLS_XDG_SHELL_H_
+#endif // TILANUX_WAYLAND_PROTOCOLS_XDG_SHELL_H_

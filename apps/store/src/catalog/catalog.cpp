@@ -12,7 +12,7 @@
 #include "base/json.h"
 #include "base/strings.h"
 
-using namespace titanium::base;
+using namespace tilanux::base;
 
 namespace store {
 namespace {
@@ -55,7 +55,7 @@ std::string refName(const std::string& ref)
 
 } // namespace
 
-Catalog::Catalog(EventLoop* loop, titanium::base::dbus::Connection* systemBus, FlatpakWorker* flatpak)
+Catalog::Catalog(EventLoop* loop, tilanux::base::dbus::Connection* systemBus, FlatpakWorker* flatpak)
     : m_appStream(loop)
     , m_packageKit(systemBus)
     , m_flatpak(flatpak)
@@ -321,7 +321,7 @@ void Catalog::loadFeatured()
 {
     // A small file shipped with the store, its entries shown only when the
     // catalog really carries them.
-    std::ifstream file(TITANIUM_STORE_FEATURED, std::ios::binary);
+    std::ifstream file(TILANUX_STORE_FEATURED, std::ios::binary);
     if (!file)
         return;
     std::stringstream buffer;
@@ -339,10 +339,10 @@ void Catalog::loadSources()
 {
     // The native repositories and the Flatpak remotes, one list for the
     // sources page. Both answer on this loop as they arrive.
-    m_packageKit.catalog().repositories(0, [this](const std::vector<titanium::packagekit::Repository>& repositories,
-                                                  const titanium::packagekit::Transaction::Result&) {
+    m_packageKit.catalog().repositories(0, [this](const std::vector<tilanux::packagekit::Repository>& repositories,
+                                                  const tilanux::packagekit::Transaction::Result&) {
         std::vector<SoftwareSource> sources;
-        for (const titanium::packagekit::Repository& repository : repositories) {
+        for (const tilanux::packagekit::Repository& repository : repositories) {
             SoftwareSource source;
             source.id = repository.id;
             source.name = repository.description.empty() ? repository.id : repository.description;

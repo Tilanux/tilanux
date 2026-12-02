@@ -36,9 +36,9 @@
 #include "wm/window_state.h"
 #include "wm/wm_shadow_controller_delegate.h"
 
-using namespace titanium;
-using namespace titanium::wm;
-using titanium::decoration::Corners;
+using namespace tilanux;
+using namespace tilanux::wm;
+using tilanux::decoration::Corners;
 
 namespace {
 

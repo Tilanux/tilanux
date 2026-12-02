@@ -9,7 +9,7 @@
 #include "ui/application.h"
 #include "ui/keys.h"
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 static bool canGoBack(TestDriver& driver)
 {

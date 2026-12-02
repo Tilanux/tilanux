@@ -14,15 +14,15 @@
 #include "base/event_loop.h"
 #include "base/timer.h"
 
-using namespace titanium::base;
-using namespace titanium::base::dbus;
+using namespace tilanux::base;
+using namespace tilanux::base::dbus;
 using namespace std::chrono_literals;
 
 // Names of this process's own: ctest runs each test in a process of its own,
 // several at once on one bus.
-static const std::string kService = "org.titanium.ToolkitTest.p" + std::to_string(getpid());
+static const std::string kService = "org.tilanux.ToolkitTest.p" + std::to_string(getpid());
 static constexpr const char* kPath = "/Test";
-static constexpr const char* kInterface = "org.titanium.ToolkitTest";
+static constexpr const char* kInterface = "org.tilanux.ToolkitTest";
 
 TEST(DBusTypesTest, Signatures)
 {
@@ -111,7 +111,7 @@ private:
         });
         object.addMethod("EchoMap", [](const VariantMap& map) { return map; });
         object.addMethod("Fail", "", "", [](MethodCall& call) {
-            call.replyError("org.titanium.ToolkitTest.Error.Failed", "As asked");
+            call.replyError("org.tilanux.ToolkitTest.Error.Failed", "As asked");
         });
         object.addMethod("Later", "u", "u", [&loop](MethodCall& call) {
             uint32_t value = 0;
@@ -240,7 +240,7 @@ TEST_F(DBusTest, AsyncCallsAndErrors)
     }, uint32_t(9));
     runFor(2s);
     EXPECT_EQ(sum, 6);
-    EXPECT_EQ(error.name, "org.titanium.ToolkitTest.Error.Failed");
+    EXPECT_EQ(error.name, "org.tilanux.ToolkitTest.Error.Failed");
     EXPECT_EQ(error.message, "As asked");
     EXPECT_EQ(later, 10u);
 }

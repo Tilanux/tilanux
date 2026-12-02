@@ -17,7 +17,7 @@
 
 namespace store {
 
-namespace ui = titanium::ui;
+namespace ui = tilanux::ui;
 
 class StoreWindow;
 
@@ -44,7 +44,7 @@ private:
     ui::ScrollView* m_scroll = nullptr;
     ui::Column* m_content = nullptr;
     std::vector<ui::View*> m_dynamic;
-    std::vector<titanium::base::Subscription> m_subscriptions;
+    std::vector<tilanux::base::Subscription> m_subscriptions;
     bool m_dirty = false;
 };
 

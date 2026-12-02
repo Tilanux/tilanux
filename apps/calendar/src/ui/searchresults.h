@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Column;
 class Label;
 class ScrollView;
@@ -21,7 +21,7 @@ class CalendarWindow;
 
 // Events whose title, location or notes match, coming ones first, under
 // the day they fall on.
-class SearchResults : public titanium::ui::View
+class SearchResults : public tilanux::ui::View
 {
 public:
     explicit SearchResults(CalendarWindow* window);
@@ -32,7 +32,7 @@ public:
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
 
 private:
     void update();
@@ -40,8 +40,8 @@ private:
     CalendarWindow* m_window;
     std::string m_text;
     std::vector<EventItem> m_results;
-    titanium::ui::ScrollView* m_scroll;
-    titanium::ui::Column* m_list;
-    titanium::ui::Label* m_empty;
-    std::vector<titanium::base::Subscription> m_subscriptions;
+    tilanux::ui::ScrollView* m_scroll;
+    tilanux::ui::Column* m_list;
+    tilanux::ui::Label* m_empty;
+    std::vector<tilanux::base::Subscription> m_subscriptions;
 };

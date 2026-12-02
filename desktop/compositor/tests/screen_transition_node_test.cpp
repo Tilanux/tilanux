@@ -9,7 +9,7 @@
 #include "scene/screen_transition_node.h"
 #include "base/geometry.h"
 
-using namespace titanium;
+using namespace tilanux;
 using Transition = scene::ScreenTransitionNode;
 
 namespace {

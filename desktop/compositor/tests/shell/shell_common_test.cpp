@@ -24,7 +24,7 @@
 #include "ui/bitmap.h"
 #include "ui/embedded_window.h"
 
-using namespace titanium;
+using namespace tilanux;
 
 TEST(TextMatchTest, FoldsCaseAsQtDoes)
 {

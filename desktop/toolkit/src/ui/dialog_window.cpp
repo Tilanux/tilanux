@@ -20,7 +20,7 @@
 #include "ui/window_controls.h"
 #include "ui/window_header.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 // The dialog's metrics.
 static constexpr double kHeaderHeight = 44;
@@ -631,4 +631,4 @@ void ConfirmDialog::finish(bool accepted)
         onRejected();
 }
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

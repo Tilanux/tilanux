@@ -8,7 +8,7 @@
 
 #include <gtest/gtest.h>
 
-using namespace titanium;
+using namespace tilanux;
 
 // The headless application every test of the binary shares.
 ui::Application* s_app = nullptr;

@@ -13,7 +13,7 @@
 #include <string>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class BusyIndicator;
 class ConfirmDialog;
 class DialogButton;
@@ -61,13 +61,13 @@ public:
     // As if edited into this, for tests.
     void setPlanForCapture(installer::PartitionPlan plan);
     // For tests: the dialog Add…, Edit… or New Partition Table opens, open.
-    titanium::ui::Window* openAddDialogForCapture();
-    titanium::ui::Window* openEditDialogForCapture();
-    titanium::ui::Window* openNewTableDialogForCapture();
+    tilanux::ui::Window* openAddDialogForCapture();
+    tilanux::ui::Window* openEditDialogForCapture();
+    tilanux::ui::Window* openNewTableDialogForCapture();
     bool isComplete() const;
 
     // The dialogs open over this window.
-    void setWindow(titanium::ui::Window* window) { m_window = window; }
+    void setWindow(tilanux::ui::Window* window) { m_window = window; }
 
     std::function<void()> onChanged;
 
@@ -97,20 +97,20 @@ private:
     std::vector<Entry> m_entries;
     int m_selected = -1;
     bool m_loading = true;
-    titanium::ui::Window* m_window = nullptr;
-    std::unique_ptr<titanium::ui::DialogWindow> m_dialog;
-    std::unique_ptr<titanium::ui::ConfirmDialog> m_confirm;
+    tilanux::ui::Window* m_window = nullptr;
+    std::unique_ptr<tilanux::ui::DialogWindow> m_dialog;
+    std::unique_ptr<tilanux::ui::ConfirmDialog> m_confirm;
 
     PartitionBar* m_bar;
     Card* m_card;
-    titanium::ui::ListView* m_list;
-    titanium::ui::BusyIndicator* m_busy;
-    titanium::ui::DialogButton* m_newTable;
-    titanium::ui::DialogButton* m_add;
-    titanium::ui::DialogButton* m_edit;
-    titanium::ui::DialogButton* m_delete;
-    std::vector<titanium::ui::Label*> m_headers;
-    titanium::ui::Label* m_message;
+    tilanux::ui::ListView* m_list;
+    tilanux::ui::BusyIndicator* m_busy;
+    tilanux::ui::DialogButton* m_newTable;
+    tilanux::ui::DialogButton* m_add;
+    tilanux::ui::DialogButton* m_edit;
+    tilanux::ui::DialogButton* m_delete;
+    std::vector<tilanux::ui::Label*> m_headers;
+    tilanux::ui::Label* m_message;
 };
 
 // What a mount point is shown as: "/ (system)", "Swap".

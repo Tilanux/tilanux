@@ -1,19 +1,19 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "titanium/networkmanager/vpn_schema.h"
-#include "titanium/networkmanager/text.h"
-#include "titanium/networkmanager/types.h"
+#include "tilanux/networkmanager/vpn_schema.h"
+#include "tilanux/networkmanager/text.h"
+#include "tilanux/networkmanager/types.h"
 #include "framework_i18n.h"
 
 #include <algorithm>
 #include <cctype>
 #include <cstdlib>
 
-using titanium::framework::tr;
-using titanium::i18n::format;
+using tilanux::framework::tr;
+using tilanux::i18n::format;
 
-namespace titanium::networkmanager::vpn::schema {
+namespace tilanux::networkmanager::vpn::schema {
 
 namespace {
 
@@ -828,4 +828,4 @@ bool apply(const std::string& kind, const Values& values, const std::map<std::st
     return true;
 }
 
-} // namespace titanium::networkmanager::vpn::schema
+} // namespace tilanux::networkmanager::vpn::schema

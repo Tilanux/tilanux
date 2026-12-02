@@ -28,12 +28,12 @@
 
 #include <cmath>
 
-using titanium::i18n::tr;
+using tilanux::i18n::tr;
 
 namespace fm {
 
-static constexpr const char* kDisplayService = "org.titanium.DisplayConfig1";
-static constexpr const char* kDisplayPath = "/org/titanium/DisplayConfig1";
+static constexpr const char* kDisplayService = "org.tilanux.DisplayConfig1";
+static constexpr const char* kDisplayPath = "/org/tilanux/DisplayConfig1";
 
 static std::string desktopPath()
 {

@@ -9,7 +9,7 @@
 
 #include "core/logging.h"
 
-namespace titanium::render {
+namespace tilanux::render {
 
 namespace {
 
@@ -113,4 +113,4 @@ SyncFence EglFence::release(bool inFrame)
     return SyncFence(ScopedFd(fd));
 }
 
-} // namespace titanium::render
+} // namespace tilanux::render

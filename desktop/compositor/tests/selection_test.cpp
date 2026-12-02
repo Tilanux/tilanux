@@ -8,7 +8,7 @@
 
 #include "clipboard/selection.h"
 
-using namespace titanium::clipboard;
+using namespace tilanux::clipboard;
 
 namespace {
 

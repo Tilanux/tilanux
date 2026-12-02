@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: titanium-settings\n"
-"Report-Msgid-Bugs-To: https://github.com/titaniumos\n"
+"Project-Id-Version: tilanux-settings\n"
+"Report-Msgid-Bugs-To: https://github.com/tilanux\n"
 "POT-Creation-Date: 2026-11-23 18:28+0800\n"
 "PO-Revision-Date: 2026-11-13 12:00+0800\n"
 "Last-Translator: \n"
@@ -83,8 +83,8 @@ msgid "Model"
 msgstr "Модель"
 
 #: src/pages/about/aboutpage.cpp
-msgid "Titanium release"
-msgstr "Версия Titanium"
+msgid "Tilanux release"
+msgstr "Версия Tilanux"
 
 #: src/pages/about/aboutpage.cpp
 msgid "Base system"
@@ -140,8 +140,8 @@ msgid "Pointer acceleration curve"
 msgstr "Кривая ускорения указателя"
 
 #: src/pages/about/licensespage.cpp
-msgid "The source code of the pointer acceleration curve is available under the Apple Public Source License 2.0 at https://github.com/TitaniumOS/titanium-compositor."
-msgstr "Исходный код кривой ускорения указателя доступен по лицензии Apple Public Source License 2.0 на https://github.com/TitaniumOS/titanium-compositor."
+msgid "The source code of the pointer acceleration curve is available under the Apple Public Source License 2.0 at https://github.com/Tilanux/tilanux-compositor."
+msgstr "Исходный код кривой ускорения указателя доступен по лицензии Apple Public Source License 2.0 на https://github.com/Tilanux/tilanux-compositor."
 
 #: src/pages/accounts/accountspage.cpp src/window/pagelist.cpp
 msgid "Users"
@@ -1239,8 +1239,8 @@ msgid "Lock Screen"
 msgstr "Заблокировать экран"
 
 #: src/pages/hotcorners/hotcornerspage.cpp
-msgid "Hot corners are managed by the Titanium compositor, which is not running."
-msgstr "Активными углами управляет композитор Titanium, но он не запущен."
+msgid "Hot corners are managed by the Tilanux compositor, which is not running."
+msgstr "Активными углами управляет композитор Tilanux, но он не запущен."
 
 #: src/pages/hotcorners/hotcornerspage.cpp
 msgid "Top left"
@@ -1277,8 +1277,8 @@ msgid "Input method"
 msgstr "Метод ввода"
 
 #: src/pages/keyboard/keyboardpage.cpp
-msgid "Input methods can only be selected in a Titanium Wayland session."
-msgstr "Методы ввода можно выбрать только в сеансе Titanium Wayland."
+msgid "Input methods can only be selected in a Tilanux Wayland session."
+msgstr "Методы ввода можно выбрать только в сеансе Tilanux Wayland."
 
 #: src/pages/keyboard/keyboardpage.cpp
 msgid "The selected input method is not running."
@@ -2050,8 +2050,8 @@ msgid "Computer control"
 msgstr "Управление компьютером"
 
 #: src/pages/privacy/privacypage.cpp
-msgid "Computer control is managed by the Titanium compositor, which is not running."
-msgstr "Управлением компьютером распоряжается композитор Titanium, но он не запущен."
+msgid "Computer control is managed by the Tilanux compositor, which is not running."
+msgstr "Управлением компьютером распоряжается композитор Tilanux, но он не запущен."
 
 #: src/pages/privacy/privacypage.cpp
 msgid "No apps are allowed to control this computer without asking."
@@ -2449,8 +2449,8 @@ msgid "The shortcut could not be changed."
 msgstr "Не удалось изменить сочетание."
 
 #: src/pages/shortcuts/shortcutspage.cpp
-msgid "Keyboard shortcuts are managed by the Titanium compositor, which is not running."
-msgstr "Сочетаниями клавиш управляет композитор Titanium, но он не запущен."
+msgid "Keyboard shortcuts are managed by the Tilanux compositor, which is not running."
+msgstr "Сочетаниями клавиш управляет композитор Tilanux, но он не запущен."
 
 #: src/pages/shortcuts/shortcutspage.cpp
 msgid "Restore all defaults"
@@ -2876,7 +2876,7 @@ msgid "license, copyright, source code, open source"
 msgstr "лицензия, авторские права, исходный код, открытое ПО"
 
 #: src/window/settingswindow.cpp src/window/sidebar.cpp
-#: titanium-settings.desktop
+#: tilanux-settings.desktop
 msgid "Settings"
 msgstr "Настройки"
 

@@ -13,8 +13,8 @@
 #include "base/logging.h"
 #include "base/strings.h"
 
-using namespace titanium::base;
-using namespace titanium::base::strings;
+using namespace tilanux::base;
+using namespace tilanux::base::strings;
 
 static const char login1Service[] = "org.freedesktop.login1";
 static const char polkitService[] = "org.freedesktop.PolicyKit1";
@@ -25,7 +25,7 @@ static const int maxTries = 3;
 
 static const LogCategory &log()
 {
-    static const LogCategory category("titanium.polkit");
+    static const LogCategory category("tilanux.polkit");
     return category;
 }
 

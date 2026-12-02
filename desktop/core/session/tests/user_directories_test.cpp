@@ -11,7 +11,7 @@
 #include "testutil.h"
 #include "userdirectories.h"
 
-using titanium::base::file::TemporaryDirectory;
+using tilanux::base::file::TemporaryDirectory;
 namespace fs = std::filesystem;
 
 static std::vector<std::string> directoryNames(const std::string& path)
@@ -46,9 +46,9 @@ TEST(UserDirectories, firstLogin)
               "XDG_VIDEOS_DIR=\"$HOME/Videos\"\n");
 
     // What the rest of the desktop reads back, $HOME being the user's home.
-    EXPECT_EQ(titanium::base::paths::userDirectory(titanium::base::paths::UserDirectory::Downloads,
+    EXPECT_EQ(tilanux::base::paths::userDirectory(tilanux::base::paths::UserDirectory::Downloads,
                                                    config + "/user-dirs.dirs"),
-              titanium::base::paths::home() + "/Downloads");
+              tilanux::base::paths::home() + "/Downloads");
 }
 
 TEST(UserDirectories, existingFileIsKept)

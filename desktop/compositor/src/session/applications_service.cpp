@@ -10,7 +10,7 @@
 
 #include "wm/quit_all.h"
 
-namespace titanium::session {
+namespace tilanux::session {
 
 namespace {
 
@@ -19,8 +19,8 @@ const base::LogCategory &logs()
     return base::LogCategory::defaultCategory();
 }
 
-const std::string serviceName = "org.titanium.Applications1";
-const std::string objectPath = "/org/titanium/Applications1";
+const std::string serviceName = "org.tilanux.Applications1";
+const std::string objectPath = "/org/tilanux/Applications1";
 
 std::string outcomeName(wm::QuitAll::Outcome outcome)
 {
@@ -95,4 +95,4 @@ void ApplicationsService::quitAll(base::dbus::MethodCall &call)
     });
 }
 
-} // namespace titanium::session
+} // namespace tilanux::session

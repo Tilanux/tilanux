@@ -3,7 +3,7 @@
 
 #pragma once
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 class Window;
 
@@ -33,4 +33,4 @@ void setFrameDrawnHandler(FrameDrawnHandler handler);
 void setBackdropWindowsOffscreen(bool offscreen);
 bool backdropWindowsOffscreen();
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

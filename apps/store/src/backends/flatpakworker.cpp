@@ -13,7 +13,7 @@
 
 #include "base/logging.h"
 
-using namespace titanium::base;
+using namespace tilanux::base;
 
 namespace store {
 

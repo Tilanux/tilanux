@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: titanium-filemanager\n"
-"Report-Msgid-Bugs-To: https://github.com/titaniumos\n"
+"Project-Id-Version: tilanux-filemanager\n"
+"Report-Msgid-Bugs-To: https://github.com/tilanux\n"
 "POT-Creation-Date: 2026-11-22 18:34+0800\n"
 "PO-Revision-Date: 2026-11-13 15:22+0800\n"
 "Last-Translator: \n"
@@ -1111,7 +1111,7 @@ msgstr "“{name}”"
 msgid "Empty"
 msgstr "비우기"
 
-#: src/views/folderwindow.cpp data/titanium-filemanager.desktop
+#: src/views/folderwindow.cpp data/tilanux-filemanager.desktop
 msgid "Files"
 msgstr "파일"
 
@@ -1290,10 +1290,10 @@ msgstr "그래도 연결"
 msgid "Device operation failed"
 msgstr "장치 작업 실패"
 
-#: data/titanium-filemanager.desktop
+#: data/tilanux-filemanager.desktop
 msgid "File Manager"
 msgstr "파일 관리자"
 
-#: data/titanium-filemanager.desktop
+#: data/tilanux-filemanager.desktop
 msgid "Browse and manage your files"
 msgstr "파일을 탐색하고 관리합니다"

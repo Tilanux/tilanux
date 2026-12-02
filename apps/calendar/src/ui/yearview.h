@@ -16,7 +16,7 @@ class MiniMonth;
 class MonthTitle;
 
 // The twelve months of the year, days with events marked by a dot.
-class YearView : public titanium::ui::View
+class YearView : public tilanux::ui::View
 {
 public:
     explicit YearView(CalendarWindow* window);
@@ -38,5 +38,5 @@ private:
     std::vector<bool> m_busy;
     std::vector<MonthTitle*> m_titles;
     std::vector<MiniMonth*> m_months;
-    std::vector<titanium::base::Subscription> m_subscriptions;
+    std::vector<tilanux::base::Subscription> m_subscriptions;
 };

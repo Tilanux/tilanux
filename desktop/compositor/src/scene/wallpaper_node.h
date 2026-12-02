@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SCENE_WALLPAPER_NODE_H_
-#define TITANIUM_SCENE_WALLPAPER_NODE_H_
+#ifndef TILANUX_SCENE_WALLPAPER_NODE_H_
+#define TILANUX_SCENE_WALLPAPER_NODE_H_
 
 #include <memory>
 #include <optional>
@@ -11,7 +11,7 @@
 #include "scene/node.h"
 #include "ui/bitmap.h"
 
-namespace titanium::scene {
+namespace tilanux::scene {
 
 class WallpaperNode final : public Node
 {
@@ -62,6 +62,6 @@ private:
     mutable int m_gradientRows = 0;
 };
 
-} // namespace titanium::scene
+} // namespace tilanux::scene
 
-#endif // TITANIUM_SCENE_WALLPAPER_NODE_H_
+#endif // TILANUX_SCENE_WALLPAPER_NODE_H_

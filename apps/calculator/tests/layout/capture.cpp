@@ -17,7 +17,7 @@
 #include <fstream>
 #include <string>
 
-using namespace titanium;
+using namespace tilanux;
 
 int main(int argc, char** argv)
 {

@@ -36,7 +36,7 @@
 #include "ui/text_field.h"
 #include "ui/view.h"
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 using namespace std::chrono_literals;
 
 namespace {
@@ -167,7 +167,7 @@ private:
 
 static void runLoop(std::chrono::milliseconds duration)
 {
-    titanium::base::EventLoop& loop = Application::instance()->loop();
+    tilanux::base::EventLoop& loop = Application::instance()->loop();
     const auto end = std::chrono::steady_clock::now() + duration;
     while (std::chrono::steady_clock::now() < end) {
         pollfd entry{loop.fd(), POLLIN, 0};
@@ -621,7 +621,7 @@ TEST(EmbeddedHostTest, DragsStartThroughTheHost)
 
     DropAction finished = AskAction;
     DragSource source;
-    source.mimeTypes = {"application/x-titanium-dock-item"};
+    source.mimeTypes = {"application/x-tilanux-dock-item"};
     source.data = [](const std::string& type) { return "item:" + type; };
     source.actions = MoveAction;
     source.icon = Bitmap(48, 48, Bitmap::Format::Argb32Premultiplied);
@@ -637,8 +637,8 @@ TEST(EmbeddedHostTest, DragsStartThroughTheHost)
     window.pointerButton(MouseButton::Left, false);
     EXPECT_EQ(probe->events, (std::vector<std::string>{"press", "drag"}));
     ASSERT_TRUE(host.drag);
-    EXPECT_EQ(host.drag->mimeTypes, std::vector<std::string>{"application/x-titanium-dock-item"});
-    EXPECT_EQ(host.drag->data("application/x-titanium-dock-item"), "item:application/x-titanium-dock-item");
+    EXPECT_EQ(host.drag->mimeTypes, std::vector<std::string>{"application/x-tilanux-dock-item"});
+    EXPECT_EQ(host.drag->data("application/x-tilanux-dock-item"), "item:application/x-tilanux-dock-item");
     EXPECT_EQ(host.drag->icon.width(), 48);
     host.drag->onFinished(MoveAction);
     EXPECT_EQ(finished, MoveAction);
@@ -824,7 +824,7 @@ TEST(EmbeddedHostTest, ThemeIconsTintAsSilhouettes)
 // one drawn; a raster twice its size takes it as well.
 TEST(EmbeddedHostTest, ThemeSizeIconsPreferTheFittedDrawing)
 {
-    char pattern[] = "/tmp/titanium-fitted-icon-XXXXXX";
+    char pattern[] = "/tmp/tilanux-fitted-icon-XXXXXX";
     const std::filesystem::path root = mkdtemp(pattern);
     const auto write = [&root](const char* directory, int x) {
         std::filesystem::create_directories(root / directory);
@@ -866,7 +866,7 @@ TEST(EmbeddedHostTest, ThemeSizeIconsPreferTheFittedDrawing)
 TEST(EmbeddedHostTest, ThemeIconMissesKeepTheIconCache)
 {
     if (themeIconPath("utilities-terminal", 24, 2).find("/apps@2x/scalable/") == std::string::npos)
-        GTEST_SKIP() << "no Titanium theme with its cache";
+        GTEST_SKIP() << "no Tilanux theme with its cache";
     EXPECT_EQ(themeIconPath("org.example.NoSuchIcon", 24, 2), "");
     themeIconPath("ai.storyteller.photocraft", 24, 2);
     // Not the cached answer: another size.
@@ -888,10 +888,10 @@ TEST(EmbeddedHostTest, ThemeIconsTakeAnAbsoluteFile)
 
 TEST(EmbeddedHostTest, SvgSignSeparatedTransformsAndUnthemedIconsReload)
 {
-    const std::filesystem::path iconsDir = std::filesystem::path(titanium::base::paths::dataHome()) / "icons";
+    const std::filesystem::path iconsDir = std::filesystem::path(tilanux::base::paths::dataHome()) / "icons";
     std::filesystem::create_directories(iconsDir);
 
-    const std::string name = "titanium-unthemed-transform-test-" + std::to_string(getpid());
+    const std::string name = "tilanux-unthemed-transform-test-" + std::to_string(getpid());
     const std::filesystem::path svgPath = iconsDir / (name + ".svg");
     const auto writeSvg = [&](const char* fill) {
         FILE* file = std::fopen(svgPath.c_str(), "wb");

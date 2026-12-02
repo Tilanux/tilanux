@@ -12,7 +12,7 @@
 
 
 
-namespace titanium::display {
+namespace tilanux::display {
 
 namespace {
 
@@ -164,4 +164,4 @@ DisplayConfigurationValidator::Result DisplayConfigurationValidator::validateExt
     return result;
 }
 
-} // namespace titanium::display
+} // namespace tilanux::display

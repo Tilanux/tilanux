@@ -38,8 +38,8 @@
 #include "wm/window_manager.h"
 #include "wm/window_state.h"
 
-using namespace titanium;
-using namespace titanium::wm;
+using namespace tilanux;
+using namespace tilanux::wm;
 using State = OverviewController::State;
 
 namespace {
@@ -1258,7 +1258,7 @@ display::LogicalDisplay logicalDisplay(const char *name, base::Rect bounds, bool
 {
     return {displayId(name),
             {displayId(name)},
-            "Titanium-" + std::string(name),
+            "Tilanux-" + std::string(name),
             bounds,
             bounds,
             {},

@@ -4,10 +4,10 @@
 
 // Session state follows Ash at revision 7acd40ddefff49c9d36144999aafdbb674dbd07a.
 
-#ifndef TITANIUM_SESSION_SESSION_STATE_H_
-#define TITANIUM_SESSION_SESSION_STATE_H_
+#ifndef TILANUX_SESSION_SESSION_STATE_H_
+#define TILANUX_SESSION_SESSION_STATE_H_
 
-namespace titanium::session {
+namespace tilanux::session {
 
 enum class SessionState {
     Active,
@@ -35,6 +35,6 @@ public:
     virtual void onSessionOutputsChanged() { }
 };
 
-} // namespace titanium::session
+} // namespace tilanux::session
 
-#endif // TITANIUM_SESSION_SESSION_STATE_H_
+#endif // TILANUX_SESSION_SESSION_STATE_H_

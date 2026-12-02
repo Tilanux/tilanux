@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
 
 # C is needed for the generated Wayland protocol marshalling.
-project(titanium-qt-plugins LANGUAGES C CXX)
+project(tilanux-qt-plugins LANGUAGES C CXX)
 
 include(CTest)
 

@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(titanium-compositor
+project(tilanux-compositor
     VERSION 1.0
-    DESCRIPTION "Titanium Wayland compositor and window manager"
+    DESCRIPTION "Tilanux Wayland compositor and window manager"
     LANGUAGES C CXX
 )
 
@@ -21,16 +21,16 @@ include(CTest)
 # session bus, runtime directory and home, with the account's home out of
 # reach.
 if(BUILD_TESTING)
-    find_program(TITANIUM_PYTHON python3 REQUIRED)
-    find_program(TITANIUM_DBUS_RUN_SESSION dbus-run-session REQUIRED)
-    set(TITANIUM_TEST_RECORD ${CMAKE_BINARY_DIR}/Testing/isolation)
-    set(CMAKE_TEST_LAUNCHER ${TITANIUM_PYTHON} ${PROJECT_SOURCE_DIR}/tests/isolate.py
+    find_program(TILANUX_PYTHON python3 REQUIRED)
+    find_program(TILANUX_DBUS_RUN_SESSION dbus-run-session REQUIRED)
+    set(TILANUX_TEST_RECORD ${CMAKE_BINARY_DIR}/Testing/isolation)
+    set(CMAKE_TEST_LAUNCHER ${TILANUX_PYTHON} ${PROJECT_SOURCE_DIR}/tests/isolate.py
         --keep ${PROJECT_SOURCE_DIR} --keep ${CMAKE_BINARY_DIR}
-        --record ${TITANIUM_TEST_RECORD}/writes.log -- ${TITANIUM_DBUS_RUN_SESSION} --)
+        --record ${TILANUX_TEST_RECORD}/writes.log -- ${TILANUX_DBUS_RUN_SESSION} --)
 endif()
 
 find_package(PkgConfig REQUIRED)
-find_package(TitaniumToolkit REQUIRED)
+find_package(TilanuxToolkit REQUIRED)
 pkg_check_modules(TitleText REQUIRED IMPORTED_TARGET harfbuzz freetype2 fontconfig icu-uc icu-i18n)
 pkg_check_modules(WaylandServer REQUIRED IMPORTED_TARGET wayland-server>=1.23)
 pkg_check_modules(Libseat REQUIRED IMPORTED_TARGET libseat)
@@ -45,13 +45,13 @@ pkg_check_modules(WaylandProtocols REQUIRED wayland-protocols>=1.39)
 pkg_get_variable(WAYLAND_PROTOCOLS_DATADIR wayland-protocols pkgdatadir)
 pkg_get_variable(WAYLAND_SCANNER wayland-scanner wayland_scanner)
 
-set(TITANIUM_PROTOCOL_DIR ${CMAKE_BINARY_DIR}/wayland-protocols)
-file(MAKE_DIRECTORY ${TITANIUM_PROTOCOL_DIR})
+set(TILANUX_PROTOCOL_DIR ${CMAKE_BINARY_DIR}/wayland-protocols)
+file(MAKE_DIRECTORY ${TILANUX_PROTOCOL_DIR})
 
-function(titanium_wayland_protocol name xml)
-    set(code ${TITANIUM_PROTOCOL_DIR}/${name}-protocol.c)
-    set(server ${TITANIUM_PROTOCOL_DIR}/${name}-server-protocol.h)
-    set(client ${TITANIUM_PROTOCOL_DIR}/${name}-client-protocol.h)
+function(tilanux_wayland_protocol name xml)
+    set(code ${TILANUX_PROTOCOL_DIR}/${name}-protocol.c)
+    set(server ${TILANUX_PROTOCOL_DIR}/${name}-server-protocol.h)
+    set(client ${TILANUX_PROTOCOL_DIR}/${name}-client-protocol.h)
     add_custom_command(OUTPUT ${code}
         COMMAND ${WAYLAND_SCANNER} private-code ${xml} ${code}
         DEPENDS ${xml} VERBATIM)
@@ -64,93 +64,93 @@ function(titanium_wayland_protocol name xml)
     set(${name}_SOURCES ${code} ${server} ${client} PARENT_SCOPE)
 endfunction()
 
-titanium_wayland_protocol(ext-idle-notify-v1
+tilanux_wayland_protocol(ext-idle-notify-v1
     ${WAYLAND_PROTOCOLS_DATADIR}/staging/ext-idle-notify/ext-idle-notify-v1.xml)
-titanium_wayland_protocol(idle-inhibit-unstable-v1
+tilanux_wayland_protocol(idle-inhibit-unstable-v1
     ${WAYLAND_PROTOCOLS_DATADIR}/unstable/idle-inhibit/idle-inhibit-unstable-v1.xml)
-titanium_wayland_protocol(pointer-constraints-unstable-v1
+tilanux_wayland_protocol(pointer-constraints-unstable-v1
     ${WAYLAND_PROTOCOLS_DATADIR}/unstable/pointer-constraints/pointer-constraints-unstable-v1.xml)
-titanium_wayland_protocol(pointer-gestures-unstable-v1
+tilanux_wayland_protocol(pointer-gestures-unstable-v1
     ${WAYLAND_PROTOCOLS_DATADIR}/unstable/pointer-gestures/pointer-gestures-unstable-v1.xml)
-titanium_wayland_protocol(relative-pointer-unstable-v1
+tilanux_wayland_protocol(relative-pointer-unstable-v1
     ${WAYLAND_PROTOCOLS_DATADIR}/unstable/relative-pointer/relative-pointer-unstable-v1.xml)
-titanium_wayland_protocol(keyboard-shortcuts-inhibit-unstable-v1
+tilanux_wayland_protocol(keyboard-shortcuts-inhibit-unstable-v1
     ${WAYLAND_PROTOCOLS_DATADIR}/unstable/keyboard-shortcuts-inhibit/keyboard-shortcuts-inhibit-unstable-v1.xml)
 
-titanium_wayland_protocol(presentation-time
+tilanux_wayland_protocol(presentation-time
     ${WAYLAND_PROTOCOLS_DATADIR}/stable/presentation-time/presentation-time.xml)
-titanium_wayland_protocol(fractional-scale-v1
+tilanux_wayland_protocol(fractional-scale-v1
     ${WAYLAND_PROTOCOLS_DATADIR}/staging/fractional-scale/fractional-scale-v1.xml)
-titanium_wayland_protocol(xdg-output-unstable-v1
+tilanux_wayland_protocol(xdg-output-unstable-v1
     ${WAYLAND_PROTOCOLS_DATADIR}/unstable/xdg-output/xdg-output-unstable-v1.xml)
-titanium_wayland_protocol(viewporter
+tilanux_wayland_protocol(viewporter
     ${WAYLAND_PROTOCOLS_DATADIR}/stable/viewporter/viewporter.xml)
-titanium_wayland_protocol(xdg-activation-v1
+tilanux_wayland_protocol(xdg-activation-v1
     ${WAYLAND_PROTOCOLS_DATADIR}/staging/xdg-activation/xdg-activation-v1.xml)
-titanium_wayland_protocol(xdg-shell
+tilanux_wayland_protocol(xdg-shell
     ${WAYLAND_PROTOCOLS_DATADIR}/stable/xdg-shell/xdg-shell.xml)
-titanium_wayland_protocol(xdg-decoration
+tilanux_wayland_protocol(xdg-decoration
     ${WAYLAND_PROTOCOLS_DATADIR}/unstable/xdg-decoration/xdg-decoration-unstable-v1.xml)
-titanium_wayland_protocol(xdg-dialog-v1
+tilanux_wayland_protocol(xdg-dialog-v1
     ${WAYLAND_PROTOCOLS_DATADIR}/staging/xdg-dialog/xdg-dialog-v1.xml)
-titanium_wayland_protocol(xdg-foreign-unstable-v2
+tilanux_wayland_protocol(xdg-foreign-unstable-v2
     ${WAYLAND_PROTOCOLS_DATADIR}/unstable/xdg-foreign/xdg-foreign-unstable-v2.xml)
-titanium_wayland_protocol(xdg-toplevel-drag-v1
+tilanux_wayland_protocol(xdg-toplevel-drag-v1
     ${WAYLAND_PROTOCOLS_DATADIR}/staging/xdg-toplevel-drag/xdg-toplevel-drag-v1.xml)
 
-titanium_wayland_protocol(linux-dmabuf-v1
+tilanux_wayland_protocol(linux-dmabuf-v1
     ${WAYLAND_PROTOCOLS_DATADIR}/stable/linux-dmabuf/linux-dmabuf-v1.xml)
 
-titanium_wayland_protocol(linux-drm-syncobj-v1
+tilanux_wayland_protocol(linux-drm-syncobj-v1
     ${WAYLAND_PROTOCOLS_DATADIR}/staging/linux-drm-syncobj/linux-drm-syncobj-v1.xml)
 
-# titanium-toolkit/protocols keeps the client-side copy; the two copies must stay
+# tilanux-toolkit/protocols keeps the client-side copy; the two copies must stay
 # byte-identical.
-set(TITANIUM_PRIVATE_PROTOCOL_DIR ${CMAKE_CURRENT_SOURCE_DIR}/protocols)
-titanium_wayland_protocol(titanium-shell-v1
-    ${TITANIUM_PRIVATE_PROTOCOL_DIR}/titanium-shell-v1.xml)
-titanium_wayland_protocol(titanium-computer-control-v1
-    ${TITANIUM_PRIVATE_PROTOCOL_DIR}/titanium-computer-control-v1.xml)
+set(TILANUX_PRIVATE_PROTOCOL_DIR ${CMAKE_CURRENT_SOURCE_DIR}/protocols)
+tilanux_wayland_protocol(tilanux-shell-v1
+    ${TILANUX_PRIVATE_PROTOCOL_DIR}/tilanux-shell-v1.xml)
+tilanux_wayland_protocol(tilanux-computer-control-v1
+    ${TILANUX_PRIVATE_PROTOCOL_DIR}/tilanux-computer-control-v1.xml)
 
-titanium_wayland_protocol(cursor-shape-v1
+tilanux_wayland_protocol(cursor-shape-v1
     ${WAYLAND_PROTOCOLS_DATADIR}/staging/cursor-shape/cursor-shape-v1.xml)
 # cursor-shape's tablet-tool argument references this interface at link time.
 # Generate its descriptors only; no tablet global or capability is advertised.
-titanium_wayland_protocol(tablet-v2
+tilanux_wayland_protocol(tablet-v2
     ${WAYLAND_PROTOCOLS_DATADIR}/unstable/tablet/tablet-unstable-v2.xml)
-titanium_wayland_protocol(titanium-window-hints-v1
-    ${CMAKE_CURRENT_SOURCE_DIR}/protocols/titanium-window-hints-v1.xml)
-titanium_wayland_protocol(titanium-surface-blur-v1
-    ${CMAKE_CURRENT_SOURCE_DIR}/protocols/titanium-surface-blur-v1.xml)
-titanium_wayland_protocol(titanium-status-item-v1
-    ${TITANIUM_PRIVATE_PROTOCOL_DIR}/titanium-status-item-v1.xml)
-titanium_wayland_protocol(titanium-main-menu-v1
-    ${TITANIUM_PRIVATE_PROTOCOL_DIR}/titanium-main-menu-v1.xml)
-titanium_wayland_protocol(titanium-window-placement-v1
-    ${TITANIUM_PRIVATE_PROTOCOL_DIR}/titanium-window-placement-v1.xml)
-titanium_wayland_protocol(ext-data-control-v1
+tilanux_wayland_protocol(tilanux-window-hints-v1
+    ${CMAKE_CURRENT_SOURCE_DIR}/protocols/tilanux-window-hints-v1.xml)
+tilanux_wayland_protocol(tilanux-surface-blur-v1
+    ${CMAKE_CURRENT_SOURCE_DIR}/protocols/tilanux-surface-blur-v1.xml)
+tilanux_wayland_protocol(tilanux-status-item-v1
+    ${TILANUX_PRIVATE_PROTOCOL_DIR}/tilanux-status-item-v1.xml)
+tilanux_wayland_protocol(tilanux-main-menu-v1
+    ${TILANUX_PRIVATE_PROTOCOL_DIR}/tilanux-main-menu-v1.xml)
+tilanux_wayland_protocol(tilanux-window-placement-v1
+    ${TILANUX_PRIVATE_PROTOCOL_DIR}/tilanux-window-placement-v1.xml)
+tilanux_wayland_protocol(ext-data-control-v1
     ${WAYLAND_PROTOCOLS_DATADIR}/staging/ext-data-control/ext-data-control-v1.xml)
-titanium_wayland_protocol(wlr-data-control-unstable-v1
+tilanux_wayland_protocol(wlr-data-control-unstable-v1
     ${CMAKE_CURRENT_SOURCE_DIR}/protocols/wlr-data-control-unstable-v1.xml)
-titanium_wayland_protocol(primary-selection-unstable-v1
+tilanux_wayland_protocol(primary-selection-unstable-v1
     ${WAYLAND_PROTOCOLS_DATADIR}/unstable/primary-selection/primary-selection-unstable-v1.xml)
-titanium_wayland_protocol(appmenu ${CMAKE_CURRENT_SOURCE_DIR}/protocols/appmenu.xml)
-titanium_wayland_protocol(gtk-shell ${CMAKE_CURRENT_SOURCE_DIR}/protocols/gtk-shell.xml)
-titanium_wayland_protocol(ext-image-capture-source-v1
+tilanux_wayland_protocol(appmenu ${CMAKE_CURRENT_SOURCE_DIR}/protocols/appmenu.xml)
+tilanux_wayland_protocol(gtk-shell ${CMAKE_CURRENT_SOURCE_DIR}/protocols/gtk-shell.xml)
+tilanux_wayland_protocol(ext-image-capture-source-v1
     ${WAYLAND_PROTOCOLS_DATADIR}/staging/ext-image-capture-source/ext-image-capture-source-v1.xml)
-titanium_wayland_protocol(ext-image-copy-capture-v1
+tilanux_wayland_protocol(ext-image-copy-capture-v1
     ${WAYLAND_PROTOCOLS_DATADIR}/staging/ext-image-copy-capture/ext-image-copy-capture-v1.xml)
-titanium_wayland_protocol(ext-foreign-toplevel-list-v1
+tilanux_wayland_protocol(ext-foreign-toplevel-list-v1
     ${WAYLAND_PROTOCOLS_DATADIR}/staging/ext-foreign-toplevel-list/ext-foreign-toplevel-list-v1.xml)
-titanium_wayland_protocol(text-input-unstable-v1
+tilanux_wayland_protocol(text-input-unstable-v1
     ${WAYLAND_PROTOCOLS_DATADIR}/unstable/text-input/text-input-unstable-v1.xml)
-titanium_wayland_protocol(text-input-unstable-v3
+tilanux_wayland_protocol(text-input-unstable-v3
     ${WAYLAND_PROTOCOLS_DATADIR}/unstable/text-input/text-input-unstable-v3.xml)
-titanium_wayland_protocol(input-method-unstable-v2
-    ${TITANIUM_PRIVATE_PROTOCOL_DIR}/input-method-unstable-v2.xml)
-titanium_wayland_protocol(virtual-keyboard-unstable-v1
-    ${TITANIUM_PRIVATE_PROTOCOL_DIR}/virtual-keyboard-unstable-v1.xml)
-add_library(titanium-protocols STATIC
+tilanux_wayland_protocol(input-method-unstable-v2
+    ${TILANUX_PRIVATE_PROTOCOL_DIR}/input-method-unstable-v2.xml)
+tilanux_wayland_protocol(virtual-keyboard-unstable-v1
+    ${TILANUX_PRIVATE_PROTOCOL_DIR}/virtual-keyboard-unstable-v1.xml)
+add_library(tilanux-protocols STATIC
     ${text-input-unstable-v1_SOURCES}
     ${text-input-unstable-v3_SOURCES}
     ${input-method-unstable-v2_SOURCES}
@@ -172,21 +172,21 @@ add_library(titanium-protocols STATIC
     ${fractional-scale-v1_SOURCES}
     ${xdg-output-unstable-v1_SOURCES}
     ${ext-data-control-v1_SOURCES} ${wlr-data-control-unstable-v1_SOURCES}
-    ${titanium-window-hints-v1_SOURCES} ${titanium-surface-blur-v1_SOURCES} ${xdg-shell_SOURCES} ${xdg-decoration_SOURCES}
-    ${titanium-status-item-v1_SOURCES}
-    ${titanium-main-menu-v1_SOURCES}
-    ${titanium-window-placement-v1_SOURCES}
+    ${tilanux-window-hints-v1_SOURCES} ${tilanux-surface-blur-v1_SOURCES} ${xdg-shell_SOURCES} ${xdg-decoration_SOURCES}
+    ${tilanux-status-item-v1_SOURCES}
+    ${tilanux-main-menu-v1_SOURCES}
+    ${tilanux-window-placement-v1_SOURCES}
     ${xdg-dialog-v1_SOURCES}
     ${xdg-foreign-unstable-v2_SOURCES}
     ${xdg-toplevel-drag-v1_SOURCES}
     ${cursor-shape-v1_SOURCES} ${tablet-v2_SOURCES} ${linux-dmabuf-v1_SOURCES}
-    ${linux-drm-syncobj-v1_SOURCES} ${titanium-shell-v1_SOURCES}
-    ${titanium-computer-control-v1_SOURCES})
-target_include_directories(titanium-protocols PUBLIC ${TITANIUM_PROTOCOL_DIR})
-target_link_libraries(titanium-protocols PUBLIC PkgConfig::WaylandServer)
-set_target_properties(titanium-protocols PROPERTIES POSITION_INDEPENDENT_CODE ON)
+    ${linux-drm-syncobj-v1_SOURCES} ${tilanux-shell-v1_SOURCES}
+    ${tilanux-computer-control-v1_SOURCES})
+target_include_directories(tilanux-protocols PUBLIC ${TILANUX_PROTOCOL_DIR})
+target_link_libraries(tilanux-protocols PUBLIC PkgConfig::WaylandServer)
+set_target_properties(tilanux-protocols PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-add_library(titanium-core STATIC
+add_library(tilanux-core STATIC
     src/core/logging.cpp
     src/core/logging.h
     src/core/main_loop.cpp
@@ -196,11 +196,11 @@ add_library(titanium-core STATIC
     src/core/process_environment.cpp
     src/core/process_environment.h
 )
-target_include_directories(titanium-core PUBLIC src)
-target_link_libraries(titanium-core PUBLIC Titanium::ToolkitBase)
-set_target_properties(titanium-core PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_include_directories(tilanux-core PUBLIC src)
+target_link_libraries(tilanux-core PUBLIC Tilanux::ToolkitBase)
+set_target_properties(tilanux-core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-add_library(titanium-display STATIC
+add_library(tilanux-display STATIC
     src/display/callback_native_display_delegate.cpp
     src/display/callback_native_display_delegate.h
     src/display/display_configuration_controller.cpp
@@ -233,21 +233,21 @@ add_library(titanium-display STATIC
     src/display/recommended_scale.cpp
     src/display/recommended_scale.h
 )
-target_include_directories(titanium-display PUBLIC src)
-target_link_libraries(titanium-display PUBLIC titanium-core Titanium::ToolkitBase)
-set_target_properties(titanium-display PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_include_directories(tilanux-display PUBLIC src)
+target_link_libraries(tilanux-display PUBLIC tilanux-core Tilanux::ToolkitBase)
+set_target_properties(tilanux-display PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-add_library(titanium-display-ipc STATIC
+add_library(tilanux-display-ipc STATIC
     src/ipc/display_config_service.cpp
     src/ipc/display_config_service.h
     src/ipc/display_dbus_types.cpp
     src/ipc/display_dbus_types.h
 )
-target_include_directories(titanium-display-ipc PUBLIC src)
-target_link_libraries(titanium-display-ipc PUBLIC titanium-display)
-set_target_properties(titanium-display-ipc PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_include_directories(tilanux-display-ipc PUBLIC src)
+target_link_libraries(tilanux-display-ipc PUBLIC tilanux-display)
+set_target_properties(tilanux-display-ipc PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-add_library(titanium-wayland STATIC
+add_library(tilanux-wayland STATIC
     src/wayland/client_tracker.cpp
     src/wayland/client_tracker.h
     src/wayland/scoped_wl.h
@@ -262,21 +262,21 @@ add_library(titanium-wayland STATIC
     src/wayland/security_delegate.h
 )
 
-target_include_directories(titanium-wayland PUBLIC src)
-target_link_libraries(titanium-wayland PUBLIC titanium-core PkgConfig::WaylandServer)
-set_target_properties(titanium-wayland PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_include_directories(tilanux-wayland PUBLIC src)
+target_link_libraries(tilanux-wayland PUBLIC tilanux-core PkgConfig::WaylandServer)
+set_target_properties(tilanux-wayland PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-add_library(titanium-sync STATIC
+add_library(tilanux-sync STATIC
     src/render/sync_fence.cpp
     src/render/sync_fence.h
     src/render/drm_syncobj.cpp
     src/render/drm_syncobj.h
 )
-target_include_directories(titanium-sync PUBLIC src)
-target_link_libraries(titanium-sync PUBLIC titanium-core PkgConfig::Libdrm)
-set_target_properties(titanium-sync PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_include_directories(tilanux-sync PUBLIC src)
+target_link_libraries(tilanux-sync PUBLIC tilanux-core PkgConfig::Libdrm)
+set_target_properties(tilanux-sync PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-add_library(titanium-scene STATIC
+add_library(tilanux-scene STATIC
     src/scene/window_visual_node.cpp
     src/scene/motion.cpp
     src/scene/motion.h
@@ -317,11 +317,11 @@ add_library(titanium-scene STATIC
     src/render/dmabuf.h
     src/render/texture.h
 )
-target_include_directories(titanium-scene PUBLIC src)
-target_link_libraries(titanium-scene PUBLIC titanium-core titanium-sync Titanium::ToolkitBase Titanium::Toolkit)
-set_target_properties(titanium-scene PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_include_directories(tilanux-scene PUBLIC src)
+target_link_libraries(tilanux-scene PUBLIC tilanux-core tilanux-sync Tilanux::ToolkitBase Tilanux::Toolkit)
+set_target_properties(tilanux-scene PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-add_library(titanium-compositor-core STATIC
+add_library(tilanux-compositor-core STATIC
     src/compositor/buffer.cpp
     src/compositor/buffer.h
     src/compositor/dmabuf_buffer.cpp
@@ -353,16 +353,16 @@ add_library(titanium-compositor-core STATIC
     src/wayland/protocols/wl_shm.cpp
     src/wayland/protocols/wl_shm.h
 )
-target_include_directories(titanium-compositor-core PUBLIC src)
-target_link_libraries(titanium-compositor-core PUBLIC titanium-wayland titanium-scene titanium-protocols
-    Titanium::Toolkit)
-set_target_properties(titanium-compositor-core PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_include_directories(tilanux-compositor-core PUBLIC src)
+target_link_libraries(tilanux-compositor-core PUBLIC tilanux-wayland tilanux-scene tilanux-protocols
+    Tilanux::Toolkit)
+set_target_properties(tilanux-compositor-core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-add_library(titanium-input-dbus STATIC src/input/dbus_export.cpp src/input/dbus_export.h)
-target_include_directories(titanium-input-dbus PUBLIC src)
-target_link_libraries(titanium-input-dbus PUBLIC titanium-core Titanium::ToolkitBase)
+add_library(tilanux-input-dbus STATIC src/input/dbus_export.cpp src/input/dbus_export.h)
+target_include_directories(tilanux-input-dbus PUBLIC src)
+target_link_libraries(tilanux-input-dbus PUBLIC tilanux-core Tilanux::ToolkitBase)
 
-add_library(titanium-mouse-settings STATIC
+add_library(tilanux-mouse-settings STATIC
     src/input/mouse_settings.cpp
     src/input/mouse_settings.h
     src/input/pointer_acceleration.cpp
@@ -374,24 +374,24 @@ add_library(titanium-mouse-settings STATIC
     src/input/touchscreen_settings.cpp
     src/input/touchscreen_settings.h
 )
-target_include_directories(titanium-mouse-settings PUBLIC src)
-target_link_libraries(titanium-mouse-settings PUBLIC titanium-input-dbus)
+target_include_directories(tilanux-mouse-settings PUBLIC src)
+target_link_libraries(tilanux-mouse-settings PUBLIC tilanux-input-dbus)
 
-add_library(titanium-keyboard-settings STATIC
+add_library(tilanux-keyboard-settings STATIC
     src/input/keyboard_settings.cpp
     src/input/keyboard_settings.h
 )
-target_include_directories(titanium-keyboard-settings PUBLIC src)
-target_link_libraries(titanium-keyboard-settings PUBLIC titanium-input-dbus)
+target_include_directories(tilanux-keyboard-settings PUBLIC src)
+target_link_libraries(tilanux-keyboard-settings PUBLIC tilanux-input-dbus)
 
-add_library(titanium-input-method-settings STATIC
+add_library(tilanux-input-method-settings STATIC
     src/input/input_method_settings.cpp
     src/input/input_method_settings.h
 )
-target_include_directories(titanium-input-method-settings PUBLIC src)
-target_link_libraries(titanium-input-method-settings PUBLIC titanium-input-dbus)
+target_include_directories(tilanux-input-method-settings PUBLIC src)
+target_link_libraries(tilanux-input-method-settings PUBLIC tilanux-input-dbus)
 
-add_library(titanium-input STATIC
+add_library(tilanux-input STATIC
     src/clipboard/selection.cpp
     src/clipboard/selection.h
     src/clipboard/stored_source.cpp
@@ -430,12 +430,12 @@ add_library(titanium-input STATIC
     src/input/input_manager.cpp
     src/input/input_manager.h
 )
-target_include_directories(titanium-input PUBLIC src)
-target_link_libraries(titanium-input PUBLIC titanium-display titanium-compositor-core Titanium::ToolkitBase
+target_include_directories(tilanux-input PUBLIC src)
+target_link_libraries(tilanux-input PUBLIC tilanux-display tilanux-compositor-core Tilanux::ToolkitBase
     PkgConfig::Xkbcommon)
-set_target_properties(titanium-input PROPERTIES POSITION_INDEPENDENT_CODE ON)
+set_target_properties(tilanux-input PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-add_library(titanium-wm STATIC
+add_library(tilanux-wm STATIC
     src/wm/types.cpp
     src/wm/types.h
     src/wm/wm_event.cpp
@@ -522,12 +522,12 @@ add_library(titanium-wm STATIC
     src/wm/demo_controller.cpp
     src/wm/demo_controller.h
 )
-target_include_directories(titanium-wm PUBLIC src)
-target_link_libraries(titanium-wm PUBLIC titanium-input titanium-compositor-core titanium-display
-    titanium-core Titanium::ToolkitBase)
-set_target_properties(titanium-wm PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_include_directories(tilanux-wm PUBLIC src)
+target_link_libraries(tilanux-wm PUBLIC tilanux-input tilanux-compositor-core tilanux-display
+    tilanux-core Tilanux::ToolkitBase)
+set_target_properties(tilanux-wm PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-add_library(titanium-decoration STATIC
+add_library(tilanux-decoration STATIC
     src/decoration/shadow.cpp
     src/decoration/shadow.h
     src/decoration/shadow_node.cpp
@@ -549,12 +549,12 @@ add_library(titanium-decoration STATIC
     src/decoration/theme_preferences.cpp
     src/decoration/theme_preferences.h
 )
-target_include_directories(titanium-decoration PUBLIC src)
-target_link_libraries(titanium-decoration PUBLIC titanium-wm titanium-scene Titanium::Toolkit
+target_include_directories(tilanux-decoration PUBLIC src)
+target_link_libraries(tilanux-decoration PUBLIC tilanux-wm tilanux-scene Tilanux::Toolkit
     PRIVATE PkgConfig::TitleText)
-set_target_properties(titanium-decoration PROPERTIES POSITION_INDEPENDENT_CODE ON)
+set_target_properties(tilanux-decoration PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-add_library(titanium-wayland-input STATIC
+add_library(tilanux-wayland-input STATIC
     src/wayland/protocols/input_method.cpp
     src/wayland/protocols/input_method.h
     src/wayland/protocols/text_input.h
@@ -590,11 +590,11 @@ add_library(titanium-wayland-input STATIC
     src/wayland/protocols/wl_data_device_manager.cpp
     src/wayland/protocols/wl_data_device_manager.h
 )
-target_include_directories(titanium-wayland-input PUBLIC src)
-target_link_libraries(titanium-wayland-input PUBLIC titanium-input titanium-wayland)
-set_target_properties(titanium-wayland-input PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_include_directories(tilanux-wayland-input PUBLIC src)
+target_link_libraries(tilanux-wayland-input PUBLIC tilanux-input tilanux-wayland)
+set_target_properties(tilanux-wayland-input PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-add_library(titanium-session STATIC
+add_library(tilanux-session STATIC
     src/session/applications_service.cpp
     src/session/applications_service.h
     src/session/power_button.cpp
@@ -613,11 +613,11 @@ add_library(titanium-session STATIC
     src/session/window_debug_service.cpp
     src/session/window_debug_service.h
 )
-target_include_directories(titanium-session PUBLIC src)
-target_link_libraries(titanium-session PUBLIC titanium-compositor-core titanium-wm Titanium::Toolkit)
-set_target_properties(titanium-session PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_include_directories(tilanux-session PUBLIC src)
+target_link_libraries(tilanux-session PUBLIC tilanux-compositor-core tilanux-wm Tilanux::Toolkit)
+set_target_properties(tilanux-session PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-add_library(titanium-computer-control STATIC
+add_library(tilanux-computer-control STATIC
     src/computer_control/controller.cpp
     src/computer_control/controller.h
     src/computer_control/permission_consent.cpp
@@ -625,11 +625,11 @@ add_library(titanium-computer-control STATIC
     src/computer_control/remembered_apps.cpp
     src/computer_control/remembered_apps.h
 )
-target_include_directories(titanium-computer-control PUBLIC src)
-target_link_libraries(titanium-computer-control PUBLIC titanium-input titanium-input-dbus Titanium::ToolkitBase)
-set_target_properties(titanium-computer-control PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_include_directories(tilanux-computer-control PUBLIC src)
+target_link_libraries(tilanux-computer-control PUBLIC tilanux-input tilanux-input-dbus Tilanux::ToolkitBase)
+set_target_properties(tilanux-computer-control PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-add_library(titanium-accelerators STATIC
+add_library(tilanux-accelerators STATIC
     src/accelerators/accelerator.cpp
     src/accelerators/accelerator.h
     src/accelerators/accelerator_actions.cpp
@@ -661,11 +661,11 @@ add_library(titanium-accelerators STATIC
     src/accelerators/menu_shortcut.cpp
     src/accelerators/menu_shortcut.h
 )
-target_include_directories(titanium-accelerators PUBLIC src)
-target_link_libraries(titanium-accelerators PUBLIC titanium-wm titanium-session titanium-input-dbus PkgConfig::Xkbcommon)
-set_target_properties(titanium-accelerators PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_include_directories(tilanux-accelerators PUBLIC src)
+target_link_libraries(tilanux-accelerators PUBLIC tilanux-wm tilanux-session tilanux-input-dbus PkgConfig::Xkbcommon)
+set_target_properties(tilanux-accelerators PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-add_library(titanium-wayland-shell STATIC
+add_library(tilanux-wayland-shell STATIC
     src/wayland/protocols/dmabuf_scanout_policy.cpp
     src/wayland/protocols/dmabuf_scanout_policy.h
     src/wayland/protocols/xdg_activation.cpp
@@ -698,28 +698,28 @@ add_library(titanium-wayland-shell STATIC
     src/wayland/protocols/xdg_toplevel_drag.cpp
     src/wayland/protocols/xdg_toplevel_drag.h
 )
-target_include_directories(titanium-wayland-shell PUBLIC src)
-target_link_libraries(titanium-wayland-shell
-    PUBLIC titanium-wm titanium-wayland titanium-protocols titanium-wayland-input
-           titanium-wayland-dmabuf)
-set_target_properties(titanium-wayland-shell PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_include_directories(tilanux-wayland-shell PUBLIC src)
+target_link_libraries(tilanux-wayland-shell
+    PUBLIC tilanux-wm tilanux-wayland tilanux-protocols tilanux-wayland-input
+           tilanux-wayland-dmabuf)
+set_target_properties(tilanux-wayland-shell PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-add_library(titanium-wayland-private-shell STATIC
+add_library(tilanux-wayland-private-shell STATIC
     src/wayland/privileged_client.cpp
     src/wayland/privileged_client.h
     src/wayland/shell_control_channel.cpp
     src/wayland/shell_control_channel.h
-    src/wayland/protocols/titanium_shell.cpp
-    src/wayland/protocols/titanium_shell.h
+    src/wayland/protocols/tilanux_shell.cpp
+    src/wayland/protocols/tilanux_shell.h
     src/wayland/protocols/foreign_toplevel_list.cpp
     src/wayland/protocols/foreign_toplevel_list.h
 )
-target_include_directories(titanium-wayland-private-shell PUBLIC src)
-target_link_libraries(titanium-wayland-private-shell
-    PUBLIC titanium-wm titanium-wayland titanium-protocols)
-set_target_properties(titanium-wayland-private-shell PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_include_directories(tilanux-wayland-private-shell PUBLIC src)
+target_link_libraries(tilanux-wayland-private-shell
+    PUBLIC tilanux-wm tilanux-wayland tilanux-protocols)
+set_target_properties(tilanux-wayland-private-shell PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-add_library(titanium-wayland-dmabuf STATIC
+add_library(tilanux-wayland-dmabuf STATIC
     src/wayland/protocols/dmabuf_feedback_manager.cpp
     src/wayland/protocols/dmabuf_feedback_manager.h
     src/wayland/protocols/linux_dmabuf.cpp
@@ -727,33 +727,33 @@ add_library(titanium-wayland-dmabuf STATIC
     src/wayland/protocols/linux_drm_syncobj.cpp
     src/wayland/protocols/linux_drm_syncobj.h
 )
-target_include_directories(titanium-wayland-dmabuf PUBLIC src)
-target_link_libraries(titanium-wayland-dmabuf
-    PUBLIC titanium-compositor-core titanium-wayland titanium-protocols titanium-sync
+target_include_directories(tilanux-wayland-dmabuf PUBLIC src)
+target_link_libraries(tilanux-wayland-dmabuf
+    PUBLIC tilanux-compositor-core tilanux-wayland tilanux-protocols tilanux-sync
     PRIVATE PkgConfig::Libdrm)
-set_property(TARGET titanium-wayland-dmabuf PROPERTY POSITION_INDEPENDENT_CODE ON)
+set_property(TARGET tilanux-wayland-dmabuf PROPERTY POSITION_INDEPENDENT_CODE ON)
 
-set(TITANIUM_SHADER_NAMES
+set(TILANUX_SHADER_NAMES
     color_vertex_shader color_fragment_shader
     texture_vertex_shader texture_fragment_shader
     blur_fragment_shader blur_mask_fragment_shader glass_fragment_shader
     external_fragment_shader external_extension
     rounded_clip clipped_precision clipped_main)
-set(TITANIUM_SHADER_FILES)
-foreach(name IN LISTS TITANIUM_SHADER_NAMES)
-    list(APPEND TITANIUM_SHADER_FILES "${CMAKE_CURRENT_SOURCE_DIR}/src/render/shaders/${name}.glsl")
+set(TILANUX_SHADER_FILES)
+foreach(name IN LISTS TILANUX_SHADER_NAMES)
+    list(APPEND TILANUX_SHADER_FILES "${CMAKE_CURRENT_SOURCE_DIR}/src/render/shaders/${name}.glsl")
 endforeach()
-set(TITANIUM_SHADER_HEADER "${CMAKE_CURRENT_BINARY_DIR}/render_shaders.h")
-add_custom_command(OUTPUT "${TITANIUM_SHADER_HEADER}"
+set(TILANUX_SHADER_HEADER "${CMAKE_CURRENT_BINARY_DIR}/render_shaders.h")
+add_custom_command(OUTPUT "${TILANUX_SHADER_HEADER}"
     COMMAND ${CMAKE_COMMAND}
-        "-DOUTPUT=${TITANIUM_SHADER_HEADER}"
+        "-DOUTPUT=${TILANUX_SHADER_HEADER}"
         "-DSOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}/src/render/shaders"
-        "-DSHADERS=${TITANIUM_SHADER_NAMES}"
+        "-DSHADERS=${TILANUX_SHADER_NAMES}"
         -P "${CMAKE_CURRENT_SOURCE_DIR}/src/render/shaders/embed.cmake"
-    DEPENDS ${TITANIUM_SHADER_FILES} src/render/shaders/embed.cmake
+    DEPENDS ${TILANUX_SHADER_FILES} src/render/shaders/embed.cmake
     VERBATIM)
-add_library(titanium-render STATIC
-    "${TITANIUM_SHADER_HEADER}"
+add_library(tilanux-render STATIC
+    "${TILANUX_SHADER_HEADER}"
     src/render/egl_renderer.cpp
     src/render/egl_renderer.h
     src/render/egl_context.cpp
@@ -781,14 +781,14 @@ add_library(titanium-render STATIC
     src/render/color_transform.h
     src/render/texture.h
 )
-target_include_directories(titanium-render PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
-target_link_libraries(titanium-render
-    PUBLIC titanium-scene PkgConfig::Egl PkgConfig::GlesV2
+target_include_directories(tilanux-render PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
+target_link_libraries(tilanux-render
+    PUBLIC tilanux-scene PkgConfig::Egl PkgConfig::GlesV2
     PRIVATE PkgConfig::Gbm PkgConfig::Libdrm
 )
-set_target_properties(titanium-render PROPERTIES POSITION_INDEPENDENT_CODE ON)
+set_target_properties(tilanux-render PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-add_library(titanium-backend STATIC
+add_library(tilanux-backend STATIC
     src/backend/drm/amdgpu_boost.cpp
     src/backend/drm/amdgpu_boost.h
     src/backend/drm/drm_commit_coordinator.cpp
@@ -832,50 +832,50 @@ add_library(titanium-backend STATIC
     src/backend/input/touchpad_contacts.cpp
     src/backend/input/touchpad_contacts.h
 )
-target_link_libraries(titanium-backend
-    PUBLIC titanium-core titanium-render titanium-input titanium-mouse-settings PkgConfig::Libdrm
+target_link_libraries(tilanux-backend
+    PUBLIC tilanux-core tilanux-render tilanux-input tilanux-mouse-settings PkgConfig::Libdrm
     PRIVATE PkgConfig::Libseat PkgConfig::Gbm PkgConfig::Libinput PkgConfig::Libudev
 )
-set_target_properties(titanium-backend PROPERTIES POSITION_INDEPENDENT_CODE ON)
+set_target_properties(tilanux-backend PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-add_library(titanium-output-scheduler STATIC src/render/output_scheduler.cpp)
-target_include_directories(titanium-output-scheduler PUBLIC src)
-target_link_libraries(titanium-backend PUBLIC titanium-output-scheduler)
+add_library(tilanux-output-scheduler STATIC src/render/output_scheduler.cpp)
+target_include_directories(tilanux-output-scheduler PUBLIC src)
+target_link_libraries(tilanux-backend PUBLIC tilanux-output-scheduler)
 
-add_library(titanium-display-runtime STATIC src/display/display_runtime.cpp)
-target_link_libraries(titanium-display-runtime PUBLIC titanium-backend titanium-wayland-shell
-    titanium-wm titanium-display titanium-wayland-input titanium-cursor)
-add_library(titanium-toolkit-host STATIC
+add_library(tilanux-display-runtime STATIC src/display/display_runtime.cpp)
+target_link_libraries(tilanux-display-runtime PUBLIC tilanux-backend tilanux-wayland-shell
+    tilanux-wm tilanux-display tilanux-wayland-input tilanux-cursor)
+add_library(tilanux-toolkit-host STATIC
     src/toolkit/toolkit_host.cpp src/toolkit/toolkit_host.h
     src/toolkit/compositor_colors.cpp src/toolkit/compositor_colors.h)
-target_include_directories(titanium-toolkit-host PUBLIC src)
-target_link_libraries(titanium-toolkit-host PUBLIC Titanium::Toolkit titanium-render)
+target_include_directories(tilanux-toolkit-host PUBLIC src)
+target_link_libraries(tilanux-toolkit-host PUBLIC Tilanux::Toolkit tilanux-render)
 
 find_library(PAM_LIBRARY pam REQUIRED)
-add_executable(titanium-auth-helper src/auth/auth_helper.cpp)
-target_link_libraries(titanium-auth-helper PRIVATE ${PAM_LIBRARY})
-install(TARGETS titanium-auth-helper RUNTIME DESTINATION ${CMAKE_INSTALL_LIBEXECDIR})
+add_executable(tilanux-auth-helper src/auth/auth_helper.cpp)
+target_link_libraries(tilanux-auth-helper PRIVATE ${PAM_LIBRARY})
+install(TARGETS tilanux-auth-helper RUNTIME DESTINATION ${CMAKE_INSTALL_LIBEXECDIR})
 # Fedora/RHEL use authselect's system-auth rather than Debian's common-*.
-set(_titanium_pam_default "${CMAKE_CURRENT_SOURCE_DIR}/data/titanium-auth")
+set(_tilanux_pam_default "${CMAKE_CURRENT_SOURCE_DIR}/data/tilanux-auth")
 if(EXISTS "/etc/pam.d/system-auth" AND NOT EXISTS "/etc/pam.d/common-auth")
-    set(_titanium_pam_default "${CMAKE_CURRENT_SOURCE_DIR}/data/titanium-auth-fedora")
+    set(_tilanux_pam_default "${CMAKE_CURRENT_SOURCE_DIR}/data/tilanux-auth-fedora")
 endif()
-set(TITANIUM_PAM_CONFIG "${_titanium_pam_default}" CACHE FILEPATH
-    "PAM service file for Titanium lock-screen authentication")
-install(FILES "${TITANIUM_PAM_CONFIG}"
-        DESTINATION ${CMAKE_INSTALL_FULL_SYSCONFDIR}/pam.d RENAME titanium-auth)
-# The fingerprint half runs beside titanium-auth; it carries pam_fprintd alone.
-set(_titanium_pam_fingerprint_default
-    "${CMAKE_CURRENT_SOURCE_DIR}/data/titanium-auth-fingerprint")
+set(TILANUX_PAM_CONFIG "${_tilanux_pam_default}" CACHE FILEPATH
+    "PAM service file for Tilanux lock-screen authentication")
+install(FILES "${TILANUX_PAM_CONFIG}"
+        DESTINATION ${CMAKE_INSTALL_FULL_SYSCONFDIR}/pam.d RENAME tilanux-auth)
+# The fingerprint half runs beside tilanux-auth; it carries pam_fprintd alone.
+set(_tilanux_pam_fingerprint_default
+    "${CMAKE_CURRENT_SOURCE_DIR}/data/tilanux-auth-fingerprint")
 if(EXISTS "/etc/pam.d/system-auth" AND NOT EXISTS "/etc/pam.d/common-auth")
-    set(_titanium_pam_fingerprint_default
-        "${CMAKE_CURRENT_SOURCE_DIR}/data/titanium-auth-fingerprint-fedora")
+    set(_tilanux_pam_fingerprint_default
+        "${CMAKE_CURRENT_SOURCE_DIR}/data/tilanux-auth-fingerprint-fedora")
 endif()
-set(TITANIUM_PAM_FINGERPRINT_CONFIG "${_titanium_pam_fingerprint_default}" CACHE FILEPATH
-    "PAM service file for Titanium fingerprint unlock")
-install(FILES "${TITANIUM_PAM_FINGERPRINT_CONFIG}"
-        DESTINATION ${CMAKE_INSTALL_FULL_SYSCONFDIR}/pam.d RENAME titanium-auth-fingerprint)
-add_library(titanium-auth STATIC
+set(TILANUX_PAM_FINGERPRINT_CONFIG "${_tilanux_pam_fingerprint_default}" CACHE FILEPATH
+    "PAM service file for Tilanux fingerprint unlock")
+install(FILES "${TILANUX_PAM_FINGERPRINT_CONFIG}"
+        DESTINATION ${CMAKE_INSTALL_FULL_SYSCONFDIR}/pam.d RENAME tilanux-auth-fingerprint)
+add_library(tilanux-auth STATIC
     src/auth/auth_status.cpp src/auth/auth_status.h
     src/auth/auth_ui.cpp src/auth/auth_ui.h
     src/auth/auth_view.cpp src/auth/auth_view.h
@@ -883,23 +883,23 @@ add_library(titanium-auth STATIC
     src/auth/pam_backend.cpp src/auth/pam_backend.h
     src/auth/greetd_backend.cpp src/auth/greetd_backend.h
     src/auth/login_sessions.cpp src/auth/login_sessions.h)
-target_include_directories(titanium-auth PUBLIC src)
+target_include_directories(tilanux-auth PUBLIC src)
 # The menu bar's items and backdrop rules come from the shell's libraries,
 # defined further down.
-find_package(TitaniumClients REQUIRED COMPONENTS accounts)
-target_link_libraries(titanium-auth PUBLIC titanium-session titanium-toolkit-host
-    titanium-shell-bar-items titanium-shell-wallpaper PRIVATE PkgConfig::TitleText Titanium::AccountsClient)
-target_compile_definitions(titanium-auth PRIVATE
-    TITANIUM_AUTH_HELPER="${CMAKE_INSTALL_FULL_LIBEXECDIR}/titanium-auth-helper")
+find_package(TilanuxClients REQUIRED COMPONENTS accounts)
+target_link_libraries(tilanux-auth PUBLIC tilanux-session tilanux-toolkit-host
+    tilanux-shell-bar-items tilanux-shell-wallpaper PRIVATE PkgConfig::TitleText Tilanux::AccountsClient)
+target_compile_definitions(tilanux-auth PRIVATE
+    TILANUX_AUTH_HELPER="${CMAKE_INSTALL_FULL_LIBEXECDIR}/tilanux-auth-helper")
 
-add_library(titanium-switcher STATIC
+add_library(tilanux-switcher STATIC
     src/switcher/application_info.cpp src/switcher/application_info.h
     src/switcher/switcher_view.cpp src/switcher/switcher_view.h)
-target_include_directories(titanium-switcher PUBLIC src)
-target_link_libraries(titanium-switcher PUBLIC titanium-wm titanium-decoration titanium-scene
-    titanium-toolkit-host)
+target_include_directories(tilanux-switcher PUBLIC src)
+target_link_libraries(tilanux-switcher PUBLIC tilanux-wm tilanux-decoration tilanux-scene
+    tilanux-toolkit-host)
 
-add_library(titanium-shell STATIC
+add_library(tilanux-shell STATIC
     src/shell/shell.cpp src/shell/shell.h
     src/shell/shell_data.cpp src/shell/shell_data.h
     src/shell/shell_drag.cpp src/shell/shell_drag.h
@@ -908,36 +908,36 @@ add_library(titanium-shell STATIC
     src/shell/shell_text_input.cpp src/shell/shell_text_input.h
     src/shell/shell_window.cpp src/shell/shell_window.h
     src/shell/window_renderer.cpp src/shell/window_renderer.h)
-target_include_directories(titanium-shell PUBLIC src)
-target_link_libraries(titanium-shell PUBLIC titanium-wm titanium-input titanium-display
-    titanium-decoration titanium-toolkit-host titanium-shell-common PRIVATE titanium-wayland-shell)
-target_compile_definitions(titanium-shell PRIVATE
-    TITANIUM_SHELL_DATA_DIR="${CMAKE_INSTALL_FULL_DATADIR}/titanium-compositor/shell")
-install(DIRECTORY data/shell/ DESTINATION ${CMAKE_INSTALL_DATADIR}/titanium-compositor/shell)
+target_include_directories(tilanux-shell PUBLIC src)
+target_link_libraries(tilanux-shell PUBLIC tilanux-wm tilanux-input tilanux-display
+    tilanux-decoration tilanux-toolkit-host tilanux-shell-common PRIVATE tilanux-wayland-shell)
+target_compile_definitions(tilanux-shell PRIVATE
+    TILANUX_SHELL_DATA_DIR="${CMAKE_INSTALL_FULL_DATADIR}/tilanux-compositor/shell")
+install(DIRECTORY data/shell/ DESTINATION ${CMAKE_INSTALL_DATADIR}/tilanux-compositor/shell)
 
-add_library(titanium-headless STATIC
+add_library(tilanux-headless STATIC
     src/backend/headless/headless_backend.cpp
     src/backend/headless/headless_backend.h
 )
-target_include_directories(titanium-headless PUBLIC src)
-target_link_libraries(titanium-headless PUBLIC titanium-compositor-core)
-set_target_properties(titanium-headless PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_include_directories(tilanux-headless PUBLIC src)
+target_link_libraries(tilanux-headless PUBLIC tilanux-compositor-core)
+set_target_properties(tilanux-headless PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-add_library(titanium-wayland-globals STATIC
+add_library(tilanux-wayland-globals STATIC
     src/wayland/protocol_globals.cpp
     src/wayland/protocol_globals.h
-    src/wayland/protocols/titanium_computer_control.cpp
-    src/wayland/protocols/titanium_computer_control.h
+    src/wayland/protocols/tilanux_computer_control.cpp
+    src/wayland/protocols/tilanux_computer_control.h
 )
-target_include_directories(titanium-wayland-globals PUBLIC src)
-target_link_libraries(titanium-wayland-globals
-    PUBLIC titanium-wayland titanium-compositor-core titanium-wayland-input
-           titanium-wayland-shell titanium-wayland-private-shell titanium-wm
-           titanium-input titanium-input-method-settings titanium-computer-control
+target_include_directories(tilanux-wayland-globals PUBLIC src)
+target_link_libraries(tilanux-wayland-globals
+    PUBLIC tilanux-wayland tilanux-compositor-core tilanux-wayland-input
+           tilanux-wayland-shell tilanux-wayland-private-shell tilanux-wm
+           tilanux-input tilanux-input-method-settings tilanux-computer-control
 )
-set_target_properties(titanium-wayland-globals PROPERTIES POSITION_INDEPENDENT_CODE ON)
+set_target_properties(tilanux-wayland-globals PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-add_executable(titanium-compositor
+add_executable(tilanux-compositor
     src/main.cpp
     src/core/compositor_options.cpp
     src/core/compositor_options.h
@@ -946,34 +946,34 @@ add_executable(titanium-compositor
     src/core/compositor_shell.cpp
     src/core/compositor_shell.h
 )
-target_link_libraries(titanium-compositor PRIVATE titanium-display-runtime
-    titanium-auth titanium-switcher titanium-shell titanium-wayland-globals titanium-headless)
-target_compile_definitions(titanium-compositor PRIVATE
-    TITANIUM_PORTAL_BACKEND="${CMAKE_INSTALL_FULL_LIBEXECDIR}/xdg-desktop-portal-titanium"
-    TITANIUM_SCREEN_RECORDER="${CMAKE_INSTALL_FULL_LIBEXECDIR}/titanium-screenrecorder")
-target_link_libraries(titanium-compositor
-    PRIVATE titanium-wayland titanium-compositor-core titanium-backend titanium-scene
-            titanium-input titanium-wayland-input titanium-wm
-            titanium-wayland-shell titanium-decoration titanium-wayland-dmabuf
-            titanium-wayland-private-shell titanium-display-ipc titanium-input-method-settings
-            titanium-keyboard-settings titanium-accelerators)
+target_link_libraries(tilanux-compositor PRIVATE tilanux-display-runtime
+    tilanux-auth tilanux-switcher tilanux-shell tilanux-wayland-globals tilanux-headless)
+target_compile_definitions(tilanux-compositor PRIVATE
+    TILANUX_PORTAL_BACKEND="${CMAKE_INSTALL_FULL_LIBEXECDIR}/xdg-desktop-portal-tilanux"
+    TILANUX_SCREEN_RECORDER="${CMAKE_INSTALL_FULL_LIBEXECDIR}/tilanux-screenrecorder")
+target_link_libraries(tilanux-compositor
+    PRIVATE tilanux-wayland tilanux-compositor-core tilanux-backend tilanux-scene
+            tilanux-input tilanux-wayland-input tilanux-wm
+            tilanux-wayland-shell tilanux-decoration tilanux-wayland-dmabuf
+            tilanux-wayland-private-shell tilanux-display-ipc tilanux-input-method-settings
+            tilanux-keyboard-settings tilanux-accelerators)
 
 pkg_check_modules(WaylandCaptureClient REQUIRED IMPORTED_TARGET wayland-client)
-add_executable(titanium-screenshot src/tools/screenshot.cpp)
-target_link_libraries(titanium-screenshot PRIVATE PkgConfig::WaylandCaptureClient Titanium::ToolkitBase)
+add_executable(tilanux-screenshot src/tools/screenshot.cpp)
+target_link_libraries(tilanux-screenshot PRIVATE PkgConfig::WaylandCaptureClient Tilanux::ToolkitBase)
 
-add_executable(titanium-displayctl src/tools/displayctl.cpp)
-target_link_libraries(titanium-displayctl PRIVATE titanium-display-ipc Titanium::ToolkitBase)
+add_executable(tilanux-displayctl src/tools/displayctl.cpp)
+target_link_libraries(tilanux-displayctl PRIVATE tilanux-display-ipc Tilanux::ToolkitBase)
 
-option(TITANIUM_ENABLE_XWAYLAND "Build the native Xwayland frontend" ON)
-if(TITANIUM_ENABLE_XWAYLAND)
+option(TILANUX_ENABLE_XWAYLAND "Build the native Xwayland frontend" ON)
+if(TILANUX_ENABLE_XWAYLAND)
     find_package(Threads REQUIRED)
     pkg_check_modules(Xcb REQUIRED IMPORTED_TARGET xcb xcb-composite xcb-xfixes xcb-shape xcb-sync)
-    titanium_wayland_protocol(xwayland-shell-v1
+    tilanux_wayland_protocol(xwayland-shell-v1
         ${WAYLAND_PROTOCOLS_DATADIR}/staging/xwayland-shell/xwayland-shell-v1.xml)
-    titanium_wayland_protocol(xwayland-keyboard-grab-unstable-v1
+    tilanux_wayland_protocol(xwayland-keyboard-grab-unstable-v1
         ${WAYLAND_PROTOCOLS_DATADIR}/unstable/xwayland-keyboard-grab/xwayland-keyboard-grab-unstable-v1.xml)
-    add_library(titanium-xwayland STATIC
+    add_library(tilanux-xwayland STATIC
         src/xwayland/surface_association.cpp
         src/xwayland/xwayland_shell.cpp
         src/xwayland/xwayland_keyboard_grab.cpp
@@ -983,34 +983,34 @@ if(TITANIUM_ENABLE_XWAYLAND)
         src/xwayland/dnd_bridge.cpp
         ${xwayland-shell-v1_SOURCES}
         ${xwayland-keyboard-grab-unstable-v1_SOURCES})
-    target_include_directories(titanium-xwayland PUBLIC src ${TITANIUM_PROTOCOL_DIR})
-    target_link_libraries(titanium-xwayland PUBLIC titanium-wayland-private-shell titanium-cursor PkgConfig::Xcb
-        Threads::Threads Titanium::ToolkitBase)
-    target_link_libraries(titanium-compositor PRIVATE titanium-xwayland)
-    target_compile_definitions(titanium-compositor PRIVATE TITANIUM_ENABLE_XWAYLAND)
+    target_include_directories(tilanux-xwayland PUBLIC src ${TILANUX_PROTOCOL_DIR})
+    target_link_libraries(tilanux-xwayland PUBLIC tilanux-wayland-private-shell tilanux-cursor PkgConfig::Xcb
+        Threads::Threads Tilanux::ToolkitBase)
+    target_link_libraries(tilanux-compositor PRIVATE tilanux-xwayland)
+    target_compile_definitions(tilanux-compositor PRIVATE TILANUX_ENABLE_XWAYLAND)
     install(FILES ${WAYLAND_PROTOCOLS_DATADIR}/staging/xwayland-shell/xwayland-shell-v1.xml
-        DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/titanium-compositor)
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/tilanux-compositor)
 endif()
 
-install(TARGETS titanium-compositor titanium-displayctl titanium-screenshot RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(TARGETS tilanux-compositor tilanux-displayctl tilanux-screenshot RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES
-    ${TITANIUM_PRIVATE_PROTOCOL_DIR}/input-method-unstable-v2.xml
-    ${TITANIUM_PRIVATE_PROTOCOL_DIR}/virtual-keyboard-unstable-v1.xml
-    DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/titanium-compositor)
-install(FILES LICENSE LICENSE.chromium LICENSE.sommelier DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/titanium-compositor)
+    ${TILANUX_PRIVATE_PROTOCOL_DIR}/input-method-unstable-v2.xml
+    ${TILANUX_PRIVATE_PROTOCOL_DIR}/virtual-keyboard-unstable-v1.xml
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/tilanux-compositor)
+install(FILES LICENSE LICENSE.chromium LICENSE.sommelier DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/tilanux-compositor)
 install(FILES ${DISPLAY_CONFIG_XML} DESTINATION ${CMAKE_INSTALL_DATADIR}/dbus-1/interfaces)
-titanium_add_translations(titanium-compositor SOURCES src/shell src/auth src/wm/overview
-    DESKTOP_FILES data/titanium-screenshot.desktop)
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/titanium-screenshot.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+tilanux_add_translations(tilanux-compositor SOURCES src/shell src/auth src/wm/overview
+    DESKTOP_FILES data/tilanux-screenshot.desktop)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tilanux-screenshot.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 
-target_link_libraries(titanium-wayland-input PUBLIC titanium-protocols)
+target_link_libraries(tilanux-wayland-input PUBLIC tilanux-protocols)
 
-add_library(titanium-cursor STATIC src/cursor/theme.cpp src/cursor/cursor.cpp
+add_library(tilanux-cursor STATIC src/cursor/theme.cpp src/cursor/cursor.cpp
     src/cursor/output_cursor_router.cpp src/cursor/output_cursor_router.h)
-target_include_directories(titanium-cursor PUBLIC src)
-target_sources(titanium-cursor PRIVATE src/cursor/preferences.cpp src/cursor/preferences.h)
-target_link_libraries(titanium-cursor PUBLIC titanium-input titanium-display Titanium::Toolkit)
-target_link_libraries(titanium-compositor PRIVATE titanium-cursor)
+target_include_directories(tilanux-cursor PUBLIC src)
+target_sources(tilanux-cursor PRIVATE src/cursor/preferences.cpp src/cursor/preferences.h)
+target_link_libraries(tilanux-cursor PUBLIC tilanux-input tilanux-display Tilanux::Toolkit)
+target_link_libraries(tilanux-compositor PRIVATE tilanux-cursor)
 
 include(src/shell/backends.cmake)
 include(src/shell/components.cmake)

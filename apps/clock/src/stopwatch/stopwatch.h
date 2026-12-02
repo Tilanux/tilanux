@@ -8,7 +8,7 @@
 #include <string>
 #include <vector>
 
-namespace titanium::base {
+namespace tilanux::base {
 class Settings;
 }
 
@@ -71,8 +71,8 @@ public:
 
     // The "Stopwatch/..." keys of the file; load() moves a start made before
     // a reboot onto this boot's clock by the wall clock.
-    void save(titanium::base::Settings& settings) const;
-    void load(const titanium::base::Settings& settings, const Reading& now);
+    void save(tilanux::base::Settings& settings) const;
+    void load(const tilanux::base::Settings& settings, const Reading& now);
 
 private:
     // Time counted before the current run.

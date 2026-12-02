@@ -1,5 +1,5 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: titanium-icon-theme
+Upstream-Name: tilanux-icon-theme
 Source: https://github.com/Tilanux/tilanux (assets/icons)
 Comment: Derived from the Colloid icon theme of vinceliuice.
 Files: *

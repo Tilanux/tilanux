@@ -12,7 +12,7 @@
 #include <cstring>
 #include <sys/stat.h>
 
-using titanium::i18n::tr;
+using tilanux::i18n::tr;
 
 static constexpr uint32_t kTypeMask = 0xFFFF;
 static constexpr uint32_t kContainerType = 0x1;

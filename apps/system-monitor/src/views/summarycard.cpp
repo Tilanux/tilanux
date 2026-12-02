@@ -16,8 +16,8 @@
 
 #include <algorithm>
 
-using namespace titanium::ui;
-using titanium::i18n::tr;
+using namespace tilanux::ui;
+using tilanux::i18n::tr;
 
 static constexpr double kPadding = 12;
 static constexpr double kIcon = 16;

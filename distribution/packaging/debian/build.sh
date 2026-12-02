@@ -5,9 +5,9 @@
 # from its component's tracked source directory (one monorepo checkout,
 # every component under its own directory, per the versions manifest); the
 # results go to out/debian/. A native package, such as the
-# titanium-desktop metapackage, has no source directory and is built from
+# tilanux-desktop metapackage, has no source directory and is built from
 # its packaging alone. A package with a debian/<project>/upstream file,
-# such as titanium-ghostty-vt, is built from the release tarballs it pins,
+# such as tilanux-ghostty-vt, is built from the release tarballs it pins,
 # downloaded and checked against their SHA-256 and minisign signatures.
 #
 # Snapshot versions and build fingerprints are derived by debian/libversion.sh,
@@ -17,7 +17,7 @@
 # under the same version.
 #
 #   debian/build.sh                            # every package
-#   debian/build.sh titanium-core settings     # just these
+#   debian/build.sh tilanux-core settings     # just these
 #   debian/build.sh --install                  # every package, each installed
 #                                              # before the ones that need it
 #   debian/build.sh --snapshot                 # versioned after the component
@@ -28,7 +28,7 @@
 #                                              # projects DIR holds at their
 #                                              # current version, installing
 #                                              # them instead of rebuilding
-#   debian/build.sh --skip titanium-webkit     # every package but this one
+#   debian/build.sh --skip tilanux-webkit     # every package but this one
 #
 # --resume works with debian/fingerprint.sh: CI restores the reusable
 # projects of the last published repository into DIR, one subdirectory per
@@ -199,8 +199,8 @@ resume() {
   shopt -s nullglob
   # Every binary of the source at exactly the version the manifest calls
   # for, whatever the binary packages are named: a source's binaries do
-  # not carry the source's name necessarily (titanium-ghostty-vt's only
-  # binary is titanium-ghostty-vt-dev, for example).
+  # not carry the source's name necessarily (tilanux-ghostty-vt's only
+  # binary is tilanux-ghostty-vt-dev, for example).
   for deb in "$rdir"/*_"${version}"_*.deb; do
     [[ "$deb" == *-dbgsym_* ]] || debs+=("$deb")
   done

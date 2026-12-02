@@ -6,7 +6,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace ui = titanium::ui;
+namespace ui = tilanux::ui;
 
 namespace term {
 

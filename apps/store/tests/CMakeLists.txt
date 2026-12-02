@@ -12,7 +12,7 @@ add_executable(store-record-tests
     recordbuilder/recordbuilder_test.cpp
     ../src/catalog/recordbuilder.cpp
 )
-target_link_libraries(store-record-tests PRIVATE Titanium::Toolkit GTest::gtest)
+target_link_libraries(store-record-tests PRIVATE Tilanux::Toolkit GTest::gtest)
 target_include_directories(store-record-tests PRIVATE ../src)
 gtest_discover_tests(store-record-tests PROPERTIES LABELS catalog)
 

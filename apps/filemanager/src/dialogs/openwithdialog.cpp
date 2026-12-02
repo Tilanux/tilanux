@@ -18,7 +18,7 @@
 namespace fm {
 
 using ui::rounding::centeredStart;
-using titanium::i18n::tr;
+using tilanux::i18n::tr;
 
 static constexpr double kWidth = 400 + 12 * 2;
 static constexpr double kPadding = 16;

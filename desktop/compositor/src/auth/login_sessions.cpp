@@ -20,12 +20,12 @@
 #include "base/settings.h"
 #include "base/strings.h"
 
-namespace titanium::auth {
+namespace tilanux::auth {
 
 namespace {
 
-const std::string kStatePath = "/var/lib/titanium-dm/state.conf";
-const std::string kBackgroundDirectory = "/var/lib/titanium-dm/backgrounds";
+const std::string kStatePath = "/var/lib/tilanux-dm/state.conf";
+const std::string kBackgroundDirectory = "/var/lib/tilanux-dm/backgrounds";
 
 constexpr std::array<std::string_view, 14> kLanguageKeys = {
     "LANG",       "LANGUAGE",   "LC_CTYPE",    "LC_NUMERIC", "LC_TIME",
@@ -328,4 +328,4 @@ std::map<std::string, std::string> currentLanguageEnvironment()
     return variables;
 }
 
-} // namespace titanium::auth
+} // namespace tilanux::auth

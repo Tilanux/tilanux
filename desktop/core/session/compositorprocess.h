@@ -27,8 +27,8 @@ private:
     void closeReadyPipe();
     void fail(const std::string& reason);
     void readReady();
-    titanium::base::Process m_process;
-    titanium::base::Timer m_timeout;
+    tilanux::base::Process m_process;
+    tilanux::base::Timer m_timeout;
     int m_readFd = -1;
     int m_readWatch = 0;
     bool m_ready = false;

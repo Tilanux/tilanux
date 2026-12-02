@@ -11,7 +11,7 @@
 #include "display/display_types.h"
 #include "session/secure_container.h"
 
-namespace titanium::session {
+namespace tilanux::session {
 
 const char *toString(SessionState state)
 {
@@ -214,4 +214,4 @@ bool SessionController::allowsActivation() const
     return !isBlocked();
 }
 
-} // namespace titanium::session
+} // namespace tilanux::session

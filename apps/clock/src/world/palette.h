@@ -13,24 +13,24 @@ namespace clockapp::world {
 struct SkyPalette
 {
     // The face's dial, top to bottom.
-    titanium::ui::Color dialTop;
-    titanium::ui::Color dialBottom;
-    titanium::ui::Color rim;
-    titanium::ui::Color ticks;
-    titanium::ui::Color numerals;
-    titanium::ui::Color hands;
-    titanium::ui::Color handShadow;
+    tilanux::ui::Color dialTop;
+    tilanux::ui::Color dialBottom;
+    tilanux::ui::Color rim;
+    tilanux::ui::Color ticks;
+    tilanux::ui::Color numerals;
+    tilanux::ui::Color hands;
+    tilanux::ui::Color handShadow;
     // Over the card's top, fading into the card.
-    titanium::ui::Color glow;
+    tilanux::ui::Color glow;
     // Stars over the dial, 0 by day.
     double stars = 0;
 
     static SkyPalette of(const Sky& sky);
 };
 
-titanium::ui::Color mix(titanium::ui::Color a, titanium::ui::Color b, double t);
+tilanux::ui::Color mix(tilanux::ui::Color a, tilanux::ui::Color b, double t);
 
 // The second hand, the same in every sky.
-inline constexpr titanium::ui::Color kSecondHand = titanium::ui::Color::rgb(0xFF7A1A);
+inline constexpr tilanux::ui::Color kSecondHand = tilanux::ui::Color::rgb(0xFF7A1A);
 
 } // namespace clockapp::world

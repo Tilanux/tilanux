@@ -20,7 +20,7 @@
 #include "scene/motion.h"
 #include "scene/surface_node.h"
 
-namespace titanium::input {
+namespace tilanux::input {
 
 static constexpr double kReturnDurationMs = 250;
 
@@ -778,4 +778,4 @@ void DragController::onSurfaceCommit(compositor::Surface *surface)
         leave();
 }
 
-} // namespace titanium::input
+} // namespace tilanux::input

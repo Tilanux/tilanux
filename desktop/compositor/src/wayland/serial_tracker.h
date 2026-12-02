@@ -5,8 +5,8 @@
 // Upstream: chromium/src/components/exo/wayland/serial_tracker.h
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_WAYLAND_SERIAL_TRACKER_H_
-#define TITANIUM_WAYLAND_SERIAL_TRACKER_H_
+#ifndef TILANUX_WAYLAND_SERIAL_TRACKER_H_
+#define TILANUX_WAYLAND_SERIAL_TRACKER_H_
 
 #include <array>
 #include <chrono>
@@ -19,7 +19,7 @@
 
 struct wl_display;
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 
 class SerialTracker
 {
@@ -86,6 +86,6 @@ private:
     std::optional<uint32_t> m_keySerial;
 };
 
-} // namespace titanium::wayland
+} // namespace tilanux::wayland
 
-#endif // TITANIUM_WAYLAND_SERIAL_TRACKER_H_
+#endif // TILANUX_WAYLAND_SERIAL_TRACKER_H_

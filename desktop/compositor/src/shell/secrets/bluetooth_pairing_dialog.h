@@ -2,20 +2,20 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_SECRETS_BLUETOOTH_PAIRING_DIALOG_H_
-#define TITANIUM_SHELL_SECRETS_BLUETOOTH_PAIRING_DIALOG_H_
+#ifndef TILANUX_SHELL_SECRETS_BLUETOOTH_PAIRING_DIALOG_H_
+#define TILANUX_SHELL_SECRETS_BLUETOOTH_PAIRING_DIALOG_H_
 
 #include <memory>
 #include <string>
 
 #include "shell/secrets/secret_dialog.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Label;
 class TextField;
-} // namespace titanium::ui
+} // namespace tilanux::ui
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class PairingAgent
 {
@@ -60,6 +60,6 @@ private:
     ui::Label *m_error = nullptr;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_SECRETS_BLUETOOTH_PAIRING_DIALOG_H_
+#endif // TILANUX_SHELL_SECRETS_BLUETOOTH_PAIRING_DIALOG_H_

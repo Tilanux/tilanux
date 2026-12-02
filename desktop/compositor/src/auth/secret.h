@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_AUTH_SECRET_H
-#define TITANIUM_AUTH_SECRET_H
+#ifndef TILANUX_AUTH_SECRET_H
+#define TILANUX_AUTH_SECRET_H
 
 #include <cstring>
 #include <string>
@@ -11,7 +11,7 @@
 #include <utility>
 #include <vector>
 
-namespace titanium::auth {
+namespace tilanux::auth {
 
 inline void wipeString(std::string &secret)
 {
@@ -77,6 +77,6 @@ private:
     std::vector<char> m_data;
 };
 
-} // namespace titanium::auth
+} // namespace tilanux::auth
 
-#endif // TITANIUM_AUTH_SECRET_H
+#endif // TILANUX_AUTH_SECRET_H

@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_COMPOSITOR_MENU_MODEL_H_
-#define TITANIUM_COMPOSITOR_MENU_MODEL_H_
+#ifndef TILANUX_COMPOSITOR_MENU_MODEL_H_
+#define TILANUX_COMPOSITOR_MENU_MODEL_H_
 
 #include <cstdint>
 #include <memory>
@@ -13,7 +13,7 @@
 #include "base/signal.h"
 #include "ui/bitmap.h"
 
-namespace titanium::compositor {
+namespace tilanux::compositor {
 
 struct MenuItem {
     enum class Toggle {
@@ -111,6 +111,6 @@ public:
     base::Signal<int32_t> activationRequested;
 };
 
-} // namespace titanium::compositor
+} // namespace tilanux::compositor
 
-#endif // TITANIUM_COMPOSITOR_MENU_MODEL_H_
+#endif // TILANUX_COMPOSITOR_MENU_MODEL_H_

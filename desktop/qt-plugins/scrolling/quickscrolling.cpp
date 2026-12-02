@@ -11,7 +11,7 @@
 
 #include <utility>
 
-namespace Titanium {
+namespace Tilanux {
 
 class QuickScrollingSingleton
 {
@@ -165,9 +165,9 @@ bool QuickScrolling::scrollAutomatically(QQuickFlickable *flickable, QWheelEvent
     return true;
 }
 
-} // namespace Titanium
+} // namespace Tilanux
 
-void titanium_scrolling_quick_set_automatic()
+void tilanux_scrolling_quick_set_automatic()
 {
-    Titanium::QuickScrolling::self()->setAutomatic(true);
+    Tilanux::QuickScrolling::self()->setAutomatic(true);
 }

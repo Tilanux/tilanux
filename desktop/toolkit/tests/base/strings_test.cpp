@@ -7,8 +7,8 @@
 
 #include "base/strings.h"
 
-using namespace titanium::base;
-using namespace titanium::base::strings;
+using namespace tilanux::base;
+using namespace tilanux::base::strings;
 
 TEST(StringsTest, Case)
 {

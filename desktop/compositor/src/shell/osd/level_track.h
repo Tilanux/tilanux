@@ -2,19 +2,19 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_OSD_LEVEL_TRACK_H_
-#define TITANIUM_SHELL_OSD_LEVEL_TRACK_H_
+#ifndef TILANUX_SHELL_OSD_LEVEL_TRACK_H_
+#define TILANUX_SHELL_OSD_LEVEL_TRACK_H_
 
 #include <memory>
 #include <string>
 
 #include "ui/view.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Animation;
 }
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class LevelTrack : public ui::View
 {
@@ -50,6 +50,6 @@ private:
     std::unique_ptr<ui::Animation> m_animation;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_OSD_LEVEL_TRACK_H_
+#endif // TILANUX_SHELL_OSD_LEVEL_TRACK_H_

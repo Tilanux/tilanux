@@ -8,7 +8,7 @@
 
 #include "base/strings.h"
 
-using namespace titanium::base;
+using namespace tilanux::base;
 
 namespace store {
 namespace {

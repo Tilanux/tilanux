@@ -8,7 +8,7 @@
 #include <cmath>
 #include <map>
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 namespace {
 
@@ -378,4 +378,4 @@ void DockPresentation::changed()
         onChanged();
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

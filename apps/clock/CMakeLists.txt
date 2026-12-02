@@ -3,7 +3,7 @@
 
 cmake_minimum_required(VERSION 3.16)
 
-project(titanium-clock VERSION 1.0 LANGUAGES CXX)
+project(tilanux-clock VERSION 1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -11,7 +11,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 include(GNUInstallDirs)
 include(CTest)
 
-find_package(TitaniumToolkit REQUIRED)
+find_package(TilanuxToolkit REQUIRED)
 find_package(Threads REQUIRED)
 
 # The glyphs, built in: icons/*.svg and every module's icons/<module>/*.svg,
@@ -35,7 +35,7 @@ add_library(clock-page STATIC
     ${CLOCK_EMBEDDED}
 )
 target_include_directories(clock-page PUBLIC src)
-target_link_libraries(clock-page PUBLIC Titanium::Toolkit Threads::Threads)
+target_link_libraries(clock-page PUBLIC Tilanux::Toolkit Threads::Threads)
 
 # The modules, each a static library of its own when its directory has a
 # CMakeLists.txt: clock-world, clock-store, clock-alarms, clock-service,
@@ -71,16 +71,16 @@ target_link_libraries(${PROJECT_NAME} PRIVATE clock-ui)
 install(TARGETS ${PROJECT_NAME} RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
 # The alarm service calls the application (RepeatTimer, open) and starts it if need be.
-configure_file(org.titanium.Clock.service.in ${CMAKE_CURRENT_BINARY_DIR}/org.titanium.Clock.service @ONLY)
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/org.titanium.Clock.service DESTINATION ${CMAKE_INSTALL_DATADIR}/dbus-1/services)
+configure_file(org.tilanux.Clock.service.in ${CMAKE_CURRENT_BINARY_DIR}/org.tilanux.Clock.service @ONLY)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/org.tilanux.Clock.service DESTINATION ${CMAKE_INSTALL_DATADIR}/dbus-1/services)
 
-titanium_add_translations(titanium-clock SOURCES src
-    DESKTOP_FILES titanium-clock.desktop src/service/titanium-clock-alarms.desktop)
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/titanium-clock.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+tilanux_add_translations(tilanux-clock SOURCES src
+    DESKTOP_FILES tilanux-clock.desktop src/service/tilanux-clock-alarms.desktop)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tilanux-clock.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 
 # The application's AppStream metainfo, so the software catalog
 # (the App Store) describes it.
-install(FILES org.titanium.clock.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
+install(FILES org.tilanux.clock.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
 
 if(BUILD_TESTING)
     add_subdirectory(tests)

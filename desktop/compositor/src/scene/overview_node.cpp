@@ -16,7 +16,7 @@
 #include "scene/wallpaper_node.h"
 #include "scene/window_animation.h"
 
-namespace titanium::scene {
+namespace tilanux::scene {
 
 namespace {
 
@@ -1040,4 +1040,4 @@ void OverviewDeskBarNode::releaseRenderResources()
     Node::releaseRenderResources();
 }
 
-} // namespace titanium::scene
+} // namespace tilanux::scene

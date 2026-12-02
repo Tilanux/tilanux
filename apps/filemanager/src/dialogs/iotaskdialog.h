@@ -14,7 +14,7 @@
 #include <string>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class CheckBox;
 class ConfirmDialog;
 class DialogButton;

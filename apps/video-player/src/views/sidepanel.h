@@ -10,7 +10,7 @@
 
 class MainWindow;
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class ListView;
 class ScrollView;
 }
@@ -23,26 +23,26 @@ public:
 
     void setChecked(bool checked);
     void setText(const std::string& text);
-    titanium::ui::SizeF sizeHint() const override { return {0, 34}; }
+    tilanux::ui::SizeF sizeHint() const override { return {0, 34}; }
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
     void enabledChanged() override;
 
 private:
-    titanium::ui::Icon* m_check;
-    titanium::ui::Label* m_label;
-    titanium::ui::Label* m_detail;
+    tilanux::ui::Icon* m_check;
+    tilanux::ui::Label* m_label;
+    tilanux::ui::Label* m_detail;
     bool m_checkable;
 };
 
 // A column of side panel sections and rows, in a scroll view.
-class PanelColumn : public titanium::ui::View
+class PanelColumn : public tilanux::ui::View
 {
 public:
     // A section heading; the first section has no top margin.
-    titanium::ui::Label* addSection(const std::string& text, bool first = false);
+    tilanux::ui::Label* addSection(const std::string& text, bool first = false);
     template<typename T, typename... Args>
     T* addRow(Args&&... args)
     {
@@ -52,7 +52,7 @@ public:
     // Room on both sides, so the scroll view and its bar reach the panel's edges.
     void setSideInset(double inset) { m_sideInset = inset; }
 
-    titanium::ui::SizeF sizeHint() const override;
+    tilanux::ui::SizeF sizeHint() const override;
     double heightForWidth(double width) const override;
 
 protected:
@@ -63,7 +63,7 @@ private:
 };
 
 // The playlist, the tracks and playback settings.
-class SidePanel : public titanium::ui::View
+class SidePanel : public tilanux::ui::View
 {
 public:
     explicit SidePanel(MainWindow& owner);
@@ -82,14 +82,14 @@ public:
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
-    bool scroll(const titanium::ui::ScrollEvent&) override { return true; }
-    bool keyPress(const titanium::ui::KeyEvent& event) override;
+    void paint(tilanux::ui::Painter& painter) override;
+    bool scroll(const tilanux::ui::ScrollEvent&) override { return true; }
+    bool keyPress(const tilanux::ui::KeyEvent& event) override;
     // Dropped files join the playlist.
-    bool canDrop(const titanium::ui::DropOffer& offer) const override;
-    uint32_t dragUpdate(const titanium::ui::DragEvent& event) override;
-    uint32_t drop(const titanium::ui::DragEvent& event) override;
-    void focusIn(titanium::ui::FocusReason) override;
+    bool canDrop(const tilanux::ui::DropOffer& offer) const override;
+    uint32_t dragUpdate(const tilanux::ui::DragEvent& event) override;
+    uint32_t drop(const tilanux::ui::DragEvent& event) override;
+    void focusIn(tilanux::ui::FocusReason) override;
     void focusOut() override;
 
 private:
@@ -104,14 +104,14 @@ private:
 
     MainWindow& m_owner;
     Tabs* m_tabs;
-    titanium::ui::View* m_playlistPage;
-    titanium::ui::ListView* m_list;
-    titanium::ui::Label* m_emptyLabel;
+    tilanux::ui::View* m_playlistPage;
+    tilanux::ui::ListView* m_list;
+    tilanux::ui::Label* m_emptyLabel;
     views::ControlButton* m_repeat;
     views::ControlButton* m_add;
-    titanium::ui::ScrollView* m_tracksView;
+    tilanux::ui::ScrollView* m_tracksView;
     PanelColumn* m_tracks;
-    titanium::ui::ScrollView* m_playbackView;
+    tilanux::ui::ScrollView* m_playbackView;
     PanelColumn* m_playback;
     int m_currentRow = -1;
     bool m_dragging = false;

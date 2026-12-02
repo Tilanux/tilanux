@@ -6,13 +6,13 @@
 #include <algorithm>
 #include <cstdint>
 
-using namespace titanium::base;
+using namespace tilanux::base;
 
 namespace settings {
 
-static constexpr const char* kService = "org.titanium.Services";
-static constexpr const char* kPath = "/org/titanium/Services/Brightness";
-static constexpr const char* kInterface = "org.titanium.Services.Brightness";
+static constexpr const char* kService = "org.tilanux.Services";
+static constexpr const char* kPath = "/org/tilanux/Services/Brightness";
+static constexpr const char* kInterface = "org.tilanux.Services.Brightness";
 
 Brightness::Brightness()
     : m_service(dbus::Connection::session(), kService, kPath, kInterface)

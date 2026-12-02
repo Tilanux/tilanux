@@ -1,4 +1,4 @@
-find_package(TitaniumClients REQUIRED COMPONENTS upower powerprofiles audio networkmanager)
+find_package(TilanuxClients REQUIRED COMPONENTS upower powerprofiles audio networkmanager)
 
 add_subdirectory(src/shell/common)
 add_subdirectory(src/shell/notification)

@@ -5,11 +5,11 @@
 #include "shell/menubar/wireless_status.h"
 
 #include "base/dbus.h"
-#include "titanium/networkmanager/client.h"
-#include "titanium/networkmanager/handler.h"
-#include "titanium/networkmanager/wifi_utils.h"
+#include "tilanux/networkmanager/client.h"
+#include "tilanux/networkmanager/handler.h"
+#include "tilanux/networkmanager/wifi_utils.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 namespace dbus = base::dbus;
 namespace nm = networkmanager;
@@ -104,4 +104,4 @@ void WirelessStatus::updateActiveConnection()
     m_wired = wired;
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

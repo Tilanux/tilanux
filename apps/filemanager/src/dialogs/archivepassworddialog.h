@@ -10,7 +10,7 @@
 #include <memory>
 #include <string>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class DialogWindow;
 class Window;
 }

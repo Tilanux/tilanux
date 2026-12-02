@@ -45,8 +45,8 @@ struct FormatOptions
 class Operations
 {
 public:
-    static constexpr const char* kSystemError = "org.titanium.DiskUtility.Error.System";
-    static constexpr const char* kBusyError = "org.titanium.DiskUtility.Error.Busy";
+    static constexpr const char* kSystemError = "org.tilanux.DiskUtility.Error.System";
+    static constexpr const char* kBusyError = "org.tilanux.DiskUtility.Error.Busy";
 
     Operations(Model& model, Backend& backend);
     ~Operations();
@@ -137,17 +137,17 @@ public:
 
     private:
         friend class Operations;
-        Hold(titanium::base::WeakPtr<Operations> operations, uint64_t id);
+        Hold(tilanux::base::WeakPtr<Operations> operations, uint64_t id);
 
-        titanium::base::WeakPtr<Operations> m_operations;
+        tilanux::base::WeakPtr<Operations> m_operations;
         uint64_t m_id = 0;
     };
     [[nodiscard]] Hold hold(const std::string& path);
 
-    titanium::base::Signal<> busyChanged;
+    tilanux::base::Signal<> busyChanged;
     // Every result, after its done: the call's method and object, as for a
     // window's error alert.
-    titanium::base::Signal<const Call&, const Result&> finished;
+    tilanux::base::Signal<const Call&, const Result&> finished;
 
 private:
     struct Step
@@ -166,7 +166,7 @@ private:
     uint64_t m_nextId = 1;
     // A running call's or a hold's subject and its disk.
     std::map<uint64_t, std::pair<std::string, std::string>> m_running;
-    titanium::base::WeakPtrFactory<Operations> m_weakFactory{this};
+    tilanux::base::WeakPtrFactory<Operations> m_weakFactory{this};
 };
 
 } // namespace udisks

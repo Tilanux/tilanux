@@ -15,13 +15,13 @@
 
 #include "base/signal.h"
 #include "base/timer.h"
-#include "titanium/audio/audio_object.h"
+#include "tilanux/audio/audio_object.h"
 
-namespace titanium::base {
+namespace tilanux::base {
 class EventLoop;
 }
 
-namespace titanium::audio {
+namespace tilanux::audio {
 
 // The PipeWire daemon's audio cards, nodes and streams, read on the calling
 // thread's event loop, with the default sink and source from its metadata.
@@ -116,4 +116,4 @@ private:
     bool m_failurePending = false;
 };
 
-} // namespace titanium::audio
+} // namespace tilanux::audio

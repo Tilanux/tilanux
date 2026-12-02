@@ -8,7 +8,7 @@
 #include <cmath>
 #include <limits>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 namespace rounding {
 
@@ -514,4 +514,4 @@ void CellLayout::layout()
     }
 }
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

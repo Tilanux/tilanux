@@ -27,8 +27,8 @@
 #include "wm/wm_shadow_controller_delegate.h"
 #include "ui/path.h"
 
-using namespace titanium;
-using titanium::base::roundToInt;
+using namespace tilanux;
+using tilanux::base::roundToInt;
 using Mode = scene::WindowVisualMode;
 
 namespace {

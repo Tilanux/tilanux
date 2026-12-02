@@ -21,7 +21,7 @@ namespace store {
 // The store's one catalog: every application the system's sources describe,
 // whatever carries it. AppStream is the authority for what an application
 // is -- its id, its names, its description and categories -- because the
-// Debian and Titanium repositories and the Flatpak remotes all serve it;
+// Debian and Tilanux repositories and the Flatpak remotes all serve it;
 // the installed state and the update candidates come from the package
 // systems themselves, and the desktop entries say what is on the machine
 // that no catalog mentions. Records merge only where the identity says
@@ -36,7 +36,7 @@ namespace store {
 class Catalog
 {
 public:
-    Catalog(titanium::base::EventLoop* loop, titanium::base::dbus::Connection* systemBus,
+    Catalog(tilanux::base::EventLoop* loop, tilanux::base::dbus::Connection* systemBus,
             FlatpakWorker* flatpak);
 
     // Starts the initial load; the signals say when the answers arrive.
@@ -102,8 +102,8 @@ public:
     FlatpakWorker* flatpak() { return m_flatpak; }
 
     // The records or the sources changed, on the loop's thread.
-    titanium::base::Signal<> changed;
-    titanium::base::Signal<> sourcesChanged;
+    tilanux::base::Signal<> changed;
+    tilanux::base::Signal<> sourcesChanged;
 
 private:
     void rebuild();
@@ -127,7 +127,7 @@ private:
     // The desktop entries that are installed, by id: name and icon for
     // the records no source describes.
     std::vector<DesktopEntryRecord> m_desktopApplications;
-    std::vector<titanium::base::Subscription> m_subscriptions;
+    std::vector<tilanux::base::Subscription> m_subscriptions;
     State m_state = State::Loading;
     bool m_appStreamReady = false;
     bool m_installedReady = false;

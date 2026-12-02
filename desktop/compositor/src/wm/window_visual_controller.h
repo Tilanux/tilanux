@@ -8,11 +8,11 @@
 #include "scene/window_visual_node.h"
 #include "wm/window_observer.h"
 
-namespace titanium::decoration {
+namespace tilanux::decoration {
 struct WindowVisualStyle;
 }
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 class WindowVisualController : public WindowObserver
 {
@@ -55,4 +55,4 @@ private:
     scene::WindowVisualNode* m_node = nullptr;
 };
 
-} // namespace titanium::wm
+} // namespace tilanux::wm

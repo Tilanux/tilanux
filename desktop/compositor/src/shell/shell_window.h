@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_SHELL_WINDOW_H_
-#define TITANIUM_SHELL_SHELL_WINDOW_H_
+#ifndef TILANUX_SHELL_SHELL_WINDOW_H_
+#define TILANUX_SHELL_SHELL_WINDOW_H_
 
 #include <cstdint>
 #include <functional>
@@ -24,30 +24,30 @@
 #include "wm/window_manager.h"
 #include "wm/window_observer.h"
 
-namespace titanium::compositor {
+namespace tilanux::compositor {
 class Buffer;
 class Surface;
 }
 
-namespace titanium::render {
+namespace tilanux::render {
 class Renderer;
 }
 
-namespace titanium::toolkit {
+namespace tilanux::toolkit {
 class PanelTexture;
 }
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class EmbeddedWindow;
 class View;
-} // namespace titanium::ui
+} // namespace tilanux::ui
 
-namespace titanium::wm {
+namespace tilanux::wm {
 class ShellSurface;
 class Window;
-} // namespace titanium::wm
+} // namespace tilanux::wm
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class PanelBuffer;
 class Shell;
@@ -195,6 +195,6 @@ private:
     std::shared_ptr<bool> m_alive = std::make_shared<bool>(true);
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_SHELL_WINDOW_H_
+#endif // TILANUX_SHELL_SHELL_WINDOW_H_

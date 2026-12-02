@@ -11,7 +11,7 @@
 
 #include "base/signal.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 // Which of the seat's selections.
 enum class ClipboardMode {
@@ -85,4 +85,4 @@ public:
     static base::Signal<ClipboardMode>& changed();
 };
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

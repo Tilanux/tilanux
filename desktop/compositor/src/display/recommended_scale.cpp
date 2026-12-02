@@ -9,7 +9,7 @@
 
 #include <array>
 
-namespace titanium::display {
+namespace tilanux::display {
 namespace {
 
 struct Threshold {
@@ -66,4 +66,4 @@ compositor::OutputScale recommendedScale(const DisplaySnapshot &display)
                                                                       : pick(kExternal);
 }
 
-} // namespace titanium::display
+} // namespace tilanux::display

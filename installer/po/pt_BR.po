@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: titanium-installer\n"
-"Report-Msgid-Bugs-To: https://github.com/titaniumos\n"
+"Project-Id-Version: tilanux-installer\n"
+"Report-Msgid-Bugs-To: https://github.com/tilanux\n"
 "POT-Creation-Date: 2026-11-14 10:00+0800\n"
 "PO-Revision-Date: 2026-11-13 12:00+0800\n"
 "Last-Translator: \n"
@@ -101,10 +101,10 @@ msgstr "Não é possível listar os sistemas de arquivos."
 msgid "The partitions cannot be read."
 msgstr "Não é possível ler as partições."
 
-#: src/installerwindow.cpp data/titanium-installer.desktop
-#: data/titanium-installer-autostart.desktop
-msgid "Install Titanium"
-msgstr "Instalar o Titanium"
+#: src/installerwindow.cpp data/tilanux-installer.desktop
+#: data/tilanux-installer-autostart.desktop
+msgid "Install Tilanux"
+msgstr "Instalar o Tilanux"
 
 #: src/installerwindow.cpp
 msgid "Continue"
@@ -115,8 +115,8 @@ msgid "Back"
 msgstr "Voltar"
 
 #: src/installerwindow.cpp
-msgid "Try Titanium"
-msgstr "Experimentar o Titanium"
+msgid "Try Tilanux"
+msgstr "Experimentar o Tilanux"
 
 #. TRANSLATORS: A button: choose the partitions by hand instead of erasing the disk.
 #: src/installerwindow.cpp
@@ -161,16 +161,16 @@ msgid "Welcome"
 msgstr "Bem-vindo"
 
 #: src/pages.cpp
-msgid "Try Titanium without changing your computer, or install it now."
-msgstr "Experimente o Titanium sem alterar seu computador ou instale-o agora."
+msgid "Try Tilanux without changing your computer, or install it now."
+msgstr "Experimente o Tilanux sem alterar seu computador ou instale-o agora."
 
 #: src/pages.cpp
 msgid "Choose a Disk"
 msgstr "Escolha um disco"
 
 #: src/pages.cpp
-msgid "Titanium uses the whole disk. Everything on it will be erased."
-msgstr "O Titanium usa o disco inteiro. Tudo o que estiver nele será apagado."
+msgid "Tilanux uses the whole disk. Everything on it will be erased."
+msgstr "O Tilanux usa o disco inteiro. Tudo o que estiver nele será apagado."
 
 #. TRANSLATORS: Beside a disk; {size} is a size such as "12.0 GB".
 #: src/pages.cpp
@@ -317,12 +317,12 @@ msgid "Finishing…"
 msgstr "Finalizando…"
 
 #: src/pages.cpp
-msgid "Titanium Is Installed"
-msgstr "O Titanium está instalado"
+msgid "Tilanux Is Installed"
+msgstr "O Tilanux está instalado"
 
 #: src/pages.cpp
-msgid "Restart the computer and remove the installation medium to start using Titanium."
-msgstr "Reinicie o computador e remova a mídia de instalação para começar a usar o Titanium."
+msgid "Restart the computer and remove the installation medium to start using Tilanux."
+msgstr "Reinicie o computador e remova a mídia de instalação para começar a usar o Tilanux."
 
 #: src/pages.cpp
 msgid "The Installation Failed"
@@ -330,8 +330,8 @@ msgstr "A instalação falhou"
 
 #: src/pages.cpp
 #, python-brace-format
-msgid "Titanium could not be installed. The details are in {path}."
-msgstr "Não foi possível instalar o Titanium. Os detalhes estão em {path}."
+msgid "Tilanux could not be installed. The details are in {path}."
+msgstr "Não foi possível instalar o Tilanux. Os detalhes estão em {path}."
 
 #. TRANSLATORS: What a partition is used for: nothing.
 #: src/partitionpage.cpp
@@ -442,8 +442,8 @@ msgstr "Criar uma nova tabela de partições?"
 
 #: src/partitionpage.cpp
 #, python-brace-format
-msgid "Every partition on {disk} will be deleted when Titanium is installed."
-msgstr "Todas as partições de {disk} serão excluídas quando o Titanium for instalado."
+msgid "Every partition on {disk} will be deleted when Tilanux is installed."
+msgstr "Todas as partições de {disk} serão excluídas quando o Tilanux for instalado."
 
 #: src/partitionpage.cpp
 msgid "Add Partition"
@@ -453,10 +453,10 @@ msgstr "Adicionar partição"
 msgid "New Partition"
 msgstr "Nova partição"
 
-#: data/titanium-installer.desktop
-msgid "Install Titanium on this computer"
-msgstr "Instale o Titanium neste computador"
+#: data/tilanux-installer.desktop
+msgid "Install Tilanux on this computer"
+msgstr "Instale o Tilanux neste computador"
 
-#: data/titanium-installer.desktop
+#: data/tilanux-installer.desktop
 msgid "Installer;Install;Setup;Disk;"
 msgstr "Instalador;Instalar;Instalação;Configuração;Disco;Installer;Install;"

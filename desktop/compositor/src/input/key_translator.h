@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_INPUT_KEY_TRANSLATOR_H_
-#define TITANIUM_INPUT_KEY_TRANSLATOR_H_
+#ifndef TILANUX_INPUT_KEY_TRANSLATOR_H_
+#define TILANUX_INPUT_KEY_TRANSLATOR_H_
 
 #include <cstdint>
 #include <functional>
@@ -15,7 +15,7 @@
 
 #include "input/types.h"
 
-namespace titanium::input {
+namespace tilanux::input {
 
 class XkbTracker;
 
@@ -113,6 +113,6 @@ private:
     bool m_secondaryClick = false;
 };
 
-} // namespace titanium::input
+} // namespace tilanux::input
 
-#endif // TITANIUM_INPUT_KEY_TRANSLATOR_H_
+#endif // TILANUX_INPUT_KEY_TRANSLATOR_H_

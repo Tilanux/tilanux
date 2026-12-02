@@ -8,8 +8,8 @@
 //           chromium/src/ui/gfx/animation/tween.cc
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_SCENE_WINDOW_ANIMATION_H_
-#define TITANIUM_SCENE_WINDOW_ANIMATION_H_
+#ifndef TILANUX_SCENE_WINDOW_ANIMATION_H_
+#define TILANUX_SCENE_WINDOW_ANIMATION_H_
 
 #include <functional>
 #include <map>
@@ -22,7 +22,7 @@
 #include "base/geometry.h"
 #include "ui/bitmap.h"
 
-namespace titanium::scene {
+namespace tilanux::scene {
 
 // The parent scene owns the node until its last frame.
 class WindowAnimation : public Node
@@ -293,6 +293,6 @@ private:
     std::vector<TargetAdjustment> m_minimizeAdjustments;
 };
 
-} // namespace titanium::scene
+} // namespace tilanux::scene
 
-#endif // TITANIUM_SCENE_WINDOW_ANIMATION_H_
+#endif // TILANUX_SCENE_WINDOW_ANIMATION_H_

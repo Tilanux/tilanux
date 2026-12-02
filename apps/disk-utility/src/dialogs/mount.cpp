@@ -15,8 +15,8 @@
 #include "base/event_loop.h"
 #include "base/i18n.h"
 
-using titanium::i18n::format;
-using titanium::i18n::tr;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
 using udisks::Object;
 
 namespace dialogs {
@@ -193,7 +193,7 @@ void Mounting::next()
         };
         // The next step may replace the dialog, which is still closing.
         m_unlock->onClosed = [this, alive = std::weak_ptr<bool>(m_alive)] {
-            titanium::base::EventLoop::current()->post([this, alive] {
+            tilanux::base::EventLoop::current()->post([this, alive] {
                 if (!alive.expired())
                     next();
             });

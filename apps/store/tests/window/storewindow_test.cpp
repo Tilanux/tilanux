@@ -13,7 +13,7 @@
 #include "ui/test_driver.h"
 
 using namespace store;
-using titanium::ui::TestDriver;
+using tilanux::ui::TestDriver;
 
 namespace {
 
@@ -94,7 +94,7 @@ TEST(StoreWindowTest, RefreshesDoNotDisturbHeldRecords)
     // after its own thread ran; a few turns of the loop let them land.
     for (int turn = 0; turn < 3; ++turn) {
         std::atomic<bool> pumped{false};
-        titanium::ui::Application::instance()->loop().post([&] { pumped = true; });
+        tilanux::ui::Application::instance()->loop().post([&] { pumped = true; });
         ASSERT_TRUE(TestDriver::waitFor([&] { return pumped.load(); },
                                         std::chrono::milliseconds(1000)))
                 << "the loop would not turn";

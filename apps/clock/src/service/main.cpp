@@ -14,19 +14,19 @@
 #include <string>
 #include <vector>
 
-namespace dbus = titanium::base::dbus;
+namespace dbus = tilanux::base::dbus;
 
-// titanium-clock-alarms [data folder]: the folder is for tests and trial runs.
+// tilanux-clock-alarms [data folder]: the folder is for tests and trial runs.
 int main(int argc, char** argv)
 {
-    titanium::base::Locale::setProcessLocale();
-    titanium::i18n::setDomain("titanium-clock");
-    titanium::base::EventLoop loop;
+    tilanux::base::Locale::setProcessLocale();
+    tilanux::i18n::setDomain("tilanux-clock");
+    tilanux::base::EventLoop loop;
     dbus::Connection* bus = dbus::Connection::session(&loop);
-    if (!bus || !bus->requestName("org.titanium.ClockAlarms"))
+    if (!bus || !bus->requestName("org.tilanux.ClockAlarms"))
         return 0;
 
-    titanium::base::SessionLanguage language(bus);
+    tilanux::base::SessionLanguage language(bus);
     clockapp::ClockStore store(argc > 1 ? clockapp::clockstore::pathIn(argv[1]) : clockapp::clockstore::defaultPath());
     store.watch();
     clockapp::TonePlayer player;

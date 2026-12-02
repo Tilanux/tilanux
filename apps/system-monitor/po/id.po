@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: titanium-system-monitor\n"
-"Report-Msgid-Bugs-To: https://github.com/titaniumos\n"
+"Project-Id-Version: tilanux-system-monitor\n"
+"Report-Msgid-Bugs-To: https://github.com/tilanux\n"
 "POT-Creation-Date: 2026-11-23 23:43+0800\n"
 "PO-Revision-Date: 2026-11-13 15:22+0800\n"
 "Last-Translator: \n"
@@ -189,7 +189,7 @@ msgstr "Disk"
 msgid "GPU {number}"
 msgstr "GPU {number}"
 
-#: src/views/mainwindow.cpp titanium-system-monitor.desktop
+#: src/views/mainwindow.cpp tilanux-system-monitor.desktop
 msgid "System Monitor"
 msgstr "Pemantau Sistem"
 
@@ -615,11 +615,11 @@ msgstr "{used} dari {total}"
 msgid "Active"
 msgstr "Aktif"
 
-#: titanium-system-monitor.desktop
+#: tilanux-system-monitor.desktop
 msgid "View resource usage and manage running processes"
 msgstr "Lihat penggunaan sumber daya dan kelola proses yang berjalan"
 
-#: titanium-system-monitor.desktop
+#: tilanux-system-monitor.desktop
 msgid "CPU;Memory;Network;Disk;Processes;"
 msgstr "CPU;Memory;Network;Disk;Processes;Memori;Jaringan;Proses;"
 

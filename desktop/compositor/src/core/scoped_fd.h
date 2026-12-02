@@ -2,14 +2,14 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_CORE_SCOPED_FD_H_
-#define TITANIUM_CORE_SCOPED_FD_H_
+#ifndef TILANUX_CORE_SCOPED_FD_H_
+#define TILANUX_CORE_SCOPED_FD_H_
 
 #include <unistd.h>
 
 #include <utility>
 
-namespace titanium {
+namespace tilanux {
 
 class ScopedFd
 {
@@ -55,6 +55,6 @@ private:
     int m_fd = -1;
 };
 
-} // namespace titanium
+} // namespace tilanux
 
-#endif // TITANIUM_CORE_SCOPED_FD_H_
+#endif // TILANUX_CORE_SCOPED_FD_H_

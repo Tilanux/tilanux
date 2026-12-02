@@ -12,11 +12,11 @@
 
 #include "ui/clipboard.h"
 
-namespace titanium::base {
+namespace tilanux::base {
 class EventLoop;
 }
 
-namespace titanium::ui::wayland {
+namespace tilanux::ui::wayland {
 
 class Connection;
 
@@ -84,4 +84,4 @@ private:
     std::vector<std::pair<std::string, std::string>> m_sourceData;
 };
 
-} // namespace titanium::ui::wayland
+} // namespace tilanux::ui::wayland

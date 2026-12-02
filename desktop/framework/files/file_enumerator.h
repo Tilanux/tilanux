@@ -8,10 +8,10 @@
 #include <string>
 #include <vector>
 
-#include "titanium/files/file_item.h"
-#include "titanium/files/operation_context.h"
+#include "tilanux/files/file_item.h"
+#include "tilanux/files/operation_context.h"
 
-namespace titanium::files {
+namespace tilanux::files {
 
 class FileEnumerator
 {
@@ -27,4 +27,4 @@ public:
     static uint64_t size(const std::string& path, OperationContext& context);
 };
 
-} // namespace titanium::files
+} // namespace tilanux::files

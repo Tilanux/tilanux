@@ -8,8 +8,8 @@
 //
 // A drop on a window of its own process activates that window, which the client cannot do.
 
-#ifndef TITANIUM_WM_TOPLEVEL_DRAG_H_
-#define TITANIUM_WM_TOPLEVEL_DRAG_H_
+#ifndef TILANUX_WM_TOPLEVEL_DRAG_H_
+#define TILANUX_WM_TOPLEVEL_DRAG_H_
 
 #include <cstdint>
 #include <memory>
@@ -21,11 +21,11 @@
 #include "input/drag.h"
 #include "scene/window_animation.h"
 
-namespace titanium::clipboard {
+namespace tilanux::clipboard {
 class DataSource;
 }
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 class Window;
 class WindowManager;
@@ -91,6 +91,6 @@ private:
     base::Subscription m_windowRemoved;
 };
 
-} // namespace titanium::wm
+} // namespace tilanux::wm
 
-#endif // TITANIUM_WM_TOPLEVEL_DRAG_H_
+#endif // TILANUX_WM_TOPLEVEL_DRAG_H_

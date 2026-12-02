@@ -47,7 +47,7 @@
 #include "wm/window.h"
 #include "wm/window_manager.h"
 
-using namespace titanium;
+using namespace tilanux;
 
 namespace {
 
@@ -109,7 +109,7 @@ protected:
 
     void SetUp() override
     {
-        shell::setShellDataDirectoryForTesting(TITANIUM_SOURCE_DIR "/data/shell");
+        shell::setShellDataDirectoryForTesting(TILANUX_SOURCE_DIR "/data/shell");
         scene.setSize(kOutput.size());
         manager.setOutputBounds(kOutput);
         input.setBounds(kOutput.size());
@@ -223,7 +223,7 @@ protected:
 
 } // namespace
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class ScreenCaptureTestAccess
 {
@@ -236,7 +236,7 @@ public:
     static bool expiryPending(const ScreenCapture &capture) { return capture.m_overlayExpiry.isActive(); }
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
 TEST_F(ScreenshotTest, CaptureModeCoversTheOutputWithTheToolbarAndASelection)
 {
@@ -600,7 +600,7 @@ TEST_F(ScreenshotTest, ARecordingGoesOnWithoutTheOverlays)
     EXPECT_TRUE(test::runUntil([&] { return !capture->isRecording(); }));
 }
 
-TEST_F(ScreenshotTest, ServesOrgTitaniumScreenshot)
+TEST_F(ScreenshotTest, ServesOrgTilanuxScreenshot)
 {
     base::dbus::Connection *bus = base::dbus::Connection::session(core::mainLoop());
     ASSERT_NE(nullptr, bus);
@@ -608,22 +608,22 @@ TEST_F(ScreenshotTest, ServesOrgTitaniumScreenshot)
     ASSERT_TRUE(capture->registerService());
 
     test::DBusTestClient client;
-    const std::string xml = client.introspect("org.titanium.Screenshot", "/Screenshot");
-    EXPECT_NE(std::string::npos, xml.find("<interface name=\"org.titanium.Screenshot\">")) << xml;
+    const std::string xml = client.introspect("org.tilanux.Screenshot", "/Screenshot");
+    EXPECT_NE(std::string::npos, xml.find("<interface name=\"org.tilanux.Screenshot\">")) << xml;
     EXPECT_NE(std::string::npos, xml.find("name=\"toClipboard\"")) << xml;
     EXPECT_NE(std::string::npos, xml.find("name=\"recording\"")) << xml;
-    EXPECT_FALSE(client.getProperty("org.titanium.Screenshot", "/Screenshot", "org.titanium.Screenshot", "recording")
+    EXPECT_FALSE(client.getProperty("org.tilanux.Screenshot", "/Screenshot", "org.tilanux.Screenshot", "recording")
                          .value<base::dbus::Variant>()
                          ->value<bool>(true));
 
-    client.call("org.titanium.Screenshot", "/Screenshot", "org.titanium.Screenshot", "startCaptureMode");
+    client.call("org.tilanux.Screenshot", "/Screenshot", "org.tilanux.Screenshot", "startCaptureMode");
     EXPECT_TRUE(capture->isActive());
-    client.call("org.titanium.Screenshot", "/Screenshot", "org.titanium.Screenshot", "startCaptureMode");
+    client.call("org.tilanux.Screenshot", "/Screenshot", "org.tilanux.Screenshot", "startCaptureMode");
     EXPECT_FALSE(capture->isActive());
-    client.call("org.titanium.Screenshot", "/Screenshot", "org.titanium.Screenshot", "takePartialScreenshot", true);
+    client.call("org.tilanux.Screenshot", "/Screenshot", "org.tilanux.Screenshot", "takePartialScreenshot", true);
     EXPECT_TRUE(capture->isActive());
     EXPECT_FALSE(capture->isToolbarStyle());
-    client.call("org.titanium.Screenshot", "/Screenshot", "org.titanium.Screenshot", "takeScreenshot", true);
+    client.call("org.tilanux.Screenshot", "/Screenshot", "org.tilanux.Screenshot", "takeScreenshot", true);
     EXPECT_FALSE(capture->isActive());
     ASSERT_TRUE(test::runUntil([this] { return seat.selection()->source() != nullptr; }));
     EXPECT_EQ("outputs 1", grabber->calls.back());
@@ -692,7 +692,7 @@ TEST(ScreenshotHelpers, TheRecorderIsToldWhatToRecord)
     shell::ScreenRecording::Target window;
     window.window = 42;
     window.cursor = false;
-    EXPECT_EQ((std::vector<std::string> {"--window", "titanium-42", "/tmp/b.mp4"}),
+    EXPECT_EQ((std::vector<std::string> {"--window", "tilanux-42", "/tmp/b.mp4"}),
               shell::ScreenRecording::arguments(window, "/tmp/b.mp4"));
 }
 

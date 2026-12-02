@@ -15,7 +15,7 @@ struct TextMetrics
     double capHeight = 0;
 };
 
-TextMetrics textMetrics(const titanium::ui::Label* label);
+TextMetrics textMetrics(const tilanux::ui::Label* label);
 
 // A logical length on the device pixel grid of the view's window.
-double snapToDevice(const titanium::ui::View* view, double value);
+double snapToDevice(const tilanux::ui::View* view, double value);

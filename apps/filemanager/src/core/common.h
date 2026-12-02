@@ -3,19 +3,19 @@
 
 #pragma once
 
-namespace titanium::base {
+namespace tilanux::base {
 }
 
-namespace titanium::ui {
+namespace tilanux::ui {
 }
 
-namespace titanium::files {
+namespace tilanux::files {
 }
 
 namespace fm {
 
-namespace base = ::titanium::base;
-namespace ui = ::titanium::ui;
-namespace files = ::titanium::files;
+namespace base = ::tilanux::base;
+namespace ui = ::tilanux::ui;
+namespace files = ::tilanux::files;
 
 } // namespace fm

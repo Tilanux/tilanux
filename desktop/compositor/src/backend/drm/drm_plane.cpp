@@ -11,7 +11,7 @@
 
 #include <algorithm>
 
-namespace titanium::backend {
+namespace tilanux::backend {
 
 std::vector<std::string> DrmPlane::requiredProperties()
 {
@@ -40,4 +40,4 @@ bool DrmPlane::supportsFormat(uint32_t format, uint64_t modifier) const
     return std::find(entry->second.begin(), entry->second.end(), modifier) != entry->second.end();
 }
 
-} // namespace titanium::backend
+} // namespace tilanux::backend

@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "titanium/networkmanager/vpn_utils.h"
-#include "titanium/networkmanager/client.h"
-#include "titanium/networkmanager/inet.h"
-#include "titanium/networkmanager/text.h"
-#include "titanium/networkmanager/variants.h"
-#include "titanium/networkmanager/vpn_schema.h"
+#include "tilanux/networkmanager/vpn_utils.h"
+#include "tilanux/networkmanager/client.h"
+#include "tilanux/networkmanager/inet.h"
+#include "tilanux/networkmanager/text.h"
+#include "tilanux/networkmanager/variants.h"
+#include "tilanux/networkmanager/vpn_schema.h"
 #include "framework_i18n.h"
 
 #include <algorithm>
@@ -17,13 +17,13 @@
 #include <fstream>
 #include <sstream>
 
-namespace titanium::networkmanager::vpn {
+namespace tilanux::networkmanager::vpn {
 
 using base::dbus::Variant;
 using base::dbus::VariantMap;
 using namespace variants;
-using titanium::framework::tr;
-using titanium::i18n::format;
+using tilanux::framework::tr;
+using tilanux::i18n::format;
 
 static const std::string servicePrefix = "org.freedesktop.NetworkManager.";
 
@@ -100,7 +100,7 @@ static Plugin readNameFile(const std::filesystem::path& path)
 // Read again only when a directory changed: plugins come and go with packages.
 static const std::vector<Plugin>& plugins()
 {
-    PluginCache& cache = ::titanium::networkmanager::vpn::cache();
+    PluginCache& cache = ::tilanux::networkmanager::vpn::cache();
     std::vector<std::filesystem::file_time_type> stamps;
     for (const std::string& directory : cache.directories) {
         std::error_code error;
@@ -805,4 +805,4 @@ std::string wireGuardConfig(const Settings& settings)
     return out;
 }
 
-} // namespace titanium::networkmanager::vpn
+} // namespace tilanux::networkmanager::vpn

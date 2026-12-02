@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_NOTIFICATION_NOTIFICATION_CENTRE_H_
-#define TITANIUM_SHELL_NOTIFICATION_NOTIFICATION_CENTRE_H_
+#ifndef TILANUX_SHELL_NOTIFICATION_NOTIFICATION_CENTRE_H_
+#define TILANUX_SHELL_NOTIFICATION_NOTIFICATION_CENTRE_H_
 
 #include <functional>
 #include <optional>
@@ -20,12 +20,12 @@
 #include "ui/view.h"
 #include "ui/window.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Label;
 class ScrollView;
-} // namespace titanium::ui
+} // namespace tilanux::ui
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class ClearButton;
 class PillButton;
@@ -235,6 +235,6 @@ private:
     Tween m_opacity;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_NOTIFICATION_NOTIFICATION_CENTRE_H_
+#endif // TILANUX_SHELL_NOTIFICATION_NOTIFICATION_CENTRE_H_

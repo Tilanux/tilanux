@@ -5,14 +5,14 @@
 // Upstream: chromium/src/components/exo/buffer.h
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_WAYLAND_PROTOCOLS_LINUX_DRM_SYNCOBJ_H_
-#define TITANIUM_WAYLAND_PROTOCOLS_LINUX_DRM_SYNCOBJ_H_
+#ifndef TILANUX_WAYLAND_PROTOCOLS_LINUX_DRM_SYNCOBJ_H_
+#define TILANUX_WAYLAND_PROTOCOLS_LINUX_DRM_SYNCOBJ_H_
 
 #include <wayland-server-core.h>
 
 #include <cstdint>
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 
 constexpr uint32_t kLinuxDrmSyncobjVersion = 1;
 
@@ -31,6 +31,6 @@ struct SyncobjCommit {
 
 int syncobjCommitError(const SyncobjCommit& commit);
 
-} // namespace titanium::wayland
+} // namespace tilanux::wayland
 
-#endif // TITANIUM_WAYLAND_PROTOCOLS_LINUX_DRM_SYNCOBJ_H_
+#endif // TILANUX_WAYLAND_PROTOCOLS_LINUX_DRM_SYNCOBJ_H_

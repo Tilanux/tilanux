@@ -26,7 +26,7 @@
 
 #include <gtest/gtest.h>
 
-using titanium::base::dbus::UnixFd;
+using tilanux::base::dbus::UnixFd;
 using namespace dialogs;
 using namespace udisks;
 using namespace udisks::fake;
@@ -79,7 +79,7 @@ protected:
 
     VariantMap options(const Call& call, size_t index) { return call.arguments.at(index).value<VariantMap>(); }
 
-    titanium::base::EventLoop loop;
+    tilanux::base::EventLoop loop;
     Model model;
     FakeBackend backend;
     Operations operations{model, backend};

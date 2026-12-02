@@ -5,7 +5,7 @@
 
 #include <utility>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 StyledLabel::StyledLabel(std::string text)
     : Label(std::move(text))
@@ -40,4 +40,4 @@ void StyledLabel::paint(Painter& painter)
     paintText(painter, {}, std::nullopt);
 }
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "titanium/files/mime_types.h"
+#include "tilanux/files/mime_types.h"
 
 #include <cstdlib>
 #include <map>
@@ -15,9 +15,9 @@
 #include "base/mime_database.h"
 #include "mime_sniffer_p.h"
 
-namespace titanium::files::mime {
+namespace tilanux::files::mime {
 
-using namespace titanium::base;
+using namespace tilanux::base;
 using internal::MimeSniffer;
 
 std::string typeForFile(const std::string& path)
@@ -206,4 +206,4 @@ std::string iconName(const std::string& type)
     return base::mime::iconName(type);
 }
 
-} // namespace titanium::files::mime
+} // namespace tilanux::files::mime

@@ -8,7 +8,7 @@
 
 namespace clockapp {
 
-Spring::Spring(titanium::ui::Window* window, double settleMs, double value)
+Spring::Spring(tilanux::ui::Window* window, double settleMs, double value)
     : FrameClient(window)
     , m_settleMs(settleMs)
     , m_value(value)

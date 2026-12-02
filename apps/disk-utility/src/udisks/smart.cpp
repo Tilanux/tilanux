@@ -14,9 +14,9 @@
 #include <optional>
 #include <tuple>
 
-using titanium::i18n::format;
-using titanium::i18n::tr;
-using titanium::i18n::trn;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
+using tilanux::i18n::trn;
 
 namespace udisks {
 

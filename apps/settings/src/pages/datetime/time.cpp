@@ -4,24 +4,24 @@
 #include "pages/datetime/time.h"
 
 #include "base/paths.h"
-#include "titanium/timedate/time_date.h"
+#include "tilanux/timedate/time_date.h"
 #include "pages/language/region.h"
 
-using namespace titanium;
-using namespace titanium::base;
+using namespace tilanux;
+using namespace tilanux::base;
 
 namespace settings {
 
 std::string TimeSettings::defaultConfigPath()
 {
-    return paths::titaniumConfig("services");
+    return paths::tilanuxConfig("services");
 }
 
 TimeSettings::TimeSettings(timedate::TimeDate& timeDate, std::string configPath)
     : m_timeDate(timeDate)
     , m_configPath(std::move(configPath))
-    , m_service(dbus::Connection::session(), "org.titanium.Services", "/org/titanium/Services/Language",
-                "org.titanium.Services.Language")
+    , m_service(dbus::Connection::session(), "org.tilanux.Services", "/org/tilanux/Services/Language",
+                "org.tilanux.Services.Language")
     , m_canNtp(timeDate.canNtp())
     , m_useNtp(timeDate.ntp())
 {

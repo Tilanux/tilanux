@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_CONTROLCENTER_TILES_H_
-#define TITANIUM_SHELL_CONTROLCENTER_TILES_H_
+#ifndef TILANUX_SHELL_CONTROLCENTER_TILES_H_
+#define TILANUX_SHELL_CONTROLCENTER_TILES_H_
 
 #include <functional>
 #include <memory>
@@ -15,13 +15,13 @@
 #include "ui/icon.h"
 #include "ui/view.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Animation;
 class ImageView;
 class Label;
-} // namespace titanium::ui
+} // namespace tilanux::ui
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class SvgIcon : public ui::View
 {
@@ -204,6 +204,6 @@ private:
 
 std::string deviceUsageText(const DeviceUser &user);
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_CONTROLCENTER_TILES_H_
+#endif // TILANUX_SHELL_CONTROLCENTER_TILES_H_

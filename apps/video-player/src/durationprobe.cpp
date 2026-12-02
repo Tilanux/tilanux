@@ -10,7 +10,7 @@
 #include <chrono>
 #include <clocale>
 
-using namespace titanium;
+using namespace tilanux;
 
 DurationProbe::DurationProbe()
 {

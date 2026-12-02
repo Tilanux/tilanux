@@ -10,7 +10,7 @@
 #include <string>
 #include <vector>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class DialogButton;
 class DialogWindow;
 class TextField;
@@ -48,10 +48,10 @@ private:
     std::string m_type;
     // The volume and that block as the dialog opened on them.
     std::vector<udisks::Identity> m_identities;
-    std::unique_ptr<titanium::ui::DialogWindow> m_dialog;
+    std::unique_ptr<tilanux::ui::DialogWindow> m_dialog;
     std::unique_ptr<IdentityGuard> m_guard;
-    titanium::ui::TextField* m_name;
-    titanium::ui::DialogButton* m_rename;
+    tilanux::ui::TextField* m_name;
+    tilanux::ui::DialogButton* m_rename;
     Footnote* m_note;
     bool m_waiting = false;
     std::string m_error;

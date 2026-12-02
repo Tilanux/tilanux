@@ -23,19 +23,19 @@
 #include "clipboard/selection.h"
 #include "xwayland/selection_bridge.h"
 
-namespace titanium::compositor {
+namespace tilanux::compositor {
 class Surface;
 }
 
-namespace titanium::input {
+namespace tilanux::input {
 class DragOffer;
 }
 
-namespace titanium::wm {
+namespace tilanux::wm {
 class WindowManager;
 }
 
-namespace titanium::xwayland {
+namespace tilanux::xwayland {
 
 // For an X11 drag over a Wayland surface, an XdndAware proxy window is mapped over the output while
 // the pointer is off every X11 window.
@@ -130,4 +130,4 @@ private:
     base::WeakPtrFactory<DndBridge> m_weakFactory {this};
 };
 
-} // namespace titanium::xwayland
+} // namespace tilanux::xwayland

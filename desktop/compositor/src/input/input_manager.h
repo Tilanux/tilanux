@@ -5,8 +5,8 @@
 // Upstream: chromium/src/ash/display/extended_mouse_warp_controller.h
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_INPUT_INPUT_MANAGER_H_
-#define TITANIUM_INPUT_INPUT_MANAGER_H_
+#ifndef TILANUX_INPUT_INPUT_MANAGER_H_
+#define TILANUX_INPUT_INPUT_MANAGER_H_
 
 #include <functional>
 #include <map>
@@ -23,15 +23,15 @@
 #include "input/seat_observer.h"
 #include "input/types.h"
 
-namespace titanium::display {
+namespace tilanux::display {
 class DisplayManager;
 }
 
-namespace titanium::scene {
+namespace tilanux::scene {
 class Node;
 }
 
-namespace titanium::input {
+namespace tilanux::input {
 
 class EventSink;
 struct RelativeMotion;
@@ -183,6 +183,6 @@ private:
     base::WeakPtrFactory<InputManager> m_weakFactory {this};
 };
 
-} // namespace titanium::input
+} // namespace tilanux::input
 
-#endif // TITANIUM_INPUT_INPUT_MANAGER_H_
+#endif // TILANUX_INPUT_INPUT_MANAGER_H_

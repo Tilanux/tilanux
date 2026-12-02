@@ -13,7 +13,7 @@ namespace term {
 class TerminalView;
 }
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class HeaderButton;
 }
 
@@ -22,15 +22,15 @@ class FindField;
 // Floats over a terminal while searching its output and history. Enter goes to
 // the next older match, Shift+Enter to the next newer one. Drawn in the
 // terminal's colours; the field itself has no frame, only the bar does.
-class FindBar : public titanium::ui::View
+class FindBar : public tilanux::ui::View
 {
 public:
     explicit FindBar(term::TerminalView* terminal);
     ~FindBar() override;
 
     // The colour scheme's own colours.
-    void setColors(titanium::ui::Color background, titanium::ui::Color text, bool darkMode,
-                   titanium::ui::Color error, titanium::ui::Color accent);
+    void setColors(tilanux::ui::Color background, tilanux::ui::Color text, bool darkMode,
+                   tilanux::ui::Color error, tilanux::ui::Color accent);
 
     void open(const std::string& text);
     void close();
@@ -38,12 +38,12 @@ public:
 
     std::function<void()> onClosed;
 
-    titanium::ui::SizeF sizeHint() const override { return {320, 40}; }
+    tilanux::ui::SizeF sizeHint() const override { return {320, 40}; }
     bool acceptsPointer() const override { return true; }
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
 
 private:
     void search(bool forwards, bool fromSelection);
@@ -51,14 +51,14 @@ private:
 
     term::TerminalView* m_terminal;
     FindField* m_field;
-    titanium::ui::HeaderButton* m_previous;
-    titanium::ui::HeaderButton* m_next;
-    titanium::ui::HeaderButton* m_close;
-    titanium::base::Subscription m_findResult;
+    tilanux::ui::HeaderButton* m_previous;
+    tilanux::ui::HeaderButton* m_next;
+    tilanux::ui::HeaderButton* m_close;
+    tilanux::base::Subscription m_findResult;
     bool m_notFound = false;
-    titanium::ui::Color m_background = titanium::ui::Color::rgb(0x1A1B26);
-    titanium::ui::Color m_text = titanium::ui::Color::rgb(0xC0CAF5);
-    titanium::ui::Color m_error = titanium::ui::Color::rgb(0xF7768E);
-    titanium::ui::Color m_accent = titanium::ui::Color::rgb(0x7AA2F7);
+    tilanux::ui::Color m_background = tilanux::ui::Color::rgb(0x1A1B26);
+    tilanux::ui::Color m_text = tilanux::ui::Color::rgb(0xC0CAF5);
+    tilanux::ui::Color m_error = tilanux::ui::Color::rgb(0xF7768E);
+    tilanux::ui::Color m_accent = tilanux::ui::Color::rgb(0x7AA2F7);
     bool m_darkMode = true;
 };

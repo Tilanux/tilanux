@@ -15,7 +15,7 @@
 
 class GrDirectContext;
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 class EmbeddedWindow;
 
@@ -114,4 +114,4 @@ private:
     bool m_gpuSurfaceOpaque = false;
 };
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

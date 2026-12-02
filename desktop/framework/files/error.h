@@ -6,7 +6,7 @@
 #include <stdexcept>
 #include <string>
 
-namespace titanium::files {
+namespace tilanux::files {
 
 struct Error
 {
@@ -28,4 +28,4 @@ public:
     Error error;
 };
 
-} // namespace titanium::files
+} // namespace tilanux::files

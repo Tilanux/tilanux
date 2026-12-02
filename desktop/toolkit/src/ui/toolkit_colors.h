@@ -5,9 +5,9 @@
 
 #include "ui/color_mixer.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 // The toolkit's recipes, which every provider starts from.
 void addToolkitColors(ColorMixer& mixer, const Theme& theme);
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_MENUBAR_DEVICE_USAGE_H_
-#define TITANIUM_SHELL_MENUBAR_DEVICE_USAGE_H_
+#ifndef TILANUX_SHELL_MENUBAR_DEVICE_USAGE_H_
+#define TILANUX_SHELL_MENUBAR_DEVICE_USAGE_H_
 
 #include <cstdint>
 #include <map>
@@ -19,7 +19,7 @@ struct pw_core;
 struct pw_loop;
 struct pw_registry;
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class TaskManager;
 
@@ -162,6 +162,6 @@ private:
     std::vector<base::Subscription> m_subscriptions;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_MENUBAR_DEVICE_USAGE_H_
+#endif // TILANUX_SHELL_MENUBAR_DEVICE_USAGE_H_

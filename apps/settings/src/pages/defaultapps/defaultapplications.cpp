@@ -14,7 +14,7 @@
 #include "base/mime_database.h"
 
 namespace fs = std::filesystem;
-using namespace titanium::base;
+using namespace tilanux::base;
 
 namespace settings {
 

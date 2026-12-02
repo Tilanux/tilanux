@@ -29,11 +29,11 @@
 #include <cmath>
 #include <filesystem>
 
-using namespace titanium;
-using namespace titanium::ui;
-using titanium::i18n::format;
-using titanium::i18n::tr;
-using titanium::i18n::trNoop;
+using namespace tilanux;
+using namespace tilanux::ui;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
+using tilanux::i18n::trNoop;
 
 namespace
 {

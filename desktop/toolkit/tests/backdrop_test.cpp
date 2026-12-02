@@ -11,7 +11,7 @@
 #include "ui/test_input.h"
 #include "ui/window.h"
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 static constexpr uint64_t kFrameNs = 16666667;
 

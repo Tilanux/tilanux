@@ -1,12 +1,12 @@
 # PDF: documents read with PDFium, built in as hidden objects; only the
-# titanium::pdf API is exported. scripts/fetch-pdfium.sh puts the pinned
+# tilanux::pdf API is exported. scripts/fetch-pdfium.sh puts the pinned
 # sources in third_party.
-#   find_package(TitaniumPdf REQUIRED)
-#   target_link_libraries(app PRIVATE Titanium::Pdf)
+#   find_package(TilanuxPdf REQUIRED)
+#   target_link_libraries(app PRIVATE Tilanux::Pdf)
 
 enable_language(C)
 
-find_package(TitaniumToolkit REQUIRED)
+find_package(TilanuxToolkit REQUIRED)
 find_package(PkgConfig REQUIRED)
 
 set(PDFIUM_SOURCE_DIR ${PROJECT_SOURCE_DIR}/third_party/pdfium)
@@ -64,28 +64,28 @@ target_compile_definitions(pdfium-objects PRIVATE
 target_compile_options(pdfium-objects PRIVATE -w)
 target_link_libraries(pdfium-objects PRIVATE PkgConfig::PdfiumSystem)
 
-titanium_framework_add_library(titanium-pdf
+tilanux_framework_add_library(tilanux-pdf
     TARGET Pdf
     MODULE pdf
-    EXPORT TitaniumPdfTargets
+    EXPORT TilanuxPdfTargets
     SOURCES
         document.cpp
         system_fonts.cpp
         system_fonts_p.h
         $<TARGET_OBJECTS:pdfium-objects>
     HEADERS document.h
-    PUBLIC_LIBRARIES Titanium::ToolkitBase
+    PUBLIC_LIBRARIES Tilanux::ToolkitBase
     PRIVATE_LIBRARIES PkgConfig::PdfiumSystem
 )
-target_include_directories(titanium-pdf PRIVATE ${PDFIUM_SOURCE_DIR})
+target_include_directories(tilanux-pdf PRIVATE ${PDFIUM_SOURCE_DIR})
 # Only the library's own symbols: PDFium's, its inline functions' and the
 # system libraries' stay inside.
-target_link_options(titanium-pdf PRIVATE -Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/titanium-pdf.map)
-set_property(TARGET titanium-pdf APPEND PROPERTY LINK_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/titanium-pdf.map)
+target_link_options(tilanux-pdf PRIVATE -Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/tilanux-pdf.map)
+set_property(TARGET tilanux-pdf APPEND PROPERTY LINK_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tilanux-pdf.map)
 
 if(BUILD_TESTING)
     add_subdirectory(tests)
 endif()
 
-titanium_framework_export(TitaniumPdf TitaniumPdfTargets)
-titanium_framework_add_package(TitaniumPdf)
+tilanux_framework_export(TilanuxPdf TilanuxPdfTargets)
+tilanux_framework_add_package(TilanuxPdf)

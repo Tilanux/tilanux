@@ -34,6 +34,6 @@ public:
     std::function<void(int code, bool crashed)> onFinished;
 
 private:
-    titanium::base::Process m_process;
+    tilanux::base::Process m_process;
     std::string m_program;
 };

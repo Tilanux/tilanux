@@ -13,11 +13,11 @@ namespace about {
 
 // The os-release PRETTY_NAME.
 std::string prettyProductName();
-// The Titanium release the system runs, from Titanium's own os-release
+// The Tilanux release the system runs, from Tilanux's own os-release
 // (VERSION, falling back to PRETTY_NAME); empty when neither is there.
-std::string titaniumRelease();
+std::string tilanuxRelease();
 // The Debian base the system is built on, from the Debian os-release the
-// titanium-release package's diversion preserves at
+// tilanux-release package's diversion preserves at
 // /usr/lib/os-release.debian; empty when that file is not there — never an
 // invented value.
 std::string baseSystem();

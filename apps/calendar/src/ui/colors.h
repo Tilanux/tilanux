@@ -10,15 +10,15 @@
 // The calendar's own colours, after the toolkit's; colors.cpp gives them
 // for each theme. Events keep their calendars' colours.
 enum class CalendarColor : uint16_t {
-    WeekendColumn = uint16_t(titanium::ui::ColorId::ApplicationFirst),
+    WeekendColumn = uint16_t(tilanux::ui::ColorId::ApplicationFirst),
     SelectedDay,
     MiniMonthRange,
     MiniMonthSelected,
     SearchResultSelected,
 };
 
-void addCalendarColors(titanium::ui::ColorMixer& mixer, const titanium::ui::Theme& theme);
+void addCalendarColors(tilanux::ui::ColorMixer& mixer, const tilanux::ui::Theme& theme);
 
 // Added before main by every program that names one of the colours.
 [[maybe_unused]] inline const bool calendarColorsAdded =
-    (titanium::ui::ColorProvider::addMixer(addCalendarColors), true);
+    (tilanux::ui::ColorProvider::addMixer(addCalendarColors), true);

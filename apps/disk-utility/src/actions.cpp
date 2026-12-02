@@ -11,7 +11,7 @@
 
 #include <algorithm>
 
-using titanium::i18n::tr;
+using tilanux::i18n::tr;
 using udisks::Change;
 using udisks::Model;
 using udisks::Node;

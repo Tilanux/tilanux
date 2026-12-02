@@ -9,7 +9,7 @@
 #include "ui/view.h"
 #include "ui/window_controls.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 class HeaderButton;
 
@@ -87,4 +87,4 @@ private:
     HeaderButton* m_maximize;
 };
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

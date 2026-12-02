@@ -19,17 +19,17 @@
 #include <sys/stat.h>
 #include <thread>
 
-using namespace titanium::base;
+using namespace tilanux::base;
 using dbus::Variant;
 using dbus::VariantMap;
 using fmtest::noise;
 using fmtest::splitFile;
 using fmtest::writeArchive;
 
-static constexpr char kService[] = "org.titanium.FileOperations";
-static constexpr char kManagerPath[] = "/org/titanium/FileOperations";
-static constexpr char kManager[] = "org.titanium.FileOperations.Manager1";
-static constexpr char kTask[] = "org.titanium.FileOperations.Task1";
+static constexpr char kService[] = "org.tilanux.FileOperations";
+static constexpr char kManagerPath[] = "/org/tilanux/FileOperations";
+static constexpr char kManager[] = "org.tilanux.FileOperations.Manager1";
+static constexpr char kTask[] = "org.tilanux.FileOperations.Task1";
 
 namespace {
 

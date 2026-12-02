@@ -49,21 +49,21 @@ public:
     // Asks for the frame of bucket; only the latest request is worked on.
     void request(int bucket);
     // Opaque, 240 px wide; null when not taken yet.
-    titanium::ui::Image image(int bucket) const;
+    tilanux::ui::Image image(int bucket) const;
 
     static std::string defaultCoverFolder();
 
-    titanium::base::Signal<> sourceChanged;
-    titanium::base::Signal<> durationChanged;
-    titanium::base::Signal<> revisionChanged;
-    titanium::base::Signal<> coverChanged;
+    tilanux::base::Signal<> sourceChanged;
+    tilanux::base::Signal<> durationChanged;
+    tilanux::base::Signal<> revisionChanged;
+    tilanux::base::Signal<> coverChanged;
 
 private:
     void run();
-    void addFrame(int bucket, titanium::ui::Image image, uint64_t generation, double step);
+    void addFrame(int bucket, tilanux::ui::Image image, uint64_t generation, double step);
     // Asks the worker for the cover once the file and its length are known.
     void askCover();
-    void addCover(const titanium::ui::Image& image, uint64_t generation);
+    void addCover(const tilanux::ui::Image& image, uint64_t generation);
     void setCover(const std::string& cover);
     // Whether the worker should drop what it is doing: quitting or a new file.
     bool cancelled(uint64_t generation) const;
@@ -77,7 +77,7 @@ private:
     bool m_coverAsked = false;
     bool m_staleCoversRemoved = false;
 
-    titanium::base::LoopHandle m_loop;
+    tilanux::base::LoopHandle m_loop;
     std::thread m_thread;
     mutable std::mutex m_mutex;
     std::condition_variable m_wake;
@@ -89,10 +89,10 @@ private:
     double m_step = 1;
     int m_pending = -1;
     bool m_coverWanted = false;
-    std::unordered_map<int, titanium::ui::Image> m_frames;
+    std::unordered_map<int, tilanux::ui::Image> m_frames;
     // The worker's mpv, woken to cut a wait short.
     mpv_handle* m_activeMpv = nullptr;
 
-    titanium::base::WeakPtr<Thumbnailer> m_weak;
-    titanium::base::WeakPtrFactory<Thumbnailer> m_weakFactory{this};
+    tilanux::base::WeakPtr<Thumbnailer> m_weak;
+    tilanux::base::WeakPtrFactory<Thumbnailer> m_weakFactory{this};
 };

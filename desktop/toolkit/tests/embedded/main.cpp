@@ -7,16 +7,16 @@
 #include "ui/application.h"
 #include "ui/text_configuration.h"
 
-titanium::base::EventLoop* g_hostLoop = nullptr;
+tilanux::base::EventLoop* g_hostLoop = nullptr;
 
 int main(int argc, char** argv)
 {
     testing::InitGoogleTest(&argc, argv);
-    titanium::ui::setTextConfigurationFile(TITANIUM_TOOLKIT_TEST_FONTS_CONF);
+    tilanux::ui::setTextConfigurationFile(TILANUX_TOOLKIT_TEST_FONTS_CONF);
     // As the compositor does: the host's loop exists first and is shared.
-    titanium::base::EventLoop hostLoop;
+    tilanux::base::EventLoop hostLoop;
     g_hostLoop = &hostLoop;
-    titanium::ui::Application application(argc, argv,
-                                          titanium::ui::Application::Platform::Embedded);
+    tilanux::ui::Application application(argc, argv,
+                                          tilanux::ui::Application::Platform::Embedded);
     return RUN_ALL_TESTS();
 }

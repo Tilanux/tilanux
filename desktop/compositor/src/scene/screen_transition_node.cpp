@@ -16,7 +16,7 @@
 #include "base/geometry.h"
 #include "base/transform.h"
 
-namespace titanium::scene {
+namespace tilanux::scene {
 
 namespace {
 
@@ -195,4 +195,4 @@ void ScreenTransitionNode::releaseRenderResources()
     Node::releaseRenderResources();
 }
 
-} // namespace titanium::scene
+} // namespace tilanux::scene

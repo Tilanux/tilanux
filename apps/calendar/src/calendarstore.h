@@ -94,8 +94,8 @@ public:
     int importData(const std::string& calendarId, std::string_view data);
     std::string exportCalendar(const std::string& id) const;
 
-    titanium::base::Signal<> readyChanged;
-    titanium::base::Signal<> changed;
+    tilanux::base::Signal<> readyChanged;
+    tilanux::base::Signal<> changed;
 
 private:
     struct Entry
@@ -133,7 +133,7 @@ private:
     bool m_batching = false;
     std::unordered_map<std::string, CalendarInfo> m_calendars;
     std::unordered_map<std::string, Entry> m_events;
-    std::map<std::string, titanium::base::FileWatch> m_watches;
-    titanium::base::Timer m_rescan;
-    titanium::base::Job m_scan;
+    std::map<std::string, tilanux::base::FileWatch> m_watches;
+    tilanux::base::Timer m_rescan;
+    tilanux::base::Job m_scan;
 };

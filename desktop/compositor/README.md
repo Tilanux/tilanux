@@ -1,14 +1,14 @@
-# Titanium Compositor
+# Tilanux Compositor
 
-The Titanium Wayland compositor, with window management, the desktop shell,
+The Tilanux Wayland compositor, with window management, the desktop shell,
 the lock screen and Xwayland in one process. Its Wayland server and window
 management are designed after Chromium's Exo and Ash.
 
-<img src="screenshots/desktop.jpg" alt="Titanium desktop" width="1080">
+<img src="screenshots/desktop.jpg" alt="Tilanux desktop" width="1080">
 
 ## Dependencies
 
-titanium-toolkit, the titanium-framework clients and libwayland 1.23 or newer.
+tilanux-toolkit, the tilanux-framework clients and libwayland 1.23 or newer.
 At runtime it needs `adwaita-icon-theme` and `xwayland`. Tests also need
 `libgtest-dev`.
 

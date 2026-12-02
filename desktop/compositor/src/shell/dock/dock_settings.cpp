@@ -12,7 +12,7 @@
 #include "base/settings.h"
 #include "shell/common/file_thread.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 static constexpr std::chrono::milliseconds kIconSizeSaveDelay(300);
 
@@ -171,4 +171,4 @@ void DockSettings::setMagnifiedIconSize(int size)
     magnifiedIconSizeChanged();
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

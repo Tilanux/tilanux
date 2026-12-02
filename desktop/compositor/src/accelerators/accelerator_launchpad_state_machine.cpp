@@ -11,7 +11,7 @@
 
 #include <xkbcommon/xkbcommon-keysyms.h>
 
-namespace titanium::accelerators {
+namespace tilanux::accelerators {
 
 namespace {
 
@@ -81,4 +81,4 @@ void AcceleratorLaunchpadStateMachine::onPointerButton(bool pressed)
     }
 }
 
-} // namespace titanium::accelerators
+} // namespace tilanux::accelerators

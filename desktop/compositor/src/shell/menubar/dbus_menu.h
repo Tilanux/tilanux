@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_MENUBAR_DBUS_MENU_H_
-#define TITANIUM_SHELL_MENUBAR_DBUS_MENU_H_
+#ifndef TILANUX_SHELL_MENUBAR_DBUS_MENU_H_
+#define TILANUX_SHELL_MENUBAR_DBUS_MENU_H_
 
 #include <cstdint>
 #include <memory>
@@ -20,7 +20,7 @@
 #include "shell/common/pending_calls.h"
 #include "shell/common/sender_filter.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 // Untrusted sizes are capped; an entry keeps the type, toggle-type and
 // children-display it first arrived with.
@@ -71,6 +71,6 @@ private:
     std::unordered_map<int32_t, base::Job> m_iconJobs;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_MENUBAR_DBUS_MENU_H_
+#endif // TILANUX_SHELL_MENUBAR_DBUS_MENU_H_

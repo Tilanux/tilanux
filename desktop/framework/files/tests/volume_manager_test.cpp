@@ -9,13 +9,13 @@
 #include <thread>
 
 #include "base/event_loop.h"
-#include "titanium/files/volume_manager.h"
+#include "tilanux/files/volume_manager.h"
 #include "testing.h"
 
-using namespace titanium;
-using namespace titanium::base;
-using namespace titanium::base::dbus;
-using namespace titanium::files;
+using namespace tilanux;
+using namespace tilanux::base;
+using namespace tilanux::base::dbus;
+using namespace tilanux::files;
 using namespace std::chrono_literals;
 using Interfaces = VolumeManager::Interfaces;
 

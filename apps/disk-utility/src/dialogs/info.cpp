@@ -21,8 +21,8 @@
 #include <algorithm>
 #include <set>
 
-using namespace titanium::ui;
-using titanium::i18n::tr;
+using namespace tilanux::ui;
+using tilanux::i18n::tr;
 
 namespace dialogs {
 
@@ -60,7 +60,7 @@ void InfoWindow::schedule()
     if (m_scheduled)
         return;
     m_scheduled = true;
-    titanium::base::EventLoop::current()->post([this, alive = std::weak_ptr<bool>(m_alive)] {
+    tilanux::base::EventLoop::current()->post([this, alive = std::weak_ptr<bool>(m_alive)] {
         if (alive.expired())
             return;
         m_scheduled = false;

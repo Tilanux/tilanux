@@ -30,16 +30,16 @@ public:
     void setCameraEnabled(bool enabled);
     void setMicrophoneEnabled(bool enabled);
 
-    // Exports org.titanium.Privacy at /org/titanium/Privacy on the bus; false
+    // Exports org.tilanux.Privacy at /org/tilanux/Privacy on the bus; false
     // when the object cannot be added.
-    bool exportTo(titanium::base::dbus::Connection *bus);
+    bool exportTo(tilanux::base::dbus::Connection *bus);
 
     // Nothing called for a while and no lock needs this process alive.
     std::function<void()> onIdle;
 
 private:
     // Applies after polkit allowed the caller, and answers the call.
-    void authorize(titanium::base::dbus::MethodCall &call, std::function<void()> apply);
+    void authorize(tilanux::base::dbus::MethodCall &call, std::function<void()> apply);
     void applyCamera(bool enabled);
     void applyMicrophone(bool enabled);
     std::string flagPath(const char *device) const;
@@ -48,8 +48,8 @@ private:
     std::string m_stateDirectory;
     UsbCameras m_cameras;
     CaptureSwitches m_captureSwitches;
-    titanium::base::Timer m_idleTimer;
+    tilanux::base::Timer m_idleTimer;
     int m_pendingAuthorizations = 0;
-    titanium::base::dbus::Connection *m_bus = nullptr;
-    std::unique_ptr<titanium::base::dbus::Object> m_object;
+    tilanux::base::dbus::Connection *m_bus = nullptr;
+    std::unique_ptr<tilanux::base::dbus::Object> m_object;
 };

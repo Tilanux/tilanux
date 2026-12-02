@@ -12,14 +12,14 @@
 #include "base/signal.h"
 #include "base/timer.h"
 
-namespace titanium::upower {
+namespace tilanux::upower {
 class BatteryStatus;
 class Device;
 }
 
 namespace settings {
 
-// The battery page's view of titanium-services' batteries, plus each
+// The battery page's view of tilanux-services' batteries, plus each
 // battery's capacity and UPower's charge limit. With --mock-battery it shows
 // sample values instead.
 class Battery
@@ -64,13 +64,13 @@ public:
     bool chargeLimitHeld() const;
     void setChargeLimitEnabled(bool enabled);
 
-    titanium::base::Signal<> readyChanged;
-    titanium::base::Signal<> availableChanged;
-    titanium::base::Signal<> batteriesChanged;
-    titanium::base::Signal<> capacityChanged;
-    titanium::base::Signal<> lastChargedChanged;
-    titanium::base::Signal<> udiChanged;
-    titanium::base::Signal<> chargeLimitChanged;
+    tilanux::base::Signal<> readyChanged;
+    tilanux::base::Signal<> availableChanged;
+    tilanux::base::Signal<> batteriesChanged;
+    tilanux::base::Signal<> capacityChanged;
+    tilanux::base::Signal<> lastChargedChanged;
+    tilanux::base::Signal<> udiChanged;
+    tilanux::base::Signal<> chargeLimitChanged;
 
 private:
     void watchBatteries();
@@ -78,13 +78,13 @@ private:
     void readKernelChargeLimits();
 
     bool m_mock;
-    std::shared_ptr<titanium::upower::BatteryStatus> m_status;
+    std::shared_ptr<tilanux::upower::BatteryStatus> m_status;
     std::vector<std::string> m_batteries;
     // One for each of m_batteries.
-    std::vector<std::unique_ptr<titanium::upower::Device>> m_devices;
-    std::vector<titanium::base::Subscription> m_subscriptions;
-    std::vector<titanium::base::Subscription> m_deviceSubscriptions;
-    titanium::base::Timer m_recheck;
+    std::vector<std::unique_ptr<tilanux::upower::Device>> m_devices;
+    std::vector<tilanux::base::Subscription> m_subscriptions;
+    std::vector<tilanux::base::Subscription> m_deviceSubscriptions;
+    tilanux::base::Timer m_recheck;
     int m_current = 0;
 
     bool m_chargeLimitSupported = false;

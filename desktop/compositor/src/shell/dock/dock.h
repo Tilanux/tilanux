@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_DOCK_DOCK_H_
-#define TITANIUM_SHELL_DOCK_DOCK_H_
+#ifndef TILANUX_SHELL_DOCK_DOCK_H_
+#define TILANUX_SHELL_DOCK_DOCK_H_
 
 #include <functional>
 #include <memory>
@@ -18,9 +18,9 @@
 #include "shell/dock/minimized_windows.h"
 #include "shell/dock/trash_monitor.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
-// Exports org.titanium.Dock at /Dock, through which Settings changes the dock's
+// Exports org.tilanux.Dock at /Dock, through which Settings changes the dock's
 // settings.
 class Dock
 {
@@ -57,6 +57,6 @@ private:
     std::vector<base::Subscription> m_subscriptions;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_DOCK_DOCK_H_
+#endif // TILANUX_SHELL_DOCK_DOCK_H_

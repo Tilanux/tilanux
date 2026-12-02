@@ -5,7 +5,7 @@
 
 #include "ui/theme.h"
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 namespace settings {
 

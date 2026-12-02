@@ -10,7 +10,7 @@
 #include <array>
 #include <utility>
 
-namespace titanium::accelerators {
+namespace tilanux::accelerators {
 
 namespace {
 
@@ -98,4 +98,4 @@ std::optional<AcceleratorAction> acceleratorActionFromName(std::string_view name
     return std::nullopt;
 }
 
-} // namespace titanium::accelerators
+} // namespace tilanux::accelerators

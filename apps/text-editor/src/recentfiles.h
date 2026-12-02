@@ -21,7 +21,7 @@ public:
     void add(const std::string &path);
     void clear();
 
-    titanium::base::Signal<> filesChanged;
+    tilanux::base::Signal<> filesChanged;
 
 private:
     void write();

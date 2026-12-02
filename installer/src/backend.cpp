@@ -9,8 +9,8 @@
 #include <optional>
 #include <utility>
 
-namespace dbus = titanium::base::dbus;
-using titanium::i18n::tr;
+namespace dbus = tilanux::base::dbus;
+using tilanux::i18n::tr;
 
 Backend::Backend(dbus::Connection* systemBus, dbus::Connection* sessionBus)
     : m_bus(systemBus)
@@ -158,5 +158,5 @@ void Backend::keepDisplayOn(bool on)
                 else
                     m_screenSaver->send("UnInhibit", *cookie);
             },
-            std::string("titanium-installer"), std::string("Installing the system"));
+            std::string("tilanux-installer"), std::string("Installing the system"));
 }

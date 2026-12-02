@@ -20,10 +20,10 @@
 #include "wm/window.h"
 #include "wm/window_manager.h"
 
-using titanium::i18n::format;
-using titanium::i18n::tr;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 AppMenusModel::AppMenusModel(Shell *shell, AppMenuRegistrar *registrar, PowerActions *power)
     : m_shell(shell)
@@ -349,4 +349,4 @@ void AppMenusModel::trigger(size_t row)
         m_shown->activate(item->id);
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

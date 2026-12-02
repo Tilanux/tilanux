@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_WALLPAPER_WALLPAPER_H_
-#define TITANIUM_SHELL_WALLPAPER_WALLPAPER_H_
+#ifndef TILANUX_SHELL_WALLPAPER_WALLPAPER_H_
+#define TILANUX_SHELL_WALLPAPER_WALLPAPER_H_
 
 #include <map>
 #include <memory>
@@ -19,24 +19,24 @@
 #include "ui/bitmap.h"
 #include "ui/geometry.h"
 
-namespace titanium::appearance {
+namespace tilanux::appearance {
 class Appearance;
 }
 
-namespace titanium::compositor {
+namespace tilanux::compositor {
 class CaptureSource;
 }
 
-namespace titanium::scene {
+namespace tilanux::scene {
 class Node;
 class WallpaperNode;
 }
 
-namespace titanium::wm {
+namespace tilanux::wm {
 class Window;
 }
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 // A new picture replaces the old one only once it is decoded and, on the primary
 // output, judged for the bar, so the picture, the gradient and the bar's contents
@@ -115,6 +115,6 @@ private:
     base::Subscription m_themeChanged;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_WALLPAPER_WALLPAPER_H_
+#endif // TILANUX_SHELL_WALLPAPER_WALLPAPER_H_

@@ -11,7 +11,7 @@
 
 namespace settings {
 
-// Client of the compositor's org.titanium.InputMethod1 service.
+// Client of the compositor's org.tilanux.InputMethod1 service.
 class InputMethod
 {
 public:
@@ -34,13 +34,13 @@ public:
     // An empty id turns the input method off.
     void select(const std::string& id);
 
-    titanium::base::Signal<>& changed() { return m_service.changed; }
+    tilanux::base::Signal<>& changed() { return m_service.changed; }
 
 private:
     void refreshMethods();
 
     CompositorService m_service;
-    titanium::base::Subscription m_serviceChanged;
+    tilanux::base::Subscription m_serviceChanged;
     bool m_wasAvailable = false;
     std::vector<Method> m_methods;
 };

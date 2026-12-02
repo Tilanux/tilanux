@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_MENUBAR_APP_MENU_REGISTRAR_H_
-#define TITANIUM_SHELL_MENUBAR_APP_MENU_REGISTRAR_H_
+#ifndef TILANUX_SHELL_MENUBAR_APP_MENU_REGISTRAR_H_
+#define TILANUX_SHELL_MENUBAR_APP_MENU_REGISTRAR_H_
 
 #include <cstdint>
 #include <map>
@@ -15,7 +15,7 @@
 #include "base/signal.h"
 #include "shell/common/pending_calls.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 // A registration is the window id with the exporter's unique bus name: Wayland
 // has no shared window id, and toolkits hand out a per-process counter.
@@ -61,6 +61,6 @@ private:
     std::map<std::string, base::dbus::NameWatch> m_watches;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_MENUBAR_APP_MENU_REGISTRAR_H_
+#endif // TILANUX_SHELL_MENUBAR_APP_MENU_REGISTRAR_H_

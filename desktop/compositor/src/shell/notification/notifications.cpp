@@ -8,11 +8,11 @@
 #include "core/preferences.h"
 #include "shell/common/file_thread.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 namespace dbus = base::dbus;
 
-static const base::LogCategory cfNotificationService("titanium.shell.notifications.service");
+static const base::LogCategory cfNotificationService("tilanux.shell.notifications.service");
 
 Notifications::Files Notifications::Files::defaults()
 {
@@ -40,7 +40,7 @@ Notifications::Notifications(dbus::Connection *bus, Applications &applications, 
 Notifications::~Notifications()
 {
     if (m_object && m_bus)
-        m_bus->releaseName("org.titanium.Notification");
+        m_bus->releaseName("org.tilanux.Notification");
     waitForFileThread();
 }
 
@@ -51,7 +51,7 @@ bool Notifications::registerServices()
     if (m_object)
         return true;
 
-    auto object = std::make_unique<dbus::Object>(m_bus, "/Notification", "org.titanium.Notification");
+    auto object = std::make_unique<dbus::Object>(m_bus, "/Notification", "org.tilanux.Notification");
     object->addMethod("setDoNotDisturb", [this](bool enabled) { m_settings.setDoNotDisturb(enabled); },
                       dbus::ArgumentNames{{"enabled"}, {}});
     object->addMethod("applications", [this] {
@@ -74,12 +74,12 @@ bool Notifications::registerServices()
         CF_WARNING(cfNotificationService) << "Cannot export /Notification";
         return false;
     }
-    if (!m_bus->requestName("org.titanium.Notification", dbus::Connection::DoNotQueue)) {
-        CF_WARNING(cfNotificationService) << "Cannot own org.titanium.Notification";
+    if (!m_bus->requestName("org.tilanux.Notification", dbus::Connection::DoNotQueue)) {
+        CF_WARNING(cfNotificationService) << "Cannot own org.tilanux.Notification";
         return false;
     }
     m_object = std::move(object);
     return true;
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

@@ -9,9 +9,9 @@
 #include <string>
 #include <vector>
 
-#include "titanium/files/url.h"
+#include "tilanux/files/url.h"
 
-namespace titanium::files::internal {
+namespace tilanux::files::internal {
 
 // A trash directory, holding files/ and info/. Its items are trash:/<id>/<name>.
 struct TrashDirectory
@@ -72,4 +72,4 @@ void setMountTable(const std::string& path);
 void setHomeTrashRoot(const std::string& path);
 std::string homeTrashRoot();
 
-} // namespace titanium::files::internal
+} // namespace tilanux::files::internal

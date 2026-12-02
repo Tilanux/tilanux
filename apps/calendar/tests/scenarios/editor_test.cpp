@@ -16,7 +16,7 @@
 #include <string>
 #include <vector>
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 using EditorTest = Scenario;
 

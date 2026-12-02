@@ -7,7 +7,7 @@
 #include <functional>
 #include <string>
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 class Window;
 
@@ -39,4 +39,4 @@ private:
     Stack* m_stack = nullptr;
 };
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

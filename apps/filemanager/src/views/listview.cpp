@@ -26,7 +26,7 @@
 namespace fm {
 
 using ui::rounding::centeredStart;
-using titanium::i18n::tr;
+using tilanux::i18n::tr;
 
 static constexpr double kSmallSpacing = 6;
 

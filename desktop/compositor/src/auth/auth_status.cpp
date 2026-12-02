@@ -7,13 +7,13 @@
 #include "base/dbus.h"
 #include "core/main_loop.h"
 #include "core/preferences.h"
-#include "titanium/powerprofiles/power_profiles.h"
-#include "titanium/upower/battery_status.h"
+#include "tilanux/powerprofiles/power_profiles.h"
+#include "tilanux/upower/battery_status.h"
 #include "shell/menubar/battery.h"
 #include "shell/menubar/status_icon.h"
 #include "shell/menubar/wireless_status.h"
 
-namespace titanium::auth {
+namespace tilanux::auth {
 
 namespace {
 
@@ -109,4 +109,4 @@ void AuthStatus::layout()
     }
 }
 
-} // namespace titanium::auth
+} // namespace tilanux::auth

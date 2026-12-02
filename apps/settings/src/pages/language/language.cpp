@@ -16,14 +16,14 @@
 #include "base/paths.h"
 #include "base/settings.h"
 
-using namespace titanium::base;
-using titanium::i18n::tr;
+using namespace tilanux::base;
+using tilanux::i18n::tr;
 
 namespace settings {
 
-static constexpr const char* kService = "org.titanium.Services";
-static constexpr const char* kPath = "/org/titanium/Services/Language";
-static constexpr const char* kInterface = "org.titanium.Services.Language";
+static constexpr const char* kService = "org.tilanux.Services";
+static constexpr const char* kPath = "/org/tilanux/Services/Language";
+static constexpr const char* kInterface = "org.tilanux.Services.Language";
 
 static icu::UnicodeString folded(const std::string& text)
 {
@@ -47,7 +47,7 @@ std::string Language::systemLanguage()
 
 std::string Language::defaultConfigPath()
 {
-    return paths::titaniumConfig("services");
+    return paths::tilanuxConfig("services");
 }
 
 std::vector<std::string> Language::preferredLanguageCodes(const std::string& configPath)
@@ -66,7 +66,7 @@ std::vector<std::string> Language::preferredLanguageCodes(const std::string& con
 
 std::string Language::displayLanguage()
 {
-    return titanium::base::Locale::system().name();
+    return tilanux::base::Locale::system().name();
 }
 
 std::vector<LanguageEntry> Language::catalog(const std::string& displayCode)

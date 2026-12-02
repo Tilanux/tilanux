@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_WM_WINDOW_MANAGER_H_
-#define TITANIUM_WM_WINDOW_MANAGER_H_
+#ifndef TILANUX_WM_WINDOW_MANAGER_H_
+#define TILANUX_WM_WINDOW_MANAGER_H_
 
 #include <chrono>
 #include <cstdint>
@@ -31,25 +31,25 @@
 #include "wm/window_modality_controller.h"
 #include "wm/work_area.h"
 
-namespace titanium::compositor {
+namespace tilanux::compositor {
 class Compositor;
 class Surface;
-} // namespace titanium::compositor
+} // namespace tilanux::compositor
 
-namespace titanium::input {
+namespace tilanux::input {
 class Seat;
 class SessionGate;
-} // namespace titanium::input
+} // namespace tilanux::input
 
-namespace titanium::display {
+namespace tilanux::display {
 class DisplayManager;
 }
 
-namespace titanium::scene {
+namespace tilanux::scene {
 class Node;
 }
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 class DesksController;
 class MruWindowTracker;
@@ -440,6 +440,6 @@ private:
     base::WeakPtrFactory<WindowManager> m_weakFactory {this};
 };
 
-} // namespace titanium::wm
+} // namespace tilanux::wm
 
-#endif // TITANIUM_WM_WINDOW_MANAGER_H_
+#endif // TILANUX_WM_WINDOW_MANAGER_H_

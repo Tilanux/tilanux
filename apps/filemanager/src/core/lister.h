@@ -8,9 +8,9 @@
 
 #include "base/signal.h"
 
-#include "titanium/files/directory_lister.h"
-#include "titanium/files/file_item.h"
-#include "titanium/files/url.h"
+#include "tilanux/files/directory_lister.h"
+#include "tilanux/files/file_item.h"
+#include "tilanux/files/url.h"
 
 #include <memory>
 #include <string>

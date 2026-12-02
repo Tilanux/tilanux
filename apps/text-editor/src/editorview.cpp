@@ -17,7 +17,7 @@
 #include <cmath>
 #include <unordered_set>
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 using namespace std::chrono_literals;
 
 // A line longer than this is laid out in pieces, and always wrapped.
@@ -478,7 +478,7 @@ void EditorView::computeExactHeights()
 {
     if (!m_document || !m_wordWrap || geometry().width <= 0)
         return;
-    titanium::base::ElapsedTimer timer;
+    tilanux::base::ElapsedTimer timer;
     timer.start();
     ensureIndex();
     int anchorOffset = 0;
@@ -1894,11 +1894,11 @@ uint32_t EditorView::drop(const DragEvent &event)
             if (alive.expired())
                 return;
             std::vector<std::string> paths;
-            for (const std::string &line : titanium::base::strings::split(data, '\n')) {
-                const std::string_view url = titanium::base::strings::trimmed(line);
+            for (const std::string &line : tilanux::base::strings::split(data, '\n')) {
+                const std::string_view url = tilanux::base::strings::trimmed(line);
                 if (url.empty() || url[0] == '#')
                     continue;
-                if (const std::optional<std::string> path = titanium::base::url::toLocalFile(url))
+                if (const std::optional<std::string> path = tilanux::base::url::toLocalFile(url))
                     paths.push_back(*path);
             }
             if (!paths.empty() && onFilesDropped)

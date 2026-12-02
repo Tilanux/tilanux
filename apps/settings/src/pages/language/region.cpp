@@ -15,13 +15,13 @@
 #include "base/strings.h"
 #include "pages/language/language.h"
 
-using namespace titanium::base;
+using namespace tilanux::base;
 
 namespace settings {
 
-static constexpr const char* kService = "org.titanium.Services";
-static constexpr const char* kPath = "/org/titanium/Services/Language";
-static constexpr const char* kInterface = "org.titanium.Services.Language";
+static constexpr const char* kService = "org.tilanux.Services";
+static constexpr const char* kPath = "/org/tilanux/Services/Language";
+static constexpr const char* kInterface = "org.tilanux.Services.Language";
 
 static icu::UnicodeString folded(const std::string& text)
 {
@@ -41,7 +41,7 @@ static std::string territoryName(const std::string& code, const icu::Locale& dis
 
 std::string Region::defaultConfigPath()
 {
-    return paths::titaniumConfig("services");
+    return paths::tilanuxConfig("services");
 }
 
 Locale Region::sessionLocale(const std::string& configPath)

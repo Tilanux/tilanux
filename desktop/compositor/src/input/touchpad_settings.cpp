@@ -11,10 +11,10 @@
 #include "core/preferences.h"
 #include "input/dbus_export.h"
 
-namespace titanium::input {
+namespace tilanux::input {
 
-static constexpr auto service = "org.titanium.Touchpad1";
-static constexpr auto path = "/org/titanium/Touchpad1";
+static constexpr auto service = "org.tilanux.Touchpad1";
+static constexpr auto path = "/org/tilanux/Touchpad1";
 static constexpr auto group = "Touchpad/";
 
 TouchpadSettings::TouchpadSettings(const std::string &settingsFile)
@@ -214,4 +214,4 @@ void TouchpadSettings::setTwoFingerSecondaryClick(bool enabled)
     save("twoFingerSecondaryClick", enabled);
     notify(twoFingerSecondaryClickChanged, "twoFingerSecondaryClickChanged");
 }
-} // namespace titanium::input
+} // namespace tilanux::input

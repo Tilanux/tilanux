@@ -12,7 +12,7 @@
 #include "ui/test_input.h"
 #include "ui/window.h"
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 using namespace settings;
 
 TEST(WallpaperGrid, AddsAColumnOnceEveryColumnCanBe128Wide)

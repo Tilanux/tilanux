@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "titanium/networkmanager/connections.h"
-#include "titanium/networkmanager/client.h"
-#include "titanium/networkmanager/variants.h"
+#include "tilanux/networkmanager/connections.h"
+#include "tilanux/networkmanager/client.h"
+#include "tilanux/networkmanager/variants.h"
 
 #include <cstdio>
 
-namespace titanium::networkmanager {
+namespace tilanux::networkmanager {
 
 using base::dbus::Variant;
 using namespace variants;
@@ -169,4 +169,4 @@ void ConnectionSettings::refresh()
         this->changed.emit();
 }
 
-} // namespace titanium::networkmanager
+} // namespace tilanux::networkmanager

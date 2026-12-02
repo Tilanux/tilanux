@@ -10,13 +10,13 @@
 #include <climits>
 #include <utility>
 
-namespace titanium::computer_control {
+namespace tilanux::computer_control {
 
 namespace {
 
-const std::string serviceName = "org.titanium.Services";
-const std::string permissionsPath = "/org/titanium/Services/Permissions";
-const std::string permissionsInterface = "org.titanium.Services.Permissions";
+const std::string serviceName = "org.tilanux.Services";
+const std::string permissionsPath = "/org/tilanux/Services/Permissions";
+const std::string permissionsInterface = "org.tilanux.Services.Permissions";
 
 } // namespace
 
@@ -156,4 +156,4 @@ void PermissionConsent::prompt(const std::shared_ptr<Request> &request, const st
             owner);
 }
 
-} // namespace titanium::computer_control
+} // namespace tilanux::computer_control

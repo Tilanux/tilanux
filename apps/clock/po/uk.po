@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: titanium-clock\n"
-"Report-Msgid-Bugs-To: https://github.com/titaniumos\n"
+"Project-Id-Version: tilanux-clock\n"
+"Report-Msgid-Bugs-To: https://github.com/tilanux\n"
 "POT-Creation-Date: 2026-11-23 23:17+0800\n"
 "PO-Revision-Date: 2026-11-29 12:00+0800\n"
 "Last-Translator: \n"
@@ -173,7 +173,7 @@ msgstr "Сяйво"
 msgid "Dawn"
 msgstr "Світанок"
 
-#: src/clockwindow.cpp titanium-clock.desktop
+#: src/clockwindow.cpp tilanux-clock.desktop
 msgid "Clock"
 msgstr "Годинник"
 
@@ -455,14 +455,14 @@ msgstr "{hours}:{minutes} год"
 msgid "{day}, {offset}"
 msgstr "{day}, {offset}"
 
-#: titanium-clock.desktop
+#: tilanux-clock.desktop
 msgid "World clocks, alarms, a stopwatch and timers"
 msgstr "Світовий час, будильники, секундомір і таймери"
 
-#: titanium-clock.desktop
+#: tilanux-clock.desktop
 msgid "Clock;Time;Alarm;Timer;Stopwatch;World;Time Zone;"
 msgstr "Годинник;Час;Будильник;Таймер;Секундомір;Світ;Часовий пояс;Clock;Alarm;"
 
-#: src/service/titanium-clock-alarms.desktop
+#: src/service/tilanux-clock-alarms.desktop
 msgid "Clock Alarms"
 msgstr "Будильники «Годинника»"

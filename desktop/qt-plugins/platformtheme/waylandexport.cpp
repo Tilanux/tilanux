@@ -2,7 +2,7 @@
 
 #include <QWindow>
 
-#ifdef TITANIUM_PLATFORMTHEME_WAYLAND
+#ifdef TILANUX_PLATFORMTHEME_WAYLAND
 
 #include <QGuiApplication>
 #include <qguiapplication_platform.h>

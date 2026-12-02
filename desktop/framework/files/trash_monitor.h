@@ -6,9 +6,9 @@
 #include "base/signal.h"
 #include "base/thread_pool.h"
 #include "base/timer.h"
-#include "titanium/files/file_watcher.h"
+#include "tilanux/files/file_watcher.h"
 
-namespace titanium::files {
+namespace tilanux::files {
 
 // Whether anything is in the trash: the home trash or that of any mounted volume.
 class TrashMonitor
@@ -42,4 +42,4 @@ private:
     bool m_empty = true;
 };
 
-} // namespace titanium::files
+} // namespace tilanux::files

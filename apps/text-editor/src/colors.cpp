@@ -6,7 +6,7 @@
 
 #include "ui/theme.h"
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 void addEditorColors(ColorMixer &mixer, const Theme &theme)
 {

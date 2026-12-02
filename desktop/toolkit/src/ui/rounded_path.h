@@ -6,13 +6,13 @@
 #include "include/core/SkPath.h"
 #include "include/core/SkRect.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 // A rounded rect whose corners are circular arcs, or the continuous corners
 // the compositor gives window silhouettes: a cubic superellipse meeting the
 // straight edges with zero curvature, over 1.5 times the nominal radius. Keep
-// it in step with FishUI's roundedpath.cpp and titanium-compositor's
+// it in step with FishUI's roundedpath.cpp and tilanux-compositor's
 // rounded_shape.h.
 SkPath roundedRectPath(const SkRect& rect, double radius, bool continuous);
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

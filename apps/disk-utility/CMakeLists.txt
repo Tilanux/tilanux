@@ -3,7 +3,7 @@
 
 cmake_minimum_required(VERSION 3.16)
 
-project(titanium-disk-utility VERSION 1.0 LANGUAGES CXX)
+project(tilanux-disk-utility VERSION 1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -11,7 +11,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 include(GNUInstallDirs)
 include(CTest)
 
-find_package(TitaniumToolkit REQUIRED)
+find_package(TilanuxToolkit REQUIRED)
 
 add_library(disk-utility-core STATIC
     src/actions.cpp
@@ -42,7 +42,7 @@ add_library(disk-utility-core STATIC
     src/udisks/tree.cpp
 )
 target_include_directories(disk-utility-core PUBLIC src)
-target_link_libraries(disk-utility-core PUBLIC Titanium::ToolkitBase)
+target_link_libraries(disk-utility-core PUBLIC Tilanux::ToolkitBase)
 
 # The glyphs, built in.
 file(GLOB DISK_UTILITY_ICONS CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/icons/*.svg)
@@ -85,7 +85,7 @@ add_library(disk-utility-ui STATIC
     ${DISK_UTILITY_EMBEDDED}
 )
 target_include_directories(disk-utility-ui PUBLIC src)
-target_link_libraries(disk-utility-ui PUBLIC disk-utility-core Titanium::Toolkit)
+target_link_libraries(disk-utility-ui PUBLIC disk-utility-core Tilanux::Toolkit)
 
 add_executable(${PROJECT_NAME} src/main.cpp)
 target_compile_definitions(${PROJECT_NAME} PRIVATE DISK_UTILITY_VERSION="${PROJECT_VERSION}")
@@ -93,13 +93,13 @@ target_link_libraries(${PROJECT_NAME} PRIVATE disk-utility-ui)
 
 install(TARGETS ${PROJECT_NAME} RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
-titanium_add_translations(titanium-disk-utility SOURCES src DESKTOP_FILES titanium-disk-utility.desktop)
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/titanium-disk-utility.desktop
+tilanux_add_translations(tilanux-disk-utility SOURCES src DESKTOP_FILES tilanux-disk-utility.desktop)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tilanux-disk-utility.desktop
         DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 
 # The application's AppStream metainfo, so the software catalog
 # (the App Store) describes it.
-install(FILES org.titanium.disk-utility.metainfo.xml
+install(FILES org.tilanux.disk-utility.metainfo.xml
         DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
 
 if(BUILD_TESTING)

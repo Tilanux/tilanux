@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_LAUNCHPAD_LAUNCHPAD_SEARCH_FIELD_H_
-#define TITANIUM_SHELL_LAUNCHPAD_LAUNCHPAD_SEARCH_FIELD_H_
+#ifndef TILANUX_SHELL_LAUNCHPAD_LAUNCHPAD_SEARCH_FIELD_H_
+#define TILANUX_SHELL_LAUNCHPAD_LAUNCHPAD_SEARCH_FIELD_H_
 
 #include <functional>
 #include <string>
@@ -13,12 +13,12 @@
 #include "ui/text_field.h"
 #include "ui/view.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Icon;
 class Label;
-} // namespace titanium::ui
+} // namespace tilanux::ui
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class LaunchpadSearchField final : public ui::View
 {
@@ -65,6 +65,6 @@ private:
     LaunchpadTween m_glyphTween;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_LAUNCHPAD_LAUNCHPAD_SEARCH_FIELD_H_
+#endif // TILANUX_SHELL_LAUNCHPAD_LAUNCHPAD_SEARCH_FIELD_H_

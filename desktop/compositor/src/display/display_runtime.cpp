@@ -34,16 +34,16 @@
 #include <cstring>
 #include <format>
 
-namespace titanium::display {
+namespace tilanux::display {
 
 namespace {
 
-titanium::base::Rect logicalBounds(const titanium::compositor::Output &model)
+tilanux::base::Rect logicalBounds(const tilanux::compositor::Output &model)
 {
-    return titanium::base::Rect(model.position, model.logicalSize());
+    return tilanux::base::Rect(model.position, model.logicalSize());
 }
 
-titanium::render::OutputRenderContext renderContext(const titanium::compositor::Output &model,
+tilanux::render::OutputRenderContext renderContext(const tilanux::compositor::Output &model,
                                                     uint64_t frame)
 {
     return {model.name, logicalBounds(model), model.pixelSize, model.renderScale,
@@ -141,17 +141,17 @@ HardwareSnapshot DisplayRuntime::discover(backend::DrmBackend *backend,
                                           const std::string &instance, uint64_t generation,
                                           DisplayIdentity &identity)
 {
-    std::vector<titanium::display::DisplaySnapshot> physicalDisplays;
+    std::vector<tilanux::display::DisplaySnapshot> physicalDisplays;
     for (size_t index = 0; index < models.size(); ++index) {
         const auto *model = models[index];
         auto *nativeBackend = backend && index < backend->allOutputs().size()
                 ? backend->allOutputs()[index]->backend()
                 : nullptr;
         const auto displayMode = [](const drmModeModeInfo &nativeMode) {
-            titanium::display::DisplayMode mode;
+            tilanux::display::DisplayMode mode;
             mode.pixelSize = base::Size(nativeMode.hdisplay, nativeMode.vdisplay);
             mode.refreshMilliHz = static_cast<int>(
-                    std::lround(titanium::backend::refreshRate(nativeMode) * 1000.0));
+                    std::lround(tilanux::backend::refreshRate(nativeMode) * 1000.0));
             mode.pixelClockKHz = nativeMode.clock;
             mode.horizontalTotal = nativeMode.htotal;
             mode.verticalTotal = nativeMode.vtotal;
@@ -161,8 +161,8 @@ HardwareSnapshot DisplayRuntime::discover(backend::DrmBackend *backend,
             mode.preferred = nativeMode.type & DRM_MODE_TYPE_PREFERRED;
             return mode;
         };
-        titanium::display::DisplayMode mode;
-        std::vector<titanium::display::DisplayMode> modes;
+        tilanux::display::DisplayMode mode;
+        std::vector<tilanux::display::DisplayMode> modes;
         if (backend && index < backend->allOutputs().size()) {
             const auto *drmOutput = backend->allOutputs()[index];
             mode = displayMode(drmOutput->mode());
@@ -190,7 +190,7 @@ HardwareSnapshot DisplayRuntime::discover(backend::DrmBackend *backend,
                     modes.push_back(alternative);
             }
         }
-        titanium::display::DisplaySnapshot physical;
+        tilanux::display::DisplaySnapshot physical;
         EdidInfo edid;
         const std::string modelName = model->model;
         const std::string outputName = model->name;
@@ -225,18 +225,18 @@ HardwareSnapshot DisplayRuntime::discover(backend::DrmBackend *backend,
         physical.connectionType =
                 (!nativeBackend || driver == "virtio_gpu" || driver == "vmwgfx" || driver == "qxl"
                  || driver == "vkms")
-                ? titanium::display::DisplayConnectionType::Virtual
+                ? tilanux::display::DisplayConnectionType::Virtual
                 : (base::strings::startsWith(connector, "eDP", CaseSensitivity::Insensitive)
                    || base::strings::startsWith(connector, "LVDS", CaseSensitivity::Insensitive)
                    || base::strings::startsWith(connector, "DSI", CaseSensitivity::Insensitive))
-                ? titanium::display::DisplayConnectionType::Internal
-                : titanium::display::DisplayConnectionType::External;
-        physical.capabilities = titanium::display::DisplayCapability::Scale
-                | titanium::display::DisplayCapability::Rotation
-                | titanium::display::DisplayCapability::SoftwareMirror
-                | titanium::display::DisplayCapability::Power;
+                ? tilanux::display::DisplayConnectionType::Internal
+                : tilanux::display::DisplayConnectionType::External;
+        physical.capabilities = tilanux::display::DisplayCapability::Scale
+                | tilanux::display::DisplayCapability::Rotation
+                | tilanux::display::DisplayCapability::SoftwareMirror
+                | tilanux::display::DisplayCapability::Power;
         if (backend && index < backend->allOutputs().size())
-            physical.capabilities |= titanium::display::DisplayCapability::ColorTransform;
+            physical.capabilities |= tilanux::display::DisplayCapability::ColorTransform;
         physical.modes = modes;
         physical.currentMode = mode;
         physical.nativeMode = mode;
@@ -271,13 +271,13 @@ void DisplayRuntime::initialize(DisplayManager &displayManager, backend::DrmBack
     if (!displayManager.installHardware(snapshot))
         return;
 
-    std::vector<titanium::display::LogicalDisplay> logicalDisplays;
-    std::vector<titanium::compositor::Compositor::OutputView> views;
+    std::vector<tilanux::display::LogicalDisplay> logicalDisplays;
+    std::vector<tilanux::compositor::Compositor::OutputView> views;
     std::vector<base::Rect> topology;
     for (size_t index = 0; index < models.size(); ++index) {
         const auto *model = models[index];
-        const titanium::display::DisplayId id(model->displayId);
-        titanium::display::LogicalDisplay logical;
+        const tilanux::display::DisplayId id(model->displayId);
+        tilanux::display::LogicalDisplay logical;
         logical.id = id;
         logical.destinations = {id};
         logical.waylandName = model->name;
@@ -289,7 +289,7 @@ void DisplayRuntime::initialize(DisplayManager &displayManager, backend::DrmBack
         views.push_back({model->displayId, logical.bounds, logical.scale, model->name});
         topology.push_back(logical.bounds);
     }
-    titanium::display::AppliedConfiguration applied;
+    tilanux::display::AppliedConfiguration applied;
     applied.compositorInstanceId = compositorInstanceId;
     applied.topologyGeneration = 1;
     applied.revision = displayManager.applied() ? displayManager.applied()->revision + 1 : 1;
@@ -298,7 +298,7 @@ void DisplayRuntime::initialize(DisplayManager &displayManager, backend::DrmBack
     for (size_t index = 1; index < applied.logicalDisplays.size(); ++index)
         applied.placements.push_back({applied.logicalDisplays[index].id,
                                    applied.logicalDisplays[index - 1].id,
-                                   titanium::display::LayoutEdge::Right, 0});
+                                   tilanux::display::LayoutEdge::Right, 0});
     displayManager.installApplied(std::move(applied));
     compositor.setOutputViews(std::move(views));
     inputManager.setTopology(topology, topology.empty() ? base::Rect() : topology.front());
@@ -908,16 +908,16 @@ ConfigurationResult DisplayRuntime::configureExact(const DisplayConfiguration &c
                                                    NativeDisplayDelegate::ConfigureMode mode)
 {
     const uint64_t revision = displayManager.applied() ? displayManager.applied()->revision : 0;
-    const auto result = titanium::display::DisplayConfigurationValidator::validateExtended(
+    const auto result = tilanux::display::DisplayConfigurationValidator::validateExtended(
             *displayManager.hardware(), revision, configuration);
     if (!result.succeeded)
-        return titanium::display::ConfigurationResult {false, false, result.error, std::nullopt};
+        return tilanux::display::ConfigurationResult {false, false, result.error, std::nullopt};
     if (backend) {
-        std::vector<titanium::backend::DrmOutput::Configuration> changes;
+        std::vector<tilanux::backend::DrmOutput::Configuration> changes;
         bool changed = false;
         for (size_t index = 0; index < backend->allOutputs().size(); ++index) {
             auto *output = backend->allOutputs()[index];
-            const titanium::display::DisplayId id(outputModels.at(index)->displayId);
+            const tilanux::display::DisplayId id(outputModels.at(index)->displayId);
             for (const auto &request : configuration.displays) {
                 if (request.display != id)
                     continue;
@@ -935,10 +935,10 @@ ConfigurationResult DisplayRuntime::configureExact(const DisplayConfiguration &c
                     }
                 }
                 if (!found)
-                    return titanium::display::ConfigurationResult {
+                    return tilanux::display::ConfigurationResult {
                             false,
                             false,
-                            {titanium::display::DisplayErrorCode::UnsupportedMode,
+                            {tilanux::display::DisplayErrorCode::UnsupportedMode,
                              "The requested native mode is unavailable",
                              {id}},
                             std::nullopt};
@@ -958,9 +958,9 @@ ConfigurationResult DisplayRuntime::configureExact(const DisplayConfiguration &c
         backend::DrmDeviceApi *failedDevice = nullptr;
         std::string diagnostic;
         if (changed
-            && !titanium::backend::DrmOutput::configure(
+            && !tilanux::backend::DrmOutput::configure(
                     changes,
-                    mode == titanium::display::NativeDisplayDelegate::ConfigureMode::TestOnly,
+                    mode == tilanux::display::NativeDisplayDelegate::ConfigureMode::TestOnly,
                     &status, &diagnostic, &failedDevice)) {
             std::vector<DisplayId> affected;
             const auto outputs = backend->allOutputs();
@@ -969,7 +969,7 @@ ConfigurationResult DisplayRuntime::configureExact(const DisplayConfiguration &c
                     affected.push_back(DisplayId(outputModels[i]->displayId));
             if (status == backend::DrmCommitStatus::RollbackFailed)
                 requireNativeRecovery();
-            return titanium::display::ConfigurationResult {
+            return tilanux::display::ConfigurationResult {
                     false,
                     false,
                     {status == backend::DrmCommitStatus::RollbackFailed
@@ -986,7 +986,7 @@ ConfigurationResult DisplayRuntime::configureExact(const DisplayConfiguration &c
                     std::nullopt};
         }
     }
-    return titanium::display::ConfigurationResult {true, false, {}, std::nullopt};
+    return tilanux::display::ConfigurationResult {true, false, {}, std::nullopt};
 }
 
 ConfigurationResult DisplayRuntime::setPower(const std::vector<DisplayId> &displays,
@@ -1143,13 +1143,13 @@ void DisplayRuntime::publish()
     // The empty baseline between a reprobe and its configuration disables no
     // display, so no global is withdrawn.
     const bool baseline = displayManager.applied()->logicalDisplays.empty();
-    std::vector<titanium::compositor::Compositor::OutputView> views;
+    std::vector<tilanux::compositor::Compositor::OutputView> views;
     std::vector<base::Rect> topology;
     std::set<std::string> logicalViews;
     base::Rect desktop;
     for (int index = 0; index < models.size(); ++index) {
         auto *model = models.at(index);
-        const titanium::display::DisplayId destination(models.at(index)->displayId);
+        const tilanux::display::DisplayId destination(models.at(index)->displayId);
         for (const auto &physical : displayManager.applied()->physicalDisplays) {
             if (physical.sessionId == destination && physical.currentMode) {
                 model->pixelSize = physical.currentMode->pixelSize;
@@ -1157,7 +1157,7 @@ void DisplayRuntime::publish()
                 model->preferred = physical.currentMode->preferred;
             }
         }
-        const titanium::display::LogicalDisplay *logical = nullptr;
+        const tilanux::display::LogicalDisplay *logical = nullptr;
         for (const auto &candidate : displayManager.applied()->logicalDisplays) {
             if (candidate.hasDestination(destination)) {
                 logical = &candidate;
@@ -1173,7 +1173,7 @@ void DisplayRuntime::publish()
         if (!published && !baseline && index < int(outputGlobals.size()) && outputGlobals[index]) {
             if (outputGlobal == outputGlobals[index])
                 outputGlobal = nullptr;
-            titanium::wayland::removeOutputGlobal(outputGlobals[index]);
+            tilanux::wayland::removeOutputGlobal(outputGlobals[index]);
             outputGlobals[index] = nullptr;
         }
         if (!logical)
@@ -1181,7 +1181,7 @@ void DisplayRuntime::publish()
         model->logicalExtent = logical->bounds.size();
         model->position = logical->bounds.topLeft();
         model->scale = logical->scale;
-        model->transform = static_cast<titanium::compositor::Output::Transform>(logical->rotation);
+        model->transform = static_cast<tilanux::compositor::Output::Transform>(logical->rotation);
         const auto mapping = displayManager.mappingFor(destination);
         assert(mapping);
         model->renderScale = mapping->renderScale;
@@ -1193,9 +1193,9 @@ void DisplayRuntime::publish()
         }
         desktop = desktop.united(bounds);
         if (published && index < int(outputGlobals.size()) && !outputGlobals[index])
-            outputGlobals[index] = titanium::wayland::createOutputGlobal(waylandDisplay, model);
+            outputGlobals[index] = tilanux::wayland::createOutputGlobal(waylandDisplay, model);
         if (published && index < int(outputGlobals.size()))
-            titanium::wayland::updateOutputGlobal(outputGlobals[index], model);
+            tilanux::wayland::updateOutputGlobal(outputGlobals[index], model);
     }
     for (auto *global : outputGlobals) {
         if (global) {
@@ -1217,11 +1217,11 @@ void DisplayRuntime::publish()
     if (startupCover)
         startupCover->setGeometry(base::Rect(desktop.size()));
     if (cursorRouter && backend) {
-        std::vector<titanium::cursor::OutputCursorRouter::Target> targets;
+        std::vector<tilanux::cursor::OutputCursorRouter::Target> targets;
         for (int index = 0; index < models.size() && index < int(backend->allOutputs().size());
              ++index) {
-            const titanium::display::DisplayId destination(models.at(index)->displayId);
-            const titanium::display::LogicalDisplay *logical = nullptr;
+            const tilanux::display::DisplayId destination(models.at(index)->displayId);
+            const tilanux::display::LogicalDisplay *logical = nullptr;
             for (const auto &candidate : displayManager.applied()->logicalDisplays) {
                 if (candidate.hasDestination(destination)) {
                     logical = &candidate;
@@ -1238,7 +1238,7 @@ void DisplayRuntime::publish()
         bool uniform = primary != nullptr;
         for (const auto &logical : displayManager.applied()->logicalDisplays) {
             uniform &= primary && logical.scale == primary->scale
-                    && logical.rotation == titanium::display::DisplayRotation::Normal
+                    && logical.rotation == tilanux::display::DisplayRotation::Normal
                     && logical.destinations.size() == 1;
         }
         cursor.setSink(uniform ? cursorRouter : nullptr);
@@ -1247,6 +1247,6 @@ void DisplayRuntime::publish()
     }
     updatingOutput = false;
     for (auto *global : outputGlobals)
-        titanium::wayland::updateOutputMembership(global);
+        tilanux::wayland::updateOutputMembership(global);
 }
-} // namespace titanium::display
+} // namespace tilanux::display

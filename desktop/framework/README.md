@@ -1,17 +1,17 @@
-# Titanium Framework
+# Tilanux Framework
 
-Shared system APIs for Titanium components and applications, on the
-[titanium-toolkit](https://github.com/TitaniumOS/titanium-toolkit) base
+Shared system APIs for Tilanux components and applications, on the
+[tilanux-toolkit](https://github.com/Tilanux/tilanux-toolkit) base
 library:
 
 - `clients/`: clients of system services (accounts, appearance, audio,
   BlueZ, display, NetworkManager, power profiles, time and date, UPower), one
-  library each, in the `TitaniumClients` package.
+  library each, in the `TilanuxClients` package.
 - `files/`: file listing, MIME types, operations, trash, volumes and
-  thumbnails, in the `TitaniumFiles` package.
+  thumbnails, in the `TilanuxFiles` package.
 - `pdf/`: PDF documents (pages, rendering, text, search, links, outline)
   read with [PDFium](https://pdfium.googlesource.com/pdfium/), in the
-  `TitaniumPdf` package.
+  `TilanuxPdf` package.
 
 ## Dependencies
 
@@ -33,11 +33,11 @@ sudo pacman -S --needed base-devel cmake pkgconf git curl \
     freetype2 harfbuzz lcms2 openjpeg2 libjpeg-turbo zlib highway abseil-cpp
 ```
 
-and [titanium-toolkit](https://github.com/TitaniumOS/titanium-toolkit).
+and [tilanux-toolkit](https://github.com/Tilanux/tilanux-toolkit).
 
 ## Build and Install
 
-PDFium is fetched at a pinned revision and built into `titanium-pdf`:
+PDFium is fetched at a pinned revision and built into `tilanux-pdf`:
 
 ```shell
 scripts/fetch-pdfium.sh
@@ -50,6 +50,6 @@ sudo make install
 
 ## License
 
-BSD-3-Clause; see [LICENSE](LICENSE). PDFium, built into `titanium-pdf`, is
+BSD-3-Clause; see [LICENSE](LICENSE). PDFium, built into `tilanux-pdf`, is
 under its own BSD-style licence, in `third_party/pdfium/LICENSE` once
 fetched; its bundled AGG 2.3 under the notices in its sources.

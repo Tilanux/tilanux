@@ -28,7 +28,7 @@
 
 #include "test_views.h"
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 TEST(WindowTest, HeaderDoubleClickTogglesMaximized)
 {
@@ -653,7 +653,7 @@ TEST(WindowTest, ThemeChangeIsAnnounced)
     const Theme original = Theme::current();
     int announced = 0;
     bool darkWhenAnnounced = false;
-    titanium::base::Subscription subscription = Theme::changed().connect([&] {
+    tilanux::base::Subscription subscription = Theme::changed().connect([&] {
         ++announced;
         darkWhenAnnounced = Theme::current().darkMode;
     });
@@ -751,7 +751,7 @@ TEST(WindowTest, ToolTipHidesWhenThePointerLeavesItsView)
     window.show();
     window.grab();
     TestInput::movePointer(window, {200, 140});
-    titanium::base::EventLoop& loop = Application::instance()->loop();
+    tilanux::base::EventLoop& loop = Application::instance()->loop();
     loop.startTimer(std::chrono::milliseconds(800), false, [&loop] { loop.quit(); });
     loop.run();
     ASSERT_NE(TestInput::toolTip(window), nullptr);

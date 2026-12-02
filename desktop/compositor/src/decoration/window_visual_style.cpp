@@ -7,7 +7,7 @@
 #include <algorithm>
 #include <iterator>
 
-namespace titanium::decoration {
+namespace tilanux::decoration {
 
 namespace {
 
@@ -52,11 +52,11 @@ constexpr AccentEntry kAccents[] = {
     {accentRgb(0xCA, 0x64, 0xAC), accentRgb(0xCA, 0x64, 0xAC), accentRgb(0xFF, 0xFF, 0xFF), accentRgb(0xFF, 0xFF, 0xFF)}, // Pink
     {accentRgb(0xFE, 0xA0, 0x42), accentRgb(0xFE, 0xA0, 0x42), accentRgb(0xFF, 0xFF, 0xFF), accentRgb(0xFF, 0xFF, 0xFF)}, // Orange
     {accentRgb(0x4F, 0x59, 0x6B), accentRgb(0x4F, 0x59, 0x6B), accentRgb(0xFF, 0xFF, 0xFF), accentRgb(0xFF, 0xFF, 0xFF)}, // Grey
-    // Titanium Silver: graphite in light, silver in dark with dark ink.
+    // Tilanux Silver: graphite in light, silver in dark with dark ink.
     {accentRgb(0x50, 0x56, 0x5E), accentRgb(0xB8, 0xBE, 0xC7), accentRgb(0xFF, 0xFF, 0xFF), accentRgb(0x20, 0x23, 0x28)},
 };
 
-// The index of Titanium Silver, the default accent.
+// The index of Tilanux Silver, the default accent.
 constexpr int kSilverAccent = 7;
 
 constexpr float kSnapPreviewFillAlpha = 0x40 / 255.f;
@@ -96,4 +96,4 @@ int WindowVisualStyle::radiusFor(const base::Size &size)
     return std::max(0, std::min({kRadius, size.width() / 2, size.height() / 2}));
 }
 
-} // namespace titanium::decoration
+} // namespace tilanux::decoration

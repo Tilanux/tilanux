@@ -10,8 +10,8 @@
 #include "base/strings.h"
 #include "display/edid.h"
 
-using namespace titanium::display;
-using titanium::base::strings::fromHex;
+using namespace tilanux::display;
+using tilanux::base::strings::fromHex;
 
 namespace {
 

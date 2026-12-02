@@ -8,7 +8,7 @@
 
 #include "base/dbus.h"
 #include "base/signal.h"
-#include "titanium/bluez/manager.h"
+#include "tilanux/bluez/manager.h"
 
 namespace settings {
 
@@ -17,7 +17,7 @@ namespace settings {
 class DeviceName
 {
 public:
-    explicit DeviceName(titanium::base::dbus::Connection* bus = titanium::base::dbus::Connection::system());
+    explicit DeviceName(tilanux::base::dbus::Connection* bus = tilanux::base::dbus::Connection::system());
 
     DeviceName(const DeviceName&) = delete;
     DeviceName& operator=(const DeviceName&) = delete;
@@ -30,17 +30,17 @@ public:
     static std::string chooseName(const std::string& pretty, const std::string& staticName,
                                   const std::string& hostname);
 
-    titanium::base::Signal<> changed;
+    tilanux::base::Signal<> changed;
 
 private:
     std::string value(const char* name) const;
 
-    titanium::base::dbus::Proxy m_service;
-    titanium::base::dbus::Match m_propertiesMatch;
-    titanium::base::dbus::PendingCall m_call;
-    titanium::base::dbus::VariantMap m_values;
+    tilanux::base::dbus::Proxy m_service;
+    tilanux::base::dbus::Match m_propertiesMatch;
+    tilanux::base::dbus::PendingCall m_call;
+    tilanux::base::dbus::VariantMap m_values;
     // Kept so the adapters are known by the time the name changes.
-    std::shared_ptr<titanium::bluez::Manager> m_bluetooth;
+    std::shared_ptr<tilanux::bluez::Manager> m_bluetooth;
 };
 
 } // namespace settings

@@ -7,9 +7,9 @@
 
 #include "base/event_loop.h"
 
-using namespace titanium::base;
+using namespace tilanux::base;
 
-namespace titanium::fprint {
+namespace tilanux::fprint {
 
 Failure failureFromError(const dbus::Error& error)
 {
@@ -35,4 +35,4 @@ void releaseDevice(const dbus::Proxy& device, bool enrolling)
     });
 }
 
-} // namespace titanium::fprint
+} // namespace tilanux::fprint

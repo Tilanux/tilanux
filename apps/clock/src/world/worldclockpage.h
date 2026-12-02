@@ -13,7 +13,7 @@
 #include "world/cities.h"
 #include "world/settle.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class HeaderBackdrop;
 class Menu;
 class ScrollView;
@@ -46,7 +46,7 @@ public:
 
     Cities& cities() { return m_cities; }
     CardGrid* grid() const { return m_grid; }
-    titanium::ui::ScrollView* scrollView() const { return m_scroll; }
+    tilanux::ui::ScrollView* scrollView() const { return m_scroll; }
     AddCityDialog* addCityDialog() const { return m_addCity.get(); }
     bool isEditing() const { return m_editing; }
     void setEditing(bool editing);
@@ -55,7 +55,7 @@ public:
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
+    void paint(tilanux::ui::Painter& painter) override;
 
 private:
     int64_t nowMilliseconds() const;
@@ -64,22 +64,22 @@ private:
     void secondTicked();
     bool frame(double elapsedMs);
     bool animates() const;
-    void showMenu(const std::string& zoneId, titanium::ui::PointF windowPosition);
-    bool cardKey(CityCard* card, const titanium::ui::KeyEvent& event);
+    void showMenu(const std::string& zoneId, tilanux::ui::PointF windowPosition);
+    bool cardKey(CityCard* card, const tilanux::ui::KeyEvent& event);
 
     PageContext& m_context;
     const CityDatabase& m_database;
     Cities m_cities;
-    titanium::ui::ScrollView* m_scroll;
+    tilanux::ui::ScrollView* m_scroll;
     CardGrid* m_grid;
-    titanium::ui::HeaderBackdrop* m_backdrop;
+    tilanux::ui::HeaderBackdrop* m_backdrop;
     EmptyState* m_empty;
     std::unique_ptr<FrameDriver> m_driver;
     std::unique_ptr<AddCityDialog> m_addCity;
-    std::unique_ptr<titanium::ui::Menu> m_menu;
-    titanium::base::Subscription m_tick;
-    titanium::base::Subscription m_citiesChanged;
-    titanium::base::Subscription m_scrolled;
+    std::unique_ptr<tilanux::ui::Menu> m_menu;
+    tilanux::base::Subscription m_tick;
+    tilanux::base::Subscription m_citiesChanged;
+    tilanux::base::Subscription m_scrolled;
     std::vector<int> m_shortcuts;
     std::string m_localZoneId;
 

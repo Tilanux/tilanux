@@ -19,11 +19,11 @@
 #include <cstdio>
 #include <utility>
 
-using titanium::base::dbus::ObjectPath;
-using titanium::i18n::format;
-using titanium::i18n::tr;
-using titanium::i18n::trc;
-using titanium::i18n::trNoop;
+using tilanux::base::dbus::ObjectPath;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
+using tilanux::i18n::trc;
+using tilanux::i18n::trNoop;
 
 namespace udisks {
 
@@ -31,12 +31,12 @@ static constexpr const char* kNothing = "—";
 
 std::string formatCount(uint64_t count)
 {
-    return titanium::base::Locale::system().toString(int64_t(count));
+    return tilanux::base::Locale::system().toString(int64_t(count));
 }
 
 std::string formatBytes(uint64_t bytes)
 {
-    const std::string counted = format(titanium::i18n::trn("{n} byte", "{n} bytes", bytes),
+    const std::string counted = format(tilanux::i18n::trn("{n} byte", "{n} bytes", bytes),
                                        {{"n", formatCount(bytes)}});
     if (bytes < 1000)
         return counted;
@@ -47,9 +47,9 @@ std::string formatDate(int64_t secondsSinceEpoch)
 {
     if (secondsSinceEpoch <= 0)
         return {};
-    const titanium::base::Locale& locale = titanium::base::Locale::system();
-    return locale.toString(titanium::base::DateTime::fromSecondsSinceEpoch(secondsSinceEpoch),
-                           titanium::base::Locale::FormatType::Short);
+    const tilanux::base::Locale& locale = tilanux::base::Locale::system();
+    return locale.toString(tilanux::base::DateTime::fromSecondsSinceEpoch(secondsSinceEpoch),
+                           tilanux::base::Locale::FormatType::Short);
 }
 
 struct NamedType
@@ -99,7 +99,7 @@ static constexpr NamedType kMbrTypes[] = {
 
 std::string partitionTypeName(const std::string& tableType, const std::string& type)
 {
-    std::string key = titanium::base::strings::toAsciiLower(type);
+    std::string key = tilanux::base::strings::toAsciiLower(type);
     if (tableType == "dos") {
         // UDisks2 writes "0x7" as well as "0x07".
         if (key.size() == 3 && key.starts_with("0x"))
@@ -505,7 +505,7 @@ static std::string specific(const Model& model, const std::string& interface, co
     if (interface == interface::kPartition && name == "Flags")
         return partitionFlagsText(tableTypeOf(model, object), anyUnsigned(value));
     if (name == "HintEncryptionType") {
-        return titanium::base::strings::toAsciiUpper(value.value<std::string>());
+        return tilanux::base::strings::toAsciiUpper(value.value<std::string>());
     }
     return generic(model, value);
 }

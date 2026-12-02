@@ -41,24 +41,24 @@ int createSignalFd()
 
 int main(int argc, char *argv[])
 {
-    titanium::core::applyMallocPolicy();
+    tilanux::core::applyMallocPolicy();
     signal(SIGPIPE, SIG_IGN);
     // Set now, not only once the embedded toolkit sets it for the lock screen.
-    titanium::base::Locale::setProcessLocale();
-    titanium::i18n::setDomain("titanium-compositor");
-    const titanium::ScopedFd signalFdOwner(createSignalFd());
+    tilanux::base::Locale::setProcessLocale();
+    tilanux::i18n::setDomain("tilanux-compositor");
+    const tilanux::ScopedFd signalFdOwner(createSignalFd());
     const int signalFd = signalFdOwner.get();
     // Outlives the shell, whose objects may watch, time or post on it.
-    const titanium::core::MainLoop mainLoop;
+    const tilanux::core::MainLoop mainLoop;
 
-    const auto options = titanium::core::CompositorOptions::parse(argc, argv);
+    const auto options = tilanux::core::CompositorOptions::parse(argc, argv);
     if (!options)
         return 1;
     if (!options->logRules.empty())
-        titanium::core::setLoggingRules(options->logRules);
-    titanium::scene::motion::setDurationScale(options->animationDurationScale);
+        tilanux::core::setLoggingRules(options->logRules);
+    tilanux::scene::motion::setDurationScale(options->animationDurationScale);
 
-    auto shell = std::make_unique<titanium::core::CompositorShell>(*options);
+    auto shell = std::make_unique<tilanux::core::CompositorShell>(*options);
     if (!shell->init())
         return 1;
 
@@ -76,7 +76,7 @@ int main(int argc, char *argv[])
         CF_WARNING(cfWayland) << "Failed to create signalfd; Ctrl-C will not shut down cleanly";
     }
 
-    CF_INFO(cfWayland) << "titanium-compositor started, WAYLAND_DISPLAY=" + shell->socketName();
+    CF_INFO(cfWayland) << "tilanux-compositor started, WAYLAND_DISPLAY=" + shell->socketName();
 
     if (!shell->notifyReady())
         return 1;

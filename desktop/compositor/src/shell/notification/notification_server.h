@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_NOTIFICATION_NOTIFICATION_SERVER_H_
-#define TITANIUM_SHELL_NOTIFICATION_NOTIFICATION_SERVER_H_
+#ifndef TILANUX_SHELL_NOTIFICATION_NOTIFICATION_SERVER_H_
+#define TILANUX_SHELL_NOTIFICATION_NOTIFICATION_SERVER_H_
 
 #include <deque>
 #include <map>
@@ -19,7 +19,7 @@
 #include "shell/notification/notification.h"
 #include "shell/notification/notification_images.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class ApplicationLauncher;
 class NotificationSettings;
@@ -39,8 +39,8 @@ public:
 
     // Sent back to a sender's application started for an action, as
     // "<scheme>:<id>?action=<key>", both percent-encoded.
-    static constexpr const char *kRelaunchHint = "x-titanium-relaunch-id";
-    static constexpr const char *kRelaunchScheme = "titanium-notification";
+    static constexpr const char *kRelaunchHint = "x-tilanux-relaunch-id";
+    static constexpr const char *kRelaunchScheme = "tilanux-notification";
 
     // `tasks` and `launcher` may be null.
     NotificationServer(base::dbus::Connection *bus, NotificationSettings &settings, Applications &applications,
@@ -111,6 +111,6 @@ private:
     base::Subscription m_settingsReady;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_NOTIFICATION_NOTIFICATION_SERVER_H_
+#endif // TILANUX_SHELL_NOTIFICATION_NOTIFICATION_SERVER_H_

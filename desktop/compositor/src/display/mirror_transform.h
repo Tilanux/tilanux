@@ -13,7 +13,7 @@
 
 #include "display/display_types.h"
 
-namespace titanium::display {
+namespace tilanux::display {
 
 class MirrorTransform
 {
@@ -34,4 +34,4 @@ private:
     DisplayRotation m_rotation = DisplayRotation::Normal;
 };
 
-} // namespace titanium::display
+} // namespace tilanux::display

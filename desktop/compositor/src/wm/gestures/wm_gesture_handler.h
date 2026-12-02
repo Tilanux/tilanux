@@ -5,14 +5,14 @@
 // Upstream: chromium/src/ash/wm/gestures/wm_gesture_handler.h
 // Revision: 8abbac30b9cf2fe976422c58c000c94685648b65
 
-#ifndef TITANIUM_WM_GESTURES_WM_GESTURE_HANDLER_H_
-#define TITANIUM_WM_GESTURES_WM_GESTURE_HANDLER_H_
+#ifndef TILANUX_WM_GESTURES_WM_GESTURE_HANDLER_H_
+#define TILANUX_WM_GESTURES_WM_GESTURE_HANDLER_H_
 
 #include <functional>
 
 #include "input/gesture_filter.h"
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 class DesksController;
 class OverviewController;
@@ -67,6 +67,6 @@ private:
     ScrollData m_scroll;
 };
 
-} // namespace titanium::wm
+} // namespace tilanux::wm
 
-#endif // TITANIUM_WM_GESTURES_WM_GESTURE_HANDLER_H_
+#endif // TILANUX_WM_GESTURES_WM_GESTURE_HANDLER_H_

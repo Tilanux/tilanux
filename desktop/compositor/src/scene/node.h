@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SCENE_NODE_H_
-#define TITANIUM_SCENE_NODE_H_
+#ifndef TILANUX_SCENE_NODE_H_
+#define TILANUX_SCENE_NODE_H_
 
 #include <functional>
 #include <memory>
@@ -15,7 +15,7 @@
 #include "render/renderer.h"
 #include "base/region.h"
 
-namespace titanium::scene {
+namespace tilanux::scene {
 
 // Geometry is relative to the parent; the first child is furthest back.
 class Node
@@ -227,6 +227,6 @@ private:
     float m_alpha = 1.0f;
 };
 
-} // namespace titanium::scene
+} // namespace tilanux::scene
 
-#endif // TITANIUM_SCENE_NODE_H_
+#endif // TILANUX_SCENE_NODE_H_

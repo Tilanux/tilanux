@@ -19,9 +19,9 @@
 #include "scene/surface_node.h"
 #include "shm_test_util.h"
 
-using namespace titanium;
-using namespace titanium::compositor;
-using titanium::testsupport::makePool;
+using namespace tilanux;
+using namespace tilanux::compositor;
+using tilanux::testsupport::makePool;
 
 namespace {
 
@@ -55,7 +55,7 @@ protected:
     Compositor m_compositor {m_scene.root()};
     std::unique_ptr<Surface> m_surface;
     std::shared_ptr<ShmPool> m_pool = makePool(4 * 1024 * 1024);
-    titanium::testsupport::FakeRenderer m_renderer;
+    tilanux::testsupport::FakeRenderer m_renderer;
     int32_t m_offset = 0;
 };
 

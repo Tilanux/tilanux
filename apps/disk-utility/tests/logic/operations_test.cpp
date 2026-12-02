@@ -20,8 +20,8 @@
 
 using namespace udisks;
 using namespace udisks::fake;
-using titanium::base::dbus::ObjectPath;
-using titanium::base::dbus::UnixFd;
+using tilanux::base::dbus::ObjectPath;
+using tilanux::base::dbus::UnixFd;
 
 static Result value(Variant item)
 {
@@ -39,7 +39,7 @@ protected:
         return call.arguments.at(index).value<VariantMap>();
     }
 
-    titanium::base::EventLoop loop;
+    tilanux::base::EventLoop loop;
     Model model;
     FakeBackend backend;
     Operations operations{model, backend};

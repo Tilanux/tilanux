@@ -12,7 +12,7 @@
 #include <vector>
 
 // The player's MPRIS face (org.mpris.MediaPlayer2.<name>), for the Control
-// Center and other media controls, as titanium-framework's MprisPlayer
+// Center and other media controls, as tilanux-framework's MprisPlayer
 // served it: the window sets the state, requests come back as signals.
 class MprisServer
 {
@@ -47,7 +47,7 @@ public:
     };
 
     // Takes "org.mpris.MediaPlayer2." + serviceName on bus.
-    MprisServer(titanium::base::dbus::Connection* bus, const std::string& serviceName, Description description);
+    MprisServer(tilanux::base::dbus::Connection* bus, const std::string& serviceName, Description description);
     ~MprisServer();
 
     bool isRegistered() const { return m_registered; }
@@ -73,37 +73,37 @@ public:
     // After a seek or a jump: microseconds.
     void seeked(int64_t position);
 
-    titanium::base::Signal<> quitRequested;
-    titanium::base::Signal<> raiseRequested;
-    titanium::base::Signal<bool> fullscreenRequested;
-    titanium::base::Signal<> playRequested;
-    titanium::base::Signal<> pauseRequested;
-    titanium::base::Signal<> stopRequested;
-    titanium::base::Signal<> nextRequested;
-    titanium::base::Signal<> previousRequested;
+    tilanux::base::Signal<> quitRequested;
+    tilanux::base::Signal<> raiseRequested;
+    tilanux::base::Signal<bool> fullscreenRequested;
+    tilanux::base::Signal<> playRequested;
+    tilanux::base::Signal<> pauseRequested;
+    tilanux::base::Signal<> stopRequested;
+    tilanux::base::Signal<> nextRequested;
+    tilanux::base::Signal<> previousRequested;
     // Microseconds, relative.
-    titanium::base::Signal<int64_t> seekRequested;
+    tilanux::base::Signal<int64_t> seekRequested;
     // The track id and microseconds.
-    titanium::base::Signal<const std::string&, int64_t> setPositionRequested;
-    titanium::base::Signal<double> volumeRequested;
-    titanium::base::Signal<double> rateRequested;
-    titanium::base::Signal<LoopStatus> loopStatusRequested;
-    titanium::base::Signal<bool> shuffleRequested;
-    titanium::base::Signal<const std::string&> openUriRequested;
+    tilanux::base::Signal<const std::string&, int64_t> setPositionRequested;
+    tilanux::base::Signal<double> volumeRequested;
+    tilanux::base::Signal<double> rateRequested;
+    tilanux::base::Signal<LoopStatus> loopStatusRequested;
+    tilanux::base::Signal<bool> shuffleRequested;
+    tilanux::base::Signal<const std::string&> openUriRequested;
 
     static std::string toString(PlaybackStatus status);
     static std::string toString(LoopStatus status);
 
 private:
     void changedPlayer(const std::vector<std::string>& names);
-    titanium::base::dbus::VariantMap typedMetadata() const;
+    tilanux::base::dbus::VariantMap typedMetadata() const;
 
-    titanium::base::dbus::Connection* m_bus;
+    tilanux::base::dbus::Connection* m_bus;
     std::string m_name;
     bool m_registered = false;
     Description m_description;
-    std::unique_ptr<titanium::base::dbus::Object> m_root;
-    std::unique_ptr<titanium::base::dbus::Object> m_player;
+    std::unique_ptr<tilanux::base::dbus::Object> m_root;
+    std::unique_ptr<tilanux::base::dbus::Object> m_player;
 
     bool m_fullscreen = false;
     bool m_canControl = false;

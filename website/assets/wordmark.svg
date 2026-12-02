@@ -1,4 +1,4 @@
-/* The Titanium wordmark: Inter ExtraLight with the metallic silver
+/* The Tilanux wordmark: Inter ExtraLight with the metallic silver
    gradient, standing alone as the product's mark. */
 
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 96">
@@ -11,5 +11,5 @@
   <text x="240" y="62" text-anchor="middle"
         font-family="Inter, -apple-system, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif"
         font-size="40" font-weight="200" letter-spacing="14"
-        fill="url(#t)">TITANIUM</text>
+        fill="url(#t)">TILANUX</text>
 </svg>

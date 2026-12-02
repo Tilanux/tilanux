@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: titanium-clock\n"
-"Report-Msgid-Bugs-To: https://github.com/titaniumos\n"
+"Project-Id-Version: tilanux-clock\n"
+"Report-Msgid-Bugs-To: https://github.com/tilanux\n"
 "POT-Creation-Date: 2026-11-23 23:17+0800\n"
 "PO-Revision-Date: 2026-11-21 01:08+0800\n"
 "Last-Translator: \n"
@@ -161,7 +161,7 @@ msgstr "Sinar"
 msgid "Dawn"
 msgstr "Fajar"
 
-#: src/clockwindow.cpp titanium-clock.desktop
+#: src/clockwindow.cpp tilanux-clock.desktop
 msgid "Clock"
 msgstr "Jam"
 
@@ -435,15 +435,15 @@ msgstr "{hours}:{minutes} JAM"
 msgid "{day}, {offset}"
 msgstr "{day}, {offset}"
 
-#: titanium-clock.desktop
+#: tilanux-clock.desktop
 msgid "World clocks, alarms, a stopwatch and timers"
 msgstr "Jam dunia, penggera, jam randik dan pemasa"
 
-#: titanium-clock.desktop
+#: tilanux-clock.desktop
 msgid "Clock;Time;Alarm;Timer;Stopwatch;World;Time Zone;"
 msgstr "Jam;Waktu;Masa;Penggera;Pemasa;Jam Randik;Dunia;Zon Waktu;Clock;Time;Alarm;Timer;Stopwatch;World;Time Zone;"
 
-#: src/service/titanium-clock-alarms.desktop
+#: src/service/tilanux-clock-alarms.desktop
 msgid "Clock Alarms"
 msgstr "Penggera Jam"
 

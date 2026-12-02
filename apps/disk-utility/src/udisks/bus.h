@@ -23,7 +23,7 @@ class Model;
 class BusClient : public Backend
 {
 public:
-    BusClient(Model& model, titanium::base::dbus::Connection* bus);
+    BusClient(Model& model, tilanux::base::dbus::Connection* bus);
     ~BusClient() override;
 
     BusClient(const BusClient&) = delete;
@@ -38,14 +38,14 @@ private:
     void release(uint64_t call);
 
     Model& m_model;
-    titanium::base::dbus::Connection* m_bus;
+    tilanux::base::dbus::Connection* m_bus;
     uint64_t m_generation = 0;
     uint64_t m_nextCall = 1;
     bool m_ownerKnown = false;
-    std::map<uint64_t, titanium::base::dbus::PendingCall> m_calls;
-    std::vector<titanium::base::dbus::Match> m_matches;
-    titanium::base::dbus::NameWatch m_ownerWatch;
-    titanium::base::WeakPtrFactory<BusClient> m_weakFactory{this};
+    std::map<uint64_t, tilanux::base::dbus::PendingCall> m_calls;
+    std::vector<tilanux::base::dbus::Match> m_matches;
+    tilanux::base::dbus::NameWatch m_ownerWatch;
+    tilanux::base::WeakPtrFactory<BusClient> m_weakFactory{this};
 };
 
 } // namespace udisks

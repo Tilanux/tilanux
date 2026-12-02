@@ -2,13 +2,13 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_CORE_PREFERENCES_H_
-#define TITANIUM_CORE_PREFERENCES_H_
+#ifndef TILANUX_CORE_PREFERENCES_H_
+#define TILANUX_CORE_PREFERENCES_H_
 
 #include <string>
 #include <string_view>
 
-namespace titanium {
+namespace tilanux {
 
 std::string preferencesDirectory();
 
@@ -18,6 +18,6 @@ std::string preferencesFile(std::string_view process);
 // Empty restores the user's.
 void setConfigHomeForTesting(std::string configHome);
 
-} // namespace titanium
+} // namespace tilanux
 
-#endif // TITANIUM_CORE_PREFERENCES_H_
+#endif // TILANUX_CORE_PREFERENCES_H_

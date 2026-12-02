@@ -31,7 +31,7 @@ struct MpvHandle
     void notifyEvents() { notify(eventsQueued, eventsTask); }
     void notifyFrame() { notify(frameQueued, frameTask); }
 
-    void attach(titanium::base::LoopHandle handle, std::function<void()> events)
+    void attach(tilanux::base::LoopHandle handle, std::function<void()> events)
     {
         std::lock_guard lock(mutex);
         loop = std::move(handle);
@@ -76,7 +76,7 @@ private:
     }
 
     std::mutex mutex;
-    titanium::base::LoopHandle loop;
+    tilanux::base::LoopHandle loop;
     bool attached = false;
     std::function<void()> eventsTask;
     std::function<void()> frameTask;

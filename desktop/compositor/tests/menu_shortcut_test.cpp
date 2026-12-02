@@ -10,8 +10,8 @@
 #include "input_test_util.h"
 #include "ui/event.h"
 
-using namespace titanium;
-using namespace titanium::accelerators;
+using namespace tilanux;
+using namespace tilanux::accelerators;
 
 namespace {
 

@@ -9,7 +9,7 @@
 
 #include "ui/geometry.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 // Unpremultiplied 8-bit RGBA pixels, row by row.
 class Image
@@ -43,4 +43,4 @@ private:
     std::vector<uint32_t> m_pixels;
 };
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

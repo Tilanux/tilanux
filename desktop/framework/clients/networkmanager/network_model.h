@@ -9,9 +9,9 @@
 #include <vector>
 
 #include "base/signal.h"
-#include "titanium/networkmanager/types.h"
+#include "tilanux/networkmanager/types.h"
 
-namespace titanium::networkmanager {
+namespace tilanux::networkmanager {
 
 class Client;
 
@@ -97,4 +97,4 @@ std::vector<NetworkItem> listItems(const std::vector<NetworkItem>& items, Connec
 // Locale-aware, as names are listed.
 int compareNames(const std::string& a, const std::string& b);
 
-} // namespace titanium::networkmanager
+} // namespace tilanux::networkmanager

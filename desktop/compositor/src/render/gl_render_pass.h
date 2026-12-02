@@ -11,7 +11,7 @@
 #include <EGL/eglext.h>
 #include "base/geometry.h"
 
-namespace titanium::render {
+namespace tilanux::render {
 
 template <typename T> class ScopedValue
 {
@@ -115,4 +115,4 @@ private:
     std::vector<unsigned int> m_framebuffers;
 };
 
-} // namespace titanium::render
+} // namespace tilanux::render

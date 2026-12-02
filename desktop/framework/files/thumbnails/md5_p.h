@@ -6,9 +6,9 @@
 #include <string>
 #include <string_view>
 
-namespace titanium::files::internal {
+namespace tilanux::files::internal {
 
 // RFC 1321 MD5 in lower-case hex, which names thumbnail cache entries.
 std::string md5Hex(std::string_view data);
 
-} // namespace titanium::files::internal
+} // namespace tilanux::files::internal

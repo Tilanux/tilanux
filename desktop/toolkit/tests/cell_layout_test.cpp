@@ -7,8 +7,8 @@
 #include "ui/cell_layout.h"
 #include "ui/window.h"
 
-using namespace titanium::ui;
-using titanium::ui::test::Box;
+using namespace tilanux::ui;
+using tilanux::ui::test::Box;
 
 // Reference geometry of row, column and grid layouts for the same children
 // (rectangles with these implicit sizes and layout hints), measured on the

@@ -6,11 +6,11 @@
 #include <cstdint>
 #include <string>
 
-#include "titanium/files/file_item.h"
-#include "titanium/files/file_system_url.h"
-#include "titanium/files/operation_context.h"
+#include "tilanux/files/file_item.h"
+#include "tilanux/files/file_system_url.h"
+#include "tilanux/files/operation_context.h"
 
-namespace titanium::files {
+namespace tilanux::files {
 
 // The operations themselves, blocking, on the calling thread. Each throws a
 // Failure; copies and moves stage their output under a hidden name and leave
@@ -42,4 +42,4 @@ public:
     static void emptyTrash(OperationContext& context);
 };
 
-} // namespace titanium::files
+} // namespace tilanux::files

@@ -17,10 +17,10 @@
 #include "compositor/shm_pool.h"
 #include "shm_test_util.h"
 
-using namespace titanium;
-using namespace titanium::compositor;
-using titanium::testsupport::makeMemfd;
-using titanium::testsupport::makePool;
+using namespace tilanux;
+using namespace tilanux::compositor;
+using tilanux::testsupport::makeMemfd;
+using tilanux::testsupport::makePool;
 
 namespace {
 

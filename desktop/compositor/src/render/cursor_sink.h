@@ -2,14 +2,14 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_RENDER_CURSOR_SINK_H_
-#define TITANIUM_RENDER_CURSOR_SINK_H_
+#ifndef TILANUX_RENDER_CURSOR_SINK_H_
+#define TILANUX_RENDER_CURSOR_SINK_H_
 
 
 #include <cstdint>
 #include "base/geometry.h"
 
-namespace titanium::render {
+namespace tilanux::render {
 
 // Premultiplied RGBA8888 in increasing address order, matching the compositor's
 // own texture upload format.
@@ -37,6 +37,6 @@ public:
     virtual void moveCursor(const base::PointF& position) = 0;
 };
 
-} // namespace titanium::render
+} // namespace tilanux::render
 
-#endif // TITANIUM_RENDER_CURSOR_SINK_H_
+#endif // TILANUX_RENDER_CURSOR_SINK_H_

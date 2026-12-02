@@ -5,10 +5,10 @@
 // Upstream: chromium/src/ui/wm/core/window_modality_controller.{h,cc}
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_WM_WINDOW_MODALITY_CONTROLLER_H_
-#define TITANIUM_WM_WINDOW_MODALITY_CONTROLLER_H_
+#ifndef TILANUX_WM_WINDOW_MODALITY_CONTROLLER_H_
+#define TILANUX_WM_WINDOW_MODALITY_CONTROLLER_H_
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 class Window;
 class WindowManager;
@@ -35,6 +35,6 @@ private:
     WindowManager *m_manager = nullptr;
 };
 
-} // namespace titanium::wm
+} // namespace tilanux::wm
 
-#endif // TITANIUM_WM_WINDOW_MODALITY_CONTROLLER_H_
+#endif // TILANUX_WM_WINDOW_MODALITY_CONTROLLER_H_

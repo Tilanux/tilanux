@@ -25,10 +25,10 @@
 #include "world/framedriver.h"
 #include "world/zonetime.h"
 
-using namespace titanium;
-using namespace titanium::ui;
-using titanium::i18n::tr;
-using titanium::i18n::trc;
+using namespace tilanux;
+using namespace tilanux::ui;
+using tilanux::i18n::tr;
+using tilanux::i18n::trc;
 
 namespace clockapp {
 

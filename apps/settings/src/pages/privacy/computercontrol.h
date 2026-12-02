@@ -11,7 +11,7 @@
 
 namespace settings {
 
-// The compositor's org.titanium.ComputerControl1: the apps whose agents may
+// The compositor's org.tilanux.ComputerControl1: the apps whose agents may
 // control the computer without asking.
 class ComputerControl
 {
@@ -30,16 +30,16 @@ public:
     const std::vector<App>& allowedApps() const { return m_apps; }
     void forget(const std::string& path);
 
-    titanium::base::Signal<> changed;
+    tilanux::base::Signal<> changed;
 
 private:
     void reload();
 
-    titanium::base::dbus::Proxy m_control;
-    titanium::base::dbus::NameWatch m_watch;
-    titanium::base::dbus::Match m_changedMatch;
-    titanium::base::dbus::PendingCall m_reload;
-    titanium::base::dbus::PendingCall m_forget;
+    tilanux::base::dbus::Proxy m_control;
+    tilanux::base::dbus::NameWatch m_watch;
+    tilanux::base::dbus::Match m_changedMatch;
+    tilanux::base::dbus::PendingCall m_reload;
+    tilanux::base::dbus::PendingCall m_forget;
     std::vector<App> m_apps;
     bool m_available = false;
 };

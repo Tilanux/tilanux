@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SWITCHER_SWITCHER_VIEW_H_
-#define TITANIUM_SWITCHER_SWITCHER_VIEW_H_
+#ifndef TILANUX_SWITCHER_SWITCHER_VIEW_H_
+#define TILANUX_SWITCHER_SWITCHER_VIEW_H_
 
 #include <chrono>
 #include <cstdint>
@@ -21,33 +21,33 @@
 #include "ui/bitmap.h"
 #include "wm/window_cycle_controller.h"
 
-namespace titanium::render {
+namespace tilanux::render {
 class Renderer;
 class Texture;
-} // namespace titanium::render
+} // namespace tilanux::render
 
-namespace titanium::toolkit {
+namespace tilanux::toolkit {
 class PanelTexture;
 }
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class EmbeddedWindow;
 }
 
-namespace titanium::decoration {
+namespace tilanux::decoration {
 class ShadowNode;
 class Theme;
-} // namespace titanium::decoration
+} // namespace tilanux::decoration
 
-namespace titanium::scene {
+namespace tilanux::scene {
 class Node;
 }
 
-namespace titanium::wm {
+namespace tilanux::wm {
 class WindowManager;
 }
 
-namespace titanium::switcher {
+namespace tilanux::switcher {
 
 class SwitcherContent;
 
@@ -127,6 +127,6 @@ private:
     base::Subscription m_windowAdded;
 };
 
-} // namespace titanium::switcher
+} // namespace tilanux::switcher
 
-#endif // TITANIUM_SWITCHER_SWITCHER_VIEW_H_
+#endif // TILANUX_SWITCHER_SWITCHER_VIEW_H_

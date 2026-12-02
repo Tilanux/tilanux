@@ -4,7 +4,7 @@
 #include "ui/platform_window.h"
 #include "ui/window.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 void Window::setBackgroundBlur(const RectF& rect, double radius)
 {
@@ -170,4 +170,4 @@ void Window::setUserResizable(bool resizable)
     m_platform->setUserResizable(resizable);
 }
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

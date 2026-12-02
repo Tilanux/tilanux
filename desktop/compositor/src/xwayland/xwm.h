@@ -32,11 +32,11 @@
 #include "wm/window_observer.h"
 
 
-namespace titanium::wm {
+namespace tilanux::wm {
 class WindowManager;
 }
 
-namespace titanium::xwayland {
+namespace tilanux::xwayland {
 
 class SurfaceAssociation;
 class SelectionBridge;
@@ -181,4 +181,4 @@ private:
     base::WeakPtrFactory<Xwm> m_weakFactory {this};
 };
 
-} // namespace titanium::xwayland
+} // namespace tilanux::xwayland

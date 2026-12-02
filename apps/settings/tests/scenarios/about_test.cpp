@@ -8,7 +8,7 @@
 #include "ui/keys.h"
 #include "ui/text_field.h"
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 TEST(AboutPage, ShowsTheSystemRows)
 {
@@ -17,7 +17,7 @@ TEST(AboutPage, ShowsTheSystemRows)
     EXPECT_TRUE(driver.shows("page:about"));
     // Release, type, kernel, processor, memory and storage all have values
     // here; the model row depends on the machine's firmware, and the base
-    // system row on the preserved Debian os-release a Titanium installation
+    // system row on the preserved Debian os-release a Tilanux installation
     // carries (this test system has neither).
     const size_t modelRows = settings::about::computerModel().empty() ? 0 : 1;
     const size_t baseRows = settings::about::baseSystem().empty() ? 0 : 1;

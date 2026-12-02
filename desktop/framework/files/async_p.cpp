@@ -5,7 +5,7 @@
 
 #include <deque>
 
-namespace titanium::files::internal {
+namespace tilanux::files::internal {
 
 namespace {
 
@@ -64,4 +64,4 @@ bool tryStartHelper(std::function<void()> work)
     return true;
 }
 
-} // namespace titanium::files::internal
+} // namespace tilanux::files::internal

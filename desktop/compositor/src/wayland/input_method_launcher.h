@@ -15,12 +15,12 @@
 #include "base/timer.h"
 #include "core/process_environment.h"
 
-namespace titanium::base {
+namespace tilanux::base {
 class EventLoop;
 class Process;
-} // namespace titanium::base
+} // namespace tilanux::base
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 
 // Its connection is the only one allowed to act as the input method.
 class InputMethodLauncher
@@ -78,4 +78,4 @@ private:
     int m_failures = 0;
 };
 
-} // namespace titanium::wayland
+} // namespace tilanux::wayland

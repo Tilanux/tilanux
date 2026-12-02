@@ -25,11 +25,11 @@
 #include <ctime>
 #include <unistd.h>
 
-using namespace titanium::ui;
-using titanium::i18n::format;
-using titanium::i18n::tr;
-using titanium::i18n::trn;
-using titanium::i18n::trNoop;
+using namespace tilanux::ui;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
+using tilanux::i18n::trn;
+using tilanux::i18n::trNoop;
 
 static constexpr double kTop = 8;
 static constexpr double kSpacing = 12;
@@ -393,11 +393,11 @@ private:
             return "—";
         const int64_t started = m_bootTime + int64_t(process.startTicks / uint64_t(ticks));
         const int64_t now = int64_t(std::time(nullptr));
-        const titanium::base::Locale& locale = titanium::base::Locale::system();
-        const auto start = titanium::base::DateTime::fromSecondsSinceEpoch(started);
-        const bool today = start.date == titanium::base::DateTime::fromSecondsSinceEpoch(now).date;
-        const std::string time = today ? locale.toString(start.time, titanium::base::Locale::FormatType::Short)
-                                       : locale.toString(start, titanium::base::Locale::FormatType::Short);
+        const tilanux::base::Locale& locale = tilanux::base::Locale::system();
+        const auto start = tilanux::base::DateTime::fromSecondsSinceEpoch(started);
+        const bool today = start.date == tilanux::base::DateTime::fromSecondsSinceEpoch(now).date;
+        const std::string time = today ? locale.toString(start.time, tilanux::base::Locale::FormatType::Short)
+                                       : locale.toString(start, tilanux::base::Locale::FormatType::Short);
         // TRANSLATORS: how long a process has run and when it started, such as "2 h 5 min, since 14:03".
         return format(tr("{duration}, since {time}"), {{"duration", Monitor::formatDuration(now - started)}, {"time", time}});
     }
@@ -446,7 +446,7 @@ void ProcessDetails::show()
 {
     m_dialog.show();
     if (Window* window = m_dialog.window())
-        window->addShortcut(titanium::ui::NoModifier, titanium::ui::key::Escape, [this] { m_dialog.close(); });
+        window->addShortcut(tilanux::ui::NoModifier, tilanux::ui::key::Escape, [this] { m_dialog.close(); });
 }
 
 void ProcessDetails::update()

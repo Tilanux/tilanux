@@ -6,7 +6,7 @@
 #include "restartpolicy.h"
 #include "testutil.h"
 
-using titanium::base::EventLoop;
+using tilanux::base::EventLoop;
 using sessiontest::runFor;
 using sessiontest::runUntil;
 

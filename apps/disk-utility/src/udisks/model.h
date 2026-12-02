@@ -88,12 +88,12 @@ public:
     bool matches(const Identity& identity) const;
 
     // Any update.
-    titanium::base::Signal<> changed;
-    titanium::base::Signal<const std::string&> objectAdded;
-    titanium::base::Signal<const std::string&> objectRemoved;
+    tilanux::base::Signal<> changed;
+    tilanux::base::Signal<const std::string&> objectAdded;
+    tilanux::base::Signal<const std::string&> objectRemoved;
     // Properties changed, or an interface came or went on an object that
     // stays.
-    titanium::base::Signal<const std::string&> objectChanged;
+    tilanux::base::Signal<const std::string&> objectChanged;
 
 private:
     bool holdsSystemItself(const std::string& block) const;

@@ -32,24 +32,24 @@ inline double points(double size)
     return size * 4 / 3;
 }
 
-inline titanium::ui::Color withAlpha(titanium::ui::Color color, double alpha)
+inline tilanux::ui::Color withAlpha(tilanux::ui::Color color, double alpha)
 {
     return color.withAlpha(alpha * color.a / 255.0);
 }
 
-titanium::ui::Color text();
-titanium::ui::Color secondaryText();
-titanium::ui::Color separator();
+tilanux::ui::Color text();
+tilanux::ui::Color secondaryText();
+tilanux::ui::Color separator();
 // The page under the header and the cards on it.
-titanium::ui::Color page();
-titanium::ui::Color card();
+tilanux::ui::Color page();
+tilanux::ui::Color card();
 // The track a control on the page or header gets.
-titanium::ui::Color controlTint();
-titanium::ui::Color accent();
+tilanux::ui::Color controlTint();
+tilanux::ui::Color accent();
 // Start buttons and running states.
-titanium::ui::Color green();
+tilanux::ui::Color green();
 // Stop, cancel and delete.
-titanium::ui::Color red();
+tilanux::ui::Color red();
 
 // On the device pixel grid of the scale.
 inline double snap(double value, double scale)

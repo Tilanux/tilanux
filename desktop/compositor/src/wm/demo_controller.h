@@ -4,8 +4,8 @@
 
 // Development-only WM controls, installed only by explicit demo options.
 
-#ifndef TITANIUM_WM_DEMO_CONTROLLER_H_
-#define TITANIUM_WM_DEMO_CONTROLLER_H_
+#ifndef TILANUX_WM_DEMO_CONTROLLER_H_
+#define TILANUX_WM_DEMO_CONTROLLER_H_
 
 #include <functional>
 #include <vector>
@@ -14,11 +14,11 @@
 #include "base/timer.h"
 #include "input/event_sink.h"
 
-namespace titanium::input {
+namespace tilanux::input {
 class InputManager;
 }
 
-namespace titanium::wm {
+namespace tilanux::wm {
 
 class Window;
 class WindowManager;
@@ -64,6 +64,6 @@ private:
     base::Timer m_scriptTimer;
 };
 
-} // namespace titanium::wm
+} // namespace tilanux::wm
 
-#endif // TITANIUM_WM_DEMO_CONTROLLER_H_
+#endif // TILANUX_WM_DEMO_CONTROLLER_H_

@@ -8,9 +8,9 @@
 #include <functional>
 #include <string>
 
-#include "titanium/files/error.h"
+#include "tilanux/files/error.h"
 
-namespace titanium::files {
+namespace tilanux::files {
 
 enum class ConflictPolicy {
     Fail,
@@ -43,4 +43,4 @@ struct OperationContext
     void advance(uint64_t amount);
 };
 
-} // namespace titanium::files
+} // namespace tilanux::files

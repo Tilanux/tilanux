@@ -9,7 +9,7 @@
 
 #include "ui/view.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Label;
 }
 
@@ -17,16 +17,16 @@ namespace settings {
 
 // A full-width button standing alone between cards: a flat plate that only
 // darkens while pressed.
-class StandardButton : public titanium::ui::View
+class StandardButton : public tilanux::ui::View
 {
 public:
     explicit StandardButton(std::string text = {});
 
     void setText(std::string text);
     // Unset: #363636 in dark mode, white otherwise.
-    void setBackgroundColor(std::optional<titanium::ui::Color> color);
+    void setBackgroundColor(std::optional<tilanux::ui::Color> color);
 
-    titanium::ui::SizeF sizeHint() const override;
+    tilanux::ui::SizeF sizeHint() const override;
     bool acceptsPointer() const override { return true; }
     bool acceptsFocus() const override { return true; }
 
@@ -34,16 +34,16 @@ public:
 
 protected:
     void layout() override;
-    void paint(titanium::ui::Painter& painter) override;
-    void pointerPress(const titanium::ui::PointerEvent& event) override;
-    void pointerRelease(const titanium::ui::PointerEvent& event) override;
-    bool keyPress(const titanium::ui::KeyEvent& event) override;
+    void paint(tilanux::ui::Painter& painter) override;
+    void pointerPress(const tilanux::ui::PointerEvent& event) override;
+    void pointerRelease(const tilanux::ui::PointerEvent& event) override;
+    bool keyPress(const tilanux::ui::KeyEvent& event) override;
 
 private:
-    titanium::ui::Color backgroundColor() const;
+    tilanux::ui::Color backgroundColor() const;
 
-    titanium::ui::Label* m_label;
-    std::optional<titanium::ui::Color> m_background;
+    tilanux::ui::Label* m_label;
+    std::optional<tilanux::ui::Color> m_background;
     bool m_pressed = false;
 };
 

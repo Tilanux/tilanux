@@ -14,7 +14,7 @@
 
 namespace store {
 
-namespace ui = titanium::ui;
+namespace ui = tilanux::ui;
 
 class StoreWindow;
 
@@ -40,7 +40,7 @@ private:
     std::vector<ui::View*> m_dynamic;
     ui::View* m_flathubCard = nullptr;
     ui::Label* m_flathubStatus = nullptr;
-    std::vector<titanium::base::Subscription> m_subscriptions;
+    std::vector<tilanux::base::Subscription> m_subscriptions;
     bool m_flathubPresent = true;
     bool m_flathubBusy = false;
     std::string m_flathubError;

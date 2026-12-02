@@ -16,19 +16,19 @@
 #include "base/timer.h"
 #include "surface_association.h"
 
-namespace titanium::base {
+namespace tilanux::base {
 class EventLoop;
 }
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 class PrivilegedClients;
 }
 
-namespace titanium::wm {
+namespace tilanux::wm {
 class WindowManager;
 }
 
-namespace titanium::xwayland {
+namespace tilanux::xwayland {
 
 class XwaylandKeyboardGrab;
 class XwaylandShell;
@@ -149,4 +149,4 @@ private:
     bool m_ready = false, m_stopping = false, m_xwmReady = false, m_published = false;
 };
 
-} // namespace titanium::xwayland
+} // namespace tilanux::xwayland

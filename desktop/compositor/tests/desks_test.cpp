@@ -38,8 +38,8 @@
 #include "wm/window_manager.h"
 #include "wm/window_state.h"
 
-using namespace titanium;
-using namespace titanium::wm;
+using namespace tilanux;
+using namespace tilanux::wm;
 
 namespace {
 

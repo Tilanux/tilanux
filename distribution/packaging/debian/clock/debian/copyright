@@ -1,5 +1,5 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: titanium-clock
+Upstream-Name: tilanux-clock
 Source: https://github.com/Tilanux/tilanux (apps/clock)
 Files: *
 Copyright: 2026 Reion Wong <reionwong@gmail.com> and Cutefish contributors
@@ -29,7 +29,7 @@ License: BSD-3-Clause
  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-Files: org.titanium.Clock.service.in src/service/org.titanium.ClockAlarms.service.in
+Files: org.tilanux.Clock.service.in src/service/org.tilanux.ClockAlarms.service.in
 Copyright: 2026 Asaad Khan <developer.asaad@gmail.com>
 License: LicenseRef-Tilanux-Proprietary
  The independently authored original work of the Tilanux distribution,
@@ -40,7 +40,7 @@ License: LicenseRef-Tilanux-Proprietary
  of another distribution requires the copyright holder's written
  permission. The complete text is LICENSES/LicenseRef-Tilanux-Proprietary.txt
  in the Tilanux source repository.
-Files: org.titanium.clock.metainfo.xml
+Files: org.tilanux.clock.metainfo.xml
 Copyright: 2026 Asaad Khan <developer.asaad@gmail.com>
 License: CC0-1.0
  To the extent possible under law, the author(s) have dedicated all

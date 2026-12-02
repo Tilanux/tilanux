@@ -21,10 +21,10 @@
 #include "ui/test_input.h"
 #include "ui/window.h"
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 using test::Box;
 
-// Mirrors titanium-framework's scrolling tests, so both toolkits keep one feel.
+// Mirrors tilanux-framework's scrolling tests, so both toolkits keep one feel.
 // Deltas point towards the end of the content, the other way from the
 // framework's.
 

@@ -4,13 +4,13 @@
 #include <endian.h>
 #include <gtest/gtest.h>
 
-#include "titanium/networkmanager/ip_utils.h"
-#include "titanium/networkmanager/variants.h"
+#include "tilanux/networkmanager/ip_utils.h"
+#include "tilanux/networkmanager/variants.h"
 
-using namespace titanium::networkmanager;
-using titanium::base::dbus::Variant;
-using titanium::base::dbus::VariantMap;
-using namespace titanium::networkmanager::variants;
+using namespace tilanux::networkmanager;
+using tilanux::base::dbus::Variant;
+using tilanux::base::dbus::VariantMap;
+using namespace tilanux::networkmanager::variants;
 
 static Variant addresses(const std::vector<std::pair<std::string, uint32_t>>& entries)
 {

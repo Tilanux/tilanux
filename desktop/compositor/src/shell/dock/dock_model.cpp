@@ -18,9 +18,9 @@
 #include "shell/common/task_windows.h"
 #include "shell/common/text_match.h"
 
-using titanium::i18n::tr;
+using tilanux::i18n::tr;
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 namespace pinned_applications {
 
@@ -29,8 +29,8 @@ static constexpr const char *kKey = "Dock/Pinned";
 const std::vector<std::string> &defaults()
 {
     static const std::vector<std::string> list = {
-            "titanium-filemanager", "titanium-terminal",     "chromium",            "titanium-settings",
-            "titanium-calculator",  "titanium-debinstaller", "titanium-screenshot", "titanium-videoplayer",
+            "tilanux-filemanager", "tilanux-terminal",     "chromium",            "tilanux-settings",
+            "tilanux-calculator",  "tilanux-debinstaller", "tilanux-screenshot", "tilanux-videoplayer",
     };
     return list;
 }
@@ -787,4 +787,4 @@ void DockModel::onActiveChanged(uint64_t window)
     }
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

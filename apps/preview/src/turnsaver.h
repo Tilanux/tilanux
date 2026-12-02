@@ -39,7 +39,7 @@ public:
 
     // A file's turns are all written, or one of the writes failed with
     // this rotation::turn() result.
-    titanium::base::Signal<const std::string&, int> written;
+    tilanux::base::Signal<const std::string&, int> written;
 
     // What tells one write of a file from another: inode, size and
     // modification time.
@@ -56,7 +56,7 @@ private:
     void run();
     void done(const Job& job, int error);
 
-    titanium::base::LoopHandle m_loop;
+    tilanux::base::LoopHandle m_loop;
     mutable std::mutex m_mutex;
     std::condition_variable m_wake;
     std::deque<Job> m_jobs;

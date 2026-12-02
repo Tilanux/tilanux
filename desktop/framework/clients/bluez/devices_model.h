@@ -7,9 +7,9 @@
 #include <vector>
 
 #include "base/signal.h"
-#include "titanium/bluez/bluetooth_object.h"
+#include "tilanux/bluez/bluetooth_object.h"
 
-namespace titanium::bluez {
+namespace tilanux::bluez {
 
 class Manager;
 
@@ -56,4 +56,4 @@ private:
     bool m_namedOnly = false;
 };
 
-} // namespace titanium::bluez
+} // namespace tilanux::bluez

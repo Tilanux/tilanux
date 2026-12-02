@@ -10,7 +10,7 @@
 #include <algorithm>
 #include <set>
 
-namespace strings = titanium::base::strings;
+namespace strings = tilanux::base::strings;
 
 namespace plan {
 
@@ -141,7 +141,7 @@ const std::vector<std::string>& livePackages()
     static const std::vector<std::string> packages {
             "live-boot",   "live-boot-doc", "live-boot-initramfs-tools", "live-config", "live-config-doc",
             "live-config-systemd", "live-tools", "live-task-localisation", "live-task-recommended",
-            "titanium-installer", "calamares", "calamares-settings-debian"};
+            "tilanux-installer", "calamares", "calamares-settings-debian"};
     return packages;
 }
 

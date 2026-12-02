@@ -12,11 +12,11 @@
 #include "ui/layout.h"
 #include "ui/scroll_view.h"
 #include "ui/view.h"
-#include "titanium/packagekit/operation.h"
+#include "tilanux/packagekit/operation.h"
 
 namespace store {
 
-namespace ui = titanium::ui;
+namespace ui = tilanux::ui;
 
 class StoreWindow;
 
@@ -47,7 +47,7 @@ private:
     ui::ScrollView* m_scroll = nullptr;
     ui::Column* m_content = nullptr;
     std::vector<ui::View*> m_dynamic;
-    std::vector<titanium::base::Subscription> m_subscriptions;
+    std::vector<tilanux::base::Subscription> m_subscriptions;
 
     // What the page is looking at.
     std::string m_path;

@@ -9,11 +9,11 @@
 #include <string>
 #include <vector>
 
-#include "titanium/networkmanager/handler.h"
+#include "tilanux/networkmanager/handler.h"
 #include "pages/network/vpn/vpnformmodel.h"
 #include "ui/cell_layout.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class TextField;
 }
 
@@ -31,19 +31,19 @@ class WireGuardEditor;
 // What a VPN profile is made of, for the Add VPN and details dialogs: its
 // name, the fields of its kind, and who may use it, filled from and typed
 // into its VpnFormModel.
-class VpnEditor : public titanium::ui::ColumnLayout
+class VpnEditor : public tilanux::ui::ColumnLayout
 {
 public:
     VpnEditor();
     ~VpnEditor() override;
 
-    void load(const titanium::networkmanager::VpnForm& form);
-    void setSecrets(const titanium::networkmanager::VpnSecrets& secrets);
-    titanium::networkmanager::VpnValues collect() const;
+    void load(const tilanux::networkmanager::VpnForm& form);
+    void setSecrets(const tilanux::networkmanager::VpnSecrets& secrets);
+    tilanux::networkmanager::VpnValues collect() const;
     void focusFirst();
 
     const VpnFormModel& model() const { return m_model; }
-    const titanium::networkmanager::VpnForm& form() const { return m_model.form(); }
+    const tilanux::networkmanager::VpnForm& form() const { return m_model.form(); }
     bool installed() const { return m_model.installed(); }
     bool complete() const;
 
@@ -59,7 +59,7 @@ private:
     Footnote* m_notInstalled;
     // The name, then the first rows of the profile's kind.
     Card* m_basic;
-    titanium::ui::TextField* m_name;
+    tilanux::ui::TextField* m_name;
     PluginForm* m_plugin = nullptr;
     WireGuardEditor* m_wireGuard = nullptr;
     Card* m_switches;

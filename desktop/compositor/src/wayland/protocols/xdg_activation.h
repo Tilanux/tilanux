@@ -15,11 +15,11 @@ struct wl_display;
 struct wl_global;
 struct wl_resource;
 
-namespace titanium::wm {
+namespace tilanux::wm {
 class WindowManager;
 }
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 
 struct WaylandSeat;
 
@@ -54,4 +54,4 @@ private:
 
 wl_global *createXdgActivationGlobal(wl_display *display, WaylandXdgActivation *activation);
 
-} // namespace titanium::wayland
+} // namespace tilanux::wayland

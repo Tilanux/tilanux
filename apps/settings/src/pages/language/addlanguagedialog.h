@@ -10,7 +10,7 @@
 #include "base/timer.h"
 #include "widgets/formdialog.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class ColumnLayout;
 class DialogButton;
 class Label;
@@ -36,15 +36,15 @@ private:
     void select(const std::string& code);
 
     Language& m_language;
-    std::vector<titanium::base::Subscription> m_subscriptions;
-    titanium::base::Timer m_searchTimer;
+    std::vector<tilanux::base::Subscription> m_subscriptions;
+    tilanux::base::Timer m_searchTimer;
     SearchField* m_search;
-    titanium::ui::ScrollView* m_scroll;
-    titanium::ui::ColumnLayout* m_rows;
-    titanium::ui::Label* m_empty;
+    tilanux::ui::ScrollView* m_scroll;
+    tilanux::ui::ColumnLayout* m_rows;
+    tilanux::ui::Label* m_empty;
     Footnote* m_error;
-    titanium::ui::DialogButton* m_cancel;
-    titanium::ui::DialogButton* m_add;
+    tilanux::ui::DialogButton* m_cancel;
+    tilanux::ui::DialogButton* m_add;
     std::string m_selectedCode;
     bool m_adding = false;
 };

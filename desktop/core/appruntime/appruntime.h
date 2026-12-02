@@ -24,7 +24,7 @@ public:
     AppRuntime();
 
     // What every launched application gets, apart from its activation token.
-    static titanium::core::Environment applicationEnvironment();
+    static tilanux::core::Environment applicationEnvironment();
 
     uint32_t launchApplication(const std::string &appId, const std::vector<std::string> &arguments,
                                const std::string &activationToken = {});
@@ -41,8 +41,8 @@ public:
     // Gets a bundle while nothing runs bundles.
     std::function<void(const std::string &path, const std::string &activationToken)> offerBundleRunner;
 
-    titanium::base::Signal<const std::string &, uint32_t> applicationLaunched;
-    titanium::base::Signal<const std::string &, uint32_t> applicationQuit;
+    tilanux::base::Signal<const std::string &, uint32_t> applicationLaunched;
+    tilanux::base::Signal<const std::string &, uint32_t> applicationQuit;
 
 private:
     struct Instance {
@@ -64,7 +64,7 @@ private:
 
     // pid -> instance
     std::map<uint32_t, Instance> m_instances;
-    titanium::base::Timer m_reaper;
+    tilanux::base::Timer m_reaper;
 };
 
 #endif // APPRUNTIME_H

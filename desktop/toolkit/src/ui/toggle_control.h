@@ -9,7 +9,7 @@
 
 #include "ui/view.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 class Label;
 
@@ -77,4 +77,4 @@ private:
     bool m_hovered = false;
 };
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

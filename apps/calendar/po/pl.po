@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: titanium-calendar\n"
-"Report-Msgid-Bugs-To: https://github.com/titaniumos\n"
+"Project-Id-Version: tilanux-calendar\n"
+"Report-Msgid-Bugs-To: https://github.com/tilanux\n"
 "POT-Creation-Date: 2026-11-20 18:46+0800\n"
 "PO-Revision-Date: 2026-10-31 15:53+0800\n"
 "Last-Translator: \n"
@@ -99,7 +99,7 @@ msgstr "Nie można zapisać kalendarza."
 msgid "This calendar is not a subscription."
 msgstr "Ten kalendarz nie jest subskrypcją."
 
-#: src/ui/calendarwindow.cpp src/ui/eventdialog.cpp titanium-calendar.desktop
+#: src/ui/calendarwindow.cpp src/ui/eventdialog.cpp tilanux-calendar.desktop
 msgid "Calendar"
 msgstr "Kalendarz"
 
@@ -644,15 +644,15 @@ msgstr "Subskrypcje"
 msgid "all-day"
 msgstr "cały dzień"
 
-#: titanium-calendar.desktop
+#: tilanux-calendar.desktop
 msgid "Keep track of events and appointments"
 msgstr "Śledź wydarzenia i spotkania"
 
-#: titanium-calendar.desktop
+#: tilanux-calendar.desktop
 msgid "Events;Appointments;Schedule;Date;"
 msgstr "Wydarzenia;Spotkania;Terminy;Harmonogram;Data;Kalendarz;Events;Appointments;"
 
-#: titanium-calendar-reminders.desktop
+#: tilanux-calendar-reminders.desktop
 msgid "Calendar Reminders"
 msgstr "Przypomnienia kalendarza"
 

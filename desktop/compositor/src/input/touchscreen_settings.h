@@ -12,11 +12,11 @@
 #include "base/settings.h"
 #include "base/signal.h"
 
-namespace titanium::input {
+namespace tilanux::input {
 
 class DBusExport;
 
-// Exported as org.titanium.Touchscreen1.
+// Exported as org.tilanux.Touchscreen1.
 class TouchscreenSettings
 {
 public:
@@ -53,4 +53,4 @@ private:
     std::unique_ptr<DBusExport> m_object;
 };
 
-} // namespace titanium::input
+} // namespace tilanux::input

@@ -40,17 +40,17 @@ public:
     // The list is not updated here: the shell's applicationsChanged reloads it.
     void setApplicationMode(const std::string& key, int mode);
 
-    titanium::base::Signal<> doNotDisturbChanged;
-    titanium::base::Signal<> applicationsChanged;
+    tilanux::base::Signal<> doNotDisturbChanged;
+    tilanux::base::Signal<> applicationsChanged;
 
 private:
     void loadApplications();
 
-    titanium::base::dbus::Proxy m_shell;
-    titanium::base::dbus::Match m_doNotDisturbMatch;
-    titanium::base::dbus::Match m_applicationsMatch;
-    titanium::base::dbus::PendingCall m_doNotDisturbCall;
-    titanium::base::dbus::PendingCall m_applicationsCall;
+    tilanux::base::dbus::Proxy m_shell;
+    tilanux::base::dbus::Match m_doNotDisturbMatch;
+    tilanux::base::dbus::Match m_applicationsMatch;
+    tilanux::base::dbus::PendingCall m_doNotDisturbCall;
+    tilanux::base::dbus::PendingCall m_applicationsCall;
     bool m_doNotDisturb = false;
     std::vector<Application> m_applications;
 };

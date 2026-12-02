@@ -19,7 +19,7 @@
 #include <gtest/gtest.h>
 #include <optional>
 
-using namespace titanium;
+using namespace tilanux;
 namespace dbus = base::dbus;
 
 namespace {
@@ -66,8 +66,8 @@ protected:
     {
         auto pending = std::make_unique<Pending>();
         Pending *raw = pending.get();
-        dbus::Proxy proxy(client.get(), "org.titanium.Applications1", "/org/titanium/Applications1",
-                          "org.titanium.Applications1");
+        dbus::Proxy proxy(client.get(), "org.tilanux.Applications1", "/org/tilanux/Applications1",
+                          "org.tilanux.Applications1");
         pending->call = proxy.callAsync("QuitAll", [raw](const dbus::Reply &reply) { raw->reply = reply; });
         return pending;
     }

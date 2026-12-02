@@ -13,7 +13,7 @@
 #include <private/qiconloader_p.h>
 #include <qpa/qwindowsysteminterface.h>
 
-// The Titanium Silver light palette, with the chosen accent and its ink.
+// The Tilanux Silver light palette, with the chosen accent and its ink.
 static QPalette lightPalette(const QColor &accent, const QColor &accentInk)
 {
     const QColor window(0xF3, 0xF4, 0xF5);
@@ -49,7 +49,7 @@ static QPalette lightPalette(const QColor &accent, const QColor &accentInk)
     return palette;
 }
 
-// The Titanium Silver dark palette, with the chosen accent and its ink;
+// The Tilanux Silver dark palette, with the chosen accent and its ink;
 // Silver lightens here, so the ink darkens with it.
 static QPalette darkPalette(const QColor &accent, const QColor &accentInk)
 {

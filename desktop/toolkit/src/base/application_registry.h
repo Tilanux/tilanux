@@ -18,7 +18,7 @@
 #include "base/thread_pool.h"
 #include "base/timer.h"
 
-namespace titanium::base {
+namespace tilanux::base {
 
 class EventLoop;
 
@@ -118,4 +118,4 @@ private:
     bool m_scanQueued = false;
 };
 
-} // namespace titanium::base
+} // namespace tilanux::base

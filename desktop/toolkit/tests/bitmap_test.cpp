@@ -12,7 +12,7 @@
 #include "ui/bitmap_painter.h"
 #include "ui/path.h"
 
-using namespace titanium;
+using namespace tilanux;
 using ui::Bitmap;
 using ui::BitmapPainter;
 using ui::Color;

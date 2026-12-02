@@ -26,10 +26,10 @@
 #include "ui/theme.h"
 #include "toolkit/compositor_colors.h"
 
-using titanium::i18n::tr;
-using titanium::i18n::trn;
+using tilanux::i18n::tr;
+using tilanux::i18n::trn;
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 static ui::Color cardColor()
 {
@@ -911,4 +911,4 @@ void NotificationCentre::disarmClears(std::optional<ui::PointF> windowPoint)
         header->disarmUnless(point);
 }
 
-} // namespace titanium::shell
+} // namespace tilanux::shell

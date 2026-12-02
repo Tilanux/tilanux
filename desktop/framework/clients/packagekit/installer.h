@@ -8,9 +8,9 @@
 
 #include "base/dbus.h"
 #include "base/signal.h"
-#include "titanium/packagekit/transaction.h"
+#include "tilanux/packagekit/transaction.h"
 
-namespace titanium::packagekit {
+namespace tilanux::packagekit {
 
 // One package, found by name and installed with what it depends on through
 // PackageKit. The getters never block.
@@ -74,4 +74,4 @@ private:
     std::string m_error;
 };
 
-} // namespace titanium::packagekit
+} // namespace tilanux::packagekit

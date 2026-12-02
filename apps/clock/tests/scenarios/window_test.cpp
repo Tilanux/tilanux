@@ -10,7 +10,7 @@
 #include <chrono>
 
 using clockapp::Tab;
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 static const char* const kPages[] = {"page:world", "page:alarms", "page:stopwatch", "page:timers"};
 
@@ -99,7 +99,7 @@ TEST(WindowTest, TheTabIsKeptForTheNextStart)
         ASSERT_TRUE(fixture.settle());
     }
     {
-        const titanium::base::Settings settings(dir.file("clock.conf"));
+        const tilanux::base::Settings settings(dir.file("clock.conf"));
         EXPECT_EQ(settings.stringValue("View/Tab"), "timers");
     }
     WindowFixture fixture(1, {clockapp::style::windowWidth, clockapp::style::windowHeight}, &dir);
@@ -111,7 +111,7 @@ TEST(WindowTest, AnUnknownSavedTabOpensWorldClock)
 {
     ScratchDir dir;
     {
-        titanium::base::Settings settings(dir.file("clock.conf"));
+        tilanux::base::Settings settings(dir.file("clock.conf"));
         settings.setValue("View/Tab", "calendar");
     }
     WindowFixture fixture(1, {clockapp::style::windowWidth, clockapp::style::windowHeight}, &dir);

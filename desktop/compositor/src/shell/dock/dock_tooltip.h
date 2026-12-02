@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_DOCK_DOCK_TOOLTIP_H_
-#define TITANIUM_SHELL_DOCK_DOCK_TOOLTIP_H_
+#ifndef TILANUX_SHELL_DOCK_DOCK_TOOLTIP_H_
+#define TILANUX_SHELL_DOCK_DOCK_TOOLTIP_H_
 
 #include <memory>
 #include <string>
@@ -11,12 +11,12 @@
 #include "base/geometry.h"
 #include "ui/geometry.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Label;
 class Window;
-} // namespace titanium::ui
+} // namespace tilanux::ui
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class DockWindow;
 class Shell;
@@ -50,6 +50,6 @@ private:
     std::string m_text;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_DOCK_DOCK_TOOLTIP_H_
+#endif // TILANUX_SHELL_DOCK_DOCK_TOOLTIP_H_

@@ -2,13 +2,13 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_SHELL_TEXT_INPUT_H_
-#define TITANIUM_SHELL_SHELL_TEXT_INPUT_H_
+#ifndef TILANUX_SHELL_SHELL_TEXT_INPUT_H_
+#define TILANUX_SHELL_SHELL_TEXT_INPUT_H_
 
 #include "ui/event.h"
 #include "wayland/protocols/text_input.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class ShellWindow;
 
@@ -35,6 +35,6 @@ private:
     ShellWindow *m_window = nullptr;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_SHELL_TEXT_INPUT_H_
+#endif // TILANUX_SHELL_SHELL_TEXT_INPUT_H_

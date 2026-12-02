@@ -8,10 +8,10 @@ on:
 
 jobs:
   build:
-    uses: titaniumos/.github/.github/workflows/build.yml@main
+    uses: tilanux/.github/.github/workflows/build.yml@main
     with:
-      dependencies: icons titanium-toolkit titanium-framework
+      dependencies: icons tilanux-toolkit tilanux-framework
       test-projects: >-
-        common/tests appruntime/tests session/tests titanium-services/tests
+        common/tests appruntime/tests session/tests tilanux-services/tests
         tests/battery tests/language tests/nightlight tests/permissions
         tests/power tests/privacy tests/screenrecorder

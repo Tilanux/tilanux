@@ -14,11 +14,11 @@
 #include "base/dbus.h"
 #include "base/event_loop.h"
 #include "base/timer.h"
-#include "titanium/networkmanager/secret_reader.h"
+#include "tilanux/networkmanager/secret_reader.h"
 
 using namespace std::chrono_literals;
-using namespace titanium::base;
-using titanium::networkmanager::SecretReader;
+using namespace tilanux::base;
+using tilanux::networkmanager::SecretReader;
 
 using Paths = std::vector<dbus::ObjectPath>;
 

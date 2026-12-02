@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 // ShortcutsModel against a stand-in for the compositor's
-// org.titanium.Shortcuts1 service.
+// org.tilanux.Shortcuts1 service.
 
 #include <gtest/gtest.h>
 
@@ -15,7 +15,7 @@
 #include "service_thread.h"
 #include "shortcuts_fake.h"
 
-using namespace titanium::base;
+using namespace tilanux::base;
 using namespace settings;
 using settings::testing::FakeShortcuts;
 using settings::testing::ServiceThread;
@@ -30,7 +30,7 @@ struct ShortcutsModelTest : ::testing::Test
     {
         if (!settings::testing::hasSessionBus())
             GTEST_SKIP() << "no session bus";
-        service.emplace("org.titanium.Shortcuts1",
+        service.emplace("org.tilanux.Shortcuts1",
                         [this](dbus::Connection& bus) { return settings::testing::serveShortcuts(bus, fake); });
     }
 
@@ -39,7 +39,7 @@ struct ShortcutsModelTest : ::testing::Test
         if (!service)
             return;
         service.reset();
-        settings::testing::waitForNameGone("org.titanium.Shortcuts1");
+        settings::testing::waitForNameGone("org.tilanux.Shortcuts1");
     }
 
     FakeShortcuts fake;

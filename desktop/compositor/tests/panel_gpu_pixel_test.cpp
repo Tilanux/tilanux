@@ -15,8 +15,8 @@
 #include "ui/bitmap.h"
 #include "ui/embedded_window.h"
 
-using namespace titanium;
-using namespace titanium::render;
+using namespace tilanux;
+using namespace tilanux::render;
 
 namespace {
 

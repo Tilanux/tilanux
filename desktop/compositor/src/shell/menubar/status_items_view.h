@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_MENUBAR_STATUS_ITEMS_VIEW_H_
-#define TITANIUM_SHELL_MENUBAR_STATUS_ITEMS_VIEW_H_
+#ifndef TILANUX_SHELL_MENUBAR_STATUS_ITEMS_VIEW_H_
+#define TILANUX_SHELL_MENUBAR_STATUS_ITEMS_VIEW_H_
 
 #include <functional>
 #include <vector>
@@ -12,16 +12,16 @@
 #include "shell/menubar/bar_item.h"
 #include "ui/view.h"
 
-namespace titanium::wm {
+namespace tilanux::wm {
 class StatusItem;
 class StatusItems;
-} // namespace titanium::wm
+} // namespace tilanux::wm
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class StatusItemSlot;
 
-// Items from titanium_status_item_v1, in the window manager's order, newest
+// Items from tilanux_status_item_v1, in the window manager's order, newest
 // leftmost.
 class StatusItemsView : public ui::View
 {
@@ -65,6 +65,6 @@ private:
     wm::StatusItem *m_item;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_MENUBAR_STATUS_ITEMS_VIEW_H_
+#endif // TILANUX_SHELL_MENUBAR_STATUS_ITEMS_VIEW_H_

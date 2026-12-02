@@ -1,5 +1,0 @@
-[D-BUS Service]
-Name=org.titanium.ApplicationsFolder
-Exec=@CMAKE_INSTALL_FULL_LIBEXECDIR@/titanium-applications-folder
-User=root
-SystemdService=titanium-applications-folder.service

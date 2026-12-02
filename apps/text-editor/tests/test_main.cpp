@@ -16,7 +16,7 @@
 #include <filesystem>
 #include <poll.h>
 
-static titanium::base::EventLoop *s_loop = nullptr;
+static tilanux::base::EventLoop *s_loop = nullptr;
 static std::string s_directory;
 
 const std::string &TestSupport::directory()
@@ -31,7 +31,7 @@ void TestSupport::wait(int ms)
 
 bool TestSupport::waitUntil(const std::function<bool()> &done, int timeoutMs)
 {
-    titanium::base::ElapsedTimer timer;
+    tilanux::base::ElapsedTimer timer;
     timer.start();
     while (!done()) {
         const int64_t left = timeoutMs - timer.elapsedMs();
@@ -48,13 +48,13 @@ int main(int argc, char **argv)
 {
     ::testing::InitGoogleTest(&argc, argv);
 #ifdef TEXT_EDITOR_UI_TESTS
-    titanium::ui::Application application(argc, argv, titanium::ui::Application::Platform::Headless);
+    tilanux::ui::Application application(argc, argv, tilanux::ui::Application::Platform::Headless);
     s_loop = &application.loop();
 #else
-    titanium::base::EventLoop loop;
+    tilanux::base::EventLoop loop;
     s_loop = &loop;
 #endif
-    titanium::base::file::TemporaryDirectory scratch(std::filesystem::temp_directory_path().string(), "text-editor-test");
+    tilanux::base::file::TemporaryDirectory scratch(std::filesystem::temp_directory_path().string(), "text-editor-test");
     if (!scratch.isValid())
         return 1;
     s_directory = scratch.path();

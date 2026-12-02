@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include "base/i18n.h"
-#include "titanium/networkmanager/connections.h"
-#include "titanium/networkmanager/handler.h"
+#include "tilanux/networkmanager/connections.h"
+#include "tilanux/networkmanager/handler.h"
 #include "ui/cell_layout.h"
 #include "widgets/card.h"
 #include "widgets/listrow.h"
@@ -12,9 +12,9 @@
 #include "window/pagelist.h"
 #include "window/settingswindow.h"
 
-using namespace titanium::ui;
-using titanium::i18n::tr;
-namespace nm = titanium::networkmanager;
+using namespace tilanux::ui;
+using tilanux::i18n::tr;
+namespace nm = tilanux::networkmanager;
 
 namespace settings::network {
 
@@ -57,7 +57,7 @@ private:
 
     nm::EnabledConnections m_enabled;
     nm::Handler m_handler;
-    std::vector<titanium::base::Subscription> m_subscriptions;
+    std::vector<tilanux::base::Subscription> m_subscriptions;
     NavigationItem* m_hotspot;
 };
 

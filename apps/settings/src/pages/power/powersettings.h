@@ -7,7 +7,7 @@
 
 namespace settings {
 
-// When titanium-services turns the display off and whether the computer
+// When tilanux-services turns the display off and whether the computer
 // may sleep then. The values are read from the service's settings file;
 // changes go to the service, which owns them.
 class PowerSettings
@@ -27,7 +27,7 @@ public:
     void setACPreventSleep(bool prevent);
 
 private:
-    titanium::base::dbus::Proxy m_service;
+    tilanux::base::dbus::Proxy m_service;
     int m_batteryScreenOff;
     int m_acScreenOff;
     bool m_acPreventSleep;

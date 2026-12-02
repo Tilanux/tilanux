@@ -1,17 +1,17 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "titanium/files/file_system_url.h"
+#include "tilanux/files/file_system_url.h"
 
 #include <cerrno>
 
 #include "base/strings.h"
-#include "titanium/files/error.h"
+#include "tilanux/files/error.h"
 #include "trash_directory_p.h"
 
-namespace titanium::files {
+namespace tilanux::files {
 
-using namespace titanium::base;
+using namespace tilanux::base;
 
 FileSystemUrl::FileSystemUrl(Url url)
     : m_url(std::move(url))
@@ -51,4 +51,4 @@ std::string FileSystemUrl::localPath() const
     return trash.path + "/files" + (inside.empty() ? std::string() : '/' + inside);
 }
 
-} // namespace titanium::files
+} // namespace tilanux::files

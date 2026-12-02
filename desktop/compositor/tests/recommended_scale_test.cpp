@@ -6,8 +6,8 @@
 
 #include "display/recommended_scale.h"
 
-using namespace titanium::display;
-namespace base = titanium::base;
+using namespace tilanux::display;
+namespace base = tilanux::base;
 
 namespace {
 

@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=org.tilanux.FileOperations
+Exec=@CMAKE_INSTALL_FULL_LIBEXECDIR@/tilanux-filemanager-daemon

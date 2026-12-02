@@ -12,8 +12,8 @@
 
 void TouchpadScrolling::install()
 {
-    Titanium::ScrollHold::watch();
-    Titanium::WidgetScrolling::install();
+    Tilanux::ScrollHold::watch();
+    Tilanux::WidgetScrolling::install();
     new TouchpadScrolling;
 }
 
@@ -35,9 +35,9 @@ bool TouchpadScrolling::eventFilter(QObject *watched, QEvent *event)
 
 void TouchpadScrolling::loadQuickScrolling()
 {
-    QLibrary library(QStringLiteral("titanium-qt-scrolling-quick"));
+    QLibrary library(QStringLiteral("tilanux-qt-scrolling-quick"));
     if (auto setAutomatic = reinterpret_cast<void (*)()>(
-                library.resolve("titanium_scrolling_quick_set_automatic")))
+                library.resolve("tilanux_scrolling_quick_set_automatic")))
         setAutomatic();
     deleteLater();
 }

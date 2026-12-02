@@ -8,8 +8,8 @@ on:
 
 jobs:
   build:
-    uses: titaniumos/.github/.github/workflows/build.yml@main
+    uses: tilanux/.github/.github/workflows/build.yml@main
     with:
-      dependencies: icons titanium-toolkit
-      released: titanium-ghostty-vt
+      dependencies: icons tilanux-toolkit
+      released: tilanux-ghostty-vt
       packages: zsh fish

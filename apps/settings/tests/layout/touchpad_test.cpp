@@ -11,8 +11,8 @@
 #include "ui/window.h"
 #include "window/settingswindow.h"
 
-using namespace titanium::base;
-using namespace titanium::ui;
+using namespace tilanux::base;
+using namespace tilanux::ui;
 using namespace settings;
 using settings::testing::FakeTouchpad;
 using settings::testing::ServiceThread;
@@ -26,7 +26,7 @@ struct TouchpadTest : ::testing::Test
     {
         if (!settings::testing::hasSessionBus())
             GTEST_SKIP() << "no session bus";
-        service.emplace("org.titanium.Touchpad1",
+        service.emplace("org.tilanux.Touchpad1",
                         [this](dbus::Connection& bus) { return settings::testing::serveTouchpad(bus, fake); });
         ASSERT_TRUE(service->start());
     }
@@ -36,7 +36,7 @@ struct TouchpadTest : ::testing::Test
         if (!service)
             return;
         service.reset();
-        settings::testing::waitForNameGone("org.titanium.Touchpad1");
+        settings::testing::waitForNameGone("org.tilanux.Touchpad1");
     }
 
     FakeTouchpad fake;

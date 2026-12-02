@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_LAUNCHPAD_LAUNCHPAD_FOLDER_VIEW_H_
-#define TITANIUM_SHELL_LAUNCHPAD_LAUNCHPAD_FOLDER_VIEW_H_
+#ifndef TILANUX_SHELL_LAUNCHPAD_LAUNCHPAD_FOLDER_VIEW_H_
+#define TILANUX_SHELL_LAUNCHPAD_LAUNCHPAD_FOLDER_VIEW_H_
 
 #include <chrono>
 #include <map>
@@ -18,11 +18,11 @@
 #include "ui/scroller.h"
 #include "ui/view.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class TextField;
-} // namespace titanium::ui
+} // namespace tilanux::ui
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class ApplicationBadges;
 class LaunchpadCell;
@@ -164,6 +164,6 @@ private:
     std::shared_ptr<bool> m_alive = std::make_shared<bool>(true);
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_LAUNCHPAD_LAUNCHPAD_FOLDER_VIEW_H_
+#endif // TILANUX_SHELL_LAUNCHPAD_LAUNCHPAD_FOLDER_VIEW_H_

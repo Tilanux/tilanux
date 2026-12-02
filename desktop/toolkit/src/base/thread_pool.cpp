@@ -5,7 +5,7 @@
 
 #include <algorithm>
 
-namespace titanium::base {
+namespace tilanux::base {
 
 ThreadPool::ThreadPool(int maxThreads)
     : m_maxThreads(std::max(maxThreads, 1))
@@ -67,4 +67,4 @@ void ThreadPool::threadMain()
     }
 }
 
-} // namespace titanium::base
+} // namespace tilanux::base

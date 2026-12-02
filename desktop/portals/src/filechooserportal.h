@@ -12,7 +12,7 @@ class FileChooserRequest;
 class FileChooserPortal
 {
 public:
-    explicit FileChooserPortal(titanium::base::dbus::Connection *bus);
+    explicit FileChooserPortal(tilanux::base::dbus::Connection *bus);
     ~FileChooserPortal();
 
     bool publish();
@@ -22,12 +22,12 @@ public:
 private:
     friend class FileChooserRequest;
 
-    void choose(const std::string &mode, titanium::base::dbus::MethodCall &call);
+    void choose(const std::string &mode, tilanux::base::dbus::MethodCall &call);
     // Destroys the request on the next loop turn.
     void deleteLater(FileChooserRequest *request);
 
-    titanium::base::dbus::Connection *m_bus;
-    titanium::base::dbus::Object m_object;
+    tilanux::base::dbus::Connection *m_bus;
+    tilanux::base::dbus::Object m_object;
     std::map<FileChooserRequest *, std::unique_ptr<FileChooserRequest>> m_requests;
     std::shared_ptr<bool> m_alive = std::make_shared<bool>(true);
 };

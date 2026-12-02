@@ -40,7 +40,7 @@ add_custom_command(OUTPUT ${pointer_gestures_code}
 set_source_files_properties(${pointer_gestures_header} ${pointer_gestures_code} PROPERTIES SKIP_AUTOGEN ON)
 
 # The physics and the hold gesture, for any kind of view.
-add_library(titanium-qt-scrolling SHARED
+add_library(tilanux-qt-scrolling SHARED
     scroller.cpp
     scroller.h
     scrollhold.cpp
@@ -48,14 +48,14 @@ add_library(titanium-qt-scrolling SHARED
     ${pointer_gestures_header}
     ${pointer_gestures_code}
 )
-add_library(Titanium::Scrolling ALIAS titanium-qt-scrolling)
-target_include_directories(titanium-qt-scrolling
+add_library(Tilanux::Scrolling ALIAS tilanux-qt-scrolling)
+target_include_directories(tilanux-qt-scrolling
     PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}
     PRIVATE
         ${protocol_dir}
 )
-target_link_libraries(titanium-qt-scrolling
+target_link_libraries(tilanux-qt-scrolling
     PUBLIC
         Qt6::Gui
     PRIVATE
@@ -64,38 +64,38 @@ target_link_libraries(titanium-qt-scrolling
 )
 
 # Qt Quick views. A library of its own so widget applications never load Qt Quick.
-add_library(titanium-qt-scrolling-quick SHARED
+add_library(tilanux-qt-scrolling-quick SHARED
     flickablescroller.cpp
     flickablescroller.h
     quickscrolling.cpp
     quickscrolling.h
 )
-add_library(Titanium::ScrollingQuick ALIAS titanium-qt-scrolling-quick)
-target_link_libraries(titanium-qt-scrolling-quick
+add_library(Tilanux::ScrollingQuick ALIAS tilanux-qt-scrolling-quick)
+target_link_libraries(tilanux-qt-scrolling-quick
     PUBLIC
-        Titanium::Scrolling
+        Tilanux::Scrolling
         Qt6::Quick
     PRIVATE
         Qt6::QuickPrivate
 )
 
-add_library(titanium-qt-scrolling-widgets SHARED
+add_library(tilanux-qt-scrolling-widgets SHARED
     scrollareascroller.cpp
     scrollareascroller.h
     widgetscrolling.cpp
     widgetscrolling.h
 )
-add_library(Titanium::ScrollingWidgets ALIAS titanium-qt-scrolling-widgets)
-target_link_libraries(titanium-qt-scrolling-widgets
+add_library(Tilanux::ScrollingWidgets ALIAS tilanux-qt-scrolling-widgets)
+target_link_libraries(tilanux-qt-scrolling-widgets
     PUBLIC
-        Titanium::Scrolling
+        Tilanux::Scrolling
         Qt6::Widgets
 )
 
 install(TARGETS
-    titanium-qt-scrolling
-    titanium-qt-scrolling-quick
-    titanium-qt-scrolling-widgets
+    tilanux-qt-scrolling
+    tilanux-qt-scrolling-quick
+    tilanux-qt-scrolling-widgets
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
 )
 

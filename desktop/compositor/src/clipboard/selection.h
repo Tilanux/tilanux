@@ -16,7 +16,7 @@
 #include "base/signal.h"
 #include "base/weak_ptr.h"
 
-namespace titanium::clipboard {
+namespace tilanux::clipboard {
 
 // send() always consumes the supplied fd.
 class DataSource
@@ -146,4 +146,4 @@ private:
     base::Subscription m_recipientChanged;
 };
 
-} // namespace titanium::clipboard
+} // namespace tilanux::clipboard

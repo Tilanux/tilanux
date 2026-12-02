@@ -3,10 +3,10 @@
 
 #pragma once
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 // Whether the session's keyboard settings use the Command convention, read
-// from org.titanium.Keyboard1 and followed as it changes. False until known.
+// from org.tilanux.Keyboard1 and followed as it changes. False until known.
 bool commandKeys();
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

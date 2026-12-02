@@ -11,7 +11,7 @@
 
 #include "display/native_display_delegate.h"
 
-namespace titanium::display {
+namespace tilanux::display {
 
 class CallbackNativeDisplayDelegate : public NativeDisplayDelegate
 {
@@ -42,4 +42,4 @@ private:
     PowerHandler m_power;
 };
 
-} // namespace titanium::display
+} // namespace tilanux::display

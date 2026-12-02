@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SCENE_OVERVIEW_NODE_H_
-#define TITANIUM_SCENE_OVERVIEW_NODE_H_
+#ifndef TILANUX_SCENE_OVERVIEW_NODE_H_
+#define TILANUX_SCENE_OVERVIEW_NODE_H_
 
 #include <functional>
 #include <list>
@@ -20,7 +20,7 @@
 #include "base/geometry.h"
 #include "ui/bitmap.h"
 
-namespace titanium::scene {
+namespace tilanux::scene {
 
 class WindowAnimation;
 
@@ -313,6 +313,6 @@ private:
     mutable OverviewChromeCache m_chromeCache;
 };
 
-} // namespace titanium::scene
+} // namespace tilanux::scene
 
-#endif // TITANIUM_SCENE_OVERVIEW_NODE_H_
+#endif // TILANUX_SCENE_OVERVIEW_NODE_H_

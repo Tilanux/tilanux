@@ -14,7 +14,7 @@
 
 #include <filesystem>
 
-using namespace titanium;
+using namespace tilanux;
 using base::json::Value;
 using fm::FileChooser;
 using fmtest::runUntil;

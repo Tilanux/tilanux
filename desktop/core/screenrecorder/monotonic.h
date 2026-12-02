@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#ifndef TITANIUM_RECORDER_MONOTONIC_H
-#define TITANIUM_RECORDER_MONOTONIC_H
+#ifndef TILANUX_RECORDER_MONOTONIC_H
+#define TILANUX_RECORDER_MONOTONIC_H
 
 #include <cstdint>
 #include <ctime>
@@ -15,4 +15,4 @@ inline int64_t monotonicNs()
     return int64_t(now.tv_sec) * 1000000000 + now.tv_nsec;
 }
 
-#endif // TITANIUM_RECORDER_MONOTONIC_H
+#endif // TILANUX_RECORDER_MONOTONIC_H

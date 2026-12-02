@@ -6,7 +6,7 @@
 #include "ui/color_mixer.h"
 #include "widgets/metrics.h"
 
-using namespace titanium::ui;
+using namespace tilanux::ui;
 
 namespace settings {
 

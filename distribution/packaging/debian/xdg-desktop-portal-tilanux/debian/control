@@ -1,0 +1,30 @@
+Source: xdg-desktop-portal-tilanux
+Section: x11
+Priority: optional
+Maintainer: Reion Wong <reionwong@gmail.com>
+Build-Depends: cmake,
+               debhelper-compat (= 13),
+               tilanux-toolkit,
+               pkg-config,
+               libwayland-bin,
+               libwayland-dev,
+               wayland-protocols (>= 1.39),
+               libdrm-dev,
+               libgbm-dev,
+               libpipewire-0.3-dev,
+               libsystemd-dev
+Standards-Version: 4.7.2
+Homepage: https://github.com/Tilanux/xdg-desktop-portal-tilanux
+
+Package: xdg-desktop-portal-tilanux
+Conflicts: xdg-desktop-portal-tilanux
+Replaces: xdg-desktop-portal-tilanux
+Architecture: any
+Depends: xdg-desktop-portal,
+         tilanux-toolkit,
+         ${misc:Depends},
+         ${shlibs:Depends}
+Recommends: tilanux-compositor
+Description: xdg-desktop-portal backend for Tilanux
+ File chooser, screenshot, screen cast and the other desktop portals of the
+ Tilanux desktop, for sandboxed and other applications.

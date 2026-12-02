@@ -12,7 +12,7 @@
 #include <optional>
 #include <vector>
 
-namespace titanium::backend {
+namespace tilanux::backend {
 
 struct DrmRouteCandidate {
     uint32_t connectorId = 0;
@@ -41,4 +41,4 @@ public:
            int alternative = 0);
 };
 
-} // namespace titanium::backend
+} // namespace tilanux::backend

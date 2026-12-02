@@ -2,27 +2,27 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_SECRETS_SECRET_PROMPTS_H_
-#define TITANIUM_SHELL_SECRETS_SECRET_PROMPTS_H_
+#ifndef TILANUX_SHELL_SECRETS_SECRET_PROMPTS_H_
+#define TILANUX_SHELL_SECRETS_SECRET_PROMPTS_H_
 
 #include <memory>
 
 #include "base/signal.h"
 #include "shell/shell.h"
 
-namespace titanium::base::dbus {
+namespace tilanux::base::dbus {
 class Connection;
 }
 
-namespace titanium::bluez {
+namespace tilanux::bluez {
 class Manager;
 }
 
-namespace titanium::networkmanager {
+namespace tilanux::networkmanager {
 class Client;
 }
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class BluetoothPairingDialog;
 class NetworkSecretAgent;
@@ -68,6 +68,6 @@ private:
     bool m_systemServices = false;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_SECRETS_SECRET_PROMPTS_H_
+#endif // TILANUX_SHELL_SECRETS_SECRET_PROMPTS_H_

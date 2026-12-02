@@ -3,17 +3,17 @@
 
 #include "catalog/packagekitstate.h"
 
-using namespace titanium::base;
+using namespace tilanux::base;
 
 namespace store {
 
-PackageKitState::PackageKitState(titanium::base::dbus::Connection* bus)
+PackageKitState::PackageKitState(tilanux::base::dbus::Connection* bus)
     : m_catalog(bus)
     , m_updates(bus)
 {
     m_subscriptions.push_back(m_updates.changed.connect([this] {
         m_updatable.clear();
-        for (const titanium::packagekit::Package& package : m_updates.packages())
+        for (const tilanux::packagekit::Package& package : m_updates.packages())
             m_updatable[package.name()] = package.version();
         changed.emit();
     }));
@@ -41,11 +41,11 @@ void PackageKitState::check(bool interactive)
 void PackageKitState::listInstalled()
 {
     m_installedAsked = true;
-    m_catalog.packages(titanium::packagekit::filter::installed | titanium::packagekit::filter::arch,
-                       [this](const std::vector<titanium::packagekit::Package>& packages,
-                              const titanium::packagekit::Transaction::Result&) {
+    m_catalog.packages(tilanux::packagekit::filter::installed | tilanux::packagekit::filter::arch,
+                       [this](const std::vector<tilanux::packagekit::Package>& packages,
+                              const tilanux::packagekit::Transaction::Result&) {
                            std::map<std::string, std::string> installed;
-                           for (const titanium::packagekit::Package& package : packages)
+                           for (const tilanux::packagekit::Package& package : packages)
                                installed[package.name()] = package.version();
                            if (installed == m_installed)
                                return;

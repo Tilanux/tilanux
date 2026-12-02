@@ -1,0 +1,4 @@
+debian/firefox/policies.json etc/firefox/policies
+debian/tilanux-nouveau-atomic.conf etc/modprobe.d
+debian/tilanux.sources etc/apt/sources.list.d
+debian/tilanux-mimeapps.list etc/xdg

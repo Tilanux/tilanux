@@ -1,0 +1,53 @@
+Source: tilanux-desktop
+Section: metapackages
+Priority: optional
+Maintainer: Reion Wong <reionwong@gmail.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/Tilanux/packaging
+
+Package: tilanux-desktop
+Conflicts: titanium-desktop
+Replaces: titanium-desktop
+Architecture: all
+Depends: tilanux-archive-keyring,
+         tilanux-calculator,
+         tilanux-calendar,
+         tilanux-clock,
+         tilanux-compositor,
+         tilanux-core,
+         tilanux-disk-utility,
+         tilanux-dm,
+         tilanux-filemanager,
+         tilanux-framework,
+         tilanux-icon-theme,
+         tilanux-plymouth-theme,
+         tilanux-preview,
+         tilanux-qt-plugins,
+         tilanux-release,
+         tilanux-settings,
+         tilanux-store,
+         tilanux-system-monitor,
+         tilanux-terminal,
+         tilanux-text-editor,
+         tilanux-toolkit,
+         tilanux-video-player,
+         tilanux-wallpapers,
+         sound-theme-freedesktop,
+         xdg-desktop-portal-tilanux,
+         ${misc:Depends}
+Recommends: firefox-esr,
+            fonts-inter,
+            fonts-noto-cjk,
+            fonts-noto-color-emoji,
+            fonts-noto-core,
+            fonts-noto-mono,
+            tilanux-computer-use
+Description: Tilanux desktop environment
+ This metapackage installs the complete Tilanux desktop: the compositor and
+ shell, the display manager, the system components and the applications.
+ The web browser (Firefox ESR) and the agent-control server are recommended,
+ not required: they ship preinstalled on the ISO, and each can be removed
+ on its own without taking the desktop with it.
+ It also makes Firefox show its menus in the global menu bar by default.

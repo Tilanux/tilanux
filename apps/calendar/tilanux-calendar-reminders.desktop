@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Calendar Reminders
+Exec=tilanux-calendar-reminders
+TryExec=tilanux-calendar-reminders
+NoDisplay=true
+OnlyShowIn=Tilanux;

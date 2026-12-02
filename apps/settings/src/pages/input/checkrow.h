@@ -7,7 +7,7 @@
 
 #include "widgets/listrow.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class ThemeIcon;
 }
 
@@ -31,7 +31,7 @@ protected:
 
 private:
     TrailingIcon* m_check;
-    titanium::ui::ThemeIcon* m_icon = nullptr;
+    tilanux::ui::ThemeIcon* m_icon = nullptr;
     bool m_checked = false;
 };
 

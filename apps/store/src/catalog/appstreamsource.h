@@ -13,7 +13,7 @@
 namespace store {
 
 // One application as AppStream describes it: the metadata standard every
-// configured source -- Debian's and Titanium's repositories, the Flatpak
+// configured source -- Debian's and Tilanux's repositories, the Flatpak
 // remotes -- serves, reduced to plain data.
 struct AppStreamComponent
 {
@@ -45,7 +45,7 @@ struct AppStreamComponent
 class AppStreamSource
 {
 public:
-    explicit AppStreamSource(titanium::base::EventLoop* loop);
+    explicit AppStreamSource(tilanux::base::EventLoop* loop);
 
     // Loads on a worker thread; `ready` arrives on the loop's thread with
     // the components, or with an error and none.
@@ -58,11 +58,11 @@ public:
     const std::string& error() const { return m_error; }
 
     // On the loop's thread, once, with the components or the error.
-    titanium::base::Signal<> ready;
+    tilanux::base::Signal<> ready;
 
 private:
-    titanium::base::EventLoop* m_loop;
-    titanium::base::Job m_job;
+    tilanux::base::EventLoop* m_loop;
+    tilanux::base::Job m_job;
     std::vector<AppStreamComponent> m_components;
     std::string m_error;
     bool m_loaded = false;

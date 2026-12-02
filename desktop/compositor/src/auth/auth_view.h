@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_AUTH_AUTH_VIEW_H
-#define TITANIUM_AUTH_AUTH_VIEW_H
+#ifndef TILANUX_AUTH_AUTH_VIEW_H
+#define TILANUX_AUTH_AUTH_VIEW_H
 
 #include <ctime>
 #include <memory>
@@ -15,13 +15,13 @@
 #include "base/timer.h"
 #include "ui/view.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class Animation;
 class ColumnLayout;
 class Window;
-} // namespace titanium::ui
+} // namespace tilanux::ui
 
-namespace titanium::auth {
+namespace tilanux::auth {
 
 class AuthController;
 class ChoiceMenu;
@@ -92,6 +92,6 @@ private:
     double m_pickerFrom = 0;
 };
 
-} // namespace titanium::auth
+} // namespace tilanux::auth
 
-#endif // TITANIUM_AUTH_AUTH_VIEW_H
+#endif // TILANUX_AUTH_AUTH_VIEW_H

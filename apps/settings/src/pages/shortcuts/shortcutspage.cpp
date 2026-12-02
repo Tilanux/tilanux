@@ -23,9 +23,9 @@
 #include "window/pagelist.h"
 #include "window/settingswindow.h"
 
-using namespace titanium;
-using namespace titanium::ui;
-using titanium::i18n::tr;
+using namespace tilanux;
+using namespace tilanux::ui;
+using tilanux::i18n::tr;
 
 namespace settings {
 
@@ -130,7 +130,7 @@ public:
         : Page(window, tr("Keyboard Shortcuts"))
     {
         m_unavailable = content()->addChild<NoteCard>(
-                tr("Keyboard shortcuts are managed by the Titanium compositor, which is not running."));
+                tr("Keyboard shortcuts are managed by the Tilanux compositor, which is not running."));
         m_intro = content()->addChild<Footnote>();
         for (const std::string& category : ShortcutsModel::categories()) {
             Section* section = content()->addChild<Section>(tr(category.c_str()));

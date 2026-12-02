@@ -5,8 +5,8 @@
 // Upstream: chromium/src/ui/ozone/platform/drm/gpu/drm_framebuffer.h
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
-#ifndef TITANIUM_BACKEND_DRM_DRM_FRAMEBUFFER_H_
-#define TITANIUM_BACKEND_DRM_DRM_FRAMEBUFFER_H_
+#ifndef TILANUX_BACKEND_DRM_DRM_FRAMEBUFFER_H_
+#define TILANUX_BACKEND_DRM_DRM_FRAMEBUFFER_H_
 
 #include "base/geometry.h"
 
@@ -18,7 +18,7 @@
 
 struct gbm_bo;
 
-namespace titanium::backend {
+namespace tilanux::backend {
 
 class DrmDeviceApi;
 
@@ -79,6 +79,6 @@ private:
     uint64_t m_dumbSize = 0;
 };
 
-} // namespace titanium::backend
+} // namespace tilanux::backend
 
-#endif // TITANIUM_BACKEND_DRM_DRM_FRAMEBUFFER_H_
+#endif // TILANUX_BACKEND_DRM_DRM_FRAMEBUFFER_H_

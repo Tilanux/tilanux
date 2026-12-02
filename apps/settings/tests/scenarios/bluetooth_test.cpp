@@ -11,12 +11,12 @@
 #include <vector>
 
 #include "bluetooth_fake.h"
-#include "titanium/bluez/manager.h"
+#include "tilanux/bluez/manager.h"
 #include "scenario.h"
 #include "ui/application.h"
 
-using namespace titanium;
-using namespace titanium::ui;
+using namespace tilanux;
+using namespace tilanux::ui;
 using namespace settings;
 using namespace std::chrono_literals;
 

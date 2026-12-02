@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_LAUNCHPAD_LAUNCHPAD_TWEEN_H_
-#define TITANIUM_SHELL_LAUNCHPAD_LAUNCHPAD_TWEEN_H_
+#ifndef TILANUX_SHELL_LAUNCHPAD_LAUNCHPAD_TWEEN_H_
+#define TILANUX_SHELL_LAUNCHPAD_LAUNCHPAD_TWEEN_H_
 
 #include <chrono>
 #include <cmath>
@@ -13,7 +13,7 @@
 #include "ui/animation.h"
 #include "ui/frame_client.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 namespace easing {
 
@@ -216,6 +216,6 @@ private:
     bool m_running = false;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_LAUNCHPAD_LAUNCHPAD_TWEEN_H_
+#endif // TILANUX_SHELL_LAUNCHPAD_LAUNCHPAD_TWEEN_H_

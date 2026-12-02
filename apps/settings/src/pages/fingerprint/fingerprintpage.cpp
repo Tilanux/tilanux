@@ -9,7 +9,7 @@
 #include "base/i18n.h"
 #include "base/signal.h"
 #include "base/timer.h"
-#include "titanium/fprint/fingerprint_reader.h"
+#include "tilanux/fprint/fingerprint_reader.h"
 #include "pages/fingerprint/enrolldialog.h"
 #include "pages/fingerprint/fingers.h"
 #include "ui/button.h"
@@ -27,13 +27,13 @@
 #include "window/pagelist.h"
 #include "window/settingswindow.h"
 
-using namespace titanium;
-using namespace titanium::ui;
-using titanium::fprint::Enrollment;
-using titanium::fprint::Failure;
-using titanium::fprint::Finger;
-using titanium::i18n::format;
-using titanium::i18n::tr;
+using namespace tilanux;
+using namespace tilanux::ui;
+using tilanux::fprint::Enrollment;
+using tilanux::fprint::Failure;
+using tilanux::fprint::Finger;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
 
 namespace settings {
 

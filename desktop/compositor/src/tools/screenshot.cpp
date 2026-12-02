@@ -19,8 +19,8 @@
 
 namespace {
 
-namespace base = titanium::base;
-namespace dbus = titanium::base::dbus;
+namespace base = tilanux::base;
+namespace dbus = tilanux::base::dbus;
 
 struct Output {
     wl_output *proxy = nullptr;
@@ -94,7 +94,7 @@ int main(int argc, char **argv)
     std::unique_ptr<dbus::Connection> bus = dbus::Connection::open(dbus::Connection::Bus::Session, &loop);
     if (!bus)
         return fail("Cannot connect to the session bus");
-    dbus::Proxy shell(bus.get(), "org.titanium.Screenshot", "/Screenshot", "org.titanium.Screenshot");
+    dbus::Proxy shell(bus.get(), "org.tilanux.Screenshot", "/Screenshot", "org.tilanux.Screenshot");
     shell.setTimeout(std::chrono::seconds(30));
     const dbus::Reply reply = shell.call("captureOutput", parser.value("output"), parser.isSet("cursor"));
     if (reply.isError())

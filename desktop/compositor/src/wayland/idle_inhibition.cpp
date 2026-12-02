@@ -6,7 +6,7 @@
 
 #include <cassert>
 
-namespace titanium::wayland {
+namespace tilanux::wayland {
 
 void IdleInhibition::acquire()
 {
@@ -28,4 +28,4 @@ void IdleInhibition::setIgnored(bool ignored)
     if (inhibited() != wasInhibited)
         inhibitedChanged();
 }
-} // namespace titanium::wayland
+} // namespace tilanux::wayland

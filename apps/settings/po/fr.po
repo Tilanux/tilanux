@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: titanium-settings\n"
-"Report-Msgid-Bugs-To: https://github.com/titaniumos\n"
+"Project-Id-Version: tilanux-settings\n"
+"Report-Msgid-Bugs-To: https://github.com/tilanux\n"
 "POT-Creation-Date: 2026-11-23 18:28+0800\n"
 "PO-Revision-Date: 2026-11-13 15:22+0800\n"
 "Last-Translator: \n"
@@ -83,8 +83,8 @@ msgid "Model"
 msgstr "Modèle"
 
 #: src/pages/about/aboutpage.cpp
-msgid "Titanium release"
-msgstr "Version de Titanium"
+msgid "Tilanux release"
+msgstr "Version de Tilanux"
 
 #: src/pages/about/aboutpage.cpp
 msgid "Base system"
@@ -140,8 +140,8 @@ msgid "Pointer acceleration curve"
 msgstr "Courbe d'accélération du pointeur"
 
 #: src/pages/about/licensespage.cpp
-msgid "The source code of the pointer acceleration curve is available under the Apple Public Source License 2.0 at https://github.com/TitaniumOS/titanium-compositor."
-msgstr "Le code source de la courbe d'accélération du pointeur est disponible sous l'Apple Public Source License 2.0 à l'adresse https://github.com/TitaniumOS/titanium-compositor."
+msgid "The source code of the pointer acceleration curve is available under the Apple Public Source License 2.0 at https://github.com/Tilanux/tilanux-compositor."
+msgstr "Le code source de la courbe d'accélération du pointeur est disponible sous l'Apple Public Source License 2.0 à l'adresse https://github.com/Tilanux/tilanux-compositor."
 
 #: src/pages/accounts/accountspage.cpp src/window/pagelist.cpp
 msgid "Users"
@@ -1234,8 +1234,8 @@ msgid "Lock Screen"
 msgstr "Verrouiller l'écran"
 
 #: src/pages/hotcorners/hotcornerspage.cpp
-msgid "Hot corners are managed by the Titanium compositor, which is not running."
-msgstr "Les coins actifs sont gérés par le compositeur Titanium, qui n'est pas en cours d'exécution."
+msgid "Hot corners are managed by the Tilanux compositor, which is not running."
+msgstr "Les coins actifs sont gérés par le compositeur Tilanux, qui n'est pas en cours d'exécution."
 
 #: src/pages/hotcorners/hotcornerspage.cpp
 msgid "Top left"
@@ -1272,8 +1272,8 @@ msgid "Input method"
 msgstr "Méthode de saisie"
 
 #: src/pages/keyboard/keyboardpage.cpp
-msgid "Input methods can only be selected in a Titanium Wayland session."
-msgstr "Les méthodes de saisie ne peuvent être choisies que dans une session Titanium Wayland."
+msgid "Input methods can only be selected in a Tilanux Wayland session."
+msgstr "Les méthodes de saisie ne peuvent être choisies que dans une session Tilanux Wayland."
 
 #: src/pages/keyboard/keyboardpage.cpp
 msgid "The selected input method is not running."
@@ -2044,8 +2044,8 @@ msgid "Computer control"
 msgstr "Contrôle de l'ordinateur"
 
 #: src/pages/privacy/privacypage.cpp
-msgid "Computer control is managed by the Titanium compositor, which is not running."
-msgstr "Le contrôle de l'ordinateur est géré par le compositeur Titanium, qui n'est pas en cours d'exécution."
+msgid "Computer control is managed by the Tilanux compositor, which is not running."
+msgstr "Le contrôle de l'ordinateur est géré par le compositeur Tilanux, qui n'est pas en cours d'exécution."
 
 #: src/pages/privacy/privacypage.cpp
 msgid "No apps are allowed to control this computer without asking."
@@ -2443,8 +2443,8 @@ msgid "The shortcut could not be changed."
 msgstr "Impossible de modifier le raccourci."
 
 #: src/pages/shortcuts/shortcutspage.cpp
-msgid "Keyboard shortcuts are managed by the Titanium compositor, which is not running."
-msgstr "Les raccourcis clavier sont gérés par le compositeur Titanium, qui n'est pas en cours d'exécution."
+msgid "Keyboard shortcuts are managed by the Tilanux compositor, which is not running."
+msgstr "Les raccourcis clavier sont gérés par le compositeur Tilanux, qui n'est pas en cours d'exécution."
 
 #: src/pages/shortcuts/shortcutspage.cpp
 msgid "Restore all defaults"
@@ -2869,7 +2869,7 @@ msgid "license, copyright, source code, open source"
 msgstr "licence, droits d'auteur, copyright, code source, open source"
 
 #: src/window/settingswindow.cpp src/window/sidebar.cpp
-#: titanium-settings.desktop
+#: tilanux-settings.desktop
 msgid "Settings"
 msgstr "Paramètres"
 

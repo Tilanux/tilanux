@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include "base/i18n.h"
-#include "titanium/networkmanager/handler.h"
+#include "tilanux/networkmanager/handler.h"
 #include "pages/network/common/networklist.h"
 #include "pages/network/common/rows.h"
 #include "pages/network/vpn/vpndialogs.h"
@@ -22,10 +22,10 @@
 #include "window/pagelist.h"
 #include "window/settingswindow.h"
 
-using namespace titanium::ui;
-using titanium::i18n::format;
-using titanium::i18n::tr;
-namespace nm = titanium::networkmanager;
+using namespace tilanux::ui;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
+namespace nm = tilanux::networkmanager;
 
 namespace settings::network {
 
@@ -232,7 +232,7 @@ private:
 
     NetworkList m_list;
     nm::Handler m_handler;
-    std::vector<titanium::base::Subscription> m_subscriptions;
+    std::vector<tilanux::base::Subscription> m_subscriptions;
     AddVpnDialog m_addDialog;
     std::unique_ptr<VpnDetailsDialog> m_details;
     FileChooser m_importChooser;

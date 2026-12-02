@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_MENUBAR_MPRIS_H_
-#define TITANIUM_SHELL_MENUBAR_MPRIS_H_
+#ifndef TILANUX_SHELL_MENUBAR_MPRIS_H_
+#define TILANUX_SHELL_MENUBAR_MPRIS_H_
 
 #include <cstdint>
 #include <memory>
@@ -15,7 +15,7 @@
 #include "shell/common/pending_calls.h"
 #include "shell/common/sender_filter.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class MprisPlayer
 {
@@ -118,6 +118,6 @@ private:
     PendingCalls m_calls;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_MENUBAR_MPRIS_H_
+#endif // TILANUX_SHELL_MENUBAR_MPRIS_H_

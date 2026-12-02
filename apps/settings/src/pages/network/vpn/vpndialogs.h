@@ -9,9 +9,9 @@
 #include <vector>
 
 #include "base/signal.h"
-#include "titanium/networkmanager/handler.h"
+#include "tilanux/networkmanager/handler.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 class ColumnLayout;
 class DialogButton;
 class DialogWindow;
@@ -39,7 +39,7 @@ class VpnEditor;
 class AddVpnDialog
 {
 public:
-    AddVpnDialog(SettingsWindow& window, titanium::networkmanager::Handler& handler);
+    AddVpnDialog(SettingsWindow& window, tilanux::networkmanager::Handler& handler);
     ~AddVpnDialog();
 
     void show();
@@ -52,19 +52,19 @@ private:
     void update();
 
     SettingsWindow& m_window;
-    titanium::networkmanager::Handler& m_handler;
+    tilanux::networkmanager::Handler& m_handler;
     std::unique_ptr<FormDialog> m_dialog;
-    std::vector<titanium::base::Subscription> m_subscriptions;
+    std::vector<tilanux::base::Subscription> m_subscriptions;
     // Read again each time the dialog opens, so a plugin installed meanwhile shows up.
-    std::vector<titanium::networkmanager::vpn::Kind> m_kinds;
+    std::vector<tilanux::networkmanager::vpn::Kind> m_kinds;
     bool m_adding = false;
     std::string m_error;
     RowComboBox* m_kindBox = nullptr;
     FormScroll* m_scroll = nullptr;
     VpnEditor* m_editor = nullptr;
     Footnote* m_errorLabel = nullptr;
-    titanium::ui::DialogButton* m_cancelButton = nullptr;
-    titanium::ui::DialogButton* m_addButton = nullptr;
+    tilanux::ui::DialogButton* m_cancelButton = nullptr;
+    tilanux::ui::DialogButton* m_addButton = nullptr;
 };
 
 // One VPN's settings, state, and the ways to export or remove it. Changes are
@@ -73,12 +73,12 @@ private:
 class VpnDetailsDialog
 {
 public:
-    VpnDetailsDialog(SettingsWindow& window, NetworkList& list, titanium::networkmanager::Handler& handler,
+    VpnDetailsDialog(SettingsWindow& window, NetworkList& list, tilanux::networkmanager::Handler& handler,
                      std::string connectionPath);
     ~VpnDetailsDialog();
 
     void show();
-    titanium::ui::DialogWindow* dialog() const { return m_dialog.get(); }
+    tilanux::ui::DialogWindow* dialog() const { return m_dialog.get(); }
 
 private:
     void update();
@@ -87,26 +87,26 @@ private:
 
     SettingsWindow& m_window;
     NetworkList& m_list;
-    titanium::networkmanager::Handler& m_handler;
+    tilanux::networkmanager::Handler& m_handler;
     std::string m_connectionPath;
-    std::unique_ptr<titanium::ui::DialogWindow> m_dialog;
-    std::unique_ptr<titanium::ui::FileChooser> m_exportChooser;
-    std::vector<titanium::base::Subscription> m_subscriptions;
+    std::unique_ptr<tilanux::ui::DialogWindow> m_dialog;
+    std::unique_ptr<tilanux::ui::FileChooser> m_exportChooser;
+    std::vector<tilanux::base::Subscription> m_subscriptions;
     bool m_found = false;
     bool m_saving = false;
     std::string m_error;
     std::string m_statusMessage;
-    titanium::ui::ColumnLayout* m_content = nullptr;
+    tilanux::ui::ColumnLayout* m_content = nullptr;
     FormScroll* m_scroll = nullptr;
     VpnEditor* m_editor = nullptr;
-    titanium::ui::ColumnLayout* m_statusCard = nullptr;
+    tilanux::ui::ColumnLayout* m_statusCard = nullptr;
     InfoRow* m_type = nullptr;
     InfoRow* m_status = nullptr;
     InfoRow* m_address = nullptr;
     ListRow* m_export = nullptr;
     Footnote* m_message = nullptr;
-    titanium::ui::DialogButton* m_cancelButton = nullptr;
-    titanium::ui::DialogButton* m_saveButton = nullptr;
+    tilanux::ui::DialogButton* m_cancelButton = nullptr;
+    tilanux::ui::DialogButton* m_saveButton = nullptr;
 };
 
 } // namespace settings::network

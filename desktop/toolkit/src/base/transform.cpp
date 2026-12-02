@@ -8,7 +8,7 @@
 #include <ostream>
 #include <vector>
 
-namespace titanium::base {
+namespace tilanux::base {
 
 AffineTransform AffineTransform::fromRotation(double degrees)
 {
@@ -424,4 +424,4 @@ std::ostream& operator<<(std::ostream& stream, const AffineTransform& transform)
     return stream << transform.toString();
 }
 
-} // namespace titanium::base
+} // namespace tilanux::base

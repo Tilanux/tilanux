@@ -10,7 +10,7 @@
 #include "base/signal.h"
 #include "ui/geometry.h"
 
-namespace titanium::ui {
+namespace tilanux::ui {
 
 // The desktop's colours and metrics. Lengths are logical pixels; font sizes are
 // kept in points, as the appearance settings store them.
@@ -48,7 +48,7 @@ struct Theme
     // The appearance's fixed-pitch family; empty for the platform's default.
     std::string fixedFontFamily;
     double fontPointSize = 9;
-    std::string iconTheme = "Titanium";
+    std::string iconTheme = "Tilanux";
     // The compositor's window corners on large panels.
     bool continuousCorners = true;
     // The title bar controls as red, yellow and green dots instead of plates.
@@ -80,13 +80,13 @@ inline constexpr Color purple = Color::rgb(0x8266FF);
 inline constexpr Color pink = Color::rgb(0xCA64AC);
 inline constexpr Color orange = Color::rgb(0xFEA042);
 inline constexpr Color grey = Color::rgb(0x4F596B);
-// Titanium Silver: graphite in the light appearance, silver in the dark.
+// Tilanux Silver: graphite in the light appearance, silver in the dark.
 inline constexpr Color silverLight = Color::rgb(0x50565E);
 inline constexpr Color silverDark = Color::rgb(0xB8BEC7);
 
 // One choice of the appearance settings' accent: its colour in the light and
 // dark appearances, and the ink that stays readable on each. The classic
-// accents keep their colour and white ink in both appearances; Titanium
+// accents keep their colour and white ink in both appearances; Tilanux
 // Silver lightens in the dark appearance and takes dark ink on it.
 struct Entry
 {
@@ -103,7 +103,7 @@ struct Entry
 };
 
 // The accents, in the order of the setting's index. Every existing index
-// keeps its meaning and its stored value; Titanium Silver is appended after
+// keeps its meaning and its stored value; Tilanux Silver is appended after
 // them so no user's saved accent changes sense.
 inline constexpr Entry entries[] = {
     Entry{blue, blue, Color::rgb(0xFFFFFF), Color::rgb(0xFFFFFF)},
@@ -116,7 +116,7 @@ inline constexpr Entry entries[] = {
     Entry{silverLight, silverDark, Color::rgb(0xFFFFFF), Color::rgb(0x202328)},
 };
 
-// The index of Titanium Silver, the default of fresh installations, new user
+// The index of Tilanux Silver, the default of fresh installations, new user
 // accounts, live sessions and every unconfigured or invalid setting.
 inline constexpr int silver = 7;
 inline constexpr int count = int(std::size(entries));
@@ -130,4 +130,4 @@ inline constexpr const Entry& entry(int index)
 
 } // namespace accent
 
-} // namespace titanium::ui
+} // namespace tilanux::ui

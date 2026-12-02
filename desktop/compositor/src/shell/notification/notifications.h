@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_SHELL_NOTIFICATION_NOTIFICATIONS_H_
-#define TITANIUM_SHELL_NOTIFICATION_NOTIFICATIONS_H_
+#ifndef TILANUX_SHELL_NOTIFICATION_NOTIFICATIONS_H_
+#define TILANUX_SHELL_NOTIFICATION_NOTIFICATIONS_H_
 
 #include <memory>
 #include <string>
@@ -14,13 +14,13 @@
 #include "shell/notification/notification_server.h"
 #include "shell/notification/notification_settings.h"
 
-namespace titanium::shell {
+namespace tilanux::shell {
 
 class ApplicationLauncher;
 class Applications;
 class TaskManager;
 
-// Exports org.titanium.Notification at /Notification, which Settings and the
+// Exports org.tilanux.Notification at /Notification, which Settings and the
 // session call.
 class Notifications
 {
@@ -42,7 +42,7 @@ public:
     Notifications(const Notifications &) = delete;
     Notifications &operator=(const Notifications &) = delete;
 
-    // org.freedesktop.Notifications, then org.titanium.Notification.
+    // org.freedesktop.Notifications, then org.tilanux.Notification.
     bool registerServices();
 
     NotificationSettings &settings() { return m_settings; }
@@ -59,6 +59,6 @@ private:
     std::vector<base::Subscription> m_subscriptions;
 };
 
-} // namespace titanium::shell
+} // namespace tilanux::shell
 
-#endif // TITANIUM_SHELL_NOTIFICATION_NOTIFICATIONS_H_
+#endif // TILANUX_SHELL_NOTIFICATION_NOTIFICATIONS_H_

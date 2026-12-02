@@ -5,12 +5,12 @@
 
 #include <cstdio>
 
-using namespace titanium::base;
+using namespace tilanux::base;
 
 namespace settings {
 
-static constexpr const char* kService = "org.titanium.ComputerControl1";
-static constexpr const char* kPath = "/org/titanium/ComputerControl1";
+static constexpr const char* kService = "org.tilanux.ComputerControl1";
+static constexpr const char* kPath = "/org/tilanux/ComputerControl1";
 
 static std::vector<ComputerControl::App> appsOf(const dbus::Reply& reply)
 {

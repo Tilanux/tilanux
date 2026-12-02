@@ -11,9 +11,9 @@
 #include <sys/stat.h>
 #include <vector>
 
-using titanium::base::paths::UserDirectory;
-using titanium::i18n::tr;
-using titanium::i18n::trNoop;
+using tilanux::base::paths::UserDirectory;
+using tilanux::i18n::tr;
+using tilanux::i18n::trNoop;
 
 namespace fm {
 
@@ -30,7 +30,7 @@ struct StandardFolder
 static const std::map<std::string, StandardFolder>& standardFolders()
 {
     static const std::map<std::string, StandardFolder> folders = [] {
-        using titanium::base::paths::userDirectory;
+        using tilanux::base::paths::userDirectory;
         const std::vector<std::pair<std::string, StandardFolder>> list = {
             {homePath(), {trNoop("Home"), "folder-home"}},
             {userDirectory(UserDirectory::Desktop), {trNoop("Desktop"), "folder-desktop"}},
@@ -154,7 +154,7 @@ std::string parentPath(const std::string& path)
 
 std::string homePath()
 {
-    static const std::string home = cleanPath(titanium::base::paths::home());
+    static const std::string home = cleanPath(tilanux::base::paths::home());
     return home;
 }
 

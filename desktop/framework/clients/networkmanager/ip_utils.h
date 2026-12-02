@@ -7,9 +7,9 @@
 #include <string>
 #include <vector>
 
-#include "titanium/networkmanager/types.h"
+#include "tilanux/networkmanager/types.h"
 
-namespace titanium::networkmanager {
+namespace tilanux::networkmanager {
 
 class Client;
 
@@ -65,4 +65,4 @@ std::optional<Settings> settings(const Form& form, const Settings& existing, boo
 bool configurable(const std::string& method);
 
 } // namespace ip
-} // namespace titanium::networkmanager
+} // namespace tilanux::networkmanager

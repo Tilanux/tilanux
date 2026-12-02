@@ -2,38 +2,38 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TITANIUM_ACCELERATORS_ACCELERATOR_DELEGATE_H_
-#define TITANIUM_ACCELERATORS_ACCELERATOR_DELEGATE_H_
+#ifndef TILANUX_ACCELERATORS_ACCELERATOR_DELEGATE_H_
+#define TILANUX_ACCELERATORS_ACCELERATOR_DELEGATE_H_
 
 #include <functional>
 
-namespace titanium::accelerators {
+namespace tilanux::accelerators {
 
 class AcceleratorDelegate
 {
 public:
     virtual ~AcceleratorDelegate() = default;
 
-    // org.titanium.Launchpad.toggle.
+    // org.tilanux.Launchpad.toggle.
     virtual void toggleAppList() = 0;
 
-    // org.titanium.Screenshot.
+    // org.tilanux.Screenshot.
     virtual void takeScreenshot(bool toClipboard) = 0;
     virtual void takePartialScreenshot(bool toClipboard) = 0;
     virtual void startCaptureMode() = 0;
     virtual void stopScreenRecording() = 0;
 
-    // org.titanium.ClipboardHistory.toggle.
+    // org.tilanux.ClipboardHistory.toggle.
     virtual void toggleClipboardHistory() = 0;
 
-    // org.titanium.MenuBar: control the current MPRIS player.
+    // org.tilanux.MenuBar: control the current MPRIS player.
     virtual void mediaPlayPause() = 0;
     virtual void mediaPause() = 0;
     virtual void mediaPrevious() = 0;
     virtual void mediaNext() = 0;
     virtual void mediaStop() = 0;
 
-    // org.titanium.Osd: changes the level and shows it.
+    // org.tilanux.Osd: changes the level and shows it.
     virtual void volumeDown() = 0;
     virtual void volumeUp() = 0;
     virtual void toggleMute() = 0;
@@ -71,6 +71,6 @@ public:
     void keyboardBrightnessUp() override;
 };
 
-} // namespace titanium::accelerators
+} // namespace tilanux::accelerators
 
-#endif // TITANIUM_ACCELERATORS_ACCELERATOR_DELEGATE_H_
+#endif // TILANUX_ACCELERATORS_ACCELERATOR_DELEGATE_H_
