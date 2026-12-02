@@ -22,12 +22,16 @@ name: Smoke test
 #                  filesystem the booted image carries -- is read out of
 #                  the ISO's own squashfs and must answer Tilanux, the
 #                  release's version, Debian-derivation and trixie;
-#   shutdown   -- a clean Ctrl+Alt+Del shutdown request reaches the
-#                  shutdown targets on the serial line (the ACPI power
-#                  button is not this system's power-off path: the
-#                  session holds logind's handle-power-key and the live
-#                  medium declines the lock it would trigger); a
-#                  shutdown that was not observed fails the test.
+#   shutdown   -- the live user logs in on the serial console (the
+#                  image's own live configuration: Debian live's
+#                  documented default password, verified in the image's
+#                  own squashfs) and runs systemctl poweroff; the clean
+#                  shutdown must be observed on the serial line -- the
+#                  ACPI power button is not this system's power-off
+#                  path, the session holds logind's handle-power-key
+#                  and the live medium declines the lock it would
+#                  trigger -- and a shutdown that was not observed
+#                  fails the test.
 #
 # It does NOT verify application functionality, input, or performance;
 # those remain the physical pass. One attempt per dispatch -- a failure
@@ -191,16 +195,90 @@ jobs:
             'sys.exit(0 if len(colors) >= 8 else 1)' \
             > screenshot.py
 
+          # The serial relay: connects QEMU's serial socket the moment it
+          # exists, records everything the guest says to serial.log, and
+          # -- when the main test asks, by the sentinel file -- logs the
+          # live user in and asks for a clean poweroff. That is the one
+          # shutdown path this system genuinely takes: the ACPI power
+          # button is held by the session (logind's handle-power-key is
+          # taken over; the button locks the screen on an installed
+          # system and the live medium declines the lock), and the live
+          # user's serial login is the image's own configuration --
+          # live-config's user-setup creates the user with Debian live's
+          # documented default password "live" and NOPASSWD sudo,
+          # verified in the image's own squashfs.
+          cat > relay.py <<'PYEOF'
+          import os, re, socket, sys, time
+
+          sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+          while True:
+              try:
+                  sock.connect("serial.sock")
+                  break
+              except (ConnectionRefusedError, FileNotFoundError):
+                  time.sleep(1)
+          sock.settimeout(0.5)
+          log = open("serial.log", "ab", buffering=0)
+          buf = b""
+
+          def drain():
+              global buf
+              try:
+                  data = sock.recv(65536)
+                  if not data:
+                      sys.exit(0)  # QEMU is gone; nothing more to relay.
+                  buf += data
+                  log.write(data)
+              except socket.timeout:
+                  pass
+
+          def wait_for(pattern, budget):
+              deadline = time.time() + budget
+              while time.time() < deadline:
+                  drain()
+                  if re.search(pattern, buf):
+                      return True
+                  time.sleep(0.2)
+              return False
+
+          # Relay only until the main test signals the login phase.
+          while not os.path.exists("do-login"):
+              drain()
+              time.sleep(0.2)
+
+          # The login: a getty reprints its prompt when poked.
+          sock.sendall(b"\n")
+          if not wait_for(rb"login:", 120):
+              sys.exit("relay: no login prompt on the serial line")
+          time.sleep(0.5)
+          sock.sendall(b"tilanux\n")
+          if not wait_for(rb"[Pp]assword:", 60):
+              sys.exit("relay: no password prompt")
+          time.sleep(0.5)
+          sock.sendall(b"live\n")
+          if not wait_for(rb":~\$ ", 120):
+              sys.exit("relay: no shell prompt after the login")
+          time.sleep(0.5)
+          print("relay: logged in; asking for a clean poweroff.", flush=True)
+          sock.sendall(b"sudo systemctl poweroff\n")
+          while True:
+              drain()
+              time.sleep(0.2)
+          PYEOF
+
           qemu-system-x86_64 \
             -machine pc,accel=tcg \
             -m 6144 -smp 4 \
             -display none -vga std \
-            -serial file:serial.log \
+            -chardev socket,id=serial0,path=serial.sock,server=on,wait=off \
+            -serial chardev:serial0 \
             -monitor unix:monitor.sock,server,nowait \
             -cdrom "$ISO" \
             -kernel "$KERNEL" -initrd "$INITRD" -append "$CMDLINE" \
             -no-reboot &
           echo $! > qemu.pid
+          python3 relay.py > relay.log 2>&1 &
+          echo $! > relay.pid
 
           # An adaptive wait on the serial log: the pattern or nothing.
           wait_serial() {
@@ -241,25 +319,24 @@ jobs:
 
           echo "=== Boot phase done (status $status) ==="
 
-          # A clean shutdown request, as Ctrl+Alt+Del from the console:
-          # the kernel hands it to systemd, which drives the reboot
-          # through the same shutdown targets a power-off takes, and
-          # QEMU's -no-reboot terminates the machine at the reset. The
-          # ACPI power button is not this system's power-off path: the
-          # session takes logind's handle-power-key over (the button
-          # locks the screen on an installed system, and the live medium
-          # declines the lock), so a power-button press is held by
-          # design and observes nothing. The shutdown must be observed
-          # on the serial line; one that is not observed fails the test.
-          monitor "sendkey ctrl-alt-delete"
-          if wait_serial 'Reached target.*Shutdown|Reached target.*Reboot|reboot: Restarting system|Powering off|reboot: System halted|reboot: Power down' 300; then
-            echo "The system reached its shutdown targets, observed on the serial line."
+          # A clean shutdown, requested the way a user of this system
+          # would actually request one: the live user logs in on the
+          # serial console and runs systemctl poweroff. The relay
+          # performs it when the sentinel appears; the shutdown must
+          # then be observed on the serial line -- stopping units, the
+          # shutdown target, the power-off -- and one that is not
+          # observed fails the test.
+          touch do-login
+          if wait_serial 'Reached target.*Shutdown|Reached target.*Power-Off|Powering off|reboot: Power down|reboot: System halted' 300; then
+            echo "The system powered off cleanly, observed on the serial line."
           else
-            echo "The Ctrl+Alt+Del shutdown was not observed on the serial line." >&2
+            echo "The serial-login poweroff was not observed on the serial line." >&2
+            echo "Relay log:" >&2; cat relay.log >&2 || true
             status=1
           fi
           sleep 20
           kill "$(cat qemu.pid)" 2>/dev/null || true
+          kill "$(cat relay.pid)" 2>/dev/null || true
 
           exit $status
 
