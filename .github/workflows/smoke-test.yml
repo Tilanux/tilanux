@@ -4,9 +4,13 @@ name: Smoke test
 # GitHub runner: QEMU without KVM (TCG emulation), headless, with the
 # serial console as the evidence channel and framebuffer screenshots as
 # the graphical evidence. Nothing is rebuilt -- the ISO's own kernel,
-# initramfs and live filesystem boot, with one observational addition to
-# the kernel command line: console=ttyS0, so systemd reports on the
-# serial line as well as the display.
+# initramfs and live filesystem boot, with two observational changes to
+# the kernel command line: console=ttyS0 is added (so systemd reports on
+# the serial line as well as the display), and quiet is dropped (with
+# it, systemd prints no unit status and the evidence channel stays
+# silent about the boot's progress). The released command line is
+# otherwise taken verbatim, including GRUB's own expansion of
+# ${iso_path} to an empty string on a real medium.
 #
 # What it verifies, and what it does not:
 #   boot       -- the serial log reaches the live session's targets and
@@ -111,9 +115,10 @@ jobs:
           EOF
 
       # The ISO's own kernel and initramfs and its own kernel command
-      # line, read out of the released image; the serial console is the
-      # only addition. live-build places the kernel and initramfs under
-      # /live, not /boot -- both are looked for where they actually are.
+      # line, read out of the released image, with the observational
+      # changes the evidence channel needs. live-build places the kernel
+      # and initramfs under /live, not /boot -- both are looked for
+      # where they actually are.
       - name: Read the boot configuration out of the ISO
         run: |
           7z x -oisofiles -y "$ISO" boot/grub/grub.cfg \
@@ -129,8 +134,18 @@ jobs:
             | grep -m1 -oE 'linux[[:space:]].*' | sed 's/^linux[[:space:]]*[^ ]* *//' \
             | tr -d '\\' | sed 's/[[:space:]]*$//')"
           [[ -n "$cmdline" ]] || { echo "No kernel command line in grub.cfg." >&2; exit 1; }
+          # GRUB expands ${iso_path} at boot time: on a real medium the
+          # variable is unset and expands to an empty string. Expand it
+          # the same way -- the kernel must never receive the literal
+          # reference, or live-boot hunts for a file named "${iso_path}",
+          # finds no medium, and drops to the initramfs shell (the
+          # failure the first run of this test recorded).
+          cmdline="$(sed 's/\${iso_path}//g' <<<"$cmdline")"
+          # The second observational change: without quiet, systemd
+          # reports each unit's start on the serial line.
+          cmdline="$(sed 's/ quiet//' <<<"$cmdline")"
           cp "$kernel" vmlinuz; cp "$initrd" initrd.img
-          echo "Kernel: $(basename "$kernel"); command line as released: $cmdline"
+          echo "Kernel: $(basename "$kernel"); command line as booted: $cmdline"
           printf '%s console=ttyS0' "$cmdline" > cmdline.txt
           {
             echo "KERNEL=$PWD/vmlinuz"
@@ -227,7 +242,7 @@ jobs:
           # would. The shutdown must be observed on the serial line; a
           # shutdown that was not observed fails the test.
           monitor "system_powerdown"
-          if wait_serial 'Reached target.*Shutdown|Reached target.*Power-Off|Powering off|reboot: System halted' 300; then
+          if wait_serial 'Reached target.*Shutdown|Reached target.*Power-Off|Powering off|reboot: System halted|reboot: Power down' 300; then
             echo "The system reached shutdown, observed on the serial line."
           else
             echo "The ACPI powerdown was not observed on the serial line." >&2
