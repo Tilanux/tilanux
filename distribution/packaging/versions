@@ -1,30 +1,38 @@
-# Upstream version of each project. The Debian changelogs (and the Arch
-# PKGBUILDs) follow these; debian/build.sh checks that they do.
-titanium-toolkit 1.0
-titanium-framework 1.0
-qt-plugins 1.0
-icons 1.0
-wallpapers 1.0
-plymouth-theme 1.1
-titanium-core 1.0
-titanium-dm 1.0
-filemanager 1.0
-titanium-ghostty-vt 1.0.1
-terminal 1.0
-xdg-desktop-portal-titanium 1.0
-settings 1.1
-store 0.1.2
-system-monitor 1.0
-disk-utility 1.0
-clock 1.0
-text-editor 1.0
-video-player 1.0
-calendar 1.0
-calculator 1.0
-preview 1.0
-titanium-compositor 1.0
-titanium-computer-use 1.0
-titanium-installer 1.1
-titanium-desktop 1.2
-titanium-release 1.2.1
-titanium-archive-keyring 1.1
+# Upstream version of each project and the monorepo directory its source
+# builds from. The Debian changelogs follow these; debian/build.sh checks
+# that they do. A project with no directory ('-') builds from its packaging
+# alone (the native packages) or from the release tarballs its pin names
+# (titanium-ghostty-vt). This file is the one component manifest: the
+# component CI resolves build directories from it, and the package
+# pipeline's fingerprints and dependency order derive from it with the
+# packaging trees.
+#
+# project                       version   source directory
+titanium-toolkit                1.0       desktop/toolkit
+titanium-framework              1.0       desktop/framework
+qt-plugins                      1.0       desktop/qt-plugins
+icons                           1.0       assets/icons
+wallpapers                      1.0       assets/wallpapers
+plymouth-theme                  1.1       assets/plymouth
+titanium-core                   1.0       desktop/core
+titanium-dm                     1.0       desktop/display-manager
+filemanager                     1.0       apps/filemanager
+titanium-ghostty-vt             1.0.1     -
+terminal                        1.0       apps/terminal
+xdg-desktop-portal-titanium     1.0       desktop/portals
+settings                        1.1       apps/settings
+store                           0.1.2     apps/store
+system-monitor                  1.0       apps/system-monitor
+disk-utility                    1.0       apps/disk-utility
+clock                           1.0       apps/clock
+text-editor                     1.0       apps/text-editor
+video-player                    1.0       apps/video-player
+calendar                        1.0       apps/calendar
+calculator                      1.0       apps/calculator
+preview                         1.0       apps/preview
+titanium-compositor             1.0       desktop/compositor
+titanium-computer-use           1.0       services/computer-use
+titanium-installer              1.1       installer
+titanium-desktop                1.2       -
+titanium-release                1.2.1     -
+titanium-archive-keyring        1.1       -

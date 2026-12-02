@@ -1,43 +1,56 @@
 #!/usr/bin/env bash
-# Shared version and fingerprint library of the Titanium packaging.
+# Shared version and fingerprint library of the packaging.
 #
 # Sourced by debian/build.sh and debian/fingerprint.sh; both must derive
 # exactly the same numbers from exactly the same inputs, so package reuse
 # across CI runs is decided by one implementation.
 #
-# A package's snapshot version and its build fingerprint are both
-# content-addressed over the inputs that produced it:
+# One monorepo checkout is the source of everything; the fingerprint of a
+# component is the content of what it builds, not the revision of a
+# repository around it:
 #
 #   version       = base version + "+t<pkg8>", where pkg8 covers the
 #                   project's packaging tree, its pins, the toolchain and
 #                   the exact versions of the Titanium packages it builds
 #                   against (so an ABI-relevant dependency change produces
-#                   a new version, never an overwrite of an old one);
-#   fingerprint   = sha256 over the source revision (or pins), the
-#                   packaging tree, the toolchain and the fingerprints of
+#                   a new version, never an overwrite of an old one).
+#                   A component built from the monorepo carries its source
+#                   tree's hash in the snapshot part of the version:
+#                   <base>~tree<stamp>.<source8>-<revision>+t<pkg8>;
+#   fingerprint   = sha256 over the component's tracked source-directory
+#                   contents (its documentation is not a build input, so
+#                   documentation changes rebuild nothing), its packaging
+#                   tree, its pins, the toolchain and the fingerprints of
 #                   its Titanium dependencies.
 #
 # A project whose fingerprint matches a previously published row was built
 # from identical inputs and its published packages are reused; anything
 # else is rebuilt. A change to one application therefore rebuilds only
-# that application and what depends on it.
+# that application and what depends on it, and a change to the root
+# documentation or the website rebuilds nothing.
 #
 # Environment:
-#   LV_PACKAGING   the packaging repository (required)
-#   LV_COMMITS     file of "<project> <sha> <stamp> <short>" rows for the
-#                  projects built from Git checkouts (required for those)
+#   LV_PACKAGING   the packaging directory (required)
+#   LV_MONOREPO    the monorepo checkout (default: the packaging's
+#                  grandparent — distribution/packaging sits two levels
+#                  below the root)
 #   LV_TOOLCHAIN   the toolchain fingerprint (image digest, build script,
 #                  build environment; required)
 
 # ---------------------------------------------------------------- graph
 
 lv_versions() {
-  # PROJECT VERSION rows of the versions file.
+  # PROJECT VERSION DIRECTORY rows of the versions file.
   [[ -n "${LV_PACKAGING:-}" ]] || { echo "LV_PACKAGING is not set" >&2; exit 1; }
-  while read -r project version; do
+  while read -r project version directory; do
     [[ -z "$project" || "$project" == \#* ]] && continue
-    echo "$project $version"
+    echo "$project $version ${directory:--}"
   done < "$LV_PACKAGING/versions"
+}
+
+lv_source_dir() {
+  # The monorepo directory a project's source builds from, or empty.
+  awk -v p="$1" '$1 == p { print ($3 == "-") ? "" : $3; exit }' "$LV_PACKAGING/versions"
 }
 
 lv_packages() {
@@ -51,7 +64,7 @@ lv_dependencies() {
   local project="$1" word
   declare -A owner=()
   local p
-  while read -r p _; do
+  while read -r p _ _; do
     [[ -z "$p" || "$p" == \#* ]] && continue
     local pkg
     while read -r pkg; do owner["$pkg"]="$p"; done < <(lv_packages "$p")
@@ -69,7 +82,7 @@ lv_order() {
   # Every project in dependency order (dependencies first), keeping the
   # versions-file order among ties. Sets LV_ORDER as an array.
   local all=() project dependency
-  while read -r project _; do all+=("$project"); done < <(lv_versions)
+  while read -r project _ _; do all+=("$project"); done < <(lv_versions)
   LV_ORDER=()
   local -A state=()
   _lv_visit() {
@@ -102,23 +115,57 @@ lv_tree_hash() {
   done) | sha256sum | cut -d' ' -f1
 }
 
+lv_source_hash() {
+  # The content hash of a project's tracked source directory: the files
+  # Git tracks under it, minus the documentation no build consumes
+  # (READMEs, markdown, docs/ directories, .gitignore) -- a documentation
+  # change is not a build input and rebuilds nothing. Symlinks hash by
+  # their target path, the way the archive carries them.
+  local project="$1" dir
+  dir="$(lv_source_dir "$project")"
+  [[ -n "$dir" ]] || return 1
+  (cd "${LV_MONOREPO:?LV_MONOREPO is not set}" && git ls-files -z -- "$dir" \
+    | LC_ALL=C sort -z \
+    | while IFS= read -r -d '' file; do
+        case "$file" in
+          *.md|*README*|*/docs/*|*/.gitignore) continue ;;
+        esac
+        if [[ -L "$file" ]]; then
+          printf '%s\nlink %s\n' "$file" "$(readlink "$file")"
+        else
+          printf '%s\n%s\n' "$file" "$(sha256sum "$file" | cut -d' ' -f1)"
+        fi
+      done) | sha256sum | cut -d' ' -f1
+}
+
+lv_source_stamp() {
+  # The UTC author date of the last commit that touched the project's
+  # build inputs, YYYYMMDDHHMMSS -- the stamp names snapshot versions and
+  # must move only when the inputs do: the pathspec exclusions are the
+  # hash's documentation exclusions, so a documentation-only change
+  # leaves the stamp, and with it the version, exactly as it was.
+  local dir
+  dir="$(lv_source_dir "$1")"
+  [[ -n "$dir" ]] || return 1
+  (cd "${LV_MONOREPO:?}" && TZ=UTC0 git log -1 --date=format-local:%Y%m%d%H%M%S \
+      --format=%cd \
+      -- "$dir" \
+      ':(exclude,glob)**/*.md' ':(exclude,glob)**/*README*' \
+      ':(exclude,glob)**/docs/**' ':(exclude,glob)**/.gitignore') | tail -n 1
+}
+
 # ---------------------------------------------------------------- kinds
 
 lv_kind() {
-  # git | native | released
+  # tree | native | released
   if [[ -f "$LV_PACKAGING/debian/$1/upstream" ]]; then echo released
   elif [[ "$(cat "$LV_PACKAGING/debian/$1/debian/source/format" 2>/dev/null)" == "3.0 (native)" ]]; then echo native
-  else echo git
+  else echo tree
   fi
 }
 
 lv_changelog_field() {
   dpkg-parsechangelog -l "$LV_PACKAGING/debian/$1/debian/changelog" -S "$2"
-}
-
-lv_commit_row() {
-  # "<sha> <stamp> <short>" of a git project's row in LV_COMMITS.
-  awk -v p="$1" '$1 == p { print $2, $3, $4; exit }' "${LV_COMMITS:-/dev/null}"
 }
 
 # ---------------------------------------------------------------- versions
@@ -154,12 +201,14 @@ lv_version() {
       version="$upstream+t$pkg8" ;;
     released)
       version="$upstream-$rev+t$pkg8" ;;
-    git)
-      local row
-      row="$(lv_commit_row "$project")"
-      [[ -n "$row" ]] || { echo "Error: no commit row for $project in LV_COMMITS" >&2; exit 1; }
-      read -r _ stamp short <<< "$row"
-      version="$upstream~git$stamp.$short-$rev+t$pkg8" ;;
+    tree)
+      local source stamp short
+      source="$(lv_source_hash "$project")"
+      stamp="$(lv_source_stamp "$project")"
+      [[ -n "$source" && -n "$stamp" ]] \
+        || { echo "Error: no source tree of $project in the monorepo" >&2; exit 1; }
+      short="${source:0:8}"
+      version="$upstream~tree$stamp.$short-$rev+t$pkg8" ;;
   esac
   echo "$version $pkg8"
 }
@@ -171,8 +220,8 @@ lv_fingerprint() {
   {
     echo "project $project"
     case "$kind" in
-      git)
-        echo "commit $(lv_commit_row "$project" | cut -d' ' -f1)" ;;
+      tree)
+        echo "source $(lv_source_hash "$project")" ;;
       released)
         echo "pins $(lv_file_hash "$LV_PACKAGING/debian/$project/upstream")" ;;
       native)

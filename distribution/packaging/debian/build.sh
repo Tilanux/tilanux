@@ -1,24 +1,28 @@
 #!/usr/bin/env bash
-# Builds Debian source and binary packages from the project checkouts next to
-# this repository. Packages are built in dependency order, taken from the
-# Build-Depends and Depends in their control files. Each package is built from
-# its checkout's committed HEAD; the results go to out/debian/. A native
-# package, such as the titanium-desktop metapackage, has no checkout and is
-# built from its packaging alone. A package with a debian/<project>/upstream
-# file, such as titanium-ghostty-vt, is built from the release tarballs it pins,
+# Builds Debian source and binary packages from the monorepo checkout this
+# runs against. Packages are built in dependency order, taken from the
+# Build-Depends and Depends in their control files. Each package is built
+# from its component's tracked source directory (one monorepo checkout,
+# every component under its own directory, per the versions manifest); the
+# results go to out/debian/. A native package, such as the
+# titanium-desktop metapackage, has no source directory and is built from
+# its packaging alone. A package with a debian/<project>/upstream file,
+# such as titanium-ghostty-vt, is built from the release tarballs it pins,
 # downloaded and checked against their SHA-256 and minisign signatures.
 #
 # Snapshot versions and build fingerprints are derived by debian/libversion.sh,
-# content-addressed over each project's inputs; see that file. Identical
-# inputs always produce the identical version, so a package's published files
-# are never overwritten with different content under the same version.
+# content-addressed over each component's source-directory contents; see
+# that file. Identical inputs always produce the identical version, so a
+# package's published files are never overwritten with different content
+# under the same version.
 #
 #   debian/build.sh                            # every package
 #   debian/build.sh titanium-core settings     # just these
 #   debian/build.sh --install                  # every package, each installed
 #                                              # before the ones that need it
-#   debian/build.sh --snapshot                 # versioned after the commit,
-#                                              # e.g. 1.0~git20261020120000.1a2b3c4-1+t3f9a2b1c
+#   debian/build.sh --snapshot                 # versioned after the component
+#                                              # source tree, e.g.
+#                                              # 1.0~tree20261202090000.1a2b3c4d-1+t3f9a2b1c
 #                                              # (a native package: 1.0+t3f9a2b1c)
 #   debian/build.sh --snapshot --resume DIR    # reuse the packages of the
 #                                              # projects DIR holds at their
@@ -33,7 +37,7 @@
 set -Eeuo pipefail
 
 PACKAGING="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SOURCES="$(dirname "$PACKAGING")"
+MONOREPO="${LV_MONOREPO:-$(cd "$PACKAGING/../.." && pwd)}"
 OUT="$PACKAGING/out/debian"
 
 INSTALL=false
@@ -56,32 +60,17 @@ done
 # shellcheck source=debian/libversion.sh
 source "$PACKAGING/debian/libversion.sh"
 LV_PACKAGING="$PACKAGING"
+LV_MONOREPO="$MONOREPO"
 LV_TOOLCHAIN="$("$PACKAGING/debian/toolchain.sh")"
-
-# The commits file: read from the checkouts that are present, so a local
-# build needs nothing else. A partial build -- the CI of a single
-# component, which asks only for the packages packaging builds from
-# release tarballs -- has no other checkouts and needs no other commits;
-# a version that a row is missing for says so itself when it is computed.
-# The stamps are identical to the ones debian/commits.sh resolves for CI.
-LV_COMMITS="$(mktemp)"
-trap 'rm -f "$LV_COMMITS"' EXIT
-for project in $(lv_versions | awk '{ print $1 }'); do
-  [[ "$(lv_kind "$project")" == git ]] || continue
-  src="$SOURCES/$project"
-  git -C "$src" rev-parse --verify --quiet HEAD >/dev/null 2>&1 || continue
-  printf '%s %s %s %s\n' "$project" \
-    "$(git -C "$src" rev-parse HEAD)" \
-    "$(TZ=UTC0 git -C "$src" log -1 --date=format-local:%Y%m%d%H%M%S --format=%cd HEAD)" \
-    "$(git -C "$src" rev-parse --short=7 HEAD)" >> "$LV_COMMITS"
-done
 
 ALL=()
 declare -A VERSIONS=()
-while read -r project version; do
+declare -A DIRECTORIES=()
+while read -r project version directory; do
   [[ -z "$project" || "$project" == \#* ]] && continue
   ALL+=("$project")
   VERSIONS[$project]="$version"
+  DIRECTORIES[$project]="$directory"
 done < "$PACKAGING/versions"
 
 for name in "$@" "${SKIP[@]}"; do
@@ -104,9 +93,8 @@ echo "Build order: ${PROJECTS[*]}"
 # The manifest of the current inputs: the version every project of this
 # build's dependency closure would have now. A build of every project
 # resolves every project; a selected build resolves only what it builds
-# and what that depends on -- the component CIs build their one released
-# package against a workspace that holds no other checkouts. Computed
-# once, used for the resume decisions and for publication.
+# and what that depends on. Computed once, used for the resume decisions
+# and for publication.
 CLOSURE=()
 declare -A _in_closure=()
 _lv_visit_closure() {
@@ -118,9 +106,10 @@ _lv_visit_closure() {
 }
 for project in "${PROJECTS[@]}"; do _lv_visit_closure "$project"; done
 for project in "${CLOSURE[@]}"; do
-  if [[ "$(lv_kind "$project")" == git ]] && [[ -z "$(lv_commit_row "$project")" ]]; then
-    echo "Error: $SOURCES/$project is not a Git checkout with a commit" >&2
-    exit 1
+  if [[ "$(lv_kind "$project")" == tree ]]; then
+    dir="${DIRECTORIES[$project]}"
+    [[ "$dir" != "-" && -d "$MONOREPO/$dir" ]] \
+      || { echo "Error: $MONOREPO/$dir is not the source of $project" >&2; exit 1; }
   fi
 done
 MANIFEST="$(mktemp)"
@@ -232,7 +221,8 @@ resume() {
 }
 
 for project in "${PROJECTS[@]}"; do
-  src="$SOURCES/$project"
+  dir="${DIRECTORIES[$project]}"
+  src="$MONOREPO/$dir"
   packaging="$PACKAGING/debian/$project/debian"
   changelog="$packaging/changelog"
 
@@ -309,13 +299,15 @@ for project in "${PROJECTS[@]}"; do
 
   # The snapshot's upstream part: the orig tarball, the source tree and the
   # .changes all carry it, so dch finds the tree under the name it expects
-  # and dpkg-source the tarball it hashes.
+  # and dpkg-source the tarball it hashes. The tree is the component's
+  # tracked contents -- exactly what its fingerprint covers.
   upstream="${version%%-*}"
   tree="$OUT/$source-$upstream"
   rm -rf "$tree"
-  git -C "$src" archive --prefix="$source-$upstream/" -o "$OUT/${source}_$upstream.orig.tar" HEAD
-  # Trees the project fetches rather than tracks, such as a pinned library's
-  # sources, are taken from the checkout's working tree.
+  git -C "$MONOREPO" archive --prefix="$source-$upstream/" \
+    -o "$OUT/${source}_$upstream.orig.tar" "HEAD:$dir"
+  # Trees the component fetches rather than tracks, such as a pinned
+  # library's sources, are taken from the working tree.
   vendor="$PACKAGING/debian/$project/vendor"
   if [[ -f "$vendor" ]]; then
     paths=()
@@ -336,14 +328,14 @@ for project in "${PROJECTS[@]}"; do
   fi
   xz -T0 -f "$OUT/${source}_$upstream.orig.tar"
   tar -xf "$OUT/${source}_$upstream.orig.tar.xz" -C "$OUT"
-  # An older commit may still carry its own debian/.
+  # The tracked tree carries no debian/ of its own; the packaging is the one.
   rm -rf "$tree/debian"
   cp -a "$packaging" "$tree/debian"
   # A snapshot sorts before the release it leads up to, which dch only
   # writes when forced.
   (cd "$tree" && DEBEMAIL="$(dpkg-parsechangelog -l debian/changelog -S Maintainer)" \
     dch --force-bad-version --newversion "$version" --distribution UNRELEASED \
-      "Snapshot of commit $(git -C "$src" rev-parse HEAD).")
+      "Snapshot of the component tree ${dir} at $(printf '%s' "$version" | sed "s/.*~tree\.\([^-]*\)-.*/\1/").")
 
   (cd "$tree" && dpkg-buildpackage -us -uc)
   rm -rf "$tree"

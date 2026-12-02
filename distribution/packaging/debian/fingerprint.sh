@@ -2,13 +2,16 @@
 # Computes the package manifest of the current inputs and compares it with
 # the previously published one, so CI can decide which packages to reuse.
 #
-#   debian/fingerprint.sh --commits F --out F [--prev F] [--recover F]
+#   debian/fingerprint.sh --out F [--prev F] [--recover F]
 #
-#   --commits  the file written by debian/commits.sh
 #   --out      where the new manifest is written
 #   --prev     the published manifest (default: none)
 #   --recover  the manifest of an interrupted build whose packages may be
 #              restored from its artifacts (default: none)
+#
+# The inputs are the monorepo checkout this runs against (LV_MONOREPO, the
+# packaging's grandparent by default) and the packaging trees; every
+# component's fingerprint is the content of what it builds, not a commit.
 #
 # The manifest holds a header and one row per project, in dependency
 # order: "<project><TAB>source<TAB>version<TAB>fingerprint". A row whose
@@ -25,13 +28,11 @@ set -Eeuo pipefail
 
 PACKAGING="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-COMMITS=
 OUT=
 PREV=/dev/null
 RECOVER=/dev/null
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --commits) COMMITS="${2:?}"; shift 2 ;;
     --out) OUT="${2:?}"; shift 2 ;;
     --prev) PREV="${2:?}"; shift 2 ;;
     --no-prev) PREV=/dev/null; shift ;;
@@ -39,13 +40,13 @@ while [[ $# -gt 0 ]]; do
     *) echo "Error: unknown option $1" >&2; exit 1 ;;
   esac
 done
-[[ -n "$COMMITS" && -n "$OUT" ]] || { echo "Error: --commits and --out are required" >&2; exit 1; }
+[[ -n "$OUT" ]] || { echo "Error: --out is required" >&2; exit 1; }
 
 # shellcheck source=debian/libversion.sh
 source "$PACKAGING/debian/libversion.sh"
 
 LV_PACKAGING="$PACKAGING"
-LV_COMMITS="$COMMITS"
+LV_MONOREPO="${LV_MONOREPO:-$(cd "$PACKAGING/../.." && pwd)}"
 LV_TOOLCHAIN="$("$PACKAGING/debian/toolchain.sh")"
 
 lv_order
@@ -76,7 +77,7 @@ while read -r project source version fingerprint; do
 done < "$OUT"
 
 # A project gone from versions must leave the archive: that is a change too.
-while read -r project _; do
+while read -r project _ _; do
   [[ -z "$project" || "$project" == \#* ]] && continue
   if ! awk -F'\t' -v p="$project" '$1 == p { found = 1 } END { exit !found }' "$OUT"; then
     changed=yes
