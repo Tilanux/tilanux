@@ -105,6 +105,9 @@ build_component() {
 
 test_dirs=()
 for project in "${CLOSURE[@]}"; do
+  # Packages without a source directory (the native and tarball-pinned
+  # ones) are packaging artifacts, not components to compile.
+  [[ -n "${DIRS[$project]:-}" ]] || continue
   if [[ " ${SELECTION[*]} " == *" $project "* ]]; then
     build_component "$project" "$TESTS"
     [[ "$TESTS" == true ]] && test_dirs+=("$ROOT/build/$project")
