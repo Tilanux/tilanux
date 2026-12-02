@@ -86,6 +86,10 @@ jobs:
       # from unprivileged containers.
       options: --privileged
 
+    defaults:
+      run:
+        shell: bash
+
     steps:
       - name: Check out the monorepo
         uses: actions/checkout@v4
