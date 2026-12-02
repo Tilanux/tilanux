@@ -1,0 +1,202 @@
+name: Release ISO
+
+# Assembles the installation ISO of a Tilanux release and publishes it,
+# with its checksum, to GitHub Releases. The desktop packages come from
+# the signed Tilanux APT archive; nothing is compiled here.
+#
+# The archive is resolved in this order:
+#   1. the repository_url input, when a run must use a specific one (an
+#      HTTPS APT repository of a versioned package snapshot, for example);
+#   2. the canonical public archive on the archive host, which must be up:
+#      the package pipeline publishes it before any release is cut, and a
+#      release against nothing would be wrong, not late.
+#
+# The archive's release identity must agree with the version being cut:
+# tilanux-release's os-release is what every installed system reports.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "The release version, named in the ISO and the release"
+        required: true
+        default: "0.1.0"
+      prerelease:
+        description: "Publish as a pre-release"
+        type: boolean
+        default: true
+      repository_url:
+        description: "An APT repository URL to build against instead"
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-iso
+  cancel-in-progress: false
+
+env:
+  SUITE: trixie-nightly
+  PUBLISHED_ARCHIVE: https://tilanux.github.io/apt
+
+jobs:
+  build:
+    name: Build the ISO (amd64)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache
+          df -h /
+
+      # Resolve the signed archive the ISO builds against.
+      - name: Resolve the archive
+        id: archive
+        run: |
+          if [[ -n "${{ inputs.repository_url }}" ]]; then
+            echo "url=${{ inputs.repository_url }}" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if curl -fsSL --max-time 30 "$PUBLISHED_ARCHIVE/dists/$SUITE/InRelease" >/dev/null; then
+            echo "url=$PUBLISHED_ARCHIVE" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "The public archive at $PUBLISHED_ARCHIVE is not up." >&2
+          echo "The package pipeline must publish it before a release is cut." >&2
+          exit 1
+
+      # The release identity the archive carries must agree with the release
+      # number being cut: tilanux-release's os-release is what every
+      # installed system reports as its version, so a release built against
+      # an archive that names another version would misidentify itself.
+      - name: Verify the archive's release identity
+        env:
+          ARCHIVE_URL: ${{ steps.archive.outputs.url }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          sudo install -m 644 distribution/iso/config/archives/tilanux-archive-keyring.gpg \
+            /usr/share/keyrings/tilanux-archive-keyring.gpg
+          echo "deb [signed-by=/usr/share/keyrings/tilanux-archive-keyring.gpg] $ARCHIVE_URL $SUITE main" \
+            | sudo tee /etc/apt/sources.list.d/tilanux-release-check.list >/dev/null
+          sudo apt-get update --quiet
+          work="$(mktemp -d)"
+          (cd "$work" && apt-get download tilanux-release --quiet)
+          os_release="$(dpkg-deb --fsys-tarfile "$work"/tilanux-release_*.deb \
+            | tar -xO ./usr/lib/os-release)"
+          archive_version="$(sed -n 's/^VERSION_ID="\(.*\)"$/\1/p' <<<"$os_release")"
+          echo "The archive's tilanux-release identifies Tilanux $archive_version."
+          if [[ "$archive_version" != "$VERSION" ]]; then
+            echo "The published archive identifies itself as Tilanux $archive_version," >&2
+            echo "not the $VERSION this release would be named. Set tilanux-release's" >&2
+            echo "os-release to $VERSION in the packaging, publish the archive, then" >&2
+            echo "cut the release; or pass the snapshot repository_url of the $VERSION build." >&2
+            exit 1
+          fi
+
+      - name: Build the ISO
+        env:
+          ARCHIVE_URL: ${{ steps.archive.outputs.url }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          docker run --rm --privileged \
+            -v "$PWD/distribution/iso:/work" \
+            -w /work \
+            -e TILANUX_ARCHIVE_URL="$ARCHIVE_URL" \
+            -e TILANUX_VERSION="$VERSION" \
+            debian:trixie \
+            bash -euxo pipefail -c '
+              apt-get update
+              apt-get install -y --no-install-recommends \
+                apt-utils \
+                ca-certificates \
+                live-build \
+                python3
+              ./build.sh "Tilanux-$TILANUX_VERSION-amd64"
+            '
+          sudo chown -R "$(id -u):$(id -g)" distribution/iso
+
+      - name: Checksums
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          cd distribution/iso
+          sha256sum "Tilanux-$VERSION-amd64.iso" > SHA256SUMS
+          cat SHA256SUMS
+          {
+            echo "## Tilanux $VERSION"
+            echo '```'
+            ls -l "Tilanux-$VERSION-amd64.iso"
+            cat SHA256SUMS
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify the ISO
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          # The image must be a bootable hybrid ISO.
+          file "distribution/iso/Tilanux-$VERSION-amd64.iso"
+          file "distribution/iso/Tilanux-$VERSION-amd64.iso" | grep -q "ISO 9660"
+
+      - name: Publish
+        env:
+          VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$VERSION"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $tag already exists; refusing to replace it." >&2
+            exit 1
+          fi
+          notes=$(mktemp)
+          {
+            echo "Tilanux $VERSION (amd64)."
+            echo
+            echo "## Download"
+            echo
+            echo '- `Tilanux-'"$VERSION"'-amd64.iso` — the installation image'
+            echo '- `SHA256SUMS` — its checksum'
+            echo
+            echo "Verify the download:"
+            echo
+            echo '```'
+            echo "sha256sum -c SHA256SUMS"
+            echo '```'
+            echo
+            echo "The release is a raw ISO image; write it to a USB stick with the"
+            echo "image-writing tool of your choice. See the installation guide:"
+            echo
+            echo "https://tilanux.github.io/install/"
+            echo
+            echo "## Installing updates"
+            echo
+            echo "Installed systems receive updates through the signed Tilanux APT"
+            echo "archive, configured by the tilanux-desktop metapackage:"
+            echo
+            echo '```'
+            echo "sudo apt update && sudo apt upgrade"
+            echo '```'
+            echo
+            echo "## What this is"
+            echo
+            echo "Tilanux is a Debian 13 (trixie) based desktop distribution derived"
+            echo "from the modern Cutefish desktop architecture and the TitaniumOS"
+            echo "distribution that carried it, now independently maintained as"
+            echo "Tilanux. See the repository's README and docs for the exact"
+            echo "attribution and licensing."
+            echo
+            echo "This is a pre-release: it has not been verified on physical"
+            echo "hardware beyond what the repository's record states plainly."
+          } > "$notes"
+          gh release create "$tag" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Tilanux $VERSION" \
+            ${{ inputs.prerelease == true && '--prerelease' || '' }} \
+            --notes-file "$notes" \
+            "distribution/iso/Tilanux-$VERSION-amd64.iso" \
+            "distribution/iso/SHA256SUMS"
