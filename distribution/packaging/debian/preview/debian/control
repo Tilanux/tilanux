@@ -1,0 +1,21 @@
+Source: titanium-preview
+Section: graphics
+Priority: optional
+Maintainer: Reion Wong <reionwong@gmail.com>
+Build-Depends: cmake,
+               debhelper-compat (= 13),
+               titanium-toolkit,
+               titanium-framework,
+               gettext,
+               libpng-dev,
+               pkg-config
+Standards-Version: 4.7.2
+Homepage: https://github.com/TitaniumOS/preview
+
+Package: titanium-preview
+Architecture: any
+Depends: titanium-toolkit,
+         titanium-framework,
+         ${misc:Depends},
+         ${shlibs:Depends}
+Description: Titanium Preview

@@ -1,0 +1,5 @@
+[D-BUS Service]
+Name=org.titanium.Installer
+Exec=@CMAKE_INSTALL_FULL_LIBEXECDIR@/titanium-installer-service
+User=root
+SystemdService=titanium-installer.service

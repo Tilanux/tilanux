@@ -1,0 +1,9 @@
+#!/bin/sh
+# Session management stays in core/session; it supervises titanium-compositor.
+export XDG_CURRENT_DESKTOP=Titanium
+export XDG_SESSION_DESKTOP=Titanium
+export DESKTOP_SESSION=Titanium
+export XDG_SESSION_TYPE=wayland
+export WAYLAND_DISPLAY=titanium-0
+unset DISPLAY XAUTHORITY WAYLAND_SOCKET
+exec /usr/bin/titanium-session "$@"

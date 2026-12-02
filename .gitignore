@@ -1,0 +1,90 @@
+# Build outputs — never sources
+build/
+build-*/
+out/
+dist/
+
+# Compiler and CMake artifacts
+*.o
+*.o.d
+*.a
+*.so
+*.so.*
+*.slo
+*.lo
+*.la
+*.lai
+*.dll
+*.dylib
+moc_*.cpp
+moc_*.h
+qrc_*.cpp
+ui_*.h
+*_plugin_import.cpp
+CMakeCache.txt
+CMakeFiles/
+CMakeScripts/
+CMakeUserPresets.json
+cmake_install.cmake
+CTestTestfile.cmake
+install_manifest.txt
+compile_commands.json
+_deps/
+*-prefix/
+Testing/
+Makefile
+Makefile*
+*.prl
+*.qm
+
+# Qt Creator / IDE local state
+*.pro.user
+*.pro.user.*
+*.qbs.user
+*.qbs.user.*
+*.qmlproject.user
+*.qmlproject.user.*
+CMakeLists.txt.user*
+*.autosave
+creator.user*
+*.fuse_hidden*
+.nfs*
+*~
+
+# Editor directories
+.vscode/
+.idea/
+.directory
+
+# The pinned external worktrees, reproducibly fetched by their scripts —
+# never committed (see third_party/README.md)
+desktop/toolkit/third_party/skia/
+desktop/framework/third_party/pdfium/
+desktop/framework/third_party/pdfium-deps/
+distribution/packaging/debian/titanium-ghostty-vt/zigdeps/
+
+# Packaging and ISO outputs
+*.deb
+*.changes
+*.build
+*.buildinfo
+*.dsc
+*.tar.gz
+*.tar.xz
+*.iso
+*.squashfs
+distribution/iso/.build/
+live-build/
+
+# Caches and logs
+.ccache/
+__pycache__/
+*.pyc
+*.log
+*.pid
+
+# Credentials — never commit. (Only patterns no legitimate file can match:
+# the public archive keyring files under keys/ and config/archives/ are
+# tracked build inputs, and src/shell/secrets/ is first-party source.)
+*.token
+.git-credentials

@@ -1,0 +1,8 @@
+[Unit]
+Description=Titanium installer
+ConditionPathExists=/run/live/medium
+
+[Service]
+Type=dbus
+BusName=org.titanium.Installer
+ExecStart=@CMAKE_INSTALL_FULL_LIBEXECDIR@/titanium-installer-service

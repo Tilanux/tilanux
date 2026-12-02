@@ -1,0 +1,5 @@
+[D-BUS Service]
+Name=org.titanium.Privacy
+Exec=@CMAKE_INSTALL_FULL_LIBEXECDIR@/titanium-privacy
+User=root
+SystemdService=titanium-privacy.service

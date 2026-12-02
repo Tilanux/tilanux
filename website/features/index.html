@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Features — Titanium</title>
+<meta name="description" content="What the Titanium desktop is made of: the compositor, the toolkit, the applications, the installer and the update architecture.">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="inner">
+    <a class="wordmark" href="/">TITANIUM</a>
+    <nav class="site-nav">
+      <a href="/features/" aria-current="page">Features</a>
+      <a href="/download/" class="hide-sm">Download</a>
+      <a href="/install/" class="hide-sm">Install</a>
+      <a href="/source/" class="hide-sm">Source</a>
+      <a href="/download/" class="cta">Get Titanium</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="page-head">
+    <h1>What Titanium is made of</h1>
+    <p class="lede">Every layer of the desktop is Titanium's own source, built and shipped as a coherent whole on a Debian foundation.</p>
+  </div>
+
+  <section class="section">
+    <p class="kicker">Graphics and shell</p>
+    <h2>The compositor is the shell</h2>
+    <p class="intro">One program draws everything you see. The result is a desktop with consistent motion, no seams between surfaces, and effects that work the same everywhere.</p>
+    <div class="grid">
+      <div class="card">
+        <h3>Window management</h3>
+        <p>Tiling hints, workspaces, focus follows where you point, keyboard-driven everything: the compositor's own accelerators cover window movement, layout and screenshots.</p>
+      </div>
+      <div class="card">
+        <h3>Menu bar, Dock, launcher</h3>
+        <p>The shell surfaces are drawn by the compositor directly — the global menu bar, the Dock, the launchpad and the notification and OSD surfaces.</p>
+      </div>
+      <div class="card">
+        <h3>Lock screen and session</h3>
+        <p>Authentication through PAM, a lock screen that survives suspend, and a display manager with automatic login for those who want it.</p>
+      </div>
+      <div class="card">
+        <h3>Xwayland</h3>
+        <p>Classic X11 applications run through a managed Xwayland session, integrated into the shell.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <p class="kicker">Applications</p>
+    <h2>A native application for every job</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>App Store</h3>
+        <p>One catalog of the system's applications and Flathub's: install, update and remove through PackageKit and the Flatpak system helper, each with its own authorization — and package files of your own open for inspection before anything installs.</p>
+      </div>
+      <div class="card">
+        <h3>Files</h3>
+        <p>A file manager with mounts, previews, tags and its own search — including the classic administrator mode.</p>
+      </div>
+      <div class="card">
+        <h3>Terminal</h3>
+        <p>A GPU-accelerated terminal built on the libghostty-vt renderer, with splits, tabs and sane defaults.</p>
+      </div>
+      <div class="card">
+        <h3>Settings</h3>
+        <p>One place for every system setting: appearance, displays, network, sound, power, users, date and time, and the update interface.</p>
+      </div>
+      <div class="card">
+        <h3>Text Editor, Preview</h3>
+        <p>A plain-text editor with syntax highlighting, and a viewer for images and PDFs built on the same PDF engine the toolkit ships.</p>
+      </div>
+      <div class="card">
+        <h3>Video Player</h3>
+        <p>Hardware-decoded playback on top of libmpv, with the system's codec and color management.</p>
+      </div>
+      <div class="card">
+        <h3>Clock, Calendar, Calculator</h3>
+        <p>The small tools, built with the same care: alarms and world clocks, a month calendar, and a calculator with a proper keypad and history.</p>
+      </div>
+      <div class="card">
+        <h3>Disk Utility</h3>
+        <p>Partitions, filesystems and images, with the care a tool that touches your data deserves.</p>
+      </div>
+      <div class="card">
+        <h3>System Monitor</h3>
+        <p>Processes, resources, disks and network, in one place.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <p class="kicker">System</p>
+    <h2>Built to be maintained</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Signed package archive</h3>
+        <p>Titanium's desktop components come from Titanium's own APT repository, signed with Titanium's key, carrying its own AppStream catalog, and updated incrementally through PackageKit.</p>
+      </div>
+      <div class="card">
+        <h3>Silent boot</h3>
+        <p>The metallic logo on a pure black stage, a quiet handover into the desktop: hidden boot menus, no console flicker, recovery access preserved underneath.</p>
+      </div>
+      <div class="card">
+        <h3>Hardware, through Debian</h3>
+        <p>The generic Debian kernel and its firmware set — Intel and AMD processors and graphics, Wi-Fi, Bluetooth, audio through PipeWire, webcams, touchpads and touchscreens, laptops.</p>
+      </div>
+      <div class="card">
+        <h3>Portals, integration, the web</h3>
+        <p>An xdg-desktop-portal backend of its own and Qt platform integration for foreign applications. Firefox ESR ships preinstalled — Debian's own prebuilt package, its global-menu integration configured — and can be removed or replaced on its own; the desktop's defaults then follow your choice.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <div class="col">
+      <span class="wordmark" style="font-size:13px">TITANIUM</span>
+      <span>A desktop operating system.</span>
+    </div>
+    <div class="col">
+      <a href="/download/">Download</a>
+      <a href="/install/">Installation guide</a>
+      <a href="/features/">Features</a>
+    </div>
+    <div class="col">
+      <a href="/source/">Source repositories</a>
+      <a href="/licensing/">Licensing and attribution</a>
+    </div>
+    <div class="col note">
+      <span>Derived from the Cutefish desktop and Debian; independently maintained as Titanium.</span>
+      <span>© 2026 The Titanium Project.</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

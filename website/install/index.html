@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installing Titanium</title>
+<meta name="description" content="Write the image to a USB stick, boot the live session, and install Titanium onto the computer.">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="inner">
+    <a class="wordmark" href="/">TITANIUM</a>
+    <nav class="site-nav">
+      <a href="/features/">Features</a>
+      <a href="/download/" class="hide-sm">Download</a>
+      <a href="/install/" class="hide-sm" aria-current="page">Install</a>
+      <a href="/source/" class="hide-sm">Source</a>
+      <a href="/download/" class="cta">Get Titanium</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="page-head">
+    <h1>Installing Titanium</h1>
+    <p class="lede">From the image to a running system in three steps: write, boot, install.</p>
+  </div>
+
+  <section class="section">
+    <div class="prose">
+
+      <h2>1. Write the image to a USB stick</h2>
+      <p>Download the ISO and its <code>SHA256SUMS</code> from the
+      <a href="https://github.com/TitaniumOS/titanium/releases">releases page</a>, verify it, and write the image
+      to a USB stick of 4&nbsp;GiB or more. The image is a raw ISO — no archive to unpack, no ZIP.</p>
+      <pre><code>sha256sum -c SHA256SUMS</code></pre>
+      <p>Write the whole image to the stick, replacing its contents. On Linux:</p>
+      <pre><code>sudo dd if=Titanium-&lt;version&gt;-amd64.iso of=/dev/sdX bs=4M conv=fsync status=progress</code></pre>
+      <p>On Windows, use <a href="https://rufus.ie">Rufus</a> in DD mode; on macOS, use
+      <code>diskutil</code> and <code>dd</code>. The stick is not needed after installation.</p>
+
+      <h2>2. Boot the live session</h2>
+      <p>Boot the computer from the stick — most firmware offers a one-time boot menu. Titanium boots into a
+      working live desktop: the session logs itself in, needs no password, and never locks. The installer is
+      right there, full screen.</p>
+      <p class="aside">The boot menu is hidden by a one-second timeout: press <kbd>Esc</kbd> (or hold
+      <kbd>Shift</kbd> on BIOS) during that second to see it — with the recovery entries of the installed
+      system preserved there later.</p>
+
+      <h2>3. Run the installer</h2>
+      <p>The installer copies the running system onto the computer:</p>
+      <ul>
+        <li>Choose the language, the keyboard layout and the time zone.</li>
+        <li>Choose the disk — the whole disk, or a partition of it. Everything on the target is replaced.</li>
+        <li>Create your user and set its password.</li>
+        <li>Install. The boot loader is set up for both UEFI and BIOS systems; on UEFI the entry appears as
+        Titanium's own.</li>
+      </ul>
+      <p>Remove the stick when asked, reboot, and the system comes up into the login screen — a normal,
+      password-protected system: the password-free live session existed only on the installation medium.</p>
+
+      <h2>After installation</h2>
+      <p>Updates arrive through <i>Settings → Software Update</i> and the App Store, which use the system's
+      package management underneath: Debian's repositories for the foundation and Titanium's signed archive for
+      the desktop. Updating an application never requires downloading another image.</p>
+
+      <h2>Troubleshooting</h2>
+      <ul>
+        <li><b>The computer boots straight into the old system.</b> The boot order or the one-time boot menu
+        picked the internal disk; boot from the USB stick explicitly.</li>
+        <li><b>Graphics come up slowly on older machines.</b> The first boot initializes the graphics stack
+        without acceleration on some hardware and can take a while on the way to the desktop; subsequent boots
+        are faster.</li>
+        <li><b>NVIDIA.</b> Systems that need the proprietary driver can install it from Debian's repository
+        afterwards; the open driver works during installation.</li>
+        <li><b>The installer refuses a disk.</b> The disk's partition table or its content is in the way; use
+        the installer's erasure option, or the Disk Utility of the live session to inspect it first.</li>
+      </ul>
+
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <div class="col">
+      <span class="wordmark" style="font-size:13px">TITANIUM</span>
+      <span>A desktop operating system.</span>
+    </div>
+    <div class="col">
+      <a href="/download/">Download</a>
+      <a href="/install/">Installation guide</a>
+      <a href="/features/">Features</a>
+    </div>
+    <div class="col">
+      <a href="/source/">Source repositories</a>
+      <a href="/licensing/">Licensing and attribution</a>
+    </div>
+    <div class="col note">
+      <span>Derived from the Cutefish desktop and Debian; independently maintained as Titanium.</span>
+      <span>© 2026 The Titanium Project.</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

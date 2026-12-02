@@ -1,0 +1,5 @@
+[D-BUS Service]
+Name=org.titanium.Locales
+Exec=@CMAKE_INSTALL_FULL_LIBEXECDIR@/titanium-locales
+User=root
+SystemdService=titanium-locales.service

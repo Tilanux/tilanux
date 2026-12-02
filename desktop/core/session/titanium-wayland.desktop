@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Titanium (Wayland)
+Comment=Titanium desktop session
+Exec=/usr/bin/titanium-wayland-session
+TryExec=/usr/bin/titanium-compositor
+Type=Application
+DesktopNames=Titanium;
+X-GDM-SessionRegisters=true

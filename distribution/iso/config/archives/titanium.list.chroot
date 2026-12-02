@@ -1,0 +1,6 @@
+# The Titanium archive the live system's packages come from, verified by
+# the keyring package live-build installs into the chroot before this list
+# is first used (config/archives/*.deb). The .chroot suffix keeps the list
+# out of the installed system: there, the titanium-desktop metapackage
+# ships the same archive as a deb822 source, Signed-By the same keyring.
+deb [signed-by=/usr/share/keyrings/titanium-archive-keyring.gpg] https://titaniumos.github.io/packaging trixie-nightly main

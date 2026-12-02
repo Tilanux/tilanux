@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.titanium.system-monitor</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>BSD-3-Clause</project_license>
+  <name>System Monitor</name>
+  <summary>View resource usage and manage running processes</summary>
+  <description>
+    <p>System Monitor is the system monitor of Titanium Desktop. It shows CPU, memory, disk, network and GPU usage.</p>
+    <p>It lists the running processes with their CPU and memory use; each one opens in detail, and your own can be ended, gently or by force.</p>
+  </description>
+  <launchable type="desktop-id">titanium-system-monitor.desktop</launchable>
+  <icon type="stock">utilities-system-monitor</icon>
+  <categories>
+    <category>System</category>
+    <category>Monitor</category>
+  </categories>
+  <provides>
+    <binary>titanium-system-monitor</binary>
+  </provides>
+  <developer id="io.github.titaniumos">
+    <name>Titanium</name>
+  </developer>
+  <url type="homepage">https://github.com/TitaniumOS/system-monitor</url>
+  <url type="bugtracker">https://github.com/TitaniumOS/system-monitor/issues</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.0" date="2026-12-01">
+      <description>
+        <p>AppStream metadata with the Titanium 0.2.0 desktop.</p>
+      </description>
+    </release>
+  </releases>
+</component>

@@ -1,0 +1,34 @@
+Source: titanium-filemanager
+Section: devel
+Priority: optional
+Maintainer: Reion Wong <reionwong@gmail.com>
+Build-Depends: cmake,
+               debhelper-compat (= 13),
+               titanium-toolkit,
+               titanium-framework,
+               libarchive-dev,
+               libbz2-dev,
+               libfuse3-dev,
+               libicu-dev,
+               liblzfse-dev,
+               liblzma-dev,
+               libmtp-dev,
+               libsmbclient-dev,
+               libssh-dev,
+               libudev-dev,
+               libzip-dev,
+               pkg-config,
+               zlib1g-dev
+Standards-Version: 4.7.2
+Homepage: https://github.com/TitaniumOS/filemanager
+
+Package: titanium-filemanager
+Architecture: any
+Depends: udisks2,
+         eject,
+         fuse3,
+         titanium-toolkit,
+         titanium-framework,
+         ${misc:Depends},
+         ${shlibs:Depends}
+Description: Titanium File Manager

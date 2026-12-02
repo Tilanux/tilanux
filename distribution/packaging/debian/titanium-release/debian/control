@@ -1,0 +1,22 @@
+Source: titanium-release
+Section: base
+Priority: important
+Maintainer: Titanium Project <titaniumos@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.2
+Homepage: https://titaniumos.github.io/
+
+Package: titanium-release
+Architecture: all
+Depends: base-files
+Recommends: ${misc:Depends}
+Description: Titanium distribution release information and wordmark
+ The operating-system identity of the Titanium distribution: /usr/lib/os-release
+ with NAME=Titanium, ID=titanium and ID_LIKE=debian, installed through a dpkg
+ diversion of the Debian base-files file so the installed system keeps
+ reporting its Debian foundation (VERSION_CODENAME=trixie) for package-manager
+ and third-party compatibility, and the shared Titanium wordmark
+ /usr/share/titanium/wordmark.png that programs present as the system's mark.
+ The Titanium release (VERSION, VERSION_ID, PRETTY_NAME) is this project's own
+ product version, not Debian's; the release this file names is the release the
+ ISO of the same number is cut from.

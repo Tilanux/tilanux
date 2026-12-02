@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.titanium.video-player</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>BSD-3-Clause</project_license>
+  <name>Video Player</name>
+  <summary>Play videos and other media files</summary>
+  <description>
+    <p>Video Player is the video player of Titanium Desktop. It plays local
+    files and network streams through libmpv.</p>
+    <p>Subtitles, folder playlists, resume and seek-bar previews sit behind
+    overlay controls that hide while the video plays.</p>
+  </description>
+  <launchable type="desktop-id">titanium-video-player.desktop</launchable>
+  <icon type="stock">multimedia-video-player</icon>
+  <categories>
+    <category>AudioVideo</category>
+    <category>Video</category>
+    <category>Player</category>
+  </categories>
+  <provides>
+    <binary>titanium-video-player</binary>
+  </provides>
+  <developer id="io.github.titaniumos">
+    <name>Titanium</name>
+  </developer>
+  <url type="homepage">https://github.com/TitaniumOS/video-player</url>
+  <url type="bugtracker">https://github.com/TitaniumOS/video-player/issues</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.0" date="2026-12-01">
+      <description>
+        <p>AppStream metadata with the Titanium 0.2.0 desktop.</p>
+      </description>
+    </release>
+  </releases>
+</component>

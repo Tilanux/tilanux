@@ -1,0 +1,120 @@
+// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
+// SPDX-License-Identifier: BSD-3-Clause
+
+#pragma once
+
+#include <cstdint>
+#include <functional>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "base/dbus.h"
+#include "base/signal.h"
+#include "titanium/packagekit/transaction.h"
+
+namespace titanium::packagekit {
+
+// One system-changing package operation: an install, an update or a removal
+// of chosen package ids, or the installation of local package files. The
+// operation runs as one PackageKit transaction with its own progress and the
+// session's polkit agent asking for authorization where the daemon demands
+// it; it reports and finishes, it does not queue — the caller owns the order.
+class Operation
+{
+public:
+    enum class State {
+        // The transaction is on the daemon but has not moved yet.
+        Preparing,
+        // Downloading what the change needs.
+        Downloading,
+        // Installing, updating or removing: past the point of safe cancel.
+        Committing,
+        // Done; the system holds the result.
+        Finished,
+        // The daemon refused or failed the change.
+        Failed,
+        // Stopped by cancel(), the system unchanged where it had not begun.
+        Cancelled,
+    };
+
+    struct Result
+    {
+        bool success = false;
+        bool cancelled = false;
+        std::string error;
+        uint32_t errorCode = 0;
+    };
+
+    explicit Operation(base::dbus::Connection* bus = base::dbus::Connection::system());
+    ~Operation();
+
+    Operation(const Operation&) = delete;
+    Operation& operator=(const Operation&) = delete;
+
+    State state() const { return m_state; }
+    // 0 to 100 across the whole operation, -1 while unknown.
+    int progress() const { return m_progress; }
+    // Which step the daemon is on, as PK_STATUS_ENUM.
+    uint32_t status() const { return m_status; }
+    bool canCancel() const { return m_transaction && m_transaction->canCancel(); }
+
+    // Installs repository packages by their PackageKit ids. Repository
+    // packages are always required to be signed by a key the system trusts.
+    void installPackages(const std::vector<std::string>& ids);
+    // Updates packages by their PackageKit ids, the same trust as installs.
+    void updatePackages(const std::vector<std::string>& ids);
+    // Removes packages. `allowDeps` lets the daemon take the dependencies
+    // the package needs with it; the caller answers for what that takes,
+    // which simulateRemoval() tells it beforehand.
+    void removePackages(const std::vector<std::string>& ids, bool allowDeps, bool autoremove);
+    // Installs local package files. Local files are not repository packages:
+    // the caller must have told the user so and collected an explicit
+    // confirmation, and the daemon asks for its own authorization on top.
+    // Only then is `onlyTrusted` false acceptable — the one place the
+    // system installs a file it cannot verify by signature.
+    void installFiles(const std::vector<std::string>& paths, bool onlyTrusted);
+    // Answers which packages installing the local files would add, change
+    // and remove, without touching anything. The Packages results carry
+    // PK_INFO_ENUM_INSTALLING, UPDATING and REMOVING.
+    void simulateInstallFiles(const std::vector<std::string>& paths);
+    // Answers which packages removing `ids` would take with them, without
+    // touching anything; the results carry PK_INFO_ENUM_REMOVING.
+    void simulateRemoval(const std::vector<std::string>& ids, bool allowDeps);
+
+    void cancel();
+
+    // The packages the daemon reports, as the operation moves: installed,
+    // updated, removed, or — in the simulations — planned to be. The info is
+    // PK_INFO_ENUM in the low 16 bits.
+    std::function<void(const std::vector<Package>&)> onPackages;
+    // One package of the operation moved on.
+    std::function<void(const ItemProgress&)> onItemProgress;
+    // The state, the progress or the cancellability changed.
+    std::function<void()> onChanged;
+    // The operation ended; the last report.
+    std::function<void(const Result&)> onFinished;
+
+private:
+    enum class Flag {
+        None,
+        // PK_TRANSACTION_FLAG_ENUM_SIMULATE.
+        Simulate = 1 << 0,
+        // PK_TRANSACTION_FLAG_ENUM_ONLY_TRUSTED.
+        OnlyTrusted = 1 << 1,
+    };
+
+    void start(const std::string& method, base::dbus::Variant::Items arguments);
+    void setState(State state);
+    void fail(const Result& result);
+    void finish(const Result& result);
+
+    base::dbus::Connection* m_bus;
+    std::unique_ptr<Transaction> m_transaction;
+    State m_state = State::Preparing;
+    int m_progress = -1;
+    uint32_t m_status = 0;
+    bool m_done = false;
+};
+
+} // namespace titanium::packagekit

@@ -1,0 +1,66 @@
+titanium-store (0.1.2-1) UNRELEASED; urgency=medium
+
+  * The startup crash of 0.1.1 corrected. Reading the catalog died at the
+    first application description carrying an emphasised or a code phrase,
+    which a stock Debian desktop's catalog does: the description markup's
+    replacement table held its empty values as null C strings, and
+    measuring a null one inside std::string::replace killed the worker
+    thread that reads the catalog -- the store vanished at launch, the
+    SIGSEGV at +0x8d58a of the shipped binary. The empty replacements are
+    empty strings now, and the conversion is its own tested unit: the
+    markup the real catalogs carry -- emphasis, code, lists, entities,
+    unknown tags, whitespace -- converts to text, proven under
+    AddressSanitizer, UndefinedBehaviorSanitizer and ThreadSanitizer.
+  * The reader skips what it cannot show instead of assigning it:
+    components without an identifier, screenshot images without a URL,
+    categories and keywords a null entry would corrupt. The component box
+    the pool answers is released with the reader that owns it.
+
+ -- Titanium CI <titaniumos@users.noreply.github.com>  Tue, 02 Dec 2026 07:45:00 +0000
+
+titanium-store (0.1.1-1) UNRELEASED; urgency=medium
+
+  * The startup crashes of 0.1 corrected: the catalog collected pointers
+    into its record vector while still appending to it, and the sort
+    through those pointers read freed memory once enough locally
+    discovered applications had grown the vector past its first
+    allocation -- the Installed page is built during startup, so the
+    store aborted the moment it opened. The record set is now built by
+    one pure builder and held by shared ownership: nothing the window,
+    the pages or an answer still in flight holds can dangle under a
+    refresh or a rebuild. And the sources page's question whether Flathub
+    is configured crashed the store on a system where Flatpak is not set
+    up yet -- the probe of an installation that does not exist wrote
+    through a null error pointer on the worker thread; the question is
+    answered now, not fatal.
+  * The applications only a desktop entry describes are now part of the
+    catalog -- listed, found by their id and opened like every other,
+    which 0.1 could not do at all.
+  * The Flatpak worker's thread owns its GLib context for its whole
+    life: the context is made before the thread starts, pushed and
+    popped on the worker itself, and progress replies carry their sink
+    by value instead of reaching back into a thread that may have ended.
+
+ -- Titanium CI <titaniumos@users.noreply.github.com>  Tue, 01 Dec 2026 21:00:00 +0000
+
+titanium-store (0.1-1) UNRELEASED; urgency=medium
+
+  * The App Store's first release, with the Titanium 0.2.0 desktop.
+  * The catalog: the system's AppStream metadata -- the Titanium archive's
+    own components and every other repository's -- merged with the state
+    PackageKit and the Flatpak installations answer, and the desktop
+    entries of what is installed.
+  * Operations through the package systems themselves: native installs,
+    updates and removals through PackageKit with the session's polkit
+    agent, Flatpaks through the system helper, one of each at a time,
+    cancellable, with the candidate resolved as APT itself would choose
+    it and a removal simulated before anything goes.
+  * Package files open in the store: .deb, .flatpak, .flatpakref and
+    .flatpakrepo, each inspected and confirmed before anything installs;
+    the store is the desktop's handler for their MIME types.
+  * Flathub's own configuration, GPG key included, offered on the sources
+    page and added only through the authorized system helper.
+  * First-party AppStream metadata: org.titanium.store describes the
+    store to the catalog it reads.
+
+ -- Titanium CI <titaniumos@users.noreply.github.com>  Mon, 01 Dec 2026 16:30:00 +0000

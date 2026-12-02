@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.titanium.calendar</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>BSD-3-Clause</project_license>
+  <name>Calendar</name>
+  <summary>Keep track of events and appointments</summary>
+  <description>
+    <p>Calendar is the calendar of Titanium Desktop. It shows events by day,
+    week, month and year, with repeating events, alerts and several coloured
+    calendars.</p>
+    <p>It reads and writes standard iCalendar files, and calendars published
+    on the web, such as public holidays, can be subscribed to and are kept up
+    to date.</p>
+    <p>A reminder service starts with the session and shows alerts as
+    notifications while the calendar is closed.</p>
+  </description>
+  <launchable type="desktop-id">titanium-calendar.desktop</launchable>
+  <icon type="stock">office-calendar</icon>
+  <categories>
+    <category>Office</category>
+    <category>Calendar</category>
+  </categories>
+  <provides>
+    <binary>titanium-calendar</binary>
+  </provides>
+  <developer id="io.github.titaniumos">
+    <name>Titanium</name>
+  </developer>
+  <url type="homepage">https://github.com/TitaniumOS/calendar</url>
+  <url type="bugtracker">https://github.com/TitaniumOS/calendar/issues</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.0" date="2026-12-01">
+      <description>
+        <p>AppStream metadata with the Titanium 0.2.0 desktop.</p>
+      </description>
+    </release>
+  </releases>
+</component>

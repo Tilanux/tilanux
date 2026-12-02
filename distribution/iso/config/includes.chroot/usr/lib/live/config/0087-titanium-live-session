@@ -1,0 +1,119 @@
+#!/bin/sh
+
+# Titanium live session: no password prompts, no screen lock, on the live
+# medium only.
+#
+# Runs as a live-config component at every live boot, before the display
+# manager starts, so everything it writes lands in the live system's memory
+# overlay: the installer copies the medium's static squashfs onto the disk,
+# so none of this reaches an installed system. An installed Titanium keeps
+# normal authentication, user-defined passwords and screen locking.
+#
+# What it configures:
+#
+#   * The live user's Titanium power policy: the display never blanks and
+#     the machine never suspends from idleness, so the session cannot end
+#     up behind a lock screen of the installer medium while nobody is
+#     looking. (titanium-services reads [Power] keys from
+#     ~/.config/titanium/services.conf; a negative timeout is "never".)
+#   * The compositor's authentication stacks: both /etc/pam.d/titanium-auth
+#     (the lock screen's service) and /etc/pam.d/titanium-dm (the service
+#     the display manager's helper authenticates a login-screen login
+#     through) gain a `sufficient` rule that passes the live user without a
+#     password, ahead of the normal rules. Only the live user matches;
+#     every other account still needs its password, and only on the live
+#     medium - the files are written into the live overlay at boot, so an
+#     installed system never has them.
+#
+# Together with the compositor's own no-locking-on-the-live-medium source
+# change (every lock path - idle blanking, suspend, the lid, the power
+# button, the menu entry, the lock accelerator, logind's Lock signal -
+# declines while /run/live/medium exists), the live session does not lock
+# and any lock that still engages unlocks by pressing Enter. The login
+# screen, which only appears when a session failed to start, takes the
+# live user back in without a known password.
+#
+# Passwordless sudo and polkit YES for the active local live user come
+# from Debian's own live-config components (0040-sudo, 1080-policykit).
+
+. /usr/lib/live/config.sh
+
+Cmdline ()
+{
+	for _PARAMETER in ${LIVE_CONFIG_CMDLINE}
+	do
+		case "${_PARAMETER}" in
+			live-config.username=*|username=*)
+				LIVE_USERNAME="${_PARAMETER#*username=}"
+				;;
+		esac
+	done
+}
+
+Init ()
+{
+	if ! pkg_is_installed "titanium-compositor" || \
+	   component_was_executed "titanium-live-session"
+	then
+		exit 0
+	fi
+
+	echo -n " titanium-live-session"
+}
+
+Config ()
+{
+	# The live user passes both Titanium authentication services with no
+	# password: titanium-auth (the lock screen) and titanium-dm (the
+	# display manager's session service, which a login-screen login is
+	# authenticated through). Prepend, so the shipped rules stay intact
+	# and keep serving everyone else; written into the live overlay,
+	# never into an installed system.
+	if [ -n "${LIVE_USERNAME}" ]
+	then
+		for service in titanium-auth titanium-dm
+		do
+			if [ -f /etc/pam.d/${service} ] && \
+			   ! grep -q "titanium-live-session\|pam_succeed_if.so user = ${LIVE_USERNAME}" /etc/pam.d/${service}
+			then
+				{
+					printf '# titanium-live-session: the live user of the live medium\n'
+					printf '# authenticates with no password; written at boot.\n'
+					printf 'auth sufficient pam_succeed_if.so user = %s\n' "${LIVE_USERNAME}"
+					cat /etc/pam.d/${service}
+				} > /etc/pam.d/${service}.new
+				mv /etc/pam.d/${service}.new /etc/pam.d/${service}
+			fi
+		done
+	fi
+
+	# Never blank and never idle-suspend the live session.
+	if [ -n "${LIVE_USERNAME}" ] && id "${LIVE_USERNAME}" >/dev/null 2>&1
+	then
+		home="$(getent passwd "${LIVE_USERNAME}" | cut -d: -f6)"
+		if [ -n "${home}" ] && [ -d "${home}" ]
+		then
+			# The directories are created here because a fresh account
+			# has none; they must belong to the user whose services
+			# write the file again later.
+			mkdir -p "${home}/.config/titanium"
+			chown "${LIVE_USERNAME}" "${home}/.config" \
+				"${home}/.config/titanium" 2>/dev/null || true
+			{
+				printf '[Power]\n'
+				printf 'BatteryScreenOff=-1\n'
+				printf 'ACScreenOff=-1\n'
+				printf 'ACPreventSleep=true\n'
+			} > "${home}/.config/titanium/services.conf"
+			chown "$(id -u "${LIVE_USERNAME}"):$(id -g "${LIVE_USERNAME}")" \
+				"${home}/.config/titanium/services.conf"
+			chmod 0644 "${home}/.config/titanium/services.conf"
+		fi
+	fi
+
+	touch /var/lib/live/config/titanium-live-session
+}
+
+Cmdline
+Init
+Config

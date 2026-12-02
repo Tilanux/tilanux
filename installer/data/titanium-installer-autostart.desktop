@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Install Titanium
+Exec=titanium-installer --autostart
+TryExec=titanium-installer
+NoDisplay=true
+OnlyShowIn=Titanium;

@@ -1,0 +1,2 @@
+find_package(TitaniumClients REQUIRED COMPONENTS networkmanager)
+target_link_libraries(settings-core PUBLIC Titanium::NetworkManagerClient)

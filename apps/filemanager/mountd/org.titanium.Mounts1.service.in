@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=org.titanium.Mounts1
+Exec=@CMAKE_INSTALL_FULL_LIBEXECDIR@/titanium-mountd

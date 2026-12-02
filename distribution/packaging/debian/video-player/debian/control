@@ -1,0 +1,20 @@
+Source: titanium-video-player
+Section: video
+Priority: optional
+Maintainer: Reion Wong <reionwong@gmail.com>
+Build-Depends: cmake,
+               debhelper-compat (= 13),
+               titanium-toolkit,
+               libicu-dev,
+               libmpv-dev (>= 0.35),
+               pkg-config
+Standards-Version: 4.7.2
+Homepage: https://github.com/TitaniumOS/video-player
+
+Package: titanium-video-player
+Architecture: any
+Depends: titanium-toolkit,
+         libmpv2,
+         ${misc:Depends},
+         ${shlibs:Depends}
+Description: Titanium Video Player

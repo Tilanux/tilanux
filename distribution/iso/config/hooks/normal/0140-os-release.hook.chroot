@@ -1,0 +1,22 @@
+#!/bin/sh
+
+set -e
+
+# live-build's bootstrap snapshot of the base distribution's identity:
+# after debootstrap it copies Debian's /usr/lib/os-release (Titanium's own
+# os-release is not installed yet) to /etc/os-release as a plain file and
+# appends IMAGE_ID=live, so the whole live system — and every system the
+# installer copies it onto — answers "Debian GNU/Linux 13 (trixie)" to
+# everything that reads /etc/os-release, while /usr/lib/os-release, which
+# titanium-release holds through its diversion, says Titanium.
+#
+# base-files ships /etc/os-release as a link to ../usr/lib/os-release;
+# restore exactly that, so /etc/os-release resolves to Titanium's identity
+# on the live medium and on installed systems alike, and dpkg's record of
+# base-files owning a link there is true again. The Debian base keeps its
+# own identity at /usr/lib/os-release.debian, where the diversion put it.
+if [ -e /usr/lib/os-release ] && ! [ -L /etc/os-release ]
+then
+	rm -f /etc/os-release
+	ln -s ../usr/lib/os-release /etc/os-release
+fi

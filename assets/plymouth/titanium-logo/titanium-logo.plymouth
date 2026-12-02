@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Titanium
+Description=The Titanium boot splash: the static metallic logo and its loading indicator
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/titanium-logo
+ScriptFile=/usr/share/plymouth/themes/titanium-logo/titanium-logo.script

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.titanium.disk-utility</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>BSD-3-Clause</project_license>
+  <name>Disk Utility</name>
+  <summary>Manage disks, volumes and disk images</summary>
+  <description>
+    <p>Disk Utility is the disk utility of Titanium Desktop. It lists the internal and external disks and the attached disk images with their partitions and volumes, and shows each one's capacity, usage, connection and S.M.A.R.T. health.</p>
+    <p>It mounts, unmounts and ejects; erases a disk or volume as ext4, exFAT, FAT32, NTFS, Btrfs or XFS, optionally encrypted, with a GUID or MBR partition map; partitions a disk on a pie chart, adding, deleting and resizing partitions in one plan; checks and repairs filesystems; and unlocks, locks and renames volumes.</p>
+    <p>It also attaches, creates and makes images of disks and volumes, and restores a volume or image onto another. The disks come from UDisks2, whose own authorization asks for a password where one is needed; the volumes and disk of the running system are never erased, partitioned, repaired or unmounted.</p>
+  </description>
+  <launchable type="desktop-id">titanium-disk-utility.desktop</launchable>
+  <icon type="stock">gnome-disks</icon>
+  <categories>
+    <category>System</category>
+    <category>Utility</category>
+    <category>Filesystem</category>
+  </categories>
+  <provides>
+    <binary>titanium-disk-utility</binary>
+  </provides>
+  <developer id="io.github.titaniumos">
+    <name>Titanium</name>
+  </developer>
+  <url type="homepage">https://github.com/TitaniumOS/disk-utility</url>
+  <url type="bugtracker">https://github.com/TitaniumOS/disk-utility/issues</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.0" date="2026-12-01">
+      <description>
+        <p>AppStream metadata with the Titanium 0.2.0 desktop.</p>
+      </description>
+    </release>
+  </releases>
+</component>

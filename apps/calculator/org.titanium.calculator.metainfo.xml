@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.titanium.calculator</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>BSD-3-Clause</project_license>
+  <name>Calculator</name>
+  <summary>Perform calculations</summary>
+  <description>
+    <p>Calculator is a simple calculator for Titanium Desktop, and nothing
+    more. It adds, subtracts, multiplies, divides and takes percentages on a
+    keypad you can also drive from the keyboard.</p>
+    <p>The last calculations sit above the one you are typing.</p>
+  </description>
+  <launchable type="desktop-id">titanium-calculator.desktop</launchable>
+  <icon type="stock">accessories-calculator</icon>
+  <categories>
+    <category>Utility</category>
+    <category>Calculator</category>
+  </categories>
+  <provides>
+    <binary>titanium-calculator</binary>
+  </provides>
+  <developer id="io.github.titaniumos">
+    <name>Titanium</name>
+  </developer>
+  <url type="homepage">https://github.com/TitaniumOS/calculator</url>
+  <url type="bugtracker">https://github.com/TitaniumOS/calculator/issues</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.0" date="2026-12-01">
+      <description>
+        <p>AppStream metadata with the Titanium 0.2.0 desktop.</p>
+      </description>
+    </release>
+  </releases>
+</component>

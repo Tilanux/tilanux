@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=org.titanium.FilePreview
+Exec=@CMAKE_INSTALL_FULL_BINDIR@/titanium-filemanager --dbus-activated

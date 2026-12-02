@@ -1,0 +1,133 @@
+// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
+// SPDX-License-Identifier: BSD-3-Clause
+
+#pragma once
+
+#include <cstdint>
+#include <iterator>
+#include <string>
+
+#include "base/signal.h"
+#include "ui/geometry.h"
+
+namespace titanium::ui {
+
+// The desktop's colours and metrics. Lengths are logical pixels; font sizes are
+// kept in points, as the appearance settings store them.
+struct Theme
+{
+    bool darkMode = false;
+
+    Color background;
+    Color secondBackground;
+    Color alternateBackground;
+    Color text;
+    Color disabledText;
+    Color highlight;
+    Color highlightedText;
+    // The theme's borders and separators, already tuned for the mode.
+    Color border;
+
+    // The geometry of softly rectangular controls: small controls, buttons
+    // and text fields, cards and selection panels, menus and popovers, and
+    // windows and major panels. Intentionally circular elements (switch
+    // handles, sliders, avatars, radio controls, accent swatches) never use
+    // these.
+    double smallRadius = 4;
+    double mediumRadius = 6;
+    double bigRadius = 8;
+    double hugeRadius = 10;
+    double windowRadius = 12;
+
+    double smallSpacing = 6;
+    double mediumSpacing = 9;
+    double largeSpacing = 12;
+
+    // Empty: fontconfig's sans-serif.
+    std::string fontFamily;
+    // The appearance's fixed-pitch family; empty for the platform's default.
+    std::string fixedFontFamily;
+    double fontPointSize = 9;
+    std::string iconTheme = "Titanium";
+    // The compositor's window corners on large panels.
+    bool continuousCorners = true;
+    // The title bar controls as red, yellow and green dots instead of plates.
+    bool coloredWindowControls = false;
+
+    // Points to logical pixels at the 96 dpi logical resolution.
+    double fontSize() const { return fontPointSize * 4 / 3; }
+    double smallFontSize() const { return (fontPointSize - 2) * 4 / 3; }
+
+    static Theme light();
+    static Theme dark();
+
+    static const Theme& current();
+    // Every window lays out and paints again.
+    static void setCurrent(const Theme& theme);
+    // Counts the changes, for caches of what the theme decides.
+    static uint64_t generation();
+    // After setCurrent has reached the windows: for what takes the theme
+    // outside them.
+    static base::Signal<>& changed();
+};
+
+namespace accent {
+
+inline constexpr Color blue = Color::rgb(0x3385FF);
+inline constexpr Color red = Color::rgb(0xFF5C6D);
+inline constexpr Color green = Color::rgb(0x35BF56);
+inline constexpr Color purple = Color::rgb(0x8266FF);
+inline constexpr Color pink = Color::rgb(0xCA64AC);
+inline constexpr Color orange = Color::rgb(0xFEA042);
+inline constexpr Color grey = Color::rgb(0x4F596B);
+// Titanium Silver: graphite in the light appearance, silver in the dark.
+inline constexpr Color silverLight = Color::rgb(0x50565E);
+inline constexpr Color silverDark = Color::rgb(0xB8BEC7);
+
+// One choice of the appearance settings' accent: its colour in the light and
+// dark appearances, and the ink that stays readable on each. The classic
+// accents keep their colour and white ink in both appearances; Titanium
+// Silver lightens in the dark appearance and takes dark ink on it.
+struct Entry
+{
+    Color light;
+    Color dark;
+    Color foregroundLight;
+    Color foregroundDark;
+
+    constexpr Color color(bool darkMode) const { return darkMode ? dark : light; }
+    constexpr Color foreground(bool darkMode) const
+    {
+        return darkMode ? foregroundDark : foregroundLight;
+    }
+};
+
+// The accents, in the order of the setting's index. Every existing index
+// keeps its meaning and its stored value; Titanium Silver is appended after
+// them so no user's saved accent changes sense.
+inline constexpr Entry entries[] = {
+    Entry{blue, blue, Color::rgb(0xFFFFFF), Color::rgb(0xFFFFFF)},
+    Entry{red, red, Color::rgb(0xFFFFFF), Color::rgb(0xFFFFFF)},
+    Entry{green, green, Color::rgb(0xFFFFFF), Color::rgb(0xFFFFFF)},
+    Entry{purple, purple, Color::rgb(0xFFFFFF), Color::rgb(0xFFFFFF)},
+    Entry{pink, pink, Color::rgb(0xFFFFFF), Color::rgb(0xFFFFFF)},
+    Entry{orange, orange, Color::rgb(0xFFFFFF), Color::rgb(0xFFFFFF)},
+    Entry{grey, grey, Color::rgb(0xFFFFFF), Color::rgb(0xFFFFFF)},
+    Entry{silverLight, silverDark, Color::rgb(0xFFFFFF), Color::rgb(0x202328)},
+};
+
+// The index of Titanium Silver, the default of fresh installations, new user
+// accounts, live sessions and every unconfigured or invalid setting.
+inline constexpr int silver = 7;
+inline constexpr int count = int(std::size(entries));
+
+// The entry of an accent index. Anything out of range resolves to the
+// default, so a corrupt or future setting still produces a readable theme.
+inline constexpr const Entry& entry(int index)
+{
+    return (index >= 0 && index < count) ? entries[index] : entries[silver];
+}
+
+} // namespace accent
+
+} // namespace titanium::ui

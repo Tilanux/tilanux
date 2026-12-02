@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Titanium — an independently maintained desktop operating system</title>
+<meta name="description" content="Titanium is a desktop Linux operating system built on Debian 13, with a native C++ and Skia desktop: a Wayland compositor, its own UI toolkit, and a complete set of applications.">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+<meta property="og:title" content="Titanium">
+<meta property="og:description" content="An independently maintained desktop operating system on Debian 13.">
+<meta property="og:type" content="website">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="inner">
+    <a class="wordmark" href="/">TITANIUM</a>
+    <nav class="site-nav">
+      <a href="/features/">Features</a>
+      <a href="/download/" class="hide-sm">Download</a>
+      <a href="/install/" class="hide-sm">Install</a>
+      <a href="/source/" class="hide-sm">Source</a>
+      <a href="/download/" class="cta">Get Titanium</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1 class="word">TITANIUM</h1>
+    <p class="lede">An independently maintained desktop operating system on Debian&nbsp;13. A Wayland compositor, a native C++ and Skia toolkit, and a complete set of applications — engineered as one coherent system.</p>
+    <div class="actions">
+      <a class="btn primary" href="/download/">Download</a>
+      <a class="btn" href="/features/">What's inside</a>
+    </div>
+  </section>
+
+  <section class="section">
+    <p class="kicker">The desktop</p>
+    <h2>Native, from the compositor up</h2>
+    <p class="intro">Titanium's desktop is written from scratch in C++ and draws with Skia. The compositor handles window management, effects and animation, and renders the menu bar, Dock, launcher and lock screen directly — no layers of toolkits between the system and what you see.</p>
+    <div class="grid">
+      <div class="card">
+        <h3>Wayland compositor and shell</h3>
+        <p>titanium-compositor manages windows, workspaces, effects and the shell surfaces. titanium-dm manages login and starts the session.</p>
+      </div>
+      <div class="card">
+        <h3>A toolkit of its own</h3>
+        <p>titanium-toolkit is a lightweight Wayland client toolkit with retained views, text layout, controls and frame-paced animation, shared by the desktop and every built-in application.</p>
+      </div>
+      <div class="card">
+        <h3>A complete set of applications</h3>
+        <p>Files, Settings, Terminal, Text Editor, Preview, Video Player, Calendar, Calculator, Clock, Disk Utility and System Monitor — each native, each consistent — and an App Store that installs more, from the system's own repositories and Flathub.</p>
+      </div>
+      <div class="card">
+        <h3>Compositor-level agent control</h3>
+        <p>With titanium-computer-use, MCP-compatible agents can see the screen and act through the compositor itself — with permission asked first, a stop button in the menu bar, and a pause the moment you touch the input devices.</p>
+      </div>
+      <div class="card">
+        <h3>A native installer</h3>
+        <p>The live session boots straight into a working desktop; the installer copies the running system onto the computer and sets up the boot loader.</p>
+      </div>
+      <div class="card">
+        <h3>Normal software updates</h3>
+        <p>The App Store and Settings both drive the system's package management, from Debian's repositories and Titanium's own signed archive — no images to re-download to update a single application.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <p class="kicker">The foundation</p>
+    <h2>Debian underneath</h2>
+    <p class="intro">Titanium is built on Debian 13 <i>trixie</i>: the generic kernel, its firmware, security updates and the largest package archive in Linux. Titanium's desktop components, services and applications come from Titanium's own signed repository, built and published by its own infrastructure.</p>
+    <p class="prose"><a class="btn" href="/source/">The source repositories</a></p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <div class="col">
+      <span class="wordmark" style="font-size:13px">TITANIUM</span>
+      <span>A desktop operating system.</span>
+    </div>
+    <div class="col">
+      <a href="/download/">Download</a>
+      <a href="/install/">Installation guide</a>
+      <a href="/features/">Features</a>
+    </div>
+    <div class="col">
+      <a href="/source/">Source repositories</a>
+      <a href="/licensing/">Licensing and attribution</a>
+    </div>
+    <div class="col note">
+      <span>Derived from the Cutefish desktop and Debian; independently maintained as Titanium.</span>
+      <span>© 2026 The Titanium Project.</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

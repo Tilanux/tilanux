@@ -1,0 +1,15 @@
+/* The Titanium wordmark: Inter ExtraLight with the metallic silver
+   gradient, standing alone as the product's mark. */
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 96">
+  <defs>
+    <linearGradient id="t" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E4E3DE"/>
+      <stop offset="1" stop-color="#9C9B96"/>
+    </linearGradient>
+  </defs>
+  <text x="240" y="62" text-anchor="middle"
+        font-family="Inter, -apple-system, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif"
+        font-size="40" font-weight="200" letter-spacing="14"
+        fill="url(#t)">TITANIUM</text>
+</svg>

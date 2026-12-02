@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.titanium.preview</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>BSD-3-Clause</project_license>
+  <name>Preview</name>
+  <summary>View images and PDF documents</summary>
+  <description>
+    <p>Preview is the image and PDF viewer of Titanium Desktop. It opens an
+    image together with the other images of its folder, steps through them
+    from the keyboard, the arrows or a swipe, and zooms and pans with the
+    pointer, the touchpad or the keys, with thumbnails in a sidebar and a
+    full screen view.</p>
+    <p>A PDF scrolls as one column of pages, with page thumbnails and its
+    contents in the sidebar, search, text selection and links.</p>
+  </description>
+  <launchable type="desktop-id">titanium-preview.desktop</launchable>
+  <icon type="stock">titanium-preview</icon>
+  <categories>
+    <category>Graphics</category>
+    <category>Viewer</category>
+    <category>Office</category>
+  </categories>
+  <provides>
+    <binary>titanium-preview</binary>
+  </provides>
+  <developer id="io.github.titaniumos">
+    <name>Titanium</name>
+  </developer>
+  <url type="homepage">https://github.com/TitaniumOS/preview</url>
+  <url type="bugtracker">https://github.com/TitaniumOS/preview/issues</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.0" date="2026-12-01">
+      <description>
+        <p>AppStream metadata with the Titanium 0.2.0 desktop.</p>
+      </description>
+    </release>
+  </releases>
+</component>

@@ -1,0 +1,14 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    uses: titaniumos/.github/.github/workflows/build.yml@main
+    with:
+      dependencies: titanium-toolkit
+      packages: tzdata

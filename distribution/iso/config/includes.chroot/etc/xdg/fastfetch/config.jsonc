@@ -1,0 +1,41 @@
+{
+  "logo": {
+    "type": "file",
+    "source": "/usr/share/titanium/fastfetch/logo.txt",
+    "color": {
+      "1": "38;2;228;227;222",
+      "2": "38;2;213;212;207",
+      "3": "38;2;185;184;179",
+      "4": "38;2;156;155;150",
+      "5": "38;2;122;121;116"
+    },
+    "padding": { "top": 1, "left": 2, "right": 3 }
+  },
+  "modules": [
+    "title",
+    "separator",
+    "os",
+    "host",
+    "kernel",
+    "uptime",
+    "packages",
+    "shell",
+    "display",
+    "de",
+    "wm",
+    "wmtheme",
+    "terminal",
+    "terminalfont",
+    "cpu",
+    "gpu",
+    "memory",
+    "swap",
+    "disk",
+    "localip",
+    "battery",
+    "poweradapter",
+    "locale",
+    "break",
+    "colors"
+  ]
+}

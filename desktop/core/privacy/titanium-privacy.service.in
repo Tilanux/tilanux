@@ -1,0 +1,9 @@
+[Unit]
+Description=Titanium camera and microphone switches
+
+[Service]
+Type=dbus
+BusName=org.titanium.Privacy
+ExecStart=@CMAKE_INSTALL_FULL_LIBEXECDIR@/titanium-privacy
+StateDirectory=titanium-privacy
+Restart=on-failure
