@@ -131,15 +131,31 @@ Releases section no longer promises published artifacts. The website's
 download page already said "when no release is listed yet, the image is
 not out — do not trust any mirror that claims to have it"; it stands.
 
-## Component verification [P]
+## Component verification [V — run 46869829167, at c1ff8d6]
 
 The comprehensive dispatch (toolkit, framework, core, compositor,
 settings, store, terminal — the dependency chain the Store needs)
-awaits this session's batched push. The prior session's attempt failed
-at the framework's audio tests (the pipewire defect, now corrected);
-before that, the migrated tree had never been compiled whole. Nothing
-about the identity-migrated components is verified until this run
-passes.
+completed green: every component group built from the one checkout,
+including the pinned ghostty-vt from its verified tarballs and the icon
+theme as the toolkit's own test dependency, and every suite passed —
+
+- toolkit: 721/721 (the re-measured line-break references, the
+  recomputed thumbnail cache keys, the window-restore prefix fix, the
+  menu glass over the icon theme);
+- framework: 192/192 (the audio-client tests with their private
+  PipeWire and WirePlumber);
+- compositor: 166/166 (drag-and-drop through GTK, the X11 suite with a
+  real Xwayland, the screenshots with the freedesktop sound theme);
+- settings: 167/167; store: 16/16; terminal: 104/104 (bash, zsh, fish).
+
+Zero failures. The path here, stated plainly: three runs failed on the
+way — the audio tests' missing executables (the test-dependency
+convention), the terminal's pinned dependency (built from its pin in
+the closure), and one initializer brace my own re-measurement dropped
+(fixed; the initializer now compiles and its values match the measured
+behavior exactly, proven by a standalone probe before the push). A
+"successful" empty-selection run in between proved nothing and was not
+counted; the mandate's warning about those stands.
 
 ## Package publication [P]
 
