@@ -49,6 +49,7 @@
 #include "modules/svg/include/SkSVGDOM.h"
 #include "modules/svg/include/SkSVGRect.h"
 #include "modules/svg/include/SkSVGSVG.h"
+#include "include/private/SkTArray.h"
 
 #include "base/event_loop.h"
 #include "base/file.h"
@@ -548,6 +549,27 @@ void IconLoader::store(const std::string& key, sk_sp<SkImage> image)
         m_images.pop_front();
     }
 }
+
+// The Skia libraries this tree links are built by their own GN
+// configuration, uninstrumented -- in the sanitizer builds too, where
+// only first-party code is instrumented. SkTArray grows a poison-tracking
+// member when its consumer is built with AddressSanitizer
+// (SK_SANITIZE_ADDRESS, which GCC's -fsanitize=address predefines and -U
+// cannot unset), changing the layout of every Skia class that carries
+// one: SkSVGSVG is 840 bytes as Skia's own build lays it out, 848 as a
+// sanitizer-built consumer would, and this file's viewBox read landed one
+// byte past the allocation for exactly that reason. The vendored SkASAN.h
+// carries the opt-out (SK_ASAN_UNINSTRUMENTED_SKIA, defined by
+// tools/build.sh's sanitizer configuration and applied by
+// scripts/skia-consumer-layout.patch); these assertions hold the
+// boundary. If either fails, first-party code and the linked Skia
+// libraries disagree about a type's size, and every member access through
+// the disagreement is undefined behavior -- update the pin and these
+// numbers together, consciously.
+static_assert(sizeof(skia_private::TArray<sk_sp<SkSVGNode>>) == 16,
+              "SkTArray must keep the uninstrumented Skia build's layout");
+static_assert(sizeof(SkSVGSVG) == 840,
+              "SkSVGSVG must keep the uninstrumented Skia build's layout");
 
 static sk_sp<SkImage> renderSvg(const sk_sp<SkSVGDOM>& svg, int size, const Color* tint, int height = 0)
 {

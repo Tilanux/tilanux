@@ -12,18 +12,16 @@ gtest_discover_tests(files-mimesniffer-tests)
 
 add_executable(files-thumbnailers-tests thumbnailers_test.cpp testing.h)
 target_link_libraries(files-thumbnailers-tests PRIVATE Tilanux::FilesThumbnails GTest::gtest_main)
-# The one test that loads a font FILE walks Skia's FreeType typeface
-# machinery (SkFontScanner_Make_FreeType), whose own configuration this
-# project does not instrument; that code pairs one allocation's new with
-# a differently-sized delete of its own, and AddressSanitizer's global
-# operators see it. The finding is Skia's, recorded in the repository's
-# progress notes with its analysis. The exception is scoped to this one
-# suite -- the only code that reaches the path; its other tests load no
-# font files, so nothing else could hide behind it, and every test of
-# every other suite keeps the check.
-gtest_discover_tests(files-thumbnailers-tests PROPERTIES TIMEOUT 120
-    ENVIRONMENT "ASAN_OPTIONS=new_delete_type_mismatch=0"
-)
+# This suite once carried the sanitizer configuration's one exception:
+# loading a font file walked Skia's typeface machinery, and the delete
+# arrived with a size eight bytes larger than the allocation -- the
+# sanitizer-built consumer's layout of an SkTArray-carrying type against
+# the uninstrumented Skia library that allocated it, the same boundary the
+# store's layout tests read one byte past. The boundary is held now
+# (SK_ASAN_UNINSTRUMENTED_SKIA, pinned by static_asserts in the toolkit's
+# icon loader), and the exception is gone: the mismatch was that boundary,
+# not Skia's own bookkeeping, and every check stands for every test.
+gtest_discover_tests(files-thumbnailers-tests PROPERTIES TIMEOUT 120)
 
 # UDisks2 is played on a private session bus.
 add_executable(files-volumemanager-tests volume_manager_test.cpp testing.h)

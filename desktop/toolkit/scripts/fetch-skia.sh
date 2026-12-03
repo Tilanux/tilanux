@@ -22,4 +22,13 @@ git sparse-checkout set --cone bin build_overrides experimental/ffmpeg gn includ
     third_party
 git checkout --quiet --detach "$SKIA_REVISION"
 
+# The consumer-layout patch, its whole story in its header: applied
+# idempotently, because a restored cache already carries it -- the reverse
+# check succeeds exactly when the patch is in place, and a checkout that
+# fits neither direction fails loudly instead of silently.
+PATCH="$(cd "$(dirname "$0")" && pwd)/skia-consumer-layout.patch"
+if ! git apply -R --check "$PATCH" 2>/dev/null; then
+  git apply "$PATCH"
+fi
+
 [[ -x bin/gn ]] || python3 bin/fetch-gn

@@ -817,6 +817,7 @@ TEST_F(UpdatesTest, LocalFilesUseTheDaemonsOwnProtocol)
 
     Operation removalSimulation(bus());
     simulatedResult.reset();
+    removalSimulation.onFinished = [&](const Operation::Result& result) { simulatedResult = result; };
     removalSimulation.simulateRemoval({"sl;6.0-1;amd64;local"}, true);
     ASSERT_TRUE(waitFor([&] { return simulatedResult.has_value(); }));
     EXPECT_TRUE(simulatedResult->success);

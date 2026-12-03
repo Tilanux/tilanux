@@ -69,6 +69,17 @@ if [[ -n "$SANITIZE" ]]; then
   # produce have named the wrong function through nearest-symbol guesses
   # before.
   flags+=" -g -fno-omit-frame-pointer -fno-sanitize-recover=all"
+  # The sanitizer compiles link the fetched, uninstrumented Skia
+  # libraries, and SkTArray's layout carries a poison-tracking member
+  # under SK_SANITIZE_ADDRESS -- which GCC's -fsanitize=address predefines
+  # through __SANITIZE_ADDRESS__, and which -U cannot unset -- so the
+  # first-party code would lay out every Skia class that carries one
+  # differently than the library that allocates them (SkSVGSVG: 848
+  # against 840 bytes, the viewBox one byte past the allocation). The
+  # vendored SkASAN.h carries the opt-out the patch of that name applies
+  # (desktop/toolkit/scripts/skia-consumer-layout.patch), and the
+  # toolkit's icon loader pins the boundary with static_asserts.
+  flags+=" -DSK_ASAN_UNINSTRUMENTED_SKIA"
   sanitize_options=(-DCMAKE_C_FLAGS="$flags" -DCMAKE_CXX_FLAGS="$flags")
   echo "Building with sanitizers: $SANITIZE"
 fi

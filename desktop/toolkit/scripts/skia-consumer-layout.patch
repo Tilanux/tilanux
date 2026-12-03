@@ -1,0 +1,41 @@
+# Skia, pinned at ea1e651d7a105f5ca327dfd65d28957957279e2e: let a consumer
+# that links Skia's own uninstrumented libraries keep Skia's layout.
+#
+# SkTArray grows a poison-tracking member under SK_SANITIZE_ADDRESS, which
+# changes the layout of every Skia class that carries one (SkSVGSVG: 840
+# bytes as Skia's own uninstrumented build lays it out, 848 as a
+# sanitizer-built consumer would). A project that instruments its
+# first-party code with -fsanitize=address but links the fetched,
+# uninstrumented Skia libraries -- exactly this tree's sanitizer
+# configuration -- disagrees with those libraries about the layouts, and
+# every member access past the divergence reads or writes outside the
+# allocated object: the store's layout tests read SkSVGSVG's viewBox one
+# byte past the allocation, and a deleted typeface freed with the
+# consumer's larger size. GCC predefines __SANITIZE_ADDRESS__ under
+# -fsanitize=address and it cannot be undefined with -U, so no compiler
+# flag closes the gap from the consumer side; the smallest correct door is
+# here. A consumer linking an uninstrumented Skia defines
+# SK_ASAN_UNINSTRUMENTED_SKIA (tools/build.sh's sanitizer configuration
+# does) and compiles these headers the way Skia's own uninstrumented build
+# did. Skia's own sanitized builds are untouched: they define nothing of
+# the sort. Upstream carries the same detection today (verified against
+# chrome/m157, chrome/m158 and main), so there is no newer revision to
+# take instead.
+diff --git a/include/private/SkASAN.h b/include/private/SkASAN.h
+index 095f71608d..7a9d597815 100644
+--- a/include/private/SkASAN.h
++++ b/include/private/SkASAN.h
+@@ -10,10 +10,11 @@
+ 
+ #include <cstddef>
+ 
+-#ifdef __SANITIZE_ADDRESS__
++#if defined(__SANITIZE_ADDRESS__) && !defined(SK_ASAN_UNINSTRUMENTED_SKIA)
+     #define SK_SANITIZE_ADDRESS 1
+ #endif
+-#if !defined(SK_SANITIZE_ADDRESS) && defined(__has_feature)
++#if !defined(SK_SANITIZE_ADDRESS) && defined(__has_feature) \
++    && !defined(SK_ASAN_UNINSTRUMENTED_SKIA)
+     #if __has_feature(address_sanitizer)
+         #define SK_SANITIZE_ADDRESS 1
+     #endif
