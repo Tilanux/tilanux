@@ -128,16 +128,19 @@ TEST(OperationManagerTest, RetryEndsAsANewTask)
 
     const uint64_t failed = operations->enqueue(flatpakTask("retry-me", "retry"));
     ASSERT_TRUE(allEnded(*operations)) << "the task did not end";
+    // The fields read before the retry: the task pointer the manager hands
+    // out is valid until the next enqueue, and the retry adds a task.
     const OperationManager::Task* ended = operations->task(failed);
     ASSERT_TRUE(ended);
     ASSERT_EQ(ended->state, OperationManager::Task::State::Failed);
+    const std::string endedRecord = ended->recordId;
 
     const uint64_t again = operations->retry(failed);
     EXPECT_NE(again, 0u);
     EXPECT_NE(again, failed);
     const OperationManager::Task* retried = operations->task(again);
     ASSERT_TRUE(retried);
-    EXPECT_EQ(retried->recordId, ended->recordId);
+    EXPECT_EQ(retried->recordId, endedRecord);
     ASSERT_TRUE(allEnded(*operations)) << "the retried task did not end";
     EXPECT_EQ(operations->task(again)->state, OperationManager::Task::State::Failed);
 }

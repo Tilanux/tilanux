@@ -68,6 +68,9 @@ TEST(StoreWindowLayoutTest, TheToolbarHoldsAtEveryWidth)
     Window* window = store.window();
     View* content = window->contentView();
     ASSERT_TRUE(content);
+    // As the session would: the window on the screen before the sizes
+    // come. An unshown window renders nothing and lays out nothing.
+    window->show();
 
     int evidenceIndex = 0;
     for (const auto [width, height] : std::vector<std::pair<int, int>>{
@@ -125,6 +128,7 @@ TEST(StoreWindowLayoutTest, RapidResizingKeepsThePagesIntact)
 {
     StoreWindow store;
     Window* window = store.window();
+    window->show();
 
     std::vector<std::pair<int, int>> sizes;
     for (int i = 0; i < 12; ++i)
