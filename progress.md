@@ -15,6 +15,109 @@ The predecessor record (the branding and the 0.1.0 prerelease) is
 preserved below; the migration-era records under it.
 
 
+## The second continuation's record (2026-12-03, in progress)
+
+Recovered from a lost workspace: the remote was verified at `4b1e62c`
+(nothing newer), repo.tar was one era behind and was fast-forwarded,
+and the interrupted session's uncommitted integration-test correction
+did not survive the sandbox reset -- re-created from the runs' own
+evidence instead. The state it left: components failing
+`MenuTest.GlyphsOverGlassKeepTheirColour` (47143849002), the
+integration run's real-backend job failing two tests (47141161473),
+the package pipeline's upgrade job failing on conflicting Signed-By
+(47143849027) after it had already deployed, and the published archive
+serving that deployed snapshot (packages-20261203155520) -- live,
+signed, and the correct baseline for the next upgrade validation.
+
+Four failures, four causes, each read from its own log before anything
+was changed (`ad969e2`):
+
+1. **The toolkit's icon-theme fixture never built.** The
+   test-dependencies files name Debian packages (the namespace
+   build-deps.sh reads and excludes from apt), but build.sh looked the
+   names up as versions-manifest project keys -- `tilanux-icon-theme`
+   never resolved to `icons`, and the silent `|| continue` dropped it.
+   The resolution now maps each name through the same package-to-project
+   mapping the dependency closure uses; a project's own name resolves
+   directly, anything else stays a Debian package. **Verified**: the
+   toolkit components run (47170800015) builds and installs the theme
+   before the suites, `GlyphsOverGlassKeepTheirColour` passes, the two
+   icon tests that used to skip run and pass, 721/721 green.
+2. **The local .deb test handed the daemon a relative filename.** The
+   download resolves to its absolute path now. **Verified**: the full
+   real sequence (inspect, simulate, install, confirm, remove) passes
+   in both runs since (47170807951, 47172939867).
+3. **The Flatpak latest-commit lookup answered from the wrong
+   installation and hid its failure.** `flatpak remote-info` without a
+   scope reads the system installation only (reproduced on the
+   sandbox's own flatpak 1.16.6), and the test discarded its stderr.
+   The lookup is libflatpak's own `fetch_remote_ref_sync` in the named
+   installation with the API's own words on refusal; the history lookup
+   names its scope and keeps the CLI's output as its diagnosis; the
+   launch check moved before the user installation and names `--system`,
+   so it launches the deployment the test made. Two further defects in
+   the app test's never-executed paths surfaced as it advanced: install
+   has no `--commit` option (the deploy is `update --commit`'s,
+   `1cdd1a6` -- rehearsed end to end on the sandbox against the real
+   flathub first), and the runtime read asked for `[Application]
+   Runtime` where the metadata writes `runtime=` (`b85e5df` -- read
+   from the real deployed metadata locally). The store's own metadata
+   reading is unaffected: the permission listing enumerates keys, the
+   .flatpakref keys are that format's capitalized ones.
+4. **The upgrade test declared the archive source twice over.** The
+   baseline install brings the production `tilanux.sources` (the
+   desktop ships it: public archive, production keyring); the job then
+   wrote a second declaration of the same source with the mounted
+   keyring -- conflicting Signed-By, an error APT refuses outright. The
+   temporary line goes away and the production declaration itself
+   answers, its URI exchanged for the candidate repository (the deploy
+   publishes that exact tree to that address), re-exchanged after the
+   upgrade in case the upgraded desktop reinstated the file; the
+   signature requirement stays exactly what an installed system
+   carries. **The release gate is re-sequenced with it**: the upgrade
+   job now runs before the deploy (needs plan and repository, parallel
+   with the clean install), and the deploy needs both -- a candidate
+   that fails an existing installation is no longer published first
+   and failed after.
+
+A fifth fixture defect the advancing test exposed: the launch check
+died before the application started (exit 3, xauth command not found)
+-- xvfb only recommends xauth and the container installs without
+recommendations; xauth and hicolor-icon-theme (whose index.theme
+flatpak's own gtk-icon-cache trigger copies into every deployment)
+join the container's install list (`665edb1`).
+
+The runs on the corrections: 47170800015 (toolkit) green, 721/721;
+47170807951, 47172939867 and 47175093651 each green on sanitizers and
+3/4 integration, each advancing past the previous failure (the .deb
+sequence, the runtime and the Flathub lookups all verified green along
+the way); two superseded package runs cancelled with nothing lost
+(their stores were being built from source the next commit replaced).
+The packages pipeline on `b85e5df` (47175075882) is green end to end
+-- all eight jobs, the upgrade gate first in its new position: the
+baseline (packages-20261203155520, what the failed run had deployed)
+proposes exactly 4 upgraded and nothing removed, completes, leaves
+nothing held back, and the deploy published only after it passed; the
+public archive now serves packages-20261203183337. The website's store
+copy is already live (features and index pages carry it).
+
+The 665edb1 runs closed the verification: the integration run
+(47177593814) is green whole -- all four real-backend tests, the
+application path end to end (discovery through the Flathub metadata,
+the older-commit deploy, the store's own update to the remote's
+latest, the resolved runtime, the installed list, the update check,
+the Xvfb launch of the system copy, the user installation, the
+removals) beside the sanitizer suites (195/195 and 23/23); and the
+packages run (47177579751) resolved that its workflow-only change
+touched no package and skipped everything after the plan -- the
+published archive stands as b85e5df built it: tilanux-store 0.2.0,
+tilanux-release 0.1.1, snapshot packages-20261203183337.
+
+Continuation point: the 0.1.1 ISO is assembling through the release
+workflow (47179572036, prerelease, against the published archive);
+the bounded smoke test against the released image follows; then this
+record closes with the release evidence.
+
 ## The continuation session's record (2026-12-03, in progress)
 
 Resumed at `46043ff` (remote verified, workspace recovered from repo.tar
