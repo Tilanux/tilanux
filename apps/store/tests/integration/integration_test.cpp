@@ -78,7 +78,11 @@ bool packageKitAvailable()
 }
 
 // The path of a real, signed Debian package file this test can install:
-// an apt-get download of a small one, into the working directory.
+// an apt-get download of a small one, into the working directory --
+// resolved to its absolute path, the form the daemon's own local-file
+// interface demands and every real caller (a file manager opening a
+// downloaded file) supplies; a relative name is a caller's error the
+// backend reports as such, not a package to inspect.
 std::string downloadDebianPackage(const char* name)
 {
     if (system((std::string("apt-get download ") + name + " >/dev/null 2>&1").c_str()) != 0)
@@ -93,7 +97,14 @@ std::string downloadDebianPackage(const char* name)
     pclose(listing);
     while (!found.empty() && (found.back() == '\n' || found.back() == '\r'))
         found.pop_back();
-    return found;
+    if (found.empty())
+        return {};
+    char* resolved = realpath(found.c_str(), nullptr);
+    if (!resolved)
+        return {};
+    std::string absolute(resolved);
+    free(resolved);
+    return absolute;
 }
 
 // Resolves the installed package id of a name, over the real bus.
@@ -199,46 +210,115 @@ std::string installedRuntime(const std::string& appRef, bool system)
     return runtime;
 }
 
-// The remote's own answer for a ref: its latest commit, as the CLI reads
-// it. Empty when the remote does not carry the ref.
-std::string remoteLatestCommit(const std::string& ref)
+// libflatpak's own answer for a remote ref: the latest commit the remote
+// carries, from the remote's summary, in a named installation -- the same
+// query the worker's update check makes, not a parse of the CLI's
+// human-readable words. The installation is chosen explicitly: a lookup
+// without its scope answers from whichever installation the tool would
+// pick, and what that finds or misses says nothing about the remote. A
+// refusal arrives as the API's own words; an empty commit from a ref the
+// remote answered for is the remote's answer, not a failure to ask.
+struct RemoteRefAnswer
 {
-    FILE* stream = popen(
-            ("flatpak remote-info flathub " + ref + " 2>/dev/null | grep -m1 '^ *Commit:'"
-             " | sed 's/^ *Commit: *//'")
-                    .c_str(),
-            "r");
-    if (!stream)
-        return {};
+    bool present = false;
     std::string commit;
-    char line[512];
-    if (fgets(line, sizeof(line), stream))
-        commit = line;
-    pclose(stream);
-    while (!commit.empty() && (commit.back() == '\n' || commit.back() == '\r' || commit.back() == ' '))
-        commit.pop_back();
-    return commit;
+    std::string diagnosis;
+};
+
+RemoteRefAnswer remoteLatestCommit(const std::string& refText, bool system)
+{
+    RemoteRefAnswer answer;
+    g_autoptr(GError) openError = nullptr;
+    FlatpakInstallation* installation = system
+            ? flatpak_installation_new_system(nullptr, &openError)
+            : flatpak_installation_new_user(nullptr, &openError);
+    if (!installation) {
+        answer.diagnosis = openError && openError->message
+                ? std::string("the installation would not open: ") + openError->message
+                : "the installation would not open";
+        return answer;
+    }
+    g_autoptr(GError) parseError = nullptr;
+    FlatpakRef* parsed = flatpak_ref_parse(refText.c_str(), &parseError);
+    if (!parsed) {
+        answer.diagnosis = parseError && parseError->message
+                ? std::string("the ref would not parse: ") + parseError->message
+                : "the ref would not parse";
+        g_object_unref(installation);
+        return answer;
+    }
+    g_autoptr(GError) fetchError = nullptr;
+    FlatpakRemoteRef* remote = flatpak_installation_fetch_remote_ref_sync(
+            installation, "flathub", flatpak_ref_get_kind(parsed), flatpak_ref_get_name(parsed),
+            flatpak_ref_get_arch(parsed), flatpak_ref_get_branch(parsed), nullptr, &fetchError);
+    if (remote) {
+        answer.present = true;
+        const char* commit = flatpak_ref_get_commit(FLATPAK_REF(remote));
+        if (commit)
+            answer.commit = commit;
+        g_object_unref(remote);
+    } else {
+        answer.diagnosis = fetchError && fetchError->message
+                ? std::string("flathub would not answer for the ref: ") + fetchError->message
+                : "flathub would not answer for the ref";
+    }
+    g_object_unref(parsed);
+    g_object_unref(installation);
+    return answer;
 }
 
-// An older commit of a ref, from the remote's own history. Empty when the
-// history carries only one commit.
-std::string remoteOlderCommit(const std::string& ref)
+// An older commit of a ref, from the remote's own history: the CLI's
+// --log walks the commit graph, the one query libflatpak publishes no
+// API for. The installation is named explicitly and the CLI's whole
+// output is kept: a history that answers without a second commit is one
+// commit deep, while a CLI that never answered says so in its own
+// words -- those two are not the same empty.
+struct CommitHistoryAnswer
 {
+    bool answered = false;
+    std::string older;
+    std::string diagnosis;
+};
+
+CommitHistoryAnswer remoteOlderCommit(const std::string& ref, bool system)
+{
+    CommitHistoryAnswer answer;
+    const std::string scope = system ? "--system" : "--user";
     FILE* stream = popen(
-            ("flatpak remote-info --log flathub " + ref + " 2>/dev/null | grep '^ *Commit:'"
-             " | sed 's/^ *Commit: *//' | sed -n 2p")
-                    .c_str(),
-            "r");
-    if (!stream)
-        return {};
-    std::string commit;
+            ("flatpak " + scope + " remote-info --log flathub " + ref + " 2>&1").c_str(), "r");
+    if (!stream) {
+        answer.diagnosis = "the history query would not start";
+        return answer;
+    }
+    std::vector<std::string> commits;
+    std::string output;
     char line[512];
-    if (fgets(line, sizeof(line), stream))
-        commit = line;
-    pclose(stream);
-    while (!commit.empty() && (commit.back() == '\n' || commit.back() == '\r' || commit.back() == ' '))
-        commit.pop_back();
-    return commit;
+    while (fgets(line, sizeof(line), stream)) {
+        output += line;
+        const std::string text = line;
+        const size_t at = text.find("Commit:");
+        if (at == std::string::npos)
+            continue;
+        std::string commit = text.substr(at + strlen("Commit:"));
+        while (!commit.empty() && (commit.front() == ' ' || commit.front() == '\t'))
+            commit.erase(commit.begin());
+        while (!commit.empty()
+               && (commit.back() == '\n' || commit.back() == '\r' || commit.back() == ' '))
+            commit.pop_back();
+        if (!commit.empty())
+            commits.push_back(commit);
+    }
+    const int status = pclose(stream);
+    if (!commits.empty()) {
+        answer.answered = true;
+        if (commits.size() > 1)
+            answer.older = commits[1];
+    } else if (WIFEXITED(status) && WEXITSTATUS(status) != 0) {
+        answer.diagnosis = output;
+    } else {
+        answer.diagnosis = "the history answered without a single commit: " + output;
+    }
+    return answer;
 }
 
 // Whether the machine's Flathub is configured, and the network reaches it.
@@ -501,11 +581,20 @@ TEST(StoreIntegration, FlathubApplicationInstallsUpdatesAndRemoves)
     const std::string app = "org.gnome.Calculator";
     const std::string ref = "app/" + app + "/x86_64/stable";
 
-    // The remote's own answers: the latest commit, and an older one from
-    // its history, for the update this test performs for real.
-    const std::string latest = remoteLatestCommit(ref);
-    ASSERT_FALSE(latest.empty()) << "Flathub does not carry the application";
-    const std::string older = remoteOlderCommit(ref);
+    // The remote's own answers, from the system installation this test
+    // installs into: the latest commit, and an older one from its
+    // history, for the update this test performs for real. Each lookup
+    // that fails says why it failed in its own words; a failed lookup is
+    // not evidence the application is missing.
+    const RemoteRefAnswer latestAnswer = remoteLatestCommit(ref, true);
+    ASSERT_TRUE(latestAnswer.present) << "the latest-commit lookup failed: " << latestAnswer.diagnosis;
+    ASSERT_FALSE(latestAnswer.commit.empty())
+            << "flathub carries the application without a commit";
+    const std::string latest = latestAnswer.commit;
+    const CommitHistoryAnswer historyAnswer = remoteOlderCommit(ref, true);
+    ASSERT_TRUE(historyAnswer.answered)
+            << "the commit-history lookup failed: " << historyAnswer.diagnosis;
+    const std::string older = historyAnswer.older;
 
     auto catalog = std::make_unique<Catalog>(&tilanux::ui::Application::instance()->loop(),
                                              tilanux::base::dbus::Connection::system(), flatpak.get());
@@ -618,6 +707,25 @@ TEST(StoreIntegration, FlathubApplicationInstallsUpdatesAndRemoves)
             EXPECT_NE(data.ref, ref) << "the latest commit is still listed as an update";
     }
 
+    // The application launches: a graphical session of the disposable
+    // system (the integration environment's own display server, not the
+    // native compositor -- that verification is the QEMU pass), the
+    // application still running when the bounded launch window ends.
+    // Before the user installation, and named for the system one: what
+    // launches is the copy this test's system-scoped paths installed and
+    // updated, not whichever one an unscoped run would find -- a later
+    // user installation would shadow it, and the launch check would
+    // verify a deployment this test never made.
+    {
+        const int launched = system(("dbus-run-session -- xvfb-run -a timeout 10 flatpak"
+                                     " --system run " + app + " >/dev/null 2>&1")
+                                            .c_str());
+        system(("flatpak kill " + app + " >/dev/null 2>&1").c_str());
+        EXPECT_TRUE(WIFEXITED(launched) && WEXITSTATUS(launched) == 124)
+                << "the application did not stay running in its graphical session (status "
+                << launched << ")";
+    }
+
     // The user's own installation: the same application, installed there
     // by the store's own path, held by libflatpak separately.
     OperationManager::Task userInstall;
@@ -636,20 +744,6 @@ TEST(StoreIntegration, FlathubApplicationInstallsUpdatesAndRemoves)
     const InstalledRef userRef = installedRef(ref, false);
     ASSERT_TRUE(userRef.present) << "the user's own installation does not hold the application";
     EXPECT_EQ(userRef.origin, "flathub");
-
-    // The application launches: a graphical session of the disposable
-    // system (the integration environment's own display server, not the
-    // native compositor -- that verification is the QEMU pass), the
-    // application still running when the bounded launch window ends.
-    {
-        const int launched = system(("dbus-run-session -- xvfb-run -a timeout 10 flatpak run " + app
-                                     + " >/dev/null 2>&1")
-                                            .c_str());
-        system(("flatpak kill " + app + " >/dev/null 2>&1").c_str());
-        EXPECT_TRUE(WIFEXITED(launched) && WEXITSTATUS(launched) == 124)
-                << "the application did not stay running in its graphical session (status "
-                << launched << ")";
-    }
 
     // The removals, and libflatpak's own answers to them.
     OperationManager::Task userRemove;

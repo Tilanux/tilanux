@@ -210,14 +210,29 @@ build_released() {
 # The first-party components the selection's enabled test suites need,
 # from their test-dependencies files: built and installed from source
 # before the tests that use them, like every dependency of the closure.
+# The files name Debian packages -- the namespace tools/build-deps.sh
+# reads, and one a first-party component shares with the binary package
+# it builds into -- so a name resolves to its project through the same
+# manifest mapping the dependency closure uses (tilanux-icon-theme, the
+# binary package, to icons, the project). A project's own name resolves
+# directly; anything else is a Debian package the CI installs there,
+# not one this script builds.
+declare -A OWNER=()
+while read -r project version directory; do
+  [[ -z "$project" || "$project" == \#* ]] && continue
+  while read -r pkg; do OWNER["$pkg"]="$project"; done < <(lv_packages "$project")
+done < "$PACKAGING/versions"
 declare -A TESTDEPS=()
 for project in "${SELECTION[@]}"; do
   deps_file="$PACKAGING/debian/$project/test-dependencies"
   [[ -f "$deps_file" ]] || continue
   while read -r name; do
     [[ -z "$name" || "$name" == \#* ]] && continue
-    [[ -n "${DIRS[$name]:-}" ]] || continue
-    TESTDEPS["$name"]=1
+    if [[ -n "${DIRS[$name]:-}" ]]; then
+      TESTDEPS["$name"]=1
+    elif [[ -n "${OWNER[$name]:-}" ]]; then
+      TESTDEPS["${OWNER[$name]}"]=1
+    fi
   done < "$deps_file"
 done
 

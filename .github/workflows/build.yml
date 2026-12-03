@@ -13,8 +13,12 @@ name: Build packages
 #              repository in a clean system, and the removal and
 #              reinstatement sequences of the release package's
 #              os-release diversion;
+#   upgrade    validates the upgrade of an existing installation -- the
+#              previous publication, as every installed Tilanux system
+#              carries it -- to this build's repository, before anything
+#              is published;
 #   deploy     publishes the signed repository to the archive host
-#              (Tilanux/apt's Pages);
+#              (Tilanux/apt's Pages) once both validations have passed;
 #   snapshot   publishes the versioned package snapshot to GitHub
 #              Releases;
 #   verify     checks the publicly deployed archive through normal APT.
@@ -682,7 +686,7 @@ jobs:
   # versioned snapshots.
   deploy:
     name: Deploy the archive
-    needs: [plan, install]
+    needs: [plan, install, upgrade]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
 
@@ -810,17 +814,19 @@ jobs:
             echo "Verified with normal APT against $ARCHIVE_URL."
           } >> "$GITHUB_STEP_SUMMARY"
 
-  # An existing installation -- the desktop as the archive served it
-  # before this deploy, which is what every installed Tilanux system
-  # carries -- upgrades to the newly deployed archive through the same
-  # command the release notes tell users to run. The upgrade must
-  # complete, remove nothing, leave nothing half-done, carry the
-  # release's own packages at the versions the new manifest names, and
-  # keep the os-release diversion whole across the tilanux-release
-  # upgrade -- the sequence the clean-install job never exercises.
+  # An existing installation -- the desktop as the previous publication
+  # served it, which is what every installed Tilanux system carries --
+  # upgrades to this build through the candidate repository, before
+  # anything is published: the deploy that follows publishes exactly the
+  # tree this job validated, to the address the installed system's own
+  # source declaration names. The upgrade must complete, remove nothing,
+  # leave nothing half-done, carry the release's own packages at the
+  # versions the new manifest names, and keep the os-release diversion
+  # whole across the tilanux-release upgrade -- the sequence the
+  # clean-install job never exercises.
   upgrade:
     name: Upgrade an existing installation
-    needs: [plan, deploy]
+    needs: [plan, repository]
     runs-on: ubuntu-24.04
     timeout-minutes: 45
 
@@ -869,7 +875,7 @@ jobs:
             exit 1
           }
 
-      - name: Upgrade through the public archive
+      - name: Upgrade to this build
         if: steps.baseline.outputs.skip != 'true'
         run: |
           # The release identity and the expected package versions come
@@ -879,10 +885,10 @@ jobs:
           [[ -n "$expected_version" ]] || { echo "The packaging's os-release names no VERSION_ID." >&2; exit 1; }
           docker run --rm \
             -v "$PWD/baseline-repo:/baseline:ro" \
+            -v "$PWD/repo-out:/repo:ro" \
             -v "$PWD/repo/distribution/packaging/debian/tilanux-archive-keyring/keys/tilanux-archive-keyring.gpg:/keyring.gpg:ro" \
             -v "$PWD/repo-out/dists/$SUITE/manifest.tsv:/new-manifest.tsv:ro" \
             -e SUITE \
-            -e ARCHIVE_URL \
             -e EXPECTED_VERSION="$expected_version" \
             -e DEBIAN_FRONTEND=noninteractive \
             "$IMAGE" \
@@ -891,16 +897,34 @@ jobs:
               apt-get install -y --no-install-recommends ca-certificates gnupg
 
               # The existing installation: the desktop as the baseline
-              # snapshot served it.
+              # snapshot served it, through the temporary source that
+              # carries the baseline alone -- the production source the
+              # desktop itself installs does not exist yet.
               echo "deb [signed-by=/keyring.gpg] file:/baseline $SUITE main" > /etc/apt/sources.list.d/tilanux.list
               apt-get update
               apt-get install -y --no-install-recommends tilanux-desktop
               echo "The baseline installation:"
               dpkg -l | grep tilanux | head -40
 
-              # The newly deployed public archive, as an installed system
-              # reaches it -- the same line the release notes give.
-              echo "deb [signed-by=/keyring.gpg] $ARCHIVE_URL $SUITE main" > /etc/apt/sources.list.d/tilanux.list
+              # The baseline installation now carries the production
+              # source declaration itself -- /etc/apt/sources.list.d/
+              # tilanux.sources, named for the public archive and signed
+              # by the keyring the archive-keyring package placed. A
+              # second declaration of that source with a different
+              # keyring is an error APT refuses outright, not a
+              # configuration to layer on top. The temporary baseline
+              # line goes away, and the production declaration answers
+              # with this build: its URI exchanged for the candidate
+              # repository the deploy will publish to that very address
+              # -- everything else about the source, the suite, the
+              # component and above all the signature requirement,
+              # stays exactly what the installed system carries.
+              [[ -f /etc/apt/sources.list.d/tilanux.sources ]] || {
+                echo "The baseline installation carries no archive source." >&2
+                exit 1
+              }
+              rm -f /etc/apt/sources.list.d/tilanux.list
+              sed -i "s|^URIs: .*|URIs: file:/repo|" /etc/apt/sources.list.d/tilanux.sources
               apt-get update
 
               # The upgrade the release notes tell a user to run, with
@@ -913,6 +937,13 @@ jobs:
                 exit 1
               }
               apt-get -y upgrade
+
+              # The upgraded desktop may have reinstated its own source
+              # declaration, named for the public archive again; the
+              # checks that follow read this build, so the URI returns
+              # to the candidate until they are done.
+              sed -i "s|^URIs: .*|URIs: file:/repo|" /etc/apt/sources.list.d/tilanux.sources
+              apt-get update
 
               # Nothing left half-done: no package in a failed or
               # half-configured state, and both upgrade modes have
@@ -974,5 +1005,5 @@ jobs:
             '
           {
             echo "## Existing installation"
-            echo "Upgraded from the previously published snapshot through $ARCHIVE_URL."
+            echo "Upgraded from the previously published snapshot to this build, before publication."
           } >> "$GITHUB_STEP_SUMMARY"
