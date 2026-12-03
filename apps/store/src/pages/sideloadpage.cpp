@@ -4,11 +4,13 @@
 #include "pages/sideloadpage.h"
 
 #include <cstdio>
+#include <cstring>
 #include <fstream>
 #include <memory>
 #include <sstream>
 
 #include "base/i18n.h"
+#include "base/packagekit_info.h"
 #include "operations/operationmanager.h"
 #include "ui/button.h"
 #include "ui/dialog_window.h"
@@ -25,28 +27,8 @@ namespace store {
 
 namespace {
 
-// PK_INFO_ENUM as PackageKit 1.3 answers it: the planned actions of a
-// simulated transaction beside the progress values older versions
-// reported for the same. Both are accepted; both are documented.
-constexpr uint32_t kInfoInstalled = 1;
-constexpr uint32_t kInfoInstalling = 12;
-constexpr uint32_t kInfoRemoving = 13;
-constexpr uint32_t kInfoObsoleting = 15;
-constexpr uint32_t kInfoInstall = 27;
-constexpr uint32_t kInfoRemove = 28;
-constexpr uint32_t kInfoObsolete = 29;
-
-bool plannedInstall(uint32_t info)
-{
-    info &= 0xffff;
-    return info == kInfoInstalling || info == kInfoInstall;
-}
-
-bool plannedRemoval(uint32_t info)
-{
-    info &= 0xffff;
-    return info == kInfoRemoving || info == kInfoRemove || info == kInfoObsoleting || info == kInfoObsolete;
-}
+using packagekit_info::plannedInstall;
+using packagekit_info::plannedRemoval;
 
 // The last part of a path.
 std::string fileName(const std::string& path)
@@ -55,16 +37,16 @@ std::string fileName(const std::string& path)
     return slash == std::string::npos ? path : path.substr(slash + 1);
 }
 
-// The suffix of a path, lower-cased.
-std::string suffix(const std::string& path)
+// The group header a line like "[Flatpak Ref]" names, or empty.
+std::string iniGroup(const std::string& line)
 {
-    const size_t dot = path.rfind('.');
-    if (dot == std::string::npos)
+    const size_t start = line.find('[');
+    if (start == std::string::npos)
         return {};
-    std::string result = path.substr(dot + 1);
-    for (char& c : result)
-        c = char(std::tolower(static_cast<unsigned char>(c)));
-    return result;
+    const size_t end = line.find(']', start);
+    if (end == std::string::npos)
+        return {};
+    return line.substr(start + 1, end - start - 1);
 }
 
 // One fact of the file the page holds, as the details page shows its own.
@@ -114,23 +96,73 @@ SideloadPage::SideloadPage(StoreWindow& store)
     m_content->setMargins(Margins{0, 10, 0, 24});
     m_content->setSpacing(4);
 
-    m_subscriptions.push_back(m_store.operations().changed.connect([this] { requestLayout(); }));
+    m_subscriptions.push_back(m_store.operations().changed.connect([this] {
+        m_dirtyLayout = true;
+        requestLayout();
+    }));
+}
+
+void SideloadPage::layout()
+{
+    View::layout();
+    if (m_dirtyLayout) {
+        m_dirtyLayout = false;
+        refresh();
+        View::layout();
+    }
 }
 
 void SideloadPage::clear()
 {
+    ++m_generation;
     m_path.clear();
     m_kind = Kind::None;
     m_name.clear();
     m_version.clear();
     m_summary.clear();
     m_detail.clear();
+    m_ref.clear();
+    m_url.clear();
+    m_runtime = false;
     m_wouldInstall.reset();
     m_wouldRemove.reset();
     m_inspected = false;
     m_blocked = false;
     m_error.clear();
     m_warning.clear();
+}
+
+// The kind of a package file, read from what the file itself is. The name
+// is a hint for the two forms that share a text format; the content
+// decides, because a file's name says nothing the file's bytes do not.
+int SideloadPage::detectKind(const std::string& path)
+{
+    std::ifstream file(path, std::ios::binary);
+    if (!file)
+        return static_cast<int>(Kind::Unknown);
+    char head[24] = {};
+    file.read(head, sizeof(head));
+    const std::streamsize read = file.gcount();
+    // A .deb is an ar archive whose first member is debian-binary.
+    if (read >= 20 && std::memcmp(head, "!<arch>\ndebian-binary", 20) == 0)
+        return static_cast<int>(Kind::Deb);
+    // A Flatpak bundle is a gzip-compressed Ostree repository.
+    if (read >= 2 && static_cast<unsigned char>(head[0]) == 0x1f
+        && static_cast<unsigned char>(head[1]) == 0x8b)
+        return static_cast<int>(Kind::FlatpakBundle);
+    // The Flatpak text forms are INI files whose group header says which
+    // they are; read the first lines for it.
+    file.clear();
+    file.seekg(0);
+    std::string line;
+    for (int lines = 0; lines < 32 && std::getline(file, line); ++lines) {
+        const std::string group = iniGroup(line);
+        if (group == "Flatpak Repo")
+            return static_cast<int>(Kind::FlatpakRepo);
+        if (group == "Flatpak Ref")
+            return static_cast<int>(Kind::FlatpakRef);
+    }
+    return static_cast<int>(Kind::Unknown);
 }
 
 void SideloadPage::setPath(const std::string& path)
@@ -143,22 +175,11 @@ void SideloadPage::setPath(const std::string& path)
         return;
     }
     m_path = path;
-    const std::string extension = suffix(path);
-    if (extension == "deb")
-        m_kind = Kind::Deb;
-    else if (extension == "flatpak")
-        m_kind = Kind::FlatpakBundle;
-    else if (extension == "flatpakref")
-        m_kind = Kind::FlatpakRef;
-    else if (extension == "flatpakrepo")
-        m_kind = Kind::FlatpakRepo;
-    else
-        m_kind = Kind::Unknown;
-
+    m_kind = static_cast<Kind>(detectKind(path));
     if (m_kind == Kind::Deb)
         inspectDeb(path);
-    else if (m_kind == Kind::FlatpakRef)
-        inspectFlatpakref(path);
+    else if (m_kind == Kind::FlatpakRef || m_kind == Kind::FlatpakBundle)
+        inspectFlatpakFile(path);
     refresh();
 }
 
@@ -166,10 +187,15 @@ void SideloadPage::inspectDeb(const std::string& path)
 {
     // The file's own description first: read from the file, nothing run
     // from it and nothing installed.
+    const uint64_t generation = m_generation;
+    const AsyncGuard::Watch watch = m_guard.watch();
     m_detail = tr("Reading the package...");
     m_store.catalog().packageKit().catalog().localDetails(
-            {path}, [this, path](const std::vector<tilanux::packagekit::Details>& details,
-                                 const tilanux::packagekit::Transaction::Result&) {
+            {path}, [this, watch, generation, path](
+                            const std::vector<tilanux::packagekit::Details>& details,
+                            const tilanux::packagekit::Transaction::Result&) {
+                if (!watch.alive() || generation != m_generation)
+                    return;
                 if (!details.empty()) {
                     const tilanux::packagekit::Details& file = details.front();
                     // The package id is "name;version;arch;".
@@ -184,19 +210,23 @@ void SideloadPage::inspectDeb(const std::string& path)
                 // Then what installing it would do, without doing it.
                 m_detail = tr("Checking what the installation would do...");
                 auto simulation = std::make_shared<tilanux::packagekit::Operation>();
-                m_wouldInstall = std::make_shared<std::vector<std::string>>();
-                m_wouldRemove = std::make_shared<std::vector<std::string>>();
-                simulation->onPackages = [this](const std::vector<tilanux::packagekit::Package>& packages) {
-                    if (!m_wouldInstall || !m_wouldRemove)
-                        return;
+                auto wouldInstall = std::make_shared<std::vector<std::string>>();
+                auto wouldRemove = std::make_shared<std::vector<std::string>>();
+                m_wouldInstall = wouldInstall;
+                m_wouldRemove = wouldRemove;
+                simulation->onPackages = [wouldInstall, wouldRemove](
+                        const std::vector<tilanux::packagekit::Package>& packages) {
                     for (const tilanux::packagekit::Package& package : packages) {
                         if (plannedInstall(package.info))
-                            m_wouldInstall->push_back(package.id);
+                            wouldInstall->push_back(package.id);
                         else if (plannedRemoval(package.info))
-                            m_wouldRemove->push_back(package.id);
+                            wouldRemove->push_back(package.id);
                     }
                 };
-                simulation->onFinished = [this, simulation](const tilanux::packagekit::Operation::Result& result) {
+                simulation->onFinished = [this, watch, generation, wouldInstall, wouldRemove](
+                        const tilanux::packagekit::Operation::Result& result) {
+                    if (!watch.alive() || generation != m_generation)
+                        return;
                     m_inspected = true;
                     if (!result.success) {
                         m_error = result.error.empty() ? tr("The package could not be read.")
@@ -204,7 +234,7 @@ void SideloadPage::inspectDeb(const std::string& path)
                     } else {
                         // The Tilanux desktop's own components never go
                         // through a local file.
-                        for (const std::string& id : *m_wouldRemove) {
+                        for (const std::string& id : *wouldRemove) {
                             const std::string name = id.substr(0, id.find(';'));
                             if (name.rfind("tilanux-", 0) == 0) {
                                 m_blocked = true;
@@ -224,24 +254,43 @@ void SideloadPage::inspectDeb(const std::string& path)
             });
 }
 
-void SideloadPage::inspectFlatpakref(const std::string& path)
+void SideloadPage::inspectFlatpakFile(const std::string& path)
 {
-    // A small key-file: Name, Branch, Url among its lines.
-    std::ifstream file(path);
-    std::string line;
-    std::map<std::string, std::string> keys;
-    while (std::getline(file, line)) {
-        while (!line.empty() && (line.back() == '\r' || line.back() == '\n'))
-            line.pop_back();
-        const size_t equals = line.find('=');
-        if (equals == std::string::npos)
-            continue;
-        keys[line.substr(0, equals)] = line.substr(equals + 1);
-    }
-    m_name = keys.count("Name") ? keys["Name"] : std::string();
-    m_version = keys.count("Branch") ? keys["Branch"] : std::string();
-    m_detail = keys.count("Url") ? keys["Url"] : std::string();
-    m_inspected = true;
+    // The file's own description of what it carries, read from the file
+    // alone: the ref and the repository a reference names, the ref a
+    // bundle holds.
+    const uint64_t generation = m_generation;
+    const AsyncGuard::Watch watch = m_guard.watch();
+    m_detail = tr("Reading the file...");
+    const bool reference = m_kind == Kind::FlatpakRef;
+    const auto answered = [this, watch, generation](const FlatpakFileData& data, const std::string& error) {
+        if (!watch.alive() || generation != m_generation)
+            return;
+        m_detail.clear();
+        if (!error.empty()) {
+            m_error = error;
+        } else {
+            m_ref = data.ref;
+            m_url = data.url;
+            m_runtime = data.runtime;
+            // The name between the kind and the architecture of the ref.
+            const size_t first = data.ref.find('/');
+            const size_t second = first == std::string::npos ? std::string::npos
+                                                             : data.ref.find('/', first + 1);
+            if (first != std::string::npos && second != std::string::npos) {
+                m_name = data.ref.substr(first + 1, second - first - 1);
+                const size_t lastSlash = data.ref.rfind('/');
+                if (lastSlash != std::string::npos && lastSlash > second)
+                    m_version = data.ref.substr(lastSlash + 1);
+            }
+        }
+        m_inspected = true;
+        refresh();
+    };
+    if (reference)
+        m_store.flatpak().inspectRefFile(path, answered);
+    else
+        m_store.flatpak().inspectBundle(path, answered);
 }
 
 void SideloadPage::refresh()
@@ -286,6 +335,18 @@ void SideloadPage::refresh()
     fileRow->setLayoutHints({.fillWidth = true, .preferredHeight = -1});
     m_dynamic.push_back(fileRow);
 
+    // What the file itself says it carries.
+    if (!m_ref.empty()) {
+        auto* refRow = m_content->addChild<FactRow>(tr("Flatpak ref"), m_ref);
+        refRow->setLayoutHints({.fillWidth = true, .preferredHeight = -1});
+        m_dynamic.push_back(refRow);
+    }
+    if (!m_url.empty()) {
+        auto* urlRow = m_content->addChild<FactRow>(tr("Repository"), m_url);
+        urlRow->setLayoutHints({.fillWidth = true, .preferredHeight = -1});
+        m_dynamic.push_back(urlRow);
+    }
+
     const auto paragraph = [this](const std::string& text, bool warning = false) {
         auto* label = m_content->addChild<Label>(text);
         label->setWrap(true);
@@ -322,7 +383,8 @@ void SideloadPage::refresh()
         }
     } else if (m_kind == Kind::FlatpakRef) {
         paragraph(tr("A Flatpak reference: the repository it names is added if the system does "
-                     "not have it, and the application installs from there."));
+                     "not have it, and the application installs from there. The Flatpak system "
+                     "helper asks for its own authorization."));
     } else if (m_kind == Kind::FlatpakBundle) {
         paragraph(tr("A Flatpak bundle file: the application installs from this file, together "
                      "with the runtime it needs if the system does not have it."));
@@ -362,12 +424,20 @@ void SideloadPage::install()
     if (m_kind == Kind::FlatpakRepo) {
         // The repository file goes straight to the worker: the system
         // helper asks for its own authorization.
+        const uint64_t generation = m_generation;
+        const AsyncGuard::Watch watch = m_guard.watch();
         m_detail = tr("Adding the repository...");
-        m_store.flatpak().addRepoFile(m_path, [this](const std::string& error) {
+        m_store.flatpak().addRepoFile(m_path, [this, watch, generation](const std::string& error) {
+            if (!watch.alive() || generation != m_generation)
+                return;
             m_detail.clear();
             if (error.empty()) {
-                m_store.flatpak().refreshAppstream(true, [this](const std::string&) {
+                const AsyncGuard::Watch refreshWatch = m_guard.watch();
+                m_store.flatpak().refreshAppstream(true, [this, refreshWatch](const std::string&) {
+                    if (!refreshWatch.alive())
+                        return;
                     m_store.catalog().refreshInstalled();
+                    m_store.catalog().refreshSources();
                 });
                 m_error.clear();
             } else {
@@ -393,10 +463,16 @@ void SideloadPage::install()
     }
     auto* dialog = new ConfirmDialog(m_store.window(), question, body);
     dialog->setConfirmText(tr("Install"));
-    dialog->onAccepted = [this] {
+    const AsyncGuard::Watch watch = m_guard.watch();
+    const uint64_t generation = m_generation;
+    dialog->onAccepted = [this, watch, generation] {
+        if (!watch.alive() || generation != m_generation)
+            return;
         OperationManager::Task task;
         task.name = m_name.empty() ? m_path : m_name;
         task.path = m_path;
+        // One operation per file: the record the busy state follows.
+        task.recordId = "file:" + m_path;
         switch (m_kind) {
         case Kind::Deb:
             task.kind = OperationManager::Kind::InstallLocalDeb;
@@ -413,11 +489,6 @@ void SideloadPage::install()
         m_store.operations().enqueue(std::move(task));
     };
     dialog->show();
-}
-
-void SideloadPage::layout()
-{
-    View::layout();
 }
 
 void SideloadPage::paint(Painter& painter)

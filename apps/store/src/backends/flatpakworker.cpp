@@ -52,6 +52,14 @@ struct Operation
 // dispatch while they run. Jobs are plain function objects posted to the
 // context; the answers go back to the UI loop with its post(), which is
 // safe from any thread.
+//
+// Every answer is posted behind the thread's alive flag: when the worker is
+// destroyed the flag dies first, and an answer that the loop dispatches
+// after that -- one whose owner, a page or the operation manager, is gone
+// with the store window -- is dropped instead of dereferencing it. The jobs
+// run one at a time; each job iteration owns a cancellable of its own, so
+// cancel() stops not only a running transaction but the long read of a
+// remote that a catalog check is in the middle of.
 class FlatpakWorker::Thread
 {
 public:
@@ -70,6 +78,11 @@ public:
 
     ~Thread()
     {
+        {
+            // No answer marshalled after this point touches a client; the
+            // ones already posted are dropped by their own check.
+            m_alive->store(true, std::memory_order_release);
+        }
         {
             std::lock_guard lock(m_mutex);
             m_quit = true;
@@ -93,7 +106,15 @@ public:
 
     void answer(std::function<void()> reply)
     {
-        m_loop->post(std::move(reply));
+        // The reply runs on the UI loop, which outlives this thread's
+        // clients: the alive flag is what keeps it from touching one that
+        // is gone.
+        const std::shared_ptr<const std::atomic<bool>> alive = m_alive;
+        m_loop->post([alive, reply = std::move(reply)] {
+            if (!alive->load(std::memory_order_acquire))
+                return;
+            reply();
+        });
     }
 
     void cancel()
@@ -101,6 +122,16 @@ public:
         std::lock_guard lock(m_mutex);
         if (m_operation && m_operation->cancellable)
             g_cancellable_cancel(m_operation->cancellable);
+        if (m_jobCancellable)
+            g_cancellable_cancel(m_jobCancellable);
+    }
+
+    // The cancellable of the job this thread runs now. Valid on this
+    // thread only, while the job runs.
+    GCancellable* jobCancellable()
+    {
+        std::lock_guard lock(m_mutex);
+        return m_jobCancellable;
     }
 
     // The transaction of the operation that runs now, with its signals
@@ -193,8 +224,20 @@ private:
                 std::lock_guard lock(m_mutex);
                 jobs.swap(m_jobs);
             }
-            for (auto& job : jobs)
+            for (auto& job : jobs) {
+                // Every job owns a cancellable of its own, so cancel()
+                // reaches the middle of a long synchronous read as well as
+                // a running transaction.
+                {
+                    std::lock_guard lock(m_mutex);
+                    m_jobCancellable = g_cancellable_new();
+                }
                 job();
+                {
+                    std::lock_guard lock(m_mutex);
+                    g_clear_object(&m_jobCancellable);
+                }
+            }
             if (!jobs.empty())
                 continue;
             g_main_context_iteration(m_context, TRUE);
@@ -209,16 +252,18 @@ private:
     std::vector<std::function<void()>> m_jobs;
     std::function<void(FlatpakProgress)> m_onProgress;
     std::shared_ptr<Operation> m_operation;
+    GCancellable* m_jobCancellable = nullptr;
+    std::shared_ptr<std::atomic<bool>> m_alive = std::make_shared<std::atomic<bool>>(false);
     bool m_quit = false;
 };
 
 namespace {
 
-FlatpakInstallation* openInstallation(bool system, std::string* error)
+FlatpakInstallation* openInstallation(bool system, std::string* error, GCancellable* cancellable = nullptr)
 {
     g_autoptr(GError) openError = nullptr;
-    FlatpakInstallation* installation = system ? flatpak_installation_new_system(nullptr, &openError)
-                                               : flatpak_installation_new_user(nullptr, &openError);
+    FlatpakInstallation* installation = system ? flatpak_installation_new_system(cancellable, &openError)
+                                               : flatpak_installation_new_user(cancellable, &openError);
     // The error is optional: a caller that only wants to know whether an
     // installation exists passes none, and a machine without one -- a fresh
     // system, before anything installed a Flatpak -- must not crash it.
@@ -243,6 +288,27 @@ FlatpakRefData refData(FlatpakRef* ref, bool system)
     return data;
 }
 
+// The ref a transaction would operate on, read from its operations before
+// the transaction runs -- the honest identity of what a .flatpakref file
+// or a bundle carries, known without installing anything. The list is the
+// caller's to free; the operations themselves stay the transaction's.
+std::string transactionMainRef(FlatpakTransaction* transaction)
+{
+    GList* operations = flatpak_transaction_get_operations(transaction);
+    std::string ref;
+    for (GList* item = operations; item; item = item->next) {
+        FlatpakTransactionOperation* operation = FLATPAK_TRANSACTION_OPERATION(item->data);
+        const char* operationRef = flatpak_transaction_operation_get_ref(operation);
+        if (operationRef && *operationRef) {
+            ref = operationRef;
+            break;
+        }
+    }
+    if (operations)
+        g_list_free(operations);
+    return ref;
+}
+
 } // namespace
 
 FlatpakWorker::FlatpakWorker(EventLoop* loop)
@@ -261,7 +327,7 @@ void FlatpakWorker::listInstalled(std::function<void(std::vector<FlatpakRefData>
         std::vector<FlatpakRefData> refs;
         std::string error;
         for (const bool system : {false, true}) {
-            FlatpakInstallation* installation = openInstallation(system, &error);
+            FlatpakInstallation* installation = openInstallation(system, &error, m_thread->jobCancellable());
             if (!installation)
                 continue; // A user installation that does not exist yet.
             g_autoptr(GError) listError = nullptr;
@@ -289,7 +355,7 @@ void FlatpakWorker::listRemotes(std::function<void(std::vector<SoftwareSource>, 
         std::vector<SoftwareSource> sources;
         std::string error;
         for (const bool system : {false, true}) {
-            FlatpakInstallation* installation = openInstallation(system, &error);
+            FlatpakInstallation* installation = openInstallation(system, &error, m_thread->jobCancellable());
             if (!installation)
                 continue;
             g_autoptr(GError) listError = nullptr;
@@ -352,14 +418,17 @@ void FlatpakWorker::listUpdates(std::function<void(std::vector<FlatpakRefData>, 
     m_thread->post([this, done] {
         std::vector<FlatpakRefData> updates;
         std::string error;
+        GCancellable* cancellable = m_thread->jobCancellable();
         for (const bool system : {false, true}) {
-            FlatpakInstallation* installation = openInstallation(system, &error);
+            FlatpakInstallation* installation = openInstallation(system, &error, cancellable);
             if (!installation)
                 continue;
             g_autoptr(GError) listError = nullptr;
             GPtrArray* installed = flatpak_installation_list_installed_refs_by_kind(
-                    installation, FLATPAK_REF_KIND_APP, nullptr, &listError);
+                    installation, FLATPAK_REF_KIND_APP, cancellable, &listError);
             for (guint i = 0; installed && i < installed->len; ++i) {
+                if (g_cancellable_is_cancelled(cancellable))
+                    break;
                 FlatpakInstalledRef* ref = FLATPAK_INSTALLED_REF(g_ptr_array_index(installed, i));
                 const char* origin = flatpak_installed_ref_get_origin(ref);
                 if (!origin || !*origin)
@@ -368,7 +437,7 @@ void FlatpakWorker::listUpdates(std::function<void(std::vector<FlatpakRefData>, 
                 FlatpakRemoteRef* remote = flatpak_installation_fetch_remote_ref_sync(
                         installation, origin, FLATPAK_REF_KIND_APP, flatpak_ref_get_name(FLATPAK_REF(ref)),
                         flatpak_ref_get_arch(FLATPAK_REF(ref)), flatpak_ref_get_branch(FLATPAK_REF(ref)),
-                        nullptr, &fetchError);
+                        cancellable, &fetchError);
                 if (!remote)
                     continue; // Offline, or the remote no longer has it.
                 const char* installedCommit = flatpak_ref_get_commit(FLATPAK_REF(ref));
@@ -384,6 +453,8 @@ void FlatpakWorker::listUpdates(std::function<void(std::vector<FlatpakRefData>, 
                 g_ptr_array_unref(installed);
             g_object_unref(installation);
         }
+        if (g_cancellable_is_cancelled(cancellable))
+            error = "cancelled";
         m_thread->answer([done, updates, error] { done(updates, error); });
     });
 }
@@ -394,7 +465,7 @@ void FlatpakWorker::loadMetadata(const std::string& ref, bool system,
     m_thread->post([this, ref, system, done] {
         std::vector<std::string> permissions;
         std::string error;
-        FlatpakInstallation* installation = openInstallation(system, &error);
+        FlatpakInstallation* installation = openInstallation(system, &error, m_thread->jobCancellable());
         if (!installation) {
             m_thread->answer([done, permissions, error] { done(permissions, error); });
             return;
@@ -438,13 +509,78 @@ void FlatpakWorker::loadMetadata(const std::string& ref, bool system,
     });
 }
 
+void FlatpakWorker::inspectRefFile(const std::string& path,
+                                   std::function<void(FlatpakFileData, Error)> done)
+{
+    m_thread->post([this, path, done] {
+        FlatpakFileData data;
+        std::string error;
+        g_autoptr(GKeyFile) file = g_key_file_new();
+        if (!g_key_file_load_from_file(file, path.c_str(), G_KEY_FILE_NONE, nullptr)) {
+            error = "the file is not a Flatpak reference";
+            m_thread->answer([done, data, error] { done(data, error); });
+            return;
+        }
+        const char* ref = g_key_file_get_string(file, "Flatpak Ref", "Ref", nullptr);
+        if (ref && *ref)
+            data.ref = ref;
+        const char* url = g_key_file_get_string(file, "Flatpak Ref", "Url", nullptr);
+        if (url && *url)
+            data.url = url;
+        data.runtime = g_key_file_get_boolean(file, "Flatpak Ref", "IsRuntime", nullptr);
+        if (data.ref.empty() && data.url.empty())
+            error = "the file names neither an application nor a repository";
+        m_thread->answer([done, data, error] { done(data, error); });
+    });
+}
+
+void FlatpakWorker::inspectBundle(const std::string& path,
+                                  std::function<void(FlatpakFileData, Error)> done)
+{
+    m_thread->post([this, path, done] {
+        FlatpakFileData data;
+        std::string error;
+        FlatpakInstallation* installation = openInstallation(true, &error, m_thread->jobCancellable());
+        if (!installation) {
+            m_thread->answer([done, data, error] { done(data, error); });
+            return;
+        }
+        g_autoptr(GError) makeError = nullptr;
+        FlatpakTransaction* transaction
+                = flatpak_transaction_new_for_installation(installation, nullptr, &makeError);
+        if (!transaction) {
+            error = makeError ? makeError->message : "cannot read the bundle";
+            g_object_unref(installation);
+            m_thread->answer([done, data, error] { done(data, error); });
+            return;
+        }
+        g_autoptr(GFile) file = g_file_new_for_path(path.c_str());
+        g_autoptr(GError) addError = nullptr;
+        if (!flatpak_transaction_add_install_bundle(transaction, file, nullptr, &addError)) {
+            error = addError ? addError->message : "the file is not a Flatpak bundle";
+            g_object_unref(transaction);
+            g_object_unref(installation);
+            m_thread->answer([done, data, error] { done(data, error); });
+            return;
+        }
+        // The bundle's own ref, resolved by the transaction but never run:
+        // what the file holds, read without installing any of it.
+        data.ref = transactionMainRef(transaction);
+        if (data.ref.empty())
+            error = "the bundle does not name what it holds";
+        g_object_unref(transaction);
+        g_object_unref(installation);
+        m_thread->answer([done, data, error] { done(data, error); });
+    });
+}
+
 void FlatpakWorker::install(const std::string& remote, const std::string& ref, bool system,
                             std::function<void(FlatpakProgress)> onProgress,
                             std::function<void(Error)> done)
 {
     m_thread->post([this, remote, ref, system, onProgress, done] {
         std::string error;
-        FlatpakInstallation* installation = openInstallation(system, &error);
+        FlatpakInstallation* installation = openInstallation(system, &error, m_thread->jobCancellable());
         if (!installation) {
             m_thread->answer([done, error] { done(error); });
             return;
@@ -490,7 +626,7 @@ void FlatpakWorker::installRefFile(const std::string& path,
 
         // The ref file names its remote and its ref; read them for the
         // transaction, which adds the remote itself when it is missing.
-        FlatpakInstallation* installation = openInstallation(true, &error);
+        FlatpakInstallation* installation = openInstallation(true, &error, m_thread->jobCancellable());
         if (!installation) {
             m_thread->answer([done, error, installedRef] { done(error, installedRef); });
             return;
@@ -513,7 +649,9 @@ void FlatpakWorker::installRefFile(const std::string& path,
             m_thread->answer([done, error, installedRef] { done(error, installedRef); });
             return;
         }
-        installedRef = "app/"; // Completed from the operation once it runs.
+        // What the file's application is, read from the transaction's own
+        // resolved operations before anything runs.
+        installedRef = transactionMainRef(transaction);
         m_thread->setProgressSink(onProgress);
         m_thread->runTransaction(installation, transaction, onProgress, &error);
         m_thread->answer([done, error, installedRef] { done(error, installedRef); });
@@ -526,7 +664,7 @@ void FlatpakWorker::installBundle(const std::string& path,
 {
     m_thread->post([this, path, onProgress, done] {
         std::string error;
-        FlatpakInstallation* installation = openInstallation(true, &error);
+        FlatpakInstallation* installation = openInstallation(true, &error, m_thread->jobCancellable());
         if (!installation) {
             m_thread->answer([done, error] { done(error); });
             return;
@@ -583,7 +721,7 @@ void FlatpakWorker::addRepoFile(const std::string& path, std::function<void(Erro
             return;
         }
         for (const bool system : {false, true}) {
-            FlatpakInstallation* installation = openInstallation(system, &error);
+            FlatpakInstallation* installation = openInstallation(system, &error, m_thread->jobCancellable());
             if (!installation)
                 continue;
             g_autoptr(GError) listError = nullptr;
@@ -626,7 +764,7 @@ void FlatpakWorker::update(const std::string& ref, bool system,
 {
     m_thread->post([this, ref, system, onProgress, done] {
         std::string error;
-        FlatpakInstallation* installation = openInstallation(system, &error);
+        FlatpakInstallation* installation = openInstallation(system, &error, m_thread->jobCancellable());
         if (!installation) {
             m_thread->answer([done, error] { done(error); });
             return;
@@ -659,7 +797,7 @@ void FlatpakWorker::uninstall(const std::string& ref, bool system, std::function
 {
     m_thread->post([this, ref, system, done] {
         std::string error;
-        FlatpakInstallation* installation = openInstallation(system, &error);
+        FlatpakInstallation* installation = openInstallation(system, &error, m_thread->jobCancellable());
         if (!installation) {
             m_thread->answer([done, error] { done(error); });
             return;
@@ -692,7 +830,7 @@ void FlatpakWorker::uninstallUnused(bool system, std::function<void(Error)> done
 {
     m_thread->post([this, system, done] {
         std::string error;
-        FlatpakInstallation* installation = openInstallation(system, &error);
+        FlatpakInstallation* installation = openInstallation(system, &error, m_thread->jobCancellable());
         if (!installation) {
             m_thread->answer([done, error] { done(error); });
             return;
@@ -710,7 +848,7 @@ void FlatpakWorker::setRemoteEnabled(const std::string& remote, bool system, boo
 {
     m_thread->post([this, remote, system, enabled, done] {
         std::string error;
-        FlatpakInstallation* installation = openInstallation(system, &error);
+        FlatpakInstallation* installation = openInstallation(system, &error, m_thread->jobCancellable());
         if (!installation) {
             m_thread->answer([done, error] { done(error); });
             return;
@@ -737,7 +875,7 @@ void FlatpakWorker::refreshAppstream(bool system, std::function<void(Error)> don
 {
     m_thread->post([this, system, done] {
         std::string error;
-        FlatpakInstallation* installation = openInstallation(system, &error);
+        FlatpakInstallation* installation = openInstallation(system, &error, m_thread->jobCancellable());
         if (!installation) {
             m_thread->answer([done, error] { done(error); });
             return;

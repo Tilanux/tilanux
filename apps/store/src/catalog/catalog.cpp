@@ -77,11 +77,7 @@ Catalog::Catalog(EventLoop* loop, tilanux::base::dbus::Connection* systemBus, Fl
         m_flatpakInstalled = installed;
         rebuild();
     });
-    m_flatpak->listRemotes([this](const std::vector<SoftwareSource>& sources, const std::string&) {
-        m_flatpakSources = sources;
-        loadSources();
-        sourcesChanged.emit();
-    });
+    reloadFlatpakSources();
     loadFeatured();
 }
 
@@ -95,6 +91,20 @@ void Catalog::start()
         m_flatpakInstalled = installed;
         rebuild();
     });
+    reloadFlatpakSources();
+}
+
+void Catalog::refreshSources()
+{
+    // Both kinds answer again: the Flatpak remotes through the worker, the
+    // native repositories through the package system; either answer lands
+    // as one list.
+    reloadFlatpakSources();
+    loadSources();
+}
+
+void Catalog::reloadFlatpakSources()
+{
     m_flatpak->listRemotes([this](const std::vector<SoftwareSource>& sources, const std::string&) {
         m_flatpakSources = sources;
         loadSources();

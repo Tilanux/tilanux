@@ -7,6 +7,7 @@
 
 #include "base/application_registry.h"
 #include "base/dbus.h"
+#include "base/packagekit_info.h"
 #include "base/timer.h"
 #include "pages/appdetailspage.h"
 #include "pages/categorypage.h"
@@ -92,9 +93,12 @@ public:
         m_headerRow->setMargins(Margins{0, 8, 0, 8});
         m_title = m_headerRow->addChild<Label>(tr("App Store"));
         m_title->setWeight(600);
-        m_headerRow->addStretch();
+        // The search field is the row's one filling item: it takes what
+        // the title leaves and no more, so the narrowest window with the
+        // widest sidebar still holds the whole row -- a fixed width here
+        // pushed the field past the window's edge.
         m_search = m_headerRow->addChild<SearchField>(tr("Search applications"));
-        m_search->setLayoutHints({.preferredWidth = 260});
+        m_search->setLayoutHints({.fillWidth = true, .stretch = 1, .preferredWidth = 220});
         m_page = m_column->addChild<View>();
         m_page->setLayoutHints({.fillWidth = true, .fillHeight = true, .stretch = 1});
     }
@@ -293,15 +297,14 @@ StoreWindow::StoreWindow()
     // A finished operation says so in the notification centre too, through
     // the session's server; each one replaces the last, so the centre holds
     // the store's most recent answer and never a pile of them.
-    m_subscriptions.push_back(m_operations->finished.connect([this](size_t index) {
-        const std::vector<OperationManager::Task>& tasks = m_operations->tasks();
-        if (index >= tasks.size())
+    m_subscriptions.push_back(m_operations->finished.connect([this](uint64_t id) {
+        const OperationManager::Task* task = m_operations->task(id);
+        if (!task)
             return;
-        const OperationManager::Task& task = tasks[index];
-        if (task.state != OperationManager::Task::State::Done
-            && task.state != OperationManager::Task::State::Failed)
+        if (task->state != OperationManager::Task::State::Done
+            && task->state != OperationManager::Task::State::Failed)
             return;
-        notifyFinished(task);
+        notifyFinished(*task);
     }));
 
     m_root = new Root(*this);
@@ -311,18 +314,22 @@ StoreWindow::StoreWindow()
     buildPages();
 
     // The search field answers when the typing pauses.
-    static base::Timer searchTimer;
-    searchTimer.setSingleShot(true);
+    m_searchTimer.setSingleShot(true);
     m_root->searchField()->onTextChanged = [this] {
-        searchTimer.onTimeout = [this] { search(m_root->searchField()->text()); };
-        searchTimer.start(std::chrono::milliseconds(180));
+        m_searchTimer.onTimeout = [this] { search(m_root->searchField()->text()); };
+        m_searchTimer.start(std::chrono::milliseconds(180));
     };
 
     m_catalog->start();
     showSection("discover");
 }
 
-StoreWindow::~StoreWindow() = default;
+StoreWindow::~StoreWindow()
+{
+    // Before anything the window owns goes: the answers still on their way
+    // check this and never touch what is being torn down.
+    m_asyncGuard.expire();
+}
 
 void StoreWindow::notifyFinished(const OperationManager::Task& task)
 {
@@ -337,7 +344,13 @@ void StoreWindow::notifyFinished(const OperationManager::Task& task)
 
     bool failed = false;
     const std::string summary = taskSummary(task, &failed);
-    const std::string body = failed ? task.status : task.detail;
+    std::string body = failed ? task.status : task.detail;
+    // The updated packages' own ask, in the notification's body.
+    if (!failed && task.restartRecommended) {
+        if (task.kind == OperationManager::Kind::UpdateNative)
+            body = body.empty() ? std::string(tr("A restart completes this update."))
+                                : body + "\n" + tr("A restart completes this update.");
+    }
     base::dbus::VariantMap hints {
             {"urgency", base::dbus::Variant(uint8_t(0))},
             {"desktop-entry", base::dbus::Variant(std::string("tilanux-store"))},
@@ -465,6 +478,11 @@ void launchApplication(const std::string& desktopId)
 
 void StoreWindow::primaryAction(const std::string& recordId)
 {
+    installFrom(recordId, SourceChoice{});
+}
+
+void StoreWindow::installFrom(const std::string& recordId, const SourceChoice& choice)
+{
     // Shared ownership: the answers PackageKit gives later still hold the
     // record they were asked about, whatever rebuilds happen in between.
     std::shared_ptr<const AppRecord> record = m_catalog->byId(recordId);
@@ -515,9 +533,27 @@ void StoreWindow::primaryAction(const std::string& recordId)
         return;
     }
 
-    // Install: the native package when a repository carries it, resolved to
-    // the candidate APT itself would choose; the Flatpak otherwise.
-    if (record->native) {
+    // A Flatpak the page chose: that remote, that ref, however the default
+    // would have decided.
+    if (choice.kind == SourceChoice::Kind::Flatpak && !record->flatpaks.empty()) {
+        const size_t index = std::min(choice.flatpak, record->flatpaks.size() - 1);
+        const AppRecord::Flatpak& flatpak = record->flatpaks[index];
+        OperationManager::Task task;
+        task.kind = OperationManager::Kind::InstallFlatpak;
+        task.recordId = recordId;
+        task.name = record->name;
+        task.detail = flatpak.remote;
+        task.ids = {flatpak.remote, flatpak.ref};
+        task.system = flatpak.system;
+        m_operations->enqueue(std::move(task));
+        return;
+    }
+
+    // Install: the native package when a repository carries it -- or when
+    // the page chose it -- resolved to the candidate APT itself would
+    // choose; the Flatpak otherwise.
+    const bool native = choice.kind != SourceChoice::Kind::Flatpak && record->native.has_value();
+    if (native) {
         const std::string packageName = record->native->packageName;
         m_catalog->packageKit().catalog().resolve(
                 {packageName}, tilanux::packagekit::filter::newest | tilanux::packagekit::filter::arch,
@@ -527,7 +563,7 @@ void StoreWindow::primaryAction(const std::string& recordId)
                     for (const tilanux::packagekit::Package& candidate : candidates) {
                         // Installed already: the record's state was stale.
                         if (candidate.name() != packageName
-                            || (candidate.info & 0xffff) == 1 /* installed */)
+                            || packagekit_info::isInstalled(candidate.info))
                             continue;
                         OperationManager::Task install;
                         install.kind = OperationManager::Kind::InstallNative;
@@ -556,26 +592,37 @@ void StoreWindow::primaryAction(const std::string& recordId)
 
 void StoreWindow::removeRecord(const std::string& recordId)
 {
+    removeFrom(recordId, SourceChoice{});
+}
+
+void StoreWindow::removeFrom(const std::string& recordId, const SourceChoice& choice)
+{
     std::shared_ptr<const AppRecord> record = m_catalog->byId(recordId);
     if (!record || !record->installed() || m_operations->isBusy(recordId))
         return;
 
-    // A Flatpak removal takes nothing but the application itself.
-    if (!record->installedFlatpakRef.empty() && !record->nativeInstalled) {
+    // A Flatpak removal takes nothing but the application itself: the one
+    // the page chose, the one that is installed where only it is, or the
+    // only variant there is.
+    const bool flatpak = (choice.kind == SourceChoice::Kind::Flatpak && !record->installedFlatpakRef.empty())
+            || (choice.kind != SourceChoice::Kind::Native && !record->installedFlatpakRef.empty()
+                && !record->nativeInstalled);
+    if (flatpak) {
         auto* dialog = new ConfirmDialog(m_window.get(),
                                          i18n::format(tr("Remove {name}?"), {{"name", record->name}}),
                                          i18n::format(tr("{name} will be removed."), {{"name", record->name}}));
         dialog->setConfirmText(tr("Remove"));
         dialog->setDestructive(true);
-        const std::string ref = record->installedFlatpakRef;
-        const bool system = record->installedFlatpakSystem;
-        dialog->onAccepted = [this, recordId, record, ref, system] {
+        const AsyncGuard::Watch watch = m_asyncGuard.watch();
+        dialog->onAccepted = [this, watch, recordId, record] {
+            if (!watch.alive())
+                return;
             OperationManager::Task task;
             task.kind = OperationManager::Kind::RemoveFlatpak;
             task.recordId = recordId;
             task.name = record->name;
-            task.ids = {ref};
-            task.system = system;
+            task.ids = {record->installedFlatpakRef};
+            task.system = record->installedFlatpakSystem;
             m_operations->enqueue(std::move(task));
         };
         dialog->show();
@@ -589,11 +636,14 @@ void StoreWindow::removeRecord(const std::string& recordId)
     // answers with every package that goes with it, and the store refuses
     // to remove the Tilanux desktop's own components.
     const std::string packageName = record->native->packageName;
+    const AsyncGuard::Watch watch = m_asyncGuard.watch();
     m_catalog->packageKit().catalog().resolve(
             {packageName}, tilanux::packagekit::filter::installed,
-            [this, recordId, record, packageName](
+            [this, watch, recordId, record, packageName](
                     const std::vector<tilanux::packagekit::Package>& candidates,
                     const tilanux::packagekit::Transaction::Result&) {
+                if (!watch.alive())
+                    return;
                 std::string installedId;
                 for (const tilanux::packagekit::Package& candidate : candidates) {
                     if (candidate.name() == packageName) {
@@ -610,56 +660,132 @@ void StoreWindow::removeRecord(const std::string& recordId)
                 dialog->setConfirmText(tr("Remove"));
                 dialog->setDestructive(true);
 
-                auto simulation = std::make_shared<tilanux::packagekit::Operation>();
-                auto taken = std::make_shared<std::vector<std::string>>();
-                simulation->onPackages = [taken](const std::vector<tilanux::packagekit::Package>& packages) {
+                // The check outlives the dialog: the simulation may answer
+                // after the user dismissed it, and it dies with the window,
+                // taking its simulation with it.
+                auto check = std::make_shared<RemovalCheck>();
+                check->dialog = dialog;
+                check->recordId = recordId;
+                check->record = record;
+                check->taken = std::make_shared<std::vector<std::string>>();
+                const std::weak_ptr<RemovalCheck> weakCheck = check;
+                dialog->onRejected = [weakCheck] {
+                    if (const std::shared_ptr<RemovalCheck> held = weakCheck.lock())
+                        held->dialogAnswered = true;
+                };
+                // An acceptance before the simulation answered is a plain
+                // intent: the removal runs the moment the answer says what
+                // it would take. The dialog closes with the answer, so an
+                // answer that arrives after it touches nothing of it.
+                dialog->onAccepted = [this, watch, weakCheck] {
+                    if (!watch.alive())
+                        return;
+                    if (const std::shared_ptr<RemovalCheck> held = weakCheck.lock()) {
+                        held->dialogAnswered = true;
+                        held->dialogAccepted = true;
+                    }
+                };
+
+                check->simulation = std::make_shared<tilanux::packagekit::Operation>();
+                check->simulation->onPackages = [taken = check->taken](
+                        const std::vector<tilanux::packagekit::Package>& packages) {
                     for (const tilanux::packagekit::Package& package : packages) {
                         // PK_INFO_ENUM_REMOVE (28) is what 1.3's simulated
                         // transactions report for what goes; REMOVING (13)
                         // is the older answer.
                         const uint32_t info = package.info & 0xffff;
-                        if (info == 28 || info == 13)
+                        if (info == packagekit_info::kRemove || info == packagekit_info::kRemoving)
                             taken->push_back(package.id);
                     }
                 };
-                simulation->onFinished = [this, dialog, recordId, record, packageName, taken,
-                                          simulation](const tilanux::packagekit::Operation::Result& result) {
+                check->simulation->onFinished = [this, watch, weakCheck](
+                        const tilanux::packagekit::Operation::Result& result) {
+                    if (!watch.alive())
+                        return;
+                    const std::shared_ptr<RemovalCheck> check = weakCheck.lock();
+                    if (!check)
+                        return; // The window is gone with its checks.
+                    // Whether the check is still listed: a second removal
+                    // for the same record may have replaced it.
+                    const auto held = std::find_if(m_removalChecks.begin(), m_removalChecks.end(),
+                                                   [&check](const std::shared_ptr<RemovalCheck>& other) {
+                                                       return other == check;
+                                                   });
+                    if (held == m_removalChecks.end())
+                        return;
+                    // Its work is done; take it out before the dialog's
+                    // handlers could run back into it.
+                    m_removalChecks.erase(held);
+
+                    if (check->dialogAnswered) {
+                        // The dialog is gone -- dismissed or accepted while
+                        // the answer was on its way. An accepted intent runs
+                        // when the answer permits it; nothing else touches
+                        // a closed dialog.
+                        if (check->dialogAccepted && result.success) {
+                            bool blocked = false;
+                            for (const std::string& id : *check->taken) {
+                                const std::string name = id.substr(0, id.find(';'));
+                                if (name.rfind("tilanux-", 0) == 0) {
+                                    blocked = true;
+                                    break;
+                                }
+                            }
+                            if (!blocked) {
+                                OperationManager::Task task;
+                                task.kind = OperationManager::Kind::RemoveNative;
+                                task.recordId = check->recordId;
+                                task.name = check->record->name;
+                                task.ids = *check->taken;
+                                m_operations->enqueue(std::move(task));
+                            }
+                        }
+                        return;
+                    }
+
                     if (!result.success) {
-                        dialog->setText(tr("The removal could not be checked. Nothing was removed."));
-                        dialog->setCancelVisible(false);
+                        check->dialog->setText(
+                                tr("The removal could not be checked. Nothing was removed."));
+                        check->dialog->setCancelVisible(false);
                         return;
                     }
                     // The desktop's own components never go through the
                     // store; the consequence is said plainly.
-                    for (const std::string& id : *taken) {
+                    for (const std::string& id : *check->taken) {
                         const std::string name = id.substr(0, id.find(';'));
                         if (name.rfind("tilanux-", 0) == 0) {
-                            dialog->setText(i18n::format(
+                            check->dialog->setText(i18n::format(
                                     tr("Removing {name} would also remove {other}, which the Tilanux "
                                        "desktop needs. It is not removed from here."),
-                                    {{"name", record->name}, {"other", name}}));
-                            dialog->setCancelVisible(false);
+                                    {{"name", check->record->name}, {"other", name}}));
+                            check->dialog->setCancelVisible(false);
                             return;
                         }
                     }
-                    if (taken->size() <= 1) {
-                        dialog->setText(i18n::format(tr("{name} will be removed."), {{"name", record->name}}));
+                    const std::shared_ptr<const AppRecord> record = check->record;
+                    if (check->taken->size() <= 1) {
+                        check->dialog->setText(
+                                i18n::format(tr("{name} will be removed."), {{"name", record->name}}));
                     } else {
-                        dialog->setText(i18n::format(
+                        check->dialog->setText(i18n::format(
                                 tr("{name} will be removed, together with the {count} packages that "
                                    "only it needs."),
-                                {{"name", record->name}, {"count", std::to_string(taken->size() - 1)}}));
+                                {{"name", record->name},
+                                 {"count", std::to_string(check->taken->size() - 1)}}));
                     }
-                    dialog->onAccepted = [this, recordId, record, taken] {
+                    check->dialog->onAccepted = [this, watch, check] {
+                        if (!watch.alive())
+                            return;
                         OperationManager::Task task;
                         task.kind = OperationManager::Kind::RemoveNative;
-                        task.recordId = recordId;
-                        task.name = record->name;
-                        task.ids = *taken;
+                        task.recordId = check->recordId;
+                        task.name = check->record->name;
+                        task.ids = *check->taken;
                         m_operations->enqueue(std::move(task));
                     };
                 };
-                simulation->simulateRemoval({installedId}, true);
+                m_removalChecks.push_back(std::move(check));
+                m_removalChecks.back()->simulation->simulateRemoval({installedId}, true);
                 dialog->show();
             });
 }

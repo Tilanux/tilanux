@@ -3,6 +3,7 @@
 
 #include "tilanux/packagekit/transaction.h"
 
+#include <algorithm>
 #include <tuple>
 #include <utility>
 
@@ -150,6 +151,17 @@ void Transaction::start(const std::string& path)
         Repository repository;
         if (message.read(repository.id, repository.description, repository.enabled) && onRepository)
             onRepository(repository);
+    }));
+    m_matches.push_back(m_transaction.onSignal("RequireRestart", [this](const Message& message) {
+        uint32_t type = kRestartNone;
+        std::string packageId;
+        if (!message.read(type, packageId))
+            return;
+        // The severest ask stands: one package saying the system restarts
+        // is the transaction's answer.
+        m_requiredRestart = std::max(m_requiredRestart, type);
+        if (onRequireRestart)
+            onRequireRestart(type, packageId);
     }));
     m_matches.push_back(m_transaction.onSignal("ErrorCode", [this](const Message& message) {
         uint32_t code = 0;

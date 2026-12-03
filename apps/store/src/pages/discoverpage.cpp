@@ -138,6 +138,16 @@ DiscoverPage::DiscoverPage(StoreWindow& store)
     m_empty->setWrap(true);
     m_empty->setTextAlignment(Label::TextAlignment::Center);
     m_empty->setLayoutHints({.fillWidth = true, .alignment = Alignment::Center});
+    m_empty->setVisible(false);
+
+    // What the page says while the sources have not answered, and when they
+    // answered with nothing: the reading is the normal first seconds, the
+    // empty answer names the reason the sources gave.
+    m_busy = addChild<Label>(tr("Reading the software sources..."));
+    m_busy->setColor(ColorId::DisabledText);
+    m_busy->setTextAlignment(Label::TextAlignment::Center);
+    m_busy->setLayoutHints({.fillWidth = true, .alignment = Alignment::Center});
+    m_busy->setVisible(true);
 
     m_subscriptions.push_back(m_store.catalog().changed.connect([this] {
         m_dirty = true;
@@ -199,8 +209,12 @@ void DiscoverPage::refresh()
 
     // Nothing at all: the sources carry no metadata, and only what is
     // installed answers elsewhere in the store.
-    if (catalog.records().empty() && catalog.installedApplications().empty())
-        m_empty->setVisible(true);
+    const bool nothing = catalog.records().empty() && catalog.installedApplications().empty();
+    m_empty->setVisible(nothing);
+    m_empty->setText(!nothing || catalog.errorText().empty()
+                             ? tr("The software sources describe no applications yet.")
+                             : catalog.errorText());
+    m_busy->setVisible(catalog.state() == Catalog::State::Loading);
 }
 
 void DiscoverPage::layout()
@@ -208,6 +222,7 @@ void DiscoverPage::layout()
     const RectF bounds = localRect();
     m_scroll->setGeometry(bounds);
     m_empty->setGeometry(bounds.adjusted(48, 24, -48, -24));
+    m_busy->setGeometry(bounds.adjusted(48, 24, -48, -24));
     View::layout();
     if (m_dirty) {
         m_dirty = false;

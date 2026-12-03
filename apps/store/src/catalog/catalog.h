@@ -52,6 +52,10 @@ public:
         Empty,
     };
     State state() const { return m_state; }
+    // Why the catalog is empty, when it is: what the AppStream reader
+    // answered, in its own words. Empty while loading and when the catalog
+    // carries records.
+    const std::string& errorText() const { return m_appStream.error(); }
 
     // Every record, sorted by name.
     const std::vector<std::shared_ptr<const AppRecord>>& records() const { return m_records; }
@@ -91,6 +95,10 @@ public:
     // Re-reads what changed: call after any operation the store ran, and
     // when the launcher's registry says the applications changed.
     void refreshInstalled();
+    // Re-reads the software sources of both kinds: the native repositories
+    // and the Flatpak remotes. Call after a remote or a repository was
+    // changed.
+    void refreshSources();
     // Asks each Flatpak remote what is newer than what is installed, a
     // network answer that the updates page waits for.
     void checkFlatpakUpdates();
@@ -109,6 +117,7 @@ private:
     void rebuild();
     void loadSources();
     void loadFeatured();
+    void reloadFlatpakSources();
 
     AppStreamSource m_appStream;
     PackageKitState m_packageKit;

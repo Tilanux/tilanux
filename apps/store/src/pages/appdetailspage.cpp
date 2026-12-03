@@ -11,6 +11,7 @@
 #include "catalog/catalog.h"
 #include "operations/operationmanager.h"
 #include "ui/button.h"
+#include "ui/color_provider.h"
 #include "ui/image_view.h"
 #include "ui/layout.h"
 #include "ui/painter.h"
@@ -96,6 +97,82 @@ private:
     ImageView* m_image = nullptr;
 };
 
+// One source of several: a small selectable pill, as the source bar shows
+// them beside the application's action.
+class SourcePill : public View
+{
+public:
+    SourcePill(std::string text, bool checked)
+        : m_checked(checked)
+    {
+        m_label = addChild<Label>(std::move(text));
+        m_label->setFontSize(Theme::current().fontSize() * 0.9);
+        m_label->setWeight(m_checked ? 600 : 400);
+        m_label->setColor(m_checked ? ColorId::HighlightedText : ColorId::Text);
+    }
+
+    std::function<void()> onClicked;
+
+    void setChecked(bool checked)
+    {
+        if (checked == m_checked)
+            return;
+        m_checked = checked;
+        m_label->setWeight(m_checked ? 600 : 400);
+        m_label->setColor(m_checked ? ColorId::HighlightedText : ColorId::Text);
+        requestPaint();
+    }
+
+protected:
+    SizeF sizeHint() const override
+    {
+        const SizeF text = m_label->sizeHint();
+        return {text.width + 22, 26};
+    }
+    bool acceptsPointer() const override { return true; }
+
+    void layout() override
+    {
+        const SizeF text = m_label->sizeHint();
+        m_label->setGeometry({(geometry().width - text.width) / 2,
+                              (geometry().height - text.height) / 2, text.width, text.height});
+    }
+
+    void paint(Painter& painter) override
+    {
+        const Theme& theme = Theme::current();
+        const RectF plate = localRect().adjusted(0, 1, -1, -1);
+        painter.fillRoundedRect(plate, plate.height / 2,
+                                m_checked ? theme.highlight
+                                          : (m_hovered ? color(ColorId::ButtonBackgroundHovered)
+                                                       : theme.secondBackground));
+        painter.strokeRoundedRect(plate, plate.height / 2, color(ColorId::Border).withAlpha(0.5), 1);
+    }
+
+    void pointerEnter() override
+    {
+        m_hovered = true;
+        requestPaint();
+    }
+    void pointerLeave() override
+    {
+        m_hovered = false;
+        requestPaint();
+    }
+    void pointerRelease(const PointerEvent& event) override
+    {
+        if (event.button != MouseButton::Left || !localRect().contains(event.position))
+            return;
+        if (onClicked)
+            onClicked();
+    }
+
+private:
+    Label* m_label = nullptr;
+    bool m_checked = false;
+    bool m_hovered = false;
+};
+
 } // namespace
 
 AppDetailsPage::AppDetailsPage(StoreWindow& store)
@@ -122,6 +199,8 @@ void AppDetailsPage::setRecord(const std::string& recordId)
     if (m_recordId == recordId)
         return;
     m_recordId = recordId;
+    m_permissions.clear();
+    m_permissionsAsked = false;
     refresh();
 }
 
@@ -134,6 +213,26 @@ void AppDetailsPage::refresh()
     std::shared_ptr<const AppRecord> record = m_store.catalog().byId(m_recordId);
     if (!record)
         return;
+
+    // The source of the page's actions: the one the user last chose, or
+    // the store's own first answer -- the native repository where one
+    // carries the application, the Flatpak otherwise.
+    SourceChoice choice;
+    const auto chosen = m_choices.find(m_recordId);
+    if (chosen != m_choices.end())
+        choice = chosen->second;
+    else if (record->native)
+        choice = {SourceChoice::Kind::Native, 0};
+    else if (!record->flatpaks.empty())
+        choice = {SourceChoice::Kind::Flatpak, 0};
+
+    // Where both variants of one application are installed, both are
+    // managed; the choice says which.
+    const bool bothInstalled = record->nativeInstalled && !record->installedFlatpakRef.empty();
+    // The selector shows where a choice exists: several sources can
+    // install what is not installed yet, or both variants are installed
+    // and each is managed on its own.
+    const bool selectorVisible = (!record->installed() && record->multiSource()) || bothInstalled;
 
     // The header: the application's icon, its name, its developer, its
     // one-line summary, and the actions of the moment.
@@ -172,12 +271,45 @@ void AppDetailsPage::refresh()
     } else {
         primary->setState(InstallButton::State::Unavailable);
     }
-    primary->onClicked = [this, id = record->id] { m_store.primaryAction(id); };
+    primary->onClicked = [this, id = record->id, choice] { m_store.installFrom(id, choice); };
     if (record->installed() && !busy) {
         Button* remove = actions->addChild<Button>(tr("Remove"));
-        remove->onClicked = [this, id = record->id] { m_store.removeRecord(id); };
+        remove->onClicked = [this, id = record->id, choice] { m_store.removeFrom(id, choice); };
     }
     m_dynamic.push_back(header);
+
+    // The source bar: one pill per source, the chosen one marked, choosing
+    // governs the actions above it -- installs where nothing is installed
+    // yet, removals where both variants are.
+    if (selectorVisible) {
+        Row* sources = m_content->addChild<Row>();
+        sources->setMargins(Margins{8, 0, 8, 8});
+        sources->setSpacing(6);
+        const auto addPill = [this, &sources, &record](const std::string& text,
+                                                       const SourceChoice& pillChoice,
+                                                       bool checked) {
+            auto* pill = sources->addChild<SourcePill>(text, checked);
+            pill->setLayoutHints({.preferredWidth = -1, .preferredHeight = 24});
+            pill->onClicked = [this, id = record->id, pillChoice] {
+                m_choices[id] = pillChoice;
+                m_dirty = true;
+                requestLayout();
+            };
+        };
+        if (record->native)
+            addPill(tr("Debian package"), {SourceChoice::Kind::Native, 0},
+                    choice.kind == SourceChoice::Kind::Native);
+        for (size_t i = 0; i < record->flatpaks.size(); ++i) {
+            const AppRecord::Flatpak& flatpak = record->flatpaks[i];
+            const bool installedHere = record->installedFlatpakRef == flatpak.ref;
+            const std::string text = (flatpak.remote.empty() ? tr("Flatpak") : flatpak.remote)
+                    + (installedHere && bothInstalled ? std::string(" · ") + tr("installed")
+                                                      : std::string());
+            addPill(text, {SourceChoice::Kind::Flatpak, i},
+                    choice.kind == SourceChoice::Kind::Flatpak && choice.flatpak == i);
+        }
+        m_dynamic.push_back(sources);
+    }
 
     // The facts the sources carry.
     Column* facts = m_content->addChild<Column>();
@@ -205,15 +337,8 @@ void AppDetailsPage::refresh()
         addFact(tr("Website"), record->homepage);
     if (record->native && record->native->installedSize > 0)
         addFact(tr("Installed size"), bytes(record->native->installedSize));
-    if (!record->flatpaks.empty()) {
-        std::string remotes;
-        for (const AppRecord::Flatpak& flatpak : record->flatpaks) {
-            if (!remotes.empty())
-                remotes += ", ";
-            remotes += flatpak.remote;
-        }
-        addFact(tr("Flatpak"), remotes);
-    }
+    if (!record->installedFlatpakRef.empty())
+        addFact(tr("Flatpak ref"), record->installedFlatpakRef);
     if (!facts->children().empty())
         m_dynamic.push_back(facts);
 
@@ -243,6 +368,33 @@ void AppDetailsPage::refresh()
             if (end == std::string::npos)
                 break;
             start = end + 2;
+        }
+    }
+
+    // The permissions of the installed Flatpak, from its own metadata:
+    // what the sandbox lets it reach. Asked once per record shown; the
+    // answer rebuilds this page with its section.
+    if (!record->installedFlatpakRef.empty() && !m_permissionsAsked) {
+        m_permissionsAsked = true;
+        const AsyncGuard::Watch watch = m_guard.watch();
+        const std::string recordId = m_recordId;
+        m_store.flatpak().loadMetadata(
+                record->installedFlatpakRef, record->installedFlatpakSystem,
+                [this, watch, recordId](const std::vector<std::string>& permissions, const std::string&) {
+                    if (!watch.alive() || recordId != m_recordId)
+                        return;
+                    m_permissions = permissions;
+                    m_dirty = true;
+                    requestLayout();
+                });
+    }
+    if (!record->installedFlatpakRef.empty() && !m_permissions.empty()) {
+        auto* permissionsHeading = m_content->addChild<SectionHeading>(tr("Permissions"));
+        m_dynamic.push_back(permissionsHeading);
+        for (const std::string& permission : m_permissions) {
+            Label* line = m_content->addChild<Label>(permission);
+            line->setLayoutHints({.fillWidth = true, .margins = Margins{8, 1, 8, 1}});
+            m_dynamic.push_back(line);
         }
     }
 

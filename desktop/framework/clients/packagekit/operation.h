@@ -44,6 +44,9 @@ public:
         bool cancelled = false;
         std::string error;
         uint32_t errorCode = 0;
+        // The most severe restart the updated packages asked for, as
+        // PK_RESTART_ENUM; kRestartNone when none did.
+        uint32_t requiredRestart = Transaction::kRestartNone;
     };
 
     explicit Operation(base::dbus::Connection* bus = base::dbus::Connection::system());
@@ -57,6 +60,11 @@ public:
     int progress() const { return m_progress; }
     // Which step the daemon is on, as PK_STATUS_ENUM.
     uint32_t status() const { return m_status; }
+    // The most severe restart the transaction's packages asked for so far.
+    uint32_t requiredRestart() const
+    {
+        return m_transaction ? m_transaction->requiredRestart() : Transaction::kRestartNone;
+    }
     bool canCancel() const { return m_transaction && m_transaction->canCancel(); }
 
     // Installs repository packages by their PackageKit ids. Repository

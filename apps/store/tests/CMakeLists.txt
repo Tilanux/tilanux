@@ -23,9 +23,22 @@ gtest_discover_tests(store-record-tests PROPERTIES LABELS catalog)
 add_executable(store-window-tests
     window/main.cpp
     window/storewindow_test.cpp
+    window/layout_test.cpp
 )
 target_link_libraries(store-window-tests PRIVATE store-core GTest::gtest)
 gtest_discover_tests(store-window-tests PROPERTIES LABELS scenario RESOURCE_LOCK store-window)
+
+# The operations manager: the stable identities the pages cancel and retry
+# by, the bounded pruning of finished tasks, and the shutdown itself with
+# answers still in flight -- the defect class the old vector-position
+# identities belonged to. Real answers through the real Flatpak worker,
+# against remotes no machine has.
+add_executable(store-operations-tests
+    operations/main.cpp
+    operations/operationmanager_test.cpp
+)
+target_link_libraries(store-operations-tests PRIVATE store-core GTest::gtest)
+gtest_discover_tests(store-operations-tests PROPERTIES LABELS scenario RESOURCE_LOCK store-window)
 
 # The description markup conversion: 0.1.1 read a null replacement from the
 # tag table as a C string inside the catalog's worker thread, and the store

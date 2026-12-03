@@ -3,9 +3,12 @@
 
 #pragma once
 
+#include <cstdint>
+#include <memory>
 #include <string>
 #include <vector>
 
+#include "base/async_guard.h"
 #include "base/signal.h"
 
 #include "ui/label.h"
@@ -23,7 +26,9 @@ class StoreWindow;
 // The page a package file opens: a .deb, a .flatpak bundle, a .flatpakref
 // or a .flatpakrepo, inspected where inspection is possible, warned about
 // where the file is not what a repository signed, and installed only after
-// an explicit confirmation.
+// an explicit confirmation. The kind is read from the file's own content,
+// never from its name alone, and one file's answers never write into the
+// next file's page.
 class SideloadPage : public ui::View
 {
 public:
@@ -40,8 +45,11 @@ private:
     void clear();
     void refresh();
     void inspectDeb(const std::string& path);
-    void inspectFlatpakref(const std::string& path);
+    void inspectFlatpakFile(const std::string& path);
     void install();
+
+    // The kind a path's content says it is, with the name as a hint only.
+    static int detectKind(const std::string& path);
 
     StoreWindow& m_store;
     ui::ScrollView* m_scroll = nullptr;
@@ -60,11 +68,21 @@ private:
         Unknown,
     };
     Kind m_kind = Kind::None;
+    // The inspection of one file at a time: every answer carries the
+    // generation of the file it was asked about, and an answer that
+    // belongs to an earlier file writes nothing.
+    uint64_t m_generation = 0;
+    // Expires when the page goes; the answers check it.
+    AsyncGuard m_guard;
     // What the inspection answered.
     std::string m_name;
     std::string m_version;
     std::string m_summary;
     std::string m_detail;
+    // The Flatpak the file names or holds, where it said so.
+    std::string m_ref;
+    std::string m_url;
+    bool m_runtime = false;
     // The .deb simulation: what installing would add, change and remove.
     std::shared_ptr<std::vector<std::string>> m_wouldInstall;
     std::shared_ptr<std::vector<std::string>> m_wouldRemove;

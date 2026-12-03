@@ -61,6 +61,18 @@ struct Repository
     bool enabled = true;
 };
 
+// PK_RESTART_ENUM, as the RequireRestart signal answers it, ordered by
+// severity: kRestartSession or more is a logout or a reboot the updated
+// packages ask for.
+enum Restart : uint32_t
+{
+    kRestartUnknown = 0,
+    kRestartNone = 1,
+    kRestartApplication = 2,
+    kRestartSession = 3,
+    kRestartSystem = 4,
+};
+
 // One PackageKit transaction: created on the daemon, given its hints, then
 // one method run on it; or one already running there, followed from now
 // on. The getters never block.
@@ -108,6 +120,9 @@ public:
     bool changesTheSystem() const;
     // Whether PackageKit can still stop the transaction.
     bool canCancel() const;
+    // The most severe restart the transaction's packages asked for, as
+    // long as it runs; kRestartNone when none did.
+    uint32_t requiredRestart() const { return m_requiredRestart; }
 
     std::function<void(const std::vector<Package>&)> onPackages;
     // The details of the packages the method asked about, one signal each.
@@ -116,6 +131,8 @@ public:
     std::function<void(const ItemProgress&)> onItemProgress;
     // One configured repository, from GetRepoList.
     std::function<void(const Repository&)> onRepository;
+    // One package asked for a logout or a restart after its update.
+    std::function<void(uint32_t type, const std::string& packageId)> onRequireRestart;
     // The percentage, the status or whether it can be cancelled changed.
     std::function<void()> onChanged;
     // The last call; it may destroy the transaction.
@@ -141,6 +158,7 @@ private:
     uint32_t m_errorCode = 0;
     int m_percentage = -1;
     uint32_t m_status = 0;
+    uint32_t m_requiredRestart = kRestartNone;
     // PackageKit announces AllowCancel only when it changes.
     bool m_canCancel = true;
     bool m_finished = false;

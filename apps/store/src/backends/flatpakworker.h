@@ -37,6 +37,18 @@ struct FlatpakProgress
     int percent = -1;
 };
 
+// What a local Flatpak file carries, read from the file itself without
+// installing anything from it.
+struct FlatpakFileData
+{
+    // The application or runtime the file holds or names: app/name/arch/branch.
+    std::string ref;
+    // The repository address a .flatpakref file names.
+    std::string url;
+    // True when the file describes a runtime rather than an application.
+    bool runtime = false;
+};
+
 // Every Flatpak operation of the store, on one dedicated thread: Flatpak
 // is a GLib library, so the thread runs its own GLib main context for the
 // transactions' signals and the progress they report. The operations
@@ -67,6 +79,17 @@ public:
     // finish arguments, or empty when it cannot be read.
     void loadMetadata(const std::string& ref, bool system,
                       std::function<void(std::vector<std::string> permissions, Error)> done);
+
+    // Reads a .flatpakref file's own description of what it carries -- its
+    // ref, its repository's address, whether it is a runtime -- from the
+    // file alone.
+    void inspectRefFile(const std::string& path,
+                        std::function<void(FlatpakFileData data, Error)> done);
+    // Reads the ref a .flatpak bundle file holds, from the bundle's own
+    // header, through the transaction that would install it resolved but
+    // never run.
+    void inspectBundle(const std::string& path,
+                       std::function<void(FlatpakFileData data, Error)> done);
 
     // Installs a ref from its remote into that installation. Authorization
     // for a system installation goes through the session's polkit agent.

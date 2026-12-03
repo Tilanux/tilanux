@@ -36,6 +36,8 @@ private:
     ui::ScrollView* m_scroll = nullptr;
     ui::Column* m_content = nullptr;
     ui::Label* m_empty = nullptr;
+    // What the page says while the sources are being read.
+    ui::Label* m_busy = nullptr;
     std::vector<ui::View*> m_dynamic;
     std::vector<tilanux::base::Subscription> m_subscriptions;
     bool m_dirty = false;

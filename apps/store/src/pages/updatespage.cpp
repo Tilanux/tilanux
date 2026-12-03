@@ -6,6 +6,7 @@
 #include <algorithm>
 
 #include "base/i18n.h"
+#include "base/packagekit_info.h"
 #include "catalog/apprecord.h"
 #include "catalog/catalog.h"
 #include "operations/operationmanager.h"
@@ -137,6 +138,15 @@ UpdatesPage::UpdatesPage(StoreWindow& store)
     m_empty->setWrap(true);
     m_empty->setTextAlignment(Label::TextAlignment::Center);
     m_empty->setLayoutHints({.fillWidth = true, .alignment = Alignment::Center});
+    m_empty->setVisible(false);
+
+    // What the page says while the check runs: the lists are being fetched,
+    // and the answer replaces the saying.
+    m_checking = addChild<Label>(tr("Checking for updates..."));
+    m_checking->setColor(ColorId::DisabledText);
+    m_checking->setTextAlignment(Label::TextAlignment::Center);
+    m_checking->setLayoutHints({.fillWidth = true, .alignment = Alignment::Center});
+    m_checking->setVisible(false);
 
     // The header: the whole-page action beside a fresh check.
     m_header = m_content->addChild<Row>();
@@ -146,6 +156,7 @@ UpdatesPage::UpdatesPage(StoreWindow& store)
     heading->setWeight(600);
     static_cast<Row*>(m_header)->addStretch();
     auto* check = static_cast<Row*>(m_header)->addChild<Button>(tr("Check again"));
+    m_checkAgain = check;
     check->onClicked = [this] { checkAgain(); };
     auto* all = static_cast<Row*>(m_header)->addChild<Button>(tr("Update all"));
     all->onClicked = [this] { updateAll(); };
@@ -169,9 +180,14 @@ void UpdatesPage::refresh()
     m_dynamic.clear();
 
     const std::vector<Catalog::Update> updates = m_store.catalog().updates();
+    // The check's own feedback: the lists are being fetched; the button
+    // that starts one says nothing while one runs.
+    const bool checking = m_store.catalog().packageKit().busy();
+    m_checkAgain->setEnabled(!checking);
+    m_checking->setVisible(checking);
     m_updateAll->setVisible(!updates.empty());
-    m_updateAll->setEnabled(!updates.empty());
-    m_empty->setVisible(updates.empty());
+    m_updateAll->setEnabled(!updates.empty() && !checking);
+    m_empty->setVisible(updates.empty() && !checking);
     for (const Catalog::Update& update : updates) {
         auto* row = m_content->addChild<UpdateRow>(m_store, update);
         row->setLayoutHints({.fillWidth = true, .preferredHeight = 58});
@@ -212,7 +228,7 @@ void UpdatesPage::updateAll()
                 task.name = tr("System updates");
                 for (const tilanux::packagekit::Package& candidate : candidates) {
                     if (std::find(names.begin(), names.end(), candidate.name()) != names.end()
-                        && (candidate.info & 0xffff) != 1 /* installed */)
+                        && !packagekit_info::isInstalled(candidate.info))
                         task.ids.push_back(candidate.id);
                 }
                 if (task.ids.empty())
@@ -234,6 +250,7 @@ void UpdatesPage::layout()
     const RectF bounds = localRect();
     m_scroll->setGeometry(bounds);
     m_empty->setGeometry(bounds.adjusted(48, 24, -48, -24));
+    m_checking->setGeometry(bounds.adjusted(48, 24, -48, -24));
     View::layout();
     if (m_dirty) {
         m_dirty = false;

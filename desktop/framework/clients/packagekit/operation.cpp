@@ -129,12 +129,15 @@ void Operation::start(const std::string& method, Variant::Items arguments)
     };
     m_transaction->onFinished = [this](const Transaction::Result& result) {
         const std::unique_ptr<Transaction> finished = std::move(m_transaction);
+        // The restart the packages asked for is read before the transaction
+        // goes; the finished one still answers it.
+        const uint32_t restart = finished ? finished->requiredRestart() : Transaction::kRestartNone;
         if (result.success)
-            finish({true, false, {}, 0});
+            finish({true, false, {}, 0, restart});
         else if (result.cancelled)
-            finish({false, true, {}, 0});
+            finish({false, true, {}, 0, restart});
         else
-            fail({false, false, result.error, result.errorCode});
+            fail({false, false, result.error, result.errorCode, restart});
     };
     if (onChanged)
         onChanged();

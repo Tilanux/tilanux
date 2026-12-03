@@ -5,6 +5,7 @@
 
 #include <vector>
 
+#include "base/async_guard.h"
 #include "base/signal.h"
 
 #include "ui/label.h"
@@ -41,6 +42,8 @@ private:
     ui::View* m_flathubCard = nullptr;
     ui::Label* m_flathubStatus = nullptr;
     std::vector<tilanux::base::Subscription> m_subscriptions;
+    // Expires when the page goes; the Flathub answers check it.
+    AsyncGuard m_guard;
     bool m_flathubPresent = true;
     bool m_flathubBusy = false;
     std::string m_flathubError;

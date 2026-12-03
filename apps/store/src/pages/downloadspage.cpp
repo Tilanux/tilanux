@@ -20,63 +20,82 @@ namespace store {
 
 namespace {
 
-// One operation: its name, what it is doing, how far it has gone, and the
-// cancel of what can still be stopped.
+// One operation: its name, what it is doing, how far it has gone, the
+// cancel of what can still be stopped and the retry of what ended badly.
+// The row follows its task by the stable id the manager gave it, so
+// nothing the manager does -- replacing a queued task, pruning finished
+// ones -- ever moves a task under the row that shows it.
 class TaskRow : public View
 {
 public:
-    TaskRow(StoreWindow& store, size_t index)
+    TaskRow(StoreWindow& store, uint64_t id)
         : m_store(store)
-        , m_index(index)
+        , m_id(id)
     {
-        const OperationManager::Task& task = store.operations().tasks()[index];
-        m_icon = addChild<Icon>(iconFor(task.kind), 18);
-        m_name = addChild<Label>(task.name);
+        const OperationManager::Task* task = store.operations().task(id);
+        if (!task) {
+            // A task the manager no longer holds: nothing to show.
+            setVisible(false);
+            return;
+        }
+        m_icon = addChild<Icon>(iconFor(task->kind), 18);
+        m_name = addChild<Label>(task->name);
         m_name->setWeight(600);
+        m_name->setElide(Label::Elide::Right);
         m_status = addChild<Label>();
         m_status->setColor(ColorId::DisabledText);
         m_status->setFontSize(Theme::current().smallFontSize());
+        m_status->setElide(Label::Elide::Right);
         m_progress = addChild<ProgressBar>();
         m_cancel = addChild<Button>(tr("Cancel"));
-        m_cancel->onClicked = [this] { m_store.operations().cancel(m_index); };
+        m_cancel->onClicked = [this] { m_store.operations().cancel(m_id); };
+        m_retry = addChild<Button>(tr("Try again"));
+        m_retry->onClicked = [this] { m_store.operations().retry(m_id); };
         refresh();
     }
 
     void refresh()
     {
-        const std::vector<OperationManager::Task>& tasks = m_store.operations().tasks();
-        if (m_index >= tasks.size())
+        const OperationManager::Task* task = m_store.operations().task(m_id);
+        if (!task) {
+            setVisible(false);
             return;
-        const OperationManager::Task& task = tasks[m_index];
-        switch (task.state) {
+        }
+        setVisible(true);
+        m_cancel->setVisible(false);
+        m_retry->setVisible(false);
+        switch (task->state) {
         case OperationManager::Task::State::Queued:
             m_status->setText(tr("Waiting"));
+            m_status->setColor(ColorId::DisabledText);
             m_progress->setVisible(false);
             m_progress->setIndeterminate(true);
             m_cancel->setVisible(true);
             break;
         case OperationManager::Task::State::Running:
-            m_status->setText(statusText(task));
+            m_status->setText(statusText(*task));
+            m_status->setColor(ColorId::DisabledText);
             m_progress->setVisible(true);
-            m_progress->setIndeterminate(task.progress < 0);
-            m_progress->setValue(task.progress / 100.0);
+            m_progress->setIndeterminate(task->progress < 0);
+            m_progress->setValue(task->progress / 100.0);
             m_cancel->setVisible(true);
             break;
         case OperationManager::Task::State::Done:
             m_status->setText(tr("Done"));
+            m_status->setColor(ColorId::DisabledText);
             m_progress->setVisible(false);
-            m_cancel->setVisible(false);
             break;
         case OperationManager::Task::State::Failed:
-            m_status->setText(task.status.empty() ? tr("Failed") : task.status);
+            m_status->setText(task->status.empty() ? tr("Failed") : task->status);
             m_status->setColor(ColorId::DestructiveAction);
             m_progress->setVisible(false);
-            m_cancel->setVisible(false);
+            m_retry->setVisible(true);
             break;
         case OperationManager::Task::State::Cancelled:
             m_status->setText(tr("Cancelled"));
+            m_status->setColor(ColorId::DisabledText);
             m_progress->setVisible(false);
-            m_cancel->setVisible(false);
+            m_retry->setVisible(true);
             break;
         }
         requestLayout();
@@ -91,21 +110,27 @@ protected:
         const double inset = 12;
         m_icon->setGeometry({inset, (bounds.height - 18) / 2, 18, 18});
         const double textX = inset + 18 + 10;
-        const double cancelWidth = m_cancel->isVisible() ? m_cancel->sizeHint().width + 8 : 0;
-        const double textWidth = std::max(0.0, bounds.width - textX - cancelWidth - inset);
+        // The control of the moment: the cancel while it can stop, the
+        // retry after it ended badly, nothing once it is done.
+        Button* control = nullptr;
+        if (m_cancel->isVisible())
+            control = m_cancel;
+        else if (m_retry->isVisible())
+            control = m_retry;
+        const double controlWidth = control ? control->sizeHint().width + 8 : 0;
+        const double textWidth = std::max(0.0, bounds.width - textX - controlWidth - inset);
         const SizeF name = m_name->sizeHint();
         const SizeF status = m_status->sizeHint();
         m_name->setGeometry({textX, inset, textWidth, name.height});
         m_status->setGeometry({textX, inset + name.height + 2, textWidth, status.height});
-        if (m_progress->isVisible()) {
+        if (m_progress->isVisible())
             m_progress->setGeometry({textX, bounds.height - inset - 4, textWidth, 4});
-        } else {
+        else
             m_progress->setGeometry({textX, bounds.height - inset - 4, 0, 0});
-        }
-        if (m_cancel->isVisible()) {
-            const SizeF cancel = m_cancel->sizeHint();
-            m_cancel->setGeometry({bounds.width - cancel.width - inset,
-                                   (bounds.height - cancel.height) / 2, cancel.width, cancel.height});
+        if (control) {
+            const SizeF size = control->sizeHint();
+            control->setGeometry({bounds.width - size.width - inset,
+                                  (bounds.height - size.height) / 2, size.width, size.height});
         }
     }
 
@@ -149,12 +174,13 @@ private:
     }
 
     StoreWindow& m_store;
-    size_t m_index;
+    uint64_t m_id;
     Icon* m_icon = nullptr;
     Label* m_name = nullptr;
     Label* m_status = nullptr;
     ProgressBar* m_progress = nullptr;
     Button* m_cancel = nullptr;
+    Button* m_retry = nullptr;
 };
 
 } // namespace
@@ -192,7 +218,12 @@ void DownloadsPage::refresh()
     m_empty->setVisible(tasks.empty());
     // Newest first: what runs is at the top of the page.
     for (size_t i = tasks.size(); i-- > 0;) {
-        auto* row = m_content->addChild<TaskRow>(m_store, i);
+        auto* row = m_content->addChild<TaskRow>(m_store, tasks[i].id);
+        if (!row->isVisible()) {
+            // A task the manager pruned between the snapshot and the row.
+            m_content->takeChild(row).reset();
+            continue;
+        }
         row->setLayoutHints({.fillWidth = true, .preferredHeight = 54});
         m_dynamic.push_back(row);
     }

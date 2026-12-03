@@ -41,7 +41,10 @@ private:
     ui::ScrollView* m_scroll = nullptr;
     ui::Column* m_content = nullptr;
     ui::Label* m_empty = nullptr;
+    // What the page says while a check runs.
+    ui::Label* m_checking = nullptr;
     ui::Row* m_header = nullptr;
+    ui::Button* m_checkAgain = nullptr;
     ui::Button* m_updateAll = nullptr;
     std::vector<ui::View*> m_dynamic;
     std::vector<tilanux::base::Subscription> m_subscriptions;

@@ -3,6 +3,7 @@
 
 #include "pages/sourcespage.h"
 
+#include "base/async_guard.h"
 #include "base/i18n.h"
 #include "catalog/apprecord.h"
 #include "catalog/catalog.h"
@@ -47,7 +48,9 @@ private:
 };
 
 // One source: its name, its detail, and its enablement where the package
-// system allows the change.
+// system allows the change. The switch's answer is guarded: a row dies
+// with the page's next rebuild, and an answer that arrives after that
+// touches nothing.
 class SourceRow : public View
 {
 public:
@@ -57,28 +60,49 @@ public:
         m_icon = addChild<Icon>(source.flatpak ? "application-x-flatpak" : "server", 18);
         m_name = addChild<Label>(source.name);
         m_name->setWeight(600);
+        m_name->setElide(Label::Elide::Right);
         m_detail = addChild<Label>(source.detail.empty() ? source.id : source.detail);
         m_detail->setColor(ColorId::DisabledText);
         m_detail->setFontSize(Theme::current().smallFontSize());
+        m_detail->setElide(Label::Elide::Right);
         m_switch = addChild<Switch>();
         m_switch->setChecked(source.enabled);
         m_switch->onToggled = [&store, this](bool enabled) {
+            // The watch dies with this row; a late answer finds it dead
+            // and leaves the switch of the rebuilt row to the page's own
+            // refresh, which lists what really is.
+            const AsyncGuard::Watch watch = m_guard.watch();
             if (m_source.flatpak) {
-                // The Flatpak remote's own change; the catalog re-answers
-                // through the worker when it is done.
+                // The Flatpak remote's own change, by its own name; the
+                // catalog re-reads its remotes when it is done.
                 store.flatpak().setRemoteEnabled(
-                        m_source.id, m_source.system, enabled, [this, enabled](const std::string& error) {
-                            if (!error.empty())
-                                m_switch->setChecked(!enabled);
+                        flatpakRemoteName(m_source), m_source.system, enabled,
+                        [&store, this, watch, enabled](const std::string& error) {
+                            if (!watch.alive())
+                                return;
+                            if (error.empty()) {
+                                store.catalog().refreshSources();
+                                return;
+                            }
+                            // The change was refused: the row's own switch
+                            // goes back, and the reason is said beside it.
+                            setSwitchBack(!enabled);
+                            setDetail(error);
                         });
             } else {
                 // A native repository, through PackageKit's authorized
                 // change.
                 store.catalog().packageKit().catalog().setRepositoryEnabled(
                         m_source.id, enabled,
-                        [this, enabled](const tilanux::packagekit::Transaction::Result& result) {
-                            if (!result.success)
-                                m_switch->setChecked(!enabled);
+                        [&store, this, watch, enabled](const tilanux::packagekit::Transaction::Result& result) {
+                            if (!watch.alive())
+                                return;
+                            if (result.success) {
+                                store.catalog().refreshSources();
+                                return;
+                            }
+                            setSwitchBack(!enabled);
+                            setDetail(result.error.empty() ? tr("The change was refused.") : result.error);
                         });
             }
         };
@@ -113,12 +137,37 @@ protected:
     }
 
 private:
+    // An answer this row is still alive for may put its own switch back
+    // and say why.
+    void setSwitchBack(bool checked)
+    {
+        m_switch->setChecked(checked);
+    }
+    void setDetail(const std::string& text)
+    {
+        m_detail->setText(text);
+        m_detail->setColor(ColorId::DestructiveAction);
+        requestLayout();
+    }
+
     SoftwareSource m_source;
     Icon* m_icon = nullptr;
     Label* m_name = nullptr;
     Label* m_detail = nullptr;
     Switch* m_switch = nullptr;
+    AsyncGuard m_guard;
 };
+
+// The Flatpak remote's own name: the catalog lists remotes with a
+// prefixed id that says which installation they belong to, and the
+// Flatpak calls take the remote's name itself.
+std::string flatpakRemoteName(const SoftwareSource& source)
+{
+    const std::string prefix = source.system ? "flatpak-system-" : "flatpak-user-";
+    if (source.id.rfind(prefix, 0) == 0)
+        return source.id.substr(prefix.size());
+    return source.id;
+}
 
 } // namespace
 
@@ -138,7 +187,9 @@ SourcesPage::SourcesPage(StoreWindow& store)
 
     // Whether Flathub is configured answers first; the card shows until it
     // is.
-    m_store.flatpak().hasFlathub([this](bool present) {
+    m_store.flatpak().hasFlathub([this, watch = m_guard.watch()](bool present) {
+        if (!watch.alive())
+            return;
         m_flathubPresent = present;
         m_dirty = true;
         requestLayout();
@@ -231,8 +282,11 @@ void SourcesPage::addFlathub()
         return;
     m_flathubBusy = true;
     m_flathubError.clear();
+    const AsyncGuard::Watch watch = m_guard.watch();
     m_store.flatpak().addRepoFile(std::string(TILANUX_STORE_FLATHUB_REPO),
-                                  [this](const std::string& error) {
+                                  [this, watch](const std::string& error) {
+                                      if (!watch.alive())
+                                          return;
                                       m_flathubBusy = false;
                                       if (error.empty()) {
                                           m_flathubPresent = true;
@@ -240,8 +294,11 @@ void SourcesPage::addFlathub()
                                           // so the store and the launcher
                                           // see what it carries.
                                           m_store.flatpak().refreshAppstream(
-                                                  true, [this](const std::string&) {
+                                                  true, [this, watch](const std::string&) {
+                                                      if (!watch.alive())
+                                                          return;
                                                       m_store.catalog().refreshInstalled();
+                                                      m_store.catalog().refreshSources();
                                                   });
                                       } else {
                                           m_flathubError = error;

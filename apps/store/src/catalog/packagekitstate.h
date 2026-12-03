@@ -36,6 +36,9 @@ public:
     const std::map<std::string, std::string>& updatable() const { return m_updatable; }
     // Whether a package is installed.
     bool isInstalled(const std::string& packageName) const { return m_installed.count(packageName) != 0; }
+    // Whether the updates client is checking or updating right now: the
+    // pages' answer to what a "Check again" is doing.
+    bool busy() const { return m_updates.isBusy(); }
 
     // The updates client, for the updates page's own state and actions.
     tilanux::packagekit::Updates& updates() { return m_updates; }
