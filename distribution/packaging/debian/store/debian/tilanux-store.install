@@ -1,4 +1,0 @@
-# The official Flathub configuration, preconfigured system-wide; Flatpak
-# applies a remotes.d file once and never re-adds a remote the user
-# deliberately removed.
-usr/share/flatpak/remotes.d/flathub.flatpakrepo

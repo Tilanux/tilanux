@@ -4,13 +4,26 @@
 # LeakSanitizer runs with AddressSanitizer at every process exit, and a
 # leak it reports there fails the run -- including the test discovery of
 # the build itself, which executes each test binary once. The libraries
-# below keep their own global caches for the process lifetime by design
-# and their Debian builds do not free them at exit; their allocations
-# carry no first-party frame. A leak allocated through Tilanux code is
-# not matched by anything here and still fails the run.
+# below keep their own global state for the process lifetime and their
+# Debian builds do not free it at exit; nothing first-party can correct
+# that. A leak allocated through Tilanux C++ code is not matched by
+# anything here and still fails the run.
 #
 #   libfontconfig -- the font configuration's process-global state,
-#                   initialized once and never freed by design; every
-#                   process that calls FcInit "leaks" it at exit.
+#                    initialized once and never freed by design; every
+#                    process that calls FcInit "leaks" it at exit.
+#   g_malloc,
+#   g_realloc    -- GLib's own process-global allocations (its type and
+#                    quark tables and the rest), reached through any
+#                    GObject library the suites link -- appstream,
+#                    flatpak, ostree. Their allocation stacks carry no
+#                   first-party frame at all. The cost of this rule is
+#                   explicit: a GObject library object that first-party
+#                   code fails to unref is allocated through g_malloc
+#                   too, and LeakSanitizer will not see it; every
+#                   first-party C++ allocation -- operator new, malloc
+#                   -- remains fully checked.
 
 leak:libfontconfig
+leak:g_malloc
+leak:g_realloc

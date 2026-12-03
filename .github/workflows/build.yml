@@ -598,6 +598,14 @@ jobs:
               apt-get install -y --no-install-recommends tilanux-desktop
               dpkg -l | grep tilanux | head -40
 
+              # The store's package preconfigures Flathub system-wide: the
+              # remotes.d file is its payload, applied by Flatpak itself.
+              [[ -f /usr/share/flatpak/remotes.d/flathub.flatpakrepo ]] || {
+                echo "The store package did not install the Flathub preconfiguration." >&2
+                exit 1
+              }
+              echo "Flathub preconfigured at /usr/share/flatpak/remotes.d/."
+
               # The system identifies as Tilanux on Debian trixie. The
               # os-release file is shell-sourceable, so its values are
               # read semantically: quoted or unquoted, both valid, both
@@ -903,7 +911,14 @@ jobs:
               [[ "$(os_value ID)" == tilanux ]]
               [[ "$(os_value VERSION_ID)" == "$EXPECTED_VERSION" ]]
               dpkg-divert --list | grep -q "by tilanux-release"
-              echo "Upgraded, the system identifies as Tilanux $EXPECTED_VERSION and the diversion holds."
+
+              # The store the upgrade carried preconfigures Flathub
+              # system-wide -- a file the baseline's store never had.
+              [[ -f /usr/share/flatpak/remotes.d/flathub.flatpakrepo ]] || {
+                echo "The upgraded store did not bring the Flathub preconfiguration." >&2
+                exit 1
+              }
+              echo "Upgraded, the system identifies as Tilanux $EXPECTED_VERSION, the diversion holds, and Flathub is preconfigured."
             '
           {
             echo "## Existing installation"

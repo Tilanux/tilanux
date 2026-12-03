@@ -132,16 +132,21 @@ jobs:
           FLATHUB: ${{ inputs.flathub != false }}
         run: |
           dir="build/store"
+          # ctest selects tests by label with -L (the label regex
+          # --label-exclude's inclusion counterpart) and by name with -E;
+          # a --label-filter is not an option ctest has, and a gtest
+          # filter is not something ctest takes.
+          selection=(-L integration)
           if [[ "$FLATHUB" != true ]]; then
-            # Without the network path, the Flathub test skips itself; the
-            # PackageKit ones run against the real daemon.
-            gtest_filter="-StoreIntegration.FlathubRuntimeInstallsAndRemoves"
+            # Without the network path, the Flathub test would skip
+            # itself; the selection keeps it from even starting.
+            selection+=(-E 'StoreIntegration\.FlathubRuntimeInstallsAndRemoves')
           fi
           # The integration tests run as root: the system bus is this
           # container's own, PackageKit answers it, and no authorization
           # stands between the test and the real transactions.
           XDG_RUNTIME_DIR="$(mktemp -d)" LANG=en_US.UTF-8 \
-            ctest --test-dir "$dir" --label-filter integration --output-on-failure
+            ctest --test-dir "$dir" "${selection[@]}" --output-on-failure
 
       - name: Save the compiler cache
         if: always()

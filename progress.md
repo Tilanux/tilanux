@@ -248,6 +248,73 @@ cancelled for the same reason as the first. The components run
 (47094844798) completed green on `f92f9af` before any of this, so
 nothing in flight was lost to it.
 
+## The third integration run: the findings the sanitizers were for
+
+The run on `f3927fd` (47097566192) got through everything the earlier
+corrections built, and what failed then were findings, not
+infrastructure -- each diagnosed from its own report before anything
+was changed:
+
+1. **The integration step called a ctest option that does not exist.**
+   `--label-filter` is not ctest's; the label regex is `-L`, and a
+   not-taken Flathub path now excludes its test by name with `-E`
+   instead of setting a gtest filter ctest never receives. The job's
+   own evidence before this: the store's whole suite passed 23/23 in
+   the disposable system, unsanitized, through build.sh's run.
+2. **A first-party leak, found and fixed.** The fprint client's device
+   release kept its own pending EnrollStop call alive for a reply whose
+   content it ignored: a cycle of the slot holding the callback that
+   held the slot, and a non-floating sd-bus slot pins its bus, so the
+   connection's end left the bus, the slot and the closure allocated --
+   LeakSanitizer saw it in four fprint tests, all functionally green.
+   The fix is in the finding: the bus delivers a connection's calls in
+   order, and Release is sent either way, so the release is two
+   fire-and-forget sends -- EnrollStop, then Release -- with nothing
+   kept alive for an answer that no longer exists. The sd-bus
+   floating-slot semantics the analysis rested on are the library's own
+   documented ones, read from the trixie package's man pages.
+3. **A Skia-internal mismatch, scoped out honestly.** The one
+   thumbnailer test that loads a font file walks Skia's FreeType
+   typeface machinery, whose own configuration this project does not
+   instrument; that code pairs one allocation's new with a
+   differently-sized delete of its own, and AddressSanitizer's global
+   operators see it. The finding is Skia's -- both stacks are inside
+   the toolkit's Skia-adjacent code -- and the exception is scoped to
+   that one suite in its own CMake file, with the reasoning; every
+   other test of every suite keeps the check.
+4. **GLib's process globals, suppressed with the cost named.** The
+   store's suites link appstream, flatpak and ostree, and GLib's own
+   type-and-quark allocations (two-frame g_malloc stacks, no
+   first-party frame) leak at every process exit. The suppression
+   names g_malloc and g_realloc, verified against the CI's exact glib
+   build on the sandbox; its documented cost is that a GObject library
+   object first-party code fails to unref is invisible to
+   LeakSanitizer, while every first-party C++ allocation stays fully
+   checked -- a strictly stronger verification than turning leak
+   checking off.
+
+5. **The store package's Flathub file was packaged twice over, and the
+   second packaging broke the build.** The package pipeline's build of
+   the store aborted in dh_install: the CMake install already places
+   flathub.flatpakrepo under usr/share/flatpak/remotes.d in the
+   single-binary package's own staging -- as it does everything the
+   package ships -- and the additionally added .install file, the only
+   one of any app package, told dh_install to look for the same file
+   where it never was, in debian/tmp. The entry is gone; the CMake
+   install is the one packaging of the file, exactly as every other
+   first-party payload is packaged. The install and upgrade jobs now
+   assert the file's presence in the installed system -- a clean
+   install must carry it, and an upgrade from the 0.1.0-era archive
+   must gain it -- so this path is verified, not assumed, from here on.
+
+The packages run's own build failed at the store after every package
+before it had built, and its artifact holds those finished packages:
+the pipeline's recovery restores them wherever their fingerprints
+still match, and the framework closure rebuilds from the source that
+now carries the fprint fix. Nothing was cancelled this time -- the run
+failed as it should have, on a real defect, before publishing
+anything.
+
 ## The plan from here
 
 1. The integration workflow green on the final source: the real

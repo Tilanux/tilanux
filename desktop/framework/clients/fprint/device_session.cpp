@@ -3,10 +3,6 @@
 
 #include "device_session.h"
 
-#include <memory>
-
-#include "base/event_loop.h"
-
 using namespace tilanux::base;
 
 namespace tilanux::fprint {
@@ -22,17 +18,18 @@ Failure failureFromError(const dbus::Error& error)
 
 void releaseDevice(const dbus::Proxy& device, bool enrolling)
 {
-    if (!enrolling) {
-        device.send("Release");
-        return;
-    }
-    auto stop = std::make_shared<dbus::PendingCall>();
-    *stop = device.callAsync("EnrollStop", [device, stop](const dbus::Reply&) {
-        device.send("Release");
-        // The reply that is running keeps its own slot alive until it returns.
-        if (EventLoop* loop = EventLoop::current())
-            loop->post([stop] {});
-    });
+    // Two calls whose replies nobody waits for. The bus delivers a
+    // connection's messages to their destination in order, so the device
+    // has stopped enrolling before it releases, and no reply ever needs to
+    // be awaited: the answer of an awaited EnrollStop would only decide
+    // whether Release is sent, and it is sent either way. The previous
+    // form kept its own pending call alive for an answer that outlives its
+    // caller -- a cycle of the slot holding the callback that holds the
+    // slot, pinning the bus with it whenever the connection ended before
+    // the answer came, which the sanitizer runs see as exactly that leak.
+    if (enrolling)
+        device.send("EnrollStop");
+    device.send("Release");
 }
 
 } // namespace tilanux::fprint
