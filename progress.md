@@ -15,6 +15,70 @@ The predecessor record (the branding and the 0.1.0 prerelease) is
 preserved below; the migration-era records under it.
 
 
+## The continuation session's record (2026-12-03, in progress)
+
+Resumed at `46043ff` (remote verified, workspace recovered from repo.tar
+and fast-forwarded). The four confirmed blockers and their state:
+
+1. **The PackageKit protocol and transaction-safety corrections [V]** —
+   committed as `46043ff`: GetDetailsLocal and InstallFiles take the
+   files' paths ("as"/"tas", the daemon's own interface definition,
+   verified against packagekit 1.3.1-1+deb13u1's introspection XML and
+   its sources), the SIMULATE and ONLY_TRUSTED wire bits are 1<<2 and
+   1<<1 (pk_bitfield_value: 1 << enum), the filters NEWEST/ARCH are
+   1<<16/1<<18, WAITING_FOR_AUTH is 31. Regression tests pin the wire
+   values against a fake daemon whose handlers are typed to the
+   daemon's signatures; simulations assert the plan answers and nothing
+   reaches the committed-change lists. Component CI green
+   (47118936692 on `46043ff`, 47134357504 on `4128b90`). The real-daemon
+   integration run is in flight (below).
+2. **The Flatpak application/runtime verification [I]** — the
+   integration tests now verify through libflatpak's own queries (exact
+   ref, scope, origin, commit), a maintained runtime branch (26.08), a
+   real desktop application end to end (discovery through Flathub's
+   AppStream metadata, system and user installs, runtime resolution,
+   older-commit update, Xvfb launch, removals). In flight in the same
+   integration run.
+3. **The SVG heap-buffer-overflow [I]** — one 1-byte read past an
+   840-byte SkSVGSVG allocation in the sanitizer job's layout tests.
+   The sanitizer configuration now carries `-g` (`4128b90`): the report
+   names exact source lines instead of nearest-symbol guesses. The
+   symbolized report is the next evidence; structure-layout
+   speculation is closed (both compilers measure 840; the public
+   define set is layout-neutral — verified against the pinned revision
+   ea1e651d's headers and BUILD.gn).
+4. **The Flathub preconfiguration in the installed package [P]** — the
+   store .deb provably carries the file (both runs' artifacts
+   inspected: `dpkg-deb --contents`, extraction, md5 against the
+   package's own md5sums), dpkg 1.22.22 provably places it (a
+   single-package `dpkg --instdir --unpack` of the production artifact
+   records and extracts the path), the pinned Debian image carries no
+   dpkg path-excludes (layer inspected), and flatpak's Debian build
+   (1.16.6-1~deb13u4 source, scan/apply functions byte-identical to
+   upstream) only ever reads remotes.d. The historical green 0.1.0
+   Install job in the same image proves Tilanux files extract there
+   (os-release checks passed), with the same absent file-path trigger
+   processing — that absence is a constant of the container and a red
+   herring. The Install job's check now gathers its own evidence when
+   it fails (`4128b90`): filesystem, dpkg's list, dpkg -V, a store-only
+   reinstall (the file returning names another package's configure
+   step as the deleter), and a flatpak reinstall on top. Run 47134358082
+   (all 28 packages reused/recovered, none rebuilt) carries it.
+
+Continuation point: the forensics run's Install answer, the integration
+run's real-backend and symbolized-sanitizer answers; then the smallest
+correct fixes, the package publication, the 0.1.1 ISO through the
+existing release workflow, and the website's store copy.
+
+## The prior session sections
+
+Session: the production-grade App Store (2026-12-03, in progress) — the
+store's stability, layout and functional completion, the real-backend
+verification, Flathub preconfigured, and the release that carries it all.
+The predecessor record (the branding and the 0.1.0 prerelease) is
+preserved below; the migration-era records under it.
+
+
 ## Repository state
 
 - Canonical repository: https://github.com/Tilanux/tilanux
