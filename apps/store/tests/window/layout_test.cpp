@@ -46,11 +46,14 @@ T* findView(View* root)
 }
 
 // A view's rectangle in the window's coordinates, the geometry every
-// sibling shares no matter how deep each sits.
+// sibling shares no matter how deep each sits. The origin is the view's
+// own local zero -- mapToWindow maps from the view itself upward, so the
+// geometry's origin, which is already in the parent's coordinates, must
+// not be fed to it again.
 RectF windowRect(View* view)
 {
+    const PointF origin = view->mapToWindow({0, 0});
     const RectF geometry = view->geometry();
-    const PointF origin = view->mapToWindow({geometry.x, geometry.y});
     return {origin.x, origin.y, geometry.width, geometry.height};
 }
 

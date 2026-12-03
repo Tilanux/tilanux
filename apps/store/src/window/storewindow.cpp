@@ -94,7 +94,7 @@ public:
         // the toolbar every screenshot of the first store collapsed.
         m_header->setLayoutHints({.fillWidth = true, .preferredHeight = 44});
         m_headerRow = m_header->setContent<Row>();
-        m_headerRow->setMargins(Margins{0, 8, 0, 8});
+        m_headerRow->setMargins(Margins{0, 8, 8, 8});
         m_title = m_headerRow->addChild<Label>(tr("App Store"));
         m_title->setWeight(600);
         // The search field is the row's one filling item: it takes what
