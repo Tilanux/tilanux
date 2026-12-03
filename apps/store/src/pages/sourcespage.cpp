@@ -47,6 +47,17 @@ private:
     Column* m_column = nullptr;
 };
 
+// The Flatpak remote's own name: the catalog lists remotes with a
+// prefixed id that says which installation they belong to, and the
+// Flatpak calls take the remote's name itself.
+std::string flatpakRemoteName(const SoftwareSource& source)
+{
+    const std::string prefix = source.system ? "flatpak-system-" : "flatpak-user-";
+    if (source.id.rfind(prefix, 0) == 0)
+        return source.id.substr(prefix.size());
+    return source.id;
+}
+
 // One source: its name, its detail, and its enablement where the package
 // system allows the change. The switch's answer is guarded: a row dies
 // with the page's next rebuild, and an answer that arrives after that
@@ -157,17 +168,6 @@ private:
     Switch* m_switch = nullptr;
     AsyncGuard m_guard;
 };
-
-// The Flatpak remote's own name: the catalog lists remotes with a
-// prefixed id that says which installation they belong to, and the
-// Flatpak calls take the remote's name itself.
-std::string flatpakRemoteName(const SoftwareSource& source)
-{
-    const std::string prefix = source.system ? "flatpak-system-" : "flatpak-user-";
-    if (source.id.rfind(prefix, 0) == 0)
-        return source.id.substr(prefix.size());
-    return source.id;
-}
 
 } // namespace
 

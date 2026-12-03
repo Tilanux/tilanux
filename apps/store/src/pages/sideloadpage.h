@@ -90,6 +90,8 @@ private:
     bool m_blocked = false;
     std::string m_error;
     std::string m_warning;
+    // The operations' answers re-build the page, in the next layout pass.
+    bool m_dirtyLayout = false;
 };
 
 } // namespace store
