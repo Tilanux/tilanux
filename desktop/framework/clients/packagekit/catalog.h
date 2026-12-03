@@ -14,14 +14,18 @@
 
 namespace tilanux::packagekit {
 
-// PK_FILTER_ENUM values, as the bit the D-Bus filter field carries.
+// PK_FILTER_ENUM values, as the bits the D-Bus filter field carries:
+// PackageKit's bitfields hold 1 << the enum's value (pk_bitfield_value),
+// verified against packagekit 1.3.1's pk-enum.h -- the enum's own members
+// are not the wire bits. PK_FILTER_ENUM_NONE is 1, INSTALLED 2,
+// NOT_INSTALLED 3, NEWEST 16, ARCH 18, APPLICATION 24.
 namespace filter {
 constexpr uint64_t none = uint64_t(1) << 1;
 constexpr uint64_t installed = uint64_t(1) << 2;
 constexpr uint64_t notInstalled = uint64_t(1) << 3;
-constexpr uint64_t newest = uint64_t(1) << 4;
-constexpr uint64_t application = uint64_t(1) << 8;
-constexpr uint64_t arch = uint64_t(1) << 16;
+constexpr uint64_t newest = uint64_t(1) << 16;
+constexpr uint64_t application = uint64_t(1) << 24;
+constexpr uint64_t arch = uint64_t(1) << 18;
 } // namespace filter
 
 // Read-only requests to PackageKit: package searches, listings, details and
@@ -56,9 +60,10 @@ public:
                  std::function<void(const std::vector<Details>&, const Transaction::Result&)> done);
 
     // The details of local .deb files, read from the files alone: nothing is
-    // run from them and nothing is installed. The paths are opened here and
-    // handed to the daemon as file descriptors, so the files cannot change
-    // under the daemon between this call and its answer.
+    // run from them and nothing is installed. GetDetailsLocal takes the
+    // files' own paths ("as", the daemon's own interface definition) and
+    // opens each itself; the paths must be absolute, and are checked
+    // readable here first so an unreadable one fails before the round trip.
     void localDetails(const std::vector<std::string>& paths,
                       std::function<void(const std::vector<Details>&, const Transaction::Result&)> done);
 

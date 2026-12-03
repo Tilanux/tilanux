@@ -4,17 +4,24 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <cerrno>
 #include <chrono>
+#include <cstdio>
+#include <cstring>
+#include <fcntl.h>
 #include <map>
 #include <memory>
 #include <optional>
 #include <string>
 #include <tuple>
+#include <unistd.h>
 #include <utility>
 #include <vector>
 
 #include "base/event_loop.h"
+#include "tilanux/packagekit/catalog.h"
 #include "tilanux/packagekit/installer.h"
+#include "tilanux/packagekit/operation.h"
 #include "tilanux/packagekit/updates.h"
 
 using namespace tilanux;
@@ -30,11 +37,19 @@ constexpr const char* kPath = "/org/freedesktop/PackageKit";
 constexpr const char* kTransactionInterface = "org.freedesktop.PackageKit.Transaction";
 
 // PK_STATUS_ENUM_RUNNING, PK_STATUS_ENUM_DOWNLOAD, PK_STATUS_ENUM_INSTALL and
-// PK_STATUS_ENUM_WAITING_FOR_AUTH.
+// PK_STATUS_ENUM_WAITING_FOR_AUTH -- the last as packagekit 1.3.1's pk-enum.h
+// numbers it (31), the same value the code under test guards on.
 constexpr uint32_t kStatusRunning = 3;
 constexpr uint32_t kStatusDownload = 8;
 constexpr uint32_t kStatusInstall = 9;
-constexpr uint32_t kStatusWaitingForAuth = 28;
+constexpr uint32_t kStatusWaitingForAuth = 31;
+
+// The PK_TRANSACTION_FLAG_ENUM wire bits, as packagekit 1.3.1's
+// pk-bitfield.h builds them: pk_bitfield_value(enum) is 1 << enum, the
+// enum's own members are not the wire bits. ONLY_TRUSTED is enum 1, so its
+// bit is 1 << 1; SIMULATE is enum 2, so its bit is 1 << 2.
+constexpr uint64_t kWireFlagOnlyTrusted = uint64_t(1) << 1;
+constexpr uint64_t kWireFlagSimulate = uint64_t(1) << 2;
 
 // PackageKit 1.3's Packages entries: info, severity, id, summary.
 using PackageEntry = std::tuple<uint32_t, uint32_t, std::string, std::string>;
@@ -108,6 +123,14 @@ public:
     // Every transaction method called, with its arguments.
     std::vector<std::string> calls;
     std::vector<std::vector<std::string>> hints;
+    // The requests the daemon answered with a plan only: first the
+    // transaction's path, then what the plan was asked about. Anything a
+    // simulation touched that also reached the committed lists below would
+    // be a transaction-safety defect.
+    std::vector<std::pair<std::string, std::vector<std::string>>> simulated;
+    // What the fake system actually changed.
+    std::vector<std::vector<std::string>> committedFiles;
+    std::vector<std::vector<std::string>> committedRemovals;
 
 private:
     struct Fake
@@ -144,6 +167,7 @@ private:
         object->addProperty("AllowCancel", [this, path] { return m_transactions[path].allowCancel; });
         object->addProperty("TransactionFlags", [] { return uint64_t(1) << 1; });
         object->addSignal("Packages", "a(uuss)");
+        object->addSignal("Details", "a{sv}");
         object->addSignal("ErrorCode", "us");
         object->addSignal("Finished", "uu");
         object->addMethod("SetHints", [this](const std::vector<std::string>& list) { hints.push_back(list); });
@@ -195,6 +219,69 @@ private:
             object->emitSignal("Packages", updates);
             finish(path, 1);
         });
+        // The local-file protocol, exactly as the daemon's own interface
+        // definition takes it: InstallFiles carries the flags and the
+        // files' paths ("tas"), GetDetailsLocal the paths alone ("as") --
+        // the typed handlers refuse a call of any other shape. A simulated
+        // call answers the plan and changes nothing; a committed one is
+        // what changes the system.
+        object->addMethod("InstallFiles",
+                          [this, path, object](uint64_t flags, const std::vector<std::string>& files) {
+                              std::string entry = "InstallFiles " + std::to_string(flags);
+                              for (const std::string& file : files)
+                                  entry += " " + file;
+                              calls.push_back(entry);
+                              if (flags & kWireFlagSimulate) {
+                                  simulated.push_back(std::make_pair(path, files));
+                                  std::vector<PackageEntry> plan;
+                                  for (const std::string& file : files)
+                                      plan.push_back({12, 0, "sl;6.0-1;amd64;local", "displays animations"});
+                                  object->emitSignal("Packages", plan);
+                                  finish(path, 1);
+                                  return;
+                              }
+                              if (refuseAuthorization) {
+                                  object->emitSignal("ErrorCode", uint32_t(48),
+                                                     std::string("Failed to obtain authentication."));
+                                  finish(path, 2);
+                                  return;
+                              }
+                              committedFiles.push_back(files);
+                              set(path, kStatusInstall, 50, false);
+                              finish(path, 1);
+                          });
+        object->addMethod("GetDetailsLocal", [this, path, object](const std::vector<std::string>& files) {
+            std::string entry = "GetDetailsLocal";
+            for (const std::string& file : files)
+                entry += " " + file;
+            calls.push_back(entry);
+            object->emitSignal("Details", std::map<std::string, Variant>{
+                    {"package-id", Variant(std::string("sl;6.0-1;amd64;"))},
+                    {"summary", Variant(std::string("displays animations"))},
+            });
+            finish(path, 1);
+        });
+        object->addMethod("RemovePackages",
+                          [this, path, object](uint64_t flags, const std::vector<std::string>& ids, bool allowDeps,
+                                               bool autoremove) {
+                              std::string entry = "RemovePackages " + std::to_string(flags);
+                              for (const std::string& id : ids)
+                                  entry += " " + id;
+                              entry += allowDeps ? " true" : " false";
+                              entry += autoremove ? " true" : " false";
+                              calls.push_back(entry);
+                              if (flags & kWireFlagSimulate) {
+                                  simulated.push_back(std::make_pair(path, ids));
+                                  std::vector<PackageEntry> plan;
+                                  for (const std::string& id : ids)
+                                      plan.push_back({13, 0, id, "would be taken"});
+                                  object->emitSignal("Packages", plan);
+                                  finish(path, 1);
+                                  return;
+                              }
+                              committedRemovals.push_back(ids);
+                              finish(path, 1);
+                          });
         object->addMethod("UpdatePackages", [this, path, object](uint64_t flags, const std::vector<std::string>& ids) {
             std::string entry = "UpdatePackages " + std::to_string(flags);
             for (const std::string& id : ids)
@@ -665,4 +752,126 @@ TEST_F(UpdatesTest, AvailabilityFollowsTheDaemon)
     Availability check(bus(), [&](bool answer) { available = answer; });
     ASSERT_TRUE(waitFor([&] { return available.has_value(); }));
     EXPECT_FALSE(*available);
+}
+
+// The local-file protocol as the daemon's own interface defines it. The
+// fake's handlers are typed to the daemon's signatures -- InstallFiles
+// ("tas") and GetDetailsLocal ("as") -- so a call of any other shape is
+// refused by the bus itself, and the flags are recorded as the plain
+// numbers the daemon will read: the corrections of the simulation flag and
+// the file-descriptor signatures were exactly a protocol defect, and this
+// is its regression test.
+TEST_F(UpdatesTest, LocalFilesUseTheDaemonsOwnProtocol)
+{
+    char name[] = "/tmp/tilanux-packagekit-test-XXXXXX";
+    const int fd = ::mkstemp(name);
+    ASSERT_GE(fd, 0) << ::strerror(errno);
+    ::write(fd, "!<arch>\ndebian-binary", 20);
+    ::close(fd);
+    const std::string path = name;
+
+    Catalog catalog(bus());
+
+    // The details of a local file: the path itself crosses the bus.
+    std::optional<std::vector<Details>> details;
+    catalog.localDetails({path}, [&](const std::vector<Details>& found, const Transaction::Result& result) {
+        if (result.success)
+            details = found;
+        else
+            details = std::vector<Details>();
+    });
+    ASSERT_TRUE(waitFor([&] { return details.has_value(); }));
+    EXPECT_EQ(m_fake->calls, (std::vector<std::string>{"GetDetailsLocal " + path}));
+    ASSERT_EQ(details->size(), 1u);
+    EXPECT_EQ(details->front().id, "sl;6.0-1;amd64;");
+    EXPECT_EQ(details->front().summary, "displays animations");
+
+    // A path that is not absolute, or cannot be read, never crosses the bus.
+    m_fake->calls.clear();
+    std::optional<Transaction::Result> refused;
+    catalog.localDetails({"relative/package.deb"},
+                         [&](const std::vector<Details>&, const Transaction::Result& result) { refused = result; });
+    ASSERT_TRUE(waitFor([&] { return refused.has_value(); }));
+    EXPECT_FALSE(refused->success);
+    EXPECT_FALSE(refused->error.empty());
+    EXPECT_TRUE(m_fake->calls.empty());
+    ::unlink(name);
+
+    // The simulations carry the SIMULATE bit the daemon defines, and only
+    // it: the plan answers, and the system keeps everything it had.
+    const std::string deb = "/tmp/tilanux-packagekit-test.deb";
+    ASSERT_TRUE(::close(::open(deb.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0600)) == 0);
+    Operation installSimulation(bus());
+    std::optional<Operation::Result> simulatedResult;
+    std::vector<std::string> planned;
+    installSimulation.onPackages = [&](const std::vector<Package>& packages) {
+        for (const Package& package : packages)
+            planned.push_back(package.name());
+    };
+    installSimulation.onFinished = [&](const Operation::Result& result) { simulatedResult = result; };
+    installSimulation.simulateInstallFiles({deb});
+    ASSERT_TRUE(waitFor([&] { return simulatedResult.has_value(); }));
+    EXPECT_TRUE(simulatedResult->success);
+    EXPECT_EQ(m_fake->calls.back(), "InstallFiles 4 " + deb);
+    EXPECT_EQ(planned, (std::vector<std::string>{"sl"}));
+
+    Operation removalSimulation(bus());
+    simulatedResult.reset();
+    removalSimulation.simulateRemoval({"sl;6.0-1;amd64;local"}, true);
+    ASSERT_TRUE(waitFor([&] { return simulatedResult.has_value(); }));
+    EXPECT_TRUE(simulatedResult->success);
+    EXPECT_EQ(m_fake->calls.back(), "RemovePackages 4 sl;6.0-1;amd64;local true false");
+
+    // Nothing the simulations asked about reached the committed changes.
+    EXPECT_EQ(m_fake->committedFiles.size(), 0u);
+    EXPECT_EQ(m_fake->committedRemovals.size(), 0u);
+    EXPECT_EQ(m_fake->simulated.size(), 2u);
+    ::unlink(deb.c_str());
+}
+
+// A real installation of local files carries ONLY_TRUSTED when the caller
+// asks for trusted packages only, and nothing when it does not -- the one
+// untrusted path the store offers, the daemon's own authorization standing
+// over it. And a committed install is the one that changes the system.
+TEST_F(UpdatesTest, LocalFileInstallsCarryTheTrustTheyWereGiven)
+{
+    const std::string deb = "/tmp/tilanux-packagekit-test.deb";
+    ASSERT_TRUE(::close(::open(deb.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0600)) == 0);
+
+    Operation trusted(bus());
+    std::optional<Operation::Result> result;
+    trusted.onFinished = [&](const Operation::Result& answer) { result = answer; };
+    trusted.installFiles({deb}, true);
+    ASSERT_TRUE(waitFor([&] { return result.has_value(); }));
+    EXPECT_TRUE(result->success);
+    EXPECT_EQ(m_fake->calls.back(), "InstallFiles 2 " + deb);
+
+    Operation untrusted(bus());
+    result.reset();
+    untrusted.onFinished = [&](const Operation::Result& answer) { result = answer; };
+    untrusted.installFiles({deb}, false);
+    ASSERT_TRUE(waitFor([&] { return result.has_value(); }));
+    EXPECT_TRUE(result->success);
+    EXPECT_EQ(m_fake->calls.back(), "InstallFiles 0 " + deb);
+
+    // Both were committed: the flags differ, the system changed both times.
+    EXPECT_EQ(m_fake->committedFiles.size(), 2u);
+    EXPECT_EQ(m_fake->simulated.size(), 0u);
+    ::unlink(deb.c_str());
+}
+
+// The filters the catalog sends are the daemon's own bits: the resolve the
+// store's source choice builds -- newest and this architecture -- is the
+// wire value pk_bitfield_value builds for PK_FILTER_ENUM_NEWEST and
+// PK_FILTER_ENUM_ARCH, not some other pair of bits.
+TEST_F(UpdatesTest, ResolvesCarryTheDaemonsOwnFilterBits)
+{
+    m_fake->known = {{2, 0, "zsh;5.9-8;amd64;debian-stable-main", "shell with lots of features"}};
+    Catalog catalog(bus());
+    std::optional<Transaction::Result> result;
+    catalog.resolve({"zsh"}, filter::newest | filter::arch,
+                    [&](const std::vector<Package>&, const Transaction::Result& answer) { result = answer; });
+    ASSERT_TRUE(waitFor([&] { return result.has_value(); }));
+    EXPECT_TRUE(result->success);
+    EXPECT_EQ(m_fake->calls.back(), "Resolve " + std::to_string((uint64_t(1) << 16) | (uint64_t(1) << 18)) + " zsh");
 }

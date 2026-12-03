@@ -80,14 +80,20 @@ public:
     // the caller must have told the user so and collected an explicit
     // confirmation, and the daemon asks for its own authorization on top.
     // Only then is `onlyTrusted` false acceptable — the one place the
-    // system installs a file it cannot verify by signature.
+    // system installs a file it cannot verify by signature. The files are
+    // passed by their absolute paths, as the daemon's InstallFiles takes
+    // them ("tas"): the daemon opens each itself.
     void installFiles(const std::vector<std::string>& paths, bool onlyTrusted);
     // Answers which packages installing the local files would add, change
     // and remove, without touching anything. The Packages results carry
-    // PK_INFO_ENUM_INSTALLING, UPDATING and REMOVING.
+    // PK_INFO_ENUM_INSTALLING, UPDATING and REMOVING. Runs with the
+    // SIMULATE transaction flag, so the daemon plans the change and never
+    // commits it.
     void simulateInstallFiles(const std::vector<std::string>& paths);
     // Answers which packages removing `ids` would take with them, without
-    // touching anything; the results carry PK_INFO_ENUM_REMOVING.
+    // touching anything; the results carry PK_INFO_ENUM_REMOVING. Runs
+    // with the SIMULATE transaction flag, so the daemon plans the removal
+    // and never commits it.
     void simulateRemoval(const std::vector<std::string>& ids, bool allowDeps);
 
     void cancel();
@@ -104,14 +110,6 @@ public:
     std::function<void(const Result&)> onFinished;
 
 private:
-    enum class Flag {
-        None,
-        // PK_TRANSACTION_FLAG_ENUM_SIMULATE.
-        Simulate = 1 << 0,
-        // PK_TRANSACTION_FLAG_ENUM_ONLY_TRUSTED.
-        OnlyTrusted = 1 << 1,
-    };
-
     void start(const std::string& method, base::dbus::Variant::Items arguments);
     void setState(State state);
     void fail(const Result& result);

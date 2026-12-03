@@ -11,19 +11,40 @@ using namespace tilanux::base::dbus;
 
 namespace tilanux::packagekit {
 
-// PK_TRANSACTION_FLAG_ENUM values, as the bit the flags field carries.
-static constexpr uint64_t kFlagSimulate = uint64_t(1) << 0;
+// PK_TRANSACTION_FLAG_ENUM values, as the bits the D-Bus flags field
+// carries: PackageKit's bitfields hold 1 << the enum's value
+// (pk_bitfield_value in pk-bitfield.h), verified against packagekit 1.3.1's
+// pk-enum.h -- the enum's own members are not the wire bits.
+// PK_TRANSACTION_FLAG_ENUM_ONLY_TRUSTED is 1, so its wire bit is 1 << 1;
+// PK_TRANSACTION_FLAG_ENUM_SIMULATE is 2, so its wire bit is 1 << 2. A
+// simulation without its own bit does not simulate at all: bit 0 is the
+// NONE value, and a "simulation" that carries it would commit the change
+// it was only asked to plan.
 static constexpr uint64_t kFlagOnlyTrusted = uint64_t(1) << 1;
+static constexpr uint64_t kFlagSimulate = uint64_t(1) << 2;
 // PK_STATUS_ENUM_DOWNLOAD.
 static constexpr uint32_t kStatusDownload = 8;
 
-static std::vector<UnixFd> openFiles(const std::vector<std::string>& paths)
+// InstallFiles takes the files' own absolute paths ("as" in the daemon's
+// own interface definition): the daemon opens each itself, checks it
+// exists and has a supported content type. The paths are validated here
+// the same way -- absolute, and readable -- so an unusable one fails with
+// its own reason before the round trip.
+static bool validLocalPaths(const std::vector<std::string>& paths, std::string* error)
 {
-    std::vector<UnixFd> files;
-    files.reserve(paths.size());
-    for (const std::string& path : paths)
-        files.push_back(UnixFd::duplicate(::open(path.c_str(), O_RDONLY | O_CLOEXEC)));
-    return files;
+    for (const std::string& path : paths) {
+        if (path.empty() || path.front() != '/') {
+            *error = "the package file's path is not absolute";
+            return false;
+        }
+        const int readable = ::open(path.c_str(), O_RDONLY | O_CLOEXEC);
+        if (readable < 0) {
+            *error = "cannot read the package file";
+            return false;
+        }
+        ::close(readable);
+    }
+    return true;
 }
 
 Operation::Operation(Connection* bus)
@@ -50,26 +71,22 @@ void Operation::removePackages(const std::vector<std::string>& ids, bool allowDe
 
 void Operation::installFiles(const std::vector<std::string>& paths, bool onlyTrusted)
 {
-    const std::vector<UnixFd> files = openFiles(paths);
-    for (const UnixFd& file : files) {
-        if (file.fd() < 0) {
-            fail({false, false, "cannot read the package file", 0});
-            return;
-        }
+    std::string error;
+    if (!validLocalPaths(paths, &error)) {
+        fail({false, false, error, 0});
+        return;
     }
-    start("InstallFiles", {Variant(onlyTrusted ? kFlagOnlyTrusted : uint64_t(0)), Variant(files)});
+    start("InstallFiles", {Variant(onlyTrusted ? kFlagOnlyTrusted : uint64_t(0)), Variant(paths)});
 }
 
 void Operation::simulateInstallFiles(const std::vector<std::string>& paths)
 {
-    const std::vector<UnixFd> files = openFiles(paths);
-    for (const UnixFd& file : files) {
-        if (file.fd() < 0) {
-            fail({false, false, "cannot read the package file", 0});
-            return;
-        }
+    std::string error;
+    if (!validLocalPaths(paths, &error)) {
+        fail({false, false, error, 0});
+        return;
     }
-    start("InstallFiles", {Variant(kFlagSimulate), Variant(files)});
+    start("InstallFiles", {Variant(kFlagSimulate), Variant(paths)});
 }
 
 void Operation::simulateRemoval(const std::vector<std::string>& ids, bool allowDeps)

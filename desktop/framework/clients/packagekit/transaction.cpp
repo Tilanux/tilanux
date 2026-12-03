@@ -18,9 +18,12 @@ static constexpr const char* kTransactionInterface = "org.freedesktop.PackageKit
 // PK_EXIT_ENUM_SUCCESS and PK_EXIT_ENUM_CANCELLED.
 static constexpr uint32_t kExitSuccess = 1;
 static constexpr uint32_t kExitCancelled = 3;
-// PK_STATUS_ENUM_UNKNOWN and PK_STATUS_ENUM_WAITING_FOR_AUTH.
+// PK_STATUS_ENUM_UNKNOWN and PK_STATUS_ENUM_WAITING_FOR_AUTH. Verified
+// against packagekit 1.3.1's pk-enum.h: WAITING_FOR_AUTH is 31 -- 28 is
+// SCAN_APPLICATIONS, and guarding the cancel on the wrong status would let
+// the very cancel through that crashes the waiting transaction.
 static constexpr uint32_t kStatusUnknown = 0;
-static constexpr uint32_t kStatusWaitingForAuth = 28;
+static constexpr uint32_t kStatusWaitingForAuth = 31;
 // The Percentage property's value while the progress is unknown.
 static constexpr uint32_t kPercentageUnknown = 101;
 

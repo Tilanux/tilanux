@@ -3,11 +3,19 @@
 
 #include <gtest/gtest.h>
 
+#include <flatpak.h>
+#include <glib.h>
+
+#include <sys/wait.h>
+
 #include <atomic>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
+#include <memory>
 #include <string>
+#include <vector>
 
 #include "backends/flatpakworker.h"
 #include "catalog/catalog.h"
@@ -22,9 +30,22 @@ using tilanux::ui::TestDriver;
 // the machine they run on, over its real system bus, and -- where the
 // machine's Flathub is configured and its network reaches it -- to the real
 // Flathub. The CI runs them in a disposable system built for exactly this;
-// nothing here mocks a backend, so what passes, passed against the real
+// nothing here mocks a backend, so what passes here passed against the real
 // one. They are labelled `integration` and skipped, not weakened, where a
 // service is genuinely not there.
+//
+// Every asynchronous answer here is recorded the moment it arrives, whether
+// it succeeded, failed, was refused or was cancelled: a request that ends
+// in an error has ended, and hiding that behind an unanswered flag would
+// turn a real backend's refusal into a misleading timeout. The success or
+// failure itself is asserted separately, with the backend's own reason.
+//
+// The installed state of the Flatpak side is verified through libflatpak's
+// own queries -- the exact ref, its installation scope, its origin and its
+// commit -- not through the store's own lists, which are what the tests
+// exercise; a store that reported Done would not prove Flatpak holds the
+// ref. PackageKit's side is verified the same way, through the package
+// system itself.
 
 namespace {
 
@@ -93,6 +114,178 @@ std::string installedId(const std::string& name)
     return id;
 }
 
+// libflatpak's own answer to what one installation holds: the authoritative
+// inspection, independent of every list the store builds from it. The
+// commit is the deployed one, the origin the remote the daemon recorded.
+struct InstalledRef
+{
+    bool present = false;
+    std::string origin;
+    std::string commit;
+};
+
+InstalledRef installedRef(const std::string& refText, bool system)
+{
+    InstalledRef answer;
+    g_autoptr(GError) openError = nullptr;
+    FlatpakInstallation* installation = system
+            ? flatpak_installation_new_system(nullptr, &openError)
+            : flatpak_installation_new_user(nullptr, &openError);
+    if (!installation)
+        return answer;
+    g_autoptr(GError) parseError = nullptr;
+    FlatpakRef* parsed = flatpak_ref_parse(refText.c_str(), &parseError);
+    if (!parsed) {
+        g_object_unref(installation);
+        return answer;
+    }
+    FlatpakInstalledRef* installed = flatpak_installation_get_installed_ref(
+            installation, flatpak_ref_get_kind(parsed), flatpak_ref_get_name(parsed),
+            flatpak_ref_get_arch(parsed), flatpak_ref_get_branch(parsed), nullptr, nullptr);
+    if (installed) {
+        answer.present = true;
+        const char* origin = flatpak_installed_ref_get_origin(installed);
+        if (origin)
+            answer.origin = origin;
+        const char* commit = flatpak_ref_get_commit(FLATPAK_REF(installed));
+        if (commit)
+            answer.commit = commit;
+        g_object_unref(installed);
+    }
+    g_object_unref(parsed);
+    g_object_unref(installation);
+    return answer;
+}
+
+// The runtime an installed application declares, from its own deployed
+// metadata -- the dependency the installation was expected to resolve.
+std::string installedRuntime(const std::string& appRef, bool system)
+{
+    std::string runtime;
+    g_autoptr(GError) openError = nullptr;
+    FlatpakInstallation* installation = system
+            ? flatpak_installation_new_system(nullptr, &openError)
+            : flatpak_installation_new_user(nullptr, &openError);
+    if (!installation)
+        return runtime;
+    g_autoptr(GError) parseError = nullptr;
+    FlatpakRef* parsed = flatpak_ref_parse(appRef.c_str(), &parseError);
+    if (!parsed) {
+        g_object_unref(installation);
+        return runtime;
+    }
+    FlatpakInstalledRef* installed = flatpak_installation_get_installed_ref(
+            installation, flatpak_ref_get_kind(parsed), flatpak_ref_get_name(parsed),
+            flatpak_ref_get_arch(parsed), flatpak_ref_get_branch(parsed), nullptr, nullptr);
+    if (installed) {
+        g_autoptr(GError) metadataError = nullptr;
+        g_autoptr(GBytes) bytes = flatpak_installed_ref_load_metadata(installed, nullptr, &metadataError);
+        if (bytes) {
+            g_autoptr(GKeyFile) metadata = g_key_file_new();
+            gsize length = 0;
+            const gchar* data = static_cast<const gchar*>(g_bytes_get_data(bytes, &length));
+            if (g_key_file_load_from_data(metadata, data, length, G_KEY_FILE_NONE, nullptr)) {
+                gchar* value = g_key_file_get_string(metadata, "Application", "Runtime", nullptr);
+                if (value) {
+                    runtime = value;
+                    g_free(value);
+                }
+            }
+        }
+        g_object_unref(installed);
+    }
+    g_object_unref(parsed);
+    g_object_unref(installation);
+    return runtime;
+}
+
+// The remote's own answer for a ref: its latest commit, as the CLI reads
+// it. Empty when the remote does not carry the ref.
+std::string remoteLatestCommit(const std::string& ref)
+{
+    FILE* stream = popen(
+            ("flatpak remote-info flathub " + ref + " 2>/dev/null | grep -m1 '^ *Commit:'"
+             " | sed 's/^ *Commit: *//'")
+                    .c_str(),
+            "r");
+    if (!stream)
+        return {};
+    std::string commit;
+    char line[512];
+    if (fgets(line, sizeof(line), stream))
+        commit = line;
+    pclose(stream);
+    while (!commit.empty() && (commit.back() == '\n' || commit.back() == '\r' || commit.back() == ' '))
+        commit.pop_back();
+    return commit;
+}
+
+// An older commit of a ref, from the remote's own history. Empty when the
+// history carries only one commit.
+std::string remoteOlderCommit(const std::string& ref)
+{
+    FILE* stream = popen(
+            ("flatpak remote-info --log flathub " + ref + " 2>/dev/null | grep '^ *Commit:'"
+             " | sed 's/^ *Commit: *//' | sed -n 2p")
+                    .c_str(),
+            "r");
+    if (!stream)
+        return {};
+    std::string commit;
+    char line[512];
+    if (fgets(line, sizeof(line), stream))
+        commit = line;
+    pclose(stream);
+    while (!commit.empty() && (commit.back() == '\n' || commit.back() == '\r' || commit.back() == ' '))
+        commit.pop_back();
+    return commit;
+}
+
+// Whether the machine's Flathub is configured, and the network reaches it.
+bool flathubConfigured(FlatpakWorker& flatpak)
+{
+    std::atomic<bool> answered{false};
+    std::atomic<bool> configured{false};
+    flatpak.listRemotes([&](const std::vector<SoftwareSource>& sources, const std::string&) {
+        for (const SoftwareSource& source : sources)
+            configured = configured
+                    || source.detail.find("dl.flathub.org") != std::string::npos;
+        answered = true;
+    });
+    TestDriver::waitFor([&] { return answered.load(); }, std::chrono::milliseconds(30000));
+    return configured.load();
+}
+
+// The store's own installed list, as the installed page reads it.
+std::vector<FlatpakRefData> installedList(FlatpakWorker& flatpak)
+{
+    std::atomic<bool> answered{false};
+    std::vector<FlatpakRefData> installed;
+    flatpak.listInstalled([&](const std::vector<FlatpakRefData>& refs, const std::string&) {
+        installed = refs;
+        answered = true;
+    });
+    TestDriver::waitFor([&] { return answered.load(); }, std::chrono::milliseconds(30000));
+    return installed;
+}
+
+// Takes a ref away from an installation through the store's own worker, so
+// a leftover of an earlier run cannot color this one's answers.
+void removeIfPresent(FlatpakWorker& flatpak, const std::string& ref, bool system)
+{
+    if (!installedRef(ref, system).present)
+        return;
+    std::atomic<bool> removed{false};
+    std::string error;
+    flatpak.uninstall(ref, system, [&](const std::string& failure) {
+        error = failure;
+        removed = true;
+    });
+    ASSERT_TRUE(TestDriver::waitFor([&] { return removed.load(); }, std::chrono::milliseconds(180000)))
+            << "a leftover " << ref << " could not be removed";
+    ASSERT_TRUE(error.empty()) << "removing a leftover " << ref << " failed: " << error;
+}
+
 } // namespace
 
 // The native catalog answers through the real PackageKit: a package every
@@ -104,22 +297,29 @@ TEST(StoreIntegration, PackageKitResolvesTheSystemOwn)
 
     std::atomic<bool> answered{false};
     std::atomic<bool> found{false};
+    std::atomic<bool> succeeded{false};
+    std::string error;
     tilanux::packagekit::Catalog catalog(tilanux::base::dbus::Connection::system());
     catalog.resolve({"bash"}, tilanux::packagekit::filter::installed,
                     [&](const std::vector<tilanux::packagekit::Package>& packages,
                         const tilanux::packagekit::Transaction::Result& result) {
                         for (const tilanux::packagekit::Package& package : packages)
                             found = found || (package.name() == "bash" && !package.version().empty());
-                        answered = result.success || !packages.empty();
+                        succeeded = result.success;
+                        error = result.error;
+                        answered = true;
                     });
     ASSERT_TRUE(TestDriver::waitFor([&] { return answered.load(); },
-                                    std::chrono::milliseconds(30000)));
+                                    std::chrono::milliseconds(30000)))
+            << "the resolve never answered";
+    ASSERT_TRUE(succeeded.load()) << "the real PackageKit refused the resolve: " << error;
     EXPECT_TRUE(found.load());
 }
 
 // A real, signed local .deb: inspected without running anything from it,
-// installed through PackageKit, verified by the package system itself, and
-// removed again -- the whole local-file path against the real backend.
+// simulated without changing anything, installed through PackageKit,
+// verified by the package system itself, and removed again -- the whole
+// local-file path against the real backend.
 TEST(StoreIntegration, LocalDebianPackageInspectsInstallsAndRemoves)
 {
     if (!packageKitAvailable())
@@ -134,8 +334,12 @@ TEST(StoreIntegration, LocalDebianPackageInspectsInstallsAndRemoves)
     auto operations = std::make_unique<OperationManager>(catalog.get(), flatpak.get());
     tilanux::packagekit::Catalog& packageKit = catalog->packageKit().catalog();
 
-    // The inspection: the file's own details first.
+    // The inspection: the file's own details first. The answer is recorded
+    // however it ends; the refusal of a real backend is an answer, and its
+    // own words are the assertion's.
     std::atomic<bool> detailsAnswered{false};
+    std::atomic<bool> detailsSucceeded{false};
+    std::string detailsError;
     std::string inspectedName;
     packageKit.localDetails({path},
                             [&](const std::vector<tilanux::packagekit::Details>& details,
@@ -146,30 +350,40 @@ TEST(StoreIntegration, LocalDebianPackageInspectsInstallsAndRemoves)
                                             ? details.front().id
                                             : details.front().id.substr(0, first);
                                 }
-                                detailsAnswered = !details.empty() || result.success;
+                                detailsSucceeded = result.success;
+                                detailsError = result.error;
+                                detailsAnswered = true;
                             });
     ASSERT_TRUE(TestDriver::waitFor([&] { return detailsAnswered.load(); },
                                     std::chrono::milliseconds(60000)))
             << "the local package's details never answered";
+    ASSERT_TRUE(detailsSucceeded.load()) << "the real backend refused the inspection: " << detailsError;
     ASSERT_EQ(inspectedName, "sl");
 
-    // The simulation of the installation: nothing changes, the plan
-    // answers.
+    // The simulation of the installation: the plan answers, and the
+    // system keeps everything it had -- the package is not installed
+    // afterwards, in the package system's own words.
     auto simulation = std::make_unique<tilanux::packagekit::Operation>();
     std::atomic<bool> simulated{false};
+    std::atomic<bool> simulationSucceeded{false};
+    std::string simulationError;
     std::atomic<bool> wouldInstall{false};
     simulation->onPackages = [&](const std::vector<tilanux::packagekit::Package>& packages) {
         for (const tilanux::packagekit::Package& package : packages)
             wouldInstall = wouldInstall || package.name() == "sl";
     };
     simulation->onFinished = [&](const tilanux::packagekit::Operation::Result& result) {
-        simulated = result.success || result.cancelled;
+        simulationSucceeded = result.success || result.cancelled;
+        simulationError = result.error;
+        simulated = true;
     };
     simulation->simulateInstallFiles({path});
     ASSERT_TRUE(TestDriver::waitFor([&] { return simulated.load(); },
                                     std::chrono::milliseconds(60000)))
             << "the installation simulation never answered";
+    ASSERT_TRUE(simulationSucceeded.load()) << "the real backend refused the simulation: " << simulationError;
     EXPECT_TRUE(wouldInstall.load()) << "the simulation did not plan the package";
+    EXPECT_TRUE(installedId("sl").empty()) << "the simulation installed the package";
 
     // The installation itself, as the store runs it.
     OperationManager::Task install;
@@ -205,52 +419,30 @@ TEST(StoreIntegration, LocalDebianPackageInspectsInstallsAndRemoves)
 }
 
 // The real Flathub, where the machine's network reaches it: the preconfigured
-// remote answers, a runtime installs system-wide, the installed state is
-// real, and the removal takes it away. A runtime is the smallest thing
-// Flathub carries that exercises every step of a real installation.
+// remote answers, a current runtime installs system-wide through the store's
+// own path, libflatpak itself holds the deployed ref with its origin and
+// commit, the user installation does not, and the removal takes it away.
+// A runtime is the smallest thing Flathub carries that exercises every step
+// of a real system-wide installation; it is verified through libflatpak's
+// own runtime query, because the store's installed list shows applications,
+// as an installed page should.
 TEST(StoreIntegration, FlathubRuntimeInstallsAndRemoves)
 {
     auto flatpak = std::make_unique<FlatpakWorker>(&tilanux::ui::Application::instance()->loop());
-
-    // The preconfigured remote answers first.
-    std::atomic<bool> remotesAnswered{false};
-    std::atomic<bool> flathubConfigured{false};
-    flatpak->listRemotes([&](const std::vector<SoftwareSource>& sources, const std::string&) {
-        for (const SoftwareSource& source : sources)
-            flathubConfigured = flathubConfigured
-                    || source.detail.find("dl.flathub.org") != std::string::npos;
-        remotesAnswered = true;
-    });
-    ASSERT_TRUE(TestDriver::waitFor([&] { return remotesAnswered.load(); },
-                                    std::chrono::milliseconds(30000)));
-    if (!flathubConfigured.load())
+    if (!flathubConfigured(*flatpak))
         GTEST_SKIP() << "Flathub is not configured on this machine";
-    const std::string ref = "runtime/org.freedesktop.Platform/x86_64/23.08";
+    // A currently maintained branch of the Freedesktop runtime: the one
+    // hundreds of applications still declare, not one at the end of its
+    // life.
+    const std::string ref = "runtime/org.freedesktop.Platform/x86_64/26.08";
 
     auto catalog = std::make_unique<Catalog>(&tilanux::ui::Application::instance()->loop(),
                                              tilanux::base::dbus::Connection::system(), flatpak.get());
     auto operations = std::make_unique<OperationManager>(catalog.get(), flatpak.get());
 
-    // The worker's own answer to what is installed; a runtime left by an
-    // earlier run goes first, so the test is the same every time.
-    const auto installedRefs = [&]() {
-        std::atomic<bool> answered{false};
-        std::vector<FlatpakRefData> installed;
-        flatpak->listInstalled([&](const std::vector<FlatpakRefData>& refs, const std::string&) {
-            installed = refs;
-            answered = true;
-        });
-        TestDriver::waitFor([&] { return answered.load(); }, std::chrono::milliseconds(30000));
-        return installed;
-    };
-    for (const FlatpakRefData& data : installedRefs()) {
-        if (data.ref != ref)
-            continue;
-        std::atomic<bool> removed{false};
-        flatpak->uninstall(ref, true, [&](const std::string&) { removed = true; });
-        ASSERT_TRUE(TestDriver::waitFor([&] { return removed.load(); },
-                                        std::chrono::milliseconds(120000)));
-    }
+    // A runtime left by an earlier run goes first, so the test is the same
+    // every time.
+    ASSERT_NO_FATAL_FAILURE(removeIfPresent(*flatpak, ref, true));
 
     // The installation: a real download from the real Flathub, through the
     // real system installation.
@@ -268,13 +460,16 @@ TEST(StoreIntegration, FlathubRuntimeInstallsAndRemoves)
     ASSERT_EQ(installedTask->state, OperationManager::Task::State::Done)
             << "the Flatpak installation failed: " << installedTask->status;
 
-    // The installed state answers from Flatpak itself.
-    bool verified = false;
-    for (const FlatpakRefData& data : installedRefs())
-        verified = verified || data.ref == ref;
-    EXPECT_TRUE(verified) << "Flatpak does not hold the installed runtime";
+    // libflatpak itself holds the deployed runtime: the exact ref, in the
+    // system installation, from Flathub, at a real commit -- and not in
+    // the user's own installation.
+    const InstalledRef systemRef = installedRef(ref, true);
+    ASSERT_TRUE(systemRef.present) << "Flatpak does not hold the installed runtime";
+    EXPECT_EQ(systemRef.origin, "flathub") << "the runtime did not come from Flathub";
+    EXPECT_FALSE(systemRef.commit.empty()) << "the runtime deployed without a commit";
+    EXPECT_FALSE(installedRef(ref, false).present) << "a system installation reached the user's own";
 
-    // The removal.
+    // The removal, and libflatpak's own answer to it.
     OperationManager::Task remove;
     remove.kind = OperationManager::Kind::RemoveFlatpak;
     remove.recordId = ref;
@@ -287,9 +482,197 @@ TEST(StoreIntegration, FlathubRuntimeInstallsAndRemoves)
     ASSERT_TRUE(removedTask);
     EXPECT_EQ(removedTask->state, OperationManager::Task::State::Done)
             << "the Flatpak removal failed: " << removedTask->status;
+    EXPECT_FALSE(installedRef(ref, true).present) << "Flatpak still holds the removed runtime";
+}
 
-    bool gone = true;
-    for (const FlatpakRefData& data : installedRefs())
-        gone = gone && data.ref != ref;
-    EXPECT_TRUE(gone) << "Flatpak still holds the removed runtime";
+// A real desktop application, the whole application path: the catalog
+// finds it through the Flathub metadata the machine fetched, the system
+// installation installs it with the runtime it needs resolved by the
+// transaction itself, the installed list shows it with Flathub as its
+// source, an older commit updates to the remote's latest through the
+// store's own update path, the user's own installation holds its own copy,
+// the application launches in a graphical session, and the removals take
+// both copies away.
+TEST(StoreIntegration, FlathubApplicationInstallsUpdatesAndRemoves)
+{
+    auto flatpak = std::make_unique<FlatpakWorker>(&tilanux::ui::Application::instance()->loop());
+    if (!flathubConfigured(*flatpak))
+        GTEST_SKIP() << "Flathub is not configured on this machine";
+    const std::string app = "org.gnome.Calculator";
+    const std::string ref = "app/" + app + "/x86_64/stable";
+
+    // The remote's own answers: the latest commit, and an older one from
+    // its history, for the update this test performs for real.
+    const std::string latest = remoteLatestCommit(ref);
+    ASSERT_FALSE(latest.empty()) << "Flathub does not carry the application";
+    const std::string older = remoteOlderCommit(ref);
+
+    auto catalog = std::make_unique<Catalog>(&tilanux::ui::Application::instance()->loop(),
+                                             tilanux::base::dbus::Connection::system(), flatpak.get());
+    auto operations = std::make_unique<OperationManager>(catalog.get(), flatpak.get());
+
+    // Leftovers of earlier runs go first, from both installations.
+    ASSERT_NO_FATAL_FAILURE(removeIfPresent(*flatpak, ref, true));
+    ASSERT_NO_FATAL_FAILURE(removeIfPresent(*flatpak, ref, false));
+
+    // The discovery: the catalog, through the AppStream metadata the
+    // machine's Flathub remote fetched, knows the application and the ref
+    // Flathub carries it as.
+    catalog->start();
+    ASSERT_TRUE(TestDriver::waitFor([&] { return catalog->state() == Catalog::State::Ready
+                                                    || catalog->state() == Catalog::State::Empty; },
+                                    std::chrono::milliseconds(60000)))
+            << "the catalog never answered";
+    ASSERT_EQ(catalog->state(), Catalog::State::Ready)
+            << "the catalog is empty: " << catalog->errorText();
+    const std::shared_ptr<const AppRecord> record = catalog->byId(app);
+    ASSERT_TRUE(record) << "the catalog does not know " << app;
+    bool carriedByFlathub = false;
+    for (const AppRecord::Flatpak& entry : record->flatpaks)
+        carriedByFlathub = carriedByFlathub || entry.ref == ref;
+    EXPECT_TRUE(carriedByFlathub) << "the catalog does not carry the Flathub ref";
+
+    // The setup for a real update: the application at an older commit, the
+    // way the established Flatpak tooling installs a specific one. The
+    // store's own paths take it from there.
+    if (!older.empty()) {
+        ASSERT_EQ(system(("flatpak install --system --noninteractive --commit=" + older
+                          + " flathub " + ref + " >/dev/null 2>&1")
+                                 .c_str()),
+                  0)
+                << "could not install the older commit for the update";
+        EXPECT_EQ(installedRef(ref, true).commit, older);
+    }
+
+    // The update, through the store's own path: the remote's latest, a
+    // real version change when the history had one.
+    if (!older.empty()) {
+        OperationManager::Task update;
+        update.kind = OperationManager::Kind::UpdateFlatpak;
+        update.recordId = ref;
+        update.name = record->name;
+        update.ids = {ref};
+        update.system = true;
+        const uint64_t updated = operations->enqueue(std::move(update));
+        ASSERT_TRUE(ended(*operations, updated)) << "the Flatpak update never ended";
+        const OperationManager::Task* updateTask = operations->task(updated);
+        ASSERT_TRUE(updateTask);
+        ASSERT_EQ(updateTask->state, OperationManager::Task::State::Done)
+                << "the Flatpak update failed: " << updateTask->status;
+        EXPECT_EQ(installedRef(ref, true).commit, latest) << "the update did not reach the latest commit";
+    }
+
+    // Otherwise, with only one commit in the history, the application is
+    // installed by the store itself, at the latest.
+    if (older.empty()) {
+        OperationManager::Task install;
+        install.kind = OperationManager::Kind::InstallFlatpak;
+        install.recordId = ref;
+        install.name = record->name;
+        install.detail = "flathub";
+        install.ids = {"flathub", ref};
+        install.system = true;
+        const uint64_t installed = operations->enqueue(std::move(install));
+        ASSERT_TRUE(ended(*operations, installed)) << "the Flatpak installation never ended";
+        const OperationManager::Task* installedTask = operations->task(installed);
+        ASSERT_TRUE(installedTask);
+        ASSERT_EQ(installedTask->state, OperationManager::Task::State::Done)
+                << "the Flatpak installation failed: " << installedTask->status;
+        EXPECT_EQ(installedRef(ref, true).commit, latest);
+    }
+
+    // The installed state, from libflatpak itself: the ref in the system
+    // installation, from Flathub, and the runtime it needs -- resolved by
+    // the transaction, not by this test.
+    const InstalledRef systemRef = installedRef(ref, true);
+    ASSERT_TRUE(systemRef.present) << "Flatpak does not hold the installed application";
+    EXPECT_EQ(systemRef.origin, "flathub") << "the application did not come from Flathub";
+    const std::string runtime = installedRuntime(ref, true);
+    ASSERT_FALSE(runtime.empty()) << "the installed application declares no runtime";
+    const std::string runtimeRef = "runtime/" + runtime;
+    EXPECT_TRUE(installedRef(runtimeRef, true).present)
+            << "the installation left the application's runtime " << runtime << " unresolved";
+
+    // The store's own installed list shows the application.
+    bool listed = false;
+    for (const FlatpakRefData& data : installedList(*flatpak))
+        listed = listed || data.ref == ref;
+    EXPECT_TRUE(listed) << "the store's installed list does not show the application";
+
+    // The update check, against the real remote: at the latest commit, the
+    // application is not an update candidate.
+    {
+        std::atomic<bool> answered{false};
+        std::string error;
+        std::vector<FlatpakRefData> updates;
+        flatpak->listUpdates([&](const std::vector<FlatpakRefData>& found, const std::string& failure) {
+            updates = found;
+            error = failure;
+            answered = true;
+        });
+        ASSERT_TRUE(TestDriver::waitFor([&] { return answered.load(); },
+                                        std::chrono::milliseconds(120000)))
+                << "the update check never answered";
+        ASSERT_TRUE(error.empty()) << "the update check failed: " << error;
+        for (const FlatpakRefData& data : updates)
+            EXPECT_NE(data.ref, ref) << "the latest commit is still listed as an update";
+    }
+
+    // The user's own installation: the same application, installed there
+    // by the store's own path, held by libflatpak separately.
+    OperationManager::Task userInstall;
+    userInstall.kind = OperationManager::Kind::InstallFlatpak;
+    userInstall.recordId = ref;
+    userInstall.name = record->name;
+    userInstall.detail = "flathub";
+    userInstall.ids = {"flathub", ref};
+    userInstall.system = false;
+    const uint64_t userInstalled = operations->enqueue(std::move(userInstall));
+    ASSERT_TRUE(ended(*operations, userInstalled)) << "the user installation never ended";
+    const OperationManager::Task* userTask = operations->task(userInstalled);
+    ASSERT_TRUE(userTask);
+    ASSERT_EQ(userTask->state, OperationManager::Task::State::Done)
+            << "the user installation failed: " << userTask->status;
+    const InstalledRef userRef = installedRef(ref, false);
+    ASSERT_TRUE(userRef.present) << "the user's own installation does not hold the application";
+    EXPECT_EQ(userRef.origin, "flathub");
+
+    // The application launches: a graphical session of the disposable
+    // system (the integration environment's own display server, not the
+    // native compositor -- that verification is the QEMU pass), the
+    // application still running when the bounded launch window ends.
+    {
+        const int launched = system(("dbus-run-session -- xvfb-run -a timeout 10 flatpak run " + app
+                                     + " >/dev/null 2>&1")
+                                            .c_str());
+        system(("flatpak kill " + app + " >/dev/null 2>&1").c_str());
+        EXPECT_TRUE(WIFEXITED(launched) && WEXITSTATUS(launched) == 124)
+                << "the application did not stay running in its graphical session (status "
+                << launched << ")";
+    }
+
+    // The removals, and libflatpak's own answers to them.
+    OperationManager::Task userRemove;
+    userRemove.kind = OperationManager::Kind::RemoveFlatpak;
+    userRemove.recordId = ref;
+    userRemove.name = record->name;
+    userRemove.ids = {ref};
+    userRemove.system = false;
+    const uint64_t userRemoved = operations->enqueue(std::move(userRemove));
+    ASSERT_TRUE(ended(*operations, userRemoved)) << "the user removal never ended";
+    ASSERT_EQ(operations->task(userRemoved)->state, OperationManager::Task::State::Done)
+            << "the user removal failed: " << operations->task(userRemoved)->status;
+    EXPECT_FALSE(installedRef(ref, false).present) << "the user installation still holds the application";
+
+    OperationManager::Task remove;
+    remove.kind = OperationManager::Kind::RemoveFlatpak;
+    remove.recordId = ref;
+    remove.name = record->name;
+    remove.ids = {ref};
+    remove.system = true;
+    const uint64_t removed = operations->enqueue(std::move(remove));
+    ASSERT_TRUE(ended(*operations, removed)) << "the system removal never ended";
+    ASSERT_EQ(operations->task(removed)->state, OperationManager::Task::State::Done)
+            << "the system removal failed: " << operations->task(removed)->status;
+    EXPECT_FALSE(installedRef(ref, true).present) << "the system installation still holds the application";
 }

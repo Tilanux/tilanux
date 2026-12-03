@@ -67,6 +67,7 @@ jobs:
             packagekit \
             packagekit-tools \
             apt-utils \
+            xvfb \
             $( [[ "$FLATHUB" == true ]] && echo flatpak )
 
       - name: Restore Skia
@@ -123,6 +124,10 @@ jobs:
           # The remote is there and named: `flatpak remotes` takes no
           # remote as an argument, it lists them.
           flatpak remotes --system | grep -qx flathub
+          # The user's own installation knows the remote too: the
+          # application test installs there, the way a user's store does.
+          flatpak --user remote-add --if-not-exists --from flathub \
+            /usr/share/flatpak/remotes.d/flathub.flatpakrepo
           # The remote's application metadata, the catalog's own source.
           flatpak update --appstream --system --noninteractive flathub || true
           flatpak remotes --system --show-details | head -6
@@ -138,9 +143,9 @@ jobs:
           # filter is not something ctest takes.
           selection=(-L integration)
           if [[ "$FLATHUB" != true ]]; then
-            # Without the network path, the Flathub test would skip
-            # itself; the selection keeps it from even starting.
-            selection+=(-E 'StoreIntegration\.FlathubRuntimeInstallsAndRemoves')
+            # Without the network path, the Flathub tests would skip
+            # themselves; the selection keeps them from even starting.
+            selection+=(-E 'StoreIntegration\.Flathub')
           fi
           # The integration tests run as root: the system bus is this
           # container's own, PackageKit answers it, and no authorization

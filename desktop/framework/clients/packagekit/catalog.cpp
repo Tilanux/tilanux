@@ -97,17 +97,23 @@ void Catalog::details(const std::vector<std::string>& ids,
 void Catalog::localDetails(const std::vector<std::string>& paths,
                            std::function<void(const std::vector<Details>&, const Transaction::Result&)> done)
 {
-    std::vector<UnixFd> files;
-    files.reserve(paths.size());
-    for (const std::string& path : paths)
-        files.push_back(UnixFd::duplicate(::open(path.c_str(), O_RDONLY | O_CLOEXEC)));
-    // A path that cannot be opened is not answered for; the caller asked for
-    // files it has, so an unreadable one is a failure of the whole request.
-    for (const UnixFd& file : files) {
-        if (file.fd() < 0) {
+    // GetDetailsLocal takes the files' own paths -- "as" in the daemon's own
+    // interface definition -- and opens each itself; the daemon reads the
+    // metadata only, running nothing from the files. The paths must be
+    // absolute for the daemon to reach, and are opened here first: one the
+    // process cannot read would fail the request at the daemon after the
+    // whole round trip, so it fails here instead, with its own reason.
+    for (const std::string& path : paths) {
+        if (path.empty() || path.front() != '/') {
+            done({}, {false, false, "the package file's path is not absolute", 0});
+            return;
+        }
+        const int readable = ::open(path.c_str(), O_RDONLY | O_CLOEXEC);
+        if (readable < 0) {
             done({}, {false, false, "cannot read the package file", 0});
             return;
         }
+        ::close(readable);
     }
 
     auto request = std::make_unique<Request>();
@@ -120,7 +126,7 @@ void Catalog::localDetails(const std::vector<std::string>& paths,
         done(*found, result);
         finishRequest(request);
     };
-    request->transaction->run("GetDetailsLocal", {Variant(files)});
+    request->transaction->run("GetDetailsLocal", {Variant(paths)});
     m_requests.push_back(std::move(request));
 }
 
