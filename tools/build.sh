@@ -63,8 +63,12 @@ if [[ -n "$SANITIZE" ]]; then
   done
   # The stack-use-after-return and pointer-overflow checks need their own
   # switches beside the sanitizer itself; halt on error so a finding fails
-  # the build's test run rather than passing silently.
-  flags+=" -fno-omit-frame-pointer -fno-sanitize-recover=all"
+  # the build's test run rather than passing silently. Debug info rides
+  # along: a sanitizer report without exact source-line symbolization is a
+  # question, not an answer, and the reports this configuration exists to
+  # produce have named the wrong function through nearest-symbol guesses
+  # before.
+  flags+=" -g -fno-omit-frame-pointer -fno-sanitize-recover=all"
   sanitize_options=(-DCMAKE_C_FLAGS="$flags" -DCMAKE_CXX_FLAGS="$flags")
   echo "Building with sanitizers: $SANITIZE"
 fi

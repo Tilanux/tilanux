@@ -600,8 +600,44 @@ jobs:
 
               # The store's package preconfigures Flathub system-wide: the
               # remotes.d file is its payload, applied by Flatpak itself.
+              # When it is not where it belongs, the failure carries its
+              # own evidence: the filesystem, dpkg's own record of the
+              # package, dpkg's verification, a store-only reinstall (the
+              # file back means another package's configure step removed
+              # it), and a flatpak reinstall on top (the file gone again
+              # names the deleter) -- every step standard packaging tooling.
               [[ -f /usr/share/flatpak/remotes.d/flathub.flatpakrepo ]] || {
                 echo "The store package did not install the Flathub preconfiguration." >&2
+                echo "-- the filesystem under /usr/share/flatpak:" >&2
+                ls -laR /usr/share/flatpak 2>&1 | head -40 >&2
+                echo "-- the store's own payload directory:" >&2
+                ls -la /usr/share/tilanux-store 2>&1 | head -12 >&2
+                echo "-- dpkg's record of the store's flatpak and flathub files:" >&2
+                dpkg --listfiles tilanux-store 2>&1 | grep -E "flatpak|flathub" >&2
+                echo "-- dpkg's verification of the store package:" >&2
+                dpkg -V tilanux-store 2>&1 | head -20 >&2
+                echo "-- dpkg --audit:" >&2
+                dpkg --audit 2>&1 | head -20 >&2
+                echo "-- reinstalling the store alone, nothing else:" >&2
+                apt-get install --reinstall -y --no-install-recommends tilanux-store \
+                  >/tmp/reinstall.log 2>&1 || echo "the reinstall itself failed" >&2
+                ls -la /usr/share/flatpak/remotes.d/ 2>&1 >&2
+                if [[ -f /usr/share/flatpak/remotes.d/flathub.flatpakrepo ]]; then
+                  echo "-- the file is back after the store-only reinstall:" >&2
+                  echo "   another package'"'"'s configuration removed it during the full install." >&2
+                  echo "-- reinstalling flatpak on top, the prime suspect:" >&2
+                  apt-get install --reinstall -y --no-install-recommends flatpak \
+                    >/tmp/flatpak-reinstall.log 2>&1 || echo "the flatpak reinstall failed" >&2
+                  if [[ -f /usr/share/flatpak/remotes.d/flathub.flatpakrepo ]]; then
+                    echo "-- the file SURVIVED flatpak'"'"'s reinstall: flatpak is not the deleter." >&2
+                  else
+                    echo "-- the file is GONE after flatpak'"'"'s reinstall:" >&2
+                    echo "   flatpak'"'"'s own configuration removed it." >&2
+                  fi
+                else
+                  echo "-- the file is still missing after the store-only reinstall:" >&2
+                  echo "   the package itself or dpkg never placed it here." >&2
+                fi
                 exit 1
               }
               echo "Flathub preconfigured at /usr/share/flatpak/remotes.d/."
@@ -914,8 +950,16 @@ jobs:
 
               # The store the upgrade carried preconfigures Flathub
               # system-wide -- a file the baseline's store never had.
+              # The same self-explaining forensics as the clean install:
+              # dpkg's own record against the filesystem.
               [[ -f /usr/share/flatpak/remotes.d/flathub.flatpakrepo ]] || {
                 echo "The upgraded store did not bring the Flathub preconfiguration." >&2
+                echo "-- the filesystem under /usr/share/flatpak:" >&2
+                ls -laR /usr/share/flatpak 2>&1 | head -40 >&2
+                echo "-- dpkg's record of the store's flatpak and flathub files:" >&2
+                dpkg --listfiles tilanux-store 2>&1 | grep -E "flatpak|flathub" >&2
+                echo "-- dpkg's verification of the store package:" >&2
+                dpkg -V tilanux-store 2>&1 | head -20 >&2
                 exit 1
               }
               echo "Upgraded, the system identifies as Tilanux $EXPECTED_VERSION, the diversion holds, and Flathub is preconfigured."
