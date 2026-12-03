@@ -84,8 +84,8 @@ TEST(StoreWindowLayoutTest, TheToolbarHoldsAtEveryWidth)
         ASSERT_TRUE(search) << "the search field was not in the window's tree";
         const RectF searchRect = windowRect(search);
         // The whole chain of containers, in the failure's words: which
-        // level lost the width.
-        if (searchRect.width <= 120.0) {
+        // level lost or overran the width.
+        {
             View* level = search;
             std::string chain;
             for (int depth = 0; level && depth < 8; ++depth) {
@@ -96,8 +96,10 @@ TEST(StoreWindowLayoutTest, TheToolbarHoldsAtEveryWidth)
                 chain += part;
                 level = level->parent();
             }
-            ADD_FAILURE() << "the search field measured " << searchRect.width << " at " << width
-                          << "x" << height << "; the chain:" << chain;
+            if (searchRect.width <= 120.0 || searchRect.x + searchRect.width > double(width) + 0.5)
+                ADD_FAILURE() << "the search field measured " << searchRect.width << " wide, ending at "
+                              << (searchRect.x + searchRect.width) << " of " << width
+                              << "; the chain:" << chain;
         }
         // Inside the window, on the header's line, and wide enough to use.
         EXPECT_GE(searchRect.x, 0.0) << "at " << width << "x" << height;
