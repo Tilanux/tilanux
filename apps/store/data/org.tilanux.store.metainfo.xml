@@ -35,10 +35,37 @@
   <developer id="io.github.tilanux">
     <name>Tilanux</name>
   </developer>
-  <url type="homepage">https://github.com/Tilanux/store</url>
-  <url type="bugtracker">https://github.com/Tilanux/store/issues</url>
+  <url type="homepage">https://github.com/Tilanux/tilanux</url>
+  <url type="bugtracker">https://github.com/Tilanux/tilanux/issues</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.0" date="2026-12-03">
+      <description>
+        <p>
+          The store's operations carry stable identities through their whole
+          life: cancelling, retrying and the page views follow the same task
+          whatever else the store does around it. Asynchronous answers that
+          outlive the window that asked for them are dropped instead of
+          touching what is gone, and the removal dialog survives being
+          dismissed while its check is still running.
+        </p>
+        <p>
+          The toolbar holds at every window size, the details page offers
+          the source choice where several sources can install one
+          application and shows an installed Flatpak's permissions, and a
+          package file is read by what it is -- its archive, its compression,
+          its own group header -- never by its name alone. Failed operations
+          retry from the downloads page, the updates page says it is
+          checking, and a finished update suggests the restart its own
+          packages asked for.
+        </p>
+        <p>
+          The Flathub repository is preconfigured: the applications it
+          carries are in the catalog from the first launch, and a remote a
+          user deliberately removed is never silently re-added.
+        </p>
+      </description>
+    </release>
     <release version="0.1.2" date="2026-12-02">
       <description>
         <p>

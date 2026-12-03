@@ -432,13 +432,10 @@ void SideloadPage::install()
                 return;
             m_detail.clear();
             if (error.empty()) {
-                const AsyncGuard::Watch refreshWatch = m_guard.watch();
-                m_store.flatpak().refreshAppstream(true, [this, refreshWatch](const std::string&) {
-                    if (!refreshWatch.alive())
-                        return;
-                    m_store.catalog().refreshInstalled();
-                    m_store.catalog().refreshSources();
-                });
+                // The new repository's application catalog is fetched and
+                // the whole catalog re-reads with what it brought.
+                m_store.catalog().refreshFlatpakMetadata();
+                m_store.catalog().refreshSources();
                 m_error.clear();
             } else {
                 m_error = error;

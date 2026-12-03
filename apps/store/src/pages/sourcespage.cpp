@@ -290,16 +290,14 @@ void SourcesPage::addFlathub()
                                       m_flathubBusy = false;
                                       if (error.empty()) {
                                           m_flathubPresent = true;
-                                          // The catalog of the new remote,
-                                          // so the store and the launcher
-                                          // see what it carries.
-                                          m_store.flatpak().refreshAppstream(
-                                                  true, [this, watch](const std::string&) {
-                                                      if (!watch.alive())
-                                                          return;
-                                                      m_store.catalog().refreshInstalled();
-                                                      m_store.catalog().refreshSources();
-                                                  });
+                                          // The new remote's application
+                                          // catalog is fetched and the
+                                          // whole catalog re-reads with
+                                          // what it brought; the sources
+                                          // answer with the remote among
+                                          // them.
+                                          m_store.catalog().refreshFlatpakMetadata();
+                                          m_store.catalog().refreshSources();
                                       } else {
                                           m_flathubError = error;
                                       }

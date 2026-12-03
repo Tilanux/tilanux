@@ -4,6 +4,9 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <cstdio>
+#include <cstdlib>
+#include <string>
 #include <vector>
 
 #include "ui/application.h"
@@ -18,6 +21,16 @@ using namespace store;
 using namespace tilanux::ui;
 
 namespace {
+
+// Where the rendered frames land as the run's own evidence; inside the
+// build directory the CI keeps as its artifact.
+std::string evidencePath()
+{
+    const char* configured = getenv("TILANUX_STORE_LAYOUT_EVIDENCE");
+    if (configured && *configured)
+        return configured;
+    return {};
+}
 
 // The first view of a type, found through the window's tree.
 template <typename T>
@@ -47,7 +60,8 @@ RectF windowRect(View* view)
 // stays inside the window, beside the title, and the sidebar keeps out of
 // the content column. The fixed-width search field of the first store
 // pushed past the window's edge at the smallest window with the widest
-// sidebar; this is the regression.
+// sidebar; this is the regression. Each size's frame is kept as evidence
+// when the run names a directory for it.
 TEST(StoreWindowLayoutTest, TheToolbarHoldsAtEveryWidth)
 {
     StoreWindow store;
@@ -55,6 +69,7 @@ TEST(StoreWindowLayoutTest, TheToolbarHoldsAtEveryWidth)
     View* content = window->contentView();
     ASSERT_TRUE(content);
 
+    int evidenceIndex = 0;
     for (const auto [width, height] : std::vector<std::pair<int, int>>{
                  {700, 480}, {982, 640}, {1280, 800}, {700, 480}, {1600, 900}, {700, 480}}) {
         TestInput::configure(*window, width, height, WindowStates{});
@@ -87,6 +102,16 @@ TEST(StoreWindowLayoutTest, TheToolbarHoldsAtEveryWidth)
         }
         EXPECT_TRUE(any) << "the frame was empty at " << width << "x" << height;
         EXPECT_GT(distinct, 8) << "the frame was a single colour at " << width << "x" << height;
+
+        // The frame itself is the evidence; the CI keeps it as its artifact.
+        const std::string evidence = evidencePath();
+        if (!evidence.empty()) {
+            char name[128];
+            snprintf(name, sizeof(name), "%s/layout-%d-%dx%d.png", evidence.c_str(), evidenceIndex,
+                     width, height);
+            frame.savePng(name);
+        }
+        ++evidenceIndex;
     }
 }
 

@@ -205,10 +205,21 @@ void AppStreamSource::load()
             [this](std::vector<AppStreamComponent> components) {
                 if (components.empty())
                     m_error = "no application metadata";
+                else
+                    m_error.clear();
                 m_components = std::move(components);
                 m_loaded = true;
                 ready.emit();
             });
+}
+
+void AppStreamSource::reload()
+{
+    // The next load re-reads what the system acquired; one still on its
+    // way has its result dropped by the reassignment of the job.
+    m_started = false;
+    m_loaded = false;
+    load();
 }
 
 } // namespace store

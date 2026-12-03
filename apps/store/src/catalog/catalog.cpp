@@ -92,6 +92,33 @@ void Catalog::start()
         rebuild();
     });
     reloadFlatpakSources();
+    refreshFlatpakMetadata();
+}
+
+void Catalog::refreshFlatpakMetadata()
+{
+    // The Flatpak remotes' application catalogs are cached data the remotes
+    // serve: a fresh system has none of it, and nothing else fetches it for
+    // the store. The fetch is background -- the catalog answers from what
+    // is cached the moment it starts -- and it runs only where a system
+    // remote exists, so a machine without Flatpak does none of it.
+    m_flatpak->listRemotes([this](const std::vector<SoftwareSource>& sources, const std::string&) {
+        bool anySystem = false;
+        for (const SoftwareSource& source : sources)
+            anySystem = anySystem || (source.flatpak && source.enabled && source.system);
+        if (!anySystem)
+            return;
+        const AsyncGuard::Watch watch = m_guard.watch();
+        m_flatpak->refreshAppstream(true, [this, watch](const std::string&) {
+            if (!watch.alive())
+                return;
+            // The remotes' catalogs are part of the AppStream pool now;
+            // the pool re-reads what it holds, and the installed Flatpaks
+            // re-answer with the metadata the fetch may have brought.
+            m_appStream.reload();
+            refreshInstalled();
+        });
+    });
 }
 
 void Catalog::refreshSources()

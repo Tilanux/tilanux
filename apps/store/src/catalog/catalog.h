@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "base/async_guard.h"
 #include "base/signal.h"
 
 #include "backends/flatpakworker.h"
@@ -99,6 +100,10 @@ public:
     // and the Flatpak remotes. Call after a remote or a repository was
     // changed.
     void refreshSources();
+    // Fetches the Flatpak remotes' application catalogs in the background
+    // and re-reads the AppStream pool with what they brought. A fresh
+    // system has none of that data cached; the store is what fetches it.
+    void refreshFlatpakMetadata();
     // Asks each Flatpak remote what is newer than what is installed, a
     // network answer that the updates page waits for.
     void checkFlatpakUpdates();
@@ -118,7 +123,6 @@ private:
     void loadSources();
     void loadFeatured();
     void reloadFlatpakSources();
-
     AppStreamSource m_appStream;
     PackageKitState m_packageKit;
     FlatpakWorker* m_flatpak;
@@ -137,6 +141,9 @@ private:
     // the records no source describes.
     std::vector<DesktopEntryRecord> m_desktopApplications;
     std::vector<tilanux::base::Subscription> m_subscriptions;
+    // Expires when the catalog goes; the background metadata fetch checks
+    // it.
+    AsyncGuard m_guard;
     State m_state = State::Loading;
     bool m_appStreamReady = false;
     bool m_installedReady = false;

@@ -170,6 +170,17 @@ jobs:
             echo "Tests passed (timing-labelled suites excluded, as ever)."
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # The rendered frames of the store's graphical layout tests: what
+      # its screens really showed on the headless session, kept as the
+      # run's evidence.
+      - name: Keep the layout evidence
+        if: always() && contains(needs.resolve.outputs.components, 'store')
+        uses: actions/upload-artifact@v4
+        with:
+          name: store-layout-evidence
+          path: build/store/layout-evidence/
+          if-no-files-found: ignore
+
       - name: Save the compiler cache
         uses: actions/cache/save@v4
         if: always()

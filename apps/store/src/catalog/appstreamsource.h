@@ -50,6 +50,10 @@ public:
     // Loads on a worker thread; `ready` arrives on the loop's thread with
     // the components, or with an error and none.
     void load();
+    // Loads again: the system's acquired metadata changed -- the Flatpak
+    // remotes' catalogs were fetched -- and the pool re-reads what it now
+    // holds.
+    void reload();
 
     bool isLoaded() const { return m_loaded; }
     const std::vector<AppStreamComponent>& components() const { return m_components; }

@@ -273,7 +273,12 @@ for dir in "${test_dirs[@]}"; do
   # a component build does not carry -- PackageKit's daemon, a configured
   # Flatpak -- and that skip themselves without them; they run in the
   # disposable systems of the integration workflow instead.
-  runuser -u "$TEST_USER" -- env HOME="/home/$TEST_USER" XDG_RUNTIME_DIR="$runtime_dir" LANG=en_US.UTF-8 \
+  # The rendered frames of the graphical tests land in the build directory,
+  # the run's own evidence of what its screens really showed.
+  evidence="$dir/layout-evidence"
+  install -d -o "$TEST_USER" -g "$TEST_USER" "$evidence"
+  runuser -u "$TEST_USER" -- env HOME="/home/$TEST_USER" XDG_RUNTIME_DIR="$runtime_dir" \
+    LANG=en_US.UTF-8 TILANUX_STORE_LAYOUT_EVIDENCE="$evidence" \
     dbus-run-session -- \
     ctest --test-dir "$dir" --label-exclude 'timing|integration' --output-on-failure --parallel "$JOBS" || status=1
 done
