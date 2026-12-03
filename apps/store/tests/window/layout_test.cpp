@@ -83,6 +83,22 @@ TEST(StoreWindowLayoutTest, TheToolbarHoldsAtEveryWidth)
         SearchField* search = findView<SearchField>(content);
         ASSERT_TRUE(search) << "the search field was not in the window's tree";
         const RectF searchRect = windowRect(search);
+        // The whole chain of containers, in the failure's words: which
+        // level lost the width.
+        if (searchRect.width <= 120.0) {
+            View* level = search;
+            std::string chain;
+            for (int depth = 0; level && depth < 8; ++depth) {
+                char part[160];
+                snprintf(part, sizeof(part), " [%d] %dx%d at (%.0f,%.0f)", depth,
+                         int(level->geometry().width), int(level->geometry().height),
+                         level->geometry().x, level->geometry().y);
+                chain += part;
+                level = level->parent();
+            }
+            ADD_FAILURE() << "the search field measured " << searchRect.width << " at " << width
+                          << "x" << height << "; the chain:" << chain;
+        }
         // Inside the window, on the header's line, and wide enough to use.
         EXPECT_GE(searchRect.x, 0.0) << "at " << width << "x" << height;
         EXPECT_GT(searchRect.width, 120.0) << "at " << width << "x" << height;
