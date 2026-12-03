@@ -106,12 +106,13 @@ public:
 
     void answer(std::function<void()> reply)
     {
-        // The reply runs on the UI loop, which outlives this thread's
-        // clients: the alive flag is what keeps it from touching one that
-        // is gone.
-        const std::shared_ptr<const std::atomic<bool>> alive = m_alive;
-        m_loop->post([alive, reply = std::move(reply)] {
-            if (!alive->load(std::memory_order_acquire))
+        // The flag is false while the worker lives and true once it is
+        // gone; the reply runs on the UI loop, which outlives this
+        // thread's clients, and the flag is what keeps it from touching
+        // one that is gone.
+        const std::shared_ptr<const std::atomic<bool>> dead = m_alive;
+        m_loop->post([dead, reply = std::move(reply)] {
+            if (dead->load(std::memory_order_acquire))
                 return;
             reply();
         });

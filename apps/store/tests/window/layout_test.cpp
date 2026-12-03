@@ -73,6 +73,10 @@ TEST(StoreWindowLayoutTest, TheToolbarHoldsAtEveryWidth)
     for (const auto [width, height] : std::vector<std::pair<int, int>>{
                  {700, 480}, {982, 640}, {1280, 800}, {700, 480}, {1600, 900}, {700, 480}}) {
         TestInput::configure(*window, width, height, WindowStates{});
+        // The frame first: rendering lays the window out, so the geometry
+        // asserted below is the geometry the frame actually showed.
+        const Image frame = TestInput::presentFrame(*window);
+
         SearchField* search = findView<SearchField>(content);
         ASSERT_TRUE(search) << "the search field was not in the window's tree";
         const RectF searchRect = windowRect(search);
@@ -85,7 +89,6 @@ TEST(StoreWindowLayoutTest, TheToolbarHoldsAtEveryWidth)
                 << "the search field left the header at " << width << "x" << height;
 
         // The frame renders: a page of the store, not a blank or torn one.
-        const Image frame = TestInput::presentFrame(*window);
         ASSERT_FALSE(frame.isNull());
         int distinct = 0;
         uint32_t previous = 0;
