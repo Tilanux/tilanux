@@ -89,6 +89,10 @@ public:
         };
         m_column = addChild<Column>();
         m_header = m_column->addChild<WindowHeader>(44);
+        // The header fills the column's width: its own size hint carries no
+        // width, and without the hint the column squeezed it to nothing --
+        // the toolbar every screenshot of the first store collapsed.
+        m_header->setLayoutHints({.fillWidth = true, .preferredHeight = 44});
         m_headerRow = m_header->setContent<Row>();
         m_headerRow->setMargins(Margins{0, 8, 0, 8});
         m_title = m_headerRow->addChild<Label>(tr("App Store"));
