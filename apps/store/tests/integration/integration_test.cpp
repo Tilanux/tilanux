@@ -621,15 +621,22 @@ TEST(StoreIntegration, FlathubApplicationInstallsUpdatesAndRemoves)
         carriedByFlathub = carriedByFlathub || entry.ref == ref;
     EXPECT_TRUE(carriedByFlathub) << "the catalog does not carry the Flathub ref";
 
-    // The setup for a real update: the application at an older commit, the
-    // way the established Flatpak tooling installs a specific one. The
-    // store's own paths take it from there.
+    // The setup for a real update: the application at an older commit.
+    // install itself pins no commit -- the option is update's, the
+    // established tooling's way to deploy a specific revision -- so the
+    // application installs at the remote's latest and an update deploys
+    // the older one over it. The store's own paths take it from there.
     if (!older.empty()) {
-        ASSERT_EQ(system(("flatpak install --system --noninteractive --commit=" + older
-                          + " flathub " + ref + " >/dev/null 2>&1")
+        ASSERT_EQ(system(("flatpak install --system --noninteractive flathub " + ref
+                          + " >/dev/null 2>&1")
                                  .c_str()),
                   0)
-                << "could not install the older commit for the update";
+                << "could not install the application for the update setup";
+        ASSERT_EQ(system(("flatpak --system update --noninteractive --commit=" + older
+                          + " " + ref + " >/dev/null 2>&1")
+                                 .c_str()),
+                  0)
+                << "could not deploy the older commit for the update";
         EXPECT_EQ(installedRef(ref, true).commit, older);
     }
 
