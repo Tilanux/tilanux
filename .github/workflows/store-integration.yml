@@ -61,6 +61,13 @@ jobs:
           tools/install-packages.sh
           mapfile -t extra < <(tools/build-deps.sh --tests tilanux-framework store)
           apt-get update -q
+          # xauth beside xvfb: xvfb-run only recommends it, and without it
+          # the launch check dies at its own first line (exit 3, xauth
+          # command not found) before the application ever starts.
+          # hicolor-icon-theme beside the gtk tooling the container
+          # already carries: flatpak's own gtk-icon-cache trigger copies
+          # the theme's index into every app deployment, and a missing
+          # one warns through each install of the session.
           apt-get install -y -q --no-install-recommends \
             "${extra[@]}" \
             dbus \
@@ -68,6 +75,8 @@ jobs:
             packagekit-tools \
             apt-utils \
             xvfb \
+            xauth \
+            hicolor-icon-theme \
             $( [[ "$FLATHUB" == true ]] && echo flatpak )
 
       - name: Restore Skia
