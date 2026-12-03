@@ -21,7 +21,7 @@ tilanux-ghostty-vt             1.0.1     -
 terminal                        1.0       apps/terminal
 xdg-desktop-portal-tilanux     1.0       desktop/portals
 settings                        1.1       apps/settings
-store                           0.1.2     apps/store
+store                           0.2.0     apps/store
 system-monitor                  1.0       apps/system-monitor
 disk-utility                    1.0       apps/disk-utility
 clock                           1.0       apps/clock

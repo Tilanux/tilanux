@@ -4,7 +4,7 @@
 # monorepo checkout: every component resolves to its directory through
 # distribution/packaging/versions, the one component manifest.
 #
-# Usage: build.sh <component> [component...]
+# Usage: build.sh [--no-tests] [--sanitize <list>] <component> [component...]
 #
 # A component is named as in the versions manifest (store, tilanux-toolkit,
 # ...). The dependency closure of the selection is built and installed
@@ -12,19 +12,62 @@
 # its tests, which run as an unprivileged user on a private session bus.
 # With --test-only-deps the dependencies are built but the named components
 # compile without tests (the package pipeline's own path).
+#
+# --sanitize <list> compiles the first-party components with Clang/GCC
+# sanitizer flags (address,undefined,...); the fetched third-party builds
+# (Skia, PDFium) keep their own configurations. A separate build directory
+# per configuration would double the disk; the sanitizer build reuses the
+# same one, so a later unsanitized build should reconfigure from clean.
 set -Eeuo pipefail
 
 usage() {
-  echo "Usage: $0 [--no-tests] <component> [component...]" >&2
+  echo "Usage: $0 [--no-tests] [--sanitize <list>] <component> [component...]" >&2
   exit 2
 }
 
 TESTS=true
-if [[ "${1:-}" == --no-tests ]]; then
-  TESTS=false
-  shift
-fi
+SANITIZE=""
+while [[ $# -ge 1 ]]; do
+  case "${1:-}" in
+    --no-tests)
+      TESTS=false
+      shift
+      ;;
+    --sanitize)
+      (( $# >= 2 )) || usage
+      SANITIZE="$2"
+      shift 2
+      ;;
+    --)
+      shift
+      break
+      ;;
+    -*)
+      usage
+      ;;
+    *)
+      break
+      ;;
+  esac
+done
 (( $# >= 1 )) || usage
+
+# The sanitizer flags of the configuration, as C and C++ compiler and
+# linker flags of every first-party component.
+sanitize_options=()
+if [[ -n "$SANITIZE" ]]; then
+  flags=""
+  IFS=, read -ra sanitizer_list <<<"$SANITIZE"
+  for sanitizer in "${sanitizer_list[@]}"; do
+    flags+=" -fsanitize=$sanitizer"
+  done
+  # The stack-use-after-return and pointer-overflow checks need their own
+  # switches beside the sanitizer itself; halt on error so a finding fails
+  # the build's test run rather than passing silently.
+  flags+=" -fno-omit-frame-pointer -fno-sanitize-recover=all"
+  sanitize_options=(-DCMAKE_C_FLAGS="$flags" -DCMAKE_CXX_FLAGS="$flags")
+  echo "Building with sanitizers: $SANITIZE"
+fi
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PACKAGING="$ROOT/distribution/packaging"
@@ -113,7 +156,8 @@ build_component() {
     -DCMAKE_INSTALL_PREFIX=/usr \
     -DCMAKE_BUILD_TYPE=Release \
     -DBUILD_TESTING="$testing" \
-    "${launcher_options[@]}"
+    "${launcher_options[@]}" \
+    "${sanitize_options[@]}"
   cmake --build "$build" --parallel "$JOBS"
   cmake --install "$build"
 
@@ -225,8 +269,12 @@ install -m 644 -o "$TEST_USER" -g "$TEST_USER" "$(dirname "${BASH_SOURCE[0]}")/9
 
 status=0
 for dir in "${test_dirs[@]}"; do
+  # The integration label names the tests that need real system services
+  # a component build does not carry -- PackageKit's daemon, a configured
+  # Flatpak -- and that skip themselves without them; they run in the
+  # disposable systems of the integration workflow instead.
   runuser -u "$TEST_USER" -- env HOME="/home/$TEST_USER" XDG_RUNTIME_DIR="$runtime_dir" LANG=en_US.UTF-8 \
     dbus-run-session -- \
-    ctest --test-dir "$dir" --label-exclude timing --output-on-failure --parallel "$JOBS" || status=1
+    ctest --test-dir "$dir" --label-exclude 'timing|integration' --output-on-failure --parallel "$JOBS" || status=1
 done
 exit "$status"

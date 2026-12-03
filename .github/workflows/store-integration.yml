@@ -1,0 +1,214 @@
+name: Store integration
+
+# The store's real-backend verification: the real PackageKit daemon on a
+# real system bus, a real signed Debian package file installed and removed
+# through it, and the real Flathub -- its preconfigured remote, a runtime
+# downloaded and deployed system-wide, the installed state verified from
+# Flatpak itself -- in a disposable Debian 13 system built for exactly
+# this and thrown away after. Nothing is mocked: what passes here passed
+# against the real backends.
+#
+# The component workflow runs the store's unit, scenario and layout tests
+# on every change; this one runs the tests labelled `integration`, which
+# need services a component build does not carry, plus the store's whole
+# suite again under the sanitizers -- the memory defects this milestone
+# corrected were exactly the kind the sanitizers see.
+on:
+  workflow_dispatch:
+    inputs:
+      sanitizers:
+        description: "Run the store's suites under AddressSanitizer and UndefinedBehaviorSanitizer"
+        type: boolean
+        default: true
+      flathub:
+        description: "Run the real-Flathub test (a runtime download from the network)"
+        type: boolean
+        default: true
+  pull_request:
+    paths:
+      - apps/store/**
+      - desktop/framework/**
+      - .github/workflows/store-integration.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: store-integration-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  integration:
+    name: Real backends
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    container:
+      image: debian:trixie
+      options: --privileged
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Check out the monorepo
+        uses: actions/checkout@v4
+
+      - name: Install the build environment
+        env:
+          FLATHUB: ${{ inputs.flathub != false }}
+        run: |
+          tools/install-packages.sh
+          mapfile -t extra < <(tools/build-deps.sh --tests tilanux-framework store)
+          apt-get update -q
+          apt-get install -y -q --no-install-recommends \
+            "${extra[@]}" \
+            dbus \
+            packagekit \
+            packagekit-tools \
+            apt-utils \
+            $( [[ "$FLATHUB" == true ]] && echo flatpak )
+
+      - name: Restore Skia
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            desktop/toolkit/third_party/skia
+            build/tilanux-toolkit/skia
+          key: skia-${{ hashFiles('desktop/toolkit/scripts/fetch-skia.sh', 'desktop/toolkit/cmake/Skia.cmake') }}
+
+      - name: Restore the compiler cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .ccache
+          key: ccache-${{ github.run_id }}
+          restore-keys: ccache-
+
+      - name: Build the store with its tests
+        run: |
+          export CCACHE_DIR="$PWD/.ccache" CCACHE_MAXSIZE=2G
+          tools/build.sh tilanux-framework store
+
+      - name: Start the real system services
+        run: |
+          # The real system bus and the real PackageKit daemon on it, the
+          # services the integration tests talk to.
+          mkdir -p /run/dbus
+          dbus-daemon --system --fork --nopidfile
+          /usr/lib/packagekit/packagekitd --disable-timers &
+          sleep 5
+          pkcon get-packages --filter installed | head -3
+
+      - name: Preconfigure and refresh Flathub
+        if: inputs.flathub != false
+        run: |
+          # The distribution's own preconfiguration, as the package ships
+          # it: Flatpak applies the remotes.d file itself.
+          install -d /usr/share/flatpak/remotes.d
+          install -m 644 apps/store/data/flathub.flatpakrepo \
+            /usr/share/flatpak/remotes.d/flathub.flatpakrepo
+          flatpak remotes --system
+          # The remote's application metadata, the catalog's own source.
+          flatpak update --appstream --system --noninteractive flathub || true
+          flatpak remotes --system --show-details flathub | head -5
+
+      - name: Run the integration tests
+        env:
+          FLATHUB: ${{ inputs.flathub != false }}
+        run: |
+          dir="build/store"
+          if [[ "$FLATHUB" != true ]]; then
+            # Without the network path, the Flathub test skips itself; the
+            # PackageKit ones run against the real daemon.
+            gtest_filter="-StoreIntegration.FlathubRuntimeInstallsAndRemoves"
+          fi
+          # The integration tests run as root: the system bus is this
+          # container's own, PackageKit answers it, and no authorization
+          # stands between the test and the real transactions.
+          XDG_RUNTIME_DIR="$(mktemp -d)" LANG=en_US.UTF-8 \
+            ctest --test-dir "$dir" --label-filter integration --output-on-failure
+
+      - name: Save the compiler cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .ccache
+          key: ccache-${{ github.run_id }}
+
+      - name: Save Skia
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            desktop/toolkit/third_party/skia
+            build/tilanux-toolkit/skia
+          key: skia-${{ hashFiles('desktop/toolkit/scripts/fetch-skia.sh', 'desktop/toolkit/cmake/Skia.cmake') }}
+
+  sanitizers:
+    name: AddressSanitizer and UndefinedBehaviorSanitizer
+    if: inputs.sanitizers != false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    container:
+      image: debian:trixie
+      options: --privileged
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Check out the monorepo
+        uses: actions/checkout@v4
+
+      - name: Install the build environment
+        run: |
+          tools/install-packages.sh
+          mapfile -t extra < <(tools/build-deps.sh --tests tilanux-framework store)
+          apt-get update -q
+          apt-get install -y -q --no-install-recommends "${extra[@]}" libasan8 libubsan1
+
+      - name: Restore Skia
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            desktop/toolkit/third_party/skia
+            build/tilanux-toolkit/skia
+          key: skia-${{ hashFiles('desktop/toolkit/scripts/fetch-skia.sh', 'desktop/toolkit/cmake/Skia.cmake') }}
+
+      - name: Restore the sanitizer compiler cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .ccache-asan
+          key: ccache-asan-${{ github.run_id }}
+          restore-keys: ccache-asan-
+
+      - name: Build the store's suites under the sanitizers
+        run: |
+          # One configuration: AddressSanitizer and UndefinedBehaviorSanitizer
+          # together, the store's own suites (the toolkit's timing-labelled
+          # suites stay out, as ever).
+          export CCACHE_DIR="$PWD/.ccache-asan" CCACHE_MAXSIZE=2G
+          tools/build.sh --sanitize address,undefined tilanux-framework store
+
+      - name: Run the suites under the sanitizers
+        run: |
+          dir="build/store"
+          XDG_RUNTIME_DIR="$(mktemp -d)" LANG=en_US.UTF-8 \
+            ctest --test-dir "$dir" --label-exclude 'timing|integration' --output-on-failure
+
+      - name: Save the sanitizer compiler cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .ccache-asan
+          key: ccache-asan-${{ github.run_id }}
+
+      - name: Save Skia
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            desktop/toolkit/third_party/skia
+            build/tilanux-toolkit/skia
+          key: skia-${{ hashFiles('desktop/toolkit/scripts/fetch-skia.sh', 'desktop/toolkit/cmake/Skia.cmake') }}

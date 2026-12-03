@@ -114,9 +114,10 @@ void Dialog::show()
     };
 
     m_noticeLabel = content->addChild<Label>();
-    m_noticeLabel->setLayoutHints({.fillWidth = true});
+    m_noticeLabel->setLayoutHints({.fillWidth = true, .minimumHeight = 20});
     m_noticeLabel->setFontSize(14);
     m_noticeLabel->setWrap(true);
+    m_noticeLabel->setFixedLineHeight(20);
 
     auto *buttons = content->addChild<RowLayout>();
     buttons->setSpacing(8);
@@ -211,7 +212,9 @@ void Dialog::updateNotice()
 {
     if (!m_noticeLabel)
         return;
+    // The row's height is reserved: the notice comes and goes without the
+    // window growing and shrinking around it, which read as the dialog
+    // flickering through an authentication's failed attempts.
     m_noticeLabel->setText(m_notice);
-    m_noticeLabel->setVisible(!m_notice.empty());
     m_noticeLabel->setColor(m_noticeIsError ? ColorRecipe(accent::red) : ColorRecipe(ColorId::DisabledText));
 }

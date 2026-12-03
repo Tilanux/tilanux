@@ -53,3 +53,14 @@ add_executable(store-description-tests
 target_link_libraries(store-description-tests PRIVATE GTest::gtest)
 target_include_directories(store-description-tests PRIVATE ../src)
 gtest_discover_tests(store-description-tests PROPERTIES LABELS catalog)
+
+# The real-backend integration tests: the real PackageKit over the real
+# system bus, and the real Flathub where the machine's network reaches it.
+# They skip themselves, honestly, where a service is not there; the
+# disposable systems of the integration workflow provide everything.
+add_executable(store-integration-tests
+    integration/main.cpp
+    integration/integration_test.cpp
+)
+target_link_libraries(store-integration-tests PRIVATE store-core GTest::gtest)
+gtest_discover_tests(store-integration-tests PROPERTIES LABELS integration RESOURCE_LOCK store-window)

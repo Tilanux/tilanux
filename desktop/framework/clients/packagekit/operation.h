@@ -46,7 +46,7 @@ public:
         uint32_t errorCode = 0;
         // The most severe restart the updated packages asked for, as
         // PK_RESTART_ENUM; kRestartNone when none did.
-        uint32_t requiredRestart = Transaction::kRestartNone;
+        uint32_t requiredRestart = kRestartNone;
     };
 
     explicit Operation(base::dbus::Connection* bus = base::dbus::Connection::system());
@@ -63,7 +63,7 @@ public:
     // The most severe restart the transaction's packages asked for so far.
     uint32_t requiredRestart() const
     {
-        return m_transaction ? m_transaction->requiredRestart() : Transaction::kRestartNone;
+        return m_transaction ? m_transaction->requiredRestart() : kRestartNone;
     }
     bool canCancel() const { return m_transaction && m_transaction->canCancel(); }
 

@@ -4,7 +4,7 @@
 cmake_minimum_required(VERSION 3.16)
 
 project(tilanux-store
-    VERSION 0.1.2
+    VERSION 0.2.0
     LANGUAGES C CXX
 )
 
@@ -69,6 +69,16 @@ install(FILES
     data/featured.json
     data/flathub.flatpakrepo
     DESTINATION ${TILANUX_STORE_DATA_DIR}
+)
+# The same official Flathub configuration, preconfigured system-wide: a
+# flatpakrepo file under remotes.d is applied once by Flatpak itself to the
+# default system installation, and never re-added after a user deliberately
+# removed the remote -- exactly the default the distribution wants and the
+# control each user keeps.
+install(FILES
+    data/flathub.flatpakrepo
+    DESTINATION ${CMAKE_INSTALL_FULL_DATAROOTDIR}/flatpak/remotes.d
+    RENAME flathub.flatpakrepo
 )
 # The store's own AppStream metainfo, so the catalog it reads describes it
 # too: one first-party component, found by its desktop entry.

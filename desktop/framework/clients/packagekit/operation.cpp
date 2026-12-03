@@ -131,7 +131,7 @@ void Operation::start(const std::string& method, Variant::Items arguments)
         const std::unique_ptr<Transaction> finished = std::move(m_transaction);
         // The restart the packages asked for is read before the transaction
         // goes; the finished one still answers it.
-        const uint32_t restart = finished ? finished->requiredRestart() : Transaction::kRestartNone;
+        const uint32_t restart = finished ? finished->requiredRestart() : kRestartNone;
         if (result.success)
             finish({true, false, {}, 0, restart});
         else if (result.cancelled)

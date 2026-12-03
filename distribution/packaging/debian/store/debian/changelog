@@ -1,3 +1,30 @@
+tilanux-store (0.2.0-1) UNRELEASED; urgency=medium
+
+  * The store's operations carry stable identities: the pages cancel and
+    retry by them, and the bounded pruning of finished tasks never moves a
+    task under the callback that holds its id.
+  * The Flatpak worker's answers are dropped once the store is gone, each
+    worker job is cancellable, and the removal dialog survives being
+    dismissed before its simulation answered.
+  * The toolbar holds at every window size: the search field takes what
+    the title leaves instead of a width that pushed it past the edge.
+  * The details page offers the source choice where several sources can
+    install one application, and shows the installed Flatpak's
+    permissions.
+  * Local package files are read by their content -- the ar archive of a
+    .deb, the gzip of a bundle, the group header of the two INI forms --
+    never by their names alone.
+  * The downloads page retries what failed; the updates page says it is
+    checking; a finished update suggests the restart its packages asked
+    for, which the framework's PackageKit client now reads.
+  * The Flathub repository ships preconfigured system-wide: Flatpak
+    applies its official configuration file once and never re-adds a
+    remote the user deliberately removed. The Debian catalog's icons are
+    fetched with apt-config-icons, and the desktop database is kept by
+    desktop-file-utils.
+
+ -- Tilanux CI <tilanux@users.noreply.github.com>  Wed, 03 Dec 2026 08:35:00 +0000
+
 tilanux-store (0.1.2-1) UNRELEASED; urgency=medium
 
   * The package adopts the Tilanux identity: renamed from

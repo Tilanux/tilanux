@@ -316,7 +316,12 @@ void PolKitAgentListener::finishCurrent(Outcome outcome)
     m_queue.pop_front();
     reply(request, outcome);
 
-    startNext();
+    // The next dialog shows only after the dying one's window is gone:
+    // both go on the next turn, in this order, so two authentication
+    // dialogs never stand on the screen at once and the old window's
+    // destruction never recomputes the activation the new one just asked
+    // for. The reply has already gone out; the queue's own order is kept.
+    EventLoop::current()->post([this] { startNext(); });
 }
 
 void PolKitAgentListener::reply(Request &request, Outcome outcome)

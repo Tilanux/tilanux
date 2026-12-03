@@ -18,6 +18,8 @@ Conflicts: titanium-store
 Replaces: titanium-store
 Architecture: any
 Depends: appstream,
+         apt-config-icons,
+         desktop-file-utils,
          flatpak,
          packagekit,
          shared-mime-info,
