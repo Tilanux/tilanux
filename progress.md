@@ -113,10 +113,27 @@ touched no package and skipped everything after the plan -- the
 published archive stands as b85e5df built it: tilanux-store 0.2.0,
 tilanux-release 0.1.1, snapshot packages-20261203183337.
 
-Continuation point: the 0.1.1 ISO is assembling through the release
-workflow (47179572036, prerelease, against the published archive);
-the bounded smoke test against the released image follows; then this
-record closes with the release evidence.
+The release is out. The ISO workflow (47179572036) cut Tilanux 0.1.1
+from the published archive -- the release log itself records the store
+it embeds, tilanux-store 0.2.0~tree20261203183304.f3ba2ca7, the exact
+tested package -- and published it as the v0.1.1 prerelease:
+Tilanux-0.1.1-amd64.iso, 1,640,955,904 bytes, SHA-256
+98ca46fe4e4833411c7fd9a7cdcf3674a215cf5b66d2fecdee6fdf005e7209e7,
+beside its SHA256SUMS; v0.1.0 and every package snapshot stand
+untouched below it. The bounded smoke test against the released image
+(47181484457) is green: the boot reaches its targets, the framebuffer
+carries a rendered session (1280x800, 8002 distinct sampled colours,
+no pure black), the squashfs's own os-release answers Tilanux 0.1.1 on
+Debian trixie, and the live user's serial-console poweroff is observed
+on the serial line -- the evidence in the run's artifact. The
+website's download page now features 0.1.1 with its checksum and the
+upgrade note for installed 0.1.0 systems.
+
+What genuinely remains, beyond this record's scope: the owner's
+physical verification -- booting on real hardware, installing to a
+real disk, the store's windows on the real compositor, the Polkit
+authentication prompt in a real session -- and the interactive QEMU
+pass; no claim of those is made anywhere in this record.
 
 ## The continuation session's record (2026-12-03, in progress)
 
