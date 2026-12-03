@@ -31,16 +31,38 @@ fi
   git checkout --quiet --detach "$PDFIUM_REVISION"
 )
 
+# A gitiles answer, retried: the gitiles endpoints answer a transient
+# 503 often enough that a build must not die on the first one. Each
+# attempt lands in a file of its own, so a half-delivered answer can
+# never mix into a retried one; bounded attempts with growing waits, and
+# a failure that survives them is a real failure.
+gitiles() {
+  local attempt out
+  out="$(mktemp)"
+  for attempt in 1 2 3 4 5; do
+    if curl --fail --silent --show-error --output "$out" "$1"; then
+      cat "$out"
+      rm -f "$out"
+      return 0
+    fi
+    echo "  fetch of $1 failed (attempt $attempt of 5); waiting $((attempt * 10))s" >&2
+    sleep $((attempt * 10))
+  done
+  rm -f "$out"
+  echo "  fetch of $1 still failing after 5 attempts." >&2
+  return 1
+}
+
 # A file of a gitiles repository at a revision.
 fetch_file() {
   mkdir -p "$(dirname "$3")"
-  curl --fail --silent --show-error "$CHROMIUM_GIT/$1/+/$2/$4?format=TEXT" | base64 -d > "$3"
+  gitiles "$CHROMIUM_GIT/$1/+/$2/$4?format=TEXT" | base64 -d > "$3"
 }
 
 # A folder of a gitiles repository at a revision.
 fetch_folder() {
   mkdir -p "$3"
-  curl --fail --silent --show-error "$CHROMIUM_GIT/$1/+archive/$2/$4.tar.gz" | tar xzf - -C "$3"
+  gitiles "$CHROMIUM_GIT/$1/+archive/$2/$4.tar.gz" | tar xzf - -C "$3"
 }
 
 deps=pdfium-deps

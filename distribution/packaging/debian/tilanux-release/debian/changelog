@@ -1,3 +1,17 @@
+tilanux-release (0.1.1) UNRELEASED; urgency=medium
+
+  * The 0.1.1 release identity: the release that carries the completed
+    software-management ecosystem -- the store's production release
+    0.2.0 with Flathub preconfigured system-wide, its native and
+    Flatpak application sources behind one identity with a per-app
+    source choice, local package installation, stable cancellable
+    operations, and the polkit authentication agent's steadiness.
+    VERSION, PRETTY_NAME and VERSION_ID carry 0.1.1; NAME, ID, ID_LIKE,
+    VERSION_CODENAME and the URLs are unchanged, and the diverted
+    Debian /usr/lib/os-release.debian keeps identifying the base.
+
+ -- Tilanux CI <tilanux@users.noreply.github.com>  Thu, 03 Dec 2026 11:55:00 +0000
+
 tilanux-release (0.1.0) UNRELEASED; urgency=medium
 
   * The package adopts the Tilanux identity: renamed from

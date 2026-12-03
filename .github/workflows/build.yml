@@ -219,6 +219,12 @@ jobs:
           path: repo/desktop/toolkit/third_party/skia
           key: skia-amd64-${{ hashFiles('repo/desktop/toolkit/scripts/fetch-skia.sh') }}
 
+      - name: Cache PDFium
+        uses: actions/cache@v6
+        with:
+          path: repo/desktop/framework/third_party
+          key: pdfium-amd64-${{ hashFiles('repo/desktop/framework/scripts/fetch-pdfium.sh') }}
+
       - name: Fetch Skia
         run: repo/desktop/toolkit/scripts/fetch-skia.sh
 
@@ -565,10 +571,21 @@ jobs:
             echo "The repository is unsigned; refusing to validate or publish it." >&2
             exit 1
           }
+          # The release identity this build carries: tilanux-release's own
+          # os-release source, the file every installed system reads. The
+          # installed system's answer is compared against it, so a build
+          # can never be checked against a number the workflow hardcodes.
+          expected_version="$(sed -n 's/^VERSION_ID="\(.*\)"$/\1/p' \
+            repo/distribution/packaging/debian/tilanux-release/os-release.d/usr/lib/os-release)"
+          [[ -n "$expected_version" ]] || {
+            echo "The packaging's os-release names no VERSION_ID." >&2
+            exit 1
+          }
           docker run --rm \
             -v "$PWD/repo-out:/repo:ro" \
             -v "$PWD/repo/distribution/packaging/debian/tilanux-archive-keyring/keys/tilanux-archive-keyring.gpg:/keyring.gpg:ro" \
             -e SUITE \
+            -e EXPECTED_VERSION="$expected_version" \
             -e DEBIAN_FRONTEND=noninteractive \
             "$IMAGE" \
             bash -euo pipefail -c '
@@ -588,9 +605,9 @@ jobs:
               os_value() { ( . /usr/lib/os-release && eval "printf %s \"\$$1\"" ); }
               [[ "$(os_value ID)" == tilanux ]]
               [[ "$(os_value ID_LIKE)" == debian ]]
-              [[ "$(os_value VERSION_ID)" == 0.1.0 ]]
+              [[ "$(os_value VERSION_ID)" == "$EXPECTED_VERSION" ]]
               [[ "$(os_value VERSION_CODENAME)" == trixie ]]
-              echo "The installed system identifies as Tilanux 0.1.0 on Debian trixie."
+              echo "The installed system identifies as Tilanux $EXPECTED_VERSION on Debian trixie."
 
               # The diversion removal sequence: with the release package
               # removed, Debian owns os-release again, whole and valid.
@@ -741,4 +758,154 @@ jobs:
           {
             echo "## Public archive"
             echo "Verified with normal APT against $ARCHIVE_URL."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # An existing installation -- the desktop as the archive served it
+  # before this deploy, which is what every installed Tilanux system
+  # carries -- upgrades to the newly deployed archive through the same
+  # command the release notes tell users to run. The upgrade must
+  # complete, remove nothing, leave nothing half-done, carry the
+  # release's own packages at the versions the new manifest names, and
+  # keep the os-release diversion whole across the tilanux-release
+  # upgrade -- the sequence the clean-install job never exercises.
+  upgrade:
+    name: Upgrade an existing installation
+    needs: [plan, deploy]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          path: repo
+
+      - name: Download the plan
+        uses: actions/download-artifact@v8
+        with:
+          name: plan
+          path: state
+
+      - name: Download the repository
+        uses: actions/download-artifact@v8
+        with:
+          name: repository
+          path: repo-out
+
+      - name: Restore the baseline
+        id: baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The previously published manifest, which the plan resolved
+          # before anything was deployed: its header names the snapshot
+          # the public archive served until now -- the exact package set
+          # an existing installation carries.
+          snapshot="$(awk -F': ' '/^# snapshot:/ { print $2; exit }' state/manifest.pub)"
+          if [[ -z "$snapshot" ]]; then
+            echo "Nothing was ever published; there is no existing installation to upgrade."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "Upgrading an installation of snapshot $snapshot to this deploy."
+          gh release download "$snapshot" --repo "$GITHUB_REPOSITORY" \
+            --pattern 'pool.tar.zst*' --pattern dists.tar.zst --pattern SHA256SUMS --dir baseline
+          (cd baseline && sha256sum --check --ignore-missing SHA256SUMS)
+          mkdir -p baseline-repo
+          cat baseline/pool.tar.zst* | tar --zstd -xf - -C baseline-repo
+          tar --zstd -xf baseline/dists.tar.zst -C baseline-repo
+          [[ -f "baseline-repo/dists/$SUITE/InRelease" ]] || {
+            echo "The baseline snapshot has no signed metadata." >&2
+            exit 1
+          }
+
+      - name: Upgrade through the public archive
+        if: steps.baseline.outputs.skip != 'true'
+        run: |
+          # The release identity and the expected package versions come
+          # from the build's own inputs, not from numbers hardcoded here.
+          expected_version="$(sed -n 's/^VERSION_ID="\(.*\)"$/\1/p' \
+            repo/distribution/packaging/debian/tilanux-release/os-release.d/usr/lib/os-release)"
+          [[ -n "$expected_version" ]] || { echo "The packaging's os-release names no VERSION_ID." >&2; exit 1; }
+          docker run --rm \
+            -v "$PWD/baseline-repo:/baseline:ro" \
+            -v "$PWD/repo/distribution/packaging/debian/tilanux-archive-keyring/keys/tilanux-archive-keyring.gpg:/keyring.gpg:ro" \
+            -v "$PWD/repo-out/dists/$SUITE/manifest.tsv:/new-manifest.tsv:ro" \
+            -e SUITE \
+            -e ARCHIVE_URL \
+            -e EXPECTED_VERSION="$expected_version" \
+            -e DEBIAN_FRONTEND=noninteractive \
+            "$IMAGE" \
+            bash -euo pipefail -c '
+              apt-get update
+              apt-get install -y --no-install-recommends ca-certificates gnupg
+
+              # The existing installation: the desktop as the baseline
+              # snapshot served it.
+              echo "deb [signed-by=/keyring.gpg] file:/baseline $SUITE main" > /etc/apt/sources.list.d/tilanux.list
+              apt-get update
+              apt-get install -y --no-install-recommends tilanux-desktop
+              echo "The baseline installation:"
+              dpkg -l | grep tilanux | head -40
+
+              # The newly deployed public archive, as an installed system
+              # reaches it -- the same line the release notes give.
+              echo "deb [signed-by=/keyring.gpg] $ARCHIVE_URL $SUITE main" > /etc/apt/sources.list.d/tilanux.list
+              apt-get update
+
+              # The upgrade the release notes tell a user to run, with
+              # nothing skipped and nothing weakened: it must propose
+              # removing nothing, and it must complete.
+              apt-get --simulate upgrade | sed -n "/upgraded,/p"
+              summary="$(apt-get --simulate upgrade | grep -E "^[0-9]+ upgraded, [0-9]+ newly installed, 0 to remove")"
+              [[ -n "$summary" ]] || {
+                echo "The upgrade would remove packages -- that is not an upgrade path." >&2
+                exit 1
+              }
+              apt-get -y upgrade
+
+              # Nothing left half-done: no package in a failed or
+              # half-configured state, and both upgrade modes have
+              # nothing left to do.
+              [[ -z "$(dpkg --audit)" ]] || { dpkg --audit; echo "dpkg reports unfinished state." >&2; exit 1; }
+              for mode in upgrade full-upgrade; do
+                left="$(apt-get --simulate "$mode" | grep -E "^[0-9]+ upgraded")"
+                echo "$mode: $left"
+                grep -qE "^0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded" <<<"$left" || {
+                  echo "The $mode is not finished; packages were held back." >&2
+                  exit 1
+                }
+              done
+
+              # The release'"'"'s own packages at the versions the new
+              # manifest names -- the store this release carries, the
+              # framework under it, and the release identity itself. The
+              # manifest names projects; a project'"'"'s binary is not
+              # always its name with a prefix, so the pairs are explicit.
+              expected() { awk -F"\t" -v project="$1" '"'"'$1 == project { print $3; exit }'"'"' /new-manifest.tsv; }
+              installed() { dpkg-query -W -f "\${Version}" "$1" 2>/dev/null || true; }
+              for pair in store:tilanux-store \
+                          tilanux-framework:tilanux-framework \
+                          tilanux-release:tilanux-release; do
+                project="${pair%%:*}" binary="${pair##*:}"
+                want="$(expected "$project")"
+                have="$(installed "$binary")"
+                [[ -n "$want" && "$have" == "$want" ]] || {
+                  echo "$binary is at \"$have\", not the manifest'"'"'s \"$want\"." >&2
+                  exit 1
+                }
+                echo "$binary: $have"
+              done
+
+              # The upgraded system identifies as the new release, with
+              # the diversion whole across the upgrade.
+              os_value() { ( . /usr/lib/os-release && eval "printf %s \"\$$1\"" ); }
+              [[ "$(os_value ID)" == tilanux ]]
+              [[ "$(os_value VERSION_ID)" == "$EXPECTED_VERSION" ]]
+              dpkg-divert --list | grep -q "by tilanux-release"
+              echo "Upgraded, the system identifies as Tilanux $EXPECTED_VERSION and the diversion holds."
+            '
+          {
+            echo "## Existing installation"
+            echo "Upgraded from the previously published snapshot through $ARCHIVE_URL."
           } >> "$GITHUB_STEP_SUMMARY"

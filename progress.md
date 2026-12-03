@@ -197,14 +197,66 @@ source anyway, and its publication would have been replaced within
 hours. The correction rides one push; the pipeline that push triggers
 is the single publication of the completed milestone.
 
+## The second integration run, and what it added
+
+The corrected integration run (47094925428, on `f92f9af`) taught three
+things, each verified before it was fixed:
+
+1. **The PDFium sanitizer exclusion works.** The build sailed past the
+   vendored sources that died before -- the negation compiled them as
+   upstream builds them -- and died later, at the test discovery:
+   LeakSanitizer runs with AddressSanitizer at every process exit, and
+   the test binary the discovery executes constructs the headless
+   Application, whose font configuration leaves Debian fontconfig's
+   own process-global caches allocated at exit. The CI leak and its
+   suppression were both reproduced and proven on the sandbox's own
+   trixie (same bytes, same offsets, same build id): a suppression
+   naming `libfontconfig` silences exactly those caches, while a
+   first-party allocation beside them is still reported and still
+   fails the run. `tools/lsan-suppressions` carries it; build.sh
+   exports it through LSAN_OPTIONS for every sanitizer configuration
+   and passes it through to the test run explicitly.
+2. **gitiles answers transient 503s.** The real-backend job's build
+   died fetching PDFium's pinned dependencies (curl exit 22, one 503).
+   fetch-pdfium.sh now retries every gitiles answer -- bounded, with
+   growing waits, each attempt in a file of its own so a half-delivered
+   answer can never mix into a retried one -- and both the packages
+   pipeline and the integration workflow cache the fetched PDFium
+   exactly as they always cached Skia, so a warm run does not even ask.
+3. **The release needs its identity in the archive.** The release
+   workflow cuts an ISO only against an archive whose tilanux-release
+   names the same version, so the 0.1.1 ISO requires tilanux-release
+   0.1.1: the os-release, the changelog and the manifest now say 0.1.1,
+   and the package pipeline's install job no longer asserts a hardcoded
+   version -- it reads the identity from the packaging's own os-release
+   source and compares the installed system against it.
+
+The pipeline also gained the upgrade verification the milestone
+required and nothing had covered: a new job installs the desktop from
+the snapshot the public archive served before the deploy -- what every
+existing Tilanux installation, the v0.1.0 ISO's included, actually
+carries -- and upgrades it through the newly deployed public archive
+with the same command the release notes give. It must propose removing
+nothing, complete, leave dpkg's audit empty, hold nothing back in
+either upgrade mode, carry the store, the framework and the release
+package at exactly the new manifest's versions, and keep the os-release
+diversion whole across the tilanux-release upgrade.
+
+The superseded second package run (47094844803, building toward a
+0.1.0-identity publication the release would immediately replace) was
+cancelled for the same reason as the first. The components run
+(47094844798) completed green on `f92f9af` before any of this, so
+nothing in flight was lost to it.
+
 ## The plan from here
 
-1. The corrected integration workflow green on `main`: the real
+1. The integration workflow green on the final source: the real
    backends (PackageKit install/remove, the Flathub runtime) and the
-   store's suites under the sanitizers.
-2. The package pipeline on the corrected source: the framework
-   closure rebuilt, published through the signed archive; the
-   versioned snapshot and the public verification follow.
+   suites under the sanitizers.
+2. The package pipeline on the same: the framework closure and the
+   natives rebuilt, published through the signed archive; the clean
+   install, the public verification and the existing-installation
+   upgrade all green on it.
 3. The ISO through the established release workflow, the v0.1.1
    prerelease, the bounded smoke test against the published image.
 4. The website's store copy and this record closed.

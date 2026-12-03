@@ -1,9 +1,9 @@
 NAME="Tilanux"
-VERSION="0.1.0"
+VERSION="0.1.1"
 ID=tilanux
 ID_LIKE=debian
-PRETTY_NAME="Tilanux 0.1.0"
-VERSION_ID="0.1.0"
+PRETTY_NAME="Tilanux 0.1.1"
+VERSION_ID="0.1.1"
 VERSION_CODENAME="trixie"
 HOME_URL="https://tilanux.github.io/"
 SUPPORT_URL="https://github.com/Tilanux/"

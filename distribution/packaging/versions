@@ -34,5 +34,5 @@ tilanux-compositor             1.0       desktop/compositor
 tilanux-computer-use           1.0       services/computer-use
 tilanux-installer              1.1       installer
 tilanux-desktop                1.2       -
-tilanux-release                0.1.0     -
+tilanux-release                0.1.1     -
 tilanux-archive-keyring        1.1       -

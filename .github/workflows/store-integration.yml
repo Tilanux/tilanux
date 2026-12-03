@@ -76,6 +76,11 @@ jobs:
             desktop/toolkit/third_party/skia
             build/tilanux-toolkit/skia
           key: skia-${{ hashFiles('desktop/toolkit/scripts/fetch-skia.sh', 'desktop/toolkit/cmake/Skia.cmake') }}
+      - name: Restore PDFium
+        uses: actions/cache/restore@v4
+        with:
+          path: desktop/framework/third_party
+          key: pdfium-${{ hashFiles('desktop/framework/scripts/fetch-pdfium.sh') }}
 
       - name: Restore the compiler cache
         uses: actions/cache/restore@v4
@@ -153,6 +158,12 @@ jobs:
             desktop/toolkit/third_party/skia
             build/tilanux-toolkit/skia
           key: skia-${{ hashFiles('desktop/toolkit/scripts/fetch-skia.sh', 'desktop/toolkit/cmake/Skia.cmake') }}
+      - name: Save PDFium
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: desktop/framework/third_party
+          key: pdfium-${{ hashFiles('desktop/framework/scripts/fetch-pdfium.sh') }}
 
   sanitizers:
     name: AddressSanitizer and UndefinedBehaviorSanitizer
@@ -185,6 +196,11 @@ jobs:
             desktop/toolkit/third_party/skia
             build/tilanux-toolkit/skia
           key: skia-${{ hashFiles('desktop/toolkit/scripts/fetch-skia.sh', 'desktop/toolkit/cmake/Skia.cmake') }}
+      - name: Restore PDFium
+        uses: actions/cache/restore@v4
+        with:
+          path: desktop/framework/third_party
+          key: pdfium-${{ hashFiles('desktop/framework/scripts/fetch-pdfium.sh') }}
 
       - name: Restore the sanitizer compiler cache
         uses: actions/cache/restore@v4
@@ -219,3 +235,9 @@ jobs:
             desktop/toolkit/third_party/skia
             build/tilanux-toolkit/skia
           key: skia-${{ hashFiles('desktop/toolkit/scripts/fetch-skia.sh', 'desktop/toolkit/cmake/Skia.cmake') }}
+      - name: Save PDFium
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: desktop/framework/third_party
+          key: pdfium-${{ hashFiles('desktop/framework/scripts/fetch-pdfium.sh') }}

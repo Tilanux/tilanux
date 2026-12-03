@@ -17,6 +17,13 @@ on:
       - docs/**
       - website/**
       - LICENSES/**
+      # The package pipeline's own inputs: it preflights the packaging
+      # metadata itself on every push that changes it, and a packaging or
+      # workflow change alters no component's source -- a components run
+      # such a push would trigger resolves no components and, worse,
+      # cancels the real run in flight for the same branch.
+      - distribution/**
+      - .github/**
   pull_request:
   workflow_dispatch:
     inputs:

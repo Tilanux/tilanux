@@ -74,6 +74,15 @@ PACKAGING="$ROOT/distribution/packaging"
 JOBS=$(nproc)
 TEST_USER=tilanux-ci
 
+# LeakSanitizer runs with AddressSanitizer at every process exit -- the
+# test runs' and the test discovery's alike -- and a leak it reports
+# fails the run. The suppressions file names the system libraries whose
+# process-global caches are not this project's defects; a leak allocated
+# through first-party code matches nothing there and still fails.
+if [[ -n "$SANITIZE" ]]; then
+  export LSAN_OPTIONS="suppressions=$ROOT/tools/lsan-suppressions"
+fi
+
 # The metadata preflight: a broken control file fails here, before any
 # dependency is resolved or compiled.
 bash "$PACKAGING/debian/preflight.sh" >/dev/null || {
@@ -277,8 +286,14 @@ for dir in "${test_dirs[@]}"; do
   # the run's own evidence of what its screens really showed.
   evidence="$dir/layout-evidence"
   install -d -o "$TEST_USER" -g "$TEST_USER" "$evidence"
+  # LSAN_OPTIONS rides along explicitly: the sanitizer run's suppression
+  # of the system libraries' own exit-time caches must reach the test
+  # processes whatever the setuid transition does with the environment.
+  sanitizer_env=()
+  [[ -n "${LSAN_OPTIONS:-}" ]] && sanitizer_env+=(LSAN_OPTIONS="$LSAN_OPTIONS")
   runuser -u "$TEST_USER" -- env HOME="/home/$TEST_USER" XDG_RUNTIME_DIR="$runtime_dir" \
     LANG=en_US.UTF-8 TILANUX_STORE_LAYOUT_EVIDENCE="$evidence" \
+    "${sanitizer_env[@]}" \
     dbus-run-session -- \
     ctest --test-dir "$dir" --label-exclude 'timing|integration' --output-on-failure --parallel "$JOBS" || status=1
 done

@@ -1,0 +1,16 @@
+# LeakSanitizer suppressions for the sanitizer runs (tools/build.sh
+# --sanitize, which exports this file through LSAN_OPTIONS).
+#
+# LeakSanitizer runs with AddressSanitizer at every process exit, and a
+# leak it reports there fails the run -- including the test discovery of
+# the build itself, which executes each test binary once. The libraries
+# below keep their own global caches for the process lifetime by design
+# and their Debian builds do not free them at exit; their allocations
+# carry no first-party frame. A leak allocated through Tilanux code is
+# not matched by anything here and still fails the run.
+#
+#   libfontconfig -- the font configuration's process-global state,
+#                   initialized once and never freed by design; every
+#                   process that calls FcInit "leaks" it at exit.
+
+leak:libfontconfig
