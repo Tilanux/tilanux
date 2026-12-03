@@ -170,6 +170,8 @@ InstalledRef installedRef(const std::string& refText, bool system)
 
 // The runtime an installed application declares, from its own deployed
 // metadata -- the dependency the installation was expected to resolve.
+// Flatpak metadata keys are lowercase (runtime=, not Runtime=, the
+// format's own man page), and a GKeyFile lookup is case-sensitive.
 std::string installedRuntime(const std::string& appRef, bool system)
 {
     std::string runtime;
@@ -196,7 +198,7 @@ std::string installedRuntime(const std::string& appRef, bool system)
             gsize length = 0;
             const gchar* data = static_cast<const gchar*>(g_bytes_get_data(bytes, &length));
             if (g_key_file_load_from_data(metadata, data, length, G_KEY_FILE_NONE, nullptr)) {
-                gchar* value = g_key_file_get_string(metadata, "Application", "Runtime", nullptr);
+                gchar* value = g_key_file_get_string(metadata, "Application", "runtime", nullptr);
                 if (value) {
                     runtime = value;
                     g_free(value);
