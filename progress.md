@@ -8,6 +8,161 @@ the index. A fresh session should be able to resume from here alone.
 Status model: **[V]** complete and verified; **[I]** implemented but not
 verified; **[P]** in progress; **[B]** blocked; **[N]** not started.
 
+Session: the production-grade App Store (2026-12-03, in progress) — the
+store's stability, layout and functional completion, the real-backend
+verification, Flathub preconfigured, and the release that carries it all.
+The predecessor record (the branding and the 0.1.0 prerelease) is
+preserved below; the migration-era records under it.
+
+
+## Repository state
+
+- Canonical repository: https://github.com/Tilanux/tilanux
+- This session began at `53aedba` (verified against the remote, clean
+  tree) and works on the `store-production` branch; the package pipeline
+  publishes only at the merge to main.
+- Kiro's reported local changes were looked for and are not there: one
+  branch, no stashes, no worktrees, remote and local in agreement. The
+  record proceeds from the canonical source and its reproducible
+  evidence.
+- The engineering skills the session follows are installed and pinned
+  (ECC at revision `db7f2a6f`, reviewed): `cpp-coding-standards`,
+  `cpp-testing`. The discipline is written into `docs/engineering.md`.
+
+## The store's confirmed defects, and their corrections [P]
+
+Found by reading the actual implementation, each corrected on the
+`store-production` branch:
+
+1. **Unstable vector-position operation identities.** The pages cancelled
+   by index into `OperationManager::tasks()`, and the manager's own
+   compaction (whose keep-count arithmetic was also wrong) shifted the
+   indices under live callbacks -- a cancel could land on the wrong task.
+   Every task now carries a stable id for its whole life; the pages
+   cancel, retry and follow by it; the pruning keeps the newest 24
+   finished tasks and never a queued or running one.
+2. **Unguarded asynchronous answers.** The Flatpak worker's answers are
+   posted to the loop and can dispatch after the window, a page or the
+   manager that asked is destroyed; the sources page's rows held `this`
+   across rebuilds; the sideload page's inspection answered into
+   whichever file was shown last. Every answer now checks a guard that
+   expires with its owner; the worker's own alive flag drops anything
+   dispatched after its teardown; the sideload page carries a generation
+   token.
+3. **The removal dialog race.** A dialog the user dismissed (or accepted)
+   before the removal simulation answered was touched by that answer --
+   a use-after-free in normal use. The check now survives its dialog,
+   records an early acceptance, and runs the removal when the answer
+   permits it; the window owns the checks and dies with them.
+4. **The toolbar overflow.** The header row's search field had a fixed
+   260 logical pixels and no shrink; at the smallest window (700) with
+   the widest sidebar (320) the row overflowed the window edge -- worse
+   with longer translated titles; this is the "misplaced buttons and
+   toolbar failures" class the owner reported. The search field is now
+   the row's one filling item. A layout regression test configures the
+   window through six sizes, renders frames, asserts the field's
+   geometry, and keeps the frames as the CI's evidence artifact.
+5. **The Flatpak toggle never worked.** The sources page passed the
+   catalog's prefixed remote id where libflatpak wants the remote's own
+   name. Fixed, with a reload of the sources after a successful change.
+6. **The static search timer.** A function-local static Timer shared by
+   every window, its callback capturing `this` -- dangling after the
+   first window's destruction. A member now.
+7. **Local files read by their names alone.** The sideload page
+   dispatched by file extension. Content decides now: the ar archive of
+   a .deb, the gzip of a bundle, the group header of the two INI forms,
+   the name only a hint.
+8. **The authentication agent's two flickers.** A queued request's
+   dialog was shown while the dying one's window still stood (one frame
+   of two always-on-top dialogs, then a vanish), and the notice row
+   collapsed and expanded the window on every failed password attempt.
+   The next dialog now waits the one turn the old window needs to go;
+   the notice row keeps its height. The audit found the agent otherwise
+   sound: one window per request, reused across attempts, mapped once
+   at its final fitted size -- and nothing in it can touch another
+   process's window.
+
+## The store's completion [P]
+
+- **The source choice**: the details page offers it where several sources
+  can install one application (the native repository or any Flatpak
+  remote that carries it), the choice governing the install and, where
+  both variants are installed, the removal; a queued task keeps the ids
+  it was given whatever the choice changes to. The installed Flatpak's
+  permissions, from its own metadata, join the page's facts.
+- **The state the pages show**: Discover says it is reading and names the
+  error when the sources answered with nothing; the updates page says it
+  is checking and disables the button while it does; the downloads page
+  retries what failed or was cancelled.
+- **The restart recommendation**: the framework's PackageKit client reads
+  RequireRestart (the restart values verified against PackageKit's own
+  `pk-enum.h`), and a finished native update suggests the restart its
+  packages asked for.
+- **The Flatpak catalogs fetched**: the store fetches the remotes'
+  application catalogs in the background of every start where a system
+  remote exists -- a fresh system had none of that data cached, and
+  nothing else was fetching it. The AppStream reader re-reads what the
+  system acquired when the fetch lands.
+- **Bundles and references inspected**: a .flatpakref's ref, repository
+  and runtime flag read from the file; a bundle's own ref read from the
+  transaction that would install it, resolved but never run.
+
+## The distribution changes [P]
+
+- **Flathub preconfigured**: the store's package installs the official
+  Flathub repository file (byte-identical to Flathub's own, SHA-256
+  `3371dd25...ea03a`) at `/usr/share/flatpak/remotes.d/` -- the
+  mechanism verified in flatpak 1.16.6's own sources: applied once to
+  the default system installation, recorded, and never re-added after a
+  user deliberately removed the remote; user installations untouched.
+- **Dependencies**: `apt-config-icons` (the Debian catalog's icons) and
+  `desktop-file-utils` join the store's Depends; the rest of the
+  ecosystem chain was already complete (packagekit and polkitd through
+  tilanux-core, the portal through the portal package, appstream, flatpak
+  and shared-mime-info through the store itself).
+- **Version**: the store says **0.2.0** -- a completion, not a
+  correction. The changelog and the metainfo (which also loses the
+  invented per-component repository the packaging corrections removed
+  everywhere else) carry it.
+
+## The verification [P]
+
+- **Component CI** on the branch: framework + store + core (the agent),
+  through the same `tools/build.sh` path as ever; the store's suites are
+  the existing description/recordbuilder/window tests plus the new
+  operations tests (stable ids, queued cancel, retry, replacement,
+  shutdown with answers in flight -- the sanitizer-visible one) and the
+  layout tests with their rendered evidence.
+- **The integration workflow** (`.github/workflows/store-integration.yml`):
+  a disposable Debian 13 system with the real system bus and the real
+  PackageKit daemon, where a real signed Debian package is inspected,
+  simulated, installed, verified by the package system itself and
+  removed; and with the network's Flathub, the preconfigured remote
+  answers and a real runtime installs system-wide, is verified from
+  Flatpak itself, and removes. A second job builds the store's suites
+  under AddressSanitizer and UndefinedBehaviorSanitizer
+  (`tools/build.sh --sanitize`, first-party code only, Skia and PDFium
+  keeping their own configurations). The integration-labelled tests are
+  excluded from the component runs and skip themselves honestly where a
+  service is not there.
+- **What remains manual**: the physical verification -- booting on real
+  hardware, the installer to a real disk, the store's windows on the
+  real compositor, the authentication prompt in a real session -- and
+  the interactive QEMU pass. No claim of those is made anywhere.
+
+## The plan from here
+
+1. The branch's component CI green, then the integration workflow run
+   against it (real backends + sanitizers).
+2. The merge to main: the package pipeline rebuilds the store (and the
+   metapackage), publishes through the signed archive; the versioned
+   snapshot and the public verification follow.
+3. The ISO through the established release workflow, the v0.1.1
+   prerelease, the bounded smoke test against the published image.
+4. The website's store copy and this record closed.
+
+---
+
 Session: the official branding and the 0.1.0 prerelease (2026-12-02,
 continued) — the owner-supplied `Tilanux_Logo.webp` integrated through
 every packaged consumer, the minimally changed packages published, the

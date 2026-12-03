@@ -129,7 +129,7 @@ private:
     std::string m_searchTerms;
     std::vector<tilanux::base::Subscription> m_subscriptions;
     // The search field's pause; one per window, never shared.
-    base::Timer m_searchTimer;
+    tilanux::base::Timer m_searchTimer;
     // The notification the next one replaces; 0 replaces nothing. The call
     // on its way dies with the window, before its answer could arrive.
     uint32_t m_notificationId = 0;
