@@ -60,8 +60,28 @@ target_compile_definitions(pdfium-objects PRIVATE
     USE_SYSTEM_ICUUC
     DEFINE_PS_TABLES_DATA
 )
-# Upstream code, built as upstream builds it: its warnings are not ours.
-target_compile_options(pdfium-objects PRIVATE -w)
+# Upstream code, built as upstream builds it: its warnings are not ours,
+# and neither is the sanitizer instrumentation a --sanitize configuration
+# carries -- the first-party code is what the sanitizers verify, and the
+# fetched PDFium keeps its own configuration (the system abseil the shim
+# above redirects to, Debian-patched, does not even survive constant
+# evaluation under -fsanitize=undefined). Whatever instrumentation the
+# configuration turns on, the vendored objects turn off -- a later option
+# wins over CMAKE_<LANG>_FLAGS; an ordinary build carries none of them
+# and compiles exactly as before.
+set(PDFIUM_NO_SANITIZE "")
+foreach(pdfium_flags_var CMAKE_C_FLAGS CMAKE_CXX_FLAGS)
+    separate_arguments(pdfium_flags NATIVE_COMMAND "${${pdfium_flags_var}}")
+    foreach(pdfium_flag IN LISTS pdfium_flags)
+        if(pdfium_flag MATCHES "^-fsanitize=(.+)$")
+            string(REPLACE "," ";" pdfium_sanitizers "${CMAKE_MATCH_1}")
+            foreach(pdfium_sanitizer IN LISTS pdfium_sanitizers)
+                list(APPEND PDFIUM_NO_SANITIZE "-fno-sanitize=${pdfium_sanitizer}")
+            endforeach()
+        endif()
+    endforeach()
+endforeach()
+target_compile_options(pdfium-objects PRIVATE -w ${PDFIUM_NO_SANITIZE})
 target_link_libraries(pdfium-objects PRIVATE PkgConfig::PdfiumSystem)
 
 tilanux_framework_add_library(tilanux-pdf

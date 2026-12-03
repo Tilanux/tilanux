@@ -19,12 +19,11 @@ preserved below; the migration-era records under it.
 
 - Canonical repository: https://github.com/Tilanux/tilanux
 - This session began at `53aedba` (verified against the remote, clean
-  tree) and works on the `store-production` branch; the package pipeline
-  publishes only at the merge to main.
-- Kiro's reported local changes were looked for and are not there: one
-  branch, no stashes, no worktrees, remote and local in agreement. The
-  record proceeds from the canonical source and its reproducible
-  evidence.
+  tree) and worked on the `store-production` branch; that branch merged
+  to `main` at `f42b0e0` (both tips identical, verified against the
+  remote after a fetch) and the temporary branch is deleted, locally
+  and remotely -- `main` is the only branch, and every Store commit is
+  reachable from it. All subsequent work continues directly on `main`.
 - The engineering skills the session follows are installed and pinned
   (ECC at revision `db7f2a6f`, reviewed): `cpp-coding-standards`,
   `cpp-testing`. The discipline is written into `docs/engineering.md`.
@@ -150,13 +149,62 @@ Found by reading the actual implementation, each corrected on the
   real compositor, the authentication prompt in a real session -- and
   the interactive QEMU pass. No claim of those is made anywhere.
 
+## The first integration run, and its corrections
+
+The merge to `main` (fast-forward, `f42b0e0`) passed component CI
+(run 47088523956 on the branch, 47090384761 on `main`) and dispatched
+the package pipeline and the integration workflow together. The
+package plan rebuilt exactly the changed closure -- tilanux-framework
+(the RequireRestart reading), tilanux-core (the agent) and their
+dependants -- reusing the other 19 published packages. The integration
+run (47090568312) failed both jobs, and both failures were diagnosed
+from the logs, not guessed at:
+
+1. **The sanitizer build instrumented the vendored PDFium.** The
+   pdfium-objects target compiled the fetched third-party sources with
+   the run's `-fsanitize=address -fsanitize=undefined`, and Debian's
+   patched abseil (the system headers the pdfium shim redirects to)
+   does not survive constant evaluation under `-fsanitize=undefined`
+   -- reproduced exactly on the sandbox's own g++ 14.2 and trixie
+   abseil before the fix was written. The design was already stated in
+   build.sh's own header -- the fetched third-party builds keep their
+   configurations -- but nothing implemented it for PDFium, which
+   compiles in-tree. `desktop/framework/pdf/CMakeLists.txt` now negates
+   every `-fsanitize=` the configuration carries, per sanitizer, for
+   the vendored objects; an ordinary build carries none and compiles
+   byte-for-byte as before (verified in both configurations).
+2. **The Flathub step called `flatpak remotes` with an argument it
+   does not take** ("Too many arguments"). It now asserts the remote
+   is configured (`flatpak remotes --system | grep -qx flathub`) and
+   prints the details of what is there.
+3. **The daemon path and flag were wrong, and the bus hid it.**
+   Debian 13's daemon is `/usr/libexec/packagekitd` (verified from the
+   trixie package's own file list), and its idle-timer switch is
+   `--disable-timer`, singular -- but the wrong invocation was masked
+   because the system bus D-Bus-activates the daemon on demand. The
+   step now checks the daemon's presence and starts it explicitly.
+4. **The sanitizer job ran the suites twice.** build.sh already runs
+   the store's and the framework's suites under the sanitizers, in the
+   session-bus environment the component CI proved; the job's second
+   ctest pass would have rerun them as root without that session bus,
+   verifying nothing twice. The redundant step is removed.
+
+The superseded package run this correction replaced (47090384843,
+building the pre-correction framework) was cancelled rather than
+published: every package it was building -- the framework and its
+whole dependant closure -- would have been rebuilt from the corrected
+source anyway, and its publication would have been replaced within
+hours. The correction rides one push; the pipeline that push triggers
+is the single publication of the completed milestone.
+
 ## The plan from here
 
-1. The branch's component CI green, then the integration workflow run
-   against it (real backends + sanitizers).
-2. The merge to main: the package pipeline rebuilds the store (and the
-   metapackage), publishes through the signed archive; the versioned
-   snapshot and the public verification follow.
+1. The corrected integration workflow green on `main`: the real
+   backends (PackageKit install/remove, the Flathub runtime) and the
+   store's suites under the sanitizers.
+2. The package pipeline on the corrected source: the framework
+   closure rebuilt, published through the signed archive; the
+   versioned snapshot and the public verification follow.
 3. The ISO through the established release workflow, the v0.1.1
    prerelease, the bounded smoke test against the published image.
 4. The website's store copy and this record closed.

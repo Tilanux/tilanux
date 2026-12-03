@@ -92,10 +92,18 @@ jobs:
       - name: Start the real system services
         run: |
           # The real system bus and the real PackageKit daemon on it, the
-          # services the integration tests talk to.
+          # services the integration tests talk to. Debian 13's daemon is
+          # /usr/libexec/packagekitd and its idle-timer switch is
+          # --disable-timer; the daemon's presence is checked, not
+          # assumed -- the bus would activate it on demand and quietly
+          # hide a wrong path.
           mkdir -p /run/dbus
           dbus-daemon --system --fork --nopidfile
-          /usr/lib/packagekit/packagekitd --disable-timers &
+          [[ -x /usr/libexec/packagekitd ]] || {
+            echo "The PackageKit daemon is not where Debian 13 puts it" >&2
+            exit 1
+          }
+          /usr/libexec/packagekitd --disable-timer &
           sleep 5
           pkcon get-packages --filter installed | head -3
 
@@ -107,10 +115,12 @@ jobs:
           install -d /usr/share/flatpak/remotes.d
           install -m 644 apps/store/data/flathub.flatpakrepo \
             /usr/share/flatpak/remotes.d/flathub.flatpakrepo
-          flatpak remotes --system
+          # The remote is there and named: `flatpak remotes` takes no
+          # remote as an argument, it lists them.
+          flatpak remotes --system | grep -qx flathub
           # The remote's application metadata, the catalog's own source.
           flatpak update --appstream --system --noninteractive flathub || true
-          flatpak remotes --system --show-details flathub | head -5
+          flatpak remotes --system --show-details | head -6
 
       - name: Run the integration tests
         env:
@@ -187,15 +197,12 @@ jobs:
         run: |
           # One configuration: AddressSanitizer and UndefinedBehaviorSanitizer
           # together, the store's own suites (the toolkit's timing-labelled
-          # suites stay out, as ever).
+          # suites stay out, as ever). build.sh runs the suites itself, in
+          # the same session-bus environment the component CI proved --
+          # a second, bare ctest pass would run them again, as root,
+          # without that session bus, for no additional verification.
           export CCACHE_DIR="$PWD/.ccache-asan" CCACHE_MAXSIZE=2G
           tools/build.sh --sanitize address,undefined tilanux-framework store
-
-      - name: Run the suites under the sanitizers
-        run: |
-          dir="build/store"
-          XDG_RUNTIME_DIR="$(mktemp -d)" LANG=en_US.UTF-8 \
-            ctest --test-dir "$dir" --label-exclude 'timing|integration' --output-on-failure
 
       - name: Save the sanitizer compiler cache
         if: always()
