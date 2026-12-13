@@ -1233,9 +1233,7 @@ TEST_F(DecorationTest, CaptionButtonsAreDrawnOneTexelPerPixelOnTheirGeometry)
 
 TEST_F(DecorationTest, HoveringTheButtonRowRedrawsEveryButton)
 {
-    decoration::DecorationTheme uncolored;
-    uncolored.setColoredWindowControls(false);
-    decorationManager->setTheme(uncolored);
+    theme.setColoredWindowControls(false);
     ShellSurface *shell = makeToplevel(base::Size(400, 300));
     Window *window = shell->window();
     decoration::Decoration *frame = frameOf(window);
