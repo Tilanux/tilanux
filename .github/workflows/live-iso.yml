@@ -1,0 +1,475 @@
+name: Live ISO (test)
+
+# Assembles a bootable hybrid AMD64 live test ISO using the native
+# distribution/iso/build.sh (Debian 13 / live-build) pipeline and uploads
+# it as a GitHub Actions artifact. This workflow NEVER creates tags,
+# NEVER publishes GitHub Releases, and NEVER overwrites an existing release.
+#
+# By default it builds deterministically against the verified signed
+# `repository` artifact produced by a completed `build.yml` run (served
+# locally over loopback inside the runner via TILANUX_ARCHIVE_URL). The
+# temporary build-time endpoint never leaks into the image's APT sources.
+
+on:
+  workflow_dispatch:
+    inputs:
+      package_run_id:
+        description: "build.yml run ID carrying the verified signed repository artifact"
+        required: true
+        default: "49114385754"
+      archive_url:
+        description: "Optional HTTPS APT archive URL (overrides package_run_id when set)"
+        required: false
+        default: ""
+      retention_days:
+        description: "Artifact retention period in days"
+        required: false
+        default: "14"
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: live-iso-test
+  cancel-in-progress: false
+
+env:
+  SUITE: trixie-nightly
+
+jobs:
+  build:
+    name: Build and verify live test ISO (amd64)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Branding consistency check
+        run: assets/branding/check-branding.sh
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache
+          df -h /
+
+      - name: Prepare verified signed candidate repository
+        id: candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE_RUN_ID: ${{ inputs.package_run_id }}
+          OVERRIDE_URL: ${{ inputs.archive_url }}
+        run: |
+          set -euo pipefail
+          keyring="$PWD/distribution/iso/config/archives/tilanux-archive-keyring.gpg"
+          [[ -f "$keyring" ]] || { echo "Committed archive keyring missing." >&2; exit 1; }
+
+          if [[ -n "$OVERRIDE_URL" ]]; then
+            echo "mode=remote" >> "$GITHUB_OUTPUT"
+            echo "url=$OVERRIDE_URL" >> "$GITHUB_OUTPUT"
+            echo "source_desc=remote archive ($OVERRIDE_URL)" >> "$GITHUB_OUTPUT"
+            curl -fsSL --max-time 30 "$OVERRIDE_URL/dists/$SUITE/InRelease" -o InRelease
+            curl -fsSL --max-time 30 "$OVERRIDE_URL/dists/$SUITE/manifest.tsv" -o candidate-manifest.tsv
+            gpgv --keyring "$keyring" InRelease
+            candidate_sha="${GITHUB_SHA::8}"
+          else
+            [[ "$PACKAGE_RUN_ID" =~ ^[0-9]+$ ]] || {
+              echo "package_run_id must be a numeric workflow run ID: $PACKAGE_RUN_ID" >&2
+              exit 1
+            }
+            rm -rf candidate-repo
+            gh run download "$PACKAGE_RUN_ID" \
+              --repo "$GITHUB_REPOSITORY" \
+              --name repository \
+              --dir candidate-repo
+            [[ -f "candidate-repo/dists/$SUITE/InRelease" ]] || {
+              echo "Downloaded repository artifact from run $PACKAGE_RUN_ID has no InRelease." >&2
+              exit 1
+            }
+            [[ -f "candidate-repo/dists/$SUITE/manifest.tsv" ]] || {
+              echo "Downloaded repository artifact from run $PACKAGE_RUN_ID has no manifest.tsv." >&2
+              exit 1
+            }
+            gpgv --keyring "$keyring" "candidate-repo/dists/$SUITE/InRelease"
+            cp "candidate-repo/dists/$SUITE/manifest.tsv" candidate-manifest.tsv
+            candidate_sha="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PACKAGE_RUN_ID" \
+              --jq '.head_sha[0:8]')"
+            [[ -n "$candidate_sha" ]] || candidate_sha="${GITHUB_SHA::8}"
+            echo "mode=artifact" >> "$GITHUB_OUTPUT"
+            echo "url=http://127.0.0.1:18080" >> "$GITHUB_OUTPUT"
+            echo "source_desc=GitHub Actions run $PACKAGE_RUN_ID signed repository artifact (commit $candidate_sha)" >> "$GITHUB_OUTPUT"
+          fi
+
+          # Ensure candidate manifest does not carry removed tilanux-store
+          if awk -F'\t' '$1 == "store" || $2 == "tilanux-store" { exit 1 }' candidate-manifest.tsv; then
+            echo "Verified candidate manifest has no tilanux-store entry."
+          else
+            echo "Refusing to build: candidate manifest still lists tilanux-store." >&2
+            exit 1
+          fi
+
+          iso_name="Tilanux-live-test-${candidate_sha}-amd64"
+          echo "candidate_sha=$candidate_sha" >> "$GITHUB_OUTPUT"
+          echo "iso_name=$iso_name" >> "$GITHUB_OUTPUT"
+          echo "Candidate ISO name: ${iso_name}.iso"
+          echo "Candidate manifest header:"
+          grep '^#' candidate-manifest.tsv || true
+
+      - name: Build the live ISO (amd64)
+        id: build_iso
+        env:
+          MODE: ${{ steps.candidate.outputs.mode }}
+          ARCHIVE_URL: ${{ steps.candidate.outputs.url }}
+          ISO_NAME: ${{ steps.candidate.outputs.iso_name }}
+        run: |
+          set -euo pipefail
+
+          server_pid=""
+          cleanup() {
+            if [[ -n "$server_pid" ]]; then
+              kill "$server_pid" 2>/dev/null || true
+            fi
+            sudo rm -f /etc/apt/sources.list.d/tilanux-live-check.list
+          }
+          trap cleanup EXIT
+
+          if [[ "$MODE" == "artifact" ]]; then
+            python3 -m http.server 18080 --bind 127.0.0.1 --directory "$PWD/candidate-repo" \
+              > /tmp/candidate-repo-http.log 2>&1 &
+            server_pid=$!
+            for _ in $(seq 1 30); do
+              if curl -fsSL --max-time 2 "$ARCHIVE_URL/dists/$SUITE/InRelease" >/dev/null 2>&1; then
+                break
+              fi
+              sleep 0.5
+            done
+            curl -fsSL --max-time 5 "$ARCHIVE_URL/dists/$SUITE/InRelease" >/dev/null
+          fi
+
+          # Verify the archive through normal signed APT and read the
+          # release VERSION_ID carried by tilanux-release without altering it.
+          sudo install -m 644 distribution/iso/config/archives/tilanux-archive-keyring.gpg \
+            /usr/share/keyrings/tilanux-archive-keyring.gpg
+          echo "deb [signed-by=/usr/share/keyrings/tilanux-archive-keyring.gpg] $ARCHIVE_URL $SUITE main" \
+            | sudo tee /etc/apt/sources.list.d/tilanux-live-check.list >/dev/null
+          sudo apt-get update --quiet
+          work="$(mktemp -d)"
+          (cd "$work" && apt-get download tilanux-release --quiet)
+          os_release="$(dpkg-deb --fsys-tarfile "$work"/tilanux-release_*.deb \
+            | tar -xO ./usr/lib/os-release)"
+          archive_version="$(sed -n 's/^VERSION_ID="\(.*\)"$/\1/p' <<<"$os_release")"
+          rm -rf "$work"
+          [[ -n "$archive_version" ]] || {
+            echo "Archive tilanux-release reported no VERSION_ID." >&2
+            exit 1
+          }
+          echo "archive_version=$archive_version" >> "$GITHUB_OUTPUT"
+          echo "Verified signed candidate archive reports Tilanux $archive_version."
+
+          docker run --rm --privileged --network=host \
+            -v "$PWD/distribution/iso:/work" \
+            -w /work \
+            -e TILANUX_ARCHIVE_URL="$ARCHIVE_URL" \
+            -e TILANUX_VERSION="$archive_version" \
+            -e ISO_NAME="$ISO_NAME" \
+            debian:trixie \
+            bash -euxo pipefail -c '
+              apt-get update
+              apt-get install -y --no-install-recommends \
+                apt-utils \
+                ca-certificates \
+                live-build \
+                python3
+              ./build.sh "$ISO_NAME"
+            '
+          sudo chown -R "$(id -u):$(id -g)" distribution/iso
+
+      - name: Verify ISO contents and assemble artifact bundle
+        id: verify
+        env:
+          ISO_NAME: ${{ steps.candidate.outputs.iso_name }}
+          CANDIDATE_SHA: ${{ steps.candidate.outputs.candidate_sha }}
+          SOURCE_DESC: ${{ steps.candidate.outputs.source_desc }}
+          VERSION: ${{ steps.build_iso.outputs.archive_version }}
+          PACKAGE_RUN_ID: ${{ inputs.package_run_id }}
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y -q --no-install-recommends p7zip-full squashfs-tools
+
+          iso="distribution/iso/${ISO_NAME}.iso"
+          [[ -f "$iso" ]] || { echo "Expected ISO missing: $iso" >&2; exit 1; }
+
+          # 1. Bootable hybrid ISO structure (El Torito + DOS/MBR for USB)
+          file "$iso"
+          file "$iso" | grep -q "ISO 9660"
+          file "$iso" | grep -q "bootable"
+          file "$iso" | grep -q "DOS/MBR boot sector"
+          echo "  ok   bootable hybrid ISO 9660 + MBR structure."
+
+          # Verify both UEFI and BIOS bootloaders are present in the ISO listing
+          listing="$(7z l -ba "$iso")"
+          grep -Eq 'EFI/|boot/grub/efi\.img' <<<"$listing" \
+            || { echo "UEFI boot payload missing from ISO." >&2; exit 1; }
+          grep -q 'isolinux/isolinux.cfg' <<<"$listing" \
+            || { echo "Legacy BIOS isolinux bootloader missing from ISO." >&2; exit 1; }
+          echo "  ok   UEFI and legacy BIOS bootloaders present."
+
+          # 2. Extract boot payload, kernel, initramfs, and squashfs
+          rm -rf isoverify && mkdir isoverify
+          7z x -oisoverify -y "$iso" \
+            live \
+            'boot/grub/grub.cfg' \
+            'boot/grub/config.cfg' \
+            'boot/grub/themes/tilanux/*' \
+            'isolinux/isolinux.cfg' >/dev/null
+
+          kernel="$(find isoverify/live -maxdepth 1 -name 'vmlinuz*' | head -n 1)"
+          initrd="$(find isoverify/live -maxdepth 1 -name 'initrd.img*' | head -n 1)"
+          squashfs="isoverify/live/filesystem.squashfs"
+          [[ -n "$kernel" && -n "$initrd" ]] \
+            || { echo "Kernel or initramfs missing under /live." >&2; exit 1; }
+          [[ -f "$squashfs" ]] \
+            || { echo "Live filesystem.squashfs missing under /live." >&2; exit 1; }
+          echo "  ok   kernel=$(basename "$kernel") initrd=$(basename "$initrd") squashfs=$(stat -c%s "$squashfs") bytes."
+
+          # 3. Bootloader configuration and Tilanux GRUB theme
+          grep -q "boot=live" isoverify/boot/grub/grub.cfg \
+            || { echo "GRUB config carries no live command line." >&2; exit 1; }
+          grep -q "source /boot/grub/config.cfg" isoverify/boot/grub/grub.cfg \
+            || { echo "GRUB config does not load customized config.cfg." >&2; exit 1; }
+          cmp distribution/iso/config/bootloaders/grub-pc/config.cfg \
+              isoverify/boot/grub/config.cfg \
+            || { echo "GRUB config.cfg does not match repository config." >&2; exit 1; }
+          [[ -f isoverify/boot/grub/themes/tilanux/theme.txt ]] \
+            || { echo "Tilanux GRUB theme missing." >&2; exit 1; }
+          echo "  ok   GRUB live command line and Tilanux theme verified."
+
+          # 4. Inspect live SquashFS payload
+          unsquashfs -no-progress -f -d isoverify/root "$squashfs" \
+            usr/lib/os-release \
+            usr/share/tilanux/wordmark.png \
+            usr/share/plymouth/themes/tilanux-logo/logo.png \
+            usr/share/plymouth/themes/tilanux-logo/tilanux-logo.script \
+            usr/share/keyrings/tilanux-archive-keyring.gpg \
+            etc/apt \
+            etc/pam.d \
+            etc/systemd/system \
+            usr/lib/live/config \
+            usr/share/flatpak/remotes.d/flathub.flatpakrepo \
+            usr/share/icons/Tilanux/index.theme \
+            usr/share/icons/Tilanux/apps/scalable/tilanux-clock.svg \
+            usr/share/doc/tilanux-icon-theme/copyright \
+            var/lib/dpkg/status >/dev/null
+
+          # 5. Tilanux and Debian identities
+          python3 - "$VERSION" isoverify/root/usr/lib/os-release <<'PY'
+          import sys
+          version, path = sys.argv[1], sys.argv[2]
+          fields = {}
+          for line in open(path):
+              line = line.strip()
+              if "=" not in line or line.startswith("#"):
+                  continue
+              key, value = line.split("=", 1)
+              fields[key] = value.strip('"\'')
+          expected = {
+              "ID": "tilanux",
+              "ID_LIKE": "debian",
+              "VERSION_ID": version,
+              "VERSION_CODENAME": "trixie",
+          }
+          for key, want in expected.items():
+              got = fields.get(key)
+              if got != want:
+                  raise SystemExit(f"FAIL os-release {key}={got!r}, expected {want!r}")
+              print(f"  ok   os-release {key}={got}")
+          pretty = fields.get("PRETTY_NAME", "")
+          if f"Tilanux {version}" not in pretty:
+              raise SystemExit(f"FAIL os-release PRETTY_NAME={pretty!r}")
+          print(f"  ok   os-release PRETTY_NAME={pretty}")
+          PY
+
+          # 6. Branding & live-session automatic login / no-lock / no-sleep setup
+          cmp distribution/packaging/debian/tilanux-release/branding.d/usr/share/tilanux/wordmark.png \
+              isoverify/root/usr/share/tilanux/wordmark.png
+          cmp assets/plymouth/tilanux-logo/logo.png \
+              isoverify/root/usr/share/plymouth/themes/tilanux-logo/logo.png
+          cmp distribution/iso/config/includes.chroot/usr/lib/live/config/0086-tilanux-dm \
+              isoverify/root/usr/lib/live/config/0086-tilanux-dm
+          cmp distribution/iso/config/includes.chroot/usr/lib/live/config/0087-tilanux-live-session \
+              isoverify/root/usr/lib/live/config/0087-tilanux-live-session
+          [[ -L isoverify/root/etc/systemd/system/display-manager.service \
+             || -L isoverify/root/etc/systemd/system/graphical.target.wants/tilanux-dm.service ]] \
+            || { echo "tilanux-dm.service is not enabled in the live image." >&2; exit 1; }
+          if grep -rq "tilanux-live-session\|pam_succeed_if.so" isoverify/root/etc/pam.d/; then
+            echo "Live passwordless PAM rule leaked into static squashfs!" >&2
+            exit 1
+          fi
+          echo "  ok   branding, tilanux-dm live autologin, live no-lock/no-sleep, and clean installed PAM defaults verified."
+
+          # 7. Exact candidate package versions & absence of tilanux-store
+          python3 - candidate-manifest.tsv isoverify/root/var/lib/dpkg/status <<'PY'
+          import sys
+
+          manifest_path, status_path = sys.argv[1], sys.argv[2]
+          manifest = {}
+          for line in open(manifest_path):
+              if not line.strip() or line.startswith("#"):
+                  continue
+              parts = line.rstrip("\n").split("\t")
+              if len(parts) >= 3:
+                  manifest[parts[0]] = parts[2]
+
+          installed = {}
+          pkg = None
+          status = None
+          ver = None
+          for line in open(status_path, errors="replace"):
+              if line == "\n":
+                  if pkg and status == "install ok installed" and ver:
+                      installed[pkg] = ver
+                  pkg = status = ver = None
+              elif line.startswith("Package: "):
+                  pkg = line[len("Package: "):].strip()
+              elif line.startswith("Status: "):
+                  status = line[len("Status: "):].strip()
+              elif line.startswith("Version: "):
+                  ver = line[len("Version: "):].strip()
+          if pkg and status == "install ok installed" and ver:
+              installed[pkg] = ver
+
+          if "tilanux-store" in installed:
+              raise SystemExit(f"FAIL tilanux-store must be absent from fresh live ISO, found {installed['tilanux-store']}")
+          print("  ok   tilanux-store is absent from the live image.")
+
+          required_pairs = [
+              ("tilanux-toolkit", "tilanux-toolkit"),
+              ("tilanux-framework", "tilanux-framework"),
+              ("qt-plugins", "tilanux-qt-plugins"),
+              ("icons", "tilanux-icon-theme"),
+              ("tilanux-core", "tilanux-core"),
+              ("tilanux-dm", "tilanux-dm"),
+              ("xdg-desktop-portal-tilanux", "xdg-desktop-portal-tilanux"),
+              ("settings", "tilanux-settings"),
+              ("tilanux-compositor", "tilanux-compositor"),
+              ("tilanux-installer", "tilanux-installer"),
+              ("tilanux-desktop", "tilanux-desktop"),
+              ("tilanux-release", "tilanux-release"),
+          ]
+          for project, binary in required_pairs:
+              want = manifest.get(project)
+              have = installed.get(binary)
+              if not want:
+                  raise SystemExit(f"FAIL project {project} missing from candidate manifest")
+              if have != want:
+                  raise SystemExit(f"FAIL {binary} installed version is {have!r}, expected candidate {want!r}")
+              print(f"  ok   {binary} == {have}")
+
+          for extra in ("firefox-esr", "flatpak", "packagekit", "appstream"):
+              if extra not in installed:
+                  raise SystemExit(f"FAIL required package {extra} is not installed")
+              print(f"  ok   {extra} == {installed[extra]}")
+          PY
+
+          # 8. WhiteSur-derived Tilanux icon theme & Flathub preconfiguration
+          grep -q "^Name=Tilanux$" isoverify/root/usr/share/icons/Tilanux/index.theme \
+            || { echo "Tilanux icon theme Name mismatch." >&2; exit 1; }
+          grep -q "WhiteSur-icon-theme" isoverify/root/usr/share/doc/tilanux-icon-theme/copyright \
+            || { echo "WhiteSur copyright attribution missing from tilanux-icon-theme." >&2; exit 1; }
+          grep -q "2c89011b43443adf512c4a59037f0513c784c422" isoverify/root/usr/share/doc/tilanux-icon-theme/copyright \
+            || { echo "Pinned WhiteSur commit SHA missing from tilanux-icon-theme copyright." >&2; exit 1; }
+          [[ -f isoverify/root/usr/share/icons/Tilanux/apps/scalable/tilanux-clock.svg ]] \
+            || { echo "Custom Tilanux icon missing from installed icon theme." >&2; exit 1; }
+          [[ -f isoverify/root/usr/share/flatpak/remotes.d/flathub.flatpakrepo ]] \
+            || { echo "Flathub preconfiguration missing from live image." >&2; exit 1; }
+          echo "  ok   WhiteSur v2025-02-10 Tilanux icon theme and Flathub preconfiguration verified."
+
+          # 9. Production APT configuration and keyring (zero leakage of loopback URL)
+          grep -q "^URIs: https://tilanux.github.io/apt$" isoverify/root/etc/apt/sources.list.d/tilanux.sources \
+            || { echo "Live APT source does not point at https://tilanux.github.io/apt." >&2; exit 1; }
+          grep -q "^Signed-By: /usr/share/keyrings/tilanux-archive-keyring.gpg$" isoverify/root/etc/apt/sources.list.d/tilanux.sources \
+            || { echo "Live APT source is not keyring-pinned." >&2; exit 1; }
+          cmp distribution/iso/config/archives/tilanux-archive-keyring.gpg \
+              isoverify/root/usr/share/keyrings/tilanux-archive-keyring.gpg
+          if grep -rnE "127\.0\.0\.1|localhost:18080|:18080" isoverify/root/etc/apt/; then
+            echo "Temporary build-time archive URL leaked into /etc/apt!" >&2
+            exit 1
+          fi
+          echo "  ok   production APT configuration and keyring verified (no build-time URL leakage)."
+
+          # 10. Assemble clean artifact bundle (move ISO — no duplicates, no temp dirs)
+          rm -rf iso-artifact && mkdir iso-artifact
+          mv "$iso" "iso-artifact/${ISO_NAME}.iso"
+          (cd iso-artifact && sha256sum "${ISO_NAME}.iso" > SHA256SUMS && sha256sum -c SHA256SUMS)
+
+          # Full installed-package manifest from live squashfs dpkg status
+          python3 - isoverify/root/var/lib/dpkg/status "iso-artifact/${ISO_NAME}.packages" <<'PY'
+          import sys
+          status_path, out_path = sys.argv[1], sys.argv[2]
+          pkgs = []
+          pkg = status = ver = None
+          for line in open(status_path, errors="replace"):
+              if line == "\n":
+                  if pkg and status == "install ok installed" and ver:
+                      pkgs.append((pkg, ver))
+                  pkg = status = ver = None
+              elif line.startswith("Package: "):
+                  pkg = line[len("Package: "):].strip()
+              elif line.startswith("Status: "):
+                  status = line[len("Status: "):].strip()
+              elif line.startswith("Version: "):
+                  ver = line[len("Version: "):].strip()
+          if pkg and status == "install ok installed" and ver:
+              pkgs.append((pkg, ver))
+          pkgs.sort()
+          with open(out_path, "w") as f:
+              for p, v in pkgs:
+                  f.write(f"{p}\t{v}\n")
+          print(f"Wrote {len(pkgs)} installed packages to {out_path}")
+          PY
+
+          iso_bytes="$(stat -c%s "iso-artifact/${ISO_NAME}.iso")"
+          iso_sha256="$(awk '{print $1}' iso-artifact/SHA256SUMS)"
+
+          {
+            echo "Tilanux Live Test ISO Provenance (NOT A PUBLIC RELEASE)"
+            echo "======================================================"
+            echo "ISO filename:        ${ISO_NAME}.iso"
+            echo "ISO size (bytes):    ${iso_bytes}"
+            echo "ISO SHA-256:         ${iso_sha256}"
+            echo "Release identity:    Tilanux ${VERSION} (Debian 13 trixie)"
+            echo "Workflow run ID:     ${GITHUB_RUN_ID}"
+            echo "Workflow commit:     ${GITHUB_SHA}"
+            echo "Package build run:   ${PACKAGE_RUN_ID}"
+            echo "Candidate commit:    ${CANDIDATE_SHA}"
+            echo "Archive provenance:  ${SOURCE_DESC}"
+            echo "Built at (UTC):      $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo ""
+            echo "Candidate package manifest (dists/${SUITE}/manifest.tsv):"
+            cat candidate-manifest.tsv
+          } > iso-artifact/PROVENANCE.txt
+
+          ls -lh iso-artifact/
+          cat iso-artifact/SHA256SUMS
+          {
+            echo "## Live Test ISO (NOT A RELEASE)"
+            echo "- Filename: \`${ISO_NAME}.iso\`"
+            echo "- Size: \`${iso_bytes}\` bytes"
+            echo "- SHA-256: \`${iso_sha256}\`"
+            echo "- Package candidate run: \`${PACKAGE_RUN_ID}\` (commit \`${CANDIDATE_SHA}\`)"
+            echo "- Archive provenance: ${SOURCE_DESC}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          # Clean temporary verification and build directories before upload
+          rm -rf isoverify candidate-repo
+
+      - name: Upload live ISO artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.candidate.outputs.iso_name }}
+          path: iso-artifact/
+          retention-days: ${{ inputs.retention_days }}
+          if-no-files-found: error
+          compression-level: 0
