@@ -18,7 +18,7 @@
 namespace tilanux::ui {
 
 static constexpr double kTrack = 4;
-static constexpr double kHandle = 22;
+static constexpr double kHandle = 18;
 // The handle's drop shadow: radius 10, 21 samples, four pixels down.
 static constexpr double kShadowSigma = 5;
 static constexpr double kShadowRadius = 10;
@@ -124,7 +124,7 @@ RectF Slider::visualRect() const
 
 SizeF Slider::sizeHint() const
 {
-    return {200, m_stepped ? 32.0 : 27.0};
+    return {200, m_stepped ? 28.0 : 22.0};
 }
 
 RectF Slider::handleRect() const

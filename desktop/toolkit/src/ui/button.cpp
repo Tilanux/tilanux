@@ -14,8 +14,8 @@
 
 namespace tilanux::ui {
 
-static constexpr double kMinimumWidth = 64;
-static constexpr double kMinimumHeight = 32;
+static constexpr double kMinimumWidth = 60;
+static constexpr double kMinimumHeight = 26;
 
 Button::Button(std::string text)
     : m_label(addChild<Label>(std::move(text)))
@@ -64,9 +64,14 @@ void Button::paint(Painter& painter)
         background = ColorId::ButtonBackgroundPressed;
     else if (enabled && m_hovered)
         background = ColorId::ButtonBackgroundHovered;
-    painter.drawRoundedRect(localRect(), {theme.mediumRadius, 0, themeCorners()}, color(background),
-                            1 / painter.scale(),
-                            hasVisibleFocus() ? color(ColorId::ButtonFocusRing) : Color{0, 0, 0, 0});
+    const RectF bounds = localRect();
+    const Color border = hasVisibleFocus()
+        ? color(ColorId::ButtonFocusRing)
+        : (theme.darkMode ? Color::rgb(0xFFFFFF).withAlpha(0.10) : Color::rgb(0x000000).withAlpha(0.14));
+    if (!theme.darkMode && enabled && !m_pressed)
+        painter.drawOuterShadow(bounds, theme.mediumRadius, themeCorners(), 1.0, Color::rgb(0x000000).withAlpha(0.06), {0, 0.5});
+    painter.drawRoundedRect(bounds, {theme.mediumRadius, 0, themeCorners()}, color(background),
+                            hasVisibleFocus() ? 2 : 1 / painter.scale(), border);
 }
 
 void Button::pointerEnter()

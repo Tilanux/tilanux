@@ -12,7 +12,7 @@
 
 namespace tilanux::ui {
 
-static constexpr SizeF kIndicator = {38, 20};
+static constexpr SizeF kIndicator = {36, 20};
 static constexpr double kHandle = 16;
 static constexpr double kHandleMargin = 2;
 

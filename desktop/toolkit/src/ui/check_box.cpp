@@ -14,10 +14,10 @@
 
 namespace tilanux::ui {
 
-static constexpr SizeF kIndicator = {20, 20};
+static constexpr SizeF kIndicator = {16, 16};
 static constexpr double kPadding = 4;
-static constexpr double kRadius = 6;
-static constexpr double kCheckSize = 14;
+static constexpr double kRadius = 4;
+static constexpr double kCheckSize = 11;
 // The focus ring, three pixels outside the indicator.
 static constexpr double kRingInset = 3;
 

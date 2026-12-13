@@ -54,14 +54,14 @@ private:
     bool m_pressed = false;
 };
 
-// An alert's content, 260 wide: its title and text left aligned over a
-// cancel and a confirm button, side by side when both texts fit, else
-// stacked full width with the confirm one on top. The window gives it
-// AlertBackground.
+// An alert's content following the compact macOS Sequoia horizontal dialog
+// layout: optional leading icon on the left, bold title, compact explanatory
+// text, and right-aligned action buttons below (stacking only if needed).
 class AlertView : public View
 {
 public:
-    static constexpr double kWidth = 260;
+    static constexpr double kWidth = 340;
+    static constexpr double kWidthWithIcon = 420;
 
     AlertView();
 
@@ -73,6 +73,12 @@ public:
 
     void setText(std::string text);
     void setCancelVisible(bool visible);
+    // Optional leading icon (e.g. system badge or app icon) shown beside the
+    // title and body text.
+    void setLeadingView(std::unique_ptr<View> view);
+    void setIconName(std::string iconName);
+    bool hasLeadingIcon() const { return m_leading != nullptr; }
+    double preferredWidth() const { return hasLeadingIcon() ? kWidthWithIcon : kWidth; }
     // Room left above the title, for window controls over it.
     void setTopInset(double inset);
 
@@ -83,8 +89,11 @@ protected:
     void layout() override;
 
 private:
-    bool buttonsSideBySide() const;
+    bool buttonsSideBySide(double rowWidth) const;
+    double textColumnLeft() const;
+    double buttonWidthFor(const DialogButton* button) const;
 
+    View* m_leading = nullptr;
     Label* m_title;
     Label* m_text;
     DialogButton* m_cancel;

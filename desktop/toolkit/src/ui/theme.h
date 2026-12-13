@@ -35,24 +35,24 @@ struct Theme
     // these.
     double smallRadius = 4;
     double mediumRadius = 6;
-    double bigRadius = 8;
-    double hugeRadius = 10;
+    double bigRadius = 10;
+    double hugeRadius = 12;
     double windowRadius = 12;
 
     double smallSpacing = 6;
-    double mediumSpacing = 9;
+    double mediumSpacing = 8;
     double largeSpacing = 12;
 
     // Empty: fontconfig's sans-serif.
     std::string fontFamily;
     // The appearance's fixed-pitch family; empty for the platform's default.
     std::string fixedFontFamily;
-    double fontPointSize = 9;
+    double fontPointSize = 9.75;
     std::string iconTheme = "Tilanux";
     // The compositor's window corners on large panels.
     bool continuousCorners = true;
     // The title bar controls as red, yellow and green dots instead of plates.
-    bool coloredWindowControls = false;
+    bool coloredWindowControls = true;
 
     // Points to logical pixels at the 96 dpi logical resolution.
     double fontSize() const { return fontPointSize * 4 / 3; }
@@ -73,13 +73,20 @@ struct Theme
 
 namespace accent {
 
-inline constexpr Color blue = Color::rgb(0x3385FF);
-inline constexpr Color red = Color::rgb(0xFF5C6D);
-inline constexpr Color green = Color::rgb(0x35BF56);
-inline constexpr Color purple = Color::rgb(0x8266FF);
-inline constexpr Color pink = Color::rgb(0xCA64AC);
-inline constexpr Color orange = Color::rgb(0xFEA042);
-inline constexpr Color grey = Color::rgb(0x4F596B);
+inline constexpr Color blue = Color::rgb(0x007AFF);
+inline constexpr Color blueDark = Color::rgb(0x0A84FF);
+inline constexpr Color red = Color::rgb(0xFF3B30);
+inline constexpr Color redDark = Color::rgb(0xFF453A);
+inline constexpr Color green = Color::rgb(0x28CD41);
+inline constexpr Color greenDark = Color::rgb(0x30D158);
+inline constexpr Color purple = Color::rgb(0xAF52DE);
+inline constexpr Color purpleDark = Color::rgb(0xBF5AF2);
+inline constexpr Color pink = Color::rgb(0xFF2D55);
+inline constexpr Color pinkDark = Color::rgb(0xFF375F);
+inline constexpr Color orange = Color::rgb(0xFF9500);
+inline constexpr Color orangeDark = Color::rgb(0xFF9F0A);
+inline constexpr Color grey = Color::rgb(0x8E8E93);
+inline constexpr Color greyDark = Color::rgb(0x98989D);
 // Tilanux Silver: graphite in the light appearance, silver in the dark.
 inline constexpr Color silverLight = Color::rgb(0x50565E);
 inline constexpr Color silverDark = Color::rgb(0xB8BEC7);
@@ -106,18 +113,20 @@ struct Entry
 // keeps its meaning and its stored value; Tilanux Silver is appended after
 // them so no user's saved accent changes sense.
 inline constexpr Entry entries[] = {
-    Entry{blue, blue, Color::rgb(0xFFFFFF), Color::rgb(0xFFFFFF)},
-    Entry{red, red, Color::rgb(0xFFFFFF), Color::rgb(0xFFFFFF)},
-    Entry{green, green, Color::rgb(0xFFFFFF), Color::rgb(0xFFFFFF)},
-    Entry{purple, purple, Color::rgb(0xFFFFFF), Color::rgb(0xFFFFFF)},
-    Entry{pink, pink, Color::rgb(0xFFFFFF), Color::rgb(0xFFFFFF)},
-    Entry{orange, orange, Color::rgb(0xFFFFFF), Color::rgb(0xFFFFFF)},
-    Entry{grey, grey, Color::rgb(0xFFFFFF), Color::rgb(0xFFFFFF)},
+    Entry{blue, blueDark, Color::rgb(0xFFFFFF), Color::rgb(0xFFFFFF)},
+    Entry{red, redDark, Color::rgb(0xFFFFFF), Color::rgb(0xFFFFFF)},
+    Entry{green, greenDark, Color::rgb(0xFFFFFF), Color::rgb(0xFFFFFF)},
+    Entry{purple, purpleDark, Color::rgb(0xFFFFFF), Color::rgb(0xFFFFFF)},
+    Entry{pink, pinkDark, Color::rgb(0xFFFFFF), Color::rgb(0xFFFFFF)},
+    Entry{orange, orangeDark, Color::rgb(0xFFFFFF), Color::rgb(0xFFFFFF)},
+    Entry{grey, greyDark, Color::rgb(0xFFFFFF), Color::rgb(0xFFFFFF)},
     Entry{silverLight, silverDark, Color::rgb(0xFFFFFF), Color::rgb(0x202328)},
 };
 
-// The index of Tilanux Silver, the default of fresh installations, new user
-// accounts, live sessions and every unconfigured or invalid setting.
+// Default accent for fresh installations, new user accounts, live sessions and
+// any unconfigured or invalid setting: Sequoia Blue (index 0).
+inline constexpr int defaultIndex = 0;
+// Preserved index of the legacy Silver accent.
 inline constexpr int silver = 7;
 inline constexpr int count = int(std::size(entries));
 
@@ -125,7 +134,7 @@ inline constexpr int count = int(std::size(entries));
 // default, so a corrupt or future setting still produces a readable theme.
 inline constexpr const Entry& entry(int index)
 {
-    return (index >= 0 && index < count) ? entries[index] : entries[silver];
+    return (index >= 0 && index < count) ? entries[index] : entries[defaultIndex];
 }
 
 } // namespace accent

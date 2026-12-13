@@ -32,12 +32,13 @@ void addToolkitColors(ColorMixer& mixer, const Theme& theme)
     mixer[ColorId::TranslucentWindowBackground] = withAlpha(ColorId::Background, dark ? 0.85 : 0.8);
     mixer[ColorId::TranslucentWindowBackgroundInactive] = withAlpha(ColorId::Background, dark ? 0.92 : 0.9);
 
-    mixer[ColorId::ButtonBackground] = ColorId::AlternateBackground;
-    mixer[ColorId::ButtonBackgroundHovered] = dark ? lighter(ColorId::ButtonBackground, 1.2)
-                                                   : darker(ColorId::ButtonBackground, 1.1);
-    mixer[ColorId::ButtonBackgroundPressed] = dark ? lighter(ColorId::ButtonBackground, 1.1)
-                                                   : darker(ColorId::ButtonBackground, 1.2);
-    mixer[ColorId::ButtonFocusRing] = withAlpha(ColorId::Highlight, 0.5);
+    mixer[ColorId::ButtonBackground] = dark ? ColorRecipe(Color::rgb(0x36363A))
+                                            : ColorRecipe(ColorId::SecondBackground);
+    mixer[ColorId::ButtonBackgroundHovered] = dark ? ColorRecipe(Color::rgb(0x404045))
+                                                   : ColorRecipe(Color::rgb(0xF6F6F8));
+    mixer[ColorId::ButtonBackgroundPressed] = dark ? ColorRecipe(Color::rgb(0x4A4A50))
+                                                   : ColorRecipe(Color::rgb(0xEAEAEE));
+    mixer[ColorId::ButtonFocusRing] = withAlpha(ColorId::Highlight, 0.45);
 
     mixer[ColorId::ComboBoxBackground] = ColorId::AlternateBackground;
     mixer[ColorId::ComboBoxBackgroundPressed] = dark ? lighter(ColorId::ComboBoxBackground, 1.1)
@@ -90,19 +91,21 @@ void addToolkitColors(ColorMixer& mixer, const Theme& theme)
 
     mixer[ColorId::HeaderButtonTint] = dark ? kWhite : Color::rgb(0x323238);
 
-    mixer[ColorId::AlertBackground] = dark ? ColorRecipe(Color::rgb(0x343434)) : ColorRecipe(ColorId::SecondBackground);
-    mixer[ColorId::AlertText] = (dark ? kWhite : kBlack).withAlpha(0.847);
-    // Flat fills with no edge: white in dark mode and black in light.
-    mixer[ColorId::DialogButtonBackground] = (dark ? kWhite : kBlack).withAlpha(0.0756);
-    mixer[ColorId::DialogButtonBackgroundPressed] = (dark ? kWhite : kBlack).withAlpha(0.165);
+    mixer[ColorId::AlertBackground] = dark ? ColorRecipe(Color::rgb(0x28282A)) : ColorRecipe(Color::rgb(0xF2F2F2));
+    mixer[ColorId::AlertText] = ColorId::Text;
+    // Crisp Sequoia secondary button: white plate in light mode, elevated dark
+    // plate in dark mode.
+    mixer[ColorId::DialogButtonBackground] = dark ? ColorRecipe(Color::rgb(0x3A3A3E)) : ColorRecipe(kWhite);
+    mixer[ColorId::DialogButtonBackgroundPressed] = dark ? ColorRecipe(Color::rgb(0x4A4A50))
+                                                         : ColorRecipe(Color::rgb(0xEAEAEF));
     // The prominent button is filled with the accent, so its label takes
     // the accent's readable ink, not an assumed white.
     mixer[ColorId::DialogButtonProminentText] = ColorId::HighlightedText;
     mixer[ColorId::DialogButtonDestructiveText] = kWhite;
-    mixer[ColorId::DialogButtonDestructiveBackground] = dark ? Color::rgb(0xEC544C) : Color::rgb(0xEB4C46);
-    mixer[ColorId::DialogButtonFocusRing] = withAlpha(ColorId::Highlight, 0.3);
+    mixer[ColorId::DialogButtonDestructiveBackground] = dark ? accent::redDark : accent::red;
+    mixer[ColorId::DialogButtonFocusRing] = withAlpha(ColorId::Highlight, 0.35);
 
-    mixer[ColorId::MenuHighlight] = withAlpha(ColorId::Highlight, dark ? 0.82 : 0.9);
+    mixer[ColorId::MenuHighlight] = withAlpha(ColorId::Highlight, dark ? 0.9 : 0.94);
     mixer[ColorId::MenuSeparator] = ColorId::Border;
     mixer[ColorId::MenuDisabledText] = withAlpha(ColorId::Text, 0.4);
     mixer[ColorId::MenuShortcutText] = withAlpha(ColorId::Text, 0.5);

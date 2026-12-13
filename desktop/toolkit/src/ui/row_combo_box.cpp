@@ -18,8 +18,8 @@ namespace tilanux::ui {
 // Above 12 px, so the glyph keeps its thin drawing rather than the heavier small one.
 static constexpr double kChevron = 14;
 // Fits a plain row, so a choice does not make its row taller than a switch does.
-static constexpr double kHeight = 32;
-static constexpr double kItemIcon = 22;
+static constexpr double kHeight = 28;
+static constexpr double kItemIcon = 16;
 
 RowComboBox::RowComboBox(std::vector<std::string> items)
 {

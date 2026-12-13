@@ -78,9 +78,9 @@ TEST(ControlsTest, TogglesKeepTheirPadding)
     window.setContentView(std::move(column));
     window.show();
     window.grab();
-    EXPECT_EQ(check->sizeHint().width, 28);
-    EXPECT_EQ(check->sizeHint().height, 28);
-    EXPECT_EQ(toggle->sizeHint().width, 54);
+    EXPECT_EQ(check->sizeHint().width, 24);
+    EXPECT_EQ(check->sizeHint().height, 24);
+    EXPECT_EQ(toggle->sizeHint().width, 52);
     EXPECT_EQ(toggle->sizeHint().height, 20);
     const double width = radio->sizeHint().width;
     // As horizontalPadding: 0.
@@ -125,8 +125,8 @@ TEST(ControlsTest, SliderSnapsToSteps)
     Slider* control = host(window, std::move(slider));
     double moved = -1;
     control->onMoved = [&moved](double value) { moved = value; };
-    // The handle's centre travels 200 pixels, from 11 to 211.
-    TestInput::click(window, {11 + 200 * 0.36, 16});
+    // The handle's centre travels 204 pixels, from 9 to 213.
+    TestInput::click(window, {9 + 204 * 0.36, 11});
     EXPECT_EQ(control->value(), 4);
     EXPECT_EQ(moved, 4);
     control->setFocus();
@@ -173,16 +173,16 @@ TEST(ControlsTest, SliderSnapModes)
     Slider* control = host(window, std::move(slider));
     std::vector<bool> pressed;
     control->onPressedChanged = [&pressed, control] { pressed.push_back(control->isPressed()); };
-    // Unstepped: 27 tall, no marks, and the handle follows the pointer between
+    // Unstepped: 22 tall, no marks, and the handle follows the pointer between
     // steps until it is let go.
-    EXPECT_EQ(control->geometry().height, 27);
-    TestInput::press(window, {11 + 200 * 0.36, 13});
+    EXPECT_EQ(control->geometry().height, 22);
+    TestInput::press(window, {9 + 204 * 0.36, 11});
     EXPECT_EQ(control->value(), 4);
     EXPECT_EQ(pressed, (std::vector<bool>{true}));
-    TestInput::movePointer(window, {11 + 200 * 0.53, 13});
+    TestInput::movePointer(window, {9 + 204 * 0.53, 11});
     EXPECT_EQ(control->value(), 5);
     const Image dragged = window.grab();
-    TestInput::release(window, {11 + 200 * 0.53, 13});
+    TestInput::release(window, {9 + 204 * 0.53, 11});
     const Image landed = window.grab();
     EXPECT_EQ(pressed, (std::vector<bool>{true, false}));
     EXPECT_FALSE(std::equal(dragged.bits(), dragged.bits() + size_t(dragged.width()) * dragged.height(),
@@ -190,7 +190,7 @@ TEST(ControlsTest, SliderSnapModes)
 
     control->setStepped(true);
     window.grab();
-    EXPECT_EQ(control->geometry().height, 32);
+    EXPECT_EQ(control->geometry().height, 28);
 }
 
 // The value over the handle while it is held; below it with no room above.
@@ -218,12 +218,12 @@ TEST(ControlsTest, SliderShowsItsValueWhileHeld)
         }
         return changed;
     };
-    TestInput::press(window, {11 + 200 * 0.5, 13});
+    TestInput::press(window, {9 + 204 * 0.5, 11});
     EXPECT_GT(below(), 0);
-    TestInput::movePointer(window, {11 + 200 * 0.75, 13});
+    TestInput::movePointer(window, {9 + 204 * 0.75, 11});
     EXPECT_GT(below(), 0);
     EXPECT_EQ(texts.back(), "75");
-    TestInput::release(window, {11 + 200 * 0.75, 13});
+    TestInput::release(window, {9 + 204 * 0.75, 11});
     EXPECT_EQ(below(), 0);
 }
 
@@ -233,7 +233,7 @@ TEST(ControlsTest, SegmentedControlPicksByPointerAndSpace)
     Window window;
     SegmentedControl* control =
         host(window, std::make_unique<SegmentedControl>(std::vector<std::string>{"A", "B", "C"}));
-    EXPECT_EQ(control->sizeHint().height, 36);
+    EXPECT_EQ(control->sizeHint().height, 30);
     int picked = -1;
     control->onCurrentChanged = [&picked](int index) { picked = index; };
     const RectF bounds = control->geometry();

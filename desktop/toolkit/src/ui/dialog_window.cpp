@@ -10,6 +10,7 @@
 #include "base/event_loop.h"
 #include "ui/application.h"
 #include "ui/header_button.h"
+#include "ui/icon.h"
 #include "ui/keys.h"
 #include "ui/label.h"
 #include "ui/painter.h"
@@ -23,28 +24,34 @@
 namespace tilanux::ui {
 
 // The dialog's metrics.
-static constexpr double kHeaderHeight = 44;
+static constexpr double kHeaderHeight = 40;
 static constexpr double kButtonMargin = 8;
-static constexpr double kButton = 32;
+static constexpr double kButton = 28;
 static constexpr double kControlsHeaderHeight = window_controls::kDialogHeaderHeight;
 static constexpr double kControlsEnd = window_controls::kDialogCloseInset + window_controls::kButton;
 static constexpr double kContentPadding = 16;
-static constexpr double kTitleSize = 12;
+static constexpr double kTitleSize = 13;
 static constexpr double kButtonTextSize = 13;
-// The alert's metrics. Its labels' lines start at their tops and leave two
-// pixels under the last line.
-static constexpr double kAlertInset = 16;
-static constexpr double kAlertTextInset = 22;
-static constexpr double kAlertTop = 19;
-static constexpr double kAlertTextSize = 13;
+
+// Sequoia alert metrics: horizontal compact rhythm matching the reference
+// shutdown dialog.
+static constexpr double kAlertInset = 20;
+static constexpr double kAlertTop = 20;
+static constexpr double kAlertIconSize = 52;
+static constexpr double kAlertIconGap = 16;
+static constexpr double kAlertTitleSize = 14;
+static constexpr double kAlertTitleLineHeight = 18;
+static constexpr double kAlertTextSize = 12;
 static constexpr double kAlertLineHeight = 16;
 static constexpr double kAlertLabelSlack = 2;
-static constexpr double kAlertTextGap = 9;
-static constexpr double kAlertButtonsGap = 14;
-static constexpr double kAlertButtonHeight = 28;
+static constexpr double kAlertTextGap = 6;
+static constexpr double kAlertButtonsGap = 16;
+static constexpr double kAlertButtonHeight = 26;
+static constexpr double kAlertButtonMinWidth = 76;
 static constexpr double kAlertButtonSpacing = 8;
-static constexpr double kAlertButtonPadding = 12;
+static constexpr double kAlertButtonPadding = 14;
 static constexpr int kBold = 700;
+static constexpr int kMedium = 500;
 // The keyboard focus ring outside a dialog button.
 static constexpr double kFocusRing = 3;
 
@@ -64,6 +71,7 @@ DialogButton::DialogButton(std::string text, bool primary)
     m_label->setTextAlignment(Label::TextAlignment::Center);
     m_label->setVerticallyCentered(true);
     m_label->setFontSize(kButtonTextSize);
+    m_label->setWeight(kMedium);
     updateTextColor();
 }
 
@@ -104,7 +112,8 @@ RectF DialogButton::visualRect() const
 SizeF DialogButton::sizeHint() const
 {
     const SizeF text = m_label->sizeHint();
-    return {std::max(64.0, text.width + 2 * Theme::current().largeSpacing), std::max(32.0, text.height)};
+    return {std::max(kAlertButtonMinWidth, text.width + 2 * kAlertButtonPadding),
+            std::max(kAlertButtonHeight, text.height)};
 }
 
 double DialogButton::textWidth() const
@@ -128,9 +137,11 @@ static Color pressedAccent(Color accent)
 
 void DialogButton::paint(Painter& painter)
 {
+    const Theme& theme = Theme::current();
     const RectF bounds = localRect();
-    // A softly rectangular button, not a pill.
-    const double radius = Theme::current().mediumRadius;
+    // Compact Sequoia button: 6px radius, crisp hairline and soft shadow on
+    // light secondary plates, vibrant accent fill on primary/destructive.
+    const double radius = theme.mediumRadius;
     const bool pressed = isEnabled() && m_pressed;
     if (m_destructive) {
         const Color red = color(ColorId::DialogButtonDestructiveBackground);
@@ -139,9 +150,16 @@ void DialogButton::paint(Painter& painter)
         const Color accent = color(ColorId::Highlight);
         painter.drawRoundedRect(bounds, {radius}, pressed ? pressedAccent(accent) : accent);
     } else {
+        if (!theme.darkMode && isEnabled() && !pressed) {
+            painter.drawOuterShadow(bounds, radius, Corners::Circular, 1.0,
+                                    Color::rgb(0x000000).withAlpha(0.08), {0, 0.5});
+        }
+        const Color border = theme.darkMode ? Color::rgb(0xFFFFFF).withAlpha(0.12)
+                                            : Color::rgb(0x000000).withAlpha(0.14);
         painter.drawRoundedRect(
             bounds, {radius},
-            color(pressed ? ColorId::DialogButtonBackgroundPressed : ColorId::DialogButtonBackground));
+            color(pressed ? ColorId::DialogButtonBackgroundPressed : ColorId::DialogButtonBackground),
+            1 / painter.scale(), border);
     }
     if (hasVisibleFocus()) {
         const Color ring = m_primary && !m_destructive ? color(ColorId::Highlight).withAlpha(0.3)
@@ -378,13 +396,16 @@ AlertView::AlertView()
     , m_confirm(addChild<DialogButton>(std::string(), true))
     , m_topInset(kAlertTop)
 {
-    for (Label* label : {m_title, m_text}) {
-        label->setFontSize(kAlertTextSize);
-        label->setFixedLineHeight(kAlertLineHeight);
-        label->setColor(ColorId::AlertText);
-        label->setWrap(true);
-    }
+    m_title->setFontSize(kAlertTitleSize);
+    m_title->setFixedLineHeight(kAlertTitleLineHeight);
+    m_title->setColor(ColorId::AlertText);
+    m_title->setWrap(true);
     m_title->setWeight(kBold);
+
+    m_text->setFontSize(kAlertTextSize);
+    m_text->setFixedLineHeight(kAlertLineHeight);
+    m_text->setColor(ColorId::AlertText);
+    m_text->setWrap(true);
     m_text->setVisible(false);
 }
 
@@ -401,63 +422,109 @@ void AlertView::setCancelVisible(bool visible)
     requestLayout();
 }
 
+void AlertView::setLeadingView(std::unique_ptr<View> view)
+{
+    if (m_leading) {
+        takeChild(m_leading);
+        m_leading = nullptr;
+    }
+    if (view) {
+        m_leading = view.get();
+        addChild(std::move(view));
+    }
+    requestLayout();
+}
+
+void AlertView::setIconName(std::string iconName)
+{
+    if (iconName.empty()) {
+        setLeadingView(nullptr);
+        return;
+    }
+    setLeadingView(std::make_unique<ThemeIcon>(std::move(iconName), kAlertIconSize));
+}
+
 void AlertView::setTopInset(double inset)
 {
     m_topInset = inset;
     requestLayout();
 }
 
-bool AlertView::buttonsSideBySide() const
+double AlertView::textColumnLeft() const
+{
+    return m_leading ? kAlertInset + kAlertIconSize + kAlertIconGap : kAlertInset;
+}
+
+double AlertView::buttonWidthFor(const DialogButton* button) const
+{
+    return std::max(kAlertButtonMinWidth, std::ceil(button->textWidth() + 2 * kAlertButtonPadding));
+}
+
+bool AlertView::buttonsSideBySide(double rowWidth) const
 {
     if (!m_cancel->isVisible())
         return false;
-    const double width = (kWidth - 2 * kAlertInset - kAlertButtonSpacing) / 2;
-    return m_cancel->textWidth() + 2 * kAlertButtonPadding <= width
-        && m_confirm->textWidth() + 2 * kAlertButtonPadding <= width;
+    return buttonWidthFor(m_cancel) + kAlertButtonSpacing + buttonWidthFor(m_confirm) <= rowWidth;
 }
 
 SizeF AlertView::sizeHint() const
 {
-    return {kWidth, heightForWidth(kWidth)};
+    const double width = preferredWidth();
+    return {width, heightForWidth(width)};
 }
 
 double AlertView::heightForWidth(double width) const
 {
-    const double textWidth = width - 2 * kAlertTextInset;
-    double height = m_topInset + m_title->heightForWidth(textWidth) + kAlertLabelSlack;
+    const double left = textColumnLeft();
+    const double textWidth = std::max(1.0, width - left - kAlertInset);
+    double bodyHeight = m_title->heightForWidth(textWidth) + kAlertLabelSlack;
     if (m_text->isVisible())
-        height += kAlertTextGap + m_text->heightForWidth(textWidth) + kAlertLabelSlack;
-    const int rows = buttonsSideBySide() || !m_cancel->isVisible() ? 1 : 2;
-    height += kAlertButtonsGap + rows * kAlertButtonHeight + (rows - 1) * kAlertButtonSpacing + kAlertInset;
+        bodyHeight += kAlertTextGap + m_text->heightForWidth(textWidth) + kAlertLabelSlack;
+    if (m_leading)
+        bodyHeight = std::max(bodyHeight, kAlertIconSize);
+    const double rowWidth = std::max(1.0, width - left - kAlertInset);
+    const int rows = buttonsSideBySide(rowWidth) || !m_cancel->isVisible() ? 1 : 2;
+    const double height = m_topInset + bodyHeight + kAlertButtonsGap
+        + rows * kAlertButtonHeight + (rows - 1) * kAlertButtonSpacing + kAlertInset;
     return std::ceil(height);
 }
 
 void AlertView::layout()
 {
     const double width = geometry().width;
-    const double textWidth = width - 2 * kAlertTextInset;
+    const double left = textColumnLeft();
+    const double textWidth = std::max(1.0, width - left - kAlertInset);
+    if (m_leading)
+        m_leading->setGeometry({kAlertInset, m_topInset, kAlertIconSize, kAlertIconSize});
     double y = m_topInset;
     const double titleHeight = m_title->heightForWidth(textWidth);
-    m_title->setGeometry({kAlertTextInset, y, textWidth, titleHeight});
+    m_title->setGeometry({left, y, textWidth, titleHeight});
     y += titleHeight + kAlertLabelSlack;
     if (m_text->isVisible()) {
         y += kAlertTextGap;
         const double textHeight = m_text->heightForWidth(textWidth);
-        m_text->setGeometry({kAlertTextInset, y, textWidth, textHeight});
+        m_text->setGeometry({left, y, textWidth, textHeight});
         y += textHeight + kAlertLabelSlack;
     }
+    if (m_leading)
+        y = std::max(y, m_topInset + kAlertIconSize);
     y += kAlertButtonsGap;
-    const double full = width - 2 * kAlertInset;
-    if (buttonsSideBySide()) {
-        const double buttonWidth = (full - kAlertButtonSpacing) / 2;
-        m_cancel->setGeometry({kAlertInset, y, buttonWidth, kAlertButtonHeight});
-        m_confirm->setGeometry(
-            {kAlertInset + buttonWidth + kAlertButtonSpacing, y, buttonWidth, kAlertButtonHeight});
+    const double right = width - kAlertInset;
+    const double rowWidth = std::max(1.0, right - left);
+    if (!m_cancel->isVisible()) {
+        const double confirmW = std::min(rowWidth, buttonWidthFor(m_confirm));
+        m_confirm->setGeometry({right - confirmW, y, confirmW, kAlertButtonHeight});
         return;
     }
-    m_confirm->setGeometry({kAlertInset, y, full, kAlertButtonHeight});
-    if (m_cancel->isVisible())
-        m_cancel->setGeometry({kAlertInset, y + kAlertButtonHeight + kAlertButtonSpacing, full, kAlertButtonHeight});
+    if (buttonsSideBySide(rowWidth)) {
+        const double confirmW = buttonWidthFor(m_confirm);
+        const double cancelW = buttonWidthFor(m_cancel);
+        m_confirm->setGeometry({right - confirmW, y, confirmW, kAlertButtonHeight});
+        m_cancel->setGeometry({right - confirmW - kAlertButtonSpacing - cancelW, y, cancelW, kAlertButtonHeight});
+        return;
+    }
+    m_confirm->setGeometry({left, y, rowWidth, kAlertButtonHeight});
+    m_cancel->setGeometry({left, y + kAlertButtonHeight + kAlertButtonSpacing, rowWidth, kAlertButtonHeight});
 }
 
 ConfirmDialog::ConfirmDialog(Window* parent, std::string title, std::string text)

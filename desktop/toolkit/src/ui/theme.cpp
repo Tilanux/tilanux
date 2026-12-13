@@ -13,35 +13,35 @@ static uint64_t s_generation = 0;
 
 Theme Theme::light()
 {
-    // The Tilanux Silver light palette: neutral metallic surfaces, graphite
-    // ink, and the Silver accent's graphite tone.
+    // Neutral Sequoia light palette: clean canvas, crisp elevated surfaces,
+    // high-contrast primary ink, and Blue default accent.
     Theme theme;
     theme.darkMode = false;
-    theme.background = Color::rgb(0xF3F4F5);
+    theme.background = Color::rgb(0xF5F5F5);
     theme.secondBackground = Color::rgb(0xFFFFFF);
-    theme.alternateBackground = Color::rgb(0xE4E6E8);
-    theme.text = Color::rgb(0x24262A);
-    theme.disabledText = Color::rgb(0x62676F);
-    theme.border = Color::rgb(0xD5D8DC);
-    theme.highlight = accent::entry(accent::silver).color(false);
-    theme.highlightedText = accent::entry(accent::silver).foreground(false);
+    theme.alternateBackground = Color::rgb(0xEAEAEA);
+    theme.text = Color::rgb(0x1D1D1F);
+    theme.disabledText = Color::rgb(0x6E6E73);
+    theme.border = Color::rgb(0xD8D8DC);
+    theme.highlight = accent::entry(accent::defaultIndex).color(false);
+    theme.highlightedText = accent::entry(accent::defaultIndex).foreground(false);
     return theme;
 }
 
 Theme Theme::dark()
 {
-    // The Tilanux Silver dark palette: graphite surfaces, silver ink, and
-    // the Silver accent's lightened tone with dark ink on it.
+    // Neutral Sequoia dark palette: deep charcoal surfaces, crisp primary ink,
+    // and bright Blue default accent.
     Theme theme;
     theme.darkMode = true;
-    theme.background = Color::rgb(0x191B1E);
-    theme.secondBackground = Color::rgb(0x24272B);
-    theme.alternateBackground = Color::rgb(0x2D3035);
-    theme.text = Color::rgb(0xF0F1F3);
-    theme.disabledText = Color::rgb(0xA3A9B2);
-    theme.border = Color::rgb(0x393D43);
-    theme.highlight = accent::entry(accent::silver).color(true);
-    theme.highlightedText = accent::entry(accent::silver).foreground(true);
+    theme.background = Color::rgb(0x1E1E1E);
+    theme.secondBackground = Color::rgb(0x28282A);
+    theme.alternateBackground = Color::rgb(0x323235);
+    theme.text = Color::rgb(0xF5F5F7);
+    theme.disabledText = Color::rgb(0x98989D);
+    theme.border = Color::rgb(0x3D3D41);
+    theme.highlight = accent::entry(accent::defaultIndex).color(true);
+    theme.highlightedText = accent::entry(accent::defaultIndex).foreground(true);
     return theme;
 }
 

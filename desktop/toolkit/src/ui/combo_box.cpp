@@ -22,10 +22,10 @@
 namespace tilanux::ui {
 
 // Three medium icons and a large spacing wide, as tall as a text field.
-static constexpr double kMinimumWidth = 3 * 32 + 12;
-static constexpr double kHeight = 35;
-static constexpr double kChevron = 16;
-static constexpr double kIcon = 22;
+static constexpr double kMinimumWidth = 3 * 28 + 12;
+static constexpr double kHeight = 28;
+static constexpr double kChevron = 14;
+static constexpr double kIcon = 16;
 // Half the small spacing between the box and its list.
 static constexpr double kMenuGap = 3;
 

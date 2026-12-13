@@ -28,21 +28,21 @@
 namespace tilanux::ui {
 
 // Row, separator and surface metrics.
-static constexpr double kRowHeight = 26;
-static constexpr double kSeparatorHeight = 12;
+static constexpr double kRowHeight = 24;
+static constexpr double kSeparatorHeight = 10;
 static constexpr double kMinimumRowWidth = 158;
 static constexpr double kContentMargin = 5;
 static constexpr double kVerticalContentMargin = 5;
 static constexpr double kRowPadding = 8;
 static constexpr double kLabelPadding = 4;
-static constexpr double kItemSpacing = 10;
-static constexpr double kShortcutSpacing = 26;
+static constexpr double kItemSpacing = 8;
+static constexpr double kShortcutSpacing = 22;
 static constexpr double kCheckSize = 12;
-static constexpr double kCheckSpacing = 7;
-static constexpr double kIconSize = 22;
-static constexpr double kGlyphSize = 16;
+static constexpr double kCheckSpacing = 6;
+static constexpr double kIconSize = 18;
+static constexpr double kGlyphSize = 14;
 // A row's chevron slot, and how far a submenu overlaps its menu's frame.
-static constexpr double kArrowSize = 20;
+static constexpr double kArrowSize = 16;
 static constexpr double kSubmenuOverlap = 2;
 // The backstop for the pointer leaving towards nowhere.
 static constexpr std::chrono::milliseconds kSubmenuDismissDelay{50};

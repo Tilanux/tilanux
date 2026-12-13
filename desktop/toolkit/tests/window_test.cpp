@@ -489,19 +489,22 @@ TEST(WindowTest, AlertViewLaysOutAsAnAlert)
     window.setFitsContentHeight(true);
     window.show();
     window.grab();
-    const double height = 19 + 16 + 2 + 9 + 16 + 2 + 14 + 28 + 16;
+    const double height = 20 + 18 + 2 + 6 + 16 + 2 + 16 + 26 + 20;
     EXPECT_EQ(window.size().height, height);
-    EXPECT_EQ(alert->title()->geometry(), (RectF{22, 19, 216, 16}));
-    EXPECT_EQ(alert->text()->geometry(), (RectF{22, 46, 216, 16}));
-    EXPECT_EQ(alert->cancel()->geometry(), (RectF{16, 78, 110, 28}));
-    EXPECT_EQ(alert->confirm()->geometry(), (RectF{134, 78, 110, 28}));
+    EXPECT_EQ(alert->title()->geometry(), (RectF{20, 20, 300, 18}));
+    EXPECT_EQ(alert->text()->geometry(), (RectF{20, 46, 300, 16}));
+    EXPECT_EQ(alert->cancel()->geometry().y, 80);
+    EXPECT_EQ(alert->confirm()->geometry().y, 80);
+    EXPECT_EQ(alert->confirm()->geometry().height, 26);
+    EXPECT_EQ(alert->confirm()->geometry().right(), AlertView::kWidth - 20);
+    EXPECT_EQ(alert->cancel()->geometry().right() + 8, alert->confirm()->geometry().x);
 
-    alert->confirm()->setText("Close Every Window and Quit");
+    alert->confirm()->setText("Close Every Single Open Window and Quit the Session Immediately");
     window.resize({AlertView::kWidth, 0});
     window.grab();
-    EXPECT_EQ(window.size().height, height + 28 + 8);
-    EXPECT_EQ(alert->confirm()->geometry(), (RectF{16, 78, 228, 28}));
-    EXPECT_EQ(alert->cancel()->geometry(), (RectF{16, 114, 228, 28}));
+    EXPECT_EQ(window.size().height, height + 26 + 8);
+    EXPECT_EQ(alert->confirm()->geometry(), (RectF{20, 80, 300, 26}));
+    EXPECT_EQ(alert->cancel()->geometry(), (RectF{20, 114, 300, 26}));
 }
 
 TEST(WindowTest, DialogTakesTheHeightOfItsContent)
@@ -516,9 +519,9 @@ TEST(WindowTest, DialogTakesTheHeightOfItsContent)
     column->addChild<View>()->setLayoutHints({.preferredHeight = 100});
     dialog.setContentView(std::move(column));
     dialog.show();
-    // A 42-pixel title bar with the close control, the content under it,
+    // A 38-pixel title bar with the close control, the content under it,
     // 16 below it.
-    EXPECT_EQ(dialog.window()->size().height, 42 + 100 + 16);
+    EXPECT_EQ(dialog.window()->size().height, 38 + 100 + 16);
     EXPECT_EQ(dialog.window()->size().width, 320);
 }
 
@@ -535,7 +538,7 @@ TEST(WindowTest, DialogWithoutControlsKeepsTheTallerHeader)
     column->addChild<View>()->setLayoutHints({.preferredHeight = 100});
     dialog.setContentView(std::move(column));
     dialog.show();
-    EXPECT_EQ(dialog.window()->size().height, 44 + 100 + 16);
+    EXPECT_EQ(dialog.window()->size().height, 40 + 100 + 16);
 }
 
 TEST(WindowTest, DialogOfAFixedHeightGivesTheRestToItsContent)
@@ -554,14 +557,14 @@ TEST(WindowTest, DialogOfAFixedHeightGivesTheRestToItsContent)
     dialog.show();
     dialog.window()->grab();
     EXPECT_EQ(dialog.window()->size().height, 400);
-    EXPECT_EQ(content->geometry().y, 42);
-    EXPECT_EQ(content->geometry().height, 400 - 42 - 16);
+    EXPECT_EQ(content->geometry().y, 38);
+    EXPECT_EQ(content->geometry().height, 400 - 38 - 16);
 
     dialog.setCloseVisible(false);
     dialog.window()->grab();
     EXPECT_EQ(dialog.window()->size().height, 400);
-    EXPECT_EQ(content->geometry().y, 44);
-    EXPECT_EQ(content->geometry().height, 400 - 44 - 16);
+    EXPECT_EQ(content->geometry().y, 40);
+    EXPECT_EQ(content->geometry().height, 400 - 40 - 16);
 }
 
 TEST(WindowTest, EdgeToEdgeDialogContentReachesTheSidesAndBottom)
@@ -579,16 +582,16 @@ TEST(WindowTest, EdgeToEdgeDialogContentReachesTheSidesAndBottom)
     dialog.setEdgeToEdge(true);
     dialog.show();
     dialog.window()->grab();
-    EXPECT_EQ(dialog.window()->size().height, 42 + 100);
-    EXPECT_EQ(content->geometry(), RectF(0, 42, 320, 100));
+    EXPECT_EQ(dialog.window()->size().height, 38 + 100);
+    EXPECT_EQ(content->geometry(), RectF(0, 38, 320, 100));
 
     dialog.setHeight(400);
     dialog.window()->grab();
-    EXPECT_EQ(content->geometry(), RectF(0, 42, 320, 400 - 42));
+    EXPECT_EQ(content->geometry(), RectF(0, 38, 320, 400 - 38));
 
     dialog.setEdgeToEdge(false);
     dialog.window()->grab();
-    EXPECT_EQ(content->geometry(), RectF(16, 42, 320 - 32, 400 - 42 - 16));
+    EXPECT_EQ(content->geometry(), RectF(16, 38, 320 - 32, 400 - 38 - 16));
 }
 
 // The bar of an edge-to-edge scroll view runs at the window's right edge and

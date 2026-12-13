@@ -10,21 +10,23 @@ namespace tilanux::ui {
 GlassMaterial popupGlass(bool darkMode)
 {
     GlassMaterial glass;
-    glass.blurSigma = 6;
-    glass.displacement = 20;
-    glass.chroma = 0.03;
+    // Sequoia frosted translucent surface: controlled Gaussian blur without
+    // refractive lens displacement or chromatic aberration.
+    glass.blurSigma = 9;
+    glass.displacement = 0;
+    glass.chroma = 0;
     glass.saturation = 1.2;
-    // A white frost; the blur, not the tint, is what keeps text readable.
     if (darkMode) {
-        glass.tintRed = 0.17;
-        glass.tintGreen = 0.17;
-        glass.tintBlue = 0.19;
+        glass.tintRed = 0.15;
+        glass.tintGreen = 0.15;
+        glass.tintBlue = 0.17;
+        glass.tintAlpha = 0.76;
     } else {
-        glass.tintRed = 1;
-        glass.tintGreen = 1;
-        glass.tintBlue = 1;
+        glass.tintRed = 0.97;
+        glass.tintGreen = 0.97;
+        glass.tintBlue = 0.98;
+        glass.tintAlpha = 0.72;
     }
-    glass.tintAlpha = 0.6;
     return glass;
 }
 

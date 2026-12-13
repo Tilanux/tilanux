@@ -22,8 +22,8 @@ namespace tilanux::ui {
 
 // 32 high inside a padding of 2, the plate 2 inside its button. A tab bar: a
 // tab button high, a medium icon and a small spacing, without padding.
-static constexpr double kSegmentedHeight = 32;
-static constexpr double kTabHeight = 38;
+static constexpr double kSegmentedHeight = 26;
+static constexpr double kTabHeight = 32;
 static constexpr double kSegmentedPadding = 2;
 static constexpr double kPlateInset = 2;
 static constexpr std::chrono::milliseconds kPressDelay{50};

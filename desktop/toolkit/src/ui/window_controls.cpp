@@ -22,8 +22,10 @@
 
 namespace tilanux::ui::window_controls {
 
-static constexpr double kColoredPlate = 14;
-static constexpr double kArtwork = 14;
+// Sequoia traffic-light diameter (12 px, leaving 8 px between adjacent dots at
+// kButton = 20 and kColoredSpacing = 0) and glyph square.
+static constexpr double kColoredPlate = 12;
+static constexpr double kArtwork = 12;
 static constexpr double kRim = 0.5;
 
 // The shadow, the glyph and the coloured dot keep their proportions to a
@@ -293,23 +295,27 @@ static void paintColored(Painter& painter, const RectF& bounds, const State& sta
     };
     const double side = sideOf(bounds);
     const Rect plate = centred(scaled(kColoredPlate, side));
-    // Coloured while the window is active or the pointer is on the row, grey
-    // otherwise.
-    Color fill = tint.withAlpha((state.dark ? 0.30 : 0.20) + (state.pressed ? 0.12 : 0));
+    // Coloured while the window is active or the pointer is on the row, neutral
+    // dot otherwise.
+    Color fill = tint.withAlpha((state.dark ? 0.22 : 0.14) + (state.pressed ? 0.10 : 0));
+    Color rim = (state.dark ? Color::rgb(0xFFFFFF) : Color::rgb(0x000000)).withAlpha(state.dark ? 0.10 : 0.12);
     Color ink = tint;
     if ((state.active || state.hovered || state.pressed) && state.enabled) {
-        const Color base = state.artwork == "close" ? Color::rgb(0xEE5A6A)
-                : state.artwork == "minimize" ? Color::rgb(0xF4B63F)
-                                              : Color::rgb(0x3CC68A);
-        fill = state.pressed ? Color{uint8_t(base.r * 0.8), uint8_t(base.g * 0.8), uint8_t(base.b * 0.8), 255}
+        const Color base = state.artwork == "close" ? Color::rgb(0xFF5F57)
+                : state.artwork == "minimize" ? Color::rgb(0xFEBC2E)
+                                              : Color::rgb(0x28C840);
+        const Color edge = state.artwork == "close" ? Color::rgb(0xE0443E)
+                : state.artwork == "minimize" ? Color::rgb(0xD89E24)
+                                              : Color::rgb(0x1AAB29);
+        fill = state.pressed ? Color{uint8_t(base.r * 0.82), uint8_t(base.g * 0.82), uint8_t(base.b * 0.82), 255}
                              : base;
-        ink = Color::rgb(0x000000).withAlpha(0.6);
+        rim = edge.withAlpha(0.55);
+        ink = Color::rgb(0x000000).withAlpha(0.58);
     }
     painter.save();
     painter.multiplyOpacity(state.enabled ? 1.0 : 0.35);
     painter.fillDeviceRoundedRect(plate, plate.width / 2.0, fill);
-    painter.strokeDeviceRoundedRect(plate, plate.width / 2.0, Color::rgb(0x000000).withAlpha(0.12),
-                                    kRim * painter.scale());
+    painter.strokeDeviceRoundedRect(plate, plate.width / 2.0, rim, kRim * painter.scale());
     if (state.enabled && !state.artwork.empty() && (state.hovered || state.pressed)) {
         const Rect icon = centred(scaled(kArtwork, side));
         sk_sp<SkImage> image = IconLoader::instance().glyph("window-control-" + state.artwork, icon.width, ink);

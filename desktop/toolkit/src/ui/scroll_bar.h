@@ -24,7 +24,7 @@ public:
     };
 
     // Across the bar, padding included.
-    static constexpr double thickness = 8;
+    static constexpr double thickness = 6;
     // The handle's gap to the bar's sides and, unless padded, its track ends.
     static constexpr double inset = 1;
 

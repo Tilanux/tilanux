@@ -16,14 +16,14 @@ class Painter;
 // toolkit's headers and for frames drawn outside a toolkit window.
 namespace window_controls {
 
-inline constexpr double kButton = 22;
+inline constexpr double kButton = 20;
 inline constexpr double kSpacing = 6;
-inline constexpr double kColoredSpacing = 1;
+inline constexpr double kColoredSpacing = 0;
 // Room around a control's square for a plate's shadow.
 inline constexpr double kShadowMargin = 5;
 // A dialog's lone close control sits as far from the top as from the start,
 // in a title bar that leaves the same room under it; the title shares its line.
-inline constexpr double kDialogCloseInset = 10;
+inline constexpr double kDialogCloseInset = 9;
 inline constexpr double kDialogHeaderHeight = 2 * kDialogCloseInset + kButton;
 
 struct State
