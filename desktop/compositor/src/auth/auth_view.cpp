@@ -37,7 +37,7 @@ using ui::rounding::centeredStart;
 
 constexpr ui::Color kWhite {255, 255, 255, 255};
 constexpr ui::Color kBlack {0, 0, 0, 255};
-constexpr double kTimeLetterSpacing = 3.5;
+constexpr double kTimeLetterSpacing = 1.5;
 
 ui::Color white(double alpha)
 {
@@ -209,7 +209,7 @@ private:
 class Avatar final : public Clickable
 {
 public:
-    static constexpr double kSize = 64;
+    static constexpr double kSize = 52;
 
     explicit Avatar(ui::Window *window)
         : m_hover(window, 140, ui::Animation::Easing::Linear, numberInterpolation(), [this] {
@@ -1032,13 +1032,13 @@ public:
     void update()
     {
         const bool focused = m_input->hasFocus() && m_keyboardFocused;
-        m_fill.setTarget(white(!m_enabled ? 0.12 : focused ? 0.26 : 0.20));
-        m_border.setTarget(white(!m_enabled ? 0.16 : focused ? 0.50 : 0.32));
+        m_fill.setTarget(white(!m_enabled ? 0.12 : focused ? 0.24 : 0.18));
+        m_border.setTarget(white(!m_enabled ? 0.16 : focused ? 0.44 : 0.28));
         m_prompt->setVisible(m_input->text().empty());
         m_go->update();
     }
 
-    ui::SizeF sizeHint() const override { return {0, 32}; }
+    ui::SizeF sizeHint() const override { return {0, 28}; }
 
 protected:
     void layout() override
@@ -1050,8 +1050,8 @@ protected:
         const double promptSpace = std::max(0.0, rect.width - 14.0 - 40.0);
         m_prompt->setGeometry({14, centeredStart(rect.height, prompt.height),
                                std::min(prompt.width, promptSpace), prompt.height});
-        m_input->setGeometry({14, 0, rect.width - 14 - 40, rect.height});
-        m_go->setGeometry({rect.width - 4 - 24, centeredStart(rect.height, 24), 24, 24});
+        m_input->setGeometry({14, 0, rect.width - 14 - 36, rect.height});
+        m_go->setGeometry({rect.width - 3 - 22, centeredStart(rect.height, 22), 22, 22});
         const double caption = m_caption->sizeHint().height;
         m_caption->setGeometry({rect.x, rect.y + centeredStart(rect.height, caption), rect.width, caption});
         m_cover->setGeometry(rect);
@@ -1302,14 +1302,14 @@ AuthScreen::AuthScreen(ui::Window *window, AuthController *controller)
     , m_controller(controller)
 {
     setName("auth-screen");
-    m_date = addChild<RaisedLabel>(20, 600, kWhite, kBlack.withAlpha(0.3));
+    m_date = addChild<RaisedLabel>(22, 600, white(0.92), kBlack.withAlpha(0.28));
     m_date->setName("date");
-    m_time = addChild<RaisedLabel>(84, 600, kWhite, kBlack.withAlpha(0.3));
+    m_time = addChild<RaisedLabel>(96, 700, white(0.94), kBlack.withAlpha(0.28));
     m_time->setName("time");
     m_time->setLetterSpacing(kTimeLetterSpacing);
 
     m_pod = addChild<ui::ColumnLayout>();
-    m_pod->setSpacing(18);
+    m_pod->setSpacing(12);
     // The lists are added after the column, so they open over everything in it.
     ui::View *popups = this;
 
@@ -1613,14 +1613,14 @@ void AuthScreen::layout()
     const double timeWidth = std::max(0.0, time.width - kTimeLetterSpacing);
     const double column = std::max(date.width, timeWidth);
     const double left = centeredStart(width, column);
-    m_date->setGeometry({left + centeredStart(column, date.width), 56, date.width, date.height});
-    m_time->setGeometry({left + centeredStart(column, timeWidth), 56 + date.height - 4, time.width,
+    m_date->setGeometry({left + centeredStart(column, date.width), 64, date.width, date.height});
+    m_time->setGeometry({left + centeredStart(column, timeWidth), 64 + date.height - 8, time.width,
                          time.height});
 
-    const double podWidth = std::min(width - 48, 240.0);
+    const double podWidth = std::min(width - 48, 210.0);
     m_unlock->setAvailableWidth(width - 48);
     const double podHeight = m_pod->verticalExtent(podWidth).preferred;
-    m_pod->setGeometry({centeredStart(width, podWidth), height - 64 - podHeight, podWidth, podHeight});
+    m_pod->setGeometry({centeredStart(width, podWidth), height - 56 - podHeight, podWidth, podHeight});
 
     const ui::SizeF grid = m_picker->sizeFor(width - 48);
     const double gridTop = std::min(height - 64 - podHeight - UserTile::kHalo, height - 64 - grid.height);

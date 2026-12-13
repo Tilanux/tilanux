@@ -39,34 +39,34 @@ render::GlassParams fishuiGlass()
 {
     render::GlassParams glass;
     glass.enabled = true;
-    glass.blurSigma = glassFixed(1.2);
-    glass.bevel = glassFixed(14);
-    glass.depth = glassFixed(16);
-    glass.ior = glassFixed(1.7);
-    glass.profile = glassFixed(2.5);
-    glass.displacement = glassFixed(36);
-    glass.chroma = glassFixed(0.05);
+    glass.blurSigma = glassFixed(8.5);
+    glass.bevel = 0;
+    glass.depth = 0;
+    glass.ior = glassFixed(1.0);
+    glass.profile = glassFixed(1.0);
+    glass.displacement = 0;
+    glass.chroma = 0;
     glass.lightAngle = glassFixed(50);
     glass.specularIntensity = 0;
     glass.shininess = glassFixed(42);
     glass.sheen = 0;
     glass.ambientOcclusion = 0;
     glass.ambientOcclusionRadius = glassFixed(4);
-    glass.saturation = glassFixed(1.0);
+    glass.saturation = glassFixed(1.18);
     glass.rim = 0;
     glass.tintRed = glassFixed(1);
     glass.tintGreen = glassFixed(1);
     glass.tintBlue = glassFixed(1);
-    glass.tintAlpha = glassFixed(colorComponent(0.12));
+    glass.tintAlpha = glassFixed(colorComponent(0.24));
     return glass;
 }
 
 render::GlassParams popupGlass(double red, double green, double blue, double alpha)
 {
     render::GlassParams glass = fishuiGlass();
-    glass.blurSigma = glassFixed(6.0);
-    glass.displacement = glassFixed(20.0);
-    glass.chroma = glassFixed(0.03);
+    glass.blurSigma = glassFixed(9.0);
+    glass.displacement = 0;
+    glass.chroma = 0;
     glass.saturation = glassFixed(1.2);
     glass.tintRed = glassFixed(colorComponent(red));
     glass.tintGreen = glassFixed(colorComponent(green));

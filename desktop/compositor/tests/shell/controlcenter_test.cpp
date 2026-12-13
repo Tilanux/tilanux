@@ -322,10 +322,10 @@ TEST_F(ControlCenterTest, TheControlCentreHangsBelowTheBarWithThePanelGlass)
     EXPECT_TRUE(window->wmWindow()->isPopup());
     // 6 from the edge, 6 below the bar.
     const base::Rect bounds = window->drawnBounds();
-    EXPECT_EQ(base::Rect(1440 - 360 - 6, 38, 360, bounds.height()), bounds);
+    EXPECT_EQ(base::Rect(1440 - 328 - 6, 38, 328, bounds.height()), bounds);
     EXPECT_GT(bounds.height(), 400);
     EXPECT_TRUE(window->surface()->glass().enabled);
-    EXPECT_EQ(base::Rect(0, 0, 360, bounds.height()), window->surface()->backgroundBlurRect());
+    EXPECT_EQ(base::Rect(0, 0, 328, bounds.height()), window->surface()->backgroundBlurRect());
     EXPECT_EQ(16, window->surface()->backgroundBlurRadius());
 
     key(KEY_ESC);
@@ -415,8 +415,8 @@ TEST_F(ControlCenterTest, TheWifiBluetoothAndSoundTilesOpenTheirPanelsAsDetailPa
     EXPECT_LT(pager->progress(), 1);
     EXPECT_GT(panel->opacity(), 0);
     EXPECT_LT(view->opacity(), 1);
-    EXPECT_LT(window->drawnBounds().width(), 360);
-    EXPECT_GT(window->drawnBounds().width(), 320);
+    EXPECT_LT(window->drawnBounds().width(), 328);
+    EXPECT_GT(window->drawnBounds().width(), 300);
     EXPECT_EQ(1440 - 6, window->drawnBounds().right());
     EXPECT_GT(window->drawnBounds().height(), std::min(mainHeight, int(std::lround(panel->shownBottom()))));
     EXPECT_LT(window->drawnBounds().height(), std::max(mainHeight, int(std::lround(panel->shownBottom()))));
@@ -426,10 +426,10 @@ TEST_F(ControlCenterTest, TheWifiBluetoothAndSoundTilesOpenTheirPanelsAsDetailPa
     EXPECT_TRUE(panel->transform().isIdentity());
     const int detailHeight = int(std::lround(panel->shownBottom()));
     EXPECT_NE(mainHeight, detailHeight);
-    EXPECT_EQ(base::Rect(1440 - 320 - 6, 38, 320, detailHeight), window->drawnBounds());
-    EXPECT_EQ(base::Rect(0, 0, 320, detailHeight), window->surface()->backgroundBlurRect());
+    EXPECT_EQ(base::Rect(1440 - 300 - 6, 38, 300, detailHeight), window->drawnBounds());
+    EXPECT_EQ(base::Rect(0, 0, 300, detailHeight), window->surface()->backgroundBlurRect());
     ASSERT_EQ(2u, panel->rows().size());
-    EXPECT_EQ(320 - 2 * 6, panel->rows()[0]->geometry().width);
+    EXPECT_EQ(300 - 2 * 4, panel->rows()[0]->geometry().width);
     expectFooterGaps(panel, panel->rows().back());
 
     key(KEY_ESC);
@@ -440,7 +440,7 @@ TEST_F(ControlCenterTest, TheWifiBluetoothAndSoundTilesOpenTheirPanelsAsDetailPa
     EXPECT_EQ(nullptr, pager->detailPage());
     EXPECT_TRUE(view->isVisible());
     EXPECT_EQ(1, view->opacity());
-    EXPECT_EQ(base::Rect(1440 - 360 - 6, 38, 360, mainHeight), window->drawnBounds());
+    EXPECT_EQ(base::Rect(1440 - 328 - 6, 38, 328, mainHeight), window->drawnBounds());
 
     shell::TileSlider *sound = view->soundSlider();
     EXPECT_TRUE(sound->hasDetail());
@@ -461,7 +461,7 @@ TEST_F(ControlCenterTest, TheWifiBluetoothAndSoundTilesOpenTheirPanelsAsDetailPa
     auto *volume = dynamic_cast<shell::VolumePanel *>(pager->detailPage());
     ASSERT_NE(nullptr, volume);
     ASSERT_EQ(2u, volume->rows().size());
-    EXPECT_EQ(320 - 2 * 6, volume->rows()[0]->geometry().width);
+    EXPECT_EQ(300 - 2 * 4, volume->rows()[0]->geometry().width);
     EXPECT_EQ(int(std::lround(volume->shownBottom())), window->drawnBounds().height());
     key(KEY_ESC);
     frames(std::chrono::milliseconds(420));
@@ -543,10 +543,10 @@ TEST_F(ControlCenterTest, TheWifiPanelListsNetworksAndJoinsThem)
     auto *panel = static_cast<shell::NetworkPanel *>(center->statusPanel(Panel::Network));
     const int shown = int(std::lround(panel->shownBottom()));
     EXPECT_EQ(int(panel->contentHeight()), shown);
-    EXPECT_EQ(base::Rect(1440 - 320 - 6, 38, 320, shown), bounds);
-    EXPECT_EQ(base::Rect(1440 - 320 - 6, 38, 320, 960 - kMenuBar - kDock - 12),
+    EXPECT_EQ(base::Rect(1440 - 300 - 6, 38, 300, shown), bounds);
+    EXPECT_EQ(base::Rect(1440 - 300 - 6, 38, 300, 960 - kMenuBar - kDock - 12),
               center->panelGeometry(Panel::Network, bar.get(), item(293)));
-    EXPECT_EQ(base::Rect(0, 0, 320, shown), window->surface()->backgroundBlurRect());
+    EXPECT_EQ(base::Rect(0, 0, 300, shown), window->surface()->backgroundBlurRect());
     EXPECT_FALSE(window->surface()->inputRegion());
     EXPECT_EQ(1, services->scans);
 
@@ -576,7 +576,7 @@ TEST_F(ControlCenterTest, TheWifiPanelListsNetworksAndJoinsThem)
     window = center->popupWindow(Panel::Network);
     const int shrinking = int(std::lround(panel->shownBottom()));
     EXPECT_EQ(shrinking, window->geometry().height());
-    EXPECT_EQ(base::Rect(0, 0, 320, shrinking), window->surface()->backgroundBlurRect());
+    EXPECT_EQ(base::Rect(0, 0, 300, shrinking), window->surface()->backgroundBlurRect());
     test::runFor(std::chrono::milliseconds(400));
     frame();
     EXPECT_DOUBLE_EQ(panel->contentHeight(), panel->shownBottom());
@@ -722,7 +722,7 @@ TEST_F(ControlCenterTest, ThePowerDialogConfirmsWithReturnAndCancelsWithEscape)
     ASSERT_NE(nullptr, window);
     EXPECT_EQ(wm::WindowRole::Normal, window->role());
     EXPECT_TRUE(window->isAlwaysOnTop());
-    EXPECT_EQ(int(ui::AlertView::kWidth), window->bounds().width());
+    EXPECT_EQ(int(ui::AlertView::kWidthWithIcon), window->bounds().width());
     dialog.open(shell::PowerDialog::Action::Reboot);
     EXPECT_EQ(shell::PowerDialog::Action::Reboot, dialog.action());
     key(KEY_ENTER);

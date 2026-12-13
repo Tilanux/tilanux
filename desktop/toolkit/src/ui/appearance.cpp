@@ -91,7 +91,7 @@ int AppearanceWatcher::replied(sd_bus_message* reply, void* data, sd_bus_error*)
 void AppearanceWatcher::apply(sd_bus_message* reply)
 {
     bool dark = Theme::current().darkMode;
-    int accent = accent::silver;
+    int accent = accent::defaultIndex;
     double pointSize = Theme::current().fontPointSize;
     std::string family = Theme::current().fontFamily;
     std::string fixedFamily = Theme::current().fixedFontFamily;

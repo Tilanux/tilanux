@@ -115,7 +115,7 @@ void Appearance::setReduceTransparency(bool reduce)
 
 bool Appearance::coloredWindowControls() const
 {
-    return value<bool>("coloredWindowControls", false);
+    return value<bool>("coloredWindowControls", true);
 }
 
 void Appearance::setColoredWindowControls(bool colored)
@@ -128,7 +128,7 @@ int Appearance::accentColor() const
     // 7 is Tilanux Silver, the appearance service's default accent; the
     // client links only the toolkit's base library, so the constant is
     // mirrored here rather than taken from the UI toolkit's theme header.
-    static constexpr int32_t kDefaultAccent = 7;
+    static constexpr int32_t kDefaultAccent = 0;
     return value<int32_t>("accentColor", kDefaultAccent);
 }
 

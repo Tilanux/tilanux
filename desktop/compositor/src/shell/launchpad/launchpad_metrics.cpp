@@ -30,13 +30,13 @@ LaunchpadMetrics LaunchpadMetrics::compute(const base::Size &surface, const Marg
     const double h = m.height;
 
     m.outerMarginH = clampRound(16, 96, w * 0.035);
-    m.outerMarginV = clampRound(16, 64, h * 0.035);
-    m.sectionSpacing = clampRound(10, 48, h * 0.025);
-    m.searchPixelSize = clampRound(12, 22, h * 0.017);
-    m.searchFieldWidth = jsRound(std::max(240.0, std::min(w * 0.22, h * 0.42)));
-    m.searchFieldHeight = jsRound(m.searchPixelSize * 2.3);
-    m.searchIconSize = jsRound(m.searchFieldHeight * 0.44);
-    m.indicatorDotSize = clampRound(9, 14, h * 0.0115);
+    m.outerMarginV = clampRound(16, 48, h * 0.025);
+    m.sectionSpacing = clampRound(10, 36, h * 0.02);
+    m.searchPixelSize = clampRound(12, 16, h * 0.013);
+    m.searchFieldWidth = jsRound(std::max(220.0, std::min(w * 0.16, 260.0)));
+    m.searchFieldHeight = clampRound(26, 32, h * 0.026);
+    m.searchIconSize = clampRound(12, 15, m.searchFieldHeight * 0.48);
+    m.indicatorDotSize = clampRound(6, 9, h * 0.0075);
     m.notFoundPixelSize = clampRound(20, 48, h * 0.035);
 
     const int left = m.outerMarginH + margins.left;
@@ -54,13 +54,13 @@ LaunchpadMetrics LaunchpadMetrics::compute(const base::Size &surface, const Marg
 
     const int gw = m.gridArea.width();
     const int gh = m.gridArea.height();
-    m.columns = gw < 720 ? 4 : gw < 1100 ? 5 : gw < 1500 ? 6 : gw < 2000 ? 7 : gw < 2800 ? 8 : 9;
-    m.rows = gh < 420 ? 2 : gh < 620 ? 3 : gh < 880 ? 4 : gh < 1440 ? 5 : 6;
+    m.columns = gw < 720 ? 4 : gw < 1050 ? 5 : gw < 1400 ? 6 : gw < 2200 ? 7 : 8;
+    m.rows = gh < 420 ? 2 : gh < 580 ? 3 : gh < 760 ? 4 : gh < 1440 ? 5 : 6;
     m.pageCount = std::max(1, m.columns * m.rows);
 
     m.cellWidth = std::max(64, int(std::floor(gw * kContentWidthRatio / m.columns)));
     m.cellHeight = std::max(64, int(std::floor(double(gh) / m.rows)));
-    m.labelPixelSize = clampRound(11, 18, m.cellWidth * 0.073);
+    m.labelPixelSize = clampRound(11, 14, m.cellWidth * 0.068);
     m.labelLineHeight = jsRound(m.labelPixelSize * 1.3);
     m.iconSize = std::max(32, std::min({192, jsRound(m.cellWidth * 0.48),
                                         int(std::floor((m.cellHeight - m.labelLineHeight) / 1.5))}));

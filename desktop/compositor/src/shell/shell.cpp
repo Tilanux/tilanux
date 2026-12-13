@@ -43,7 +43,7 @@ public:
         const base::Settings settings(m_settingsPath);
         m_iconTheme = settings.stringValue("Appearance/IconTheme", "Tilanux");
         m_fontFamily = settings.stringValue("Appearance/Font", "");
-        m_fontPointSize = settings.doubleValue("Appearance/FontSize", 9);
+        m_fontPointSize = settings.doubleValue("Appearance/FontSize", 9.75);
         if (bus) {
             m_appearance = base::dbus::Proxy(bus, "org.tilanux.Services",
                                              "/org/tilanux/Services/Appearance",
@@ -80,12 +80,12 @@ private:
     {
         const bool dark = m_theme && m_theme->darkMode();
         ui::Theme theme = dark ? ui::Theme::dark() : ui::Theme::light();
-        const int accent = m_theme ? m_theme->accentColor() : ui::accent::silver;
+        const int accent = m_theme ? m_theme->accentColor() : ui::accent::defaultIndex;
         theme.highlight = ui::accent::entry(accent).color(dark);
         theme.highlightedText = ui::accent::entry(accent).foreground(dark);
         theme.iconTheme = m_iconTheme;
         theme.fontFamily = m_fontFamily;
-        theme.fontPointSize = m_fontPointSize > 0 ? m_fontPointSize : 9;
+        theme.fontPointSize = m_fontPointSize > 0 ? m_fontPointSize : 9.75;
         theme.continuousCorners = ui::Theme::current().continuousCorners;
         ui::Theme::setCurrent(theme);
     }
@@ -96,7 +96,7 @@ private:
     base::dbus::Match m_iconThemeChanged;
     std::string m_iconTheme;
     std::string m_fontFamily;
-    double m_fontPointSize = 9;
+    double m_fontPointSize = 9.75;
 };
 
 Shell::Shell(const ShellEnvironment &environment)

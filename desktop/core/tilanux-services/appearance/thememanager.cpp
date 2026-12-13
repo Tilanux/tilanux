@@ -49,8 +49,8 @@ ThemeManager::ThemeManager(Settings &settings, dbus::Connection *session, dbus::
     // init value
     m_continuousCorners = m_settings.boolValue("Appearance/ContinuousCorners", true);
     m_reduceTransparency = m_settings.boolValue("Appearance/ReduceTransparency", false);
-    m_coloredWindowControls = m_settings.boolValue("Appearance/ColoredWindowControls", false);
-    m_accentColor = int(m_settings.intValue("Appearance/AccentColor", tilanux::ui::accent::silver));
+    m_coloredWindowControls = m_settings.boolValue("Appearance/ColoredWindowControls", true);
+    m_accentColor = int(m_settings.intValue("Appearance/AccentColor", tilanux::ui::accent::defaultIndex));
     m_cursorTheme = m_settings.stringValue("Appearance/CursorTheme", "default");
     m_cursorSize = int(m_settings.intValue("Appearance/CursorSize", 24));
     m_iconTheme = m_settings.stringValue("Appearance/IconTheme", "Tilanux");
@@ -334,7 +334,7 @@ void ThemeManager::setSystemFixedFont(const std::string &fontFamily)
 
 double ThemeManager::systemFontPointSize()
 {
-    return m_settings.doubleValue(s_systemPointFontSize, 9);
+    return m_settings.doubleValue(s_systemPointFontSize, 9.75);
 }
 
 void ThemeManager::setSystemFontPointSize(double fontSize)

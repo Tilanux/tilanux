@@ -25,7 +25,7 @@ bool dark()
 
 ui::Color tileColor()
 {
-    return dark() ? rgba(1, 1, 1, 0.12) : rgba(1, 1, 1, 0.55);
+    return dark() ? rgba(1, 1, 1, 0.11) : rgba(1, 1, 1, 0.62);
 }
 
 ui::Color tileInkColor()
@@ -40,7 +40,7 @@ ui::Color secondaryTextColor()
 
 render::GlassParams panelGlass()
 {
-    return dark() ? popupGlass(0.17, 0.17, 0.19, 0.6) : popupGlass(1, 1, 1, 0.6);
+    return dark() ? popupGlass(0.15, 0.15, 0.17, 0.66) : popupGlass(0.97, 0.97, 0.98, 0.64);
 }
 
 ui::Color statusSurfaceColor()

@@ -29,7 +29,7 @@ namespace tilanux::decoration {
 struct Metrics {
     Metrics();
 
-    int titleBarHeight = 36;
+    int titleBarHeight = 32;
     int borderWidth = 0;
     // Initialized in decoration_theme.cpp from the shared visual style.
     int cornerRadius;
@@ -37,11 +37,11 @@ struct Metrics {
     int resizeMargin = 5;
     int resizeCorner = 16;
     int buttonSize = int(ui::window_controls::kButton);
-    int buttonSpacing = int(ui::window_controls::kSpacing);
+    int buttonSpacing = int(ui::window_controls::kColoredSpacing);
     int buttonsMargin = (titleBarHeight - buttonSize) / 2;
-    int captionMargin = 20;
+    int captionMargin = 16;
     // Logical pixels: the session's FontSize points at 96 dpi.
-    int textPixelSize = 12;
+    int textPixelSize = 13;
 
     ShadowStyle shadow(bool active) const
     {
@@ -153,9 +153,9 @@ private:
     Metrics m_metrics;
     TextRenderer m_textRenderer;
     bool m_darkMode = false;
-    int m_accentColor = 7; // Tilanux Silver, the default accent.
+    int m_accentColor = 0; // Sequoia Blue, the default accent.
     bool m_reduceTransparency = false;
-    bool m_coloredWindowControls = false;
+    bool m_coloredWindowControls = true;
     std::vector<ThemeObserver *> m_observers;
 
     render::Renderer *m_renderer = nullptr;

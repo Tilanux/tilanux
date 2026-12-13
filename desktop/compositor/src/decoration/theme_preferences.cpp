@@ -63,9 +63,9 @@ void ThemePreferences::reload()
     setDarkMode(m_settings.boolValue("Appearance/DarkMode", false));
     setContinuousCorners(m_settings.boolValue("Appearance/ContinuousCorners", true));
     setReduceTransparency(m_settings.boolValue("Appearance/ReduceTransparency", false));
-    setColoredWindowControls(m_settings.boolValue("Appearance/ColoredWindowControls", false));
-    setAccentColor(int(m_settings.intValue("Appearance/AccentColor", ui::accent::silver)));
-    setCaptionPointSize(m_settings.doubleValue("Appearance/FontSize", 9));
+    setColoredWindowControls(m_settings.boolValue("Appearance/ColoredWindowControls", true));
+    setAccentColor(int(m_settings.intValue("Appearance/AccentColor", ui::accent::defaultIndex)));
+    setCaptionPointSize(m_settings.doubleValue("Appearance/FontSize", 9.75));
 }
 
 void ThemePreferences::reloadCaptionPointSize()

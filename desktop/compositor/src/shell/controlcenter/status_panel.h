@@ -31,16 +31,16 @@ class PanelRowList;
 class SvgIcon;
 
 namespace status_panel {
-inline constexpr double kWidth = 320;
-inline constexpr double kContentPadding = 12;
-inline constexpr double kHorizontalPadding = 16;
+inline constexpr double kWidth = 300;
+inline constexpr double kContentPadding = 10;
+inline constexpr double kHorizontalPadding = 14;
 inline constexpr double kRowInset = 6;
 inline constexpr double kRowMargin = kHorizontalPadding - kRowInset;
 inline constexpr double kBottomPadding = kContentPadding - kRowInset;
 inline constexpr double kBackgroundMargin = kBottomPadding;
-inline constexpr double kWindowRadius = 16;
+inline constexpr double kWindowRadius = 14;
 inline constexpr double kBackgroundRadius = kWindowRadius - kBackgroundMargin;
-inline constexpr double kHeaderHeight = 28;
+inline constexpr double kHeaderHeight = 26;
 inline constexpr double kSectionSpacing = 8;
 inline constexpr double kSeparatorSpacing = 12;
 inline constexpr std::chrono::milliseconds kHeightDuration {380};

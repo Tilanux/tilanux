@@ -58,7 +58,7 @@ private:
     bool m_animated = false;
     bool m_focused = false;
     double m_focusProgress = 0;
-    double m_backgroundOpacity = 0.18;
+    double m_backgroundOpacity = 0.13;
     double m_glyphScale = 1;
     LaunchpadTween m_focusTween;
     LaunchpadTween m_opacityTween;

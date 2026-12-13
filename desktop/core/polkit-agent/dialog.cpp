@@ -8,6 +8,7 @@
 #include "ui/cell_layout.h"
 #include "ui/dialog_window.h"
 #include "ui/keys.h"
+#include "ui/icon.h"
 #include "ui/label.h"
 #include "ui/layout.h"
 #include "ui/painter.h"
@@ -18,10 +19,40 @@
 using namespace tilanux::ui;
 
 static constexpr double kWidth = 420;
-static constexpr double kMargin = 16;
-static constexpr double kRadius = 16;
+static constexpr double kMargin = 20;
+static constexpr double kRadius = 12;
+static constexpr double kBadgeSize = 48;
 // A drag this far from the press moves the window.
 static constexpr double kDragDistance = 10;
+
+class LockBadge final : public View
+{
+public:
+    LockBadge()
+    {
+        m_icon = addChild<Icon>("lock", 22);
+        m_icon->setColor(Color {255, 255, 255, 240});
+    }
+
+    SizeF sizeHint() const override { return {kBadgeSize, kBadgeSize}; }
+
+protected:
+    void layout() override
+    {
+        const RectF rect = localRect();
+        m_icon->setGeometry({(rect.width - 22) / 2, (rect.height - 22) / 2, 22, 22});
+    }
+
+    void paint(Painter &painter) override
+    {
+        const bool dark = Theme::current().darkMode;
+        const Color disc = dark ? Color::rgb(0x636366) : Color::rgb(0x8E8E93);
+        painter.fillRoundedRect(localRect(), kBadgeSize / 2, disc);
+    }
+
+private:
+    Icon *m_icon;
+};
 
 // The rounded card the window shows, and the layout on it; any empty part of
 // it drags the window, as there is no title bar.
@@ -33,7 +64,10 @@ public:
 protected:
     void paint(Painter &painter) override
     {
-        painter.drawSmoothRectangle(localRect(), kRadius, Theme::current().secondBackground);
+        const Theme &theme = Theme::current();
+        const Color fill = theme.darkMode ? Color::rgb(0x28282A) : Color::rgb(0xF2F2F2);
+        const Color border = theme.darkMode ? Color {255, 255, 255, 32} : Color {0, 0, 0, 26};
+        painter.drawRoundedRect(localRect(), {kRadius, 0, themeCorners()}, fill, 1.0 / painter.scale(), border);
     }
 
     void pointerPress(const PointerEvent &event) override
@@ -84,28 +118,37 @@ void Dialog::show()
 
     auto content = std::make_unique<Content>();
     content->setPadding(Margins::all(kMargin));
-    content->setSpacing(16);
+    content->setSpacing(14);
 
-    // A Column, not a layout: its labels are as wide as the window less the margins.
-    auto *texts = content->addChild<Column>();
+    auto *header = content->addChild<RowLayout>();
+    header->setSpacing(16);
+    header->setLayoutHints({.fillWidth = true});
+    auto *badge = header->addChild<LockBadge>();
+    badge->setLayoutHints({.preferredWidth = kBadgeSize, .preferredHeight = kBadgeSize, .verticalAlignment = Alignment::Start});
+
+    auto *body = header->addChild<ColumnLayout>();
+    body->setSpacing(10);
+    body->setLayoutHints({.fillWidth = true});
+
+    auto *texts = body->addChild<Column>();
     texts->setSpacing(4);
     texts->setLayoutHints({.fillWidth = true});
     auto *title = texts->addChild<Label>("Authentication Required");
     title->setLayoutHints({.fillWidth = true});
     title->setFontSize(14);
-    title->setWeight(600);
+    title->setWeight(700);
     auto *message = texts->addChild<Label>(m_message);
     message->setLayoutHints({.fillWidth = true});
-    message->setFontSize(14);
+    message->setFontSize(12);
     message->setWrap(true);
-    message->setFixedLineHeight(20);
+    message->setFixedLineHeight(17);
     message->setColor(ColorId::DisabledText);
 
-    auto *identity = content->addChild<TextField>(m_identity);
+    auto *identity = body->addChild<TextField>(m_identity);
     identity->setEnabled(false);
     identity->setLayoutHints({.fillWidth = true});
 
-    m_passwordInput = content->addChild<TextField>();
+    m_passwordInput = body->addChild<TextField>();
     m_passwordInput->setLayoutHints({.fillWidth = true});
     m_passwordInput->setPlaceholder(m_prompt.empty() ? std::string("Password") : m_prompt);
     m_passwordInput->setEchoMode(m_echo ? TextField::EchoMode::Normal : TextField::EchoMode::Password);
@@ -113,11 +156,11 @@ void Dialog::show()
         submit();
     };
 
-    m_noticeLabel = content->addChild<Label>();
-    m_noticeLabel->setLayoutHints({.fillWidth = true, .minimumHeight = 20});
-    m_noticeLabel->setFontSize(14);
+    m_noticeLabel = body->addChild<Label>();
+    m_noticeLabel->setLayoutHints({.fillWidth = true, .minimumHeight = 18});
+    m_noticeLabel->setFontSize(12);
     m_noticeLabel->setWrap(true);
-    m_noticeLabel->setFixedLineHeight(20);
+    m_noticeLabel->setFixedLineHeight(17);
 
     auto *buttons = content->addChild<RowLayout>();
     buttons->setSpacing(8);

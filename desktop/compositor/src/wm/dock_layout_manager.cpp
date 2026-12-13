@@ -424,8 +424,10 @@ void DockLayoutManager::updateDock(Window *dock, Dock &entry)
     const bool revealing =
             entry.autoHide == DockAutoHideState::Shown || entry.autoHideTimer.isActive();
     const DockAutoHideState autoHide = computeAutoHideState(dock, entry, output, revealing);
+    const bool immediate = entry.visibility == DockVisibilityState::Visible
+            || (autoHide == DockAutoHideState::Shown && isLaunchpadShowing(output));
     const bool applying = autoHide != entry.autoHide
-            && (entry.visibility == DockVisibilityState::Visible
+            && (immediate
                 || (!entry.autoHideTimer.isActive() && autoHide == DockAutoHideState::Hidden));
     if (!applying)
         updateReveal(dock, entry);
@@ -436,7 +438,7 @@ void DockLayoutManager::updateDock(Window *dock, Dock &entry)
             slideTo(dock, entry, hiddenOffset(reachedBounds(dock, entry.edge), output, entry.edge));
         return;
     }
-    if (entry.visibility == DockVisibilityState::Visible) {
+    if (immediate) {
         entry.autoHideTimer.stop();
         applyAutoHideState(dock, entry, autoHide);
         return;

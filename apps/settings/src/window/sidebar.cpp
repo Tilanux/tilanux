@@ -31,9 +31,9 @@ using tilanux::i18n::tr;
 namespace settings {
 
 static constexpr double kSearchHeight = 28;
-static constexpr double kTitlePointSize = 12;
-static constexpr double kItemPointSize = 8;
-static constexpr double kIconTile = 24;
+static constexpr double kTitlePointSize = 11;
+static constexpr double kItemPointSize = 9.75;
+static constexpr double kIconTile = 20;
 
 static bool windowActive(const View* view)
 {
@@ -84,22 +84,25 @@ protected:
         const auto tint = [weight](uint8_t from, uint8_t to) {
             return uint8_t(std::lround(from + (to - from) * weight));
         };
-        m_title->setColor(windowActive(this) ? text
-                                             : Color{tint(grey.r, text.r), tint(grey.g, text.g),
-                                                     tint(grey.b, text.b), grey.a});
+        const bool active = windowActive(this);
+        if (m_current && active) {
+            m_title->setColor(theme.highlightedText);
+        } else {
+            m_title->setColor(active ? text
+                                     : Color{tint(grey.r, text.r), tint(grey.g, text.g),
+                                             tint(grey.b, text.b), grey.a});
+        }
     }
 
     void paint(Painter& painter) override
     {
         const Theme& theme = Theme::current();
-        // The current entry carries the list's highlight under its own fill,
-        // as the Qt version's list did.
-        if (m_current)
-            painter.drawRoundedRect(localRect(), {theme.mediumRadius, 0, themeCorners()}, theme.text.withAlpha(0.05));
-        if (m_pressed || m_current) {
-            painter.drawRoundedRect(
-                localRect(), {theme.mediumRadius, 0, themeCorners()},
-                m_pressed ? color(ColorId::ItemPressed) : color(SettingsColor::SidebarItemCurrent));
+        if (m_current) {
+            const Color fill = windowActive(this) ? theme.highlight : color(SettingsColor::SidebarItemCurrent);
+            painter.drawRoundedRect(localRect(), {theme.mediumRadius, 0, themeCorners()}, fill);
+        } else if (m_pressed) {
+            painter.drawRoundedRect(localRect(), {theme.mediumRadius, 0, themeCorners()},
+                                    color(ColorId::ItemPressed));
         }
     }
 

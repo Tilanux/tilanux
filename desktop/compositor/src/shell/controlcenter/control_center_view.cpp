@@ -166,11 +166,11 @@ double ControlCenterView::layoutHeight() const
     const int rows = (cards + 1) / 2;
     if (rows > 0)
         heights.push_back(rows * CardItem::kHeight + (rows - 1) * kGap);
-    heights.push_back(MediaTile::kHeight);
     if (m_brightness->isVisible())
         heights.push_back(m_brightness->heightForWidth(width));
     if (m_sound->isVisible())
         heights.push_back(m_sound->heightForWidth(width));
+    heights.push_back(MediaTile::kHeight);
     double height = 0;
     for (double value : heights)
         height += value;
@@ -218,9 +218,6 @@ void ControlCenterView::layout()
     if (rows > 0)
         y += rows * CardItem::kHeight + (rows - 1) * kGap + kGap;
 
-    m_media->setGeometry({kGap, y, width, MediaTile::kHeight});
-    y += MediaTile::kHeight + kGap;
-
     for (TileSlider *slider : {m_brightness, m_sound}) {
         if (!slider->isVisible())
             continue;
@@ -228,6 +225,8 @@ void ControlCenterView::layout()
         slider->setGeometry({kGap, y, width, height});
         y += height + kGap;
     }
+
+    m_media->setGeometry({kGap, y, width, MediaTile::kHeight});
 }
 
 static double windowScale(const ui::View *view)

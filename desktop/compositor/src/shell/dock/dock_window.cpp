@@ -412,8 +412,8 @@ double DockWindow::cornerRadius() const
     const DockSettings &settings = m_dock->settings();
     const bool bottom = settings.direction() == DockSettings::Bottom;
     const double thickness = bottom ? m_restPanelRect.height() : m_restPanelRect.width();
-    const double baseRadius = settings.style() == DockSettings::Docked ? 16.0 : 28.0;
-    return (thickness > 0 ? thickness : m_metrics.thickness()) * baseRadius / 86.0;
+    const double baseRadius = settings.style() == DockSettings::Docked ? 14.0 : 16.0;
+    return (thickness > 0 ? thickness : m_metrics.thickness()) * baseRadius / 64.0;
 }
 
 base::Rect DockWindow::windowRect(int thickness) const
@@ -519,13 +519,13 @@ render::GlassParams DockWindow::glass() const
     };
     render::GlassParams glass = fishuiGlass();
     // The glass blur kernel is 30 device pixels wide; a larger sigma truncates.
-    glass.blurSigma = glassFixed(blend(0.6, 1.0, 8.0));
-    glass.displacement = glassFixed(blend(36.0, 36.0, 0.0));
+    glass.blurSigma = glassFixed(blend(6.0, 8.5, 9.0));
+    glass.displacement = 0;
     glass.chroma = 0;
-    glass.saturation = glassFixed(blend(1.4, 1.3, 1.0));
+    glass.saturation = glassFixed(blend(1.15, 1.2, 1.15));
     glass.rim = glassFixed(1.0);
-    const double alpha = dark ? blend(0.12, 0.29, 0.50) : blend(0.16, 0.25, 0.53);
-    const double value = (dark ? blend(0.046, 0.110, 0.190) : blend(0.060, 0.150, 0.530)) / alpha;
+    const double alpha = dark ? blend(0.28, 0.42, 0.62) : blend(0.26, 0.40, 0.60);
+    const double value = dark ? blend(0.11, 0.14, 0.17) : blend(0.90, 0.94, 0.97);
     glass.tintRed = glass.tintGreen = glass.tintBlue = component(value);
     glass.tintAlpha = component(alpha);
     return glass;

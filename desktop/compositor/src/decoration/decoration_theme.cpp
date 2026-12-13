@@ -19,17 +19,17 @@ constexpr render::Color rgb(int r, int g, int b, float a = 1.0f)
 }
 
 const Palette kLight {
-    rgb(255, 255, 255), // titleBar
-    rgb(56, 56, 56), // captionActive   #383838
-    rgb(127, 127, 127), // captionInactive #7F7F7F
-    rgb(245, 246, 250), // opaqueBackdrop  #F5F6FA
+    rgb(245, 245, 245), // titleBar        #F5F5F5
+    rgb(29, 29, 31), // captionActive      #1D1D1F
+    rgb(142, 142, 147), // captionInactive #8E8E93
+    rgb(245, 245, 245), // opaqueBackdrop  #F5F5F5
 };
 
 const Palette kDark {
-    rgb(44, 44, 45), // titleBar        #2C2C2D
-    rgb(202, 203, 206), // captionActive   #CACBCE
-    rgb(112, 112, 112), // captionInactive #707070
-    rgb(44, 44, 45), // opaqueBackdrop  #2C2C2D
+    rgb(40, 40, 42), // titleBar           #28282A
+    rgb(245, 245, 247), // captionActive   #F5F5F7
+    rgb(142, 142, 147), // captionInactive #8E8E93
+    rgb(30, 30, 30), // opaqueBackdrop     #1E1E1E
 };
 
 } // namespace

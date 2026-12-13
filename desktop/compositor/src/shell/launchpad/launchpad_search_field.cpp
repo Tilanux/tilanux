@@ -19,9 +19,7 @@ using tilanux::i18n::tr;
 namespace tilanux::shell {
 
 static const ui::Color kWhite {255, 255, 255, 255};
-static constexpr double kPillScale = 0.985;
-static constexpr double kRimWidth = 4.0 / 216;
-static constexpr double kRimOpacity = 0.3;
+static constexpr double kCornerRadius = 6.0;
 
 class LaunchpadSearchField::Field final : public ui::TextField
 {
@@ -145,7 +143,7 @@ void LaunchpadSearchField::focusChanged(bool focused)
                            m_focusProgress = value;
                            layoutPlaceholder();
                        });
-    m_opacityTween.start(animating, m_backgroundOpacity, focused ? 0.28 : 0.18, std::chrono::milliseconds(200),
+    m_opacityTween.start(animating, m_backgroundOpacity, focused ? 0.22 : 0.13, std::chrono::milliseconds(200),
                          easing::outCubic, [this](double value) {
                              m_backgroundOpacity = value;
                              requestPaint();
@@ -196,28 +194,11 @@ void LaunchpadSearchField::layout()
 void LaunchpadSearchField::paint(ui::Painter &painter)
 {
     const ui::RectF bounds = localRect();
-    const double scale = painter.scale();
-    const ui::Rect device = painter.snappedRect({(bounds.width - bounds.width * kPillScale) / 2,
-                                                 (bounds.height - bounds.height * kPillScale) / 2,
-                                                 bounds.width * kPillScale, bounds.height * kPillScale});
-    const ui::PointF offset = painter.offset();
-    const ui::RectF pill {device.x / scale - offset.x, device.y / scale - offset.y, device.width / scale,
-                          device.height / scale};
-    const double radius = pill.height / 2;
-    ui::Path shape;
-    shape.addRoundedRect(pill, radius, radius);
-    painter.fillPath(shape, kWhite.withAlpha(m_backgroundOpacity));
-
-    const double inset = std::max(1.0, std::round(pill.height * kRimWidth * scale)) / scale;
-    const ui::RectF inner = pill.adjusted(inset, inset, -inset, -inset);
-    ui::Path core;
-    core.addRoundedRect(inner, radius - inset, radius - inset);
-    const ui::Color edge = kWhite.withAlpha(kRimOpacity);
-    const ui::Color clear = kWhite.withAlpha(0);
-    const ui::LinearGradient gradient {{pill.x, pill.y},
-                                       {pill.x, pill.bottom()},
-                                       {{0, edge}, {0.3, clear}, {0.7, clear}, {1, edge}}};
-    painter.fillPath(shape.subtracted(core), gradient);
+    const double borderWidth = 1.0 / painter.scale();
+    const double radius = std::min(kCornerRadius, bounds.height / 2);
+    const ui::Color border = kWhite.withAlpha(m_focused ? 0.42 : 0.24);
+    painter.drawRoundedRect(bounds, {radius, 0, ui::Corners::Continuous},
+                            kWhite.withAlpha(m_backgroundOpacity), borderWidth, border);
 }
 
 } // namespace tilanux::shell

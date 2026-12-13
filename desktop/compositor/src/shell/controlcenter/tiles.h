@@ -56,9 +56,9 @@ private:
 class CardItem : public ui::View
 {
 public:
-    static constexpr double kPlateSize = 28;
-    static constexpr double kIconSize = 16;
-    static constexpr double kHeight = kPlateSize + 12 * 2 + 4;
+    static constexpr double kPlateSize = 26;
+    static constexpr double kIconSize = 15;
+    static constexpr double kHeight = kPlateSize + 10 * 2 + 2;
 
     CardItem();
     ~CardItem() override;
@@ -135,7 +135,7 @@ private:
 class MediaTile : public ui::View
 {
 public:
-    static constexpr double kHeight = 60;
+    static constexpr double kHeight = 56;
 
     MediaTile();
 

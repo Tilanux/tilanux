@@ -201,28 +201,28 @@ TEST(LaunchpadMetricsTest, FollowsTheQtLauncherAt1080p)
     margins.bottom = 86;
     const auto m = shell::LaunchpadMetrics::compute({1920, 1080}, margins);
     EXPECT_EQ(67, m.outerMarginH);
-    EXPECT_EQ(38, m.outerMarginV);
-    EXPECT_EQ(27, m.sectionSpacing);
-    EXPECT_EQ(18, m.searchPixelSize);
-    EXPECT_EQ(422, m.searchFieldWidth);
-    EXPECT_EQ(41, m.searchFieldHeight);
-    EXPECT_EQ(18, m.searchIconSize);
-    EXPECT_EQ(12, m.indicatorDotSize);
+    EXPECT_EQ(27, m.outerMarginV);
+    EXPECT_EQ(22, m.sectionSpacing);
+    EXPECT_EQ(14, m.searchPixelSize);
+    EXPECT_EQ(260, m.searchFieldWidth);
+    EXPECT_EQ(28, m.searchFieldHeight);
+    EXPECT_EQ(13, m.searchIconSize);
+    EXPECT_EQ(8, m.indicatorDotSize);
     EXPECT_EQ(38, m.notFoundPixelSize);
-    EXPECT_EQ(base::Rect(67, 46, 1786, 910), m.content);
+    EXPECT_EQ(base::Rect(67, 35, 1786, 932), m.content);
     EXPECT_EQ(1786, m.gridArea.width());
-    EXPECT_EQ(803, m.gridArea.height());
+    EXPECT_EQ(852, m.gridArea.height());
     EXPECT_EQ(7, m.columns);
-    EXPECT_EQ(4, m.rows);
+    EXPECT_EQ(5, m.rows);
     EXPECT_EQ(219, m.cellWidth);
-    EXPECT_EQ(200, m.cellHeight);
-    EXPECT_EQ(16, m.labelPixelSize);
-    EXPECT_EQ(21, m.labelLineHeight);
-    EXPECT_EQ(105, m.iconSize);
-    EXPECT_EQ(11, m.cellSpacing);
-    EXPECT_EQ(31, m.cellPaddingV);
-    EXPECT_EQ(151, m.selectionWidth);
-    EXPECT_EQ(23, m.selectionPadding);
+    EXPECT_EQ(170, m.cellHeight);
+    EXPECT_EQ(14, m.labelPixelSize);
+    EXPECT_EQ(18, m.labelLineHeight);
+    EXPECT_EQ(101, m.iconSize);
+    EXPECT_EQ(10, m.cellSpacing);
+    EXPECT_EQ(20, m.cellPaddingV);
+    EXPECT_EQ(145, m.selectionWidth);
+    EXPECT_EQ(22, m.selectionPadding);
 }
 
 TEST(LaunchpadMetricsTest, ArrowsMoveWithinThePageAndTurnItAtTheEdges)

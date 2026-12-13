@@ -37,16 +37,16 @@ inline constexpr double cardVerticalPadding = m;
 inline constexpr double cardSpacing = m;
 
 // Row inside a card.
-inline constexpr double rowHeight = 44;
+inline constexpr double rowHeight = 38;
 // For a row holding a slider or another control taller than a switch: the
 // extra height keeps the control from crowding the row's edges.
-inline constexpr double controlRowHeight = 52;
+inline constexpr double controlRowHeight = 44;
 // For a row with a second line of text below its label.
-inline constexpr double twoLineRowHeight = 56;
+inline constexpr double twoLineRowHeight = 48;
 inline constexpr double rowSpacing = m;
 
 // A full-width button standing alone between cards.
-inline constexpr double buttonHeight = 36;
+inline constexpr double buttonHeight = 28;
 
 // Content: controls placed side by side, and text stacked tightly.
 inline constexpr double controlSpacing = s;
@@ -64,9 +64,9 @@ inline constexpr double formRowSpacing = l;
 inline constexpr double sidebarWidth = 216;
 inline constexpr double sidebarMinimumWidth = 180;
 inline constexpr double sidebarMargin = m;
-inline constexpr double sidebarItemHeight = 34;
-// The space above and below the 24 px icon tile, so the tile sits in an even inset.
-inline constexpr double sidebarItemPadding = (sidebarItemHeight - 24) / 2;
+inline constexpr double sidebarItemHeight = 28;
+// The space above and below the 20 px icon tile, so the tile sits in an even inset.
+inline constexpr double sidebarItemPadding = (sidebarItemHeight - 20) / 2;
 inline constexpr double sidebarItemSpacing = xxs;
 // Between one group's entries and the next's.
 inline constexpr double sidebarGroupSpacing = l;

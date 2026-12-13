@@ -11,15 +11,15 @@
 namespace tilanux::shell {
 
 struct DockMetrics {
-    static constexpr int kBaseIconSize = 54;
+    static constexpr int kBaseIconSize = 48;
 
-    int iconSize = 54;
-    int iconGap = 16;
-    int lengthPadding = 16;
-    int outerPadding = 16;
-    int dotGap = 8;
+    int iconSize = 48;
+    int iconGap = 7;
+    int lengthPadding = 9;
+    int outerPadding = 6;
+    int dotGap = 3;
     int dotSize = 4;
-    int edgePadding = 4;
+    int edgePadding = 3;
 
     static DockMetrics forIconSize(int iconSize)
     {
@@ -30,17 +30,17 @@ struct DockMetrics {
         };
         DockMetrics metrics;
         metrics.iconSize = std::max(1, iconSize);
-        metrics.iconGap = scaled(16);
-        metrics.lengthPadding = scaled(16);
-        metrics.outerPadding = scaled(16);
-        metrics.dotGap = scaled(8);
+        metrics.iconGap = scaled(7);
+        metrics.lengthPadding = scaled(9);
+        metrics.outerPadding = scaled(6);
+        metrics.dotGap = scaled(3);
         metrics.dotSize = scaled(4);
-        metrics.edgePadding = scaled(4);
+        metrics.edgePadding = scaled(3);
         return metrics;
     }
 
     int thickness() const { return edgePadding + dotSize + dotGap + iconSize + outerPadding; }
-    int sectionExtent() const { return int(std::floor(iconGap * 1.5 + 0.5)); }
+    int sectionExtent() const { return std::max(14, int(std::floor(iconGap * 2.2 + 0.5))); }
     int pitch() const { return iconSize + iconGap; }
     int dotAreaSize() const { return edgePadding + dotSize + dotGap; }
     int bounceHeight() const { return int(std::floor(iconSize * 0.35 + 0.5)); }
@@ -56,15 +56,15 @@ struct DockMetrics {
 };
 
 struct DrawnDockMetrics {
-    double iconSize = 54;
-    double iconGap = 16;
-    double lengthPadding = 16;
-    double outerPadding = 16;
-    double dotGap = 8;
+    double iconSize = 48;
+    double iconGap = 7;
+    double lengthPadding = 9;
+    double outerPadding = 6;
+    double dotGap = 3;
     double dotSize = 4;
-    double edgePadding = 4;
-    double separatorExtent = 24;
-    double thickness = 86;
+    double edgePadding = 3;
+    double separatorExtent = 15;
+    double thickness = 64;
 
     static DrawnDockMetrics of(const DockMetrics &metrics)
     {

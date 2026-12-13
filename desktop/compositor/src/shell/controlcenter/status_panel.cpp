@@ -28,12 +28,12 @@ namespace tilanux::shell {
 
 using namespace status_panel;
 
-static constexpr double kTitleFontSize = 10.5 * 4 / 3;
-static constexpr double kBadgeSize = 28;
-static constexpr double kGlyphSize = 16;
-static constexpr double kRowSpacing = 12;
+static constexpr double kTitleFontSize = 10.0 * 4 / 3;
+static constexpr double kBadgeSize = 26;
+static constexpr double kGlyphSize = 14;
+static constexpr double kRowSpacing = 10;
 static constexpr double kListSpacing = 2;
-static constexpr double kMinimumRowHeight = 36;
+static constexpr double kMinimumRowHeight = 32;
 static constexpr double kBadgeInset = (kMinimumRowHeight - kBadgeSize) / 2;
 static constexpr double kFooterGap = 14;
 static constexpr int kDemiBold = 600;

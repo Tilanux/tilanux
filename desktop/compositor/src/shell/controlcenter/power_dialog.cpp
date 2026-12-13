@@ -5,6 +5,7 @@
 #include "shell/controlcenter/power_dialog.h"
 
 #include <cmath>
+#include <numbers>
 
 #include "compositor/surface.h"
 #include "base/event_loop.h"
@@ -18,6 +19,7 @@
 #include "ui/keys.h"
 #include "ui/label.h"
 #include "ui/painter.h"
+#include "ui/path.h"
 #include "ui/theme.h"
 #include "wm/shell_surface.h"
 
@@ -30,6 +32,81 @@ static constexpr double kDragDistance = 10;
 
 static const char *const kText = trNoop("Every application is asked to quit first, so you can save your work.");
 
+class PowerBadge final : public ui::View
+{
+public:
+    void setAction(PowerDialog::Action action)
+    {
+        m_action = action;
+        requestPaint();
+    }
+
+protected:
+    void paint(ui::Painter &painter) override
+    {
+        const ui::RectF rect = localRect();
+        const double d = std::min(rect.width, rect.height);
+        const ui::RectF circle {rect.x + (rect.width - d) / 2, rect.y + (rect.height - d) / 2, d, d};
+        const bool dark = ui::Theme::current().darkMode;
+        const ui::Color disc = dark ? ui::Color::rgb(0x636366) : ui::Color::rgb(0x8E8E93);
+        const ui::Color ink {255, 255, 255, 240};
+        painter.fillRoundedRect(circle, d / 2, disc);
+
+        const double cx = circle.x + d / 2;
+        const double cy = circle.y + d / 2;
+        const double r = d * 0.25;
+        const double stroke = std::max(2.0, d * 0.048);
+        ui::Path path;
+        if (m_action == PowerDialog::Action::Logout) {
+            path.moveTo({cx - r * 0.85, cy});
+            path.lineTo({cx + r * 0.65, cy});
+            path.moveTo({cx + r * 0.15, cy - r * 0.55});
+            path.lineTo({cx + r * 0.72, cy});
+            path.lineTo({cx + r * 0.15, cy + r * 0.55});
+            path.moveTo({cx - r * 0.15, cy - r * 0.9});
+            path.lineTo({cx - r * 0.95, cy - r * 0.9});
+            path.lineTo({cx - r * 0.95, cy + r * 0.9});
+            path.lineTo({cx - r * 0.15, cy + r * 0.9});
+        } else if (m_action == PowerDialog::Action::Reboot) {
+            constexpr int steps = 28;
+            const double startDeg = -55.0;
+            const double sweepDeg = 285.0;
+            for (int i = 0; i <= steps; ++i) {
+                const double rad = (startDeg + sweepDeg * i / steps) * std::numbers::pi / 180.0;
+                const ui::PointF pt {cx + r * std::cos(rad), cy + r * std::sin(rad)};
+                if (i == 0)
+                    path.moveTo(pt);
+                else
+                    path.lineTo(pt);
+            }
+            const double tipRad = startDeg * std::numbers::pi / 180.0;
+            const ui::PointF tip {cx + r * std::cos(tipRad), cy + r * std::sin(tipRad)};
+            path.moveTo({tip.x - r * 0.42, tip.y - r * 0.08});
+            path.lineTo(tip);
+            path.lineTo({tip.x + r * 0.08, tip.y - r * 0.44});
+        } else {
+            // Standard Sequoia power symbol: open circle arc + top stem.
+            constexpr int steps = 28;
+            const double startDeg = -52.0;
+            const double sweepDeg = 284.0;
+            for (int i = 0; i <= steps; ++i) {
+                const double rad = (startDeg + sweepDeg * i / steps) * std::numbers::pi / 180.0;
+                const ui::PointF pt {cx + r * std::cos(rad), cy + r * std::sin(rad)};
+                if (i == 0)
+                    path.moveTo(pt);
+                else
+                    path.lineTo(pt);
+            }
+            path.moveTo({cx, cy - r * 1.15});
+            path.lineTo({cx, cy - r * 0.15});
+        }
+        painter.strokePath(path, ink, stroke, ui::LineCap::Round, ui::LineJoin::Round);
+    }
+
+private:
+    PowerDialog::Action m_action = PowerDialog::Action::Shutdown;
+};
+
 class PowerDialog::Content final : public ui::View
 {
 public:
@@ -37,6 +114,9 @@ public:
         : m_dialog(dialog)
     {
         m_alert = addChild<ui::AlertView>();
+        auto badge = std::make_unique<PowerBadge>();
+        m_badge = badge.get();
+        m_alert->setLeadingView(std::move(badge));
         m_alert->setText(tr(kText));
         m_alert->cancel()->setText(tr("Cancel"));
         m_alert->cancel()->onClicked = [this] { m_dialog->finish(false); };
@@ -53,12 +133,13 @@ public:
 
     void setAction(Action action)
     {
+        m_badge->setAction(action);
         m_alert->title()->setText(PowerDialog::title(action));
         m_alert->confirm()->setText(PowerDialog::confirmText(action));
         m_alert->requestLayout();
     }
 
-    double width() const { return ui::AlertView::kWidth; }
+    double width() const { return m_alert->preferredWidth(); }
 
     double height() const { return m_alert->heightForWidth(width()); }
 
@@ -102,6 +183,7 @@ protected:
 private:
     PowerDialog *m_dialog;
     ui::AlertView *m_alert;
+    PowerBadge *m_badge = nullptr;
     bool m_pressed = false;
     ui::PointF m_pressPosition;
     uint64_t m_theme = 0;
@@ -193,7 +275,7 @@ void PowerDialog::updateGlass()
     // of the screen, where the backdrop greys a thin one.
     m_window->setBackgroundBlur(base::Rect(0, 0, size.width(), size.height()),
                                 int(std::lround(ui::Theme::current().windowRadius)),
-                                dark ? popupGlass(0.17, 0.17, 0.19, 0.8) : popupGlass(1, 1, 1, 0.8));
+                                dark ? popupGlass(0.16, 0.16, 0.18, 0.86) : popupGlass(0.95, 0.95, 0.95, 0.92));
 }
 
 void PowerDialog::close()

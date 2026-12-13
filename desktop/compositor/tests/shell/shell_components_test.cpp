@@ -392,31 +392,32 @@ TEST_F(ShellComponentsTest, TheDockSitsAlongTheBottomOnItsGlassAndReservesItsStr
     ASSERT_NE(nullptr, window);
     EXPECT_EQ(wm::WindowRole::Dock, window->role());
     EXPECT_EQ(wm::FocusPolicy::NoFocus, window->focusPolicy());
-    // 86 thick, over the 5 px gap to the edge and 3 past the far side for the bounce.
-    EXPECT_EQ(base::Rect(5, 960 - 86 - 5 - 3, 1430, 94), window->bounds());
-    EXPECT_EQ(base::Rect(0, kMenuBar, 1440, 960 - kMenuBar - 92), manager.workAreaFor(nullptr));
+    // 64 thick, over the 5 px gap to the edge and 11 past the far side for the bounce.
+    EXPECT_EQ(base::Rect(5, 960 - 64 - 5 - 11, 1430, 80), window->bounds());
+    EXPECT_EQ(base::Rect(0, kMenuBar, 1440, 960 - kMenuBar - 70), manager.workAreaFor(nullptr));
 
-    // Launchpad and two pins a pitch of 70 each, the divider's 24, then the
+    // Launchpad and two pins a pitch of 55 each, the divider's 15, then the
     // trash and the two end paddings.
-    const int length = 3 * 70 + 24 + 54 + 2 * 16;
+    const int length = 3 * 55 + 15 + 48 + 2 * 9;
     const base::Rect panel = dock->panelRect();
     EXPECT_EQ(length, panel.width());
-    EXPECT_EQ(86, panel.height());
+    EXPECT_EQ(64, panel.height());
     EXPECT_EQ(int(std::floor((1430 - length) / 2.0)), panel.x());
-    EXPECT_EQ(3, panel.y());
-    EXPECT_EQ(panel.translated(5, 960 - 86 - 5 - 3), dock->primaryGeometry());
+    EXPECT_EQ(11, panel.y());
+    EXPECT_EQ(panel.translated(5, 960 - 64 - 5 - 11), dock->primaryGeometry());
 
     const compositor::Surface *surface = dock->window()->surface();
     EXPECT_EQ(panel, surface->backgroundBlurRect());
-    EXPECT_EQ(28, surface->backgroundBlurRadius());
+    EXPECT_EQ(16, surface->backgroundBlurRadius());
     const render::GlassParams glass = surface->glass();
     EXPECT_TRUE(glass.enabled);
-    EXPECT_FLOAT_EQ(1.0f, glass.blurSigma);
+    EXPECT_FLOAT_EQ(8.5f, glass.blurSigma);
+    EXPECT_FLOAT_EQ(0.0f, glass.displacement);
     EXPECT_FLOAT_EQ(1.0f, glass.rim);
     EXPECT_FLOAT_EQ(0.0f, glass.chroma);
-    EXPECT_FLOAT_EQ(shell::glassFixed(1.3), glass.saturation);
-    EXPECT_NEAR(0.6, glass.tintRed, 1.0 / 256);
-    EXPECT_NEAR(0.25, glass.tintAlpha, 1.0 / 256);
+    EXPECT_FLOAT_EQ(shell::glassFixed(1.2), glass.saturation);
+    EXPECT_NEAR(0.94, glass.tintRed, 1.0 / 256);
+    EXPECT_NEAR(0.40, glass.tintAlpha, 1.0 / 256);
     render::setOpaqueBackdrop(render::Color {0.9f, 0.9f, 0.9f, 1});
     ui::Theme::setCurrent(ui::Theme::current());
     EXPECT_TRUE(test::runUntil([this, surface] {
@@ -435,23 +436,23 @@ TEST_F(ShellComponentsTest, TheDockSitsAlongTheBottomOnItsGlassAndReservesItsStr
         frame();
         return !surface->glass().ignoresOpaqueBackdrop;
     }));
-    EXPECT_NEAR(0.25, surface->glass().tintAlpha, 1.0 / 256);
+    EXPECT_NEAR(0.40, surface->glass().tintAlpha, 1.0 / 256);
     ASSERT_TRUE(surface->inputRegion());
     EXPECT_TRUE(surface->inputRegion()->contains(base::Point(panel.x() + panel.width() / 2, panel.y() + 2)));
     EXPECT_FALSE(surface->inputRegion()->contains(base::Point(panel.x(), panel.y())));
     EXPECT_FALSE(surface->inputRegion()->contains(base::Point(2, 40)));
     EXPECT_FALSE(surface->inputRegion()->contains(base::Point(panel.x() + panel.width() / 2, panel.y() - 1)));
-    EXPECT_TRUE(surface->inputRegion()->contains(base::Point(panel.x(), 92)));
-    EXPECT_FALSE(surface->inputRegion()->contains(base::Point(panel.x() - 1, 92)));
-    EXPECT_EQ(91.0, dock->icons()[1]->geometry().height);
+    EXPECT_TRUE(surface->inputRegion()->contains(base::Point(panel.x(), 78)));
+    EXPECT_FALSE(surface->inputRegion()->contains(base::Point(panel.x() - 1, 78)));
+    EXPECT_EQ(69.0, dock->icons()[1]->geometry().height);
 
     const auto icons = dock->icons();
     ASSERT_EQ(4u, icons.size());
     for (size_t i = 1; i + 1 < icons.size(); ++i)
-        EXPECT_EQ(70, icons[i]->geometry().x - icons[i - 1]->geometry().x);
+        EXPECT_EQ(55, icons[i]->geometry().x - icons[i - 1]->geometry().x);
     EXPECT_EQ(shell::DockIcon::Kind::Trash, icons.back()->kind());
-    EXPECT_EQ(19, dock->divider().y());
-    EXPECT_EQ(48, dock->divider().height());
+    EXPECT_EQ(12, dock->divider().y());
+    EXPECT_EQ(40, dock->divider().height());
 }
 
 TEST_F(ShellComponentsTest, TheDockedStyleSitsFlushOnEachEdgeWithInnerCornersOnly)
@@ -463,11 +464,11 @@ TEST_F(ShellComponentsTest, TheDockedStyleSitsFlushOnEachEdgeWithInnerCornersOnl
 
     // Bottom: flush with the screen edge, no edge gap, blur extended below.
     EXPECT_EQ(0, dock->edgeGap());
-    EXPECT_EQ(base::Rect(0, 960 - 86 - 3, 1440, 89), window->bounds());
-    EXPECT_EQ(base::Rect(0, kMenuBar, 1440, 960 - kMenuBar - 87), manager.workAreaFor(nullptr));
+    EXPECT_EQ(base::Rect(0, 960 - 64 - 11, 1440, 75), window->bounds());
+    EXPECT_EQ(base::Rect(0, kMenuBar, 1440, 960 - kMenuBar - 65), manager.workAreaFor(nullptr));
     const base::Rect bottomPanel = dock->panelRect();
-    EXPECT_EQ(89, bottomPanel.bottom());
-    EXPECT_EQ(16, surface->backgroundBlurRadius());
+    EXPECT_EQ(75, bottomPanel.bottom());
+    EXPECT_EQ(14, surface->backgroundBlurRadius());
     const base::Rect bottomBlur = surface->backgroundBlurRect();
     EXPECT_EQ(bottomPanel.left(), bottomBlur.left());
     EXPECT_EQ(bottomPanel.right(), bottomBlur.right());
@@ -501,12 +502,12 @@ TEST_F(ShellComponentsTest, TheDockedStyleSitsFlushOnEachEdgeWithInnerCornersOnl
     dock->dock().settings().setDirection(shell::DockSettings::Bottom);
     dock->dock().settings().setStyle(shell::DockSettings::Floating);
     EXPECT_EQ(5, dock->edgeGap());
-    EXPECT_EQ(28, surface->backgroundBlurRadius());
+    EXPECT_EQ(16, surface->backgroundBlurRadius());
     EXPECT_EQ(dock->panelRect(), surface->backgroundBlurRect());
-    EXPECT_EQ(base::Rect(0, kMenuBar, 1440, 960 - kMenuBar - 92), manager.workAreaFor(nullptr));
+    EXPECT_EQ(base::Rect(0, kMenuBar, 1440, 960 - kMenuBar - 70), manager.workAreaFor(nullptr));
 
     dock->dock().settings().setStyle(shell::DockSettings::Docked);
-    EXPECT_EQ(base::Rect(0, kMenuBar, 1440, 960 - kMenuBar - 87), manager.workAreaFor(nullptr));
+    EXPECT_EQ(base::Rect(0, kMenuBar, 1440, 960 - kMenuBar - 65), manager.workAreaFor(nullptr));
 }
 
 TEST_F(ShellComponentsTest, ALaunchingDockIconBouncesOnceIntoItsRoomWithItsTooltip)
@@ -747,10 +748,10 @@ TEST_F(ShellComponentsTest, TheDockMagnifiesUnderThePointerAndKeepsItsRestGeomet
     frame();
 
     wm::Window *window = dock->window()->wmWindow();
-    const int across = 16 + 128 + 19 + 5;
+    const int across = 10 + 128 + 17 + 5;
     EXPECT_EQ(base::Rect(0, 960 - across, 1440, across), window->bounds());
-    EXPECT_EQ(86 + 3 + 5, window->edgeReach());
-    EXPECT_EQ(base::Rect(0, kMenuBar, 1440, 960 - kMenuBar - 92), manager.workAreaFor(nullptr));
+    EXPECT_EQ(64 + 11 + 5, window->edgeReach());
+    EXPECT_EQ(base::Rect(0, kMenuBar, 1440, 960 - kMenuBar - 70), manager.workAreaFor(nullptr));
 
     const base::Rect rest = dock->panelRect();
     const base::Rect primary = dock->primaryGeometry();
@@ -813,10 +814,10 @@ TEST_F(ShellComponentsTest, TheDockMagnifiesUnderThePointerAndKeepsItsRestGeomet
     EXPECT_EQ(rest, dock->panelRect());
     EXPECT_EQ(primary, dock->primaryGeometry());
     EXPECT_EQ(target, dock->minimizeTarget(id));
-    EXPECT_EQ(base::Rect(0, kMenuBar, 1440, 960 - kMenuBar - 92), manager.workAreaFor(nullptr));
+    EXPECT_EQ(base::Rect(0, kMenuBar, 1440, 960 - kMenuBar - 70), manager.workAreaFor(nullptr));
 
     EXPECT_TRUE(takesInput(dock, {int(centre.x()) - bounds.x(), above}));
-    EXPECT_EQ(rest.y() - (96 - 54), dock->window()->surface()->inputRegion()->boundingRect().y());
+    EXPECT_EQ(rest.y() - (96 - 48), dock->window()->surface()->inputRegion()->boundingRect().y());
 
     ASSERT_TRUE(dock->tooltip()->isShown());
     shell::ShellWindow *tip = shell->host()->windowFor(static_cast<ui::EmbeddedWindow *>(dock->tooltip()->window()));
@@ -922,7 +923,7 @@ TEST_F(ShellComponentsTest, AFullDockKeepsRoomAtItsEndsAndRunsOffMagnifiedMidRow
     const auto icons = dock->icons();
     ASSERT_EQ(24u, icons.size());
     const double size = icons[1]->iconRect().width;
-    EXPECT_LT(size, 54);
+    EXPECT_LT(size, 48);
     const base::Rect primary = dock->primaryGeometry();
     const double pitch = icons[2]->restGeometry().x - icons[1]->restGeometry().x;
     EXPECT_GE(primary.x() - kOutput.x(), shell::DockMetrics::kEndRoomSlots * pitch);
@@ -1068,7 +1069,7 @@ TEST_F(ShellComponentsTest, AShortDockKeepsItsSizeWithMagnification)
         frame();
         return !dock->applicationPresentation()->isRunning();
     }));
-    EXPECT_EQ(54, dock->icons()[1]->iconRect().width);
+    EXPECT_EQ(48, dock->icons()[1]->iconRect().width);
     EXPECT_EQ(primary, dock->primaryGeometry());
 }
 

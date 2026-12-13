@@ -51,13 +51,14 @@ render::GlassParams panelGlass(bool darkMode)
     render::GlassParams glass;
     glass.enabled = true;
     // The glass blur kernel is 30 device pixels wide; a larger sigma truncates.
-    glass.blurSigma = 8.0f;
-    glass.displacement = 18.0f;
-    glass.chroma = 0.02f;
-    glass.tintRed = darkMode ? 0.14f : 1.0f;
-    glass.tintGreen = darkMode ? 0.14f : 1.0f;
-    glass.tintBlue = darkMode ? 0.16f : 1.0f;
-    glass.tintAlpha = darkMode ? 0.62f : 0.58f;
+    glass.blurSigma = 9.0f;
+    glass.displacement = 0.0f;
+    glass.chroma = 0.0f;
+    glass.saturation = 1.2f;
+    glass.tintRed = darkMode ? 0.14f : 0.97f;
+    glass.tintGreen = darkMode ? 0.14f : 0.97f;
+    glass.tintBlue = darkMode ? 0.16f : 0.98f;
+    glass.tintAlpha = darkMode ? 0.66f : 0.68f;
     return glass;
 }
 
@@ -66,10 +67,10 @@ render::GlassParams selectionGlass(bool darkMode)
     render::GlassParams glass;
     glass.enabled = true;
     glass.blurSigma = 6.0f;
-    glass.displacement = 12.0f;
-    glass.chroma = 0.02f;
+    glass.displacement = 0.0f;
+    glass.chroma = 0.0f;
     glass.tintRed = glass.tintGreen = glass.tintBlue = darkMode ? 1.0f : 0.0f;
-    glass.tintAlpha = darkMode ? 0.14f : 0.12f;
+    glass.tintAlpha = darkMode ? 0.16f : 0.10f;
     return glass;
 }
 

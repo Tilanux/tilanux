@@ -255,7 +255,7 @@ private:
         // The service's index decides; an out-of-range stored value reads as
         // Tilanux Silver, exactly as the theme resolves it.
         const int stored = m_appearance.accentColor();
-        const int selected = (stored >= 0 && stored < accent::count) ? stored : accent::silver;
+        const int selected = (stored >= 0 && stored < accent::count) ? stored : accent::defaultIndex;
         for (size_t i = 0; i < m_swatches.size(); ++i)
             m_swatches[i]->setChecked(int(i) == selected);
         m_reduceTransparency->setChecked(m_appearance.reduceTransparency());

@@ -68,8 +68,8 @@ void LaunchpadWallpaper::blur(ui::Bitmap &image)
     const size_t stride = image.stride() / 4;
     const size_t otherStride = scratch.stride() / 4;
     for (int pass = 0; pass < 3; ++pass) {
-        blurPass(pixels, stride, other, otherStride, width, height, 3, true);
-        blurPass(other, otherStride, pixels, stride, width, height, 3, false);
+        blurPass(pixels, stride, other, otherStride, width, height, 4, true);
+        blurPass(other, otherStride, pixels, stride, width, height, 4, false);
     }
 }
 

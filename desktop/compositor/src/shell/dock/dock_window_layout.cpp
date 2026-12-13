@@ -413,7 +413,7 @@ void DockWindow::layoutItems()
                       + itemGrowth,
               1, 1);
 
-    const double lineLength = std::round(drawnThickness * 48 / 86);
+    const double lineLength = std::round(drawnThickness * 40 / 64);
     const double lineAcross = std::round((drawnThickness - lineLength) / 2);
     const double middle = (m_drawn.separatorExtent - m_drawn.iconGap) / 2 - 0.5;
     const auto lineRect = [&](double position) {
