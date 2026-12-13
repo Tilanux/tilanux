@@ -25,7 +25,7 @@ Tilanux identity. The initial import's exact revisions are recorded in
 | apps/store | — none — | Tilanux proprietary | Original work written for this distribution |
 | services/computer-use | Cutefish computer-use | BSD-3-Clause | Rust |
 | installer | Cutefish installer | BSD-3-Clause | |
-| assets/icons | Colloid icon theme (vinceliuice) | GPL-3.0-only | Installed as the `Titanium` theme |
+| assets/icons | WhiteSur-icon-theme (vinceliuice, pinned `v2025-02-10` / `2c89011b4344`) | GPL-3.0-only | Installed as the `Tilanux` theme |
 | assets/wallpapers | Cutefish wallpapers | Unsplash license | Photographs from Unsplash |
 | assets/plymouth | Cutefish plymouth themes; scripts derive from the Nitrux and Linux Mint splash themes | GPL-2.0-or-later | The GRUB theme is original Tilanux work |
 | distribution/packaging | the TitaniumOS packaging | Tilanux proprietary (original) | The signed-archive pipeline |

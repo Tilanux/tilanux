@@ -1,11 +1,11 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: tilanux-icon-theme
 Source: https://github.com/Tilanux/tilanux (assets/icons)
-Comment: Derived from the Colloid icon theme of vinceliuice.
+Comment: Derived from WhiteSur-icon-theme by vinceliuice, pinned to tag v2025-02-10 (commit 2c89011b43443adf512c4a59037f0513c784c422), with Tilanux application icons.
+
 Files: *
-Copyright: 2021-2026 vinceliuice and the Colloid contributors
+Copyright: 2020-2025 vinceliuice and the WhiteSur-icon-theme contributors
            2026 Asaad Khan <developer.asaad@gmail.com>
 License: GPL-3.0-only
- The icon theme is licensed under the GNU General Public License,
- version 3 only. On Debian systems, the complete text is at
- /usr/share/common-licenses/GPL-3.
+ The icon theme is licensed under the GNU General Public License, version 3 only.
+ On Debian systems, the complete text is at /usr/share/common-licenses/GPL-3.

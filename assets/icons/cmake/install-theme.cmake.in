@@ -3,7 +3,13 @@ set(_tilanux_install_root
     "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/@TILANUX_ICON_INSTALL_DIR@")
 set(_tilanux_theme_name "@TILANUX_THEME_NAME@")
 
+set(_tilanux_icon_categories
+    actions animations apps categories devices emblems emotes mimes places preferences status)
+
 function(_tilanux_copy_contents source_dir destination_dir)
+  if(NOT EXISTS "${source_dir}")
+    return()
+  endif()
   file(MAKE_DIRECTORY "${destination_dir}")
   file(GLOB _source_entries RELATIVE "${source_dir}" "${source_dir}/*")
   foreach(_source_entry IN LISTS _source_entries)
@@ -38,8 +44,7 @@ function(_tilanux_create_symlink target link_name)
 endfunction()
 
 function(_tilanux_create_scaled_links theme_dir)
-  foreach(_directory IN ITEMS
-      actions apps devices emblems mimetypes places status)
+  foreach(_directory IN LISTS _tilanux_icon_categories)
     _tilanux_create_symlink(
       "${_directory}" "${theme_dir}/${_directory}@2x"
     )
@@ -75,19 +80,20 @@ endforeach()
 
 file(MAKE_DIRECTORY "${_tilanux_theme}")
 _tilanux_copy_index("${_tilanux_theme}" "${_tilanux_theme_name}")
-foreach(_directory IN ITEMS
-    actions apps devices emblems mimetypes places status)
+
+foreach(_directory IN LISTS _tilanux_icon_categories)
   _tilanux_copy_contents(
     "${_tilanux_source_dir}/src/${_directory}"
     "${_tilanux_theme}/${_directory}"
   )
 endforeach()
-foreach(_directory IN ITEMS
-    actions apps devices emblems mimetypes places status)
+
+foreach(_directory IN LISTS _tilanux_icon_categories)
   _tilanux_copy_contents(
     "${_tilanux_source_dir}/links/${_directory}"
     "${_tilanux_theme}/${_directory}"
   )
 endforeach()
+
 _tilanux_create_scaled_links("${_tilanux_theme}")
 _tilanux_update_cache("${_tilanux_theme}")

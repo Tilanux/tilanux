@@ -16,4 +16,4 @@ Replaces: titanium-icon-theme
 Architecture: all
 Depends: ${misc:Depends}
 Description: Tilanux icon theme
- Tilanux icon theme based on Colloid-icon-theme.
+ Tilanux icon theme based on WhiteSur-icon-theme (v2025-02-10).
