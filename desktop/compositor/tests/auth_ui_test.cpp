@@ -829,7 +829,7 @@ TEST(AuthUiTest, PasswordPillIsOnWholeDevicePixels)
     EXPECT_TRUE(!image.isNull());
     const base::RectF field = ui.fieldBounds();
     EXPECT_EQ(std::fmod(field.y() * 1.5, 1.0), 0.5);
-    const int centre = base::roundToInt(field.center().x() * 1.5);
+    const int centre = base::roundToInt((field.right() - 40) * 1.5);
     int top = -1, bottom = -1;
     for (int y = base::roundToInt(field.y() * 1.5) - 3; y < base::roundToInt(field.bottom() * 1.5) + 3;
          ++y) {

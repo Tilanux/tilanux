@@ -89,7 +89,7 @@ TEST(AboutDialogTest, LaysOutTall)
 
     const std::vector<WindowHeader*> headers = viewsOf<WindowHeader>(window);
     ASSERT_EQ(headers.size(), 1u);
-    EXPECT_EQ(headers[0]->geometry(), (RectF{0, 0, 280, 42}));
+    EXPECT_EQ(headers[0]->geometry(), (RectF{0, 0, 280, 38}));
 
     // The close control alone, as far from the top as from the start.
     std::vector<HeaderButton*> controls;
@@ -100,12 +100,12 @@ TEST(AboutDialogTest, LaysOutTall)
     ASSERT_EQ(controls.size(), 1u);
     EXPECT_EQ(controls[0]->artwork(), "dialog-close");
     const PointF corner = controls[0]->mapToWindow({0, 0});
-    EXPECT_EQ(corner, (PointF{10, 10}));
-    EXPECT_EQ(controls[0]->geometry().width, 22);
+    EXPECT_EQ(corner, (PointF{9, 9}));
+    EXPECT_EQ(controls[0]->geometry().width, 20);
 
     View* icon = f.icon();
     ASSERT_NE(icon, nullptr);
-    EXPECT_EQ(icon->geometry(), (RectF{84, 82, 112, 112}));
+    EXPECT_EQ(icon->geometry(), (RectF{84, 78, 112, 112}));
 
     const auto& children = window->contentView()->children();
     ASSERT_EQ(children.size(), 5u);
@@ -114,7 +114,7 @@ TEST(AboutDialogTest, LaysOutTall)
     auto* link = dynamic_cast<Label*>(children[4].get());
     ASSERT_TRUE(name && description && link);
     EXPECT_EQ(name->text(), "Calendar");
-    EXPECT_EQ(name->geometry().y, 194 + 20);
+    EXPECT_EQ(name->geometry().y, 190 + 20);
     EXPECT_EQ(description->geometry().y, name->geometry().bottom() + 8);
     EXPECT_EQ(description->geometry().width, 200);
     for (Label* label : {name, description, link})

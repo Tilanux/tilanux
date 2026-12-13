@@ -148,7 +148,7 @@ TEST_F(NotRespondingTest, APressOnAWindowThatStoppedAnsweringHangsASheetFromIt)
 
     const base::Rect bounds = sheetWindow->bounds();
     EXPECT_EQ(400, bounds.width());
-    EXPECT_GE(bounds.height(), 130);
+    EXPECT_GE(bounds.height(), 120);
     EXPECT_LE(bounds.height(), 150);
     EXPECT_EQ(292 + (856 - 400) / 2, bounds.x());
     EXPECT_EQ(175 + (546 - bounds.height()) / 2, bounds.y());

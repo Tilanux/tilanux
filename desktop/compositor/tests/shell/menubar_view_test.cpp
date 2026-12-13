@@ -196,26 +196,26 @@ TEST_F(MenuBarViewTest, TheBarIsAPanelAlongThePrimaryOutputsTop)
     ASSERT_NE(nullptr, window);
     EXPECT_EQ(wm::WindowRole::Panel, window->role());
     EXPECT_EQ(wm::FocusPolicy::NoFocus, window->focusPolicy());
-    EXPECT_EQ(base::Rect(0, 0, 1440, 32), window->bounds());
-    EXPECT_EQ(base::Rect(0, 32, 1440, 928), shell->workArea(*shell->output({})));
+    EXPECT_EQ(base::Rect(0, 0, 1440, 26), window->bounds());
+    EXPECT_EQ(base::Rect(0, 26, 1440, 934), shell->workArea(*shell->output({})));
 
     manager.setOutputBounds({0, 0, 1280, 800});
     test::runFor(std::chrono::milliseconds(20));
     frame();
-    EXPECT_EQ(base::Rect(0, 0, 1280, 32), bar->window()->wmWindow()->bounds());
+    EXPECT_EQ(base::Rect(0, 0, 1280, 26), bar->window()->wmWindow()->bounds());
 }
 
 TEST_F(MenuBarViewTest, ItemsAbutTheEdgeAndEachOther)
 {
     const ui::RectF clock = onScreen(bar->clock());
     EXPECT_NEAR(1440, clock.x + clock.width, 1);
-    EXPECT_DOUBLE_EQ(32, clock.height);
+    EXPECT_DOUBLE_EQ(26, clock.height);
     // 6 + text + 12 + 12.
     EXPECT_GT(clock.width, 30);
 
     // The control centre's icon: 12 + 16 + 12, right before the clock.
     const ui::RectF control = onScreen(bar->controlIcon());
-    EXPECT_DOUBLE_EQ(40, control.width);
+    EXPECT_DOUBLE_EQ(35, control.width);
     EXPECT_DOUBLE_EQ(clock.x, control.x + control.width);
     EXPECT_EQ(shell::shellDataFile("menubar/light/control.svg").empty(), false);
 
@@ -224,10 +224,10 @@ TEST_F(MenuBarViewTest, ItemsAbutTheEdgeAndEachOther)
     bar->controlIcon()->setChecked(true);
     EXPECT_TRUE(bar->controlIcon()->isPlateShown());
     const ui::RectF plate = bar->controlIcon()->plateRect();
-    EXPECT_DOUBLE_EQ(3, plate.x);
-    EXPECT_DOUBLE_EQ(34, plate.width);
+    EXPECT_DOUBLE_EQ(2, plate.x);
+    EXPECT_DOUBLE_EQ(31, plate.width);
     EXPECT_DOUBLE_EQ(4, plate.y);
-    EXPECT_DOUBLE_EQ(24, plate.height);
+    EXPECT_DOUBLE_EQ(18, plate.height);
     EXPECT_FALSE(bar->lightContents());
     EXPECT_EQ(26, bar->controlIcon()->plateColor().a);
     EXPECT_EQ(0, bar->controlIcon()->plateColor().r);
@@ -305,7 +305,7 @@ TEST_F(MenuBarViewTest, IndicatorsPickTheIcons)
     bar->setDeviceUsage(std::make_unique<shell::DeviceUsage>(nullptr, nullptr, nullptr));
     bar->deviceUsage()->setUsesForTesting({{shell::DeviceUse::Microphone, 42, {}, "recorder"}});
     frame();
-    EXPECT_DOUBLE_EQ(12 + 16 + 6 + 6 + 12, onScreen(bar->controlIcon()).width);
+    EXPECT_DOUBLE_EQ(10 + 15 + 6 + 6 + 10, onScreen(bar->controlIcon()).width);
     ASSERT_EQ(1u, bar->deviceUsage()->applications().size());
     EXPECT_EQ("recorder", bar->deviceUsage()->applications().front().name);
     EXPECT_TRUE(bar->deviceUsage()->applications().front().microphone);
@@ -403,7 +403,7 @@ TEST_F(MenuBarViewTest, AnIconTogglesItsPanelUnderItsPlate)
     EXPECT_EQ(Panel::ControlCenter, panels.opened.front());
     EXPECT_EQ(bar->window(), panels.lastBar);
     EXPECT_EQ(int(control.x), panels.lastAnchor.x());
-    EXPECT_EQ(32, panels.lastAnchor.height());
+    EXPECT_EQ(26, panels.lastAnchor.height());
     EXPECT_TRUE(bar->controlIcon()->isChecked());
     EXPECT_TRUE(bar->panelOpen());
 
@@ -412,7 +412,7 @@ TEST_F(MenuBarViewTest, AnIconTogglesItsPanelUnderItsPlate)
         const ui::RectF plate = item->plateRect();
         const ui::PointF origin = item->mapToWindow({plate.x, plate.y});
         const int left = int(std::floor(origin.x));
-        return base::Rect(left, 4, int(std::ceil(origin.x + plate.width)) - left, 24);
+        return base::Rect(left, 4, int(std::ceil(origin.x + plate.width)) - left, 18);
     };
     EXPECT_EQ(blurBehind(bar->controlIcon()), surface->backgroundBlurRect());
     EXPECT_EQ(4, surface->backgroundBlurRadius());
@@ -675,7 +675,7 @@ TEST_F(MenuBarViewTest, ApplicationItemsSitBeforeTheTrayOnWholePixels)
     auto first = std::make_unique<wm::StatusItem>(manager.statusItems(), firstSurface.get(), "app", client(&firstHeard));
     auto second = std::make_unique<wm::StatusItem>(manager.statusItems(), secondSurface.get(), "app",
                                                    client(&secondHeard));
-    EXPECT_EQ(32, firstHeard.height);
+    EXPECT_EQ(26, firstHeard.height);
     EXPECT_EQ(480, firstHeard.maxWidth);
     EXPECT_EQ(bar->lightContents(), firstHeard.dark);
     EXPECT_EQ(bar->textColor().argb(), firstHeard.foreground);
@@ -695,15 +695,15 @@ TEST_F(MenuBarViewTest, ApplicationItemsSitBeforeTheTrayOnWholePixels)
     EXPECT_EQ(first.get(), right->item());
     const ui::RectF leftSlot = onScreen(left);
     const ui::RectF rightSlot = onScreen(right);
-    EXPECT_DOUBLE_EQ(58, leftSlot.width);
-    EXPECT_DOUBLE_EQ(43, rightSlot.width);
+    EXPECT_DOUBLE_EQ(56, leftSlot.width);
+    EXPECT_DOUBLE_EQ(41, rightSlot.width);
     EXPECT_DOUBLE_EQ(leftSlot.x + leftSlot.width, rightSlot.x);
     const ui::RectF next = onScreen(bar->batteryIcon()->isVisible() ? static_cast<ui::View *>(bar->batteryIcon())
                                                                      : bar->controlIcon());
     EXPECT_NEAR(next.x, rightSlot.x + rightSlot.width, 1);
-    EXPECT_EQ(base::Rect(int(leftSlot.x) + 3, 0, 52, 32), second->screenRect());
-    EXPECT_DOUBLE_EQ(std::round(rightSlot.x + 3), rightSlot.x + 3);
-    EXPECT_EQ(base::Rect(int(rightSlot.x) + 3, 0, 37, 32), first->screenRect());
+    EXPECT_EQ(base::Rect(int(leftSlot.x) + 2, 0, 52, 26), second->screenRect());
+    EXPECT_DOUBLE_EQ(std::round(rightSlot.x + 2), rightSlot.x + 2);
+    EXPECT_EQ(base::Rect(int(rightSlot.x) + 2, 0, 37, 26), first->screenRect());
     EXPECT_EQ(first->screenRect(), firstHeard.place);
     EXPECT_EQ(bar->window()->surface(), firstSurface->parentSurface());
 
@@ -714,8 +714,8 @@ TEST_F(MenuBarViewTest, ApplicationItemsSitBeforeTheTrayOnWholePixels)
     frame();
     EXPECT_EQ(60, firstSurface->contentSize().width());
     EXPECT_EQ(rightEdge, first->screenRect().right());
-    EXPECT_EQ(base::Rect(rightEdge - 60, 0, 60, 32), first->screenRect());
-    EXPECT_EQ(first->screenRect().x() - 6 - 52, second->screenRect().x());
+    EXPECT_EQ(base::Rect(rightEdge - 60, 0, 60, 26), first->screenRect());
+    EXPECT_EQ(first->screenRect().x() - 4 - 52, second->screenRect().x());
     draw(firstSurface.get(), 37);
     frame();
     EXPECT_EQ(rightEdge, first->screenRect().right());
@@ -725,7 +725,7 @@ TEST_F(MenuBarViewTest, ApplicationItemsSitBeforeTheTrayOnWholePixels)
     EXPECT_TRUE(firstHeard.highlighted);
     EXPECT_TRUE(right->isPlateShown());
     const ui::RectF plate = right->plateRect();
-    EXPECT_DOUBLE_EQ(3, plate.x);
+    EXPECT_DOUBLE_EQ(2, plate.x);
     EXPECT_DOUBLE_EQ(37, plate.width);
 
     second.reset();

@@ -68,8 +68,6 @@ void Button::paint(Painter& painter)
     const Color border = hasVisibleFocus()
         ? color(ColorId::ButtonFocusRing)
         : (theme.darkMode ? Color::rgb(0xFFFFFF).withAlpha(0.10) : Color::rgb(0x000000).withAlpha(0.14));
-    if (!theme.darkMode && enabled && !m_pressed)
-        painter.drawOuterShadow(bounds, theme.mediumRadius, themeCorners(), 1.0, Color::rgb(0x000000).withAlpha(0.06), {0, 0.5});
     painter.drawRoundedRect(bounds, {theme.mediumRadius, 0, themeCorners()}, color(background),
                             hasVisibleFocus() ? 2 : 1 / painter.scale(), border);
 }

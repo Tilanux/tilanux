@@ -249,7 +249,7 @@ TEST_F(WindowVisualPixelTest, OwnershipAndOnePhysicalHairlineAtEveryScale)
                     };
                     const auto &highlight = state.highlightColor;
                     EXPECT_NEAR(pixel(image, x, t),
-                                blend(highlight, mode == Mode::ServerFrame ? 1 : client), 1);
+                                blend(highlight, mode == Mode::ServerFrame ? 245.f / 255.f : client), 1);
                     EXPECT_NEAR(pixel(image, l, y), blend(highlight, client), 1);
                     if (std::fmod(bounds.width() * scale, 1.) == 0)
                         EXPECT_NEAR(pixel(image, r - 1, y), blend(highlight, client), 1);
@@ -259,7 +259,7 @@ TEST_F(WindowVisualPixelTest, OwnershipAndOnePhysicalHairlineAtEveryScale)
                     EXPECT_NEAR(pixel(image, r - 3, y), client * 255, 1);
                     EXPECT_NEAR(pixel(image, x, b - 3), client * 255, 1);
                     EXPECT_NEAR(pixel(image, x, t + 1),
-                                mode == Mode::ServerFrame ? 255 : client * 255, 1);
+                                mode == Mode::ServerFrame ? 245 : client * 255, 1);
                     EXPECT_NEAR(pixel(image, l - 1, y),
                                 blend(state.outlineColor, pixel(bare, l - 1, y) / 255.f), 1);
                     EXPECT_NEAR(pixel(image, x, t - 1),

@@ -112,7 +112,7 @@ private:
     std::vector<Entry> m_entries;
     double m_pitch = 70;
     double m_fromPitch = 70;
-    double m_itemSize = 54;
+    double m_itemSize = 48;
     double m_sectionExtent = 0;
     double m_fromSectionExtent = 0;
     int m_sectionRow = -1;

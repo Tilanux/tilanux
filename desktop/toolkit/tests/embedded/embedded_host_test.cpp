@@ -227,7 +227,7 @@ TEST(EmbeddedHostTest, MenuOpensAsAHostPlacedPopup)
     EXPECT_EQ(popup->popupPlacement().gravity, PopupAnchor::BottomRight);
     EXPECT_EQ(popup->scale(), 1.5);
     EXPECT_GT(popup->size().width, 140);
-    EXPECT_EQ(popup->size().height, 5 + 26 + 26 + 5);
+    EXPECT_EQ(popup->size().height, 5 + 24 + 24 + 5);
     // The menu's body is blurred behind, at the window radius.
     EXPECT_EQ(popup->blurRect(), (RectF{0, 0, popup->size().width, popup->size().height}));
     EXPECT_GT(popup->blurRadius(), 0);
@@ -309,7 +309,7 @@ TEST(EmbeddedHostTest, SubmenusOpenBesideTheirRows)
     EXPECT_TRUE(placement.slide);
     EXPECT_DOUBLE_EQ(placement.anchorRect.x, 2);
     EXPECT_DOUBLE_EQ(placement.anchorRect.right(), root->size().width - 2);
-    EXPECT_DOUBLE_EQ(placement.anchorRect.y, 26);
+    EXPECT_DOUBLE_EQ(placement.anchorRect.y, 24);
     sub->render();
 
     // Another row takes it down.
@@ -750,7 +750,7 @@ TEST(EmbeddedHostTest, BubbleMenusPointAtTheirTarget)
     // MenuSurface's implicit size: rows, margins and the arrow's length.
     const SizeF size = menu.implicitSize(&window);
     EXPECT_EQ(size.width, 320 + 2 * 5);
-    EXPECT_EQ(size.height, 26 + 12 + 26 + 2 * 5 + 6);
+    EXPECT_EQ(size.height, 24 + 10 + 24 + 2 * 5 + 6);
     EXPECT_GT(menu.minimumEdgeLength(), 40);
 
     menu.popupAt(&window, {580, 10});
@@ -947,7 +947,7 @@ TEST(EmbeddedHostTest, PopupAtAsksAboutToShowOnce)
     EXPECT_EQ(asked, 1);
     ASSERT_EQ(host.open.size(), 1u);
     // The row it added counts in the size.
-    EXPECT_EQ(host.open[0]->size().height, 26 + 2 * 5);
+    EXPECT_EQ(host.open[0]->size().height, 24 + 2 * 5);
     menu.close();
     runLoop(10ms);
 }
@@ -984,7 +984,7 @@ TEST(EmbeddedHostTest, OpenMenusTakeChangedRows)
     menu.itemsChanged();
     runLoop(10ms);
     ASSERT_EQ(host.repositioned.size(), 1u);
-    EXPECT_EQ(popup->size().height, 3 * 26 + 2 * 5);
+    EXPECT_EQ(popup->size().height, 3 * 24 + 2 * 5);
     // The submenu's row is still there: kept, and it has the keys.
     EXPECT_TRUE(more->isOpen());
     type(window, XKB_KEY_Left);

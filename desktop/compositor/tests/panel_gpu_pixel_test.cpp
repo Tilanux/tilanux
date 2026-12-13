@@ -136,8 +136,8 @@ TEST_P(PanelGpuPixels, MatchesTheCpuFrameWholeAndAfterAChange)
     window->setKeyboardFocus(true);
     window->updateLayout();
     const base::RectF field = view->fieldBounds();
-    const base::Rect button = base::RectF((field.right() - 28) * scale(), (field.top() + 4) * scale(),
-                                          24 * scale(), 24 * scale())
+    const base::Rect button = base::RectF((field.right() - 25) * scale(), (field.top() + 3) * scale(),
+                                          22 * scale(), 22 * scale())
                                       .toEnclosingRect()
                                       .adjusted(-1, -1, 1, 1);
     const auto expectClose = [&](const ui::Bitmap &cpu, const ui::Bitmap &gpu, int buttonLevels) {

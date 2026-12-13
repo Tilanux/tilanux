@@ -34,7 +34,7 @@ TEST(Foundation, SidebarLinesUpWithTheMetrics)
     const RectF wifi = windowRect(window, "sidebar:wlan");
     EXPECT_EQ(wifi.x, 12);
     EXPECT_EQ(wifi.width, 192);
-    EXPECT_EQ(wifi.height, 34);
+    EXPECT_EQ(wifi.height, 28);
     const RectF page = windowRect(window, "page:wlan");
     EXPECT_EQ(page.x, 216);
     EXPECT_EQ(page.width, 684);
@@ -57,7 +57,7 @@ TEST(ListRow, KeepsTheRowHeights)
     window.setContentView(std::move(page));
     window.show();
     window.grab();
-    EXPECT_EQ(windowRect(window, "plain").height, 44);
+    EXPECT_EQ(windowRect(window, "plain").height, 38);
     EXPECT_TRUE(isHidden(window, "empty"));
-    EXPECT_EQ(windowRect(window, "info").y, 44);
+    EXPECT_EQ(windowRect(window, "info").y, 38);
 }

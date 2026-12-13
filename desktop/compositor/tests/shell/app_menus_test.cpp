@@ -442,11 +442,11 @@ TEST_F(AppMenusTest, TheUserEntryAloneWithNothingFocusedAndNoDesktopMenu)
     EXPECT_EQ(shell::AppMenusModel::Kind::User, view->model().rows()[0].kind);
     EXPECT_EQ(shell::AppMenusModel::Kind::Application, view->model().rows()[1].kind);
 
-    EXPECT_EQ(ui::RectF(0, 0, 46, 32), entryRect(0));
-    EXPECT_EQ(9, view->entry(0)->leftInset());
-    EXPECT_EQ(3, view->entry(0)->rightInset());
-    EXPECT_EQ(46, entryRect(1).x);
-    EXPECT_EQ(3, view->entry(1)->leftInset());
+    EXPECT_EQ(ui::RectF(0, 0, 40, 32), entryRect(0));
+    EXPECT_EQ(7, view->entry(0)->leftInset());
+    EXPECT_EQ(2, view->entry(0)->rightInset());
+    EXPECT_EQ(40, entryRect(1).x);
+    EXPECT_EQ(2, view->entry(1)->leftInset());
 }
 
 TEST_F(AppMenusTest, TheUserMenuOpensUnderItsPlateAndClosesOnASecondClick)
@@ -461,7 +461,7 @@ TEST_F(AppMenusTest, TheUserMenuOpensUnderItsPlateAndClosesOnASecondClick)
     EXPECT_TRUE(menu->isOpen());
     const auto bounds = menuBounds();
     ASSERT_TRUE(bounds);
-    EXPECT_EQ(9, bounds->x());
+    EXPECT_EQ(7, bounds->x());
     EXPECT_EQ(38, bounds->y());
     EXPECT_EQ(1u, manager.popupGrabs().size());
 
@@ -512,7 +512,7 @@ TEST_F(AppMenusTest, TheDesktopShowsItsMainMenu)
     EXPECT_EQ(1, menu->prepared(1));
     const auto bounds = menuBounds();
     ASSERT_TRUE(bounds);
-    EXPECT_EQ(int(std::lround(file + 3)), bounds->x());
+    EXPECT_EQ(int(std::lround(file + 2)), bounds->x());
     EXPECT_EQ(38, bounds->y());
 
     move(entryCentre(3).x(), 16);
@@ -520,7 +520,7 @@ TEST_F(AppMenusTest, TheDesktopShowsItsMainMenu)
     ASSERT_EQ(3, view->currentIndex());
     EXPECT_FALSE(view->entry(2)->isChecked());
     EXPECT_TRUE(view->entry(3)->isChecked());
-    EXPECT_EQ(int(std::lround(entryRect(3).x + 3)), menuBounds()->x());
+    EXPECT_EQ(int(std::lround(entryRect(3).x + 2)), menuBounds()->x());
     EXPECT_EQ(1u, manager.popupGrabs().size());
     EXPECT_EQ(1, menu->closedCount(1));
     EXPECT_EQ(1, menu->prepared(2));
@@ -730,7 +730,7 @@ TEST_F(AppMenusTest, AnOpenMenuStaysOpenWhenTheApplicationRenumbersItsMenus)
     frame();
     EXPECT_EQ(2, view->currentIndex());
     ASSERT_TRUE(view->openMenu() && view->openMenu()->isOpen());
-    EXPECT_EQ(int(std::lround(entryRect(2).x + 3)), menuBounds()->x());
+    EXPECT_EQ(int(std::lround(entryRect(2).x + 2)), menuBounds()->x());
     EXPECT_EQ(1u, manager.popupGrabs().size());
     EXPECT_EQ(1, exporter.openedEvents());
 

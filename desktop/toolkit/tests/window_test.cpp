@@ -189,13 +189,13 @@ TEST(WindowTest, HeaderButtonsStartOnAWholePixel)
 {
     const Theme saved = Theme::current();
     for (const bool colored : {false, true})
-    for (const auto& [margin, rowX] : {std::pair{4.0, 9.0}, std::pair{9.375, 14.0}, std::pair{8.6, 14.0},
-                                       std::pair{8.5, 14.0}, std::pair{8.4, 13.0}}) {
+    for (const auto& [margin, rowX] : {std::pair{4.0, 10.0}, std::pair{9.375, 15.0}, std::pair{8.6, 15.0},
+                                       std::pair{8.5, 15.0}, std::pair{8.4, 14.0}}) {
         Theme theme = saved;
         theme.coloredWindowControls = colored;
         Theme::setCurrent(theme);
-        const double spacing = colored ? 1 : 6;
-        const double row = 3 * 22 + 2 * spacing;
+        const double spacing = colored ? 0 : 6;
+        const double row = 3 * 20 + 2 * spacing;
         Window window;
         auto column = std::make_unique<Column>();
         WindowHeader* header = column->addChild<WindowHeader>(48);
@@ -219,10 +219,10 @@ TEST(WindowTest, HeaderButtonsStartOnAWholePixel)
         ASSERT_EQ(buttons.size(), 3u);
         SCOPED_TRACE(margin);
         SCOPED_TRACE(colored);
-        EXPECT_EQ(rows[0]->geometry(), (RectF{rowX, margin + 5, row, 22}));
-        EXPECT_EQ(buttons[0], (RectF{0, 0, 22, 22}));
-        EXPECT_EQ(buttons[1].x, 22 + spacing);
-        EXPECT_EQ(buttons[2].x, 44 + 2 * spacing);
+        EXPECT_EQ(rows[0]->geometry(), (RectF{rowX, margin + 6, row, 20}));
+        EXPECT_EQ(buttons[0], (RectF{0, 0, 20, 20}));
+        EXPECT_EQ(buttons[1].x, 20 + spacing);
+        EXPECT_EQ(buttons[2].x, 40 + 2 * spacing);
         EXPECT_EQ(content->geometry().x, rowX + row + spacing);
         EXPECT_EQ(content->geometry().width, 1100 - (rowX + row + spacing));
     }
@@ -237,7 +237,7 @@ TEST(WindowTest, ColoredHeaderButtonsKeepTheirSize)
         Theme theme = saved;
         theme.coloredWindowControls = colored;
         Theme::setCurrent(theme);
-        const double size = colored ? 22 : 16;
+        const double size = colored ? 20 : 16;
         Window window;
         auto column = std::make_unique<Column>();
         WindowHeader* header = column->addChild<WindowHeader>(32);
@@ -360,7 +360,7 @@ TEST(WindowTest, HeaderDragFromViewsInItMovesTheWindow)
     window.setContentView(std::move(column));
     window.show();
     window.grab();
-    const PointF maximizeButton = {9 + 2 * (22 + 1) + 11, 20};
+    const PointF maximizeButton = {10 + 2 * 20 + 10, 20};
 
     // The header itself moves at once.
     TestInput::movePointer(window, {350, 20});
@@ -378,14 +378,14 @@ TEST(WindowTest, HeaderDragFromViewsInItMovesTheWindow)
     EXPECT_EQ(TestInput::moveRequests(window), 2);
     EXPECT_TRUE(window.states().maximized);
 
-    dragBy(window, {153, 20}, {30, 0});
+    dragBy(window, {110, 20}, {30, 0});
     EXPECT_EQ(TestInput::moveRequests(window), 3);
     EXPECT_EQ(row->moving->presses, 1);
     EXPECT_EQ(row->moving->releasesInside, 0);
     EXPECT_EQ(row->moving->releasesOutside, 1);
 
     // A view that keeps its drags, and one outside the header, move nothing.
-    dragBy(window, {243, 20}, {30, 0});
+    dragBy(window, {210, 20}, {30, 0});
     EXPECT_EQ(row->still->releasesInside, 1);
     dragBy(window, {200, 150}, {30, 0});
     EXPECT_EQ(outside->releasesInside, 1);
@@ -686,8 +686,8 @@ TEST(WindowTest, DialogKeepsItsMarginAtEveryScale)
         window->grab();
         const auto* alert = static_cast<const AlertView*>(window->contentView()->children().front().get());
         const double margin = window->size().height - alert->confirm()->geometry().bottom();
-        EXPECT_GE(margin, 16) << scale;
-        EXPECT_LT(margin, 17) << scale;
+        EXPECT_GE(margin, 19) << scale;
+        EXPECT_LT(margin, 21) << scale;
     }
 }
 

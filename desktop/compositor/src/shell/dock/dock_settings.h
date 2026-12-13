@@ -35,7 +35,7 @@ public:
         Docked,
     };
 
-    static constexpr int kBaseIconSize = 54;
+    static constexpr int kBaseIconSize = 48;
     static constexpr int kLargestMagnifiedIconSize = 128;
 
     explicit DockSettings(std::string path);

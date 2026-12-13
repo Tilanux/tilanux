@@ -573,8 +573,8 @@ TEST(ScrollViewTest, BarsBelowTheContentAndPadded)
 TEST(ScrollViewTest, CornerPaddingKeepsTheHandleConcentric)
 {
     EXPECT_DOUBLE_EQ(ScrollBar::cornerPadding(0), ScrollBar::inset);
-    EXPECT_DOUBLE_EQ(ScrollBar::cornerPadding(12), 9);
-    EXPECT_DOUBLE_EQ(ScrollBar::cornerPadding(14), 11);
+    EXPECT_DOUBLE_EQ(ScrollBar::cornerPadding(12), 10);
+    EXPECT_DOUBLE_EQ(ScrollBar::cornerPadding(14), 12);
 }
 
 // Invisible at rest, it fades in over 16 pixels of scrolling: a blur of

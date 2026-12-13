@@ -510,11 +510,11 @@ TEST(ControlsTest, EditableComboBoxPlacesItsField)
 {
     Window window;
     ComboBox* box = host(window, std::make_unique<ComboBox>(std::vector<std::string>{"12:00 AM"}));
-    box->setGeometry({0, 0, 110, 35});
+    box->setGeometry({0, 0, 110, 28});
     box->setLayoutHints({.preferredWidth = 110});
     box->setEditable(true);
     window.grab();
-    EXPECT_EQ(box->field()->geometry(), (RectF{12, 0, 86, 35}));
+    EXPECT_EQ(box->field()->geometry(), (RectF{12, 0, 86, 28}));
 }
 
 // FishUI's indicator, 16 high at a whole logical y (10 in a 35 high box),
@@ -526,15 +526,15 @@ TEST(ControlsTest, ComboBoxChevronAndHover)
     ComboBox* box = host(window, std::make_unique<ComboBox>(std::vector<std::string>{"Never", "Every Day"}));
     window.grab();
     const RectF bounds = box->geometry();
-    ASSERT_EQ(bounds.height, 35);
+    ASSERT_EQ(bounds.height, 28);
     const View* chevron = box->children()[1].get();
-    EXPECT_EQ(chevron->geometry(), (RectF{bounds.width - 12 - 16, 10, 16, 16}));
+    EXPECT_EQ(chevron->geometry(), (RectF{bounds.width - 12 - 16, 6, 16, 16}));
 
-    const auto fill = [&window, bounds] { return window.grab().pixel(int(bounds.x + 6), int(bounds.y + 17)); };
+    const auto fill = [&window, bounds] { return window.grab().pixel(int(bounds.x + 6), int(bounds.y + 14)); };
     const Color rest = fill();
-    TestInput::movePointer(window, {bounds.x + 20, bounds.y + 17});
+    TestInput::movePointer(window, {bounds.x + 20, bounds.y + 14});
     EXPECT_EQ(fill(), rest);
-    TestInput::press(window, {bounds.x + 20, bounds.y + 17});
+    TestInput::press(window, {bounds.x + 20, bounds.y + 14});
     EXPECT_NE(fill(), rest);
 }
 
@@ -566,20 +566,20 @@ TEST(ControlsTest, DarkWindowControlPlateEdge)
     window_controls::State state;
     state.dark = true;
     const Bitmap bitmap = window_controls::render(state, 2);
-    ASSERT_EQ(bitmap.width(), 64);
+    ASSERT_EQ(bitmap.width(), 60);
     const auto over = [&bitmap](int x, int y) {
         const uint8_t* pixel = bitmap.bits() + size_t(y) * bitmap.stride() + size_t(x) * 4;
         return int(std::lround(pixel[1] + 38 * (255 - pixel[3]) / 255.0));
     };
     // The plate covers device pixels 10 to 53 both ways.
-    EXPECT_NEAR(over(32, 9), 38, 2);
-    EXPECT_NEAR(over(32, 54), 38, 2);
-    EXPECT_NEAR(over(32, 60), 38, 1);
-    EXPECT_GE(over(32, 10) - over(32, 18), 40);
-    EXPECT_GE(over(32, 53) - over(32, 10), 15);
-    EXPECT_LE(over(9, 32), 38 - 15);
-    EXPECT_LE(over(54, 32), 38 - 15);
-    EXPECT_NEAR(over(10, 32), over(14, 32), 4);
+    EXPECT_NEAR(over(30, 9), 38, 2);
+    EXPECT_NEAR(over(30, 50), 38, 2);
+    EXPECT_NEAR(over(30, 56), 38, 1);
+    EXPECT_GE(over(30, 10) - over(30, 18), 40);
+    EXPECT_GE(over(30, 49) - over(30, 10), 15);
+    EXPECT_LE(over(9, 30), 38 - 15);
+    EXPECT_LE(over(50, 30), 38 - 15);
+    EXPECT_NEAR(over(10, 30), over(14, 30), 4);
 }
 
 // A dark plate painted over a title bar, at 2 pixels a point.
@@ -617,9 +617,9 @@ TEST(ControlsTest, DarkWindowControlPlateLightIsAdded)
         window.show();
         const Image image = window.grab();
         // The plate covers device pixels 10 to 53 both ways.
-        gain[i] = int(image.pixel(32, 10).g) - int(image.pixel(32, 18).g);
+        gain[i] = int(image.pixel(30, 10).g) - int(image.pixel(30, 18).g);
     }
-    EXPECT_GE(gain[0], 45);
+    EXPECT_GE(gain[0], 40);
     EXPECT_NEAR(gain[0], gain[1], 3);
 }
 

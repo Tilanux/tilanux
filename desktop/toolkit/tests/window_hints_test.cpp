@@ -121,14 +121,18 @@ TEST(WindowHintsTest, CenteredHeaderButtons)
     // Close, minimize and maximize from the start, 9 px from it, 11 px down,
     // 6 apart.
     const std::string dump = window.layoutDump();
-    EXPECT_NE(dump.find("logical 9 11 78 22"), std::string::npos) << dump;
-    EXPECT_NE(dump.find("device 9 11 22 22"), std::string::npos) << dump;
-    EXPECT_NE(dump.find("device 37 11 22 22"), std::string::npos) << dump;
-    EXPECT_NE(dump.find("device 65 11 22 22"), std::string::npos) << dump;
+    EXPECT_NE(dump.find("logical 10 12 60 20"), std::string::npos) << dump;
+    EXPECT_NE(dump.find("device 10 12 20 20"), std::string::npos) << dump;
+    EXPECT_NE(dump.find("device 30 12 20 20"), std::string::npos) << dump;
+    EXPECT_NE(dump.find("device 50 12 20 20"), std::string::npos) << dump;
 }
 
 TEST(WindowHintsTest, WindowControlPlatesHoverOneAtATime)
 {
+    const Theme saved = Theme::current();
+    Theme theme = saved;
+    theme.coloredWindowControls = false;
+    Theme::setCurrent(theme);
     Window window;
     auto column = std::make_unique<Column>();
     WindowHeader* header = column->addChild<WindowHeader>(44);
@@ -140,16 +144,17 @@ TEST(WindowHintsTest, WindowControlPlatesHoverOneAtATime)
     // The close and minimize plates beside their glyphs.
     const auto plates = [&] {
         const Image image = window.grab();
-        return std::pair{int(image.pixel(13, 22).r), int(image.pixel(41, 22).r)};
+        return std::pair{int(image.pixel(14, 22).r), int(image.pixel(40, 22).r)};
     };
     const auto [closeRest, minimizeRest] = plates();
-    TestInput::movePointer(window, {48, 22});
+    TestInput::movePointer(window, {45, 22});
     const auto [close, minimize] = plates();
     EXPECT_EQ(close, closeRest);
     EXPECT_LT(minimize, minimizeRest - 4);
     // The gap between them hovers neither.
-    TestInput::movePointer(window, {34, 22});
+    TestInput::movePointer(window, {33, 22});
     EXPECT_EQ(plates(), std::pair(closeRest, minimizeRest));
+    Theme::setCurrent(saved);
 }
 
 TEST(WindowHintsTest, ColoredWindowControlGlyphsShowAcrossTheWholeRow)

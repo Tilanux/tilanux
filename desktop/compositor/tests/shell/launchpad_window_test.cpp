@@ -251,7 +251,7 @@ TEST(LaunchpadWallpaperTest, BlursAsTheProviderDoes)
     shell::LaunchpadWallpaper::blur(image);
     EXPECT_EQ(image.pixel(17, 0), image.pixel(23, 0));
     EXPECT_GT(image.pixel(20, 0) & 0xff, image.pixel(17, 0) & 0xff);
-    EXPECT_EQ(0xff000000u, image.pixel(10, 0));
+    EXPECT_EQ(0xff000000u, image.pixel(5, 0));
     EXPECT_EQ(0xffu, image.pixel(30, 0) >> 24);
 }
 
@@ -271,10 +271,10 @@ TEST_F(LaunchpadWindowTest, CoversThePrimaryOutputAndTakesTheKeyboard)
 
     const shell::LaunchpadMetrics &m = view()->metrics();
     EXPECT_EQ(6, m.columns);
-    EXPECT_EQ(4, m.rows);
+    EXPECT_EQ(5, m.rows);
     EXPECT_EQ(2, view()->pageTotal());
     EXPECT_EQ(0, view()->currentPage());
-    EXPECT_EQ(base::Rect(50, 42, 1340, 884), m.content);
+    EXPECT_EQ(base::Rect(50, 32, 1340, 904), m.content);
 
     key(KEY_ESC);
     EXPECT_FALSE(launchpad().isShown());
@@ -297,7 +297,7 @@ TEST_F(LaunchpadWindowTest, ArrowsSelectAndTurnPages)
         key(KEY_RIGHT);
     EXPECT_EQ(5, view()->selectedIndex());
     key(KEY_RIGHT);
-    EXPECT_EQ(24, view()->selectedIndex());
+    EXPECT_EQ(30, view()->selectedIndex());
     EXPECT_EQ(1, view()->currentPage());
     for (int i = 0; i < 40 && view()->contentX() != kOutput.width(); ++i) {
         test::runFor(std::chrono::milliseconds(16));
@@ -664,8 +664,8 @@ TEST_F(LaunchpadWindowTest, DraggedOutOfItsFolderAnApplicationLeavesIt)
 
 TEST_F(LaunchpadWindowTest, AFolderPastItsRowsPagesSidewaysWithDots)
 {
-    directory.write("shell.conf", "[Launchpad]\norder=folder:1\nFolder1/name=Tools\nFolder1/apps=app00, app01, app02, app03, app04, app05, app06, app07, app08, app09, app10, app11, app12, app13\n");
-    open(18);
+    directory.write("shell.conf", "[Launchpad]\norder=folder:1\nFolder1/name=Tools\nFolder1/apps=app00, app01, app02, app03, app04, app05, app06, app07, app08, app09, app10, app11, app12, app13, app14, app15, app16, app17\n");
+    open(20);
     launchpad().show();
     frame();
     view()->openFolder("folder:1");
@@ -676,8 +676,8 @@ TEST_F(LaunchpadWindowTest, AFolderPastItsRowsPagesSidewaysWithDots)
     EXPECT_EQ(0, folder->currentPage());
     const ui::RectF panel = folder->panelRect();
     const ui::RectF first = folder->cellRect(0);
-    EXPECT_EQ(first.x + panel.width, folder->cellRect(12).x);
-    EXPECT_EQ(first.y, folder->cellRect(12).y);
+    EXPECT_EQ(first.x + panel.width, folder->cellRect(16).x);
+    EXPECT_EQ(first.y, folder->cellRect(16).y);
     const std::vector<ui::PointF> dots = folder->indicatorDots();
     ASSERT_EQ(2u, dots.size());
     const double dotSize = view()->metrics().indicatorDotSize;

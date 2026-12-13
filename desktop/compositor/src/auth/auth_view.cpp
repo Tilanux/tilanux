@@ -936,7 +936,7 @@ public:
     {
         m_pill = addChild<Pill>(this);
         m_prompt = m_pill->addChild<ui::Label>();
-        m_prompt->setFontSize(13);
+        m_prompt->setFontSize(12);
         m_prompt->setColor(white(0.72));
         // The pill is sized for a password, not a sentence: a long prompt ends
         // in an ellipsis inside the field instead of running past its edge.
@@ -1270,7 +1270,7 @@ public:
         requestLayout();
     }
 
-    ui::SizeF sizeHint() const override { return {0, 32}; }
+    ui::SizeF sizeHint() const override { return {0, 28}; }
 
     bool acceptsFocus() const override { return true; }
 
@@ -1617,7 +1617,7 @@ void AuthScreen::layout()
     m_time->setGeometry({left + centeredStart(column, timeWidth), 64 + date.height - 8, time.width,
                          time.height});
 
-    const double podWidth = std::min(width - 48, 210.0);
+    const double podWidth = std::min(width - 48, 224.0);
     m_unlock->setAvailableWidth(width - 48);
     const double podHeight = m_pod->verticalExtent(podWidth).preferred;
     m_pod->setGeometry({centeredStart(width, podWidth), height - 56 - podHeight, podWidth, podHeight});

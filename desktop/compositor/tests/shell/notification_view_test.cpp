@@ -417,7 +417,7 @@ TEST_F(NotificationViewTest, TheCentreOpensUnderTheBarAndTakesTheBanners)
     EXPECT_TRUE(window->isPopup());
     EXPECT_EQ(centre().geometry(), window->wmWindow()->bounds());
     EXPECT_TRUE(window->surface()->glass().enabled);
-    EXPECT_FLOAT_EQ(shell::glassFixed(6.0), window->surface()->glass().blurSigma);
+    EXPECT_FLOAT_EQ(shell::glassFixed(9.0), window->surface()->glass().blurSigma);
     EXPECT_FLOAT_EQ(shell::glassFixed(1.2), window->surface()->glass().saturation);
     EXPECT_EQ(18, window->surface()->backgroundBlurRadius());
 
