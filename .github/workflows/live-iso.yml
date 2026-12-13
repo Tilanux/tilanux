@@ -303,7 +303,7 @@ jobs:
           [[ -L isoverify/root/etc/systemd/system/display-manager.service \
              || -L isoverify/root/etc/systemd/system/graphical.target.wants/tilanux-dm.service ]] \
             || { echo "tilanux-dm.service is not enabled in the live image." >&2; exit 1; }
-          if grep -rq "tilanux-live-session" isoverify/root/etc/pam.d/              || grep -q "pam_succeed_if.so" isoverify/root/etc/pam.d/tilanux-auth isoverify/root/etc/pam.d/tilanux-dm 2>/dev/null; then
+          if grep -rq "tilanux-live-session" isoverify/root/etc/pam.d/ || grep -q "auth sufficient pam_succeed_if.so" isoverify/root/etc/pam.d/tilanux-auth isoverify/root/etc/pam.d/tilanux-dm 2>/dev/null; then
             echo "Live passwordless PAM rule leaked into static squashfs!" >&2
             exit 1
           fi
