@@ -1233,8 +1233,8 @@ TEST(AuthUiTest, StatusIconsSitInTheTopRightCornerAndTakeNoInput)
     const shell::StatusIcon *battery = status->batteryIcon();
     const shell::StatusIcon *wifi = status->networkIcon();
     EXPECT_DOUBLE_EQ(battery->geometry().x + battery->geometry().width, double(node->geometry().width()));
-    EXPECT_DOUBLE_EQ(battery->rightInset(), 9);
-    EXPECT_DOUBLE_EQ(wifi->rightInset(), 3);
+    EXPECT_DOUBLE_EQ(battery->rightInset(), 7);
+    EXPECT_DOUBLE_EQ(wifi->rightInset(), 2);
     EXPECT_DOUBLE_EQ(wifi->geometry().x + wifi->geometry().width, battery->geometry().x);
     EXPECT_EQ(wifi->glyph(), "network-wireless-connected-75");
 

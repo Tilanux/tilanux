@@ -546,7 +546,7 @@ TEST_F(ShellComponentsTest, ALaunchingDockIconBouncesOnceIntoItsRoomWithItsToolt
         return !icon->isBouncing();
     }));
     EXPECT_GE(std::chrono::steady_clock::now() - started, std::chrono::milliseconds(620));
-    EXPECT_NEAR(-19, highest, 1);
+    EXPECT_NEAR(-17, highest, 1);
     EXPECT_EQ(ui::PointF(), face->transform().translation);
     EXPECT_EQ(tip, popup->geometry());
     EXPECT_GE(icon->geometry().y + icon->iconRect().y + highest, 0);
@@ -678,21 +678,21 @@ TEST_F(ShellComponentsTest, AnApplicationsCountSitsOnItsIconsCorner)
     EXPECT_EQ("7", badge->text());
     EXPECT_EQ(nullptr, dock->applicationIcon("terminal")->countBadge());
     const ui::RectF icon = files->iconRect();
-    EXPECT_EQ(ui::RectF(icon.x + icon.width + 4 - 18, icon.y - 4, 18, 18), badge->geometry());
+    EXPECT_EQ(ui::RectF(icon.x + icon.width + 3 - 16, icon.y - 3, 16, 16), badge->geometry());
     frame();
 
     client.sendLauncherEntry("application://files.desktop", dbus::VariantMap {{"count", dbus::Variant(int64_t(42))}});
     ASSERT_TRUE(test::runUntil([badge] { return badge->count() == 42; }));
     EXPECT_EQ("42", badge->text());
     const double twoDigits = badge->geometry().width;
-    EXPECT_GT(twoDigits, 18);
-    EXPECT_EQ(18, badge->geometry().height);
-    EXPECT_EQ(icon.x + icon.width + 4, badge->geometry().right());
+    EXPECT_GT(twoDigits, 16);
+    EXPECT_EQ(16, badge->geometry().height);
+    EXPECT_EQ(icon.x + icon.width + 3, badge->geometry().right());
     client.sendLauncherEntry("application://files.desktop", dbus::VariantMap {{"count", dbus::Variant(int64_t(120))}});
     ASSERT_TRUE(test::runUntil([badge] { return badge->count() == 120; }));
     EXPECT_EQ("99+", badge->text());
     EXPECT_GT(badge->geometry().width, twoDigits);
-    EXPECT_EQ(icon.x + icon.width + 4, badge->geometry().right());
+    EXPECT_EQ(icon.x + icon.width + 3, badge->geometry().right());
     frame();
 
     client.sendLauncherEntry("application://files.desktop",
@@ -795,7 +795,7 @@ TEST_F(ShellComponentsTest, TheDockMagnifiesUnderThePointerAndKeepsItsRestGeomet
         return ui::RectF {icon->geometry().x + rect.x, icon->geometry().y + rect.y, rect.width, rect.height};
     };
     const double restGap = (slots[2].x + rects[2].x) - (slots[1].x + rects[1].right());
-    EXPECT_EQ(16, restGap);
+    EXPECT_EQ(7, restGap);
     for (size_t i = 1; i < 3; ++i)
         EXPECT_NEAR(restGap, drawnIcon(icons[i]).x - drawnIcon(icons[i - 1]).right(), 1e-9) << i;
     for (size_t i = 1; i < 3; ++i)
@@ -906,7 +906,7 @@ TEST_F(ShellComponentsTest, MagnifiedIconsKeepTheRestGapAndFarIconsStayAsTheyAre
 TEST_F(ShellComponentsTest, AFullDockKeepsRoomAtItsEndsAndRunsOffMagnifiedMidRow)
 {
     std::string pins = "files, terminal";
-    for (int i = 0; i < 20; ++i) {
+    for (int i = 0; i < 22; ++i) {
         const std::string id = "app" + std::to_string(i);
         applications->addSimple(id, id, "folder");
         pins += ", " + id;
@@ -921,7 +921,7 @@ TEST_F(ShellComponentsTest, AFullDockKeepsRoomAtItsEndsAndRunsOffMagnifiedMidRow
     };
     settle();
     const auto icons = dock->icons();
-    ASSERT_EQ(24u, icons.size());
+    ASSERT_EQ(26u, icons.size());
     const double size = icons[1]->iconRect().width;
     EXPECT_LT(size, 48);
     const base::Rect primary = dock->primaryGeometry();

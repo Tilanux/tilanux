@@ -665,13 +665,13 @@ TEST_F(LaunchpadWindowTest, DraggedOutOfItsFolderAnApplicationLeavesIt)
 TEST_F(LaunchpadWindowTest, AFolderPastItsRowsPagesSidewaysWithDots)
 {
     directory.write("shell.conf", "[Launchpad]\norder=folder:1\nFolder1/name=Tools\nFolder1/apps=app00, app01, app02, app03, app04, app05, app06, app07, app08, app09, app10, app11, app12, app13, app14, app15, app16, app17\n");
-    open(20);
+    open(14);
     launchpad().show();
     frame();
     view()->openFolder("folder:1");
     shell::LaunchpadFolderView *folder = view()->folderView();
     frames(shell::LaunchpadFolderView::kOpenDuration + std::chrono::milliseconds(100));
-    // 4 columns and 3 rows a page at 1440x960.
+    // 4 columns and 4 rows a page at 1440x960.
     ASSERT_EQ(2, folder->pageTotal());
     EXPECT_EQ(0, folder->currentPage());
     const ui::RectF panel = folder->panelRect();
@@ -699,7 +699,7 @@ TEST_F(LaunchpadWindowTest, AFolderPastItsRowsPagesSidewaysWithDots)
     EXPECT_EQ(1, folder->currentPage());
     frames(std::chrono::milliseconds(400));
     EXPECT_TRUE(folder->isOpen());
-    EXPECT_EQ(first.x, folder->cellRect(12).x);
+    EXPECT_EQ(first.x, folder->cellRect(16).x);
     EXPECT_EQ(-1, folder->edgeAt({panel.x + 2, panel.y + panel.height / 2}));
 
     move(panel.x + panel.width / 2, y);

@@ -1623,7 +1623,7 @@ void AuthScreen::layout()
     m_pod->setGeometry({centeredStart(width, podWidth), height - 56 - podHeight, podWidth, podHeight});
 
     const ui::SizeF grid = m_picker->sizeFor(width - 48);
-    const double gridTop = std::min(height - 64 - podHeight - UserTile::kHalo, height - 64 - grid.height);
+    const double gridTop = std::min(height - 56 - podHeight - UserTile::kHalo, height - 56 - grid.height);
     m_picker->setGeometry({centeredStart(width, grid.width), gridTop, grid.width, grid.height});
 }
 

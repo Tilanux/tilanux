@@ -528,7 +528,7 @@ TEST(ControlsTest, ComboBoxChevronAndHover)
     const RectF bounds = box->geometry();
     ASSERT_EQ(bounds.height, 28);
     const View* chevron = box->children()[1].get();
-    EXPECT_EQ(chevron->geometry(), (RectF{bounds.width - 12 - 16, 6, 16, 16}));
+    EXPECT_EQ(chevron->geometry(), (RectF{bounds.width - 12 - 14, 7, 14, 14}));
 
     const auto fill = [&window, bounds] { return window.grab().pixel(int(bounds.x + 6), int(bounds.y + 14)); };
     const Color rest = fill();

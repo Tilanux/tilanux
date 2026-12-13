@@ -437,9 +437,9 @@ TEST(MenuTest, PopupGlassFollowsTheTheme)
         const std::optional<GlassMaterial> dark = TestInput::backgroundGlass(*popup);
         ASSERT_TRUE(dark);
         EXPECT_EQ(*dark, popupGlass(true));
-        EXPECT_EQ(dark->tintRed, 0.16);
-        EXPECT_EQ(dark->tintBlue, 0.18);
-        EXPECT_EQ(dark->tintAlpha, 0.74);
+        EXPECT_EQ(dark->tintRed, 0.15);
+        EXPECT_EQ(dark->tintBlue, 0.17);
+        EXPECT_EQ(dark->tintAlpha, 0.76);
     }
     Theme::setCurrent(original);
     TestInput::setGlassAvailable(false);
