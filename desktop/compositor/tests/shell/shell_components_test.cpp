@@ -1296,7 +1296,7 @@ TEST_F(ShellComponentsTest, ANewIconGrowsAndFadesInShortlyAfterItsSlotStartsOpen
     presentation.tick(ns(reveal - 1));
     EXPECT_EQ(0, presentation.appearance(entry("terminal")));
     EXPECT_EQ(0, presentation.iconScale(entry("terminal")));
-    EXPECT_GT(presentation.length(), 2 * 70);
+    EXPECT_GT(presentation.length(), 2 * 55);
 
     double last = 0;
     for (double ms = 1000.0 / 60; ms < shell::DockPresentation::kRevealDurationMs - 10; ms += 1000.0 / 60) {
@@ -1310,7 +1310,7 @@ TEST_F(ShellComponentsTest, ANewIconGrowsAndFadesInShortlyAfterItsSlotStartsOpen
     presentation.tick(ns(reveal + shell::DockPresentation::kRevealDurationMs / 2));
     EXPECT_NEAR(1 - std::pow(0.5, 5), presentation.iconScale(entry("terminal")), 1e-6);
     presentation.tick(ns(start + shell::DockPresentation::kOpeningDurationMs + 1));
-    EXPECT_EQ(3 * 70, presentation.length());
+    EXPECT_EQ(3 * 55, presentation.length());
     presentation.tick(ns(reveal + shell::DockPresentation::kRevealDurationMs + 1));
     EXPECT_EQ(1, presentation.iconScale(entry("terminal")));
     EXPECT_FALSE(presentation.isRunning());
