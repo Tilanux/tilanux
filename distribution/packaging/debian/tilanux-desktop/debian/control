@@ -9,7 +9,7 @@ Homepage: https://github.com/Tilanux/tilanux
 
 Package: tilanux-desktop
 Conflicts: titanium-desktop
-Replaces: titanium-desktop
+Replaces: titanium-desktop, tilanux-store
 Architecture: all
 Depends: tilanux-archive-keyring,
          tilanux-calculator,
@@ -26,8 +26,10 @@ Depends: tilanux-archive-keyring,
          tilanux-preview,
          tilanux-qt-plugins,
          tilanux-release,
+         appstream,
+         flatpak,
+         packagekit,
          tilanux-settings,
-         tilanux-store,
          tilanux-system-monitor,
          tilanux-terminal,
          tilanux-text-editor,

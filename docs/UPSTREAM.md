@@ -22,7 +22,6 @@ Tilanux identity. The initial import's exact revisions are recorded in
 | desktop/portals | Cutefish XDG desktop portal | BSD-3-Clause | |
 | apps/settings, filemanager, system-monitor, disk-utility, clock, text-editor, video-player, calendar, calculator, preview | the matching Cutefish applications | BSD-3-Clause | |
 | apps/terminal | Cutefish terminal | MIT | Links the separately pinned libghostty-vt |
-| apps/store | — none — | Tilanux proprietary | Original work written for this distribution |
 | services/computer-use | Cutefish computer-use | BSD-3-Clause | Rust |
 | installer | Cutefish installer | BSD-3-Clause | |
 | assets/icons | WhiteSur-icon-theme (vinceliuice, pinned `v2025-02-10` / `2c89011b4344`) | GPL-3.0-only | Installed as the `Tilanux` theme |
@@ -45,6 +44,6 @@ their Cutefish upstreams. Original Cutefish copyright notices and
 licenses are preserved on the files that carry them; the Tilanux
 modifications built on top are credited to Asaad Khan (see
 `COPYRIGHT.md`). Where a file was written fresh for this distribution —
-the App Store entire, the GRUB theme, the PackageKit client, the
+the GRUB theme, the PackageKit client, the
 services' integration files, the packaging, the distribution assembly —
 it is original work and marked as such.

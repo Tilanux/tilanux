@@ -12,3 +12,9 @@ License: LicenseRef-Tilanux-Proprietary
  of another distribution requires the copyright holder's written
  permission. The complete text is LICENSES/LicenseRef-Tilanux-Proprietary.txt
  in the Tilanux source repository.
+
+Files: debian/flathub.flatpakrepo
+Copyright: 2026 Asaad Khan <developer.asaad@gmail.com>
+License: CC0-1.0
+ The Flathub repository's published configuration (its URL and signing key),
+ factual data; dedicated to the public domain via CC0 1.0.

@@ -37,3 +37,5 @@ titanium-release
 titanium-archive-keyring
 titanium-ghostty-vt
 titanium-ghostty-vt-dev
+# Retired first-party Tilanux 0.1.x package (file ownership handover only, no forced removal).
+tilanux-store

@@ -6,7 +6,7 @@
 #
 # Usage: build.sh [--no-tests] [--sanitize <list>] <component> [component...]
 #
-# A component is named as in the versions manifest (store, tilanux-toolkit,
+# A component is named as in the versions manifest (tilanux-toolkit,
 # ...). The dependency closure of the selection is built and installed
 # first, in the manifest's dependency order, then the selection itself with
 # its tests, which run as an unprivileged user on a private session bus.
@@ -312,17 +312,13 @@ for dir in "${test_dirs[@]}"; do
   # a component build does not carry -- PackageKit's daemon, a configured
   # Flatpak -- and that skip themselves without them; they run in the
   # disposable systems of the integration workflow instead.
-  # The rendered frames of the graphical tests land in the build directory,
-  # the run's own evidence of what its screens really showed.
-  evidence="$dir/layout-evidence"
-  install -d -o "$TEST_USER" -g "$TEST_USER" "$evidence"
   # LSAN_OPTIONS rides along explicitly: the sanitizer run's suppression
   # of the system libraries' own exit-time caches must reach the test
   # processes whatever the setuid transition does with the environment.
   sanitizer_env=()
   [[ -n "${LSAN_OPTIONS:-}" ]] && sanitizer_env+=(LSAN_OPTIONS="$LSAN_OPTIONS")
   runuser -u "$TEST_USER" -- env HOME="/home/$TEST_USER" XDG_RUNTIME_DIR="$runtime_dir" \
-    LANG=en_US.UTF-8 TILANUX_STORE_LAYOUT_EVIDENCE="$evidence" \
+    LANG=en_US.UTF-8 \
     "${sanitizer_env[@]}" \
     dbus-run-session -- \
     ctest --test-dir "$dir" --label-exclude 'timing|integration' --output-on-failure --parallel "$JOBS" || status=1

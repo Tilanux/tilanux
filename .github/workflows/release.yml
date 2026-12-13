@@ -237,9 +237,9 @@ jobs:
             || { echo "The live system's Plymouth logo is not the official derivative." >&2; exit 1; }
           echo "  ok   the official wordmark and boot logo are inside the image."
 
-          # The installed package set: the desktop, the installer, the
-          # store, Firefox ESR and the release identity itself.
-          for package in tilanux-desktop tilanux-installer tilanux-store firefox-esr; do
+          # The installed package set: the desktop, the installer,
+          # Firefox ESR and the release identity itself.
+          for package in tilanux-desktop tilanux-installer firefox-esr; do
             grep -A2 "^Package: $package$" isoverify/root/var/lib/dpkg/status \
               | grep -q "^Status: install ok installed$" \
               || { echo "$package is not installed in the live system." >&2; exit 1; }

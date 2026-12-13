@@ -28,9 +28,9 @@ Releases page -- nowhere else. Do not trust mirrors.
   framework (PDFium, PackageKit client), the Wayland compositor and
   shell, the session supervisor, the display manager, the Qt platform
   integration and the XDG desktop portal.
-- `apps/` — the native applications: the App Store (PackageKit and
-  Flatpak), Settings, Files, Terminal, System Monitor, Disk Utility,
-  Clock, Text Editor, Video Player, Calendar, Calculator, Preview.
+- `apps/` — the native applications: Settings, Files, Terminal,
+  System Monitor, Disk Utility, Clock, Text Editor, Video Player,
+  Calendar, Calculator, Preview.
 - `services/` — the computer-use agent server.
 - `installer/` — the native graphical installer.
 - `assets/` — branding, the icon theme, wallpapers and the Plymouth
