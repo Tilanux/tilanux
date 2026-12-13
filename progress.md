@@ -8,6 +8,65 @@ the index. A fresh session should be able to resume from here alone.
 Status model: **[V]** complete and verified; **[I]** implemented but not
 verified; **[P]** in progress; **[B]** blocked; **[N]** not started.
 
+Session: macOS Sequoia desktop visual redesign, WhiteSur icon theme, and
+App Store removal (2026-12-13) — comprehensive native UI/shell visual
+redesign across Toolkit, Compositor, Core, Portals, Qt platform theme,
+and Settings; pinned pre-Tahoe WhiteSur icon theme (`v2025-02-10`); and
+removal of `tilanux-store` from active desktop and packaging scope.
+
+## macOS Sequoia visual redesign, WhiteSur icons, and App Store removal (2026-12-13)
+
+- **[V] Shared visual system & Toolkit (`desktop/toolkit`)**: Adopted
+  Sequoia light/dark surfaces, typography hierarchy, default macOS blue
+  accent (`#007AFF` / `#0A84FF`), 28px controls, capsule switches and
+  sliders, Sequoia traffic-light window controls, frosted popup glass
+  without refractive distortion (`displacement = 0`, `chroma = 0`), and
+  compact alert dialog styling. Aligned `qt-plugins` and
+  `xdg-desktop-portal-tilanux` with the updated palette and default blue
+  accent.
+- **[V] Desktop shell, lock screen, polkit & Settings
+  (`desktop/compositor`, `desktop/core`, `apps/settings`)**: Redesigned
+  the Menu Bar (26px, crisp typography, Sequoia Control Center and Wi-Fi
+  popovers with only real Tilanux controls), Dock (48px base icons,
+  55px pitch, 7px rest gap, 64px thickness, refined magnification,
+  fixed `DockPresentation` default pitch and bounce/badge geometry),
+  Launchpad (Sequoia translucent search pill, 7x5 desktop grid, 4x4
+  folders, page dots), Shutdown/Session/Not-Responding dialogs, Sonoma-
+  composition Lock/Login Screen (fixed user-picker vertical alignment
+  and 28px password pill), Polkit dialog, and Settings sidebar/groups.
+- **[V] Icon theme (`assets/icons`, `distribution/packaging/debian/icons`)**:
+  Replaced Colloid upstream assets with pinned pre-Tahoe
+  `vinceliuice/WhiteSur-icon-theme` tag `v2025-02-10` (commit
+  `2c89011b43443adf512c4a59037f0513c784c422`, GPLv3), preserving the
+  `Tilanux` theme name, `@2x`/`@3x` scaled directories, and all 8 custom
+  `tilanux-*` icons/links; updated CMake install categories, `LICENSE`,
+  `AUTHORS`, `debian/copyright`, `debian/control`, and `docs/UPSTREAM.md`.
+- **[V] App Store removal from active scope**: Removed `apps/store/`,
+  `distribution/packaging/debian/store/`,
+  `.github/workflows/store-integration.yml`, and active `tilanux-store`
+  references across `versions`, `tilanux-desktop`, `release.yml`,
+  `components.yml`, `README.md`, `docs/UPSTREAM.md`, and `website/`.
+  Moved `flathub.flatpakrepo` into `tilanux-desktop` with
+  `Depends: appstream, flatpak, packagekit` and
+  `Replaces: titanium-desktop, tilanux-store` (without `Conflicts` or
+  `Breaks`) so existing installations upgrade cleanly without forcing
+  removal of `tilanux-store`, and recorded `tilanux-store` in
+  `distribution/packaging/debian/historical-packages`.
+- **[V] Component CI verification**: GitHub Actions `components.yml`
+  run `49113680008` on `b4e09a4f` passed package metadata preflight and
+  all 8 modified components with 1,253/1,253 tests green
+  (`tilanux-toolkit` 721/721, `tilanux-framework` 195/195,
+  `tilanux-core` 3/3, `xdg-desktop-portal-tilanux` 1/1, `settings`
+  167/167, `tilanux-compositor` 166/166, plus `qt-plugins` and `icons`).
+- **[I] Live hardware visual inspection**: Headless Wayland/Skia render
+  and pixel tests passed in CI, but full interactive live-session visual
+  inspection on target hardware/Wayland display remains to be confirmed
+  post-merge.
+- **Release status**: Existing `v0.1.1` prerelease left untouched;
+  post-merge packaging verification runs through `.github/workflows/build.yml`
+  on `main` without dispatching `smoke-test.yml` or `release.yml`.
+
+
 Session: the production-grade App Store (2026-12-03, in progress) — the
 store's stability, layout and functional completion, the real-backend
 verification, Flathub preconfigured, and the release that carries it all.
