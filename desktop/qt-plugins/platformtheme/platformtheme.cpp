@@ -16,11 +16,11 @@
 // The Tilanux Silver light palette, with the chosen accent and its ink.
 static QPalette lightPalette(const QColor &accent, const QColor &accentInk)
 {
-    const QColor window(0xF3, 0xF4, 0xF5);
+    const QColor window(0xF5, 0xF5, 0xF5);
     const QColor base(0xFF, 0xFF, 0xFF);
-    const QColor text(0x24, 0x26, 0x2A);
-    const QColor disabledText(0x62, 0x67, 0x6F);
-    const QColor button(0xE4, 0xE6, 0xE8);
+    const QColor text(0x1D, 0x1D, 0x1F);
+    const QColor disabledText(0x6E, 0x6E, 0x73);
+    const QColor button(0xEB, 0xEB, 0xED);
 
     QPalette palette(window);
     palette.setColor(QPalette::Base, base);
@@ -53,10 +53,10 @@ static QPalette lightPalette(const QColor &accent, const QColor &accentInk)
 // Silver lightens here, so the ink darkens with it.
 static QPalette darkPalette(const QColor &accent, const QColor &accentInk)
 {
-    const QColor window(0x24, 0x27, 0x2B);
-    const QColor base(0x19, 0x1B, 0x1E);
-    const QColor text(0xF0, 0xF1, 0xF3);
-    const QColor disabledText(0xA3, 0xA9, 0xB2);
+    const QColor window(0x28, 0x28, 0x2A);
+    const QColor base(0x1E, 0x1E, 0x1E);
+    const QColor text(0xF5, 0xF5, 0xF7);
+    const QColor disabledText(0x98, 0x98, 0x9D);
 
     QPalette palette(window);
     palette.setColor(QPalette::Base, base);

@@ -438,8 +438,8 @@ TEST_F(PortalTest, LiveSignalsAndDuplicateSuppression)
         ASSERT_TRUE(accent.read(nameSpace, key, value));
         EXPECT_EQ(nameSpace, kNamespace);
         EXPECT_EQ(key, "accent-color");
-        // Tilanux Silver, the default accent, in the mode it changed to.
-        EXPECT_EQ(value, Variant(dark ? std::string("srgb(184,190,199)") : std::string("srgb(80,86,94)")));
+        // Sequoia Blue, the default accent, in the mode it changed to.
+        EXPECT_EQ(value, Variant(dark ? std::string("srgb(10,132,255)") : std::string("srgb(0,122,255)")));
         EXPECT_EQ(read(), dark ? 1u : 2u);
     }
     appearance.change(false);
