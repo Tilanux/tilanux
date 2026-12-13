@@ -465,11 +465,34 @@ jobs:
           # Clean temporary verification and build directories before upload
           rm -rf isoverify candidate-repo
 
-      - name: Upload live ISO artifact
+      - name: Upload live ISO directly (no zip)
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ steps.candidate.outputs.iso_name }}
-          path: iso-artifact/
+          path: iso-artifact/${{ steps.candidate.outputs.iso_name }}.iso
+          archive: false
           retention-days: ${{ inputs.retention_days }}
           if-no-files-found: error
-          compression-level: 0
+
+      - name: Upload SHA256SUMS (no zip)
+        uses: actions/upload-artifact@v7
+        with:
+          path: iso-artifact/SHA256SUMS
+          archive: false
+          retention-days: ${{ inputs.retention_days }}
+          if-no-files-found: error
+
+      - name: Upload installed-package manifest (no zip)
+        uses: actions/upload-artifact@v7
+        with:
+          path: iso-artifact/${{ steps.candidate.outputs.iso_name }}.packages
+          archive: false
+          retention-days: ${{ inputs.retention_days }}
+          if-no-files-found: error
+
+      - name: Upload build provenance (no zip)
+        uses: actions/upload-artifact@v7
+        with:
+          path: iso-artifact/PROVENANCE.txt
+          archive: false
+          retention-days: ${{ inputs.retention_days }}
+          if-no-files-found: error
