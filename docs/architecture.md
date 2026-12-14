@@ -263,6 +263,41 @@ shell blocks the compositor's thread: D-Bus calls are asynchronous, files are
 read and written on one serial file thread, and pictures decode on the
 toolkit's thread pool.
 
+### The wallpaper
+
+`shell::Wallpaper` owns the background: it follows the appearance service
+(`org.tilanux.Services.Appearance`, which owns the selection and the
+preferences), decodes pictures through `WallpaperCache`, keeps one
+`scene::WallpaperNode` per output and judges the primary output's picture
+for the menu bar's foreground. The launcher's blur, the lock screen and the
+menu bar read it through it; none decodes the selection on its own.
+
+A motion wallpaper is a video (one AV1 MP4 profile, `src/media/motion_profile.h`)
+and a poster of its first frame. The poster is the wallpaper for every
+reader of still pictures, the greeter included, so a static wallpaper and
+the menu bar's judgement never involve video, and a frame is never read
+back to the CPU. The video plays through one `MotionWallpaper` for every
+output and the lock screen:
+
+- `decideMotion()` plays it on the lock screen while a display is on, and
+  on the desktop once the user is idle (the configured delay), the
+  wallpaper is not covered by a fullscreen or maximized window and no idle
+  inhibitor is held. Input, a covering window, an inhibitor, the
+  preference or the power-saver profile settle it; display off, sleep,
+  another session on the seat or a decoder failure halt it.
+- `PlaybackClock` advances the timeline at a rate eased between 0 and 1,
+  so playback gathers pace and comes to rest on a frame; after some seconds
+  at rest the decoder is let go and only the frame on show is kept.
+- `MotionDecoder` starts `tilanux-motion-decoder`, a separate unprivileged
+  process that decodes with the system's GStreamer VA-API AV1 decoder only,
+  and imports the NV12 DMA-BUFs it sends on the compositor's render device.
+  A `render::VideoFrame` owns each frame's descriptors and texture; a node
+  that drew it fences its last read before the surface returns to the
+  decoder. At most four frames are in flight.
+
+The lock screen draws the desktop node's current frame, so locking and
+unlocking continue one timeline.
+
 The desktop icons are not the shell's. The file manager's daemon draws them
 in a window with the desktop role, below every application and over the
 wallpaper the compositor draws.

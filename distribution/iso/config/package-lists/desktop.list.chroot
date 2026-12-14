@@ -63,6 +63,12 @@ mesa-vulkan-drivers
 intel-media-va-driver
 #endif
 va-driver-all
+# Motion wallpapers: the compositor's decoding helper demuxes with
+# qtdemux (good), parses with av1parse and decodes with the VA plugin
+# (bad). Recommends of tilanux-compositor, which live-build leaves out.
+gstreamer1.0-plugins-base
+gstreamer1.0-plugins-good
+gstreamer1.0-plugins-bad
 
 # Network
 iw
