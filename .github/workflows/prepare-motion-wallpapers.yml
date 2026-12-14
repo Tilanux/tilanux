@@ -1,0 +1,75 @@
+name: Prepare motion wallpapers
+# Temporary: encodes the curated motion wallpapers from their Commons
+# originals into the single AV1 profile, with posters, and uploads them for
+# review. Removed once the assets are committed.
+on:
+  push:
+    branches: [phase2/desktop-precision-motion-wallpapers]
+    paths: [.github/workflows/prepare-motion-wallpapers.yml]
+permissions:
+  contents: read
+jobs:
+  encode:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    container: debian:trixie
+    steps:
+      - name: Tools
+        run: |
+          apt-get update -q
+          apt-get install -y -q --no-install-recommends ffmpeg curl ca-certificates python3 \
+            gstreamer1.0-tools gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad
+          ffmpeg -hide_banner -version | head -1
+          ffmpeg -hide_banner -encoders | grep -i svtav1
+      - name: Sources
+        run: |
+          mkdir -p src out
+          fetch() {
+            curl -fsSL -A "tilanux-assets/1.0 (developer.asaad@gmail.com)" -o "src/$1.webm" "$2"
+            echo "$3  src/$1.webm" | sha1sum -c -
+          }
+          fetch aurora "https://upload.wikimedia.org/wikipedia/commons/c/c5/Alaskan_Aurora_Time_Lapse_%28SVS15077%29.webm" 22c6149e6ee6fef0985d525b0dc7ca8cd200b785
+          fetch steens "https://upload.wikimedia.org/wikipedia/commons/b/b2/Time_Lapse_Clouds_above_Steens_Mountain_%2836203941112%29.webm" d3eea9de806097594cc7c86197bd7679d55e1f21
+          fetch svartifoss "https://upload.wikimedia.org/wikipedia/commons/1/19/202_Svartifoss_long_exposure_timelapse_Video_by_Giles_Laurent.webm" 76411c4aca49d4669901a9a37b47af9f09892469
+          for f in src/*.webm; do ffprobe -hide_banner "$f" 2>&1 | grep -E "Stream|Duration"; done
+      - name: Encode
+        run: |
+          # A seamless loop: the clip from its second second to its end,
+          # cross-faded over its last second into its first second, so the
+          # last frame leads into the first. 8-bit 4:2:0, SDR BT.709 limited
+          # range, constant 30 fps, a keyframe every two seconds, video only.
+          enc() {
+            name=$1; in=$2; dur=$3; vf=$4; crf=$5
+            offset=$(python3 -c "print($dur - 2)")
+            ffmpeg -hide_banner -loglevel error -y -i "src/$in.webm" -filter_complex \
+              "[0:v]$vf,fps=30,format=yuv420p,split[x][y];[x]trim=start=1:end=$dur,setpts=PTS-STARTPTS[b];[y]trim=start=0:end=1,setpts=PTS-STARTPTS[a];[b][a]xfade=transition=fade:duration=1:offset=$offset[v]" \
+              -map "[v]" -an -sn -dn -map_metadata -1 -map_chapters -1 \
+              -c:v libsvtav1 -preset 4 -crf "$crf" -g 60 \
+              -svtav1-params "keyint=60:color-primaries=1:transfer-characteristics=1:matrix-coefficients=1:color-range=0" \
+              -color_primaries bt709 -color_trc bt709 -colorspace bt709 -color_range tv \
+              -movflags +faststart "out/$name.mp4"
+            # The poster is the loop's first frame, so the still and the video
+            # meet without a jump.
+            ffmpeg -hide_banner -loglevel error -y -i "out/$name.mp4" -frames:v 1 -q:v 2 "out/$name.jpg"
+          }
+          # Both 10-bit BT.709 AV1 sources are tone-preserving SDR; they are
+          # dithered to 8 bits. The VP9 clouds source is 8-bit HD with no
+          # colour tags, which HD video's convention takes as BT.709.
+          enc alaskan-aurora aurora 24 "scale=2560:-2:flags=lanczos,crop=2560:1440" 30
+          enc steens-clouds steens 29 "setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv" 30
+          enc svartifoss-falls svartifoss 5.2 "scale=2560:1440:flags=lanczos" 28
+          ls -la out
+      - name: Verify
+        run: |
+          for f in out/*.mp4; do
+            echo "== $f"
+            ffprobe -hide_banner -v error -show_entries stream=codec_name,profile,pix_fmt,width,height,r_frame_rate,avg_frame_rate,color_range,color_space,color_transfer,color_primaries,codec_type -show_entries format=duration,nb_streams -of default=nw=1 "$f"
+            gst-discoverer-1.0 -v "$f" | grep -E "video/x-av1|profile|colorimetry|chroma|bit-depth|Duration|audio|subtitle" | head -12
+            ffprobe -v error -select_streams v -skip_frame nokey -show_entries frame=pts_time -of csv=p=0 "$f" | tr '\n' ' '; echo
+          done
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: motion-wallpapers
+          path: out/
+          retention-days: 7
