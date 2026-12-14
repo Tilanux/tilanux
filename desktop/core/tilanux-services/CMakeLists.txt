@@ -86,6 +86,9 @@ set_target_properties(${TARGET} PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED
 
 target_compile_definitions(${TARGET} PRIVATE
         TILANUX_GTK_CSS_DIR="${CMAKE_INSTALL_FULL_DATAROOTDIR}/${TARGET}/gtk"
+        # The compositor package's decoding helper, which checks and makes the
+        # poster of a motion wallpaper the user imports.
+        TILANUX_MOTION_DECODER="${CMAKE_INSTALL_FULL_LIBEXECDIR}/tilanux-motion-decoder"
 )
 
 target_link_libraries(${TARGET} PRIVATE

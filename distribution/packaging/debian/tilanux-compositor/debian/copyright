@@ -13,6 +13,25 @@ Comment: Files that follow Chromium's code keep its notice (LICENSE.chromium);
  the Xwayland window manager and selection bridge adapt sommelier
  (LICENSE.sommelier).
 
+Files: src/media/*
+       src/render/video_frame.cpp
+       src/render/video_frame.h
+       src/shell/wallpaper/motion_decoder.cpp
+       src/shell/wallpaper/motion_decoder.h
+       src/shell/wallpaper/motion_playback_policy.cpp
+       src/shell/wallpaper/motion_playback_policy.h
+       src/shell/wallpaper/motion_wallpaper.cpp
+       src/shell/wallpaper/motion_wallpaper.h
+       src/shell/wallpaper/playback_clock.cpp
+       src/shell/wallpaper/playback_clock.h
+       tests/motion_*
+Copyright: 2026 Asaad Khan <developer.asaad@gmail.com>
+License: LicenseRef-Tilanux-Proprietary
+Comment: The motion wallpaper engine, original to Tilanux. The decoding
+ helper (tilanux-motion-decoder) links the system's GStreamer libraries
+ (LGPL-2.1-or-later) dynamically and loads its plugins at run time; it
+ contains no GStreamer or FFmpeg code.
+
 Files: src/input/pointer_acceleration.cpp
 Copyright: 1999-2009 Apple Inc.
            2026 Reion Wong <reionwong@gmail.com>
@@ -452,3 +471,13 @@ License: APSL-2.0
  FOR A PARTICULAR PURPOSE, QUIET ENJOYMENT OR NON-INFRINGEMENT.  Please see
  the License for the specific language governing rights and limitations
  under the License."
+
+License: LicenseRef-Tilanux-Proprietary
+ The independently authored original work of the Tilanux distribution,
+ under the Tilanux Proprietary License. Permission is granted to use,
+ copy, modify and distribute the software as part of the Tilanux
+ distribution and through its official channels, or for building,
+ studying and running it; redistribution as a standalone work or as part
+ of another distribution requires the copyright holder's written
+ permission. The complete text is LICENSES/LicenseRef-Tilanux-Proprietary.txt
+ in the Tilanux source repository.

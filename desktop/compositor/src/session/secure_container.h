@@ -23,6 +23,7 @@ class Renderer;
 namespace tilanux::scene {
 class ColorNode;
 class Node;
+class WallpaperNode;
 } // namespace tilanux::scene
 
 namespace tilanux::session {
@@ -95,6 +96,15 @@ public:
             const std::string &path, const base::Size &deviceSize, std::function<void(const ui::Bitmap &)> done)>;
     void setPictureLoader(PictureLoader loader) { m_pictureLoader = std::move(loader); }
     const PictureLoader &pictureLoader() const { return m_pictureLoader; }
+
+    // Inside a session: the desktop's wallpaper node for an output, whose
+    // motion frame the lock screen draws in place of its own still picture,
+    // so locking and unlocking keep one timeline. The login screen has none.
+    using LiveBackground = std::function<const scene::WallpaperNode *(const std::string &output)>;
+    void setLiveBackground(LiveBackground live) { m_liveBackground = std::move(live); }
+    const LiveBackground &liveBackground() const { return m_liveBackground; }
+    // The live frame changed: the lock screen's wallpapers draw again.
+    void liveBackgroundChanged();
     // Empty for the plain colour.
     const std::string &picture() const { return m_picture; }
 
@@ -113,6 +123,7 @@ private:
     std::string m_wallpaperKey;
     std::string m_picture;
     PictureLoader m_pictureLoader;
+    LiveBackground m_liveBackground;
 
     int transitionDuration() const;
 

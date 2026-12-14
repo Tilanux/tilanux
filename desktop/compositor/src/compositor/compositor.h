@@ -76,6 +76,8 @@ public:
     // Null when there is no GPU renderer, in which case no linux-dmabuf global
     // is advertised.
     void setDmaBufDevice(render::DmaBufDevice *device) { m_dmaBufDevice = device; }
+    // Null in tests and headless runs.
+    render::DmaBufDevice *dmaBufDevice() const { return m_dmaBufDevice; }
 
     // Takes ownership of the plane fds in `attributes` in every case; null when
     // the import fails.

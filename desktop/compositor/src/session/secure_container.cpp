@@ -13,6 +13,7 @@
 #include "core/main_loop.h"
 #include "core/preferences.h"
 #include "scene/node.h"
+#include "scene/wallpaper_node.h"
 #include "ui/bitmap.h"
 #include <algorithm>
 #include <chrono>
@@ -149,10 +150,11 @@ ui::Bitmap loadWallpaper(const std::string &settingsFile, const base::Size &size
 class WallpaperNode final : public scene::Node
 {
 public:
-    WallpaperNode(const SecureContainer *container, const base::Size &size, double scale, bool fadesIn,
-                  std::function<void()> onLoaded)
+    WallpaperNode(const SecureContainer *container, std::string output, const base::Size &size, double scale,
+                  bool fadesIn, std::function<void()> onLoaded)
         : Node("lock-wallpaper")
         , m_container(container)
+        , m_output(std::move(output))
         , m_fadesIn(fadesIn)
         , m_onLoaded(std::move(onLoaded))
         , m_covered(core::mainLoop())
@@ -199,6 +201,8 @@ public:
 protected:
     void paint(render::Renderer &renderer, const base::Rect &bounds) const override
     {
+        if (paintLive(renderer, bounds))
+            return;
         if (m_image.isNull())
             return;
         if (!m_texture)
@@ -212,6 +216,21 @@ protected:
     }
 
 private:
+    // The session's motion frame, where it plays: the same frame the desktop
+    // showed a moment ago, on the same timeline.
+    bool paintLive(render::Renderer &renderer, const base::Rect &bounds) const
+    {
+        const SecureContainer::LiveBackground &live = m_container->liveBackground();
+        const scene::WallpaperNode *node = live ? live(m_output) : nullptr;
+        if (!node || !node->motionFrame() || !m_loaded)
+            return false;
+        const float opacity = renderer.opacityScale;
+        renderer.opacityScale = opacity * m_container->sample(renderer).backdrop * float(fade(renderer));
+        node->renderMapped(renderer, base::RectF(bounds));
+        renderer.opacityScale = opacity;
+        return true;
+    }
+
     void loaded()
     {
         m_loaded = true;
@@ -243,6 +262,7 @@ private:
     }
 
     const SecureContainer *m_container;
+    const std::string m_output;
     const bool m_fadesIn;
     std::function<void()> m_onLoaded;
     base::Job m_loader;
@@ -383,6 +403,16 @@ void SecureContainer::requestAnimationFrame() const
         panel->notifyChanged();
 }
 
+void SecureContainer::liveBackgroundChanged()
+{
+    if (!m_blocked)
+        return;
+    for (const scene::ColorNode *shield : m_shieldRects) {
+        for (const scene::Node *child : shield->children())
+            child->notifyChanged();
+    }
+}
+
 void SecureContainer::setOutputs(const std::vector<SecureOutput> &outputs)
 {
     if (m_outputs == outputs)
@@ -486,9 +516,9 @@ void SecureContainer::rebuildShield(bool crossfade)
                 shield->removeChild(child);
         }
         if (core::mainLoop())
-            shield->addChild(
-                    std::make_unique<WallpaperNode>(this, m_outputs[i].bounds.size(),
-                                                    m_outputs[i].scale, shown, [this] { wallpaperLoaded(); }));
+            shield->addChild(std::make_unique<WallpaperNode>(this, m_outputs[i].name, m_outputs[i].bounds.size(),
+                                                             m_outputs[i].scale, shown,
+                                                             [this] { wallpaperLoaded(); }));
     }
 }
 

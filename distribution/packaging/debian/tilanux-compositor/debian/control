@@ -30,7 +30,9 @@ Build-Depends: cmake (>= 3.22),
                libxcb-composite0-dev,
                libxcb-xfixes0-dev,
                libxcb-shape0-dev,
-               libxcb-sync-dev
+               libxcb-sync-dev,
+               libgstreamer1.0-dev (>= 1.24),
+               libgstreamer-plugins-base1.0-dev (>= 1.24)
 Standards-Version: 4.7.2
 Homepage: https://github.com/Tilanux/tilanux
 
@@ -44,9 +46,17 @@ Depends: tilanux-toolkit,
          ${shlibs:Depends}
 Recommends: appmenu-gtk3-module,
             xwayland,
-            pipewire-bin
+            pipewire-bin,
+            gstreamer1.0-plugins-base,
+            gstreamer1.0-plugins-good,
+            gstreamer1.0-plugins-bad,
+            mesa-va-drivers | va-driver
 Description: Tilanux Wayland compositor and desktop shell
  The Tilanux desktop's display server: DRM/KMS output, input, window
  management, server-side decorations, animations and the lock screen, with
  the menu bar, dock, launcher, notifications and screen capture built in.
  X11 applications run through Xwayland when it is installed.
+ .
+ Motion wallpapers are decoded in hardware by a separate helper process
+ through the system's GStreamer and its VA-API plugin; without them, or
+ without a hardware AV1 decoder, the wallpaper's still poster shows.

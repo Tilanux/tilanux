@@ -25,6 +25,7 @@
     <method name="setSystemFontPointSize">
         <arg name="fontSize" type="d" direction="in"/>
     </method>
+    <!-- A still picture, or a motion wallpaper's MP4 video. -->
     <method name="setWallpaper">
         <arg name="path" type="s" direction="in"/>
     </method>
@@ -40,6 +41,12 @@
     <method name="wallpaperFolderImages">
         <arg name="path" type="s" direction="in"/>
         <arg name="images" type="as" direction="out"/>
+    </method>
+    <method name="setWallpaperAnimation">
+        <arg name="enabled" type="b" direction="in"/>
+    </method>
+    <method name="setWallpaperAnimationDelay">
+        <arg name="seconds" type="i" direction="in"/>
     </method>
     <method name="setAccentColor">
         <arg name="accentColor" type="i" direction="in"/>
@@ -77,6 +84,14 @@
     <property name="wallpaper" type="s" access="read"/>
     <property name="userWallpapers" type="as" access="read"/>
     <property name="wallpaperFolders" type="as" access="read"/>
+    <!-- The video of the motion wallpaper in use, "wallpaper" being its poster;
+         empty for a still picture. -->
+    <property name="wallpaperMotion" type="s" access="read"/>
+    <!-- The available motion wallpapers and their posters, in the same order. -->
+    <property name="motionWallpapers" type="as" access="read"/>
+    <property name="motionWallpaperPosters" type="as" access="read"/>
+    <property name="wallpaperAnimation" type="b" access="read"/>
+    <property name="wallpaperAnimationDelay" type="i" access="read"/>
     <property name="accentColor" type="i" access="read"/>
     <property name="backgroundType" type="i" access="read"/>
     <property name="backgroundColor" type="s" access="read"/>
@@ -97,6 +112,14 @@
     <signal name="wallpaperFoldersChanged"></signal>
     <signal name="wallpaperFolderImagesChanged">
         <arg type="s"/>
+    </signal>
+    <signal name="wallpaperMotionChanged"></signal>
+    <signal name="motionWallpapersChanged"></signal>
+    <signal name="wallpaperAnimationChanged"></signal>
+    <!-- A video that could not become the wallpaper, and why. -->
+    <signal name="wallpaperRejected">
+        <arg name="path" type="s"/>
+        <arg name="reason" type="s"/>
     </signal>
     <signal name="continuousCornersChanged">
         <arg type="b"/>

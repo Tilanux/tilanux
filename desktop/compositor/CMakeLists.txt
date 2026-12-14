@@ -316,6 +316,8 @@ add_library(tilanux-scene STATIC
     src/render/output_render_context.h
     src/render/dmabuf.h
     src/render/texture.h
+    src/render/video_frame.cpp
+    src/render/video_frame.h
 )
 target_include_directories(tilanux-scene PUBLIC src)
 target_link_libraries(tilanux-scene PUBLIC tilanux-core tilanux-sync Tilanux::ToolkitBase Tilanux::Toolkit)
@@ -850,6 +852,25 @@ add_library(tilanux-toolkit-host STATIC
     src/toolkit/compositor_colors.cpp src/toolkit/compositor_colors.h)
 target_include_directories(tilanux-toolkit-host PUBLIC src)
 target_link_libraries(tilanux-toolkit-host PUBLIC Tilanux::Toolkit tilanux-render)
+
+# The motion wallpaper's wire protocol and media profile, shared by the
+# compositor and its decoding helper; nothing here links a media library.
+add_library(tilanux-motion-protocol STATIC
+    src/media/motion_profile.cpp
+    src/media/motion_profile.h
+    src/media/motion_protocol.cpp
+    src/media/motion_protocol.h)
+target_include_directories(tilanux-motion-protocol PUBLIC src)
+set_target_properties(tilanux-motion-protocol PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+# The helper that decodes a motion wallpaper in a process of its own, with the
+# system's GStreamer (LGPL-2.1-or-later) and its VA-API plugin.
+pkg_check_modules(MotionGStreamer REQUIRED IMPORTED_TARGET
+    gstreamer-1.0>=1.24 gstreamer-app-1.0 gstreamer-video-1.0>=1.24 gstreamer-allocators-1.0
+    gstreamer-pbutils-1.0)
+add_executable(tilanux-motion-decoder src/media/motion_decoder_main.cpp)
+target_link_libraries(tilanux-motion-decoder PRIVATE tilanux-motion-protocol PkgConfig::MotionGStreamer)
+install(TARGETS tilanux-motion-decoder RUNTIME DESTINATION ${CMAKE_INSTALL_LIBEXECDIR})
 
 find_library(PAM_LIBRARY pam REQUIRED)
 add_executable(tilanux-auth-helper src/auth/auth_helper.cpp)

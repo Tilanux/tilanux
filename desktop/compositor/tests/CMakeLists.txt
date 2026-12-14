@@ -371,3 +371,14 @@ foreach(directory ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/shell)
     list(REMOVE_ITEM tests isolation-start isolation-check)
     set_property(TEST ${tests} DIRECTORY ${directory} APPEND PROPERTY FIXTURES_REQUIRED isolation)
 endforeach()
+
+# The motion wallpaper engine: its timeline and policy, its lifecycle with a
+# stand-in decoder, its wire protocol, and the helper's profile check on the
+# curated collection.
+tilanux_add_test(motion_playback_test tilanux-shell-wallpaper)
+tilanux_add_test(motion_wallpaper_test tilanux-shell-wallpaper)
+tilanux_add_test(motion_protocol_test tilanux-motion-protocol)
+target_compile_definitions(motion_protocol_test PRIVATE
+    TILANUX_TEST_MOTION_DECODER="$<TARGET_FILE:tilanux-motion-decoder>"
+    TILANUX_TEST_MOTION_ASSETS="${PROJECT_SOURCE_DIR}/../../assets/wallpapers/sources/motion")
+add_dependencies(motion_protocol_test tilanux-motion-decoder)

@@ -8,12 +8,17 @@
 #include <cmath>
 #include <optional>
 
+#include "base/dbus.h"
 #include "base/settings.h"
 #include "base/strings.h"
 #include "base/url.h"
 #include "compositor/capture_source.h"
 #include "compositor/compositor.h"
+#include "core/main_loop.h"
 #include "core/preferences.h"
+#include "render/video_frame.h"
+#include "shell/wallpaper/motion_decoder.h"
+#include "tilanux/powerprofiles/power_profiles.h"
 #include "tilanux/appearance/appearance.h"
 #include "render/renderer.h"
 #include "ui/theme.h"
@@ -21,6 +26,7 @@
 #include "scene/wallpaper_node.h"
 #include "wm/overview/overview_controller.h"
 #include "wm/window.h"
+#include "wm/window_state.h"
 #include "wm/window_manager.h"
 
 namespace tilanux::shell {
@@ -29,6 +35,7 @@ static const char kDefaultWallpaper[] = "/usr/share/backgrounds/tilanux/default.
 static const char kDefaultBackgroundColor[] = "#2B8ADA";
 static constexpr render::Color kBlack {0, 0, 0, 1};
 static constexpr size_t kMaxSamples = 8;
+static constexpr int kDefaultAnimationDelaySeconds = 30;
 
 // Alpha first; invalid otherwise.
 static std::optional<ui::Color> parseColor(std::string_view text)
@@ -118,12 +125,33 @@ Wallpaper::Wallpaper(Shell *shell, std::string cacheDirectory, std::string servi
     , m_cache(std::move(cacheDirectory))
     , m_servicesSettings(servicesSettings.empty() ? preferencesFile("services") : std::move(servicesSettings))
 {
+    // Decoders start only once a motion asset is allowed to play.
+    m_motion = std::make_unique<MotionWallpaper>([this](const std::string &path, int64_t start) {
+        compositor::Compositor *compositor = m_shell->compositor();
+        return std::unique_ptr<MotionStream>(MotionDecoder::start(
+                TILANUX_MOTION_DECODER, path, compositor ? compositor->dmaBufDevice() : nullptr, start));
+    });
+    m_motionFrameChanged = m_motion->frameChanged.connect([this] { showMotionFrame(); });
     m_outputsChanged = m_shell->outputsChanged.connect([this] { updateOutputs(); });
     m_themeChanged = ui::Theme::changed().connect([this] { updateGradient(); });
+    if (wm::WindowManager *manager = m_shell->windowManager()) {
+        const auto visibility = [this](wm::Window *) { updateVisibility(); };
+        m_windowSubscriptions.push_back(manager->windowAdded.connect(visibility));
+        m_windowSubscriptions.push_back(manager->windowRemoved.connect(visibility));
+        m_windowSubscriptions.push_back(manager->windowMoved.connect(visibility));
+        m_windowSubscriptions.push_back(manager->activeWindowChanged.connect(visibility));
+    }
     updateOutputs();
     if (m_shell->bus()) {
         m_ownAppearance = std::make_unique<appearance::Appearance>();
         followAppearance(m_ownAppearance.get());
+        // The power-saver profile, chosen or set for a low battery, settles it.
+        if (base::dbus::Connection *system = base::dbus::Connection::system(core::mainLoop())) {
+            m_powerProfiles = std::make_unique<powerprofiles::PowerProfiles>(system);
+            m_powerProfileChanged = m_powerProfiles->activeProfileChanged.connect([this] {
+                m_motion->setPowerSaving(m_powerProfiles->activeProfile() == "power-saver");
+            });
+        }
     }
 }
 
@@ -132,6 +160,9 @@ Wallpaper::~Wallpaper()
     m_appearanceChanged.reset();
     m_outputsChanged.reset();
     m_themeChanged.reset();
+    m_windowSubscriptions.clear();
+    m_powerProfileChanged.reset();
+    m_motionFrameChanged.reset();
     if (wm::WindowManager *manager = m_shell->windowManager())
         manager->overview()->setWallpaperNodes({});
     for (const std::unique_ptr<Screen> &screen : m_screens) {
@@ -168,7 +199,10 @@ void Wallpaper::reloadAppearance()
     Background background;
     background.type = m_appearance->backgroundType();
     background.path = localFile(m_appearance->wallpaper());
+    background.motion = localFile(m_appearance->wallpaperMotion());
     background.color = parseColor(m_appearance->backgroundColor()).value_or(ui::Color {0, 0, 0, 255});
+    m_motion->setAnimationEnabled(m_appearance->wallpaperAnimation());
+    m_motion->setIdleDelay(std::chrono::seconds(m_appearance->wallpaperAnimationDelay()));
     setBackground(background);
 }
 
@@ -176,21 +210,34 @@ void Wallpaper::readServicesSettings()
 {
     if (m_settingsJob.isPending())
         return;
+    struct Stored {
+        Background background;
+        bool animation = true;
+        int delay = kDefaultAnimationDelaySeconds;
+    };
     m_settingsJob = base::ThreadPool::global().run(
             [path = m_servicesSettings] {
                 const base::Settings settings(path);
-                Background background;
+                Stored stored;
+                Background &background = stored.background;
                 background.type = int(settings.intValue("Appearance/BackgroundType", 0));
                 background.path = localFile(settings.stringValue("Appearance/Wallpaper", kDefaultWallpaper));
+                background.motion = localFile(settings.stringValue("Appearance/WallpaperMotion", std::string()));
                 background.color =
                         parseColor(settings.stringValue("Appearance/BackgroundColor", kDefaultBackgroundColor))
                                 .value_or(ui::Color {0, 0, 0, 255});
-                return background;
+                stored.animation = settings.boolValue("Appearance/WallpaperAnimation", true);
+                stored.delay = int(settings.intValue("Appearance/WallpaperAnimationDelay",
+                                                     kDefaultAnimationDelaySeconds));
+                return stored;
             },
-            [this](Background background) {
+            [this](Stored stored) {
                 // A background given meanwhile, by the service or directly, wins.
-                if (!m_hasBackground)
-                    setBackground(background);
+                if (m_hasBackground)
+                    return;
+                m_motion->setAnimationEnabled(stored.animation);
+                m_motion->setIdleDelay(std::chrono::seconds(stored.delay));
+                setBackground(stored.background);
             });
 }
 
@@ -202,6 +249,8 @@ void Wallpaper::setBackground(const Background &background)
     m_hasBackground = true;
     for (const std::unique_ptr<Screen> &screen : m_screens)
         reload(*screen);
+    // The poster shows at once, as any picture; the video waits for its turn.
+    m_motion->setAsset(background.type == 0 ? background.motion : std::string());
     backgroundChanged();
 }
 
@@ -245,6 +294,7 @@ void Wallpaper::updateOutputs()
                 screen->node = screen->ownedNode.get();
             }
             screen->node->setColor(kBlack);
+            screen->node->setMotionFrame(m_motion->frame());
             screen->captureNode = std::make_unique<CaptureNode>(screen->node, m_shell->windowManager());
         }
         const base::Size device(int(std::lround(output.bounds.width() * output.scale)),
@@ -264,6 +314,40 @@ void Wallpaper::updateOutputs()
     if (wm::WindowManager *manager = m_shell->windowManager())
         manager->overview()->setWallpaperNodes(nodes());
     updateShownPictures();
+    updateVisibility();
+}
+
+void Wallpaper::showMotionFrame()
+{
+    const std::shared_ptr<const render::VideoFrame> frame = m_motion->frame();
+    for (const std::unique_ptr<Screen> &screen : m_screens)
+        screen->node->setMotionFrame(frame);
+}
+
+// The wallpaper is out of sight on an output a fullscreen or maximized window
+// covers; it is in view while any output shows it.
+void Wallpaper::updateVisibility()
+{
+    const wm::WindowManager *manager = m_shell->windowManager();
+    if (!manager) {
+        m_motion->setWallpaperVisible(true);
+        return;
+    }
+    bool visible = m_shell->outputs().empty();
+    for (const Shell::Output &output : m_shell->outputs()) {
+        const base::Rect area = m_shell->workArea(output);
+        const bool covered = std::any_of(manager->windows().begin(), manager->windows().end(),
+                                         [&](const wm::Window *window) {
+            if (!window->isVisible() || window->isShellWindow() || window->isPopup())
+                return false;
+            const wm::WindowState *state = window->state();
+            if (!state || !(state->isFullscreen() || state->isMaximized()))
+                return false;
+            return window->bounds().contains(state->isFullscreen() ? output.bounds : area);
+        });
+        visible = visible || !covered;
+    }
+    m_motion->setWallpaperVisible(visible);
 }
 
 void Wallpaper::reload(Screen &screen)

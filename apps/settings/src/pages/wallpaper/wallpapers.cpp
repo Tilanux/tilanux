@@ -33,7 +33,10 @@ static void collect(const fs::path& directory, std::vector<std::string>& out)
     fs::recursive_directory_iterator it(directory, error);
     for (; !error && it != fs::recursive_directory_iterator(); it.increment(error)) {
         const fs::path& path = it->path();
-        if (path.filename().string().starts_with(".")) {
+        // Hidden entries are left out, and so is the motion collection: its
+        // posters are motion wallpapers, which the service lists itself.
+        const bool motion = it.depth() == 0 && path.filename() == "motion";
+        if (path.filename().string().starts_with(".") || motion) {
             if (it->is_directory(error))
                 it.disable_recursion_pending();
             continue;
@@ -41,6 +44,15 @@ static void collect(const fs::path& directory, std::vector<std::string>& out)
         if (it->is_regular_file(error) && isImage(path))
             out.push_back(path.string());
     }
+}
+
+std::vector<std::string> stillImagesIn(const std::string& directory)
+{
+    std::vector<std::string> result;
+    std::error_code error;
+    if (fs::is_directory(directory, error))
+        collect(directory, result);
+    return result;
 }
 
 std::vector<std::string> system()

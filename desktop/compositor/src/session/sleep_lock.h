@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <functional>
+
 #include "base/dbus.h"
 #include "base/timer.h"
 #include "session/session_state.h"
@@ -25,6 +27,9 @@ public:
     bool start();
 
     bool holdsInhibitor() const { return m_inhibitor.isValid(); }
+    bool isSleeping() const { return m_sleeping; }
+    // logind's PrepareForSleep: true going down, false back up.
+    std::function<void(bool sleeping)> sleepChanged;
 
     void onSessionStateChanged(SessionState state) override;
 

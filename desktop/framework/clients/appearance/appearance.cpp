@@ -28,9 +28,15 @@ Appearance::Appearance()
                                "userWallpapersChanged", "wallpaperFoldersChanged", "continuousCornersChanged",
                                "reduceTransparencyChanged", "coloredWindowControlsChanged", "accentColorChanged", "backgroundTypeChanged",
                                "backgroundColorChanged", "cursorThemeChanged", "cursorSizeChanged",
-                               "iconThemeChanged", "systemFontPointSizeChanged", "systemFontChanged"}) {
+                               "iconThemeChanged", "systemFontPointSizeChanged", "systemFontChanged",
+                               "wallpaperMotionChanged", "motionWallpapersChanged", "wallpaperAnimationChanged"}) {
         m_matches.push_back(m_service.onSignal(member, [this](const dbus::Message&) { reload(); }));
     }
+    m_matches.push_back(m_service.onSignal("wallpaperRejected", [this](const dbus::Message& message) {
+        const auto path = message.argument<std::string>(0).value_or(std::string());
+        const auto reason = message.argument<std::string>(1).value_or(std::string());
+        wallpaperRejected.emit(path, reason);
+    }));
     m_matches.push_back(m_service.onSignal("wallpaperFolderImagesChanged", [this](const dbus::Message& message) {
         wallpaperFolderImagesChanged.emit(message.argument<std::string>().value_or(std::string()));
     }));
@@ -222,6 +228,41 @@ void Appearance::setWallpaper(const std::string& path)
     if (path.empty())
         return;
     m_service.send("setWallpaper", path);
+}
+
+std::string Appearance::wallpaperMotion() const
+{
+    return value<std::string>("wallpaperMotion", {});
+}
+
+std::vector<std::string> Appearance::motionWallpapers() const
+{
+    return value<std::vector<std::string>>("motionWallpapers", {});
+}
+
+std::vector<std::string> Appearance::motionWallpaperPosters() const
+{
+    return value<std::vector<std::string>>("motionWallpaperPosters", {});
+}
+
+bool Appearance::wallpaperAnimation() const
+{
+    return value<bool>("wallpaperAnimation", true);
+}
+
+void Appearance::setWallpaperAnimation(bool enabled)
+{
+    m_service.send("setWallpaperAnimation", enabled);
+}
+
+int Appearance::wallpaperAnimationDelay() const
+{
+    return value<int32_t>("wallpaperAnimationDelay", 30);
+}
+
+void Appearance::setWallpaperAnimationDelay(int seconds)
+{
+    m_service.send("setWallpaperAnimationDelay", int32_t(seconds));
 }
 
 std::vector<std::string> Appearance::userWallpapers() const

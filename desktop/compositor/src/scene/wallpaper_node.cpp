@@ -8,7 +8,10 @@
 #include <cmath>
 #include <vector>
 
+#include "render/renderer.h"
+#include "render/rounded_shape.h"
 #include "render/texture.h"
+#include "render/video_frame.h"
 
 namespace tilanux::scene {
 
@@ -47,6 +50,26 @@ void WallpaperNode::setColor(const render::Color &color)
         notifyChanged();
 }
 
+// A frame shows the moment it is set; the one it replaces is kept only if a
+// draw read it, until the next draw has fenced that read.
+static constexpr size_t kMaxRetiredFrames = 3;
+
+void WallpaperNode::setMotionFrame(std::shared_ptr<const render::VideoFrame> frame)
+{
+    if (frame == m_motionFrame)
+        return;
+    if (m_motionFrame && m_motionFrameDrawn) {
+        m_retiredFrames.push_back(std::move(m_motionFrame));
+        // A node no draw reaches fences nothing; it lets go of the oldest,
+        // read longest ago.
+        if (m_retiredFrames.size() > kMaxRetiredFrames)
+            m_retiredFrames.erase(m_retiredFrames.begin());
+    }
+    m_motionFrame = std::move(frame);
+    m_motionFrameDrawn = false;
+    notifyChanged();
+}
+
 void WallpaperNode::setGradient(std::optional<Gradient> gradient)
 {
     if (gradient == m_gradient)
@@ -57,6 +80,7 @@ void WallpaperNode::setGradient(std::optional<Gradient> gradient)
 
 void WallpaperNode::releaseRenderResources()
 {
+    m_retiredFrames.clear();
     m_pictureTexture.reset();
     m_pictureRenderer = nullptr;
     m_pictureStale = true;
@@ -115,10 +139,51 @@ render::Texture *WallpaperNode::gradientTexture(render::Renderer &renderer) cons
     return m_gradientTexture.get();
 }
 
+void WallpaperNode::fenceRetiredFrames(render::Renderer &renderer) const
+{
+    if (m_retiredFrames.empty())
+        return;
+    // Everything this renderer issued so far, the retired frames' last reads
+    // among it, is behind this fence.
+    render::SyncFence fence = renderer.createReleaseFence();
+    for (const std::shared_ptr<const render::VideoFrame> &frame : m_retiredFrames)
+        frame->addReadFence(fence.duplicate());
+    m_retiredFrames.clear();
+}
+
+// The frame covers the target as the picture does: scaled to fill it, centred,
+// and clipped to it.
+bool WallpaperNode::paintMotionFrame(render::Renderer &renderer, const base::RectF &target) const
+{
+    if (!m_motionFrame || !m_motionFrame->texture())
+        return false;
+    if (m_motionFrame->device() != dynamic_cast<const render::DmaBufDevice *>(&renderer))
+        return false;
+    const base::Size size = m_motionFrame->size();
+    if (size.isEmpty() || target.isEmpty())
+        return false;
+    const double cover = std::max(target.width() / size.width(), target.height() / size.height());
+    const double width = size.width() * cover;
+    const double height = size.height() * cover;
+    const base::RectF frame(target.x() + (target.width() - width) / 2, target.y() + (target.height() - height) / 2,
+                            width, height);
+    const bool cropped = frame != target;
+    if (cropped)
+        renderer.pushRoundedClip({target, 0});
+    renderer.drawTextureF(m_motionFrame->texture(), frame, renderer.opacityScale);
+    if (cropped)
+        renderer.popRoundedClip();
+    m_motionFrameDrawn = true;
+    return true;
+}
+
 void WallpaperNode::paintInto(render::Renderer &renderer, const base::RectF &target, bool mapped) const
 {
     const float scale = renderer.opacityScale;
-    if (render::Texture *texture = pictureTexture(renderer)) {
+    fenceRetiredFrames(renderer);
+    if (paintMotionFrame(renderer, target)) {
+        // The frame is opaque and covers everything the picture would.
+    } else if (render::Texture *texture = pictureTexture(renderer)) {
         renderer.drawTextureF(texture, target, scale);
     } else {
         render::Color color = m_color;

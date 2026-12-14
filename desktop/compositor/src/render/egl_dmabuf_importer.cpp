@@ -194,6 +194,15 @@ EGLImageKHR EglDmaBufImporter::createImage(const DmaBufAttributes &attributes) c
             attribs.push_back(static_cast<EGLint>(attributes.modifier >> 32));
         }
     }
+    if (attributes.yuvColorSpace == YuvColorSpace::Bt709) {
+        attribs.push_back(EGL_YUV_COLOR_SPACE_HINT_EXT);
+        attribs.push_back(EGL_ITU_REC709_EXT);
+    }
+    if (attributes.yuvRange != YuvRange::Unspecified) {
+        attribs.push_back(EGL_SAMPLE_RANGE_HINT_EXT);
+        attribs.push_back(attributes.yuvRange == YuvRange::Limited ? EGL_YUV_NARROW_RANGE_EXT
+                                                                   : EGL_YUV_FULL_RANGE_EXT);
+    }
     attribs.push_back(EGL_NONE);
 
     // EGL dups the fds it needs, so the caller keeps ownership of its own.

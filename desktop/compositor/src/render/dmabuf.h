@@ -32,6 +32,19 @@ struct DmaBufPlane {
     uint32_t stride = 0;
 };
 
+// How a YUV buffer's samples convert to RGB. Clients' buffers leave both
+// unspecified, which leaves the choice to the driver; a decoder that knows
+// its stream's colour states it.
+enum class YuvColorSpace {
+    Unspecified,
+    Bt709,
+};
+enum class YuvRange {
+    Unspecified,
+    Limited,
+    Full,
+};
+
 // One modifier shared by every plane; kept whole so the same description can go
 // to KMS for scanout.
 struct DmaBufAttributes {
@@ -40,6 +53,8 @@ struct DmaBufAttributes {
     uint64_t modifier = 0;
     bool yInvert = false;
     std::vector<DmaBufPlane> planes;
+    YuvColorSpace yuvColorSpace = YuvColorSpace::Unspecified;
+    YuvRange yuvRange = YuvRange::Unspecified;
 };
 
 // DRM_FORMAT_MOD_INVALID stands for the implicit modifier.

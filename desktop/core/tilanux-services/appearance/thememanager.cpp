@@ -39,6 +39,19 @@ ThemeManager::ThemeManager(Settings &settings, dbus::Connection *session, dbus::
     m_subscriptions.push_back(wallpapers.wallpaperFolderImagesChanged.connect([this](const std::string &folder) {
         emitSignal("wallpaperFolderImagesChanged", folder);
     }));
+    m_subscriptions.push_back(wallpapers.wallpaperMotionChanged.connect([this] {
+        emitSignal("wallpaperMotionChanged");
+    }));
+    m_subscriptions.push_back(wallpapers.motionWallpapersChanged.connect([this] {
+        emitSignal("motionWallpapersChanged");
+    }));
+    m_subscriptions.push_back(wallpapers.wallpaperAnimationChanged.connect([this] {
+        emitSignal("wallpaperAnimationChanged");
+    }));
+    m_subscriptions.push_back(wallpapers.wallpaperRejected.connect(
+            [this](const std::string &path, const std::string &reason) {
+                emitSignal("wallpaperRejected", path, reason);
+            }));
     m_subscriptions.push_back(wallpapers.backgroundTypeChanged.connect([this] {
         emitSignal("backgroundTypeChanged");
     }));
@@ -121,6 +134,10 @@ bool ThemeManager::publish()
                 {{"path"}, {}});
     o.addMethod("wallpaperFolderImages", [this](const std::string &value) { return wallpaperFolderImages(value); },
                 {{"path"}, {"images"}});
+    o.addMethod("setWallpaperAnimation",
+                [this](bool value) { m_wallpaperManager->setWallpaperAnimation(value); }, {{"enabled"}, {}});
+    o.addMethod("setWallpaperAnimationDelay",
+                [this](int32_t value) { m_wallpaperManager->setWallpaperAnimationDelay(value); }, {{"seconds"}, {}});
     o.addMethod("setAccentColor", [this](int32_t value) { setAccentColor(value); }, {{"accentColor"}, {}});
     o.addMethod("setBackgroundColor", [this](const std::string &value) { setBackgroundColor(value); },
                 {{"color"}, {}});
@@ -144,6 +161,12 @@ bool ThemeManager::publish()
     o.addProperty("wallpaper", [this] { return wallpaper(); });
     o.addProperty("userWallpapers", [this] { return userWallpapers(); });
     o.addProperty("wallpaperFolders", [this] { return wallpaperFolders(); });
+    o.addProperty("wallpaperMotion", [this] { return m_wallpaperManager->wallpaperMotion(); });
+    o.addProperty("motionWallpapers", [this] { return m_wallpaperManager->motionWallpapers(); });
+    o.addProperty("motionWallpaperPosters", [this] { return m_wallpaperManager->motionWallpaperPosters(); });
+    o.addProperty("wallpaperAnimation", [this] { return m_wallpaperManager->wallpaperAnimation(); });
+    o.addProperty("wallpaperAnimationDelay",
+                  [this] { return int32_t(m_wallpaperManager->wallpaperAnimationDelay()); });
     o.addProperty("accentColor", [this] { return int32_t(accentColor()); });
     o.addProperty("backgroundType", [this] { return int32_t(backgroundType()); });
     o.addProperty("backgroundColor", [this] { return backgroundColor(); });
@@ -157,6 +180,10 @@ bool ThemeManager::publish()
     o.addSignal("userWallpapersChanged", "");
     o.addSignal("wallpaperFoldersChanged", "");
     o.addSignal("wallpaperFolderImagesChanged", "s");
+    o.addSignal("wallpaperMotionChanged", "");
+    o.addSignal("motionWallpapersChanged", "");
+    o.addSignal("wallpaperAnimationChanged", "");
+    o.addSignal("wallpaperRejected", "ss");
     o.addSignal("continuousCornersChanged", "b");
     o.addSignal("reduceTransparencyChanged", "b");
     o.addSignal("coloredWindowControlsChanged", "b");

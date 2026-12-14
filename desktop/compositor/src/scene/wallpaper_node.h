@@ -7,9 +7,14 @@
 
 #include <memory>
 #include <optional>
+#include <vector>
 
 #include "scene/node.h"
 #include "ui/bitmap.h"
+
+namespace tilanux::render {
+class VideoFrame;
+}
 
 namespace tilanux::scene {
 
@@ -24,6 +29,12 @@ public:
     const ui::Bitmap &picture() const { return m_picture; }
     void setColor(const render::Color &color);
     render::Color color() const { return m_color; }
+
+    // A motion wallpaper's frame, drawn over the picture (its poster) with the
+    // picture's cover crop; null shows the picture. A renderer other than the
+    // one the frame was imported on draws the picture instead.
+    void setMotionFrame(std::shared_ptr<const render::VideoFrame> frame);
+    const std::shared_ptr<const render::VideoFrame> &motionFrame() const { return m_motionFrame; }
 
     // `height` is in logical pixels.
     struct Gradient {
@@ -48,8 +59,16 @@ private:
     render::Texture *pictureTexture(render::Renderer &renderer) const;
     render::Texture *gradientTexture(render::Renderer &renderer) const;
     void paintInto(render::Renderer &renderer, const base::RectF &target, bool mapped) const;
+    bool paintMotionFrame(render::Renderer &renderer, const base::RectF &target) const;
+    void fenceRetiredFrames(render::Renderer &renderer) const;
 
     ui::Bitmap m_picture;
+    std::shared_ptr<const render::VideoFrame> m_motionFrame;
+    // Whether a draw has sampled the frame on show.
+    mutable bool m_motionFrameDrawn = false;
+    // Frames this node drew and no longer shows; the next draw fences their
+    // last reads and lets them go.
+    mutable std::vector<std::shared_ptr<const render::VideoFrame>> m_retiredFrames;
     render::Color m_color {0, 0, 0, 1};
     std::optional<Gradient> m_gradient;
 

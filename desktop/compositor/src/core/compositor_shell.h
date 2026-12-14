@@ -93,6 +93,7 @@ class HotCornerSettings;
 } // namespace accelerators
 
 namespace shell {
+class MotionWallpaper;
 class DockWindow;
 class Wallpaper;
 class Shell;
@@ -155,6 +156,8 @@ private:
     bool initDisplay();
     void initXwayland();
     void initShell();
+    void connectMotionWallpaper(shell::Wallpaper &wallpaper);
+    void updateMotionDisplayPower();
     std::string shortcutText(const std::string &key, uint32_t modifiers, bool activeWindow);
     shell::ScreenCaptureServices screenCaptureServices(shell::DockWindow *dockWindow, shell::Wallpaper *wallpaper);
     std::vector<compositor::Output *> outputModels() const;
@@ -191,6 +194,16 @@ private:
         bool m_blocked = false;
     };
 
+    // The lock screen plays the motion wallpaper; the desktop waits for idleness.
+    class MotionWallpaperPolicy : public session::SessionObserver
+    {
+    public:
+        void setMotion(shell::MotionWallpaper *motion);
+        void onSessionStateChanged(session::SessionState state) override;
+    private:
+        shell::MotionWallpaper *m_motion = nullptr;
+        bool m_locked = false;
+    };
     // A blocked session ends an agent's control, and a pending request for it.
     class ComputerControlPolicy : public session::SessionObserver
     {
@@ -256,6 +269,7 @@ private:
     SecureScanoutPolicy m_secureScanoutPolicy;
     IdleInhibitionPolicy m_idleInhibitionPolicy;
     ComputerControlPolicy m_computerControlPolicy;
+    MotionWallpaperPolicy m_motionWallpaperPolicy;
     auth::AuthUi m_authUi;
     base::Subscription m_authCursor;
     session::ScreenSaverService m_screenSaver;
@@ -341,6 +355,7 @@ private:
     base::Subscription m_computerControlDrawn;
     base::Subscription m_menuBarAgentControl;
     std::vector<base::Subscription> m_shellSubscriptions;
+    std::vector<base::Subscription> m_motionWallpaperSubscriptions;
     std::vector<base::Subscription> m_compositorSubscriptions;
 };
 

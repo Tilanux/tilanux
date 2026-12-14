@@ -1,13 +1,24 @@
-find_package(TilanuxClients REQUIRED COMPONENTS appearance)
+find_package(TilanuxClients REQUIRED COMPONENTS appearance powerprofiles)
 add_library(tilanux-shell-wallpaper STATIC
     src/shell/wallpaper/bar_backdrop.cpp
     src/shell/wallpaper/bar_backdrop.h
+    src/shell/wallpaper/motion_decoder.cpp
+    src/shell/wallpaper/motion_decoder.h
+    src/shell/wallpaper/motion_playback_policy.cpp
+    src/shell/wallpaper/motion_playback_policy.h
+    src/shell/wallpaper/motion_wallpaper.cpp
+    src/shell/wallpaper/motion_wallpaper.h
+    src/shell/wallpaper/playback_clock.cpp
+    src/shell/wallpaper/playback_clock.h
     src/shell/wallpaper/wallpaper.cpp
     src/shell/wallpaper/wallpaper.h
     src/shell/wallpaper/wallpaper_cache.cpp
     src/shell/wallpaper/wallpaper_cache.h
 )
-target_link_libraries(tilanux-shell-wallpaper PUBLIC tilanux-shell Tilanux::AppearanceClient)
+target_link_libraries(tilanux-shell-wallpaper PUBLIC tilanux-shell Tilanux::AppearanceClient
+    tilanux-motion-protocol PRIVATE Tilanux::PowerProfilesClient PkgConfig::Libdrm)
+target_compile_definitions(tilanux-shell-wallpaper PRIVATE
+    TILANUX_MOTION_DECODER="${CMAKE_INSTALL_FULL_LIBEXECDIR}/tilanux-motion-decoder")
 target_link_libraries(tilanux-compositor PRIVATE tilanux-shell-wallpaper)
 
 add_library(tilanux-shell-osd STATIC

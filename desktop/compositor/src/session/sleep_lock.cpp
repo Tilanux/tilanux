@@ -92,6 +92,8 @@ void SleepLock::inhibit()
 void SleepLock::prepareForSleep(bool sleeping)
 {
     m_sleeping = sleeping;
+    if (sleepChanged)
+        sleepChanged(sleeping);
     if (!sleeping) {
         inhibit();
         return;

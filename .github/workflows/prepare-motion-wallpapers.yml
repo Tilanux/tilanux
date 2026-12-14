@@ -42,7 +42,7 @@ jobs:
             name=$1; in=$2; dur=$3; vf=$4; crf=$5
             offset=$(python3 -c "print($dur - 2)")
             ffmpeg -hide_banner -loglevel error -y -i "src/$in.webm" -filter_complex \
-              "[0:v]$vf,fps=30,format=yuv420p,split[x][y];[x]trim=start=1:end=$dur,setpts=PTS-STARTPTS[b];[y]trim=start=0:end=1,setpts=PTS-STARTPTS[a];[b][a]xfade=transition=fade:duration=1:offset=$offset[v]" \
+              "[0:v]$vf,fps=30,format=yuv420p,split[x][y];[x]trim=start=1:end=$dur,setpts=PTS-STARTPTS,fps=30[b];[y]trim=start=0:end=1,setpts=PTS-STARTPTS,fps=30[a];[b][a]xfade=transition=fade:duration=1:offset=$offset[v]" \
               -map "[v]" -an -sn -dn -map_metadata -1 -map_chapters -1 \
               -c:v libsvtav1 -preset 4 -crf "$crf" -g 60 \
               -svtav1-params "keyint=60:color-primaries=1:transfer-characteristics=1:matrix-coefficients=1:color-range=0" \

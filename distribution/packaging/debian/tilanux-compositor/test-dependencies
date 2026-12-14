@@ -12,3 +12,8 @@ sound-theme-freedesktop
 python3-gi
 gir1.2-gtk-3.0
 gtk-3-examples
+# The motion wallpaper probe suite runs the decoding helper's profile check
+# on the curated assets: the demuxer, the AV1 parser and the discoverer.
+gstreamer1.0-plugins-base
+gstreamer1.0-plugins-good
+gstreamer1.0-plugins-bad

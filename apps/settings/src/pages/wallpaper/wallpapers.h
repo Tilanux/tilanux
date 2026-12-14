@@ -8,8 +8,13 @@
 
 namespace settings::wallpapers {
 
-// The images under backgrounds/tilanux in the system's data directories.
+// The still images under backgrounds/tilanux in the system's data
+// directories; the motion/ collection is the service's to list.
 std::vector<std::string> system();
+// The still images under `directory`, as system() collects them in each
+// data directory: hidden entries and the top-level motion/ collection left out.
+std::vector<std::string> stillImagesIn(const std::string& directory);
+
 // Sorted by file name, not by path: a wallpaper library may hold
 // subdirectories, and what is read in the grid is the name.
 void sortByFileName(std::vector<std::string>& paths);

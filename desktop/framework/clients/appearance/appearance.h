@@ -68,8 +68,21 @@ public:
     int cursorSize() const;
     void setCursorSize(int size);
 
+    // A motion wallpaper's poster while one is in use.
     std::string wallpaper() const;
+    // A still picture, or a motion wallpaper's MP4 video.
     void setWallpaper(const std::string& path);
+    // The motion wallpaper's video in use; empty for a still picture.
+    std::string wallpaperMotion() const;
+    // Every motion wallpaper the service offers, and its poster at the same
+    // index.
+    std::vector<std::string> motionWallpapers() const;
+    std::vector<std::string> motionWallpaperPosters() const;
+    // Whether a motion wallpaper animates, and after how many seconds idle.
+    bool wallpaperAnimation() const;
+    void setWallpaperAnimation(bool enabled);
+    int wallpaperAnimationDelay() const;
+    void setWallpaperAnimationDelay(int seconds);
     std::vector<std::string> userWallpapers() const;
     void removeUserWallpaper(const std::string& path);
     std::vector<std::string> wallpaperFolders() const;
@@ -89,6 +102,8 @@ public:
     base::Signal<> changed;
     // A wallpaper folder's images changed.
     base::Signal<const std::string&> wallpaperFolderImagesChanged;
+    // A video could not become the wallpaper: its path and why.
+    base::Signal<const std::string&, const std::string&> wallpaperRejected;
 
 private:
     void reload();

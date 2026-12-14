@@ -79,6 +79,7 @@
 #include "shell/menubar/menu_bar.h"
 #include "shell/menubar/menu_bar_window.h"
 #include "shell/menubar/vpn_notifier.h"
+#include "scene/wallpaper_node.h"
 #include "shell/wallpaper/wallpaper.h"
 #include "switcher/switcher_view.h"
 #include "toolkit/toolkit_host.h"
@@ -240,6 +241,21 @@ void CompositorShell::IdleInhibitionPolicy::onSessionStateChanged(session::Sessi
         m_inhibition->setIgnored(m_blocked);
 }
 
+void CompositorShell::MotionWallpaperPolicy::setMotion(shell::MotionWallpaper *motion)
+{
+    m_motion = motion;
+    if (m_motion)
+        m_motion->setLocked(m_locked);
+}
+
+void CompositorShell::MotionWallpaperPolicy::onSessionStateChanged(session::SessionState state)
+{
+    // Until the session is fully back, the lock screen is what shows.
+    m_locked = state != session::SessionState::Active && state != session::SessionState::Login;
+    if (m_motion)
+        m_motion->setLocked(m_locked);
+}
+
 void CompositorShell::ComputerControlPolicy::setController(
         computer_control::Controller *controller)
 {
@@ -351,6 +367,44 @@ CompositorShell::CompositorShell(const CompositorOptions &options)
         }
         return frames;
     });
+}
+
+// The motion wallpaper's playback follows the session: the lock screen and the
+// seat, input and idle inhibitors, display power and sleep, each from its
+// owner here. The lock screen draws the same playback's frame.
+void CompositorShell::connectMotionWallpaper(shell::Wallpaper &wallpaper)
+{
+    shell::MotionWallpaper &motion = wallpaper.motion();
+    m_motionWallpaperPolicy.setMotion(&motion);
+    m_secureScene.setLiveBackground([&wallpaper](const std::string &output) -> const scene::WallpaperNode * {
+        return wallpaper.node(output);
+    });
+    m_motionWallpaperSubscriptions.push_back(
+            motion.frameChanged.connect([this] { m_secureScene.liveBackgroundChanged(); }));
+    m_motionWallpaperSubscriptions.push_back(
+            m_inputManager.userActivity.connect([&motion] { motion.userActivity(); }));
+    if (m_globals && m_globals->idleInhibition()) {
+        wayland::IdleInhibition *inhibition = m_globals->idleInhibition();
+        motion.setIdleInhibited(inhibition->inhibited());
+        m_motionWallpaperSubscriptions.push_back(inhibition->inhibitedChanged.connect(
+                [&motion, inhibition] { motion.setIdleInhibited(inhibition->inhibited()); }));
+    }
+    motion.setSessionActive(!m_session || m_session->isActive());
+    motion.setSuspended(m_sleepLock.isSleeping());
+    updateMotionDisplayPower();
+}
+
+void CompositorShell::updateMotionDisplayPower()
+{
+    if (!m_wallpaper || !m_displayRuntime)
+        return;
+    const auto &applied = m_displayManager.applied();
+    bool anyOn = !applied || applied->physicalDisplays.empty();
+    if (applied) {
+        for (const auto &physical : applied->physicalDisplays)
+            anyOn = anyOn || !m_displayRuntime->isPoweredOff(physical.sessionId);
+    }
+    m_wallpaper->motion().setDisplaysOn(anyOn);
 }
 
 void CompositorShell::initKeyboard()
@@ -548,6 +602,11 @@ bool CompositorShell::init()
     m_sessionController.addObserver(&m_secureScanoutPolicy);
     m_sessionController.addObserver(&m_idleInhibitionPolicy);
     m_sessionController.addObserver(&m_computerControlPolicy);
+    m_sessionController.addObserver(&m_motionWallpaperPolicy);
+    m_sleepLock.sleepChanged = [this](bool sleeping) {
+        if (m_wallpaper)
+            m_wallpaper->motion().setSuspended(sleeping);
+    };
     m_authCursor = m_authUi.cursorShapeChanged.connect([this](input::CursorShape shape) {
         m_seat.setCompositorCursorShape(shape);
     });
@@ -723,6 +782,7 @@ void CompositorShell::initShell()
                                                std::function<void(const ui::Bitmap &)> done) {
         return wallpaper->cache().load(path, deviceSize, std::move(done));
     });
+    connectMotionWallpaper(*wallpaper);
     auto *osd = m_shell->addComponent(std::make_unique<shell::Osd>(
             m_shell.get(), shell::createSessionOsdLevels(environment.bus)));
     auto dock = std::make_unique<shell::Dock>(environment.bus, m_shell->tasks(), m_shell->launcher(),
@@ -1209,6 +1269,8 @@ bool CompositorShell::initDrm()
         }
         if (m_inputBackend)
             m_inputBackend->setActive(active);
+        if (m_wallpaper)
+            m_wallpaper->motion().setSessionActive(active);
     }));
     return true;
 }
@@ -1268,8 +1330,10 @@ bool CompositorShell::initDisplay()
             [runtime = m_displayRuntime.get()](const auto &configuration, auto mode) {
                 return runtime->configure(configuration, mode);
             },
-            [runtime = m_displayRuntime.get()](const auto &displays, auto state) {
-                return runtime->setPower(displays, state);
+            [this, runtime = m_displayRuntime.get()](const auto &displays, auto state) {
+                const auto result = runtime->setPower(displays, state);
+                updateMotionDisplayPower();
+                return result;
             });
     m_displayController = std::make_unique<display::DisplayConfigurationController>(
             &m_displayManager, m_displayDelegate.get());
@@ -1370,6 +1434,9 @@ CompositorShell::~CompositorShell()
     // Its windows' input client goes before the seat shuts down, and their
     // textures before the renderer.
     m_secureScene.setPictureLoader({});
+    m_secureScene.setLiveBackground({});
+    m_motionWallpaperSubscriptions.clear();
+    m_motionWallpaperPolicy.setMotion(nullptr);
     m_wallpaper = nullptr;
     m_shell.reset();
     m_windowCycle.reset();

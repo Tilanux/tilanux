@@ -15,12 +15,17 @@
 #include "base/thread_pool.h"
 #include "shell/shell.h"
 #include "shell/wallpaper/bar_backdrop.h"
+#include "shell/wallpaper/motion_wallpaper.h"
 #include "shell/wallpaper/wallpaper_cache.h"
 #include "ui/bitmap.h"
 #include "ui/geometry.h"
 
 namespace tilanux::appearance {
 class Appearance;
+}
+
+namespace tilanux::powerprofiles {
+class PowerProfiles;
 }
 
 namespace tilanux::compositor {
@@ -41,6 +46,10 @@ namespace tilanux::shell {
 // A new picture replaces the old one only once it is decoded and, on the primary
 // output, judged for the bar, so the picture, the gradient and the bar's contents
 // change in the same frame.
+//
+// A motion wallpaper is its poster, shown and judged as any picture, and a
+// video the one MotionWallpaper plays over it; the outputs and the lock screen
+// all draw that playback's frame, so they share one timeline and one decode.
 class Wallpaper final : public Component
 {
 public:
@@ -48,6 +57,9 @@ public:
         // BackgroundType: 0 a picture, otherwise the colour.
         int type = 0;
         std::string path;
+        // The video a motion wallpaper plays over its poster `path`; empty for
+        // a still picture.
+        std::string motion;
         ui::Color color {0x2b, 0x8a, 0xda, 255};
 
         bool operator==(const Background &) const = default;
@@ -65,6 +77,7 @@ public:
     base::Signal<> backgroundChanged;
 
     WallpaperCache &cache() { return m_cache; }
+    MotionWallpaper &motion() { return *m_motion; }
 
     // Invalid while nothing is judged.
     bool isJudged() const { return m_judged; }
@@ -96,6 +109,8 @@ private:
     void updateGradient();
     void readServicesSettings();
     void reloadAppearance();
+    void showMotionFrame();
+    void updateVisibility();
     static std::string sampleKey(const std::string &path, const base::Size &size);
 
     Shell *m_shell;
@@ -107,6 +122,11 @@ private:
     std::unique_ptr<appearance::Appearance> m_ownAppearance;
     base::Subscription m_appearanceChanged;
     base::Job m_settingsJob;
+    std::unique_ptr<MotionWallpaper> m_motion;
+    base::Subscription m_motionFrameChanged;
+    std::vector<base::Subscription> m_windowSubscriptions;
+    std::unique_ptr<powerprofiles::PowerProfiles> m_powerProfiles;
+    base::Subscription m_powerProfileChanged;
     std::vector<std::unique_ptr<Screen>> m_screens;
     std::map<std::string, BarBackdrop::Sample> m_samples;
     bool m_judged = false;

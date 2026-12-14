@@ -1,8 +1,17 @@
 #include "wallpapermanager.h"
 
 #include <algorithm>
+#include <chrono>
+#include <csignal>
+#include <cstdlib>
 #include <filesystem>
 #include <set>
+#include <thread>
+
+#include <fcntl.h>
+#include <spawn.h>
+#include <sys/wait.h>
+#include <unistd.h>
 
 #include "base/file.h"
 #include "base/hash.h"
@@ -57,6 +66,20 @@ static void removeAll(std::vector<std::string> &list, const std::string &value)
     std::erase(list, value);
 }
 
+static const char kDefaultWallpaper[] = "/usr/share/backgrounds/tilanux/default.jpg";
+
+// A motion wallpaper's video is an MP4; its poster is the JPEG beside it of
+// the same name. The same rule holds for the system's and for imported ones.
+static bool isMotionVideo(const std::string &path)
+{
+    return endsWith(path, ".mp4", CaseSensitivity::Insensitive);
+}
+
+static std::string posterFor(const std::string &video)
+{
+    return fs::path(video).replace_extension(".jpg").string();
+}
+
 static std::vector<std::string> systemWallpaperDirectories()
 {
     std::vector<std::string> directories;
@@ -79,6 +102,80 @@ static bool isSystemWallpaper(const std::string &path)
 static std::string userWallpaperDirectory()
 {
     return paths::dataHome() + "/backgrounds/tilanux/user";
+}
+
+static std::string userMotionDirectory()
+{
+    return userWallpaperDirectory() + "/motion";
+}
+
+static bool isManagedUserMotion(const std::string &path)
+{
+    return startsWith(absolutePath(path), userMotionDirectory() + '/');
+}
+
+static std::vector<std::string> systemMotionWallpapers()
+{
+    std::vector<std::string> videos;
+    std::set<std::string> names;
+    for (const std::string &directory : systemWallpaperDirectories()) {
+        std::error_code error;
+        for (fs::directory_iterator it(directory + "/motion", error), end; !error && it != end; it.increment(error)) {
+            const std::string path = it->path().string();
+            if (isMotionVideo(path) && isFile(path) && isFile(posterFor(path))
+                && names.insert(it->path().filename().string()).second)
+                videos.push_back(path);
+        }
+    }
+    std::sort(videos.begin(), videos.end());
+    return videos;
+}
+
+// The compositor's decoding helper, run from a worker thread for a file the
+// user chose: the probe, then the poster. It never runs for the system's own
+// wallpapers. Bounded in time; its environment carries nothing of the
+// session's buses or displays.
+static bool runMotionHelper(const std::vector<std::string> &arguments, std::chrono::seconds timeout)
+{
+    std::vector<std::string> environment {"PATH=/usr/bin:/bin"};
+    for (const char *name : {"HOME", "XDG_CACHE_HOME", "LIBVA_DRIVER_NAME", "LIBVA_DRIVERS_PATH"}) {
+        if (const char *value = std::getenv(name))
+            environment.push_back(std::string(name) + '=' + value);
+    }
+    std::vector<char *> argv;
+    argv.push_back(const_cast<char *>(TILANUX_MOTION_DECODER));
+    for (const std::string &argument : arguments)
+        argv.push_back(const_cast<char *>(argument.c_str()));
+    argv.push_back(nullptr);
+    std::vector<char *> envp;
+    for (const std::string &entry : environment)
+        envp.push_back(const_cast<char *>(entry.c_str()));
+    envp.push_back(nullptr);
+
+    posix_spawn_file_actions_t actions;
+    posix_spawn_file_actions_init(&actions);
+    posix_spawn_file_actions_addopen(&actions, STDIN_FILENO, "/dev/null", O_RDONLY, 0);
+    posix_spawn_file_actions_addopen(&actions, STDOUT_FILENO, "/dev/null", O_WRONLY, 0);
+    pid_t pid = -1;
+    const int spawned = posix_spawn(&pid, TILANUX_MOTION_DECODER, &actions, nullptr, argv.data(), envp.data());
+    posix_spawn_file_actions_destroy(&actions);
+    if (spawned != 0)
+        return false;
+    const auto deadline = std::chrono::steady_clock::now() + timeout;
+    for (;;) {
+        int status = 0;
+        const pid_t done = waitpid(pid, &status, WNOHANG);
+        if (done == pid)
+            return WIFEXITED(status) && WEXITSTATUS(status) == 0;
+        if (done < 0)
+            return false;
+        if (std::chrono::steady_clock::now() >= deadline) {
+            kill(pid, SIGKILL);
+            waitpid(pid, &status, 0);
+            return false;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    }
 }
 
 static bool isManagedUserWallpaper(const std::string &path)
@@ -181,7 +278,23 @@ static std::string importUserWallpaper(const std::string &path)
 WallpaperManager::WallpaperManager(Settings &settings)
     : m_settings(settings)
 {
-    m_wallpaperPath = m_settings.stringValue("Appearance/Wallpaper", "/usr/share/backgrounds/tilanux/default.jpg");
+    m_wallpaperPath = m_settings.stringValue("Appearance/Wallpaper", kDefaultWallpaper);
+    // A system wallpaper an upgrade took away (the collection is replaced
+    // from release to release) gives way to the default, not to a plain
+    // colour on the next start.
+    if (isSystemWallpaper(m_wallpaperPath) && !exists(m_wallpaperPath)) {
+        m_wallpaperPath = kDefaultWallpaper;
+        if (!exists(m_wallpaperPath)) {
+            for (const std::string &directory : systemWallpaperDirectories()) {
+                const std::vector<std::string> images = imagesIn(directory);
+                if (!images.empty()) {
+                    m_wallpaperPath = images.front();
+                    break;
+                }
+            }
+        }
+        m_settings.setValue("Appearance/Wallpaper", m_wallpaperPath);
+    }
     // A folder stays in the list even when its source is gone: what the list
     // shows is the copy taken when the folder was added.
     for (const std::string &folder : m_settings.stringListValue("Appearance/WallpaperFolders")) {
@@ -201,8 +314,10 @@ WallpaperManager::WallpaperManager(Settings &settings)
         if (isManagedUserWallpaper(importedPath))
             m_userWallpapers.push_back(importedPath);
     }
+    // An imported motion wallpaper's poster belongs to its video, not to the
+    // user's still pictures.
     if (exists(m_wallpaperPath) && !isSystemWallpaper(m_wallpaperPath)
-        && !isManagedFolderWallpaper(m_wallpaperPath)) {
+        && !isManagedFolderWallpaper(m_wallpaperPath) && !isManagedUserMotion(m_wallpaperPath)) {
         m_wallpaperPath = importUserWallpaper(m_wallpaperPath);
         m_settings.setValue("Appearance/Wallpaper", m_wallpaperPath);
         if (isManagedUserWallpaper(m_wallpaperPath) && !contains(m_userWallpapers, m_wallpaperPath))
@@ -218,6 +333,24 @@ WallpaperManager::WallpaperManager(Settings &settings)
     m_settings.sync();
     m_backgroundType = int(m_settings.intValue("Appearance/BackgroundType", 0));
     m_backgroundColor = m_settings.stringValue("Appearance/BackgroundColor", "#2B8ADA");
+
+    for (const std::string &video : m_settings.stringListValue("Appearance/UserMotionWallpapers")) {
+        if (isManagedUserMotion(video) && isFile(video) && isFile(posterFor(video))
+            && !contains(m_userMotionWallpapers, video))
+            m_userMotionWallpapers.push_back(video);
+    }
+    m_settings.setValue("Appearance/UserMotionWallpapers", m_userMotionWallpapers);
+    // A video stands only with its poster in use beside it.
+    m_wallpaperMotion = m_settings.stringValue("Appearance/WallpaperMotion", std::string());
+    if (!m_wallpaperMotion.empty()
+        && (!isFile(m_wallpaperMotion) || posterFor(m_wallpaperMotion) != m_wallpaperPath)) {
+        m_wallpaperMotion.clear();
+        m_settings.setValue("Appearance/WallpaperMotion", m_wallpaperMotion);
+    }
+    m_animation = m_settings.boolValue("Appearance/WallpaperAnimation", true);
+    m_animationDelay = std::clamp(int(m_settings.intValue("Appearance/WallpaperAnimationDelay", kDefaultAnimationDelay)),
+                                  kMinimumAnimationDelay, kMaximumAnimationDelay);
+    m_settings.sync();
 }
 
 WallpaperManager::~WallpaperManager() = default;
@@ -236,6 +369,16 @@ std::string WallpaperManager::wallpaper() const
 
 void WallpaperManager::setWallpaper(const std::string &path)
 {
+    if (isMotionVideo(path)) {
+        setMotionWallpaper(path);
+        return;
+    }
+    clearMotion();
+    setStillWallpaper(path);
+}
+
+void WallpaperManager::setStillWallpaper(const std::string &path)
+{
     const std::string wallpaperPath =
             isManagedFolderWallpaper(path) ? absolutePath(path) : importUserWallpaper(path);
     if (exists(wallpaperPath) && isManagedUserWallpaper(wallpaperPath)
@@ -252,6 +395,140 @@ void WallpaperManager::setWallpaper(const std::string &path)
     }
 }
 
+std::string WallpaperManager::wallpaperMotion() const
+{
+    return m_wallpaperMotion;
+}
+
+std::vector<std::string> WallpaperManager::motionWallpapers() const
+{
+    std::vector<std::string> videos = systemMotionWallpapers();
+    for (const std::string &video : m_userMotionWallpapers) {
+        if (isFile(video) && isFile(posterFor(video)))
+            videos.push_back(video);
+    }
+    return videos;
+}
+
+std::vector<std::string> WallpaperManager::motionWallpaperPosters() const
+{
+    std::vector<std::string> posters;
+    for (const std::string &video : motionWallpapers())
+        posters.push_back(posterFor(video));
+    return posters;
+}
+
+void WallpaperManager::clearMotion()
+{
+    if (m_wallpaperMotion.empty())
+        return;
+    m_wallpaperMotion.clear();
+    write("WallpaperMotion", m_wallpaperMotion);
+    wallpaperMotionChanged.emit();
+}
+
+// The poster and the video change together: the compositor reads both from
+// one change, so it never plays one wallpaper's video over another's poster.
+void WallpaperManager::applyMotion(const std::string &video, const std::string &poster)
+{
+    const bool motionChanged = m_wallpaperMotion != video;
+    m_wallpaperMotion = video;
+    m_settings.setValue("Appearance/WallpaperMotion", m_wallpaperMotion);
+    const bool posterChanged = m_wallpaperPath != poster;
+    m_wallpaperPath = poster;
+    m_settings.setValue("Appearance/Wallpaper", m_wallpaperPath);
+    m_settings.sync();
+    if (motionChanged)
+        wallpaperMotionChanged.emit();
+    if (posterChanged || motionChanged)
+        wallpaperChanged.emit(m_wallpaperPath);
+}
+
+void WallpaperManager::setMotionWallpaper(const std::string &video)
+{
+    const std::string source = absolutePath(video);
+    // The system's own, and an import already made, are ready as they are.
+    if ((isSystemWallpaper(source) || isManagedUserMotion(source)) && isFile(source) && isFile(posterFor(source))) {
+        applyMotion(source, posterFor(source));
+        return;
+    }
+    if (!isFile(source)) {
+        wallpaperRejected.emit(video, "The file cannot be read.");
+        return;
+    }
+    if (m_importingMotion.contains(source))
+        return;
+    const std::string destination = userMotionDirectory() + '/' + mirroredFileName(source);
+    m_importingMotion[source] = runInThread(
+            [source, destination]() -> std::string {
+                std::error_code error;
+                const uintmax_t size = fs::file_size(source, error);
+                if (error)
+                    return "The file cannot be read.";
+                if (size > (uintmax_t(1) << 30))
+                    return "The video is larger than 1 GiB.";
+                if (!runMotionHelper({"--probe", source}, std::chrono::seconds(15)))
+                    return "The video is not an AV1 MP4 motion wallpaper this system can show.";
+                fs::create_directories(fs::path(destination).parent_path(), error);
+                const std::string partial = destination + ".part";
+                fs::copy_file(source, partial, fs::copy_options::overwrite_existing, error);
+                if (error)
+                    return "The video cannot be copied.";
+                fs::rename(partial, destination, error);
+                if (error) {
+                    fs::remove(partial, error);
+                    return "The video cannot be copied.";
+                }
+                if (!runMotionHelper({"--poster", destination, posterFor(destination)}, std::chrono::seconds(30))) {
+                    fs::remove(destination, error);
+                    return "This computer cannot decode the video in hardware.";
+                }
+                return {};
+            },
+            [this, video, source, destination](std::string failure) {
+                m_importingMotion.erase(source);
+                if (!failure.empty()) {
+                    wallpaperRejected.emit(video, failure);
+                    return;
+                }
+                if (!contains(m_userMotionWallpapers, destination)) {
+                    m_userMotionWallpapers.insert(m_userMotionWallpapers.begin(), destination);
+                    write("UserMotionWallpapers", m_userMotionWallpapers);
+                    motionWallpapersChanged.emit();
+                }
+                applyMotion(destination, posterFor(destination));
+            });
+}
+
+bool WallpaperManager::wallpaperAnimation() const
+{
+    return m_animation;
+}
+
+void WallpaperManager::setWallpaperAnimation(bool enabled)
+{
+    if (m_animation == enabled)
+        return;
+    m_animation = enabled;
+    write("WallpaperAnimation", m_animation);
+    wallpaperAnimationChanged.emit();
+}
+
+int WallpaperManager::wallpaperAnimationDelay() const
+{
+    return m_animationDelay;
+}
+
+void WallpaperManager::setWallpaperAnimationDelay(int seconds)
+{
+    seconds = std::clamp(seconds, kMinimumAnimationDelay, kMaximumAnimationDelay);
+    if (m_animationDelay == seconds)
+        return;
+    m_animationDelay = seconds;
+    write("WallpaperAnimationDelay", m_animationDelay);
+    wallpaperAnimationChanged.emit();
+}
+
 std::vector<std::string> WallpaperManager::userWallpapers() const
 {
     return m_userWallpapers;
@@ -259,6 +536,19 @@ std::vector<std::string> WallpaperManager::userWallpapers() const
 
 void WallpaperManager::removeUserWallpaper(const std::string &path)
 {
+    if (contains(m_userMotionWallpapers, path)) {
+        std::error_code error;
+        fs::remove(path, error);
+        fs::remove(posterFor(path), error);
+        removeAll(m_userMotionWallpapers, path);
+        write("UserMotionWallpapers", m_userMotionWallpapers);
+        motionWallpapersChanged.emit();
+        if (path == m_wallpaperMotion) {
+            clearMotion();
+            setStillWallpaper(kDefaultWallpaper);
+        }
+        return;
+    }
     if (!isManagedUserWallpaper(path) || !contains(m_userWallpapers, path))
         return;
 
