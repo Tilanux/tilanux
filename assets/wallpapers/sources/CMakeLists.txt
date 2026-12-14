@@ -1,19 +1,27 @@
 cmake_minimum_required(VERSION 3.5)
-project(unsplash-wallpapers)
+project(tilanux-wallpapers)
 
 set(BACKGROUNDS
 	default.jpg
-	wallpaper-1.jpg
-	wallpaper-2.jpg
-	wallpaper-3.jpg
-	wallpaper-4.jpg
-	wallpaper-5.jpg
-	wallpaper-6.jpg
-	wallpaper-7.jpg
-	wallpaper-8.jpg
-	wallpaper-9.jpg
-	wallpaper-10.jpg
-	wallpaper-11.jpg
+	alpine-lake.jpg
+	alpine-peaks.jpg
+	coastal-cliffs.jpg
+	emerald-cove.jpg
+	glacier-lagoon.jpg
+	golden-dusk.jpg
+	iceland-coast.jpg
+	namib-dunes.jpg
+	ocean-surf.jpg
+)
+
+set(MOTION_BACKGROUNDS
+	motion/alaskan-aurora.mp4
+	motion/alaskan-aurora.jpg
+	motion/steens-clouds.mp4
+	motion/steens-clouds.jpg
+	motion/svartifoss-falls.mp4
+	motion/svartifoss-falls.jpg
 )
 
 install(FILES ${BACKGROUNDS} DESTINATION /usr/share/backgrounds/tilanux)
+install(FILES ${MOTION_BACKGROUNDS} DESTINATION /usr/share/backgrounds/tilanux/motion)

@@ -1,12 +1,18 @@
-License
+Tilanux Wallpapers Licensing
+============================
 
-Unsplash photos are made to be used freely. Our license reflects that.
+The curated static and motion wallpapers in `sources/` are distributed under the
+individual open licenses of their respective upstream works on Wikimedia Commons
+(Public Domain, CC0-1.0, CC-BY-4.0, and CC-BY-SA-4.0). See `ATTRIBUTIONS.md`
+for the complete per-file author, license, and canonical source URL table.
 
-    All photos can be downloaded and used for free
-    Commercial and non-commercial purposes
-    No permission needed (though attribution is appreciated!)
+Full license texts are provided in the repository's `LICENSES/` directory:
+- `LICENSES/CC0-1.0.txt`
+- `LICENSES/CC-BY-4.0.txt`
+- `LICENSES/CC-BY-SA-4.0.txt`
 
-What is not permitted 👎
+The build definitions (`CMakeLists.txt`, `sources/CMakeLists.txt`) are licensed
+under the BSD-3-Clause license (`LICENSES/BSD-3-Clause.txt`).
 
-    Photos cannot be sold without significant modification.
-    Compiling photos from Unsplash to replicate a similar or competing service.
+The pre-existing user avatars in `avatars/` remain subject to the Unsplash
+License recorded in `distribution/packaging/debian/wallpapers/debian/copyright`.
