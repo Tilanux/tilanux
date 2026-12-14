@@ -107,7 +107,10 @@ TEST_F(MotionPipelineTest, FrameCapsNameEveryOfferedLayout)
     EXPECT_EQ(motion::frameCaps({}), nullptr);
     GstCaps *caps = motion::frameCaps({{DRM_FORMAT_NV12, DRM_FORMAT_MOD_LINEAR}, {DRM_FORMAT_NV12, kYTiled}});
     ASSERT_TRUE(caps);
-    EXPECT_TRUE(gst_video_is_dma_drm_caps(caps));
+    // A list of layouts, so not fixed: the structure is checked as such.
+    const GstStructure *structure = gst_caps_get_structure(caps, 0);
+    EXPECT_TRUE(gst_structure_has_name(structure, "video/x-raw"));
+    EXPECT_STREQ(gst_structure_get_string(structure, "format"), "DMA_DRM");
     EXPECT_TRUE(gst_caps_features_contains(gst_caps_get_features(caps, 0), GST_CAPS_FEATURE_MEMORY_DMABUF));
     const GValue *layouts = gst_structure_get_value(gst_caps_get_structure(caps, 0), "drm-format");
     ASSERT_TRUE(layouts && GST_VALUE_HOLDS_LIST(layouts));
