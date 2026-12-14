@@ -4,6 +4,9 @@
 //
 // Upstream: chromium/src/components/exo/display.h
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_COMPOSITOR_COMPOSITOR_H_
 #define TILANUX_COMPOSITOR_COMPOSITOR_H_

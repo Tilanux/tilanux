@@ -8,18 +8,18 @@
   holders of derived pieces), under each file's original license.
   Tilanux neither claims nor rebrands that ownership.
 - **Asaad Khan <developer.asaad@gmail.com>** holds the copyright of the
-  independently copyrightable original contributions: the App Store
-  entire, the shared PackageKit client of the framework, the GRUB boot
+  independently copyrightable original contributions: the shared PackageKit client of the framework, the motion wallpaper engine, the GRUB boot
   theme, the services' and applications' integration files (D-Bus
   services, systemd units, session definitions, AppStream metadata),
   the whole packaging and distribution assembly (the build pipeline,
   the signed archive, the release identity, the ISO, the metapackages),
   the branding, and the modifications and extensions carried into the
   inherited files by this project's work (the Silver design system, the
-  App Store integration, the boot experience, the identity migration
+  boot experience, the identity migration
   itself).
-- **Third-party material** — Skia, PDFium, libghostty-vt, the icon
-  theme's Colloid upstream, the Unsplash photographs, the Debian
+- **Third-party material** — Skia, PDFium, libghostty-vt, the WhiteSur
+  icon theme, the Wikimedia Commons wallpapers and the Unsplash account
+  pictures, the Debian
   distribution underneath — belongs to its respective owners under its
   respective licenses.
 

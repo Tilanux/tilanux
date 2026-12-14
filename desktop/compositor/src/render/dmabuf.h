@@ -5,6 +5,9 @@
 // Upstream: chromium/src/ui/gfx/native_pixmap_handle.h
 //           chromium/src/gpu/command_buffer/common/capabilities.h
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_RENDER_DMABUF_H_
 #define TILANUX_RENDER_DMABUF_H_
