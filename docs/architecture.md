@@ -293,7 +293,15 @@ output and the lock screen:
   and imports the NV12 DMA-BUFs it sends on the compositor's render device.
   A `render::VideoFrame` owns each frame's descriptors and texture; a node
   that drew it fences its last read before the surface returns to the
-  decoder. At most four frames are in flight.
+  decoder. At most four frames are in flight. The helper's frame sink
+  answers the decoder's allocation query with GstVideoMeta support and the
+  number of frames it holds; the VA decoder refuses DMA_DRM output to a
+  sink without the meta, and adds the count to its own reference frames.
+- A failure keeps the poster or the last frame. The compositor logs it once
+  under the render category (`Motion wallpaper failed: ...`, or the layout
+  EGL refused); the helper's stderr, in the same journal, carries the
+  GStreamer error with its source and debug detail. When decoding works,
+  the compositor logs the first frame's size and DRM layout.
 
 The lock screen draws the desktop node's current frame, so locking and
 unlocking continue one timeline.
