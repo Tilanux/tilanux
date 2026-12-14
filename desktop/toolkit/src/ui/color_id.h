@@ -22,17 +22,40 @@ enum class ColorId : uint16_t {
     DisabledText,
     Highlight,
     HighlightedText,
-    // Semantic accent roles derived from the active accent.
+    // The accent as each role shows it. Every role derives from Highlight,
+    // so the user's accent choice and the appearance mode reach all of them.
+    // An active control's fill: a checked box, a filled slider, an enabled
+    // Control Center module.
     AccentControlActive,
+    // An enabled switch's track, a little brighter than the base accent.
+    AccentSwitchOn,
+    // A default (primary) action button's fill, and its pressed state.
+    AccentPrimaryAction,
+    AccentPrimaryActionPressed,
+    // A selected menu row: the accent deepened, as it reads under vibrant
+    // menu glass.
     AccentMenuSelection,
+    // A selected sidebar or list row in a key window, and in one that is not.
+    AccentListSelection,
+    AccentListSelectionInactive,
+    // The keyboard focus ring around fields and controls.
     AccentFocusRing,
+    // A tinted fill marking a chosen chip, scope or range.
     AccentSelectionFill,
+    // Selected text's background.
+    AccentTextSelection,
     AccentLink,
+    // A control in the accent that cannot be used.
+    AccentDisabled,
     // The theme's borders and separators, as Theme holds them.
     Border,
 
     // A destructive action, such as deleting.
     DestructiveAction,
+    // The hairline edge of a resting control (a pop-up button, a secondary
+    // push button) and of an opaque menu or popover body.
+    ControlBorder,
+    PopupBorder,
     // A hairline between rows or parts of a panel.
     Separator,
     // Under a header, and between a list's header and its rows.

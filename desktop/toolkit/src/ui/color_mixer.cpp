@@ -3,6 +3,9 @@
 
 #include "ui/color_mixer.h"
 
+#include <algorithm>
+#include <cmath>
+
 #include <utility>
 
 #include "ui/color_provider.h"
@@ -60,6 +63,18 @@ ColorRecipe darker(const ColorRecipe& recipe, double factor)
 {
     return ColorRecipe([recipe, factor](const ColorProvider& provider) {
         return recipe.resolve(provider).darker(factor);
+    });
+}
+
+ColorRecipe mixed(const ColorRecipe& recipe, Color target, double amount)
+{
+    return ColorRecipe([recipe, target, amount](const ColorProvider& provider) {
+        const Color color = recipe.resolve(provider);
+        const double t = std::clamp(amount, 0.0, 1.0);
+        const auto channel = [t](uint8_t from, uint8_t to) {
+            return uint8_t(std::lround(from + (to - from) * t));
+        };
+        return Color{channel(color.r, target.r), channel(color.g, target.g), channel(color.b, target.b), color.a};
     });
 }
 

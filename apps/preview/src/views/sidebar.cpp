@@ -49,7 +49,7 @@ static void paintPlate(ui::Painter& painter, const ui::View* view, bool pressed,
 {
     ui::Color fill {0, 0, 0, 0};
     if (selected && accent)
-        fill = ui::Theme::current().highlight;
+        fill = ui::color(ui::ColorId::AccentListSelection);
     else if (pressed)
         fill = ui::color(ui::ColorId::ItemPressed);
     else if (selected)

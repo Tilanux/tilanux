@@ -54,21 +54,26 @@ private:
     bool m_pressed = false;
 };
 
-// An alert's content following the compact macOS Sequoia horizontal dialog
-// layout: optional leading icon on the left, bold title, compact explanatory
-// text, and right-aligned action buttons below (stacking only if needed).
+// How an alert arranges its parts.
 enum class AlertLayout {
+    // A system decision (shut down, restart, log out): the icon at the
+    // start, the title and text beside it, the buttons at the end of a row
+    // below, stacking only when they do not fit.
     Horizontal,
+    // An application's confirmation (deleting, emptying the Trash): a narrow
+    // centred column of icon, title and text, the buttons sharing one row at
+    // equal widths, or stacked default-first when their labels need more.
     Vertical,
 };
+
+// An alert's content in one of the layouts above.
 
 class AlertView : public View
 {
 public:
     static constexpr double kWidth = 340;
     static constexpr double kWidthWithIcon = 420;
-    static constexpr double kVerticalWidth = 264;
-    static constexpr double kHorizontalWidth = 420;
+    static constexpr double kVerticalWidth = 260;
 
     AlertView();
 
@@ -91,7 +96,7 @@ public:
     {
         if (m_layout == AlertLayout::Vertical)
             return kVerticalWidth;
-        return hasLeadingIcon() ? kHorizontalWidth : kWidth;
+        return hasLeadingIcon() ? kWidthWithIcon : kWidth;
     }
     // Room left above the title, for window controls over it.
     void setTopInset(double inset);
@@ -104,6 +109,8 @@ protected:
 
 private:
     bool buttonsSideBySide(double rowWidth) const;
+    bool verticalButtonsShareRow(double rowWidth) const;
+    double iconSize() const;
     double textColumnLeft() const;
     double buttonWidthFor(const DialogButton* button) const;
 
@@ -183,6 +190,9 @@ public:
     void setCancelText(std::string text);
     void setDestructive(bool destructive);
     void setCancelVisible(bool visible);
+    // A themed icon over the title, such as the application's or one naming
+    // what the decision is about; none by default.
+    void setIconName(std::string iconName);
 
     void show();
     Window* window() const { return m_window.get(); }
@@ -201,6 +211,7 @@ private:
     std::string m_cancel;
     bool m_destructive = false;
     bool m_cancelVisible = true;
+    std::string m_iconName;
     std::unique_ptr<Window> m_window;
     AlertView* m_alert = nullptr;
     bool m_defaultConfirm = true;

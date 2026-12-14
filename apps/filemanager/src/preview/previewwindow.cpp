@@ -118,14 +118,8 @@ protected:
         const ui::Window* window = this->window();
         const bool dark = window ? window->headerDarkMode() : ui::Theme::current().darkMode;
         const ui::RectF bounds = localRect();
-        ui::window_controls::paintGroupPlate(painter, bounds, dark);
-        if (!isEnabled() || (!m_pressed && !isHovered()))
-            return;
-        painter.save();
-        painter.clipRoundedRect(bounds, bounds.height / 2);
-        const ui::Color overlay = dark ? ui::Color::rgb(0xFFFFFF) : ui::Color::rgb(0x000000);
-        painter.fillRect(bounds, overlay.withAlpha(m_pressed ? 0.08 : 0.04));
-        painter.restore();
+        const bool lit = isEnabled() && (m_pressed || isHovered());
+        ui::window_controls::paintToolbarPlate(painter, bounds, dark, true, lit ? (m_pressed ? 0.08 : 0.04) : 0);
     }
 
     void hoverChanged() override { requestPaint(); }

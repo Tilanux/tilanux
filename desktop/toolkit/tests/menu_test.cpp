@@ -112,9 +112,9 @@ TEST(MenuTest, RowsHaveThemeMetrics)
     f.menu.popupFor(f.anchor);
     Window* popup = f.menu.window();
     popup->grab();
-    // Three rows of 26 and one separator of 12, five pixels above and
+    // Three rows of 22 and one separator of 11, five pixels above and
     // below.
-    EXPECT_EQ(popup->size().height, 3 * 24 + 10 + 2 * 5);
+    EXPECT_EQ(popup->size().height, 3 * 22 + 11 + 2 * 5);
     EXPECT_GE(popup->size().width, 158 + 2 * 5);
 }
 

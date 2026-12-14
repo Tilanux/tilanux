@@ -31,13 +31,14 @@ public:
     static constexpr double kItemGap = 10;
     static constexpr double kHighlightGap = 4;
     static constexpr double kSmallSpacing = 5;
+    // A lit item's plate stops this far short of the bar's top and bottom.
+    static constexpr double kPlateInset = 3;
 
     virtual ~BarContext() = default;
 
     virtual bool lightContents() const = 0;
     ui::Color textColor() const;
     ui::Color menuTextColor() const;
-    virtual void platePainted() {}
 };
 
 class BarItem : public ui::View

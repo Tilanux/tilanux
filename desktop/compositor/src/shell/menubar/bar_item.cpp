@@ -93,8 +93,8 @@ ui::RectF BarItem::plateRect() const
     const ui::Window *w = window();
     const double scale = w ? w->scale() : 1;
     const double width = plateWidth(scale);
-    return {m_leftInset + (geometry().width - m_leftInset - m_rightInset - width) / 2, 4, width,
-            geometry().height - 8};
+    return {m_leftInset + (geometry().width - m_leftInset - m_rightInset - width) / 2, BarContext::kPlateInset, width,
+            geometry().height - 2 * BarContext::kPlateInset};
 }
 
 ui::Color BarItem::plateColor() const
@@ -104,7 +104,6 @@ ui::Color BarItem::plateColor() const
 
 void BarItem::paint(ui::Painter &painter)
 {
-    m_bar->platePainted();
     const ui::RectF plate = plateRect();
     if (plate.width <= 0 || plate.height <= 0)
         return;

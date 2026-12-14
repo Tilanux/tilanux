@@ -50,6 +50,8 @@ bool sameColor(const std::optional<ColorRecipe>& a, const std::optional<ColorRec
 ColorRecipe withAlpha(const ColorRecipe& recipe, double alpha);
 ColorRecipe lighter(const ColorRecipe& recipe, double factor);
 ColorRecipe darker(const ColorRecipe& recipe, double factor);
+// The colour moved `amount` (0..1) of the way towards `target`, alpha kept.
+ColorRecipe mixed(const ColorRecipe& recipe, Color target, double amount);
 
 // The recipes one mixer gives; a recipe replaces one an earlier mixer gave
 // for the same colour.

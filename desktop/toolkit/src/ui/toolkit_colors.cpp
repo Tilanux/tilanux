@@ -10,6 +10,8 @@ namespace tilanux::ui {
 static constexpr Color kWhite = Color::rgb(0xFFFFFF);
 static constexpr Color kBlack = Color::rgb(0x000000);
 static constexpr Color kTransparent = Color{0, 0, 0, 0};
+// The grey the selection roles deepen towards.
+static constexpr Color kNeutral = Color::rgb(0x333333);
 
 void addToolkitColors(ColorMixer& mixer, const Theme& theme)
 {
@@ -22,14 +24,27 @@ void addToolkitColors(ColorMixer& mixer, const Theme& theme)
     mixer[ColorId::DisabledText] = theme.disabledText;
     mixer[ColorId::Highlight] = theme.highlight;
     mixer[ColorId::HighlightedText] = theme.highlightedText;
+    // The roles keep the accent's hue and move its brightness the way the
+    // reference renders them: switches lift towards white, menu and sidebar
+    // selections deepen towards a neutral grey under the vibrant materials.
     mixer[ColorId::AccentControlActive] = ColorId::Highlight;
-    mixer[ColorId::AccentMenuSelection] = withAlpha(ColorId::Highlight, dark ? 0.9 : 0.94);
-    mixer[ColorId::AccentFocusRing] = withAlpha(ColorId::Highlight, dark ? 0.45 : 0.35);
+    mixer[ColorId::AccentSwitchOn] = mixed(ColorId::Highlight, kWhite, dark ? 0.04 : 0.08);
+    mixer[ColorId::AccentPrimaryAction] = ColorId::Highlight;
+    mixer[ColorId::AccentPrimaryActionPressed] = dark ? mixed(ColorId::Highlight, kWhite, 0.12)
+                                                      : mixed(ColorId::Highlight, kBlack, 0.12);
+    mixer[ColorId::AccentMenuSelection] = mixed(ColorId::Highlight, kNeutral, dark ? 0.12 : 0.18);
+    mixer[ColorId::AccentListSelection] = mixed(ColorId::Highlight, kNeutral, dark ? 0.12 : 0.18);
+    mixer[ColorId::AccentListSelectionInactive] = dark ? kWhite.withAlpha(0.1) : kBlack.withAlpha(0.08);
+    mixer[ColorId::AccentFocusRing] = withAlpha(ColorId::Highlight, dark ? 0.55 : 0.5);
     mixer[ColorId::AccentSelectionFill] = withAlpha(ColorId::Highlight, dark ? 0.28 : 0.16);
+    mixer[ColorId::AccentTextSelection] = ColorId::Highlight;
     mixer[ColorId::AccentLink] = ColorId::Highlight;
+    mixer[ColorId::AccentDisabled] = withAlpha(ColorId::Highlight, 0.4);
     mixer[ColorId::Border] = theme.border;
 
     mixer[ColorId::DestructiveAction] = dark ? Color::rgb(0xFF453A) : Color::rgb(0xD92D20);
+    mixer[ColorId::ControlBorder] = dark ? kWhite.withAlpha(0.12) : kBlack.withAlpha(0.14);
+    mixer[ColorId::PopupBorder] = dark ? kWhite.withAlpha(0.14) : kBlack.withAlpha(0.12);
     mixer[ColorId::Separator] = ColorId::Border;
     mixer[ColorId::HeaderSeparator] = ColorId::Border;
     mixer[ColorId::ItemPressed] = withAlpha(ColorId::Text, dark ? 0.05 : 0.1);
@@ -63,7 +78,7 @@ void addToolkitColors(ColorMixer& mixer, const Theme& theme)
     mixer[ColorId::ToggleMark] = ColorId::HighlightedText;
 
     mixer[ColorId::SwitchTrack] = withAlpha(ColorId::Text, 0.2);
-    mixer[ColorId::SwitchTrackOn] = ColorId::AccentControlActive;
+    mixer[ColorId::SwitchTrackOn] = ColorId::AccentSwitchOn;
     mixer[ColorId::SwitchHandle] = kWhite;
     // The handle over the accent track takes the accent's readable ink; on
     // the light Silver accent of the dark appearance that ink is dark.

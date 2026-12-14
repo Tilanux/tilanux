@@ -447,7 +447,7 @@ protected:
 
         ui::Color fill {0, 0, 0, 0};
         if (m_selected)
-            fill = theme.highlight;
+            fill = ui::color(ui::ColorId::AccentListSelection);
         else if (m_index % 2 == 1)
             fill = ui::color(FmColor::AlternateRow);
         if (fill.a == 0)

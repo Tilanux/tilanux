@@ -76,6 +76,8 @@ private:
     bool m_blocked = false;
     RaisedLabel *m_date = nullptr;
     RaisedLabel *m_time = nullptr;
+    // The display type's share of its full size, for the screen's height.
+    double m_displayScale = 0;
     ui::ColumnLayout *m_pod = nullptr;
     UserView *m_user = nullptr;
     UserNameField *m_userName = nullptr;

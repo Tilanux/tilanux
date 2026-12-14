@@ -3,7 +3,6 @@
 
 #include "ui/color_provider.h"
 #include "ui/header_button.h"
-#include "ui/header_button_group.h"
 
 #include <algorithm>
 #include <cmath>
@@ -126,23 +125,11 @@ void HeaderButton::paintSegment(Painter& painter)
     const Window* window = this->window();
     const bool dark = window ? window->headerDarkMode() : Theme::current().darkMode;
     const bool pressed = m_pressed || m_checked;
-    if (isEnabled() && (pressed || m_hovered || m_highlighted) && parent()) {
-        const double radius = Theme::current().mediumRadius;
-        const Color overlay = dark ? Color::rgb(0xFFFFFF) : Color::rgb(0x000000);
-        const auto* groupView = dynamic_cast<const HeaderButtonGroup*>(parent());
-        if (groupView && groupView->isBorderless()) {
-            const double alpha = dark ? (pressed ? 0.15 : 0.09) : (pressed ? 0.11 : 0.06);
-            painter.drawRoundedRect(localRect().adjusted(1, 1, -1, -1), {radius}, overlay.withAlpha(alpha));
-        } else {
-            const RectF group = parent()->localRect();
-            const RectF plate {group.x - geometry().x, group.y - geometry().y, group.width, group.height};
-            painter.save();
-            // Match the parent group plate's radius strictly so hover overlays
-            // never leak outside the plate's rounded corners.
-            painter.clipRoundedRect(plate, radius);
-            painter.fillRect(localRect(), overlay.withAlpha(pressed ? 0.10 : 0.05));
-            painter.restore();
-        }
+    if (isEnabled() && (pressed || m_hovered || m_highlighted)) {
+        // The segment's own square, a pixel in from its neighbours, so two
+        // lit segments side by side stay apart.
+        const double overlay = dark ? (pressed ? 0.15 : 0.09) : (pressed ? 0.1 : 0.055);
+        window_controls::paintToolbarPlate(painter, localRect().adjusted(1, 1, -1, -1), dark, false, overlay);
     }
     if (m_glyph.empty())
         return;

@@ -61,8 +61,10 @@ void Dialogs::confirmDelete(const std::vector<std::string>& urls, ui::Window* pa
     confirm(
             parent,
             [](ui::ConfirmDialog& question) {
-                question.setTitle(tr("Delete"));
-                question.setText(tr("Do you want to delete it permanently?"));
+                // The question leads; the consequence follows it.
+                question.setIconName("user-trash-full");
+                question.setTitle(tr("Do you want to delete it permanently?"));
+                question.setText(tr("You can't undo this action."));
                 question.setConfirmText(tr("Delete"));
             },
             true, [urls] { OperationsClient::instance().remove(urls); });
@@ -73,8 +75,9 @@ void Dialogs::confirmEmptyTrash(ui::Window* parent)
     ui::ConfirmDialog* dialog = confirm(
             parent,
             [](ui::ConfirmDialog& question) {
-                question.setTitle(tr("Empty Trash"));
-                question.setText(tr("Do you want to permanently delete all files from the Trash?"));
+                question.setIconName("user-trash-full");
+                question.setTitle(tr("Do you want to permanently delete all files from the Trash?"));
+                question.setText(tr("You can't undo this action."));
                 question.setConfirmText(tr("Empty Trash"));
             },
             true, [] { OperationsClient::instance().emptyTrash(); });
@@ -95,6 +98,7 @@ void Dialogs::confirmLaunch(const std::string& path, ui::Window* parent)
     confirm(
             parent,
             [absolute](ui::ConfirmDialog& question) {
+                question.setIconName("application-x-executable");
                 question.setTitle(tr("Run Program"));
                 question.setText(format(tr("“{name}” is a program. Only run it if you trust where it came from."),
                                         {{"name", fileName(absolute)}}));

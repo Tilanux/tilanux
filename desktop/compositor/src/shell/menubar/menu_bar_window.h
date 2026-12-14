@@ -7,6 +7,7 @@
 
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -38,7 +39,7 @@ class Wallpaper;
 class MenuBarWindow : public Component, public BarContext
 {
 public:
-    static constexpr int kHeight = 26;
+    static constexpr int kHeight = 24;
 
     MenuBarWindow(Shell *shell, std::unique_ptr<MenuBar> menuBar);
     ~MenuBarWindow() override;
@@ -81,7 +82,6 @@ public:
     bool lightContents() const override;
     ui::Color fill() const { return m_fill; }
     bool panelOpen() const;
-    void platePainted() override;
     void updateClock();
 
 private:
@@ -98,7 +98,7 @@ private:
     MenuBarPanels *panelsFor(MenuBarPanels::Panel panel) const;
     BarItem *itemFor(MenuBarPanels::Panel panel) const;
     void updateChecked();
-    void updatePlateBlur();
+    void updateMaterial();
     void updateStatusItemLimits();
     ui::RectF availableGeometry() const;
 
@@ -134,8 +134,13 @@ private:
     int m_clockWatch = 0;
     bool m_lightContents = false;
     ui::Color m_fill {0, 0, 0, 0};
-    // In window coordinates; empty for none.
-    ui::RectF m_blurPlate;
+    // The glass last given to the bar's surface; empty bounds for none.
+    struct Material {
+        base::Rect bounds;
+        bool lightContents = false;
+        bool operator==(const Material &) const = default;
+    };
+    std::optional<Material> m_material;
     std::vector<base::Subscription> m_subscriptions;
     std::shared_ptr<bool> m_alive = std::make_shared<bool>(true);
 };

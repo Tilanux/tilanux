@@ -72,12 +72,8 @@ protected:
     {
         const Window* window = this->window();
         const bool dark = window ? window->headerDarkMode() : Theme::current().darkMode;
-        window_controls::paintGroupPlate(painter, localRect(), dark);
-        if (m_hovered && isEnabled()) {
-            const Color overlay = dark ? Color::rgb(0xFFFFFF) : Color::rgb(0x000000);
-            painter.fillRoundedRect(localRect(), geometry().height / 2,
-                                    overlay.withAlpha(m_pressed ? 0.08 : 0.04));
-        }
+        const double overlay = m_hovered && isEnabled() ? (m_pressed ? 0.08 : 0.04) : 0;
+        window_controls::paintToolbarPlate(painter, localRect(), dark, true, overlay);
     }
 
     void enabledChanged() override

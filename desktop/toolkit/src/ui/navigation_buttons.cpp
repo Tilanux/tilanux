@@ -9,7 +9,6 @@ NavigationButtons::NavigationButtons()
     : m_back(addButton("chevron-left"))
     , m_forward(addButton("chevron-right"))
 {
-    setBorderless(true);
 }
 
 } // namespace tilanux::ui

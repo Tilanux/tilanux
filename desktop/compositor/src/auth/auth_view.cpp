@@ -37,7 +37,22 @@ using ui::rounding::centeredStart;
 
 constexpr ui::Color kWhite {255, 255, 255, 255};
 constexpr ui::Color kBlack {0, 0, 0, 255};
-constexpr double kTimeLetterSpacing = 1.5;
+// The clock is display type, not enlarged body text: the display cut of the
+// system face, tracked in, its colon raised to the numerals' middle by the
+// face's case-sensitive forms.
+constexpr double kTimeFontSize = 132;
+constexpr int kTimeWeight = 600;
+constexpr double kTimeLetterSpacing = -2;
+constexpr char kDisplayFontFamily[] = "Inter Display";
+constexpr double kDateFontSize = 26;
+// The date's top, as a share of the screen's height, and how far the
+// numerals' line box tucks up under it.
+constexpr double kDateTopRatio = 0.085;
+constexpr double kTimeTuck = 14;
+// The sizes above are for a screen 1080 logical pixels tall; shorter screens
+// shrink them, down to this share, so the clock never meets the login pod.
+constexpr double kDisplayReferenceHeight = 1080;
+constexpr double kDisplayMinimumScale = 0.6;
 
 ui::Color white(double alpha)
 {
@@ -1302,10 +1317,12 @@ AuthScreen::AuthScreen(ui::Window *window, AuthController *controller)
     , m_controller(controller)
 {
     setName("auth-screen");
-    m_date = addChild<RaisedLabel>(22, 600, white(0.92), kBlack.withAlpha(0.28));
+    m_date = addChild<RaisedLabel>(kDateFontSize, 600, white(0.92), kBlack.withAlpha(0.28));
     m_date->setName("date");
-    m_time = addChild<RaisedLabel>(96, 700, white(0.94), kBlack.withAlpha(0.28));
+    m_time = addChild<RaisedLabel>(kTimeFontSize, kTimeWeight, white(0.94), kBlack.withAlpha(0.28));
     m_time->setName("time");
+    m_time->setFontFamily(kDisplayFontFamily);
+    m_time->setFontFeatures({{"case", 1}});
     m_time->setLetterSpacing(kTimeLetterSpacing);
 
     m_pod = addChild<ui::ColumnLayout>();
@@ -1607,15 +1624,22 @@ void AuthScreen::layout()
 {
     const double width = geometry().width;
     const double height = geometry().height;
+    const double displayScale = std::clamp(height / kDisplayReferenceHeight, kDisplayMinimumScale, 1.0);
+    if (displayScale != m_displayScale) {
+        m_displayScale = displayScale;
+        m_date->setFontSize(std::round(kDateFontSize * displayScale));
+        m_time->setFontSize(std::round(kTimeFontSize * displayScale));
+    }
     const ui::SizeF date = m_date->sizeHint();
     const ui::SizeF time = m_time->sizeHint();
     // Label::setLetterSpacing adds trailing space after the last glyph; exclude it when centring.
     const double timeWidth = std::max(0.0, time.width - kTimeLetterSpacing);
     const double column = std::max(date.width, timeWidth);
     const double left = centeredStart(width, column);
-    m_date->setGeometry({left + centeredStart(column, date.width), 64, date.width, date.height});
-    m_time->setGeometry({left + centeredStart(column, timeWidth), 64 + date.height - 8, time.width,
-                         time.height});
+    const double dateTop = std::round(height * kDateTopRatio);
+    m_date->setGeometry({left + centeredStart(column, date.width), dateTop, date.width, date.height});
+    m_time->setGeometry({left + centeredStart(column, timeWidth),
+                         dateTop + date.height - std::round(kTimeTuck * displayScale), time.width, time.height});
 
     const double podWidth = std::min(width - 48, 224.0);
     m_unlock->setAvailableWidth(width - 48);

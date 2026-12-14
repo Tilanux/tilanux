@@ -5,6 +5,7 @@
 
 #include "base/strings.h"
 #include "base/timer.h"
+#include "ui/color_provider.h"
 #include "ui/animation.h"
 #include "ui/clipboard.h"
 #include "ui/editable_text.h"
@@ -33,7 +34,6 @@ static constexpr auto kAutoScrollInterval = 30ms;
 
 static const ui::Color kPageColor {255, 255, 255, 255};
 // Pages stay white in both modes, so these are the light ones.
-static const ui::Color kSelectionColor = ui::Color::rgb(0x0F7AF8).withAlpha(0.28);
 static const ui::Color kMatchColor {255, 200, 0, 90};
 static const ui::Color kCurrentMatchColor {255, 152, 0, 140};
 
@@ -289,7 +289,7 @@ void PdfView::Canvas::paint(ui::Painter& painter)
                 const size_t first = page == start.page ? start.index : 0;
                 const size_t last = page == end.page ? end.index : text->characters.size();
                 for (const ui::RectF& points : rangeRects(*text, first, last))
-                    fill(points, kSelectionColor);
+                    fill(points, ui::color(ui::ColorId::AccentListSelection).withAlpha(0.28));
             }
         }
         painter.restore();

@@ -12,8 +12,9 @@ namespace tilanux::ui {
 
 class HeaderButton;
 
-// Header buttons on a single plate in the window controls' style, one square
-// each, with a divider between neighbours. Hidden buttons give up their square.
+// Toolbar buttons side by side, one square each, with no plate of their own
+// at rest: a button shows its plate only while hovered, pressed or checked.
+// Hidden buttons give up their square.
 class HeaderButtonGroup : public View
 {
 public:
@@ -24,19 +25,14 @@ public:
     // One of the toolkit's glyphs, such as "search" or "sidebar".
     HeaderButton* addButton(std::string glyph, double glyphSize = 16);
     const std::vector<HeaderButton*>& buttons() const { return m_buttons; }
-    void setBorderless(bool borderless);
-    bool isBorderless() const { return m_borderless; }
 
     SizeF sizeHint() const override;
-    RectF visualRect() const override;
 
 protected:
     void layout() override;
-    void paint(Painter& painter) override;
 
 private:
     std::vector<HeaderButton*> m_buttons;
-    bool m_borderless = false;
 };
 
 } // namespace tilanux::ui

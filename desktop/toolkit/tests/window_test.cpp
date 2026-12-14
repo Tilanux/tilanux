@@ -415,7 +415,8 @@ TEST(WindowTest, ConfirmDialogAnswersOnce)
     Window* window = dialog.window();
     ASSERT_NE(window, nullptr);
     window->grab();
-    EXPECT_EQ(window->size().width, AlertView::kWidth);
+    // An application's confirmation takes the narrow vertical layout.
+    EXPECT_EQ(window->size().width, AlertView::kVerticalWidth);
     // A destructive dialog starts on Cancel; Escape cancels too.
     TestInput::setKeyboardFocus(*window, true);
     TestInput::typeKey(*window, key::Escape);
@@ -507,25 +508,48 @@ TEST(WindowTest, AlertViewLaysOutAsAnAlert)
     EXPECT_EQ(alert->cancel()->geometry(), (RectF{20, 114, 300, 26}));
 }
 
-TEST(WindowTest, AlertViewVerticalLayoutStacksFullWidthButtons)
+// The vertical layout: a centred 64-pixel icon over the title, both buttons
+// sharing one row at equal widths, Cancel first, while each label fits its
+// half; stacked default-first, full width, once one does not.
+TEST(WindowTest, AlertViewVerticalLayoutSharesOrStacksItsButtons)
 {
     Window window;
     auto view = std::make_unique<AlertView>();
     AlertView* alert = view.get();
     alert->setLayout(AlertLayout::Vertical);
+    alert->setIconName("user-trash-full");
     window.setContentView(std::move(view));
-    alert->title()->setText("Restart?");
-    alert->setText("Unsaved work will close.");
+    alert->title()->setText("Are you sure you want to permanently erase the items in the Trash?");
+    alert->setText("You can't undo this action.");
     alert->cancel()->setText("Cancel");
-    alert->confirm()->setText("Restart");
+    alert->confirm()->setText("Empty Trash");
     window.resize({AlertView::kVerticalWidth, 0});
     window.setFitsContentHeight(true);
     window.show();
     window.grab();
     EXPECT_EQ(alert->preferredWidth(), AlertView::kVerticalWidth);
-    EXPECT_EQ(alert->confirm()->geometry().width, AlertView::kVerticalWidth - 40);
-    EXPECT_EQ(alert->cancel()->geometry().width, AlertView::kVerticalWidth - 40);
-    EXPECT_GT(alert->cancel()->geometry().y, alert->confirm()->geometry().bottom());
+    const RectF cancel = alert->cancel()->geometry();
+    const RectF confirm = alert->confirm()->geometry();
+    EXPECT_EQ(cancel.y, confirm.y);
+    EXPECT_EQ(cancel.width, confirm.width);
+    EXPECT_EQ(cancel.height, 28);
+    EXPECT_EQ(cancel.x, 16);
+    EXPECT_EQ(confirm.right(), AlertView::kVerticalWidth - 16);
+    EXPECT_LT(cancel.right(), confirm.x);
+    EXPECT_EQ(window.size().height - confirm.bottom(), 16);
+    // The title spans the column under the icon.
+    EXPECT_EQ(alert->title()->geometry().x, 16);
+    EXPECT_EQ(alert->title()->geometry().width, AlertView::kVerticalWidth - 32);
+    EXPECT_GE(alert->title()->geometry().y, 18 + 64 + 10);
+
+    alert->confirm()->setText("Erase Every Item Permanently");
+    window.resize({AlertView::kVerticalWidth, 0});
+    window.grab();
+    const RectF stackedConfirm = alert->confirm()->geometry();
+    const RectF stackedCancel = alert->cancel()->geometry();
+    EXPECT_EQ(stackedConfirm.width, AlertView::kVerticalWidth - 32);
+    EXPECT_EQ(stackedCancel.width, AlertView::kVerticalWidth - 32);
+    EXPECT_EQ(stackedCancel.y, stackedConfirm.bottom() + 8);
 }
 
 TEST(WindowTest, DialogTakesTheHeightOfItsContent)
@@ -707,8 +731,8 @@ TEST(WindowTest, DialogKeepsItsMarginAtEveryScale)
         window->grab();
         const auto* alert = static_cast<const AlertView*>(window->contentView()->children().front().get());
         const double margin = window->size().height - alert->confirm()->geometry().bottom();
-        EXPECT_GE(margin, 19) << scale;
-        EXPECT_LT(margin, 21) << scale;
+        EXPECT_GE(margin, 15) << scale;
+        EXPECT_LT(margin, 17) << scale;
     }
 }
 

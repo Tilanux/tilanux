@@ -6,6 +6,7 @@
 #include <cmath>
 
 #include "ui/cell_layout.h"
+#include "ui/color_provider.h"
 #include "ui/dialog_window.h"
 #include "ui/keys.h"
 #include "ui/icon.h"
@@ -80,9 +81,8 @@ protected:
                 glass.tintAlpha = theme.darkMode ? 0.80 : 0.78;
                 window()->setBackgroundGlass(glass);
             }
-            const Color border = theme.darkMode ? Color {255, 255, 255, 36} : Color {0, 0, 0, 24};
             painter.drawRoundedRect(localRect(), {kRadius, 0, themeCorners()},
-                                    Color {0, 0, 0, 0}, 1.0 / painter.scale(), border);
+                                    Color {0, 0, 0, 0}, 1.0 / painter.scale(), color(ColorId::PopupBorder));
             return;
         }
         const Color fill = theme.darkMode ? Color::rgb(0x28282A) : Color::rgb(0xF2F2F2);

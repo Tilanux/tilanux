@@ -11,6 +11,7 @@
 #include "ui/label.h"
 #include "ui/painter.h"
 #include "ui/cell_layout.h"
+#include "ui/color_provider.h"
 #include "ui/theme.h"
 #include "ui/window.h"
 
@@ -93,7 +94,7 @@ public:
 protected:
     void paint(ui::Painter& painter) override
     {
-        painter.drawSmoothRectangle(localRect(), m_radius, ui::Theme::current().highlight);
+        painter.drawSmoothRectangle(localRect(), m_radius, ui::color(ui::ColorId::AccentListSelection));
     }
 
 private:

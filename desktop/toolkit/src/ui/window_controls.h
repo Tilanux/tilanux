@@ -52,9 +52,13 @@ RectF visualRect(const RectF& bounds, const State& state);
 // The plates' glyph colour; `strong` while the window is active or the
 // pointer is on the control.
 Color inkColor(bool dark, bool strong);
-// One plate across `bounds`, round at its ends, for buttons that share it;
-// its shadow reaches as far past them as a control's does.
-void paintGroupPlate(Painter& painter, const RectF& bounds, bool dark);
+// A toolbar control's flat plate: a rounded rectangle of whole device
+// pixels with no edge light or shadow. `resting` gives it the faint fill of a
+// bordered toolbar button; `overlay` adds the hover or press tint. Hover,
+// press and resting fills share this one shape, so none can leak past
+// another's corners.
+inline constexpr double kToolbarPlateRadius = 6;
+void paintToolbarPlate(Painter& painter, const RectF& bounds, bool dark, bool resting, double overlay);
 
 // A control `kButton` logical pixels square, `scale` device pixels to one,
 // rendered on its own with `kShadowMargin` all round, into a bitmap of

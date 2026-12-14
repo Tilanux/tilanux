@@ -50,6 +50,19 @@ static constexpr double kAlertButtonHeight = 26;
 static constexpr double kAlertButtonMinWidth = 76;
 static constexpr double kAlertButtonSpacing = 8;
 static constexpr double kAlertButtonPadding = 14;
+// The vertical layout: a narrower column, a larger icon over the title, and
+// the reference's smaller type.
+static constexpr double kVerticalInset = 16;
+static constexpr double kVerticalTop = 18;
+static constexpr double kVerticalIconSize = 64;
+static constexpr double kVerticalIconGap = 10;
+static constexpr double kVerticalTitleSize = 13;
+static constexpr double kVerticalTitleLineHeight = 16;
+static constexpr double kVerticalTextSize = 11;
+static constexpr double kVerticalLineHeight = 14;
+static constexpr double kVerticalTextGap = 6;
+static constexpr double kVerticalButtonsGap = 14;
+static constexpr double kVerticalButtonHeight = 28;
 static constexpr int kBold = 700;
 static constexpr int kMedium = 500;
 // The keyboard focus ring outside a dialog button.
@@ -147,23 +160,20 @@ void DialogButton::paint(Painter& painter)
         const Color red = color(ColorId::DialogButtonDestructiveBackground);
         painter.drawRoundedRect(bounds, {radius}, pressed ? pressedAccent(red) : red);
     } else if (m_primary) {
-        const Color accent = color(ColorId::Highlight);
-        painter.drawRoundedRect(bounds, {radius}, pressed ? pressedAccent(accent) : accent);
+        painter.drawRoundedRect(bounds, {radius}, color(pressed ? ColorId::AccentPrimaryActionPressed
+                                                                : ColorId::AccentPrimaryAction));
     } else {
         if (!theme.darkMode && isEnabled() && !pressed) {
             painter.drawOuterShadow(bounds, radius, Corners::Circular, 1.0,
                                     Color::rgb(0x000000).withAlpha(0.08), {0, 0.5});
         }
-        const Color border = theme.darkMode ? Color::rgb(0xFFFFFF).withAlpha(0.12)
-                                            : Color::rgb(0x000000).withAlpha(0.14);
         painter.drawRoundedRect(
             bounds, {radius},
             color(pressed ? ColorId::DialogButtonBackgroundPressed : ColorId::DialogButtonBackground),
-            1 / painter.scale(), border);
+            1 / painter.scale(), color(ColorId::ControlBorder));
     }
     if (hasVisibleFocus()) {
-        const Color ring = m_primary && !m_destructive ? color(ColorId::Highlight).withAlpha(0.3)
-                                                       : color(ColorId::DialogButtonFocusRing);
+        const Color ring = color(ColorId::DialogButtonFocusRing);
         painter.drawRoundedRect(bounds.adjusted(-kFocusRing, -kFocusRing, kFocusRing, kFocusRing),
                                 {radius, -kFocusRing}, Color{0, 0, 0, 0}, 2, ring);
     }
@@ -441,7 +451,12 @@ void AlertView::setIconName(std::string iconName)
         setLeadingView(nullptr);
         return;
     }
-    setLeadingView(std::make_unique<ThemeIcon>(std::move(iconName), kAlertIconSize));
+    setLeadingView(std::make_unique<ThemeIcon>(std::move(iconName), iconSize()));
+}
+
+double AlertView::iconSize() const
+{
+    return m_layout == AlertLayout::Vertical ? kVerticalIconSize : kAlertIconSize;
 }
 
 void AlertView::setLayout(AlertLayout layout)
@@ -449,10 +464,18 @@ void AlertView::setLayout(AlertLayout layout)
     if (m_layout == layout)
         return;
     m_layout = layout;
-    const auto alignment = layout == AlertLayout::Vertical ? Label::TextAlignment::Center
-                                                           : Label::TextAlignment::Left;
+    const bool vertical = layout == AlertLayout::Vertical;
+    const auto alignment = vertical ? Label::TextAlignment::Center : Label::TextAlignment::Left;
     m_title->setTextAlignment(alignment);
+    m_title->setFontSize(vertical ? kVerticalTitleSize : kAlertTitleSize);
+    m_title->setFixedLineHeight(vertical ? kVerticalTitleLineHeight : kAlertTitleLineHeight);
     m_text->setTextAlignment(alignment);
+    m_text->setFontSize(vertical ? kVerticalTextSize : kAlertTextSize);
+    m_text->setFixedLineHeight(vertical ? kVerticalLineHeight : kAlertLineHeight);
+    if (m_topInset == (vertical ? kAlertTop : kVerticalTop))
+        m_topInset = vertical ? kVerticalTop : kAlertTop;
+    if (auto* icon = dynamic_cast<ThemeIcon*>(m_leading))
+        setIconName(std::string(icon->iconName()));
     requestLayout();
 }
 
@@ -472,6 +495,15 @@ double AlertView::buttonWidthFor(const DialogButton* button) const
     return std::max(kAlertButtonMinWidth, std::ceil(button->textWidth() + 2 * kAlertButtonPadding));
 }
 
+// Two equal halves, each wide enough for its own label.
+bool AlertView::verticalButtonsShareRow(double rowWidth) const
+{
+    if (!m_cancel->isVisible())
+        return false;
+    const double half = (rowWidth - kAlertButtonSpacing) / 2;
+    return buttonWidthFor(m_cancel) <= half && buttonWidthFor(m_confirm) <= half;
+}
+
 bool AlertView::buttonsSideBySide(double rowWidth) const
 {
     if (!m_cancel->isVisible())
@@ -488,16 +520,16 @@ SizeF AlertView::sizeHint() const
 double AlertView::heightForWidth(double width) const
 {
     if (m_layout == AlertLayout::Vertical) {
-        const double textWidth = std::max(1.0, width - 2 * kAlertInset);
+        const double textWidth = std::max(1.0, width - 2 * kVerticalInset);
         double y = m_topInset;
         if (m_leading)
-            y += kAlertIconSize + 14;
+            y += kVerticalIconSize + kVerticalIconGap;
         y += m_title->heightForWidth(textWidth) + kAlertLabelSlack;
         if (m_text->isVisible())
-            y += kAlertTextGap + m_text->heightForWidth(textWidth) + kAlertLabelSlack;
-        y += kAlertButtonsGap;
-        const int rows = m_cancel->isVisible() ? 2 : 1;
-        y += rows * kAlertButtonHeight + (rows - 1) * kAlertButtonSpacing + kAlertInset;
+            y += kVerticalTextGap + m_text->heightForWidth(textWidth) + kAlertLabelSlack;
+        y += kVerticalButtonsGap;
+        const int rows = m_cancel->isVisible() && !verticalButtonsShareRow(textWidth) ? 2 : 1;
+        y += rows * kVerticalButtonHeight + (rows - 1) * kAlertButtonSpacing + kVerticalInset;
         return std::ceil(y);
     }
     const double left = textColumnLeft();
@@ -518,28 +550,38 @@ void AlertView::layout()
 {
     const double width = geometry().width;
     if (m_layout == AlertLayout::Vertical) {
-        const double textWidth = std::max(1.0, width - 2 * kAlertInset);
+        const double textWidth = std::max(1.0, width - 2 * kVerticalInset);
         double y = m_topInset;
         if (m_leading) {
-            m_leading->setGeometry({std::round((width - kAlertIconSize) / 2.0), y,
-                                    kAlertIconSize, kAlertIconSize});
-            y += kAlertIconSize + 14;
+            m_leading->setGeometry({std::round((width - kVerticalIconSize) / 2), y, kVerticalIconSize,
+                                    kVerticalIconSize});
+            y += kVerticalIconSize + kVerticalIconGap;
         }
         const double titleHeight = m_title->heightForWidth(textWidth);
-        m_title->setGeometry({kAlertInset, y, textWidth, titleHeight});
+        m_title->setGeometry({kVerticalInset, y, textWidth, titleHeight});
         y += titleHeight + kAlertLabelSlack;
         if (m_text->isVisible()) {
-            y += kAlertTextGap;
+            y += kVerticalTextGap;
             const double textHeight = m_text->heightForWidth(textWidth);
-            m_text->setGeometry({kAlertInset, y, textWidth, textHeight});
+            m_text->setGeometry({kVerticalInset, y, textWidth, textHeight});
             y += textHeight + kAlertLabelSlack;
         }
-        y += kAlertButtonsGap;
-        m_confirm->setGeometry({kAlertInset, y, textWidth, kAlertButtonHeight});
-        if (m_cancel->isVisible()) {
-            m_cancel->setGeometry({kAlertInset, y + kAlertButtonHeight + kAlertButtonSpacing,
-                                   textWidth, kAlertButtonHeight});
+        y += kVerticalButtonsGap;
+        if (!m_cancel->isVisible()) {
+            m_confirm->setGeometry({kVerticalInset, y, textWidth, kVerticalButtonHeight});
+            return;
         }
+        if (verticalButtonsShareRow(textWidth)) {
+            // Cancel first, the default action at the end.
+            const double half = std::floor((textWidth - kAlertButtonSpacing) / 2);
+            m_cancel->setGeometry({kVerticalInset, y, half, kVerticalButtonHeight});
+            m_confirm->setGeometry({width - kVerticalInset - half, y, half, kVerticalButtonHeight});
+            return;
+        }
+        // Stacked, the default action on top.
+        m_confirm->setGeometry({kVerticalInset, y, textWidth, kVerticalButtonHeight});
+        m_cancel->setGeometry({kVerticalInset, y + kVerticalButtonHeight + kAlertButtonSpacing, textWidth,
+                               kVerticalButtonHeight});
         return;
     }
     const double left = textColumnLeft();
@@ -611,7 +653,14 @@ void ConfirmDialog::setButtonTexts(std::string confirm, std::string cancel)
         return;
     m_alert->confirm()->setText(m_confirm);
     m_alert->cancel()->setText(m_cancel);
-    m_window->resize({AlertView::kWidth, 0});
+    m_window->resize({m_alert->preferredWidth(), 0});
+}
+
+void ConfirmDialog::setIconName(std::string iconName)
+{
+    m_iconName = std::move(iconName);
+    if (m_window)
+        m_alert->setIconName(m_iconName);
 }
 
 void ConfirmDialog::setDestructive(bool destructive)
@@ -713,6 +762,8 @@ void ConfirmDialog::show()
 
     auto alert = std::make_unique<AlertView>();
     m_alert = alert.get();
+    alert->setLayout(AlertLayout::Vertical);
+    alert->setIconName(m_iconName);
     // Under the window controls' line when they show.
     if (!m_cancelVisible)
         alert->setTopInset(kControlsHeaderHeight);
@@ -731,8 +782,9 @@ void ConfirmDialog::show()
     m_window->addShortcut(NoModifier, key::Escape, [this] { finish(false); });
     m_window->addShortcut(NoModifier, key::Return, [this] { finish(true); });
     m_window->addShortcut(NoModifier, key::KeypadEnter, [this] { finish(true); });
+    const double width = alert->preferredWidth();
     m_window->setContentView(std::make_unique<ConfirmContent>(std::move(alert), !m_cancelVisible));
-    m_window->resize({AlertView::kWidth, 0});
+    m_window->resize({width, 0});
     m_window->setFitsContentHeight(true);
     // A destructive action waits for a deliberate choice.
     (m_destructive && m_cancelVisible ? cancel : confirm)->setFocus();

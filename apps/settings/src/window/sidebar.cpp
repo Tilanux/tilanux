@@ -98,7 +98,8 @@ protected:
     {
         const Theme& theme = Theme::current();
         if (m_current) {
-            const Color fill = windowActive(this) ? theme.highlight : color(SettingsColor::SidebarItemCurrent);
+            const Color fill = windowActive(this) ? color(ColorId::AccentListSelection)
+                                                   : color(SettingsColor::SidebarItemCurrent);
             painter.drawRoundedRect(localRect(), {theme.mediumRadius, 0, themeCorners()}, fill);
         } else if (m_pressed) {
             painter.drawRoundedRect(localRect(), {theme.mediumRadius, 0, themeCorners()},

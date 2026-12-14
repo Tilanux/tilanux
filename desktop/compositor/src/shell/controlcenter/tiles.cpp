@@ -92,6 +92,8 @@ CardItem::CardItem()
     m_chevron = addChild<DetailChevron>();
     m_chevron->setVisible(false);
     m_title = addChild<ui::Label>();
+    m_title->setFontSize(kTitleFontSize);
+    m_title->setWeight(kTitleWeight);
     m_title->setElide(ui::Label::Elide::Right);
     m_status = addChild<ui::Label>();
     m_status->setElide(ui::Label::Elide::Right);
@@ -153,8 +155,7 @@ void CardItem::setHasDetail(bool detail)
 
 ui::RectF CardItem::plateRect() const
 {
-    const double padding = ui::Theme::current().largeSpacing;
-    return {padding, (geometry().height - kPlateSize) / 2, kPlateSize, kPlateSize};
+    return {kPadding, (geometry().height - kPlateSize) / 2, kPlateSize, kPlateSize};
 }
 
 bool CardItem::onPlate(const ui::PointF &point) const
@@ -185,7 +186,6 @@ void CardItem::layout()
 {
     const ui::Theme &theme = ui::Theme::current();
     updateIcon();
-    const double padding = theme.largeSpacing;
     const double height = geometry().height;
     const ui::RectF slot = plateRect();
     const ui::RectF icon {slot.x + (kPlateSize - kIconSize) / 2, slot.y + (kPlateSize - kIconSize) / 2, kIconSize,
@@ -196,14 +196,16 @@ void CardItem::layout()
     m_status->setFontSize(theme.smallFontSize());
     m_status->setColor(panel::secondaryTextColor());
     m_status->setVisible(!m_status->text().empty());
-    double right = geometry().width - padding;
+    // The text runs nearly to the module's end: the title is what the
+    // module is, and it must not be cut short while there is room.
+    double right = geometry().width - kTextEndPadding;
     if (m_hasDetail) {
         const double size = DetailChevron::kSize;
         m_chevron->setColor(panel::secondaryTextColor());
         m_chevron->setGeometry({right - size, (height - size) / 2, size, size});
         right -= size + theme.smallSpacing;
     }
-    const double x = slot.x + kPlateSize + theme.smallSpacing * 1.5;
+    const double x = slot.x + kPlateSize + kTextGap;
     const double width = std::max(0.0, right - x);
     const double titleHeight = m_title->sizeHint().height;
     const double statusHeight = m_status->isVisible() ? m_status->sizeHint().height : 0;

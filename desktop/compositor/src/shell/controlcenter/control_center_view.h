@@ -26,7 +26,7 @@ class TileSlider;
 class ControlCenterView : public ui::View
 {
 public:
-    static constexpr double kWidth = 344;
+    static constexpr double kWidth = 328;
     static constexpr double kGap = 10;
 
     explicit ControlCenterView(ControlCenterServices &services);

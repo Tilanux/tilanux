@@ -77,7 +77,7 @@ protected:
     {
         if (m_bar->m_statusItems)
             m_bar->m_statusItems->placeItems();
-        m_bar->updatePlateBlur();
+        m_bar->updateMaterial();
     }
 
 private:
@@ -255,7 +255,7 @@ void MenuBarWindow::updateGeometry()
     m_window->setGeometry(base::Rect(output->bounds.x(), output->bounds.y(), output->bounds.width(), kHeight));
     m_window->setExclusiveZone(wm::ScreenEdge::Top, kHeight);
     updateStatusItemLimits();
-    updatePlateBlur();
+    updateMaterial();
 }
 
 void MenuBarWindow::updateStatusItemLimits()
@@ -302,7 +302,7 @@ void MenuBarWindow::updateLook()
     }
     m_window->window()->setBackgroundColor(m_fill);
     m_lightContents = light;
-    updatePlateBlur();
+    updateMaterial();
     if (m_appMenus)
         m_appMenus->barChanged();
     m_tray->barChanged();
@@ -317,43 +317,34 @@ void MenuBarWindow::updateLook()
     m_agentControl->updateLook();
 }
 
-void MenuBarWindow::platePainted()
-{
-    updatePlateBlur();
-}
-
-static const BarItem *findPlate(const ui::View *view)
-{
-    if (!view->isVisible())
-        return nullptr;
-    if (const auto *item = dynamic_cast<const BarItem *>(view); item && item->isPlateShown())
-        return item;
-    for (const auto &child : view->children()) {
-        if (const BarItem *item = findPlate(child.get()))
-            return item;
-    }
-    return nullptr;
-}
-
-void MenuBarWindow::updatePlateBlur()
+// One continuous rectangle of frosted glass under the whole bar, tinted
+// for the foreground the wallpaper calls for; an opaque backdrop takes the
+// plain fill of updateLook() instead.
+void MenuBarWindow::updateMaterial()
 {
     if (!m_window || !m_root)
         return;
     const bool opaque = render::opaqueBackdrop().has_value();
     const base::Rect geometry = m_window->geometry();
-    if (opaque || geometry.width() <= 0 || geometry.height() <= 0) {
-        m_blurPlate = {};
+    Material material;
+    if (!opaque && geometry.width() > 0 && geometry.height() > 0) {
+        material.bounds = base::Rect(0, 0, geometry.width(), geometry.height());
+        material.lightContents = m_lightContents;
+    }
+    if (m_material && *m_material == material)
+        return;
+    m_material = material;
+    if (material.bounds.isEmpty()) {
         m_window->setBackgroundBlur(base::Rect(), 0);
         return;
     }
-    // Continuous full-width rectangular frosted glass bar matching macOS Sequoia.
     render::GlassParams glass;
     glass.enabled = true;
     glass.blurSigma = 12.0f;
     glass.displacement = 0.0f;
     glass.chroma = 0.0f;
     glass.saturation = 1.25f;
-    if (m_lightContents) {
+    if (material.lightContents) {
         glass.tintRed = 0.12f;
         glass.tintGreen = 0.12f;
         glass.tintBlue = 0.14f;
@@ -364,8 +355,7 @@ void MenuBarWindow::updatePlateBlur()
         glass.tintBlue = 0.98f;
         glass.tintAlpha = 0.48f;
     }
-    m_blurPlate = {0, 0, double(geometry.width()), double(geometry.height())};
-    m_window->setBackgroundBlur(base::Rect(0, 0, geometry.width(), geometry.height()), 0, glass);
+    m_window->setBackgroundBlur(material.bounds, 0, glass);
 }
 
 void MenuBarWindow::updateBattery()

@@ -344,9 +344,15 @@ Color inkColor(bool dark, bool strong)
     return (dark ? Color::rgb(0xFFFFFF) : Color::rgb(0x0C0C0C)).withAlpha(strong ? 1.0 : 0.5);
 }
 
-void paintGroupPlate(Painter& painter, const RectF& bounds, bool dark)
+void paintToolbarPlate(Painter& painter, const RectF& bounds, bool dark, bool resting, double overlay)
 {
-    paintPlateBody(painter, snappedPlate(painter, bounds), dark, 0, true);
+    const double alpha = (resting ? (dark ? 0.1 : 0.05) : 0) + overlay;
+    if (alpha <= 0)
+        return;
+    const RectF plate = snappedPlate(painter, bounds);
+    const double radius = std::min(kToolbarPlateRadius, plate.height / 2);
+    const Color tint = dark ? Color::rgb(0xFFFFFF) : Color::rgb(0x000000);
+    painter.fillRoundedRect(plate, radius, tint.withAlpha(alpha));
 }
 
 RectF visualRect(const RectF& bounds, const State& state)

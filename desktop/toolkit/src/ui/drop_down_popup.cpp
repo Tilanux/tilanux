@@ -45,10 +45,8 @@ protected:
             return;
         // Without the compositor's blur: opaque, in the crisp menu radius.
         const Theme& theme = Theme::current();
-        const Color border = theme.darkMode ? Color::rgb(0xFFFFFF).withAlpha(0.14)
-                                            : Color::rgb(0x000000).withAlpha(0.12);
         painter.drawRoundedRect(localRect(), {theme.menuRadius, 0, themeCorners()},
-                                theme.secondBackground, 1 / painter.scale(), border);
+                                theme.secondBackground, 1 / painter.scale(), color(ColorId::PopupBorder));
     }
 
     bool keyPress(const KeyEvent& event) override

@@ -58,6 +58,13 @@ class CardItem : public ui::View
 public:
     static constexpr double kPlateSize = 26;
     static constexpr double kIconSize = 15;
+    // The module's start padding, the gap between its icon plate and its
+    // text, and the room the text leaves at the end.
+    static constexpr double kPadding = 10;
+    static constexpr double kTextGap = 7;
+    static constexpr double kTextEndPadding = 8;
+    static constexpr double kTitleFontSize = 12;
+    static constexpr int kTitleWeight = 600;
     static constexpr double kHeight = kPlateSize + 10 * 2 + 2;
 
     CardItem();
@@ -74,6 +81,7 @@ public:
     // In the card's coordinates.
     ui::RectF plateRect() const;
     DetailChevron *chevron() const { return m_chevron; }
+    const ui::Label *titleLabel() const { return m_title; }
 
     std::function<void()> onClicked;
     std::function<void()> onDetail;
