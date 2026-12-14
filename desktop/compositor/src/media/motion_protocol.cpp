@@ -78,4 +78,35 @@ Receive receive(int socket, Message &message, std::vector<ScopedFd> &fds)
     return Receive::Message;
 }
 
+const char *describe(Failure failure)
+{
+    switch (failure) {
+    case Failure::None:
+        return "none";
+    case Failure::Unreadable:
+        return "the file cannot be read";
+    case Failure::UnsupportedProfile:
+        return "not the motion wallpaper profile";
+    case Failure::NoHardwareDecoder:
+        return "no hardware AV1 decoder on the render device";
+    case Failure::NoImportableFormat:
+        return "no layout both the decoder and the compositor support";
+    case Failure::DecodeError:
+        return "decoding failed";
+    case Failure::ProtocolError:
+        return "invalid message on the decoder socket";
+    case Failure::PluginMissing:
+        return "a required GStreamer element is not installed";
+    case Failure::NegotiationFailed:
+        return "the decoder did not negotiate DMA-BUF output";
+    case Failure::InvalidFrame:
+        return "a decoded frame without a usable plane layout";
+    case Failure::ImportFailed:
+        return "the compositor cannot import the decoded frame";
+    case Failure::DecoderExited:
+        return "the decoder process ended";
+    }
+    return "unknown";
+}
+
 } // namespace tilanux::media::motion

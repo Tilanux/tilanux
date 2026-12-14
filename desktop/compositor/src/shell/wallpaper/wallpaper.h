@@ -21,6 +21,7 @@
 #include "shell/wallpaper/motion_wallpaper.h"
 #include "shell/wallpaper/wallpaper_cache.h"
 #include "ui/bitmap.h"
+#include "wm/window_observer.h"
 #include "ui/geometry.h"
 
 namespace tilanux::appearance {
@@ -53,7 +54,7 @@ namespace tilanux::shell {
 // A motion wallpaper is its poster, shown and judged as any picture, and a
 // video the one MotionWallpaper plays over it; the outputs and the lock screen
 // all draw that playback's frame, so they share one timeline and one decode.
-class Wallpaper final : public Component
+class Wallpaper final : public Component, private wm::WindowObserver
 {
 public:
     struct Background {
@@ -114,6 +115,15 @@ private:
     void reloadAppearance();
     void showMotionFrame();
     void updateVisibility();
+    void observe(wm::Window *window);
+
+    // A window's state, visibility or bounds decide whether it covers the
+    // wallpaper.
+    void onWindowBoundsChanged(wm::Window *, const base::Rect &) override { updateVisibility(); }
+    void onWindowStateTypeChanged(wm::Window *, wm::WindowStateType) override { updateVisibility(); }
+    void onWindowVisibilityChanged(wm::Window *, bool) override { updateVisibility(); }
+    void onWindowDeskHiddenChanged(wm::Window *) override { updateVisibility(); }
+    void onWindowDestroying(wm::Window *window) override;
     static std::string sampleKey(const std::string &path, const base::Size &size);
 
     Shell *m_shell;
@@ -128,6 +138,7 @@ private:
     std::unique_ptr<MotionWallpaper> m_motion;
     base::Subscription m_motionFrameChanged;
     std::vector<base::Subscription> m_windowSubscriptions;
+    std::vector<wm::Window *> m_observedWindows;
     std::unique_ptr<powerprofiles::PowerProfiles> m_powerProfiles;
     base::Subscription m_powerProfileChanged;
     std::vector<std::unique_ptr<Screen>> m_screens;

@@ -50,7 +50,7 @@ Recommends: appmenu-gtk3-module,
             gstreamer1.0-plugins-base,
             gstreamer1.0-plugins-good,
             gstreamer1.0-plugins-bad,
-            mesa-va-drivers | va-driver
+            va-driver-all
 Description: Tilanux Wayland compositor and desktop shell
  The Tilanux desktop's display server: DRM/KMS output, input, window
  management, server-side decorations, animations and the lock screen, with
@@ -58,5 +58,8 @@ Description: Tilanux Wayland compositor and desktop shell
  X11 applications run through Xwayland when it is installed.
  .
  Motion wallpapers are decoded in hardware by a separate helper process
- through the system's GStreamer and its VA-API plugin; without them, or
- without a hardware AV1 decoder, the wallpaper's still poster shows.
+ through the system's GStreamer and its VA-API plugin. va-driver-all brings
+ the VA-API drivers of every GPU family Debian supports (Intel's media
+ driver for Gen12 and later, i965 for older Intel, Mesa for AMD and
+ others); without them, or without a hardware AV1 decoder, the
+ wallpaper's still poster shows.

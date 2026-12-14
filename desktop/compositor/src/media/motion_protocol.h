@@ -56,6 +56,16 @@ enum class Failure : uint32_t {
     NoImportableFormat = 4,
     DecodeError = 5,
     ProtocolError = 6,
+    // A GStreamer element the pipeline needs is not installed.
+    PluginMissing = 7,
+    // The pipeline did not preroll: caps or allocation were refused.
+    NegotiationFailed = 8,
+    // A decoded sample without DMA_DRM caps, GstVideoMeta or DMA-BUF planes.
+    InvalidFrame = 9,
+    // Compositor side: EGL refused the frame's planes.
+    ImportFailed = 10,
+    // Compositor side: the helper ended without saying why.
+    DecoderExited = 11,
 };
 
 // Every message is this record; the fields a type does not use are zero.
@@ -102,6 +112,9 @@ enum class Receive {
 
 // Descriptors delivered with the record are appended to `fds`, owned.
 Receive receive(int socket, Message &message, std::vector<ScopedFd> &fds);
+
+// What a failure means, for logs.
+const char *describe(Failure failure);
 
 } // namespace tilanux::media::motion
 

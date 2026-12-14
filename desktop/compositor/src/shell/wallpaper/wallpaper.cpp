@@ -138,11 +138,13 @@ Wallpaper::Wallpaper(Shell *shell, std::string cacheDirectory, std::string servi
     m_outputsChanged = m_shell->outputsChanged.connect([this] { updateOutputs(); });
     m_themeChanged = ui::Theme::changed().connect([this] { updateGradient(); });
     if (wm::WindowManager *manager = m_shell->windowManager()) {
-        const auto visibility = [this](wm::Window *) { updateVisibility(); };
-        m_windowSubscriptions.push_back(manager->windowAdded.connect(visibility));
-        m_windowSubscriptions.push_back(manager->windowRemoved.connect(visibility));
-        m_windowSubscriptions.push_back(manager->windowMoved.connect(visibility));
-        m_windowSubscriptions.push_back(manager->activeWindowChanged.connect(visibility));
+        for (wm::Window *window : manager->windows())
+            observe(window);
+        m_windowSubscriptions.push_back(manager->windowAdded.connect([this](wm::Window *window) {
+            observe(window);
+            updateVisibility();
+        }));
+        m_windowSubscriptions.push_back(manager->windowRemoved.connect([this](wm::Window *) { updateVisibility(); }));
     }
     updateOutputs();
     if (m_shell->bus()) {
@@ -151,9 +153,11 @@ Wallpaper::Wallpaper(Shell *shell, std::string cacheDirectory, std::string servi
         // The power-saver profile, chosen or set for a low battery, settles it.
         if (base::dbus::Connection *system = base::dbus::Connection::system(core::mainLoop())) {
             m_powerProfiles = std::make_unique<powerprofiles::PowerProfiles>(system);
-            m_powerProfileChanged = m_powerProfiles->activeProfileChanged.connect([this] {
+            const auto follow = [this] {
                 m_motion->setPowerSaving(m_powerProfiles->activeProfile() == "power-saver");
-            });
+            };
+            m_powerProfileChanged = m_powerProfiles->activeProfileChanged.connect(follow);
+            follow();
         }
     }
 }
@@ -164,6 +168,9 @@ Wallpaper::~Wallpaper()
     m_outputsChanged.reset();
     m_themeChanged.reset();
     m_windowSubscriptions.clear();
+    for (wm::Window *window : m_observedWindows)
+        window->removeObserver(this);
+    m_observedWindows.clear();
     m_powerProfileChanged.reset();
     m_motionFrameChanged.reset();
     if (wm::WindowManager *manager = m_shell->windowManager())
@@ -318,6 +325,21 @@ void Wallpaper::updateOutputs()
         manager->overview()->setWallpaperNodes(nodes());
     updateShownPictures();
     updateVisibility();
+}
+
+void Wallpaper::observe(wm::Window *window)
+{
+    if (!window || std::find(m_observedWindows.begin(), m_observedWindows.end(), window) != m_observedWindows.end())
+        return;
+    window->addObserver(this);
+    m_observedWindows.push_back(window);
+}
+
+// Inside the window's destructor: nothing of it is read; windowRemoved, or
+// the manager's next change, recomputes the visibility.
+void Wallpaper::onWindowDestroying(wm::Window *window)
+{
+    std::erase(m_observedWindows, window);
 }
 
 void Wallpaper::showMotionFrame()

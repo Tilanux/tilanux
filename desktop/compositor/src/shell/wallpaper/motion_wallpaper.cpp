@@ -132,8 +132,13 @@ void MotionWallpaper::setSuspended(bool suspended)
     setCondition(&MotionConditions::suspended, suspended);
 }
 
+// Coming back to the seat reopens the render device, which can cure what a
+// decoder failed on; one more attempt is made, never more until the next
+// return or another asset.
 void MotionWallpaper::setSessionActive(bool active)
 {
+    if (active && !m_conditions.sessionActive)
+        m_failed = false;
     setCondition(&MotionConditions::sessionActive, active);
 }
 

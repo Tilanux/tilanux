@@ -6,9 +6,11 @@
 #include <gtest/gtest.h>
 
 #include <filesystem>
+#include <optional>
 #include <string>
 #include <vector>
 
+#include <poll.h>
 #include <spawn.h>
 #include <sys/mman.h>
 #include <sys/socket.h>
@@ -81,7 +83,68 @@ int runHelper(const std::vector<std::string> &arguments)
     return WIFEXITED(status) ? WEXITSTATUS(status) : -1;
 }
 
+// Runs the helper in play mode with `socket` as its descriptor 3, as the
+// compositor does, and returns the first record it sends.
+std::optional<motion::Message> playAndListen(const std::vector<std::string> &arguments, SocketPair &sockets)
+{
+    std::vector<char *> argv {const_cast<char *>(TILANUX_TEST_MOTION_DECODER)};
+    for (const std::string &argument : arguments)
+        argv.push_back(const_cast<char *>(argument.c_str()));
+    argv.push_back(nullptr);
+    posix_spawn_file_actions_t actions;
+    posix_spawn_file_actions_init(&actions);
+    posix_spawn_file_actions_adddup2(&actions, sockets.b.get(), 3);
+    pid_t pid = -1;
+    const int spawned = posix_spawn(&pid, TILANUX_TEST_MOTION_DECODER, &actions, nullptr, argv.data(), environ);
+    posix_spawn_file_actions_destroy(&actions);
+    if (spawned != 0)
+        return std::nullopt;
+    sockets.b.reset();
+    pollfd entry {sockets.a.get(), POLLIN, 0};
+    std::optional<motion::Message> first;
+    if (poll(&entry, 1, 30000) == 1) {
+        motion::Message message;
+        std::vector<ScopedFd> fds;
+        if (motion::receive(sockets.a.get(), message, fds) == motion::Receive::Message)
+            first = message;
+    }
+    sockets.a.reset();
+    int status = 0;
+    waitpid(pid, &status, 0);
+    return first;
+}
+
+const std::string kAsset = std::string(TILANUX_TEST_MOTION_ASSETS) + "/steens-clouds.mp4";
+
 } // namespace
+
+// Without a hardware decoder on the named device the helper says so,
+// specifically, over the socket: the compositor keeps the poster and the
+// log names the cause.
+TEST(MotionDecoderProcessTest, AMissingHardwareDecoderIsReportedAsSuch)
+{
+    if (!std::filesystem::exists(kAsset))
+        GTEST_SKIP() << "no wallpaper assets beside this source tree";
+    SocketPair sockets;
+    const auto reply = playAndListen({"--play", kAsset, "--device", "/dev/dri/renderD250", "--format",
+                                      "0x3231564e:0x0000000000000000"},
+                                     sockets);
+    ASSERT_TRUE(reply);
+    EXPECT_EQ(reply->type, uint32_t(motion::MessageType::Failed));
+    EXPECT_EQ(motion::Failure(reply->failure), motion::Failure::NoHardwareDecoder) << motion::describe(
+            motion::Failure(reply->failure));
+}
+
+TEST(MotionDecoderProcessTest, NoOfferedLayoutIsReportedAsSuch)
+{
+    if (!std::filesystem::exists(kAsset))
+        GTEST_SKIP() << "no wallpaper assets beside this source tree";
+    SocketPair sockets;
+    const auto reply = playAndListen({"--play", kAsset, "--device", "/dev/dri/renderD250"}, sockets);
+    ASSERT_TRUE(reply);
+    EXPECT_EQ(reply->type, uint32_t(motion::MessageType::Failed));
+    EXPECT_EQ(motion::Failure(reply->failure), motion::Failure::NoImportableFormat);
+}
 
 // A frame's plane descriptors arrive as the receiver's own: new numbers for
 // the same buffers, closed with the receiver's ScopedFds.

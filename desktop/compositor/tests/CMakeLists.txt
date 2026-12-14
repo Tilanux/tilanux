@@ -382,3 +382,11 @@ target_compile_definitions(motion_protocol_test PRIVATE
     TILANUX_TEST_MOTION_DECODER="$<TARGET_FILE:tilanux-motion-decoder>"
     TILANUX_TEST_MOTION_ASSETS="${PROJECT_SOURCE_DIR}/../../assets/wallpapers/sources/motion")
 add_dependencies(motion_protocol_test tilanux-motion-decoder)
+# The helper's allocation answer, caps and plane extraction against GStreamer
+# itself, and the hardware path end to end where a GPU is given.
+tilanux_add_test(motion_pipeline_test tilanux-motion-pipeline)
+tilanux_add_test(motion_hardware_test tilanux-shell-wallpaper tilanux-render PkgConfig::Gbm)
+target_compile_definitions(motion_hardware_test PRIVATE
+    TILANUX_TEST_MOTION_DECODER="$<TARGET_FILE:tilanux-motion-decoder>"
+    TILANUX_TEST_MOTION_ASSETS="${PROJECT_SOURCE_DIR}/../../assets/wallpapers/sources/motion")
+add_dependencies(motion_hardware_test tilanux-motion-decoder)

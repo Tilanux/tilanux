@@ -83,6 +83,7 @@ private:
     std::shared_ptr<Channel> m_channel;
     int m_watch = 0;
     bool m_failed = false;
+    bool m_firstFrameLogged = false;
 };
 
 } // namespace tilanux::shell

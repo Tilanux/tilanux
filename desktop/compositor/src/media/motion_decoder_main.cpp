@@ -37,12 +37,12 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-#include <gst/allocators/gstdmabuf.h>
 #include <gst/app/gstappsink.h>
 #include <gst/gst.h>
 #include <gst/pbutils/pbutils.h>
 #include <gst/video/video.h>
 
+#include "media/motion_pipeline.h"
 #include "media/motion_profile.h"
 #include "media/motion_protocol.h"
 
@@ -226,20 +226,32 @@ int runProbe(const char *path)
     return result == MotionProfileResult::Conforming ? 0 : 2;
 }
 
-// The VA plugin names the elements of the first render device plainly and
-// those of every other device after its node, as varenderD129av1dec.
+// The VA plugin registers the elements of its first render device plainly
+// (vaav1dec) and those of every other device after its node
+// (varenderD129av1dec). Whichever is found, its device-path must be the
+// compositor's render node: frames decoded on another GPU would not import.
 ElementPtr makeDeviceElement(const std::string &device, const char *suffix, const char *name)
 {
     const size_t slash = device.rfind('/');
     const std::string node = slash == std::string::npos ? device : device.substr(slash + 1);
-    if (node.rfind("renderD", 0) == 0 && node.find_first_not_of("renderD0123456789") == std::string::npos) {
-        const std::string named = "va" + node + suffix;
-        if (GstElement *element = gst_element_factory_make(named.c_str(), name))
-            return ElementPtr(GST_ELEMENT(gst_object_ref_sink(element)));
+    std::vector<std::string> factories;
+    if (node.rfind("renderD", 0) == 0 && node.find_first_not_of("renderD0123456789") == std::string::npos)
+        factories.push_back("va" + node + suffix);
+    factories.push_back(std::string("va") + suffix);
+    for (const std::string &factory : factories) {
+        GstElement *made = gst_element_factory_make(factory.c_str(), name);
+        if (!made)
+            continue;
+        ElementPtr element(GST_ELEMENT(gst_object_ref_sink(made)));
+        gchar *path = nullptr;
+        if (g_object_class_find_property(G_OBJECT_GET_CLASS(element.get()), "device-path"))
+            g_object_get(element.get(), "device-path", &path, nullptr);
+        const CharPtr owned(path);
+        if (path && device == path)
+            return element;
+        std::fprintf(stderr, "tilanux-motion-decoder: %s decodes on %s, not %s\n", factory.c_str(),
+                     path ? path : "an unknown device", device.c_str());
     }
-    const std::string plain = std::string("va") + suffix;
-    if (GstElement *element = gst_element_factory_make(plain.c_str(), name))
-        return ElementPtr(GST_ELEMENT(gst_object_ref_sink(element)));
     return nullptr;
 }
 
@@ -266,25 +278,32 @@ void linkDemuxedVideo(GstElement *, GstPad *pad, gpointer data)
 struct Pipeline {
     ElementPtr pipeline;
     GstElement *sink = nullptr;
+    motion::Failure failure = motion::Failure::None;
 };
 
-// file ! qtdemux ! av1parse ! hardware decoder ! [rest...] — the chain every
-// mode shares; `tail` is linked after the decoder in order.
-std::optional<Pipeline> buildPipeline(const char *path, const std::string &device, std::vector<ElementPtr> tail)
+// file ! qtdemux ! queue ! av1parse ! hardware decoder ! [tail...]: the
+// chain every mode shares, `tail` linked after the decoder in order.
+Pipeline buildPipeline(const char *path, const std::string &device, std::vector<ElementPtr> tail)
 {
     Pipeline result;
-    result.pipeline = ElementPtr(GST_ELEMENT(gst_object_ref_sink(gst_pipeline_new("motion"))));
     ElementPtr source = makeElement("filesrc");
     ElementPtr demux = makeElement("qtdemux");
     ElementPtr queue = makeElement("queue");
     ElementPtr parse = makeElement("av1parse");
-    ElementPtr decoder = makeDeviceElement(device, "av1dec", "decoder");
-    if (!source || !demux || !queue || !parse)
-        return std::nullopt;
-    if (!decoder) {
-        std::fprintf(stderr, "no hardware AV1 decoder for %s\n", device.c_str());
-        return std::nullopt;
+    const bool tailMissing = std::any_of(tail.begin(), tail.end(), [](const ElementPtr &element) { return !element; });
+    if (!source || !demux || !queue || !parse || tailMissing) {
+        std::fprintf(stderr, "tilanux-motion-decoder: filesrc, qtdemux, queue, av1parse or a sink element is "
+                             "missing (gstreamer1.0-plugins-base, -good and -bad)\n");
+        result.failure = motion::Failure::PluginMissing;
+        return result;
     }
+    ElementPtr decoder = makeDeviceElement(device, "av1dec", "decoder");
+    if (!decoder) {
+        std::fprintf(stderr, "tilanux-motion-decoder: no VA-API AV1 decoder on %s\n", device.c_str());
+        result.failure = motion::Failure::NoHardwareDecoder;
+        return result;
+    }
+    result.pipeline = ElementPtr(GST_ELEMENT(gst_object_ref_sink(gst_pipeline_new("motion"))));
     g_object_set(source.get(), "location", path, nullptr);
     g_object_set(queue.get(), "max-size-buffers", guint(4), "max-size-bytes", guint(0), "max-size-time",
                  guint64(0), nullptr);
@@ -295,15 +314,38 @@ std::optional<Pipeline> buildPipeline(const char *path, const std::string &devic
     gst_bin_add_many(bin, source.get(), demux.get(), nullptr);
     for (GstElement *element : chain)
         gst_bin_add(bin, element);
-    if (!gst_element_link(source.get(), demux.get()))
-        return std::nullopt;
-    for (size_t i = 1; i < chain.size(); ++i) {
-        if (!gst_element_link(chain[i - 1], chain[i]))
-            return std::nullopt;
+    bool linked = gst_element_link(source.get(), demux.get());
+    for (size_t i = 1; linked && i < chain.size(); ++i)
+        linked = gst_element_link(chain[i - 1], chain[i]);
+    if (!linked) {
+        std::fprintf(stderr, "tilanux-motion-decoder: the decoder's output cannot link to its sink\n");
+        result.failure = motion::Failure::NegotiationFailed;
+        return result;
     }
     g_signal_connect(demux.get(), "pad-added", G_CALLBACK(linkDemuxedVideo), queue.get());
     result.sink = chain.back();
     return result;
+}
+
+// An error message off the bus, logged with its domain, code and debug
+// detail, and classed: a refused caps or allocation stops the stream with
+// not-negotiated.
+motion::Failure reportError(GstMessage *message, const char *stage)
+{
+    GError *error = nullptr;
+    gchar *debug = nullptr;
+    gst_message_parse_error(message, &error, &debug);
+    const ErrorPtr ownedError(error);
+    const CharPtr ownedDebug(debug);
+    std::fprintf(stderr, "tilanux-motion-decoder: %s: %s error %d from %s: %s (%s)\n", stage,
+                 error ? g_quark_to_string(error->domain) : "unknown", error ? error->code : 0,
+                 GST_OBJECT_NAME(GST_MESSAGE_SRC(message)), error ? error->message : "no message",
+                 debug ? debug : "no detail");
+    const bool negotiation = (error && error->domain == GST_STREAM_ERROR
+                              && (error->code == GST_STREAM_ERROR_FORMAT
+                                  || error->code == GST_STREAM_ERROR_WRONG_TYPE))
+            || (debug && std::strstr(debug, "not-negotiated"));
+    return negotiation ? motion::Failure::NegotiationFailed : motion::Failure::DecodeError;
 }
 
 bool waitForState(GstElement *pipeline, GstState state)
@@ -327,19 +369,21 @@ int runPoster(const char *path, const char *output, const std::string &device)
     tail.push_back(makeElement("videoconvert"));
     tail.push_back(makeElement("jpegenc"));
     tail.push_back(makeElement("filesink"));
-    if (std::any_of(tail.begin(), tail.end(), [](const ElementPtr &element) { return !element; }))
+    if (tail[2] && tail[3]) {
+        // One frame, then end of stream.
+        g_object_set(tail[2].get(), "quality", 92, "snapshot", TRUE, nullptr);
+        g_object_set(tail[3].get(), "location", output, nullptr);
+    }
+    Pipeline pipeline = buildPipeline(path, device, std::move(tail));
+    if (pipeline.failure != motion::Failure::None)
         return 1;
-    // One frame, then end of stream.
-    g_object_set(tail[2].get(), "quality", 92, "snapshot", TRUE, nullptr);
-    g_object_set(tail[3].get(), "location", output, nullptr);
-    std::optional<Pipeline> pipeline = buildPipeline(path, device, std::move(tail));
-    if (!pipeline)
-        return 1;
-    gst_element_set_state(pipeline->pipeline.get(), GST_STATE_PLAYING);
-    const BusPtr bus(gst_element_get_bus(pipeline->pipeline.get()));
+    gst_element_set_state(pipeline.pipeline.get(), GST_STATE_PLAYING);
+    const BusPtr bus(gst_element_get_bus(pipeline.pipeline.get()));
     const MessagePtr message(gst_bus_timed_pop_filtered(
             bus.get(), kPrerollTimeout, GstMessageType(GST_MESSAGE_EOS | GST_MESSAGE_ERROR)));
-    gst_element_set_state(pipeline->pipeline.get(), GST_STATE_NULL);
+    if (message && GST_MESSAGE_TYPE(message.get()) == GST_MESSAGE_ERROR)
+        reportError(message.get(), "poster");
+    gst_element_set_state(pipeline.pipeline.get(), GST_STATE_NULL);
     if (!message || GST_MESSAGE_TYPE(message.get()) != GST_MESSAGE_EOS) {
         unlink(output);
         return 1;
@@ -364,13 +408,21 @@ public:
         gst_element_set_state(m_pipeline.pipeline.get(), GST_STATE_NULL);
     }
 
-    bool start(int64_t position)
+    // Prerolls (the first frame negotiated, allocated and decoded), seeks
+    // to `position` and plays; None, or why not, from the bus while the
+    // pipeline still stands.
+    motion::Failure start(int64_t position)
     {
-        if (!waitForState(m_pipeline.pipeline.get(), GST_STATE_PAUSED))
-            return false;
-        if (position > 0 && !seek(position))
-            return false;
-        return gst_element_set_state(m_pipeline.pipeline.get(), GST_STATE_PLAYING) != GST_STATE_CHANGE_FAILURE;
+        if (!waitForState(m_pipeline.pipeline.get(), GST_STATE_PAUSED)
+            || (position > 0 && !seek(position))
+            || gst_element_set_state(m_pipeline.pipeline.get(), GST_STATE_PLAYING) == GST_STATE_CHANGE_FAILURE) {
+            if (const std::optional<motion::Failure> failure = busFailure("preroll"))
+                return *failure;
+            std::fprintf(stderr, "tilanux-motion-decoder: preroll: the pipeline did not pause within %u s\n",
+                         unsigned(kPrerollTimeout / GST_SECOND));
+            return motion::Failure::NegotiationFailed;
+        }
+        return motion::Failure::None;
     }
 
     int run()
@@ -390,7 +442,7 @@ public:
                 return 0;
             if ((fds[0].revents & POLLIN) && !readRequests())
                 return 0;
-            if (const std::optional<motion::Failure> failure = busFailure()) {
+            if (const std::optional<motion::Failure> failure = busFailure("playback")) {
                 fail(*failure);
                 return 1;
             }
@@ -464,20 +516,13 @@ private:
     }
 
     // Every message is taken off the bus, so its descriptor stops polling
-    // readable; only an error matters here.
-    std::optional<motion::Failure> busFailure()
+    // readable; only the first error matters.
+    std::optional<motion::Failure> busFailure(const char *stage)
     {
         std::optional<motion::Failure> failure;
         while (const MessagePtr message {gst_bus_pop(m_bus.get())}) {
-            if (failure || GST_MESSAGE_TYPE(message.get()) != GST_MESSAGE_ERROR)
-                continue;
-            GError *error = nullptr;
-            gst_message_parse_error(message.get(), &error, nullptr);
-            const ErrorPtr owned(error);
-            std::fprintf(stderr, "decoding failed: %s\n", error ? error->message : "unknown error");
-            failure = error && error->domain == GST_STREAM_ERROR && error->code == GST_STREAM_ERROR_FORMAT
-                    ? motion::Failure::NoImportableFormat
-                    : motion::Failure::DecodeError;
+            if (!failure && GST_MESSAGE_TYPE(message.get()) == GST_MESSAGE_ERROR)
+                failure = reportError(message.get(), stage);
         }
         return failure;
     }
@@ -494,47 +539,21 @@ private:
             }
             return true;
         }
-        GstBuffer *buffer = gst_sample_get_buffer(sample.get());
-        GstCaps *caps = gst_sample_get_caps(sample.get());
-        GstVideoInfoDmaDrm drm;
-        const GstVideoMeta *meta = buffer ? gst_buffer_get_video_meta(buffer) : nullptr;
-        if (!buffer || !caps || !meta || !gst_video_info_dma_drm_from_caps(&drm, caps)
-            || meta->n_planes == 0 || meta->n_planes > motion::kMaxPlanes) {
-            fail(motion::Failure::NoImportableFormat);
+        motion::FrameLayout layout = motion::describeFrame(sample.get());
+        if (layout.failure != motion::Failure::None) {
+            std::fprintf(stderr, "tilanux-motion-decoder: %s\n", layout.reason.c_str());
+            fail(layout.failure);
             return false;
         }
-        motion::Message message;
-        message.type = uint32_t(motion::MessageType::Frame);
+        motion::Message &message = layout.message;
         message.frameId = ++m_lastId;
-        message.width = meta->width;
-        message.height = meta->height;
-        message.fourcc = drm.drm_fourcc;
-        message.modifier = drm.drm_modifier;
-        message.planeCount = meta->n_planes;
-        int fds[motion::kMaxPlanes] = {};
-        for (guint plane = 0; plane < meta->n_planes; ++plane) {
-            guint index = 0;
-            guint length = 0;
-            gsize skip = 0;
-            if (!gst_buffer_find_memory(buffer, meta->offset[plane], 1, &index, &length, &skip)) {
-                fail(motion::Failure::NoImportableFormat);
-                return false;
-            }
-            GstMemory *memory = gst_buffer_peek_memory(buffer, index);
-            if (!gst_is_dmabuf_memory(memory)) {
-                fail(motion::Failure::NoImportableFormat);
-                return false;
-            }
-            fds[plane] = gst_dmabuf_memory_get_fd(memory);
-            message.offsets[plane] = uint32_t(memory->offset + skip);
-            message.strides[plane] = uint32_t(meta->stride[plane]);
-        }
+        GstBuffer *buffer = gst_sample_get_buffer(sample.get());
         const GstSegment *segment = gst_sample_get_segment(sample.get());
         GstClockTime time = GST_BUFFER_PTS(buffer);
         if (segment && GST_CLOCK_TIME_IS_VALID(time))
             time = gst_segment_to_stream_time(segment, GST_FORMAT_TIME, time);
         message.position = m_serial * m_duration + (GST_CLOCK_TIME_IS_VALID(time) ? int64_t(time) : 0);
-        if (!motion::send(kSocketFd, message, std::span<const int>(fds, meta->n_planes)))
+        if (!motion::send(kSocketFd, message, std::span<const int>(layout.fds, message.planeCount)))
             return false;
         --m_credits;
         m_outstanding.emplace(message.frameId, std::move(sample));
@@ -571,39 +590,23 @@ int runPlay(const char *path, const std::string &device, const std::vector<std::
         return failEarly(motion::Failure::NoImportableFormat);
 
     // Only layouts the compositor said it can import are negotiated.
-    CapsPtr caps(gst_caps_new_simple("video/x-raw", "format", G_TYPE_STRING, "DMA_DRM", nullptr));
-    gst_caps_set_features(caps.get(), 0, gst_caps_features_new(GST_CAPS_FEATURE_MEMORY_DMABUF, nullptr));
-    GValue list = G_VALUE_INIT;
-    g_value_init(&list, GST_TYPE_LIST);
-    for (const auto &[fourcc, modifier] : formats) {
-        const CharPtr name(gst_video_dma_drm_fourcc_to_string(fourcc, modifier));
-        if (!name)
-            continue;
-        GValue entry = G_VALUE_INIT;
-        g_value_init(&entry, G_TYPE_STRING);
-        g_value_set_string(&entry, name.get());
-        gst_value_list_append_value(&list, &entry);
-        g_value_unset(&entry);
-    }
-    gst_caps_set_value(caps.get(), "drm-format", &list);
-    g_value_unset(&list);
-
+    const CapsPtr caps(motion::frameCaps(formats));
+    if (!caps)
+        return failEarly(motion::Failure::NoImportableFormat);
     std::vector<ElementPtr> tail;
     tail.push_back(makeElement("capsfilter"));
-    tail.push_back(makeElement("appsink"));
-    if (!tail[0] || !tail[1])
-        return failEarly(motion::Failure::DecodeError);
-    g_object_set(tail[0].get(), "caps", caps.get(), nullptr);
-    // Back-pressure, not dropping: decoding stops while nobody asks for frames.
-    g_object_set(tail[1].get(), "sync", FALSE, "max-buffers", guint(2), "drop", FALSE, "enable-last-sample", FALSE,
-                 nullptr);
-    std::optional<Pipeline> pipeline = buildPipeline(path, device, std::move(tail));
-    if (!pipeline)
-        return failEarly(motion::Failure::NoHardwareDecoder);
+    tail.push_back(makeElement("appsink", "frames"));
+    if (tail[0] && tail[1]) {
+        g_object_set(tail[0].get(), "caps", caps.get(), nullptr);
+        motion::configureFrameSink(tail[1].get());
+    }
+    Pipeline pipeline = buildPipeline(path, device, std::move(tail));
+    if (pipeline.failure != motion::Failure::None)
+        return failEarly(pipeline.failure);
 
-    Player player(std::move(*pipeline), int64_t(info->duration.count()));
-    if (!player.start(start))
-        return failEarly(motion::Failure::NoImportableFormat);
+    Player player(std::move(pipeline), int64_t(info->duration.count()));
+    if (const motion::Failure failure = player.start(start); failure != motion::Failure::None)
+        return failEarly(failure);
 
     motion::Message ready;
     ready.type = uint32_t(motion::MessageType::Ready);

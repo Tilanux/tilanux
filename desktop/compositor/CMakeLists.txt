@@ -868,8 +868,12 @@ set_target_properties(tilanux-motion-protocol PROPERTIES POSITION_INDEPENDENT_CO
 pkg_check_modules(MotionGStreamer REQUIRED IMPORTED_TARGET
     gstreamer-1.0>=1.24 gstreamer-app-1.0 gstreamer-video-1.0>=1.24 gstreamer-allocators-1.0
     gstreamer-pbutils-1.0)
+add_library(tilanux-motion-pipeline STATIC
+    src/media/motion_pipeline.cpp
+    src/media/motion_pipeline.h)
+target_link_libraries(tilanux-motion-pipeline PUBLIC tilanux-motion-protocol PkgConfig::MotionGStreamer)
 add_executable(tilanux-motion-decoder src/media/motion_decoder_main.cpp)
-target_link_libraries(tilanux-motion-decoder PRIVATE tilanux-motion-protocol PkgConfig::MotionGStreamer)
+target_link_libraries(tilanux-motion-decoder PRIVATE tilanux-motion-pipeline)
 install(TARGETS tilanux-motion-decoder RUNTIME DESTINATION ${CMAKE_INSTALL_LIBEXECDIR})
 
 find_library(PAM_LIBRARY pam REQUIRED)

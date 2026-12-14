@@ -123,7 +123,8 @@ std::unique_ptr<MotionDecoder> MotionDecoder::start(const std::string &helper, c
         return nullptr;
     std::vector<std::string> arguments = deviceArguments(*device);
     if (arguments.empty()) {
-        CF_INFO(cfRender) << "No render node or NV12 import for motion wallpapers";
+        CF_WARNING(cfRender) << "Motion wallpaper: the renderer has no render node or imports no NV12 layout;"
+                             << "showing the poster";
         return nullptr;
     }
     int sockets[2] = {-1, -1};
@@ -142,13 +143,16 @@ std::unique_ptr<MotionDecoder> MotionDecoder::start(const std::string &helper, c
     decoder->m_process.setStandardErrorForwarded(true);
     MotionDecoder *raw = decoder.get();
     decoder->m_process.onFinished = [raw](int exitCode, bool crashed) {
-        if (crashed || exitCode != 0)
-            CF_WARNING(cfRender)
-                    << "Motion wallpaper decoder ended" << exitCode << (crashed ? "(crashed)" : "");
-        raw->fail(motion::Failure::DecodeError);
+        // A helper that reported its failure has already been heard.
+        if (!raw->m_failed)
+            CF_WARNING(cfRender) << "Motion wallpaper decoder ended with" << (crashed ? "signal" : "status")
+                                 << exitCode;
+        raw->fail(motion::Failure::DecoderExited);
     };
-    if (!decoder->m_process.start(helper, arguments))
+    if (!decoder->m_process.start(helper, arguments)) {
+        CF_WARNING(cfRender) << "Motion wallpaper: cannot start" << helper;
         return nullptr;
+    }
     // The child holds its end now; the parent's copy would keep the socket
     // open after the child is gone.
     remote.reset();
@@ -157,7 +161,7 @@ std::unique_ptr<MotionDecoder> MotionDecoder::start(const std::string &helper, c
         if (events & EPOLLIN)
             raw->readMessages();
         if ((events & (EPOLLHUP | EPOLLERR)) && !(events & EPOLLIN))
-            raw->fail(motion::Failure::DecodeError);
+            raw->fail(motion::Failure::DecoderExited);
     });
     if (!decoder->m_watch)
         return nullptr;
@@ -193,7 +197,7 @@ void MotionDecoder::readMessages()
         case motion::Receive::WouldBlock:
             return;
         case motion::Receive::Closed:
-            fail(motion::Failure::DecodeError);
+            fail(motion::Failure::DecoderExited);
             return;
         case motion::Receive::Invalid:
             fail(motion::Failure::ProtocolError);
@@ -232,8 +236,14 @@ void MotionDecoder::handle(const motion::Message &message, std::vector<ScopedFd>
         const int fd = fence.get();
         motion::send(alive->socket.get(), reply, fd >= 0 ? std::span<const int>(&fd, 1) : std::span<const int>());
     };
-    if (message.planeCount == 0 || fds.size() != message.planeCount || message.width == 0 || message.height == 0
-        || !importable(*m_device, message.fourcc, message.modifier)) {
+    if (message.planeCount == 0 || fds.size() != message.planeCount || message.width == 0 || message.height == 0) {
+        release(render::SyncFence());
+        fail(motion::Failure::ProtocolError);
+        return;
+    }
+    if (!importable(*m_device, message.fourcc, message.modifier)) {
+        CF_WARNING(cfRender).printf("Motion wallpaper: the decoder sent layout %08x:%016" PRIx64
+                                    ", which was not offered", message.fourcc, message.modifier);
         release(render::SyncFence());
         fail(motion::Failure::NoImportableFormat);
         return;
@@ -253,9 +263,17 @@ void MotionDecoder::handle(const motion::Message &message, std::vector<ScopedFd>
     }
     std::shared_ptr<render::Texture> texture = m_device->importDmaBuf(attributes);
     if (!texture) {
+        CF_WARNING(cfRender).printf("Motion wallpaper: EGL cannot import a %ux%u frame of layout %08x:%016" PRIx64
+                                    " in %u planes", message.width, message.height, message.fourcc,
+                                    message.modifier, message.planeCount);
         release(render::SyncFence());
-        fail(motion::Failure::NoImportableFormat);
+        fail(motion::Failure::ImportFailed);
         return;
+    }
+    if (!m_firstFrameLogged) {
+        m_firstFrameLogged = true;
+        CF_INFO(cfRender).printf("Motion wallpaper: decoding %ux%u frames of layout %08x:%016" PRIx64
+                                 " in hardware", message.width, message.height, message.fourcc, message.modifier);
     }
     texture->contentOpaque = true;
     auto frame = std::make_shared<render::VideoFrame>(std::move(attributes), std::move(texture), m_device,
@@ -269,6 +287,8 @@ void MotionDecoder::fail(motion::Failure failure)
     if (m_failed)
         return;
     m_failed = true;
+    if (failure != motion::Failure::DecoderExited)
+        CF_WARNING(cfRender) << "Motion wallpaper failed:" << motion::describe(failure) << "; showing the poster";
     if (m_watch) {
         m_loop.unwatch(m_watch);
         m_watch = 0;
