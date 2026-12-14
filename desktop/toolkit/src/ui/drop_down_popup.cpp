@@ -7,6 +7,7 @@
 
 #include "base/event_loop.h"
 #include "ui/application.h"
+#include "ui/color_provider.h"
 #include "ui/embedded_window.h"
 #include "ui/keys.h"
 #include "ui/painter.h"
