@@ -69,35 +69,35 @@ Comment: Source: https://commons.wikimedia.org/wiki/File:Ocean_waves_drone_view_
 Files: sources/motion/alaskan-aurora.mp4 sources/motion/alaskan-aurora.jpg
 Copyright: NASA's Scientific Visualization Studio - Amentum Services, Inc./Mike Toillion
 License: public-domain
-Comment: Source: https://commons.wikimedia.org/wiki/File:Alaskan_Aurora_Time_Lapse_(SVS15077).webm (transcoded to 1080p30 AV1 BT.709 loop + poster)
+Comment: Source: https://commons.wikimedia.org/wiki/File:Alaskan_Aurora_Time_Lapse_(SVS15077).webm (4240x2832 10-bit AV1 original, scaled and cropped to 2560x1440, dithered to 8-bit, 23 s seamless cross-faded loop, AV1 Main 30 fps BT.709; poster is the loop's first frame)
 
 Files: sources/motion/steens-clouds.mp4 sources/motion/steens-clouds.jpg
-Copyright: BLM Oregon &amp; Washington
+Copyright: BLM Oregon & Washington
 License: public-domain
-Comment: Source: https://commons.wikimedia.org/wiki/File:Time_Lapse_Clouds_above_Steens_Mountain_(36203941112).webm (transcoded to 1080p30 AV1 BT.709 loop + poster)
+Comment: Source: https://commons.wikimedia.org/wiki/File:Time_Lapse_Clouds_above_Steens_Mountain_(36203941112).webm (1920x1080 VP9 original without colour tags, taken as SDR BT.709 per HD convention, 29.97 to 30 fps, 28 s seamless cross-faded loop, AV1 Main BT.709; poster is the loop's first frame)
 
 Files: sources/motion/svartifoss-falls.mp4 sources/motion/svartifoss-falls.jpg
 Copyright: Giles Laurent
 License: CC-BY-SA-4.0
-Comment: Source: https://commons.wikimedia.org/wiki/File:202_Svartifoss_long_exposure_timelapse_Video_by_Giles_Laurent.webm (transcoded to 1080p30 AV1 BT.709 loop + poster)
+Comment: Source: https://commons.wikimedia.org/wiki/File:202_Svartifoss_long_exposure_timelapse_Video_by_Giles_Laurent.webm (3840x2160 10-bit AV1 original, scaled to 2560x1440, dithered to 8-bit, 29.97 to 30 fps, 4.2 s seamless cross-faded loop, AV1 Main BT.709; poster is the loop's first frame). The adaptation is licensed under CC BY-SA 4.0.
 
 License: BSD-3-Clause
  On Debian systems, the complete text of the BSD-3-Clause license can be
- found in `/usr/share/common-licenses/BSD' and in `LICENSES/BSD-3-Clause.txt'.
+ found in `/usr/share/common-licenses/BSD' and in `LICENSES/BSD-3-Clause.txt' of the Tilanux source repository.
 
 License: CC0-1.0
  On Debian systems, the complete text of the CC0 1.0 Universal Public Domain
  Dedication can be found in `/usr/share/common-licenses/CC0-1.0' and in
- `LICENSES/CC0-1.0.txt'.
+ `LICENSES/CC0-1.0.txt' of the Tilanux source repository.
 
 License: CC-BY-4.0
  The complete text of the Creative Commons Attribution 4.0 International
- License is provided in `LICENSES/CC-BY-4.0.txt' and at
+ License is provided in `LICENSES/CC-BY-4.0.txt' of the Tilanux source repository and at
  https://creativecommons.org/licenses/by/4.0/legalcode
 
 License: CC-BY-SA-4.0
  The complete text of the Creative Commons Attribution-ShareAlike 4.0
- International License is provided in `LICENSES/CC-BY-SA-4.0.txt' and at
+ International License is provided in `LICENSES/CC-BY-SA-4.0.txt' of the Tilanux source repository and at
  https://creativecommons.org/licenses/by-sa/4.0/legalcode
 
 License: public-domain
