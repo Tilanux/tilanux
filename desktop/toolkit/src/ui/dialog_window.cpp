@@ -444,6 +444,18 @@ void AlertView::setIconName(std::string iconName)
     setLeadingView(std::make_unique<ThemeIcon>(std::move(iconName), kAlertIconSize));
 }
 
+void AlertView::setLayout(AlertLayout layout)
+{
+    if (m_layout == layout)
+        return;
+    m_layout = layout;
+    const auto alignment = layout == AlertLayout::Vertical ? Label::TextAlignment::Center
+                                                           : Label::TextAlignment::Left;
+    m_title->setTextAlignment(alignment);
+    m_text->setTextAlignment(alignment);
+    requestLayout();
+}
+
 void AlertView::setTopInset(double inset)
 {
     m_topInset = inset;
@@ -475,6 +487,19 @@ SizeF AlertView::sizeHint() const
 
 double AlertView::heightForWidth(double width) const
 {
+    if (m_layout == AlertLayout::Vertical) {
+        const double textWidth = std::max(1.0, width - 2 * kAlertInset);
+        double y = m_topInset;
+        if (m_leading)
+            y += kAlertIconSize + 14;
+        y += m_title->heightForWidth(textWidth) + kAlertLabelSlack;
+        if (m_text->isVisible())
+            y += kAlertTextGap + m_text->heightForWidth(textWidth) + kAlertLabelSlack;
+        y += kAlertButtonsGap;
+        const int rows = m_cancel->isVisible() ? 2 : 1;
+        y += rows * kAlertButtonHeight + (rows - 1) * kAlertButtonSpacing + kAlertInset;
+        return std::ceil(y);
+    }
     const double left = textColumnLeft();
     const double textWidth = std::max(1.0, width - left - kAlertInset);
     double bodyHeight = m_title->heightForWidth(textWidth) + kAlertLabelSlack;
@@ -492,6 +517,31 @@ double AlertView::heightForWidth(double width) const
 void AlertView::layout()
 {
     const double width = geometry().width;
+    if (m_layout == AlertLayout::Vertical) {
+        const double textWidth = std::max(1.0, width - 2 * kAlertInset);
+        double y = m_topInset;
+        if (m_leading) {
+            m_leading->setGeometry({std::round((width - kAlertIconSize) / 2.0), y,
+                                    kAlertIconSize, kAlertIconSize});
+            y += kAlertIconSize + 14;
+        }
+        const double titleHeight = m_title->heightForWidth(textWidth);
+        m_title->setGeometry({kAlertInset, y, textWidth, titleHeight});
+        y += titleHeight + kAlertLabelSlack;
+        if (m_text->isVisible()) {
+            y += kAlertTextGap;
+            const double textHeight = m_text->heightForWidth(textWidth);
+            m_text->setGeometry({kAlertInset, y, textWidth, textHeight});
+            y += textHeight + kAlertLabelSlack;
+        }
+        y += kAlertButtonsGap;
+        m_confirm->setGeometry({kAlertInset, y, textWidth, kAlertButtonHeight});
+        if (m_cancel->isVisible()) {
+            m_cancel->setGeometry({kAlertInset, y + kAlertButtonHeight + kAlertButtonSpacing,
+                                   textWidth, kAlertButtonHeight});
+        }
+        return;
+    }
     const double left = textColumnLeft();
     const double textWidth = std::max(1.0, width - left - kAlertInset);
     if (m_leading)

@@ -22,6 +22,12 @@ enum class ColorId : uint16_t {
     DisabledText,
     Highlight,
     HighlightedText,
+    // Semantic accent roles derived from the active accent.
+    AccentControlActive,
+    AccentMenuSelection,
+    AccentFocusRing,
+    AccentSelectionFill,
+    AccentLink,
     // The theme's borders and separators, as Theme holds them.
     Border,
 

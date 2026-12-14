@@ -507,6 +507,27 @@ TEST(WindowTest, AlertViewLaysOutAsAnAlert)
     EXPECT_EQ(alert->cancel()->geometry(), (RectF{20, 114, 300, 26}));
 }
 
+TEST(WindowTest, AlertViewVerticalLayoutStacksFullWidthButtons)
+{
+    Window window;
+    auto view = std::make_unique<AlertView>();
+    AlertView* alert = view.get();
+    alert->setLayout(AlertLayout::Vertical);
+    window.setContentView(std::move(view));
+    alert->title()->setText("Restart?");
+    alert->setText("Unsaved work will close.");
+    alert->cancel()->setText("Cancel");
+    alert->confirm()->setText("Restart");
+    window.resize({AlertView::kVerticalWidth, 0});
+    window.setFitsContentHeight(true);
+    window.show();
+    window.grab();
+    EXPECT_EQ(alert->preferredWidth(), AlertView::kVerticalWidth);
+    EXPECT_EQ(alert->confirm()->geometry().width, AlertView::kVerticalWidth - 40);
+    EXPECT_EQ(alert->cancel()->geometry().width, AlertView::kVerticalWidth - 40);
+    EXPECT_GT(alert->cancel()->geometry().y, alert->confirm()->geometry().bottom());
+}
+
 TEST(WindowTest, DialogTakesTheHeightOfItsContent)
 {
     Window parent;

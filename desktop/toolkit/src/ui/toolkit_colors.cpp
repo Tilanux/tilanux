@@ -22,6 +22,11 @@ void addToolkitColors(ColorMixer& mixer, const Theme& theme)
     mixer[ColorId::DisabledText] = theme.disabledText;
     mixer[ColorId::Highlight] = theme.highlight;
     mixer[ColorId::HighlightedText] = theme.highlightedText;
+    mixer[ColorId::AccentControlActive] = ColorId::Highlight;
+    mixer[ColorId::AccentMenuSelection] = withAlpha(ColorId::Highlight, dark ? 0.9 : 0.94);
+    mixer[ColorId::AccentFocusRing] = withAlpha(ColorId::Highlight, dark ? 0.45 : 0.35);
+    mixer[ColorId::AccentSelectionFill] = withAlpha(ColorId::Highlight, dark ? 0.28 : 0.16);
+    mixer[ColorId::AccentLink] = ColorId::Highlight;
     mixer[ColorId::Border] = theme.border;
 
     mixer[ColorId::DestructiveAction] = dark ? Color::rgb(0xFF453A) : Color::rgb(0xD92D20);
@@ -38,33 +43,34 @@ void addToolkitColors(ColorMixer& mixer, const Theme& theme)
                                                    : ColorRecipe(Color::rgb(0xF6F6F8));
     mixer[ColorId::ButtonBackgroundPressed] = dark ? ColorRecipe(Color::rgb(0x4A4A50))
                                                    : ColorRecipe(Color::rgb(0xEAEAEE));
-    mixer[ColorId::ButtonFocusRing] = withAlpha(ColorId::Highlight, 0.45);
+    mixer[ColorId::ButtonFocusRing] = ColorId::AccentFocusRing;
 
-    mixer[ColorId::ComboBoxBackground] = ColorId::AlternateBackground;
-    mixer[ColorId::ComboBoxBackgroundPressed] = dark ? lighter(ColorId::ComboBoxBackground, 1.1)
-                                                     : darker(ColorId::ComboBoxBackground, 1.2);
-    mixer[ColorId::ComboBoxFocusBorder] = ColorId::Highlight;
+    mixer[ColorId::ComboBoxBackground] = dark ? ColorRecipe(Color::rgb(0x343438))
+                                              : ColorRecipe(ColorId::SecondBackground);
+    mixer[ColorId::ComboBoxBackgroundPressed] = dark ? ColorRecipe(Color::rgb(0x424247))
+                                                     : ColorRecipe(Color::rgb(0xEAEAEF));
+    mixer[ColorId::ComboBoxFocusBorder] = ColorId::AccentFocusRing;
     mixer[ColorId::RowComboBoxHovered] = withAlpha(ColorId::Text, dark ? 0.08 : 0.06);
     mixer[ColorId::RowComboBoxOpen] = withAlpha(ColorId::Text, dark ? 0.12 : 0.1);
 
     mixer[ColorId::ToggleBackground] = ColorId::SecondBackground;
-    mixer[ColorId::ToggleBackgroundChecked] = ColorId::Highlight;
+    mixer[ColorId::ToggleBackgroundChecked] = ColorId::AccentControlActive;
     mixer[ColorId::ToggleBorder] = withAlpha(ColorId::Text, dark ? 0.28 : 0.2);
-    mixer[ColorId::ToggleBorderChecked] = darker(ColorId::Highlight, 1.12);
-    mixer[ColorId::ToggleFocusRing] = withAlpha(ColorId::Highlight, 0.35);
+    mixer[ColorId::ToggleBorderChecked] = darker(ColorId::AccentControlActive, 1.12);
+    mixer[ColorId::ToggleFocusRing] = ColorId::AccentFocusRing;
     mixer[ColorId::CheckBoxInnerEdge] = kWhite.withAlpha(0.06);
     mixer[ColorId::CheckBoxInnerEdgeChecked] = kWhite.withAlpha(0.18);
     mixer[ColorId::ToggleMark] = ColorId::HighlightedText;
 
     mixer[ColorId::SwitchTrack] = withAlpha(ColorId::Text, 0.2);
-    mixer[ColorId::SwitchTrackOn] = ColorId::Highlight;
+    mixer[ColorId::SwitchTrackOn] = ColorId::AccentControlActive;
     mixer[ColorId::SwitchHandle] = kWhite;
     // The handle over the accent track takes the accent's readable ink; on
     // the light Silver accent of the dark appearance that ink is dark.
     mixer[ColorId::SwitchHandleOn] = ColorId::HighlightedText;
 
     mixer[ColorId::SliderTrack] = dark ? kWhite.withAlpha(0.3) : kBlack.withAlpha(0.1);
-    mixer[ColorId::SliderTrackFilled] = ColorId::Highlight;
+    mixer[ColorId::SliderTrackFilled] = ColorId::AccentControlActive;
     mixer[ColorId::SliderTickMark] = dark ? kWhite.withAlpha(0.55) : kBlack.withAlpha(0.35);
     mixer[ColorId::SliderHandle] = kWhite;
     mixer[ColorId::SliderHandlePressed] = Color::rgb(0xFAFAFA);
@@ -84,7 +90,7 @@ void addToolkitColors(ColorMixer& mixer, const Theme& theme)
     mixer[ColorId::ScrollBarThumbDragging] = dark ? kWhite.withAlpha(0.4) : kBlack.withAlpha(0.5);
 
     mixer[ColorId::TextFieldPlaceholder] = withAlpha(ColorId::Text, 0.4);
-    mixer[ColorId::TextFieldFocusRing] = withAlpha(ColorId::Highlight, 0.25);
+    mixer[ColorId::TextFieldFocusRing] = ColorId::AccentFocusRing;
 
     mixer[ColorId::RoundButtonHovered] = withAlpha(ColorId::Text, dark ? 0.12 : 0.11);
     mixer[ColorId::RoundButtonPressed] = withAlpha(ColorId::Text, dark ? 0.06 : 0.21);
@@ -103,9 +109,9 @@ void addToolkitColors(ColorMixer& mixer, const Theme& theme)
     mixer[ColorId::DialogButtonProminentText] = ColorId::HighlightedText;
     mixer[ColorId::DialogButtonDestructiveText] = kWhite;
     mixer[ColorId::DialogButtonDestructiveBackground] = dark ? accent::redDark : accent::red;
-    mixer[ColorId::DialogButtonFocusRing] = withAlpha(ColorId::Highlight, 0.35);
+    mixer[ColorId::DialogButtonFocusRing] = ColorId::AccentFocusRing;
 
-    mixer[ColorId::MenuHighlight] = withAlpha(ColorId::Highlight, dark ? 0.9 : 0.94);
+    mixer[ColorId::MenuHighlight] = ColorId::AccentMenuSelection;
     mixer[ColorId::MenuSeparator] = ColorId::Border;
     mixer[ColorId::MenuDisabledText] = withAlpha(ColorId::Text, 0.4);
     mixer[ColorId::MenuShortcutText] = withAlpha(ColorId::Text, 0.5);

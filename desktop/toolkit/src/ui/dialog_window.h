@@ -57,11 +57,18 @@ private:
 // An alert's content following the compact macOS Sequoia horizontal dialog
 // layout: optional leading icon on the left, bold title, compact explanatory
 // text, and right-aligned action buttons below (stacking only if needed).
+enum class AlertLayout {
+    Horizontal,
+    Vertical,
+};
+
 class AlertView : public View
 {
 public:
     static constexpr double kWidth = 340;
     static constexpr double kWidthWithIcon = 420;
+    static constexpr double kVerticalWidth = 264;
+    static constexpr double kHorizontalWidth = 420;
 
     AlertView();
 
@@ -78,7 +85,14 @@ public:
     void setLeadingView(std::unique_ptr<View> view);
     void setIconName(std::string iconName);
     bool hasLeadingIcon() const { return m_leading != nullptr; }
-    double preferredWidth() const { return hasLeadingIcon() ? kWidthWithIcon : kWidth; }
+    void setLayout(AlertLayout layout);
+    AlertLayout layoutMode() const { return m_layout; }
+    double preferredWidth() const
+    {
+        if (m_layout == AlertLayout::Vertical)
+            return kVerticalWidth;
+        return hasLeadingIcon() ? kHorizontalWidth : kWidth;
+    }
     // Room left above the title, for window controls over it.
     void setTopInset(double inset);
 
@@ -99,6 +113,7 @@ private:
     DialogButton* m_cancel;
     DialogButton* m_confirm;
     double m_topInset;
+    AlertLayout m_layout = AlertLayout::Horizontal;
 };
 
 // A dialog: a modal window over its parent, its title on the line of

@@ -12,20 +12,20 @@ GlassMaterial popupGlass(bool darkMode)
     GlassMaterial glass;
     // Sequoia frosted translucent surface: controlled Gaussian blur without
     // refractive lens displacement or chromatic aberration.
-    glass.blurSigma = 9;
+    glass.blurSigma = 12;
     glass.displacement = 0;
     glass.chroma = 0;
-    glass.saturation = 1.2;
+    glass.saturation = 1.25;
     if (darkMode) {
         glass.tintRed = 0.15;
         glass.tintGreen = 0.15;
         glass.tintBlue = 0.17;
-        glass.tintAlpha = 0.76;
+        glass.tintAlpha = 0.78;
     } else {
         glass.tintRed = 0.97;
         glass.tintGreen = 0.97;
         glass.tintBlue = 0.98;
-        glass.tintAlpha = 0.72;
+        glass.tintAlpha = 0.76;
     }
     return glass;
 }

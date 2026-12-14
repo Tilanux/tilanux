@@ -43,9 +43,12 @@ protected:
             return;
         if (m_glass.update(*window()))
             return;
-        // Without the compositor's blur: opaque, in the window radius.
+        // Without the compositor's blur: opaque, in the crisp menu radius.
         const Theme& theme = Theme::current();
-        painter.fillRoundedRect(localRect(), theme.windowRadius, theme.secondBackground);
+        const Color border = theme.darkMode ? Color::rgb(0xFFFFFF).withAlpha(0.14)
+                                            : Color::rgb(0x000000).withAlpha(0.12);
+        painter.drawRoundedRect(localRect(), {theme.menuRadius, 0, themeCorners()},
+                                theme.secondBackground, 1 / painter.scale(), border);
     }
 
     bool keyPress(const KeyEvent& event) override
@@ -94,7 +97,7 @@ SizeF DropDownPopup::contentSize() const
 void DropDownPopup::applySize(SizeF size)
 {
     m_window->resize(size);
-    m_window->setBackgroundBlur({0, 0, size.width, size.height}, Theme::current().windowRadius);
+    m_window->setBackgroundBlur({0, 0, size.width, size.height}, Theme::current().menuRadius);
 }
 
 void DropDownPopup::popupFor(View* view, double gap, std::optional<RectF> rect)

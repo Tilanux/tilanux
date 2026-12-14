@@ -35,6 +35,7 @@ struct Theme
     // these.
     double smallRadius = 4;
     double mediumRadius = 6;
+    double menuRadius = 6;
     double bigRadius = 10;
     double hugeRadius = 12;
     double windowRadius = 12;
@@ -73,8 +74,8 @@ struct Theme
 
 namespace accent {
 
-inline constexpr Color blue = Color::rgb(0x007AFF);
-inline constexpr Color blueDark = Color::rgb(0x0A84FF);
+inline constexpr Color blue = Color::rgb(0x0F7AF8);
+inline constexpr Color blueDark = Color::rgb(0x1C88FF);
 inline constexpr Color red = Color::rgb(0xFF3B30);
 inline constexpr Color redDark = Color::rgb(0xFF453A);
 inline constexpr Color green = Color::rgb(0x28CD41);

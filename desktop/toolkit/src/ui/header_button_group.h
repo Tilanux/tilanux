@@ -24,6 +24,8 @@ public:
     // One of the toolkit's glyphs, such as "search" or "sidebar".
     HeaderButton* addButton(std::string glyph, double glyphSize = 16);
     const std::vector<HeaderButton*>& buttons() const { return m_buttons; }
+    void setBorderless(bool borderless);
+    bool isBorderless() const { return m_borderless; }
 
     SizeF sizeHint() const override;
     RectF visualRect() const override;
@@ -34,6 +36,7 @@ protected:
 
 private:
     std::vector<HeaderButton*> m_buttons;
+    bool m_borderless = false;
 };
 
 } // namespace tilanux::ui

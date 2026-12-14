@@ -336,7 +336,7 @@ protected:
                 continue;
             }
             if (int(i) == m_current && m_menu->m_items[row.index].enabled) {
-                painter.drawRoundedRect(row.rect, {theme.windowRadius - kContentMargin, 0, themeCorners()},
+                painter.drawRoundedRect(row.rect, {theme.smallRadius, 0, themeCorners()},
                                         color(ColorId::MenuHighlight));
             }
         }
@@ -758,7 +758,7 @@ protected:
         const RectF body = shape().bodyRect();
         // The scroll view reaches the right edge, so its bar runs along it.
         m_scroll->setGeometry(body.adjusted(kContentMargin, kVerticalContentMargin, 0, -kVerticalContentMargin));
-        const double corner = ScrollBar::cornerPadding(Theme::current().windowRadius);
+        const double corner = ScrollBar::cornerPadding(Theme::current().menuRadius);
         m_scroll->setVerticalBarPadding(corner - kVerticalContentMargin, corner - kVerticalContentMargin);
         // Only as wide as its bar, so the pointer over the rows finds the scroll view.
         if (m_indicator) {
@@ -776,11 +776,15 @@ protected:
             return;
         if (m_glass.update(*window()))
             return;
-        // Without the compositor's blur: opaque, in the window radius.
-        if (isShaped())
+        // Without the compositor's blur: opaque, in the crisp menu radius.
+        if (isShaped()) {
             painter.fillPath(shape().path(), theme.secondBackground);
-        else
-            painter.fillRoundedRect(localRect(), theme.windowRadius, theme.secondBackground);
+        } else {
+            const Color border = theme.darkMode ? Color::rgb(0xFFFFFF).withAlpha(0.14)
+                                                : Color::rgb(0x000000).withAlpha(0.12);
+            painter.drawRoundedRect(localRect(), {theme.menuRadius, 0, themeCorners()},
+                                    theme.secondBackground, 1 / painter.scale(), border);
+        }
     }
 
     void pointerMove(const PointerEvent& event) override { m_rows->pointerMoved(mapToWindow(event.position)); }
@@ -977,7 +981,7 @@ BubbleShape Menu::bubble(SizeF size, double arrowPosition) const
     BubbleShape shape;
     shape.width = size.width;
     shape.height = size.height;
-    shape.radius = Theme::current().windowRadius;
+    shape.radius = Theme::current().menuRadius;
     shape.continuousCorners = m_continuousCorners;
     shape.arrowEdge = m_arrowEdge;
     shape.arrowPosition = arrowPosition;
@@ -1165,10 +1169,10 @@ void Menu::applyBlur(SizeF size, double arrowPosition)
     if (m_arrowEdge != BubbleShape::Edge::None || m_continuousCorners) {
         // The glass is the body, masked by the whole outline.
         const BubbleShape shape = bubble(size, arrowPosition);
-        m_window->setBackgroundBlur(shape.bodyRect(), Theme::current().windowRadius);
+        m_window->setBackgroundBlur(shape.bodyRect(), Theme::current().menuRadius);
         m_window->setBackgroundBlurShape(shape.path());
     } else {
-        m_window->setBackgroundBlur({0, 0, size.width, size.height}, Theme::current().windowRadius);
+        m_window->setBackgroundBlur({0, 0, size.width, size.height}, Theme::current().menuRadius);
     }
 }
 

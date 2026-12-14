@@ -57,13 +57,30 @@ void HeaderButtonGroup::layout()
     }
 }
 
+void HeaderButtonGroup::setBorderless(bool borderless)
+{
+    if (m_borderless == borderless)
+        return;
+    m_borderless = borderless;
+    requestPaint();
+}
+
 void HeaderButtonGroup::paint(Painter& painter)
 {
+    if (m_borderless)
+        return;
+
     const Window* window = this->window();
     const bool dark = window ? window->headerDarkMode() : Theme::current().darkMode;
     const RectF bounds = localRect();
-    window_controls::paintGroupPlate(painter, bounds, dark);
-    const Color edge = (dark ? Color::rgb(0xFFFFFF) : Color::rgb(0x000000)).withAlpha(dark ? 0.14 : 0.12);
+    const double radius = Theme::current().mediumRadius;
+    const Color fill = dark ? Color::rgb(0xFFFFFF).withAlpha(0.08)
+                            : Color::rgb(0xFFFFFF).withAlpha(0.72);
+    const Color border = dark ? Color::rgb(0xFFFFFF).withAlpha(0.14)
+                              : Color::rgb(0x000000).withAlpha(0.10);
+    painter.drawRoundedRect(bounds, {radius}, fill, 1 / painter.scale(), border);
+
+    const Color edge = (dark ? Color::rgb(0xFFFFFF) : Color::rgb(0x000000)).withAlpha(dark ? 0.14 : 0.10);
     bool first = true;
     for (const HeaderButton* button : m_buttons) {
         if (!button->isVisible())

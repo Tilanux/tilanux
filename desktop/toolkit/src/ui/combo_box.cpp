@@ -322,8 +322,12 @@ void ComboBox::paint(Painter& painter)
                                                                      : ColorId::ComboBoxBackground);
     const bool open = m_menu && m_menu->isOpen();
     const bool focused = m_field ? m_field->hasFocus() : hasFocus();
-    painter.drawRoundedRect(localRect(), {theme.smallRadius, 0, themeCorners()}, background, 1,
-                            enabled && (focused || open) ? color(ColorId::ComboBoxFocusBorder) : background);
+    const Color restingBorder = theme.darkMode ? Color::rgb(0xFFFFFF).withAlpha(0.12)
+                                               : Color::rgb(0x000000).withAlpha(0.14);
+    const bool highlightBorder = enabled && (focused || open);
+    painter.drawRoundedRect(localRect(), {theme.mediumRadius, 0, themeCorners()}, background,
+                            highlightBorder ? 1.5 : 1 / painter.scale(),
+                            highlightBorder ? color(ColorId::ComboBoxFocusBorder) : restingBorder);
 }
 
 void ComboBox::enabledChanged()

@@ -348,7 +348,7 @@ TEST(MenuTest, ScrollBarsRunAlongTheEdgeClearOfTheCorners)
     window.setContentView(std::make_unique<View>());
     window.resize({400, 200});
     window.show();
-    const double corner = ScrollBar::cornerPadding(Theme::current().windowRadius);
+    const double corner = ScrollBar::cornerPadding(Theme::current().menuRadius);
     for (const bool dropDown : {true, false}) {
         SCOPED_TRACE(dropDown ? "drop-down" : "desktop menu");
         Menu menu;

@@ -126,7 +126,7 @@ void RowComboBox::paint(Painter& painter)
     const bool open = m_menu && m_menu->isOpen();
     if (!isEnabled() || !(m_hovered || open))
         return;
-    painter.drawRoundedRect(localRect(), {theme.smallRadius, 0, themeCorners()},
+    painter.drawRoundedRect(localRect(), {theme.mediumRadius, 0, themeCorners()},
                             color(open ? ColorId::RowComboBoxOpen : ColorId::RowComboBoxHovered));
 }
 
