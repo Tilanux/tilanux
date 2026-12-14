@@ -12,6 +12,7 @@
 #include "waitfor.h"
 
 #include "base/paths.h"
+#include "ui/window_controls.h"
 #include "ui/application.h"
 #include "ui/clipboard.h"
 #include "ui/header_button.h"
@@ -591,8 +592,10 @@ TEST_F(UiTest, TheHeaderKeepsOneSpacing)
     const RectF previous = window.previousArrowGeometry();
     const RectF position = window.positionGeometry();
     const RectF title = window.titleGeometry();
-    // Close, minimize and maximize, 22 wide and 6 apart from 9.
-    EXPECT_EQ(toggle.x, 9 + 3 * 22 + 2 * 6 + 12);
+    // Close, minimize and maximize as coloured dots, three 20-wide slots
+    // from 10; the group gap of 12 follows, less the plates' spacing of 6
+    // the header's inset does not carry in this style.
+    EXPECT_EQ(toggle.x, 10 + 3 * 20 - 6 + 12);
     EXPECT_EQ(previous.x, toggle.right() + 12);
     EXPECT_EQ(position.x, previous.x + 2 * previous.width + 12);
     EXPECT_EQ(title.x, position.right() + 8);
@@ -629,10 +632,13 @@ TEST_F(UiTest, ShortcutsScrollFromEveryEdge)
     collect(dialog->contentView());
     ASSERT_TRUE(scroll);
     const SizeF size = dialog->size();
-    EXPECT_EQ(size, (SizeF {480, 42 + 600 - 44}));
+    // The dialog's header is its close control's line: 9 above and below a
+    // 20-pixel control.
+    const double header = tilanux::ui::window_controls::kDialogHeaderHeight;
+    EXPECT_EQ(size, (SizeF {480, header + 600 - 44}));
     const PointF origin = scroll->mapToWindow({});
     EXPECT_EQ((RectF {origin.x, origin.y, scroll->geometry().width, scroll->geometry().height}),
-              (RectF {0, 42, size.width, size.height - 42}));
+              (RectF {0, header, size.width, size.height - header}));
     ASSERT_GT(scroll->contentSize().height, scroll->geometry().height);
 
     // A drag of the handle, which starts under the bar's top, at the edge.

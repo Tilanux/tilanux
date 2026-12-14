@@ -762,7 +762,9 @@ protected:
         // The scroll view reaches the right edge, so its bar runs along it.
         m_scroll->setGeometry(body.adjusted(kContentMargin, kVerticalContentMargin, 0, -kVerticalContentMargin));
         const double corner = ScrollBar::cornerPadding(Theme::current().menuRadius);
-        m_scroll->setVerticalBarPadding(corner - kVerticalContentMargin, corner - kVerticalContentMargin);
+        // A menu's corner can be tighter than its margin; then the bar spans the rows.
+        const double barPadding = std::max(0.0, corner - kVerticalContentMargin);
+        m_scroll->setVerticalBarPadding(barPadding, barPadding);
         // Only as wide as its bar, so the pointer over the rows finds the scroll view.
         if (m_indicator) {
             m_indicator->setGeometry({body.right() - ScrollBar::inset - kIndicatorWidth, body.y + corner,

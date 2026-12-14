@@ -203,10 +203,11 @@ void CardItem::layout()
     // module is, and it must not be cut short while there is room.
     double right = geometry().width - kTextEndPadding;
     if (m_hasDetail) {
+        // The chevron mirrors the icon plate's inset at the other end.
         const double size = DetailChevron::kSize;
         m_chevron->setColor(panel::secondaryTextColor());
-        m_chevron->setGeometry({right - size, (height - size) / 2, size, size});
-        right -= size + theme.smallSpacing;
+        m_chevron->setGeometry({geometry().width - kPadding - size, (height - size) / 2, size, size});
+        right = geometry().width - kPadding - size - theme.smallSpacing;
     }
     const double x = slot.x + kPlateSize + kTextGap;
     const double width = std::max(0.0, right - x);

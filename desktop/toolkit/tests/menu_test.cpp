@@ -213,10 +213,10 @@ TEST(MenuTest, ClickChoosesTheRowUnderThePointer)
     Window* popup = f.menu.window();
     popup->grab();
     // The second row is disabled; a click there does nothing.
-    TestInput::click(*popup, {40, 5 + 26 + 13});
+    TestInput::click(*popup, {40, 5 + 22 + 11});
     EXPECT_TRUE(f.chosen.empty());
     EXPECT_TRUE(f.menu.isOpen());
-    TestInput::click(*popup, {40, 5 + 13});
+    TestInput::click(*popup, {40, 5 + 11});
     EXPECT_EQ(f.chosen, (std::vector<std::string>{"Open"}));
 }
 
@@ -227,7 +227,7 @@ TEST(MenuTest, HoverLightsTheRowUnderThePointer)
     Window* popup = f.menu.window();
     popup->grab();
     // No button held: the row lights from hover alone, and Return takes it.
-    TestInput::movePointer(*popup, {40, 5 + 26 + 26 + 12 + 13});
+    TestInput::movePointer(*popup, {40, 5 + 22 + 22 + 11 + 11});
     TestInput::typeKey(*popup, key::Return);
     EXPECT_EQ(f.chosen, (std::vector<std::string>{"Quit"}));
 }
@@ -242,7 +242,7 @@ TEST(MenuTest, SubmenuStaysWhileThePointerCrossesTheMargin)
     f.menu.popup(&f.window, {20, 20});
     Window* popup = f.menu.window();
     popup->grab();
-    const double moreRow = 5 + 26 + 26 + 12 + 26 + 13;
+    const double moreRow = 5 + 22 + 22 + 11 + 22 + 11;
     TestInput::movePointer(*popup, {40, moreRow});
     ASSERT_TRUE(more->isOpen());
 
@@ -252,7 +252,7 @@ TEST(MenuTest, SubmenuStaysWhileThePointerCrossesTheMargin)
     loop.run();
     EXPECT_TRUE(more->isOpen());
 
-    TestInput::movePointer(*popup, {40, 5 + 13});
+    TestInput::movePointer(*popup, {40, 5 + 11});
     EXPECT_FALSE(more->isOpen());
 }
 
@@ -266,7 +266,7 @@ TEST(MenuTest, SubmenusStayWhileThePointerIsInADeeperOne)
     f.menu.popup(&f.window, {20, 20});
     Window* popup = f.menu.window();
     popup->grab();
-    const double moreRow = 5 + 26 + 26 + 12 + 26 + 13;
+    const double moreRow = 5 + 22 + 22 + 11 + 22 + 11;
     TestInput::movePointer(*popup, {40, moreRow});
     ASSERT_TRUE(more->isOpen());
 
@@ -275,7 +275,7 @@ TEST(MenuTest, SubmenusStayWhileThePointerIsInADeeperOne)
     TestInput::leavePointer(*popup);
     Window* moreWindow = more->window();
     moreWindow->grab();
-    TestInput::movePointer(*moreWindow, {40, 5 + 26 + 13});
+    TestInput::movePointer(*moreWindow, {40, 5 + 22 + 11});
     ASSERT_TRUE(deeper->isOpen());
     TestInput::leavePointer(*moreWindow);
     Window* deeperWindow = deeper->window();
@@ -290,7 +290,7 @@ TEST(MenuTest, SubmenusStayWhileThePointerIsInADeeperOne)
 
     // Back on another row of the first menu, both go.
     TestInput::leavePointer(*deeperWindow);
-    TestInput::movePointer(*popup, {40, 5 + 13});
+    TestInput::movePointer(*popup, {40, 5 + 11});
     EXPECT_FALSE(more->isOpen());
     EXPECT_FALSE(deeper->isOpen());
     EXPECT_TRUE(f.menu.isOpen());
@@ -372,7 +372,7 @@ TEST(MenuTest, ScrollBarsRunAlongTheEdgeClearOfTheCorners)
             EXPECT_EQ(origin.x + bar->geometry().width, edge);
             // The handle's smooth ends ink one pixel past it.
             EXPECT_EQ(origin.x + ink.x + ink.width, edge - ScrollBar::inset + 1);
-            EXPECT_EQ(origin.y + ink.y, corner - 1);
+            EXPECT_EQ(origin.y + ink.y, std::max(corner - 1, 5.0));
         } else {
             const RectF indicator = surface->children().back()->geometry();
             EXPECT_EQ(indicator.right(), edge - ScrollBar::inset);
@@ -424,13 +424,13 @@ TEST(MenuTest, PopupGlassFollowsTheTheme)
         const std::optional<GlassMaterial> glass = TestInput::backgroundGlass(*popup);
         ASSERT_TRUE(glass);
         EXPECT_EQ(*glass, popupGlass(false));
-        EXPECT_EQ(glass->blurSigma, 9);
+        EXPECT_EQ(glass->blurSigma, 12);
         EXPECT_EQ(glass->displacement, 0);
         EXPECT_EQ(glass->chroma, 0);
-        EXPECT_EQ(glass->saturation, 1.2);
+        EXPECT_EQ(glass->saturation, 1.25);
         EXPECT_EQ(glass->rim, 0);
         EXPECT_EQ(glass->tintRed, 0.97);
-        EXPECT_EQ(glass->tintAlpha, 0.72);
+        EXPECT_EQ(glass->tintAlpha, 0.76);
         // The rest is the compositor's.
         EXPECT_EQ(glass->bevel, GlassMaterial().bevel);
         EXPECT_EQ(glass->ior, GlassMaterial().ior);
@@ -442,7 +442,7 @@ TEST(MenuTest, PopupGlassFollowsTheTheme)
         EXPECT_EQ(*dark, popupGlass(true));
         EXPECT_EQ(dark->tintRed, 0.15);
         EXPECT_EQ(dark->tintBlue, 0.17);
-        EXPECT_EQ(dark->tintAlpha, 0.76);
+        EXPECT_EQ(dark->tintAlpha, 0.78);
     }
     Theme::setCurrent(original);
     TestInput::setGlassAvailable(false);
@@ -515,7 +515,8 @@ TEST(MenuTest, GlyphsOverGlassKeepTheirColour)
         const Color text = Theme::current().text;
         // The first row's icon at its start, the second row's chevron at its
         // end, labels elsewhere; device pixels at 1.5, clear of the corners.
-        const int iconEnd = 59;
+        // The icon ends at (5 + 9 + 16) * 1.5 = 45, the label starts at 57.
+        const int iconEnd = 52;
         const int chevronStart = glass.width() - 50;
         const int half = glass.height() / 2;
         int glyphWorst = 0;

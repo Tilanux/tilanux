@@ -312,7 +312,8 @@ TEST_F(PdfUiTest, ADragSelectsTextAndCopyCopiesIt)
     PdfDocument* document = window.pdfPage()->document();
     ASSERT_TRUE(waitFor(loop(), [&] { return document->text(0) != nullptr; }));
     const tilanux::pdf::PageText& text = *document->text(0);
-    ASSERT_GE(text.characters.size(), 14u);
+    // "Hello Tilanux": 13 characters.
+    ASSERT_GE(text.characters.size(), 13u);
     const tilanux::base::RectF first = text.characters[0].box;
     const tilanux::base::RectF fifth = text.characters[4].box;
     const PointF from = windowPoint(window, 0, {first.x() + 0.5, first.y() + first.height() / 2});

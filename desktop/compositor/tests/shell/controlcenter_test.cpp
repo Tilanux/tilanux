@@ -420,7 +420,7 @@ TEST_F(ControlCenterTest, TheWifiBluetoothAndSoundTilesOpenTheirPanelsAsDetailPa
     EXPECT_EQ(1, wireless->chevron()->opacity());
     const ui::RectF chevron = wireless->chevron()->geometry();
     EXPECT_DOUBLE_EQ(wireless->geometry().height / 2, chevron.y + chevron.height / 2);
-    EXPECT_DOUBLE_EQ(12, wireless->geometry().width - chevron.x - chevron.width);
+    EXPECT_DOUBLE_EQ(shell::CardItem::kPadding, wireless->geometry().width - chevron.x - chevron.width);
 
     const base::Rect popup = window->drawnBounds();
     click(card.x(), card.y());

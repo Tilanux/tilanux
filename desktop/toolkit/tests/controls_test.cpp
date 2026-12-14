@@ -11,6 +11,7 @@
 
 #include "base/event_loop.h"
 #include "base/locale.h"
+#include "ui/color_provider.h"
 #include "ui/application.h"
 #include "ui/check_box.h"
 #include "ui/combo_box.h"
@@ -555,7 +556,8 @@ TEST(ControlsTest, ComboBoxGreysItsTextWhenDisabled)
     const Theme& theme = Theme::current();
     EXPECT_NEAR(darkest(), theme.text.g, 6);
     box->setEnabled(false);
-    EXPECT_NEAR(darkest(), theme.disabledText.g * 0.6 + theme.alternateBackground.g * 0.4, 6);
+    // The disabled label fades over the pop-up button's own fill.
+    EXPECT_NEAR(darkest(), theme.disabledText.g * 0.6 + color(ColorId::ComboBoxBackground).g * 0.4, 6);
 }
 
 // The dark plate over a dark title bar: a dark line just outside its sides,
