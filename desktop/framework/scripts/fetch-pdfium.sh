@@ -31,7 +31,7 @@ fi
   git checkout --quiet --detach "$PDFIUM_REVISION"
 )
 
-# A gitiles answer, retried: the gitiles endpoints answer a transient
+# An HTTP answer, retried: the gitiles endpoints answer a transient
 # 503 often enough that a build must not die on the first one. Each
 # attempt lands in a file of its own, so a half-delivered answer can
 # never mix into a retried one; bounded attempts with growing waits, and
@@ -59,10 +59,14 @@ fetch_file() {
   gitiles "$CHROMIUM_GIT/$1/+/$2/$4?format=TEXT" | base64 -d > "$3"
 }
 
-# A folder of a gitiles repository at a revision.
-fetch_folder() {
+# A folder of a GitHub repository at a revision, from its source archive.
+# Chromium's external/github.com mirrors carry the same commits, but their
+# gitiles archive endpoint rate-limits CI runners; GitHub's codeload does
+# not. The archive's top directory is <repository>-<revision>.
+github_folder() {
   mkdir -p "$3"
-  gitiles "$CHROMIUM_GIT/$1/+archive/$2/$4.tar.gz" | tar xzf - -C "$3"
+  gitiles "https://codeload.github.com/$1/tar.gz/$2" \
+    | tar xzf - -C "$3" --strip-components=2 --wildcards "*-$2/$4/*"
 }
 
 deps=pdfium-deps
@@ -72,7 +76,7 @@ if [[ "$(cat "$stamp" 2>/dev/null)" != "$PDFIUM_REVISION" ]]; then
   for file in build_config.h buildflag.h; do
     fetch_file chromium/src/build "$BUILD_REVISION" "$deps/build/$file" "$file"
   done
-  fetch_folder external/github.com/jk-jeon/dragonbox "$DRAGONBOX_REVISION" "$deps/dragonbox/include" include
-  fetch_folder external/github.com/fastfloat/fast_float "$FAST_FLOAT_REVISION" "$deps/fast_float/include" include
+  github_folder jk-jeon/dragonbox "$DRAGONBOX_REVISION" "$deps/dragonbox/include" include
+  github_folder fastfloat/fast_float "$FAST_FLOAT_REVISION" "$deps/fast_float/include" include
   echo "$PDFIUM_REVISION" > "$stamp"
 fi
