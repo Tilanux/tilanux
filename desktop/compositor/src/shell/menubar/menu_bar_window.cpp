@@ -255,6 +255,7 @@ void MenuBarWindow::updateGeometry()
     m_window->setGeometry(base::Rect(output->bounds.x(), output->bounds.y(), output->bounds.width(), kHeight));
     m_window->setExclusiveZone(wm::ScreenEdge::Top, kHeight);
     updateStatusItemLimits();
+    updatePlateBlur();
 }
 
 void MenuBarWindow::updateStatusItemLimits()
@@ -301,6 +302,7 @@ void MenuBarWindow::updateLook()
     }
     m_window->window()->setBackgroundColor(m_fill);
     m_lightContents = light;
+    updatePlateBlur();
     if (m_appMenus)
         m_appMenus->barChanged();
     m_tray->barChanged();
@@ -337,30 +339,33 @@ void MenuBarWindow::updatePlateBlur()
 {
     if (!m_window || !m_root)
         return;
-    // A surface has one blur, so one plate shows at a time.
-    const BarItem *item = findPlate(m_root);
-    ui::RectF plate = item ? item->plateRect() : ui::RectF();
-    if (plate.width > 0 && plate.height > 0) {
-        const ui::PointF origin = item->mapToWindow({plate.x, plate.y});
-        plate = {origin.x, origin.y, plate.width, plate.height};
-    } else {
-        plate = {};
-    }
-    if (plate == m_blurPlate)
-        return;
-    m_blurPlate = plate;
-    if (plate.width <= 0) {
+    const bool opaque = render::opaqueBackdrop().has_value();
+    const base::Rect geometry = m_window->geometry();
+    if (opaque || geometry.width() <= 0 || geometry.height() <= 0) {
+        m_blurPlate = {};
         m_window->setBackgroundBlur(base::Rect(), 0);
         return;
     }
-    const double radius = ui::Theme::current().smallRadius;
-    const int left = int(std::floor(plate.x));
-    const int top = int(std::floor(plate.y));
-    const base::Rect rect(left, top, int(std::ceil(plate.x + plate.width)) - left,
-                          int(std::ceil(plate.y + plate.height)) - top);
-    ui::Path shape;
-    shape.addRoundedRect(plate, radius, radius);
-    m_window->setBackgroundBlur(rect, int(std::lround(radius)), {}, shape);
+    // Continuous full-width rectangular frosted glass bar matching macOS Sequoia.
+    render::GlassParams glass;
+    glass.enabled = true;
+    glass.blurSigma = 12.0f;
+    glass.displacement = 0.0f;
+    glass.chroma = 0.0f;
+    glass.saturation = 1.25f;
+    if (m_lightContents) {
+        glass.tintRed = 0.12f;
+        glass.tintGreen = 0.12f;
+        glass.tintBlue = 0.14f;
+        glass.tintAlpha = 0.42f;
+    } else {
+        glass.tintRed = 0.96f;
+        glass.tintGreen = 0.96f;
+        glass.tintBlue = 0.98f;
+        glass.tintAlpha = 0.48f;
+    }
+    m_blurPlate = {0, 0, double(geometry.width()), double(geometry.height())};
+    m_window->setBackgroundBlur(base::Rect(0, 0, geometry.width(), geometry.height()), 0, glass);
 }
 
 void MenuBarWindow::updateBattery()

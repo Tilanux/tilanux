@@ -439,7 +439,7 @@ TEST_F(PortalTest, LiveSignalsAndDuplicateSuppression)
         EXPECT_EQ(nameSpace, kNamespace);
         EXPECT_EQ(key, "accent-color");
         // Sequoia Blue, the default accent, in the mode it changed to.
-        EXPECT_EQ(value, Variant(dark ? std::string("srgb(10,132,255)") : std::string("srgb(0,122,255)")));
+        EXPECT_EQ(value, Variant(dark ? std::string("srgb(28,136,255)") : std::string("srgb(15,122,248)")));
         EXPECT_EQ(read(), dark ? 1u : 2u);
     }
     appearance.change(false);

@@ -408,16 +408,11 @@ TEST_F(MenuBarViewTest, AnIconTogglesItsPanelUnderItsPlate)
     EXPECT_TRUE(bar->panelOpen());
 
     const compositor::Surface *surface = bar->window()->surface();
-    const auto blurBehind = [&](const shell::BarItem *item) {
-        const ui::RectF plate = item->plateRect();
-        const ui::PointF origin = item->mapToWindow({plate.x, plate.y});
-        const int left = int(std::floor(origin.x));
-        return base::Rect(left, 4, int(std::ceil(origin.x + plate.width)) - left, 18);
-    };
-    EXPECT_EQ(blurBehind(bar->controlIcon()), surface->backgroundBlurRect());
-    EXPECT_EQ(4, surface->backgroundBlurRadius());
-    EXPECT_FALSE(surface->glass().enabled);
-    EXPECT_FALSE(surface->backgroundBlurShape().isEmpty());
+    const base::Rect fullBar(0, 0, bar->window()->geometry().width(), shell::MenuBarWindow::kHeight);
+    EXPECT_EQ(fullBar, surface->backgroundBlurRect());
+    EXPECT_EQ(0, surface->backgroundBlurRadius());
+    EXPECT_TRUE(surface->glass().enabled);
+    EXPECT_TRUE(surface->backgroundBlurShape().isEmpty());
     EXPECT_FALSE(wm::WindowVisualController::evaluate(*bar->window()->wmWindow()).drawOutline);
 
     const ui::RectF clock = onScreen(bar->clock());
@@ -428,10 +423,10 @@ TEST_F(MenuBarViewTest, AnIconTogglesItsPanelUnderItsPlate)
     EXPECT_FALSE(bar->panelOpen());
 
     EXPECT_FALSE(bar->controlIcon()->isPlateShown());
-    EXPECT_TRUE(surface->backgroundBlurRect().isEmpty());
+    EXPECT_EQ(fullBar, surface->backgroundBlurRect());
     move(clock.x + 20, 16);
     EXPECT_FALSE(bar->clock()->isPlateShown());
-    EXPECT_TRUE(surface->backgroundBlurRect().isEmpty());
+    EXPECT_EQ(fullBar, surface->backgroundBlurRect());
 
     click(clock.x + 20, 16);
     EXPECT_EQ(1u, panels.opened.size());
@@ -492,6 +487,7 @@ TEST_F(MenuBarViewTest, ThePictureBehindTheBarPicksItsColours)
     bar->backdrop().setColor(ui::Color::rgb(0x203040));
     EXPECT_EQ(ui::Color::rgb(0xDADADA), bar->fill());
     EXPECT_FALSE(bar->lightContents());
+    EXPECT_TRUE(bar->window()->surface()->backgroundBlurRect().isEmpty());
     render::setOpaqueBackdrop(std::nullopt);
     bar->backdrop().setColor(ui::Color::rgb(0xAAAAAA));
     EXPECT_EQ((ui::Color {0, 0, 0, 0}), bar->fill());

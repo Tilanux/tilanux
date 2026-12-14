@@ -322,10 +322,10 @@ TEST_F(ControlCenterTest, TheControlCentreHangsBelowTheBarWithThePanelGlass)
     EXPECT_TRUE(window->wmWindow()->isPopup());
     // 6 from the edge, 6 below the bar.
     const base::Rect bounds = window->drawnBounds();
-    EXPECT_EQ(base::Rect(1440 - 328 - 6, 38, 328, bounds.height()), bounds);
+    EXPECT_EQ(base::Rect(1440 - 344 - 6, 38, 344, bounds.height()), bounds);
     EXPECT_GE(bounds.height(), 360);
     EXPECT_TRUE(window->surface()->glass().enabled);
-    EXPECT_EQ(base::Rect(0, 0, 328, bounds.height()), window->surface()->backgroundBlurRect());
+    EXPECT_EQ(base::Rect(0, 0, 344, bounds.height()), window->surface()->backgroundBlurRect());
     EXPECT_EQ(16, window->surface()->backgroundBlurRadius());
 
     key(KEY_ESC);
@@ -415,7 +415,7 @@ TEST_F(ControlCenterTest, TheWifiBluetoothAndSoundTilesOpenTheirPanelsAsDetailPa
     EXPECT_LT(pager->progress(), 1);
     EXPECT_GT(panel->opacity(), 0);
     EXPECT_LT(view->opacity(), 1);
-    EXPECT_LT(window->drawnBounds().width(), 328);
+    EXPECT_LT(window->drawnBounds().width(), 344);
     EXPECT_GT(window->drawnBounds().width(), 300);
     EXPECT_EQ(1440 - 6, window->drawnBounds().right());
     EXPECT_GT(window->drawnBounds().height(), std::min(mainHeight, int(std::lround(panel->shownBottom()))));
@@ -440,7 +440,7 @@ TEST_F(ControlCenterTest, TheWifiBluetoothAndSoundTilesOpenTheirPanelsAsDetailPa
     EXPECT_EQ(nullptr, pager->detailPage());
     EXPECT_TRUE(view->isVisible());
     EXPECT_EQ(1, view->opacity());
-    EXPECT_EQ(base::Rect(1440 - 328 - 6, 38, 328, mainHeight), window->drawnBounds());
+    EXPECT_EQ(base::Rect(1440 - 344 - 6, 38, 344, mainHeight), window->drawnBounds());
 
     shell::TileSlider *sound = view->soundSlider();
     EXPECT_TRUE(sound->hasDetail());

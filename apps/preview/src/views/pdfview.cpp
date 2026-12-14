@@ -33,7 +33,7 @@ static constexpr auto kAutoScrollInterval = 30ms;
 
 static const ui::Color kPageColor {255, 255, 255, 255};
 // Pages stay white in both modes, so these are the light ones.
-static const ui::Color kSelectionColor = ui::Color::rgb(0x0A84FF).withAlpha(0.3);
+static const ui::Color kSelectionColor = ui::Color::rgb(0x0F7AF8).withAlpha(0.28);
 static const ui::Color kMatchColor {255, 200, 0, 90};
 static const ui::Color kCurrentMatchColor {255, 152, 0, 140};
 

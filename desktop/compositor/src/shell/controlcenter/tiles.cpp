@@ -17,6 +17,7 @@
 #include "ui/image_view.h"
 #include "ui/label.h"
 #include "ui/painter.h"
+#include "ui/color_provider.h"
 #include "ui/theme.h"
 
 using tilanux::i18n::format;
@@ -216,7 +217,7 @@ void CardItem::paint(ui::Painter &painter)
     panel::paintTile(painter, localRect());
     const ui::Color surface = panel::tileInkColor();
     const bool darkSurface = panel::isDark(surface);
-    const ui::Color highlight = ui::Theme::current().highlight;
+    const ui::Color highlight = ui::ColorProvider::current().get(ui::ColorId::AccentControlActive);
     const bool pressed = m_pressed && m_platePressed;
     ui::Color plate;
     if (m_checked)

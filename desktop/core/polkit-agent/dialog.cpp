@@ -12,16 +12,17 @@
 #include "ui/label.h"
 #include "ui/layout.h"
 #include "ui/painter.h"
+#include "ui/popup_glass.h"
 #include "ui/text_field.h"
 #include "ui/theme.h"
 #include "ui/window.h"
 
 using namespace tilanux::ui;
 
-static constexpr double kWidth = 420;
+static constexpr double kWidth = 272;
 static constexpr double kMargin = 20;
 static constexpr double kRadius = 12;
-static constexpr double kBadgeSize = 48;
+static constexpr double kBadgeSize = 52;
 // A drag this far from the press moves the window.
 static constexpr double kDragDistance = 10;
 
@@ -62,9 +63,28 @@ public:
     bool acceptsPointer() const override { return true; }
 
 protected:
+    void layout() override
+    {
+        ColumnLayout::layout();
+        if (window() && window()->backgroundGlassAvailable())
+            window()->setBackgroundBlur(localRect(), kRadius);
+    }
+
     void paint(Painter &painter) override
     {
         const Theme &theme = Theme::current();
+        if (window() && window()->backgroundGlassAvailable()) {
+            if (m_darkMode != theme.darkMode) {
+                m_darkMode = theme.darkMode;
+                GlassMaterial glass = popupGlass(theme.darkMode);
+                glass.tintAlpha = theme.darkMode ? 0.80 : 0.78;
+                window()->setBackgroundGlass(glass);
+            }
+            const Color border = theme.darkMode ? Color {255, 255, 255, 36} : Color {0, 0, 0, 24};
+            painter.drawRoundedRect(localRect(), {kRadius, 0, themeCorners()},
+                                    Color {0, 0, 0, 0}, 1.0 / painter.scale(), border);
+            return;
+        }
         const Color fill = theme.darkMode ? Color::rgb(0x28282A) : Color::rgb(0xF2F2F2);
         const Color border = theme.darkMode ? Color {255, 255, 255, 32} : Color {0, 0, 0, 26};
         painter.drawRoundedRect(localRect(), {kRadius, 0, themeCorners()}, fill, 1.0 / painter.scale(), border);
@@ -92,6 +112,7 @@ protected:
 private:
     bool m_pressed = false;
     PointF m_pressPosition;
+    std::optional<bool> m_darkMode;
 };
 
 Dialog::Dialog(const std::string &message, const std::string &identity)
@@ -110,7 +131,7 @@ void Dialog::show()
     // Text lays out unhinted at every scale, so lines wrap where they always did.
     m_window->setHintedTextLayout(false);
     m_window->setAlwaysOnTop(true);
-    m_window->setBackgroundColor(Color {0, 0, 0, 0});
+    PopupGlass::prepare(*m_window);
     m_window->onCloseRequested = [this] {
         if (onCancel)
             onCancel();
@@ -118,37 +139,33 @@ void Dialog::show()
 
     auto content = std::make_unique<Content>();
     content->setPadding(Margins::all(kMargin));
-    content->setSpacing(14);
+    content->setSpacing(10);
 
-    auto *header = content->addChild<RowLayout>();
-    header->setSpacing(16);
-    header->setLayoutHints({.fillWidth = true});
-    auto *badge = header->addChild<LockBadge>();
-    badge->setLayoutHints({.preferredWidth = kBadgeSize, .preferredHeight = kBadgeSize, .verticalAlignment = Alignment::Start});
+    auto *badge = content->addChild<LockBadge>();
+    badge->setLayoutHints({.preferredWidth = kBadgeSize, .preferredHeight = kBadgeSize,
+                           .horizontalAlignment = Alignment::Center});
 
-    auto *body = header->addChild<ColumnLayout>();
-    body->setSpacing(10);
-    body->setLayoutHints({.fillWidth = true});
-
-    auto *texts = body->addChild<Column>();
+    auto *texts = content->addChild<Column>();
     texts->setSpacing(4);
     texts->setLayoutHints({.fillWidth = true});
     auto *title = texts->addChild<Label>("Authentication Required");
     title->setLayoutHints({.fillWidth = true});
-    title->setFontSize(14);
+    title->setTextAlignment(Label::TextAlignment::Center);
+    title->setFontSize(13.5);
     title->setWeight(700);
     auto *message = texts->addChild<Label>(m_message);
     message->setLayoutHints({.fillWidth = true});
-    message->setFontSize(12);
+    message->setTextAlignment(Label::TextAlignment::Center);
+    message->setFontSize(11.5);
     message->setWrap(true);
-    message->setFixedLineHeight(17);
+    message->setFixedLineHeight(16);
     message->setColor(ColorId::DisabledText);
 
-    auto *identity = body->addChild<TextField>(m_identity);
+    auto *identity = content->addChild<TextField>(m_identity);
     identity->setEnabled(false);
     identity->setLayoutHints({.fillWidth = true});
 
-    m_passwordInput = body->addChild<TextField>();
+    m_passwordInput = content->addChild<TextField>();
     m_passwordInput->setLayoutHints({.fillWidth = true});
     m_passwordInput->setPlaceholder(m_prompt.empty() ? std::string("Password") : m_prompt);
     m_passwordInput->setEchoMode(m_echo ? TextField::EchoMode::Normal : TextField::EchoMode::Password);
@@ -156,21 +173,24 @@ void Dialog::show()
         submit();
     };
 
-    m_noticeLabel = body->addChild<Label>();
-    m_noticeLabel->setLayoutHints({.fillWidth = true, .minimumHeight = 18});
-    m_noticeLabel->setFontSize(12);
+    m_noticeLabel = content->addChild<Label>();
+    m_noticeLabel->setLayoutHints({.fillWidth = true, .minimumHeight = 16});
+    m_noticeLabel->setTextAlignment(Label::TextAlignment::Center);
+    m_noticeLabel->setFontSize(11.5);
     m_noticeLabel->setWrap(true);
-    m_noticeLabel->setFixedLineHeight(17);
+    m_noticeLabel->setFixedLineHeight(16);
 
     auto *buttons = content->addChild<RowLayout>();
     buttons->setSpacing(8);
-    buttons->setLayoutHints({.horizontalAlignment = Alignment::End});
+    buttons->setLayoutHints({.fillWidth = true});
     auto *cancel = buttons->addChild<DialogButton>("Cancel");
+    cancel->setLayoutHints({.fillWidth = true});
     cancel->onClicked = [this] {
         if (onCancel)
             onCancel();
     };
     m_doneButton = buttons->addChild<DialogButton>("Authenticate", true);
+    m_doneButton->setLayoutHints({.fillWidth = true});
     m_doneButton->onClicked = [this] {
         submit();
     };

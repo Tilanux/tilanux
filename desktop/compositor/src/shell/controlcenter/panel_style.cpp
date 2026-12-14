@@ -25,7 +25,7 @@ bool dark()
 
 ui::Color tileColor()
 {
-    return dark() ? rgba(1, 1, 1, 0.11) : rgba(1, 1, 1, 0.62);
+    return dark() ? rgba(1, 1, 1, 0.09) : rgba(1, 1, 1, 0.38);
 }
 
 ui::Color tileInkColor()
@@ -40,7 +40,7 @@ ui::Color secondaryTextColor()
 
 render::GlassParams panelGlass()
 {
-    return dark() ? popupGlass(0.15, 0.15, 0.17, 0.66) : popupGlass(0.97, 0.97, 0.98, 0.64);
+    return dark() ? popupGlass(0.14, 0.14, 0.16, 0.62) : popupGlass(0.95, 0.95, 0.97, 0.58);
 }
 
 ui::Color statusSurfaceColor()
@@ -101,8 +101,9 @@ ui::RectF parityPlate(const ui::RectF &slot, double glyph, double scale)
 void paintTile(ui::Painter &painter, const ui::RectF &rect)
 {
     painter.drawOuterShadow(rect, kTileRadius, ui::themeCorners(), kTileShadowSigma,
-                            dark() ? rgba(0, 0, 0, 0.24) : rgba(0, 0, 0, 0.08), {0, kTileShadowOffset});
-    painter.fillRoundedRect(rect, kTileRadius, tileColor(), ui::themeCorners());
+                            dark() ? rgba(0, 0, 0, 0.22) : rgba(0, 0, 0, 0.06), {0, kTileShadowOffset});
+    const ui::Color border = dark() ? rgba(1, 1, 1, 0.10) : rgba(0, 0, 0, 0.06);
+    painter.drawRoundedRect(rect, {kTileRadius, 0, ui::themeCorners()}, tileColor(), 1.0 / painter.scale(), border);
 }
 
 std::string artwork(std::string_view name, bool white)
