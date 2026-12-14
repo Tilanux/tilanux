@@ -9,14 +9,20 @@
 # component is the content of what it builds, not the revision of a
 # repository around it:
 #
-#   version       = base version + "+t<pkg8>", where pkg8 covers the
+#   version       = base version + ".<stamp>+t<pkg8>", where pkg8 covers the
 #                   project's packaging tree, its pins, the toolchain and
 #                   the exact versions of the Tilanux packages it builds
 #                   against (so an ABI-relevant dependency change produces
 #                   a new version, never an overwrite of an old one).
 #                   A component built from the monorepo carries its source
 #                   tree's hash in the snapshot part of the version:
-#                   <base>~tree<stamp>.<source8>-<revision>+t<pkg8>;
+#                   <base>~tree<stamp>.<source8>-<revision>+t<pkg8>.
+#                   The stamp is what orders versions: pkg8 is a hash, and
+#                   compared as text a new hash sorts below an old one about
+#                   half the time, which APT would refuse as a downgrade. A
+#                   stamp is the newest of the source's last change (tree
+#                   kinds), the packaging's last change and the dependencies'
+#                   stamps; a released package carries it in its revision;
 #   fingerprint   = sha256 over the component's tracked source-directory
 #                   contents (its documentation is not a build input, so
 #                   documentation changes rebuild nothing), its packaging
@@ -154,6 +160,17 @@ lv_source_stamp() {
       ':(exclude,glob)**/docs/**' ':(exclude,glob)**/.gitignore') | tail -n 1
 }
 
+lv_packaging_stamp() {
+  # The newest of the UTC date of the last commit that touched the
+  # project's packaging and the stamps in its dependencies' versions ($2,
+  # "project<TAB>version" rows): a package whose inputs moved gets a
+  # stamp at least as new as theirs.
+  local project="$1" rows="$2" own deps
+  own="$(cd "${LV_MONOREPO:?}" && TZ=UTC0 git log -1 --date=format-local:%Y%m%d%H%M%S --format=%cd \
+      -- "distribution/packaging/debian/$project" | tail -n 1)"
+  deps="$( [[ -n "$rows" && -s "$rows" ]] && grep -oE '(tree|\.)[0-9]{14}' "$rows" | grep -oE '[0-9]{14}' || true)"
+  printf '%s\n%s\n' "${own:-0}" "$deps" | grep -E '^[0-9]+$' | sort -n | tail -n 1
+}
 # ---------------------------------------------------------------- kinds
 
 lv_kind() {
@@ -198,13 +215,16 @@ lv_version() {
   pkg8="$(lv_pkg8 "$project" "$dep_versions")"
   case "$kind" in
     native)
-      version="$upstream+t$pkg8" ;;
+      version="$upstream.$(lv_packaging_stamp "$project" "$dep_versions")+t$pkg8" ;;
     released)
-      version="$upstream-$rev+t$pkg8" ;;
+      version="$upstream-$rev.$(lv_packaging_stamp "$project" "$dep_versions")+t$pkg8" ;;
     tree)
       local source stamp short
       source="$(lv_source_hash "$project")"
       stamp="$(lv_source_stamp "$project")"
+      # A rebuild for a dependency alone moves the stamp too.
+      [[ -n "$stamp" ]] && stamp="$(printf '%s\n%s\n' "$stamp" "$(lv_packaging_stamp "$project" "$dep_versions")" \
+          | sort -n | tail -n 1)"
       [[ -n "$source" && -n "$stamp" ]] \
         || { echo "Error: no source tree of $project in the monorepo" >&2; exit 1; }
       short="${source:0:8}"
