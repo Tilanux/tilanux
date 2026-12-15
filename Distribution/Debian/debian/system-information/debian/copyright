@@ -1,0 +1,60 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Tilanux System Information
+Source: https://github.com/Tilanux/tilanux
+
+Files: *
+Copyright: 2026 Asaad Khan
+License: Tilanux
+ Tilanux licensing
+ =================
+ .
+ Tilanux is a Linux distribution assembled from works under several
+ licenses. This file states which terms apply to which material in this
+ repository. It does not relicense anything: every file keeps the license
+ its rights require, and nothing here narrows a permission granted by the
+ license of inherited or third-party material.
+ .
+ 1. Original Tilanux material
+ .
+    Copyright (c) 2026 Asaad Khan. All rights reserved.
+ .
+    Material independently authored for Tilanux, including the
+    modifications and extensions this project has made to inherited files,
+    is governed by the Tilanux Proprietary License
+    (LICENSES/LicenseRef-Tilanux-Proprietary.txt). It is source-available,
+    not open source. Such material is identified by its file header
+    ("Copyright (c) 2026 Asaad Khan. All rights reserved." for original
+    files, "Modifications: Copyright (c) 2026 Asaad Khan. All rights
+    reserved." for modified inherited files) and by the
+    LicenseRef-Tilanux-Proprietary stanzas of each package's
+    debian/copyright.
+ .
+    Where a modification is made to a file under a license that requires
+    modifications to be licensed on the same terms (the GPL-covered icon
+    theme and boot theme, for example), the modification is licensed under
+    that file's license and the reservation above does not apply to it.
+ .
+ 2. Inherited material
+ .
+    The Cutefish-derived desktop components (toolkit, framework,
+    compositor, core services, display manager, Qt plugins, portal and most
+    applications), the code following Chromium, and the other derived
+    pieces listed in NOTICE remain the copyright of their authors under
+    their original licenses, whose texts are in LICENSES/ and in the
+    LICENSE files of the components. A reservation of rights over
+    modifications to such a file covers only those modifications; the
+    underlying work stays available under its own license.
+ .
+ 3. Third-party material
+ .
+    Bundled third-party works (the WhiteSur icon theme, the wallpaper
+    photographs and videos, pinned libraries) and the system libraries
+    Tilanux links against are licensed by their owners under the terms
+    recorded in NOTICE, in System/Library/Resources/Wallpapers/ATTRIBUTIONS.md and in each
+    package's debian/copyright.
+ .
+ 4. Distributed packages
+ .
+    Each binary package states the files it ships, their copyright holders
+    and their licenses in /usr/share/doc/<package>/copyright. Those
+    statements are authoritative for the package.

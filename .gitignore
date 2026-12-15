@@ -57,11 +57,11 @@ creator.user*
 .directory
 
 # The pinned external worktrees, reproducibly fetched by their scripts —
-# never committed (see third_party/README.md)
-desktop/toolkit/third_party/skia/
-desktop/framework/third_party/pdfium/
-desktop/framework/third_party/pdfium-deps/
-distribution/packaging/debian/titanium-ghostty-vt/zigdeps/
+# never committed (see ThirdParty/README.md)
+System/Library/Frameworks/TilanuxUI/third_party/skia/
+System/Library/Frameworks/SystemServices/third_party/pdfium/
+System/Library/Frameworks/SystemServices/third_party/pdfium-deps/
+Distribution/Debian/debian/titanium-ghostty-vt/zigdeps/
 
 # Packaging and ISO outputs
 *.deb
@@ -73,7 +73,7 @@ distribution/packaging/debian/titanium-ghostty-vt/zigdeps/
 *.tar.xz
 *.iso
 *.squashfs
-distribution/iso/.build/
+Distribution/LiveImage/.build/
 live-build/
 
 # Caches and logs

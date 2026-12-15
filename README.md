@@ -38,8 +38,8 @@ Releases page -- nowhere else. Do not trust mirrors.
 - `distribution/` — the Debian packaging (every package's recipe, the
   build toolchain, the signed APT repository pipeline) and the
   live-build ISO configuration.
-- `website/` — the public website's source.
-- `docs/` — architecture, building, provenance, licensing.
+- `Website/` — the public website's source.
+- `Documentation/` — architecture, building, provenance, licensing.
 - `third_party/` — documentation of the pinned external sources
   (Skia, PDFium, libghostty-vt); nothing third-party is committed.
 
@@ -49,9 +49,9 @@ Tilanux is derived from the modern Cutefish ecosystem (C++ / Skia /
 Wayland — not the legacy Qt-based CutefishOS) and from the TitaniumOS
 distribution that carried that architecture to a released state; the
 exact source provenance of this repository's initial import is recorded
-in `docs/PROVENANCE.md`, and the upstream derivation, licensing and
-attribution are documented in `docs/UPSTREAM.md` and
-`docs/LICENSING.md`. The inherited desktop was not built from scratch,
+in `Documentation/PROVENANCE.md`, and the upstream derivation, licensing and
+attribution are documented in `Documentation/UPSTREAM.md` and
+`Documentation/LICENSING.md`. The inherited desktop was not built from scratch,
 and this project does not claim it was.
 
 Copyright (c) 2026 Asaad Khan — for the independently authored Tilanux
@@ -62,10 +62,10 @@ retains its original copyright and license.
 
 The components build independently with CMake (C++20) against their
 Debian 13 build dependencies; the pinned external sources are fetched by
-their scripts. Local build instructions live in `docs/building.md`, and
+their scripts. Local build instructions live in `Documentation/building.md`, and
 the packaging pipeline — which builds every package in a pinned Debian 13
 container, content-addressed and dependency-aware — is documented in
-`distribution/packaging/README.md`.
+`Distribution/Debian/README.md`.
 
 ## Releases
 
@@ -83,6 +83,6 @@ state, exactly as it stands, is recorded in `progress.md`.
 
 ## License
 
-Per-file licensing under `LICENSES/`; see `docs/LICENSING.md` for the
+Per-file licensing under `LICENSES/`; see `Documentation/LICENSING.md` for the
 complete picture (BSD-3-Clause, MIT, GPL-3.0 and the Tilanux
 proprietary notice for eligible original contributions).

@@ -2,8 +2,8 @@ name: Components
 
 # Builds and tests the components whose monorepo directories a push
 # changed, from the one checkout: the component manifest
-# (distribution/packaging/versions) names the directory of every
-# component, and tools/build.sh builds the dependency closure of the
+# (Distribution/Debian/versions) names the directory of every
+# component, and Developer/Tools/build.sh builds the dependency closure of the
 # selection in the manifest's order, installing each before what needs
 # it, then builds the changed components with their tests and runs them
 # on a headless session. Nothing is compiled for components a push did
@@ -14,15 +14,16 @@ on:
     paths-ignore:
       - README.md
       - progress.md
-      - docs/**
-      - website/**
+      - Documentation/**
+      - Website/**
       - LICENSES/**
       # The package pipeline's own inputs: it preflights the packaging
       # metadata itself on every push that changes it, and a packaging or
       # workflow change alters no component's source -- a components run
       # such a push would trigger resolves no components and, worse,
       # cancels the real run in flight for the same branch.
-      - distribution/**
+      - Distribution/Debian/**
+      - Distribution/LiveImage/**
       - .github/**
   pull_request:
   workflow_dispatch:
@@ -67,18 +68,17 @@ jobs:
               # runs as root, and the branding check reads the list of
               # Git-tracked files, so trust every directory here.
               git config --global --add safe.directory "*"
-              distribution/packaging/debian/preflight.sh
-              assets/branding/check-branding.sh
+              Distribution/Debian/debian/preflight.sh
+              System/Library/Resources/Branding/check-branding.sh
             '
 
       - name: Select
         id: select
         env:
-          BEFORE: ${{ github.event.before }}
+          BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
           EVENT: ${{ github.event_name }}
           INPUT: ${{ inputs.components }}
         run: |
-          mapfile -t dirs < <(git ls-tree -d --name-only HEAD desktop apps services installer assets)
           if [[ "$EVENT" == workflow_dispatch ]]; then
             # An explicit selection, named as the manifest names them.
             selection="$INPUT"
@@ -89,8 +89,8 @@ jobs:
             fi
             changed="$(git diff --name-only "$range" || true)"
             selection=""
-            for name in $(awk '!/^#/ && NF >= 3 && $3 != "-" { print $1 }' distribution/packaging/versions); do
-              dir="$(awk -v p="$name" '$1 == p { print $3; exit }' distribution/packaging/versions)"
+            for name in $(awk '!/^#/ && NF >= 3 && $3 != "-" { print $1 }' Distribution/Debian/versions); do
+              dir="$(awk -v p="$name" '$1 == p { print $3; exit }' Distribution/Debian/versions)"
               if grep -qE "^$dir/" <<<"$changed"; then
                 selection="$selection $name"
               fi
@@ -135,13 +135,13 @@ jobs:
         env:
           COMPONENTS: ${{ needs.resolve.outputs.components }}
         run: |
-          tools/install-packages.sh
+          Developer/Tools/install-packages.sh
           # The components' own build dependencies, taken from the same
           # packaging control files the package builds use -- and, with
           # --tests, the executables and plugins their enabled test suites
           # run themselves (a private PipeWire and WirePlumber for the
           # audio-client tests, for example).
-          mapfile -t extra < <(tools/build-deps.sh --tests $COMPONENTS)
+          mapfile -t extra < <(Developer/Tools/build-deps.sh --tests $COMPONENTS)
           if (( ${#extra[@]} > 0 )); then
             apt-get update -q
             apt-get install -y -q --no-install-recommends "${extra[@]}"
@@ -150,13 +150,13 @@ jobs:
       # Skia takes most of the build; its sources and objects are kept until
       # the pinned revision or its build arguments change.
       - name: Restore Skia
-        if: hashFiles('desktop/toolkit/scripts/fetch-skia.sh') != ''
+        if: hashFiles('System/Library/Frameworks/TilanuxUI/scripts/fetch-skia.sh') != ''
         uses: actions/cache/restore@v4
         with:
           path: |
-            desktop/toolkit/third_party/skia
+            System/Library/Frameworks/TilanuxUI/third_party/skia
             build/tilanux-toolkit/skia
-          key: skia-${{ hashFiles('desktop/toolkit/scripts/fetch-skia.sh', 'desktop/toolkit/cmake/Skia.cmake') }}
+          key: skia-${{ hashFiles('System/Library/Frameworks/TilanuxUI/scripts/fetch-skia.sh', 'System/Library/Frameworks/TilanuxUI/cmake/Skia.cmake') }}
 
       - name: Restore the compiler cache
         uses: actions/cache/restore@v4
@@ -170,7 +170,7 @@ jobs:
           COMPONENTS: ${{ needs.resolve.outputs.components }}
         run: |
           export CCACHE_DIR="$PWD/.ccache" CCACHE_MAXSIZE=2G
-          tools/build.sh $COMPONENTS
+          Developer/Tools/build.sh $COMPONENTS
           {
             echo "## Component verification"
             echo "Compilation passed for: $COMPONENTS"
@@ -185,10 +185,10 @@ jobs:
           key: ccache-${{ github.run_id }}
 
       - name: Save Skia
-        if: always() && hashFiles('desktop/toolkit/scripts/fetch-skia.sh') != ''
+        if: always() && hashFiles('System/Library/Frameworks/TilanuxUI/scripts/fetch-skia.sh') != ''
         uses: actions/cache/save@v4
         with:
           path: |
-            desktop/toolkit/third_party/skia
+            System/Library/Frameworks/TilanuxUI/third_party/skia
             build/tilanux-toolkit/skia
-          key: skia-${{ hashFiles('desktop/toolkit/scripts/fetch-skia.sh', 'desktop/toolkit/cmake/Skia.cmake') }}
+          key: skia-${{ hashFiles('System/Library/Frameworks/TilanuxUI/scripts/fetch-skia.sh', 'System/Library/Frameworks/TilanuxUI/cmake/Skia.cmake') }}

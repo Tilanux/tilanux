@@ -1,16 +1,16 @@
 name: Website
 
-# Deploys the website from website/ to the organization's site repository
+# Deploys the website from Website/ to the organization's site repository
 # (Tilanux/tilanux.github.io, served at https://tilanux.github.io) whenever
 # it changes. The site repository is a deployment artifact with one writer:
-# this workflow; the source of truth is this repository's website/
+# this workflow; the source of truth is this repository's Website/
 # directory. The archive and the website each have their own host, so
 # neither can overwrite the other.
 on:
   push:
     branches: [main]
     paths:
-      - website/**
+      - Website/**
       - .github/workflows/website.yml
   workflow_dispatch:
 
@@ -36,7 +36,7 @@ jobs:
           TOKEN: ${{ secrets.WEBSITE_DEPLOY_TOKEN }}
         run: |
           [[ -n "$TOKEN" ]] || { echo "WEBSITE_DEPLOY_TOKEN is not configured; the website cannot deploy." >&2; exit 1; }
-          cd website
+          cd Website
           git init -q -b main
           git config user.name "Tilanux website pipeline"
           git config user.email "tilanux@users.noreply.github.com"

@@ -4,7 +4,7 @@ material, as scoped in LICENSE.
 
 This repository combines original Tilanux work with inherited and
 third-party works. Their origins, holders and licenses are recorded
-below; docs/UPSTREAM.md and docs/PROVENANCE.md give the derivation in
+below; Documentation/UPSTREAM.md and Documentation/PROVENANCE.md give the derivation in
 detail, and each package's debian/copyright is authoritative for what
 that package ships.
 
@@ -17,19 +17,19 @@ Inherited source
   contributors. BSD-3-Clause (LICENSES/BSD-3-Clause.txt); the terminal
   is MIT (LICENSES/MIT.txt). Carried forward through the TitaniumOS
   distribution, whose repositories were imported as recorded in
-  docs/PROVENANCE.md.
+  Documentation/PROVENANCE.md.
 - Code following Chromium (compositor, toolkit)
   Copyright The Chromium Authors. BSD-3-Clause
-  (desktop/compositor/LICENSE.chromium). Files name their upstream path
+  (System/Library/CoreServices/WindowServer/LICENSE.chromium). Files name their upstream path
   and revision.
-- Pointer acceleration curve (desktop/compositor/src/input)
-  Copyright 1999-2009 Apple Inc. APSL-2.0 (desktop/compositor/LICENSE.apsl).
+- Pointer acceleration curve (System/Library/CoreServices/WindowServer/src/input)
+  Copyright 1999-2009 Apple Inc. APSL-2.0 (System/Library/CoreServices/WindowServer/LICENSE.apsl).
 - Xwayland window manager and selection bridge, adapted from sommelier
   Copyright The ChromiumOS Authors. BSD-3-Clause
-  (desktop/compositor/LICENSE.sommelier).
+  (System/Library/CoreServices/WindowServer/LICENSE.sommelier).
 - Wayland protocol descriptions: each XML file carries its own holders and
   license (MIT, Expat or BSD-3-Clause).
-- Plymouth boot themes (assets/plymouth): scripts derived from the Nitrux
+- Plymouth boot themes (Distribution/Boot/Plymouth): scripts derived from the Nitrux
   and Linux Mint splash themes. GPL-2.0-or-later
   (LICENSES/GPL-2.0-or-later.txt).
 
@@ -38,15 +38,15 @@ Third-party works
 - WhiteSur icon theme, vinceliuice/WhiteSur-icon-theme tag v2025-02-10
   (commit 2c89011b43443adf512c4a59037f0513c784c422), installed as the
   "Tilanux" icon theme. GPL-3.0-only (LICENSES/GPL-3.0-only.txt);
-  assets/icons/LICENSE and AUTHORS.
-- Wallpapers (assets/wallpapers): photographs and videos from Wikimedia
+  System/Library/Resources/Icons/LICENSE and AUTHORS.
+- Wallpapers (System/Library/Resources/Wallpapers): photographs and videos from Wikimedia
   Commons under Public Domain, CC0-1.0, CC-BY-4.0 and CC-BY-SA-4.0
-  (LICENSES/), each credited in assets/wallpapers/ATTRIBUTIONS.md. The
+  (LICENSES/), each credited in System/Library/Resources/Wallpapers/ATTRIBUTIONS.md. The
   CC BY-SA 4.0 works were cropped, scaled and, for the videos,
   transcoded; those adaptations are licensed under CC BY-SA 4.0 by their
   terms, and no reservation of rights in LICENSE extends to them.
-- Account pictures (assets/wallpapers/avatars): photographs used under
-  the Unsplash License, credited in assets/wallpapers/avatars/README.md.
+- Account pictures (System/Library/Resources/Wallpapers/avatars): photographs used under
+  the Unsplash License, credited in System/Library/Resources/Wallpapers/avatars/README.md.
 - Skia (Google, BSD-3-Clause), PDFium (BSD-3-Clause, with its bundled
   third-party code under their notices) and libghostty-vt (MIT) are
   fetched at pinned revisions by their scripts and are not committed;

@@ -1,0 +1,41 @@
+# Upstream version of each project and the monorepo directory its source
+# builds from. The Debian changelogs follow these; debian/build.sh checks
+# that they do. A project with no directory ('-') builds from its packaging
+# alone (the native packages) or from the release tarballs its pin names
+# (tilanux-ghostty-vt). This file is the one component manifest: the
+# component CI resolves build directories from it, and the package
+# pipeline's fingerprints and dependency order derive from it with the
+# packaging trees.
+#
+# project                       version   source directory
+tilanux-protocols               1.0       System/Library/Protocols
+tilanux-foundation              1.0       System/Library/Frameworks/Foundation
+tilanux-toolkit                1.0       System/Library/Frameworks/TilanuxUI
+tilanux-framework              1.1       System/Library/Frameworks/SystemServices
+qt-plugins                      1.0       System/Library/Compatibility/Qt
+icons                           1.0       System/Library/Resources/Icons
+wallpapers                      1.0       System/Library/Resources/Wallpapers
+plymouth-theme                  1.1       Distribution/Boot/Plymouth
+tilanux-core                   1.0       System/Library/Services/Session
+tilanux-dm                     1.0       System/Library/CoreServices/LoginWindow
+file-services                   1.0       System/Library/CoreServices/FileServices
+filemanager                     1.1       System/Applications/Files
+tilanux-ghostty-vt             1.0.1     -
+terminal                        1.0       System/Applications/Terminal
+xdg-desktop-portal-tilanux     1.0       System/Library/CoreServices/DesktopPortals
+settings                        1.1       System/Applications/SystemSettings
+system-information              1.0       System/Applications/SystemInformation
+system-monitor                  1.0       System/Applications/ActivityMonitor
+disk-utility                    1.0       System/Applications/DiskUtility
+clock                           1.0       System/Applications/Clock
+text-editor                     1.0       System/Applications/TextEditor
+video-player                    1.0       System/Applications/VideoPlayer
+calendar                        1.0       System/Applications/Calendar
+calculator                      1.0       System/Applications/Calculator
+preview                         1.0       System/Applications/Preview
+tilanux-compositor             1.0       System/Library/CoreServices/WindowServer
+tilanux-computer-use           1.0       System/Library/Services/ComputerUse
+tilanux-installer              1.1       Distribution/Installer
+tilanux-desktop                1.2       -
+tilanux-release                0.1.1     -
+tilanux-archive-keyring        1.1       -

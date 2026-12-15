@@ -1,0 +1,105 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: tilanux-wallpapers
+Source: https://github.com/Tilanux/tilanux (System/Library/Resources/Wallpapers)
+
+Files: *
+Copyright: 2026 Asaad Khan <developer.asaad@gmail.com>
+License: BSD-3-Clause
+
+Files: avatars/*
+Copyright: The Unsplash photographers
+           2026 Asaad Khan <developer.asaad@gmail.com>
+License: Unsplash
+ The avatar photographs are made available by Unsplash under the Unsplash
+ License (https://unsplash.com/license): they may be downloaded and used for
+ free, for commercial and non-commercial purposes, without permission; they
+ may not be sold without significant modification, and photos from Unsplash
+ may not be compiled to replicate a similar or competing service.
+
+Files: sources/default.jpg
+Copyright: Frank Schulenburg
+License: CC-BY-SA-4.0
+Comment: Source: https://commons.wikimedia.org/wiki/File:Cliff_Lake,_Lassen_Volcanic_National_Park-8179.jpg (cropped/scaled to 3840x2160 sRGB JPEG)
+
+Files: sources/alpine-lake.jpg
+Copyright: Krzysztof Golik
+License: CC-BY-SA-4.0
+Comment: Source: https://commons.wikimedia.org/wiki/File:Blue_Lake_in_Mount_Cook_National_Park.jpg (cropped/scaled to 3840x2160 sRGB JPEG)
+
+Files: sources/alpine-peaks.jpg
+Copyright: Moahim
+License: CC-BY-SA-4.0
+Comment: Source: https://commons.wikimedia.org/wiki/File:2019_-_Parc_national_des_Pyrenees_-_Vall%C3%A9e_de_Gavarnie.jpg (cropped/scaled to 3840x2160 sRGB JPEG)
+
+Files: sources/coastal-cliffs.jpg
+Copyright: King of Hearts
+License: CC-BY-SA-4.0
+Comment: Source: https://commons.wikimedia.org/wiki/File:Chimney_Rock_Trail_Point_Reyes_December_2016_009.jpg (cropped/scaled to 3840x2160 sRGB JPEG)
+
+Files: sources/emerald-cove.jpg
+Copyright: Diego Delso
+License: CC-BY-SA-4.0
+Comment: Source: https://commons.wikimedia.org/wiki/File:Cala_de_la_Granadella,_J%C3%A1vea,_Espa%C3%B1a,_2014-07-01,_DD_37.JPG (cropped/scaled to 3840x2160 sRGB JPEG)
+
+Files: sources/glacier-lagoon.jpg
+Copyright: Jakub Hałun
+License: CC-BY-4.0
+Comment: Source: https://commons.wikimedia.org/wiki/File:Brei%C3%B0amerkurj%C3%B6kull_glacier,_Iceland,_20240719_1514_2687.jpg (cropped/scaled to 3840x2160 sRGB JPEG)
+
+Files: sources/golden-dusk.jpg
+Copyright: Basile Morin
+License: CC-BY-SA-4.0
+Comment: Source: https://commons.wikimedia.org/wiki/File:Colorful_sky_with_orange_and_pink_clouds_reflecting_in_the_water_of_a_paddy_field_at_dusk_in_Don_Det_Laos.jpg (cropped/scaled to 3840x2160 sRGB JPEG)
+
+Files: sources/iceland-coast.jpg
+Copyright: Diego Delso
+License: CC-BY-SA-4.0
+Comment: Source: https://commons.wikimedia.org/wiki/File:Dyrh%C3%B3laey,_Su%C3%B0urland,_Islandia,_2014-08-17,_DD_140.jpg (cropped/scaled to 3840x2160 sRGB JPEG)
+
+Files: sources/namib-dunes.jpg
+Copyright: Giles Laurent
+License: CC-BY-SA-4.0
+Comment: Source: https://commons.wikimedia.org/wiki/File:006_Dune_45_in_Sossusvlei_at_sunrise_Photo_by_Giles_Laurent.jpg (cropped/scaled to 3840x2160 sRGB JPEG)
+
+Files: sources/ocean-surf.jpg
+Copyright: Lance Asper lance_asper
+License: CC0-1.0
+Comment: Source: https://commons.wikimedia.org/wiki/File:Ocean_waves_drone_view_of_Palm_Coast_beach.jpg (cropped/scaled to 3840x2160 sRGB JPEG)
+
+Files: sources/motion/alaskan-aurora.mp4 sources/motion/alaskan-aurora.jpg
+Copyright: NASA's Scientific Visualization Studio - Amentum Services, Inc./Mike Toillion
+License: public-domain
+Comment: Source: https://commons.wikimedia.org/wiki/File:Alaskan_Aurora_Time_Lapse_(SVS15077).webm (4240x2832 10-bit AV1 original, scaled and cropped to 2560x1440, dithered to 8-bit, 23 s seamless cross-faded loop, AV1 Main 30 fps BT.709; poster is the loop's first frame)
+
+Files: sources/motion/steens-clouds.mp4 sources/motion/steens-clouds.jpg
+Copyright: BLM Oregon & Washington
+License: public-domain
+Comment: Source: https://commons.wikimedia.org/wiki/File:Time_Lapse_Clouds_above_Steens_Mountain_(36203941112).webm (1920x1080 VP9 original without colour tags, taken as SDR BT.709 per HD convention, 29.97 to 30 fps, 28 s seamless cross-faded loop, AV1 Main BT.709; poster is the loop's first frame)
+
+Files: sources/motion/svartifoss-falls.mp4 sources/motion/svartifoss-falls.jpg
+Copyright: Giles Laurent
+License: CC-BY-SA-4.0
+Comment: Source: https://commons.wikimedia.org/wiki/File:202_Svartifoss_long_exposure_timelapse_Video_by_Giles_Laurent.webm (3840x2160 10-bit AV1 original, scaled to 2560x1440, dithered to 8-bit, 29.97 to 30 fps, 4.2 s seamless cross-faded loop, AV1 Main BT.709; poster is the loop's first frame). The adaptation is licensed under CC BY-SA 4.0.
+
+License: BSD-3-Clause
+ On Debian systems, the complete text of the BSD-3-Clause license can be
+ found in `/usr/share/common-licenses/BSD' and in `LICENSES/BSD-3-Clause.txt' of the Tilanux source repository.
+
+License: CC0-1.0
+ On Debian systems, the complete text of the CC0 1.0 Universal Public Domain
+ Dedication can be found in `/usr/share/common-licenses/CC0-1.0' and in
+ `LICENSES/CC0-1.0.txt' of the Tilanux source repository.
+
+License: CC-BY-4.0
+ The complete text of the Creative Commons Attribution 4.0 International
+ License is provided in `LICENSES/CC-BY-4.0.txt' of the Tilanux source repository and at
+ https://creativecommons.org/licenses/by/4.0/legalcode
+
+License: CC-BY-SA-4.0
+ The complete text of the Creative Commons Attribution-ShareAlike 4.0
+ International License is provided in `LICENSES/CC-BY-SA-4.0.txt' of the Tilanux source repository and at
+ https://creativecommons.org/licenses/by-sa/4.0/legalcode
+
+License: public-domain
+ Work of the United States Federal Government (NASA / Bureau of Land
+ Management) in the public domain under 17 U.S.C. 105.
