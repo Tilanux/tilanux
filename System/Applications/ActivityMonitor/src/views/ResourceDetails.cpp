@@ -239,7 +239,9 @@ void ResourceDetails::update()
             const double usage = metrics.cores[i].usage;
             m_tiles[i]->name->setText(format(tr("CPU {number}"), {{"number", std::to_string(metrics.cores[i].number + 1)}}));
             m_tiles[i]->value->setText(Monitor::formatPercent(usage));
-            m_tiles[i]->bar->setValue(std::clamp(usage / 100, 0.0, 1.0));
+            m_tiles[i]->bar->setVisible(std::isfinite(usage));
+            if (std::isfinite(usage))
+                m_tiles[i]->bar->setValue(std::clamp(usage / 100, 0.0, 1.0));
             m_tiles[i]->requestLayout();
         }
         break;

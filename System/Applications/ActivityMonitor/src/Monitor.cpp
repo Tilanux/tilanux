@@ -16,6 +16,7 @@
 
 #include <algorithm>
 #include <cerrno>
+#include <cmath>
 #include <cstring>
 #include <signal.h>
 #include "base/Process.h"
@@ -114,7 +115,6 @@ void Monitor::acceptSample(Snapshot snapshot)
             = std::chrono::duration_cast<std::chrono::milliseconds>(snapshot.sampledAt - m_historyClock)
                   .count();
         m_history.timestamps.push_back(timestamp);
-        m_history.cpuPercent.push_back(m_metrics.cpuPercent);
         m_history.memoryPercent.push_back(m_metrics.memory.percent);
         const auto append = [](std::vector<double>& series, bool measured, double value) {
             if (measured)
@@ -122,6 +122,7 @@ void Monitor::acceptSample(Snapshot snapshot)
             else
                 series.clear();
         };
+        append(m_history.cpuPercent, std::isfinite(m_metrics.cpuPercent), m_metrics.cpuPercent);
         append(m_history.download, m_metrics.networkRatesAvailable, m_metrics.download);
         append(m_history.upload, m_metrics.networkRatesAvailable, m_metrics.upload);
         append(m_history.diskRead, m_metrics.diskRatesAvailable, m_metrics.diskRead);
@@ -470,6 +471,8 @@ std::string Monitor::formatRate(double bytes)
 
 std::string Monitor::formatPercent(double percent)
 {
+    if (!std::isfinite(percent))
+        return "—";
     return tilanux::base::Locale::system().toString(percent, 1) + '%';
 }
 

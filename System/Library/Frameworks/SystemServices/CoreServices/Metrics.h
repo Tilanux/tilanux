@@ -92,6 +92,7 @@ struct Processor
 {
     // The kernel's number, which skips offline processors.
     int number = 0;
+    // NaN until two comparable samples are available.
     double usage = 0;
 };
 
@@ -99,6 +100,7 @@ struct Metrics
 {
     MemoryMetrics memory;
 
+    // Rates are NaN when the aggregate counters have no valid delta.
     double cpuPercent = 0;
     double userPercent = 0;
     double systemPercent = 0;

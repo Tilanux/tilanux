@@ -11,6 +11,8 @@
 
 #include <algorithm>
 #include <climits>
+#include <cmath>
+#include <limits>
 #include <charconv>
 #include <dirent.h>
 #include <pwd.h>
@@ -380,7 +382,13 @@ Snapshot ProcReader::sample()
         const CpuCounters counters = parseCpu(line);
         cpus[name] = counters;
         const auto previous = m_previousCpu.find(name);
-        const double usage = previous != m_previousCpu.end() ? cpuUsage(counters, previous->second) : 0;
+        // A new core or a counter reset has no usable interval.
+        const bool measured = m_hasPreviousSample && previous != m_previousCpu.end()
+            && counters.total > previous->second.total && counters.idle >= previous->second.idle
+            && counters.user >= previous->second.user && counters.system >= previous->second.system
+            && counters.idle - previous->second.idle <= counters.total - previous->second.total;
+        const double usage = measured ? cpuUsage(counters, previous->second)
+                                      : std::numeric_limits<double>::quiet_NaN();
         if (name == "cpu")
             metrics.cpuPercent = usage;
         else
@@ -399,11 +407,13 @@ Snapshot ProcReader::sample()
                                 && std::all_of(cpus.begin(), cpus.end(), [this](const auto& cpu) {
                                        return m_previousCpu.contains(cpu.first);
                                    });
-    if (totalDelta && m_previousCpu.contains("cpu")) {
+    if (totalDelta && std::isfinite(metrics.cpuPercent)) {
         const auto& current = cpus.at("cpu");
         const auto& previous = m_previousCpu.at("cpu");
         metrics.userPercent = 100.0 * counterDelta(current.user, previous.user) / totalDelta;
         metrics.systemPercent = 100.0 * counterDelta(current.system, previous.system) / totalDelta;
+    } else {
+        metrics.userPercent = metrics.systemPercent = std::numeric_limits<double>::quiet_NaN();
     }
     std::unordered_map<int, ProcessRecord> processes;
     for (const std::string& directory : directoryEntries(m_procRoot)) {
@@ -474,7 +484,7 @@ Snapshot ProcReader::sample()
         }
         if (sameProcess && m_hasPreviousSample) {
             // The aggregate advances by one tick per online CPU per clock tick.
-            if (totalDelta && sameProcessors && process.cpuTicks >= previous->cpuTicks) {
+            if (totalDelta && sameProcessors && std::isfinite(metrics.cpuPercent) && process.cpuTicks >= previous->cpuTicks) {
                 const auto ticks = counterDelta(process.cpuTicks, previous->cpuTicks);
                 process.cpu = 100.0 * metrics.cores.size() * ticks / totalDelta;
                 process.cpuAvailable = true;

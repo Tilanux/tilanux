@@ -10,6 +10,7 @@
 #include "tilanux/system/ProcessInfo.h"
 
 #include <algorithm>
+#include <cmath>
 
 using namespace tilanux::resources;
 
@@ -178,6 +179,16 @@ TEST(ProcReaderTest, OfflineProcessors)
     const auto changed = reader.sample();
     ASSERT_EQ(changed.processes.size(), 1u);
     EXPECT_FALSE(changed.processes.front().cpuAvailable);
+    ASSERT_EQ(changed.metrics.cores.size(), 2u);
+    EXPECT_TRUE(std::isnan(changed.metrics.cores[1].usage));
+
+    ASSERT_TRUE(writeFile(proc + "/stat", "cpu 10 0 0 20 0 0 0 0\n"));
+    const auto reset = reader.sample();
+    EXPECT_TRUE(std::isnan(reset.metrics.cpuPercent));
+    EXPECT_TRUE(std::isnan(reset.metrics.systemPercent));
+    EXPECT_TRUE(std::isnan(reset.metrics.userPercent));
+    ASSERT_TRUE(writeFile(proc + "/stat", "cpu 10 0 0 30 0 0 0 0\n"));
+    EXPECT_EQ(reader.sample().metrics.cpuPercent, 0.0);
 }
 
 TEST(ProcReaderTest, PressureAndBatteryAvailability)
