@@ -204,6 +204,7 @@ public:
 
     void setChoice(const Notification::Action *choice)
     {
+        m_pressed = false;
         m_next = !choice;
         m_key = choice ? choice->key : std::string{};
         const std::string label = choice ? choice->label : i18n::tr("More…");
@@ -253,7 +254,7 @@ protected:
 
     void pointerRelease(const ui::PointerEvent &event) override
     {
-        if (!m_pressed)
+        if (!m_pressed || event.button != ui::MouseButton::Left)
             return;
         m_pressed = false;
         requestPaint();
