@@ -23,6 +23,7 @@ namespace tilanux::resources { struct ProcessRecord; }
 namespace tilanux::ui {
 class Icon;
 class Button;
+class HeaderButton;
 class WindowHeader;
 class Label;
 class SearchField;
@@ -70,7 +71,6 @@ public:
     // Where the list's scroll bar goes, at the window's edge.
     ProcessListView* listView() const { return m_list; }
 
-    std::function<void()> onSelectionChanged;
     std::function<void()> onOpenDetails;
     std::function<void(bool force)> onConfirmEnd;
     std::function<void(tilanux::ui::PointF position)> onContextMenu;
@@ -79,7 +79,6 @@ protected:
     void layout() override;
 
 private:
-    class QuitButton;
     class ColumnHeader;
     class Row;
 
@@ -98,7 +97,7 @@ private:
     tilanux::ui::SegmentedControl* m_resources;
     int m_resource = -1;
     tilanux::ui::SearchField* m_search;
-    QuitButton* m_quit;
+    tilanux::ui::HeaderButton* m_quit;
     Plate* m_table;
     std::vector<ColumnHeader*> m_headers;
     View* m_hairline;

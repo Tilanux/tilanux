@@ -6,15 +6,14 @@
 
 #include "processespage.h"
 
-#include "ui/button.h"
-#include "ui/window_header.h"
-#include <unistd.h>
-#include <cstdio>
 #include "components.h"
 #include "monitor.h"
 #include "processlist.h"
 
 #include "base/i18n.h"
+#include "ui/button.h"
+#include "ui/color_provider.h"
+#include "ui/header_button.h"
 #include "ui/icon.h"
 #include "ui/keys.h"
 #include "ui/label.h"
@@ -24,9 +23,12 @@
 #include "ui/text_field.h"
 #include "ui/theme.h"
 #include "ui/window.h"
+#include "ui/window_header.h"
 
 #include <algorithm>
 #include <array>
+#include <cstdio>
+#include <unistd.h>
 
 using namespace tilanux::resources;
 
@@ -124,77 +126,6 @@ bool ProcessListView::keyPress(const KeyEvent& event)
     return ListView::keyPress(event);
 }
 
-// A round button with the quit glyph; disabled, it sinks into the page.
-class ProcessesPage::QuitButton : public View
-{
-public:
-    QuitButton()
-        : m_icon(addChild<Icon>("quit", 16))
-    {
-        m_icon->setName("endProcessIcon");
-    }
-
-    bool acceptsPointer() const override { return true; }
-
-    std::function<void()> onClicked;
-
-protected:
-    void layout() override
-    {
-        m_icon->setGeometry({rounding::centeredStart(geometry().width, 16), rounding::centeredStart(geometry().height, 16), 16, 16});
-        m_icon->setColor(Theme::current().text);
-        m_icon->setOpacity(isEnabled() ? 1.0 : 0.35);
-    }
-
-    void paint(Painter& painter) override
-    {
-        const Theme& theme = Theme::current();
-        Color fill = theme.secondBackground;
-        if (!isEnabled())
-            fill = theme.text.withAlpha(0.04);
-        else if (m_pressed)
-            fill = tint(theme.secondBackground, theme.text.withAlpha(0.06));
-        else if (m_hovered)
-            fill = tint(theme.secondBackground, theme.text.withAlpha(0.025));
-        painter.fillRoundedRect(localRect(), Theme::current().bigRadius, fill);
-    }
-
-    void pointerEnter() override
-    {
-        m_hovered = true;
-        requestPaint();
-    }
-
-    void pointerLeave() override
-    {
-        m_hovered = false;
-        requestPaint();
-    }
-
-    void pointerPress(const PointerEvent& event) override
-    {
-        if (event.button != MouseButton::Left)
-            return;
-        m_pressed = true;
-        requestPaint();
-    }
-
-    void pointerRelease(const PointerEvent& event) override
-    {
-        if (!m_pressed)
-            return;
-        m_pressed = false;
-        requestPaint();
-        if (localRect().contains(event.position) && onClicked)
-            onClicked();
-    }
-
-private:
-    Icon* m_icon;
-    bool m_hovered = false;
-    bool m_pressed = false;
-};
-
 // A column's title, which sorts the list by the column.
 class ProcessesPage::ColumnHeader : public View
 {
@@ -249,8 +180,9 @@ protected:
     {
         const Color color = Theme::current().disabledText;
         const SizeF size = m_label->sizeHint();
-        const double width = std::min(size.width, std::max(0.0, geometry().width - 16));
-        const double x = m_numeric ? geometry().width - width - 14 : 12;
+        const double inset = m_numeric ? 4 : 12;
+        const double width = std::min(size.width, std::max(0.0, geometry().width - inset - 12));
+        const double x = m_numeric ? geometry().width - width - 12 : inset;
         m_label->setColor(color);
         m_label->setGeometry({x, rounding::centeredStart(geometry().height, size.height), width, size.height});
         // Numeric titles stay flush with their values; the indicator sits in the cell's 12 px margin.
@@ -286,9 +218,14 @@ public:
         , m_icon(addChild<ThemeIcon>("application-x-executable", 16))
         , m_name(addLabel(this, {}, 9))
     {
+        const ColorRecipe ink([this](const ColorProvider& colors) {
+            return colors.get(activeSelection() ? ColorId::HighlightedText : ColorId::Text);
+        });
+        m_name->setColor(ink);
         m_name->setVerticallyCentered(true);
         for (size_t i = 0; i < m_values.size(); ++i) {
             m_values[i] = addLabel(this, {}, 9);
+            m_values[i]->setColor(ink);
             m_values[i]->setVerticallyCentered(true);
             m_values[i]->setTextAlignment(Label::TextAlignment::Right);
         }
@@ -300,6 +237,7 @@ public:
         m_highlighted = highlighted;
         m_icon->setIconName(process.iconName.empty() ? "application-x-executable" : process.iconName);
         m_name->setText(process.displayName);
+        m_name->setToolTip(process.displayName);
         const auto& fields = columns(m_page->m_resource);
         for (size_t i = 0; i < m_values.size(); ++i)
             m_values[i]->setText(cell(process, fields[i + 1].key));
@@ -312,18 +250,14 @@ public:
 protected:
     void layout() override
     {
-        const Theme& theme = Theme::current();
         const double height = geometry().height;
         const double nameWidth = m_page->nameWidth();
         m_width = m_page->m_table->geometry().width;
         m_icon->setGeometry({12, rounding::centeredStart(height, 16), 16, 16});
-        m_name->setColor(m_highlighted ? theme.highlightedText : theme.text);
         m_name->setGeometry({34, 0, std::max(0.0, nameWidth - 34 - 12), height});
         double x = nameWidth;
         for (size_t i = 0; i < m_values.size(); ++i) {
             const double width = columns(m_page->m_resource)[i + 1].width;
-            const Color normal = i >= 2 ? theme.disabledText : theme.text;
-            m_values[i]->setColor(m_highlighted ? theme.highlightedText : normal);
             m_values[i]->setGeometry({x, 0, width - 12, height});
             x += width;
         }
@@ -334,7 +268,8 @@ protected:
         const Theme& theme = Theme::current();
         const RectF rect{0, 0, m_width, geometry().height};
         if (m_highlighted)
-            painter.fillRect(rect, theme.highlight);
+            painter.fillRect(rect, color(activeSelection() ? ColorId::AccentListSelection
+                                                           : ColorId::AccentListSelectionInactive));
         else if (m_row % 2)
             painter.fillRect(rect, theme.text.withAlpha(0.04));
     }
@@ -359,6 +294,8 @@ protected:
     }
 
 private:
+    bool activeSelection() const { return m_highlighted && (!window() || window()->isActive()); }
+
     ProcessesPage* m_page;
     size_t m_row = 0;
     bool m_highlighted = false;
@@ -388,7 +325,7 @@ ProcessesPage::ProcessesPage(Monitor& monitor, Selection& selection)
     , m_resources(addChild<SegmentedControl>(std::vector<std::string>{
           tr("CPU"), tr("Memory"), tr("Energy"), tr("Disk"), tr("Network")}))
     , m_search(addChild<SearchField>(tr("Search")))
-    , m_quit(addChild<QuitButton>())
+    , m_quit(addChild<HeaderButton>("", kFieldHeight))
     , m_table(addChild<Plate>(0))
     , m_hairline(m_table->addChild<Hairline>())
     , m_list(addChild<ProcessListView>())
@@ -405,6 +342,8 @@ ProcessesPage::ProcessesPage(Monitor& monitor, Selection& selection)
     };
     m_search->setName("processSearch");
     m_quit->setName("endProcessButton");
+    m_quit->setGlyph("quit", 16);
+    m_quit->setToolTip(tr("Quit"));
     m_table->setName("processTable");
     m_list->setName("processList");
     m_list->setClickFocusOnly(false);
@@ -558,8 +497,6 @@ void ProcessesPage::select(size_t row)
     m_selection.pid = process ? process->pid : 0;
     m_selection.startTicks = process ? process->startTicks : 0;
     selectionChanged();
-    if (onSelectionChanged)
-        onSelectionChanged();
 }
 
 void ProcessesPage::clearSelection()
@@ -568,8 +505,6 @@ void ProcessesPage::clearSelection()
     m_selection.startTicks = 0;
     m_selection.application = applicationsMode();
     selectionChanged();
-    if (onSelectionChanged)
-        onSelectionChanged();
 }
 
 void ProcessesPage::reload()

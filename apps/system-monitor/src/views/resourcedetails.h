@@ -64,6 +64,6 @@ private:
     ListCard* m_card = nullptr;
     std::vector<Section> m_sections;
     std::vector<Section> m_volumes;
-    size_t m_built[3] = {0, 0, 0};
+    size_t m_built[2] = {};
     tilanux::base::Subscription m_updated;
 };

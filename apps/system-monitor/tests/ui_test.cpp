@@ -418,11 +418,30 @@ TEST(UiTest, MeasuredAlignment)
     EXPECT_NEAR(action.y + action.height / 2, searchCenter, 0.01);
     EXPECT_LE(action.right(), windowRect(fixture.view("resources")).x);
     EXPECT_EQ(action.width, action.height);
-    View* actionIcon = fixture.view("endProcessIcon");
-    ASSERT_NE(actionIcon, nullptr);
-    EXPECT_EQ(actionIcon->geometry().size(), (SizeF{16, 16}));
-    EXPECT_NEAR(center(actionIcon).x, action.x + action.width / 2, 0.01);
-    EXPECT_NEAR(center(actionIcon).y, searchCenter, 0.01);
+    auto* quit = dynamic_cast<HeaderButton*>(endButton);
+    ASSERT_NE(quit, nullptr);
+    auto& window = fixture.window.window();
+    const auto shown = window.grab();
+    quit->setGlyph({});
+    const auto blank = window.grab();
+    const double scale = window.scale();
+    int left = shown.width(), right = -1, top = shown.height(), bottom = -1;
+    for (int y = int(action.y * scale); y < int(action.bottom() * scale); ++y) {
+        for (int x = int(action.x * scale); x < int(action.right() * scale); ++x) {
+            if (shown.pixel(x, y).argb() == blank.pixel(x, y).argb())
+                continue;
+            left = std::min(left, x);
+            right = std::max(right, x);
+            top = std::min(top, y);
+            bottom = std::max(bottom, y);
+        }
+    }
+    ASSERT_GT(right, left);
+    ASSERT_GT(bottom, top);
+    EXPECT_NEAR((left + right + 1) / 2.0, center(quit).x * scale, 1);
+    EXPECT_NEAR((top + bottom + 1) / 2.0, searchCenter * scale, 1);
+    EXPECT_LE(right - left + 1, 16 * scale);
+    EXPECT_LE(bottom - top + 1, 16 * scale);
     // The list's scroll bar is at the window's edge, beside the table.
     EXPECT_EQ(windowRect(list).right(), fixture.window.window().size().width);
     EXPECT_EQ(fixture.view("resourceSidebar"), nullptr);

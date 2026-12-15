@@ -39,7 +39,6 @@ struct ResourceDetails::Tile : public Plate
         , value(addLabel(this, {}, 8))
         , bar(addChild<ProgressBar>())
     {
-        setContinuousCorners(std::nullopt);
         setLayoutHints({.fillWidth = true, .preferredHeight = 66});
     }
 

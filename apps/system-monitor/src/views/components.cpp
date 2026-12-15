@@ -9,7 +9,6 @@
 #include "ui/color_provider.h"
 #include "ui/theme.h"
 
-#include <algorithm>
 #include <cmath>
 
 using namespace tilanux::ui;
@@ -17,20 +16,12 @@ using namespace tilanux::ui;
 static constexpr double kInset = 16;
 static constexpr double kSpacing = 12;
 
-Color tint(Color base, Color overlay)
-{
-    const double alpha = overlay.a / 255.0;
-    const auto mix = [alpha](uint8_t from, uint8_t to) { return uint8_t(std::lround(from + (to - from) * alpha)); };
-    return {mix(base.r, overlay.r), mix(base.g, overlay.g), mix(base.b, overlay.b), base.a};
-}
-
-Label* addLabel(View* parent, std::string text, double pointSize, int weight, std::optional<Color> color)
+Label* addLabel(View* parent, std::string text, double pointSize, int weight)
 {
     Label* label = parent->addChild<Label>(std::move(text));
     if (pointSize > 0)
         label->setFontSize(points(pointSize));
     label->setWeight(weight);
-    label->setColor(color);
     return label;
 }
 
@@ -39,32 +30,9 @@ Plate::Plate(double radius)
 {
 }
 
-void Plate::setRadius(double radius)
-{
-    m_radius = radius;
-    requestPaint();
-}
-
-void Plate::setColor(std::optional<Color> color)
-{
-    m_color = color;
-    requestPaint();
-}
-
-void Plate::setContinuousCorners(std::optional<bool> continuous)
-{
-    m_continuous = continuous;
-    requestPaint();
-}
-
-Corners Plate::corners() const
-{
-    return m_continuous.value_or(Theme::current().continuousCorners) ? Corners::Continuous : Corners::Circular;
-}
-
 void Plate::paint(Painter& painter)
 {
-    painter.drawRoundedRect(localRect(), {m_radius, 0, corners()}, m_color.value_or(Theme::current().secondBackground));
+    painter.drawRoundedRect(localRect(), {m_radius, 0, themeCorners()}, color(ColorId::SecondBackground));
 }
 
 void paintSeparator(Painter& painter, double x, double bottom, double width)
@@ -97,6 +65,7 @@ void InfoRow::setValue(std::string value)
 {
     if (value == m_value->text())
         return;
+    m_value->setToolTip(value);
     m_value->setText(std::move(value));
     requestLayout();
 }

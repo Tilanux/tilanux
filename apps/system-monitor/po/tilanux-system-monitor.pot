@@ -199,6 +199,7 @@ msgid "Copy Process ID"
 msgstr ""
 
 #: src/views/mainwindow.cpp
+#: src/views/processespage.cpp
 msgid "Quit"
 msgstr ""
 
