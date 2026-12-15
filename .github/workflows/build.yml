@@ -686,7 +686,7 @@ jobs:
               [[ ! -e /usr/include/tilanux-ui/platform ]]
               cmake -S /example -B /consumer -DCMAKE_BUILD_TYPE=Release
               cmake --build /consumer --parallel
-              /consumer/document-list --verify
+              /consumer/document-list --verify /example/Main.cpp /example/CMakeLists.txt
               ldd /consumer/document-list
               ldd /usr/lib/x86_64-linux-gnu/libtilanux-foundation.so > /dependencies
               if grep -Ei "tilanux-ui|tilanux-graphics|wayland|libEGL|libGLES|not found" /dependencies; then

@@ -41,15 +41,16 @@ private:
 
 int main(int argc, char** argv)
 {
-    const bool verify = argc == 2 && std::string_view(argv[1]) == "--verify";
+    const bool verify = argc > 1 && std::string_view(argv[1]) == "--verify";
     Application app(argc, argv, verify ? Application::Platform::Headless : Application::Platform::Wayland);
     app.setApplicationId("org.example.DocumentList");
     std::vector<std::string> documents;
-    for (int i = 1; i < argc; ++i)
+    for (int i = verify ? 2 : 1; i < argc; ++i)
         documents.emplace_back(argv[i]);
-    tilanux::system::Notifications notifications(app.sessionBus());
+    std::vector<std::string> visible;
     Menu menu;
     Window window;
+    tilanux::system::Notifications notifications(app.sessionBus());
     FileChooser chooser(&window);
     chooser.setMode(FileChooser::Mode::OpenFiles);
     const auto open = [&] { chooser.open(); };
@@ -73,7 +74,6 @@ int main(int argc, char** argv)
     auto* list = column->addChild<ListView>();
     list->setLayoutHints({.fillWidth = true, .fillHeight = true});
     auto* status = column->addChild<Label>("Choose documents to list");
-    std::vector<std::string> visible;
     list->createItem = [] { return std::make_unique<Label>(); };
     list->bindItem = [&](View* row, size_t index) {
         static_cast<Label*>(row)->setText(visible.at(index));
@@ -103,8 +103,22 @@ int main(int argc, char** argv)
     window.resize({540, 360});
     window.show();
     if (verify) {
-        const auto frame = window.grab();
-        return frame.isNull() || !list->itemForRow(0) || style->count() != 2 ? 1 : 0;
+        if (documents.size() < 2 || window.grab().isNull())
+            return 1;
+        const auto* row = dynamic_cast<Label*>(list->itemForRow(0));
+        if (!row || row->text() != documents.front() || style->count() != 2)
+            return 1;
+        style->setCurrentIndex(1);
+        order->setCurrentIndex(1);
+        refresh(1);
+        window.setAppearanceMode(true);
+        if (window.grab().isNull() || !window.effectiveDarkMode())
+            return 1;
+        row = dynamic_cast<Label*>(list->itemForRow(0));
+        const auto filename = [](const auto& path) { return std::filesystem::path(path).filename().string(); };
+        const auto first = std::min_element(documents.begin(), documents.end(),
+                                            [&](const auto& a, const auto& b) { return filename(a) < filename(b); });
+        return row && row->text() == filename(*first) && list->rowCount() == documents.size() ? 0 : 1;
     }
     return app.run();
 }
