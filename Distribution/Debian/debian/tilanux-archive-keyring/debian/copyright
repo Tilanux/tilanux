@@ -1,6 +1,7 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: tilanux-archive-keyring
-Source: https://github.com/Tilanux/tilanux (distribution)
+Source: https://github.com/Tilanux/tilanux (Distribution/Debian/debian/tilanux-archive-keyring)
+
 Files: debian/*
 Copyright: 2026 Asaad Khan <developer.asaad@gmail.com>
 License: LicenseRef-Tilanux-Proprietary
@@ -12,6 +13,7 @@ License: LicenseRef-Tilanux-Proprietary
  of another distribution requires the copyright holder's written
  permission. The complete text is LICENSES/LicenseRef-Tilanux-Proprietary.txt
  in the Tilanux source repository.
+
 Files: keys/*
 Copyright: 2026 Asaad Khan <developer.asaad@gmail.com>
 License: public-domain

@@ -1,4 +1,9 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Asaad Khan.
+# All rights reserved.
+#
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+
 # Assembles the Tilanux live installation ISO with live-build.
 #
 #   ./build.sh [NAME]                     # NAME defaults to tilanux-<arch>

@@ -1,6 +1,10 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: tilanux-compositor
 Source: https://github.com/Tilanux/tilanux (System/Library/CoreServices/WindowServer)
+Comment: The inherited files retain their upstream licenses. In files
+ carrying a Tilanux modification notice, LicenseRef-Tilanux-Proprietary
+ covers only independently copyrightable Tilanux additions. See LICENSE
+ and NOTICE at https://github.com/Tilanux/tilanux.
 
 Files: *
 Copyright: 2012-2023 The Chromium Authors
@@ -37,8 +41,7 @@ Copyright: 1999-2009 Apple Inc.
            2026 Reion Wong <reionwong@gmail.com>
 License: APSL-2.0
 Comment: Reimplements IOHIDFamily's pointer acceleration curve with its
- curve table. Source: https://github.com/Tilanux/tilanux (System/Library/CoreServices/WindowServer)
- (LICENSE.apsl).
+ curve table. See src/input/PointerAcceleration.cpp and LICENSE.apsl.
 
 Files: protocols/appmenu.xml
 Copyright: 2017 David Edmundson

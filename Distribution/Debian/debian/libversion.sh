@@ -1,4 +1,9 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Asaad Khan.
+# All rights reserved.
+#
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+
 # Shared version and fingerprint library of the packaging.
 #
 # Sourced by debian/build.sh and debian/fingerprint.sh; both must derive

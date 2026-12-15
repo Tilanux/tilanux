@@ -1,6 +1,7 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: tilanux-desktop
-Source: https://github.com/Tilanux/tilanux (distribution)
+Source: https://github.com/Tilanux/tilanux (Distribution/Debian/debian/tilanux-desktop)
+
 Files: *
 Copyright: 2026 Asaad Khan <developer.asaad@gmail.com>
 License: LicenseRef-Tilanux-Proprietary

@@ -1,4 +1,9 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Asaad Khan.
+# All rights reserved.
+#
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+
 # Builds and installs the dependencies, then builds the components and runs
 # their tests, leaving out those labelled timing. The build runs against one
 # monorepo checkout: every component resolves to its directory through

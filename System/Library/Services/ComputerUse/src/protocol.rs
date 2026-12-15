@@ -1,8 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-// The compositor's tilanux_computer_control_v1, kept in sync with
-// tilanux-compositor/protocols by copy.
+// The build points protocols/ at the installed tilanux-protocols XML.
 
 #![allow(dead_code, non_camel_case_types, unused_unsafe, unused_variables)]
 #![allow(non_upper_case_globals, non_snake_case, unused_imports)]

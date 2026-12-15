@@ -1,3 +1,6 @@
+# Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+# See LICENSE and NOTICE at the repository root.
+
 set(TILANUX_FOUNDATION_PUBLIC_HEADERS
     AutoReset.h
     ByteStream.h

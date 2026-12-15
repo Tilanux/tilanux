@@ -50,8 +50,9 @@ revoked or narrowed by anything here.
 
 Each package's `debian/copyright` is the authoritative statement for
 what that package ships: the file globs, the copyright holders and the
-license of each group. The toolkit package is BSD-3-Clause
-with its Skia vendoring stated; the icon theme package is GPL-3.0-only.
+license of each group. TilanuxUI and CoreGraphics retain the inherited BSD-3-Clause
+sources and Skia notices alongside the independently authored Tilanux
+files. The WhiteSur icon theme is GPL-3.0-only.
 
 ## Compliance notes
 

@@ -1,3 +1,6 @@
+# Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+# See LICENSE and NOTICE at the repository root.
+
 find_package(GTest)
 if(NOT GTest_FOUND)
     message(FATAL_ERROR "BUILD_TESTING=ON needs GoogleTest (Debian: libgtest-dev)")

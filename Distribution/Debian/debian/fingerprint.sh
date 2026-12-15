@@ -1,4 +1,9 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Asaad Khan.
+# All rights reserved.
+#
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+
 # Computes the package manifest of the current inputs and compares it with
 # the previously published one, so CI can decide which packages to reuse.
 #

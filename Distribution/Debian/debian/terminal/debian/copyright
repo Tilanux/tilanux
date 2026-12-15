@@ -1,6 +1,11 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: tilanux-terminal
 Source: https://github.com/Tilanux/tilanux (System/Applications/Terminal)
+Comment: The inherited files retain their upstream licenses. In files
+ carrying a Tilanux modification notice, LicenseRef-Tilanux-Proprietary
+ covers only independently copyrightable Tilanux additions. See LICENSE
+ and NOTICE at https://github.com/Tilanux/tilanux.
+
 Files: *
 Copyright: 2026 Reion Wong <reionwong@gmail.com> and Cutefish contributors
            2026 Asaad Khan <developer.asaad@gmail.com>
@@ -22,6 +27,7 @@ License: MIT
  CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
  TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
  SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
 Files: org.tilanux.terminal.metainfo.xml
 Copyright: 2026 Asaad Khan <developer.asaad@gmail.com>
 License: CC0-1.0

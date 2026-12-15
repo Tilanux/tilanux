@@ -1,3 +1,6 @@
+# Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+# See LICENSE and NOTICE at the repository root.
+
 # Generated protocol marshalling; the sources live in the build tree.
 set(TILANUX_PROTOCOL_DIR ${CMAKE_CURRENT_BINARY_DIR}/wayland-protocols)
 file(MAKE_DIRECTORY ${TILANUX_PROTOCOL_DIR})

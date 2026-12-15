@@ -1,6 +1,11 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: tilanux-framework
 Source: https://github.com/Tilanux/tilanux (System/Library/Frameworks/SystemServices)
+Comment: The inherited files retain their upstream licenses. In files
+ carrying a Tilanux modification notice, LicenseRef-Tilanux-Proprietary
+ covers only independently copyrightable Tilanux additions. See LICENSE
+ and NOTICE at https://github.com/Tilanux/tilanux.
+
 Files: *
 Copyright: 2026 Reion Wong <reionwong@gmail.com> and Cutefish contributors
            2026 Asaad Khan <developer.asaad@gmail.com>
@@ -29,6 +34,7 @@ License: BSD-3-Clause
  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
 Files: CoreServices/SystemFormat.h SystemConfiguration/packagekit/Catalog.cpp SystemConfiguration/packagekit/Catalog.h SystemConfiguration/packagekit/Operation.cpp SystemConfiguration/packagekit/Operation.h
 Copyright: 2026 Asaad Khan <developer.asaad@gmail.com>
 License: LicenseRef-Tilanux-Proprietary
@@ -40,6 +46,7 @@ License: LicenseRef-Tilanux-Proprietary
  of another distribution requires the copyright holder's written
  permission. The complete text is LICENSES/LicenseRef-Tilanux-Proprietary.txt
  in the Tilanux source repository.
+
 Files: third_party/pdfium/*
 Copyright: 2014 The PDFium Authors
 License: BSD-3-Clause
@@ -67,6 +74,7 @@ License: BSD-3-Clause
  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
 Files: third_party/pdfium/third_party/agg23/*
 Copyright: 2002-2005 Maxim Shemanarev
 License: AGG

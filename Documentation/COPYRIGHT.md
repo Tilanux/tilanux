@@ -37,8 +37,11 @@ authorship.
 
 ## Where the notices live
 
-- Every first-party source file carries an `SPDX-FileCopyrightText` and
-  `SPDX-License-Identifier` pair.
+- Original Tilanux files carry the project notice. Inherited source
+  retains its SPDX identifiers or upstream license notice. Modification
+  notices identify the Tilanux contributions to inherited files.
+- The component license and package record cover inherited files without
+  individual notices and formats that cannot carry comments.
 - Every package's `Distribution/Debian/debian/<project>/debian/copyright`
   states the file-level provenance and licenses of what it ships.
 - The license texts are in `LICENSES/`.

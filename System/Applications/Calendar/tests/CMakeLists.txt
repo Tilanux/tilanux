@@ -1,3 +1,6 @@
+# Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+# See LICENSE and NOTICE at the repository root.
+
 include(GoogleTest)
 
 # The model alone: no toolkit, so no window can come in.

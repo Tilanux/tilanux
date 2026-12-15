@@ -1,6 +1,11 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: tilanux-computer-use
 Source: https://github.com/Tilanux/tilanux (System/Library/Services/ComputerUse)
+Comment: The inherited files retain their upstream licenses. In files
+ carrying a Tilanux modification notice, LicenseRef-Tilanux-Proprietary
+ covers only independently copyrightable Tilanux additions. See LICENSE
+ and NOTICE at https://github.com/Tilanux/tilanux.
+
 Files: *
 Copyright: 2026 Reion Wong <reionwong@gmail.com> and Cutefish contributors
            2026 Asaad Khan <developer.asaad@gmail.com>
@@ -29,3 +34,15 @@ License: BSD-3-Clause
  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+Files: debian/rules
+Copyright: 2026 Asaad Khan <developer.asaad@gmail.com>
+License: LicenseRef-Tilanux-Proprietary
+ The independently authored original work of the Tilanux distribution,
+ under the Tilanux Proprietary License. Permission is granted to use,
+ copy, modify and distribute the software as part of the Tilanux
+ distribution and through its official channels, or for building,
+ studying and running it; redistribution as a standalone work or as part
+ of another distribution requires the copyright holder's written
+ permission. The complete text is LICENSES/LicenseRef-Tilanux-Proprietary.txt
+ in the Tilanux source repository.

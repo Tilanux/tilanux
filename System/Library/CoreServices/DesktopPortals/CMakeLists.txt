@@ -1,3 +1,6 @@
+# Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+# See LICENSE and NOTICE at the repository root.
+
 cmake_minimum_required(VERSION 3.18)
 project(xdg-desktop-portal-tilanux VERSION 1.0 LANGUAGES C CXX)
 

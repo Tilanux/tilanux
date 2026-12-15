@@ -1,6 +1,7 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: tilanux-plymouth-theme
 Source: https://github.com/Tilanux/tilanux (Distribution/Boot/Plymouth)
+
 Files: tilanux-logo/* tilanux-text/*
 Copyright: 2026 The Tilanux Project and its contributors
            2016 Uri Herrera <uri_herrera@nitrux.in>
@@ -10,6 +11,7 @@ License: GPL-2.0-or-later
  The Plymouth script themes are licensed under the GNU General Public
  License, version 2 or later. On Debian systems, the complete text is
  at /usr/share/common-licenses/GPL-2.
+
 Files: grub/* defaults/*
 Copyright: 2026 Asaad Khan <developer.asaad@gmail.com>
 License: LicenseRef-Tilanux-Proprietary

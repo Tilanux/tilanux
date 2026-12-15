@@ -1,6 +1,11 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: tilanux-foundation
 Source: https://github.com/Tilanux/tilanux (System/Library/Frameworks/Foundation)
+Comment: The inherited files retain their upstream licenses. In files
+ carrying a Tilanux modification notice, LicenseRef-Tilanux-Proprietary
+ covers only independently copyrightable Tilanux additions. See LICENSE
+ and NOTICE at https://github.com/Tilanux/tilanux.
+
 Files: *
 Copyright: 2026 Reion Wong <reionwong@gmail.com> and Cutefish contributors
            2026 Asaad Khan <developer.asaad@gmail.com>
@@ -30,7 +35,7 @@ License: BSD-3-Clause
  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-Files: CMakeLists.txt LaunchServices/CMakeLists.txt cmake/TilanuxFoundationConfig.cmake Tests/LoopLifetime.cpp
+Files: debian/rules CMakeLists.txt LaunchServices/CMakeLists.txt cmake/TilanuxFoundationConfig.cmake Tests/LoopLifetime.cpp
 Copyright: 2026 Asaad Khan <developer.asaad@gmail.com>
 License: LicenseRef-Tilanux-Proprietary
  Tilanux Proprietary License

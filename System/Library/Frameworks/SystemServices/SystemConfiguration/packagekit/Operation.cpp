@@ -1,3 +1,8 @@
+// Copyright (c) 2026 Asaad Khan.
+// All rights reserved.
+//
+// Part of Tilanux. See LICENSE and NOTICE at the repository root.
+
 // SPDX-FileCopyrightText: 2026 Asaad Khan <developer.asaad@gmail.com>
 // SPDX-License-Identifier: LicenseRef-Tilanux-Proprietary
 

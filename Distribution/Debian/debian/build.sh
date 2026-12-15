@@ -1,4 +1,9 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Asaad Khan.
+# All rights reserved.
+#
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+
 # Builds Debian source and binary packages from the monorepo checkout this
 # runs against. Packages are built in dependency order, taken from the
 # Build-Depends and Depends in their control files. Each package is built

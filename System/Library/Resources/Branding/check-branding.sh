@@ -1,4 +1,9 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Asaad Khan.
+# All rights reserved.
+#
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+
 # The branding consistency check of the Tilanux distribution. Verifies,
 # by checksum and structure -- never by an unreliable visual guess --
 # that the official wordmark reaches every packaging input it must, and

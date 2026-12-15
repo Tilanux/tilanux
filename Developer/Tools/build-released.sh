@@ -1,4 +1,9 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Asaad Khan.
+# All rights reserved.
+#
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+
 # Builds and installs packages the packaging builds from pinned upstream
 # release tarballs, such as tilanux-ghostty-vt, with the same scripts the
 # package builds use, from this checkout's own packaging tree. Tests of

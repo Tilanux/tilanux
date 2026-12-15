@@ -1,3 +1,6 @@
+# Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+# See LICENSE and NOTICE at the repository root.
+
 include(CMakePackageConfigHelpers)
 
 # Headers are included as <tilanux/<module>/...>: installed under

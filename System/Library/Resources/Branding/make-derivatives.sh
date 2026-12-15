@@ -1,4 +1,9 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Asaad Khan.
+# All rights reserved.
+#
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+
 # Regenerates the deployment wordmark derivatives from the official
 # master. The master is immutable: this script only crops transparent
 # padding and, for the one consumer that needs a smaller asset,
