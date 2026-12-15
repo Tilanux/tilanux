@@ -103,12 +103,12 @@ int main(int argc, char **argv)
         dbus::Proxy existing(dbus::Connection::session(), "org.tilanux.TextEditor", "/TextEditor",
                              "org.tilanux.TextEditor");
         existing.setTimeout(std::chrono::seconds(5));
-        if (newWindow)
-            existing.call("NewWindow");
-        if (!files.empty() || !standardInput)
-            existing.call("Open", files, workingDirectory);
-        if (standardInput)
-            existing.call("OpenText", *standardInput);
+        if (newWindow && existing.call("NewWindow").isError())
+            return 1;
+        if ((!files.empty() || !standardInput) && existing.call("Open", files, workingDirectory).isError())
+            return 1;
+        if (standardInput && existing.call("OpenText", *standardInput).isError())
+            return 1;
         return 0;
     }
 

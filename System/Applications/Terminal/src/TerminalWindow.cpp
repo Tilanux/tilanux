@@ -874,9 +874,9 @@ void TerminalWindow::buildMainMenu()
 
     Menu* shell = m_mainMenu->addSubmenu(tr("Shell"));
     const size_t newWindow = shell->addItem(tr("New Window"), [this] { this->newWindow(); });
-    shell->setItemKeyEquivalent(newWindow, "n", ctrlShift);
+    shell->bindCommand(newWindow, 'n', ctrlShift);
     const size_t newTab = shell->addItem(tr("New Tab"), [this] { openNewTab(); });
-    shell->setItemKeyEquivalent(newTab, "t", ctrlShift);
+    shell->bindCommand(newTab, 't', ctrlShift);
     shell->addSeparator();
     shell->addItem(tr("Open File Manager"), [this] {
         if (TerminalPage* page = currentPage())
@@ -889,10 +889,10 @@ void TerminalWindow::buildMainMenu()
     });
     shell->addSeparator();
     const size_t closeTab = shell->addItem(tr("Close Tab"), [this] { closeCurrentTab(); });
-    shell->setItemKeyEquivalent(closeTab, "w", ctrlShift);
+    shell->bindCommand(closeTab, 'w', ctrlShift);
     const size_t closeOthers = shell->addItem(tr("Close Other Tabs"), [this] { closeOtherTabs(m_currentIndex); });
     const size_t closeWindow = shell->addItem(tr("Close Window"), [this] { close(); });
-    shell->setItemKeyEquivalent(closeWindow, "q", ctrlShift);
+    shell->bindCommand(closeWindow, 'q', ctrlShift);
     shell->onAboutToShow = [this, shell, rename, closeOthers] {
         shell->setItemEnabled(rename, m_content->tabsShown);
         shell->setItemEnabled(closeOthers, tabCount() > 1);

@@ -281,22 +281,6 @@ bool TerminalPage::handleShortcut(const tilanux::ui::KeyEvent& event)
         m_terminal->pasteClipboard();
         accepted = true;
     }
-    if (key == key::letter('q') && ctrl && shift) {
-        m_window->close();
-        return true;
-    }
-    if (key == key::letter('n') && ctrl && shift) {
-        m_window->newWindow();
-        accepted = true;
-    }
-    if (key == key::letter('t') && ctrl && shift) {
-        m_window->openNewTab();
-        accepted = true;
-    }
-    if (key == key::letter('w') && ctrl && shift) {
-        m_window->closeCurrentTab();
-        return true;
-    }
 
     // Tabs: Ctrl+Tab and Ctrl+PgDn go right, Ctrl+Shift+Tab and Ctrl+PgUp left;
     // with Shift, Ctrl+PgUp and Ctrl+PgDn move the tab instead.

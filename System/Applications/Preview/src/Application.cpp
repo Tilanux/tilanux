@@ -1,7 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "Application.h"
+#include "base/AppLauncher.h"
 #include "ImageSequence.h"
 #include "PreviewSettings.h"
 #include "TurnSaver.h"
@@ -99,12 +103,8 @@ void Application::quit()
 
 void Application::showInFiles(const std::string& path) const
 {
-    base::dbus::Connection* bus = ui::Application::instance()->sessionBus();
-    if (!bus)
-        return;
-    base::dbus::Proxy proxy(bus, "org.freedesktop.FileManager1", "/org/freedesktop/FileManager1",
-                            "org.freedesktop.FileManager1");
-    proxy.send("ShowItems", std::vector<std::string> {base::url::fromLocalFile(path)}, std::string());
+    base::presentFiles(ui::Application::instance()->sessionBus(), base::FilePresentation::SelectItems,
+                       {base::url::fromLocalFile(path)});
 }
 
 void Application::openUri(const std::string& uri, ui::Window* window) const
@@ -127,6 +127,5 @@ bool Application::registerService(base::dbus::Connection* bus)
                 open(paths, activationToken);
             },
             base::dbus::ArgumentNames {{"paths", "activationToken"}, {}});
-    m_service->publish();
-    return bus->requestName(kService);
+    return m_service->publish() && bus->requestName(kService);
 }

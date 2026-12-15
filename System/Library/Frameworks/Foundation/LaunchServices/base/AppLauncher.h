@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_BASE_APP_LAUNCHER_H_
 #define TILANUX_BASE_APP_LAUNCHER_H_
@@ -14,12 +17,14 @@
 
 namespace tilanux::base {
 struct DesktopEntry;
-} // namespace tilanux::base
 
-namespace tilanux::base {
+enum class FilePresentation { SelectItems, OpenFolders };
+// Reports submission to org.freedesktop.FileManager1, not completion of the request.
+bool presentFiles(dbus::Connection* bus, FilePresentation presentation,
+                  const std::vector<std::string>& uris, const std::string& startupId = {});
 
-// Starts applications through org.tilanux.AppRuntime, or directly when it does
-// not answer.
+// Launch through the session runtime. Only fall back to a local start
+// when the service is absent, never after an ambiguous timeout.
 class ApplicationLauncher
 {
 public:

@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "base/AppLauncher.h"
 
@@ -15,6 +18,21 @@ namespace tilanux::base {
 // A runtime that stops answering must not hold a start for the bus's default
 // timeout.
 static constexpr std::chrono::seconds kRuntimeTimeout(5);
+
+bool presentFiles(dbus::Connection* bus, FilePresentation presentation,
+                  const std::vector<std::string>& uris, const std::string& startupId)
+{
+    if (!bus || uris.empty())
+        return false;
+    for (const auto& uri : uris) {
+        if (uri.empty() || uri.find('\0') != std::string::npos)
+            return false;
+    }
+    dbus::Proxy files(bus, "org.freedesktop.FileManager1", "/org/freedesktop/FileManager1",
+                      "org.freedesktop.FileManager1");
+    return files.send(presentation == FilePresentation::OpenFolders ? "ShowFolders" : "ShowItems",
+                      uris, startupId);
+}
 
 ApplicationLauncher::ApplicationLauncher(base::dbus::Connection *bus, TokenSource createToken)
     : m_runtime(bus, "org.tilanux.AppRuntime", "/AppRuntime", "org.tilanux.AppRuntime")

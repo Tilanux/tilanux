@@ -1,7 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "Application.h"
+#include "base/AppLauncher.h"
 #include "Urls.h"
 
 #include "base/Locale.h"
@@ -141,10 +145,8 @@ std::string Application::screenshotPath(const std::string& title) const
 
 void Application::showInFolder(const std::string& url) const
 {
-    base::dbus::Connection* bus = m_bus ? m_bus : base::dbus::Connection::session();
-    base::dbus::Proxy fileManager(bus, "org.freedesktop.FileManager1", "/org/freedesktop/FileManager1",
-                                  "org.freedesktop.FileManager1");
-    fileManager.send("ShowItems", std::vector<std::string>{url}, std::string());
+    auto* bus = m_bus ? m_bus : base::dbus::Connection::session();
+    base::presentFiles(bus, base::FilePresentation::SelectItems, {url});
 }
 
 bool Application::isSubtitle(const std::string& url)

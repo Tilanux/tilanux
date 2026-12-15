@@ -45,14 +45,9 @@ int main(int argc, char** argv)
     Application application(base::paths::tilanuxConfig("video-player"));
     base::dbus::Connection* bus = app.sessionBus();
     if (bus) {
-        application.publish(bus);
-        if (!bus->requestName(Application::kService)) {
-            base::dbus::Proxy running(bus, Application::kService, Application::kPath, Application::kService);
-            running.setTimeout(3s);
-            // A player that does not answer gets a window of our own instead.
-            if (!running.call("open", arguments, app.takeActivationToken()).isError())
-                return 0;
-        }
+        if (application.publish(bus) && !bus->requestName(Application::kService)
+            && app.forwardOpen(Application::kService, Application::kPath, arguments))
+            return 0;
     }
 
     for (const std::string& url : arguments) {

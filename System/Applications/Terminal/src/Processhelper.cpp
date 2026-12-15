@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: MIT
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "Processhelper.h"
 
@@ -8,7 +11,8 @@
 
 #include "base/DBus.h"
 #include "base/Paths.h"
-#include "base/Process.h"
+#include "base/AppLauncher.h"
+#include "ui/Application.h"
 #include "base/Strings.h"
 #include "base/URL.h"
 
@@ -28,35 +32,27 @@ static std::string fromUserInput(const std::string& text)
     return trimmed;
 }
 
-bool openUrl(const std::string& url)
+void openUrl(const std::string& url)
 {
-    if (url.empty())
-        return false;
-    return tilanux::base::Process::startDetached("xdg-open", {fromUserInput(url)}) > 0;
-}
-
-// Asynchronous, so a file manager that is slow to start never stalls the terminal.
-static void callFileManager(const char* method, const std::string& path)
-{
-    tilanux::base::dbus::Connection* bus = tilanux::base::dbus::Connection::session();
-    if (!bus)
+    const auto uri = fromUserInput(url);
+    if (uri.empty() || uri.front() == '-' || uri.find('\0') != std::string::npos)
         return;
-    tilanux::base::dbus::Proxy proxy(bus, "org.freedesktop.FileManager1", "/org/freedesktop/FileManager1",
-                                      "org.freedesktop.FileManager1");
-    proxy.send(method, std::vector<std::string>{tilanux::base::url::fromLocalFile(path)},
-               std::to_string(getpid()));
+    if (auto* app = tilanux::ui::Application::instance())
+        app->launcher().launchCommand({"/usr/bin/xdg-open", uri}, {}, {});
 }
 
 bool openFileManager(const std::string& path)
 {
-    callFileManager("ShowFolders", path);
-    return true;
+    using namespace tilanux::base;
+    return presentFiles(dbus::Connection::session(), FilePresentation::OpenFolders,
+                        {url::fromLocalFile(path)}, std::to_string(getpid()));
 }
 
 bool showInFileManager(const std::string& path)
 {
-    callFileManager("ShowItems", path);
-    return true;
+    using namespace tilanux::base;
+    return presentFiles(dbus::Connection::session(), FilePresentation::SelectItems,
+                        {url::fromLocalFile(path)}, std::to_string(getpid()));
 }
 
 std::string existingPath(const std::string& text, const std::string& baseDir)

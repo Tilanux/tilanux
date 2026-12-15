@@ -25,6 +25,7 @@ class SessionLanguage;
 
 namespace tilanux::base::dbus {
 class Connection;
+class Object;
 }
 
 namespace tilanux::ui {
@@ -120,6 +121,17 @@ public:
     // The loop's shared session bus connection, when there is one.
     base::dbus::Connection* sessionBus() const { return m_sessionBus; }
     base::ApplicationLauncher& launcher();
+
+    // Publish after claiming the application's single-instance name. Only
+    // applications that handle Launch and Quit should advertise this endpoint.
+    bool publishInstance(bool showsInDock = true);
+    base::Signal<const std::vector<std::string>&, const std::string&> launchRequested;
+    base::Signal<> quitRequested;
+
+    // Startup handoff to an existing instance. A failed handoff leaves the
+    // token available if this application supports a separate local window.
+    bool forwardOpen(const std::string& service, const std::string& path,
+                     const std::vector<std::string>& documents, const std::string& method = "open");
     const std::vector<Window*>& windows() const { return m_windows; }
 
     // The main menu the menu bar shows while one of the application's
@@ -201,6 +213,8 @@ private:
     mutable bool m_fontsChangedWhileLoading = false;
     base::dbus::Connection* m_sessionBus = nullptr;
     std::unique_ptr<base::ApplicationLauncher> m_launcher;
+    std::unique_ptr<base::dbus::Object> m_instance;
+    std::string m_instanceName;
     std::unique_ptr<AppearanceSubscription> m_appearance;
     std::unique_ptr<base::SessionLanguage> m_languageWatch;
     base::Subscription m_languageChanged;

@@ -64,7 +64,8 @@ int main(int argc, char** argv)
     ::Application application;
     base::dbus::Connection* bus = app.sessionBus();
     if (bus) {
-        application.publish(bus);
+        if (!application.publish(bus))
+            return 1;
         if (!bus->requestName(::Application::kService) && !ownerOf(bus, ::Application::kService).empty()) {
             base::dbus::Proxy running(bus, ::Application::kService, ::Application::kPath, ::Application::kService);
             running.setTimeout(3s);
@@ -77,11 +78,15 @@ int main(int argc, char** argv)
                          reply.error().message.c_str());
             return 1;
         }
-        application.publishInstance(bus);
     }
 
     views::DiskWindow window(application);
-    auto quit = application.quitRequested.connect([&window] { window.requestQuit(); });
+    auto quit = app.quitRequested.connect([&window] { window.requestQuit(); });
+    auto launch = app.launchRequested.connect([&application](const auto& documents, const std::string& token) {
+        application.activateRequested.emit(token);
+        application.open(documents);
+    });
+    app.publishInstance();
     window.show();
     if (!paths.empty())
         application.open(paths);

@@ -39,20 +39,21 @@ int main(int argc, char** argv)
     clockapp::App application;
     base::dbus::Connection* bus = app.sessionBus();
     if (bus) {
-        application.publish(bus);
+        if (!application.publish(bus))
+            return 1;
         if (!bus->requestName(clockapp::App::kService)) {
-            base::dbus::Proxy running(bus, clockapp::App::kService, clockapp::App::kPath, clockapp::App::kService);
-            running.setTimeout(3s);
-            if (!running.call("open", std::vector<std::string>(), app.takeActivationToken()).isError())
-                return 0;
+            return app.forwardOpen(clockapp::App::kService, clockapp::App::kPath, {}) ? 0 : 1;
         }
-        application.publishInstance(bus);
     }
 
     clockapp::ClockWindow window({.bus = bus});
     auto activate = application.activateRequested.connect([&window](const std::string& token) { window.activate(token); });
-    auto quit = application.quitRequested.connect([&app] { app.quit(); });
+    auto quit = app.quitRequested.connect([&app] { app.quit(); });
     auto repeat = application.repeatTimerRequested.connect([&window](const std::string& id) { window.repeatTimer(id); });
+    auto launch = app.launchRequested.connect([&window](const auto&, const std::string& token) {
+        window.activate(token);
+    });
+    app.publishInstance();
     window.show();
     return app.run();
 }

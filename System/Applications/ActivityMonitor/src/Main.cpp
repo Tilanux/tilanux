@@ -63,13 +63,6 @@ int main(int argc, char** argv)
         ui::Icon::registerGlyph(std::string(name), std::string(svg));
 
     base::dbus::Connection* bus = app.sessionBus();
-    if (bus && !bus->requestName(kService)) {
-        base::dbus::Proxy running(bus, kService, kPath, kService);
-        running.setTimeout(std::chrono::milliseconds(1500));
-        running.call("activateWindow");
-        return 0;
-    }
-
     base::ApplicationRegistry& registry = base::ApplicationRegistry::instance();
     ApplicationLookup lookup;
     lookup.resolve = [&registry](const std::string& name, const std::string& program) -> std::optional<DesktopApplication> {
@@ -93,7 +86,13 @@ int main(int argc, char** argv)
     if (bus) {
         service = std::make_unique<base::dbus::Object>(bus, kPath, kService);
         service->addMethod("activateWindow", [&window] { window.activate(); });
-        service->publish();
+        if (!service->publish())
+            return 1;
+        if (!bus->requestName(kService)) {
+            base::dbus::Proxy running(bus, kService, kPath, kService);
+            running.setTimeout(std::chrono::milliseconds(1500));
+            return running.call("activateWindow").isError() ? 1 : 0;
+        }
     }
 
     window.window().show();

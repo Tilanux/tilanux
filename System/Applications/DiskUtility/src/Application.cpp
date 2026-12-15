@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "Application.h"
 
@@ -74,10 +77,10 @@ void Application::open(const std::vector<std::string>& paths, const std::string&
         openRequested.emit(files);
 }
 
-void Application::publish(tilanux::base::dbus::Connection* bus)
+bool Application::publish(tilanux::base::dbus::Connection* bus)
 {
     if (!bus)
-        return;
+        return false;
     m_object = std::make_unique<tilanux::base::dbus::Object>(bus, kPath, kService);
     m_object->addMethod(
         "open",
@@ -86,27 +89,5 @@ void Application::publish(tilanux::base::dbus::Connection* bus)
             open(paths);
         },
         tilanux::base::dbus::ArgumentNames{{"paths", "activationToken"}, {}});
-    m_object->publish();
-}
-
-void Application::publishInstance(tilanux::base::dbus::Connection* bus)
-{
-    if (!bus)
-        return;
-    // The dock's view of a running application: the dock's Quit (and
-    // Command+Q) ends it here rather than closing its window.
-    m_instance = std::make_unique<tilanux::base::dbus::Object>(bus, "/org/tilanux/Application",
-                                                                "org.tilanux.Application");
-    m_instance->addProperty("AppId", [] { return std::string("tilanux-disk-utility"); });
-    m_instance->addProperty("ShowsInDock", [] { return true; });
-    m_instance->addMethod(
-        "Launch",
-        [this](const std::vector<std::string>& paths, const std::string& activationToken) {
-            activateRequested.emit(activationToken);
-            open(paths);
-        },
-        tilanux::base::dbus::ArgumentNames{{"paths", "activationToken"}, {}});
-    m_instance->addMethod("Quit", [this] { quitRequested.emit(); });
-    m_instance->publish();
-    bus->requestName("org.tilanux.Application.tilanux_disk_utility");
+    return m_object->publish();
 }

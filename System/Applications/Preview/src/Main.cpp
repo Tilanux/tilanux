@@ -83,13 +83,8 @@ int main(int argc, char** argv)
     PreviewSettings settings(PreviewSettings::defaultPath());
     Application application(settings);
     if (base::dbus::Connection* bus = app.sessionBus()) {
-        if (!application.registerService(bus)) {
-            base::dbus::Proxy running(bus, Application::kService, Application::kPath, Application::kService);
-            running.setTimeout(3s);
-            // A Preview that does not answer leaves the files to this one.
-            if (!running.call("Open", paths, app.takeActivationToken()).isError())
-                return 0;
-        }
+        if (!application.registerService(bus) && app.forwardOpen(Application::kService, Application::kPath, paths, "Open"))
+            return 0;
     }
     const int signalFd = signalfd(-1, &signals, SFD_NONBLOCK | SFD_CLOEXEC);
     app.loop().watch(signalFd, EPOLLIN, [&application, signalFd](uint32_t) {

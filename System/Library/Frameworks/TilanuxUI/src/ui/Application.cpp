@@ -7,6 +7,7 @@
 #include "ui/Application.h"
 
 #include <algorithm>
+#include <chrono>
 #include <clocale>
 #include <cstdlib>
 #include <filesystem>
@@ -113,6 +114,9 @@ Application::~Application()
     // keeps its tasks.
     if (m_ownedLoop)
         m_loop->dropPosted();
+    if (m_instance)
+        m_sessionBus->releaseName(m_instanceName);
+    m_instance.reset();
     m_launcher.reset();
     m_appearance.reset();
     m_languageWatch.reset();
@@ -131,6 +135,42 @@ base::ApplicationLauncher& Application::launcher()
     if (!m_launcher)
         m_launcher = std::make_unique<base::ApplicationLauncher>(m_sessionBus);
     return *m_launcher;
+}
+
+bool Application::publishInstance(bool showsInDock)
+{
+    if (!m_sessionBus || m_instance || m_applicationId.empty())
+        return false;
+    std::string suffix = m_applicationId;
+    std::replace(suffix.begin(), suffix.end(), '-', '_');
+    const auto name = "org.tilanux.Application." + suffix;
+    auto object = std::make_unique<base::dbus::Object>(m_sessionBus, "/org/tilanux/Application",
+                                                       "org.tilanux.Application");
+    object->addProperty("AppId", [this] { return m_applicationId; });
+    object->addProperty("ShowsInDock", [showsInDock] { return showsInDock; });
+    object->addMethod("Launch", [this](const std::vector<std::string>& paths, const std::string& token) {
+        launchRequested.emit(paths, token);
+    }, base::dbus::ArgumentNames{{"paths", "activationToken"}, {}});
+    object->addMethod("Quit", [this] { quitRequested.emit(); });
+    if (!object->publish() || !m_sessionBus->requestName(name))
+        return false;
+    m_instanceName = name;
+    m_instance = std::move(object);
+    return true;
+}
+
+bool Application::forwardOpen(const std::string& service, const std::string& path,
+                              const std::vector<std::string>& documents, const std::string& method)
+{
+    if (!m_sessionBus)
+        return false;
+    base::dbus::Proxy running(m_sessionBus, service, path, service);
+    running.setTimeout(std::chrono::seconds(3));
+    const auto reply = running.call(method, documents, m_activationToken);
+    if (reply.isError())
+        return false;
+    m_activationToken.clear();
+    return true;
 }
 
 Application* Application::instance()
@@ -224,6 +264,11 @@ bool Application::sendKey(uint32_t evdevCode, bool pressed)
 
 void Application::setApplicationId(std::string applicationId)
 {
+    if (m_instance && applicationId != m_applicationId) {
+        m_sessionBus->releaseName(m_instanceName);
+        m_instance.reset();
+        m_instanceName.clear();
+    }
     m_applicationId = std::move(applicationId);
     for (Window* window : m_windows) {
         if (!window->m_parent)

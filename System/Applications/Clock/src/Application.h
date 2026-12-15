@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -16,8 +19,7 @@ class Object;
 
 namespace clockapp {
 
-// The running Clock on the session bus: the single instance's object and
-// the running-application object the dock follows.
+// Clock's alarm and activation requests on the session bus.
 class App
 {
 public:
@@ -31,19 +33,15 @@ public:
     App& operator=(const App&) = delete;
 
     // The single instance's object, before its name is asked for.
-    void publish(tilanux::base::dbus::Connection* bus);
-    // The dock's object, once the name is ours.
-    void publishInstance(tilanux::base::dbus::Connection* bus);
+    bool publish(tilanux::base::dbus::Connection* bus);
 
     // Another launch asked for the window; Clock opens no files.
     tilanux::base::Signal<const std::string&> activateRequested;
-    tilanux::base::Signal<> quitRequested;
     // The alarm service's Repeat on a finished timer's notification.
     tilanux::base::Signal<const std::string&> repeatTimerRequested;
 
 private:
     std::unique_ptr<tilanux::base::dbus::Object> m_object;
-    std::unique_ptr<tilanux::base::dbus::Object> m_instance;
 };
 
 } // namespace clockapp

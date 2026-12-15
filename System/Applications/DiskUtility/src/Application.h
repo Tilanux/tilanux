@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -45,9 +48,7 @@ public:
     const std::string& configPath() const { return m_configPath; }
 
     // The single instance's object, before its name is asked for.
-    void publish(tilanux::base::dbus::Connection* bus);
-    // The running-application object the dock follows, once the name is ours.
-    void publishInstance(tilanux::base::dbus::Connection* bus);
+    bool publish(tilanux::base::dbus::Connection* bus);
     // Disk image files from the command line or another launch: paths or
     // file: URLs. A relative path is taken from the directory when one is
     // given, and dropped otherwise.
@@ -55,7 +56,6 @@ public:
 
     // Another launch asked for the window.
     tilanux::base::Signal<const std::string&> activateRequested;
-    tilanux::base::Signal<> quitRequested;
     // Disk images to attach.
     tilanux::base::Signal<const std::vector<std::string>&> openRequested;
 
@@ -69,7 +69,6 @@ private:
     bool m_probes = false;
     bool m_probeScheduled = false;
     std::unique_ptr<tilanux::base::dbus::Object> m_object;
-    std::unique_ptr<tilanux::base::dbus::Object> m_instance;
     std::vector<tilanux::base::Subscription> m_subscriptions;
     std::shared_ptr<bool> m_alive = std::make_shared<bool>(true);
 };

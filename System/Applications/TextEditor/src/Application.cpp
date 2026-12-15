@@ -1,7 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "Application.h"
+#include "base/AppLauncher.h"
 #include "Document.h"
 #include "EditorSettings.h"
 #include "Syntax.h"
@@ -225,16 +229,13 @@ bool EditorApplication::registerService()
     dbus::Connection *bus = dbus::Connection::session();
     if (!bus)
         return true;
-    if (!bus->requestName(serviceName))
-        return false;
     m_service = std::make_unique<dbus::Object>(bus, servicePath, serviceName);
     m_service->addMethod("Open", [this](std::vector<std::string> arguments, std::string workingDirectory) {
         open(arguments, workingDirectory);
     });
     m_service->addMethod("OpenText", [this](std::string text) { openText(text); });
     m_service->addMethod("NewWindow", [this]() { newWindowFromBus(); });
-    m_service->publish();
-    return true;
+    return m_service->publish() && bus->requestName(serviceName);
 }
 
 void EditorApplication::start(const std::vector<std::string> &arguments, const std::string &workingDirectory,
@@ -257,11 +258,8 @@ void EditorApplication::quit()
 
 void EditorApplication::showInFileManager(const std::string &path) const
 {
-    dbus::Connection *bus = dbus::Connection::session();
-    if (!bus)
-        return;
-    dbus::Proxy proxy(bus, "org.freedesktop.FileManager1", "/org/freedesktop/FileManager1", "org.freedesktop.FileManager1");
-    proxy.send("ShowItems", std::vector<std::string>{tilanux::base::url::fromLocalFile(path)}, std::string());
+    tilanux::base::presentFiles(dbus::Connection::session(), tilanux::base::FilePresentation::SelectItems,
+                                {tilanux::base::url::fromLocalFile(path)});
 }
 
 void EditorApplication::copyText(const std::string &text) const
