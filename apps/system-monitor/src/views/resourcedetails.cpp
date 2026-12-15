@@ -302,7 +302,7 @@ void ResourceDetails::update()
             section.title->setText(gpu->name);
             section.rows[0]->setValue(gpu->driver.empty() ? "—" : gpu->driver);
             section.rows[1]->setValue(gpu->active ? tr("Active") : tr("Powered off"));
-            section.rows[2]->setValue(Monitor::formatPercent(gpu->busy));
+            section.rows[2]->setValue(gpu->active ? Monitor::formatPercent(gpu->busy) : "—");
             section.rows[2]->setVisible(gpu->hasBusy);
             section.rows[3]->setValue(gpu->active ? Monitor::formatPercent(gpu->encoder) : "—");
             section.rows[3]->setVisible(gpu->hasEncoder);
