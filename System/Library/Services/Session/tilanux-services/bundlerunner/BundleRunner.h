@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -7,6 +10,8 @@
 #include <string>
 
 #include "base/DBus.h"
+#include "base/AppLauncher.h"
+#include "base/WeakPtr.h"
 #include "base/Signal.h"
 
 class InstallDialog;
@@ -36,9 +41,11 @@ private:
     void dialogDone();
 
     tilanux::base::dbus::Connection *m_session;
+    tilanux::base::ApplicationLauncher m_launcher;
     std::unique_ptr<tilanux::base::dbus::Object> m_object;
     std::unique_ptr<InstallDialog> m_dialog;
     std::string m_path;
     bool m_installable = true;
     tilanux::base::Subscription m_registryChanged;
+    tilanux::base::WeakPtrFactory<BundleRunner> m_weak{this};
 };

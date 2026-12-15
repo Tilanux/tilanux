@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -9,21 +12,15 @@
 #include "common/Environment.h"
 
 // The session's application runtime, org.tilanux.AppRuntime, as the other
-// core processes use it. Calls block for at most five seconds.
+// core processes use it. Shutdown calls block for at most five seconds.
 namespace tilanux::core::runtime {
 
-// What an application is started in when the runtime does not start it:
+// The environment shared by the runtime and the session autostart fallback.
 // this process's environment without its Wayland connection or activation
 // token, with the user's languages and proxy.
 Environment applicationEnvironment(const std::string& activationToken = {});
 
-// appId is only a hint for the runtime: it is the key an instance is tracked
-// and can later be quit under. Without the runtime the command is started
-// here.
-bool launchCommand(const std::vector<std::string>& command, const std::string& workingDirectory = {},
-                   const std::string& appId = {});
-// A desktop entry id or path; false without the runtime.
-bool launchApplication(const std::string& appId, const std::vector<std::string>& arguments = {});
+void launchAutostart(const std::vector<std::string>& command);
 
 bool quitApplication(const std::string& appId);
 bool quitAll();

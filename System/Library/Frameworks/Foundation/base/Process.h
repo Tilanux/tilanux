@@ -106,10 +106,13 @@ public:
     // The exit code, or the signal that ended the program with crashed set.
     std::function<void(int exitCode, bool crashed)> onFinished;
 
-    // Runs a program on its own, in a session of its own and without this
-    // process's protection from the out-of-memory killer; its end is collected
-    // in the background. `environment` holds `NAME=value` entries set over
-    // this process's. The program's id, or -1.
+    // The full command and an explicit replacement environment, including an empty one.
+    static pid_t startDetachedWithEnvironment(const std::vector<std::string>& command,
+                                              const std::string& workingDirectory,
+                                              const std::vector<std::string>& environment);
+
+    // Overlay environment entries on the current process, excluding inherited
+    // Wayland sockets and one-shot activation tokens. Returns -1 on failure.
     static pid_t startDetached(const std::string& program, const std::vector<std::string>& arguments = {},
                                const std::string& workingDirectory = {},
                                const std::vector<std::string>& environment = {});

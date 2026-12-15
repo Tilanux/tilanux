@@ -14,7 +14,7 @@ add_executable(softwareupdate_test SoftwareUpdateTest.cpp
     ${SERVICE_DIR}/Notification.cpp
     ${SERVICE_DIR}/Log.cpp)
 target_include_directories(softwareupdate_test PRIVATE ${SERVICE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/..)
-target_link_libraries(softwareupdate_test PRIVATE Tilanux::Foundation Tilanux::PackageKitClient GTest::gtest_main
+target_link_libraries(softwareupdate_test PRIVATE Tilanux::LaunchServices Tilanux::PackageKitClient GTest::gtest_main
     PkgConfig::Systemd)
 enable_testing()
 # A session bus without service files: some desktops install a session

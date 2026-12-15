@@ -7,8 +7,6 @@ pkg_check_modules(CommonSystemd REQUIRED IMPORTED_TARGET libsystemd)
 add_library(tilanux-core-common STATIC
     DetachedCall.cpp
     DetachedCall.h
-    DetachedProcess.cpp
-    DetachedProcess.h
     Environment.cpp
     Environment.h
     GsettingsKeyfile.cpp

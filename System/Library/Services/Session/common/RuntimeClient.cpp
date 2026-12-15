@@ -1,9 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "common/RuntimeClient.h"
 
-#include "common/DetachedProcess.h"
+#include "base/Process.h"
+#include "common/DetachedCall.h"
 #include "common/LanguageEnvironment.h"
 #include "common/ProxySettings.h"
 
@@ -38,26 +42,25 @@ Environment applicationEnvironment(const std::string& activationToken)
     return environment;
 }
 
-bool launchCommand(const std::vector<std::string>& command, const std::string& workingDirectory,
-                   const std::string& appId)
+void launchAutostart(const std::vector<std::string>& command)
 {
     if (command.empty() || command.front().empty())
-        return false;
-
-    const base::dbus::Reply reply = appRuntime().call("launchCommand", appId, command, workingDirectory, std::string());
-    if (reply.value<uint32_t>().value_or(0) != 0)
-        return true;
-
-    return startDetached(command, workingDirectory, applicationEnvironment()) > 0;
-}
-
-bool launchApplication(const std::string& appId, const std::vector<std::string>& arguments)
-{
-    if (appId.empty())
-        return false;
-
-    const base::dbus::Reply reply = appRuntime().call("launchApplication", appId, arguments, std::string());
-    return reply.value<uint32_t>().value_or(0) != 0;
+        return;
+    auto* bus = base::dbus::Connection::session();
+    const auto fallback = [command] {
+        base::Process::startDetachedWithEnvironment(command, {}, environmentEntries(applicationEnvironment()));
+    };
+    if (!bus) {
+        fallback();
+        return;
+    }
+    auto call = bus->newMethodCall(kService, kPath, kService, "launchCommand");
+    call.append(std::string(), command, std::string(), std::string());
+    callDetached(bus, call, [fallback](const base::dbus::Reply& reply) {
+        if (reply.error().name == "org.freedesktop.DBus.Error.ServiceUnknown"
+            || reply.error().name == "org.freedesktop.DBus.Error.NameHasNoOwner")
+            fallback();
+    });
 }
 
 bool quitApplication(const std::string& appId)

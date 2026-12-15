@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "BundleRunner.h"
 
@@ -9,7 +12,6 @@
 #include "base/ApplicationRegistry.h"
 #include "base/EventLoop.h"
 #include "bundlerunner/InstallDialog.h"
-#include "common/RuntimeClient.h"
 #include "Log.h"
 
 using namespace tilanux::base;
@@ -20,6 +22,7 @@ static constexpr const char *kPackage = "tilanux-reef";
 
 BundleRunner::BundleRunner(dbus::Connection *session)
     : m_session(session)
+    , m_launcher(session)
 {
     // Scanned before a bundle is asked for.
     ApplicationRegistry::instance();
@@ -54,9 +57,11 @@ bool BundleRunner::offer(const std::string &path, const std::string &activationT
             if (ApplicationRegistry::instance().isLoading())
                 return;
             // Not inside the announcement, which ends this subscription.
-            EventLoop::current()->post([this, bundle, activationToken] {
-                m_registryChanged.reset();
-                offer(bundle, activationToken);
+            EventLoop::current()->post([weak = m_weak.getWeakPtr(), bundle, activationToken] {
+                if (!weak)
+                    return;
+                weak->m_registryChanged.reset();
+                weak->offer(bundle, activationToken);
             });
         });
         return m_installable;
@@ -87,7 +92,7 @@ void BundleRunner::open(const std::string &path)
         CF_WARNING(services::log()) << "Cannot read the bundle" << path;
         return;
     }
-    tilanux::core::runtime::launchCommand(entry->command(), entry->workingDirectory, entry->id);
+    m_launcher.launchCommand(entry->command(), entry->workingDirectory, entry->id);
 }
 
 void BundleRunner::installed()
@@ -100,9 +105,11 @@ void BundleRunner::installed()
     m_registryChanged = ApplicationRegistry::instance().changed.connect([this, path] {
         if (!ApplicationRegistry::instance().runsBundles())
             return;
-        EventLoop::current()->post([this, path] {
-            m_registryChanged.reset();
-            open(path);
+        EventLoop::current()->post([weak = m_weak.getWeakPtr(), path] {
+            if (!weak)
+                return;
+            weak->m_registryChanged.reset();
+            weak->open(path);
         });
     });
 }

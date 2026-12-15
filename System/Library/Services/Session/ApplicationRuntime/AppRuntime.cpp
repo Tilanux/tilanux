@@ -17,9 +17,7 @@
 #include "base/Process.h"
 #include <memory>
 #include "base/Strings.h"
-#include "common/DetachedProcess.h"
-#include "common/LanguageEnvironment.h"
-#include "common/ProxySettings.h"
+#include "common/RuntimeClient.h"
 
 #include <algorithm>
 #include <filesystem>
@@ -46,15 +44,6 @@ AppRuntime::AppRuntime()
     m_reaper.onTimeout = [this] {
         reap();
     };
-}
-
-tilanux::core::Environment AppRuntime::applicationEnvironment()
-{
-    tilanux::core::Environment environment = tilanux::core::processEnvironment();
-    tilanux::core::language::apply(environment);
-    tilanux::core::proxy::apply(environment);
-    environment.erase("XDG_ACTIVATION_TOKEN");
-    return environment;
 }
 
 uint32_t AppRuntime::launchApplication(const std::string &appId, const std::vector<std::string> &arguments,
@@ -130,12 +119,10 @@ uint32_t AppRuntime::launchCommand(const std::string &appId, const std::vector<s
 uint32_t AppRuntime::startProcess(const std::string &appId, const std::vector<std::string> &command,
                                   const std::string &workingDirectory, const std::string &activationToken)
 {
-    tilanux::core::Environment environment = applicationEnvironment();
+    const auto environment = tilanux::core::runtime::applicationEnvironment(activationToken);
     const std::vector<std::string> arguments = withChromiumSwitches(command);
-    if (!activationToken.empty())
-        environment["XDG_ACTIVATION_TOKEN"] = activationToken;
-
-    const pid_t started = tilanux::core::startDetached(arguments, workingDirectory, environment);
+    const pid_t started = base::Process::startDetachedWithEnvironment(
+        arguments, workingDirectory, tilanux::core::environmentEntries(environment));
     if (started <= 0) {
         CF_WARNING(kLog) << "AppRuntime: failed to start" << strings::join(arguments, " ");
         return 0;

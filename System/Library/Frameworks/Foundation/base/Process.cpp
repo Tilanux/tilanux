@@ -512,28 +512,11 @@ bool Process::kill()
     return sendSignal(SIGKILL);
 }
 
-pid_t Process::startDetached(const std::string& program, const std::vector<std::string>& arguments,
-                             const std::string& workingDirectory, const std::vector<std::string>& environment)
+static pid_t detach(std::vector<char*>& argv, std::vector<char*>& envp, const std::string& workingDirectory)
 {
-    std::vector<char*> argv = argumentVector(program, arguments);
-    std::vector<char*> envp;
-    if (!environment.empty()) {
-        const auto overridden = [&environment](std::string_view entry) {
-            const std::string_view name = entry.substr(0, entry.find('=') + 1);
-            return std::any_of(environment.begin(), environment.end(),
-                               [name](const std::string& set) { return set.starts_with(name); });
-        };
-        for (char** entry = environ; *entry; ++entry) {
-            if (!overridden(*entry))
-                envp.push_back(*entry);
-        }
-        for (const std::string& entry : environment)
-            envp.push_back(const_cast<char*>(entry.c_str()));
-        envp.push_back(nullptr);
-    }
     Spawn spawn;
     spawn.argv = argv.data();
-    spawn.envp = envp.empty() ? nullptr : envp.data();
+    spawn.envp = envp.data();
     spawn.workingDirectory = workingDirectory.empty() ? nullptr : workingDirectory.c_str();
     spawn.newSession = true;
     spawn.dropsOomProtection = true;
@@ -557,6 +540,49 @@ pid_t Process::startDetached(const std::string& program, const std::vector<std::
         ::close(pidfd);
     }
     return pid;
+}
+
+pid_t Process::startDetached(const std::string& program, const std::vector<std::string>& arguments,
+                             const std::string& workingDirectory, const std::vector<std::string>& environment)
+{
+    std::vector<char*> argv = argumentVector(program, arguments);
+    std::vector<char*> envp;
+    {
+        const auto overridden = [&environment](std::string_view entry) {
+            const std::string_view name = entry.substr(0, entry.find('=') + 1);
+            return std::any_of(environment.begin(), environment.end(),
+                               [name](const std::string& set) { return set.starts_with(name); });
+        };
+        for (char** entry = environ; *entry; ++entry) {
+            const std::string_view value(*entry);
+            if (!value.starts_with("WAYLAND_SOCKET=") && !value.starts_with("XDG_ACTIVATION_TOKEN=")
+                && !overridden(value))
+                envp.push_back(*entry);
+        }
+        for (const std::string& entry : environment)
+            envp.push_back(const_cast<char*>(entry.c_str()));
+        envp.push_back(nullptr);
+    }
+    return detach(argv, envp, workingDirectory);
+}
+
+pid_t Process::startDetachedWithEnvironment(const std::vector<std::string>& command,
+                                            const std::string& workingDirectory,
+                                            const std::vector<std::string>& environment)
+{
+    if (command.empty() || command.front().empty())
+        return -1;
+    const auto pointers = [](const std::vector<std::string>& entries) {
+        std::vector<char*> result;
+        result.reserve(entries.size() + 1);
+        for (const auto& entry : entries)
+            result.push_back(const_cast<char*>(entry.c_str()));
+        result.push_back(nullptr);
+        return result;
+    };
+    auto argv = pointers(command);
+    auto envp = pointers(environment);
+    return detach(argv, envp, workingDirectory);
 }
 
 } // namespace tilanux::base

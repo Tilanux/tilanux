@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com> and Cutefish contributors
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef APPRUNTIME_H
 #define APPRUNTIME_H
@@ -12,22 +15,12 @@
 
 #include "base/Signal.h"
 #include "base/Timer.h"
-#include "common/Environment.h"
 
-/**
- * Owns every application start of the session: nothing else in the desktop
- * spawns applications, so the runtime is the single place that knows which
- * application a process belongs to and can therefore quit it again.
- *
- * startProcess() is the only place that actually creates a process.
- */
+// Tracks launches by process instance independently of window presentation.
 class AppRuntime
 {
 public:
     AppRuntime();
-
-    // What every launched application gets, apart from its activation token.
-    static tilanux::core::Environment applicationEnvironment();
 
     uint32_t launchApplication(const std::string &appId, const std::vector<std::string> &arguments,
                                const std::string &activationToken = {});

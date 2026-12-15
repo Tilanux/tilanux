@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "SoftwareUpdate.h"
 
@@ -9,7 +12,6 @@
 #include <utility>
 
 #include "base/I18n.h"
-#include "base/Process.h"
 #include "Log.h"
 
 using namespace tilanux::base;
@@ -34,10 +36,11 @@ static std::string currentBootId()
 }
 
 SoftwareUpdate::SoftwareUpdate(dbus::Connection *system, dbus::Connection *session, Settings &settings)
-    : openSettings([] { Process::startDetached("tilanux-settings", {"-m", "softwareupdate"}); })
+    : openSettings([this] { m_launcher.launchSystem("tilanux-settings", {"-m", "softwareupdate"}); })
     , bootId(currentBootId)
     , m_system(system)
     , m_session(session)
+    , m_launcher(session)
     , m_settings(settings)
     , m_updatesNotification(session)
     , m_installedNotification(session)

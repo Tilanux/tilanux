@@ -78,16 +78,6 @@ int main(int argc, char** argv)
 
     // A running instance takes the request, and this process ends.
     base::dbus::Connection* bus = application.sessionBus();
-    if (bus && !bus->requestName(kService)) {
-        base::dbus::Proxy existing(bus, kService, kPath, kService);
-        const std::string token = application.takeActivationToken();
-        if (!accessPoint.empty())
-            existing.call("joinWifi", accessPoint, token);
-        else
-            existing.call("switchToPage", module, token);
-        return 0;
-    }
-
     settings::SettingsWindow window;
     base::dbus::Object object(bus, kPath, kService);
     object.addMethod("switchToPage", [&window](const std::string& name, const std::string& token) {
@@ -96,8 +86,15 @@ int main(int argc, char** argv)
     object.addMethod("joinWifi", [&window](const std::string& name, const std::string& token) {
         window.joinWifi(name, token);
     });
-    if (bus)
-        object.publish();
+    if (bus && !object.publish())
+        return 1;
+    if (bus && !bus->requestName(kService)) {
+        base::dbus::Proxy existing(bus, kService, kPath, kService);
+        const std::string token = application.takeActivationToken();
+        const auto reply = accessPoint.empty() ? existing.call("switchToPage", module, token)
+                                               : existing.call("joinWifi", accessPoint, token);
+        return reply.isError() ? 1 : 0;
+    }
 
     if (!accessPoint.empty())
         window.joinWifi(accessPoint);

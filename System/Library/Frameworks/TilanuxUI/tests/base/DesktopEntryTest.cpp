@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include <gtest/gtest.h>
 
@@ -229,4 +232,13 @@ TEST(DesktopEntryTest, KeepsEmptyQuotedArguments)
 {
     EXPECT_EQ(DesktopEntry::parseExec(R"(app --title "" '' --next %f)"),
               (std::vector<std::string>{"app", "--title", "", "", "--next"}));
+}
+
+TEST(DesktopEntryTest, UserEntryCannotClaimSystemOwnership)
+{
+    const auto entry = DesktopEntry::parse("tilanux-settings", "/home/example/.local/share/applications/tilanux-settings.desktop",
+        "[Desktop Entry]\nType=Application\nName=Settings\nExec=/usr/bin/tilanux-settings\nX-Tilanux-Role=Utility\n");
+    ASSERT_TRUE(entry);
+    EXPECT_FALSE(entry->systemOwned());
+    EXPECT_EQ(entry->kind, DesktopEntry::Kind::Application);
 }

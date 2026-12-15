@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef SOFTWAREUPDATE_H
 #define SOFTWAREUPDATE_H
@@ -12,6 +15,7 @@
 #include <vector>
 
 #include "base/DBus.h"
+#include "base/AppLauncher.h"
 #include "base/Settings.h"
 #include "base/Signal.h"
 #include "base/Timer.h"
@@ -61,6 +65,7 @@ private:
 
     tilanux::base::dbus::Connection *m_system;
     tilanux::base::dbus::Connection *m_session;
+    tilanux::base::ApplicationLauncher m_launcher;
     tilanux::base::Settings &m_settings;
     std::unique_ptr<tilanux::packagekit::Availability> m_availability;
     std::unique_ptr<tilanux::packagekit::Updates> m_updates;
