@@ -3,7 +3,7 @@
 
 [Desktop Entry]
 Version=1.0
-Name=System Monitor
+Name=Activity Monitor
 Comment=View resource usage and manage running processes
 Exec=tilanux-system-monitor
 Icon=utilities-system-monitor

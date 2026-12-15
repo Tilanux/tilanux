@@ -1,12 +1,18 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "testsupport.h"
-#include "nvmlreader.h"
-#include "procreader.h"
+#include "tilanux/system/system_info.h"
+#include "tilanux/system/nvmlreader.h"
+#include "tilanux/system/procreader.h"
 
 #include <cstdio>
 #include <cstring>
+
+using namespace tilanux::resources;
 
 // The NVIDIA library's stand-in: what it reports, and how often it was asked.
 struct FakeNvml
@@ -222,6 +228,19 @@ TEST(GpuTest, GpuAccounting)
     EXPECT_EQ(metrics.gpuName, "Fixture Graphics");
     EXPECT_EQ(metrics.gpuPercent, 37.0);
     EXPECT_EQ(metrics.gpuTemperature, 41.5);
+
+    const auto devices = tilanux::system::graphicsDevices(sys);
+    ASSERT_EQ(devices.size(), 3u);
+    EXPECT_TRUE(devices.front().primary);
+    EXPECT_EQ(devices[1].name, active.name);
+    EXPECT_EQ(devices[1].driver, active.driver);
+
+    fs::remove_all(sys + "/class/drm/card1");
+    ASSERT_TRUE(writeFile(first + "/gpu_busy_percent", "invalid"));
+    const auto changed = reader.sample();
+    ASSERT_EQ(changed.metrics.gpus.size(), 1u);
+    EXPECT_FALSE(changed.metrics.gpus.front().hasBusy);
+    EXPECT_TRUE(changed.metrics.gpus.front().hasTemperature);
 }
 
 TEST(GpuTest, DrmClientAccounting)

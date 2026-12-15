@@ -1,12 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
+#include "textutil.h"
 #include "processdetails.h"
 
 #include "components.h"
-#include "fileutil.h"
+#include "base/thread_pool.h"
 #include "monitor.h"
-#include "procreader.h"
+#include "tilanux/system/procreader.h"
 
 #include "base/i18n.h"
 #include "base/locale.h"
@@ -24,6 +28,8 @@
 #include <array>
 #include <ctime>
 #include <unistd.h>
+
+using namespace tilanux::resources;
 
 using namespace tilanux::ui;
 using tilanux::i18n::format;
@@ -126,7 +132,7 @@ public:
         , m_name(addLabel(this, header ? tr("Name") : std::string(), header ? 8 : 9, header ? 500 : 400))
     {
         m_name->setVerticallyCentered(true);
-        static const char* const titles[] = {trNoop("CPU"), trNoop("Memory"), trNoop("PID")};
+        static const char* const titles[] = {trNoop("CPU"), trNoop("RSS"), trNoop("PID")};
         for (size_t i = 0; i < m_values.size(); ++i) {
             m_values[i] = addLabel(this, header ? tr(titles[i]) : std::string(), header ? 8 : 9, header ? 500 : 400);
             m_values[i]->setVerticallyCentered(true);
@@ -137,8 +143,8 @@ public:
     void bind(const ProcessRecord& member, bool last)
     {
         m_name->setText(ProcessList::programName(member));
-        m_values[0]->setText(Monitor::formatPercent(member.cpu));
-        m_values[1]->setText(Monitor::formatBytes(double(member.memory)));
+        m_values[0]->setText(member.cpuAvailable ? Monitor::formatPercent(member.cpu) : "—");
+        m_values[1]->setText(Monitor::formatBytes(double(member.rss)));
         m_values[2]->setText(std::to_string(member.pid));
         m_last = last;
         requestLayout();
@@ -198,9 +204,8 @@ public:
 
     void setMembers(std::vector<ProcessRecord> members)
     {
-        // Heaviest first; PSS changes every few seconds, so the order rarely moves.
         std::sort(members.begin(), members.end(), [](const ProcessRecord& left, const ProcessRecord& right) {
-            return left.memory != right.memory ? left.memory > right.memory : left.pid < right.pid;
+            return left.rss != right.rss ? left.rss > right.rss : left.pid < right.pid;
         });
         m_members = std::move(members);
         m_list->setRowCount(m_members.size());
@@ -237,7 +242,6 @@ public:
     explicit Content(bool application)
         : m_application(application)
         , m_column(addChild<ColumnLayout>())
-        , m_bootTime(ProcReader::bootTime(readFile("/proc/stat")))
     {
         m_column->setSpacing(kSpacing);
         auto* header = m_column->addChild<RowLayout>();
@@ -258,7 +262,7 @@ public:
         m_activity->setName("detailsActivity");
         m_activity->setLayoutHints({.fillWidth = true});
         m_cpu = addRow(m_activity, tr("CPU"));
-        m_memory = addRow(m_activity, tr("Memory"));
+        m_memory = addRow(m_activity, application ? tr("RSS") : tr("PSS"));
         if (!application)
             m_resident = addRow(m_activity, tr("Resident memory"));
         m_read = addRow(m_activity, tr("Disk read"));
@@ -299,7 +303,7 @@ public:
             subtitle.push_back(format(trn("{count} process", "{count} processes", process->members.size()),
                                       {{"count", std::to_string(process->members.size())}}));
         } else if (process) {
-            const std::string state = ProcReader::stateName(process->state);
+            const std::string state = textutil::stateName(process->state);
             if (!state.empty())
                 subtitle.push_back(state);
             if (!process->user.empty())
@@ -310,30 +314,20 @@ public:
             joined += (joined.empty() ? "" : " · ") + part;
         m_subtitle->setText(joined);
 
-        m_cpu->setValue(dash(process, process ? Monitor::formatPercent(process->cpu) : std::string()));
-        m_memory->setValue(dash(process, process ? Monitor::formatBytes(double(process->memory)) : std::string()));
-        uint64_t readBytes = process ? process->readBytes : 0;
-        uint64_t writeBytes = process ? process->writeBytes : 0;
-        if (process && m_application) {
-            readBytes = 0;
-            writeBytes = 0;
-            for (const ProcessRecord& member : process->members) {
-                if (!member.ioAvailable)
-                    continue;
-                readBytes += member.readBytes;
-                writeBytes += member.writeBytes;
-            }
-        }
+        m_cpu->setValue(dash(process && process->cpuAvailable, process ? Monitor::formatPercent(process->cpu) : std::string()));
+        const bool memory = process && (m_application || process->pssAvailable);
+        m_memory->setValue(memory ? Monitor::formatBytes(double(m_application ? process->rss : process->pss)) : "—");
         const bool io = process && process->ioAvailable;
         // TRANSLATORS: a disk rate and the amount since the process started, such as "1.2 MiB/s, 340.5 MiB in total".
         const char* const transfer = trNoop("{rate}, {total} in total");
-        m_read->setValue(dash(io, io ? format(tr(transfer), {{"rate", Monitor::formatRate(process->readRate)},
-                                                           {"total", Monitor::formatBytes(double(readBytes))}})
+        m_read->setValue(dash(io, io ? format(tr(transfer), {{"rate", process->ratesAvailable ? Monitor::formatRate(process->readRate) : "—"},
+                                                           {"total", Monitor::formatBytes(double(process->readBytes))}})
                                      : std::string()));
-        m_write->setValue(dash(io, io ? format(tr(transfer), {{"rate", Monitor::formatRate(process->writeRate)},
-                                                            {"total", Monitor::formatBytes(double(writeBytes))}})
+        m_write->setValue(dash(io, io ? format(tr(transfer), {{"rate", process->ratesAvailable ? Monitor::formatRate(process->writeRate) : "—"},
+                                                            {"total", Monitor::formatBytes(double(process->writeBytes))}})
                                       : std::string()));
         m_threads->setValue(dash(process && process->threads, process ? std::to_string(process->threads) : std::string()));
+        m_bootTime = monitor.metrics().bootTime;
         m_running->setValue(process ? runningTime(*process) : "—");
 
         if (m_members)
@@ -343,10 +337,24 @@ public:
             return;
         }
 
-        const ProcessExtras extras = process ? ProcReader::readExtras("/proc", process->pid, process->startTicks)
-                                             : ProcessExtras();
+        if (!process) {
+            m_extras.cancel();
+            m_openFiles->setValue("—");
+            m_unit->setValue("—");
+            m_unit->setToolTip({});
+            m_executable->setValue("—");
+            m_executable->setToolTip({});
+            m_command->setText({});
+        } else if (!m_extras.isPending()) {
+            m_extras = tilanux::base::runInThread(
+                [pid, start = process->startTicks] { return ProcReader::readExtras("/proc", pid, start); },
+                [this](ProcessExtras extras) {
+                    m_openFiles->setValue(dash(extras.openFiles >= 0, std::to_string(extras.openFiles)));
+                    m_unit->setValue(dash(!extras.unit.empty(), extras.unit));
+                    m_unit->setToolTip(extras.unit);
+                });
+        }
         m_resident->setValue(dash(process, process ? Monitor::formatBytes(double(process->rss)) : std::string()));
-        m_openFiles->setValue(dash(extras.openFiles >= 0, std::to_string(extras.openFiles)));
         std::string parent = "—";
         if (process && process->parentPid > 0) {
             const ProcessRecord* record = monitor.processes().find(process->parentPid);
@@ -357,8 +365,6 @@ public:
         m_parent->setValue(parent);
         m_nice->setValue(process ? std::to_string(process->nice) : "—");
         if (process) {
-            m_unit->setValue(dash(!extras.unit.empty(), extras.unit));
-            m_unit->setToolTip(extras.unit);
             m_executable->setValue(dash(!process->executable.empty(), process->executable));
             m_executable->setToolTip(process->executable);
             m_command->setText(!process->command.empty() ? process->command
@@ -404,7 +410,8 @@ private:
 
     bool m_application;
     ColumnLayout* m_column;
-    int64_t m_bootTime;
+    int64_t m_bootTime = 0;
+    tilanux::base::Job m_extras;
     ThemeIcon* m_icon;
     Label* m_name;
     Label* m_subtitle;
