@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "application.h"
 #include "icons.h"
@@ -73,9 +76,7 @@ int main(int argc, char** argv)
     sigaddset(&signals, SIGHUP);
     sigprocmask(SIG_BLOCK, &signals, nullptr);
 
-    ui::Application app(argc, argv);
-    app.setApplicationId("tilanux-preview");
-    i18n::setDomain("tilanux-preview");
+    ui::Application app(argc, argv, "tilanux-preview");
     for (const auto& [name, svg] : embeddedIcons())
         ui::Icon::registerGlyph(std::string(name), std::string(svg));
 

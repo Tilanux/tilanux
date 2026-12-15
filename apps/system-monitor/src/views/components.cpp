@@ -65,7 +65,6 @@ void InfoRow::setValue(std::string value)
 {
     if (value == m_value->text())
         return;
-    m_value->setToolTip(value);
     m_value->setText(std::move(value));
     requestLayout();
 }

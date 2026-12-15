@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "icons.h"
 #include "ui/calculatorwindow.h"
@@ -45,9 +48,7 @@ int main(int argc, char** argv)
     if (quit)
         return status;
 
-    ui::Application app(argc, argv);
-    app.setApplicationId("tilanux-calculator");
-    i18n::setDomain("tilanux-calculator");
+    ui::Application app(argc, argv, "tilanux-calculator");
     for (const auto& [name, svg] : embeddedIcons())
         ui::Icon::registerGlyph(std::string(name), std::string(svg));
 

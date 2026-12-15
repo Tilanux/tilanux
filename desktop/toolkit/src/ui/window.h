@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -328,6 +331,8 @@ public:
     void setHeaderDarkMode(std::optional<bool> dark);
     bool headerDarkMode() const;
     bool isPopup() const { return m_parent != nullptr; }
+    void setAppearanceMode(std::optional<bool> dark);
+    bool effectiveDarkMode() const;
     Window* parentWindow() const { return m_parent; }
     Window* transientParent() const { return m_transientParent; }
 
@@ -644,6 +649,7 @@ private:
     double m_scale = 1.0;
     bool m_fitsContentHeight = false;
     SizeF m_fittedSize;
+    std::optional<bool> m_appearanceMode;
     std::optional<ColorRecipe> m_backgroundColor;
     WindowStates m_states;
     Window* m_transientParent = nullptr;

@@ -67,6 +67,7 @@ set(TILANUX_TOOLKIT_PUBLIC_HEADERS
     ui/animated_image.h
     ui/animation.h
     ui/application.h
+    ui/appearance.h
     ui/canvas_2d.h
     ui/blurred_copy.h
     ui/fast_blur.h

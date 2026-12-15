@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: MIT
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include <algorithm>
 #include <cstdio>
@@ -94,9 +97,7 @@ int main(int argc, char** argv)
             workdir.pop_back();
     }
 
-    ui::Application app(argc, argv);
-    app.setApplicationId("tilanux-terminal");
-    i18n::setDomain("tilanux-terminal");
+    ui::Application app(argc, argv, "tilanux-terminal");
 
     TerminalSettings settings(TerminalSettings::defaultPath());
     Windows windows(settings);

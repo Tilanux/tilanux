@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -90,6 +93,14 @@ public:
     const std::string& name() const { return m_name; }
     void setName(std::string name) { m_name = std::move(name); }
 
+    enum class AccessibleRole { Group, Button, Toggle, Segment, TextInput, Slider, List };
+    virtual AccessibleRole accessibleRole() const { return AccessibleRole::Group; }
+    virtual bool accessibleSelected() const { return false; }
+    virtual std::string accessibleName() const { return m_accessibleName; }
+    void setAccessibleName(std::string name) { m_accessibleName = std::move(name); }
+
+    void setAppearanceMode(std::optional<bool> dark);
+    bool effectiveDarkMode() const;
     View* parent() const { return m_parent; }
     Window* window() const;
     // How the view's text lays out: as its window's, or out of a window as
@@ -356,6 +367,8 @@ private:
     bool isVisibleInTree() const;
 
     std::string m_name;
+    std::string m_accessibleName;
+    std::optional<bool> m_appearanceMode;
     std::string m_toolTip;
     View* m_parent = nullptr;
     Window* m_window = nullptr;

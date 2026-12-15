@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "calendarmodel.h"
 #include "calendarstore.h"
@@ -47,9 +50,7 @@ int main(int argc, char** argv)
     }
     const std::string date = parser.value("date");
 
-    tilanux::ui::Application application(argc, argv);
-    application.setApplicationId("tilanux-calendar");
-    tilanux::i18n::setDomain("tilanux-calendar");
+    tilanux::ui::Application application(argc, argv, "tilanux-calendar");
 
     // A running calendar takes the files and the day, and this process ends.
     dbus::Connection* bus = application.sessionBus();

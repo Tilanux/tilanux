@@ -58,9 +58,7 @@ int main(int argc, char** argv)
     if (quit)
         return status;
 
-    ui::Application app(argc, argv);
-    app.setApplicationId("tilanux-system-monitor");
-    i18n::setDomain("tilanux-system-monitor");
+    ui::Application app(argc, argv, "tilanux-system-monitor");
     for (const auto& [name, svg] : embeddedIcons())
         ui::Icon::registerGlyph(std::string(name), std::string(svg));
 

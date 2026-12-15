@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "ui/color_provider.h"
 
@@ -49,31 +52,17 @@ static Providers& providers()
 
 const ColorProvider& ColorProvider::current()
 {
-    Providers& cached = providers();
-    if (!cached.current)
-        cached.current = std::make_unique<ColorProvider>(Theme::current());
-    return *cached.current;
+    return forMode(Theme::current().darkMode);
 }
 
 const ColorProvider& ColorProvider::forMode(bool darkMode)
 {
-    const Theme& theme = Theme::current();
-    if (darkMode == theme.darkMode)
-        return current();
+    const Theme& theme = Theme::applicationTheme();
     Providers& cached = providers();
-    if (!cached.otherMode) {
-        // The other mode's colours with the appearance's accent.
-        const Theme colors = darkMode ? Theme::dark() : Theme::light();
-        Theme other = theme;
-        other.darkMode = darkMode;
-        other.background = colors.background;
-        other.secondBackground = colors.secondBackground;
-        other.alternateBackground = colors.alternateBackground;
-        other.text = colors.text;
-        other.disabledText = colors.disabledText;
-        cached.otherMode = std::make_unique<ColorProvider>(other);
-    }
-    return *cached.otherMode;
+    auto& provider = darkMode == theme.darkMode ? cached.current : cached.otherMode;
+    if (!provider)
+        provider = std::make_unique<ColorProvider>(theme.withMode(darkMode));
+    return *provider;
 }
 
 void ColorProvider::addMixer(ColorMixerFunction mixer)

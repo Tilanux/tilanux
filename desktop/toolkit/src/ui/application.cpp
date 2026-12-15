@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "ui/application.h"
 
@@ -11,6 +14,8 @@
 #include <utility>
 
 #include "base/dbus.h"
+#include "base/i18n.h"
+#include "base/paths.h"
 #include "base/event_loop.h"
 #include "base/locale.h"
 #include "base/session_language.h"
@@ -32,7 +37,14 @@ static bool s_wholeScaleRendering = false;
 static bool s_outputScaleComposition = false;
 static bool s_headlessSessionBus = false;
 
-Application::Application(int argc, char** argv, Platform platform)
+Application::Application(int argc, char** argv, std::string desktopId, std::string translationDomain)
+    : Application(argc, argv)
+{
+    i18n::setDomain((translationDomain.empty() ? desktopId : translationDomain).c_str());
+    setApplicationId(std::move(desktopId));
+}
+
+Application::Application(int argc, char** argv, Platform platform, AppearanceSource appearance)
     : m_arguments(argv, argv + argc)
     , m_platform(platform)
 {
@@ -69,8 +81,7 @@ Application::Application(int argc, char** argv, Platform platform)
     // the fonts are read.
     if (platform == Platform::Wayland) {
         m_sessionBus = base::dbus::Connection::session(m_loop);
-        if (m_sessionBus)
-            m_appearance = std::make_unique<AppearanceWatcher>(*m_sessionBus);
+
         m_connection = wayland::Connection::open(*m_loop);
         if (!m_connection)
             std::exit(1);
@@ -78,13 +89,12 @@ Application::Application(int argc, char** argv, Platform platform)
         m_connection->onOutputsChanged = [this] {
             screensChanged();
         };
-        if (m_appearance)
-            m_appearance->advance();
+        if (appearance == AppearanceSource::Session)
+            m_appearance = std::make_unique<AppearanceSubscription>(m_sessionBus,
+                                                                   base::paths::tilanuxConfig("services"));
     } else if (platform == Platform::Headless && s_headlessSessionBus) {
         m_sessionBus = base::dbus::Connection::session(m_loop);
     }
-    if (m_appearance)
-        m_appearance->waitForSettings();
 
     if (m_sessionBus && platform == Platform::Wayland)
         followSessionLanguage(m_sessionBus);

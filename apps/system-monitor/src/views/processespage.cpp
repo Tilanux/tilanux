@@ -237,7 +237,6 @@ public:
         m_highlighted = highlighted;
         m_icon->setIconName(process.iconName.empty() ? "application-x-executable" : process.iconName);
         m_name->setText(process.displayName);
-        m_name->setToolTip(process.displayName);
         const auto& fields = columns(m_page->m_resource);
         for (size_t i = 0; i < m_values.size(); ++i)
             m_values[i]->setText(cell(process, fields[i + 1].key));

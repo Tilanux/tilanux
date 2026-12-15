@@ -287,9 +287,9 @@ public:
         forward = navigation->forward();
         forward->setName("forwardButton");
         pathBar = addChild<PathBar>();
-        modes = addChild<ui::SegmentedControl>(std::vector<std::string>{tr("Icons"), tr("List")});
+        modes = addChild<ui::SegmentedControl>();
+        modes->setIconItems({{"grid", tr("Icons")}, {"list", tr("List")}});
         modes->setName("viewMode");
-        modes->setFontSize(12);
         modes->setContentHeight(22);
         modes->onCurrentChanged = [](int index) {
             Preferences::instance().setViewMethod(index == 0 ? Preferences::Grid : Preferences::List);
@@ -688,7 +688,7 @@ void FolderWindow::retranslate()
     m_sidebar->setTitle(tr("Files"));
     m_sidebar->retranslate();
     m_pathBar->retranslate();
-    m_root->row->modes->setItems({tr("Icons"), tr("List")});
+    m_root->row->modes->setIconItems({{"grid", tr("Icons")}, {"list", tr("List")}});
     m_root->scopeBar->retranslate();
     m_root->trashBar->retranslate();
     for (const Tab& tab : m_tabs)

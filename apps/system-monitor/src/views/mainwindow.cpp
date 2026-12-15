@@ -391,7 +391,6 @@ void MainWindow::update()
         lines = {pageTitle(m_page), m_monitor.error().empty() ? tr("Collecting data…") : m_monitor.error()};
     for (size_t i = 0; i < lines.size(); ++i) {
         m_root->lines[i]->setText(lines[i]);
-        m_root->lines[i]->setToolTip(lines[i]);
     }
     m_root->details->setPage(m_page);
     m_root->requestLayout();

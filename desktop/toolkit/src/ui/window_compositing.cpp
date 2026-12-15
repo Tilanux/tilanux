@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include <algorithm>
 #include <cmath>
@@ -22,6 +25,7 @@
 #include "ui/painter.h"
 #include "ui/text_context.h"
 #include "ui/theme.h"
+#include "ui/appearance_scope.h"
 #include "ui/view.h"
 #include "ui/window.h"
 #include "ui/window_backdrop_private.h"
@@ -620,6 +624,7 @@ void Window::updateLayers(View* view, PointF origin, SkCanvas* target, const SkI
 
 void View::paintFlat(View* view, Painter& painter)
 {
+    const AppearanceScope scope(view->effectiveDarkMode());
     if (!view->isVisible() || view->opacity() <= 0)
         return;
     painter.save();
@@ -662,6 +667,7 @@ Bitmap View::grab(double scale, PointF shift)
 
 void View::paintTree(Painter& painter, const SkRegion* region)
 {
+    const AppearanceScope scope(effectiveDarkMode());
     if (!m_visible || m_opacity <= 0)
         return;
     if (hasUnderlays()) {
@@ -707,6 +713,7 @@ void View::paintTree(Painter& painter, const SkRegion* region)
 
 void View::paintContent(Painter& painter, const SkRegion* region)
 {
+    const AppearanceScope scope(effectiveDarkMode());
     painter.save();
     painter.translate(m_geometry.topLeft());
     if (m_clipsChildren) {

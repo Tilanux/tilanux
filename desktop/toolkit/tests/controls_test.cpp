@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include <gtest/gtest.h>
 
@@ -229,6 +232,27 @@ TEST(ControlsTest, SliderShowsItsValueWhileHeld)
 }
 
 // Each button a Tab stop of its own, Space picking it on release.
+TEST(ControlsTest, EqualSegmentsFitLongestLabelAndExposeIconSelection)
+{
+    Window window;
+    auto* control = host(window, std::make_unique<SegmentedControl>());
+    control->setItems({"A", "Very long translated label"});
+    EXPECT_GE(control->sizeHint().width - 2 * control->padding(), 2 * control->implicitItemWidth(1));
+    control->setIconItems({{"grid", "Icons"}, {"list", "List"}});
+    ASSERT_EQ(control->children().size(), 2u);
+    const auto& second = control->children()[1];
+    EXPECT_EQ(second->accessibleName(), "List");
+    EXPECT_FALSE(second->accessibleSelected());
+    control->setCurrentIndex(1);
+    EXPECT_TRUE(second->accessibleSelected());
+    window.setAppearanceMode(true);
+    EXPECT_TRUE(second->effectiveDarkMode());
+    control->setAppearanceMode(false);
+    EXPECT_FALSE(second->effectiveDarkMode());
+    control->setAppearanceMode(std::nullopt);
+    EXPECT_TRUE(second->effectiveDarkMode());
+}
+
 TEST(ControlsTest, SegmentedControlPicksByPointerAndSpace)
 {
     Window window;

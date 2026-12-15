@@ -28,7 +28,6 @@ add_custom_command(OUTPUT ${CLOCK_EMBEDDED}
 
 # What every page builds on: the page contract, its context and the shared style.
 add_library(clock-page STATIC
-    src/darkappearance.cpp
     src/page.cpp
     src/pagecontext.cpp
     src/style.cpp

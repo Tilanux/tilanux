@@ -8,6 +8,7 @@
 
 #include <cstdint>
 #include <iterator>
+#include <optional>
 #include <string>
 
 #include "base/signal.h"
@@ -20,6 +21,9 @@ namespace tilanux::ui {
 struct Theme
 {
     bool darkMode = false;
+    bool reduceTransparency = false;
+    int accentIndex = 0;
+    bool operator==(const Theme&) const = default;
 
     Color background;
     Color secondBackground;
@@ -66,6 +70,9 @@ struct Theme
     static Theme dark();
 
     static const Theme& current();
+    static const Theme& applicationTheme();
+    static void setApplicationDarkMode(std::optional<bool> dark);
+    Theme withMode(bool dark) const;
     // Every window lays out and paints again.
     static void setCurrent(const Theme& theme);
     // Counts the changes, for caches of what the theme decides.
@@ -142,5 +149,20 @@ inline constexpr const Entry& entry(int index)
 }
 
 } // namespace accent
+
+struct Appearance
+{
+    bool dark = false;
+    int accentIndex = accent::defaultIndex;
+    double points = 9.75;
+    std::string font;
+    std::string fixedFont;
+    std::string icons;
+    bool continuousCorners = true;
+    bool coloredWindowControls = true;
+    bool reduceTransparency = false;
+
+    Theme resolve() const;
+};
 
 } // namespace tilanux::ui

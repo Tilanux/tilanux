@@ -1,7 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "ui/view.h"
+#include "ui/appearance_scope.h"
 
 #include <algorithm>
 #include <functional>
@@ -423,8 +427,28 @@ PointF View::mapToWindow(PointF point) const
     return point;
 }
 
+void View::setAppearanceMode(std::optional<bool> dark)
+{
+    if (m_appearanceMode == dark)
+        return;
+    m_appearanceMode = dark;
+    invalidateSubtree();
+    requestLayout();
+    requestPaint();
+}
+
+bool View::effectiveDarkMode() const
+{
+    for (auto* view = this; view; view = view->m_parent) {
+        if (view->m_appearanceMode)
+            return *view->m_appearanceMode;
+    }
+    return m_window ? m_window->effectiveDarkMode() : Theme::applicationTheme().darkMode;
+}
+
 void View::layoutTree()
 {
+    const AppearanceScope scope(effectiveDarkMode());
     ++s_layoutDepth;
     if (m_needsLayout) {
         m_needsLayout = false;

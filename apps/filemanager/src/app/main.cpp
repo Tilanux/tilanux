@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "app/application.h"
 #include "core/launcher.h"
@@ -103,9 +106,7 @@ int main(int argc, char** argv)
         }
     }
 
-    ui::Application app(argc, argv);
-    app.setApplicationId("tilanux-filemanager");
-    i18n::setDomain("tilanux-filemanager");
+    ui::Application app(argc, argv, "tilanux-filemanager");
     fm::Application application(app, daemon, dbusActivated);
 
     if (daemon) {

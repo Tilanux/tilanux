@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "application.h"
 
@@ -122,21 +125,14 @@ Application::~Application()
 void Application::applyTheme()
 {
     ThemeManager &appearance = *m_themeManager;
-    ui::Theme theme = appearance.isDarkMode() ? ui::Theme::dark() : ui::Theme::light();
-    const int accent = appearance.accentColor();
-    // The accent carries its own readable ink; Tilanux Silver in the dark
-    // appearance is light and takes dark ink.
-    theme.highlight = ui::accent::entry(accent).color(appearance.isDarkMode());
-    theme.highlightedText = ui::accent::entry(accent).foreground(appearance.isDarkMode());
-    if (appearance.systemFontPointSize() > 0)
-        theme.fontPointSize = appearance.systemFontPointSize();
-    theme.fontFamily = appearance.systemFont();
-    theme.fixedFontFamily = appearance.systemFixedFont();
-    if (!appearance.iconTheme().empty())
-        theme.iconTheme = appearance.iconTheme();
-    theme.continuousCorners = appearance.continuousCorners();
-    theme.coloredWindowControls = appearance.coloredWindowControls();
-    ui::Theme::setCurrent(theme);
+    const ui::Appearance preferences {
+        appearance.isDarkMode(), appearance.accentColor(), appearance.systemFontPointSize(),
+        appearance.systemFont(), appearance.systemFixedFont(), appearance.iconTheme(),
+        appearance.continuousCorners(), appearance.coloredWindowControls(), appearance.reduceTransparency()
+    };
+    const auto theme = preferences.resolve();
+    if (theme != ui::Theme::current())
+        ui::Theme::setCurrent(theme);
 }
 
 void Application::initTrash()

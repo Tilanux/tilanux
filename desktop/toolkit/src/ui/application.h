@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -25,7 +28,7 @@ class Connection;
 
 namespace tilanux::ui {
 
-class AppearanceWatcher;
+class AppearanceSubscription;
 class Menu;
 class TextContext;
 class Window;
@@ -57,7 +60,10 @@ public:
         Embedded,
     };
 
-    Application(int argc, char** argv, Platform platform = Platform::Wayland);
+    enum class AppearanceSource { Session, Local };
+    Application(int argc, char** argv, Platform platform = Platform::Wayland,
+                AppearanceSource appearance = AppearanceSource::Session);
+    Application(int argc, char** argv, std::string desktopId, std::string translationDomain = {});
     ~Application();
 
     Application(const Application&) = delete;
@@ -192,7 +198,7 @@ private:
     mutable std::thread m_textLoader;
     mutable bool m_fontsChangedWhileLoading = false;
     base::dbus::Connection* m_sessionBus = nullptr;
-    std::unique_ptr<AppearanceWatcher> m_appearance;
+    std::unique_ptr<AppearanceSubscription> m_appearance;
     std::unique_ptr<base::SessionLanguage> m_languageWatch;
     base::Subscription m_languageChanged;
     std::vector<Window*> m_windows;

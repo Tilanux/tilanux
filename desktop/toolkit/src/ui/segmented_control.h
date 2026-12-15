@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -31,6 +34,12 @@ public:
     explicit SegmentedControl(std::vector<std::string> items = {}, Style style = Style::Segmented);
     ~SegmentedControl() override;
 
+    struct IconItem
+    {
+        std::string glyph;
+        std::string name;
+    };
+    void setIconItems(std::vector<IconItem> items);
     void setItems(std::vector<std::string> items);
     size_t count() const { return m_segments.size(); }
     int currentIndex() const { return m_current; }
@@ -39,7 +48,7 @@ public:
     bool isGliding() const;
     // The plate's rect as now drawn, in local coordinates.
     RectF plateRect() const;
-    // The buttons' height inside the padding: 32 for a segmented control, 38
+    // The buttons' height inside the padding: 26 for a segmented control, 32
     // for a tab bar.
     void setContentHeight(double height);
     // Between a button's edges and the plate on it: 2 unless set.
@@ -50,10 +59,10 @@ public:
     void setTrackColor(std::optional<ColorRecipe> color);
     // Around the buttons: 2 for a segmented control, none for a tab bar.
     double padding() const;
-    // A button's own width, its label's.
+    // The natural width of one option.
     double implicitItemWidth(size_t index) const;
 
-    // The buttons' own widths, the padding and a small spacing; the buttons
+    // Equal shares wide enough for the largest item. The buttons
     // share the width given equally.
     SizeF sizeHint() const override;
     bool acceptsPointer() const override { return true; }
@@ -79,6 +88,7 @@ private:
     void setPlatePosition(double position, double stretch);
     void setPressed(int index);
     void updateColors();
+    void replaceItems(std::vector<IconItem> items);
 
     Style m_style;
     std::vector<Segment*> m_segments;

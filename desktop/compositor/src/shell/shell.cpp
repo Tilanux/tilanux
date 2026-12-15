@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "shell/shell.h"
 
@@ -10,7 +13,6 @@
 #include <chrono>
 
 #include "base/dbus.h"
-#include "base/settings.h"
 #include "core/preferences.h"
 #include "decoration/decoration_theme.h"
 #include "display/display_manager.h"
@@ -32,72 +34,6 @@
 
 namespace tilanux::shell {
 
-class Shell::ThemeFollower : public decoration::ThemeObserver
-{
-public:
-    ThemeFollower(decoration::Theme *theme, base::dbus::Connection *bus,
-                  const std::string &settingsPath)
-        : m_theme(theme)
-        , m_settingsPath(settingsPath.empty() ? preferencesFile("services") : settingsPath)
-    {
-        const base::Settings settings(m_settingsPath);
-        m_iconTheme = settings.stringValue("Appearance/IconTheme", "Tilanux");
-        m_fontFamily = settings.stringValue("Appearance/Font", "");
-        m_fontPointSize = settings.doubleValue("Appearance/FontSize", 9.75);
-        if (bus) {
-            m_appearance = base::dbus::Proxy(bus, "org.tilanux.Services",
-                                             "/org/tilanux/Services/Appearance",
-                                             "org.tilanux.Services.Appearance");
-            // The service writes services.conf before it signals.
-            m_iconThemeChanged = m_appearance.onSignal(
-                    "iconThemeChanged", [this](const base::dbus::Message &) { reloadIconTheme(); });
-        }
-        if (m_theme)
-            m_theme->addObserver(this);
-        apply();
-    }
-
-    ~ThemeFollower() override
-    {
-        if (m_theme)
-            m_theme->removeObserver(this);
-    }
-
-    void onThemeChanged() override { apply(); }
-
-private:
-    void reloadIconTheme()
-    {
-        const base::Settings settings(m_settingsPath);
-        std::string iconTheme = settings.stringValue("Appearance/IconTheme", "Tilanux");
-        if (iconTheme == m_iconTheme)
-            return;
-        m_iconTheme = std::move(iconTheme);
-        apply();
-    }
-
-    void apply()
-    {
-        const bool dark = m_theme && m_theme->darkMode();
-        ui::Theme theme = dark ? ui::Theme::dark() : ui::Theme::light();
-        const int accent = m_theme ? m_theme->accentColor() : ui::accent::defaultIndex;
-        theme.highlight = ui::accent::entry(accent).color(dark);
-        theme.highlightedText = ui::accent::entry(accent).foreground(dark);
-        theme.iconTheme = m_iconTheme;
-        theme.fontFamily = m_fontFamily;
-        theme.fontPointSize = m_fontPointSize > 0 ? m_fontPointSize : 9.75;
-        theme.continuousCorners = ui::Theme::current().continuousCorners;
-        ui::Theme::setCurrent(theme);
-    }
-
-    decoration::Theme *m_theme;
-    std::string m_settingsPath;
-    base::dbus::Proxy m_appearance;
-    base::dbus::Match m_iconThemeChanged;
-    std::string m_iconTheme;
-    std::string m_fontFamily;
-    double m_fontPointSize = 9.75;
-};
 
 Shell::Shell(const ShellEnvironment &environment)
     : m_environment(environment)
@@ -113,8 +49,6 @@ Shell::Shell(const ShellEnvironment &environment)
     m_renderer = std::make_unique<WindowRenderer>(m_environment.compositor);
     m_input = std::make_unique<ShellInput>(this);
     m_host = std::make_unique<ShellHost>(this, m_environment.inputMethod);
-    m_theme = std::make_unique<ThemeFollower>(m_environment.theme, m_environment.bus,
-                                              m_environment.servicesSettings);
     m_outputsChanged = windowManager()->outputsChanged.connect([this] { updateOutputs(); });
     updateOutputs();
     m_trimTimer.setSingleShot(true);
@@ -139,7 +73,6 @@ Shell::~Shell()
     m_tasks.reset();
     m_taskWindows.reset();
     m_applications.reset();
-    m_theme.reset();
     m_host.reset();
     m_input.reset();
     m_renderer.reset();

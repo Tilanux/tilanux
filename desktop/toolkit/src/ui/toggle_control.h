@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -26,6 +29,13 @@ public:
     // Per side; the theme's unless set.
     void setPadding(Margins padding);
 
+    AccessibleRole accessibleRole() const override { return AccessibleRole::Toggle; }
+    bool accessibleSelected() const override { return isChecked(); }
+    std::string accessibleName() const override
+    {
+        auto name = View::accessibleName();
+        return name.empty() ? text() : name;
+    }
     bool isChecked() const { return m_checked; }
     // Changes the state without calling onToggled.
     void setChecked(bool checked);

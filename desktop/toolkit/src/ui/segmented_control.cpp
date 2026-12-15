@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "ui/color_provider.h"
 #include "ui/segmented_control.h"
@@ -13,6 +16,7 @@
 #include "ui/application.h"
 #include "ui/frame_client.h"
 #include "ui/keys.h"
+#include "ui/icon.h"
 #include "ui/label.h"
 #include "ui/painter.h"
 #include "ui/theme.h"
@@ -36,21 +40,50 @@ static constexpr double kStretch = 0.08;
 class SegmentedControl::Segment : public View
 {
 public:
-    Segment(SegmentedControl* control, std::string text)
+    Segment(SegmentedControl* control, IconItem item)
         : m_control(control)
-        , m_label(addChild<Label>(std::move(text)))
     {
-        // The label is plain text, coloured rather than faded.
+        setAccessibleName(item.name);
+        if (!item.glyph.empty()) {
+            m_icon = addChild<Icon>(std::move(item.glyph), 16);
+            setToolTip(std::move(item.name));
+            return;
+        }
+        m_label = addChild<Label>(std::move(item.name));
         m_label->setFadesWhenDisabled(false);
         m_label->setTextAlignment(Label::TextAlignment::Center);
         m_label->setVerticallyCentered(true);
     }
 
-    Label* label() const { return m_label; }
+    AccessibleRole accessibleRole() const override { return AccessibleRole::Segment; }
+    bool accessibleSelected() const override { return index() == m_control->currentIndex(); }
+    double naturalWidth() const
+    {
+        return m_label ? m_label->sizeHint().width
+                       : m_icon->sizeHint().width + 2 * Theme::current().mediumSpacing;
+    }
+    void setFontSize(double size)
+    {
+        if (m_label)
+            m_label->setFontSize(size);
+    }
+    void setColor(std::optional<ColorRecipe> color)
+    {
+        if (m_label)
+            m_label->setColor(std::move(color));
+        else
+            m_icon->setColor(std::move(color));
+    }
     bool acceptsFocus() const override { return true; }
 
 protected:
-    void layout() override { m_label->setGeometry(localRect()); }
+    void layout() override
+    {
+        if (m_label)
+            m_label->setGeometry(localRect());
+        else
+            m_icon->setGeometry(localRect());
+    }
 
     bool keyPress(const KeyEvent& event) override
     {
@@ -83,7 +116,8 @@ private:
     }
 
     SegmentedControl* m_control;
-    Label* m_label;
+    Label* m_label = nullptr;
+    Icon* m_icon = nullptr;
 };
 
 class SegmentedControl::Glide : public FrameClient
@@ -158,12 +192,27 @@ SegmentedControl::~SegmentedControl()
 
 void SegmentedControl::setItems(std::vector<std::string> items)
 {
+    std::vector<IconItem> labels;
+    labels.reserve(items.size());
+    for (auto& text : items)
+        labels.push_back({{}, std::move(text)});
+    replaceItems(std::move(labels));
+}
+
+void SegmentedControl::setIconItems(std::vector<IconItem> items)
+{
+    replaceItems(std::move(items));
+}
+
+void SegmentedControl::replaceItems(std::vector<IconItem> items)
+{
+    setPressed(-1);
     for (Segment* segment : m_segments)
         takeChild(segment);
     m_segments.clear();
-    for (std::string& item : items) {
+    for (auto& item : items) {
         Segment* segment = addChild<Segment>(this, std::move(item));
-        segment->label()->setFontSize(m_fontSize);
+        segment->setFontSize(m_fontSize);
         m_segments.push_back(segment);
     }
     m_current = std::clamp(m_current, 0, std::max(0, int(m_segments.size()) - 1));
@@ -231,7 +280,7 @@ void SegmentedControl::setFontSize(double size)
         return;
     m_fontSize = size;
     for (Segment* segment : m_segments)
-        segment->label()->setFontSize(size);
+        segment->setFontSize(size);
     requestLayout();
 }
 
@@ -248,14 +297,15 @@ double SegmentedControl::padding() const
 
 double SegmentedControl::implicitItemWidth(size_t index) const
 {
-    return index < m_segments.size() ? m_segments[index]->label()->sizeHint().width : 0;
+    return index < m_segments.size() ? m_segments[index]->naturalWidth() : 0;
 }
 
 SizeF SegmentedControl::sizeHint() const
 {
     double width = 0;
     for (size_t i = 0; i < m_segments.size(); ++i)
-        width += implicitItemWidth(i);
+        width = std::max(width, implicitItemWidth(i));
+    width *= double(m_segments.size());
     return {width + 2 * padding() + Theme::current().smallSpacing, m_contentHeight + 2 * padding()};
 }
 
@@ -337,7 +387,7 @@ void SegmentedControl::updateColors()
 {
     for (size_t i = 0; i < m_segments.size(); ++i) {
         // The disabled text colour, half the text colour while pressed.
-        Label* label = m_segments[i]->label();
+        Segment* label = m_segments[i];
         if (!isEnabled())
             label->setColor(ColorId::DisabledText);
         else if (int(i) == m_pressed && m_pressShown)

@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "application.h"
 #include "icons.h"
@@ -40,9 +43,7 @@ int main(int argc, char** argv)
     parser.addPositionalArgument("images", "Disk images to attach.", "[images...]");
     parser.process(argc, argv);
 
-    ui::Application app(argc, argv);
-    app.setApplicationId("tilanux-disk-utility");
-    i18n::setDomain("tilanux-disk-utility");
+    ui::Application app(argc, argv, "tilanux-disk-utility");
     for (const auto& [name, svg] : embeddedIcons())
         ui::Icon::registerGlyph(std::string(name), std::string(svg));
 

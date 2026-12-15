@@ -79,9 +79,7 @@ int main(int argc, char** argv)
     }
     settings::setOptions(options);
 
-    ui::Application application(argc, argv);
-    application.setApplicationId("tilanux-settings");
-    i18n::setDomain("tilanux-settings");
+    ui::Application application(argc, argv, "tilanux-settings");
     if (about)
         return settings::runAboutWindow(application);
 

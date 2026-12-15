@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "ui/color_provider.h"
 #include "ui/window.h"
@@ -35,6 +38,7 @@
 #include "ui/text_context.h"
 #include "ui/text_lines.h"
 #include "ui/theme.h"
+#include "ui/appearance_scope.h"
 #include "ui/trusted_connection.h"
 #include "ui/view.h"
 #include "ui/window_header.h"
@@ -457,8 +461,24 @@ void Window::setBackgroundColor(std::optional<ColorRecipe> color)
     requestPaint();
 }
 
+void Window::setAppearanceMode(std::optional<bool> dark)
+{
+    if (m_appearanceMode == dark)
+        return;
+    m_appearanceMode = dark;
+    handleThemeChanged();
+}
+
+bool Window::effectiveDarkMode() const
+{
+    if (m_appearanceMode)
+        return *m_appearanceMode;
+    return m_parent ? m_parent->effectiveDarkMode() : Theme::applicationTheme().darkMode;
+}
+
 Color Window::backgroundColor() const
 {
+    const AppearanceScope scope(effectiveDarkMode());
     return m_backgroundColor ? m_backgroundColor->resolve() : Theme::current().background;
 }
 
@@ -499,7 +519,7 @@ void Window::setHeaderDarkMode(std::optional<bool> dark)
 
 bool Window::headerDarkMode() const
 {
-    return m_headerDarkMode.value_or(Theme::current().darkMode);
+    return m_headerDarkMode.value_or(effectiveDarkMode());
 }
 
 // Every child covers the window and places its own views.

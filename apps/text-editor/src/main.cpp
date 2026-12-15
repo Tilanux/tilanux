@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "application.h"
 #include "editorsettings.h"
@@ -78,13 +81,11 @@ int main(int argc, char **argv)
     if (readInput)
         standardInput = std::string(std::istreambuf_iterator<char>(std::cin), std::istreambuf_iterator<char>());
 
-    tilanux::ui::Application app(argc, argv);
 #ifdef TEXT_EDITOR_LIVE_TEST
-    app.setApplicationId("tilanux-text-editor-live");
+    tilanux::ui::Application app(argc, argv, "tilanux-text-editor-live", "tilanux-text-editor");
 #else
-    app.setApplicationId("tilanux-text-editor");
+    tilanux::ui::Application app(argc, argv, "tilanux-text-editor");
 #endif
-    tilanux::i18n::setDomain("tilanux-text-editor");
 
     std::error_code error;
     const std::string workingDirectory = std::filesystem::current_path(error).string();
