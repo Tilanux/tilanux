@@ -283,7 +283,7 @@ void MainWindow::confirmEnd(bool force)
                                             : tr("The application will be asked to quit. Unsaved work may be lost."))
                                    : (force ? tr("The process will stop immediately. Unsaved work may be lost.")
                                             : tr("The process will be asked to quit. Unsaved work may be lost."));
-    m_confirm = std::make_unique<ConfirmDialog>(&m_window, title, text);
+    m_confirm = std::make_unique<AlertDialog>(&m_window, title, text);
     m_confirm->setConfirmText(force ? tr("Force Quit") : tr("Quit"));
     m_confirm->setDestructive(true);
     m_confirm->onAccepted = [this, target = m_selection, force] {

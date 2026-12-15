@@ -315,7 +315,7 @@ void EditorPage::confirmReload(const std::string &encoding)
     if (!m_window)
         return;
     m_reloadEncoding = encoding;
-    m_reloadConfirm = std::make_unique<ConfirmDialog>(&m_window->window(),
+    m_reloadConfirm = std::make_unique<AlertDialog>(&m_window->window(),
                                                       encoding.empty() ? format(tr("Revert \xE2\x80\x9C{name}\xE2\x80\x9D?"),
                                                                                 {{"name", title()}})
                                                                        : format(tr("Reopen with {encoding}?"),

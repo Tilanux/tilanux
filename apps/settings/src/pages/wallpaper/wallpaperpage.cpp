@@ -113,9 +113,8 @@ public:
         m_changed = m_appearance.changed.connect([this] { update(); });
         // An import that fails leaves the wallpaper as it was and says why.
         m_rejected = m_appearance.wallpaperRejected.connect([this](const std::string&, const std::string& reason) {
-            m_rejection = std::make_unique<ConfirmDialog>(&settingsWindow().window(),
-                                                          tr("The video can't be used as a wallpaper"), reason);
-            m_rejection->setCancelVisible(false);
+            m_rejection = std::make_unique<AlertDialog>(&settingsWindow().window(),
+                                                          tr("The video can't be used as a wallpaper"), reason, AlertDialog::Purpose::Error);
             m_rejection->setConfirmText(tr("OK"));
             m_rejection->setIconName("dialog-warning");
             m_rejection->show();
@@ -255,7 +254,7 @@ private:
     SwitchRow* m_animate;
     ListRow* m_delayRow;
     RowComboBox* m_delay;
-    std::unique_ptr<ConfirmDialog> m_rejection;
+    std::unique_ptr<AlertDialog> m_rejection;
     WallpaperGrid* m_system;
     ColumnLayout* m_folderColumn;
     std::vector<std::string> m_folders;

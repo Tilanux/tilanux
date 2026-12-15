@@ -1,9 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
-#include "dialogs/framelessdialog.h"
+#include "core/common.h"
+#include "ui/dialog_window.h"
 #include "ops/operations.h"
 
 #include "base/signal.h"
@@ -16,7 +20,8 @@
 
 namespace tilanux::ui {
 class CheckBox;
-class ConfirmDialog;
+class Panel;
+class AlertDialog;
 class DialogButton;
 class HeaderButton;
 class Label;
@@ -31,7 +36,7 @@ class ProgressRow;
 
 // An item of the same name where one goes;
 // Stop, Skip, Keep Both or Replace, for this one or all.
-class ConflictDialog : public FramelessDialog
+class ConflictDialog : public ui::Panel
 {
 public:
     struct Details
@@ -71,7 +76,7 @@ private:
 // A file operation's progress, shown after a
 // short delay, its conflicts asked through ConflictDialog and its error
 // kept until closed.
-class IoTaskDialog : public FramelessDialog
+class IoTaskDialog : public ui::Panel
 {
 public:
     explicit IoTaskDialog(OperationTaskPtr task);
@@ -115,7 +120,7 @@ private:
     base::Timer m_delay;
     ConflictDialog m_conflictDialog;
     // Before an administrator is asked to let the task change a folder.
-    std::unique_ptr<ui::ConfirmDialog> m_authorization;
+    std::unique_ptr<ui::AlertDialog> m_authorization;
     uint32_t m_authorizationId = 0;
 
     ui::Label* m_heading = nullptr;

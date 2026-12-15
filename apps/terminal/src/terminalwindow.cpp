@@ -716,7 +716,7 @@ void TerminalWindow::confirmClose(const std::vector<TerminalPage*>& pages, std::
 void TerminalWindow::showExitPrompt()
 {
     if (!m_exitPrompt) {
-        m_exitPrompt = std::make_unique<ConfirmDialog>(m_window.get(), tr("Process is running, are you sure you want to quit?"));
+        m_exitPrompt = std::make_unique<AlertDialog>(m_window.get(), tr("Process is running, are you sure you want to quit?"));
         m_exitPrompt->setCancelText(tr("Cancel"));
         m_exitPrompt->setConfirmText(tr("OK"));
         m_exitPrompt->setDestructive(true);

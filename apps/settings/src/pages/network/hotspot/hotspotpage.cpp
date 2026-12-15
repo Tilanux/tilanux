@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "base/i18n.h"
 #include "tilanux/networkmanager/connections.h"
@@ -187,7 +190,7 @@ private:
             start();
             return;
         }
-        m_confirm = std::make_unique<ConfirmDialog>(
+        m_confirm = std::make_unique<AlertDialog>(
             &settingsWindow().window(), tr("Turn On Wi-Fi Hotspot?"),
             format(tr("Turning on the hotspot will disconnect from “{network}”, and you will not have access to the "
                       "internet it provides."),
@@ -247,7 +250,7 @@ private:
     nm::EnabledConnections m_enabled;
     nm::HotspotConfiguration* m_configuration;
     std::vector<tilanux::base::Subscription> m_subscriptions;
-    std::unique_ptr<ConfirmDialog> m_confirm;
+    std::unique_ptr<AlertDialog> m_confirm;
     std::string m_errorMessage;
     SwitchRow* m_switch;
     Label* m_status;

@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef EDITORPAGE_H
 #define EDITORPAGE_H
@@ -16,7 +19,7 @@
 #include <vector>
 
 namespace tilanux::ui {
-class ConfirmDialog;
+class AlertDialog;
 class Menu;
 }
 
@@ -110,7 +113,7 @@ private:
     FindBar *m_findBar = nullptr;
     GoToLineBar *m_goToLine = nullptr;
     std::unique_ptr<tilanux::ui::Menu> m_contextMenu;
-    std::unique_ptr<tilanux::ui::ConfirmDialog> m_reloadConfirm;
+    std::unique_ptr<tilanux::ui::AlertDialog> m_reloadConfirm;
     std::string m_reloadEncoding;
     // A file that takes a moment shows its progress; a quick one shows nothing.
     tilanux::base::Timer m_loadingDelay;

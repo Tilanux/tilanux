@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: MIT
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "terminalwindow.h"
 
@@ -60,7 +63,7 @@ void TerminalWindow::openLink(const std::string& url)
 void TerminalWindow::showLinkConfirm()
 {
     if (!m_linkConfirm) {
-        m_linkConfirm = std::make_unique<ConfirmDialog>(m_window.get(), tr("Open this link?"));
+        m_linkConfirm = std::make_unique<AlertDialog>(m_window.get(), tr("Open this link?"));
         m_linkConfirm->setConfirmText(tr("Open"));
         m_linkConfirm->onAccepted = [this] { ProcessHelper::openUrl(m_pendingLink); };
     }
@@ -95,7 +98,7 @@ void TerminalWindow::confirmPaste(const std::string& text, std::function<void()>
 void TerminalWindow::showPasteConfirm()
 {
     if (!m_pasteConfirm) {
-        m_pasteConfirm = std::make_unique<ConfirmDialog>(m_window.get(), std::string());
+        m_pasteConfirm = std::make_unique<AlertDialog>(m_window.get(), std::string());
         m_pasteConfirm->setConfirmText(tr("Paste"));
         m_pasteConfirm->onAccepted = [this] {
             if (auto pending = std::exchange(m_pendingPaste, nullptr))

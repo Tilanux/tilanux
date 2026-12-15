@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "dialogs/iotaskdialog.h"
 #include "dialogs/progressrow.h"
@@ -54,7 +57,7 @@ ConflictDialog::Details ConflictDialog::fileDetails(const std::string& path)
 }
 
 ConflictDialog::ConflictDialog()
-    : FramelessDialog(tr("Replace Item"), false)
+    : ui::Panel(tr("Replace Item"), false)
 {
     setContentFactory([this] { return createContent(); }, 480, 20);
     onCloseRequested = [this] {
@@ -191,7 +194,7 @@ std::unique_ptr<ui::View> ConflictDialog::createContent()
 }
 
 IoTaskDialog::IoTaskDialog(OperationTaskPtr task)
-    : FramelessDialog(std::string(), false)
+    : ui::Panel(std::string(), false)
     , m_task(std::move(task))
 {
     m_operation = m_task->operationName();
@@ -340,7 +343,7 @@ void IoTaskDialog::askAuthorization(uint32_t request, const std::string& folder)
     m_delay.stop();
     hide();
     const std::string name = std::filesystem::path(folder).filename().string();
-    m_authorization = std::make_unique<ui::ConfirmDialog>(
+    m_authorization = std::make_unique<ui::AlertDialog>(
             nullptr, format(tr("Modifying “{name}” requires an administrator name and password."), {{"name", name}}));
     m_authorization->setConfirmText(tr("Authenticate"));
     m_authorization->onAccepted = [this] { authorize(true); };

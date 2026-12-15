@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include <chrono>
 #include <memory>
@@ -180,7 +183,7 @@ private:
     {
         if (isBusy())
             return;
-        m_confirm = std::make_unique<ConfirmDialog>(
+        m_confirm = std::make_unique<AlertDialog>(
                 &settingsWindow().window(), tr("Delete this fingerprint"),
                 format(tr("Delete “{name}”? You will no longer be able to use it to authenticate."),
                        {{"name", fingerprintName(number)}}));
@@ -227,7 +230,7 @@ private:
     std::string m_problem;
     std::unique_ptr<Enrollment> m_pending;
     std::unique_ptr<EnrollDialog> m_enroll;
-    std::unique_ptr<ConfirmDialog> m_confirm;
+    std::unique_ptr<AlertDialog> m_confirm;
     bool m_removing = false;
 };
 

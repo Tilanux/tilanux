@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include <algorithm>
 #include <memory>
@@ -191,7 +194,7 @@ private:
 
     void confirmRestoreAll()
     {
-        m_confirm = std::make_unique<ConfirmDialog>(&settingsWindow().window(), tr("Restore all defaults"),
+        m_confirm = std::make_unique<AlertDialog>(&settingsWindow().window(), tr("Restore all defaults"),
                                                     tr("Every shortcut goes back to its default. Your changes will "
                                                        "be lost."));
         m_confirm->setCancelText(tr("Cancel"));
@@ -209,7 +212,7 @@ private:
     std::vector<Card*> m_cards;
     StandardButton* m_restoreAll;
     std::unique_ptr<ShortcutEditDialog> m_editor;
-    std::unique_ptr<ConfirmDialog> m_confirm;
+    std::unique_ptr<AlertDialog> m_confirm;
     std::shared_ptr<int> m_alive = std::make_shared<int>(0);
 };
 

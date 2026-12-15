@@ -80,6 +80,20 @@ static void release(std::unique_ptr<Window>& window)
     Application::instance()->loop().post([doomed] {});
 }
 
+static std::unique_ptr<Window> makeDialogWindow(Window* parent, const std::string& title, bool modal)
+{
+    auto window = std::make_unique<Window>();
+    window->setTitle(title);
+    window->setTransientParent(parent, modal);
+    window->setUserResizable(false);
+    return window;
+}
+
+std::string DialogButton::accessibleName() const
+{
+    return m_label->text();
+}
+
 DialogButton::DialogButton(std::string text, bool primary)
     : m_label(addChild<Label>(std::move(text)))
     , m_primary(primary)
@@ -342,12 +356,11 @@ private:
 DialogWindow::DialogWindow(Window* parent, std::string title, double width)
     : m_parent(parent)
     , m_width(width)
-    , m_window(std::make_unique<Window>())
+    , m_window(makeDialogWindow(parent, title, true))
 {
     auto root = std::make_unique<Root>(this, std::move(title));
     m_root = root.get();
     m_window->setContentView(std::move(root));
-    m_window->setTransientParent(parent, true);
     m_window->onCloseRequested = [this] { close(); };
 }
 
@@ -622,33 +635,35 @@ void AlertView::layout()
     m_cancel->setGeometry({left, y + kAlertButtonHeight + kAlertButtonSpacing, rowWidth, kAlertButtonHeight});
 }
 
-ConfirmDialog::ConfirmDialog(Window* parent, std::string title, std::string text)
+AlertDialog::AlertDialog(Window* parent, std::string title, std::string text, Purpose purpose)
     : m_parent(parent)
     , m_title(std::move(title))
     , m_text(std::move(text))
-    , m_confirm(tr("Confirm"))
+    , m_purpose(purpose)
+    , m_confirm(purpose == Purpose::Confirmation ? tr("Confirm") : tr("OK"))
     , m_cancel(tr("Cancel"))
+    , m_cancelVisible(purpose == Purpose::Confirmation)
 {
     m_languageChanged = Application::instance()->languageChanged.connect([this] {
-        setButtonTexts(m_defaultConfirm ? tr("Confirm") : m_confirm, m_defaultCancel ? tr("Cancel") : m_cancel);
+        setButtonTexts(m_defaultConfirm ? (m_purpose == Purpose::Confirmation ? tr("Confirm") : tr("OK")) : m_confirm, m_defaultCancel ? tr("Cancel") : m_cancel);
     });
 }
 
-ConfirmDialog::~ConfirmDialog() = default;
+AlertDialog::~AlertDialog() = default;
 
-void ConfirmDialog::setConfirmText(std::string text)
+void AlertDialog::setConfirmText(std::string text)
 {
     m_defaultConfirm = false;
     setButtonTexts(std::move(text), m_cancel);
 }
 
-void ConfirmDialog::setCancelText(std::string text)
+void AlertDialog::setCancelText(std::string text)
 {
     m_defaultCancel = false;
     setButtonTexts(m_confirm, std::move(text));
 }
 
-void ConfirmDialog::setButtonTexts(std::string confirm, std::string cancel)
+void AlertDialog::setButtonTexts(std::string confirm, std::string cancel)
 {
     m_confirm = std::move(confirm);
     m_cancel = std::move(cancel);
@@ -659,24 +674,24 @@ void ConfirmDialog::setButtonTexts(std::string confirm, std::string cancel)
     m_window->resize({m_alert->preferredWidth(), 0});
 }
 
-void ConfirmDialog::setIconName(std::string iconName)
+void AlertDialog::setIconName(std::string iconName)
 {
     m_iconName = std::move(iconName);
     if (m_window)
         m_alert->setIconName(m_iconName);
 }
 
-void ConfirmDialog::setDestructive(bool destructive)
+void AlertDialog::setDestructive(bool destructive)
 {
     m_destructive = destructive;
 }
 
-void ConfirmDialog::setCancelVisible(bool visible)
+void AlertDialog::setCancelVisible(bool visible)
 {
     m_cancelVisible = visible;
 }
 
-void ConfirmDialog::setTitle(std::string title)
+void AlertDialog::setTitle(std::string title)
 {
     m_title = std::move(title);
     if (m_window) {
@@ -685,7 +700,7 @@ void ConfirmDialog::setTitle(std::string title)
     }
 }
 
-void ConfirmDialog::setText(std::string text)
+void AlertDialog::setText(std::string text)
 {
     m_text = std::move(text);
     if (m_window)
@@ -749,21 +764,19 @@ private:
     std::optional<bool> m_darkMode;
 };
 
-void ConfirmDialog::show()
+void AlertDialog::show()
 {
-    m_window = std::make_unique<Window>();
+    m_window = makeDialogWindow(m_parent, m_title, true);
     // The menus' glass where the compositor draws it, else an opaque body.
     if (m_window->backgroundGlassAvailable())
         PopupGlass::prepare(*m_window);
     else
         m_window->setBackgroundColor(ColorId::AlertBackground);
-    m_window->setTransientParent(m_parent, true);
-    m_window->setTitle(m_title);
     m_window->onCloseRequested = [this] { finish(false); };
 
     auto alert = std::make_unique<AlertView>();
     m_alert = alert.get();
-    alert->setLayout(AlertLayout::Vertical);
+    alert->setLayout(m_purpose == Purpose::Confirmation ? AlertLayout::Vertical : AlertLayout::Horizontal);
     alert->setIconName(m_iconName);
     // Under the window controls' line when they show.
     if (!m_cancelVisible)
@@ -779,10 +792,18 @@ void ConfirmDialog::show()
     confirm->setDestructive(m_destructive);
     confirm->onClicked = [this] { finish(true); };
 
-    // Escape cancels; Return confirms even while Cancel has the focus.
     m_window->addShortcut(NoModifier, key::Escape, [this] { finish(false); });
-    m_window->addShortcut(NoModifier, key::Return, [this] { finish(true); });
-    m_window->addShortcut(NoModifier, key::KeypadEnter, [this] { finish(true); });
+    const auto activate = [this, cancel, confirm] {
+        if (!m_window)
+            return;
+        auto* focused = m_window->focusView();
+        if (focused == cancel)
+            finish(false);
+        else if (confirm->isEnabled() && (focused == confirm || (!focused && !m_destructive)))
+            finish(true);
+    };
+    m_window->addShortcut(NoModifier, key::Return, activate);
+    m_window->addShortcut(NoModifier, key::KeypadEnter, activate);
     const double width = alert->preferredWidth();
     m_window->setContentView(std::make_unique<ConfirmContent>(std::move(alert), !m_cancelVisible));
     m_window->resize({width, 0});
@@ -792,13 +813,238 @@ void ConfirmDialog::show()
     m_window->show();
 }
 
-void ConfirmDialog::finish(bool accepted)
+void AlertDialog::finish(bool accepted)
 {
+    if (!m_window)
+        return;
     release(m_window);
     if (accepted && onAccepted)
         onAccepted();
     else if (!accepted && onRejected)
         onRejected();
+}
+
+// The title's line.
+static constexpr double kSlot = 32;
+
+class Panel::Root : public View
+{
+public:
+    explicit Root(bool closeButton)
+    {
+        if (closeButton) {
+            m_controls = addChild<WindowHeader>();
+            m_controls->setCloseOnly(true);
+        }
+    }
+
+    void setHeaderTitle(const std::string& text)
+    {
+        if (!m_title) {
+            m_title = addChild<Label>();
+            m_title->setFontSize(14);
+            m_title->setVerticallyCentered(true);
+        }
+        m_title->setText(text);
+        m_title->setColor(ColorId::Text);
+        requestLayout();
+    }
+
+    void setContent(std::unique_ptr<View> content, double width, double padding)
+    {
+        if (m_content) {
+            std::shared_ptr<View> old = takeChild(m_content);
+        }
+        m_content = content.get();
+        addChild(std::move(content));
+        if (m_controls)
+            raiseChild(m_controls);
+        m_width = width;
+        m_horizontal = m_top = m_bottom = padding;
+    }
+
+    void setGeometryRules(double horizontal, double top, double bottom, double header, double buttonMargin)
+    {
+        m_horizontal = horizontal;
+        m_top = top;
+        m_bottom = bottom;
+        m_header = header;
+        m_buttonMargin = buttonMargin;
+        if (m_controls)
+            m_controls->setButtonMargin(buttonMargin);
+    }
+
+    double fittedHeight() const
+    {
+        return m_content ? std::ceil(m_content->heightForWidth(m_width - m_horizontal * 2)) + m_header + m_top + m_bottom
+                         : 0;
+    }
+
+    double width() const { return m_width; }
+    void fitWidth()
+    {
+        if (m_content)
+            m_width = std::ceil(m_content->sizeHint().width) + m_horizontal * 2;
+    }
+    void setContentWidth(double width) { m_width = width; }
+
+    bool acceptsPointer() const override { return true; }
+
+protected:
+    void layout() override
+    {
+        const double width = geometry().width - m_horizontal * 2;
+        if (m_content)
+            m_content->setGeometry({m_horizontal, m_header + m_top, width, m_content->heightForWidth(width)});
+        if (m_controls)
+            m_controls->setGeometry({0, 0, geometry().width, std::max(m_header, m_buttonMargin * 2 + kSlot)});
+        if (m_title) {
+            const double inset = window_controls::kDialogCloseInset;
+            const double controls = inset + window_controls::kButton;
+            const double left = m_controls ? controls + Theme::current().smallSpacing : 16;
+            if (m_controls)
+                m_title->setGeometry({left, inset, std::max(0.0, geometry().width - 2 * left), window_controls::kButton});
+            else
+                m_title->setGeometry({left, m_buttonMargin, std::max(0.0, geometry().width - left - m_buttonMargin), kSlot});
+        }
+    }
+
+    // Dragging anywhere moves the window.
+    void pointerPress(const PointerEvent& event) override
+    {
+        if (event.button == MouseButton::Left && window())
+            window()->startMove();
+    }
+
+private:
+    View* m_content = nullptr;
+    WindowHeader* m_controls = nullptr;
+    Label* m_title = nullptr;
+    double m_width = 480;
+    double m_horizontal = 16;
+    double m_top = 16;
+    double m_bottom = 16;
+    double m_header = 0;
+    double m_buttonMargin = 8;
+};
+
+Panel::Panel(std::string title, bool closeButton)
+    : m_title(std::move(title))
+    , m_closeButton(closeButton)
+{
+}
+
+Panel::~Panel() = default;
+
+void Panel::setContentFactory(std::function<std::unique_ptr<View>()> factory, double width,
+                                        double padding)
+{
+    m_factory = std::move(factory);
+    m_width = width;
+    m_padding = padding;
+}
+
+void Panel::setWidth(double width)
+{
+    m_width = width;
+    fit();
+}
+
+void Panel::setHeader(double height, double buttonMargin)
+{
+    m_header = height;
+    m_buttonMargin = buttonMargin;
+}
+
+void Panel::setHeaderTitle(std::string title)
+{
+    m_headerTitle = std::move(title);
+    if (m_root)
+        m_root->setHeaderTitle(m_headerTitle);
+    if (m_window)
+        m_window->setTitle(m_headerTitle);
+}
+
+void Panel::setPadding(double horizontal, double top, double bottom)
+{
+    m_horizontal = horizontal;
+    m_top = top;
+    m_bottom = bottom;
+}
+
+void Panel::fit()
+{
+    if (!m_window)
+        return;
+    if (m_width > 0)
+        m_root->setContentWidth(m_width);
+    const SizeF size {m_root->width(), m_root->fittedHeight()};
+    m_window->setMinimumSize(size);
+    m_window->setMaximumSize(size);
+    m_window->resize(size);
+    m_root->requestLayout();
+}
+
+void Panel::show()
+{
+    if (m_window) {
+        fit();
+        m_window->activate();
+        return;
+    }
+    m_window = makeDialogWindow(m_parent, m_title, m_modal);
+    if (!m_parent)
+        m_window->setSkipTaskbar(true);
+    auto root = std::make_unique<Root>(m_closeButton);
+    m_root = root.get();
+    m_window->setContentView(std::move(root));
+    m_window->setBackgroundColor(ColorId::SecondBackground);
+    m_window->onCloseRequested = [this] {
+        if (onCloseRequested)
+            onCloseRequested();
+    };
+    m_window->addShortcut(NoModifier, key::Escape, [this] {
+        if (onCloseRequested)
+            onCloseRequested();
+    });
+    if (m_factory)
+        m_root->setContent(m_factory(), m_width, m_padding);
+    m_root->setGeometryRules(m_horizontal < 0 ? m_padding : m_horizontal, m_top < 0 ? m_padding : m_top,
+                             m_bottom < 0 ? m_padding : m_bottom, m_header, m_buttonMargin);
+    // No width given: the content's own implicit width.
+    if (!m_headerTitle.empty())
+        m_root->setHeaderTitle(m_headerTitle);
+    if (m_width <= 0)
+        m_root->fitWidth();
+    fit();
+    m_window->show();
+}
+
+void Panel::setTitle(std::string title)
+{
+    m_title = std::move(title);
+    if (m_window)
+        m_window->setTitle(m_title);
+}
+
+void Panel::rebuildContent()
+{
+    if (!m_window || !m_factory)
+        return;
+    m_root->setContent(m_factory(), m_width, m_padding);
+    m_root->setGeometryRules(m_horizontal < 0 ? m_padding : m_horizontal, m_top < 0 ? m_padding : m_top,
+                             m_bottom < 0 ? m_padding : m_bottom, m_header, m_buttonMargin);
+    if (m_width <= 0)
+        m_root->fitWidth();
+    fit();
+}
+
+void Panel::hide()
+{
+    if (!m_window)
+        return;
+    m_root = nullptr;
+    release(m_window);
 }
 
 } // namespace tilanux::ui

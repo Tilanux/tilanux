@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "dialogs/propertiesdialog.h"
 #include "core/standardfolders.h"
@@ -58,7 +61,7 @@ static uint64_t totalSize(const std::string& path, const std::atomic_bool& cance
 }
 
 PropertiesDialog::PropertiesDialog(FileItemList items)
-    : FramelessDialog(tr("Properties"), true)
+    : ui::Panel(tr("Properties"), true)
     , m_items(std::move(items))
 {
     const bool multiple = m_items.size() > 1;

@@ -21,7 +21,7 @@ class ProcessDetails;
 
 namespace tilanux::ui {
 class AboutDialog;
-class ConfirmDialog;
+class AlertDialog;
 }
 
 class MainWindow
@@ -42,7 +42,7 @@ public:
     ProcessesPage* processesPage() const { return m_processes; }
     ProcessDetails* details() const { return m_details.get(); }
     tilanux::ui::Menu& contextMenu() { return m_contextMenu; }
-    tilanux::ui::ConfirmDialog* confirmDialog() const { return m_confirm.get(); }
+    tilanux::ui::AlertDialog* confirmDialog() const { return m_confirm.get(); }
 
 private:
     class Root;
@@ -72,7 +72,7 @@ private:
     std::unique_ptr<tilanux::ui::Menu> m_mainMenu;
     tilanux::ui::Menu m_contextMenu;
     std::unique_ptr<tilanux::ui::AboutDialog> m_about;
-    std::unique_ptr<tilanux::ui::ConfirmDialog> m_confirm;
+    std::unique_ptr<tilanux::ui::AlertDialog> m_confirm;
     std::unique_ptr<ProcessDetails> m_details;
     tilanux::base::Subscription m_updated;
     tilanux::base::Subscription m_languageChanged;

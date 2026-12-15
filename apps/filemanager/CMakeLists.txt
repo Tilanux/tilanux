@@ -147,7 +147,6 @@ add_library(fm-ui STATIC
     src/views/style.cpp
     src/dialogs/archivepassworddialog.cpp
     src/dialogs/archivepasswordprompt.cpp
-    src/dialogs/framelessdialog.cpp
     src/dialogs/iotaskdialog.cpp
     src/dialogs/openwithdialog.cpp
     src/dialogs/progressrow.cpp

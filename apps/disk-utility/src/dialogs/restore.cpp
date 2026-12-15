@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "dialogs/restore.h"
 #include "dialogs/cards.h"
@@ -79,7 +82,7 @@ void RestoreDialog::dropConfirmation()
     if (!m_confirm)
         return;
     // Its window and callback may be running the click that brought us here.
-    std::shared_ptr<ConfirmDialog> confirm(std::move(m_confirm));
+    std::shared_ptr<AlertDialog> confirm(std::move(m_confirm));
     tilanux::base::EventLoop::current()->post([confirm] {});
 }
 
@@ -255,7 +258,7 @@ void RestoreDialog::restore()
     const udisks::Node target = m_target;
     const std::string targetName = m_targetName;
     const udisks::Identity targetIdentity = m_targetIdentity;
-    m_confirm = std::make_unique<ConfirmDialog>(m_dialog->window(),
+    m_confirm = std::make_unique<AlertDialog>(m_dialog->window(),
                                                 format(tr("Erase “{target}”?"), {{"target", targetName}}), text);
     m_confirm->setConfirmText(tr("Erase and Restore"));
     m_confirm->setDestructive(true);

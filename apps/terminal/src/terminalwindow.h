@@ -19,7 +19,7 @@
 namespace tilanux::ui {
 class AboutDialog;
 class Animation;
-class ConfirmDialog;
+class AlertDialog;
 class HeaderButton;
 class Label;
 class Menu;
@@ -145,9 +145,9 @@ private:
     std::vector<tilanux::ui::Color> m_schemeColors;
 
     // Each dialog is a window of its own, made the first time it is needed.
-    std::unique_ptr<tilanux::ui::ConfirmDialog> m_exitPrompt;
-    std::unique_ptr<tilanux::ui::ConfirmDialog> m_pasteConfirm;
-    std::unique_ptr<tilanux::ui::ConfirmDialog> m_linkConfirm;
+    std::unique_ptr<tilanux::ui::AlertDialog> m_exitPrompt;
+    std::unique_ptr<tilanux::ui::AlertDialog> m_pasteConfirm;
+    std::unique_ptr<tilanux::ui::AlertDialog> m_linkConfirm;
     std::unique_ptr<SettingsDialog> m_settingsDialog;
     std::unique_ptr<tilanux::ui::AboutDialog> m_aboutDialog;
     std::function<void()> m_pendingAction;

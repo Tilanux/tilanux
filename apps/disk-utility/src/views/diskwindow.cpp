@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "views/diskwindow.h"
 #include "views/context.h"
@@ -345,7 +348,7 @@ void DiskWindow::requestQuit()
         m_quitConfirm->window()->activate();
         return;
     }
-    m_quitConfirm = std::make_unique<ConfirmDialog>(
+    m_quitConfirm = std::make_unique<AlertDialog>(
         m_window.get(), tr("An operation is in progress."),
         tr("Quitting now stops it partway, which can leave the disk unusable. Wait until it is done."));
     m_quitConfirm->setCancelText(tr("Keep Running"));
@@ -357,9 +360,8 @@ void DiskWindow::requestQuit()
 
 void DiskWindow::showError(const std::string& title, const std::string& message)
 {
-    m_error = std::make_unique<ConfirmDialog>(m_window.get(), title, message);
+    m_error = std::make_unique<AlertDialog>(m_window.get(), title, message, AlertDialog::Purpose::Error);
     m_error->setConfirmText(tr("OK"));
-    m_error->setCancelVisible(false);
     m_error->show();
 }
 

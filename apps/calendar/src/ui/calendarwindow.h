@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -18,7 +21,7 @@
 
 namespace tilanux::ui {
 class AboutDialog;
-class ConfirmDialog;
+class AlertDialog;
 class FileChooser;
 class Menu;
 class Toast;
@@ -57,7 +60,7 @@ public:
     CalendarDialog* calendarDialog() const { return m_calendarDialog.get(); }
     ImportDialog* importDialog() const { return m_importDialog.get(); }
     SubscriptionDialog* subscriptionDialog() const { return m_subscriptionDialog.get(); }
-    tilanux::ui::ConfirmDialog* confirmDialog() const { return m_confirmDialog.get(); }
+    tilanux::ui::AlertDialog* confirmDialog() const { return m_confirmDialog.get(); }
     tilanux::ui::Toast* toast() const { return m_toast.get(); }
 
     static constexpr double SidebarWidth = 240;
@@ -178,7 +181,7 @@ private:
     std::unique_ptr<ImportDialog> m_importDialog;
     std::unique_ptr<SubscriptionDialog> m_subscriptionDialog;
     std::unique_ptr<SettingsDialog> m_settingsDialog;
-    std::unique_ptr<tilanux::ui::ConfirmDialog> m_confirmDialog;
+    std::unique_ptr<tilanux::ui::AlertDialog> m_confirmDialog;
     std::unique_ptr<tilanux::ui::FileChooser> m_fileChooser;
     std::unique_ptr<tilanux::ui::AboutDialog> m_aboutDialog;
     std::unique_ptr<tilanux::ui::Toast> m_toast;

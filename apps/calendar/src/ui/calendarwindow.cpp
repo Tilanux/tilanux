@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "calendarwindow.h"
 #include "calendarroot.h"
@@ -614,7 +617,7 @@ void CalendarWindow::confirmDeleteCalendar(const CalendarItem& calendar)
 {
     const std::string id = calendar.id;
     if (calendar.readOnly) {
-        m_confirmDialog = std::make_unique<ConfirmDialog>(
+        m_confirmDialog = std::make_unique<AlertDialog>(
             m_window.get(), format(tr("Unsubscribe from “{name}”?"), {{"name", calendar.name}}),
             tr("Its events are removed from this computer."));
         m_confirmDialog->setConfirmText(tr("Unsubscribe"));
@@ -624,7 +627,7 @@ void CalendarWindow::confirmDeleteCalendar(const CalendarItem& calendar)
         return;
     }
     const int count = m_model->eventCount(calendar.id);
-    m_confirmDialog = std::make_unique<ConfirmDialog>(
+    m_confirmDialog = std::make_unique<AlertDialog>(
         m_window.get(), format(tr("Delete “{name}”?"), {{"name", calendar.name}}),
         trn("Its event is moved to the trash.", "Its {n} events are moved to the trash.", count));
     m_confirmDialog->setConfirmText(tr("Delete"));

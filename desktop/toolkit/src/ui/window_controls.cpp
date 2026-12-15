@@ -275,10 +275,7 @@ static void paintPlate(Painter& painter, const RectF& bounds, const State& state
     paintPlateBody(painter, plate, state.dark, lit ? (state.pressed ? 0.08 : 0.04) : 0, added);
 
     const Color ink = inkColor(state.dark, state.active || state.hovered);
-    if (state.artwork == "dialog-close") {
-        sk_sp<SkImage> image = IconLoader::instance().glyph("window-control-dialog-close", device.width, ink);
-        painter.drawImage(image.get(), device.x, device.y);
-    } else if (!state.artwork.empty()) {
+    if (!state.artwork.empty()) {
         const double artwork = scaled(kArtwork, side);
         const Rect icon = painter.snappedRect({bounds.x + std::round((bounds.width - artwork) / 2),
                                                bounds.y + std::round((bounds.height - artwork) / 2), artwork,
@@ -331,7 +328,7 @@ static void paintColored(Painter& painter, const RectF& bounds, const State& sta
 // takes an opaque backdrop under it.
 static void paintControl(Painter& painter, const RectF& bounds, const State& state, bool added)
 {
-    if (state.colored && state.artwork != "dialog-close")
+    if (state.colored)
         paintColored(painter, bounds, state);
     else
         paintPlate(painter, bounds, state, added);
@@ -360,7 +357,7 @@ void paintToolbarPlate(Painter& painter, const RectF& bounds, bool dark, bool re
 
 RectF visualRect(const RectF& bounds, const State& state)
 {
-    if (state.colored && state.artwork != "dialog-close")
+    if (state.colored)
         return bounds;
     // A sigma and a half, past which the shadow is under a level; it stays
     // inside the gap to the next control.

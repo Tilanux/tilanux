@@ -641,8 +641,8 @@ void SideBar::askPassphrase(std::string udi, std::string name)
 
 void SideBar::askHostKey(const std::string& address, const std::string& fingerprint, bool changed)
 {
-    auto dialog = std::make_unique<ui::ConfirmDialog>(window(), std::string());
-    ui::ConfirmDialog* raw = dialog.get();
+    auto dialog = std::make_unique<ui::AlertDialog>(window(), std::string());
+    ui::AlertDialog* raw = dialog.get();
     const auto texts = [raw, address, fingerprint, changed] {
         raw->setTitle(changed ? tr("Server Identity Changed") : tr("Unknown Server"));
         raw->setText(format(changed ? tr("The identity of “{address}” is not the one it had before. Someone "
@@ -671,14 +671,13 @@ void SideBar::askHostKey(const std::string& address, const std::string& fingerpr
 
 void SideBar::showDeviceError(const std::string& message)
 {
-    auto dialog = std::make_unique<ui::ConfirmDialog>(window(), std::string(), message);
-    ui::ConfirmDialog* raw = dialog.get();
+    auto dialog = std::make_unique<ui::AlertDialog>(window(), std::string(), message, ui::AlertDialog::Purpose::Error);
+    ui::AlertDialog* raw = dialog.get();
     const auto texts = [raw] {
         raw->setTitle(tr("Device operation failed"));
         raw->setConfirmText(tr("Close"));
     };
     texts();
-    raw->setCancelVisible(false);
     raw->onAccepted = [this, raw] { removeConfirm(raw); };
     raw->onRejected = [this, raw] { removeConfirm(raw); };
     m_confirmTexts[raw] = texts;
@@ -686,14 +685,14 @@ void SideBar::showDeviceError(const std::string& message)
     raw->show();
 }
 
-void SideBar::removeConfirm(ui::ConfirmDialog* dialog)
+void SideBar::removeConfirm(ui::AlertDialog* dialog)
 {
     m_confirmTexts.erase(dialog);
     auto it = std::find_if(m_confirmDialogs.begin(), m_confirmDialogs.end(),
                            [dialog](const auto& entry) { return entry.get() == dialog; });
     if (it == m_confirmDialogs.end())
         return;
-    std::shared_ptr<ui::ConfirmDialog> gone(std::move(*it));
+    std::shared_ptr<ui::AlertDialog> gone(std::move(*it));
     m_confirmDialogs.erase(it);
     base::EventLoop::current()->post([gone] {});
 }

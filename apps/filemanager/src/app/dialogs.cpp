@@ -63,7 +63,7 @@ void Dialogs::confirmDelete(const std::vector<std::string>& urls, ui::Window* pa
         return;
     confirm(
             parent,
-            [](ui::ConfirmDialog& question) {
+            [](ui::AlertDialog& question) {
                 // The question leads; the consequence follows it.
                 question.setIconName("user-trash-full");
                 question.setTitle(tr("Do you want to delete it permanently?"));
@@ -75,9 +75,9 @@ void Dialogs::confirmDelete(const std::vector<std::string>& urls, ui::Window* pa
 
 void Dialogs::confirmEmptyTrash(ui::Window* parent)
 {
-    ui::ConfirmDialog* dialog = confirm(
+    ui::AlertDialog* dialog = confirm(
             parent,
-            [](ui::ConfirmDialog& question) {
+            [](ui::AlertDialog& question) {
                 question.setIconName("user-trash-full");
                 question.setTitle(tr("Do you want to permanently delete all files from the Trash?"));
                 question.setText(tr("You can't undo this action."));
@@ -100,7 +100,7 @@ void Dialogs::confirmLaunch(const std::string& path, ui::Window* parent)
     const std::string absolute = cleanPath(path);
     confirm(
             parent,
-            [absolute](ui::ConfirmDialog& question) {
+            [absolute](ui::AlertDialog& question) {
                 question.setIconName("application-x-executable");
                 question.setTitle(tr("Run Program"));
                 question.setText(format(tr("“{name}” is a program. Only run it if you trust where it came from."),
@@ -143,7 +143,7 @@ void Dialogs::closeOwnedBy(ui::Window* window)
     for (auto it = m_dialogs.begin(); it != m_dialogs.end();) {
         if (it->second == window) {
             it->first->hide();
-            gone.push_back(std::shared_ptr<FramelessDialog>(std::move(it->first)));
+            gone.push_back(std::shared_ptr<ui::Panel>(std::move(it->first)));
             it = m_dialogs.erase(it);
         } else {
             ++it;
@@ -151,7 +151,7 @@ void Dialogs::closeOwnedBy(ui::Window* window)
     }
     for (auto it = m_confirms.begin(); it != m_confirms.end();) {
         if (it->parent == window) {
-            gone.push_back(std::shared_ptr<ui::ConfirmDialog>(std::move(it->dialog)));
+            gone.push_back(std::shared_ptr<ui::AlertDialog>(std::move(it->dialog)));
             it = m_confirms.erase(it);
         } else {
             ++it;
@@ -164,32 +164,32 @@ void Dialogs::closeOwnedBy(ui::Window* window)
         onChanged();
 }
 
-void Dialogs::add(std::unique_ptr<FramelessDialog> dialog, ui::Window* parent)
+void Dialogs::add(std::unique_ptr<ui::Panel> dialog, ui::Window* parent)
 {
     m_dialogs.emplace_back(std::move(dialog), parent);
     if (onChanged)
         onChanged();
 }
 
-void Dialogs::remove(FramelessDialog* dialog)
+void Dialogs::remove(ui::Panel* dialog)
 {
     auto it = std::find_if(m_dialogs.begin(), m_dialogs.end(),
                            [dialog](const auto& entry) { return entry.first.get() == dialog; });
     if (it == m_dialogs.end())
         return;
     // Called from the dialog's own handlers: it goes after them.
-    std::shared_ptr<FramelessDialog> gone(std::move(it->first));
+    std::shared_ptr<ui::Panel> gone(std::move(it->first));
     m_dialogs.erase(it);
     base::EventLoop::current()->post([gone] {});
     if (onChanged)
         onChanged();
 }
 
-ui::ConfirmDialog* Dialogs::confirm(ui::Window* parent, std::function<void(ui::ConfirmDialog&)> texts,
+ui::AlertDialog* Dialogs::confirm(ui::Window* parent, std::function<void(ui::AlertDialog&)> texts,
                                     bool destructive, std::function<void()> accepted)
 {
-    auto dialog = std::make_unique<ui::ConfirmDialog>(parent, std::string());
-    ui::ConfirmDialog* raw = dialog.get();
+    auto dialog = std::make_unique<ui::AlertDialog>(parent, std::string());
+    ui::AlertDialog* raw = dialog.get();
     texts(*raw);
     raw->setDestructive(destructive);
     raw->onAccepted = [this, raw, accepted = std::move(accepted)] {
@@ -206,13 +206,13 @@ ui::ConfirmDialog* Dialogs::confirm(ui::Window* parent, std::function<void(ui::C
     return raw;
 }
 
-void Dialogs::removeConfirm(ui::ConfirmDialog* dialog)
+void Dialogs::removeConfirm(ui::AlertDialog* dialog)
 {
     auto it = std::find_if(m_confirms.begin(), m_confirms.end(),
                            [dialog](const Confirm& confirm) { return confirm.dialog.get() == dialog; });
     if (it == m_confirms.end())
         return;
-    std::shared_ptr<ui::ConfirmDialog> gone(std::move(it->dialog));
+    std::shared_ptr<ui::AlertDialog> gone(std::move(it->dialog));
     m_confirms.erase(it);
     base::EventLoop::current()->post([gone] {});
     if (onChanged)

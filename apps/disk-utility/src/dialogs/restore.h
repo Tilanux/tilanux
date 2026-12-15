@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -16,7 +19,7 @@
 #include <vector>
 
 namespace tilanux::ui {
-class ConfirmDialog;
+class AlertDialog;
 class DialogButton;
 class DialogWindow;
 }
@@ -61,7 +64,7 @@ public:
     void setImage(const std::string& path);
     // Asks to confirm, then calls onRestore.
     void restore();
-    tilanux::ui::ConfirmDialog* confirmation() const { return m_confirm.get(); }
+    tilanux::ui::AlertDialog* confirmation() const { return m_confirm.get(); }
 
     std::function<void(const images::Endpoint& source, const std::string& sourceName, const udisks::Node& target,
                        const std::string& targetName)>
@@ -88,7 +91,7 @@ private:
     bool m_nothingChosen = false;
     std::vector<Source> m_sources;
     std::unique_ptr<tilanux::ui::DialogWindow> m_dialog;
-    std::unique_ptr<tilanux::ui::ConfirmDialog> m_confirm;
+    std::unique_ptr<tilanux::ui::AlertDialog> m_confirm;
     std::unique_ptr<IdentityGuard> m_guard;
     ChoiceButton* m_source = nullptr;
     Footnote* m_problem = nullptr;

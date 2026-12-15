@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -14,13 +17,13 @@
 #include <vector>
 
 namespace tilanux::ui {
-class ConfirmDialog;
+class Panel;
+class AlertDialog;
 class Window;
 }
 
 namespace fm {
 
-class FramelessDialog;
 
 // The file manager's dialogs. Each belongs to the window it was opened over,
 // if any, and closes with it; progress dialogs outlive their windows.
@@ -48,21 +51,21 @@ public:
 private:
     struct Confirm
     {
-        std::unique_ptr<ui::ConfirmDialog> dialog;
+        std::unique_ptr<ui::AlertDialog> dialog;
         ui::Window* parent;
         // Sets the title, the text and the confirming button's text.
-        std::function<void(ui::ConfirmDialog&)> texts;
+        std::function<void(ui::AlertDialog&)> texts;
     };
 
     void retranslate();
-    void add(std::unique_ptr<FramelessDialog> dialog, ui::Window* parent);
-    void remove(FramelessDialog* dialog);
+    void add(std::unique_ptr<ui::Panel> dialog, ui::Window* parent);
+    void remove(ui::Panel* dialog);
     // The dialog, shown; `texts` runs again when the language changes.
-    ui::ConfirmDialog* confirm(ui::Window* parent, std::function<void(ui::ConfirmDialog&)> texts, bool destructive,
+    ui::AlertDialog* confirm(ui::Window* parent, std::function<void(ui::AlertDialog&)> texts, bool destructive,
                                std::function<void()> accepted);
-    void removeConfirm(ui::ConfirmDialog* dialog);
+    void removeConfirm(ui::AlertDialog* dialog);
 
-    std::vector<std::pair<std::unique_ptr<FramelessDialog>, ui::Window*>> m_dialogs;
+    std::vector<std::pair<std::unique_ptr<ui::Panel>, ui::Window*>> m_dialogs;
     std::vector<Confirm> m_confirms;
     base::Subscription m_taskAdded;
     base::Subscription m_languageChanged;

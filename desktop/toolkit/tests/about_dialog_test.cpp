@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include <gtest/gtest.h>
 
@@ -98,7 +101,7 @@ TEST(AboutDialogTest, LaysOutTall)
             controls.push_back(button);
     }
     ASSERT_EQ(controls.size(), 1u);
-    EXPECT_EQ(controls[0]->artwork(), "dialog-close");
+    EXPECT_EQ(controls[0]->artwork(), "close");
     const PointF corner = controls[0]->mapToWindow({0, 0});
     EXPECT_EQ(corner, (PointF{9, 9}));
     EXPECT_EQ(controls[0]->geometry().width, 20);

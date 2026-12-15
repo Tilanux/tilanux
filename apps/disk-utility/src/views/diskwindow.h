@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -16,7 +19,7 @@ class Application;
 
 namespace tilanux::ui {
 class AboutDialog;
-class ConfirmDialog;
+class AlertDialog;
 class Menu;
 class Toast;
 class Window;
@@ -80,8 +83,8 @@ private:
     bool m_rebuildScheduled = false;
     std::unique_ptr<tilanux::ui::Toast> m_toast;
     std::unique_ptr<tilanux::ui::AboutDialog> m_about;
-    std::unique_ptr<tilanux::ui::ConfirmDialog> m_error;
-    std::unique_ptr<tilanux::ui::ConfirmDialog> m_quitConfirm;
+    std::unique_ptr<tilanux::ui::AlertDialog> m_error;
+    std::unique_ptr<tilanux::ui::AlertDialog> m_quitConfirm;
     std::unique_ptr<tilanux::ui::Menu> m_mainMenu;
     std::unique_ptr<tilanux::ui::Menu> m_viewMenu;
     std::unique_ptr<dialogs::DiskImages> m_diskImages;

@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include <algorithm>
 #include <chrono>
@@ -475,7 +478,7 @@ private:
             m_confirmation->setText(text);
             return;
         }
-        m_confirmation = std::make_unique<ConfirmDialog>(&settingsWindow().window(),
+        m_confirmation = std::make_unique<AlertDialog>(&settingsWindow().window(),
                                                          tr("Keep these display settings?"), text);
         m_confirmation->setCancelText(tr("Revert"));
         m_confirmation->setConfirmText(tr("Keep"));
@@ -542,7 +545,7 @@ private:
     TimeComboBox* m_from;
     ListRow* m_toRow;
     TimeComboBox* m_to;
-    std::unique_ptr<ConfirmDialog> m_confirmation;
+    std::unique_ptr<AlertDialog> m_confirmation;
     std::map<RowComboBox*, std::vector<std::string>> m_items;
     std::vector<base::Subscription> m_subscriptions;
 };

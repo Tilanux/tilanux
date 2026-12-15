@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -16,7 +19,7 @@
 #include <vector>
 
 namespace tilanux::ui {
-class ConfirmDialog;
+class AlertDialog;
 class DialogWindow;
 class Label;
 class ProgressBar;
@@ -127,7 +130,7 @@ private:
     std::string m_disk;
     udisks::Operations::Hold m_hold;
 
-    std::unique_ptr<tilanux::ui::ConfirmDialog> m_confirm;
+    std::unique_ptr<tilanux::ui::AlertDialog> m_confirm;
     std::unique_ptr<IdentityGuard> m_confirmGuard;
     std::unique_ptr<tilanux::ui::DialogWindow> m_dialog;
     tilanux::ui::Label* m_status = nullptr;

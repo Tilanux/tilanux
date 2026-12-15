@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include <algorithm>
 #include <memory>
@@ -131,7 +134,7 @@ private:
         const int64_t uid = account->userId();
         if (uid == int64_t(getuid()))
             return;
-        m_confirm = std::make_unique<ConfirmDialog>(
+        m_confirm = std::make_unique<AlertDialog>(
                 &settingsWindow().window(), tr("Delete this user"),
                 format(tr("Delete user “{name}”? Their home directory and its contents will be permanently deleted. "
                           "This cannot be undone."),
@@ -150,7 +153,7 @@ private:
     std::unique_ptr<AddUserDialog> m_addUser;
     std::unique_ptr<ChangePasswordDialog> m_changePassword;
     std::unique_ptr<PictureDialog> m_picture;
-    std::unique_ptr<ConfirmDialog> m_confirm;
+    std::unique_ptr<AlertDialog> m_confirm;
 };
 
 } // namespace

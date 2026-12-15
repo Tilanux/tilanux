@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include <cmath>
 #include <cstdio>
@@ -66,7 +69,7 @@ private:
     Window& m_window;
     ButtonGroup m_group;
     Animation m_motion;
-    std::unique_ptr<ConfirmDialog> m_confirm;
+    std::unique_ptr<AlertDialog> m_confirm;
     std::unique_ptr<DialogWindow> m_details;
     std::unique_ptr<View> m_root;
     WindowHeader* m_header = nullptr;
@@ -151,7 +154,7 @@ Gallery::Gallery(Window& window)
     Row* dialogs = row(page);
     Button* confirmButton = dialogs->addChild<Button>("Confirm dialog");
     confirmButton->onClicked = [this] {
-        m_confirm = std::make_unique<ConfirmDialog>(&m_window, "Move the file to the trash?",
+        m_confirm = std::make_unique<AlertDialog>(&m_window, "Move the file to the trash?",
                                                     "It can be put back from the trash later.");
         m_confirm->setConfirmText("Move to Trash");
         m_confirm->show();

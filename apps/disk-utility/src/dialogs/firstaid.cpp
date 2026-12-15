@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "dialogs/firstaid.h"
 
@@ -239,7 +242,7 @@ void FirstAid::start(const Selection& selection)
         text = anyMounted ? tr("First Aid checks the volume for errors and repairs the ones it finds. The volume is "
                                "unmounted while it is checked, so its files can’t be used until it’s done.")
                           : tr("First Aid checks the volume for errors and repairs the ones it finds.");
-    m_confirm = std::make_unique<ConfirmDialog>(&m_context.window,
+    m_confirm = std::make_unique<AlertDialog>(&m_context.window,
                                                 format(tr("Run First Aid on “{name}”?"), {{"name", name}}), text);
     m_confirm->setConfirmText(tr("Run"));
     // The disk may change while the question is open: the volumes are

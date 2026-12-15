@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "ui/window_header.h"
 
@@ -130,7 +133,6 @@ void WindowHeader::setCloseOnly(bool closeOnly)
     if (closeOnly == m_closeOnly)
         return;
     m_closeOnly = closeOnly;
-    m_close->setArtwork(closeOnly ? "dialog-close" : "close");
     m_minimize->setVisible(!closeOnly);
     m_maximize->setVisible(!closeOnly);
     m_maximize->setEnabled(!closeOnly);

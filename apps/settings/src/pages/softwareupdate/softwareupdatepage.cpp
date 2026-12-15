@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include <algorithm>
 #include <filesystem>
@@ -271,7 +274,7 @@ private:
 
     void confirmRestart()
     {
-        m_confirm = std::make_unique<ConfirmDialog>(
+        m_confirm = std::make_unique<AlertDialog>(
                 &settingsWindow().window(), tr("Restart Now?"),
                 tr("The applications close and the computer starts again, which finishes installing the updates. "
                    "Save your work first."));
@@ -370,7 +373,7 @@ private:
     IconButton* m_check;
     Card* m_listCard;
     std::vector<ListRow*> m_rows;
-    std::unique_ptr<ConfirmDialog> m_confirm;
+    std::unique_ptr<AlertDialog> m_confirm;
 };
 
 // The page is there while PackageKit is on the system bus or can be

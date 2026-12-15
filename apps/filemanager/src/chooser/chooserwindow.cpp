@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "chooser/chooserwindow.h"
 #include "chooser/filechooser.h"
@@ -428,9 +431,8 @@ public:
             m_owner->m_unlock->show();
         }));
         m_subscriptions.push_back(m_places->deviceOperationFailed.connect([this](const std::string& message) {
-            m_owner->m_deviceError = std::make_unique<ui::ConfirmDialog>(this->window(), std::string(), message);
+            m_owner->m_deviceError = std::make_unique<ui::AlertDialog>(this->window(), std::string(), message, ui::AlertDialog::Purpose::Error);
             m_owner->deviceErrorTexts();
-            m_owner->m_deviceError->setCancelVisible(false);
             m_owner->m_deviceError->show();
         }));
         locationChanged();
@@ -752,7 +754,7 @@ ChooserWindow::ChooserWindow(FileChooser& chooser)
 
     m_subscriptions.push_back(ui::Application::instance()->languageChanged.connect([this] { retranslate(); }));
     m_subscriptions.push_back(chooser.confirmOverwrite.connect([this](const std::string& name) {
-        m_overwrite = std::make_unique<ui::ConfirmDialog>(m_window.get(), std::string());
+        m_overwrite = std::make_unique<ui::AlertDialog>(m_window.get(), std::string());
         m_overwriteName = name;
         overwriteTexts();
         m_overwrite->setDestructive(true);

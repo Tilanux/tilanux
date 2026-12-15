@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "dialogs/diskimages.h"
 #include "dialogs/identity_guard.h"
@@ -288,7 +291,7 @@ void DiskImages::makeImage(const udisks::Node& node, const std::string& name, co
         return;
     }
     // A mounted filesystem changes while it is read.
-    m_confirm = std::make_unique<ConfirmDialog>(
+    m_confirm = std::make_unique<AlertDialog>(
             &m_context.window, format(tr("“{name}” must be unmounted to make an image of it."), {{"name", name}}),
             tr("It is unmounted, and locked when it is encrypted, before it is read, and stays so afterwards."));
     m_confirm->setConfirmText(tr("Unmount"));
@@ -303,7 +306,7 @@ void DiskImages::makeImage(const udisks::Node& node, const std::string& name, co
                 if (!m_confirm)
                     return;
                 // Its window may be handling the event that got us here.
-                std::shared_ptr<ConfirmDialog> confirm(std::move(m_confirm));
+                std::shared_ptr<AlertDialog> confirm(std::move(m_confirm));
                 tilanux::base::EventLoop::current()->post([confirm] {});
             });
     m_confirm->show();

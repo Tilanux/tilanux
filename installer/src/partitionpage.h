@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -15,7 +18,7 @@
 
 namespace tilanux::ui {
 class BusyIndicator;
-class ConfirmDialog;
+class AlertDialog;
 class DialogButton;
 class DialogWindow;
 class ListView;
@@ -99,7 +102,7 @@ private:
     bool m_loading = true;
     tilanux::ui::Window* m_window = nullptr;
     std::unique_ptr<tilanux::ui::DialogWindow> m_dialog;
-    std::unique_ptr<tilanux::ui::ConfirmDialog> m_confirm;
+    std::unique_ptr<tilanux::ui::AlertDialog> m_confirm;
 
     PartitionBar* m_bar;
     Card* m_card;

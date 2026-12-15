@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "partitionpage.h"
 
@@ -643,7 +646,7 @@ void PartitionPage::updateActions()
 
 void PartitionPage::newTable()
 {
-    m_confirm = std::make_unique<ConfirmDialog>(
+    m_confirm = std::make_unique<AlertDialog>(
             m_window, tr("Create a new partition table?"),
             format(tr("Every partition on {disk} will be deleted when Tilanux is installed."),
                    {{"disk", m_plan.layout().disk}}));

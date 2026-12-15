@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -15,7 +18,7 @@
 #include <vector>
 
 namespace tilanux::ui {
-class ConfirmDialog;
+class AlertDialog;
 class Label;
 class Menu;
 class ScrollView;
@@ -71,15 +74,15 @@ private:
     void askHostKey(const std::string& address, const std::string& fingerprint, bool changed);
     void askPassphrase(std::string udi, std::string name);
     void showDeviceError(const std::string& message);
-    void removeConfirm(ui::ConfirmDialog* dialog);
+    void removeConfirm(ui::AlertDialog* dialog);
 
     std::unique_ptr<PlacesModel> m_places;
     std::unique_ptr<ConnectServerDialog> m_connectDialog;
     std::vector<std::unique_ptr<ServerPasswordDialog>> m_passwordDialogs;
     std::vector<std::unique_ptr<UnlockVolumeDialog>> m_unlockDialogs;
-    std::vector<std::unique_ptr<ui::ConfirmDialog>> m_confirmDialogs;
+    std::vector<std::unique_ptr<ui::AlertDialog>> m_confirmDialogs;
     // Each open question's title, text and button, set again as the language changes.
-    std::map<ui::ConfirmDialog*, std::function<void()>> m_confirmTexts;
+    std::map<ui::AlertDialog*, std::function<void()>> m_confirmTexts;
     double m_headerHeight;
     ui::Label* m_title;
     ui::ScrollView* m_scroll;

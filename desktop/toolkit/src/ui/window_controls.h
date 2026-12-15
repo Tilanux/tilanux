@@ -31,12 +31,10 @@ inline constexpr double kDialogHeaderHeight = 2 * kDialogCloseInset + kButton;
 
 struct State
 {
-    // "close", "minimize", "maximize" or "restore"; "dialog-close" is a
-    // dialog's only control. Each is a light plate always showing its glyph.
+    // "close", "minimize", "maximize" or "restore".
     std::string artwork;
     // A small dot instead, red, yellow or green while the window is active
-    // or the pointer is on the row, its glyph only under the pointer; never
-    // for "dialog-close".
+    // or the pointer is on the row, its glyph only under the pointer.
     bool colored = false;
     // The header's mode.
     bool dark = false;

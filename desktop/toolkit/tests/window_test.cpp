@@ -401,14 +401,14 @@ TEST(WindowTest, HeaderDragFromViewsInItMovesTheWindow)
     EXPECT_EQ(row->moving->releasesInside, 1);
 }
 
-TEST(WindowTest, ConfirmDialogAnswersOnce)
+TEST(WindowTest, AlertDialogAnswersOnce)
 {
     Window parent;
     parent.resize({400, 300});
     parent.setContentView(std::make_unique<View>());
     parent.show();
 
-    ConfirmDialog dialog(&parent, "Remove the file?", "It cannot be brought back.");
+    AlertDialog dialog(&parent, "Remove the file?", "It cannot be brought back.");
     dialog.setDestructive(true);
     int accepted = 0;
     int rejected = 0;
@@ -427,17 +427,15 @@ TEST(WindowTest, ConfirmDialogAnswersOnce)
     EXPECT_EQ(accepted, 0);
 }
 
-// A confirmation: Return confirms even while a destructive dialog's Cancel has
-// the focus; Space presses the focused button.
-TEST(WindowTest, ConfirmDialogReturnConfirms)
+TEST(WindowTest, DestructiveAlertFollowsKeyboardFocus)
 {
     Window parent;
     parent.resize({400, 300});
     parent.setContentView(std::make_unique<View>());
     parent.show();
 
-    for (const bool space : {false, true}) {
-        ConfirmDialog dialog(&parent, "Remove the file?", "It cannot be brought back.");
+    for (int action = 0; action < 3; ++action) {
+        AlertDialog dialog(&parent, "Remove the file?", "It cannot be brought back.");
         dialog.setDestructive(true);
         int accepted = 0;
         int rejected = 0;
@@ -447,20 +445,22 @@ TEST(WindowTest, ConfirmDialogReturnConfirms)
         Window* window = dialog.window();
         window->grab();
         TestInput::setKeyboardFocus(*window, true);
-        TestInput::typeKey(*window, space ? key::Space : key::Return);
-        EXPECT_EQ(accepted, space ? 0 : 1);
-        EXPECT_EQ(rejected, space ? 1 : 0);
+        if (action == 2)
+            TestInput::typeKey(*window, key::Tab);
+        TestInput::typeKey(*window, action == 1 ? key::Space : key::Return);
+        EXPECT_EQ(accepted, action == 2 ? 1 : 0);
+        EXPECT_EQ(rejected, action == 2 ? 0 : 1);
     }
 }
 
-TEST(WindowTest, ConfirmDialogTextChangesWhileShown)
+TEST(WindowTest, AlertDialogTextChangesWhileShown)
 {
     Window parent;
     parent.resize({400, 300});
     parent.setContentView(std::make_unique<View>());
     parent.show();
 
-    ConfirmDialog dialog(&parent, "Pairing");
+    AlertDialog dialog(&parent, "Pairing");
     dialog.show();
     Window* window = dialog.window();
     window->grab();
@@ -724,7 +724,7 @@ TEST(WindowTest, DialogKeepsItsMarginAtEveryScale)
     parent.setScale(1.5);
     parent.show();
 
-    ConfirmDialog dialog(&parent, "Move the file to the trash?", "It can be put back from the trash later.");
+    AlertDialog dialog(&parent, "Move the file to the trash?", "It can be put back from the trash later.");
     dialog.show();
     Window* window = dialog.window();
     EXPECT_EQ(window->scale(), 1.5);
@@ -945,14 +945,14 @@ TEST(WindowTest, ToastShowsOverTheContent)
     EXPECT_GT(changed, 0);
 }
 
-TEST(WindowTest, ConfirmDialogClosesFromItsCornerOnlyWithoutCancel)
+TEST(WindowTest, AlertDialogClosesFromItsCornerOnlyWithoutCancel)
 {
     Window parent;
     parent.resize({400, 300});
     parent.setContentView(std::make_unique<View>());
     parent.show();
     for (const bool cancel : {true, false}) {
-        ConfirmDialog dialog(&parent, "Close the window?");
+        AlertDialog dialog(&parent, "Close the window?");
         dialog.setCancelVisible(cancel);
         bool rejected = false;
         dialog.onRejected = [&] { rejected = true; };

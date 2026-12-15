@@ -24,6 +24,8 @@ class Window;
 class DialogButton : public View
 {
 public:
+    AccessibleRole accessibleRole() const override { return AccessibleRole::Button; }
+    std::string accessibleName() const override;
     explicit DialogButton(std::string text = {}, bool primary = false);
 
     void setText(std::string text);
@@ -179,11 +181,13 @@ private:
 
 // A confirmation: a title, an explanation and two buttons, the
 // confirming one in the accent colour or, when it destroys something, red.
-class ConfirmDialog
+class AlertDialog
 {
 public:
-    ConfirmDialog(Window* parent, std::string title, std::string text = {});
-    ~ConfirmDialog();
+    enum class Purpose { Confirmation, Information, Warning, Error };
+    AlertDialog(Window* parent, std::string title, std::string text = {},
+                Purpose purpose = Purpose::Confirmation);
+    ~AlertDialog();
 
     // Also while shown. Buttons left at "Confirm" and "Cancel" follow the
     // session language themselves.
@@ -210,6 +214,7 @@ private:
     Window* m_parent;
     std::string m_title;
     std::string m_text;
+    Purpose m_purpose;
     std::string m_confirm;
     std::string m_cancel;
     bool m_destructive = false;
@@ -220,6 +225,70 @@ private:
     bool m_defaultConfirm = true;
     bool m_defaultCancel = true;
     base::Subscription m_languageChanged;
+};
+
+// A reusable utility or progress panel. Closing releases its surface while
+// the operation and its content factory can survive the parent window.
+class Panel
+{
+public:
+    // closeButton: the window controls, the close one alone enabled.
+    Panel(std::string title, bool closeButton);
+    virtual ~Panel();
+
+    Panel(const Panel&) = delete;
+    Panel& operator=(const Panel&) = delete;
+
+    // Null while hidden: a hidden dialog has no window, since a Wayland
+    // window cannot be unmapped and shown again.
+    Window* window() const { return m_window.get(); }
+    // Makes the content each time the dialog shows, laid out at the width
+    // less the padding on every side.
+    void setContentFactory(std::function<std::unique_ptr<View>()> factory, double width, double padding);
+    void setWidth(double width);
+    // The window it belongs to, from the next show; null for none.
+    void setParentWindow(Window* parent, bool modal = false)
+    {
+        m_parent = parent;
+        m_modal = modal;
+    }
+    Window* parentWindow() const { return m_parent; }
+    void setHeader(double height, double buttonMargin);
+    void setHeaderTitle(std::string title);
+    // Paddings other than the one on every side: left/right and top/bottom.
+    void setPadding(double horizontal, double top, double bottom);
+    // After the content's size may have changed.
+    void fit();
+    void show();
+    void hide();
+    bool isShown() const { return m_window != nullptr; }
+    void setTitle(std::string title);
+    // Makes the content of a shown dialog again, in place.
+    void rebuildContent();
+    // After the session language changed, for a dialog to take its text again.
+    virtual void retranslate() {}
+
+    // Escape, the close button or the compositor's close.
+    std::function<void()> onCloseRequested;
+
+private:
+    class Root;
+
+    std::string m_title;
+    bool m_closeButton;
+    std::function<std::unique_ptr<View>()> m_factory;
+    double m_width = 480;
+    double m_padding = 16;
+    double m_horizontal = -1;
+    double m_top = -1;
+    double m_bottom = -1;
+    double m_header = 0;
+    double m_buttonMargin = 8;
+    std::string m_headerTitle;
+    Window* m_parent = nullptr;
+    bool m_modal = false;
+    std::unique_ptr<Window> m_window;
+    Root* m_root = nullptr;
 };
 
 } // namespace tilanux::ui

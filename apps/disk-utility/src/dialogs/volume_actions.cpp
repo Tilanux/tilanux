@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "dialogs/volume_actions.h"
 
@@ -258,7 +261,7 @@ struct VolumeActions
     std::unique_ptr<EraseDialog> erase;
     std::unique_ptr<PartitionDialog> partition;
     std::unique_ptr<AddPartitionDialog> add;
-    std::unique_ptr<ConfirmDialog> confirm;
+    std::unique_ptr<AlertDialog> confirm;
     std::unique_ptr<IdentityGuard> confirmGuard;
 };
 
@@ -280,7 +283,7 @@ static void confirmDelete(VolumeActions& actions, const udisks::Node& node)
         text = format(tr("The partitions in it, {names}, and everything stored on them are deleted. This can't be "
                          "undone."),
                       {{"names", inside}});
-    actions.confirm = std::make_unique<ConfirmDialog>(&context.window, format(tr("Delete “{name}”?"), {{"name", name}}),
+    actions.confirm = std::make_unique<AlertDialog>(&context.window, format(tr("Delete “{name}”?"), {{"name", name}}),
                                                       text);
     actions.confirm->setConfirmText(tr("Delete"));
     actions.confirm->setDestructive(true);

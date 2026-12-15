@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -15,7 +18,7 @@
 #include <vector>
 
 namespace tilanux::ui {
-class ConfirmDialog;
+class AlertDialog;
 class FileChooser;
 }
 
@@ -73,7 +76,7 @@ public:
     NewImageDialog* newImageDialog() const { return m_newImage.get(); }
     RestoreDialog* restoreDialog() const { return m_restore.get(); }
     CopyDialog* copyDialog() const { return m_copy.get(); }
-    tilanux::ui::ConfirmDialog* confirmation() const { return m_confirm.get(); }
+    tilanux::ui::AlertDialog* confirmation() const { return m_confirm.get(); }
     // A copy onto an image file or a disk is running.
     bool isCopying() const;
 
@@ -93,7 +96,7 @@ private:
     std::unique_ptr<NewImageDialog> m_newImage;
     std::unique_ptr<RestoreDialog> m_restore;
     std::unique_ptr<CopyDialog> m_copy;
-    std::unique_ptr<tilanux::ui::ConfirmDialog> m_confirm;
+    std::unique_ptr<tilanux::ui::AlertDialog> m_confirm;
     std::unique_ptr<IdentityGuard> m_confirmGuard;
     // The disk to select once the sidebar lists it.
     std::string m_pendingSelection;
