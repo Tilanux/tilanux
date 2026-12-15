@@ -119,7 +119,12 @@ TEST(ProcReaderTest, SamplingAndPidReuse)
 
     ASSERT_TRUE(writeFile(proc + "/stat", "cpu 200 0 100 1700 0 0 0 0\ncpu0 200 0 100 1700 0 0 0 0\n"));
     ASSERT_TRUE(writeFile(proc + "/123/stat", processStat(123, "sample", 70, 1000)));
+    ASSERT_TRUE(writeFile(proc + "/123/io", "read_bytes: 0\nwrite_bytes: 0\n"));
     const auto second = reader.sample();
+    EXPECT_GE(second.sampledAt, first.sampledAt);
+    ASSERT_EQ(second.processes.size(), 1u);
+    EXPECT_TRUE(second.processes[0].ioAvailable);
+    EXPECT_FALSE(second.processes[0].ratesAvailable);
     EXPECT_EQ(second.status, Snapshot::Status::Ready);
     EXPECT_EQ(second.metrics.cpuPercent, 15.0);
     EXPECT_EQ(second.processes[0].cpu, 5.0);
@@ -129,7 +134,11 @@ TEST(ProcReaderTest, SamplingAndPidReuse)
     fs::create_symlink("/usr/bin/other-tool", proc + "/123/exe");
     ASSERT_TRUE(writeFile(proc + "/stat", "cpu 250 0 125 2125 0 0 0 0\ncpu0 250 0 125 2125 0 0 0 0\n"));
     ASSERT_TRUE(writeFile(proc + "/123/stat", processStat(123, "other-tool", 95, 1000)));
+    ASSERT_TRUE(writeFile(proc + "/123/io", "read_bytes: invalid\nwrite_bytes: 0\n"));
     const auto execed = reader.sample();
+    ASSERT_EQ(execed.processes.size(), 1u);
+    EXPECT_FALSE(execed.processes[0].ioAvailable);
+    EXPECT_FALSE(execed.processes[0].ratesAvailable);
     EXPECT_EQ(execed.processes[0].displayName, "other-tool");
     EXPECT_EQ(execed.processes[0].cpu, 5.0);
 

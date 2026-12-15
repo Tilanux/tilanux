@@ -7,6 +7,8 @@
 #pragma once
 
 #include <cstdint>
+#include <dirent.h>
+#include <memory>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -34,6 +36,12 @@ std::string fileName(std::string_view path);
 std::string completeBaseName(std::string_view path);
 // Follows every link to the file itself; empty when it does not exist.
 std::string canonicalPath(const std::string& path);
+struct DirectoryCloser
+{
+    void operator()(DIR* directory) const noexcept { closedir(directory); }
+};
+using DirectoryHandle = std::unique_ptr<DIR, DirectoryCloser>;
+
 // Directory entries other than . and .., in no particular order.
 std::vector<std::string> directoryEntries(const std::string& path);
 

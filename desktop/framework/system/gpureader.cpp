@@ -163,19 +163,18 @@ double GpuReader::drmBusy(const DrmClients& current, const DrmClients& previous,
 std::vector<std::pair<std::string, int>> GpuReader::drmDescriptors(const std::string& path) const
 {
     std::vector<std::pair<std::string, int>> nodes;
-    DIR* descriptors = opendir((path + "/fd").c_str());
+    DirectoryHandle descriptors{opendir((path + "/fd").c_str())};
     if (!descriptors)
         return nodes;
-    while (const dirent* entry = readdir(descriptors)) {
+    while (const dirent* entry = readdir(descriptors.get())) {
         char target[256];
-        const ssize_t length = readlinkat(dirfd(descriptors), entry->d_name, target, sizeof(target));
+        const ssize_t length = readlinkat(dirfd(descriptors.get()), entry->d_name, target, sizeof(target));
         if (length <= 0 || size_t(length) == sizeof(target))
             continue;
         const auto owner = m_nodeOwners.find(std::string(target, size_t(length)));
         if (owner != m_nodeOwners.end())
             nodes.emplace_back(entry->d_name, owner->second);
     }
-    closedir(descriptors);
     return nodes;
 }
 

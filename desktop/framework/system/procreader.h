@@ -43,6 +43,7 @@ struct Snapshot
 {
     enum class Status { Unavailable, Baseline, Ready };
     Status status = Status::Unavailable;
+    std::chrono::steady_clock::time_point sampledAt;
     Metrics metrics;
     std::vector<ProcessRecord> processes;
 };

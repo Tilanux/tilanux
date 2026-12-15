@@ -279,13 +279,12 @@ ProcessExtras ProcReader::readExtras(const std::string& procRoot, int pid, uint6
 {
     const std::string path = procRoot + '/' + std::to_string(pid);
     ProcessExtras extras;
-    if (DIR* directory = opendir((path + "/fd").c_str())) {
+    if (DirectoryHandle directory{opendir((path + "/fd").c_str())}) {
         extras.openFiles = 0;
-        while (const dirent* entry = readdir(directory)) {
+        while (const dirent* entry = readdir(directory.get())) {
             if (entry->d_name[0] != '.')
                 ++extras.openFiles;
         }
-        closedir(directory);
     }
     extras.unit = cgroupUnit(readFile(path + "/cgroup"));
 
@@ -338,9 +337,8 @@ Snapshot ProcReader::sample()
         return snapshot;
     }
 
-    const int64_t now = std::chrono::duration_cast<std::chrono::nanoseconds>(
-                            std::chrono::steady_clock::now() - m_clock)
-                            .count();
+    snapshot.sampledAt = std::chrono::steady_clock::now();
+    const auto now = std::chrono::duration_cast<std::chrono::nanoseconds>(snapshot.sampledAt - m_clock).count();
     const double elapsed = m_hasPreviousSample ? (now - m_previousTime) / 1e9 : 0;
     Metrics& metrics = snapshot.metrics;
     metrics.bootTime = bootTime(stat);
@@ -435,11 +433,9 @@ Snapshot ProcReader::sample()
             if (values.size() < 2)
                 continue;
             if (values[0] == "read_bytes:") {
-                process.readBytes = toUnsigned(values[1]);
-                hasRead = true;
+                hasRead = parseNumber(values[1], &process.readBytes);
             } else if (values[0] == "write_bytes:") {
-                process.writeBytes = toUnsigned(values[1]);
-                hasWrite = true;
+                hasWrite = parseNumber(values[1], &process.writeBytes);
             }
         }
         process.ioAvailable = hasRead && hasWrite;
@@ -451,7 +447,7 @@ Snapshot ProcReader::sample()
         const bool sameProcess = previous && previous->pid == process.pid
                                  && previous->startTicks == process.startTicks;
         // An exec keeps the PID and start time; the name it changes tells the new program.
-        if (sameProcess && previous->name == process.name) {
+        if (sameProcess && previous->name == process.name && previous->uid == process.uid) {
             process.executable = previous->executable;
             process.program = previous->program;
             process.command = previous->command;
@@ -476,7 +472,7 @@ Snapshot ProcReader::sample()
                 || verified.startTicks != process.startTicks)
                 continue;
         }
-        if (sameProcess) {
+        if (sameProcess && m_hasPreviousSample) {
             // The aggregate advances by one tick per online CPU per clock tick.
             if (totalDelta && sameProcessors && process.cpuTicks >= previous->cpuTicks) {
                 const auto ticks = counterDelta(process.cpuTicks, previous->cpuTicks);
@@ -506,9 +502,14 @@ Snapshot ProcReader::sample()
             process.pssAvailable = false;
             continue;
         }
-        if (!process.pssAvailable || now - process.pssTime >= 5'000'000'000) {
-            process.pssAvailable = parsePss(
-                readFile(m_procRoot + '/' + std::to_string(process.pid) + "/smaps_rollup"), &process.pss);
+        if (process.pssTime == 0 || now - process.pssTime >= 5'000'000'000) {
+            const auto path = m_procRoot + '/' + std::to_string(process.pid);
+            ProcessRecord verified;
+            process.pssAvailable = parsePss(readFile(path + "/smaps_rollup"), &process.pss)
+                                   && parseProcess(readFile(path + "/stat"), &verified, m_pageSize)
+                                   && verified.startTicks == process.startTicks;
+            if (!process.pssAvailable)
+                process.pss = 0;
             process.pssTime = now;
             ProcessRecord& retained = processes[process.pid];
             retained.pss = process.pss;

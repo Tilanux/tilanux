@@ -147,15 +147,14 @@ std::string canonicalPath(const std::string& path)
 std::vector<std::string> directoryEntries(const std::string& path)
 {
     std::vector<std::string> entries;
-    DIR* directory = opendir(path.c_str());
+    DirectoryHandle directory{opendir(path.c_str())};
     if (!directory)
         return entries;
-    while (const dirent* entry = readdir(directory)) {
+    while (const dirent* entry = readdir(directory.get())) {
         const std::string_view name = entry->d_name;
         if (name != "." && name != "..")
             entries.emplace_back(name);
     }
-    closedir(directory);
     return entries;
 }
 

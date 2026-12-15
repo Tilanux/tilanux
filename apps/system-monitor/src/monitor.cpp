@@ -106,7 +106,7 @@ void Monitor::acceptSample(Snapshot snapshot)
         std::erase_if(m_applicationIds, stale);
         m_processes.apply(std::move(snapshot.processes));
         const int64_t timestamp
-            = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - m_historyClock)
+            = std::chrono::duration_cast<std::chrono::milliseconds>(snapshot.sampledAt - m_historyClock)
                   .count();
         m_history.timestamps.push_back(timestamp);
         m_history.cpuPercent.push_back(m_metrics.cpuPercent);
@@ -416,8 +416,19 @@ std::string Monitor::signalProcess(int pid, uint64_t startTicks, bool force)
         return tr("This process cannot be ended here.");
 
     // A pidfd binds the signal to this process even if its PID is reused.
-    const int descriptor = int(syscall(SYS_pidfd_open, pid, 0));
-    if (descriptor < 0)
+    struct PidFd {
+        explicit PidFd(int pid) : fd(int(syscall(SYS_pidfd_open, pid, 0))) {}
+        ~PidFd()
+        {
+            if (fd >= 0)
+                close(fd);
+        }
+        PidFd(const PidFd&) = delete;
+        PidFd& operator=(const PidFd&) = delete;
+        const int fd;
+    };
+    const PidFd descriptor(pid);
+    if (descriptor.fd < 0)
         return errno == ESRCH ? exitedText() : format(tr("Unable to open the process: {error}"), {{"error", std::strerror(errno)}});
 
     ProcessRecord record;
@@ -425,7 +436,7 @@ std::string Monitor::signalProcess(int pid, uint64_t startTicks, bool force)
     if (!ProcReader::parseProcess(readFile("/proc/" + std::to_string(pid) + "/stat"), &record, 1)
         || record.startTicks != startTicks) {
         error = exitedText();
-    } else if (syscall(SYS_pidfd_send_signal, descriptor, force ? SIGKILL : SIGTERM, nullptr, 0) != 0) {
+    } else if (syscall(SYS_pidfd_send_signal, descriptor.fd, force ? SIGKILL : SIGTERM, nullptr, 0) != 0) {
         const int failure = errno;
         if (failure == ESRCH)
             error = exitedText();
@@ -434,7 +445,6 @@ std::string Monitor::signalProcess(int pid, uint64_t startTicks, bool force)
         else
             error = format(tr("Unable to end the process: {error}"), {{"error", std::strerror(failure)}});
     }
-    close(descriptor);
     return error;
 }
 
