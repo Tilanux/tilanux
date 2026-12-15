@@ -380,6 +380,8 @@ The appearance service supplies its own in-process snapshot directly.
 
 ### Layers
 
+![Native user interface layers and platform hosts](images/architecture/native-ui.svg)
+
 1. **Base**: the library above.
 2. **Platform**: `Wayland` for applications, `Embedded` for the compositor,
    `Headless` for tests and captures. One view tree runs on all three.
@@ -509,26 +511,36 @@ chooser shows folders exactly as the file manager does.
 
 ## Applications
 
-Every built-in application is a toolkit Wayland client that starts through
-the app runtime and keeps its settings in `~/.config/tilanux/`. Some lean on
-a library for the work at their core:
+The twelve native applications use TilanuxUI windows and views.
+LaunchServices resolves desktop entries and asks ApplicationRuntime to
+start processes. Applications can also start from a shell or a document
+handler. Single-instance applications export their own D-Bus service and
+the native application interface for activation and Quit. Terminal and
+Calculator support independent invocations.
+
+- **Files** shares its browser with the portal chooser. FileServices owns
+  mount requests and file operations that can outlive a browser window.
+- **System Information** reads hardware through CoreServices and opens
+  the About page of System Settings through its installed desktop identity.
+- **Activity Monitor** uses the resource readers, per-process start times
+  and timestamped graph samples. Invalid counter intervals have no rate.
+- **Disk Utility** uses device identity checks and operation-specific
+  confirmation before requesting storage changes.
+- **Calendar** and **Clock** keep reminders and alarms in separate services.
+- **Text Editor** routes normal termination through its unsaved-document
+  checks. Its search cards share controls with Preview.
+- **Calculator** owns arithmetic and keypad layout. TilanuxUI handles
+  pointer and keyboard activation.
 
 - **Terminal** keeps its terminal state, parsing, scrollback, selection and
   input encoding in [libghostty-vt](https://github.com/ghostty-org/ghostty);
   the pty, the drawing and the windows are its own.
-- **Video Player** draws libmpv into a toolkit subsurface with its own GL
+- **Video Player** draws libmpv into a TilanuxUI subsurface with its own GL
   context, synchronized with the window only while it resizes.
-- **Preview** shows images through the toolkit's decoders and PDFs through
+- **Preview** shows images through CoreGraphics and PDFs through
   `TilanuxPdf`.
 - **Settings** is a client of nearly every service: the compositor's
   interfaces, `tilanux-services` and the framework's clients.
-
-`tilanux-webkit` is a WebKit port on the same graphics stack — WPE WebKit
-rendering with Skia into DMA-BUFs behind a C API — kept in reserve in its
-own repository. No component of the initial distribution uses it, so it is
-not built or shipped: a web engine joins the desktop when something needs
-to embed one, and users install a browser of their choice from Debian's or
-Tilanux's repository.
 
 ## Agents: computer use
 
