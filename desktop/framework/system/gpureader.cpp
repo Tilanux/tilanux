@@ -6,6 +6,7 @@
 
 #include "gpureader.h"
 #include "fileutil.h"
+#include "system_info.h"
 
 #include <algorithm>
 #include <cmath>
@@ -33,22 +34,6 @@ static std::vector<std::string> subdirectories(const std::string& path)
     return names;
 }
 
-static bool isCard(std::string_view name)
-{
-    return name.size() > 4 && name.starts_with("card")
-           && std::all_of(name.begin() + 4, name.end(), [](char c) { return c >= '0' && c <= '9'; });
-}
-
-static std::string lower(std::string_view text)
-{
-    std::string result(text);
-    for (char& c : result) {
-        if (c >= 'A' && c <= 'Z')
-            c = char(c - 'A' + 'a');
-    }
-    return result;
-}
-
 GpuReader::GpuReader(std::string procRoot, std::string sysRoot, NvmlLoader nvml)
     : m_procRoot(std::move(procRoot))
     , m_sysRoot(std::move(sysRoot))
@@ -59,15 +44,16 @@ GpuReader::GpuReader(std::string procRoot, std::string sysRoot, NvmlLoader nvml)
 
 void GpuReader::scan()
 {
-    m_scanned = true;
-    const std::string drm = m_sysRoot + "/class/drm";
-    for (const std::string& entry : subdirectories(drm)) {
-        if (!isCard(entry))
-            continue;
-
+    m_cards.clear();
+    m_nodeOwners.clear();
+    m_descriptors.clear();
+    for (auto& device : system::graphicsDevices(m_sysRoot)) {
         Card card;
-        card.id = entry;
-        card.device = drm + '/' + entry + "/device";
+        card.id = std::move(device.id);
+        card.device = std::move(device.device);
+        card.name = std::move(device.name);
+        card.driver = std::move(device.driver);
+        card.pciSlot = std::move(device.pciSlot);
         const auto monitors = subdirectories(card.device + "/hwmon");
         if (!monitors.empty())
             card.hwmon = card.device + "/hwmon/" + monitors.front();
@@ -91,62 +77,16 @@ void GpuReader::scan()
         if (!card.hasBusy && !card.hasTemperature && card.nodes.empty())
             continue;
 
-        std::string driver;
-        for (const std::string_view line : split(readFile(card.device + "/uevent"), '\n')) {
-            if (line.starts_with("PCI_SLOT_NAME="))
-                card.pciSlot = std::string(line.substr(14));
-            else if (line.starts_with("DRIVER="))
-                driver = validUtf8(line.substr(7));
-        }
-        card.primary = trimmed(readFile(card.device + "/boot_vga")) == "1";
-        card.driver = validUtf8(fileName(symLinkTarget(card.device + "/driver")));
-        if (card.driver.empty())
-            card.driver = driver;
         if (card.driver == "nvidia")
             card.nvml = Nvml::Unknown;
-        card.name = validUtf8(trimmed(readFile(card.device + "/product_name")));
-        if (card.name.empty())
-            card.name = pciName(trimmed(readFile(card.device + "/vendor")), trimmed(readFile(card.device + "/device")));
-        if (card.name.empty())
-            card.name = card.driver.empty() ? entry : card.driver;
         m_cards.push_back(std::move(card));
     }
-    std::stable_sort(m_cards.begin(), m_cards.end(),
-                     [](const Card& left, const Card& right) { return left.primary && !right.primary; });
     for (size_t index = 0; index < m_cards.size(); ++index) {
         if (m_cards[index].hasBusy)
             continue;
         for (const std::string& node : m_cards[index].nodes)
             m_nodeOwners.emplace("/dev/dri/" + node, int(index));
     }
-}
-
-std::string GpuReader::pciName(std::string_view vendor, std::string_view device)
-{
-    const std::string vendorId = lower(vendor.starts_with("0x") ? vendor.substr(2) : vendor);
-    const std::string deviceId = lower(device.starts_with("0x") ? device.substr(2) : device);
-    if (vendorId.size() != 4 || deviceId.size() != 4)
-        return {};
-
-    for (const char* path : {"/usr/share/misc/pci.ids", "/usr/share/hwdata/pci.ids"}) {
-        const std::string ids = readFile(path);
-        if (ids.empty())
-            continue;
-        bool inVendor = false;
-        for (const std::string_view line : split(ids, '\n')) {
-            if (line.empty() || line.starts_with('#'))
-                continue;
-            if (line[0] != '\t') {
-                if (inVendor)
-                    return {};
-                inVendor = line.starts_with(vendorId + "  ");
-            } else if (inVendor && line.starts_with("\t" + deviceId + "  ")) {
-                return validUtf8(trimmed(line.substr(7)));
-            }
-        }
-        return {};
-    }
-    return {};
 }
 
 DrmClient GpuReader::parseDrmFdinfo(std::string_view contents)
@@ -304,8 +244,17 @@ Gpu GpuReader::nvmlGpu(const Card& card, bool active)
 
 void GpuReader::sample(Metrics* metrics, const std::vector<ProcessRecord>& processes, double elapsed)
 {
-    if (!m_scanned)
+    // A DRM node can be reused by another device after unplug.
+    const auto drm = m_sysRoot + "/class/drm";
+    auto devices = directoryEntries(drm);
+    std::erase_if(devices, [](const auto& name) { return !name.starts_with("card") || name.find('-') != name.npos; });
+    for (auto& node : devices)
+        node += ":" + canonicalPath(drm + "/" + node + "/device");
+    std::sort(devices.begin(), devices.end());
+    if (devices != m_devices) {
+        m_devices = std::move(devices);
         scan();
+    }
 
     // Reading a runtime-suspended GPU's counters would wake it up.
     std::vector<bool> active(m_cards.size());
@@ -363,24 +312,30 @@ void GpuReader::sample(Metrics* metrics, const std::vector<ProcessRecord>& proce
         gpu.hasPower = !card.powerFile.empty();
         if (active[index] && card.hasBusy) {
             int64_t value = 0;
-            parseNumber(trimmed(readFile(card.device + "/gpu_busy_percent")), &value);
+            gpu.hasBusy = parseNumber(trimmed(readFile(card.device + "/gpu_busy_percent")), &value);
             busy = int(std::clamp<int64_t>(value, 0, 100));
         }
         gpu.busy = busy;
         if (active[index] && card.hasTemperature) {
             int64_t value = 0;
-            if (parseNumber(trimmed(readFile(card.hwmon + "/temp1_input")), &value))
+            gpu.hasTemperature = parseNumber(trimmed(readFile(card.hwmon + "/temp1_input")), &value);
+            if (gpu.hasTemperature)
                 gpu.temperature = value / 1000.0;
         }
-        if (active[index] && card.hasFrequency)
-            gpu.frequency = toUnsigned(trimmed(readFile(card.hwmon + "/freq1_input"))) / 1e6;
-        if (active[index] && card.hasMemoryFrequency)
-            gpu.memoryFrequency = toUnsigned(trimmed(readFile(card.hwmon + "/freq2_input"))) / 1e6;
-        if (active[index] && gpu.hasPower)
-            gpu.power = toUnsigned(trimmed(readFile(card.powerFile))) / 1e6;
-        if (active[index] && card.hasVram) {
-            gpu.vramUsed = toUnsigned(trimmed(readFile(card.device + "/mem_info_vram_used")));
-            gpu.vramTotal = toUnsigned(trimmed(readFile(card.device + "/mem_info_vram_total")));
+        if (active[index]) {
+            const auto readMicro = [](const std::string& path, double& result) {
+                uint64_t value = 0;
+                if (!parseNumber(trimmed(readFile(path)), &value))
+                    return false;
+                result = value / 1e6;
+                return true;
+            };
+            gpu.hasFrequency = card.hasFrequency && readMicro(card.hwmon + "/freq1_input", gpu.frequency);
+            gpu.hasMemoryFrequency = card.hasMemoryFrequency && readMicro(card.hwmon + "/freq2_input", gpu.memoryFrequency);
+            gpu.hasPower = !card.powerFile.empty() && readMicro(card.powerFile, gpu.power);
+            gpu.hasVram = card.hasVram
+                          && parseNumber(trimmed(readFile(card.device + "/mem_info_vram_used")), &gpu.vramUsed)
+                          && parseNumber(trimmed(readFile(card.device + "/mem_info_vram_total")), &gpu.vramTotal);
         }
         gpus.push_back(std::move(gpu));
     }

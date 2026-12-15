@@ -6,6 +6,9 @@
 
 #include "system_info.h"
 
+#include "fileutil.h"
+
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <fstream>
@@ -201,10 +204,101 @@ ProcessorInfo processorInfo(const std::string& procRoot)
     return info;
 }
 
+namespace {
+
+using namespace tilanux::resources;
+
+static bool isCard(std::string_view name)
+{
+    return name.size() > 4 && name.starts_with("card")
+           && std::all_of(name.begin() + 4, name.end(), [](char c) { return c >= '0' && c <= '9'; });
+}
+
+static std::string lower(std::string_view text)
+{
+    std::string result(text);
+    for (char& c : result) {
+        if (c >= 'A' && c <= 'Z')
+            c = char(c - 'A' + 'a');
+    }
+    return result;
+}
+
+static std::string pciName(std::string_view vendor, std::string_view device)
+{
+    const std::string vendorId = lower(vendor.starts_with("0x") ? vendor.substr(2) : vendor);
+    const std::string deviceId = lower(device.starts_with("0x") ? device.substr(2) : device);
+    if (vendorId.size() != 4 || deviceId.size() != 4)
+        return {};
+
+    for (const char* path : {"/usr/share/misc/pci.ids", "/usr/share/hwdata/pci.ids"}) {
+        const std::string ids = readFile(path);
+        if (ids.empty())
+            continue;
+        bool inVendor = false;
+        for (const std::string_view line : split(ids, '\n')) {
+            if (line.empty() || line.starts_with('#'))
+                continue;
+            if (line[0] != '\t') {
+                if (inVendor)
+                    return {};
+                inVendor = line.starts_with(vendorId + "  ");
+            } else if (inVendor && line.starts_with("\t" + deviceId + "  ")) {
+                return validUtf8(trimmed(line.substr(7)));
+            }
+        }
+        return {};
+    }
+    return {};
+}
+
+} // namespace
+
+std::vector<GraphicsDevice> graphicsDevices(const std::string& sysRoot)
+{
+    using namespace tilanux::resources;
+    std::vector<GraphicsDevice> cards;
+    const std::string drm = sysRoot + "/class/drm";
+    for (const auto& entry : directoryEntries(drm)) {
+        if (!isCard(entry))
+            continue;
+        GraphicsDevice card;
+        card.id = entry;
+        card.device = drm + '/' + entry + "/device";
+        if (!fileExists(card.device))
+            continue;
+        std::string driver;
+        const auto uevent = readFile(card.device + "/uevent");
+        for (const std::string_view line : split(uevent, '\n')) {
+            if (line.starts_with("PCI_SLOT_NAME="))
+                card.pciSlot = std::string(line.substr(14));
+            else if (line.starts_with("DRIVER="))
+                driver = validUtf8(line.substr(7));
+        }
+        card.primary = trimmed(readFile(card.device + "/boot_vga")) == "1";
+        card.driver = validUtf8(fileName(symLinkTarget(card.device + "/driver")));
+        if (card.driver.empty())
+            card.driver = driver;
+        card.name = validUtf8(trimmed(readFile(card.device + "/product_name")));
+        if (card.name.empty())
+            card.name = pciName(trimmed(readFile(card.device + "/vendor")), trimmed(readFile(card.device + "/device")));
+        if (card.name.empty())
+            card.name = card.driver.empty() ? entry : card.driver;
+        cards.push_back(std::move(card));
+    }
+    std::sort(cards.begin(), cards.end(), [](const auto& a, const auto& b) {
+        return a.primary != b.primary ? a.primary : a.id < b.id;
+    });
+    return cards;
+}
+
 SystemInfo systemInfo()
 {
     SystemInfo info;
     info.model = computerModel();
+    const auto chassis = firmwareString("/sys/class/dmi/id/chassis_type");
+    info.laptop = chassis == "8" || chassis == "9" || chassis == "10" || chassis == "14";
+    info.graphics = graphicsDevices();
     info.release = tilanuxRelease();
     info.base = baseSystem();
     info.architecture = architecture();

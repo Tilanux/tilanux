@@ -44,6 +44,7 @@ public:
         m_title->setWeight(600);
         m_model = addChild<Label>();
         m_model->setFontSize(12);
+        m_model->setElide(Label::Elide::Middle);
         for (auto* label : {m_title, m_model}) {
             label->setTextAlignment(Label::TextAlignment::Center);
             label->setVerticallyCentered(true);
@@ -57,10 +58,14 @@ public:
                 tilanux::base::Process::startDetached("tilanux-settings", {"-m", "about"}, {}, environment);
             });
         };
-        m_read = tilanux::base::ThreadPool::global().run(tilanux::system::systemInfo, [this](const auto& info) {
+        m_read = tilanux::base::runInThread(tilanux::system::systemInfo, [this](const auto& info) {
+            if (info.laptop)
+                m_device->setIconName("computer-laptop");
             m_model->setText(info.model);
             m_model->setToolTip(info.model);
             addRow(tr("Processor"), info.cpu.model);
+            for (const auto& gpu : info.graphics)
+                addRow(tr("Graphics"), gpu.name);
             if (info.usableMemoryBytes)
                 addRow(tr("Memory"), about::formatByteSize(*info.usableMemoryBytes));
             if (info.root)

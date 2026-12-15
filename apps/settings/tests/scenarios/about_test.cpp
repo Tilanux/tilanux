@@ -24,7 +24,10 @@ TEST(AboutPage, ShowsTheSystemRows)
     // carries (this test system has neither).
     const size_t modelRows = tilanux::system::computerModel().empty() ? 0 : 1;
     const size_t baseRows = tilanux::system::baseSystem().empty() ? 0 : 1;
-    EXPECT_EQ(driver.countShown("about:info"), 6 + modelRows + baseRows);
+    const size_t graphicsRows = tilanux::system::graphicsDevices().size();
+    ASSERT_TRUE(TestDriver::waitFor([&] {
+        return driver.countShown("about:info") == 6 + modelRows + baseRows + graphicsRows;
+    }));
 }
 
 TEST(AboutPage, EditsTheDeviceName)

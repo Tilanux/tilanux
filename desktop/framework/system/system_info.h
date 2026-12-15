@@ -7,9 +7,9 @@
 #pragma once
 
 #include <cstdint>
-#include <string>
-
 #include <optional>
+#include <string>
+#include <vector>
 
 namespace tilanux::system {
 
@@ -23,7 +23,18 @@ struct StorageInfo {
     uint64_t usedBytes;
 };
 
+struct GraphicsDevice {
+    std::string id;
+    std::string device;
+    std::string name;
+    std::string driver;
+    std::string pciSlot;
+    bool primary = false;
+};
+
 struct SystemInfo {
+    bool laptop = false;
+    std::vector<GraphicsDevice> graphics;
     std::string model;
     std::string release;
     std::string base;
@@ -35,6 +46,7 @@ struct SystemInfo {
 };
 
 SystemInfo systemInfo();
+std::vector<GraphicsDevice> graphicsDevices(const std::string& sysRoot = "/sys");
 ProcessorInfo processorInfo(const std::string& procRoot = "/proc");
 std::string computerModel();
 std::string computerModel(const std::string& vendor, const std::string& family, const std::string& product,

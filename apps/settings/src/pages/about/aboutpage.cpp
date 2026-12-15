@@ -7,6 +7,7 @@
 #include <cmath>
 
 #include "base/i18n.h"
+#include "base/thread_pool.h"
 #include "pages/about/aboutformat.h"
 #include "pages/about/devicename.h"
 #include "ui/label.h"
@@ -90,20 +91,23 @@ public:
             if (m_name->text() != m_deviceName.name())
                 m_name->setText(m_deviceName.name());
         });
-        const auto info = tilanux::system::systemInfo();
-        const auto& model = info.model;
-        if (!model.empty())
-            card->addChild<InfoRow>(tr("Model"), model)->setName("about:info");
-        card->addChild<InfoRow>(tr("Tilanux release"), info.release)->setName("about:info");
-        // Only the preserved Debian os-release can say what the base is; a
-        // system without it shows no invented value.
-        if (const auto& base = info.base; !base.empty())
-            card->addChild<InfoRow>(tr("Base system"), base)->setName("about:info");
-        card->addChild<InfoRow>(tr("System type"), info.architecture)->setName("about:info");
-        card->addChild<InfoRow>(tr("Kernel version"), info.kernel)->setName("about:info");
-        card->addChild<InfoRow>(tr("Processor"), about::processor(info.cpu))->setName("about:info");
-        card->addChild<InfoRow>(tr("RAM"), info.usableMemoryBytes ? about::formatByteSize(*info.usableMemoryBytes) : tr("Unknown"))->setName("about:info");
-        card->addChild<InfoRow>(tr("Internal storage"), about::storage(info.root))->setName("about:info");
+        m_info = tilanux::base::runInThread(tilanux::system::systemInfo, [card](const auto& info) {
+            const auto& model = info.model;
+            if (!model.empty())
+                card->addChild<InfoRow>(tr("Model"), model)->setName("about:info");
+            card->addChild<InfoRow>(tr("Tilanux release"), info.release)->setName("about:info");
+            // Only the preserved Debian os-release can say what the base is; a
+            // system without it shows no invented value.
+            if (const auto& base = info.base; !base.empty())
+                card->addChild<InfoRow>(tr("Base system"), base)->setName("about:info");
+            card->addChild<InfoRow>(tr("System type"), info.architecture)->setName("about:info");
+            card->addChild<InfoRow>(tr("Kernel version"), info.kernel)->setName("about:info");
+            card->addChild<InfoRow>(tr("Processor"), about::processor(info.cpu))->setName("about:info");
+            for (const auto& gpu : info.graphics)
+                card->addChild<InfoRow>(tr("Graphics"), gpu.name)->setName("about:info");
+            card->addChild<InfoRow>(tr("RAM"), info.usableMemoryBytes ? about::formatByteSize(*info.usableMemoryBytes) : tr("Unknown"))->setName("about:info");
+            card->addChild<InfoRow>(tr("Internal storage"), about::storage(info.root))->setName("about:info");
+        });
 
         Card* licensesCard = content()->addChild<Card>(Card::Style::List);
         NavigationItem* licenses = licensesCard->addChild<NavigationItem>(tr("Open-Source Licenses"));
@@ -134,6 +138,7 @@ private:
     TextField* m_name;
     bool m_selectOnFinish = false;
     tilanux::base::Subscription m_nameChanged;
+    tilanux::base::Job m_info;
 };
 
 } // namespace
