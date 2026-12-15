@@ -12,47 +12,47 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/ui/calculatorwindow.cpp tilanux-calculator.desktop
+#: src/ui/CalculatorWindow.cpp tilanux-calculator.desktop
 msgid "Calculator"
 msgstr "Hesap Makinesi"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "About Calculator"
 msgstr "Hesap Makinesi Hakkında"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "Hide Calculator"
 msgstr "Hesap Makinesi'ni Gizle"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "Quit Calculator"
 msgstr "Hesap Makinesi'nden Çık"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "Edit"
 msgstr "Düzen"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "Copy"
 msgstr "Kopyala"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "Paste"
 msgstr "Yapıştır"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "Clear History"
 msgstr "Geçmişi Temizle"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "Window"
 msgstr "Pencere"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "Minimize"
 msgstr "Küçült"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "A simple calculator"
 msgstr "Basit bir hesap makinesi"
 

@@ -12,287 +12,287 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: src/findbar.cpp
+#: src/FindBar.cpp
 msgid "Find"
 msgstr "Localizar"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Theme"
 msgstr "Tema"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Font"
 msgstr "Fonte"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Font Size"
 msgstr "Tamanho da fonte"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Blinking Cursor"
 msgstr "Cursor piscante"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Opacity"
 msgstr "Opacidade"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Window Blur"
 msgstr "Desfoque da janela"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Cursor Shape"
 msgstr "Forma do cursor"
 
 #. TRANSLATORS: the shapes of the text cursor.
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Block"
 msgstr "Bloco"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Underline"
 msgstr "Sublinhado"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "I-Beam"
 msgstr "Barra vertical"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Scrollback"
 msgstr "Histórico de rolagem"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "1,000 lines"
 msgstr "1.000 linhas"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "10,000 lines"
 msgstr "10.000 linhas"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "100,000 lines"
 msgstr "100.000 linhas"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Unlimited"
 msgstr "Ilimitado"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Flash on Bell"
 msgstr "Piscar ao soar o alerta"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Warn Before Pasting Multiple Lines"
 msgstr "Avisar antes de colar várias linhas"
 
 #. TRANSLATORS: a font size in points.
-#: src/settingsdialog.cpp src/terminalwindow.cpp
+#: src/SettingsDialog.cpp src/TerminalWindow.cpp
 #, python-brace-format
 msgid "{size} pt"
 msgstr "{size} pt"
 
 #. TRANSLATORS: a percentage, such as "80%".
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 #, python-brace-format
 msgid "{percent}%"
 msgstr "{percent}%"
 
-#: src/settingsdialog.cpp src/terminalpage.cpp
+#: src/SettingsDialog.cpp src/TerminalPage.cpp
 msgid "Settings"
 msgstr "Configurações"
 
-#: src/terminalpage.cpp
+#: src/TerminalPage.cpp
 msgid "Open Link"
 msgstr "Abrir link"
 
-#: src/terminalpage.cpp
+#: src/TerminalPage.cpp
 msgid "Copy Link"
 msgstr "Copiar link"
 
-#: src/terminalpage.cpp
+#: src/TerminalPage.cpp
 #, python-brace-format
 msgid "Open “{name}”"
 msgstr "Abrir “{name}”"
 
-#: src/terminalpage.cpp
+#: src/TerminalPage.cpp
 msgid "Show in File Manager"
 msgstr "Mostrar no gerenciador de arquivos"
 
-#: src/terminalpage.cpp src/terminalwindow.cpp
+#: src/TerminalPage.cpp src/TerminalWindow.cpp
 msgid "Copy"
 msgstr "Copiar"
 
-#: src/terminalpage.cpp src/terminalwindow.cpp
+#: src/TerminalPage.cpp src/TerminalWindow.cpp
 msgid "Paste"
 msgstr "Colar"
 
-#: src/terminalpage.cpp src/terminalwindow.cpp
+#: src/TerminalPage.cpp src/TerminalWindow.cpp
 msgid "Select All"
 msgstr "Selecionar tudo"
 
-#: src/terminalpage.cpp src/terminalwindow.cpp
+#: src/TerminalPage.cpp src/TerminalWindow.cpp
 msgid "Find…"
 msgstr "Localizar…"
 
-#: src/terminalpage.cpp src/terminalwindow.cpp
+#: src/TerminalPage.cpp src/TerminalWindow.cpp
 msgid "Clear Scrollback"
 msgstr "Limpar histórico de rolagem"
 
-#: src/terminalpage.cpp src/terminalwindow.cpp
+#: src/TerminalPage.cpp src/TerminalWindow.cpp
 msgid "Reset Terminal"
 msgstr "Redefinir terminal"
 
-#: src/terminalpage.cpp src/terminalwindow.cpp
+#: src/TerminalPage.cpp src/TerminalWindow.cpp
 msgid "New Tab"
 msgstr "Nova aba"
 
-#: src/terminalpage.cpp src/terminalwindow.cpp
+#: src/TerminalPage.cpp src/TerminalWindow.cpp
 msgid "New Window"
 msgstr "Nova janela"
 
-#: src/terminalpage.cpp src/terminalwindow.cpp
+#: src/TerminalPage.cpp src/TerminalWindow.cpp
 msgid "Open File Manager"
 msgstr "Abrir gerenciador de arquivos"
 
-#: src/terminalpage.cpp
+#: src/TerminalPage.cpp
 msgid "Exit full screen"
 msgstr "Sair da tela cheia"
 
-#: src/terminalpage.cpp
+#: src/TerminalPage.cpp
 msgid "Full screen"
 msgstr "Tela cheia"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Rename Tab…"
 msgstr "Renomear aba…"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Close Tab"
 msgstr "Fechar aba"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Close Other Tabs"
 msgstr "Fechar as outras abas"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Process is running, are you sure you want to quit?"
 msgstr "Há um processo em execução. Tem certeza de que deseja encerrar?"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "OK"
 msgstr "OK"
 
-#: src/terminalwindow.cpp tilanux-terminal.desktop
+#: src/TerminalWindow.cpp tilanux-terminal.desktop
 msgid "Terminal"
 msgstr "Terminal"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Runs a shell and the programs started in it."
 msgstr "Executa um shell e os programas iniciados nele."
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Open this link?"
 msgstr "Abrir este link?"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Open"
 msgstr "Abrir"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 #, python-brace-format
 msgid "Paste {n} line?"
 msgid_plural "Paste {n} lines?"
 msgstr[0] "Colar {n} linha?"
 msgstr[1] "Colar {n} linhas?"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Paste this line and press Enter?"
 msgstr "Colar esta linha e pressionar Enter?"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "About Terminal"
 msgstr "Sobre o Terminal"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Settings…"
 msgstr "Configurações…"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Hide Terminal"
 msgstr "Ocultar Terminal"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Quit Terminal"
 msgstr "Encerrar Terminal"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Shell"
 msgstr "Shell"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Close Window"
 msgstr "Fechar janela"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Edit"
 msgstr "Editar"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Clear Screen and Scrollback"
 msgstr "Limpar tela e histórico de rolagem"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "View"
 msgstr "Visualizar"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Bigger"
 msgstr "Maior"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Smaller"
 msgstr "Menor"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Actual Size"
 msgstr "Tamanho real"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Enter Full Screen"
 msgstr "Entrar em tela cheia"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Exit Full Screen"
 msgstr "Sair da tela cheia"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Window"
 msgstr "Janela"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Minimize"
 msgstr "Minimizar"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Zoom"
 msgstr "Zoom"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Show Previous Tab"
 msgstr "Mostrar aba anterior"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Show Next Tab"
 msgstr "Mostrar próxima aba"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Move Tab Left"
 msgstr "Mover aba para a esquerda"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Move Tab Right"
 msgstr "Mover aba para a direita"

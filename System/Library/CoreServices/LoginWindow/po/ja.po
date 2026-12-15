@@ -12,46 +12,46 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: daemon/daemon.cpp
+#: daemon/Daemon.cpp
 msgid "No session is being created"
 msgstr "作成中のセッションはありません"
 
-#: daemon/daemon.cpp
+#: daemon/Daemon.cpp
 msgid "No authentication message is pending"
 msgstr "保留中の認証メッセージはありません"
 
-#: daemon/daemon.cpp
+#: daemon/Daemon.cpp
 msgid "Not authenticated"
 msgstr "認証されていません"
 
-#: daemon/daemon.cpp
+#: daemon/Daemon.cpp
 msgid "No such session"
 msgstr "そのようなセッションはありません"
 
-#: daemon/daemon.cpp
+#: daemon/Daemon.cpp
 msgid "Nothing to start"
 msgstr "起動するものがありません"
 
-#: daemon/greeterserver.cpp
+#: daemon/GreeterServer.cpp
 msgid "Unknown request"
 msgstr "不明な要求です"
 
-#: daemon/helperprocess.cpp
+#: daemon/HelperProcess.cpp
 msgid "The login helper exited"
 msgstr "ログインヘルパーが終了しました"
 
-#: daemon/helperprocess.cpp
+#: daemon/HelperProcess.cpp
 msgid "The login helper did not start"
 msgstr "ログインヘルパーが起動しませんでした"
 
-#: helper/main.cpp
+#: helper/Main.cpp
 msgid "Expected a login request"
 msgstr "ログイン要求が必要です"
 
-#: helper/main.cpp
+#: helper/Main.cpp
 msgid "Incomplete login request"
 msgstr "ログイン要求が不完全です"
 
-#: helper/main.cpp
+#: helper/Main.cpp
 msgid "No command or no account to start"
 msgstr "起動するコマンドまたはアカウントがありません"

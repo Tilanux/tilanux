@@ -3,7 +3,7 @@ find_program(PIPEWIRE_EXECUTABLE pipewire REQUIRED)
 find_program(WIREPLUMBER_EXECUTABLE wireplumber REQUIRED)
 find_program(PW_CLI_EXECUTABLE pw-cli REQUIRED)
 
-add_executable(audio-client-tests audio_test.cpp)
+add_executable(audio-client-tests AudioTest.cpp)
 set_target_properties(audio-client-tests PROPERTIES AUTOMOC OFF AUTORCC OFF)
 target_link_libraries(audio-client-tests PRIVATE Tilanux::AudioClient GTest::gtest_main)
 target_compile_definitions(audio-client-tests PRIVATE

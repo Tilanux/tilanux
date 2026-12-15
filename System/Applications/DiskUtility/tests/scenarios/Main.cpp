@@ -1,0 +1,22 @@
+// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
+// SPDX-License-Identifier: BSD-3-Clause
+
+#include "Icons.h"
+
+#include "ui/Application.h"
+#include "ui/Icon.h"
+
+#include <gtest/gtest.h>
+
+#include <string>
+
+using namespace tilanux::ui;
+
+int main(int argc, char** argv)
+{
+    testing::InitGoogleTest(&argc, argv);
+    Application application(argc, argv, Application::Platform::Headless);
+    for (const auto& [name, svg] : embeddedIcons())
+        Icon::registerGlyph(std::string(name), std::string(svg));
+    return RUN_ALL_TESTS();
+}

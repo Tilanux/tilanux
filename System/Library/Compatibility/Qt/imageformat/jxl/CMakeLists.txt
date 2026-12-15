@@ -8,10 +8,10 @@ if(NOT LIBJXL_FOUND)
 endif()
 
 add_library(qjxl MODULE
-    jxlhandler.cpp
-    jxlhandler.h
-    jxlplugin.cpp
-    jxlplugin.h
+    JxlHandler.cpp
+    JxlHandler.h
+    JxlPlugin.cpp
+    JxlPlugin.h
 )
 target_compile_definitions(qjxl PRIVATE QT_NO_KEYWORDS)
 set_target_properties(qjxl PROPERTIES LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/imageformats")

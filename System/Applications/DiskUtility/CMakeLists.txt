@@ -14,32 +14,32 @@ include(CTest)
 find_package(TilanuxUI REQUIRED)
 
 add_library(disk-utility-core STATIC
-    src/actions.cpp
-    src/application.cpp
-    src/dialogs/erase_plan.cpp
-    src/dialogs/partition_plan.cpp
-    src/dialogs/plan_runner.cpp
-    src/dialogs/volume_format.cpp
-    src/images/blankimage.cpp
-    src/images/copy.cpp
-    src/images/formats.cpp
-    src/images/imagefile.cpp
-    src/images/progress.cpp
-    src/images/size.cpp
-    src/images/transfer.cpp
-    src/udisks/bus.cpp
-    src/udisks/describe.cpp
-    src/udisks/errors.cpp
-    src/udisks/guard.cpp
-    src/udisks/holders.cpp
-    src/udisks/identity.cpp
-    src/udisks/model.cpp
-    src/udisks/operations.cpp
-    src/udisks/parse.cpp
-    src/udisks/properties.cpp
-    src/udisks/smart.cpp
-    src/udisks/system.cpp
-    src/udisks/tree.cpp
+    src/Actions.cpp
+    src/Application.cpp
+    src/dialogs/ErasePlan.cpp
+    src/dialogs/PartitionPlan.cpp
+    src/dialogs/PlanRunner.cpp
+    src/dialogs/VolumeFormat.cpp
+    src/images/BlankImage.cpp
+    src/images/Copy.cpp
+    src/images/Formats.cpp
+    src/images/Imagefile.cpp
+    src/images/Progress.cpp
+    src/images/Size.cpp
+    src/images/Transfer.cpp
+    src/udisks/Bus.cpp
+    src/udisks/Describe.cpp
+    src/udisks/Errors.cpp
+    src/udisks/Guard.cpp
+    src/udisks/Holders.cpp
+    src/udisks/Identity.cpp
+    src/udisks/Model.cpp
+    src/udisks/Operations.cpp
+    src/udisks/Parse.cpp
+    src/udisks/Properties.cpp
+    src/udisks/Smart.cpp
+    src/udisks/System.cpp
+    src/udisks/Tree.cpp
 )
 target_include_directories(disk-utility-core PUBLIC src)
 target_link_libraries(disk-utility-core PUBLIC Tilanux::Foundation)
@@ -56,38 +56,38 @@ add_custom_command(OUTPUT ${DISK_UTILITY_EMBEDDED}
     VERBATIM)
 
 add_library(disk-utility-ui STATIC
-    src/dialogs/cards.cpp
-    src/dialogs/choice_button.cpp
-    src/dialogs/erase.cpp
-    src/dialogs/firstaid.cpp
-    src/dialogs/identity_guard.cpp
-    src/dialogs/info.cpp
-    src/dialogs/mount.cpp
-    src/dialogs/partition.cpp
-    src/dialogs/pie_chart.cpp
-    src/dialogs/rename.cpp
-    src/dialogs/smart.cpp
-    src/dialogs/unlock.cpp
-    src/dialogs/volume_actions.cpp
-    src/dialogs/volumetools.cpp
-    src/dialogs/copyprogress.cpp
-    src/dialogs/diskimages.cpp
-    src/dialogs/newimage.cpp
-    src/dialogs/restore.cpp
-    src/views/context.cpp
-    src/views/detail.cpp
-    src/views/detailcards.cpp
-    src/views/detailcontent.cpp
-    src/views/diskwindow.cpp
-    src/views/sidebar.cpp
-    src/views/style.cpp
-    src/views/toolbar.cpp
+    src/dialogs/Cards.cpp
+    src/dialogs/ChoiceButton.cpp
+    src/dialogs/Erase.cpp
+    src/dialogs/FirstAid.cpp
+    src/dialogs/IdentityGuard.cpp
+    src/dialogs/Info.cpp
+    src/dialogs/Mount.cpp
+    src/dialogs/Partition.cpp
+    src/dialogs/PieChart.cpp
+    src/dialogs/Rename.cpp
+    src/dialogs/Smart.cpp
+    src/dialogs/Unlock.cpp
+    src/dialogs/VolumeActions.cpp
+    src/dialogs/VolumeTools.cpp
+    src/dialogs/Copyprogress.cpp
+    src/dialogs/DiskImages.cpp
+    src/dialogs/Newimage.cpp
+    src/dialogs/Restore.cpp
+    src/views/Context.cpp
+    src/views/Detail.cpp
+    src/views/Detailcards.cpp
+    src/views/DetailContent.cpp
+    src/views/DiskWindow.cpp
+    src/views/Sidebar.cpp
+    src/views/Style.cpp
+    src/views/Toolbar.cpp
     ${DISK_UTILITY_EMBEDDED}
 )
 target_include_directories(disk-utility-ui PUBLIC src)
 target_link_libraries(disk-utility-ui PUBLIC disk-utility-core Tilanux::UI)
 
-add_executable(${PROJECT_NAME} src/main.cpp)
+add_executable(${PROJECT_NAME} src/Main.cpp)
 target_compile_definitions(${PROJECT_NAME} PRIVATE DISK_UTILITY_VERSION="${PROJECT_VERSION}")
 target_link_libraries(${PROJECT_NAME} PRIVATE disk-utility-ui)
 

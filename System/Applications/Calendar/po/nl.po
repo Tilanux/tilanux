@@ -12,566 +12,566 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/calendarmodel.cpp
+#: src/CalendarModel.cpp
 msgid "Personal"
 msgstr "Persoonlijk"
 
-#: src/calendarmodel.cpp
+#: src/CalendarModel.cpp
 msgid "Undo New Event"
 msgstr "Nieuwe activiteit ongedaan maken"
 
-#: src/calendarmodel.cpp
+#: src/CalendarModel.cpp
 msgid "Undo Edit"
 msgstr "Wijziging ongedaan maken"
 
-#: src/calendarmodel.cpp
+#: src/CalendarModel.cpp
 msgid "Undo Delete"
 msgstr "Verwijderen ongedaan maken"
 
-#: src/calendarmodel.cpp
+#: src/CalendarModel.cpp
 msgid "Undo Move"
 msgstr "Verplaatsen ongedaan maken"
 
-#: src/reminderservice.cpp
+#: src/ReminderService.cpp
 msgid "Today, all day"
 msgstr "Vandaag, hele dag"
 
-#: src/reminderservice.cpp
+#: src/ReminderService.cpp
 msgid "Tomorrow, all day"
 msgstr "Morgen, hele dag"
 
 #. TRANSLATORS: a time range, such as "9:00 – 10:00".
-#: src/reminderservice.cpp src/ui/eventviews.cpp src/ui/timegridview.cpp
+#: src/ReminderService.cpp src/ui/Eventviews.cpp src/ui/TimeGridView.cpp
 #, python-brace-format
 msgid "{start} – {end}"
 msgstr "{start} – {end}"
 
-#: src/reminderservice.cpp
+#: src/ReminderService.cpp
 #, python-brace-format
 msgid "Tomorrow, {time}"
 msgstr "Morgen, {time}"
 
 #. TRANSLATORS: a reminder's date and time, such as "Wednesday, 7 October, 9:00 – 10:00".
-#: src/reminderservice.cpp
+#: src/ReminderService.cpp
 #, python-brace-format
 msgid "{date}, {time}"
 msgstr "{date}, {time}"
 
-#: src/reminderservice.cpp
+#: src/ReminderService.cpp
 #, python-brace-format
 msgid "Snooze {n} Minute"
 msgid_plural "Snooze {n} Minutes"
 msgstr[0] "{n} minuut sluimeren"
 msgstr[1] "{n} minuten sluimeren"
 
-#: src/reminderservice.cpp src/ui/calendarwindow.cpp src/ui/eventdialog.cpp
-#: src/ui/eventviews.cpp src/ui/searchresults.cpp
+#: src/ReminderService.cpp src/ui/CalendarWindow.cpp src/ui/EventDialog.cpp
+#: src/ui/Eventviews.cpp src/ui/SearchResults.cpp
 msgid "New Event"
 msgstr "Nieuwe activiteit"
 
-#: src/subscriptions.cpp
+#: src/Subscriptions.cpp
 msgid "The calendar could not be reached."
 msgstr "De agenda is niet bereikbaar."
 
-#: src/subscriptions.cpp
+#: src/Subscriptions.cpp
 #, python-brace-format
 msgid "The server answered with error {status}."
 msgstr "De server antwoordde met fout {status}."
 
-#: src/subscriptions.cpp
+#: src/Subscriptions.cpp
 msgid "There is no calendar at this address."
 msgstr "Er staat geen agenda op dit adres."
 
-#: src/subscriptions.cpp src/ui/dialogs.cpp
+#: src/Subscriptions.cpp src/ui/Dialogs.cpp
 msgid "This is not a web address."
 msgstr "Dit is geen webadres."
 
-#: src/subscriptions.cpp
+#: src/Subscriptions.cpp
 msgid "The calendar could not be read."
 msgstr "De agenda kan niet worden gelezen."
 
-#: src/subscriptions.cpp
+#: src/Subscriptions.cpp
 msgid "The calendar could not be saved."
 msgstr "De agenda kan niet worden bewaard."
 
-#: src/subscriptions.cpp
+#: src/Subscriptions.cpp
 msgid "This calendar is not a subscription."
 msgstr "Deze agenda is geen abonnement."
 
-#: src/ui/calendarwindow.cpp src/ui/eventdialog.cpp tilanux-calendar.desktop
+#: src/ui/CalendarWindow.cpp src/ui/EventDialog.cpp tilanux-calendar.desktop
 msgid "Calendar"
 msgstr "Agenda"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Save changes to this repeating event?"
 msgstr "Wijzigingen in deze herhalende activiteit opslaan?"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "The new repeat applies to this and the following events."
 msgstr "De nieuwe herhaling geldt voor deze en de volgende activiteiten."
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Change only this event, or this and the events after it?"
 msgstr "Alleen deze activiteit wijzigen, of deze en de activiteiten erna?"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Only This Event"
 msgstr "Alleen deze activiteit"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "All Events"
 msgstr "Alle activiteiten"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "All Future Events"
 msgstr "Alle toekomstige"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 #, python-brace-format
 msgid "“{title}” deleted"
 msgstr "“{title}” verwijderd"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Undo"
 msgstr "Ongedaan maken"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 #, python-brace-format
 msgid "Delete “{title}”?"
 msgstr "“{title}” verwijderen?"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "This is a repeating event."
 msgstr "Dit is een herhalende activiteit."
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Move this repeating event?"
 msgstr "Deze herhalende activiteit verplaatsen?"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Move only this event, or this and the events after it?"
 msgstr "Alleen deze activiteit verplaatsen, of deze en de activiteiten erna?"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Show Details…"
 msgstr "Details tonen…"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Edit…"
 msgstr "Bewerken…"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Delete"
 msgstr "Verwijderen"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "New All-Day Event"
 msgstr "Nieuwe activiteit (hele dag)"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Refresh"
 msgstr "Vernieuwen"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Export…"
 msgstr "Exporteren…"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Unsubscribe…"
 msgstr "Abonnement opzeggen…"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Delete…"
 msgstr "Verwijderen…"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 #, python-brace-format
 msgid "Subscribed to “{name}”"
 msgstr "Geabonneerd op “{name}”"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 #, python-brace-format
 msgid "“{name}” could not be refreshed. {error}"
 msgstr "“{name}” kan niet worden vernieuwd. {error}"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 #, python-brace-format
 msgid "Unsubscribe from “{name}”?"
 msgstr "Abonnement op “{name}” opzeggen?"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Its events are removed from this computer."
 msgstr "De activiteiten worden van deze computer verwijderd."
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Unsubscribe"
 msgstr "Opzeggen"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 #, python-brace-format
 msgid "Delete “{name}”?"
 msgstr "“{name}” verwijderen?"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 #, python-brace-format
 msgid "Its event is moved to the trash."
 msgid_plural "Its {n} events are moved to the trash."
 msgstr[0] "De activiteit wordt naar de prullenmand verplaatst."
 msgstr[1] "De {n} activiteiten worden naar de prullenmand verplaatst."
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Export"
 msgstr "Exporteren"
 
 #. TRANSLATORS: keep the ASCII parentheses and the pattern in them unchanged.
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Calendar files (*.ics)"
 msgstr "Agendabestanden (*.ics)"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "The calendar could not be exported."
 msgstr "De agenda kan niet worden geëxporteerd."
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "No events could be read from the file."
 msgstr "Er konden geen activiteiten uit het bestand worden gelezen."
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 #, python-brace-format
 msgid "{n} event imported"
 msgid_plural "{n} events imported"
 msgstr[0] "{n} activiteit geïmporteerd"
 msgstr[1] "{n} activiteiten geïmporteerd"
 
-#: src/ui/calendarwindow.cpp src/ui/dialogs.cpp
+#: src/ui/CalendarWindow.cpp src/ui/Dialogs.cpp
 msgid "Import"
 msgstr "Importeren"
 
 #. TRANSLATORS: keep the ASCII parentheses and the pattern in them unchanged.
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "All files (*)"
 msgstr "Alle bestanden (*)"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Keeps track of your events."
 msgstr "Houdt je activiteiten bij."
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "About Calendar"
 msgstr "Over Agenda"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Settings…"
 msgstr "Instellingen…"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Hide Calendar"
 msgstr "Agenda verbergen"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Quit Calendar"
 msgstr "Agenda afsluiten"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "File"
 msgstr "Bestand"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "New Calendar…"
 msgstr "Nieuwe agenda…"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "New Subscription…"
 msgstr "Nieuw abonnement…"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Import…"
 msgstr "Importeren…"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Edit"
 msgstr "Bewerken"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Edit Event…"
 msgstr "Activiteit bewerken…"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Find"
 msgstr "Zoeken"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "View"
 msgstr "Weergave"
 
-#: src/ui/calendarwindow.cpp src/ui/headerbar.cpp
+#: src/ui/CalendarWindow.cpp src/ui/HeaderBar.cpp
 msgid "Day"
 msgstr "Dag"
 
-#: src/ui/calendarwindow.cpp src/ui/headerbar.cpp
+#: src/ui/CalendarWindow.cpp src/ui/HeaderBar.cpp
 msgid "Week"
 msgstr "Week"
 
-#: src/ui/calendarwindow.cpp src/ui/headerbar.cpp
+#: src/ui/CalendarWindow.cpp src/ui/HeaderBar.cpp
 msgid "Month"
 msgstr "Maand"
 
-#: src/ui/calendarwindow.cpp src/ui/headerbar.cpp
+#: src/ui/CalendarWindow.cpp src/ui/HeaderBar.cpp
 msgid "Year"
 msgstr "Jaar"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Hide Sidebar"
 msgstr "Navigatiekolom verbergen"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Go to Today"
 msgstr "Ga naar vandaag"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Previous"
 msgstr "Vorige"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Next"
 msgstr "Volgende"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Show Sidebar"
 msgstr "Navigatiekolom tonen"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Window"
 msgstr "Venster"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Minimize"
 msgstr "Minimaliseren"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Zoom"
 msgstr "Zoomen"
 
-#: src/ui/dialogs.cpp
+#: src/ui/Dialogs.cpp
 msgid "Cancel"
 msgstr "Annuleren"
 
-#: src/ui/dialogs.cpp
+#: src/ui/Dialogs.cpp
 msgid "Edit Calendar"
 msgstr "Agenda bewerken"
 
-#: src/ui/dialogs.cpp
+#: src/ui/Dialogs.cpp
 msgid "New Calendar"
 msgstr "Nieuwe agenda"
 
-#: src/ui/dialogs.cpp
+#: src/ui/Dialogs.cpp
 msgid "Name"
 msgstr "Naam"
 
-#: src/ui/dialogs.cpp src/ui/eventdialog.cpp
+#: src/ui/Dialogs.cpp src/ui/EventDialog.cpp
 msgid "Save"
 msgstr "Opslaan"
 
-#: src/ui/dialogs.cpp
+#: src/ui/Dialogs.cpp
 msgid "Create"
 msgstr "Aanmaken"
 
-#: src/ui/dialogs.cpp
+#: src/ui/Dialogs.cpp
 msgid "Public Holidays"
 msgstr "Feestdagen"
 
-#: src/ui/dialogs.cpp
+#: src/ui/Dialogs.cpp
 msgid "New Subscription"
 msgstr "Nieuw abonnement"
 
-#: src/ui/dialogs.cpp
+#: src/ui/Dialogs.cpp
 msgid "A calendar published on the web, such as public holidays. It is kept up to date and cannot be edited."
 msgstr "Een agenda die op het web wordt gepubliceerd, zoals feestdagen. Hij wordt bijgewerkt en kan niet worden bewerkt."
 
-#: src/ui/dialogs.cpp
+#: src/ui/Dialogs.cpp
 msgid "webcal:// or https:// address"
 msgstr "webcal://- of https://-adres"
 
-#: src/ui/dialogs.cpp
+#: src/ui/Dialogs.cpp
 msgid "Subscribe"
 msgstr "Abonneren"
 
-#: src/ui/dialogs.cpp
+#: src/ui/Dialogs.cpp
 msgid "Subscribing…"
 msgstr "Abonneren…"
 
-#: src/ui/dialogs.cpp
+#: src/ui/Dialogs.cpp
 msgid "Import Events"
 msgstr "Activiteiten importeren"
 
-#: src/ui/dialogs.cpp
+#: src/ui/Dialogs.cpp
 #, python-brace-format
 msgid "{n} file"
 msgid_plural "{n} files"
 msgstr[0] "{n} bestand"
 msgstr[1] "{n} bestanden"
 
-#: src/ui/dialogs.cpp
+#: src/ui/Dialogs.cpp
 msgid "Add to"
 msgstr "Toevoegen aan"
 
-#: src/ui/dialogs.cpp
+#: src/ui/Dialogs.cpp
 msgid "Settings"
 msgstr "Instellingen"
 
-#: src/ui/dialogs.cpp
+#: src/ui/Dialogs.cpp
 msgid "System Default"
 msgstr "Systeemstandaard"
 
-#: src/ui/dialogs.cpp
+#: src/ui/Dialogs.cpp
 msgid "Week Starts On"
 msgstr "Week begint op"
 
-#: src/ui/dialogs.cpp
+#: src/ui/Dialogs.cpp
 msgid "Show Week Numbers"
 msgstr "Weeknummers tonen"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "Event"
 msgstr "Activiteit"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "Edit Event"
 msgstr "Activiteit bewerken"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "Title"
 msgstr "Titel"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "Location"
 msgstr "Locatie"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "All Day"
 msgstr "Hele dag"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "Starts"
 msgstr "Begint"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "Ends"
 msgstr "Eindigt"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "The event ends before it starts."
 msgstr "De activiteit eindigt voordat hij begint."
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "Never"
 msgstr "Nooit"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "Every Day"
 msgstr "Elke dag"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "Every Weekday"
 msgstr "Elke werkdag"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "Every Week"
 msgstr "Elke week"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "Every Month"
 msgstr "Elke maand"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "Every Year"
 msgstr "Elk jaar"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "Custom"
 msgstr "Aangepast"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "Repeat"
 msgstr "Herhalen"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "End Repeat"
 msgstr "Einde herhaling"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "On Date"
 msgstr "Op datum"
 
 #. TRANSLATORS: as in "After 3 times".
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "After"
 msgstr "Na"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "Alert"
 msgstr "Melding"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "Notes"
 msgstr "Notities"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "Delete Event"
 msgstr "Activiteit verwijderen"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "Add"
 msgstr "Toevoegen"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "None"
 msgstr "Geen"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "On the Day (9:00)"
 msgstr "Op de dag zelf (9:00)"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 #, python-brace-format
 msgid "{n} Day Before (9:00)"
 msgid_plural "{n} Days Before (9:00)"
 msgstr[0] "{n} dag ervoor (9:00)"
 msgstr[1] "{n} dagen ervoor (9:00)"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 #, python-brace-format
 msgid "{n} Week Before (9:00)"
 msgid_plural "{n} Weeks Before (9:00)"
 msgstr[0] "{n} week ervoor (9:00)"
 msgstr[1] "{n} weken ervoor (9:00)"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "At Time of Event"
 msgstr "Op het tijdstip van de activiteit"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 #, python-brace-format
 msgid "{n} Minute Before"
 msgid_plural "{n} Minutes Before"
 msgstr[0] "{n} minuut ervoor"
 msgstr[1] "{n} minuten ervoor"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 #, python-brace-format
 msgid "{n} Hour Before"
 msgid_plural "{n} Hours Before"
 msgstr[0] "{n} uur ervoor"
 msgstr[1] "{n} uur ervoor"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 #, python-brace-format
 msgid "{n} Day Before"
 msgid_plural "{n} Days Before"
 msgstr[0] "{n} dag ervoor"
 msgstr[1] "{n} dagen ervoor"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 #, python-brace-format
 msgid "{n} Week Before"
 msgid_plural "{n} Weeks Before"
@@ -579,14 +579,14 @@ msgstr[0] "{n} week ervoor"
 msgstr[1] "{n} weken ervoor"
 
 #. TRANSLATORS: after "After" and a number field, as in "After 3 times".
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "time"
 msgid_plural "times"
 msgstr[0] "keer"
 msgstr[1] "keer"
 
 #. TRANSLATORS: the events of a day that do not fit in it, as in "3 more".
-#: src/ui/eventviews.cpp
+#: src/ui/Eventviews.cpp
 #, python-brace-format
 msgid "{n} more"
 msgid_plural "{n} more"
@@ -594,41 +594,41 @@ msgstr[0] "nog {n}"
 msgstr[1] "nog {n}"
 
 #. TRANSLATORS: an event that began on an earlier day, such as "until 10:00".
-#: src/ui/eventviews.cpp
+#: src/ui/Eventviews.cpp
 #, python-brace-format
 msgid "until {time}"
 msgstr "tot {time}"
 
-#: src/ui/headerbar.cpp
+#: src/ui/HeaderBar.cpp
 msgid "Search events"
 msgstr "Activiteiten zoeken"
 
-#: src/ui/headerbar.cpp src/ui/searchresults.cpp
+#: src/ui/HeaderBar.cpp src/ui/SearchResults.cpp
 msgid "Today"
 msgstr "Vandaag"
 
-#: src/ui/searchresults.cpp
+#: src/ui/SearchResults.cpp
 msgid "All day"
 msgstr "Hele dag"
 
-#: src/ui/searchresults.cpp
+#: src/ui/SearchResults.cpp
 msgid "Tomorrow"
 msgstr "Morgen"
 
-#: src/ui/searchresults.cpp
+#: src/ui/SearchResults.cpp
 msgid "No Events Found"
 msgstr "Geen activiteiten gevonden"
 
-#: src/ui/sidebar.cpp
+#: src/ui/Sidebar.cpp
 msgid "Calendars"
 msgstr "Agenda's"
 
-#: src/ui/sidebar.cpp
+#: src/ui/Sidebar.cpp
 msgid "Subscriptions"
 msgstr "Abonnementen"
 
 #. TRANSLATORS: the label of the all-day row in the day and week views, in a narrow column beside it.
-#: src/ui/timegridview.cpp
+#: src/ui/TimeGridView.cpp
 msgid "all-day"
 msgstr "hele dag"
 

@@ -7,7 +7,7 @@ include(GoogleTest)
 set(CLOCK_TESTS_DIR ${CMAKE_CURRENT_SOURCE_DIR})
 
 # The headless application with the glyphs, for scenario and layout tests.
-add_library(clock-test-main STATIC common/main.cpp)
+add_library(clock-test-main STATIC common/Main.cpp)
 target_link_libraries(clock-test-main PUBLIC clock-page GTest::gtest)
 
 # clock_add_test(<target> <logic|scenario|layout> SOURCES ... LIBRARIES ...)
@@ -29,10 +29,10 @@ endfunction()
 
 # The window's own tests.
 clock_add_test(clock-scenario-tests scenario
-    SOURCES scenarios/dark_test.cpp scenarios/window_test.cpp
+    SOURCES scenarios/DarkTest.cpp scenarios/WindowTest.cpp
     LIBRARIES clock-ui)
 clock_add_test(clock-layout-tests layout
-    SOURCES layout/header_test.cpp
+    SOURCES layout/HeaderTest.cpp
     LIBRARIES clock-ui)
 
 # Each module's tests: tests/<layer>/<module>/CMakeLists.txt, calling
@@ -47,7 +47,7 @@ endforeach()
 
 # Translated text in its places, in every catalog the build makes.
 clock_add_test(clock-fit-tests layout
-    SOURCES layout/fit_test.cpp
+    SOURCES layout/FitTest.cpp
     LIBRARIES clock-ui)
 target_compile_definitions(clock-fit-tests PRIVATE CLOCK_CATALOGS="${PROJECT_BINARY_DIR}/locale")
 if(TARGET tilanux-clock-translations)

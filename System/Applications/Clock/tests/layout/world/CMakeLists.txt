@@ -3,6 +3,6 @@
 
 clock_add_test(clock-world-layout-tests layout
     SOURCES
-        palette_test.cpp
-        worldclock_layout_test.cpp
+        PaletteTest.cpp
+        WorldclockLayoutTest.cpp
     LIBRARIES clock-world)

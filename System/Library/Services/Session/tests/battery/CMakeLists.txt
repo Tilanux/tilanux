@@ -8,20 +8,20 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(Systemd REQUIRED IMPORTED_TARGET libsystemd)
 find_program(DBUS_RUN_SESSION dbus-run-session REQUIRED)
 set(SERVICE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../../tilanux-services)
-add_executable(battery_warning_test battery_warning_test.cpp
-    ${SERVICE_DIR}/battery/battery.cpp
-    ${SERVICE_DIR}/battery/batterywarning.cpp
-    ${SERVICE_DIR}/notification.cpp)
+add_executable(battery_warning_test BatteryWarningTest.cpp
+    ${SERVICE_DIR}/battery/Battery.cpp
+    ${SERVICE_DIR}/battery/BatteryWarning.cpp
+    ${SERVICE_DIR}/Notification.cpp)
 target_include_directories(battery_warning_test PRIVATE ${SERVICE_DIR} ${SERVICE_DIR}/battery
     ${CMAKE_CURRENT_SOURCE_DIR}/..)
 target_link_libraries(battery_warning_test PRIVATE Tilanux::Foundation GTest::gtest_main PkgConfig::Systemd)
 enable_testing()
 add_test(NAME battery_warning_test COMMAND ${DBUS_RUN_SESSION} -- $<TARGET_FILE:battery_warning_test>)
 
-add_executable(power_supply_test power_supply_test.cpp
-    ${SERVICE_DIR}/battery/battery.cpp
-    ${SERVICE_DIR}/battery/powersupply.cpp
-    ${SERVICE_DIR}/log.cpp)
+add_executable(power_supply_test PowerSupplyTest.cpp
+    ${SERVICE_DIR}/battery/Battery.cpp
+    ${SERVICE_DIR}/battery/PowerSupply.cpp
+    ${SERVICE_DIR}/Log.cpp)
 target_include_directories(power_supply_test PRIVATE ${SERVICE_DIR} ${SERVICE_DIR}/battery
     ${CMAKE_CURRENT_SOURCE_DIR}/..)
 target_link_libraries(power_supply_test PRIVATE Tilanux::Foundation GTest::gtest_main)

@@ -2,9 +2,9 @@ project(tilanux-applications-folder)
 set(TARGET tilanux-applications-folder)
 
 set(SOURCES
-    applicationsfolderservice.cpp
-    applicationsfolderservice.h
-    main.cpp
+    ApplicationsFolderService.cpp
+    ApplicationsFolderService.h
+    Main.cpp
 )
 
 add_executable(${TARGET} ${SOURCES})

@@ -2,14 +2,14 @@ find_package(TilanuxFoundation REQUIRED)
 
 tilanux_framework_add_library(tilanux-system
     TARGET System MODULE system EXPORT TilanuxSystemTargets
-    SOURCES system_info.cpp system_format.cpp process_info.cpp fileutil.cpp
-    HEADERS system_info.h system_format.h process_info.h fileutil.h
+    SOURCES SystemInfo.cpp SystemFormat.cpp ProcessInfo.cpp FileUtil.cpp
+    HEADERS SystemInfo.h SystemFormat.h ProcessInfo.h FileUtil.h
     PUBLIC_LIBRARIES Tilanux::Foundation
 )
 tilanux_framework_add_library(tilanux-resources
     TARGET Resources MODULE system EXPORT TilanuxSystemTargets
-    SOURCES procreader.cpp diskreader.cpp networkreader.cpp gpureader.cpp nvmlreader.cpp
-    HEADERS procreader.h processrecord.h metrics.h diskreader.h networkreader.h gpureader.h nvmlreader.h
+    SOURCES ProcReader.cpp DiskReader.cpp NetworkReader.cpp GpuReader.cpp NvmlReader.cpp
+    HEADERS ProcReader.h ProcessRecord.h Metrics.h DiskReader.h NetworkReader.h GpuReader.h NvmlReader.h
     PUBLIC_LIBRARIES Tilanux::System
     PRIVATE_LIBRARIES ${CMAKE_DL_LIBS}
 )

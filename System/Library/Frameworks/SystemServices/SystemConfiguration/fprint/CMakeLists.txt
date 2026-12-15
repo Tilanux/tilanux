@@ -1,6 +1,6 @@
 tilanux_add_client(fprint TARGET FprintClient
-    SOURCES device_session.cpp fingerprint_enrollment.cpp fingerprint_finger.cpp fingerprint_reader.cpp
-    HEADERS fingerprint_enrollment.h fingerprint_finger.h fingerprint_reader.h
+    SOURCES DeviceSession.cpp FingerprintEnrollment.cpp FingerprintFinger.cpp FingerprintReader.cpp
+    HEADERS FingerprintEnrollment.h FingerprintFinger.h FingerprintReader.h
 )
 
 if(BUILD_TESTING)

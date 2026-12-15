@@ -8,10 +8,10 @@ if(NOT LIBHEIF_FOUND)
 endif()
 
 add_library(qheif MODULE
-    heifhandler.cpp
-    heifhandler.h
-    heifplugin.cpp
-    heifplugin.h
+    HeifHandler.cpp
+    HeifHandler.h
+    HeifPlugin.cpp
+    HeifPlugin.h
 )
 target_compile_definitions(qheif PRIVATE QT_NO_KEYWORDS)
 set_target_properties(qheif PROPERTIES LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/imageformats")

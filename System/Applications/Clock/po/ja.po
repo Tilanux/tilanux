@@ -12,425 +12,425 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: src/alarms/alarmeditor.cpp src/alarms/alarmspage.cpp
+#: src/alarms/AlarmEditor.cpp src/alarms/AlarmsPage.cpp
 msgid "New Alarm"
 msgstr "アラームを追加"
 
-#: src/alarms/alarmeditor.cpp
+#: src/alarms/AlarmEditor.cpp
 msgid "Edit Alarm"
 msgstr "アラームを編集"
 
-#: src/alarms/alarmeditor.cpp
+#: src/alarms/AlarmEditor.cpp
 msgid "Repeat"
 msgstr "繰り返し"
 
-#: src/alarms/alarmeditor.cpp src/alarms/alarmspage.cpp
-#: src/service/alarmservice.cpp
+#: src/alarms/AlarmEditor.cpp src/alarms/AlarmsPage.cpp
+#: src/service/AlarmService.cpp
 msgid "Alarm"
 msgstr "アラーム"
 
-#: src/alarms/alarmeditor.cpp src/timers/composer.cpp
+#: src/alarms/AlarmEditor.cpp src/timers/Composer.cpp
 msgid "Label"
 msgstr "ラベル"
 
-#: src/alarms/alarmeditor.cpp src/timers/composer.cpp
+#: src/alarms/AlarmEditor.cpp src/timers/Composer.cpp
 msgid "Sound"
 msgstr "サウンド"
 
-#: src/alarms/alarmeditor.cpp src/service/alarmservice.cpp
+#: src/alarms/AlarmEditor.cpp src/service/AlarmService.cpp
 msgid "Snooze"
 msgstr "スヌーズ"
 
-#: src/alarms/alarmeditor.cpp
+#: src/alarms/AlarmEditor.cpp
 msgid "Delete Alarm"
 msgstr "アラームを削除"
 
-#: src/alarms/alarmeditor.cpp src/timers/composer.cpp src/timers/timercard.cpp
+#: src/alarms/AlarmEditor.cpp src/timers/Composer.cpp src/timers/TimerCard.cpp
 msgid "Cancel"
 msgstr "キャンセル"
 
-#: src/alarms/alarmeditor.cpp
+#: src/alarms/AlarmEditor.cpp
 msgid "Add"
 msgstr "追加"
 
-#: src/alarms/alarmeditor.cpp
+#: src/alarms/AlarmEditor.cpp
 msgid "Save"
 msgstr "保存"
 
 #. TRANSLATORS: under the editor's time, such as "Rings in 7 hours 20 minutes".
-#: src/alarms/alarmeditor.cpp
+#: src/alarms/AlarmEditor.cpp
 #, python-brace-format
 msgid "Rings {when}"
 msgstr "{when}に鳴ります"
 
-#: src/alarms/alarmspage.cpp
+#: src/alarms/AlarmsPage.cpp
 msgid "No Alarms"
 msgstr "アラームなし"
 
-#: src/alarms/alarmspage.cpp
+#: src/alarms/AlarmsPage.cpp
 msgid "Alarms ring even when Clock is closed."
 msgstr "「時計」を閉じていてもアラームは鳴ります。"
 
 #. TRANSLATORS: an alarm's label and when it repeats, such as "Wake Up, Weekdays".
-#: src/alarms/alarmspage.cpp
+#: src/alarms/AlarmsPage.cpp
 #, python-brace-format
 msgid "{label}, {repeat}"
 msgstr "{label}、{repeat}"
 
-#: src/alarms/alarmtime.cpp
+#: src/alarms/Alarmtime.cpp
 msgid "Every Day"
 msgstr "毎日"
 
-#: src/alarms/alarmtime.cpp
+#: src/alarms/Alarmtime.cpp
 msgid "Weekdays"
 msgstr "平日"
 
-#: src/alarms/alarmtime.cpp
+#: src/alarms/Alarmtime.cpp
 msgid "Weekends"
 msgstr "週末"
 
-#: src/alarms/alarmtime.cpp
+#: src/alarms/Alarmtime.cpp
 msgid "in less than a minute"
 msgstr "1 分以内"
 
-#: src/alarms/alarmtime.cpp
+#: src/alarms/Alarmtime.cpp
 #, python-brace-format
 msgid "in {n} day"
 msgid_plural "in {n} days"
 msgstr[0] "{n} 日後"
 
 #. TRANSLATORS: "in 1 day 3 hours"; {days} and {hours} as below.
-#: src/alarms/alarmtime.cpp
+#: src/alarms/Alarmtime.cpp
 #, python-brace-format
 msgid "in {days} {hours}"
 msgstr "{days} {hours}後"
 
-#: src/alarms/alarmtime.cpp
+#: src/alarms/Alarmtime.cpp
 #, python-brace-format
 msgid "{n} day"
 msgid_plural "{n} days"
 msgstr[0] "{n} 日"
 
-#: src/alarms/alarmtime.cpp src/service/alarmservice.cpp
+#: src/alarms/Alarmtime.cpp src/service/AlarmService.cpp
 #, python-brace-format
 msgid "{n} hour"
 msgid_plural "{n} hours"
 msgstr[0] "{n} 時間"
 
-#: src/alarms/alarmtime.cpp
+#: src/alarms/Alarmtime.cpp
 #, python-brace-format
 msgid "in {n} minute"
 msgid_plural "in {n} minutes"
 msgstr[0] "{n} 分後"
 
-#: src/alarms/alarmtime.cpp
+#: src/alarms/Alarmtime.cpp
 #, python-brace-format
 msgid "in {n} hour"
 msgid_plural "in {n} hours"
 msgstr[0] "{n} 時間後"
 
 #. TRANSLATORS: "in 7 hours 20 minutes".
-#: src/alarms/alarmtime.cpp
+#: src/alarms/Alarmtime.cpp
 #, python-brace-format
 msgid "in {hours} {minutes}"
 msgstr "{hours} {minutes}後"
 
-#: src/alarms/alarmtime.cpp src/service/alarmservice.cpp
+#: src/alarms/Alarmtime.cpp src/service/AlarmService.cpp
 #, python-brace-format
 msgid "{n} minute"
 msgid_plural "{n} minutes"
 msgstr[0] "{n} 分"
 
-#: src/alarms/tones.cpp
+#: src/alarms/Tones.cpp
 msgid "Chime"
 msgstr "チャイム"
 
-#: src/alarms/tones.cpp
+#: src/alarms/Tones.cpp
 msgid "Pulse"
 msgstr "パルス"
 
-#: src/alarms/tones.cpp
+#: src/alarms/Tones.cpp
 msgid "Ripple"
 msgstr "さざ波"
 
-#: src/alarms/tones.cpp
+#: src/alarms/Tones.cpp
 msgid "Glow"
 msgstr "きらめき"
 
-#: src/alarms/tones.cpp
+#: src/alarms/Tones.cpp
 msgid "Dawn"
 msgstr "夜明け"
 
-#: src/clockwindow.cpp tilanux-clock.desktop
+#: src/ClockWindow.cpp tilanux-clock.desktop
 msgid "Clock"
 msgstr "時計"
 
-#: src/clockwindow.cpp
+#: src/ClockWindow.cpp
 msgid "The time around the world, alarms, a stopwatch and timers."
 msgstr "世界の時刻、アラーム、ストップウォッチ、タイマー。"
 
-#: src/clockwindow.cpp
+#: src/ClockWindow.cpp
 msgid "About Clock"
 msgstr "時計について"
 
-#: src/clockwindow.cpp
+#: src/ClockWindow.cpp
 msgid "Hide Clock"
 msgstr "時計を非表示"
 
-#: src/clockwindow.cpp
+#: src/ClockWindow.cpp
 msgid "Quit Clock"
 msgstr "時計を終了"
 
-#: src/clockwindow.cpp
+#: src/ClockWindow.cpp
 msgid "File"
 msgstr "ファイル"
 
-#: src/clockwindow.cpp
+#: src/ClockWindow.cpp
 msgid "New"
 msgstr "新規"
 
-#: src/clockwindow.cpp
+#: src/ClockWindow.cpp
 msgid "Close Window"
 msgstr "ウインドウを閉じる"
 
-#: src/clockwindow.cpp
+#: src/ClockWindow.cpp
 msgid "Edit"
 msgstr "編集"
 
-#: src/clockwindow.cpp
+#: src/ClockWindow.cpp
 msgid "Undo"
 msgstr "取り消す"
 
-#: src/clockwindow.cpp
+#: src/ClockWindow.cpp
 msgid "View"
 msgstr "表示"
 
-#: src/clockwindow.cpp
+#: src/ClockWindow.cpp
 msgid "Window"
 msgstr "ウインドウ"
 
-#: src/clockwindow.cpp
+#: src/ClockWindow.cpp
 msgid "Minimize"
 msgstr "最小化"
 
-#: src/clockwindow.cpp
+#: src/ClockWindow.cpp
 msgid "Zoom"
 msgstr "ズーム"
 
-#: src/page.cpp
+#: src/Page.cpp
 msgid "World Clock"
 msgstr "世界時計"
 
-#: src/page.cpp
+#: src/Page.cpp
 msgid "Alarms"
 msgstr "アラーム"
 
-#: src/page.cpp
+#: src/Page.cpp
 msgid "Stopwatch"
 msgstr "ストップウォッチ"
 
-#: src/page.cpp
+#: src/Page.cpp
 msgid "Timers"
 msgstr "タイマー"
 
-#: src/service/alarmservice.cpp
+#: src/service/AlarmService.cpp
 #, python-brace-format
 msgid "{n} second"
 msgid_plural "{n} seconds"
 msgstr[0] "{n} 秒"
 
-#: src/service/alarmservice.cpp src/stopwatch/stopwatchpage.cpp
+#: src/service/AlarmService.cpp src/stopwatch/StopwatchPage.cpp
 msgid "Stop"
 msgstr "停止"
 
-#: src/service/alarmservice.cpp src/timers/composer.cpp
+#: src/service/AlarmService.cpp src/timers/Composer.cpp
 msgid "Timer"
 msgstr "タイマー"
 
 #. TRANSLATORS: a timer's notification, such as "5 minutes are up".
-#: src/service/alarmservice.cpp
+#: src/service/AlarmService.cpp
 #, python-brace-format
 msgid "{duration} done"
 msgstr "{duration}が経過しました"
 
-#: src/service/alarmservice.cpp src/timers/timercard.cpp
+#: src/service/AlarmService.cpp src/timers/TimerCard.cpp
 msgctxt "button"
 msgid "Repeat"
 msgstr "繰り返す"
 
-#: src/stopwatch/lapslist.cpp
+#: src/stopwatch/LapsList.cpp
 #, python-brace-format
 msgid "Lap {n}"
 msgstr "ラップ {n}"
 
-#: src/stopwatch/stopwatchpage.cpp src/timers/composer.cpp
+#: src/stopwatch/StopwatchPage.cpp src/timers/Composer.cpp
 msgid "Start"
 msgstr "開始"
 
-#: src/stopwatch/stopwatchpage.cpp
+#: src/stopwatch/StopwatchPage.cpp
 msgid "Lap"
 msgstr "ラップ"
 
-#: src/stopwatch/stopwatchpage.cpp
+#: src/stopwatch/StopwatchPage.cpp
 msgid "Reset"
 msgstr "リセット"
 
-#: src/timers/composer.cpp
+#: src/timers/Composer.cpp
 msgid "Recent"
 msgstr "最近使った項目"
 
-#: src/timers/timercard.cpp
+#: src/timers/TimerCard.cpp
 msgid "Done"
 msgstr "完了"
 
-#: src/timers/timercard.cpp
+#: src/timers/TimerCard.cpp
 #, python-brace-format
 msgid "Ended {time}"
 msgstr "{time}に終了"
 
-#: src/timers/timercard.cpp
+#: src/timers/TimerCard.cpp
 msgid "Paused"
 msgstr "一時停止中"
 
-#: src/timers/timercard.cpp
+#: src/timers/TimerCard.cpp
 #, python-brace-format
 msgid "Ends {time}"
 msgstr "{time}に終了予定"
 
-#: src/timers/timercard.cpp
+#: src/timers/TimerCard.cpp
 msgid "Dismiss"
 msgstr "閉じる"
 
-#: src/timers/timercard.cpp
+#: src/timers/TimerCard.cpp
 msgid "Resume"
 msgstr "再開"
 
-#: src/timers/timercard.cpp
+#: src/timers/TimerCard.cpp
 msgid "Pause"
 msgstr "一時停止"
 
-#: src/timers/timermath.cpp
+#: src/timers/Timermath.cpp
 #, python-brace-format
 msgid "{n} hr"
 msgstr "{n} 時間"
 
-#: src/timers/timermath.cpp
+#: src/timers/Timermath.cpp
 #, python-brace-format
 msgid "{n} min"
 msgstr "{n} 分"
 
-#: src/timers/timermath.cpp
+#: src/timers/Timermath.cpp
 #, python-brace-format
 msgid "{n} sec"
 msgstr "{n} 秒"
 
-#: src/timers/timerspage.cpp
+#: src/timers/TimersPage.cpp
 msgid "New Timer"
 msgstr "新規タイマー"
 
-#: src/timers/timerspage.cpp
+#: src/timers/TimersPage.cpp
 msgid "Clear Recent Timers"
 msgstr "最近使ったタイマーを消去"
 
-#: src/timers/wheelpicker.cpp
+#: src/timers/Wheelpicker.cpp
 msgid "hours"
 msgstr "時間"
 
-#: src/timers/wheelpicker.cpp
+#: src/timers/Wheelpicker.cpp
 msgid "min"
 msgstr "分"
 
-#: src/timers/wheelpicker.cpp
+#: src/timers/Wheelpicker.cpp
 msgid "sec"
 msgstr "秒"
 
-#: src/world/addcitydialog.cpp
+#: src/world/AddCityDialog.cpp
 msgid "Search city or country"
 msgstr "都市または国を検索"
 
-#: src/world/addcitydialog.cpp
+#: src/world/AddCityDialog.cpp
 msgid "Added"
 msgstr "追加済み"
 
-#: src/world/addcitydialog.cpp
+#: src/world/AddCityDialog.cpp
 msgid "No matching cities"
 msgstr "一致する都市はありません"
 
-#: src/world/addcitydialog.cpp src/world/emptystate.cpp
-#: src/world/worldclockpage.cpp
+#: src/world/AddCityDialog.cpp src/world/EmptyState.cpp
+#: src/world/WorldClockPage.cpp
 msgid "Add City"
 msgstr "都市を追加"
 
-#: src/world/emptystate.cpp
+#: src/world/EmptyState.cpp
 msgid "No Cities"
 msgstr "都市なし"
 
-#: src/world/emptystate.cpp
+#: src/world/EmptyState.cpp
 msgid "Add the cities you keep in touch with to see their time and sky at a glance."
 msgstr "よく連絡を取る都市を追加すると、現地の時刻と空の様子がひと目でわかります。"
 
-#: src/world/worldclockpage.cpp
+#: src/world/WorldClockPage.cpp
 msgctxt "button"
 msgid "Done"
 msgstr "完了"
 
-#: src/world/worldclockpage.cpp
+#: src/world/WorldClockPage.cpp
 msgctxt "button"
 msgid "Edit"
 msgstr "編集"
 
-#: src/world/worldclockpage.cpp
+#: src/world/WorldClockPage.cpp
 msgid "Add City…"
 msgstr "都市を追加…"
 
-#: src/world/worldclockpage.cpp
+#: src/world/WorldClockPage.cpp
 msgid "Remove"
 msgstr "削除"
 
-#: src/world/worldclockpage.cpp
+#: src/world/WorldClockPage.cpp
 msgid "Done Editing"
 msgstr "編集を終了"
 
-#: src/world/worldclockpage.cpp
+#: src/world/WorldClockPage.cpp
 msgid "Edit Cities"
 msgstr "都市を編集"
 
-#: src/world/zonetime.cpp
+#: src/world/ZoneTime.cpp
 msgid "Today"
 msgstr "今日"
 
-#: src/world/zonetime.cpp
+#: src/world/ZoneTime.cpp
 msgid "Tomorrow"
 msgstr "明日"
 
-#: src/world/zonetime.cpp
+#: src/world/ZoneTime.cpp
 msgid "Yesterday"
 msgstr "昨日"
 
-#: src/world/zonetime.cpp
+#: src/world/ZoneTime.cpp
 #, python-brace-format
 msgid "In {n} day"
 msgid_plural "In {n} days"
 msgstr[0] "{n} 日後"
 
-#: src/world/zonetime.cpp
+#: src/world/ZoneTime.cpp
 #, python-brace-format
 msgid "{n} day ago"
 msgid_plural "{n} days ago"
 msgstr[0] "{n} 日前"
 
-#: src/world/zonetime.cpp
+#: src/world/ZoneTime.cpp
 #, python-brace-format
 msgid "{n}HR"
 msgid_plural "{n}HRS"
 msgstr[0] "{n}時間"
 
-#: src/world/zonetime.cpp
+#: src/world/ZoneTime.cpp
 #, python-brace-format
 msgid "{hours}:{minutes}HRS"
 msgstr "{hours}:{minutes}時間"
 
-#: src/world/zonetime.cpp
+#: src/world/ZoneTime.cpp
 #, python-brace-format
 msgid "{day}, {offset}"
 msgstr "{day}、{offset}"

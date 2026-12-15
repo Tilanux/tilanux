@@ -1,3 +1,3 @@
 clock_add_test(clock-alarms-scenario-tests scenario
-    SOURCES alarms_test.cpp
+    SOURCES AlarmsTest.cpp
     LIBRARIES clock-alarms)

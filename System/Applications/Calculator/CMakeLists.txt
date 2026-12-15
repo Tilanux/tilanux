@@ -14,9 +14,9 @@ include(CTest)
 find_package(TilanuxUI REQUIRED)
 
 add_library(calculator-engine STATIC
-    src/calculator.cpp
-    src/decimal.cpp
-    src/evaluator.cpp
+    src/Calculator.cpp
+    src/Decimal.cpp
+    src/Evaluator.cpp
 )
 target_include_directories(calculator-engine PUBLIC src)
 
@@ -32,17 +32,17 @@ add_custom_command(OUTPUT ${CALCULATOR_EMBEDDED}
     VERBATIM)
 
 add_library(calculator-ui STATIC
-    src/ui/calculatorwindow.cpp
-    src/ui/colors.cpp
-    src/ui/expressionfield.cpp
-    src/ui/historyview.cpp
-    src/ui/keypad.cpp
+    src/ui/CalculatorWindow.cpp
+    src/ui/Colors.cpp
+    src/ui/ExpressionField.cpp
+    src/ui/HistoryView.cpp
+    src/ui/Keypad.cpp
     ${CALCULATOR_EMBEDDED}
 )
 target_include_directories(calculator-ui PUBLIC src src/ui)
 target_link_libraries(calculator-ui PUBLIC calculator-engine Tilanux::UI)
 
-add_executable(${PROJECT_NAME} src/main.cpp)
+add_executable(${PROJECT_NAME} src/Main.cpp)
 target_compile_definitions(${PROJECT_NAME} PRIVATE CALCULATOR_VERSION="${PROJECT_VERSION}")
 target_link_libraries(${PROJECT_NAME} PRIVATE calculator-ui)
 

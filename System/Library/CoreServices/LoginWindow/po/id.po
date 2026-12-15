@@ -12,46 +12,46 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: daemon/daemon.cpp
+#: daemon/Daemon.cpp
 msgid "No session is being created"
 msgstr "Tidak ada sesi yang sedang dibuat"
 
-#: daemon/daemon.cpp
+#: daemon/Daemon.cpp
 msgid "No authentication message is pending"
 msgstr "Tidak ada pesan autentikasi yang tertunda"
 
-#: daemon/daemon.cpp
+#: daemon/Daemon.cpp
 msgid "Not authenticated"
 msgstr "Belum diautentikasi"
 
-#: daemon/daemon.cpp
+#: daemon/Daemon.cpp
 msgid "No such session"
 msgstr "Sesi tidak ditemukan"
 
-#: daemon/daemon.cpp
+#: daemon/Daemon.cpp
 msgid "Nothing to start"
 msgstr "Tidak ada yang perlu dijalankan"
 
-#: daemon/greeterserver.cpp
+#: daemon/GreeterServer.cpp
 msgid "Unknown request"
 msgstr "Permintaan tidak dikenal"
 
-#: daemon/helperprocess.cpp
+#: daemon/HelperProcess.cpp
 msgid "The login helper exited"
 msgstr "Pembantu login telah keluar"
 
-#: daemon/helperprocess.cpp
+#: daemon/HelperProcess.cpp
 msgid "The login helper did not start"
 msgstr "Pembantu login tidak dapat dimulai"
 
-#: helper/main.cpp
+#: helper/Main.cpp
 msgid "Expected a login request"
 msgstr "Permintaan login diharapkan"
 
-#: helper/main.cpp
+#: helper/Main.cpp
 msgid "Incomplete login request"
 msgstr "Permintaan login tidak lengkap"
 
-#: helper/main.cpp
+#: helper/Main.cpp
 msgid "No command or no account to start"
 msgstr "Tidak ada perintah atau akun untuk dijalankan"

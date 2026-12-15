@@ -3,31 +3,31 @@ include(GoogleTest)
 
 # Linked against the base library alone, which proves it needs no display.
 add_executable(tilanux-foundation-tests
-    base/application_bundle_test.cpp
-    base/collator_test.cpp
-    base/dbus_test.cpp
-    base/desktop_entry_test.cpp
-    base/event_loop_test.cpp
-    base/file_test.cpp
-    base/hash_test.cpp
-    base/helpers_test.cpp
-    base/i18n_test.cpp
-    base/io_helpers_test.cpp
-    base/geometry_test.cpp
-    base/json_test.cpp
-    base/locale_test.cpp
-    base/logging_test.cpp
-    base/mime_test.cpp
-    base/process_test.cpp
-    base/property_list_test.cpp
-    base/region_test.cpp
-    base/settings_test.cpp
-    base/signal_test.cpp
-    base/strings_test.cpp
-    base/thread_pool_test.cpp
-    base/timer_test.cpp
-    base/transform_test.cpp
-    base/user_directory_test.cpp
+    base/ApplicationBundleTest.cpp
+    base/CollatorTest.cpp
+    base/DBusTest.cpp
+    base/DesktopEntryTest.cpp
+    base/EventLoopTest.cpp
+    base/FileTest.cpp
+    base/HashTest.cpp
+    base/HelpersTest.cpp
+    base/I18nTest.cpp
+    base/IoHelpersTest.cpp
+    base/GeometryTest.cpp
+    base/JSONTest.cpp
+    base/LocaleTest.cpp
+    base/LoggingTest.cpp
+    base/MimeTest.cpp
+    base/ProcessTest.cpp
+    base/PropertyListTest.cpp
+    base/RegionTest.cpp
+    base/SettingsTest.cpp
+    base/SignalTest.cpp
+    base/StringsTest.cpp
+    base/ThreadPoolTest.cpp
+    base/TimerTest.cpp
+    base/TransformTest.cpp
+    base/UserDirectoryTest.cpp
 )
 
 target_link_libraries(tilanux-foundation-tests PRIVATE Tilanux::LaunchServices GTest::gtest_main)
@@ -35,53 +35,53 @@ target_link_libraries(tilanux-foundation-tests PRIVATE Tilanux::LaunchServices G
 gtest_discover_tests(tilanux-foundation-tests PROPERTIES FIXTURES_REQUIRED isolation)
 
 add_executable(tilanux-ui-tests
-    main.cpp
-    about_dialog_test.cpp
-    animation_test.cpp
-    bitmap_test.cpp
-    canvas_2d_test.cpp
-    bubble_shape_test.cpp
-    clipboard_test.cpp
-    color_profile_test.cpp
-    color_test.cpp
-    controls_test.cpp
-    drop_down_popup_test.cpp
-    fast_blur_test.cpp
-    file_drop_area_test.cpp
-    font_file_test.cpp
-    frame_cost_test.cpp
-    header_backdrop_test.cpp
-    glyph_run_test.cpp
-    image_formats_test.cpp
-    image_info_test.cpp
-    image_view_test.cpp
-    input_test.cpp
-    label_test.cpp
-    language_change_test.cpp
-    layout_cost_test.cpp
-    layout_test.cpp
-    line_breaks_test.cpp
-    menu_test.cpp
-    painter_test.cpp
-    pixel_test.cpp
-    cell_layout_test.cpp
-    round_image_button_test.cpp
-    scroll_test.cpp
-    shell_protocol_test.cpp
-    test_driver_test.cpp
-    text_area_test.cpp
-    text_cost_test.cpp
-    text_field_test.cpp
-    text_layout_test.cpp
-    text_metrics_test.cpp
-    window_test.cpp
-    window_tab_bar_test.cpp
-    window_hints_test.cpp
-    window_restore_test.cpp
-    zoomable_image_view_test.cpp
-    compositing_test.cpp
-    backdrop_test.cpp
-    test_views.h
+    Main.cpp
+    AboutDialogTest.cpp
+    AnimationTest.cpp
+    BitmapTest.cpp
+    Canvas2dTest.cpp
+    BubbleShapeTest.cpp
+    ClipboardTest.cpp
+    ColorProfileTest.cpp
+    ColorTest.cpp
+    ControlsTest.cpp
+    DropDownPopupTest.cpp
+    FastBlurTest.cpp
+    FileDropAreaTest.cpp
+    FontFileTest.cpp
+    FrameCostTest.cpp
+    HeaderBackdropTest.cpp
+    GlyphRunTest.cpp
+    ImageFormatsTest.cpp
+    ImageInfoTest.cpp
+    ImageViewTest.cpp
+    InputTest.cpp
+    LabelTest.cpp
+    LanguageChangeTest.cpp
+    LayoutCostTest.cpp
+    LayoutTest.cpp
+    LineBreaksTest.cpp
+    MenuTest.cpp
+    PainterTest.cpp
+    PixelTest.cpp
+    CellLayoutTest.cpp
+    RoundImageButtonTest.cpp
+    ScrollTest.cpp
+    ShellProtocolTest.cpp
+    TestDriverTest.cpp
+    TextAreaTest.cpp
+    TextCostTest.cpp
+    TextFieldTest.cpp
+    TextLayoutTest.cpp
+    TextMetricsTest.cpp
+    WindowTest.cpp
+    WindowTabBarTest.cpp
+    WindowHintsTest.cpp
+    WindowRestoreTest.cpp
+    ZoomableImageViewTest.cpp
+    CompositingTest.cpp
+    BackdropTest.cpp
+    TestViews.h
 )
 
 configure_file(data/fonts.conf.in ${CMAKE_CURRENT_BINARY_DIR}/fonts.conf @ONLY)
@@ -100,11 +100,11 @@ set_property(DIRECTORY APPEND PROPERTY TEST_INCLUDE_FILES ${CMAKE_CURRENT_SOURCE
 
 # One Application per process: the embedded platform gets its own binary.
 add_executable(tilanux-ui-embedded-tests
-    embedded/main.cpp
-    embedded/embedded_window_test.cpp
-    embedded/embedded_controls_test.cpp
-    embedded/embedded_gpu_test.cpp
-    embedded/embedded_host_test.cpp
+    embedded/Main.cpp
+    embedded/EmbeddedWindowTest.cpp
+    embedded/EmbeddedControlsTest.cpp
+    embedded/EmbeddedGPUTest.cpp
+    embedded/EmbeddedHostTest.cpp
 )
 
 target_link_libraries(tilanux-ui-embedded-tests PRIVATE tilanux-ui GTest::gtest PkgConfig::Xkbcommon
@@ -115,12 +115,12 @@ target_compile_definitions(tilanux-ui-embedded-tests
 gtest_discover_tests(tilanux-ui-embedded-tests PROPERTIES FIXTURES_REQUIRED isolation)
 
 # The GL interface Skia gets, read with a Skia of the test's own.
-add_executable(tilanux-ui-gl-interface-tests gpu/gl_interface_test.cpp)
+add_executable(tilanux-ui-gl-interface-tests gpu/GLInterfaceTest.cpp)
 target_link_libraries(tilanux-ui-gl-interface-tests PRIVATE tilanux-ui skia GTest::gtest GTest::gtest_main)
 gtest_discover_tests(tilanux-ui-gl-interface-tests PROPERTIES FIXTURES_REQUIRED isolation)
 
 # A headless application on the test's session bus, in a process of its own.
-add_executable(tilanux-ui-headless-bus-tests headless_bus/headless_bus_test.cpp)
+add_executable(tilanux-ui-headless-bus-tests headless_bus/HeadlessBusTest.cpp)
 target_link_libraries(tilanux-ui-headless-bus-tests PRIVATE tilanux-ui GTest::gtest)
 gtest_discover_tests(tilanux-ui-headless-bus-tests PROPERTIES FIXTURES_REQUIRED isolation)
 
@@ -162,14 +162,14 @@ foreach(name tilanux-window-hints-v1 tilanux-window-placement-v1 tilanux-status-
 endforeach()
 
 add_executable(tilanux-ui-wayland-tests
-    wayland/connection_test.cpp
-    wayland/data_device_test.cpp
-    wayland/main_menu_test.cpp
-    wayland/output_test.cpp
-    wayland/seat_test.cpp
-    wayland/selection_test.cpp
-    wayland/status_item_test.cpp
-    wayland/window_hints_test.cpp
+    wayland/ConnectionTest.cpp
+    wayland/DataDeviceTest.cpp
+    wayland/MainMenuTest.cpp
+    wayland/OutputTest.cpp
+    wayland/SeatTest.cpp
+    wayland/SelectionTest.cpp
+    wayland/StatusItemTest.cpp
+    wayland/WindowHintsTest.cpp
     ${TEST_PROTOCOL_SOURCES}
 )
 target_include_directories(tilanux-ui-wayland-tests PRIVATE ${TEST_PROTOCOL_DIR})

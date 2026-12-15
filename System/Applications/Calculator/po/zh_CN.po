@@ -12,47 +12,47 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: src/ui/calculatorwindow.cpp tilanux-calculator.desktop
+#: src/ui/CalculatorWindow.cpp tilanux-calculator.desktop
 msgid "Calculator"
 msgstr "计算器"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "About Calculator"
 msgstr "关于计算器"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "Hide Calculator"
 msgstr "隐藏计算器"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "Quit Calculator"
 msgstr "退出计算器"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "Edit"
 msgstr "编辑"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "Copy"
 msgstr "复制"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "Paste"
 msgstr "粘贴"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "Clear History"
 msgstr "清除历史记录"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "Window"
 msgstr "窗口"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "Minimize"
 msgstr "最小化"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "A simple calculator"
 msgstr "一款简单的计算器"
 

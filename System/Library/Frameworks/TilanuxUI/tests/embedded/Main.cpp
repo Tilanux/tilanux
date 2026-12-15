@@ -1,0 +1,22 @@
+// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
+// SPDX-License-Identifier: BSD-3-Clause
+
+#include <gtest/gtest.h>
+
+#include "base/EventLoop.h"
+#include "ui/Application.h"
+#include "ui/TextConfiguration.h"
+
+tilanux::base::EventLoop* g_hostLoop = nullptr;
+
+int main(int argc, char** argv)
+{
+    testing::InitGoogleTest(&argc, argv);
+    tilanux::ui::setTextConfigurationFile(TILANUX_TOOLKIT_TEST_FONTS_CONF);
+    // As the compositor does: the host's loop exists first and is shared.
+    tilanux::base::EventLoop hostLoop;
+    g_hostLoop = &hostLoop;
+    tilanux::ui::Application application(argc, argv,
+                                          tilanux::ui::Application::Platform::Embedded);
+    return RUN_ALL_TESTS();
+}

@@ -11,364 +11,364 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/views/cards.cpp src/views/shortcutsdialog.cpp
+#: src/views/Cards.cpp src/views/ShortcutsDialog.cpp
 msgid "Find"
 msgstr "Zoeken"
 
 #. TRANSLATORS: {count} is the number of pages of the document.
-#: src/views/cards.cpp
+#: src/views/Cards.cpp
 #, python-brace-format
 msgid "Go to page (1–{count})"
 msgstr "Ga naar pagina (1–{count})"
 
-#: src/views/imagepage.cpp
+#: src/views/ImagePage.cpp
 msgid "This image could not be displayed."
 msgstr "Deze afbeelding kan niet worden weergegeven."
 
-#: src/views/passworddialog.cpp
+#: src/views/PasswordDialog.cpp
 #, python-brace-format
 msgid "The password for “{name}” is incorrect. Try again."
 msgstr "Het wachtwoord voor “{name}” is onjuist. Probeer het opnieuw."
 
-#: src/views/passworddialog.cpp
+#: src/views/PasswordDialog.cpp
 #, python-brace-format
 msgid "“{name}” is protected. Enter its password to open it."
 msgstr "“{name}” is beveiligd. Voer het wachtwoord in om het te openen."
 
-#: src/views/passworddialog.cpp
+#: src/views/PasswordDialog.cpp
 msgid "Password"
 msgstr "Wachtwoord"
 
-#: src/views/passworddialog.cpp
+#: src/views/PasswordDialog.cpp
 msgid "Cancel"
 msgstr "Annuleren"
 
-#: src/views/passworddialog.cpp src/views/previewwindow.cpp
+#: src/views/PasswordDialog.cpp src/views/PreviewWindow.cpp
 msgid "Open"
 msgstr "Openen"
 
-#: src/views/passworddialog.cpp
+#: src/views/PasswordDialog.cpp
 msgid "Password Required"
 msgstr "Wachtwoord vereist"
 
-#: src/views/pdfpage.cpp
+#: src/views/PdfPage.cpp
 msgid "Enter Password…"
 msgstr "Voer wachtwoord in…"
 
-#: src/views/pdfpage.cpp
+#: src/views/PdfPage.cpp
 msgid "This document is protected by a password."
 msgstr "Dit document is beveiligd met een wachtwoord."
 
-#: src/views/pdfpage.cpp
+#: src/views/PdfPage.cpp
 msgid "This document could not be opened."
 msgstr "Dit document kan niet worden geopend."
 
-#: src/views/pdfpage.cpp
+#: src/views/PdfPage.cpp
 msgid "No matches"
 msgstr "Geen overeenkomsten"
 
 #. TRANSLATORS: the current match and the number of matches, such as "2 of 5".
 #. TRANSLATORS: the shown image's place among the window's images, such as "3 of 24".
-#: src/views/pdfpage.cpp src/views/previewwindow.cpp
+#: src/views/PdfPage.cpp src/views/PreviewWindow.cpp
 #, python-brace-format
 msgid "{index} of {count}"
 msgstr "{index} van {count}"
 
-#: src/views/previewwindow.cpp tilanux-preview.desktop
+#: src/views/PreviewWindow.cpp tilanux-preview.desktop
 msgid "Preview"
 msgstr "Voorvertoning"
 
 #. TRANSLATORS: after a PDF's name on the header's line: the page most in sight and the number of pages.
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 #, python-brace-format
 msgid "Page {page} of {count}"
 msgstr "Pagina {page} van {count}"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 #, python-brace-format
 msgid "Could not rotate {name}: it cannot be read as a JPEG or PNG image"
 msgstr "Kan {name} niet draaien: het kan niet worden gelezen als JPEG- of PNG-afbeelding"
 
 #. TRANSLATORS: {reason} is the system's error text, such as "Permission denied".
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 #, python-brace-format
 msgid "Could not rotate {name}: {reason}"
 msgstr "Kan {name} niet draaien: {reason}"
 
-#: src/views/previewwindow.cpp src/views/shortcutsdialog.cpp
+#: src/views/PreviewWindow.cpp src/views/ShortcutsDialog.cpp
 msgid "Images"
 msgstr "Afbeeldingen"
 
-#: src/views/previewwindow.cpp src/views/shortcutsdialog.cpp
+#: src/views/PreviewWindow.cpp src/views/ShortcutsDialog.cpp
 msgid "PDF Documents"
 msgstr "PDF-documenten"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Images and PDF Documents"
 msgstr "Afbeeldingen en PDF-documenten"
 
-#: src/views/previewwindow.cpp src/views/shortcutsdialog.cpp
+#: src/views/PreviewWindow.cpp src/views/ShortcutsDialog.cpp
 msgid "Copy"
 msgstr "Kopiëren"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Show in Files"
 msgstr "Tonen in Bestanden"
 
-#: src/views/previewwindow.cpp src/views/shortcutsdialog.cpp
+#: src/views/PreviewWindow.cpp src/views/ShortcutsDialog.cpp
 msgid "Move to Trash"
 msgstr "Naar prullenmand verplaatsen"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Copy Link"
 msgstr "Link kopiëren"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Select All"
 msgstr "Alles selecteren"
 
-#: src/views/previewwindow.cpp tilanux-preview.desktop
+#: src/views/PreviewWindow.cpp tilanux-preview.desktop
 msgid "View images and PDF documents"
 msgstr "Afbeeldingen en PDF-documenten bekijken"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "About Preview"
 msgstr "Over Voorvertoning"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Hide Preview"
 msgstr "Voorvertoning verbergen"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Quit Preview"
 msgstr "Voorvertoning afsluiten"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "File"
 msgstr "Bestand"
 
-#: src/views/previewwindow.cpp src/views/welcomepage.cpp
+#: src/views/PreviewWindow.cpp src/views/WelcomePage.cpp
 msgid "Open…"
 msgstr "Openen…"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Open Recent"
 msgstr "Recent openen"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Clear Recent Files"
 msgstr "Recente bestanden wissen"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Close Window"
 msgstr "Venster sluiten"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Edit"
 msgstr "Bewerken"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Find…"
 msgstr "Zoeken…"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Find Next"
 msgstr "Volgende zoeken"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Find Previous"
 msgstr "Vorige zoeken"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "View"
 msgstr "Weergave"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Show Sidebar"
 msgstr "Navigatiekolom tonen"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Thumbnails"
 msgstr "Miniaturen"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Contents"
 msgstr "Inhoud"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Zoom In"
 msgstr "Inzoomen"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Zoom Out"
 msgstr "Uitzoomen"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Zoom to Fit"
 msgstr "Passend maken"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Actual Size"
 msgstr "Werkelijke grootte"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Enter Full Screen"
 msgstr "Schermvullende weergave"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Hide Sidebar"
 msgstr "Navigatiekolom verbergen"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Exit Full Screen"
 msgstr "Schermvullende weergave verlaten"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Go"
 msgstr "Ga"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Previous"
 msgstr "Vorige"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Next"
 msgstr "Volgende"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "First"
 msgstr "Eerste"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Last"
 msgstr "Laatste"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Go to Page…"
 msgstr "Ga naar pagina…"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Tools"
 msgstr "Hulpmiddelen"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Rotate Left"
 msgstr "Linksom draaien"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Rotate Right"
 msgstr "Rechtsom draaien"
 
-#: src/views/previewwindow.cpp src/views/shortcutsdialog.cpp
+#: src/views/PreviewWindow.cpp src/views/ShortcutsDialog.cpp
 msgid "Window"
 msgstr "Venster"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Minimize"
 msgstr "Minimaliseren"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgctxt "window command"
 msgid "Zoom"
 msgstr "Zoomen"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Help"
 msgstr "Help"
 
-#: src/views/previewwindow.cpp src/views/shortcutsdialog.cpp
+#: src/views/PreviewWindow.cpp src/views/ShortcutsDialog.cpp
 msgid "Keyboard Shortcuts"
 msgstr "Sneltoetsen"
 
-#: src/views/shortcutsdialog.cpp
+#: src/views/ShortcutsDialog.cpp
 msgid "Previous or next image"
 msgstr "Vorige of volgende afbeelding"
 
-#: src/views/shortcutsdialog.cpp
+#: src/views/ShortcutsDialog.cpp
 msgid "First or last image"
 msgstr "Eerste of laatste afbeelding"
 
-#: src/views/shortcutsdialog.cpp
+#: src/views/ShortcutsDialog.cpp
 msgid "Rotate left or right"
 msgstr "Linksom of rechtsom draaien"
 
-#: src/views/shortcutsdialog.cpp
+#: src/views/ShortcutsDialog.cpp
 msgid "Previous or next page"
 msgstr "Vorige of volgende pagina"
 
-#: src/views/shortcutsdialog.cpp
+#: src/views/ShortcutsDialog.cpp
 msgid "A screenful up or down"
 msgstr "Een scherm omhoog of omlaag"
 
-#: src/views/shortcutsdialog.cpp
+#: src/views/ShortcutsDialog.cpp
 msgid "First or last page"
 msgstr "Eerste of laatste pagina"
 
-#: src/views/shortcutsdialog.cpp
+#: src/views/ShortcutsDialog.cpp
 msgid "Go to page"
 msgstr "Ga naar pagina"
 
-#: src/views/shortcutsdialog.cpp
+#: src/views/ShortcutsDialog.cpp
 msgid "Next or previous match"
 msgstr "Volgende of vorige overeenkomst"
 
-#: src/views/shortcutsdialog.cpp
+#: src/views/ShortcutsDialog.cpp
 msgid "Select all"
 msgstr "Alles selecteren"
 
-#: src/views/shortcutsdialog.cpp
+#: src/views/ShortcutsDialog.cpp
 msgid "Zoom"
 msgstr "Zoomen"
 
-#: src/views/shortcutsdialog.cpp
+#: src/views/ShortcutsDialog.cpp
 msgid "Zoom in or out"
 msgstr "In- of uitzoomen"
 
-#: src/views/shortcutsdialog.cpp
+#: src/views/ShortcutsDialog.cpp
 msgid "Zoom to fit"
 msgstr "Passend maken"
 
-#: src/views/shortcutsdialog.cpp
+#: src/views/ShortcutsDialog.cpp
 msgid "Actual size"
 msgstr "Werkelijke grootte"
 
-#: src/views/shortcutsdialog.cpp
+#: src/views/ShortcutsDialog.cpp
 msgid "Full screen"
 msgstr "Schermvullend"
 
-#: src/views/shortcutsdialog.cpp
+#: src/views/ShortcutsDialog.cpp
 msgid "Leave full screen"
 msgstr "Schermvullend verlaten"
 
-#: src/views/shortcutsdialog.cpp
+#: src/views/ShortcutsDialog.cpp
 msgid "Open a file"
 msgstr "Een bestand openen"
 
-#: src/views/shortcutsdialog.cpp
+#: src/views/ShortcutsDialog.cpp
 msgid "Close"
 msgstr "Sluiten"
 
-#: src/views/shortcutsdialog.cpp
+#: src/views/ShortcutsDialog.cpp
 msgid "Keyboard shortcuts"
 msgstr "Sneltoetsen"
 
-#: src/views/shortcutsdialog.cpp
+#: src/views/ShortcutsDialog.cpp
 msgid "Quit"
 msgstr "Afsluiten"
 
-#: src/views/welcomepage.cpp
+#: src/views/WelcomePage.cpp
 msgid "Drop an Image or PDF Here"
 msgstr "Zet hier een afbeelding of PDF neer"
 
-#: src/views/welcomepage.cpp
+#: src/views/WelcomePage.cpp
 msgid "Or open a file to view it."
 msgstr "Of open een bestand om het te bekijken."
 
-#: src/views/welcomepage.cpp
+#: src/views/WelcomePage.cpp
 msgid "Recent"
 msgstr "Recent"
 
-#: src/views/welcomepage.cpp
+#: src/views/WelcomePage.cpp
 msgid "Clear"
 msgstr "Wissen"
 

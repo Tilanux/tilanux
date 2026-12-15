@@ -7,9 +7,9 @@ find_package(GTest REQUIRED)
 find_program(DBUS_RUN_SESSION dbus-run-session REQUIRED)
 set(PERMISSIONS_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../../tilanux-services/permissions)
 # The prompts' D-Bus service and windows, the windows headless.
-add_executable(permission_prompt_test permission_prompt_test.cpp
-    ${PERMISSIONS_DIR}/permissionmanager.cpp
-    ${PERMISSIONS_DIR}/permissionprompt.cpp)
+add_executable(permission_prompt_test PermissionPromptTest.cpp
+    ${PERMISSIONS_DIR}/PermissionManager.cpp
+    ${PERMISSIONS_DIR}/PermissionPrompt.cpp)
 target_include_directories(permission_prompt_test PRIVATE ${PERMISSIONS_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/..)
 target_link_libraries(permission_prompt_test PRIVATE Tilanux::UI GTest::gtest_main)
 enable_testing()

@@ -28,9 +28,9 @@ add_custom_command(OUTPUT ${CLOCK_EMBEDDED}
 
 # What every page builds on: the page contract, its context and the shared style.
 add_library(clock-page STATIC
-    src/page.cpp
-    src/pagecontext.cpp
-    src/style.cpp
+    src/Page.cpp
+    src/PageContext.cpp
+    src/Style.cpp
     ${CLOCK_EMBEDDED}
 )
 target_include_directories(clock-page PUBLIC src)
@@ -47,10 +47,10 @@ foreach(module ${CLOCK_MODULES})
 endforeach()
 
 add_library(clock-ui STATIC
-    src/application.cpp
-    src/clockwindow.cpp
-    src/headerbar.cpp
-    src/pages.cpp
+    src/Application.cpp
+    src/ClockWindow.cpp
+    src/HeaderBar.cpp
+    src/Pages.cpp
 )
 target_include_directories(clock-ui PUBLIC src)
 target_link_libraries(clock-ui PUBLIC clock-page)
@@ -63,7 +63,7 @@ foreach(module world alarms stopwatch timers)
     endif()
 endforeach()
 
-add_executable(${PROJECT_NAME} src/main.cpp)
+add_executable(${PROJECT_NAME} src/Main.cpp)
 target_compile_definitions(${PROJECT_NAME} PRIVATE CLOCK_VERSION="${PROJECT_VERSION}")
 target_link_libraries(${PROJECT_NAME} PRIVATE clock-ui)
 

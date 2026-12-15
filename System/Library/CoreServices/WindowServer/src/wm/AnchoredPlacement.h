@@ -1,0 +1,19 @@
+// Copyright 2026 Reion Wong <reionwong@gmail.com>
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+#ifndef TILANUX_WM_ANCHORED_PLACEMENT_H_
+#define TILANUX_WM_ANCHORED_PLACEMENT_H_
+
+#include "base/Geometry.h"
+#include "compositor/Surface.h"
+
+namespace tilanux::wm {
+
+// Places as an xdg_positioner with flipping and sliding on both axes places a popup, within `workArea`.
+base::Rect placeAtAnchor(const base::Size &size, const compositor::PlacementAnchor &anchor,
+                         const base::Rect &workArea);
+
+} // namespace tilanux::wm
+
+#endif // TILANUX_WM_ANCHORED_PLACEMENT_H_

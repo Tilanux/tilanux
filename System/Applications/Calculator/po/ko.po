@@ -12,47 +12,47 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: src/ui/calculatorwindow.cpp tilanux-calculator.desktop
+#: src/ui/CalculatorWindow.cpp tilanux-calculator.desktop
 msgid "Calculator"
 msgstr "계산기"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "About Calculator"
 msgstr "계산기 정보"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "Hide Calculator"
 msgstr "계산기 숨기기"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "Quit Calculator"
 msgstr "계산기 종료"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "Edit"
 msgstr "편집"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "Copy"
 msgstr "복사"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "Paste"
 msgstr "붙여넣기"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "Clear History"
 msgstr "기록 지우기"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "Window"
 msgstr "창"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "Minimize"
 msgstr "최소화"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "A simple calculator"
 msgstr "간단한 계산기"
 

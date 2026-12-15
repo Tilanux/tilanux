@@ -12,47 +12,47 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: src/ui/calculatorwindow.cpp tilanux-calculator.desktop
+#: src/ui/CalculatorWindow.cpp tilanux-calculator.desktop
 msgid "Calculator"
 msgstr "Calculatrice"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "About Calculator"
 msgstr "À propos de Calculatrice"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "Hide Calculator"
 msgstr "Masquer Calculatrice"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "Quit Calculator"
 msgstr "Quitter Calculatrice"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "Edit"
 msgstr "Édition"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "Copy"
 msgstr "Copier"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "Paste"
 msgstr "Coller"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "Clear History"
 msgstr "Effacer l'historique"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "Window"
 msgstr "Fenêtre"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "Minimize"
 msgstr "Réduire"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "A simple calculator"
 msgstr "Une calculatrice simple"
 

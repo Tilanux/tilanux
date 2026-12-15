@@ -5,7 +5,7 @@ set(scrolling_test_environment
     QT_QUICK_BACKEND=software
 )
 
-add_executable(scrolling-quick-test quickscrolling_test.cpp)
+add_executable(scrolling-quick-test QuickScrollingTest.cpp)
 target_link_libraries(scrolling-quick-test PRIVATE
     Tilanux::ScrollingQuick
     Qt6::Qml
@@ -15,7 +15,7 @@ target_link_libraries(scrolling-quick-test PRIVATE
 add_test(NAME scrolling-quick-test COMMAND scrolling-quick-test)
 set_tests_properties(scrolling-quick-test PROPERTIES ENVIRONMENT "${scrolling_test_environment}")
 
-add_executable(scrolling-widgets-test widgetscrolling_test.cpp)
+add_executable(scrolling-widgets-test WidgetScrollingTest.cpp)
 target_link_libraries(scrolling-widgets-test PRIVATE Tilanux::ScrollingWidgets Qt6::Test)
 add_test(NAME scrolling-widgets-test COMMAND scrolling-widgets-test)
 set_tests_properties(scrolling-widgets-test PROPERTIES ENVIRONMENT "${scrolling_test_environment}")

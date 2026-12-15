@@ -3,9 +3,9 @@
 
 clock_add_test(clock-world-logic-tests logic
     SOURCES
-        cities_test.cpp
-        settle_test.cpp
-        citydatabase_test.cpp
-        sky_test.cpp
-        zonetime_test.cpp
+        CitiesTest.cpp
+        SettleTest.cpp
+        CityDatabaseTest.cpp
+        SkyTest.cpp
+        ZoneTimeTest.cpp
     LIBRARIES clock-world-logic)

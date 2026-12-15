@@ -1,0 +1,112 @@
+// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
+// SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
+
+#include "ui/ColorProvider.h"
+
+#include <cstdio>
+#include <memory>
+#include <utility>
+
+#include "ui/ToolkitColors.h"
+
+namespace tilanux::ui {
+
+// Shows a colour no mixer gave, or one made from itself.
+static constexpr Color kPlaceholder = Color::rgb(0xFF00FF);
+
+static std::vector<ColorMixerFunction>& mixers()
+{
+    static std::vector<ColorMixerFunction> functions;
+    return functions;
+}
+
+static uint64_t s_mixerGeneration = 0;
+
+namespace {
+
+// The providers of one theme and set of mixers, made as they are asked for.
+struct Providers
+{
+    uint64_t theme = UINT64_MAX;
+    uint64_t mixers = UINT64_MAX;
+    std::unique_ptr<ColorProvider> current;
+    std::unique_ptr<ColorProvider> otherMode;
+};
+
+} // namespace
+
+static Providers& providers()
+{
+    static Providers cached;
+    if (cached.theme != Theme::generation() || cached.mixers != s_mixerGeneration) {
+        cached.theme = Theme::generation();
+        cached.mixers = s_mixerGeneration;
+        cached.current.reset();
+        cached.otherMode.reset();
+    }
+    return cached;
+}
+
+const ColorProvider& ColorProvider::current()
+{
+    return forMode(Theme::current().darkMode);
+}
+
+const ColorProvider& ColorProvider::forMode(bool darkMode)
+{
+    const Theme& theme = Theme::applicationTheme();
+    Providers& cached = providers();
+    auto& provider = darkMode == theme.darkMode ? cached.current : cached.otherMode;
+    if (!provider)
+        provider = std::make_unique<ColorProvider>(theme.withMode(darkMode));
+    return *provider;
+}
+
+void ColorProvider::addMixer(ColorMixerFunction mixer)
+{
+    mixers().push_back(std::move(mixer));
+    ++s_mixerGeneration;
+}
+
+ColorProvider::ColorProvider(const Theme& theme)
+    : m_theme(theme)
+{
+    const auto apply = [this](const ColorMixerFunction& function) {
+        ColorMixer mixer;
+        function(mixer, m_theme);
+        for (auto& [id, recipe] : mixer.m_recipes) {
+            if (id >= m_recipes.size())
+                m_recipes.resize(size_t(id) + 1);
+            m_recipes[id] = std::move(recipe);
+        }
+    };
+    apply(addToolkitColors);
+    for (const ColorMixerFunction& function : mixers())
+        apply(function);
+    m_colors.resize(m_recipes.size());
+    m_resolving.resize(m_recipes.size());
+}
+
+Color ColorProvider::get(uint16_t id) const
+{
+    if (id >= m_recipes.size() || !m_recipes[id]) {
+        fprintf(stderr, "tilanux-toolkit: no recipe for colour %u\n", unsigned(id));
+        return kPlaceholder;
+    }
+    if (m_colors[id])
+        return *m_colors[id];
+    if (m_resolving[id]) {
+        fprintf(stderr, "tilanux-toolkit: colour %u is made from itself\n", unsigned(id));
+        return kPlaceholder;
+    }
+    m_resolving[id] = true;
+    const Color color = m_recipes[id]->resolve(*this);
+    m_resolving[id] = false;
+    m_colors[id] = color;
+    return color;
+}
+
+} // namespace tilanux::ui

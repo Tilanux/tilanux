@@ -12,50 +12,50 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/ui/dialog_window.cpp
+#: src/ui/DialogWindow.cpp
 msgid "Confirm"
 msgstr "Confirmar"
 
-#: src/ui/dialog_window.cpp
+#: src/ui/DialogWindow.cpp
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: src/ui/file_chooser.cpp
+#: src/ui/FileChooser.cpp
 msgid "Save File"
 msgstr "Guardar archivo"
 
-#: src/ui/file_chooser.cpp
+#: src/ui/FileChooser.cpp
 msgid "Open Folder"
 msgstr "Abrir carpeta"
 
-#: src/ui/file_chooser.cpp
+#: src/ui/FileChooser.cpp
 msgid "Open File"
 msgstr "Abrir archivo"
 
-#: src/ui/text_area.cpp src/ui/text_field.cpp
+#: src/ui/TextArea.cpp src/ui/TextField.cpp
 msgid "Undo"
 msgstr "Deshacer"
 
-#: src/ui/text_area.cpp src/ui/text_field.cpp
+#: src/ui/TextArea.cpp src/ui/TextField.cpp
 msgid "Redo"
 msgstr "Rehacer"
 
-#: src/ui/text_area.cpp src/ui/text_field.cpp
+#: src/ui/TextArea.cpp src/ui/TextField.cpp
 msgid "Cut"
 msgstr "Cortar"
 
-#: src/ui/text_area.cpp src/ui/text_field.cpp
+#: src/ui/TextArea.cpp src/ui/TextField.cpp
 msgid "Copy"
 msgstr "Copiar"
 
-#: src/ui/text_area.cpp src/ui/text_field.cpp
+#: src/ui/TextArea.cpp src/ui/TextField.cpp
 msgid "Paste"
 msgstr "Pegar"
 
-#: src/ui/text_area.cpp src/ui/text_field.cpp
+#: src/ui/TextArea.cpp src/ui/TextField.cpp
 msgid "Delete"
 msgstr "Eliminar"
 
-#: src/ui/text_area.cpp src/ui/text_field.cpp
+#: src/ui/TextArea.cpp src/ui/TextField.cpp
 msgid "Select All"
 msgstr "Seleccionar todo"

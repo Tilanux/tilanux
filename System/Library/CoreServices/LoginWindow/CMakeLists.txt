@@ -22,19 +22,19 @@ endif()
 set(DM_HELPER_PATH ${CMAKE_INSTALL_FULL_LIBEXECDIR}/tilanux-dm-helper)
 set(DM_SESSION_WRAPPER ${CMAKE_INSTALL_FULL_LIBEXECDIR}/tilanux-dm-session)
 
-add_library(tilanux-dm-common STATIC common/wire.cpp)
+add_library(tilanux-dm-common STATIC common/Wire.cpp)
 target_link_libraries(tilanux-dm-common PUBLIC Tilanux::Foundation)
 
 add_executable(tilanux-dm
-    daemon/backgrounds.cpp
-    daemon/config.cpp
-    daemon/daemon.cpp
-    daemon/greeterserver.cpp
-    daemon/helperprocess.cpp
-    daemon/main.cpp
-    daemon/sessions.cpp
-    daemon/state.cpp
-    daemon/terminal.cpp
+    daemon/Backgrounds.cpp
+    daemon/Config.cpp
+    daemon/Daemon.cpp
+    daemon/GreeterServer.cpp
+    daemon/HelperProcess.cpp
+    daemon/Main.cpp
+    daemon/Sessions.cpp
+    daemon/State.cpp
+    daemon/Terminal.cpp
 )
 target_compile_definitions(tilanux-dm PRIVATE
     DM_HELPER_PATH="${DM_HELPER_PATH}"
@@ -43,7 +43,7 @@ target_compile_definitions(tilanux-dm PRIVATE
 target_link_libraries(tilanux-dm PRIVATE tilanux-dm-common)
 
 # No event loop and no threads: PAM modules and the session's fork run here.
-add_executable(tilanux-dm-helper helper/main.cpp)
+add_executable(tilanux-dm-helper helper/Main.cpp)
 target_link_libraries(tilanux-dm-helper PRIVATE tilanux-dm-common ${PAM_LIBRARY})
 
 install(TARGETS tilanux-dm DESTINATION ${CMAKE_INSTALL_BINDIR})

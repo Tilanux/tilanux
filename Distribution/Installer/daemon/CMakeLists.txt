@@ -1,21 +1,21 @@
 add_library(installer-service STATIC
-    disks.cpp
-    disks.h
-    installerservice.cpp
-    installerservice.h
-    installjob.cpp
-    installjob.h
-    keepawake.cpp
-    keepawake.h
-    layout.cpp
-    layout.h
-    plan.cpp
-    plan.h
+    Disks.cpp
+    Disks.h
+    InstallerService.cpp
+    InstallerService.h
+    InstallJob.cpp
+    InstallJob.h
+    KeepAwake.cpp
+    KeepAwake.h
+    Layout.cpp
+    Layout.h
+    Plan.cpp
+    Plan.h
 )
 target_include_directories(installer-service PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(installer-service PUBLIC installer-common)
 
-add_executable(tilanux-installer-service main.cpp)
+add_executable(tilanux-installer-service Main.cpp)
 target_link_libraries(tilanux-installer-service PRIVATE installer-service)
 
 configure_file(org.tilanux.Installer.service.in org.tilanux.Installer.service @ONLY)

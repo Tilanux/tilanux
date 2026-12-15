@@ -14,15 +14,15 @@ find_package(PkgConfig REQUIRED)
 add_subdirectory(lib)
 
 add_executable(${PROJECT_NAME}
-    src/findbar.cpp
-    src/main.cpp
-    src/processhelper.cpp
-    src/settingsdialog.cpp
-    src/terminalpage.cpp
-    src/terminalsettings.cpp
-    src/terminalwindow.cpp
-    src/terminalwindowdialogs.cpp
-    src/windows.cpp
+    src/FindBar.cpp
+    src/Main.cpp
+    src/Processhelper.cpp
+    src/SettingsDialog.cpp
+    src/TerminalPage.cpp
+    src/TerminalSettings.cpp
+    src/TerminalWindow.cpp
+    src/Terminalwindowdialogs.cpp
+    src/Windows.cpp
 )
 target_include_directories(${PROJECT_NAME} PRIVATE src)
 target_link_libraries(${PROJECT_NAME} PRIVATE terminal-display)

@@ -1,3 +1,3 @@
 clock_add_test(clock-alarms-logic-tests logic
-    SOURCES alarmtime_test.cpp tones_test.cpp
+    SOURCES AlarmtimeTest.cpp TonesTest.cpp
     LIBRARIES clock-alarm-logic)

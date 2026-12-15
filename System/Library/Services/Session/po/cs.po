@@ -12,255 +12,255 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
 
-#: tilanux-services/battery/battery.cpp
+#: tilanux-services/battery/Battery.cpp
 msgid "Calculating…"
 msgstr "Počítání…"
 
-#: tilanux-services/battery/battery.cpp
+#: tilanux-services/battery/Battery.cpp
 #, python-brace-format
 msgid "{time} until fully charged"
 msgstr "{time} do úplného nabití"
 
-#: tilanux-services/battery/battery.cpp
+#: tilanux-services/battery/Battery.cpp
 #, python-brace-format
 msgid "{time} remaining"
 msgstr "Zbývá {time}"
 
-#: tilanux-services/battery/battery.cpp
+#: tilanux-services/battery/Battery.cpp
 msgid "Fully charged."
 msgstr "Plně nabito."
 
-#: tilanux-services/battery/battery.cpp
+#: tilanux-services/battery/Battery.cpp
 #, python-brace-format
 msgid "Charging paused at {percent}%"
 msgstr "Nabíjení pozastaveno na {percent} %"
 
-#: tilanux-services/battery/battery.cpp
+#: tilanux-services/battery/Battery.cpp
 msgid "Not charging"
 msgstr "Nenabíjí se"
 
 #. TRANSLATORS: days in a short battery time such as "1d 2h 5m".
-#: tilanux-services/battery/battery.cpp
+#: tilanux-services/battery/Battery.cpp
 #, python-brace-format
 msgid "{n}d"
 msgstr "{n} d"
 
 #. TRANSLATORS: hours in a short battery time such as "2h 5m".
-#: tilanux-services/battery/battery.cpp
+#: tilanux-services/battery/Battery.cpp
 #, python-brace-format
 msgid "{n}h"
 msgstr "{n} h"
 
 #. TRANSLATORS: minutes in a short battery time such as "2h 5m".
-#: tilanux-services/battery/battery.cpp
+#: tilanux-services/battery/Battery.cpp
 #, python-brace-format
 msgid "{n}m"
 msgstr "{n} min"
 
 #. TRANSLATORS: when the battery was last fully charged, under a minute ago.
-#: tilanux-services/battery/battery.cpp
+#: tilanux-services/battery/Battery.cpp
 msgid "now"
 msgstr "právě teď"
 
-#: tilanux-services/battery/battery.cpp
+#: tilanux-services/battery/Battery.cpp
 #, python-brace-format
 msgid "{time} ago"
 msgstr "před {time}"
 
-#: tilanux-services/battery/batterywarning.cpp
+#: tilanux-services/battery/BatteryWarning.cpp
 msgid "Low Battery"
 msgstr "Slabá baterie"
 
-#: tilanux-services/battery/batterywarning.cpp
+#: tilanux-services/battery/BatteryWarning.cpp
 msgid "Battery Critically Low"
 msgstr "Kriticky slabá baterie"
 
-#: tilanux-services/battery/batterywarning.cpp
+#: tilanux-services/battery/BatteryWarning.cpp
 msgid "Battery Empty"
 msgstr "Baterie je vybitá"
 
-#: tilanux-services/battery/batterywarning.cpp
+#: tilanux-services/battery/BatteryWarning.cpp
 #, python-brace-format
 msgid "{percent}% of battery remaining ({time})."
 msgstr "Zbývá {percent} % baterie ({time})."
 
-#: tilanux-services/battery/batterywarning.cpp
+#: tilanux-services/battery/BatteryWarning.cpp
 #, python-brace-format
 msgid "{percent}% of battery remaining."
 msgstr "Zbývá {percent} % baterie."
 
-#: tilanux-services/battery/batterywarning.cpp
+#: tilanux-services/battery/BatteryWarning.cpp
 msgid "Save your work and connect to power. The computer will shut down when the battery is nearly empty."
 msgstr "Uložte svou práci a připojte napájení. Až bude baterie téměř vybitá, počítač se vypne."
 
-#: tilanux-services/battery/batterywarning.cpp
+#: tilanux-services/battery/BatteryWarning.cpp
 msgid "Connect to power. The computer will hibernate when the battery is nearly empty."
 msgstr "Připojte napájení. Až bude baterie téměř vybitá, počítač přejde do režimu hibernace."
 
-#: tilanux-services/battery/batterywarning.cpp
+#: tilanux-services/battery/BatteryWarning.cpp
 msgid "Save your work and connect to power. The computer will go to sleep when the battery is nearly empty."
 msgstr "Uložte svou práci a připojte napájení. Až bude baterie téměř vybitá, počítač přejde do režimu spánku."
 
-#: tilanux-services/battery/batterywarning.cpp
+#: tilanux-services/battery/BatteryWarning.cpp
 msgid "Connect to power soon."
 msgstr "Brzy připojte napájení."
 
-#: tilanux-services/battery/batterywarning.cpp
+#: tilanux-services/battery/BatteryWarning.cpp
 msgid "The computer is about to shut down. Connect to power to keep it running."
 msgstr "Počítač se brzy vypne. Aby zůstal zapnutý, připojte napájení."
 
-#: tilanux-services/battery/batterywarning.cpp
+#: tilanux-services/battery/BatteryWarning.cpp
 msgid "The computer is about to hibernate. Connect to power to keep it running."
 msgstr "Počítač brzy přejde do režimu hibernace. Aby zůstal zapnutý, připojte napájení."
 
-#: tilanux-services/battery/batterywarning.cpp
+#: tilanux-services/battery/BatteryWarning.cpp
 msgid "The computer is about to go to sleep. Connect to power to keep it running."
 msgstr "Počítač brzy přejde do režimu spánku. Aby zůstal zapnutý, připojte napájení."
 
-#: tilanux-services/battery/batterywarning.cpp
+#: tilanux-services/battery/BatteryWarning.cpp
 msgid "Connect to power now."
 msgstr "Ihned připojte napájení."
 
-#: tilanux-services/bundlerunner/installdialog.cpp
-#: tilanux-services/permissions/permissionprompt.cpp
+#: tilanux-services/bundlerunner/InstallDialog.cpp
+#: tilanux-services/permissions/PermissionPrompt.cpp
 msgid "Cancel"
 msgstr "Zrušit"
 
-#: tilanux-services/bundlerunner/installdialog.cpp
+#: tilanux-services/bundlerunner/InstallDialog.cpp
 msgid "Install"
 msgstr "Instalovat"
 
-#: tilanux-services/bundlerunner/installdialog.cpp
-#: tilanux-services/crash/crashdialog.cpp
+#: tilanux-services/bundlerunner/InstallDialog.cpp
+#: tilanux-services/crash/CrashDialog.cpp
 msgid "OK"
 msgstr "OK"
 
-#: tilanux-services/bundlerunner/installdialog.cpp
+#: tilanux-services/bundlerunner/InstallDialog.cpp
 #, python-brace-format
 msgid "To open “{name}”, Reef has to be downloaded and installed."
 msgstr "Chcete-li otevřít „{name}“, je nutné stáhnout a nainstalovat Reef."
 
-#: tilanux-services/bundlerunner/installdialog.cpp
+#: tilanux-services/bundlerunner/InstallDialog.cpp
 msgid "Installing…"
 msgstr "Instalace…"
 
-#: tilanux-services/bundlerunner/installdialog.cpp
+#: tilanux-services/bundlerunner/InstallDialog.cpp
 msgid "Downloading…"
 msgstr "Stahování…"
 
-#: tilanux-services/bundlerunner/installdialog.cpp
+#: tilanux-services/bundlerunner/InstallDialog.cpp
 msgid "Looking for Reef…"
 msgstr "Hledání Reef…"
 
-#: tilanux-services/bundlerunner/installdialog.cpp
+#: tilanux-services/bundlerunner/InstallDialog.cpp
 msgid "Reef is not available for this computer."
 msgstr "Reef není pro tento počítač k dispozici."
 
-#: tilanux-services/bundlerunner/installdialog.cpp
+#: tilanux-services/bundlerunner/InstallDialog.cpp
 msgid "Reef could not be installed."
 msgstr "Reef se nepodařilo nainstalovat."
 
-#: tilanux-services/bundlerunner/installdialog.cpp
+#: tilanux-services/bundlerunner/InstallDialog.cpp
 msgid "Stop"
 msgstr "Zastavit"
 
-#: tilanux-services/bundlerunner/installdialog.cpp
+#: tilanux-services/bundlerunner/InstallDialog.cpp
 msgid "Install Reef"
 msgstr "Instalace Reef"
 
-#: tilanux-services/crash/crashdialog.cpp
+#: tilanux-services/crash/CrashDialog.cpp
 #, python-brace-format
 msgid "“{name}” quit unexpectedly"
 msgstr "Aplikace „{name}“ byla neočekávaně ukončena"
 
-#: tilanux-services/crash/crashdialog.cpp
+#: tilanux-services/crash/CrashDialog.cpp
 msgid "Close"
 msgstr "Zavřít"
 
-#: tilanux-services/crash/crashdialog.cpp
+#: tilanux-services/crash/CrashDialog.cpp
 msgid "Reopen"
 msgstr "Znovu otevřít"
 
-#: tilanux-services/crash/crashdialog.cpp
+#: tilanux-services/crash/CrashDialog.cpp
 #, python-brace-format
 msgid "Reason: {reason}"
 msgstr "Důvod: {reason}"
 
-#: tilanux-services/crash/crashdialog.cpp
+#: tilanux-services/crash/CrashDialog.cpp
 msgid "It is restarted automatically."
 msgstr "Bude automaticky restartována."
 
-#: tilanux-services/crash/crashmanager.cpp
+#: tilanux-services/crash/CrashManager.cpp
 msgid "Application Runtime"
 msgstr "Běhové prostředí aplikací"
 
-#: tilanux-services/locale/language.cpp
+#: tilanux-services/locale/Language.cpp
 msgid "Some applications may need to be restarted for the change to take effect."
 msgstr "Některé aplikace bude možná nutné restartovat, aby se změna projevila."
 
-#: tilanux-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/PermissionPrompt.cpp
 #, python-brace-format
 msgid "Share your screen with “{name}”"
 msgstr "Sdílet obrazovku s aplikací „{name}“"
 
-#: tilanux-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/PermissionPrompt.cpp
 msgid "Choose a display or a window. What is shown on it will be visible to the application until it stops sharing."
 msgstr "Vyberte obrazovku nebo okno. Co se na něm zobrazuje, bude aplikace vidět, dokud sdílení neukončí."
 
-#: tilanux-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/PermissionPrompt.cpp
 msgid "Choose a window. Its contents will be visible to the application until it stops sharing."
 msgstr "Vyberte okno. Jeho obsah bude aplikace vidět, dokud sdílení neukončí."
 
-#: tilanux-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/PermissionPrompt.cpp
 msgid "Choose a display. Everything shown on it, including other windows, will be visible to the application until it stops sharing."
 msgstr "Vyberte obrazovku. Vše, co se na ní zobrazuje, včetně ostatních oken, bude aplikace vidět, dokud sdílení neukončí."
 
-#: tilanux-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/PermissionPrompt.cpp
 msgid "Share"
 msgstr "Sdílet"
 
-#: tilanux-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/PermissionPrompt.cpp
 msgid "Windows"
 msgstr "Okna"
 
-#: tilanux-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/PermissionPrompt.cpp
 msgid "Displays"
 msgstr "Obrazovky"
 
-#: tilanux-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/PermissionPrompt.cpp
 msgid "Always allow this app"
 msgstr "Vždy povolit této aplikaci"
 
-#: tilanux-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/PermissionPrompt.cpp
 msgid "Let “An app” control this computer?"
 msgstr "Povolit „aplikaci“ ovládat tento počítač?"
 
-#: tilanux-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/PermissionPrompt.cpp
 #, python-brace-format
 msgid "Let “{name}” control this computer?"
 msgstr "Povolit aplikaci „{name}“ ovládat tento počítač?"
 
-#: tilanux-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/PermissionPrompt.cpp
 msgid "It will see your screen and use the pointer and keyboard until you stop it with the Stop button in the menu bar. Using the pointer or keyboard yourself pauses it, and it cannot answer system dialogs like this one."
 msgstr "Uvidí vaši obrazovku a bude používat ukazatel a klávesnici, dokud ji nezastavíte tlačítkem Zastavit v řádku nabídek. Když sami použijete ukazatel nebo klávesnici, pozastaví se. Na systémové dialogy, jako je tento, odpovídat nemůže."
 
-#: tilanux-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/PermissionPrompt.cpp
 msgid "Allow"
 msgstr "Povolit"
 
-#: tilanux-services/softwareupdate/softwareupdate.cpp
+#: tilanux-services/softwareupdate/SoftwareUpdate.cpp
 msgid "Updates Installed"
 msgstr "Aktualizace nainstalovány"
 
-#: tilanux-services/softwareupdate/softwareupdate.cpp
+#: tilanux-services/softwareupdate/SoftwareUpdate.cpp
 msgid "Restart the computer to finish installing them."
 msgstr "Restartujte počítač, aby se instalace dokončila."
 
-#: tilanux-services/softwareupdate/softwareupdate.cpp
+#: tilanux-services/softwareupdate/SoftwareUpdate.cpp
 msgid "Software Updates Available"
 msgstr "K dispozici jsou aktualizace softwaru"
 
-#: tilanux-services/softwareupdate/softwareupdate.cpp
+#: tilanux-services/softwareupdate/SoftwareUpdate.cpp
 #, python-brace-format
 msgid "{n} update is available for this computer."
 msgid_plural "{n} updates are available for this computer."
@@ -268,38 +268,38 @@ msgstr[0] "Pro tento počítač je k dispozici {n} aktualizace."
 msgstr[1] "Pro tento počítač jsou k dispozici {n} aktualizace."
 msgstr[2] "Pro tento počítač je k dispozici {n} aktualizací."
 
-#: session/processmanager.cpp
+#: session/ProcessManager.cpp
 msgid "Log out cancelled"
 msgstr "Odhlášení zrušeno"
 
-#: session/processmanager.cpp
+#: session/ProcessManager.cpp
 msgid "Restart cancelled"
 msgstr "Restart zrušen"
 
-#: session/processmanager.cpp
+#: session/ProcessManager.cpp
 msgid "Shutdown cancelled"
 msgstr "Vypnutí zrušeno"
 
-#: session/processmanager.cpp
+#: session/ProcessManager.cpp
 msgid "An application cancelled it."
 msgstr "Zrušila ho jedna z aplikací."
 
-#: session/processmanager.cpp
+#: session/ProcessManager.cpp
 msgid "An application did not quit."
 msgstr "Jedna z aplikací se neukončila."
 
-#: session/processmanager.cpp
+#: session/ProcessManager.cpp
 #, python-brace-format
 msgid "{name} cancelled it."
 msgstr "Zrušila ho aplikace {name}."
 
-#: session/processmanager.cpp
+#: session/ProcessManager.cpp
 #, python-brace-format
 msgid "{name} did not quit."
 msgstr "Aplikace {name} se neukončila."
 
 #. TRANSLATORS: the sender of a notification from the session itself.
-#: session/processmanager.cpp
+#: session/ProcessManager.cpp
 msgid "System"
 msgstr "Systém"
 

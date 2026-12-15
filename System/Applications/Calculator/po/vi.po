@@ -12,47 +12,47 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: src/ui/calculatorwindow.cpp tilanux-calculator.desktop
+#: src/ui/CalculatorWindow.cpp tilanux-calculator.desktop
 msgid "Calculator"
 msgstr "Máy tính"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "About Calculator"
 msgstr "Giới thiệu về Máy tính"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "Hide Calculator"
 msgstr "Ẩn Máy tính"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "Quit Calculator"
 msgstr "Thoát Máy tính"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "Edit"
 msgstr "Sửa"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "Copy"
 msgstr "Sao chép"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "Paste"
 msgstr "Dán"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "Clear History"
 msgstr "Xóa lịch sử"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "Window"
 msgstr "Cửa sổ"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "Minimize"
 msgstr "Thu nhỏ"
 
-#: src/ui/calculatorwindow.cpp
+#: src/ui/CalculatorWindow.cpp
 msgid "A simple calculator"
 msgstr "Một máy tính đơn giản"
 

@@ -22,19 +22,19 @@ endfunction()
 
 pkg_check_modules(Systemd REQUIRED IMPORTED_TARGET libsystemd)
 
-session_test(session-lifecycle SOURCES lifecycle_test.cpp ${SESSION_DIR}/compositorprocess.cpp
-             ${SESSION_DIR}/journalstream.cpp)
+session_test(session-lifecycle SOURCES LifecycleTest.cpp ${SESSION_DIR}/CompositorProcess.cpp
+             ${SESSION_DIR}/Journalstream.cpp)
 target_link_libraries(session-lifecycle-test PRIVATE PkgConfig::Systemd)
-session_test(shell-lifecycle SOURCES shell_lifecycle_test.cpp ${SESSION_DIR}/shellprocess.cpp
-             ${SESSION_DIR}/shellconnection.cpp ${SESSION_DIR}/journalstream.cpp)
+session_test(shell-lifecycle SOURCES ShellLifecycleTest.cpp ${SESSION_DIR}/ShellProcess.cpp
+             ${SESSION_DIR}/ShellConnection.cpp ${SESSION_DIR}/Journalstream.cpp)
 target_link_libraries(shell-lifecycle-test PRIVATE PkgConfig::Systemd)
-session_test(journal-stream SOURCES journal_stream_test.cpp ${SESSION_DIR}/journalstream.cpp)
+session_test(journal-stream SOURCES JournalStreamTest.cpp ${SESSION_DIR}/Journalstream.cpp)
 target_link_libraries(journal-stream-test PRIVATE PkgConfig::Systemd GTest::gtest_main)
-session_test(xwayland-environment SOURCES xwayland_environment_test.cpp ${SESSION_DIR}/xwaylandenvironment.cpp)
+session_test(xwayland-environment SOURCES XWaylandEnvironmentTest.cpp ${SESSION_DIR}/XwaylandEnvironment.cpp)
 target_link_libraries(xwayland-environment-test PRIVATE GTest::gtest_main)
-session_test(autostart SOURCES autostart_test.cpp ${SESSION_DIR}/autostartentries.cpp)
+session_test(autostart SOURCES AutostartTest.cpp ${SESSION_DIR}/Autostartentries.cpp)
 target_link_libraries(autostart-test PRIVATE GTest::gtest_main)
-session_test(user-directories SOURCES user_directories_test.cpp ${SESSION_DIR}/userdirectories.cpp)
+session_test(user-directories SOURCES UserDirectoriesTest.cpp ${SESSION_DIR}/UserDirectories.cpp)
 target_link_libraries(user-directories-test PRIVATE GTest::gtest_main)
-session_test(restart-policy SOURCES restart_policy_test.cpp ${SESSION_DIR}/restartpolicy.cpp)
+session_test(restart-policy SOURCES RestartPolicyTest.cpp ${SESSION_DIR}/RestartPolicy.cpp)
 target_link_libraries(restart-policy-test PRIVATE GTest::gtest_main)

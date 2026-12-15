@@ -12,46 +12,46 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: daemon/daemon.cpp
+#: daemon/Daemon.cpp
 msgid "No session is being created"
 msgstr "Aucune session n'est en cours de création"
 
-#: daemon/daemon.cpp
+#: daemon/Daemon.cpp
 msgid "No authentication message is pending"
 msgstr "Aucun message d'authentification en attente"
 
-#: daemon/daemon.cpp
+#: daemon/Daemon.cpp
 msgid "Not authenticated"
 msgstr "Non authentifié"
 
-#: daemon/daemon.cpp
+#: daemon/Daemon.cpp
 msgid "No such session"
 msgstr "Session introuvable"
 
-#: daemon/daemon.cpp
+#: daemon/Daemon.cpp
 msgid "Nothing to start"
 msgstr "Rien à démarrer"
 
-#: daemon/greeterserver.cpp
+#: daemon/GreeterServer.cpp
 msgid "Unknown request"
 msgstr "Requête inconnue"
 
-#: daemon/helperprocess.cpp
+#: daemon/HelperProcess.cpp
 msgid "The login helper exited"
 msgstr "L'assistant de connexion s'est arrêté"
 
-#: daemon/helperprocess.cpp
+#: daemon/HelperProcess.cpp
 msgid "The login helper did not start"
 msgstr "L'assistant de connexion n'a pas démarré"
 
-#: helper/main.cpp
+#: helper/Main.cpp
 msgid "Expected a login request"
 msgstr "Requête de connexion attendue"
 
-#: helper/main.cpp
+#: helper/Main.cpp
 msgid "Incomplete login request"
 msgstr "Requête de connexion incomplète"
 
-#: helper/main.cpp
+#: helper/Main.cpp
 msgid "No command or no account to start"
 msgstr "Aucune commande ou aucun compte à démarrer"

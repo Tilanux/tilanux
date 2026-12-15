@@ -12,197 +12,197 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: src/findbar.cpp
+#: src/FindBar.cpp
 msgid "Find"
 msgstr "Znajdź"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Theme"
 msgstr "Motyw"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Font"
 msgstr "Czcionka"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Font Size"
 msgstr "Rozmiar czcionki"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Blinking Cursor"
 msgstr "Migający kursor"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Opacity"
 msgstr "Nieprzezroczystość"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Window Blur"
 msgstr "Rozmycie okna"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Cursor Shape"
 msgstr "Kształt kursora"
 
 #. TRANSLATORS: the shapes of the text cursor.
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Block"
 msgstr "Blok"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Underline"
 msgstr "Podkreślenie"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "I-Beam"
 msgstr "Pionowa kreska"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Scrollback"
 msgstr "Historia przewijania"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "1,000 lines"
 msgstr "1000 wierszy"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "10,000 lines"
 msgstr "10 000 wierszy"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "100,000 lines"
 msgstr "100 000 wierszy"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Unlimited"
 msgstr "Bez ograniczeń"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Flash on Bell"
 msgstr "Migaj przy dzwonku"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Warn Before Pasting Multiple Lines"
 msgstr "Ostrzegaj przed wklejeniem wielu wierszy"
 
 #. TRANSLATORS: a font size in points.
-#: src/settingsdialog.cpp src/terminalwindow.cpp
+#: src/SettingsDialog.cpp src/TerminalWindow.cpp
 #, python-brace-format
 msgid "{size} pt"
 msgstr "{size} pt"
 
 #. TRANSLATORS: a percentage, such as "80%".
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 #, python-brace-format
 msgid "{percent}%"
 msgstr "{percent}%"
 
-#: src/settingsdialog.cpp src/terminalpage.cpp
+#: src/SettingsDialog.cpp src/TerminalPage.cpp
 msgid "Settings"
 msgstr "Ustawienia"
 
-#: src/terminalpage.cpp
+#: src/TerminalPage.cpp
 msgid "Open Link"
 msgstr "Otwórz odnośnik"
 
-#: src/terminalpage.cpp
+#: src/TerminalPage.cpp
 msgid "Copy Link"
 msgstr "Kopiuj odnośnik"
 
-#: src/terminalpage.cpp
+#: src/TerminalPage.cpp
 #, python-brace-format
 msgid "Open “{name}”"
 msgstr "Otwórz „{name}”"
 
-#: src/terminalpage.cpp
+#: src/TerminalPage.cpp
 msgid "Show in File Manager"
 msgstr "Pokaż w menedżerze plików"
 
-#: src/terminalpage.cpp src/terminalwindow.cpp
+#: src/TerminalPage.cpp src/TerminalWindow.cpp
 msgid "Copy"
 msgstr "Kopiuj"
 
-#: src/terminalpage.cpp src/terminalwindow.cpp
+#: src/TerminalPage.cpp src/TerminalWindow.cpp
 msgid "Paste"
 msgstr "Wklej"
 
-#: src/terminalpage.cpp src/terminalwindow.cpp
+#: src/TerminalPage.cpp src/TerminalWindow.cpp
 msgid "Select All"
 msgstr "Zaznacz wszystko"
 
-#: src/terminalpage.cpp src/terminalwindow.cpp
+#: src/TerminalPage.cpp src/TerminalWindow.cpp
 msgid "Find…"
 msgstr "Znajdź…"
 
-#: src/terminalpage.cpp src/terminalwindow.cpp
+#: src/TerminalPage.cpp src/TerminalWindow.cpp
 msgid "Clear Scrollback"
 msgstr "Wyczyść historię przewijania"
 
-#: src/terminalpage.cpp src/terminalwindow.cpp
+#: src/TerminalPage.cpp src/TerminalWindow.cpp
 msgid "Reset Terminal"
 msgstr "Zresetuj terminal"
 
-#: src/terminalpage.cpp src/terminalwindow.cpp
+#: src/TerminalPage.cpp src/TerminalWindow.cpp
 msgid "New Tab"
 msgstr "Nowa karta"
 
-#: src/terminalpage.cpp src/terminalwindow.cpp
+#: src/TerminalPage.cpp src/TerminalWindow.cpp
 msgid "New Window"
 msgstr "Nowe okno"
 
-#: src/terminalpage.cpp src/terminalwindow.cpp
+#: src/TerminalPage.cpp src/TerminalWindow.cpp
 msgid "Open File Manager"
 msgstr "Otwórz menedżer plików"
 
-#: src/terminalpage.cpp
+#: src/TerminalPage.cpp
 msgid "Exit full screen"
 msgstr "Zakończ pełny ekran"
 
-#: src/terminalpage.cpp
+#: src/TerminalPage.cpp
 msgid "Full screen"
 msgstr "Pełny ekran"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Rename Tab…"
 msgstr "Zmień nazwę karty…"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Close Tab"
 msgstr "Zamknij kartę"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Close Other Tabs"
 msgstr "Zamknij pozostałe karty"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Process is running, are you sure you want to quit?"
 msgstr "Proces jest uruchomiony. Czy na pewno chcesz zakończyć?"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Cancel"
 msgstr "Anuluj"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "OK"
 msgstr "OK"
 
-#: src/terminalwindow.cpp tilanux-terminal.desktop
+#: src/TerminalWindow.cpp tilanux-terminal.desktop
 msgid "Terminal"
 msgstr "Terminal"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Runs a shell and the programs started in it."
 msgstr "Uruchamia powłokę i programy w niej uruchomione."
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Open this link?"
 msgstr "Otworzyć ten odnośnik?"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Open"
 msgstr "Otwórz"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 #, python-brace-format
 msgid "Paste {n} line?"
 msgid_plural "Paste {n} lines?"
@@ -210,90 +210,90 @@ msgstr[0] "Wkleić {n} wiersz?"
 msgstr[1] "Wkleić {n} wiersze?"
 msgstr[2] "Wkleić {n} wierszy?"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Paste this line and press Enter?"
 msgstr "Wkleić ten wiersz i nacisnąć Enter?"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "About Terminal"
 msgstr "O programie Terminal"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Settings…"
 msgstr "Ustawienia…"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Hide Terminal"
 msgstr "Ukryj Terminal"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Quit Terminal"
 msgstr "Zakończ Terminal"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Shell"
 msgstr "Powłoka"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Close Window"
 msgstr "Zamknij okno"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Edit"
 msgstr "Edycja"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Clear Screen and Scrollback"
 msgstr "Wyczyść ekran i historię przewijania"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "View"
 msgstr "Widok"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Bigger"
 msgstr "Większy"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Smaller"
 msgstr "Mniejszy"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Actual Size"
 msgstr "Rzeczywisty rozmiar"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Enter Full Screen"
 msgstr "Włącz pełny ekran"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Exit Full Screen"
 msgstr "Zakończ pełny ekran"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Window"
 msgstr "Okno"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Minimize"
 msgstr "Minimalizuj"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Zoom"
 msgstr "Powiększ okno"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Show Previous Tab"
 msgstr "Pokaż poprzednią kartę"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Show Next Tab"
 msgstr "Pokaż następną kartę"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Move Tab Left"
 msgstr "Przesuń kartę w lewo"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Move Tab Right"
 msgstr "Przesuń kartę w prawo"

@@ -12,46 +12,46 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: daemon/daemon.cpp
+#: daemon/Daemon.cpp
 msgid "No session is being created"
 msgstr "Nenhuma sessão está sendo criada"
 
-#: daemon/daemon.cpp
+#: daemon/Daemon.cpp
 msgid "No authentication message is pending"
 msgstr "Nenhuma mensagem de autenticação pendente"
 
-#: daemon/daemon.cpp
+#: daemon/Daemon.cpp
 msgid "Not authenticated"
 msgstr "Não autenticado"
 
-#: daemon/daemon.cpp
+#: daemon/Daemon.cpp
 msgid "No such session"
 msgstr "Sessão inexistente"
 
-#: daemon/daemon.cpp
+#: daemon/Daemon.cpp
 msgid "Nothing to start"
 msgstr "Nada para iniciar"
 
-#: daemon/greeterserver.cpp
+#: daemon/GreeterServer.cpp
 msgid "Unknown request"
 msgstr "Solicitação desconhecida"
 
-#: daemon/helperprocess.cpp
+#: daemon/HelperProcess.cpp
 msgid "The login helper exited"
 msgstr "O auxiliar de login foi encerrado"
 
-#: daemon/helperprocess.cpp
+#: daemon/HelperProcess.cpp
 msgid "The login helper did not start"
 msgstr "O auxiliar de login não iniciou"
 
-#: helper/main.cpp
+#: helper/Main.cpp
 msgid "Expected a login request"
 msgstr "Era esperada uma solicitação de login"
 
-#: helper/main.cpp
+#: helper/Main.cpp
 msgid "Incomplete login request"
 msgstr "Solicitação de login incompleta"
 
-#: helper/main.cpp
+#: helper/Main.cpp
 msgid "No command or no account to start"
 msgstr "Nenhum comando ou conta para iniciar"

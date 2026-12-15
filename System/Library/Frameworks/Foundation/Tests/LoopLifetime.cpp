@@ -3,7 +3,7 @@
 //
 // Part of Tilanux. See LICENSE and NOTICE at the repository root.
 
-#include "base/event_loop.h"
+#include "base/EventLoop.h"
 
 int main()
 {

@@ -1,13 +1,13 @@
 find_package(TilanuxUI REQUIRED)
 
 add_executable(tilanux-polkit-agent
-    main.cpp
-    polkitagentlistener.cpp
-    polkitagentlistener.h
-    authsession.cpp
-    authsession.h
-    dialog.cpp
-    dialog.h
+    Main.cpp
+    PolKitAgentListener.cpp
+    PolKitAgentListener.h
+    AuthSession.cpp
+    AuthSession.h
+    Dialog.cpp
+    Dialog.h
 )
 set_target_properties(tilanux-polkit-agent PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
 

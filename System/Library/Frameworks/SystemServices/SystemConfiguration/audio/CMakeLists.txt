@@ -4,15 +4,15 @@ pkg_check_modules(SPA REQUIRED libspa-0.2)
 
 tilanux_add_client(audio TARGET AudioClient
     SOURCES
-        audio_model.cpp
-        audio_object.cpp
-        backend.cpp
-        volume_monitor.cpp
+        AudioModel.cpp
+        AudioObject.cpp
+        Backend.cpp
+        VolumeMonitor.cpp
     HEADERS
-        audio_model.h
-        audio_object.h
-        backend.h
-        volume_monitor.h
+        AudioModel.h
+        AudioObject.h
+        Backend.h
+        VolumeMonitor.h
 )
 # By path and name rather than as imported targets, which the installed package would have to recreate.
 target_include_directories(tilanux-audio-client PUBLIC ${PIPEWIRE_INCLUDE_DIRS} ${SPA_INCLUDE_DIRS})

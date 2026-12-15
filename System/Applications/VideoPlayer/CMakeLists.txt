@@ -17,24 +17,24 @@ pkg_check_modules(Mpv REQUIRED IMPORTED_TARGET mpv>=2.0)
 pkg_check_modules(ICU REQUIRED IMPORTED_TARGET icu-uc icu-i18n)
 
 add_library(player-backend STATIC
-    src/application.cpp
-    src/durationprobe.cpp
-    src/languages.cpp
-    src/mprisserver.cpp
-    src/mpvlibrary.cpp
-    src/mpvnode.cpp
-    src/player.cpp
-    src/playersettings.cpp
-    src/playlist.cpp
-    src/resumestore.cpp
-    src/sleepinhibitor.cpp
-    src/softwarevideo.cpp
-    src/thumbnailer.cpp
-    src/tracks.cpp
-    src/urls.cpp
+    src/Application.cpp
+    src/DurationProbe.cpp
+    src/Languages.cpp
+    src/MprisServer.cpp
+    src/Mpvlibrary.cpp
+    src/MpvNode.cpp
+    src/Player.cpp
+    src/PlayerSettings.cpp
+    src/Playlist.cpp
+    src/ResumeStore.cpp
+    src/SleepInhibitor.cpp
+    src/SoftwareVideo.cpp
+    src/Thumbnailer.cpp
+    src/Tracks.cpp
+    src/Urls.cpp
 )
 target_include_directories(player-backend PUBLIC src)
-# libmpv is opened on first use (src/mpvlibrary.cpp); only its headers are needed here.
+# libmpv is opened on first use (src/Mpvlibrary.cpp); only its headers are needed here.
 target_include_directories(player-backend PUBLIC ${Mpv_INCLUDE_DIRS})
 target_link_libraries(player-backend PUBLIC Tilanux::UI ${CMAKE_DL_LIBS} PRIVATE PkgConfig::ICU)
 
@@ -50,19 +50,19 @@ add_custom_command(OUTPUT ${VIDEO_PLAYER_EMBEDDED}
     VERBATIM)
 
 add_library(player-ui STATIC
-    src/views/controlbar.cpp
-    src/views/dialogs.cpp
-    src/views/mainwindow.cpp
-    src/views/pages.cpp
-    src/views/sidepanel.cpp
-    src/views/videoview.cpp
-    src/views/widgets.cpp
+    src/views/ControlBar.cpp
+    src/views/Dialogs.cpp
+    src/views/MainWindow.cpp
+    src/views/Pages.cpp
+    src/views/SidePanel.cpp
+    src/views/VideoView.cpp
+    src/views/Widgets.cpp
     ${VIDEO_PLAYER_EMBEDDED}
 )
 target_include_directories(player-ui PUBLIC src src/views)
 target_link_libraries(player-ui PUBLIC player-backend Tilanux::UI)
 
-add_executable(${PROJECT_NAME} src/main.cpp)
+add_executable(${PROJECT_NAME} src/Main.cpp)
 target_compile_definitions(${PROJECT_NAME} PRIVATE VIDEO_PLAYER_VERSION="${PROJECT_VERSION}")
 target_link_libraries(${PROJECT_NAME} PRIVATE player-ui)
 

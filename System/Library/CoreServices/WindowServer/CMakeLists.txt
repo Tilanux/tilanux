@@ -186,79 +186,79 @@ target_link_libraries(tilanux-protocols PUBLIC PkgConfig::WaylandServer)
 set_target_properties(tilanux-protocols PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_library(tilanux-core STATIC
-    src/core/logging.cpp
-    src/core/logging.h
-    src/core/main_loop.cpp
-    src/core/main_loop.h
-    src/core/preferences.cpp
-    src/core/preferences.h
-    src/core/process_environment.cpp
-    src/core/process_environment.h
+    src/core/Logging.cpp
+    src/core/Logging.h
+    src/core/MainLoop.cpp
+    src/core/MainLoop.h
+    src/core/Preferences.cpp
+    src/core/Preferences.h
+    src/core/ProcessEnvironment.cpp
+    src/core/ProcessEnvironment.h
 )
 target_include_directories(tilanux-core PUBLIC src SystemUIServer)
 target_link_libraries(tilanux-core PUBLIC Tilanux::Foundation)
 set_target_properties(tilanux-core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_library(tilanux-display STATIC
-    src/display/callback_native_display_delegate.cpp
-    src/display/callback_native_display_delegate.h
-    src/display/display_configuration_controller.cpp
-    src/display/display_configuration_controller.h
-    src/display/display_configurator.cpp
-    src/display/display_configurator.h
-    src/display/display_configuration_validator.cpp
-    src/display/display_configuration_validator.h
-    src/display/display_identity.cpp
-    src/display/display_identity.h
-    src/display/display_topology_coordinator.cpp
-    src/display/display_topology_coordinator.h
-    src/display/display_manager.cpp
-    src/display/display_manager.h
-    src/display/display_preferences.cpp
-    src/display/display_preferences.h
-    src/display/display_layout.cpp
-    src/display/display_layout.h
-    src/display/display_transform.cpp
-    src/display/display_transform.h
-    src/display/mirror_transform.cpp
-    src/display/mirror_transform.h
-    src/display/display_types.cpp
-    src/display/display_types.h
-    src/display/edid.cpp
-    src/display/edid.h
-    src/display/native_display_delegate.h
-    src/display/night_light.cpp
-    src/display/night_light.h
-    src/display/recommended_scale.cpp
-    src/display/recommended_scale.h
+    src/display/CallbackNativeDisplayDelegate.cpp
+    src/display/CallbackNativeDisplayDelegate.h
+    src/display/DisplayConfigurationController.cpp
+    src/display/DisplayConfigurationController.h
+    src/display/DisplayConfigurator.cpp
+    src/display/DisplayConfigurator.h
+    src/display/DisplayConfigurationValidator.cpp
+    src/display/DisplayConfigurationValidator.h
+    src/display/DisplayIdentity.cpp
+    src/display/DisplayIdentity.h
+    src/display/DisplayTopologyCoordinator.cpp
+    src/display/DisplayTopologyCoordinator.h
+    src/display/DisplayManager.cpp
+    src/display/DisplayManager.h
+    src/display/DisplayPreferences.cpp
+    src/display/DisplayPreferences.h
+    src/display/DisplayLayout.cpp
+    src/display/DisplayLayout.h
+    src/display/DisplayTransform.cpp
+    src/display/DisplayTransform.h
+    src/display/MirrorTransform.cpp
+    src/display/MirrorTransform.h
+    src/display/DisplayTypes.cpp
+    src/display/DisplayTypes.h
+    src/display/Edid.cpp
+    src/display/Edid.h
+    src/display/NativeDisplayDelegate.h
+    src/display/NightLight.cpp
+    src/display/NightLight.h
+    src/display/RecommendedScale.cpp
+    src/display/RecommendedScale.h
 )
 target_include_directories(tilanux-display PUBLIC src)
 target_link_libraries(tilanux-display PUBLIC tilanux-core Tilanux::Foundation)
 set_target_properties(tilanux-display PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_library(tilanux-display-ipc STATIC
-    src/ipc/display_config_service.cpp
-    src/ipc/display_config_service.h
-    src/ipc/display_dbus_types.cpp
-    src/ipc/display_dbus_types.h
+    src/ipc/DisplayConfigService.cpp
+    src/ipc/DisplayConfigService.h
+    src/ipc/DisplayDBusTypes.cpp
+    src/ipc/DisplayDBusTypes.h
 )
 target_include_directories(tilanux-display-ipc PUBLIC src)
 target_link_libraries(tilanux-display-ipc PUBLIC tilanux-display)
 set_target_properties(tilanux-display-ipc PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_library(tilanux-wayland STATIC
-    src/wayland/client_tracker.cpp
-    src/wayland/client_tracker.h
-    src/wayland/scoped_wl.h
-    src/wayland/resource_reference.h
-    src/wayland/serial_tracker.cpp
-    src/wayland/serial_tracker.h
-    src/wayland/server.cpp
-    src/wayland/server.h
-    src/wayland/server_util.cpp
-    src/wayland/server_util.h
-    src/wayland/security_delegate.cpp
-    src/wayland/security_delegate.h
+    src/wayland/ClientTracker.cpp
+    src/wayland/ClientTracker.h
+    src/wayland/ScopedWl.h
+    src/wayland/ResourceReference.h
+    src/wayland/SerialTracker.cpp
+    src/wayland/SerialTracker.h
+    src/wayland/Server.cpp
+    src/wayland/Server.h
+    src/wayland/ServerUtil.cpp
+    src/wayland/ServerUtil.h
+    src/wayland/SecurityDelegate.cpp
+    src/wayland/SecurityDelegate.h
 )
 
 target_include_directories(tilanux-wayland PUBLIC src)
@@ -266,170 +266,170 @@ target_link_libraries(tilanux-wayland PUBLIC tilanux-core PkgConfig::WaylandServ
 set_target_properties(tilanux-wayland PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_library(tilanux-sync STATIC
-    src/render/sync_fence.cpp
-    src/render/sync_fence.h
-    src/render/drm_syncobj.cpp
-    src/render/drm_syncobj.h
+    src/render/SyncFence.cpp
+    src/render/SyncFence.h
+    src/render/DRMSyncobj.cpp
+    src/render/DRMSyncobj.h
 )
 target_include_directories(tilanux-sync PUBLIC src)
 target_link_libraries(tilanux-sync PUBLIC tilanux-core PkgConfig::Libdrm)
 set_target_properties(tilanux-sync PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_library(tilanux-scene STATIC
-    src/scene/window_visual_node.cpp
-    src/scene/motion.cpp
-    src/scene/motion.h
-    src/scene/snap_preview_node.cpp
-    src/scene/snap_preview_node.h
-    src/scene/screen_transition_node.cpp
-    src/scene/screen_transition_node.h
-    src/scene/desk_switch_node.cpp
-    src/scene/desk_switch_node.h
-    src/scene/finger_track.cpp
-    src/scene/finger_track.h
-    src/scene/overview_node.cpp
-    src/scene/overview_node.h
-    src/scene/slide_out_node.cpp
-    src/scene/slide_out_node.h
-    src/scene/window_animation.cpp
-    src/scene/window_animation_render.cpp
-    src/scene/window_animation.h
-    src/scene/node.cpp
-    src/scene/node.h
-    src/scene/scene.cpp
-    src/scene/scene.h
-    src/scene/surface_node.cpp
-    src/scene/surface_node.h
-    src/scene/wallpaper_node.cpp
-    src/scene/wallpaper_node.h
-    src/scene/overlay_candidate.cpp
-    src/scene/overlay_candidate.h
-    src/render/cursor_sink.h
-    src/render/scanout.h
-    src/render/renderer.cpp
-    src/render/renderer.h
-    src/render/rounded_shape.cpp
-    src/render/rounded_shape.h
-    src/render/shape_mask.cpp
-    src/render/shape_mask.h
-    src/render/output_render_context.h
-    src/render/dmabuf.h
-    src/render/texture.h
-    src/render/video_frame.cpp
-    src/render/video_frame.h
+    src/scene/WindowVisualNode.cpp
+    src/scene/Motion.cpp
+    src/scene/Motion.h
+    src/scene/SnapPreviewNode.cpp
+    src/scene/SnapPreviewNode.h
+    src/scene/ScreenTransitionNode.cpp
+    src/scene/ScreenTransitionNode.h
+    src/scene/DeskSwitchNode.cpp
+    src/scene/DeskSwitchNode.h
+    src/scene/FingerTrack.cpp
+    src/scene/FingerTrack.h
+    src/scene/OverviewNode.cpp
+    src/scene/OverviewNode.h
+    src/scene/SlideOutNode.cpp
+    src/scene/SlideOutNode.h
+    src/scene/WindowAnimation.cpp
+    src/scene/WindowAnimationRender.cpp
+    src/scene/WindowAnimation.h
+    src/scene/Node.cpp
+    src/scene/Node.h
+    src/scene/Scene.cpp
+    src/scene/Scene.h
+    src/scene/SurfaceNode.cpp
+    src/scene/SurfaceNode.h
+    src/scene/WallpaperNode.cpp
+    src/scene/WallpaperNode.h
+    src/scene/OverlayCandidate.cpp
+    src/scene/OverlayCandidate.h
+    src/render/CursorSink.h
+    src/render/Scanout.h
+    src/render/Renderer.cpp
+    src/render/Renderer.h
+    src/render/RoundedShape.cpp
+    src/render/RoundedShape.h
+    src/render/ShapeMask.cpp
+    src/render/ShapeMask.h
+    src/render/OutputRenderContext.h
+    src/render/DmaBuf.h
+    src/render/Texture.h
+    src/render/VideoFrame.cpp
+    src/render/VideoFrame.h
 )
 target_include_directories(tilanux-scene PUBLIC src)
 target_link_libraries(tilanux-scene PUBLIC tilanux-core tilanux-sync Tilanux::Foundation Tilanux::UI)
 set_target_properties(tilanux-scene PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_library(tilanux-compositor-core STATIC
-    src/compositor/buffer.cpp
-    src/compositor/buffer.h
-    src/compositor/dmabuf_buffer.cpp
-    src/compositor/dmabuf_buffer.h
-    src/compositor/compositor.cpp
-    src/compositor/compositor.h
-    src/compositor/shm_pool.cpp
-    src/compositor/shm_pool.h
-    src/compositor/sub_surface.cpp
-    src/compositor/sub_surface.h
-    src/wayland/protocols/wp_presentation.cpp
-    src/compositor/output.h
-    src/compositor/output_scale.h
-    src/wayland/protocols/wp_fractional_scale.cpp
-    src/wayland/protocols/wp_fractional_scale.h
-    src/wayland/protocols/wl_subcompositor.cpp
-    src/wayland/protocols/wl_subcompositor.h
-    src/wayland/protocols/image_capture.cpp
-    src/compositor/capture_source.h
-    src/wayland/protocols/wl_output.cpp
-    src/wayland/protocols/wl_output.h
-    src/wayland/protocols/wp_viewporter.cpp
-    src/wayland/protocols/wp_viewporter.h
-    src/compositor/surface.cpp
-    src/compositor/surface.h
-    src/compositor/menu_model.h
-    src/wayland/protocols/wl_compositor.cpp
-    src/wayland/protocols/wl_compositor.h
-    src/wayland/protocols/wl_shm.cpp
-    src/wayland/protocols/wl_shm.h
+    src/compositor/Buffer.cpp
+    src/compositor/Buffer.h
+    src/compositor/DmaBufBuffer.cpp
+    src/compositor/DmaBufBuffer.h
+    src/compositor/Compositor.cpp
+    src/compositor/Compositor.h
+    src/compositor/ShmPool.cpp
+    src/compositor/ShmPool.h
+    src/compositor/SubSurface.cpp
+    src/compositor/SubSurface.h
+    src/wayland/protocols/WpPresentation.cpp
+    src/compositor/Output.h
+    src/compositor/OutputScale.h
+    src/wayland/protocols/WpFractionalScale.cpp
+    src/wayland/protocols/WpFractionalScale.h
+    src/wayland/protocols/WlSubcompositor.cpp
+    src/wayland/protocols/WlSubcompositor.h
+    src/wayland/protocols/ImageCapture.cpp
+    src/compositor/CaptureSource.h
+    src/wayland/protocols/WlOutput.cpp
+    src/wayland/protocols/WlOutput.h
+    src/wayland/protocols/WpViewporter.cpp
+    src/wayland/protocols/WpViewporter.h
+    src/compositor/Surface.cpp
+    src/compositor/Surface.h
+    src/compositor/MenuModel.h
+    src/wayland/protocols/WlCompositor.cpp
+    src/wayland/protocols/WlCompositor.h
+    src/wayland/protocols/WlShm.cpp
+    src/wayland/protocols/WlShm.h
 )
 target_include_directories(tilanux-compositor-core PUBLIC src)
 target_link_libraries(tilanux-compositor-core PUBLIC tilanux-wayland tilanux-scene tilanux-protocols
     Tilanux::UI)
 set_target_properties(tilanux-compositor-core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-add_library(tilanux-input-dbus STATIC src/input/dbus_export.cpp src/input/dbus_export.h)
+add_library(tilanux-input-dbus STATIC src/input/DBusExport.cpp src/input/DBusExport.h)
 target_include_directories(tilanux-input-dbus PUBLIC src)
 target_link_libraries(tilanux-input-dbus PUBLIC tilanux-core Tilanux::Foundation)
 
 add_library(tilanux-mouse-settings STATIC
-    src/input/mouse_settings.cpp
-    src/input/mouse_settings.h
-    src/input/pointer_acceleration.cpp
-    src/input/pointer_acceleration.h
-    src/input/touchpad_click.cpp
-    src/input/touchpad_click.h
-    src/input/touchpad_settings.cpp
-    src/input/touchpad_settings.h
-    src/input/touchscreen_settings.cpp
-    src/input/touchscreen_settings.h
+    src/input/MouseSettings.cpp
+    src/input/MouseSettings.h
+    src/input/PointerAcceleration.cpp
+    src/input/PointerAcceleration.h
+    src/input/TouchpadClick.cpp
+    src/input/TouchpadClick.h
+    src/input/TouchpadSettings.cpp
+    src/input/TouchpadSettings.h
+    src/input/TouchscreenSettings.cpp
+    src/input/TouchscreenSettings.h
 )
 target_include_directories(tilanux-mouse-settings PUBLIC src)
 target_link_libraries(tilanux-mouse-settings PUBLIC tilanux-input-dbus)
 
 add_library(tilanux-keyboard-settings STATIC
-    src/input/keyboard_settings.cpp
-    src/input/keyboard_settings.h
+    src/input/KeyboardSettings.cpp
+    src/input/KeyboardSettings.h
 )
 target_include_directories(tilanux-keyboard-settings PUBLIC src)
 target_link_libraries(tilanux-keyboard-settings PUBLIC tilanux-input-dbus)
 
 add_library(tilanux-input-method-settings STATIC
-    src/input/input_method_settings.cpp
-    src/input/input_method_settings.h
+    src/input/InputMethodSettings.cpp
+    src/input/InputMethodSettings.h
 )
 target_include_directories(tilanux-input-method-settings PUBLIC src)
 target_link_libraries(tilanux-input-method-settings PUBLIC tilanux-input-dbus)
 
 add_library(tilanux-input STATIC
-    src/clipboard/selection.cpp
-    src/clipboard/selection.h
-    src/clipboard/stored_source.cpp
-    src/clipboard/stored_source.h
-    src/input/types.cpp
-    src/input/types.h
-    src/input/xkb_tracker.cpp
-    src/input/xkb_tracker.h
-    src/input/key_translator.cpp
-    src/input/key_translator.h
-    src/input/hit_test.cpp
-    src/input/hit_test.h
-    src/input/keyboard_delegate.h
-    src/input/pointer_delegate.h
-    src/input/seat_observer.h
-    src/input/drag.cpp
-    src/input/drag.h
-    src/input/seat.cpp
-    src/input/seat.h
-    src/input/keyboard.cpp
-    src/input/keyboard.h
-    src/input/pointer.cpp
-    src/input/pointer.h
-    src/input/touch.cpp
-    src/input/touch.h
-    src/input/touch_delegate.h
-    src/input/pointer_constraint_delegate.h
-    src/input/pointer_constraints.cpp
-    src/input/pointer_constraints.h
-    src/input/gesture_filter.h
-    src/input/pointer_gesture_delegate.h
-    src/input/relative_pointer_delegate.h
-    src/input/shortcuts_inhibition.cpp
-    src/input/shortcuts_inhibition.h
-    src/input/event_sink.h
-    src/input/input_manager.cpp
-    src/input/input_manager.h
+    src/clipboard/Selection.cpp
+    src/clipboard/Selection.h
+    src/clipboard/StoredSource.cpp
+    src/clipboard/StoredSource.h
+    src/input/Types.cpp
+    src/input/Types.h
+    src/input/XkbTracker.cpp
+    src/input/XkbTracker.h
+    src/input/KeyTranslator.cpp
+    src/input/KeyTranslator.h
+    src/input/HitTest.cpp
+    src/input/HitTest.h
+    src/input/KeyboardDelegate.h
+    src/input/PointerDelegate.h
+    src/input/SeatObserver.h
+    src/input/Drag.cpp
+    src/input/Drag.h
+    src/input/Seat.cpp
+    src/input/Seat.h
+    src/input/Keyboard.cpp
+    src/input/Keyboard.h
+    src/input/Pointer.cpp
+    src/input/Pointer.h
+    src/input/Touch.cpp
+    src/input/Touch.h
+    src/input/TouchDelegate.h
+    src/input/PointerConstraintDelegate.h
+    src/input/PointerConstraints.cpp
+    src/input/PointerConstraints.h
+    src/input/GestureFilter.h
+    src/input/PointerGestureDelegate.h
+    src/input/RelativePointerDelegate.h
+    src/input/ShortcutsInhibition.cpp
+    src/input/ShortcutsInhibition.h
+    src/input/EventSink.h
+    src/input/InputManager.cpp
+    src/input/InputManager.h
 )
 target_include_directories(tilanux-input PUBLIC src)
 target_link_libraries(tilanux-input PUBLIC tilanux-display tilanux-compositor-core Tilanux::Foundation
@@ -437,91 +437,91 @@ target_link_libraries(tilanux-input PUBLIC tilanux-display tilanux-compositor-co
 set_target_properties(tilanux-input PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_library(tilanux-wm STATIC
-    src/wm/types.cpp
-    src/wm/types.h
-    src/wm/wm_event.cpp
-    src/wm/wm_event.h
-    src/wm/anchored_placement.cpp
-    src/wm/anchored_placement.h
-    src/wm/placement.cpp
-    src/wm/placement.h
-    src/wm/stacking.cpp
-    src/wm/stacking.h
-    src/wm/work_area.cpp
-    src/wm/work_area.h
-    src/wm/window_observer.h
-    src/wm/window_visual_controller.cpp
-    src/wm/window_visual_controller.h
-    src/decoration/window_visual_style.cpp
-    src/decoration/window_visual_style.h
-    src/wm/window.cpp
-    src/wm/window.h
-    src/wm/window_shadow.h
-    src/wm/shadow_types.cpp
-    src/wm/shadow_types.h
-    src/wm/shadow_controller_delegate.h
-    src/wm/shadow_controller.cpp
-    src/wm/shadow_controller.h
-    src/wm/wm_shadow_controller_delegate.cpp
-    src/wm/wm_shadow_controller_delegate.h
-    src/wm/window_state.cpp
-    src/wm/window_state.h
-    src/wm/activation.cpp
-    src/wm/activation.h
-    src/wm/transient_manager.cpp
-    src/wm/transient_manager.h
-    src/wm/window_modality_controller.cpp
-    src/wm/window_modality_controller.h
-    src/wm/window_positioner.cpp
-    src/wm/window_positioner.h
-    src/wm/window_snap.cpp
-    src/wm/window_snap.h
-    src/wm/resize_handles.cpp
-    src/wm/resize_handles.h
-    src/wm/window_resizer.cpp
-    src/wm/window_resizer.h
-    src/wm/snap_drag_controller.cpp
-    src/wm/snap_drag_controller.h
-    src/wm/toplevel_event_handler.cpp
-    src/wm/toplevel_event_handler.h
-    src/wm/toplevel_drag.cpp
-    src/wm/toplevel_drag.h
-    src/wm/window_manager.cpp
-    src/wm/window_manager.h
-    src/wm/quit_all.cpp
-    src/wm/quit_all.h
-    src/wm/dock_layout_manager.cpp
-    src/wm/dock_layout_manager.h
-    src/wm/dock_preferences.cpp
-    src/wm/dock_preferences.h
-    src/wm/shell_surface.cpp
-    src/wm/shell_surface_geometry.cpp
-    src/wm/shell_surface_popup.cpp
-    src/wm/shell_surface.h
-    src/wm/show_desktop_controller.cpp
-    src/wm/show_desktop_controller.h
-    src/wm/status_items.cpp
-    src/wm/status_items.h
-    src/wm/mru_window_tracker.cpp
-    src/wm/mru_window_tracker.h
-    src/wm/window_cycle_controller.cpp
-    src/wm/window_cycle_controller.h
-    src/wm/desks/desk.cpp
-    src/wm/desks/desk.h
-    src/wm/desks/desk_animation.cpp
-    src/wm/desks/desk_animation.h
-    src/wm/desks/desks_controller.cpp
-    src/wm/desks/desks_controller.h
-    src/wm/desks/desk_preferences.cpp
-    src/wm/desks/desk_preferences.h
-    src/wm/gestures/wm_gesture_handler.cpp
-    src/wm/gestures/wm_gesture_handler.h
-    src/wm/overview/overview_controller.cpp
-    src/wm/overview/overview_controller.h
-    src/wm/overview/overview_layout.cpp
-    src/wm/overview/overview_layout.h
-    src/wm/demo_controller.cpp
-    src/wm/demo_controller.h
+    src/wm/Types.cpp
+    src/wm/Types.h
+    src/wm/WmEvent.cpp
+    src/wm/WmEvent.h
+    src/wm/AnchoredPlacement.cpp
+    src/wm/AnchoredPlacement.h
+    src/wm/Placement.cpp
+    src/wm/Placement.h
+    src/wm/Stacking.cpp
+    src/wm/Stacking.h
+    src/wm/WorkArea.cpp
+    src/wm/WorkArea.h
+    src/wm/WindowObserver.h
+    src/wm/WindowVisualController.cpp
+    src/wm/WindowVisualController.h
+    src/decoration/WindowVisualStyle.cpp
+    src/decoration/WindowVisualStyle.h
+    src/wm/Window.cpp
+    src/wm/Window.h
+    src/wm/WindowShadow.h
+    src/wm/ShadowTypes.cpp
+    src/wm/ShadowTypes.h
+    src/wm/ShadowControllerDelegate.h
+    src/wm/ShadowController.cpp
+    src/wm/ShadowController.h
+    src/wm/WmShadowControllerDelegate.cpp
+    src/wm/WmShadowControllerDelegate.h
+    src/wm/WindowState.cpp
+    src/wm/WindowState.h
+    src/wm/Activation.cpp
+    src/wm/Activation.h
+    src/wm/TransientManager.cpp
+    src/wm/TransientManager.h
+    src/wm/WindowModalityController.cpp
+    src/wm/WindowModalityController.h
+    src/wm/WindowPositioner.cpp
+    src/wm/WindowPositioner.h
+    src/wm/WindowSnap.cpp
+    src/wm/WindowSnap.h
+    src/wm/ResizeHandles.cpp
+    src/wm/ResizeHandles.h
+    src/wm/WindowResizer.cpp
+    src/wm/WindowResizer.h
+    src/wm/SnapDragController.cpp
+    src/wm/SnapDragController.h
+    src/wm/ToplevelEventHandler.cpp
+    src/wm/ToplevelEventHandler.h
+    src/wm/ToplevelDrag.cpp
+    src/wm/ToplevelDrag.h
+    src/wm/WindowManager.cpp
+    src/wm/WindowManager.h
+    src/wm/QuitAll.cpp
+    src/wm/QuitAll.h
+    src/wm/DockLayoutManager.cpp
+    src/wm/DockLayoutManager.h
+    src/wm/DockPreferences.cpp
+    src/wm/DockPreferences.h
+    src/wm/ShellSurface.cpp
+    src/wm/ShellSurfaceGeometry.cpp
+    src/wm/ShellSurfacePopup.cpp
+    src/wm/ShellSurface.h
+    src/wm/ShowDesktopController.cpp
+    src/wm/ShowDesktopController.h
+    src/wm/StatusItems.cpp
+    src/wm/StatusItems.h
+    src/wm/MruWindowTracker.cpp
+    src/wm/MruWindowTracker.h
+    src/wm/WindowCycleController.cpp
+    src/wm/WindowCycleController.h
+    src/wm/desks/Desk.cpp
+    src/wm/desks/Desk.h
+    src/wm/desks/DeskAnimation.cpp
+    src/wm/desks/DeskAnimation.h
+    src/wm/desks/DesksController.cpp
+    src/wm/desks/DesksController.h
+    src/wm/desks/DeskPreferences.cpp
+    src/wm/desks/DeskPreferences.h
+    src/wm/gestures/WmGestureHandler.cpp
+    src/wm/gestures/WmGestureHandler.h
+    src/wm/overview/OverviewController.cpp
+    src/wm/overview/OverviewController.h
+    src/wm/overview/OverviewLayout.cpp
+    src/wm/overview/OverviewLayout.h
+    src/wm/DemoController.cpp
+    src/wm/DemoController.h
 )
 target_include_directories(tilanux-wm PUBLIC src)
 target_link_libraries(tilanux-wm PUBLIC tilanux-input tilanux-compositor-core tilanux-display
@@ -529,26 +529,26 @@ target_link_libraries(tilanux-wm PUBLIC tilanux-input tilanux-compositor-core ti
 set_target_properties(tilanux-wm PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_library(tilanux-decoration STATIC
-    src/decoration/shadow.cpp
-    src/decoration/shadow.h
-    src/decoration/shadow_node.cpp
-    src/decoration/shadow_node.h
-    src/decoration/raster.cpp
-    src/decoration/raster.h
-    src/decoration/text.cpp
-    src/decoration/text.h
-    src/decoration/decoration_theme.cpp
-    src/decoration/decoration_theme.h
-    src/decoration/overview_window_frame.cpp
-    src/decoration/overview_window_frame.h
-    src/decoration/caption_button.cpp
-    src/decoration/caption_button.h
-    src/decoration/decoration_node.cpp
-    src/decoration/decoration_node.h
-    src/decoration/decoration.cpp
-    src/decoration/decoration.h
-    src/decoration/theme_preferences.cpp
-    src/decoration/theme_preferences.h
+    src/decoration/Shadow.cpp
+    src/decoration/Shadow.h
+    src/decoration/ShadowNode.cpp
+    src/decoration/ShadowNode.h
+    src/decoration/Raster.cpp
+    src/decoration/Raster.h
+    src/decoration/Text.cpp
+    src/decoration/Text.h
+    src/decoration/DecorationTheme.cpp
+    src/decoration/DecorationTheme.h
+    src/decoration/OverviewWindowFrame.cpp
+    src/decoration/OverviewWindowFrame.h
+    src/decoration/CaptionButton.cpp
+    src/decoration/CaptionButton.h
+    src/decoration/DecorationNode.cpp
+    src/decoration/DecorationNode.h
+    src/decoration/Decoration.cpp
+    src/decoration/Decoration.h
+    src/decoration/ThemePreferences.cpp
+    src/decoration/ThemePreferences.h
 )
 target_include_directories(tilanux-decoration PUBLIC src)
 target_link_libraries(tilanux-decoration PUBLIC tilanux-wm tilanux-scene Tilanux::UI
@@ -556,148 +556,148 @@ target_link_libraries(tilanux-decoration PUBLIC tilanux-wm tilanux-scene Tilanux
 set_target_properties(tilanux-decoration PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_library(tilanux-wayland-input STATIC
-    src/wayland/protocols/input_method.cpp
-    src/wayland/protocols/input_method.h
-    src/wayland/protocols/text_input.h
-    src/wayland/protocols/text_input_v3.cpp
-    src/wayland/protocols/zwp_text_input_v1.cpp
-    src/wayland/input_method_launcher.cpp
-    src/wayland/input_method_launcher.h
-    src/wayland/protocols/idle_notify.cpp
-    src/wayland/protocols/zwp_idle_inhibit_manager.cpp
-    src/wayland/protocols/zwp_keyboard_shortcuts_inhibit_manager.cpp
-    src/wayland/protocols/zwp_keyboard_shortcuts_inhibit_manager.h
-    src/wayland/protocols/zwp_pointer_constraints.cpp
-    src/wayland/protocols/zwp_pointer_gestures.cpp
-    src/wayland/protocols/zwp_pointer_gestures.h
-    src/wayland/protocols/zwp_pointer_constraints.h
-    src/wayland/protocols/zwp_relative_pointer_manager.cpp
-    src/wayland/protocols/zwp_relative_pointer_manager.h
-    src/wayland/idle_inhibition.cpp
-    src/wayland/idle_inhibition.h
-    src/wayland/protocols/cursor_shape.cpp
-    src/wayland/protocols/wl_seat.cpp
-    src/wayland/protocols/wl_seat.h
-    src/wayland/protocols/wayland_keyboard_delegate.cpp
-    src/wayland/protocols/wayland_keyboard_delegate.h
-    src/wayland/protocols/wayland_pointer_delegate.cpp
-    src/wayland/protocols/wayland_pointer_delegate.h
-    src/wayland/protocols/wayland_touch_delegate.cpp
-    src/wayland/protocols/wayland_touch_delegate.h
-    src/wayland/protocols/data_control.cpp
-    src/wayland/protocols/data_control.h
-    src/wayland/protocols/primary_selection.cpp
-    src/wayland/protocols/primary_selection.h
-    src/wayland/protocols/wl_data_device_manager.cpp
-    src/wayland/protocols/wl_data_device_manager.h
+    src/wayland/protocols/InputMethod.cpp
+    src/wayland/protocols/InputMethod.h
+    src/wayland/protocols/TextInput.h
+    src/wayland/protocols/TextInputV3.cpp
+    src/wayland/protocols/ZwpTextInputV1.cpp
+    src/wayland/InputMethodLauncher.cpp
+    src/wayland/InputMethodLauncher.h
+    src/wayland/protocols/IdleNotify.cpp
+    src/wayland/protocols/ZwpIdleInhibitManager.cpp
+    src/wayland/protocols/ZwpKeyboardShortcutsInhibitManager.cpp
+    src/wayland/protocols/ZwpKeyboardShortcutsInhibitManager.h
+    src/wayland/protocols/ZwpPointerConstraints.cpp
+    src/wayland/protocols/ZwpPointerGestures.cpp
+    src/wayland/protocols/ZwpPointerGestures.h
+    src/wayland/protocols/ZwpPointerConstraints.h
+    src/wayland/protocols/ZwpRelativePointerManager.cpp
+    src/wayland/protocols/ZwpRelativePointerManager.h
+    src/wayland/IdleInhibition.cpp
+    src/wayland/IdleInhibition.h
+    src/wayland/protocols/CursorShape.cpp
+    src/wayland/protocols/WlSeat.cpp
+    src/wayland/protocols/WlSeat.h
+    src/wayland/protocols/WaylandKeyboardDelegate.cpp
+    src/wayland/protocols/WaylandKeyboardDelegate.h
+    src/wayland/protocols/WaylandPointerDelegate.cpp
+    src/wayland/protocols/WaylandPointerDelegate.h
+    src/wayland/protocols/WaylandTouchDelegate.cpp
+    src/wayland/protocols/WaylandTouchDelegate.h
+    src/wayland/protocols/DataControl.cpp
+    src/wayland/protocols/DataControl.h
+    src/wayland/protocols/PrimarySelection.cpp
+    src/wayland/protocols/PrimarySelection.h
+    src/wayland/protocols/WlDataDeviceManager.cpp
+    src/wayland/protocols/WlDataDeviceManager.h
 )
 target_include_directories(tilanux-wayland-input PUBLIC src)
 target_link_libraries(tilanux-wayland-input PUBLIC tilanux-input tilanux-wayland)
 set_target_properties(tilanux-wayland-input PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_library(tilanux-session STATIC
-    src/session/applications_service.cpp
-    src/session/applications_service.h
-    src/session/power_button.cpp
-    src/session/power_button.h
-    src/session/screen_saver_service.cpp
-    src/session/screen_saver_service.h
-    src/session/secure_container.cpp
-    src/session/secure_container.h
-    src/session/session_controller.cpp
-    src/session/session_controller.h
-    src/session/session_state.h
-    src/session/session_teardown.cpp
-    src/session/session_teardown.h
-    src/session/sleep_lock.cpp
-    src/session/sleep_lock.h
-    src/session/window_debug_service.cpp
-    src/session/window_debug_service.h
+    src/session/ApplicationsService.cpp
+    src/session/ApplicationsService.h
+    src/session/PowerButton.cpp
+    src/session/PowerButton.h
+    src/session/ScreenSaverService.cpp
+    src/session/ScreenSaverService.h
+    src/session/SecureContainer.cpp
+    src/session/SecureContainer.h
+    src/session/SessionController.cpp
+    src/session/SessionController.h
+    src/session/SessionState.h
+    src/session/SessionTeardown.cpp
+    src/session/SessionTeardown.h
+    src/session/SleepLock.cpp
+    src/session/SleepLock.h
+    src/session/WindowDebugService.cpp
+    src/session/WindowDebugService.h
 )
 target_include_directories(tilanux-session PUBLIC src)
 target_link_libraries(tilanux-session PUBLIC tilanux-compositor-core tilanux-wm Tilanux::UI)
 set_target_properties(tilanux-session PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_library(tilanux-computer-control STATIC
-    src/computer_control/controller.cpp
-    src/computer_control/controller.h
-    src/computer_control/permission_consent.cpp
-    src/computer_control/permission_consent.h
-    src/computer_control/remembered_apps.cpp
-    src/computer_control/remembered_apps.h
+    src/computer_control/Controller.cpp
+    src/computer_control/Controller.h
+    src/computer_control/PermissionConsent.cpp
+    src/computer_control/PermissionConsent.h
+    src/computer_control/RememberedApps.cpp
+    src/computer_control/RememberedApps.h
 )
 target_include_directories(tilanux-computer-control PUBLIC src)
 target_link_libraries(tilanux-computer-control PUBLIC tilanux-input tilanux-input-dbus Tilanux::Foundation)
 set_target_properties(tilanux-computer-control PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_library(tilanux-accelerators STATIC
-    src/accelerators/accelerator.cpp
-    src/accelerators/accelerator.h
-    src/accelerators/accelerator_actions.cpp
-    src/accelerators/accelerator_actions.h
-    src/accelerators/accelerator_commands.cpp
-    src/accelerators/accelerator_commands.h
-    src/accelerators/accelerator_configuration.cpp
-    src/accelerators/accelerator_configuration.h
-    src/accelerators/accelerator_controller.cpp
-    src/accelerators/accelerator_controller.h
-    src/accelerators/accelerator_delegate.cpp
-    src/accelerators/accelerator_delegate.h
-    src/accelerators/accelerator_filter.cpp
-    src/accelerators/accelerator_filter.h
-    src/accelerators/accelerator_history.cpp
-    src/accelerators/accelerator_history.h
-    src/accelerators/accelerator_launchpad_state_machine.cpp
-    src/accelerators/accelerator_launchpad_state_machine.h
-    src/accelerators/accelerator_manager.cpp
-    src/accelerators/accelerator_manager.h
-    src/accelerators/accelerator_map.h
-    src/accelerators/accelerator_service.cpp
-    src/accelerators/accelerator_service.h
-    src/accelerators/accelerator_table.h
-    src/accelerators/hot_corner_controller.cpp
-    src/accelerators/hot_corner_controller.h
-    src/accelerators/hot_corner_settings.cpp
-    src/accelerators/hot_corner_settings.h
-    src/accelerators/menu_shortcut.cpp
-    src/accelerators/menu_shortcut.h
+    src/accelerators/Accelerator.cpp
+    src/accelerators/Accelerator.h
+    src/accelerators/AcceleratorActions.cpp
+    src/accelerators/AcceleratorActions.h
+    src/accelerators/AcceleratorCommands.cpp
+    src/accelerators/AcceleratorCommands.h
+    src/accelerators/AcceleratorConfiguration.cpp
+    src/accelerators/AcceleratorConfiguration.h
+    src/accelerators/AcceleratorController.cpp
+    src/accelerators/AcceleratorController.h
+    src/accelerators/AcceleratorDelegate.cpp
+    src/accelerators/AcceleratorDelegate.h
+    src/accelerators/AcceleratorFilter.cpp
+    src/accelerators/AcceleratorFilter.h
+    src/accelerators/AcceleratorHistory.cpp
+    src/accelerators/AcceleratorHistory.h
+    src/accelerators/AcceleratorLaunchpadStateMachine.cpp
+    src/accelerators/AcceleratorLaunchpadStateMachine.h
+    src/accelerators/AcceleratorManager.cpp
+    src/accelerators/AcceleratorManager.h
+    src/accelerators/AcceleratorMap.h
+    src/accelerators/AcceleratorService.cpp
+    src/accelerators/AcceleratorService.h
+    src/accelerators/AcceleratorTable.h
+    src/accelerators/HotCornerController.cpp
+    src/accelerators/HotCornerController.h
+    src/accelerators/HotCornerSettings.cpp
+    src/accelerators/HotCornerSettings.h
+    src/accelerators/MenuShortcut.cpp
+    src/accelerators/MenuShortcut.h
 )
 target_include_directories(tilanux-accelerators PUBLIC src)
 target_link_libraries(tilanux-accelerators PUBLIC tilanux-wm tilanux-session tilanux-input-dbus PkgConfig::Xkbcommon)
 set_target_properties(tilanux-accelerators PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_library(tilanux-wayland-shell STATIC
-    src/wayland/protocols/dmabuf_scanout_policy.cpp
-    src/wayland/protocols/dmabuf_scanout_policy.h
-    src/wayland/protocols/xdg_activation.cpp
-    src/wayland/protocols/xdg_activation.h
-    src/wayland/protocols/application_menu.cpp
-    src/wayland/protocols/dbus_address.cpp
-    src/wayland/protocols/dbus_address.h
-    src/wayland/protocols/gtk_shell.cpp
-    src/wayland/protocols/gtk_shell.h
-    src/wayland/protocols/main_menu.cpp
-    src/wayland/protocols/main_menu.h
-    src/wayland/protocols/xdg_positioner.cpp
-    src/wayland/protocols/xdg_positioner.h
-    src/wayland/protocols/xdg_shell.cpp
-    src/wayland/protocols/xdg_shell.h
-    src/wayland/protocols/status_item.cpp
-    src/wayland/protocols/status_item.h
-    src/wayland/protocols/window_hints.cpp
-    src/wayland/protocols/window_hints.h
-    src/wayland/protocols/window_placement.cpp
-    src/wayland/protocols/window_placement.h
-    src/wayland/protocols/surface_blur.cpp
-    src/wayland/protocols/surface_blur.h
-    src/wayland/protocols/xdg_decoration.cpp
-    src/wayland/protocols/xdg_decoration.h
-    src/wayland/protocols/xdg_dialog.cpp
-    src/wayland/protocols/xdg_dialog.h
-    src/wayland/protocols/xdg_foreign.cpp
-    src/wayland/protocols/xdg_foreign.h
-    src/wayland/protocols/xdg_toplevel_drag.cpp
-    src/wayland/protocols/xdg_toplevel_drag.h
+    src/wayland/protocols/DmaBufScanoutPolicy.cpp
+    src/wayland/protocols/DmaBufScanoutPolicy.h
+    src/wayland/protocols/XdgActivation.cpp
+    src/wayland/protocols/XdgActivation.h
+    src/wayland/protocols/ApplicationMenu.cpp
+    src/wayland/protocols/DBusAddress.cpp
+    src/wayland/protocols/DBusAddress.h
+    src/wayland/protocols/GtkShell.cpp
+    src/wayland/protocols/GtkShell.h
+    src/wayland/protocols/MainMenu.cpp
+    src/wayland/protocols/MainMenu.h
+    src/wayland/protocols/XdgPositioner.cpp
+    src/wayland/protocols/XdgPositioner.h
+    src/wayland/protocols/XdgShell.cpp
+    src/wayland/protocols/XdgShell.h
+    src/wayland/protocols/StatusItem.cpp
+    src/wayland/protocols/StatusItem.h
+    src/wayland/protocols/WindowHints.cpp
+    src/wayland/protocols/WindowHints.h
+    src/wayland/protocols/WindowPlacement.cpp
+    src/wayland/protocols/WindowPlacement.h
+    src/wayland/protocols/SurfaceBlur.cpp
+    src/wayland/protocols/SurfaceBlur.h
+    src/wayland/protocols/XdgDecoration.cpp
+    src/wayland/protocols/XdgDecoration.h
+    src/wayland/protocols/XdgDialog.cpp
+    src/wayland/protocols/XdgDialog.h
+    src/wayland/protocols/XdgForeign.cpp
+    src/wayland/protocols/XdgForeign.h
+    src/wayland/protocols/XdgToplevelDrag.cpp
+    src/wayland/protocols/XdgToplevelDrag.h
 )
 target_include_directories(tilanux-wayland-shell PUBLIC src)
 target_link_libraries(tilanux-wayland-shell
@@ -706,14 +706,14 @@ target_link_libraries(tilanux-wayland-shell
 set_target_properties(tilanux-wayland-shell PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_library(tilanux-wayland-private-shell STATIC
-    src/wayland/privileged_client.cpp
-    src/wayland/privileged_client.h
-    src/wayland/shell_control_channel.cpp
-    src/wayland/shell_control_channel.h
-    src/wayland/protocols/tilanux_shell.cpp
-    src/wayland/protocols/tilanux_shell.h
-    src/wayland/protocols/foreign_toplevel_list.cpp
-    src/wayland/protocols/foreign_toplevel_list.h
+    src/wayland/PrivilegedClient.cpp
+    src/wayland/PrivilegedClient.h
+    src/wayland/ShellControlChannel.cpp
+    src/wayland/ShellControlChannel.h
+    src/wayland/protocols/TilanuxShell.cpp
+    src/wayland/protocols/TilanuxShell.h
+    src/wayland/protocols/ForeignToplevelList.cpp
+    src/wayland/protocols/ForeignToplevelList.h
 )
 target_include_directories(tilanux-wayland-private-shell PUBLIC src)
 target_link_libraries(tilanux-wayland-private-shell
@@ -721,12 +721,12 @@ target_link_libraries(tilanux-wayland-private-shell
 set_target_properties(tilanux-wayland-private-shell PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_library(tilanux-wayland-dmabuf STATIC
-    src/wayland/protocols/dmabuf_feedback_manager.cpp
-    src/wayland/protocols/dmabuf_feedback_manager.h
-    src/wayland/protocols/linux_dmabuf.cpp
-    src/wayland/protocols/linux_dmabuf.h
-    src/wayland/protocols/linux_drm_syncobj.cpp
-    src/wayland/protocols/linux_drm_syncobj.h
+    src/wayland/protocols/DmaBufFeedbackManager.cpp
+    src/wayland/protocols/DmaBufFeedbackManager.h
+    src/wayland/protocols/LinuxDmaBuf.cpp
+    src/wayland/protocols/LinuxDmaBuf.h
+    src/wayland/protocols/LinuxDRMSyncobj.cpp
+    src/wayland/protocols/LinuxDRMSyncobj.h
 )
 target_include_directories(tilanux-wayland-dmabuf PUBLIC src)
 target_link_libraries(tilanux-wayland-dmabuf
@@ -755,32 +755,32 @@ add_custom_command(OUTPUT "${TILANUX_SHADER_HEADER}"
     VERBATIM)
 add_library(tilanux-render STATIC
     "${TILANUX_SHADER_HEADER}"
-    src/render/egl_renderer.cpp
-    src/render/egl_renderer.h
-    src/render/egl_context.cpp
-    src/render/egl_context.h
-    src/render/egl_render_target.cpp
-    src/render/egl_render_target.h
-    src/render/egl_fence.cpp
-    src/render/egl_fence.h
-    src/render/gpu_timer.cpp
-    src/render/gpu_timer.h
-    src/render/egl_dmabuf_importer.cpp
-    src/render/egl_dmabuf_importer.h
-    src/render/gl_texture.cpp
-    src/render/gl_texture.h
-    src/render/gl_program.cpp
-    src/render/gl_program.h
-    src/render/gl_render_pass.cpp
-    src/render/gl_render_pass.h
-    src/render/backdrop_filter.cpp
-    src/render/backdrop_filter.h
-    src/render/drop_shadow.cpp
-    src/render/drop_shadow.h
-    src/render/gaussian_kernel.cpp
-    src/render/gaussian_kernel.h
-    src/render/color_transform.h
-    src/render/texture.h
+    src/render/EGLRenderer.cpp
+    src/render/EGLRenderer.h
+    src/render/EGLContext.cpp
+    src/render/EGLContext.h
+    src/render/EGLRenderTarget.cpp
+    src/render/EGLRenderTarget.h
+    src/render/EGLFence.cpp
+    src/render/EGLFence.h
+    src/render/GPUTimer.cpp
+    src/render/GPUTimer.h
+    src/render/EGLDmaBufImporter.cpp
+    src/render/EGLDmaBufImporter.h
+    src/render/GLTexture.cpp
+    src/render/GLTexture.h
+    src/render/GLProgram.cpp
+    src/render/GLProgram.h
+    src/render/GLRenderPass.cpp
+    src/render/GLRenderPass.h
+    src/render/BackdropFilter.cpp
+    src/render/BackdropFilter.h
+    src/render/DropShadow.cpp
+    src/render/DropShadow.h
+    src/render/GaussianKernel.cpp
+    src/render/GaussianKernel.h
+    src/render/ColorTransform.h
+    src/render/Texture.h
 )
 target_include_directories(tilanux-render PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
 target_link_libraries(tilanux-render
@@ -790,48 +790,48 @@ target_link_libraries(tilanux-render
 set_target_properties(tilanux-render PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_library(tilanux-backend STATIC
-    src/backend/drm/amdgpu_boost.cpp
-    src/backend/drm/amdgpu_boost.h
-    src/backend/drm/drm_commit_coordinator.cpp
-    src/backend/drm/drm_commit_coordinator.h
-    src/backend/drm/drm_configuration_planner.cpp
-    src/backend/drm/drm_configuration_planner.h
-    src/backend/drm/drm_mode_fallback_planner.cpp
-    src/backend/drm/drm_mode_fallback_planner.h
-    src/backend/drm/drm_multi_device_planner.cpp
-    src/backend/drm/drm_multi_device_planner.h
-    src/backend/drm/drm_hotplug_monitor.cpp
-    src/backend/drm/drm_hotplug_monitor.h
-    src/backend/session/session.h
-    src/backend/session/libseat_session.cpp
-    src/backend/session/libseat_session.h
-    src/backend/drm/drm_backend.cpp
-    src/backend/drm/drm_backend.h
-    src/backend/drm/drm_device_api.h
-    src/backend/drm/drm_device.cpp
-    src/backend/drm/drm_device.h
-    src/backend/drm/drm_plane.cpp
-    src/backend/drm/drm_plane.h
-    src/backend/drm/plane_assignment.cpp
-    src/backend/drm/plane_assignment.h
-    src/backend/drm/drm_cursor.cpp
-    src/backend/drm/drm_cursor.h
-    src/backend/drm/scanout_controller.cpp
-    src/backend/drm/scanout_controller.h
-    src/backend/drm/drm_framebuffer.cpp
-    src/backend/drm/drm_framebuffer.h
-    src/backend/drm/drm_output.cpp
-    src/backend/drm/drm_output.h
-    src/backend/drm/drm_properties.cpp
-    src/backend/drm/drm_properties.h
-    src/backend/drm/drm_selection.cpp
-    src/backend/drm/drm_selection.h
-    src/backend/drm/gpu_boost_policy.cpp
-    src/backend/drm/gpu_boost_policy.h
-    src/backend/input/libinput_backend.cpp
-    src/backend/input/libinput_backend.h
-    src/backend/input/touchpad_contacts.cpp
-    src/backend/input/touchpad_contacts.h
+    src/backend/drm/AmdgpuBoost.cpp
+    src/backend/drm/AmdgpuBoost.h
+    src/backend/drm/DRMCommitCoordinator.cpp
+    src/backend/drm/DRMCommitCoordinator.h
+    src/backend/drm/DRMConfigurationPlanner.cpp
+    src/backend/drm/DRMConfigurationPlanner.h
+    src/backend/drm/DRMModeFallbackPlanner.cpp
+    src/backend/drm/DRMModeFallbackPlanner.h
+    src/backend/drm/DRMMultiDevicePlanner.cpp
+    src/backend/drm/DRMMultiDevicePlanner.h
+    src/backend/drm/DRMHotplugMonitor.cpp
+    src/backend/drm/DRMHotplugMonitor.h
+    src/backend/session/Session.h
+    src/backend/session/LibseatSession.cpp
+    src/backend/session/LibseatSession.h
+    src/backend/drm/DRMBackend.cpp
+    src/backend/drm/DRMBackend.h
+    src/backend/drm/DRMDeviceApi.h
+    src/backend/drm/DRMDevice.cpp
+    src/backend/drm/DRMDevice.h
+    src/backend/drm/DRMPlane.cpp
+    src/backend/drm/DRMPlane.h
+    src/backend/drm/PlaneAssignment.cpp
+    src/backend/drm/PlaneAssignment.h
+    src/backend/drm/DRMCursor.cpp
+    src/backend/drm/DRMCursor.h
+    src/backend/drm/ScanoutController.cpp
+    src/backend/drm/ScanoutController.h
+    src/backend/drm/DRMFramebuffer.cpp
+    src/backend/drm/DRMFramebuffer.h
+    src/backend/drm/DRMOutput.cpp
+    src/backend/drm/DRMOutput.h
+    src/backend/drm/DRMProperties.cpp
+    src/backend/drm/DRMProperties.h
+    src/backend/drm/DRMSelection.cpp
+    src/backend/drm/DRMSelection.h
+    src/backend/drm/GPUBoostPolicy.cpp
+    src/backend/drm/GPUBoostPolicy.h
+    src/backend/input/LibinputBackend.cpp
+    src/backend/input/LibinputBackend.h
+    src/backend/input/TouchpadContacts.cpp
+    src/backend/input/TouchpadContacts.h
 )
 target_link_libraries(tilanux-backend
     PUBLIC tilanux-core tilanux-render tilanux-input tilanux-mouse-settings PkgConfig::Libdrm
@@ -839,26 +839,26 @@ target_link_libraries(tilanux-backend
 )
 set_target_properties(tilanux-backend PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-add_library(tilanux-output-scheduler STATIC src/render/output_scheduler.cpp)
+add_library(tilanux-output-scheduler STATIC src/render/OutputScheduler.cpp)
 target_include_directories(tilanux-output-scheduler PUBLIC src)
 target_link_libraries(tilanux-backend PUBLIC tilanux-output-scheduler)
 
-add_library(tilanux-display-runtime STATIC src/display/display_runtime.cpp)
+add_library(tilanux-display-runtime STATIC src/display/DisplayRuntime.cpp)
 target_link_libraries(tilanux-display-runtime PUBLIC tilanux-backend tilanux-wayland-shell
     tilanux-wm tilanux-display tilanux-wayland-input tilanux-cursor)
 add_library(tilanux-toolkit-host STATIC
-    src/toolkit/toolkit_host.cpp src/toolkit/toolkit_host.h
-    src/toolkit/compositor_colors.cpp src/toolkit/compositor_colors.h)
+    src/toolkit/ToolkitHost.cpp src/toolkit/ToolkitHost.h
+    src/toolkit/CompositorColors.cpp src/toolkit/CompositorColors.h)
 target_include_directories(tilanux-toolkit-host PUBLIC src)
 target_link_libraries(tilanux-toolkit-host PUBLIC Tilanux::UI tilanux-render)
 
 # The motion wallpaper's wire protocol and media profile, shared by the
 # compositor and its decoding helper; nothing here links a media library.
 add_library(tilanux-motion-protocol STATIC
-    src/media/motion_profile.cpp
-    src/media/motion_profile.h
-    src/media/motion_protocol.cpp
-    src/media/motion_protocol.h)
+    src/media/MotionProfile.cpp
+    src/media/MotionProfile.h
+    src/media/MotionProtocol.cpp
+    src/media/MotionProtocol.h)
 target_include_directories(tilanux-motion-protocol PUBLIC src)
 set_target_properties(tilanux-motion-protocol PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
@@ -868,15 +868,15 @@ pkg_check_modules(MotionGStreamer REQUIRED IMPORTED_TARGET
     gstreamer-1.0>=1.24 gstreamer-app-1.0 gstreamer-video-1.0>=1.24 gstreamer-allocators-1.0
     gstreamer-pbutils-1.0)
 add_library(tilanux-motion-pipeline STATIC
-    src/media/motion_pipeline.cpp
-    src/media/motion_pipeline.h)
+    src/media/MotionPipeline.cpp
+    src/media/MotionPipeline.h)
 target_link_libraries(tilanux-motion-pipeline PUBLIC tilanux-motion-protocol PkgConfig::MotionGStreamer)
-add_executable(tilanux-motion-decoder src/media/motion_decoder_main.cpp)
+add_executable(tilanux-motion-decoder src/media/MotionDecoderMain.cpp)
 target_link_libraries(tilanux-motion-decoder PRIVATE tilanux-motion-pipeline)
 install(TARGETS tilanux-motion-decoder RUNTIME DESTINATION ${CMAKE_INSTALL_LIBEXECDIR})
 
 find_library(PAM_LIBRARY pam REQUIRED)
-add_executable(tilanux-auth-helper src/auth/auth_helper.cpp)
+add_executable(tilanux-auth-helper src/auth/AuthHelper.cpp)
 target_link_libraries(tilanux-auth-helper PRIVATE ${PAM_LIBRARY})
 install(TARGETS tilanux-auth-helper RUNTIME DESTINATION ${CMAKE_INSTALL_LIBEXECDIR})
 # Fedora/RHEL use authselect's system-auth rather than Debian's common-*.
@@ -900,13 +900,13 @@ set(TILANUX_PAM_FINGERPRINT_CONFIG "${_tilanux_pam_fingerprint_default}" CACHE F
 install(FILES "${TILANUX_PAM_FINGERPRINT_CONFIG}"
         DESTINATION ${CMAKE_INSTALL_FULL_SYSCONFDIR}/pam.d RENAME tilanux-auth-fingerprint)
 add_library(tilanux-auth STATIC
-    src/auth/auth_status.cpp src/auth/auth_status.h
-    src/auth/auth_ui.cpp src/auth/auth_ui.h
-    src/auth/auth_view.cpp src/auth/auth_view.h
-    src/auth/auth_controller.cpp src/auth/auth_controller.h src/auth/auth_backend.h
-    src/auth/pam_backend.cpp src/auth/pam_backend.h
-    src/auth/greetd_backend.cpp src/auth/greetd_backend.h
-    src/auth/login_sessions.cpp src/auth/login_sessions.h)
+    src/auth/AuthStatus.cpp src/auth/AuthStatus.h
+    src/auth/AuthUI.cpp src/auth/AuthUI.h
+    src/auth/AuthView.cpp src/auth/AuthView.h
+    src/auth/AuthController.cpp src/auth/AuthController.h src/auth/AuthBackend.h
+    src/auth/PamBackend.cpp src/auth/PamBackend.h
+    src/auth/GreetdBackend.cpp src/auth/GreetdBackend.h
+    src/auth/LoginSessions.cpp src/auth/LoginSessions.h)
 target_include_directories(tilanux-auth PUBLIC src)
 # The menu bar's items and backdrop rules come from the shell's libraries,
 # defined further down.
@@ -917,21 +917,21 @@ target_compile_definitions(tilanux-auth PRIVATE
     TILANUX_AUTH_HELPER="${CMAKE_INSTALL_FULL_LIBEXECDIR}/tilanux-auth-helper")
 
 add_library(tilanux-switcher STATIC
-    src/switcher/application_info.cpp src/switcher/application_info.h
-    src/switcher/switcher_view.cpp src/switcher/switcher_view.h)
+    src/switcher/ApplicationInfo.cpp src/switcher/ApplicationInfo.h
+    src/switcher/SwitcherView.cpp src/switcher/SwitcherView.h)
 target_include_directories(tilanux-switcher PUBLIC src)
 target_link_libraries(tilanux-switcher PUBLIC tilanux-wm tilanux-decoration tilanux-scene
     tilanux-toolkit-host)
 
 add_library(tilanux-shell STATIC
-    SystemUIServer/shell/shell.cpp SystemUIServer/shell/shell.h
-    SystemUIServer/shell/shell_data.cpp SystemUIServer/shell/shell_data.h
-    SystemUIServer/shell/shell_drag.cpp SystemUIServer/shell/shell_drag.h
-    SystemUIServer/shell/shell_host.cpp SystemUIServer/shell/shell_host.h
-    SystemUIServer/shell/shell_input.cpp SystemUIServer/shell/shell_input.h
-    SystemUIServer/shell/shell_text_input.cpp SystemUIServer/shell/shell_text_input.h
-    SystemUIServer/shell/shell_window.cpp SystemUIServer/shell/shell_window.h
-    SystemUIServer/shell/window_renderer.cpp SystemUIServer/shell/window_renderer.h)
+    SystemUIServer/shell/Shell.cpp SystemUIServer/shell/Shell.h
+    SystemUIServer/shell/ShellData.cpp SystemUIServer/shell/ShellData.h
+    SystemUIServer/shell/ShellDrag.cpp SystemUIServer/shell/ShellDrag.h
+    SystemUIServer/shell/ShellHost.cpp SystemUIServer/shell/ShellHost.h
+    SystemUIServer/shell/ShellInput.cpp SystemUIServer/shell/ShellInput.h
+    SystemUIServer/shell/ShellTextInput.cpp SystemUIServer/shell/ShellTextInput.h
+    SystemUIServer/shell/ShellWindow.cpp SystemUIServer/shell/ShellWindow.h
+    SystemUIServer/shell/WindowRenderer.cpp SystemUIServer/shell/WindowRenderer.h)
 target_include_directories(tilanux-shell PUBLIC src)
 target_link_libraries(tilanux-shell PUBLIC tilanux-wm tilanux-input tilanux-display
     tilanux-decoration tilanux-toolkit-host tilanux-shell-common PRIVATE tilanux-wayland-shell)
@@ -940,18 +940,18 @@ target_compile_definitions(tilanux-shell PRIVATE
 install(DIRECTORY data/shell/ DESTINATION ${CMAKE_INSTALL_DATADIR}/tilanux-compositor/shell)
 
 add_library(tilanux-headless STATIC
-    src/backend/headless/headless_backend.cpp
-    src/backend/headless/headless_backend.h
+    src/backend/headless/HeadlessBackend.cpp
+    src/backend/headless/HeadlessBackend.h
 )
 target_include_directories(tilanux-headless PUBLIC src)
 target_link_libraries(tilanux-headless PUBLIC tilanux-compositor-core)
 set_target_properties(tilanux-headless PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_library(tilanux-wayland-globals STATIC
-    src/wayland/protocol_globals.cpp
-    src/wayland/protocol_globals.h
-    src/wayland/protocols/tilanux_computer_control.cpp
-    src/wayland/protocols/tilanux_computer_control.h
+    src/wayland/ProtocolGlobals.cpp
+    src/wayland/ProtocolGlobals.h
+    src/wayland/protocols/TilanuxComputerControl.cpp
+    src/wayland/protocols/TilanuxComputerControl.h
 )
 target_include_directories(tilanux-wayland-globals PUBLIC src)
 target_link_libraries(tilanux-wayland-globals
@@ -962,13 +962,13 @@ target_link_libraries(tilanux-wayland-globals
 set_target_properties(tilanux-wayland-globals PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_executable(tilanux-compositor
-    src/main.cpp
-    src/core/compositor_options.cpp
-    src/core/compositor_options.h
-    src/core/computer_control_environment.cpp
-    src/core/computer_control_environment.h
-    src/core/compositor_shell.cpp
-    src/core/compositor_shell.h
+    src/Main.cpp
+    src/core/CompositorOptions.cpp
+    src/core/CompositorOptions.h
+    src/core/ComputerControlEnvironment.cpp
+    src/core/ComputerControlEnvironment.h
+    src/core/CompositorShell.cpp
+    src/core/CompositorShell.h
 )
 target_link_libraries(tilanux-compositor PRIVATE tilanux-display-runtime
     tilanux-auth tilanux-switcher tilanux-shell tilanux-wayland-globals tilanux-headless)
@@ -983,10 +983,10 @@ target_link_libraries(tilanux-compositor
             tilanux-keyboard-settings tilanux-accelerators)
 
 pkg_check_modules(WaylandCaptureClient REQUIRED IMPORTED_TARGET wayland-client)
-add_executable(tilanux-screenshot src/tools/screenshot.cpp)
+add_executable(tilanux-screenshot src/tools/Screenshot.cpp)
 target_link_libraries(tilanux-screenshot PRIVATE PkgConfig::WaylandCaptureClient Tilanux::Foundation)
 
-add_executable(tilanux-displayctl src/tools/displayctl.cpp)
+add_executable(tilanux-displayctl src/tools/Displayctl.cpp)
 target_link_libraries(tilanux-displayctl PRIVATE tilanux-display-ipc Tilanux::Foundation)
 
 option(TILANUX_ENABLE_XWAYLAND "Build the native Xwayland frontend" ON)
@@ -998,13 +998,13 @@ if(TILANUX_ENABLE_XWAYLAND)
     tilanux_wayland_protocol(xwayland-keyboard-grab-unstable-v1
         ${WAYLAND_PROTOCOLS_DATADIR}/unstable/xwayland-keyboard-grab/xwayland-keyboard-grab-unstable-v1.xml)
     add_library(tilanux-xwayland STATIC
-        src/xwayland/surface_association.cpp
-        src/xwayland/xwayland_shell.cpp
-        src/xwayland/xwayland_keyboard_grab.cpp
-        src/xwayland/xwayland_server.cpp
-        src/xwayland/xwm.cpp
-        src/xwayland/selection_bridge.cpp
-        src/xwayland/dnd_bridge.cpp
+        src/xwayland/SurfaceAssociation.cpp
+        src/xwayland/XWaylandShell.cpp
+        src/xwayland/XWaylandKeyboardGrab.cpp
+        src/xwayland/XWaylandServer.cpp
+        src/xwayland/Xwm.cpp
+        src/xwayland/SelectionBridge.cpp
+        src/xwayland/DndBridge.cpp
         ${xwayland-shell-v1_SOURCES}
         ${xwayland-keyboard-grab-unstable-v1_SOURCES})
     target_include_directories(tilanux-xwayland PUBLIC src ${TILANUX_PROTOCOL_DIR})
@@ -1029,10 +1029,10 @@ install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tilanux-screenshot.desktop DESTINATION
 
 target_link_libraries(tilanux-wayland-input PUBLIC tilanux-protocols)
 
-add_library(tilanux-cursor STATIC src/cursor/theme.cpp src/cursor/cursor.cpp
-    src/cursor/output_cursor_router.cpp src/cursor/output_cursor_router.h)
+add_library(tilanux-cursor STATIC src/cursor/Theme.cpp src/cursor/Cursor.cpp
+    src/cursor/OutputCursorRouter.cpp src/cursor/OutputCursorRouter.h)
 target_include_directories(tilanux-cursor PUBLIC src)
-target_sources(tilanux-cursor PRIVATE src/cursor/preferences.cpp src/cursor/preferences.h)
+target_sources(tilanux-cursor PRIVATE src/cursor/Preferences.cpp src/cursor/Preferences.h)
 target_link_libraries(tilanux-cursor PUBLIC tilanux-input tilanux-display Tilanux::UI)
 target_link_libraries(tilanux-compositor PRIVATE tilanux-cursor)
 

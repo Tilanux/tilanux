@@ -12,611 +12,611 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: src/calendarmodel.cpp
+#: src/CalendarModel.cpp
 msgid "Personal"
 msgstr "Cá nhân"
 
-#: src/calendarmodel.cpp
+#: src/CalendarModel.cpp
 msgid "Undo New Event"
 msgstr "Hoàn tác Sự kiện mới"
 
-#: src/calendarmodel.cpp
+#: src/CalendarModel.cpp
 msgid "Undo Edit"
 msgstr "Hoàn tác Sửa"
 
-#: src/calendarmodel.cpp
+#: src/CalendarModel.cpp
 msgid "Undo Delete"
 msgstr "Hoàn tác Xóa"
 
-#: src/calendarmodel.cpp
+#: src/CalendarModel.cpp
 msgid "Undo Move"
 msgstr "Hoàn tác Di chuyển"
 
-#: src/reminderservice.cpp
+#: src/ReminderService.cpp
 msgid "Today, all day"
 msgstr "Hôm nay, cả ngày"
 
-#: src/reminderservice.cpp
+#: src/ReminderService.cpp
 msgid "Tomorrow, all day"
 msgstr "Ngày mai, cả ngày"
 
 #. TRANSLATORS: a time range, such as "9:00 – 10:00".
-#: src/reminderservice.cpp src/ui/eventviews.cpp src/ui/timegridview.cpp
+#: src/ReminderService.cpp src/ui/Eventviews.cpp src/ui/TimeGridView.cpp
 #, python-brace-format
 msgid "{start} – {end}"
 msgstr "{start} – {end}"
 
-#: src/reminderservice.cpp
+#: src/ReminderService.cpp
 #, python-brace-format
 msgid "Tomorrow, {time}"
 msgstr "Ngày mai, {time}"
 
 #. TRANSLATORS: a reminder's date and time, such as "Wednesday, 7 October, 9:00 – 10:00".
-#: src/reminderservice.cpp
+#: src/ReminderService.cpp
 #, python-brace-format
 msgid "{date}, {time}"
 msgstr "{date}, {time}"
 
-#: src/reminderservice.cpp
+#: src/ReminderService.cpp
 #, python-brace-format
 msgid "Snooze {n} Minute"
 msgid_plural "Snooze {n} Minutes"
 msgstr[0] "Báo lại sau {n} phút"
 
-#: src/reminderservice.cpp src/ui/calendarwindow.cpp src/ui/eventdialog.cpp
-#: src/ui/eventviews.cpp src/ui/searchresults.cpp
+#: src/ReminderService.cpp src/ui/CalendarWindow.cpp src/ui/EventDialog.cpp
+#: src/ui/Eventviews.cpp src/ui/SearchResults.cpp
 msgid "New Event"
 msgstr "Sự kiện mới"
 
-#: src/subscriptions.cpp
+#: src/Subscriptions.cpp
 msgid "The calendar could not be reached."
 msgstr "Không thể kết nối tới lịch."
 
-#: src/subscriptions.cpp
+#: src/Subscriptions.cpp
 #, python-brace-format
 msgid "The server answered with error {status}."
 msgstr "Máy chủ trả về lỗi {status}."
 
-#: src/subscriptions.cpp
+#: src/Subscriptions.cpp
 msgid "There is no calendar at this address."
 msgstr "Không có lịch nào ở địa chỉ này."
 
-#: src/subscriptions.cpp src/ui/dialogs.cpp
+#: src/Subscriptions.cpp src/ui/Dialogs.cpp
 msgid "This is not a web address."
 msgstr "Đây không phải là địa chỉ web."
 
-#: src/subscriptions.cpp
+#: src/Subscriptions.cpp
 msgid "The calendar could not be read."
 msgstr "Không thể đọc lịch."
 
-#: src/subscriptions.cpp
+#: src/Subscriptions.cpp
 msgid "The calendar could not be saved."
 msgstr "Không thể lưu lịch."
 
-#: src/subscriptions.cpp
+#: src/Subscriptions.cpp
 msgid "This calendar is not a subscription."
 msgstr "Lịch này không phải là lịch đăng ký."
 
-#: src/ui/calendarwindow.cpp src/ui/eventdialog.cpp tilanux-calendar.desktop
+#: src/ui/CalendarWindow.cpp src/ui/EventDialog.cpp tilanux-calendar.desktop
 msgid "Calendar"
 msgstr "Lịch"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Save changes to this repeating event?"
 msgstr "Lưu thay đổi cho sự kiện lặp lại này?"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "The new repeat applies to this and the following events."
 msgstr "Lịch lặp lại mới áp dụng cho sự kiện này và các sự kiện sau đó."
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Change only this event, or this and the events after it?"
 msgstr "Chỉ thay đổi sự kiện này, hay cả sự kiện này và các sự kiện sau đó?"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Only This Event"
 msgstr "Chỉ sự kiện này"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "All Events"
 msgstr "Tất cả sự kiện"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "All Future Events"
 msgstr "Mọi sự kiện sau này"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 #, python-brace-format
 msgid "“{title}” deleted"
 msgstr "Đã xóa “{title}”"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Undo"
 msgstr "Hoàn tác"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 #, python-brace-format
 msgid "Delete “{title}”?"
 msgstr "Xóa “{title}”?"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "This is a repeating event."
 msgstr "Đây là một sự kiện lặp lại."
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Move this repeating event?"
 msgstr "Di chuyển sự kiện lặp lại này?"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Move only this event, or this and the events after it?"
 msgstr "Chỉ di chuyển sự kiện này, hay cả sự kiện này và các sự kiện sau đó?"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Show Details…"
 msgstr "Hiện chi tiết…"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Edit…"
 msgstr "Sửa…"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Delete"
 msgstr "Xóa"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "New All-Day Event"
 msgstr "Sự kiện cả ngày mới"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Refresh"
 msgstr "Làm mới"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Export…"
 msgstr "Xuất…"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Unsubscribe…"
 msgstr "Hủy đăng ký…"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Delete…"
 msgstr "Xóa…"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 #, python-brace-format
 msgid "Subscribed to “{name}”"
 msgstr "Đã đăng ký “{name}”"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 #, python-brace-format
 msgid "“{name}” could not be refreshed. {error}"
 msgstr "Không thể làm mới “{name}”. {error}"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 #, python-brace-format
 msgid "Unsubscribe from “{name}”?"
 msgstr "Hủy đăng ký “{name}”?"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Its events are removed from this computer."
 msgstr "Các sự kiện của lịch sẽ bị xóa khỏi máy tính này."
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Unsubscribe"
 msgstr "Hủy đăng ký"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 #, python-brace-format
 msgid "Delete “{name}”?"
 msgstr "Xóa “{name}”?"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 #, python-brace-format
 msgid "Its event is moved to the trash."
 msgid_plural "Its {n} events are moved to the trash."
 msgstr[0] "{n} sự kiện của lịch sẽ được chuyển vào thùng rác."
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Export"
 msgstr "Xuất"
 
 #. TRANSLATORS: keep the ASCII parentheses and the pattern in them unchanged.
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Calendar files (*.ics)"
 msgstr "Tệp lịch (*.ics)"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "The calendar could not be exported."
 msgstr "Không thể xuất lịch."
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "No events could be read from the file."
 msgstr "Không đọc được sự kiện nào từ tệp."
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 #, python-brace-format
 msgid "{n} event imported"
 msgid_plural "{n} events imported"
 msgstr[0] "Đã nhập {n} sự kiện"
 
-#: src/ui/calendarwindow.cpp src/ui/dialogs.cpp
+#: src/ui/CalendarWindow.cpp src/ui/Dialogs.cpp
 msgid "Import"
 msgstr "Nhập"
 
 #. TRANSLATORS: keep the ASCII parentheses and the pattern in them unchanged.
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "All files (*)"
 msgstr "Tất cả tệp (*)"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Keeps track of your events."
 msgstr "Theo dõi các sự kiện của bạn."
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "About Calendar"
 msgstr "Giới thiệu về Lịch"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Settings…"
 msgstr "Cài đặt…"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Hide Calendar"
 msgstr "Ẩn Lịch"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Quit Calendar"
 msgstr "Thoát Lịch"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "File"
 msgstr "Tệp"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "New Calendar…"
 msgstr "Lịch mới…"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "New Subscription…"
 msgstr "Đăng ký lịch mới…"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Import…"
 msgstr "Nhập…"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Edit"
 msgstr "Sửa"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Edit Event…"
 msgstr "Sửa sự kiện…"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Find"
 msgstr "Tìm"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "View"
 msgstr "Xem"
 
-#: src/ui/calendarwindow.cpp src/ui/headerbar.cpp
+#: src/ui/CalendarWindow.cpp src/ui/HeaderBar.cpp
 msgid "Day"
 msgstr "Ngày"
 
-#: src/ui/calendarwindow.cpp src/ui/headerbar.cpp
+#: src/ui/CalendarWindow.cpp src/ui/HeaderBar.cpp
 msgid "Week"
 msgstr "Tuần"
 
-#: src/ui/calendarwindow.cpp src/ui/headerbar.cpp
+#: src/ui/CalendarWindow.cpp src/ui/HeaderBar.cpp
 msgid "Month"
 msgstr "Tháng"
 
-#: src/ui/calendarwindow.cpp src/ui/headerbar.cpp
+#: src/ui/CalendarWindow.cpp src/ui/HeaderBar.cpp
 msgid "Year"
 msgstr "Năm"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Hide Sidebar"
 msgstr "Ẩn thanh bên"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Go to Today"
 msgstr "Đến hôm nay"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Previous"
 msgstr "Trước"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Next"
 msgstr "Tiếp"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Show Sidebar"
 msgstr "Hiện thanh bên"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Window"
 msgstr "Cửa sổ"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Minimize"
 msgstr "Thu nhỏ"
 
-#: src/ui/calendarwindow.cpp
+#: src/ui/CalendarWindow.cpp
 msgid "Zoom"
 msgstr "Phóng to"
 
-#: src/ui/dialogs.cpp
+#: src/ui/Dialogs.cpp
 msgid "Cancel"
 msgstr "Hủy"
 
-#: src/ui/dialogs.cpp
+#: src/ui/Dialogs.cpp
 msgid "Edit Calendar"
 msgstr "Sửa lịch"
 
-#: src/ui/dialogs.cpp
+#: src/ui/Dialogs.cpp
 msgid "New Calendar"
 msgstr "Lịch mới"
 
-#: src/ui/dialogs.cpp
+#: src/ui/Dialogs.cpp
 msgid "Name"
 msgstr "Tên"
 
-#: src/ui/dialogs.cpp src/ui/eventdialog.cpp
+#: src/ui/Dialogs.cpp src/ui/EventDialog.cpp
 msgid "Save"
 msgstr "Lưu"
 
-#: src/ui/dialogs.cpp
+#: src/ui/Dialogs.cpp
 msgid "Create"
 msgstr "Tạo"
 
-#: src/ui/dialogs.cpp
+#: src/ui/Dialogs.cpp
 msgid "Public Holidays"
 msgstr "Ngày lễ"
 
-#: src/ui/dialogs.cpp
+#: src/ui/Dialogs.cpp
 msgid "New Subscription"
 msgstr "Đăng ký lịch mới"
 
-#: src/ui/dialogs.cpp
+#: src/ui/Dialogs.cpp
 msgid "A calendar published on the web, such as public holidays. It is kept up to date and cannot be edited."
 msgstr "Một lịch được đăng trên web, chẳng hạn như lịch ngày lễ. Lịch luôn được cập nhật và không thể chỉnh sửa."
 
-#: src/ui/dialogs.cpp
+#: src/ui/Dialogs.cpp
 msgid "webcal:// or https:// address"
 msgstr "Địa chỉ webcal:// hoặc https://"
 
-#: src/ui/dialogs.cpp
+#: src/ui/Dialogs.cpp
 msgid "Subscribe"
 msgstr "Đăng ký"
 
-#: src/ui/dialogs.cpp
+#: src/ui/Dialogs.cpp
 msgid "Subscribing…"
 msgstr "Đang đăng ký…"
 
-#: src/ui/dialogs.cpp
+#: src/ui/Dialogs.cpp
 msgid "Import Events"
 msgstr "Nhập sự kiện"
 
-#: src/ui/dialogs.cpp
+#: src/ui/Dialogs.cpp
 #, python-brace-format
 msgid "{n} file"
 msgid_plural "{n} files"
 msgstr[0] "{n} tệp"
 
-#: src/ui/dialogs.cpp
+#: src/ui/Dialogs.cpp
 msgid "Add to"
 msgstr "Thêm vào"
 
-#: src/ui/dialogs.cpp
+#: src/ui/Dialogs.cpp
 msgid "Settings"
 msgstr "Cài đặt"
 
-#: src/ui/dialogs.cpp
+#: src/ui/Dialogs.cpp
 msgid "System Default"
 msgstr "Mặc định hệ thống"
 
-#: src/ui/dialogs.cpp
+#: src/ui/Dialogs.cpp
 msgid "Week Starts On"
 msgstr "Tuần bắt đầu vào"
 
-#: src/ui/dialogs.cpp
+#: src/ui/Dialogs.cpp
 msgid "Show Week Numbers"
 msgstr "Hiện số tuần"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "Event"
 msgstr "Sự kiện"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "Edit Event"
 msgstr "Sửa sự kiện"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "Title"
 msgstr "Tiêu đề"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "Location"
 msgstr "Địa điểm"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "All Day"
 msgstr "Cả ngày"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "Starts"
 msgstr "Bắt đầu"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "Ends"
 msgstr "Kết thúc"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "The event ends before it starts."
 msgstr "Sự kiện kết thúc trước khi bắt đầu."
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "Never"
 msgstr "Không bao giờ"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "Every Day"
 msgstr "Hằng ngày"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "Every Weekday"
 msgstr "Mỗi ngày trong tuần"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "Every Week"
 msgstr "Hằng tuần"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "Every Month"
 msgstr "Hằng tháng"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "Every Year"
 msgstr "Hằng năm"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "Custom"
 msgstr "Tùy chỉnh"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "Repeat"
 msgstr "Lặp lại"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "End Repeat"
 msgstr "Kết thúc lặp lại"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "On Date"
 msgstr "Vào ngày"
 
 #. TRANSLATORS: as in "After 3 times".
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "After"
 msgstr "Sau"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "Alert"
 msgstr "Nhắc nhở"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "Notes"
 msgstr "Ghi chú"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "Delete Event"
 msgstr "Xóa sự kiện"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "Add"
 msgstr "Thêm"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "None"
 msgstr "Không có"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "On the Day (9:00)"
 msgstr "Vào ngày diễn ra (9:00)"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 #, python-brace-format
 msgid "{n} Day Before (9:00)"
 msgid_plural "{n} Days Before (9:00)"
 msgstr[0] "{n} ngày trước (9:00)"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 #, python-brace-format
 msgid "{n} Week Before (9:00)"
 msgid_plural "{n} Weeks Before (9:00)"
 msgstr[0] "{n} tuần trước (9:00)"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "At Time of Event"
 msgstr "Vào thời điểm diễn ra sự kiện"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 #, python-brace-format
 msgid "{n} Minute Before"
 msgid_plural "{n} Minutes Before"
 msgstr[0] "{n} phút trước"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 #, python-brace-format
 msgid "{n} Hour Before"
 msgid_plural "{n} Hours Before"
 msgstr[0] "{n} giờ trước"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 #, python-brace-format
 msgid "{n} Day Before"
 msgid_plural "{n} Days Before"
 msgstr[0] "{n} ngày trước"
 
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 #, python-brace-format
 msgid "{n} Week Before"
 msgid_plural "{n} Weeks Before"
 msgstr[0] "{n} tuần trước"
 
 #. TRANSLATORS: after "After" and a number field, as in "After 3 times".
-#: src/ui/eventdialog.cpp
+#: src/ui/EventDialog.cpp
 msgid "time"
 msgid_plural "times"
 msgstr[0] "lần"
 
 #. TRANSLATORS: the events of a day that do not fit in it, as in "3 more".
-#: src/ui/eventviews.cpp
+#: src/ui/Eventviews.cpp
 #, python-brace-format
 msgid "{n} more"
 msgid_plural "{n} more"
 msgstr[0] "thêm {n}"
 
 #. TRANSLATORS: an event that began on an earlier day, such as "until 10:00".
-#: src/ui/eventviews.cpp
+#: src/ui/Eventviews.cpp
 #, python-brace-format
 msgid "until {time}"
 msgstr "đến {time}"
 
-#: src/ui/headerbar.cpp
+#: src/ui/HeaderBar.cpp
 msgid "Search events"
 msgstr "Tìm sự kiện"
 
-#: src/ui/headerbar.cpp src/ui/searchresults.cpp
+#: src/ui/HeaderBar.cpp src/ui/SearchResults.cpp
 msgid "Today"
 msgstr "Hôm nay"
 
-#: src/ui/searchresults.cpp
+#: src/ui/SearchResults.cpp
 msgid "All day"
 msgstr "Cả ngày"
 
-#: src/ui/searchresults.cpp
+#: src/ui/SearchResults.cpp
 msgid "Tomorrow"
 msgstr "Ngày mai"
 
-#: src/ui/searchresults.cpp
+#: src/ui/SearchResults.cpp
 msgid "No Events Found"
 msgstr "Không tìm thấy sự kiện nào"
 
-#: src/ui/sidebar.cpp
+#: src/ui/Sidebar.cpp
 msgid "Calendars"
 msgstr "Lịch"
 
-#: src/ui/sidebar.cpp
+#: src/ui/Sidebar.cpp
 msgid "Subscriptions"
 msgstr "Lịch đăng ký"
 
 #. TRANSLATORS: the label of the all-day row in the day and week views, in a narrow column beside it.
-#: src/ui/timegridview.cpp
+#: src/ui/TimeGridView.cpp
 msgid "all-day"
 msgstr "cả ngày"
 

@@ -1,7 +1,7 @@
 add_library(tilanux-shell-launchpad STATIC
-    launchpad.cpp
-    launchpad.h
-    launchpad_model.cpp
-    launchpad_model.h
+    Launchpad.cpp
+    Launchpad.h
+    LaunchpadModel.cpp
+    LaunchpadModel.h
 )
 target_link_libraries(tilanux-shell-launchpad PUBLIC tilanux-shell-dock)

@@ -22,22 +22,22 @@ pkg_check_modules(FilesIcu REQUIRED IMPORTED_TARGET icu-uc)
 pkg_check_modules(FilesPng REQUIRED IMPORTED_TARGET libpng)
 
 set(FILES_PUBLIC_HEADERS
-    background_release.h
-    directory_lister.h
-    directory_model.h
-    error.h
-    file_enumerator.h
-    file_item.h
-    file_path.h
-    file_system_url.h
-    file_watcher.h
-    local_file_system.h
-    mime_types.h
-    operation_context.h
-    task.h
-    trash_monitor.h
-    url.h
-    volume_manager.h
+    BackgroundRelease.h
+    DirectoryLister.h
+    DirectoryModel.h
+    Error.h
+    FileEnumerator.h
+    FileItem.h
+    FilePath.h
+    FileSystemURL.h
+    FileWatcher.h
+    LocalFileSystem.h
+    MimeTypes.h
+    OperationContext.h
+    Task.h
+    TrashMonitor.h
+    URL.h
+    VolumeManager.h
 )
 
 tilanux_framework_add_library(tilanux-files
@@ -45,32 +45,32 @@ tilanux_framework_add_library(tilanux-files
     MODULE files
     EXPORT TilanuxFilesTargets
     SOURCES
-        applications_folder.cpp
-        applications_folder_p.h
-        async_p.cpp
-        async_p.h
-        directory_lister.cpp
-        directory_model.cpp
-        error.cpp
-        file_enumerator.cpp
-        file_item.cpp
-        file_path.cpp
-        file_system_url.cpp
-        file_watcher.cpp
-        local_file_system.cpp
-        mime_sniffer.cpp
-        mime_sniffer_p.h
-        mime_types.cpp
-        operation_context.cpp
-        path_utils_p.h
-        posix_p.h
-        task.cpp
-        trash.cpp
-        trash_directory.cpp
-        trash_directory_p.h
-        trash_monitor.cpp
-        url.cpp
-        volume_manager.cpp
+        ApplicationsFolder.cpp
+        ApplicationsFolderP.h
+        AsyncP.cpp
+        AsyncP.h
+        DirectoryLister.cpp
+        DirectoryModel.cpp
+        Error.cpp
+        FileEnumerator.cpp
+        FileItem.cpp
+        FilePath.cpp
+        FileSystemURL.cpp
+        FileWatcher.cpp
+        LocalFileSystem.cpp
+        MimeSniffer.cpp
+        MimeSnifferP.h
+        MimeTypes.cpp
+        OperationContext.cpp
+        PathUtilsP.h
+        PosixP.h
+        Task.cpp
+        Trash.cpp
+        TrashDirectory.cpp
+        TrashDirectoryP.h
+        TrashMonitor.cpp
+        URL.cpp
+        VolumeManager.cpp
     HEADERS ${FILES_PUBLIC_HEADERS}
     PUBLIC_LIBRARIES Tilanux::LaunchServices Threads::Threads
     PRIVATE_LIBRARIES PkgConfig::FilesIcu
@@ -82,12 +82,12 @@ tilanux_framework_add_library(tilanux-files-thumbnails
     MODULE files
     EXPORT TilanuxFilesTargets
     SOURCES
-        thumbnails/md5_p.cpp
-        thumbnails/md5_p.h
-        thumbnails/thumbnail_cache.cpp
-        thumbnails/thumbnailers.cpp
-        thumbnails/thumbnailers_p.h
-    HEADERS thumbnails/thumbnail_cache.h
+        thumbnails/Md5P.cpp
+        thumbnails/Md5P.h
+        thumbnails/ThumbnailCache.cpp
+        thumbnails/Thumbnailers.cpp
+        thumbnails/ThumbnailersP.h
+    HEADERS thumbnails/ThumbnailCache.h
     PUBLIC_LIBRARIES Tilanux::Files Tilanux::UI
     PRIVATE_LIBRARIES PkgConfig::FilesPng
 )

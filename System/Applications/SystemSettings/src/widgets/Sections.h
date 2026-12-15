@@ -1,0 +1,52 @@
+// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
+// SPDX-License-Identifier: BSD-3-Clause
+
+#pragma once
+
+#include <optional>
+#include <string>
+
+#include "ui/Label.h"
+#include "ui/Layout.h"
+#include "ui/CellLayout.h"
+
+namespace settings {
+
+// Text lined up with a card's text: a section's title above its card, or a
+// footnote below it.
+class SectionLabel : public tilanux::ui::Column
+{
+public:
+    explicit SectionLabel(std::string text = {});
+
+    tilanux::ui::Label* label() const { return m_label; }
+    void setText(std::string text) { m_label->setText(std::move(text)); }
+
+private:
+    tilanux::ui::Label* m_label;
+};
+
+// A titled group on a page: a section label over its content, set tightly so
+// the text reads as belonging to that content.
+class Section : public tilanux::ui::ColumnLayout
+{
+public:
+    explicit Section(std::string title = {});
+
+    SectionLabel* title() const { return m_title; }
+
+private:
+    SectionLabel* m_title;
+};
+
+// Secondary text that wraps, inset as a card's text is.
+class Footnote : public SectionLabel
+{
+public:
+    explicit Footnote(std::string text = {});
+
+    // Unset: the theme's disabled text colour.
+    void setColor(std::optional<tilanux::ui::ColorRecipe> color);
+};
+
+} // namespace settings

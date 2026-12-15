@@ -12,286 +12,286 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: src/findbar.cpp
+#: src/FindBar.cpp
 msgid "Find"
 msgstr "検索"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Theme"
 msgstr "テーマ"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Font"
 msgstr "フォント"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Font Size"
 msgstr "フォントサイズ"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Blinking Cursor"
 msgstr "カーソルの点滅"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Opacity"
 msgstr "不透明度"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Window Blur"
 msgstr "ウインドウのぼかし"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Cursor Shape"
 msgstr "カーソルの形"
 
 #. TRANSLATORS: the shapes of the text cursor.
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Block"
 msgstr "ブロック"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Underline"
 msgstr "下線"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "I-Beam"
 msgstr "I ビーム"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Scrollback"
 msgstr "スクロールバック"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "1,000 lines"
 msgstr "1,000 行"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "10,000 lines"
 msgstr "10,000 行"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "100,000 lines"
 msgstr "100,000 行"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Unlimited"
 msgstr "無制限"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Flash on Bell"
 msgstr "ベルで画面をフラッシュ"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Warn Before Pasting Multiple Lines"
 msgstr "複数行をペーストする前に警告"
 
 #. TRANSLATORS: a font size in points.
-#: src/settingsdialog.cpp src/terminalwindow.cpp
+#: src/SettingsDialog.cpp src/TerminalWindow.cpp
 #, python-brace-format
 msgid "{size} pt"
 msgstr "{size} pt"
 
 #. TRANSLATORS: a percentage, such as "80%".
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 #, python-brace-format
 msgid "{percent}%"
 msgstr "{percent}%"
 
-#: src/settingsdialog.cpp src/terminalpage.cpp
+#: src/SettingsDialog.cpp src/TerminalPage.cpp
 msgid "Settings"
 msgstr "設定"
 
-#: src/terminalpage.cpp
+#: src/TerminalPage.cpp
 msgid "Open Link"
 msgstr "リンクを開く"
 
-#: src/terminalpage.cpp
+#: src/TerminalPage.cpp
 msgid "Copy Link"
 msgstr "リンクをコピー"
 
-#: src/terminalpage.cpp
+#: src/TerminalPage.cpp
 #, python-brace-format
 msgid "Open “{name}”"
 msgstr "「{name}」を開く"
 
-#: src/terminalpage.cpp
+#: src/TerminalPage.cpp
 msgid "Show in File Manager"
 msgstr "ファイルマネージャで表示"
 
-#: src/terminalpage.cpp src/terminalwindow.cpp
+#: src/TerminalPage.cpp src/TerminalWindow.cpp
 msgid "Copy"
 msgstr "コピー"
 
-#: src/terminalpage.cpp src/terminalwindow.cpp
+#: src/TerminalPage.cpp src/TerminalWindow.cpp
 msgid "Paste"
 msgstr "ペースト"
 
-#: src/terminalpage.cpp src/terminalwindow.cpp
+#: src/TerminalPage.cpp src/TerminalWindow.cpp
 msgid "Select All"
 msgstr "すべてを選択"
 
-#: src/terminalpage.cpp src/terminalwindow.cpp
+#: src/TerminalPage.cpp src/TerminalWindow.cpp
 msgid "Find…"
 msgstr "検索…"
 
-#: src/terminalpage.cpp src/terminalwindow.cpp
+#: src/TerminalPage.cpp src/TerminalWindow.cpp
 msgid "Clear Scrollback"
 msgstr "スクロールバックを消去"
 
-#: src/terminalpage.cpp src/terminalwindow.cpp
+#: src/TerminalPage.cpp src/TerminalWindow.cpp
 msgid "Reset Terminal"
 msgstr "ターミナルをリセット"
 
-#: src/terminalpage.cpp src/terminalwindow.cpp
+#: src/TerminalPage.cpp src/TerminalWindow.cpp
 msgid "New Tab"
 msgstr "新規タブ"
 
-#: src/terminalpage.cpp src/terminalwindow.cpp
+#: src/TerminalPage.cpp src/TerminalWindow.cpp
 msgid "New Window"
 msgstr "新規ウインドウ"
 
-#: src/terminalpage.cpp src/terminalwindow.cpp
+#: src/TerminalPage.cpp src/TerminalWindow.cpp
 msgid "Open File Manager"
 msgstr "ファイルマネージャを開く"
 
-#: src/terminalpage.cpp
+#: src/TerminalPage.cpp
 msgid "Exit full screen"
 msgstr "フルスクリーンを解除"
 
-#: src/terminalpage.cpp
+#: src/TerminalPage.cpp
 msgid "Full screen"
 msgstr "フルスクリーン"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Rename Tab…"
 msgstr "タブの名前を変更…"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Close Tab"
 msgstr "タブを閉じる"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Close Other Tabs"
 msgstr "ほかのタブを閉じる"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Process is running, are you sure you want to quit?"
 msgstr "プロセスが実行中です。終了してもよろしいですか?"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Cancel"
 msgstr "キャンセル"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "OK"
 msgstr "OK"
 
-#: src/terminalwindow.cpp tilanux-terminal.desktop
+#: src/TerminalWindow.cpp tilanux-terminal.desktop
 msgid "Terminal"
 msgstr "ターミナル"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Runs a shell and the programs started in it."
 msgstr "シェルと、そこで起動したプログラムを実行します。"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Open this link?"
 msgstr "このリンクを開きますか?"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Open"
 msgstr "開く"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 #, python-brace-format
 msgid "Paste {n} line?"
 msgid_plural "Paste {n} lines?"
 msgstr[0] "{n} 行をペーストしますか?"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Paste this line and press Enter?"
 msgstr "この行をペーストして Enter キーを押しますか?"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "About Terminal"
 msgstr "ターミナルについて"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Settings…"
 msgstr "設定…"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Hide Terminal"
 msgstr "ターミナルを非表示"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Quit Terminal"
 msgstr "ターミナルを終了"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Shell"
 msgstr "シェル"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Close Window"
 msgstr "ウインドウを閉じる"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Edit"
 msgstr "編集"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Clear Screen and Scrollback"
 msgstr "画面とスクロールバックを消去"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "View"
 msgstr "表示"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Bigger"
 msgstr "拡大"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Smaller"
 msgstr "縮小"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Actual Size"
 msgstr "実際のサイズ"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Enter Full Screen"
 msgstr "フルスクリーンにする"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Exit Full Screen"
 msgstr "フルスクリーンを解除"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Window"
 msgstr "ウインドウ"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Minimize"
 msgstr "最小化"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Zoom"
 msgstr "ズーム"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Show Previous Tab"
 msgstr "前のタブを表示"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Show Next Tab"
 msgstr "次のタブを表示"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Move Tab Left"
 msgstr "タブを左に移動"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Move Tab Right"
 msgstr "タブを右に移動"

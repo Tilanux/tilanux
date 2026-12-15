@@ -6,15 +6,15 @@ pkg_check_modules(PCRE2 REQUIRED IMPORTED_TARGET libpcre2-8)
 
 # The terminal itself: libghostty-vt's state, the pty, the session.
 add_library(terminal-emulator STATIC
-    colorschemes.cpp
-    links.cpp
-    proxyenvironment.cpp
-    pty.cpp
-    search.cpp
-    session.cpp
-    shellintegration.cpp
-    terminal.cpp
-    terminalinput.cpp
+    Colorschemes.cpp
+    Links.cpp
+    Proxyenvironment.cpp
+    Pty.cpp
+    Search.cpp
+    Session.cpp
+    Shellintegration.cpp
+    Terminal.cpp
+    Terminalinput.cpp
 )
 target_include_directories(terminal-emulator PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_definitions(terminal-emulator PRIVATE
@@ -30,11 +30,11 @@ target_link_libraries(terminal-emulator
 
 # The display, on the toolkit.
 add_library(terminal-display STATIC
-    boxdrawing.cpp
-    cellfont.cpp
-    terminalview.cpp
-    terminalviewinput.cpp
-    terminalviewpaint.cpp
+    BoxDrawing.cpp
+    CellFont.cpp
+    TerminalView.cpp
+    Terminalviewinput.cpp
+    Terminalviewpaint.cpp
 )
 target_link_libraries(terminal-display
     PUBLIC

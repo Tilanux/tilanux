@@ -4,13 +4,13 @@
 # Part of Tilanux. See LICENSE and NOTICE at the repository root.
 
 add_library(tilanux-launch SHARED
-    base/application_bundle.cpp
-    base/application_registry.cpp
-    base/app_launcher.cpp
-    base/desktop_entry.cpp
-    base/mime_apps.cpp
-    base/mime_database.cpp
-    base/mime_detection.cpp
+    base/ApplicationBundle.cpp
+    base/ApplicationRegistry.cpp
+    base/AppLauncher.cpp
+    base/DesktopEntry.cpp
+    base/MimeApps.cpp
+    base/MimeDatabase.cpp
+    base/MimeDetection.cpp
 )
 add_library(Tilanux::LaunchServices ALIAS tilanux-launch)
 set_target_properties(tilanux-launch PROPERTIES EXPORT_NAME LaunchServices
@@ -22,10 +22,10 @@ target_include_directories(tilanux-launch PUBLIC
 install(TARGETS tilanux-launch EXPORT TilanuxFoundationTargets
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
 install(FILES
-    base/application_bundle.h
-    base/application_registry.h
-    base/app_launcher.h
-    base/desktop_entry.h
-    base/mime_apps.h
-    base/mime_database.h
+    base/ApplicationBundle.h
+    base/ApplicationRegistry.h
+    base/AppLauncher.h
+    base/DesktopEntry.h
+    base/MimeApps.h
+    base/MimeDatabase.h
     DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/tilanux-launch/base)

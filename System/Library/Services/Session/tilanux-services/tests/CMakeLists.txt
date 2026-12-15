@@ -9,13 +9,13 @@ enable_testing()
 
 set(SERVICES_DIR ${CMAKE_CURRENT_SOURCE_DIR}/..)
 
-add_executable(crash-dialog-test crash_dialog_test.cpp ${SERVICES_DIR}/crash/crashdialog.cpp
-               ${SERVICES_DIR}/crash/coredump.cpp)
+add_executable(crash-dialog-test CrashDialogTest.cpp ${SERVICES_DIR}/crash/CrashDialog.cpp
+               ${SERVICES_DIR}/crash/Coredump.cpp)
 target_include_directories(crash-dialog-test PRIVATE ${SERVICES_DIR}/crash)
 target_link_libraries(crash-dialog-test PRIVATE Tilanux::UI GTest::gtest)
 add_test(NAME crash-dialog COMMAND crash-dialog-test)
 
-add_executable(coredump-test coredump_test.cpp ${SERVICES_DIR}/crash/coredump.cpp)
+add_executable(coredump-test CoredumpTest.cpp ${SERVICES_DIR}/crash/Coredump.cpp)
 target_include_directories(coredump-test PRIVATE ${SERVICES_DIR}/crash)
 target_link_libraries(coredump-test PRIVATE Tilanux::UI GTest::gtest_main)
 add_test(NAME coredump COMMAND coredump-test)

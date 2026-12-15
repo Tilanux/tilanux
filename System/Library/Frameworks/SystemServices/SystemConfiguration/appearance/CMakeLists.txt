@@ -1,4 +1,4 @@
 tilanux_add_client(appearance TARGET AppearanceClient
-    SOURCES appearance.cpp
-    HEADERS appearance.h
+    SOURCES Appearance.cpp
+    HEADERS Appearance.h
 )

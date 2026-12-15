@@ -13,151 +13,151 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
 
 #. TRANSLATORS: a browser's helper process, such as "Chromium (Renderer)".
-#: src/monitor.cpp src/processlist.cpp
+#: src/Monitor.cpp src/ProcessList.cpp
 #, python-brace-format
 msgid "{name} ({helper})"
 msgstr "{name} ({helper})"
 
-#: src/monitor.cpp
+#: src/Monitor.cpp
 msgid "The process has already exited."
 msgstr "Proces již skončil."
 
-#: src/monitor.cpp
+#: src/Monitor.cpp
 msgid "The application has already quit."
 msgstr "Aplikace již byla ukončena."
 
-#: src/monitor.cpp
+#: src/Monitor.cpp
 msgid "This application cannot be quit here."
 msgstr "Tuto aplikaci zde nelze ukončit."
 
-#: src/monitor.cpp
+#: src/Monitor.cpp
 msgid "This process cannot be ended here."
 msgstr "Tento proces zde nelze ukončit."
 
-#: src/monitor.cpp
+#: src/Monitor.cpp
 #, python-brace-format
 msgid "Unable to open the process: {error}"
 msgstr "Proces nelze otevřít: {error}"
 
-#: src/monitor.cpp
+#: src/Monitor.cpp
 msgid "You can only end your own processes."
 msgstr "Ukončit můžete jen své vlastní procesy."
 
-#: src/monitor.cpp
+#: src/Monitor.cpp
 #, python-brace-format
 msgid "Unable to end the process: {error}"
 msgstr "Proces nelze ukončit: {error}"
 
-#: src/monitor.cpp
+#: src/Monitor.cpp
 msgid "B"
 msgstr "B"
 
-#: src/monitor.cpp
+#: src/Monitor.cpp
 msgid "KiB"
 msgstr "KiB"
 
-#: src/monitor.cpp
+#: src/Monitor.cpp
 msgid "MiB"
 msgstr "MiB"
 
-#: src/monitor.cpp
+#: src/Monitor.cpp
 msgid "GiB"
 msgstr "GiB"
 
-#: src/monitor.cpp
+#: src/Monitor.cpp
 msgid "TiB"
 msgstr "TiB"
 
 #. TRANSLATORS: a size, such as "1.5 MiB".
-#: src/monitor.cpp
+#: src/Monitor.cpp
 #, python-brace-format
 msgid "{value} {unit}"
 msgstr "{value} {unit}"
 
-#: src/monitor.cpp
+#: src/Monitor.cpp
 #, python-brace-format
 msgid "{size}/s"
 msgstr "{size}/s"
 
 #. TRANSLATORS: days and hours, such as "3 d 4 h".
-#: src/monitor.cpp
+#: src/Monitor.cpp
 #, python-brace-format
 msgid "{days} d {hours} h"
 msgstr "{days} d {hours} h"
 
 #. TRANSLATORS: hours and minutes, such as "2 h 5 min".
-#: src/monitor.cpp
+#: src/Monitor.cpp
 #, python-brace-format
 msgid "{hours} h {minutes} min"
 msgstr "{hours} h {minutes} min"
 
-#: src/monitor.cpp
+#: src/Monitor.cpp
 #, python-brace-format
 msgid "{minutes} min"
 msgstr "{minutes} min"
 
-#: src/monitor.cpp
+#: src/Monitor.cpp
 #, python-brace-format
 msgid "{seconds} s"
 msgstr "{seconds} s"
 
-#: src/procreader.cpp
+#: src/ProcReader.cpp
 msgid "Running"
 msgstr "Běží"
 
-#: src/procreader.cpp
+#: src/ProcReader.cpp
 msgid "Sleeping"
 msgstr "Spí"
 
-#: src/procreader.cpp
+#: src/ProcReader.cpp
 msgid "Waiting for I/O"
 msgstr "Čeká na V/V"
 
-#: src/procreader.cpp
+#: src/ProcReader.cpp
 msgid "Stopped"
 msgstr "Zastaven"
 
-#: src/procreader.cpp
+#: src/ProcReader.cpp
 msgid "Zombie"
 msgstr "Zombie"
 
-#: src/procreader.cpp
+#: src/ProcReader.cpp
 msgid "Renderer"
 msgstr "Vykreslování"
 
-#: src/procreader.cpp
+#: src/ProcReader.cpp
 msgid "Extension"
 msgstr "Rozšíření"
 
-#: src/procreader.cpp src/views/mainwindow.cpp
+#: src/ProcReader.cpp src/views/MainWindow.cpp
 msgid "GPU"
 msgstr "GPU"
 
-#: src/procreader.cpp
+#: src/ProcReader.cpp
 msgid "Zygote"
 msgstr "Zygote"
 
-#: src/procreader.cpp src/views/mainwindow.cpp
+#: src/ProcReader.cpp src/views/MainWindow.cpp
 msgid "Network"
 msgstr "Síť"
 
-#: src/procreader.cpp
+#: src/ProcReader.cpp
 msgid "Audio"
 msgstr "Zvuk"
 
-#: src/procreader.cpp src/views/resourcepage.cpp
+#: src/ProcReader.cpp src/views/resourcepage.cpp
 msgid "Storage"
 msgstr "Úložiště"
 
-#: src/procreader.cpp
+#: src/ProcReader.cpp
 msgid "Video Capture"
 msgstr "Záznam videa"
 
-#: src/procreader.cpp
+#: src/ProcReader.cpp
 msgid "Utility"
 msgstr "Nástroj"
 
-#: src/procreader.cpp
+#: src/ProcReader.cpp
 msgid "System information is unavailable."
 msgstr "Informace o systému nejsou k dispozici."
 
@@ -165,133 +165,133 @@ msgstr "Informace o systému nejsou k dispozici."
 msgid "Now"
 msgstr "Nyní"
 
-#: src/views/mainwindow.cpp src/views/summarycard.cpp
+#: src/views/MainWindow.cpp src/views/summarycard.cpp
 msgid "Processes"
 msgstr "Procesy"
 
-#: src/views/mainwindow.cpp src/views/processdetails.cpp
-#: src/views/processespage.cpp
+#: src/views/MainWindow.cpp src/views/ProcessDetails.cpp
+#: src/views/ProcessesPage.cpp
 msgid "CPU"
 msgstr "CPU"
 
-#: src/views/mainwindow.cpp src/views/processdetails.cpp
-#: src/views/processespage.cpp
+#: src/views/MainWindow.cpp src/views/ProcessDetails.cpp
+#: src/views/ProcessesPage.cpp
 msgid "Memory"
 msgstr "Paměť"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "Disk"
 msgstr "Disk"
 
 #. TRANSLATORS: one of several GPUs in the sidebar, such as "GPU 2".
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 #, python-brace-format
 msgid "GPU {number}"
 msgstr "GPU {number}"
 
-#: src/views/mainwindow.cpp tilanux-system-monitor.desktop
+#: src/views/MainWindow.cpp tilanux-system-monitor.desktop
 msgid "System Monitor"
 msgstr "Sledování systému"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "Details"
 msgstr "Podrobnosti"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "Copy Process ID"
 msgstr "Kopírovat ID procesu"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "Quit"
 msgstr "Ukončit"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "Force Quit"
 msgstr "Vynutit ukončení"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "About System Monitor"
 msgstr "O aplikaci Sledování systému"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "Hide System Monitor"
 msgstr "Skrýt Sledování systému"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "Quit System Monitor"
 msgstr "Ukončit Sledování systému"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "Edit"
 msgstr "Úpravy"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "Find"
 msgstr "Najít"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "View"
 msgstr "Zobrazení"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "Window"
 msgstr "Okno"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "Minimize"
 msgstr "Minimalizovat"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "Zoom"
 msgstr "Zvětšit"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "Update Every Second"
 msgstr "Aktualizovat každou sekundu"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "Update Every 2 Seconds"
 msgstr "Aktualizovat každé 2 sekundy"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "Update Every 5 Seconds"
 msgstr "Aktualizovat každých 5 sekund"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "Shows what your computer is doing."
 msgstr "Ukazuje, co váš počítač právě dělá."
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 #, python-brace-format
 msgid "Force quit {name}?"
 msgstr "Vynutit ukončení {name}?"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 #, python-brace-format
 msgid "Quit {name}?"
 msgstr "Ukončit {name}?"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "All of its processes will stop immediately. Unsaved work may be lost."
 msgstr "Všechny jeho procesy se okamžitě zastaví. Neuložená práce může být ztracena."
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "The application will be asked to quit. Unsaved work may be lost."
 msgstr "Aplikace bude požádána o ukončení. Neuložená práce může být ztracena."
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "The process will stop immediately. Unsaved work may be lost."
 msgstr "Proces se okamžitě zastaví. Neuložená práce může být ztracena."
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "The process will be asked to quit. Unsaved work may be lost."
 msgstr "Proces bude požádán o ukončení. Neuložená práce může být ztracena."
 
-#: src/views/mainwindow.cpp src/views/summarycard.cpp
+#: src/views/MainWindow.cpp src/views/summarycard.cpp
 msgid "Collecting data…"
 msgstr "Shromažďování dat…"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 #, python-brace-format
 msgid "{n} logical processor"
 msgid_plural "{n} logical processors"
@@ -299,81 +299,81 @@ msgstr[0] "{n} logický procesor"
 msgstr[1] "{n} logické procesory"
 msgstr[2] "{n} logických procesorů"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 #, python-brace-format
 msgid "Write {rate}"
 msgstr "Zápis {rate}"
 
-#: src/views/mainwindow.cpp src/views/resourcepage.cpp
+#: src/views/MainWindow.cpp src/views/resourcepage.cpp
 msgid "Powered off"
 msgstr "Vypnuto"
 
-#: src/views/processdetails.cpp
+#: src/views/ProcessDetails.cpp
 msgid "Command"
 msgstr "Příkaz"
 
-#: src/views/processdetails.cpp src/views/processespage.cpp
+#: src/views/ProcessDetails.cpp src/views/ProcessesPage.cpp
 msgid "Name"
 msgstr "Název"
 
-#: src/views/processdetails.cpp src/views/processespage.cpp
+#: src/views/ProcessDetails.cpp src/views/ProcessesPage.cpp
 msgid "PID"
 msgstr "PID"
 
-#: src/views/processdetails.cpp
+#: src/views/ProcessDetails.cpp
 msgid "Resident memory"
 msgstr "Rezidentní paměť"
 
-#: src/views/processdetails.cpp
+#: src/views/ProcessDetails.cpp
 msgid "Disk read"
 msgstr "Čtení z disku"
 
-#: src/views/processdetails.cpp
+#: src/views/ProcessDetails.cpp
 msgid "Disk write"
 msgstr "Zápis na disk"
 
-#: src/views/processdetails.cpp
+#: src/views/ProcessDetails.cpp
 msgid "Threads"
 msgstr "Vlákna"
 
-#: src/views/processdetails.cpp
+#: src/views/ProcessDetails.cpp
 msgid "Running time"
 msgstr "Doba běhu"
 
-#: src/views/processdetails.cpp
+#: src/views/ProcessDetails.cpp
 msgid "Open files"
 msgstr "Otevřené soubory"
 
-#: src/views/processdetails.cpp
+#: src/views/ProcessDetails.cpp
 msgid "Parent process"
 msgstr "Nadřazený proces"
 
-#: src/views/processdetails.cpp
+#: src/views/ProcessDetails.cpp
 msgid "Nice value"
 msgstr "Hodnota nice"
 
-#: src/views/processdetails.cpp
+#: src/views/ProcessDetails.cpp
 msgid "Unit"
 msgstr "Jednotka"
 
-#: src/views/processdetails.cpp
+#: src/views/ProcessDetails.cpp
 msgid "Executable"
 msgstr "Spustitelný soubor"
 
-#: src/views/processdetails.cpp
+#: src/views/ProcessDetails.cpp
 msgid "Application quit"
 msgstr "Aplikace ukončena"
 
-#: src/views/processdetails.cpp
+#: src/views/ProcessDetails.cpp
 msgid "Process exited"
 msgstr "Proces skončil"
 
-#: src/views/processdetails.cpp
+#: src/views/ProcessDetails.cpp
 #, python-brace-format
 msgid "PID {pid}"
 msgstr "PID {pid}"
 
-#: src/views/processdetails.cpp
+#: src/views/ProcessDetails.cpp
 #, python-brace-format
 msgid "{count} process"
 msgid_plural "{count} processes"
@@ -382,63 +382,63 @@ msgstr[1] "{count} procesy"
 msgstr[2] "{count} procesů"
 
 #. TRANSLATORS: a disk rate and the amount since the process started, such as "1.2 MiB/s, 340.5 MiB in total".
-#: src/views/processdetails.cpp
+#: src/views/ProcessDetails.cpp
 #, python-brace-format
 msgid "{rate}, {total} in total"
 msgstr "{rate}, celkem {total}"
 
-#: src/views/processdetails.cpp
+#: src/views/ProcessDetails.cpp
 #, python-brace-format
 msgid "{name} ({pid})"
 msgstr "{name} ({pid})"
 
 #. TRANSLATORS: how long a process has run and when it started, such as "2 h 5 min, since 14:03".
-#: src/views/processdetails.cpp
+#: src/views/ProcessDetails.cpp
 #, python-brace-format
 msgid "{duration}, since {time}"
 msgstr "{duration}, od {time}"
 
-#: src/views/processdetails.cpp
+#: src/views/ProcessDetails.cpp
 msgid "Application Details"
 msgstr "Podrobnosti aplikace"
 
-#: src/views/processdetails.cpp
+#: src/views/ProcessDetails.cpp
 msgid "Process Details"
 msgstr "Podrobnosti procesu"
 
-#: src/views/processespage.cpp src/views/resourcepage.cpp
+#: src/views/ProcessesPage.cpp src/views/resourcepage.cpp
 msgid "Read"
 msgstr "Čtení"
 
-#: src/views/processespage.cpp src/views/resourcepage.cpp
+#: src/views/ProcessesPage.cpp src/views/resourcepage.cpp
 msgid "Write"
 msgstr "Zápis"
 
-#: src/views/processespage.cpp
+#: src/views/ProcessesPage.cpp
 msgid "Applications"
 msgstr "Aplikace"
 
-#: src/views/processespage.cpp
+#: src/views/ProcessesPage.cpp
 msgid "My Processes"
 msgstr "Moje procesy"
 
-#: src/views/processespage.cpp
+#: src/views/ProcessesPage.cpp
 msgid "All Processes"
 msgstr "Všechny procesy"
 
-#: src/views/processespage.cpp
+#: src/views/ProcessesPage.cpp
 msgid "Search processes"
 msgstr "Hledat procesy"
 
-#: src/views/processespage.cpp
+#: src/views/ProcessesPage.cpp
 msgid "No applications found"
 msgstr "Nenalezeny žádné aplikace"
 
-#: src/views/processespage.cpp
+#: src/views/ProcessesPage.cpp
 msgid "No processes found"
 msgstr "Nenalezeny žádné procesy"
 
-#: src/views/processespage.cpp
+#: src/views/ProcessesPage.cpp
 msgid "Try a different name, user, or process ID."
 msgstr "Zkuste jiný název, uživatele nebo ID procesu."
 

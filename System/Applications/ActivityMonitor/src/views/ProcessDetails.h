@@ -1,0 +1,37 @@
+// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
+// SPDX-License-Identifier: BSD-3-Clause
+
+#pragma once
+
+#include "ProcessesPage.h"
+
+#include "base/Signal.h"
+#include "ui/DialogWindow.h"
+
+#include <memory>
+
+class Monitor;
+
+// A process's or application's details, kept current while open.
+class ProcessDetails
+{
+public:
+    ProcessDetails(tilanux::ui::Window* parent, Monitor& monitor, const Selection& target);
+
+    void show();
+    tilanux::ui::Window* window() const { return m_dialog.window(); }
+    const Selection& target() const { return m_target; }
+
+    std::function<void()> onClosed;
+
+private:
+    class Content;
+
+    void update();
+
+    Monitor& m_monitor;
+    Selection m_target;
+    tilanux::ui::DialogWindow m_dialog;
+    Content* m_content;
+    tilanux::base::Subscription m_updated;
+};

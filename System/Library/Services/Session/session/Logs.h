@@ -1,0 +1,12 @@
+// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
+// SPDX-License-Identifier: BSD-3-Clause
+
+#pragma once
+
+#include "base/Logging.h"
+
+inline const tilanux::base::LogCategory& sessionLog()
+{
+    static const tilanux::base::LogCategory category("tilanux.session");
+    return category;
+}

@@ -12,50 +12,50 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: src/ui/dialog_window.cpp
+#: src/ui/DialogWindow.cpp
 msgid "Confirm"
 msgstr "Підтвердити"
 
-#: src/ui/dialog_window.cpp
+#: src/ui/DialogWindow.cpp
 msgid "Cancel"
 msgstr "Скасувати"
 
-#: src/ui/file_chooser.cpp
+#: src/ui/FileChooser.cpp
 msgid "Save File"
 msgstr "Зберегти файл"
 
-#: src/ui/file_chooser.cpp
+#: src/ui/FileChooser.cpp
 msgid "Open Folder"
 msgstr "Відкрити теку"
 
-#: src/ui/file_chooser.cpp
+#: src/ui/FileChooser.cpp
 msgid "Open File"
 msgstr "Відкрити файл"
 
-#: src/ui/text_area.cpp src/ui/text_field.cpp
+#: src/ui/TextArea.cpp src/ui/TextField.cpp
 msgid "Undo"
 msgstr "Скасувати дію"
 
-#: src/ui/text_area.cpp src/ui/text_field.cpp
+#: src/ui/TextArea.cpp src/ui/TextField.cpp
 msgid "Redo"
 msgstr "Повторити"
 
-#: src/ui/text_area.cpp src/ui/text_field.cpp
+#: src/ui/TextArea.cpp src/ui/TextField.cpp
 msgid "Cut"
 msgstr "Вирізати"
 
-#: src/ui/text_area.cpp src/ui/text_field.cpp
+#: src/ui/TextArea.cpp src/ui/TextField.cpp
 msgid "Copy"
 msgstr "Копіювати"
 
-#: src/ui/text_area.cpp src/ui/text_field.cpp
+#: src/ui/TextArea.cpp src/ui/TextField.cpp
 msgid "Paste"
 msgstr "Вставити"
 
-#: src/ui/text_area.cpp src/ui/text_field.cpp
+#: src/ui/TextArea.cpp src/ui/TextField.cpp
 msgid "Delete"
 msgstr "Видалити"
 
-#: src/ui/text_area.cpp src/ui/text_field.cpp
+#: src/ui/TextArea.cpp src/ui/TextField.cpp
 msgid "Select All"
 msgstr "Вибрати все"

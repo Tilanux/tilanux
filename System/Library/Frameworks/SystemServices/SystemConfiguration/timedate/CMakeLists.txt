@@ -1,6 +1,6 @@
 tilanux_add_client(timedate TARGET TimeDateClient
-    SOURCES time_date.cpp
-    HEADERS time_date.h
+    SOURCES TimeDate.cpp
+    HEADERS TimeDate.h
 )
 
 if(BUILD_TESTING)

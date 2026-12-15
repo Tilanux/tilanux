@@ -1,8 +1,8 @@
 find_package(GTest REQUIRED)
 
 add_executable(display-client-tests
-    display_client_test.cpp
-    output_model_test.cpp
+    DisplayClientTest.cpp
+    OutputModelTest.cpp
 )
 set_target_properties(display-client-tests PROPERTIES AUTOMOC OFF AUTORCC OFF)
 target_link_libraries(display-client-tests PRIVATE Tilanux::DisplayClient GTest::gtest_main)

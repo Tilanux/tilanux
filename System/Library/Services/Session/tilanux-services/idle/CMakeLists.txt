@@ -16,7 +16,7 @@ add_custom_command(OUTPUT ${header} ${code}
     COMMAND ${IDLE_SCANNER} client-header ${xml} ${header}
     COMMAND ${IDLE_SCANNER} private-code ${xml} ${code}
     DEPENDS ${xml} VERBATIM)
-add_library(tilanux-idle-backend STATIC waylandidle.cpp waylandidle.h ${header} ${code})
+add_library(tilanux-idle-backend STATIC WaylandIdle.cpp WaylandIdle.h ${header} ${code})
 set_target_properties(tilanux-idle-backend PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
 target_include_directories(tilanux-idle-backend PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
 target_link_libraries(tilanux-idle-backend PUBLIC Tilanux::Foundation PRIVATE PkgConfig::IdleWayland)
@@ -28,7 +28,7 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR AND BUILD_TESTING)
     add_custom_command(OUTPUT ${server_header}
         COMMAND ${IDLE_SCANNER} server-header ${xml} ${server_header}
         DEPENDS ${xml} VERBATIM)
-    add_executable(waylandidle_test tests/waylandidle_test.cpp ${server_header})
+    add_executable(waylandidle_test tests/WaylandIdleTest.cpp ${server_header})
     set_target_properties(waylandidle_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
     target_include_directories(waylandidle_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_BINARY_DIR})
     target_link_libraries(waylandidle_test PRIVATE tilanux-idle-backend GTest::gtest_main PkgConfig::IdleServer)

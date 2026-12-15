@@ -2,9 +2,9 @@ project(tilanux-locales)
 set(TARGET tilanux-locales)
 
 set(SOURCES
-    localesservice.cpp
-    localesservice.h
-    main.cpp
+    LocalesService.cpp
+    LocalesService.h
+    Main.cpp
 )
 
 add_executable(${TARGET} ${SOURCES})

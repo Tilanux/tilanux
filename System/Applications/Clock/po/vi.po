@@ -12,425 +12,425 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: src/alarms/alarmeditor.cpp src/alarms/alarmspage.cpp
+#: src/alarms/AlarmEditor.cpp src/alarms/AlarmsPage.cpp
 msgid "New Alarm"
 msgstr "Báo thức mới"
 
-#: src/alarms/alarmeditor.cpp
+#: src/alarms/AlarmEditor.cpp
 msgid "Edit Alarm"
 msgstr "Sửa báo thức"
 
-#: src/alarms/alarmeditor.cpp
+#: src/alarms/AlarmEditor.cpp
 msgid "Repeat"
 msgstr "Lặp lại"
 
-#: src/alarms/alarmeditor.cpp src/alarms/alarmspage.cpp
-#: src/service/alarmservice.cpp
+#: src/alarms/AlarmEditor.cpp src/alarms/AlarmsPage.cpp
+#: src/service/AlarmService.cpp
 msgid "Alarm"
 msgstr "Báo thức"
 
-#: src/alarms/alarmeditor.cpp src/timers/composer.cpp
+#: src/alarms/AlarmEditor.cpp src/timers/Composer.cpp
 msgid "Label"
 msgstr "Nhãn"
 
-#: src/alarms/alarmeditor.cpp src/timers/composer.cpp
+#: src/alarms/AlarmEditor.cpp src/timers/Composer.cpp
 msgid "Sound"
 msgstr "Âm thanh"
 
-#: src/alarms/alarmeditor.cpp src/service/alarmservice.cpp
+#: src/alarms/AlarmEditor.cpp src/service/AlarmService.cpp
 msgid "Snooze"
 msgstr "Báo lại"
 
-#: src/alarms/alarmeditor.cpp
+#: src/alarms/AlarmEditor.cpp
 msgid "Delete Alarm"
 msgstr "Xóa báo thức"
 
-#: src/alarms/alarmeditor.cpp src/timers/composer.cpp src/timers/timercard.cpp
+#: src/alarms/AlarmEditor.cpp src/timers/Composer.cpp src/timers/TimerCard.cpp
 msgid "Cancel"
 msgstr "Hủy"
 
-#: src/alarms/alarmeditor.cpp
+#: src/alarms/AlarmEditor.cpp
 msgid "Add"
 msgstr "Thêm"
 
-#: src/alarms/alarmeditor.cpp
+#: src/alarms/AlarmEditor.cpp
 msgid "Save"
 msgstr "Lưu"
 
 #. TRANSLATORS: under the editor's time, such as "Rings in 7 hours 20 minutes".
-#: src/alarms/alarmeditor.cpp
+#: src/alarms/AlarmEditor.cpp
 #, python-brace-format
 msgid "Rings {when}"
 msgstr "Đổ chuông {when}"
 
-#: src/alarms/alarmspage.cpp
+#: src/alarms/AlarmsPage.cpp
 msgid "No Alarms"
 msgstr "Không có báo thức"
 
-#: src/alarms/alarmspage.cpp
+#: src/alarms/AlarmsPage.cpp
 msgid "Alarms ring even when Clock is closed."
 msgstr "Báo thức vẫn đổ chuông ngay cả khi Đồng hồ đã đóng."
 
 #. TRANSLATORS: an alarm's label and when it repeats, such as "Wake Up, Weekdays".
-#: src/alarms/alarmspage.cpp
+#: src/alarms/AlarmsPage.cpp
 #, python-brace-format
 msgid "{label}, {repeat}"
 msgstr "{label}, {repeat}"
 
-#: src/alarms/alarmtime.cpp
+#: src/alarms/Alarmtime.cpp
 msgid "Every Day"
 msgstr "Hằng ngày"
 
-#: src/alarms/alarmtime.cpp
+#: src/alarms/Alarmtime.cpp
 msgid "Weekdays"
 msgstr "Ngày thường"
 
-#: src/alarms/alarmtime.cpp
+#: src/alarms/Alarmtime.cpp
 msgid "Weekends"
 msgstr "Cuối tuần"
 
-#: src/alarms/alarmtime.cpp
+#: src/alarms/Alarmtime.cpp
 msgid "in less than a minute"
 msgstr "sau chưa đầy 1 phút"
 
-#: src/alarms/alarmtime.cpp
+#: src/alarms/Alarmtime.cpp
 #, python-brace-format
 msgid "in {n} day"
 msgid_plural "in {n} days"
 msgstr[0] "sau {n} ngày"
 
 #. TRANSLATORS: "in 1 day 3 hours"; {days} and {hours} as below.
-#: src/alarms/alarmtime.cpp
+#: src/alarms/Alarmtime.cpp
 #, python-brace-format
 msgid "in {days} {hours}"
 msgstr "sau {days} {hours}"
 
-#: src/alarms/alarmtime.cpp
+#: src/alarms/Alarmtime.cpp
 #, python-brace-format
 msgid "{n} day"
 msgid_plural "{n} days"
 msgstr[0] "{n} ngày"
 
-#: src/alarms/alarmtime.cpp src/service/alarmservice.cpp
+#: src/alarms/Alarmtime.cpp src/service/AlarmService.cpp
 #, python-brace-format
 msgid "{n} hour"
 msgid_plural "{n} hours"
 msgstr[0] "{n} giờ"
 
-#: src/alarms/alarmtime.cpp
+#: src/alarms/Alarmtime.cpp
 #, python-brace-format
 msgid "in {n} minute"
 msgid_plural "in {n} minutes"
 msgstr[0] "sau {n} phút"
 
-#: src/alarms/alarmtime.cpp
+#: src/alarms/Alarmtime.cpp
 #, python-brace-format
 msgid "in {n} hour"
 msgid_plural "in {n} hours"
 msgstr[0] "sau {n} giờ"
 
 #. TRANSLATORS: "in 7 hours 20 minutes".
-#: src/alarms/alarmtime.cpp
+#: src/alarms/Alarmtime.cpp
 #, python-brace-format
 msgid "in {hours} {minutes}"
 msgstr "sau {hours} {minutes}"
 
-#: src/alarms/alarmtime.cpp src/service/alarmservice.cpp
+#: src/alarms/Alarmtime.cpp src/service/AlarmService.cpp
 #, python-brace-format
 msgid "{n} minute"
 msgid_plural "{n} minutes"
 msgstr[0] "{n} phút"
 
-#: src/alarms/tones.cpp
+#: src/alarms/Tones.cpp
 msgid "Chime"
 msgstr "Chuông ngân"
 
-#: src/alarms/tones.cpp
+#: src/alarms/Tones.cpp
 msgid "Pulse"
 msgstr "Nhịp đập"
 
-#: src/alarms/tones.cpp
+#: src/alarms/Tones.cpp
 msgid "Ripple"
 msgstr "Gợn sóng"
 
-#: src/alarms/tones.cpp
+#: src/alarms/Tones.cpp
 msgid "Glow"
 msgstr "Ánh sáng"
 
-#: src/alarms/tones.cpp
+#: src/alarms/Tones.cpp
 msgid "Dawn"
 msgstr "Bình minh"
 
-#: src/clockwindow.cpp tilanux-clock.desktop
+#: src/ClockWindow.cpp tilanux-clock.desktop
 msgid "Clock"
 msgstr "Đồng hồ"
 
-#: src/clockwindow.cpp
+#: src/ClockWindow.cpp
 msgid "The time around the world, alarms, a stopwatch and timers."
 msgstr "Giờ khắp thế giới, báo thức, bấm giờ và hẹn giờ."
 
-#: src/clockwindow.cpp
+#: src/ClockWindow.cpp
 msgid "About Clock"
 msgstr "Giới thiệu về Đồng hồ"
 
-#: src/clockwindow.cpp
+#: src/ClockWindow.cpp
 msgid "Hide Clock"
 msgstr "Ẩn Đồng hồ"
 
-#: src/clockwindow.cpp
+#: src/ClockWindow.cpp
 msgid "Quit Clock"
 msgstr "Thoát Đồng hồ"
 
-#: src/clockwindow.cpp
+#: src/ClockWindow.cpp
 msgid "File"
 msgstr "Tệp"
 
-#: src/clockwindow.cpp
+#: src/ClockWindow.cpp
 msgid "New"
 msgstr "Mới"
 
-#: src/clockwindow.cpp
+#: src/ClockWindow.cpp
 msgid "Close Window"
 msgstr "Đóng cửa sổ"
 
-#: src/clockwindow.cpp
+#: src/ClockWindow.cpp
 msgid "Edit"
 msgstr "Sửa"
 
-#: src/clockwindow.cpp
+#: src/ClockWindow.cpp
 msgid "Undo"
 msgstr "Hoàn tác"
 
-#: src/clockwindow.cpp
+#: src/ClockWindow.cpp
 msgid "View"
 msgstr "Xem"
 
-#: src/clockwindow.cpp
+#: src/ClockWindow.cpp
 msgid "Window"
 msgstr "Cửa sổ"
 
-#: src/clockwindow.cpp
+#: src/ClockWindow.cpp
 msgid "Minimize"
 msgstr "Thu nhỏ"
 
-#: src/clockwindow.cpp
+#: src/ClockWindow.cpp
 msgid "Zoom"
 msgstr "Phóng to"
 
-#: src/page.cpp
+#: src/Page.cpp
 msgid "World Clock"
 msgstr "Giờ thế giới"
 
-#: src/page.cpp
+#: src/Page.cpp
 msgid "Alarms"
 msgstr "Báo thức"
 
-#: src/page.cpp
+#: src/Page.cpp
 msgid "Stopwatch"
 msgstr "Bấm giờ"
 
-#: src/page.cpp
+#: src/Page.cpp
 msgid "Timers"
 msgstr "Hẹn giờ"
 
-#: src/service/alarmservice.cpp
+#: src/service/AlarmService.cpp
 #, python-brace-format
 msgid "{n} second"
 msgid_plural "{n} seconds"
 msgstr[0] "{n} giây"
 
-#: src/service/alarmservice.cpp src/stopwatch/stopwatchpage.cpp
+#: src/service/AlarmService.cpp src/stopwatch/StopwatchPage.cpp
 msgid "Stop"
 msgstr "Dừng"
 
-#: src/service/alarmservice.cpp src/timers/composer.cpp
+#: src/service/AlarmService.cpp src/timers/Composer.cpp
 msgid "Timer"
 msgstr "Hẹn giờ"
 
 #. TRANSLATORS: a timer's notification, such as "5 minutes are up".
-#: src/service/alarmservice.cpp
+#: src/service/AlarmService.cpp
 #, python-brace-format
 msgid "{duration} done"
 msgstr "Đã hết {duration}"
 
-#: src/service/alarmservice.cpp src/timers/timercard.cpp
+#: src/service/AlarmService.cpp src/timers/TimerCard.cpp
 msgctxt "button"
 msgid "Repeat"
 msgstr "Lặp lại"
 
-#: src/stopwatch/lapslist.cpp
+#: src/stopwatch/LapsList.cpp
 #, python-brace-format
 msgid "Lap {n}"
 msgstr "Vòng {n}"
 
-#: src/stopwatch/stopwatchpage.cpp src/timers/composer.cpp
+#: src/stopwatch/StopwatchPage.cpp src/timers/Composer.cpp
 msgid "Start"
 msgstr "Bắt đầu"
 
-#: src/stopwatch/stopwatchpage.cpp
+#: src/stopwatch/StopwatchPage.cpp
 msgid "Lap"
 msgstr "Vòng"
 
-#: src/stopwatch/stopwatchpage.cpp
+#: src/stopwatch/StopwatchPage.cpp
 msgid "Reset"
 msgstr "Đặt lại"
 
-#: src/timers/composer.cpp
+#: src/timers/Composer.cpp
 msgid "Recent"
 msgstr "Gần đây"
 
-#: src/timers/timercard.cpp
+#: src/timers/TimerCard.cpp
 msgid "Done"
 msgstr "Xong"
 
-#: src/timers/timercard.cpp
+#: src/timers/TimerCard.cpp
 #, python-brace-format
 msgid "Ended {time}"
 msgstr "Đã kết thúc {time}"
 
-#: src/timers/timercard.cpp
+#: src/timers/TimerCard.cpp
 msgid "Paused"
 msgstr "Đã tạm dừng"
 
-#: src/timers/timercard.cpp
+#: src/timers/TimerCard.cpp
 #, python-brace-format
 msgid "Ends {time}"
 msgstr "Kết thúc lúc {time}"
 
-#: src/timers/timercard.cpp
+#: src/timers/TimerCard.cpp
 msgid "Dismiss"
 msgstr "Bỏ qua"
 
-#: src/timers/timercard.cpp
+#: src/timers/TimerCard.cpp
 msgid "Resume"
 msgstr "Tiếp tục"
 
-#: src/timers/timercard.cpp
+#: src/timers/TimerCard.cpp
 msgid "Pause"
 msgstr "Tạm dừng"
 
-#: src/timers/timermath.cpp
+#: src/timers/Timermath.cpp
 #, python-brace-format
 msgid "{n} hr"
 msgstr "{n} giờ"
 
-#: src/timers/timermath.cpp
+#: src/timers/Timermath.cpp
 #, python-brace-format
 msgid "{n} min"
 msgstr "{n} phút"
 
-#: src/timers/timermath.cpp
+#: src/timers/Timermath.cpp
 #, python-brace-format
 msgid "{n} sec"
 msgstr "{n} giây"
 
-#: src/timers/timerspage.cpp
+#: src/timers/TimersPage.cpp
 msgid "New Timer"
 msgstr "Hẹn giờ mới"
 
-#: src/timers/timerspage.cpp
+#: src/timers/TimersPage.cpp
 msgid "Clear Recent Timers"
 msgstr "Xóa hẹn giờ gần đây"
 
-#: src/timers/wheelpicker.cpp
+#: src/timers/Wheelpicker.cpp
 msgid "hours"
 msgstr "giờ"
 
-#: src/timers/wheelpicker.cpp
+#: src/timers/Wheelpicker.cpp
 msgid "min"
 msgstr "phút"
 
-#: src/timers/wheelpicker.cpp
+#: src/timers/Wheelpicker.cpp
 msgid "sec"
 msgstr "giây"
 
-#: src/world/addcitydialog.cpp
+#: src/world/AddCityDialog.cpp
 msgid "Search city or country"
 msgstr "Tìm thành phố hoặc quốc gia"
 
-#: src/world/addcitydialog.cpp
+#: src/world/AddCityDialog.cpp
 msgid "Added"
 msgstr "Đã thêm"
 
-#: src/world/addcitydialog.cpp
+#: src/world/AddCityDialog.cpp
 msgid "No matching cities"
 msgstr "Không có thành phố phù hợp"
 
-#: src/world/addcitydialog.cpp src/world/emptystate.cpp
-#: src/world/worldclockpage.cpp
+#: src/world/AddCityDialog.cpp src/world/EmptyState.cpp
+#: src/world/WorldClockPage.cpp
 msgid "Add City"
 msgstr "Thêm thành phố"
 
-#: src/world/emptystate.cpp
+#: src/world/EmptyState.cpp
 msgid "No Cities"
 msgstr "Không có thành phố"
 
-#: src/world/emptystate.cpp
+#: src/world/EmptyState.cpp
 msgid "Add the cities you keep in touch with to see their time and sky at a glance."
 msgstr "Thêm các thành phố bạn thường liên lạc để xem nhanh giờ và bầu trời ở đó."
 
-#: src/world/worldclockpage.cpp
+#: src/world/WorldClockPage.cpp
 msgctxt "button"
 msgid "Done"
 msgstr "Xong"
 
-#: src/world/worldclockpage.cpp
+#: src/world/WorldClockPage.cpp
 msgctxt "button"
 msgid "Edit"
 msgstr "Sửa"
 
-#: src/world/worldclockpage.cpp
+#: src/world/WorldClockPage.cpp
 msgid "Add City…"
 msgstr "Thêm thành phố…"
 
-#: src/world/worldclockpage.cpp
+#: src/world/WorldClockPage.cpp
 msgid "Remove"
 msgstr "Xóa"
 
-#: src/world/worldclockpage.cpp
+#: src/world/WorldClockPage.cpp
 msgid "Done Editing"
 msgstr "Sửa xong"
 
-#: src/world/worldclockpage.cpp
+#: src/world/WorldClockPage.cpp
 msgid "Edit Cities"
 msgstr "Sửa thành phố"
 
-#: src/world/zonetime.cpp
+#: src/world/ZoneTime.cpp
 msgid "Today"
 msgstr "Hôm nay"
 
-#: src/world/zonetime.cpp
+#: src/world/ZoneTime.cpp
 msgid "Tomorrow"
 msgstr "Ngày mai"
 
-#: src/world/zonetime.cpp
+#: src/world/ZoneTime.cpp
 msgid "Yesterday"
 msgstr "Hôm qua"
 
-#: src/world/zonetime.cpp
+#: src/world/ZoneTime.cpp
 #, python-brace-format
 msgid "In {n} day"
 msgid_plural "In {n} days"
 msgstr[0] "Sau {n} ngày"
 
-#: src/world/zonetime.cpp
+#: src/world/ZoneTime.cpp
 #, python-brace-format
 msgid "{n} day ago"
 msgid_plural "{n} days ago"
 msgstr[0] "{n} ngày trước"
 
-#: src/world/zonetime.cpp
+#: src/world/ZoneTime.cpp
 #, python-brace-format
 msgid "{n}HR"
 msgid_plural "{n}HRS"
 msgstr[0] "{n} GIỜ"
 
-#: src/world/zonetime.cpp
+#: src/world/ZoneTime.cpp
 #, python-brace-format
 msgid "{hours}:{minutes}HRS"
 msgstr "{hours}:{minutes} GIỜ"
 
-#: src/world/zonetime.cpp
+#: src/world/ZoneTime.cpp
 #, python-brace-format
 msgid "{day}, {offset}"
 msgstr "{day}, {offset}"

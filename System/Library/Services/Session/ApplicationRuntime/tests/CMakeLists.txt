@@ -10,23 +10,23 @@ enable_testing()
 
 add_subdirectory(../../common ${CMAKE_CURRENT_BINARY_DIR}/common)
 
-add_executable(application-scope-test application_scope_test.cpp ../applicationscope.cpp)
+add_executable(application-scope-test ApplicationScopeTest.cpp ../Applicationscope.cpp)
 target_include_directories(application-scope-test PRIVATE ..)
 target_link_libraries(application-scope-test PRIVATE tilanux-core-common Tilanux::LaunchServices GTest::gtest_main)
 add_test(NAME application-scope COMMAND application-scope-test)
 
-add_executable(chromium-switches-test chromium_switches_test.cpp ../chromiumswitches.cpp)
+add_executable(chromium-switches-test ChromiumSwitchesTest.cpp ../Chromiumswitches.cpp)
 target_include_directories(chromium-switches-test PRIVATE ..)
 target_link_libraries(chromium-switches-test PRIVATE Tilanux::LaunchServices GTest::gtest_main)
 add_test(NAME chromium-switches COMMAND chromium-switches-test)
 
 # The runtime itself, on a private bus.
 pkg_check_modules(Systemd REQUIRED IMPORTED_TARGET libsystemd)
-add_executable(tilanux-appruntime ../main.cpp ../appruntime.cpp ../applicationscope.cpp ../chromiumswitches.cpp)
+add_executable(tilanux-appruntime ../Main.cpp ../AppRuntime.cpp ../Applicationscope.cpp ../Chromiumswitches.cpp)
 target_include_directories(tilanux-appruntime PRIVATE ..)
 target_link_libraries(tilanux-appruntime PRIVATE tilanux-core-common Tilanux::LaunchServices PkgConfig::Systemd)
 
-add_executable(runtime-dbus-test runtime_dbus_test.cpp)
+add_executable(runtime-dbus-test RuntimeDBusTest.cpp)
 target_link_libraries(runtime-dbus-test PRIVATE Tilanux::LaunchServices GTest::gtest_main)
 target_compile_definitions(runtime-dbus-test PRIVATE APPRUNTIME_BINARY="$<TARGET_FILE:tilanux-appruntime>")
 add_dependencies(runtime-dbus-test tilanux-appruntime)

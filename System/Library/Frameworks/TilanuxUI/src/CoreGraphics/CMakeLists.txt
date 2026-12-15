@@ -4,7 +4,7 @@
 # Part of Tilanux. See LICENSE and NOTICE at the repository root.
 
 add_library(tilanux-graphics SHARED
-    ui/geometry.cpp ui/image_formats.cpp ui/gif_decoder.cpp ui/image_info.cpp ui/jxl_library.cpp)
+    ui/Geometry.cpp ui/ImageFormats.cpp ui/GifDecoder.cpp ui/ImageInfo.cpp ui/JxlLibrary.cpp)
 add_library(Tilanux::CoreGraphics ALIAS tilanux-graphics)
 set_target_properties(tilanux-graphics PROPERTIES VERSION ${PROJECT_VERSION}
     SOVERSION ${PROJECT_VERSION_MAJOR} EXPORT_NAME CoreGraphics)
@@ -20,4 +20,4 @@ target_link_libraries(tilanux-graphics PUBLIC Tilanux::Foundation
 target_link_options(tilanux-graphics PRIVATE
     -Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/../tilanux-ui.map -Wl,-z,defs)
 install(TARGETS tilanux-graphics EXPORT TilanuxUITargets LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
-install(FILES ui/geometry.h ui/image_info.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/tilanux-graphics/ui)
+install(FILES ui/Geometry.h ui/ImageInfo.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/tilanux-graphics/ui)

@@ -12,286 +12,286 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: src/findbar.cpp
+#: src/FindBar.cpp
 msgid "Find"
 msgstr "尋找"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Theme"
 msgstr "主題"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Font"
 msgstr "字體"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Font Size"
 msgstr "字體大小"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Blinking Cursor"
 msgstr "游標閃爍"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Opacity"
 msgstr "不透明度"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Window Blur"
 msgstr "視窗模糊"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Cursor Shape"
 msgstr "游標形狀"
 
 #. TRANSLATORS: the shapes of the text cursor.
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Block"
 msgstr "方塊"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Underline"
 msgstr "底線"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "I-Beam"
 msgstr "I 形"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Scrollback"
 msgstr "回捲"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "1,000 lines"
 msgstr "1,000 行"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "10,000 lines"
 msgstr "10,000 行"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "100,000 lines"
 msgstr "100,000 行"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Unlimited"
 msgstr "無限制"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Flash on Bell"
 msgstr "響鈴時閃爍"
 
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 msgid "Warn Before Pasting Multiple Lines"
 msgstr "貼上多行前先警告"
 
 #. TRANSLATORS: a font size in points.
-#: src/settingsdialog.cpp src/terminalwindow.cpp
+#: src/SettingsDialog.cpp src/TerminalWindow.cpp
 #, python-brace-format
 msgid "{size} pt"
 msgstr "{size} pt"
 
 #. TRANSLATORS: a percentage, such as "80%".
-#: src/settingsdialog.cpp
+#: src/SettingsDialog.cpp
 #, python-brace-format
 msgid "{percent}%"
 msgstr "{percent}%"
 
-#: src/settingsdialog.cpp src/terminalpage.cpp
+#: src/SettingsDialog.cpp src/TerminalPage.cpp
 msgid "Settings"
 msgstr "設定"
 
-#: src/terminalpage.cpp
+#: src/TerminalPage.cpp
 msgid "Open Link"
 msgstr "開啟連結"
 
-#: src/terminalpage.cpp
+#: src/TerminalPage.cpp
 msgid "Copy Link"
 msgstr "複製連結"
 
-#: src/terminalpage.cpp
+#: src/TerminalPage.cpp
 #, python-brace-format
 msgid "Open “{name}”"
 msgstr "開啟「{name}」"
 
-#: src/terminalpage.cpp
+#: src/TerminalPage.cpp
 msgid "Show in File Manager"
 msgstr "在檔案管理器中顯示"
 
-#: src/terminalpage.cpp src/terminalwindow.cpp
+#: src/TerminalPage.cpp src/TerminalWindow.cpp
 msgid "Copy"
 msgstr "複製"
 
-#: src/terminalpage.cpp src/terminalwindow.cpp
+#: src/TerminalPage.cpp src/TerminalWindow.cpp
 msgid "Paste"
 msgstr "貼上"
 
-#: src/terminalpage.cpp src/terminalwindow.cpp
+#: src/TerminalPage.cpp src/TerminalWindow.cpp
 msgid "Select All"
 msgstr "全選"
 
-#: src/terminalpage.cpp src/terminalwindow.cpp
+#: src/TerminalPage.cpp src/TerminalWindow.cpp
 msgid "Find…"
 msgstr "尋找…"
 
-#: src/terminalpage.cpp src/terminalwindow.cpp
+#: src/TerminalPage.cpp src/TerminalWindow.cpp
 msgid "Clear Scrollback"
 msgstr "清除回捲內容"
 
-#: src/terminalpage.cpp src/terminalwindow.cpp
+#: src/TerminalPage.cpp src/TerminalWindow.cpp
 msgid "Reset Terminal"
 msgstr "重置終端機"
 
-#: src/terminalpage.cpp src/terminalwindow.cpp
+#: src/TerminalPage.cpp src/TerminalWindow.cpp
 msgid "New Tab"
 msgstr "新增標籤頁"
 
-#: src/terminalpage.cpp src/terminalwindow.cpp
+#: src/TerminalPage.cpp src/TerminalWindow.cpp
 msgid "New Window"
 msgstr "新增視窗"
 
-#: src/terminalpage.cpp src/terminalwindow.cpp
+#: src/TerminalPage.cpp src/TerminalWindow.cpp
 msgid "Open File Manager"
 msgstr "開啟檔案管理器"
 
-#: src/terminalpage.cpp
+#: src/TerminalPage.cpp
 msgid "Exit full screen"
 msgstr "結束全螢幕"
 
-#: src/terminalpage.cpp
+#: src/TerminalPage.cpp
 msgid "Full screen"
 msgstr "全螢幕"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Rename Tab…"
 msgstr "重新命名標籤頁…"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Close Tab"
 msgstr "關閉標籤頁"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Close Other Tabs"
 msgstr "關閉其他標籤頁"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Process is running, are you sure you want to quit?"
 msgstr "有程序正在執行，確定要結束嗎？"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Cancel"
 msgstr "取消"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "OK"
 msgstr "好"
 
-#: src/terminalwindow.cpp tilanux-terminal.desktop
+#: src/TerminalWindow.cpp tilanux-terminal.desktop
 msgid "Terminal"
 msgstr "終端機"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Runs a shell and the programs started in it."
 msgstr "執行 Shell 及在其中啟動的程式。"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Open this link?"
 msgstr "要開啟此連結嗎？"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Open"
 msgstr "開啟"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 #, python-brace-format
 msgid "Paste {n} line?"
 msgid_plural "Paste {n} lines?"
 msgstr[0] "要貼上 {n} 行嗎？"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Paste this line and press Enter?"
 msgstr "要貼上此行並按下 Enter 嗎？"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "About Terminal"
 msgstr "關於終端機"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Settings…"
 msgstr "設定…"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Hide Terminal"
 msgstr "隱藏終端機"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Quit Terminal"
 msgstr "結束終端機"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Shell"
 msgstr "Shell"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Close Window"
 msgstr "關閉視窗"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Edit"
 msgstr "編輯"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Clear Screen and Scrollback"
 msgstr "清除螢幕與回捲內容"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "View"
 msgstr "檢視"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Bigger"
 msgstr "放大"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Smaller"
 msgstr "縮小"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Actual Size"
 msgstr "實際大小"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Enter Full Screen"
 msgstr "進入全螢幕"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Exit Full Screen"
 msgstr "結束全螢幕"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Window"
 msgstr "視窗"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Minimize"
 msgstr "最小化"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Zoom"
 msgstr "縮放"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Show Previous Tab"
 msgstr "顯示上一個標籤頁"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Show Next Tab"
 msgstr "顯示下一個標籤頁"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Move Tab Left"
 msgstr "將標籤頁左移"
 
-#: src/terminalwindow.cpp
+#: src/TerminalWindow.cpp
 msgid "Move Tab Right"
 msgstr "將標籤頁右移"

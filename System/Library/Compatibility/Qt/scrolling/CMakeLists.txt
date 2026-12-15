@@ -41,10 +41,10 @@ set_source_files_properties(${pointer_gestures_header} ${pointer_gestures_code} 
 
 # The physics and the hold gesture, for any kind of view.
 add_library(tilanux-qt-scrolling SHARED
-    scroller.cpp
-    scroller.h
-    scrollhold.cpp
-    scrollhold.h
+    Scroller.cpp
+    Scroller.h
+    ScrollHold.cpp
+    ScrollHold.h
     ${pointer_gestures_header}
     ${pointer_gestures_code}
 )
@@ -65,10 +65,10 @@ target_link_libraries(tilanux-qt-scrolling
 
 # Qt Quick views. A library of its own so widget applications never load Qt Quick.
 add_library(tilanux-qt-scrolling-quick SHARED
-    flickablescroller.cpp
-    flickablescroller.h
-    quickscrolling.cpp
-    quickscrolling.h
+    FlickableScroller.cpp
+    FlickableScroller.h
+    QuickScrolling.cpp
+    QuickScrolling.h
 )
 add_library(Tilanux::ScrollingQuick ALIAS tilanux-qt-scrolling-quick)
 target_link_libraries(tilanux-qt-scrolling-quick
@@ -80,10 +80,10 @@ target_link_libraries(tilanux-qt-scrolling-quick
 )
 
 add_library(tilanux-qt-scrolling-widgets SHARED
-    scrollareascroller.cpp
-    scrollareascroller.h
-    widgetscrolling.cpp
-    widgetscrolling.h
+    ScrollAreaScroller.cpp
+    ScrollAreaScroller.h
+    WidgetScrolling.cpp
+    WidgetScrolling.h
 )
 add_library(Tilanux::ScrollingWidgets ALIAS tilanux-qt-scrolling-widgets)
 target_link_libraries(tilanux-qt-scrolling-widgets

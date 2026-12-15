@@ -1,6 +1,6 @@
 tilanux_add_client(powerprofiles TARGET PowerProfilesClient
-    SOURCES power_profiles.cpp
-    HEADERS power_profiles.h
+    SOURCES PowerProfiles.cpp
+    HEADERS PowerProfiles.h
 )
 
 if(BUILD_TESTING)

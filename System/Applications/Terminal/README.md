@@ -7,7 +7,7 @@ A terminal emulator for Tilanux.
 The terminal's state, its parsing, scrollback, selection, search and input
 encoding come from [libghostty-vt](https://github.com/ghostty-org/ghostty)
 (MIT). The pty, the drawing on tilanux-toolkit and the windows are this
-repository's own. `Terminal::promptClickInput` in `lib/terminal.cpp` ports
+repository's own. `Terminal::promptClickInput` in `lib/Terminal.cpp` ports
 the click-to-move logic of Ghostty's `Screen.promptClickLine` and
 `Surface.maybePromptClick` to libghostty-vt's C API.
 
@@ -34,7 +34,7 @@ sudo make install
 
 ## Open-source references
 
-`lib/colorschemes.cpp` holds the published palettes of these themes, their
+`lib/Colorschemes.cpp` holds the published palettes of these themes, their
 values taken over unchanged: [Catppuccin](https://github.com/catppuccin/catppuccin)
 (MIT), [Dracula](https://github.com/dracula/dracula-theme) (MIT),
 [Gruvbox](https://github.com/morhetz/gruvbox) (MIT), [Nord](https://github.com/nordtheme/nord)
@@ -45,7 +45,7 @@ values taken over unchanged: [Catppuccin](https://github.com/catppuccin/catppucc
 and [Tomorrow Night](https://github.com/chriskempson/tomorrow-theme) (MIT, copyright 2011 Chris Kempson).
 
 The view's pointer, selection, paste, link, focus and cursor blink behaviour
-(`lib/terminalview.cpp`, `lib/terminalviewinput.cpp`, `lib/terminalviewpaint.cpp`)
+(`lib/TerminalView.cpp`, `lib/Terminalviewinput.cpp`, `lib/Terminalviewpaint.cpp`)
 follows [Ghostty](https://github.com/ghostty-org/ghostty)'s `src/Surface.zig`
 and its default configuration as of v1.4.0 (MIT): Shift+click extending the
 selection, a double click taking a whole link, typing letting the selection
@@ -54,9 +54,9 @@ links shown with Control, focus reports with the held key released on focus
 loss. The behaviour was reimplemented; the 600 ms cursor blink interval was
 taken over unchanged.
 
-`lib/links.cpp` matches links with Ghostty's default URL and path pattern
+`lib/Links.cpp` matches links with Ghostty's default URL and path pattern
 (`src/config/url.zig`, v1.4.0, MIT), taken over with one lookbehind
-restructured for PCRE2; `tests/logic/links_test.cpp` runs that file's test
+restructured for PCRE2; `tests/logic/LinksTest.cpp` runs that file's test
 cases unchanged.
 
 The shell integration in `shell-integration/` starts shells the way

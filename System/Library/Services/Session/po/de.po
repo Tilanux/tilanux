@@ -12,293 +12,293 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: tilanux-services/battery/battery.cpp
+#: tilanux-services/battery/Battery.cpp
 msgid "Calculating…"
 msgstr "Wird berechnet …"
 
-#: tilanux-services/battery/battery.cpp
+#: tilanux-services/battery/Battery.cpp
 #, python-brace-format
 msgid "{time} until fully charged"
 msgstr "Noch {time} bis vollständig geladen"
 
-#: tilanux-services/battery/battery.cpp
+#: tilanux-services/battery/Battery.cpp
 #, python-brace-format
 msgid "{time} remaining"
 msgstr "Noch {time}"
 
-#: tilanux-services/battery/battery.cpp
+#: tilanux-services/battery/Battery.cpp
 msgid "Fully charged."
 msgstr "Vollständig geladen."
 
-#: tilanux-services/battery/battery.cpp
+#: tilanux-services/battery/Battery.cpp
 #, python-brace-format
 msgid "Charging paused at {percent}%"
 msgstr "Laden bei {percent} % angehalten"
 
-#: tilanux-services/battery/battery.cpp
+#: tilanux-services/battery/Battery.cpp
 msgid "Not charging"
 msgstr "Wird nicht geladen"
 
 #. TRANSLATORS: days in a short battery time such as "1d 2h 5m".
-#: tilanux-services/battery/battery.cpp
+#: tilanux-services/battery/Battery.cpp
 #, python-brace-format
 msgid "{n}d"
 msgstr "{n} T."
 
 #. TRANSLATORS: hours in a short battery time such as "2h 5m".
-#: tilanux-services/battery/battery.cpp
+#: tilanux-services/battery/Battery.cpp
 #, python-brace-format
 msgid "{n}h"
 msgstr "{n} Std."
 
 #. TRANSLATORS: minutes in a short battery time such as "2h 5m".
-#: tilanux-services/battery/battery.cpp
+#: tilanux-services/battery/Battery.cpp
 #, python-brace-format
 msgid "{n}m"
 msgstr "{n} Min."
 
 #. TRANSLATORS: when the battery was last fully charged, under a minute ago.
-#: tilanux-services/battery/battery.cpp
+#: tilanux-services/battery/Battery.cpp
 msgid "now"
 msgstr "jetzt"
 
-#: tilanux-services/battery/battery.cpp
+#: tilanux-services/battery/Battery.cpp
 #, python-brace-format
 msgid "{time} ago"
 msgstr "vor {time}"
 
-#: tilanux-services/battery/batterywarning.cpp
+#: tilanux-services/battery/BatteryWarning.cpp
 msgid "Low Battery"
 msgstr "Batterieladung gering"
 
-#: tilanux-services/battery/batterywarning.cpp
+#: tilanux-services/battery/BatteryWarning.cpp
 msgid "Battery Critically Low"
 msgstr "Batterieladung kritisch"
 
-#: tilanux-services/battery/batterywarning.cpp
+#: tilanux-services/battery/BatteryWarning.cpp
 msgid "Battery Empty"
 msgstr "Batterie leer"
 
-#: tilanux-services/battery/batterywarning.cpp
+#: tilanux-services/battery/BatteryWarning.cpp
 #, python-brace-format
 msgid "{percent}% of battery remaining ({time})."
 msgstr "Noch {percent} % Batterieladung ({time})."
 
-#: tilanux-services/battery/batterywarning.cpp
+#: tilanux-services/battery/BatteryWarning.cpp
 #, python-brace-format
 msgid "{percent}% of battery remaining."
 msgstr "Noch {percent} % Batterieladung."
 
-#: tilanux-services/battery/batterywarning.cpp
+#: tilanux-services/battery/BatteryWarning.cpp
 msgid "Save your work and connect to power. The computer will shut down when the battery is nearly empty."
 msgstr "Speichern Sie Ihre Arbeit und schließen Sie das Netzteil an. Der Computer wird ausgeschaltet, wenn die Batterie fast leer ist."
 
-#: tilanux-services/battery/batterywarning.cpp
+#: tilanux-services/battery/BatteryWarning.cpp
 msgid "Connect to power. The computer will hibernate when the battery is nearly empty."
 msgstr "Schließen Sie das Netzteil an. Der Computer wechselt in den Tiefschlaf, wenn die Batterie fast leer ist."
 
-#: tilanux-services/battery/batterywarning.cpp
+#: tilanux-services/battery/BatteryWarning.cpp
 msgid "Save your work and connect to power. The computer will go to sleep when the battery is nearly empty."
 msgstr "Speichern Sie Ihre Arbeit und schließen Sie das Netzteil an. Der Computer wechselt in den Ruhezustand, wenn die Batterie fast leer ist."
 
-#: tilanux-services/battery/batterywarning.cpp
+#: tilanux-services/battery/BatteryWarning.cpp
 msgid "Connect to power soon."
 msgstr "Schließen Sie bald das Netzteil an."
 
-#: tilanux-services/battery/batterywarning.cpp
+#: tilanux-services/battery/BatteryWarning.cpp
 msgid "The computer is about to shut down. Connect to power to keep it running."
 msgstr "Der Computer wird gleich ausgeschaltet. Schließen Sie das Netzteil an, damit er weiterläuft."
 
-#: tilanux-services/battery/batterywarning.cpp
+#: tilanux-services/battery/BatteryWarning.cpp
 msgid "The computer is about to hibernate. Connect to power to keep it running."
 msgstr "Der Computer wechselt gleich in den Tiefschlaf. Schließen Sie das Netzteil an, damit er weiterläuft."
 
-#: tilanux-services/battery/batterywarning.cpp
+#: tilanux-services/battery/BatteryWarning.cpp
 msgid "The computer is about to go to sleep. Connect to power to keep it running."
 msgstr "Der Computer wechselt gleich in den Ruhezustand. Schließen Sie das Netzteil an, damit er weiterläuft."
 
-#: tilanux-services/battery/batterywarning.cpp
+#: tilanux-services/battery/BatteryWarning.cpp
 msgid "Connect to power now."
 msgstr "Schließen Sie jetzt das Netzteil an."
 
-#: tilanux-services/bundlerunner/installdialog.cpp
-#: tilanux-services/permissions/permissionprompt.cpp
+#: tilanux-services/bundlerunner/InstallDialog.cpp
+#: tilanux-services/permissions/PermissionPrompt.cpp
 msgid "Cancel"
 msgstr "Abbrechen"
 
-#: tilanux-services/bundlerunner/installdialog.cpp
+#: tilanux-services/bundlerunner/InstallDialog.cpp
 msgid "Install"
 msgstr "Installieren"
 
-#: tilanux-services/bundlerunner/installdialog.cpp
-#: tilanux-services/crash/crashdialog.cpp
+#: tilanux-services/bundlerunner/InstallDialog.cpp
+#: tilanux-services/crash/CrashDialog.cpp
 msgid "OK"
 msgstr "OK"
 
-#: tilanux-services/bundlerunner/installdialog.cpp
+#: tilanux-services/bundlerunner/InstallDialog.cpp
 #, python-brace-format
 msgid "To open “{name}”, Reef has to be downloaded and installed."
 msgstr "Um „{name}“ zu öffnen, muss Reef heruntergeladen und installiert werden."
 
-#: tilanux-services/bundlerunner/installdialog.cpp
+#: tilanux-services/bundlerunner/InstallDialog.cpp
 msgid "Installing…"
 msgstr "Wird installiert …"
 
-#: tilanux-services/bundlerunner/installdialog.cpp
+#: tilanux-services/bundlerunner/InstallDialog.cpp
 msgid "Downloading…"
 msgstr "Wird heruntergeladen …"
 
-#: tilanux-services/bundlerunner/installdialog.cpp
+#: tilanux-services/bundlerunner/InstallDialog.cpp
 msgid "Looking for Reef…"
 msgstr "Reef wird gesucht …"
 
-#: tilanux-services/bundlerunner/installdialog.cpp
+#: tilanux-services/bundlerunner/InstallDialog.cpp
 msgid "Reef is not available for this computer."
 msgstr "Reef ist für diesen Computer nicht verfügbar."
 
-#: tilanux-services/bundlerunner/installdialog.cpp
+#: tilanux-services/bundlerunner/InstallDialog.cpp
 msgid "Reef could not be installed."
 msgstr "Reef konnte nicht installiert werden."
 
-#: tilanux-services/bundlerunner/installdialog.cpp
+#: tilanux-services/bundlerunner/InstallDialog.cpp
 msgid "Stop"
 msgstr "Stoppen"
 
-#: tilanux-services/bundlerunner/installdialog.cpp
+#: tilanux-services/bundlerunner/InstallDialog.cpp
 msgid "Install Reef"
 msgstr "Reef installieren"
 
-#: tilanux-services/crash/crashdialog.cpp
+#: tilanux-services/crash/CrashDialog.cpp
 #, python-brace-format
 msgid "“{name}” quit unexpectedly"
 msgstr "„{name}“ wurde unerwartet beendet"
 
-#: tilanux-services/crash/crashdialog.cpp
+#: tilanux-services/crash/CrashDialog.cpp
 msgid "Close"
 msgstr "Schließen"
 
-#: tilanux-services/crash/crashdialog.cpp
+#: tilanux-services/crash/CrashDialog.cpp
 msgid "Reopen"
 msgstr "Erneut öffnen"
 
-#: tilanux-services/crash/crashdialog.cpp
+#: tilanux-services/crash/CrashDialog.cpp
 #, python-brace-format
 msgid "Reason: {reason}"
 msgstr "Grund: {reason}"
 
-#: tilanux-services/crash/crashdialog.cpp
+#: tilanux-services/crash/CrashDialog.cpp
 msgid "It is restarted automatically."
 msgstr "Die Anwendung wird automatisch neu gestartet."
 
-#: tilanux-services/crash/crashmanager.cpp
+#: tilanux-services/crash/CrashManager.cpp
 msgid "Application Runtime"
 msgstr "Anwendungslaufzeit"
 
-#: tilanux-services/locale/language.cpp
+#: tilanux-services/locale/Language.cpp
 msgid "Some applications may need to be restarted for the change to take effect."
 msgstr "Einige Anwendungen müssen eventuell neu gestartet werden, damit die Änderung wirksam wird."
 
-#: tilanux-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/PermissionPrompt.cpp
 #, python-brace-format
 msgid "Share your screen with “{name}”"
 msgstr "Bildschirm mit „{name}“ teilen"
 
-#: tilanux-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/PermissionPrompt.cpp
 msgid "Choose a display or a window. What is shown on it will be visible to the application until it stops sharing."
 msgstr "Wählen Sie einen Bildschirm oder ein Fenster. Was darauf zu sehen ist, sieht die Anwendung, bis sie die Freigabe beendet."
 
-#: tilanux-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/PermissionPrompt.cpp
 msgid "Choose a window. Its contents will be visible to the application until it stops sharing."
 msgstr "Wählen Sie ein Fenster. Seinen Inhalt sieht die Anwendung, bis sie die Freigabe beendet."
 
-#: tilanux-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/PermissionPrompt.cpp
 msgid "Choose a display. Everything shown on it, including other windows, will be visible to the application until it stops sharing."
 msgstr "Wählen Sie einen Bildschirm. Alles, was darauf zu sehen ist, auch andere Fenster, sieht die Anwendung, bis sie die Freigabe beendet."
 
-#: tilanux-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/PermissionPrompt.cpp
 msgid "Share"
 msgstr "Teilen"
 
-#: tilanux-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/PermissionPrompt.cpp
 msgid "Windows"
 msgstr "Fenster"
 
-#: tilanux-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/PermissionPrompt.cpp
 msgid "Displays"
 msgstr "Bildschirme"
 
-#: tilanux-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/PermissionPrompt.cpp
 msgid "Always allow this app"
 msgstr "Diese App immer erlauben"
 
-#: tilanux-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/PermissionPrompt.cpp
 msgid "Let “An app” control this computer?"
 msgstr "Soll „Eine App“ diesen Computer steuern dürfen?"
 
-#: tilanux-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/PermissionPrompt.cpp
 #, python-brace-format
 msgid "Let “{name}” control this computer?"
 msgstr "Soll „{name}“ diesen Computer steuern dürfen?"
 
-#: tilanux-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/PermissionPrompt.cpp
 msgid "It will see your screen and use the pointer and keyboard until you stop it with the Stop button in the menu bar. Using the pointer or keyboard yourself pauses it, and it cannot answer system dialogs like this one."
 msgstr "Die App sieht Ihren Bildschirm und verwendet Zeiger und Tastatur, bis Sie sie mit der Stopptaste in der Menüleiste anhalten. Wenn Sie selbst Zeiger oder Tastatur verwenden, pausiert die App. Systemdialoge wie diesen kann sie nicht beantworten."
 
-#: tilanux-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/PermissionPrompt.cpp
 msgid "Allow"
 msgstr "Erlauben"
 
-#: tilanux-services/softwareupdate/softwareupdate.cpp
+#: tilanux-services/softwareupdate/SoftwareUpdate.cpp
 msgid "Updates Installed"
 msgstr "Updates installiert"
 
-#: tilanux-services/softwareupdate/softwareupdate.cpp
+#: tilanux-services/softwareupdate/SoftwareUpdate.cpp
 msgid "Restart the computer to finish installing them."
 msgstr "Starten Sie den Computer neu, um die Installation abzuschließen."
 
-#: tilanux-services/softwareupdate/softwareupdate.cpp
+#: tilanux-services/softwareupdate/SoftwareUpdate.cpp
 msgid "Software Updates Available"
 msgstr "Softwareupdates verfügbar"
 
-#: tilanux-services/softwareupdate/softwareupdate.cpp
+#: tilanux-services/softwareupdate/SoftwareUpdate.cpp
 #, python-brace-format
 msgid "{n} update is available for this computer."
 msgid_plural "{n} updates are available for this computer."
 msgstr[0] "{n} Update ist für diesen Computer verfügbar."
 msgstr[1] "{n} Updates sind für diesen Computer verfügbar."
 
-#: session/processmanager.cpp
+#: session/ProcessManager.cpp
 msgid "Log out cancelled"
 msgstr "Abmelden abgebrochen"
 
-#: session/processmanager.cpp
+#: session/ProcessManager.cpp
 msgid "Restart cancelled"
 msgstr "Neustart abgebrochen"
 
-#: session/processmanager.cpp
+#: session/ProcessManager.cpp
 msgid "Shutdown cancelled"
 msgstr "Ausschalten abgebrochen"
 
-#: session/processmanager.cpp
+#: session/ProcessManager.cpp
 msgid "An application cancelled it."
 msgstr "Eine Anwendung hat den Vorgang abgebrochen."
 
-#: session/processmanager.cpp
+#: session/ProcessManager.cpp
 msgid "An application did not quit."
 msgstr "Eine Anwendung wurde nicht beendet."
 
-#: session/processmanager.cpp
+#: session/ProcessManager.cpp
 #, python-brace-format
 msgid "{name} cancelled it."
 msgstr "{name} hat den Vorgang abgebrochen."
 
-#: session/processmanager.cpp
+#: session/ProcessManager.cpp
 #, python-brace-format
 msgid "{name} did not quit."
 msgstr "{name} wurde nicht beendet."
 
 #. TRANSLATORS: the sender of a notification from the session itself.
-#: session/processmanager.cpp
+#: session/ProcessManager.cpp
 msgid "System"
 msgstr "System"
 

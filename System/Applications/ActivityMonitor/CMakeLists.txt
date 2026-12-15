@@ -17,10 +17,10 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(ICU REQUIRED IMPORTED_TARGET icu-uc icu-i18n)
 
 add_library(monitor-backend STATIC
-    src/monitor.cpp
-    src/preferences.cpp
-    src/processlist.cpp
-    src/textutil.cpp
+    src/Monitor.cpp
+    src/Preferences.cpp
+    src/ProcessList.cpp
+    src/Textutil.cpp
 )
 target_include_directories(monitor-backend PUBLIC src)
 target_link_libraries(monitor-backend PUBLIC Tilanux::Resources PRIVATE PkgConfig::ICU)
@@ -37,18 +37,18 @@ add_custom_command(OUTPUT ${SYSTEM_MONITOR_EMBEDDED}
     VERBATIM)
 
 add_library(monitor-ui STATIC
-    src/views/components.cpp
-    src/views/historygraph.cpp
-    src/views/mainwindow.cpp
-    src/views/processdetails.cpp
-    src/views/processespage.cpp
-    src/views/resourcedetails.cpp
+    src/views/Components.cpp
+    src/views/HistoryGraph.cpp
+    src/views/MainWindow.cpp
+    src/views/ProcessDetails.cpp
+    src/views/ProcessesPage.cpp
+    src/views/ResourceDetails.cpp
     ${SYSTEM_MONITOR_EMBEDDED}
 )
 target_include_directories(monitor-ui PUBLIC src src/views)
 target_link_libraries(monitor-ui PUBLIC monitor-backend Tilanux::UI)
 
-add_executable(${PROJECT_NAME} src/main.cpp)
+add_executable(${PROJECT_NAME} src/Main.cpp)
 target_compile_definitions(${PROJECT_NAME} PRIVATE SYSTEM_MONITOR_VERSION="${PROJECT_VERSION}")
 target_link_libraries(${PROJECT_NAME} PRIVATE monitor-ui)
 

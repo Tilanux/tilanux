@@ -11,50 +11,50 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/ui/dialog_window.cpp
+#: src/ui/DialogWindow.cpp
 msgid "Confirm"
 msgstr "Bevestigen"
 
-#: src/ui/dialog_window.cpp
+#: src/ui/DialogWindow.cpp
 msgid "Cancel"
 msgstr "Annuleren"
 
-#: src/ui/file_chooser.cpp
+#: src/ui/FileChooser.cpp
 msgid "Save File"
 msgstr "Bestand opslaan"
 
-#: src/ui/file_chooser.cpp
+#: src/ui/FileChooser.cpp
 msgid "Open Folder"
 msgstr "Map openen"
 
-#: src/ui/file_chooser.cpp
+#: src/ui/FileChooser.cpp
 msgid "Open File"
 msgstr "Bestand openen"
 
-#: src/ui/text_area.cpp src/ui/text_field.cpp
+#: src/ui/TextArea.cpp src/ui/TextField.cpp
 msgid "Undo"
 msgstr "Ongedaan maken"
 
-#: src/ui/text_area.cpp src/ui/text_field.cpp
+#: src/ui/TextArea.cpp src/ui/TextField.cpp
 msgid "Redo"
 msgstr "Opnieuw"
 
-#: src/ui/text_area.cpp src/ui/text_field.cpp
+#: src/ui/TextArea.cpp src/ui/TextField.cpp
 msgid "Cut"
 msgstr "Knippen"
 
-#: src/ui/text_area.cpp src/ui/text_field.cpp
+#: src/ui/TextArea.cpp src/ui/TextField.cpp
 msgid "Copy"
 msgstr "Kopiëren"
 
-#: src/ui/text_area.cpp src/ui/text_field.cpp
+#: src/ui/TextArea.cpp src/ui/TextField.cpp
 msgid "Paste"
 msgstr "Plakken"
 
-#: src/ui/text_area.cpp src/ui/text_field.cpp
+#: src/ui/TextArea.cpp src/ui/TextField.cpp
 msgid "Delete"
 msgstr "Verwijderen"
 
-#: src/ui/text_area.cpp src/ui/text_field.cpp
+#: src/ui/TextArea.cpp src/ui/TextField.cpp
 msgid "Select All"
 msgstr "Alles selecteren"

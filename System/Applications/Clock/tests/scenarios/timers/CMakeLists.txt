@@ -1,3 +1,3 @@
 clock_add_test(clock-timers-scenario-tests scenario
-    SOURCES timers_test.cpp
+    SOURCES TimersTest.cpp
     LIBRARIES clock-timers)

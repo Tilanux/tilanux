@@ -12,50 +12,50 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/ui/dialog_window.cpp
+#: src/ui/DialogWindow.cpp
 msgid "Confirm"
 msgstr "Onayla"
 
-#: src/ui/dialog_window.cpp
+#: src/ui/DialogWindow.cpp
 msgid "Cancel"
 msgstr "İptal"
 
-#: src/ui/file_chooser.cpp
+#: src/ui/FileChooser.cpp
 msgid "Save File"
 msgstr "Dosyayı Kaydet"
 
-#: src/ui/file_chooser.cpp
+#: src/ui/FileChooser.cpp
 msgid "Open Folder"
 msgstr "Klasör Aç"
 
-#: src/ui/file_chooser.cpp
+#: src/ui/FileChooser.cpp
 msgid "Open File"
 msgstr "Dosya Aç"
 
-#: src/ui/text_area.cpp src/ui/text_field.cpp
+#: src/ui/TextArea.cpp src/ui/TextField.cpp
 msgid "Undo"
 msgstr "Geri Al"
 
-#: src/ui/text_area.cpp src/ui/text_field.cpp
+#: src/ui/TextArea.cpp src/ui/TextField.cpp
 msgid "Redo"
 msgstr "Yinele"
 
-#: src/ui/text_area.cpp src/ui/text_field.cpp
+#: src/ui/TextArea.cpp src/ui/TextField.cpp
 msgid "Cut"
 msgstr "Kes"
 
-#: src/ui/text_area.cpp src/ui/text_field.cpp
+#: src/ui/TextArea.cpp src/ui/TextField.cpp
 msgid "Copy"
 msgstr "Kopyala"
 
-#: src/ui/text_area.cpp src/ui/text_field.cpp
+#: src/ui/TextArea.cpp src/ui/TextField.cpp
 msgid "Paste"
 msgstr "Yapıştır"
 
-#: src/ui/text_area.cpp src/ui/text_field.cpp
+#: src/ui/TextArea.cpp src/ui/TextField.cpp
 msgid "Delete"
 msgstr "Sil"
 
-#: src/ui/text_area.cpp src/ui/text_field.cpp
+#: src/ui/TextArea.cpp src/ui/TextField.cpp
 msgid "Select All"
 msgstr "Tümünü Seç"

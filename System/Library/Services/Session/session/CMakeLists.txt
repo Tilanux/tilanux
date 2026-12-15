@@ -4,18 +4,18 @@ set(TARGET tilanux-session)
 pkg_check_modules(Systemd REQUIRED IMPORTED_TARGET libsystemd)
 
 set(SOURCES
-    application.cpp
-    autostartentries.cpp
-    journalstream.cpp
-    main.cpp
-    processmanager.cpp
-    restartpolicy.cpp
-    compositorprocess.cpp
-    xwaylandenvironment.cpp
-    shellprocess.cpp
-    shellconnection.cpp
-    power.cpp
-    userdirectories.cpp
+    Application.cpp
+    Autostartentries.cpp
+    Journalstream.cpp
+    Main.cpp
+    ProcessManager.cpp
+    RestartPolicy.cpp
+    CompositorProcess.cpp
+    XwaylandEnvironment.cpp
+    ShellProcess.cpp
+    ShellConnection.cpp
+    Power.cpp
+    UserDirectories.cpp
 )
 
 add_executable(${TARGET} ${SOURCES})

@@ -12,88 +12,88 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: src/alarms/alarmeditor.cpp src/alarms/alarmspage.cpp
+#: src/alarms/AlarmEditor.cpp src/alarms/AlarmsPage.cpp
 msgid "New Alarm"
 msgstr "Novo alarme"
 
-#: src/alarms/alarmeditor.cpp
+#: src/alarms/AlarmEditor.cpp
 msgid "Edit Alarm"
 msgstr "Editar alarme"
 
-#: src/alarms/alarmeditor.cpp
+#: src/alarms/AlarmEditor.cpp
 msgid "Repeat"
 msgstr "Repetição"
 
-#: src/alarms/alarmeditor.cpp src/alarms/alarmspage.cpp
-#: src/service/alarmservice.cpp
+#: src/alarms/AlarmEditor.cpp src/alarms/AlarmsPage.cpp
+#: src/service/AlarmService.cpp
 msgid "Alarm"
 msgstr "Alarme"
 
-#: src/alarms/alarmeditor.cpp src/timers/composer.cpp
+#: src/alarms/AlarmEditor.cpp src/timers/Composer.cpp
 msgid "Label"
 msgstr "Rótulo"
 
-#: src/alarms/alarmeditor.cpp src/timers/composer.cpp
+#: src/alarms/AlarmEditor.cpp src/timers/Composer.cpp
 msgid "Sound"
 msgstr "Som"
 
-#: src/alarms/alarmeditor.cpp src/service/alarmservice.cpp
+#: src/alarms/AlarmEditor.cpp src/service/AlarmService.cpp
 msgid "Snooze"
 msgstr "Soneca"
 
-#: src/alarms/alarmeditor.cpp
+#: src/alarms/AlarmEditor.cpp
 msgid "Delete Alarm"
 msgstr "Excluir alarme"
 
-#: src/alarms/alarmeditor.cpp src/timers/composer.cpp src/timers/timercard.cpp
+#: src/alarms/AlarmEditor.cpp src/timers/Composer.cpp src/timers/TimerCard.cpp
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: src/alarms/alarmeditor.cpp
+#: src/alarms/AlarmEditor.cpp
 msgid "Add"
 msgstr "Adicionar"
 
-#: src/alarms/alarmeditor.cpp
+#: src/alarms/AlarmEditor.cpp
 msgid "Save"
 msgstr "Salvar"
 
 #. TRANSLATORS: under the editor's time, such as "Rings in 7 hours 20 minutes".
-#: src/alarms/alarmeditor.cpp
+#: src/alarms/AlarmEditor.cpp
 #, python-brace-format
 msgid "Rings {when}"
 msgstr "Toca {when}"
 
-#: src/alarms/alarmspage.cpp
+#: src/alarms/AlarmsPage.cpp
 msgid "No Alarms"
 msgstr "Nenhum alarme"
 
-#: src/alarms/alarmspage.cpp
+#: src/alarms/AlarmsPage.cpp
 msgid "Alarms ring even when Clock is closed."
 msgstr "Os alarmes tocam mesmo com o Relógio fechado."
 
 #. TRANSLATORS: an alarm's label and when it repeats, such as "Wake Up, Weekdays".
-#: src/alarms/alarmspage.cpp
+#: src/alarms/AlarmsPage.cpp
 #, python-brace-format
 msgid "{label}, {repeat}"
 msgstr "{label}, {repeat}"
 
-#: src/alarms/alarmtime.cpp
+#: src/alarms/Alarmtime.cpp
 msgid "Every Day"
 msgstr "Todos os dias"
 
-#: src/alarms/alarmtime.cpp
+#: src/alarms/Alarmtime.cpp
 msgid "Weekdays"
 msgstr "Dias úteis"
 
-#: src/alarms/alarmtime.cpp
+#: src/alarms/Alarmtime.cpp
 msgid "Weekends"
 msgstr "Fins de semana"
 
-#: src/alarms/alarmtime.cpp
+#: src/alarms/Alarmtime.cpp
 msgid "in less than a minute"
 msgstr "em menos de um minuto"
 
-#: src/alarms/alarmtime.cpp
+#: src/alarms/Alarmtime.cpp
 #, python-brace-format
 msgid "in {n} day"
 msgid_plural "in {n} days"
@@ -101,33 +101,33 @@ msgstr[0] "em {n} dia"
 msgstr[1] "em {n} dias"
 
 #. TRANSLATORS: "in 1 day 3 hours"; {days} and {hours} as below.
-#: src/alarms/alarmtime.cpp
+#: src/alarms/Alarmtime.cpp
 #, python-brace-format
 msgid "in {days} {hours}"
 msgstr "em {days} {hours}"
 
-#: src/alarms/alarmtime.cpp
+#: src/alarms/Alarmtime.cpp
 #, python-brace-format
 msgid "{n} day"
 msgid_plural "{n} days"
 msgstr[0] "{n} dia"
 msgstr[1] "{n} dias"
 
-#: src/alarms/alarmtime.cpp src/service/alarmservice.cpp
+#: src/alarms/Alarmtime.cpp src/service/AlarmService.cpp
 #, python-brace-format
 msgid "{n} hour"
 msgid_plural "{n} hours"
 msgstr[0] "{n} hora"
 msgstr[1] "{n} horas"
 
-#: src/alarms/alarmtime.cpp
+#: src/alarms/Alarmtime.cpp
 #, python-brace-format
 msgid "in {n} minute"
 msgid_plural "in {n} minutes"
 msgstr[0] "em {n} minuto"
 msgstr[1] "em {n} minutos"
 
-#: src/alarms/alarmtime.cpp
+#: src/alarms/Alarmtime.cpp
 #, python-brace-format
 msgid "in {n} hour"
 msgid_plural "in {n} hours"
@@ -135,312 +135,312 @@ msgstr[0] "em {n} hora"
 msgstr[1] "em {n} horas"
 
 #. TRANSLATORS: "in 7 hours 20 minutes".
-#: src/alarms/alarmtime.cpp
+#: src/alarms/Alarmtime.cpp
 #, python-brace-format
 msgid "in {hours} {minutes}"
 msgstr "em {hours} {minutes}"
 
-#: src/alarms/alarmtime.cpp src/service/alarmservice.cpp
+#: src/alarms/Alarmtime.cpp src/service/AlarmService.cpp
 #, python-brace-format
 msgid "{n} minute"
 msgid_plural "{n} minutes"
 msgstr[0] "{n} minuto"
 msgstr[1] "{n} minutos"
 
-#: src/alarms/tones.cpp
+#: src/alarms/Tones.cpp
 msgid "Chime"
 msgstr "Carrilhão"
 
-#: src/alarms/tones.cpp
+#: src/alarms/Tones.cpp
 msgid "Pulse"
 msgstr "Pulso"
 
-#: src/alarms/tones.cpp
+#: src/alarms/Tones.cpp
 msgid "Ripple"
 msgstr "Ondulação"
 
-#: src/alarms/tones.cpp
+#: src/alarms/Tones.cpp
 msgid "Glow"
 msgstr "Brilho"
 
-#: src/alarms/tones.cpp
+#: src/alarms/Tones.cpp
 msgid "Dawn"
 msgstr "Aurora"
 
-#: src/clockwindow.cpp tilanux-clock.desktop
+#: src/ClockWindow.cpp tilanux-clock.desktop
 msgid "Clock"
 msgstr "Relógio"
 
-#: src/clockwindow.cpp
+#: src/ClockWindow.cpp
 msgid "The time around the world, alarms, a stopwatch and timers."
 msgstr "A hora ao redor do mundo, alarmes, um cronômetro e timers."
 
-#: src/clockwindow.cpp
+#: src/ClockWindow.cpp
 msgid "About Clock"
 msgstr "Sobre o Relógio"
 
-#: src/clockwindow.cpp
+#: src/ClockWindow.cpp
 msgid "Hide Clock"
 msgstr "Ocultar Relógio"
 
-#: src/clockwindow.cpp
+#: src/ClockWindow.cpp
 msgid "Quit Clock"
 msgstr "Encerrar Relógio"
 
-#: src/clockwindow.cpp
+#: src/ClockWindow.cpp
 msgid "File"
 msgstr "Arquivo"
 
-#: src/clockwindow.cpp
+#: src/ClockWindow.cpp
 msgid "New"
 msgstr "Novo"
 
-#: src/clockwindow.cpp
+#: src/ClockWindow.cpp
 msgid "Close Window"
 msgstr "Fechar janela"
 
-#: src/clockwindow.cpp
+#: src/ClockWindow.cpp
 msgid "Edit"
 msgstr "Editar"
 
-#: src/clockwindow.cpp
+#: src/ClockWindow.cpp
 msgid "Undo"
 msgstr "Desfazer"
 
-#: src/clockwindow.cpp
+#: src/ClockWindow.cpp
 msgid "View"
 msgstr "Visualizar"
 
-#: src/clockwindow.cpp
+#: src/ClockWindow.cpp
 msgid "Window"
 msgstr "Janela"
 
-#: src/clockwindow.cpp
+#: src/ClockWindow.cpp
 msgid "Minimize"
 msgstr "Minimizar"
 
-#: src/clockwindow.cpp
+#: src/ClockWindow.cpp
 msgid "Zoom"
 msgstr "Zoom"
 
-#: src/page.cpp
+#: src/Page.cpp
 msgid "World Clock"
 msgstr "Relógio mundial"
 
-#: src/page.cpp
+#: src/Page.cpp
 msgid "Alarms"
 msgstr "Alarmes"
 
-#: src/page.cpp
+#: src/Page.cpp
 msgid "Stopwatch"
 msgstr "Cronômetro"
 
-#: src/page.cpp
+#: src/Page.cpp
 msgid "Timers"
 msgstr "Timers"
 
-#: src/service/alarmservice.cpp
+#: src/service/AlarmService.cpp
 #, python-brace-format
 msgid "{n} second"
 msgid_plural "{n} seconds"
 msgstr[0] "{n} segundo"
 msgstr[1] "{n} segundos"
 
-#: src/service/alarmservice.cpp src/stopwatch/stopwatchpage.cpp
+#: src/service/AlarmService.cpp src/stopwatch/StopwatchPage.cpp
 msgid "Stop"
 msgstr "Parar"
 
-#: src/service/alarmservice.cpp src/timers/composer.cpp
+#: src/service/AlarmService.cpp src/timers/Composer.cpp
 msgid "Timer"
 msgstr "Timer"
 
 #. TRANSLATORS: a timer's notification, such as "5 minutes are up".
-#: src/service/alarmservice.cpp
+#: src/service/AlarmService.cpp
 #, python-brace-format
 msgid "{duration} done"
 msgstr "Tempo esgotado: {duration}"
 
-#: src/service/alarmservice.cpp src/timers/timercard.cpp
+#: src/service/AlarmService.cpp src/timers/TimerCard.cpp
 msgctxt "button"
 msgid "Repeat"
 msgstr "Repetir"
 
-#: src/stopwatch/lapslist.cpp
+#: src/stopwatch/LapsList.cpp
 #, python-brace-format
 msgid "Lap {n}"
 msgstr "Volta {n}"
 
-#: src/stopwatch/stopwatchpage.cpp src/timers/composer.cpp
+#: src/stopwatch/StopwatchPage.cpp src/timers/Composer.cpp
 msgid "Start"
 msgstr "Iniciar"
 
-#: src/stopwatch/stopwatchpage.cpp
+#: src/stopwatch/StopwatchPage.cpp
 msgid "Lap"
 msgstr "Volta"
 
-#: src/stopwatch/stopwatchpage.cpp
+#: src/stopwatch/StopwatchPage.cpp
 msgid "Reset"
 msgstr "Zerar"
 
-#: src/timers/composer.cpp
+#: src/timers/Composer.cpp
 msgid "Recent"
 msgstr "Recentes"
 
-#: src/timers/timercard.cpp
+#: src/timers/TimerCard.cpp
 msgid "Done"
 msgstr "Concluído"
 
-#: src/timers/timercard.cpp
+#: src/timers/TimerCard.cpp
 #, python-brace-format
 msgid "Ended {time}"
 msgstr "Terminou às {time}"
 
-#: src/timers/timercard.cpp
+#: src/timers/TimerCard.cpp
 msgid "Paused"
 msgstr "Pausado"
 
-#: src/timers/timercard.cpp
+#: src/timers/TimerCard.cpp
 #, python-brace-format
 msgid "Ends {time}"
 msgstr "Termina às {time}"
 
-#: src/timers/timercard.cpp
+#: src/timers/TimerCard.cpp
 msgid "Dismiss"
 msgstr "Dispensar"
 
-#: src/timers/timercard.cpp
+#: src/timers/TimerCard.cpp
 msgid "Resume"
 msgstr "Retomar"
 
-#: src/timers/timercard.cpp
+#: src/timers/TimerCard.cpp
 msgid "Pause"
 msgstr "Pausar"
 
-#: src/timers/timermath.cpp
+#: src/timers/Timermath.cpp
 #, python-brace-format
 msgid "{n} hr"
 msgstr "{n} h"
 
-#: src/timers/timermath.cpp
+#: src/timers/Timermath.cpp
 #, python-brace-format
 msgid "{n} min"
 msgstr "{n} min"
 
-#: src/timers/timermath.cpp
+#: src/timers/Timermath.cpp
 #, python-brace-format
 msgid "{n} sec"
 msgstr "{n} s"
 
-#: src/timers/timerspage.cpp
+#: src/timers/TimersPage.cpp
 msgid "New Timer"
 msgstr "Novo timer"
 
-#: src/timers/timerspage.cpp
+#: src/timers/TimersPage.cpp
 msgid "Clear Recent Timers"
 msgstr "Limpar timers recentes"
 
-#: src/timers/wheelpicker.cpp
+#: src/timers/Wheelpicker.cpp
 msgid "hours"
 msgstr "horas"
 
-#: src/timers/wheelpicker.cpp
+#: src/timers/Wheelpicker.cpp
 msgid "min"
 msgstr "min"
 
-#: src/timers/wheelpicker.cpp
+#: src/timers/Wheelpicker.cpp
 msgid "sec"
 msgstr "s"
 
-#: src/world/addcitydialog.cpp
+#: src/world/AddCityDialog.cpp
 msgid "Search city or country"
 msgstr "Buscar cidade ou país"
 
-#: src/world/addcitydialog.cpp
+#: src/world/AddCityDialog.cpp
 msgid "Added"
 msgstr "Adicionada"
 
-#: src/world/addcitydialog.cpp
+#: src/world/AddCityDialog.cpp
 msgid "No matching cities"
 msgstr "Nenhuma cidade encontrada"
 
-#: src/world/addcitydialog.cpp src/world/emptystate.cpp
-#: src/world/worldclockpage.cpp
+#: src/world/AddCityDialog.cpp src/world/EmptyState.cpp
+#: src/world/WorldClockPage.cpp
 msgid "Add City"
 msgstr "Adicionar cidade"
 
-#: src/world/emptystate.cpp
+#: src/world/EmptyState.cpp
 msgid "No Cities"
 msgstr "Nenhuma cidade"
 
-#: src/world/emptystate.cpp
+#: src/world/EmptyState.cpp
 msgid "Add the cities you keep in touch with to see their time and sky at a glance."
 msgstr "Adicione as cidades com que você mantém contato para ver a hora e o céu delas num relance."
 
-#: src/world/worldclockpage.cpp
+#: src/world/WorldClockPage.cpp
 msgctxt "button"
 msgid "Done"
 msgstr "Concluído"
 
-#: src/world/worldclockpage.cpp
+#: src/world/WorldClockPage.cpp
 msgctxt "button"
 msgid "Edit"
 msgstr "Editar"
 
-#: src/world/worldclockpage.cpp
+#: src/world/WorldClockPage.cpp
 msgid "Add City…"
 msgstr "Adicionar cidade…"
 
-#: src/world/worldclockpage.cpp
+#: src/world/WorldClockPage.cpp
 msgid "Remove"
 msgstr "Remover"
 
-#: src/world/worldclockpage.cpp
+#: src/world/WorldClockPage.cpp
 msgid "Done Editing"
 msgstr "Concluir edição"
 
-#: src/world/worldclockpage.cpp
+#: src/world/WorldClockPage.cpp
 msgid "Edit Cities"
 msgstr "Editar cidades"
 
-#: src/world/zonetime.cpp
+#: src/world/ZoneTime.cpp
 msgid "Today"
 msgstr "Hoje"
 
-#: src/world/zonetime.cpp
+#: src/world/ZoneTime.cpp
 msgid "Tomorrow"
 msgstr "Amanhã"
 
-#: src/world/zonetime.cpp
+#: src/world/ZoneTime.cpp
 msgid "Yesterday"
 msgstr "Ontem"
 
-#: src/world/zonetime.cpp
+#: src/world/ZoneTime.cpp
 #, python-brace-format
 msgid "In {n} day"
 msgid_plural "In {n} days"
 msgstr[0] "Em {n} dia"
 msgstr[1] "Em {n} dias"
 
-#: src/world/zonetime.cpp
+#: src/world/ZoneTime.cpp
 #, python-brace-format
 msgid "{n} day ago"
 msgid_plural "{n} days ago"
 msgstr[0] "Há {n} dia"
 msgstr[1] "Há {n} dias"
 
-#: src/world/zonetime.cpp
+#: src/world/ZoneTime.cpp
 #, python-brace-format
 msgid "{n}HR"
 msgid_plural "{n}HRS"
 msgstr[0] "{n} h"
 msgstr[1] "{n} h"
 
-#: src/world/zonetime.cpp
+#: src/world/ZoneTime.cpp
 #, python-brace-format
 msgid "{hours}:{minutes}HRS"
 msgstr "{hours}:{minutes} h"
 
-#: src/world/zonetime.cpp
+#: src/world/ZoneTime.cpp
 #, python-brace-format
 msgid "{day}, {offset}"
 msgstr "{day}, {offset}"

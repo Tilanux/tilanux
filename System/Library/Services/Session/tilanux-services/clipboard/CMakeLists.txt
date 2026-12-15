@@ -18,13 +18,13 @@ add_custom_command(OUTPUT ${header} ${code}
     COMMAND ${CLIPBOARD_SCANNER} private-code ${xml} ${code}
     DEPENDS ${xml} VERBATIM)
 add_library(tilanux-clipboard-backend STATIC
-    clipboard.cpp clipboard.h waylandclipboard.cpp waylandclipboard.h ${header} ${code})
+    Clipboard.cpp Clipboard.h WaylandClipboard.cpp WaylandClipboard.h ${header} ${code})
 set_target_properties(tilanux-clipboard-backend PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
 target_include_directories(tilanux-clipboard-backend PRIVATE ${CLIPBOARD_GENERATED_DIR})
 target_link_libraries(tilanux-clipboard-backend PUBLIC Tilanux::Foundation
     PRIVATE PkgConfig::ClipboardWayland)
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
-    add_executable(clipboard-service-test-helper tests/service_helper.cpp)
+    add_executable(clipboard-service-test-helper tests/ServiceHelper.cpp)
     set_target_properties(clipboard-service-test-helper PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
     target_link_libraries(clipboard-service-test-helper PRIVATE tilanux-clipboard-backend)
 endif()

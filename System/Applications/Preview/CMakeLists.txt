@@ -19,12 +19,12 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(Png REQUIRED IMPORTED_TARGET libpng)
 
 add_library(preview-core STATIC
-    src/imagesequence.cpp
-    src/pdfdocument.cpp
-    src/pdfworker.cpp
-    src/previewsettings.cpp
-    src/rotation.cpp
-    src/turnsaver.cpp
+    src/ImageSequence.cpp
+    src/PdfDocument.cpp
+    src/PdfWorker.cpp
+    src/PreviewSettings.cpp
+    src/Rotation.cpp
+    src/TurnSaver.cpp
 )
 target_include_directories(preview-core PUBLIC src)
 find_package(Threads REQUIRED)
@@ -42,24 +42,24 @@ add_custom_command(OUTPUT ${PREVIEW_EMBEDDED}
     VERBATIM)
 
 add_library(preview-ui STATIC
-    src/application.cpp
-    src/views/cards.cpp
-    src/views/imagepage.cpp
-    src/views/passworddialog.cpp
-    src/views/pdfpage.cpp
-    src/views/pdfview.cpp
-    src/views/previewmenus.cpp
-    src/views/previewroot.cpp
-    src/views/previewwindow.cpp
-    src/views/shortcutsdialog.cpp
-    src/views/sidebar.cpp
-    src/views/welcomepage.cpp
+    src/Application.cpp
+    src/views/Cards.cpp
+    src/views/ImagePage.cpp
+    src/views/PasswordDialog.cpp
+    src/views/PdfPage.cpp
+    src/views/PdfView.cpp
+    src/views/Previewmenus.cpp
+    src/views/Previewroot.cpp
+    src/views/PreviewWindow.cpp
+    src/views/ShortcutsDialog.cpp
+    src/views/Sidebar.cpp
+    src/views/WelcomePage.cpp
     ${PREVIEW_EMBEDDED}
 )
 target_include_directories(preview-ui PUBLIC src src/views)
 target_link_libraries(preview-ui PUBLIC preview-core Tilanux::UI Tilanux::Files)
 
-add_executable(${PROJECT_NAME} src/main.cpp)
+add_executable(${PROJECT_NAME} src/Main.cpp)
 target_compile_definitions(${PROJECT_NAME} PRIVATE PREVIEW_VERSION="${PROJECT_VERSION}")
 target_link_libraries(${PROJECT_NAME} PRIVATE preview-ui)
 

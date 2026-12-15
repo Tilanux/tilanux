@@ -4,13 +4,13 @@ set(TARGET tilanux-appruntime)
 pkg_check_modules(Systemd REQUIRED IMPORTED_TARGET libsystemd)
 
 set(SOURCES
-    applicationscope.cpp
-    applicationscope.h
-    appruntime.cpp
-    appruntime.h
-    chromiumswitches.cpp
-    chromiumswitches.h
-    main.cpp
+    Applicationscope.cpp
+    Applicationscope.h
+    AppRuntime.cpp
+    AppRuntime.h
+    Chromiumswitches.cpp
+    Chromiumswitches.h
+    Main.cpp
 )
 
 add_executable(${TARGET} ${SOURCES})

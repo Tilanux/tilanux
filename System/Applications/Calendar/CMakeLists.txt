@@ -15,52 +15,52 @@ pkg_check_modules(ICU REQUIRED IMPORTED_TARGET icu-uc icu-i18n)
 pkg_check_modules(CURL REQUIRED IMPORTED_TARGET libcurl)
 
 add_library(calendar-core STATIC
-    src/calendarmodel.cpp
-    src/calendarstore.cpp
-    src/color.cpp
-    src/datetime.cpp
-    src/download.cpp
-    src/eventfile.cpp
-    src/eventlayout.cpp
-    src/holidayfeeds.cpp
-    src/localedata.cpp
-    src/reminders.cpp
-    src/sha1.cpp
-    src/subscriptions.cpp
-    src/text.cpp
-    src/timezones.cpp
-    src/trash.cpp
-    src/userdirs.cpp
-    src/uuid.cpp
+    src/CalendarModel.cpp
+    src/CalendarStore.cpp
+    src/Color.cpp
+    src/DateTime.cpp
+    src/Download.cpp
+    src/EventFile.cpp
+    src/Eventlayout.cpp
+    src/Holidayfeeds.cpp
+    src/Localedata.cpp
+    src/Reminders.cpp
+    src/Sha1.cpp
+    src/Subscriptions.cpp
+    src/Text.cpp
+    src/Timezones.cpp
+    src/Trash.cpp
+    src/Userdirs.cpp
+    src/UUID.cpp
 )
 target_include_directories(calendar-core PUBLIC src)
 target_link_libraries(calendar-core PUBLIC Tilanux::LaunchServices PkgConfig::LIBICAL PkgConfig::ICU PkgConfig::CURL)
 
 add_library(calendar-ui STATIC
-    src/ui/calendarroot.cpp
-    src/ui/calendarwindow.cpp
-    src/ui/colors.cpp
-    src/ui/dialogs.cpp
-    src/ui/eventdialog.cpp
-    src/ui/eventviews.cpp
-    src/ui/glyphs.cpp
-    src/ui/headerbar.cpp
-    src/ui/minimonth.cpp
-    src/ui/monthview.cpp
-    src/ui/searchresults.cpp
-    src/ui/sidebar.cpp
-    src/ui/timegridview.cpp
-    src/ui/yearview.cpp
+    src/ui/CalendarRoot.cpp
+    src/ui/CalendarWindow.cpp
+    src/ui/Colors.cpp
+    src/ui/Dialogs.cpp
+    src/ui/EventDialog.cpp
+    src/ui/Eventviews.cpp
+    src/ui/Glyphs.cpp
+    src/ui/HeaderBar.cpp
+    src/ui/MiniMonth.cpp
+    src/ui/MonthView.cpp
+    src/ui/SearchResults.cpp
+    src/ui/Sidebar.cpp
+    src/ui/TimeGridView.cpp
+    src/ui/YearView.cpp
 )
 target_link_libraries(calendar-ui PUBLIC calendar-core Tilanux::UI)
 
-add_executable(tilanux-calendar src/main.cpp)
+add_executable(tilanux-calendar src/Main.cpp)
 target_compile_definitions(tilanux-calendar PRIVATE CALENDAR_VERSION="${PROJECT_VERSION}")
 target_link_libraries(tilanux-calendar PRIVATE calendar-ui)
 
 add_executable(tilanux-calendar-reminders
-    src/remindersmain.cpp
-    src/reminderservice.cpp
+    src/Remindersmain.cpp
+    src/ReminderService.cpp
 )
 target_link_libraries(tilanux-calendar-reminders PRIVATE calendar-core)
 

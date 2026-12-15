@@ -1,33 +1,33 @@
 tilanux_add_client(networkmanager TARGET NetworkManagerClient
     SOURCES
-        client.cpp
-        connections.cpp
-        handler.cpp
-        hotspot.cpp
-        inet.cpp
-        inet.h
-        ip_utils.cpp
-        network_model.cpp
-        secret_reader.cpp
-        text.cpp
-        text.h
-        variants.cpp
-        vpn_schema.cpp
-        vpn_utils.cpp
-        wifi_utils.cpp
+        Client.cpp
+        Connections.cpp
+        Handler.cpp
+        Hotspot.cpp
+        Inet.cpp
+        Inet.h
+        IpUtils.cpp
+        NetworkModel.cpp
+        SecretReader.cpp
+        Text.cpp
+        Text.h
+        Variants.cpp
+        VpnSchema.cpp
+        VpnUtils.cpp
+        WifiUtils.cpp
     HEADERS
-        client.h
-        connections.h
-        handler.h
-        hotspot.h
-        ip_utils.h
-        network_model.h
-        secret_reader.h
-        types.h
-        variants.h
-        vpn_schema.h
-        vpn_utils.h
-        wifi_utils.h
+        Client.h
+        Connections.h
+        Handler.h
+        Hotspot.h
+        IpUtils.h
+        NetworkModel.h
+        SecretReader.h
+        Types.h
+        Variants.h
+        VpnSchema.h
+        VpnUtils.h
+        WifiUtils.h
 )
 
 if(BUILD_TESTING)

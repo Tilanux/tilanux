@@ -12,10 +12,10 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(LIBRSVG REQUIRED IMPORTED_TARGET librsvg-2.0)
 
 set(SRCS
-    rsvgimageiohandler.cpp
-    rsvgimageiohandler.h
-    rsvgimageplugin.cpp
-    rsvgimageplugin.h
+    RsvgImageIOHandler.cpp
+    RsvgImageIOHandler.h
+    RsvgImagePlugin.cpp
+    RsvgImagePlugin.h
 )
 
 add_library(${TARGET} MODULE ${SRCS})

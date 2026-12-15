@@ -1,3 +1,3 @@
 clock_add_test(clock-store-logic-tests logic
-    SOURCES store_test.cpp
+    SOURCES StoreTest.cpp
     LIBRARIES clock-store)

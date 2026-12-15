@@ -13,17 +13,17 @@ endif()
 find_package(PkgConfig REQUIRED)
 
 set (SRCS
-    main.cpp
-    waylandexport.h
-    waylandexport.cpp
-    platformtheme.h
-    platformtheme.cpp
-    filedialoghelper.h
-    filedialoghelper.cpp
-    hintsettings.h
-    hintsettings.cpp
-    touchpadscrolling.h
-    touchpadscrolling.cpp
+    Main.cpp
+    WaylandExport.h
+    WaylandExport.cpp
+    PlatformTheme.h
+    PlatformTheme.cpp
+    FileDialogHelper.h
+    FileDialogHelper.cpp
+    Hintsettings.h
+    Hintsettings.cpp
+    TouchpadScrolling.h
+    TouchpadScrolling.cpp
 )
 
 # xdg-foreign lets the portal's file dialog parent itself onto the application

@@ -89,11 +89,11 @@ tilanux_framework_add_library(tilanux-pdf
     MODULE pdf
     EXPORT TilanuxPdfTargets
     SOURCES
-        document.cpp
-        system_fonts.cpp
-        system_fonts_p.h
+        Document.cpp
+        SystemFonts.cpp
+        SystemFontsP.h
         $<TARGET_OBJECTS:pdfium-objects>
-    HEADERS document.h
+    HEADERS Document.h
     PUBLIC_LIBRARIES Tilanux::Foundation
     PRIVATE_LIBRARIES PkgConfig::PdfiumSystem
 )

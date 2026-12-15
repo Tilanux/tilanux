@@ -1,6 +1,6 @@
 tilanux_add_client(upower TARGET UPowerClient
-    SOURCES battery_status.cpp device.cpp
-    HEADERS battery_status.h device.h
+    SOURCES BatteryStatus.cpp Device.cpp
+    HEADERS BatteryStatus.h Device.h
 )
 
 if(BUILD_TESTING)

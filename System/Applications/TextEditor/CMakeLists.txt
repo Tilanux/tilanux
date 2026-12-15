@@ -18,37 +18,37 @@ pkg_check_modules(ICU REQUIRED IMPORTED_TARGET icu-uc)
 pkg_check_modules(PCRE2 REQUIRED IMPORTED_TARGET libpcre2-8)
 
 add_library(editor-core STATIC
-    src/document.cpp
-    src/fileoptions.cpp
-    src/recentfiles.cpp
-    src/regexp.cpp
-    src/searcher.cpp
-    src/syntax.cpp
-    src/textbuffer.cpp
-    src/textcodec.cpp
-    src/undostack.cpp
-    src/unicode.cpp
+    src/Document.cpp
+    src/Fileoptions.cpp
+    src/RecentFiles.cpp
+    src/RegExp.cpp
+    src/Searcher.cpp
+    src/Syntax.cpp
+    src/TextBuffer.cpp
+    src/Textcodec.cpp
+    src/UndoStack.cpp
+    src/Unicode.cpp
 )
 target_include_directories(editor-core PUBLIC src)
 target_link_libraries(editor-core PUBLIC Tilanux::Foundation PRIVATE PkgConfig::ICU PkgConfig::PCRE2)
 
 add_library(editor-ui STATIC
-    src/application.cpp
-    src/codelayout.cpp
-    src/colors.cpp
-    src/controls.cpp
-    src/dialogs.cpp
-    src/editorpage.cpp
-    src/editorsettings.cpp
-    src/editorview.cpp
-    src/editorwindow.cpp
-    src/pagebars.cpp
-    src/syntaxtheme.cpp
+    src/Application.cpp
+    src/CodeLayout.cpp
+    src/Colors.cpp
+    src/Controls.cpp
+    src/Dialogs.cpp
+    src/EditorPage.cpp
+    src/EditorSettings.cpp
+    src/EditorView.cpp
+    src/EditorWindow.cpp
+    src/Pagebars.cpp
+    src/SyntaxTheme.cpp
 )
 target_include_directories(editor-ui PUBLIC src)
 target_link_libraries(editor-ui PUBLIC editor-core Tilanux::UI PRIVATE PkgConfig::ICU)
 
-add_executable(${PROJECT_NAME} src/main.cpp)
+add_executable(${PROJECT_NAME} src/Main.cpp)
 target_compile_definitions(${PROJECT_NAME} PRIVATE TEXT_EDITOR_VERSION="${PROJECT_VERSION}")
 target_link_libraries(${PROJECT_NAME} PRIVATE editor-ui)
 

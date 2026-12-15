@@ -1,0 +1,47 @@
+// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
+// SPDX-License-Identifier: BSD-3-Clause
+
+#pragma once
+
+#include "base/Signal.h"
+#include "base/WeakPtr.h"
+#include "ui/Image.h"
+
+#include <memory>
+
+class Player;
+struct MpvHandle;
+struct mpv_render_context;
+
+// A video output drawing through mpv's software render API into an image on
+// the loop's thread: the fallback without a GPU, and what headless renders
+// and the tests use.
+class SoftwareVideo
+{
+public:
+    explicit SoftwareVideo(Player& player);
+    // Tells the player its picture is gone.
+    ~SoftwareVideo();
+
+    SoftwareVideo(const SoftwareVideo&) = delete;
+    SoftwareVideo& operator=(const SoftwareVideo&) = delete;
+
+    // Makes the render context once the player has started; false until then.
+    bool ensureContext();
+    bool hasContext() const { return m_context != nullptr; }
+    // The current frame at width x height device pixels, opaque; black when
+    // mpv has none.
+    const tilanux::ui::Image& render(int width, int height);
+    // Drops the context, as a window going away does.
+    void release();
+
+    // mpv has a new frame to draw; render() again.
+    tilanux::base::Signal<> frameDue;
+
+private:
+    tilanux::base::WeakPtr<Player> m_player;
+    std::shared_ptr<MpvHandle> m_handle;
+    mpv_render_context* m_context = nullptr;
+    tilanux::ui::Image m_image;
+    tilanux::base::WeakPtrFactory<SoftwareVideo> m_weakFactory{this};
+};

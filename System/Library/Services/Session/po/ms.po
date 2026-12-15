@@ -12,292 +12,292 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: tilanux-services/battery/battery.cpp
+#: tilanux-services/battery/Battery.cpp
 msgid "Calculating…"
 msgstr "Mengira…"
 
-#: tilanux-services/battery/battery.cpp
+#: tilanux-services/battery/Battery.cpp
 #, python-brace-format
 msgid "{time} until fully charged"
 msgstr "{time} sehingga dicas penuh"
 
-#: tilanux-services/battery/battery.cpp
+#: tilanux-services/battery/Battery.cpp
 #, python-brace-format
 msgid "{time} remaining"
 msgstr "{time} lagi"
 
-#: tilanux-services/battery/battery.cpp
+#: tilanux-services/battery/Battery.cpp
 msgid "Fully charged."
 msgstr "Dicas penuh."
 
-#: tilanux-services/battery/battery.cpp
+#: tilanux-services/battery/Battery.cpp
 #, python-brace-format
 msgid "Charging paused at {percent}%"
 msgstr "Pengecasan dijeda pada {percent}%"
 
-#: tilanux-services/battery/battery.cpp
+#: tilanux-services/battery/Battery.cpp
 msgid "Not charging"
 msgstr "Tidak mengecas"
 
 #. TRANSLATORS: days in a short battery time such as "1d 2h 5m".
-#: tilanux-services/battery/battery.cpp
+#: tilanux-services/battery/Battery.cpp
 #, python-brace-format
 msgid "{n}d"
 msgstr "{n}hr"
 
 #. TRANSLATORS: hours in a short battery time such as "2h 5m".
-#: tilanux-services/battery/battery.cpp
+#: tilanux-services/battery/Battery.cpp
 #, python-brace-format
 msgid "{n}h"
 msgstr "{n}j"
 
 #. TRANSLATORS: minutes in a short battery time such as "2h 5m".
-#: tilanux-services/battery/battery.cpp
+#: tilanux-services/battery/Battery.cpp
 #, python-brace-format
 msgid "{n}m"
 msgstr "{n}m"
 
 #. TRANSLATORS: when the battery was last fully charged, under a minute ago.
-#: tilanux-services/battery/battery.cpp
+#: tilanux-services/battery/Battery.cpp
 msgid "now"
 msgstr "baru sahaja"
 
-#: tilanux-services/battery/battery.cpp
+#: tilanux-services/battery/Battery.cpp
 #, python-brace-format
 msgid "{time} ago"
 msgstr "{time} yang lalu"
 
-#: tilanux-services/battery/batterywarning.cpp
+#: tilanux-services/battery/BatteryWarning.cpp
 msgid "Low Battery"
 msgstr "Bateri Lemah"
 
-#: tilanux-services/battery/batterywarning.cpp
+#: tilanux-services/battery/BatteryWarning.cpp
 msgid "Battery Critically Low"
 msgstr "Bateri Sangat Lemah"
 
-#: tilanux-services/battery/batterywarning.cpp
+#: tilanux-services/battery/BatteryWarning.cpp
 msgid "Battery Empty"
 msgstr "Bateri Kosong"
 
-#: tilanux-services/battery/batterywarning.cpp
+#: tilanux-services/battery/BatteryWarning.cpp
 #, python-brace-format
 msgid "{percent}% of battery remaining ({time})."
 msgstr "{percent}% bateri berbaki ({time})."
 
-#: tilanux-services/battery/batterywarning.cpp
+#: tilanux-services/battery/BatteryWarning.cpp
 #, python-brace-format
 msgid "{percent}% of battery remaining."
 msgstr "{percent}% bateri berbaki."
 
-#: tilanux-services/battery/batterywarning.cpp
+#: tilanux-services/battery/BatteryWarning.cpp
 msgid "Save your work and connect to power. The computer will shut down when the battery is nearly empty."
 msgstr "Simpan kerja anda dan sambungkan kepada kuasa. Komputer akan dimatikan apabila bateri hampir kosong."
 
-#: tilanux-services/battery/batterywarning.cpp
+#: tilanux-services/battery/BatteryWarning.cpp
 msgid "Connect to power. The computer will hibernate when the battery is nearly empty."
 msgstr "Sambungkan kepada kuasa. Komputer akan berhibernasi apabila bateri hampir kosong."
 
-#: tilanux-services/battery/batterywarning.cpp
+#: tilanux-services/battery/BatteryWarning.cpp
 msgid "Save your work and connect to power. The computer will go to sleep when the battery is nearly empty."
 msgstr "Simpan kerja anda dan sambungkan kepada kuasa. Komputer akan tidur apabila bateri hampir kosong."
 
-#: tilanux-services/battery/batterywarning.cpp
+#: tilanux-services/battery/BatteryWarning.cpp
 msgid "Connect to power soon."
 msgstr "Sambungkan kepada kuasa segera."
 
-#: tilanux-services/battery/batterywarning.cpp
+#: tilanux-services/battery/BatteryWarning.cpp
 msgid "The computer is about to shut down. Connect to power to keep it running."
 msgstr "Komputer akan dimatikan sebentar lagi. Sambungkan kepada kuasa untuk terus menggunakannya."
 
-#: tilanux-services/battery/batterywarning.cpp
+#: tilanux-services/battery/BatteryWarning.cpp
 msgid "The computer is about to hibernate. Connect to power to keep it running."
 msgstr "Komputer akan berhibernasi sebentar lagi. Sambungkan kepada kuasa untuk terus menggunakannya."
 
-#: tilanux-services/battery/batterywarning.cpp
+#: tilanux-services/battery/BatteryWarning.cpp
 msgid "The computer is about to go to sleep. Connect to power to keep it running."
 msgstr "Komputer akan tidur sebentar lagi. Sambungkan kepada kuasa untuk terus menggunakannya."
 
-#: tilanux-services/battery/batterywarning.cpp
+#: tilanux-services/battery/BatteryWarning.cpp
 msgid "Connect to power now."
 msgstr "Sambungkan kepada kuasa sekarang."
 
-#: tilanux-services/bundlerunner/installdialog.cpp
-#: tilanux-services/permissions/permissionprompt.cpp
+#: tilanux-services/bundlerunner/InstallDialog.cpp
+#: tilanux-services/permissions/PermissionPrompt.cpp
 msgid "Cancel"
 msgstr "Batal"
 
-#: tilanux-services/bundlerunner/installdialog.cpp
+#: tilanux-services/bundlerunner/InstallDialog.cpp
 msgid "Install"
 msgstr "Pasang"
 
-#: tilanux-services/bundlerunner/installdialog.cpp
-#: tilanux-services/crash/crashdialog.cpp
+#: tilanux-services/bundlerunner/InstallDialog.cpp
+#: tilanux-services/crash/CrashDialog.cpp
 msgid "OK"
 msgstr "OK"
 
-#: tilanux-services/bundlerunner/installdialog.cpp
+#: tilanux-services/bundlerunner/InstallDialog.cpp
 #, python-brace-format
 msgid "To open “{name}”, Reef has to be downloaded and installed."
 msgstr "Untuk membuka “{name}”, Reef perlu dimuat turun dan dipasang."
 
-#: tilanux-services/bundlerunner/installdialog.cpp
+#: tilanux-services/bundlerunner/InstallDialog.cpp
 msgid "Installing…"
 msgstr "Memasang…"
 
-#: tilanux-services/bundlerunner/installdialog.cpp
+#: tilanux-services/bundlerunner/InstallDialog.cpp
 msgid "Downloading…"
 msgstr "Memuat turun…"
 
-#: tilanux-services/bundlerunner/installdialog.cpp
+#: tilanux-services/bundlerunner/InstallDialog.cpp
 msgid "Looking for Reef…"
 msgstr "Mencari Reef…"
 
-#: tilanux-services/bundlerunner/installdialog.cpp
+#: tilanux-services/bundlerunner/InstallDialog.cpp
 msgid "Reef is not available for this computer."
 msgstr "Reef tidak tersedia untuk komputer ini."
 
-#: tilanux-services/bundlerunner/installdialog.cpp
+#: tilanux-services/bundlerunner/InstallDialog.cpp
 msgid "Reef could not be installed."
 msgstr "Reef tidak dapat dipasang."
 
-#: tilanux-services/bundlerunner/installdialog.cpp
+#: tilanux-services/bundlerunner/InstallDialog.cpp
 msgid "Stop"
 msgstr "Henti"
 
-#: tilanux-services/bundlerunner/installdialog.cpp
+#: tilanux-services/bundlerunner/InstallDialog.cpp
 msgid "Install Reef"
 msgstr "Pasang Reef"
 
-#: tilanux-services/crash/crashdialog.cpp
+#: tilanux-services/crash/CrashDialog.cpp
 #, python-brace-format
 msgid "“{name}” quit unexpectedly"
 msgstr "“{name}” keluar secara tidak dijangka"
 
-#: tilanux-services/crash/crashdialog.cpp
+#: tilanux-services/crash/CrashDialog.cpp
 msgid "Close"
 msgstr "Tutup"
 
-#: tilanux-services/crash/crashdialog.cpp
+#: tilanux-services/crash/CrashDialog.cpp
 msgid "Reopen"
 msgstr "Buka Semula"
 
-#: tilanux-services/crash/crashdialog.cpp
+#: tilanux-services/crash/CrashDialog.cpp
 #, python-brace-format
 msgid "Reason: {reason}"
 msgstr "Sebab: {reason}"
 
-#: tilanux-services/crash/crashdialog.cpp
+#: tilanux-services/crash/CrashDialog.cpp
 msgid "It is restarted automatically."
 msgstr "Ia dimulakan semula secara automatik."
 
-#: tilanux-services/crash/crashmanager.cpp
+#: tilanux-services/crash/CrashManager.cpp
 msgid "Application Runtime"
 msgstr "Masa Jalan Aplikasi"
 
-#: tilanux-services/locale/language.cpp
+#: tilanux-services/locale/Language.cpp
 msgid "Some applications may need to be restarted for the change to take effect."
 msgstr "Sesetengah aplikasi mungkin perlu dimulakan semula supaya perubahan berkuat kuasa."
 
-#: tilanux-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/PermissionPrompt.cpp
 #, python-brace-format
 msgid "Share your screen with “{name}”"
 msgstr "Kongsi skrin anda dengan “{name}”"
 
-#: tilanux-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/PermissionPrompt.cpp
 msgid "Choose a display or a window. What is shown on it will be visible to the application until it stops sharing."
 msgstr "Pilih paparan atau tetingkap. Apa yang ditunjukkan padanya akan kelihatan kepada aplikasi sehingga ia berhenti berkongsi."
 
-#: tilanux-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/PermissionPrompt.cpp
 msgid "Choose a window. Its contents will be visible to the application until it stops sharing."
 msgstr "Pilih tetingkap. Kandungannya akan kelihatan kepada aplikasi sehingga ia berhenti berkongsi."
 
-#: tilanux-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/PermissionPrompt.cpp
 msgid "Choose a display. Everything shown on it, including other windows, will be visible to the application until it stops sharing."
 msgstr "Pilih paparan. Semua yang ditunjukkan padanya, termasuk tetingkap lain, akan kelihatan kepada aplikasi sehingga ia berhenti berkongsi."
 
-#: tilanux-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/PermissionPrompt.cpp
 msgid "Share"
 msgstr "Kongsi"
 
-#: tilanux-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/PermissionPrompt.cpp
 msgid "Windows"
 msgstr "Tetingkap"
 
-#: tilanux-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/PermissionPrompt.cpp
 msgid "Displays"
 msgstr "Paparan"
 
-#: tilanux-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/PermissionPrompt.cpp
 msgid "Always allow this app"
 msgstr "Sentiasa benarkan aplikasi ini"
 
-#: tilanux-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/PermissionPrompt.cpp
 msgid "Let “An app” control this computer?"
 msgstr "Benarkan “Sebuah aplikasi” mengawal komputer ini?"
 
-#: tilanux-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/PermissionPrompt.cpp
 #, python-brace-format
 msgid "Let “{name}” control this computer?"
 msgstr "Benarkan “{name}” mengawal komputer ini?"
 
-#: tilanux-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/PermissionPrompt.cpp
 msgid "It will see your screen and use the pointer and keyboard until you stop it with the Stop button in the menu bar. Using the pointer or keyboard yourself pauses it, and it cannot answer system dialogs like this one."
 msgstr "Ia akan melihat skrin anda dan menggunakan penuding serta papan kekunci sehingga anda menghentikannya dengan butang Henti dalam bar menu. Menggunakan penuding atau papan kekunci sendiri akan menjedanya, dan ia tidak boleh menjawab dialog sistem seperti ini."
 
-#: tilanux-services/permissions/permissionprompt.cpp
+#: tilanux-services/permissions/PermissionPrompt.cpp
 msgid "Allow"
 msgstr "Benarkan"
 
-#: tilanux-services/softwareupdate/softwareupdate.cpp
+#: tilanux-services/softwareupdate/SoftwareUpdate.cpp
 msgid "Updates Installed"
 msgstr "Kemas Kini Dipasang"
 
-#: tilanux-services/softwareupdate/softwareupdate.cpp
+#: tilanux-services/softwareupdate/SoftwareUpdate.cpp
 msgid "Restart the computer to finish installing them."
 msgstr "Mulakan semula komputer untuk menyelesaikan pemasangannya."
 
-#: tilanux-services/softwareupdate/softwareupdate.cpp
+#: tilanux-services/softwareupdate/SoftwareUpdate.cpp
 msgid "Software Updates Available"
 msgstr "Kemas Kini Perisian Tersedia"
 
-#: tilanux-services/softwareupdate/softwareupdate.cpp
+#: tilanux-services/softwareupdate/SoftwareUpdate.cpp
 #, python-brace-format
 msgid "{n} update is available for this computer."
 msgid_plural "{n} updates are available for this computer."
 msgstr[0] "{n} kemas kini tersedia untuk komputer ini."
 
-#: session/processmanager.cpp
+#: session/ProcessManager.cpp
 msgid "Log out cancelled"
 msgstr "Log keluar dibatalkan"
 
-#: session/processmanager.cpp
+#: session/ProcessManager.cpp
 msgid "Restart cancelled"
 msgstr "Mula semula dibatalkan"
 
-#: session/processmanager.cpp
+#: session/ProcessManager.cpp
 msgid "Shutdown cancelled"
 msgstr "Penutupan dibatalkan"
 
-#: session/processmanager.cpp
+#: session/ProcessManager.cpp
 msgid "An application cancelled it."
 msgstr "Sebuah aplikasi telah membatalkannya."
 
-#: session/processmanager.cpp
+#: session/ProcessManager.cpp
 msgid "An application did not quit."
 msgstr "Sebuah aplikasi tidak keluar."
 
-#: session/processmanager.cpp
+#: session/ProcessManager.cpp
 #, python-brace-format
 msgid "{name} cancelled it."
 msgstr "{name} telah membatalkannya."
 
-#: session/processmanager.cpp
+#: session/ProcessManager.cpp
 #, python-brace-format
 msgid "{name} did not quit."
 msgstr "{name} tidak keluar."
 
 #. TRANSLATORS: the sender of a notification from the session itself.
-#: session/processmanager.cpp
+#: session/ProcessManager.cpp
 msgid "System"
 msgstr "Sistem"
 

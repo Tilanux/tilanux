@@ -1,12 +1,12 @@
 tilanux_add_client(bluez TARGET BluezClient
     SOURCES
-        bluetooth_object.cpp
-        devices_model.cpp
-        manager.cpp
+        BluetoothObject.cpp
+        DevicesModel.cpp
+        Manager.cpp
     HEADERS
-        bluetooth_object.h
-        devices_model.h
-        manager.h
+        BluetoothObject.h
+        DevicesModel.h
+        Manager.h
 )
 
 if(BUILD_TESTING)

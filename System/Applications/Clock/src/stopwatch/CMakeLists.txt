@@ -4,11 +4,11 @@
 # The stopwatch page, and the round buttons, figures and motion the timers
 # page shares.
 add_library(clock-stopwatch STATIC
-    digitdisplay.cpp
-    lapslist.cpp
-    motion.cpp
-    roundbutton.cpp
-    stopwatch.cpp
-    stopwatchpage.cpp
+    DigitDisplay.cpp
+    LapsList.cpp
+    Motion.cpp
+    RoundButton.cpp
+    Stopwatch.cpp
+    StopwatchPage.cpp
 )
 target_link_libraries(clock-stopwatch PUBLIC clock-page)

@@ -1,15 +1,15 @@
 find_package(GTest REQUIRED)
 
 add_executable(dm-test
-    dm_test.cpp
-    terminal_stub.cpp
-    ../daemon/backgrounds.cpp
-    ../daemon/config.cpp
-    ../daemon/daemon.cpp
-    ../daemon/greeterserver.cpp
-    ../daemon/helperprocess.cpp
-    ../daemon/sessions.cpp
-    ../daemon/state.cpp
+    DmTest.cpp
+    TerminalStub.cpp
+    ../daemon/Backgrounds.cpp
+    ../daemon/Config.cpp
+    ../daemon/Daemon.cpp
+    ../daemon/GreeterServer.cpp
+    ../daemon/HelperProcess.cpp
+    ../daemon/Sessions.cpp
+    ../daemon/State.cpp
 )
 target_compile_definitions(dm-test PRIVATE
     DM_HELPER_PATH="/nonexistent/tilanux-dm-helper"

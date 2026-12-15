@@ -12,364 +12,364 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
 
-#: src/views/cards.cpp src/views/shortcutsdialog.cpp
+#: src/views/Cards.cpp src/views/ShortcutsDialog.cpp
 msgid "Find"
 msgstr "Najít"
 
 #. TRANSLATORS: {count} is the number of pages of the document.
-#: src/views/cards.cpp
+#: src/views/Cards.cpp
 #, python-brace-format
 msgid "Go to page (1–{count})"
 msgstr "Přejít na stránku (1–{count})"
 
-#: src/views/imagepage.cpp
+#: src/views/ImagePage.cpp
 msgid "This image could not be displayed."
 msgstr "Tento obrázek nelze zobrazit."
 
-#: src/views/passworddialog.cpp
+#: src/views/PasswordDialog.cpp
 #, python-brace-format
 msgid "The password for “{name}” is incorrect. Try again."
 msgstr "Heslo k „{name}“ je nesprávné. Zkuste to znovu."
 
-#: src/views/passworddialog.cpp
+#: src/views/PasswordDialog.cpp
 #, python-brace-format
 msgid "“{name}” is protected. Enter its password to open it."
 msgstr "Soubor „{name}“ je chráněn. Zadejte heslo, abyste ho otevřeli."
 
-#: src/views/passworddialog.cpp
+#: src/views/PasswordDialog.cpp
 msgid "Password"
 msgstr "Heslo"
 
-#: src/views/passworddialog.cpp
+#: src/views/PasswordDialog.cpp
 msgid "Cancel"
 msgstr "Zrušit"
 
-#: src/views/passworddialog.cpp src/views/previewwindow.cpp
+#: src/views/PasswordDialog.cpp src/views/PreviewWindow.cpp
 msgid "Open"
 msgstr "Otevřít"
 
-#: src/views/passworddialog.cpp
+#: src/views/PasswordDialog.cpp
 msgid "Password Required"
 msgstr "Vyžadováno heslo"
 
-#: src/views/pdfpage.cpp
+#: src/views/PdfPage.cpp
 msgid "Enter Password…"
 msgstr "Zadat heslo…"
 
-#: src/views/pdfpage.cpp
+#: src/views/PdfPage.cpp
 msgid "This document is protected by a password."
 msgstr "Tento dokument je chráněn heslem."
 
-#: src/views/pdfpage.cpp
+#: src/views/PdfPage.cpp
 msgid "This document could not be opened."
 msgstr "Tento dokument nelze otevřít."
 
-#: src/views/pdfpage.cpp
+#: src/views/PdfPage.cpp
 msgid "No matches"
 msgstr "Žádné shody"
 
 #. TRANSLATORS: the current match and the number of matches, such as "2 of 5".
 #. TRANSLATORS: the shown image's place among the window's images, such as "3 of 24".
-#: src/views/pdfpage.cpp src/views/previewwindow.cpp
+#: src/views/PdfPage.cpp src/views/PreviewWindow.cpp
 #, python-brace-format
 msgid "{index} of {count}"
 msgstr "{index} z {count}"
 
-#: src/views/previewwindow.cpp tilanux-preview.desktop
+#: src/views/PreviewWindow.cpp tilanux-preview.desktop
 msgid "Preview"
 msgstr "Náhled"
 
 #. TRANSLATORS: after a PDF's name on the header's line: the page most in sight and the number of pages.
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 #, python-brace-format
 msgid "Page {page} of {count}"
 msgstr "Stránka {page} z {count}"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 #, python-brace-format
 msgid "Could not rotate {name}: it cannot be read as a JPEG or PNG image"
 msgstr "{name} nelze otočit: nelze ho načíst jako obrázek JPEG nebo PNG"
 
 #. TRANSLATORS: {reason} is the system's error text, such as "Permission denied".
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 #, python-brace-format
 msgid "Could not rotate {name}: {reason}"
 msgstr "{name} nelze otočit: {reason}"
 
-#: src/views/previewwindow.cpp src/views/shortcutsdialog.cpp
+#: src/views/PreviewWindow.cpp src/views/ShortcutsDialog.cpp
 msgid "Images"
 msgstr "Obrázky"
 
-#: src/views/previewwindow.cpp src/views/shortcutsdialog.cpp
+#: src/views/PreviewWindow.cpp src/views/ShortcutsDialog.cpp
 msgid "PDF Documents"
 msgstr "Dokumenty PDF"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Images and PDF Documents"
 msgstr "Obrázky a dokumenty PDF"
 
-#: src/views/previewwindow.cpp src/views/shortcutsdialog.cpp
+#: src/views/PreviewWindow.cpp src/views/ShortcutsDialog.cpp
 msgid "Copy"
 msgstr "Kopírovat"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Show in Files"
 msgstr "Zobrazit v Souborech"
 
-#: src/views/previewwindow.cpp src/views/shortcutsdialog.cpp
+#: src/views/PreviewWindow.cpp src/views/ShortcutsDialog.cpp
 msgid "Move to Trash"
 msgstr "Přesunout do koše"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Copy Link"
 msgstr "Kopírovat odkaz"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Select All"
 msgstr "Vybrat vše"
 
-#: src/views/previewwindow.cpp tilanux-preview.desktop
+#: src/views/PreviewWindow.cpp tilanux-preview.desktop
 msgid "View images and PDF documents"
 msgstr "Prohlížení obrázků a dokumentů PDF"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "About Preview"
 msgstr "O aplikaci Náhled"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Hide Preview"
 msgstr "Skrýt Náhled"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Quit Preview"
 msgstr "Ukončit Náhled"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "File"
 msgstr "Soubor"
 
-#: src/views/previewwindow.cpp src/views/welcomepage.cpp
+#: src/views/PreviewWindow.cpp src/views/WelcomePage.cpp
 msgid "Open…"
 msgstr "Otevřít…"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Open Recent"
 msgstr "Otevřít nedávné"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Clear Recent Files"
 msgstr "Vymazat nedávné soubory"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Close Window"
 msgstr "Zavřít okno"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Edit"
 msgstr "Úpravy"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Find…"
 msgstr "Najít…"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Find Next"
 msgstr "Najít další"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Find Previous"
 msgstr "Najít předchozí"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "View"
 msgstr "Zobrazení"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Show Sidebar"
 msgstr "Zobrazit postranní panel"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Thumbnails"
 msgstr "Miniatury"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Contents"
 msgstr "Obsah"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Zoom In"
 msgstr "Přiblížit"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Zoom Out"
 msgstr "Oddálit"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Zoom to Fit"
 msgstr "Přizpůsobit velikosti"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Actual Size"
 msgstr "Skutečná velikost"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Enter Full Screen"
 msgstr "Přejít na celou obrazovku"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Hide Sidebar"
 msgstr "Skrýt postranní panel"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Exit Full Screen"
 msgstr "Ukončit celou obrazovku"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Go"
 msgstr "Přejít"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Previous"
 msgstr "Předchozí"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Next"
 msgstr "Další"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "First"
 msgstr "První"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Last"
 msgstr "Poslední"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Go to Page…"
 msgstr "Přejít na stránku…"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Tools"
 msgstr "Nástroje"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Rotate Left"
 msgstr "Otočit doleva"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Rotate Right"
 msgstr "Otočit doprava"
 
-#: src/views/previewwindow.cpp src/views/shortcutsdialog.cpp
+#: src/views/PreviewWindow.cpp src/views/ShortcutsDialog.cpp
 msgid "Window"
 msgstr "Okno"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Minimize"
 msgstr "Minimalizovat"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgctxt "window command"
 msgid "Zoom"
 msgstr "Zvětšit"
 
-#: src/views/previewwindow.cpp
+#: src/views/PreviewWindow.cpp
 msgid "Help"
 msgstr "Nápověda"
 
-#: src/views/previewwindow.cpp src/views/shortcutsdialog.cpp
+#: src/views/PreviewWindow.cpp src/views/ShortcutsDialog.cpp
 msgid "Keyboard Shortcuts"
 msgstr "Klávesové zkratky"
 
-#: src/views/shortcutsdialog.cpp
+#: src/views/ShortcutsDialog.cpp
 msgid "Previous or next image"
 msgstr "Předchozí nebo další obrázek"
 
-#: src/views/shortcutsdialog.cpp
+#: src/views/ShortcutsDialog.cpp
 msgid "First or last image"
 msgstr "První nebo poslední obrázek"
 
-#: src/views/shortcutsdialog.cpp
+#: src/views/ShortcutsDialog.cpp
 msgid "Rotate left or right"
 msgstr "Otočit doleva nebo doprava"
 
-#: src/views/shortcutsdialog.cpp
+#: src/views/ShortcutsDialog.cpp
 msgid "Previous or next page"
 msgstr "Předchozí nebo další stránka"
 
-#: src/views/shortcutsdialog.cpp
+#: src/views/ShortcutsDialog.cpp
 msgid "A screenful up or down"
 msgstr "O obrazovku nahoru nebo dolů"
 
-#: src/views/shortcutsdialog.cpp
+#: src/views/ShortcutsDialog.cpp
 msgid "First or last page"
 msgstr "První nebo poslední stránka"
 
-#: src/views/shortcutsdialog.cpp
+#: src/views/ShortcutsDialog.cpp
 msgid "Go to page"
 msgstr "Přejít na stránku"
 
-#: src/views/shortcutsdialog.cpp
+#: src/views/ShortcutsDialog.cpp
 msgid "Next or previous match"
 msgstr "Další nebo předchozí shoda"
 
-#: src/views/shortcutsdialog.cpp
+#: src/views/ShortcutsDialog.cpp
 msgid "Select all"
 msgstr "Vybrat vše"
 
-#: src/views/shortcutsdialog.cpp
+#: src/views/ShortcutsDialog.cpp
 msgid "Zoom"
 msgstr "Zvětšení"
 
-#: src/views/shortcutsdialog.cpp
+#: src/views/ShortcutsDialog.cpp
 msgid "Zoom in or out"
 msgstr "Přiblížit nebo oddálit"
 
-#: src/views/shortcutsdialog.cpp
+#: src/views/ShortcutsDialog.cpp
 msgid "Zoom to fit"
 msgstr "Přizpůsobit velikosti"
 
-#: src/views/shortcutsdialog.cpp
+#: src/views/ShortcutsDialog.cpp
 msgid "Actual size"
 msgstr "Skutečná velikost"
 
-#: src/views/shortcutsdialog.cpp
+#: src/views/ShortcutsDialog.cpp
 msgid "Full screen"
 msgstr "Celá obrazovka"
 
-#: src/views/shortcutsdialog.cpp
+#: src/views/ShortcutsDialog.cpp
 msgid "Leave full screen"
 msgstr "Opustit celou obrazovku"
 
-#: src/views/shortcutsdialog.cpp
+#: src/views/ShortcutsDialog.cpp
 msgid "Open a file"
 msgstr "Otevřít soubor"
 
-#: src/views/shortcutsdialog.cpp
+#: src/views/ShortcutsDialog.cpp
 msgid "Close"
 msgstr "Zavřít"
 
-#: src/views/shortcutsdialog.cpp
+#: src/views/ShortcutsDialog.cpp
 msgid "Keyboard shortcuts"
 msgstr "Klávesové zkratky"
 
-#: src/views/shortcutsdialog.cpp
+#: src/views/ShortcutsDialog.cpp
 msgid "Quit"
 msgstr "Ukončit"
 
-#: src/views/welcomepage.cpp
+#: src/views/WelcomePage.cpp
 msgid "Drop an Image or PDF Here"
 msgstr "Sem přetáhněte obrázek nebo PDF"
 
-#: src/views/welcomepage.cpp
+#: src/views/WelcomePage.cpp
 msgid "Or open a file to view it."
 msgstr "Nebo otevřete soubor k zobrazení."
 
-#: src/views/welcomepage.cpp
+#: src/views/WelcomePage.cpp
 msgid "Recent"
 msgstr "Nedávné"
 
-#: src/views/welcomepage.cpp
+#: src/views/WelcomePage.cpp
 msgid "Clear"
 msgstr "Vymazat"
 

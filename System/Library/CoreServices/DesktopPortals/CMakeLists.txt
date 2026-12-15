@@ -34,26 +34,26 @@ endfunction()
 
 # Everything but main(), so the tests run the portals in their own process.
 add_library(portal-core STATIC
-    src/inhibitportal.cpp
-    src/inhibitportal.h
-    src/settingsportal.cpp
-    src/settingsportal.h
-    src/filechooserportal.cpp
-    src/filechooserportal.h
-    src/filechoosertypes.h
-    src/options.cpp
-    src/options.h
-    src/pipewirecore.cpp
-    src/pipewirecore.h
-    src/requestobject.cpp
-    src/requestobject.h
-    src/screencastportal.cpp
-    src/screencastportal.h
-    src/screencaststream.cpp
-    src/screencaststream.h
-    src/screencasttypes.h
-    src/waylandcapture.cpp
-    src/waylandcapture.h
+    src/InhibitPortal.cpp
+    src/InhibitPortal.h
+    src/SettingsPortal.cpp
+    src/SettingsPortal.h
+    src/FileChooserPortal.cpp
+    src/FileChooserPortal.h
+    src/Filechoosertypes.h
+    src/Options.cpp
+    src/Options.h
+    src/PipeWireCore.cpp
+    src/PipeWireCore.h
+    src/Requestobject.cpp
+    src/Requestobject.h
+    src/ScreenCastPortal.cpp
+    src/ScreenCastPortal.h
+    src/ScreenCastStream.cpp
+    src/ScreenCastStream.h
+    src/Screencasttypes.h
+    src/WaylandCapture.cpp
+    src/WaylandCapture.h
 )
 portal_wayland_protocol(portal-core ext-image-capture-source-v1 staging/ext-image-capture-source)
 portal_wayland_protocol(portal-core ext-image-copy-capture-v1 staging/ext-image-copy-capture)
@@ -65,7 +65,7 @@ target_include_directories(portal-core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(portal-core PUBLIC Tilanux::Foundation PkgConfig::Systemd
     PRIVATE PkgConfig::PipeWire PkgConfig::WaylandClient PkgConfig::Gbm PkgConfig::Libdrm)
 
-add_executable(xdg-desktop-portal-tilanux src/main.cpp)
+add_executable(xdg-desktop-portal-tilanux src/Main.cpp)
 target_link_libraries(xdg-desktop-portal-tilanux PRIVATE portal-core)
 target_compile_definitions(xdg-desktop-portal-tilanux PRIVATE
     PROJECT_VERSION="${PROJECT_VERSION}"

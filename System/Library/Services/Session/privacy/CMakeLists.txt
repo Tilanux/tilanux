@@ -2,13 +2,13 @@ project(tilanux-privacy)
 set(TARGET tilanux-privacy)
 
 set(SOURCES
-    captureswitches.cpp
-    captureswitches.h
-    main.cpp
-    privacyservice.cpp
-    privacyservice.h
-    usbcameras.cpp
-    usbcameras.h
+    CaptureSwitches.cpp
+    CaptureSwitches.h
+    Main.cpp
+    PrivacyService.cpp
+    PrivacyService.h
+    UsbCameras.cpp
+    UsbCameras.h
 )
 
 add_executable(${TARGET} ${SOURCES})

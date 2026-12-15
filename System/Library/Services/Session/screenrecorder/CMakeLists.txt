@@ -14,13 +14,13 @@ pkg_get_variable(WAYLAND_PROTOCOLS_DATADIR wayland-protocols pkgdatadir)
 find_program(WAYLAND_SCANNER_EXECUTABLE NAMES wayland-scanner REQUIRED)
 
 add_executable(tilanux-screenrecorder
-    main.cpp
-    audiocapture.cpp
-    capture_client.cpp
-    capture_session.cpp
-    encoder.cpp
-    image.cpp
-    recorder.cpp
+    Main.cpp
+    AudioCapture.cpp
+    CaptureClient.cpp
+    CaptureSession.cpp
+    Encoder.cpp
+    Image.cpp
+    Recorder.cpp
 )
 
 set(protocol_dir ${CMAKE_CURRENT_BINARY_DIR}/protocols)

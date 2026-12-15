@@ -13,151 +13,151 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #. TRANSLATORS: a browser's helper process, such as "Chromium (Renderer)".
-#: src/monitor.cpp src/processlist.cpp
+#: src/Monitor.cpp src/ProcessList.cpp
 #, python-brace-format
 msgid "{name} ({helper})"
 msgstr "{name}（{helper}）"
 
-#: src/monitor.cpp
+#: src/Monitor.cpp
 msgid "The process has already exited."
 msgstr "プロセスはすでに終了しています。"
 
-#: src/monitor.cpp
+#: src/Monitor.cpp
 msgid "The application has already quit."
 msgstr "アプリケーションはすでに終了しています。"
 
-#: src/monitor.cpp
+#: src/Monitor.cpp
 msgid "This application cannot be quit here."
 msgstr "このアプリケーションはここでは終了できません。"
 
-#: src/monitor.cpp
+#: src/Monitor.cpp
 msgid "This process cannot be ended here."
 msgstr "このプロセスはここでは終了できません。"
 
-#: src/monitor.cpp
+#: src/Monitor.cpp
 #, python-brace-format
 msgid "Unable to open the process: {error}"
 msgstr "プロセスを開けません: {error}"
 
-#: src/monitor.cpp
+#: src/Monitor.cpp
 msgid "You can only end your own processes."
 msgstr "終了できるのは自分のプロセスだけです。"
 
-#: src/monitor.cpp
+#: src/Monitor.cpp
 #, python-brace-format
 msgid "Unable to end the process: {error}"
 msgstr "プロセスを終了できません: {error}"
 
-#: src/monitor.cpp
+#: src/Monitor.cpp
 msgid "B"
 msgstr "B"
 
-#: src/monitor.cpp
+#: src/Monitor.cpp
 msgid "KiB"
 msgstr "KiB"
 
-#: src/monitor.cpp
+#: src/Monitor.cpp
 msgid "MiB"
 msgstr "MiB"
 
-#: src/monitor.cpp
+#: src/Monitor.cpp
 msgid "GiB"
 msgstr "GiB"
 
-#: src/monitor.cpp
+#: src/Monitor.cpp
 msgid "TiB"
 msgstr "TiB"
 
 #. TRANSLATORS: a size, such as "1.5 MiB".
-#: src/monitor.cpp
+#: src/Monitor.cpp
 #, python-brace-format
 msgid "{value} {unit}"
 msgstr "{value} {unit}"
 
-#: src/monitor.cpp
+#: src/Monitor.cpp
 #, python-brace-format
 msgid "{size}/s"
 msgstr "{size}/秒"
 
 #. TRANSLATORS: days and hours, such as "3 d 4 h".
-#: src/monitor.cpp
+#: src/Monitor.cpp
 #, python-brace-format
 msgid "{days} d {hours} h"
 msgstr "{days}日 {hours}時間"
 
 #. TRANSLATORS: hours and minutes, such as "2 h 5 min".
-#: src/monitor.cpp
+#: src/Monitor.cpp
 #, python-brace-format
 msgid "{hours} h {minutes} min"
 msgstr "{hours}時間 {minutes}分"
 
-#: src/monitor.cpp
+#: src/Monitor.cpp
 #, python-brace-format
 msgid "{minutes} min"
 msgstr "{minutes}分"
 
-#: src/monitor.cpp
+#: src/Monitor.cpp
 #, python-brace-format
 msgid "{seconds} s"
 msgstr "{seconds}秒"
 
-#: src/procreader.cpp
+#: src/ProcReader.cpp
 msgid "Running"
 msgstr "実行中"
 
-#: src/procreader.cpp
+#: src/ProcReader.cpp
 msgid "Sleeping"
 msgstr "スリープ中"
 
-#: src/procreader.cpp
+#: src/ProcReader.cpp
 msgid "Waiting for I/O"
 msgstr "I/O 待ち"
 
-#: src/procreader.cpp
+#: src/ProcReader.cpp
 msgid "Stopped"
 msgstr "停止"
 
-#: src/procreader.cpp
+#: src/ProcReader.cpp
 msgid "Zombie"
 msgstr "ゾンビ"
 
-#: src/procreader.cpp
+#: src/ProcReader.cpp
 msgid "Renderer"
 msgstr "レンダラ"
 
-#: src/procreader.cpp
+#: src/ProcReader.cpp
 msgid "Extension"
 msgstr "拡張機能"
 
-#: src/procreader.cpp src/views/mainwindow.cpp
+#: src/ProcReader.cpp src/views/MainWindow.cpp
 msgid "GPU"
 msgstr "GPU"
 
-#: src/procreader.cpp
+#: src/ProcReader.cpp
 msgid "Zygote"
 msgstr "Zygote"
 
-#: src/procreader.cpp src/views/mainwindow.cpp
+#: src/ProcReader.cpp src/views/MainWindow.cpp
 msgid "Network"
 msgstr "ネットワーク"
 
-#: src/procreader.cpp
+#: src/ProcReader.cpp
 msgid "Audio"
 msgstr "オーディオ"
 
-#: src/procreader.cpp src/views/resourcepage.cpp
+#: src/ProcReader.cpp src/views/resourcepage.cpp
 msgid "Storage"
 msgstr "ストレージ"
 
-#: src/procreader.cpp
+#: src/ProcReader.cpp
 msgid "Video Capture"
 msgstr "ビデオキャプチャ"
 
-#: src/procreader.cpp
+#: src/ProcReader.cpp
 msgid "Utility"
 msgstr "ユーティリティ"
 
-#: src/procreader.cpp
+#: src/ProcReader.cpp
 msgid "System information is unavailable."
 msgstr "システム情報を取得できません。"
 
@@ -165,276 +165,276 @@ msgstr "システム情報を取得できません。"
 msgid "Now"
 msgstr "現在"
 
-#: src/views/mainwindow.cpp src/views/summarycard.cpp
+#: src/views/MainWindow.cpp src/views/summarycard.cpp
 msgid "Processes"
 msgstr "プロセス"
 
-#: src/views/mainwindow.cpp src/views/processdetails.cpp
-#: src/views/processespage.cpp
+#: src/views/MainWindow.cpp src/views/ProcessDetails.cpp
+#: src/views/ProcessesPage.cpp
 msgid "CPU"
 msgstr "CPU"
 
-#: src/views/mainwindow.cpp src/views/processdetails.cpp
-#: src/views/processespage.cpp
+#: src/views/MainWindow.cpp src/views/ProcessDetails.cpp
+#: src/views/ProcessesPage.cpp
 msgid "Memory"
 msgstr "メモリ"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "Disk"
 msgstr "ディスク"
 
 #. TRANSLATORS: one of several GPUs in the sidebar, such as "GPU 2".
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 #, python-brace-format
 msgid "GPU {number}"
 msgstr "GPU {number}"
 
-#: src/views/mainwindow.cpp tilanux-system-monitor.desktop
+#: src/views/MainWindow.cpp tilanux-system-monitor.desktop
 msgid "System Monitor"
 msgstr "システムモニタ"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "Details"
 msgstr "詳細"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "Copy Process ID"
 msgstr "プロセス ID をコピー"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "Quit"
 msgstr "終了"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "Force Quit"
 msgstr "強制終了"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "About System Monitor"
 msgstr "システムモニタについて"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "Hide System Monitor"
 msgstr "システムモニタを非表示"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "Quit System Monitor"
 msgstr "システムモニタを終了"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "Edit"
 msgstr "編集"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "Find"
 msgstr "検索"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "View"
 msgstr "表示"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "Window"
 msgstr "ウインドウ"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "Minimize"
 msgstr "最小化"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "Zoom"
 msgstr "ズーム"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "Update Every Second"
 msgstr "1 秒ごとに更新"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "Update Every 2 Seconds"
 msgstr "2 秒ごとに更新"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "Update Every 5 Seconds"
 msgstr "5 秒ごとに更新"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "Shows what your computer is doing."
 msgstr "コンピュータの動作状況を表示します。"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 #, python-brace-format
 msgid "Force quit {name}?"
 msgstr "{name} を強制終了しますか?"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 #, python-brace-format
 msgid "Quit {name}?"
 msgstr "{name} を終了しますか?"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "All of its processes will stop immediately. Unsaved work may be lost."
 msgstr "すべてのプロセスがすぐに停止します。保存されていない作業は失われる可能性があります。"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "The application will be asked to quit. Unsaved work may be lost."
 msgstr "アプリケーションに終了を要求します。保存されていない作業は失われる可能性があります。"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "The process will stop immediately. Unsaved work may be lost."
 msgstr "プロセスがすぐに停止します。保存されていない作業は失われる可能性があります。"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 msgid "The process will be asked to quit. Unsaved work may be lost."
 msgstr "プロセスに終了を要求します。保存されていない作業は失われる可能性があります。"
 
-#: src/views/mainwindow.cpp src/views/summarycard.cpp
+#: src/views/MainWindow.cpp src/views/summarycard.cpp
 msgid "Collecting data…"
 msgstr "データを収集中…"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 #, python-brace-format
 msgid "{n} logical processor"
 msgid_plural "{n} logical processors"
 msgstr[0] "論理プロセッサ {n} 個"
 
-#: src/views/mainwindow.cpp
+#: src/views/MainWindow.cpp
 #, python-brace-format
 msgid "Write {rate}"
 msgstr "書き込み {rate}"
 
-#: src/views/mainwindow.cpp src/views/resourcepage.cpp
+#: src/views/MainWindow.cpp src/views/resourcepage.cpp
 msgid "Powered off"
 msgstr "電源オフ"
 
-#: src/views/processdetails.cpp
+#: src/views/ProcessDetails.cpp
 msgid "Command"
 msgstr "コマンド"
 
-#: src/views/processdetails.cpp src/views/processespage.cpp
+#: src/views/ProcessDetails.cpp src/views/ProcessesPage.cpp
 msgid "Name"
 msgstr "名前"
 
-#: src/views/processdetails.cpp src/views/processespage.cpp
+#: src/views/ProcessDetails.cpp src/views/ProcessesPage.cpp
 msgid "PID"
 msgstr "PID"
 
-#: src/views/processdetails.cpp
+#: src/views/ProcessDetails.cpp
 msgid "Resident memory"
 msgstr "常駐メモリ"
 
-#: src/views/processdetails.cpp
+#: src/views/ProcessDetails.cpp
 msgid "Disk read"
 msgstr "ディスク読み込み"
 
-#: src/views/processdetails.cpp
+#: src/views/ProcessDetails.cpp
 msgid "Disk write"
 msgstr "ディスク書き込み"
 
-#: src/views/processdetails.cpp
+#: src/views/ProcessDetails.cpp
 msgid "Threads"
 msgstr "スレッド"
 
-#: src/views/processdetails.cpp
+#: src/views/ProcessDetails.cpp
 msgid "Running time"
 msgstr "実行時間"
 
-#: src/views/processdetails.cpp
+#: src/views/ProcessDetails.cpp
 msgid "Open files"
 msgstr "開いているファイル"
 
-#: src/views/processdetails.cpp
+#: src/views/ProcessDetails.cpp
 msgid "Parent process"
 msgstr "親プロセス"
 
-#: src/views/processdetails.cpp
+#: src/views/ProcessDetails.cpp
 msgid "Nice value"
 msgstr "nice 値"
 
-#: src/views/processdetails.cpp
+#: src/views/ProcessDetails.cpp
 msgid "Unit"
 msgstr "ユニット"
 
-#: src/views/processdetails.cpp
+#: src/views/ProcessDetails.cpp
 msgid "Executable"
 msgstr "実行ファイル"
 
-#: src/views/processdetails.cpp
+#: src/views/ProcessDetails.cpp
 msgid "Application quit"
 msgstr "アプリケーションは終了しました"
 
-#: src/views/processdetails.cpp
+#: src/views/ProcessDetails.cpp
 msgid "Process exited"
 msgstr "プロセスは終了しました"
 
-#: src/views/processdetails.cpp
+#: src/views/ProcessDetails.cpp
 #, python-brace-format
 msgid "PID {pid}"
 msgstr "PID {pid}"
 
-#: src/views/processdetails.cpp
+#: src/views/ProcessDetails.cpp
 #, python-brace-format
 msgid "{count} process"
 msgid_plural "{count} processes"
 msgstr[0] "{count} 個のプロセス"
 
 #. TRANSLATORS: a disk rate and the amount since the process started, such as "1.2 MiB/s, 340.5 MiB in total".
-#: src/views/processdetails.cpp
+#: src/views/ProcessDetails.cpp
 #, python-brace-format
 msgid "{rate}, {total} in total"
 msgstr "{rate}、合計 {total}"
 
-#: src/views/processdetails.cpp
+#: src/views/ProcessDetails.cpp
 #, python-brace-format
 msgid "{name} ({pid})"
 msgstr "{name} ({pid})"
 
 #. TRANSLATORS: how long a process has run and when it started, such as "2 h 5 min, since 14:03".
-#: src/views/processdetails.cpp
+#: src/views/ProcessDetails.cpp
 #, python-brace-format
 msgid "{duration}, since {time}"
 msgstr "{duration}、{time} から"
 
-#: src/views/processdetails.cpp
+#: src/views/ProcessDetails.cpp
 msgid "Application Details"
 msgstr "アプリケーションの詳細"
 
-#: src/views/processdetails.cpp
+#: src/views/ProcessDetails.cpp
 msgid "Process Details"
 msgstr "プロセスの詳細"
 
-#: src/views/processespage.cpp src/views/resourcepage.cpp
+#: src/views/ProcessesPage.cpp src/views/resourcepage.cpp
 msgid "Read"
 msgstr "読み込み"
 
-#: src/views/processespage.cpp src/views/resourcepage.cpp
+#: src/views/ProcessesPage.cpp src/views/resourcepage.cpp
 msgid "Write"
 msgstr "書き込み"
 
-#: src/views/processespage.cpp
+#: src/views/ProcessesPage.cpp
 msgid "Applications"
 msgstr "アプリケーション"
 
-#: src/views/processespage.cpp
+#: src/views/ProcessesPage.cpp
 msgid "My Processes"
 msgstr "自分のプロセス"
 
-#: src/views/processespage.cpp
+#: src/views/ProcessesPage.cpp
 msgid "All Processes"
 msgstr "すべてのプロセス"
 
-#: src/views/processespage.cpp
+#: src/views/ProcessesPage.cpp
 msgid "Search processes"
 msgstr "プロセスを検索"
 
-#: src/views/processespage.cpp
+#: src/views/ProcessesPage.cpp
 msgid "No applications found"
 msgstr "アプリケーションが見つかりません"
 
-#: src/views/processespage.cpp
+#: src/views/ProcessesPage.cpp
 msgid "No processes found"
 msgstr "プロセスが見つかりません"
 
-#: src/views/processespage.cpp
+#: src/views/ProcessesPage.cpp
 msgid "Try a different name, user, or process ID."
 msgstr "別の名前、ユーザ、またはプロセス ID を試してください。"
 

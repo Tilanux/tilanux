@@ -1,15 +1,15 @@
 tilanux_add_client(display TARGET DisplayClient
     SOURCES
-        display_client.cpp
-        night_light.cpp
-        output_model.cpp
-        screen.cpp
+        DisplayClient.cpp
+        NightLight.cpp
+        OutputModel.cpp
+        Screen.cpp
     HEADERS
-        display_client.h
-        display_types.h
-        night_light.h
-        output_model.h
-        screen.h
+        DisplayClient.h
+        DisplayTypes.h
+        NightLight.h
+        OutputModel.h
+        Screen.h
 )
 
 if(BUILD_TESTING)

@@ -9,10 +9,10 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(Systemd REQUIRED IMPORTED_TARGET libsystemd)
 find_program(DBUS_RUN_SESSION dbus-run-session REQUIRED)
 set(SERVICE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../../tilanux-services)
-add_executable(softwareupdate_test softwareupdate_test.cpp
-    ${SERVICE_DIR}/softwareupdate/softwareupdate.cpp
-    ${SERVICE_DIR}/notification.cpp
-    ${SERVICE_DIR}/log.cpp)
+add_executable(softwareupdate_test SoftwareUpdateTest.cpp
+    ${SERVICE_DIR}/softwareupdate/SoftwareUpdate.cpp
+    ${SERVICE_DIR}/Notification.cpp
+    ${SERVICE_DIR}/Log.cpp)
 target_include_directories(softwareupdate_test PRIVATE ${SERVICE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/..)
 target_link_libraries(softwareupdate_test PRIVATE Tilanux::Foundation Tilanux::PackageKitClient GTest::gtest_main
     PkgConfig::Systemd)

@@ -1,3 +1,3 @@
 clock_add_test(clock-alarms-layout-tests layout
-    SOURCES alarms_layout_test.cpp
+    SOURCES AlarmsLayoutTest.cpp
     LIBRARIES clock-alarms)

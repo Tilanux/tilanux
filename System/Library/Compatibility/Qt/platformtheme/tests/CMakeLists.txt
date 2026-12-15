@@ -1,10 +1,10 @@
 find_package(Qt6 REQUIRED COMPONENTS Test)
 
 add_executable(platformtheme-test
-    platformtheme_test.cpp
-    ../filedialoghelper.cpp
-    ../hintsettings.cpp
-    ../waylandexport.cpp
+    PlatformThemeTest.cpp
+    ../FileDialogHelper.cpp
+    ../Hintsettings.cpp
+    ../WaylandExport.cpp
 )
 target_include_directories(platformtheme-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/..)
 target_link_libraries(platformtheme-test PRIVATE

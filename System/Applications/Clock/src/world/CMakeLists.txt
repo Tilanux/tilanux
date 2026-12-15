@@ -6,11 +6,11 @@ pkg_check_modules(ClockWorldIcu REQUIRED IMPORTED_TARGET icu-uc icu-i18n)
 
 # The cities, their times and the user's list: no window.
 add_library(clock-world-logic STATIC
-    cities.cpp
-    citydatabase.cpp
-    settle.cpp
-    sky.cpp
-    zonetime.cpp
+    Cities.cpp
+    CityDatabase.cpp
+    Settle.cpp
+    Sky.cpp
+    ZoneTime.cpp
 )
 target_include_directories(clock-world-logic PUBLIC ${PROJECT_SOURCE_DIR}/src)
 target_link_libraries(clock-world-logic
@@ -19,13 +19,13 @@ target_link_libraries(clock-world-logic
 
 # The page.
 add_library(clock-world STATIC
-    addcitydialog.cpp
-    cardgrid.cpp
-    citycard.cpp
-    clockface.cpp
-    emptystate.cpp
-    framedriver.cpp
-    palette.cpp
-    worldclockpage.cpp
+    AddCityDialog.cpp
+    CardGrid.cpp
+    CityCard.cpp
+    ClockFace.cpp
+    EmptyState.cpp
+    FrameDriver.cpp
+    Palette.cpp
+    WorldClockPage.cpp
 )
 target_link_libraries(clock-world PUBLIC clock-world-logic clock-page)

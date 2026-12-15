@@ -7,13 +7,13 @@ find_package(GTest REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(Systemd REQUIRED IMPORTED_TARGET libsystemd)
 set(SERVICE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../../privacy)
-add_executable(usb_cameras_test usb_cameras_test.cpp ${SERVICE_DIR}/usbcameras.cpp)
+add_executable(usb_cameras_test UsbCamerasTest.cpp ${SERVICE_DIR}/UsbCameras.cpp)
 target_include_directories(usb_cameras_test PRIVATE ${SERVICE_DIR})
 target_link_libraries(usb_cameras_test PRIVATE Tilanux::Foundation GTest::gtest_main)
 # The service on a private bus, with a polkit of its own in a child process.
-add_executable(privacy_service_test privacy_service_test.cpp ${SERVICE_DIR}/privacyservice.cpp
-    ${SERVICE_DIR}/captureswitches.cpp ${SERVICE_DIR}/usbcameras.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../common/detached_call.cpp)
+add_executable(privacy_service_test PrivacyServiceTest.cpp ${SERVICE_DIR}/PrivacyService.cpp
+    ${SERVICE_DIR}/CaptureSwitches.cpp ${SERVICE_DIR}/UsbCameras.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../common/DetachedCall.cpp)
 target_include_directories(privacy_service_test PRIVATE ${SERVICE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/../..)
 target_link_libraries(privacy_service_test PRIVATE Tilanux::Foundation PkgConfig::Systemd GTest::gtest_main)
 enable_testing()

@@ -1,15 +1,15 @@
 add_library(tilanux-shell-notification STATIC
-    notification.cpp
-    notification.h
-    notification_images.cpp
-    notification_images.h
-    notification_models.cpp
-    notification_models.h
-    notification_server.cpp
-    notification_server.h
-    notification_settings.cpp
-    notification_settings.h
-    notifications.cpp
-    notifications.h
+    Notification.cpp
+    Notification.h
+    NotificationImages.cpp
+    NotificationImages.h
+    NotificationModels.cpp
+    NotificationModels.h
+    NotificationServer.cpp
+    NotificationServer.h
+    NotificationSettings.cpp
+    NotificationSettings.h
+    Notifications.cpp
+    Notifications.h
 )
 target_link_libraries(tilanux-shell-notification PUBLIC tilanux-shell-common)

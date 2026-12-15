@@ -5,20 +5,20 @@ pkg_check_modules(ICU REQUIRED IMPORTED_TARGET icu-uc)
 pkg_check_modules(CommonSystemd REQUIRED IMPORTED_TARGET libsystemd)
 
 add_library(tilanux-core-common STATIC
-    detached_call.cpp
-    detached_call.h
-    detached_process.cpp
-    detached_process.h
-    environment.cpp
-    environment.h
-    gsettings_keyfile.cpp
-    gsettings_keyfile.h
-    language_environment.cpp
-    language_environment.h
-    proxy_settings.cpp
-    proxy_settings.h
-    runtime_client.cpp
-    runtime_client.h
+    DetachedCall.cpp
+    DetachedCall.h
+    DetachedProcess.cpp
+    DetachedProcess.h
+    Environment.cpp
+    Environment.h
+    GsettingsKeyfile.cpp
+    GsettingsKeyfile.h
+    LanguageEnvironment.cpp
+    LanguageEnvironment.h
+    ProxySettings.cpp
+    ProxySettings.h
+    RuntimeClient.cpp
+    RuntimeClient.h
 )
 target_include_directories(tilanux-core-common PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
 target_link_libraries(tilanux-core-common

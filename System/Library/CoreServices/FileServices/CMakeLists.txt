@@ -33,19 +33,19 @@ find_path(LZFSE_INCLUDE_DIR lzfse.h REQUIRED)
 find_library(LZFSE_LIBRARY lzfse REQUIRED)
 
 add_library(mountd-core STATIC
-    mountd/apfs.cpp
-    mountd/decmpfs.cpp
-    mountd/diskimage.cpp
-    mountd/diskimagebackend.cpp
-    mountd/fusemount.cpp
-    mountd/hfsplus.cpp
-    mountd/keyring.cpp
-    mountd/mountservice.cpp
-    mountd/mtpbackend.cpp
-    mountd/mtpmonitor.cpp
-    mountd/remoteurl.cpp
-    mountd/sftpbackend.cpp
-    mountd/smbbackend.cpp
+    mountd/Apfs.cpp
+    mountd/Decmpfs.cpp
+    mountd/DiskImage.cpp
+    mountd/DiskImageBackend.cpp
+    mountd/FuseMount.cpp
+    mountd/HfsPlus.cpp
+    mountd/Keyring.cpp
+    mountd/MountService.cpp
+    mountd/MtpBackend.cpp
+    mountd/MtpMonitor.cpp
+    mountd/RemoteUrl.cpp
+    mountd/SftpBackend.cpp
+    mountd/SmbBackend.cpp
 )
 target_include_directories(mountd-core PUBLIC mountd)
 target_include_directories(mountd-core PUBLIC ${LZFSE_INCLUDE_DIR})
@@ -63,7 +63,7 @@ target_link_libraries(mountd-core PUBLIC
     ${LZFSE_LIBRARY}
 )
 
-add_executable(tilanux-mountd mountd/main.cpp)
+add_executable(tilanux-mountd mountd/Main.cpp)
 target_link_libraries(tilanux-mountd PRIVATE mountd-core)
 
 configure_file(mountd/org.tilanux.Mounts1.service.in org.tilanux.Mounts1.service @ONLY)
@@ -84,15 +84,15 @@ endif()
 pkg_check_modules(LibArchive REQUIRED IMPORTED_TARGET libarchive)
 
 add_library(fileoperations-core STATIC
-    daemon/archivejob.cpp
-    daemon/daemontask.cpp
-    daemon/fileoperationsservice.cpp
+    daemon/ArchiveJob.cpp
+    daemon/DaemonTask.cpp
+    daemon/FileOperationsService.cpp
 )
 target_include_directories(fileoperations-core PUBLIC ${PROJECT_SOURCE_DIR} daemon ${LIBZIP_INCLUDE_DIR})
 target_link_libraries(fileoperations-core PUBLIC Tilanux::Foundation Tilanux::Files ${LIBZIP_LIBRARY}
                       PkgConfig::LibArchive)
 
-add_executable(tilanux-filemanager-daemon daemon/main.cpp)
+add_executable(tilanux-filemanager-daemon daemon/Main.cpp)
 target_link_libraries(tilanux-filemanager-daemon PRIVATE fileoperations-core)
 
 configure_file(daemon/org.tilanux.FileOperations.service.in org.tilanux.FileOperations.service @ONLY)

@@ -3,27 +3,27 @@
 //
 // Part of Tilanux. See LICENSE and NOTICE at the repository root.
 
-#include "ui/window.h"
-#include "ui/painter.h"
+#include "ui/Window.h"
+#include "ui/Painter.h"
 
 #include <algorithm>
 #include <memory>
 #include <utility>
 #include <vector>
 
-#include "base/dbus.h"
-#include "base/i18n.h"
-#include "base/app_launcher.h"
-#include "base/thread_pool.h"
-#include "tilanux/system/system_format.h"
-#include "ui/application.h"
-#include "ui/button.h"
-#include "ui/icon.h"
-#include "ui/keys.h"
-#include "ui/label.h"
-#include "ui/popup_glass.h"
-#include "ui/theme.h"
-#include "ui/window_header.h"
+#include "base/DBus.h"
+#include "base/I18n.h"
+#include "base/AppLauncher.h"
+#include "base/ThreadPool.h"
+#include "tilanux/system/SystemFormat.h"
+#include "ui/Application.h"
+#include "ui/Button.h"
+#include "ui/Icon.h"
+#include "ui/Keys.h"
+#include "ui/Label.h"
+#include "ui/PopupGlass.h"
+#include "ui/Theme.h"
+#include "ui/WindowHeader.h"
 
 using namespace tilanux::ui;
 using tilanux::i18n::tr;

@@ -36,42 +36,42 @@ endforeach()
 # The pages' models, which include nothing of the toolkit's ui: the logic
 # tests build on them without a window.
 set(SETTINGS_CORE_PAGE_SOURCES
-    about/devicename.cpp
-    accounts/accountorder.cpp
-    accounts/password.cpp
-    accounts/passwordchanger.cpp
-    battery/battery.cpp
-    battery/batteryhistory.cpp
-    battery/timeformat.cpp
-    datetime/time.cpp
-    datetime/timezonemap.cpp
-    defaultapps/defaultapplications.cpp
-    display/brightness.cpp
-    dock/docksettings.cpp
-    fingerprint/fingers.cpp
-    fonts/fontlist.cpp
-    hotcorners/hotcorners.cpp
-    icontheme/iconthemes.cpp
-    input/compositorservice.cpp
-    keyboard/inputmethod.cpp
-    keyboard/keyboard.cpp
-    language/language.cpp
-    language/region.cpp
-    menubar/menubarsettings.cpp
-    mouse/mouse.cpp
-    network/common/networklist.cpp
-    network/common/textchecks.cpp
-    network/proxy/proxysettings.cpp
-    network/vpn/vpnformmodel.cpp
-    notifications/notifications.cpp
-    power/powersettings.cpp
-    privacy/computercontrol.cpp
-    shortcuts/shortcutsmodel.cpp
-    softwareupdate/softwareupdate.cpp
-    touchpad/touchpad.cpp
-    wallpaper/wallpapers.cpp
+    about/DeviceName.cpp
+    accounts/Accountorder.cpp
+    accounts/Password.cpp
+    accounts/PasswordChanger.cpp
+    battery/Battery.cpp
+    battery/BatteryHistory.cpp
+    battery/Timeformat.cpp
+    datetime/Time.cpp
+    datetime/TimeZoneMap.cpp
+    defaultapps/DefaultApplications.cpp
+    display/Brightness.cpp
+    dock/DockSettings.cpp
+    fingerprint/Fingers.cpp
+    fonts/FontList.cpp
+    hotcorners/HotCorners.cpp
+    icontheme/Iconthemes.cpp
+    input/CompositorService.cpp
+    keyboard/InputMethod.cpp
+    keyboard/Keyboard.cpp
+    language/Language.cpp
+    language/Region.cpp
+    menubar/MenuBarSettings.cpp
+    mouse/Mouse.cpp
+    network/common/NetworkList.cpp
+    network/common/Textchecks.cpp
+    network/proxy/ProxySettings.cpp
+    network/vpn/VpnFormModel.cpp
+    notifications/Notifications.cpp
+    power/PowerSettings.cpp
+    privacy/ComputerControl.cpp
+    shortcuts/ShortcutsModel.cpp
+    softwareupdate/SoftwareUpdate.cpp
+    touchpad/Touchpad.cpp
+    wallpaper/Wallpapers.cpp
 )
-set(SETTINGS_CORE_SOURCES src/window/options.cpp)
+set(SETTINGS_CORE_SOURCES src/window/Options.cpp)
 foreach(source ${SETTINGS_CORE_PAGE_SOURCES})
     string(REGEX REPLACE "/.*" "" page ${source})
     if(page IN_LIST SETTINGS_BUILT_PAGES)
@@ -86,25 +86,25 @@ target_link_libraries(settings-core PUBLIC Tilanux::System Tilanux::LaunchServic
 # Objects rather than an archive: a page is only referenced by its static
 # registration, which a linker would drop from an archive.
 add_library(settings-ui OBJECT
-    src/widgets/card.cpp
-    src/widgets/colors.cpp
-    src/widgets/emptylistoverlay.cpp
-    src/widgets/formdialog.cpp
-    src/widgets/iconbutton.cpp
-    src/widgets/imageselectionitem.cpp
-    src/widgets/listrow.cpp
-    src/widgets/metrics.cpp
-    src/widgets/picture.cpp
-    src/widgets/rowicon.cpp
-    src/widgets/searchfield.cpp
-    src/widgets/sections.cpp
-    src/widgets/sliderrow.cpp
-    src/widgets/standardbutton.cpp
-    src/widgets/tilegrid.cpp
-    src/window/page.cpp
-    src/window/pagelist.cpp
-    src/window/settingswindow.cpp
-    src/window/sidebar.cpp
+    src/widgets/Card.cpp
+    src/widgets/Colors.cpp
+    src/widgets/EmptyListOverlay.cpp
+    src/widgets/FormDialog.cpp
+    src/widgets/IconButton.cpp
+    src/widgets/ImageSelectionItem.cpp
+    src/widgets/ListRow.cpp
+    src/widgets/Metrics.cpp
+    src/widgets/Picture.cpp
+    src/widgets/RowIcon.cpp
+    src/widgets/SearchField.cpp
+    src/widgets/Sections.cpp
+    src/widgets/SliderRow.cpp
+    src/widgets/StandardButton.cpp
+    src/widgets/TileGrid.cpp
+    src/window/Page.cpp
+    src/window/Pagelist.cpp
+    src/window/SettingsWindow.cpp
+    src/window/Sidebar.cpp
     ${SETTINGS_PAGE_SOURCES}
 )
 target_include_directories(settings-ui PUBLIC src)
@@ -119,7 +119,7 @@ foreach(page ${SETTINGS_BUILT_PAGES})
     endif()
 endforeach()
 
-add_executable(${PROJECT_NAME} src/main.cpp)
+add_executable(${PROJECT_NAME} src/Main.cpp)
 target_link_libraries(${PROJECT_NAME} PRIVATE settings-ui)
 
 install(TARGETS ${PROJECT_NAME} RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
