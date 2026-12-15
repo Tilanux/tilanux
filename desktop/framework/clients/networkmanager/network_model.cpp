@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "tilanux/networkmanager/network_model.h"
 #include "tilanux/networkmanager/client.h"
@@ -42,6 +45,8 @@ enum class SecurityClass {
     Wep,
     Personal,
     Enterprise,
+    EnhancedOpen,
+    Unknown,
 };
 
 } // namespace
@@ -61,8 +66,12 @@ static SecurityClass classOf(SecurityType type)
     case SecurityType::Wpa2Eap:
     case SecurityType::Wpa3SuiteB192:
         return SecurityClass::Enterprise;
-    default:
+    case SecurityType::None:
         return SecurityClass::Open;
+    case SecurityType::Owe:
+        return SecurityClass::EnhancedOpen;
+    default:
+        return SecurityClass::Unknown;
     }
 }
 
@@ -77,8 +86,10 @@ static SecurityClass profileClass(const Client& client, const std::string& profi
     if (keyMgmt == "wpa-eap" || keyMgmt == "wpa-eap-suite-b-192")
         return SecurityClass::Enterprise;
     if (keyMgmt == "owe")
-        return SecurityClass::Open;
-    return SecurityClass::Personal;
+        return SecurityClass::EnhancedOpen;
+    if (keyMgmt == "wpa-psk" || keyMgmt == "sae")
+        return SecurityClass::Personal;
+    return SecurityClass::Unknown;
 }
 
 static bool isPort(const Client& client, const std::string& profile)
@@ -370,18 +381,12 @@ void NetworkModel::addWireless(const std::string& device, std::vector<NetworkIte
         const bool isOffered = contains(offered, profile);
 
         int index = isActive ? activeNetwork : -1;
-        int sameName = -1;
         for (size_t n = 0; index < 0 && n < networks.size(); ++n) {
             if (networks[n].ssid != ssid || (!isOffered && networks[n].listed))
                 continue;
-            if (networks[n].securityClass == securityClass)
+            if (securityClass != SecurityClass::Unknown && networks[n].securityClass == securityClass)
                 index = int(n);
-            else
-                sameName = sameName == -1 ? int(n) : -2;
         }
-        // A lone network of that name is the profile's, whatever its scheme says now.
-        if (index < 0 && sameName >= 0)
-            index = sameName;
         if (index < 0) {
             if (isActive)
                 activeUnlisted = true;
@@ -448,6 +453,12 @@ void NetworkModel::addWireless(const std::string& device, std::vector<NetworkIte
         switch (profileClass(*m_client, activeProfile)) {
         case SecurityClass::Open:
             network.security = SecurityType::None;
+            break;
+        case SecurityClass::EnhancedOpen:
+            network.security = SecurityType::Owe;
+            break;
+        case SecurityClass::Unknown:
+            network.security = SecurityType::Unknown;
             break;
         case SecurityClass::Wep:
             network.security = SecurityType::StaticWep;
@@ -556,7 +567,7 @@ int compareNames(const std::string& a, const std::string& b)
 static auto rank(const NetworkItem& item)
 {
     return std::make_tuple(item.connectionState == ConnectionStatus::Activated, -int(item.connectionState),
-                           !item.uuid.empty(), item.timestamp, wifi::strengthStep(item.signal));
+                           item.saved(), item.timestamp, wifi::strengthStep(item.signal));
 }
 
 std::vector<NetworkItem> listItems(const std::vector<NetworkItem>& items, ConnectionType type)
