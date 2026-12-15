@@ -1,11 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
 #include <functional>
 #include <memory>
-#include <optional>
 #include <string>
 #include <vector>
 
@@ -47,7 +49,6 @@ public:
         Wired,
     };
 
-    // A saved network is followed by its connection, others by name.
     DetailsDialog(SettingsWindow& window, NetworkList& list, Kind kind,
                   const tilanux::networkmanager::NetworkItem& item);
     ~DetailsDialog();
@@ -63,7 +64,6 @@ public:
 private:
     class Content;
 
-    std::optional<tilanux::networkmanager::NetworkItem> find() const;
     void update();
     void showIpSettings(bool shown);
     void setSaved(bool saved);
@@ -73,7 +73,7 @@ private:
     NetworkList& m_list;
     Kind m_kind;
     std::string m_connectionPath;
-    std::string m_ssid;
+    std::string m_key;
     std::unique_ptr<tilanux::networkmanager::Handler> m_handler;
     std::unique_ptr<tilanux::networkmanager::ConnectionSettings> m_settings;
     std::unique_ptr<tilanux::ui::DialogWindow> m_dialog;

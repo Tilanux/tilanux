@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -24,9 +27,7 @@ public:
     const std::vector<tilanux::networkmanager::NetworkItem>& items() const;
     // One type of row, sorted for a list.
     std::vector<tilanux::networkmanager::NetworkItem> rows(tilanux::networkmanager::ConnectionType type) const;
-    // The row whose key, connection path or SSID is the value.
-    std::optional<tilanux::networkmanager::NetworkItem> find(const std::string& connectionPath,
-                                                              const std::string& ssid = {}) const;
+    std::optional<tilanux::networkmanager::NetworkItem> find(const std::string& key) const;
 
     tilanux::base::Signal<> changed;
 

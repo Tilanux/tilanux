@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include <gtest/gtest.h>
 
@@ -347,6 +350,33 @@ TEST_F(ClientTest, ListsNetworksByName)
     EXPECT_EQ(wired->gateway, "192.168.1.1");
     EXPECT_EQ(wired->nameServer, "192.168.1.1");
     EXPECT_EQ(wired->macAddress, "02:00:00:00:00:01");
+}
+
+TEST_F(ClientTest, OpenNetworkCannotInheritPersonalProfileWhenSecureAccessPointsLeave)
+{
+    NetworkModel model;
+    ASSERT_TRUE(waitFor([&] { return model.items().size() == 5; }));
+    const auto saved = row(model, "Home");
+    ASSERT_TRUE(saved && saved->saved());
+
+    nm->set(cafe, fakenm::accessPoint, "Ssid", fakenm::bytes("Home"));
+    const auto open = [&]() -> std::optional<NetworkItem> {
+        for (const auto& item : model.items()) {
+            if (item.ssid == "Home" && item.specificPath == cafe)
+                return item;
+        }
+        return std::nullopt;
+    };
+    ASSERT_TRUE(waitFor([&] { return open().has_value(); }));
+    const auto key = open()->key;
+    EXPECT_NE(key, saved->key);
+    EXPECT_FALSE(open()->saved());
+
+    nm->set(wifiDevice, fakenm::wireless, "AccessPoints", fakenm::paths({cafe, hidden, library, office}));
+    ASSERT_TRUE(waitFor([&] { return model.items().size() == 4; }));
+    ASSERT_TRUE(open());
+    EXPECT_EQ(open()->key, key);
+    EXPECT_FALSE(open()->saved());
 }
 
 TEST_F(ClientTest, HiddenAccessPointJoinsOnceNamed)

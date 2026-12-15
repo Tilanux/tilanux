@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "pages/network/common/networklist.h"
 
@@ -33,11 +36,10 @@ std::vector<NetworkItem> NetworkList::rows(ConnectionType type) const
     return listItems(items(), type);
 }
 
-std::optional<NetworkItem> NetworkList::find(const std::string& connectionPath, const std::string& ssid) const
+std::optional<NetworkItem> NetworkList::find(const std::string& key) const
 {
-    for (const NetworkItem& item : items()) {
-        if (!connectionPath.empty() ? item.connectionPath == connectionPath
-                                    : !ssid.empty() && item.connectionPath.empty() && item.ssid == ssid)
+    for (const auto& item : items()) {
+        if (item.key == key)
             return item;
     }
     return std::nullopt;
