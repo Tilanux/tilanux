@@ -1,11 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
 #include <cstdint>
 #include <string>
 #include <vector>
+
+namespace tilanux::resources {
 
 struct ProcessRecord
 {
@@ -39,9 +44,12 @@ struct ProcessRecord
     bool ioAvailable = false;
     bool kernelThread = false;
     bool scopeSettled = false;
+    bool cpuAvailable = false;
     double cpu = 0;
     double readRate = 0;
     double writeRate = 0;
     // Set on application groups only: every process the application owns.
     std::vector<ProcessRecord> members;
 };
+
+} // namespace tilanux::resources

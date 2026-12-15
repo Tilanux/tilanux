@@ -1,11 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "testsupport.h"
 #include "preferences.h"
-#include "procreader.h"
+#include "tilanux/system/procreader.h"
 
 #include <algorithm>
+
+using namespace tilanux::resources;
 
 TEST(ProcessListTest, UpdatesKeepIdentity)
 {

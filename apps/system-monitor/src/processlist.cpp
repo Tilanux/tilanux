@@ -1,10 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "processlist.h"
 
-#include "fileutil.h"
-#include "procreader.h"
+#include "tilanux/system/fileutil.h"
+#include "tilanux/system/procreader.h"
 #include "textutil.h"
 
 #include "base/i18n.h"
@@ -12,6 +15,8 @@
 
 #include <algorithm>
 #include <unistd.h>
+
+using namespace tilanux::resources;
 
 ProcessList::ProcessList()
     : m_uid(getuid())
@@ -96,7 +101,7 @@ std::string ProcessList::programName(const ProcessRecord& process)
     if (process.helperType.empty())
         return name;
     return tilanux::i18n::format(tilanux::i18n::tr("{name} ({helper})"),
-                                  {{"name", name}, {"helper", ProcReader::helperName(process.helperType)}});
+                                  {{"name", name}, {"helper", textutil::helperName(process.helperType)}});
 }
 
 static bool matches(const ProcessRecord& process, const std::string& query)

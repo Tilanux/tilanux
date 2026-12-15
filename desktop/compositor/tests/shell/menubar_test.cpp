@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include <algorithm>
 #include <tuple>
@@ -617,7 +620,7 @@ TEST(ApplicationMenuTest, SwitchesWithTheActiveApplicationOnceItsMenuIsIn)
     applications.addSimple("org.example.Editor", "Editor");
     applications.scan();
     test::FakeTaskWindows windows;
-    shell::TaskManager tasks(windows, applications, [](int64_t) { return shell::ProcessCommand(); });
+    shell::TaskManager tasks(windows, applications, [](int64_t) { return tilanux::system::ProcessCommand(); });
     shell::ApplicationMenu menu(sessionBus(), windows, tasks, nullptr);
     int switches = 0;
     auto switched = menu.switched.connect([&] { ++switches; });
@@ -666,7 +669,7 @@ TEST(ApplicationMenuTest, ReadiesTheBarsMenusWithoutOpeningThem)
     applications.addSimple("org.example.Editor", "Editor");
     applications.scan();
     test::FakeTaskWindows windows;
-    shell::TaskManager tasks(windows, applications, [](int64_t) { return shell::ProcessCommand(); });
+    shell::TaskManager tasks(windows, applications, [](int64_t) { return tilanux::system::ProcessCommand(); });
     shell::ApplicationMenu menu(sessionBus(), windows, tasks, nullptr);
 
     shell::TaskWindow editor;
@@ -716,7 +719,7 @@ TEST(ApplicationMenuTest, PrefersTheGtkMenusOfAWindow)
     applications.addSimple("org.example.Editor", "Editor");
     applications.scan();
     test::FakeTaskWindows windows;
-    shell::TaskManager tasks(windows, applications, [](int64_t) { return shell::ProcessCommand(); });
+    shell::TaskManager tasks(windows, applications, [](int64_t) { return tilanux::system::ProcessCommand(); });
     shell::ApplicationMenu menu(sessionBus(), windows, tasks, nullptr);
 
     shell::TaskWindow editor;

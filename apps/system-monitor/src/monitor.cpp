@@ -1,11 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
+#include "textutil.h"
 #include "monitor.h"
 
-#include "fileutil.h"
+#include "tilanux/system/fileutil.h"
 #include "preferences.h"
-#include "procreader.h"
+#include "tilanux/system/procreader.h"
 
 #include "base/i18n.h"
 #include "base/locale.h"
@@ -17,6 +21,8 @@
 #include <sys/syscall.h>
 #include <unistd.h>
 #include <unordered_set>
+
+using namespace tilanux::resources;
 
 using namespace std::chrono_literals;
 using tilanux::i18n::format;
@@ -177,7 +183,7 @@ void Monitor::identify(ProcessRecord* process)
     if (!process->helperType.empty())
         // TRANSLATORS: a browser's helper process, such as "Chromium (Renderer)".
         process->displayName = format(tr("{name} ({helper})"),
-                                      {{"name", process->displayName}, {"helper", ProcReader::helperName(process->helperType)}});
+                                      {{"name", process->displayName}, {"helper", textutil::helperName(process->helperType)}});
 }
 
 std::vector<ProcessRecord> Monitor::groupApplications(const std::vector<ProcessRecord>& processes)
@@ -269,6 +275,13 @@ std::vector<ProcessRecord> Monitor::groupApplications(const std::vector<ProcessR
         group.displayName = application->second.name.empty() ? main->displayName : application->second.name;
         group.iconName = application->second.icon.empty() ? main->iconName : application->second.icon;
         group.cpu = 0;
+        group.cpuAvailable = true;
+        group.cpuTicks = 0;
+        group.rss = 0;
+        group.pss = 0;
+        group.pssAvailable = true;
+        group.readBytes = 0;
+        group.writeBytes = 0;
         group.memory = 0;
         group.readRate = 0;
         group.writeRate = 0;
@@ -278,6 +291,13 @@ std::vector<ProcessRecord> Monitor::groupApplications(const std::vector<ProcessR
         for (const size_t index : indexes) {
             const ProcessRecord& process = processes[index];
             group.cpu += process.cpu;
+            group.cpuAvailable &= process.cpuAvailable;
+            group.cpuTicks += process.cpuTicks;
+            group.rss += process.rss;
+            group.pss += process.pss;
+            group.pssAvailable &= process.pssAvailable;
+            group.readBytes += process.readBytes;
+            group.writeBytes += process.writeBytes;
             group.memory += process.memory;
             group.threads += process.threads;
             if (process.ioAvailable) {
@@ -287,7 +307,6 @@ std::vector<ProcessRecord> Monitor::groupApplications(const std::vector<ProcessR
             }
             group.members.push_back(process);
         }
-        group.cpu = std::min(100.0, group.cpu);
         applications.push_back(std::move(group));
     }
 

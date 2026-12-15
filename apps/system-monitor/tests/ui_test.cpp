@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "views/historygraph.h"
 #include "icons.h"
@@ -7,7 +10,7 @@
 #include "monitor.h"
 #include "processdetails.h"
 #include "processlist.h"
-#include "procreader.h"
+#include "tilanux/system/procreader.h"
 #include "resourcepage.h"
 
 #include "base/event_loop.h"
@@ -39,6 +42,8 @@
 #include <cstdio>
 #include <sys/wait.h>
 #include <signal.h>
+
+using namespace tilanux::resources;
 
 using namespace tilanux;
 using namespace tilanux::ui;

@@ -1,9 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
-#include "metrics.h"
+#include "tilanux/system/metrics.h"
 #include "processlist.h"
 #include "base/signal.h"
 
@@ -19,8 +22,10 @@
 #include <unordered_map>
 #include <vector>
 
+namespace tilanux::resources {
 class ProcReader;
 struct Snapshot;
+}
 
 // A desktop entry as the monitor names processes after it.
 struct DesktopApplication
@@ -59,7 +64,7 @@ struct History
     std::vector<double> upload;
     std::vector<double> diskRead;
     std::vector<double> diskWrite;
-    // One per GPU, in the order of Metrics::gpus.
+    // One per GPU, in the order of tilanux::resources::Metrics::gpus.
     std::vector<GpuHistory> gpus;
 };
 
@@ -69,10 +74,10 @@ public:
     // Reads and writes its preferences in the file, when one is given; samples
     // the system's /proc and /sys unless given a reader.
     explicit Monitor(ApplicationLookup lookup = {}, std::string preferences = {},
-                     std::shared_ptr<ProcReader> reader = {});
+                     std::shared_ptr<tilanux::resources::ProcReader> reader = {});
     ~Monitor();
 
-    const Metrics& metrics() const { return m_metrics; }
+    const tilanux::resources::Metrics& metrics() const { return m_metrics; }
     const History& history() const { return m_history; }
     ProcessList& processes() { return m_processes; }
     ProcessList& applications() { return m_applications; }
@@ -87,9 +92,9 @@ public:
     int historyDuration() const { return 60; }
 
     // The process, or application led by it, while it is the one that started then.
-    const ProcessRecord* process(int pid, uint64_t startTicks) const;
-    const ProcessRecord* application(int pid, uint64_t startTicks) const;
-    static bool canManage(const ProcessRecord& process);
+    const tilanux::resources::ProcessRecord* process(int pid, uint64_t startTicks) const;
+    const tilanux::resources::ProcessRecord* application(int pid, uint64_t startTicks) const;
+    static bool canManage(const tilanux::resources::ProcessRecord& process);
     // An error message, or empty once the signal went out.
     std::string endProcess(int pid, uint64_t startTicks, bool force);
     std::string endApplication(int pid, uint64_t startTicks, bool force);
@@ -123,9 +128,9 @@ private:
 
     void savePreferences() const;
     void sample();
-    void acceptSample(Snapshot snapshot);
-    void identify(ProcessRecord* process);
-    std::vector<ProcessRecord> groupApplications(const std::vector<ProcessRecord>& processes);
+    void acceptSample(tilanux::resources::Snapshot snapshot);
+    void identify(tilanux::resources::ProcessRecord* process);
+    std::vector<tilanux::resources::ProcessRecord> groupApplications(const std::vector<tilanux::resources::ProcessRecord>& processes);
     static Application describeEntry(const std::optional<DesktopApplication>& entry);
 
     ApplicationLookup m_lookup;
@@ -136,13 +141,13 @@ private:
     std::unordered_map<std::string, Application> m_applicationIds;
     std::unordered_map<std::string, Application> m_programs;
     uint64_t m_samples = 0;
-    std::shared_ptr<ProcReader> m_reader;
+    std::shared_ptr<tilanux::resources::ProcReader> m_reader;
     tilanux::base::Job m_sampleJob;
     tilanux::base::Job m_volumeJob;
-    std::vector<Volume> m_volumes;
+    std::vector<tilanux::resources::Volume> m_volumes;
     tilanux::base::Timer m_timer;
     tilanux::base::Timer m_baselineTimer;
-    Metrics m_metrics;
+    tilanux::resources::Metrics m_metrics;
     History m_history;
     std::chrono::steady_clock::time_point m_historyClock = std::chrono::steady_clock::now();
     std::string m_error;

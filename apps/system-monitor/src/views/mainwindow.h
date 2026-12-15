@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -38,7 +41,7 @@ public:
     void openDetails();
     void confirmEnd(bool force);
     // The selected process or application, while it runs.
-    const ProcessRecord* selectedProcess() const;
+    const tilanux::resources::ProcessRecord* selectedProcess() const;
     ProcessesPage* processesPage() const { return m_processes; }
     ResourcePage* resourcePage() const { return m_resource; }
     ProcessDetails* details() const { return m_details.get(); }

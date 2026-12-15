@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -7,6 +10,8 @@
 #include <string>
 #include <string_view>
 #include <vector>
+
+namespace tilanux::resources {
 
 std::string readFile(const std::string& path);
 // Whitespace-separated fields, none empty.
@@ -38,3 +43,5 @@ std::string validUtf8(std::string_view text);
 
 uint64_t counterDelta(uint64_t current, uint64_t previous);
 double byteRate(uint64_t current, uint64_t previous, double elapsed);
+
+} // namespace tilanux::resources

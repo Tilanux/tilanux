@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "processespage.h"
 
@@ -21,6 +24,8 @@
 
 #include <algorithm>
 #include <array>
+
+using namespace tilanux::resources;
 
 using namespace tilanux::ui;
 using tilanux::i18n::tr;

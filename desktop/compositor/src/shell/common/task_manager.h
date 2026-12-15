@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_SHELL_COMMON_TASK_MANAGER_H_
 #define TILANUX_SHELL_COMMON_TASK_MANAGER_H_
@@ -14,7 +17,7 @@
 
 #include "base/signal.h"
 #include "shell/common/applications.h"
-#include "shell/common/process_info.h"
+#include "tilanux/system/process_info.h"
 
 namespace tilanux::shell {
 
@@ -25,7 +28,7 @@ class TaskWindows;
 class TaskManager
 {
 public:
-    using CommandReader = std::function<ProcessCommand(int64_t pid)>;
+    using CommandReader = std::function<tilanux::system::ProcessCommand(int64_t pid)>;
     using ParentReader = std::function<int64_t(int64_t pid)>;
 
     // Both must outlive the task manager.

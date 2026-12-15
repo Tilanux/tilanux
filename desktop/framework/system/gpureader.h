@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -14,6 +17,8 @@
 #include <unordered_map>
 #include <utility>
 #include <vector>
+
+namespace tilanux::resources {
 
 // One engine of a DRM client's fdinfo: busy time in nanoseconds, or busy
 // and total GPU cycles where the driver counts those instead.
@@ -103,3 +108,5 @@ private:
     uint64_t m_samples = 0;
     bool m_scanned = false;
 };
+
+} // namespace tilanux::resources

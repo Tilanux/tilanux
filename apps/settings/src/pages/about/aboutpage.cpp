@@ -1,10 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include <cmath>
 
 #include "base/i18n.h"
-#include "pages/about/aboutinfo.h"
+#include "pages/about/aboutformat.h"
 #include "pages/about/devicename.h"
 #include "ui/label.h"
 #include "ui/cell_layout.h"
@@ -87,19 +90,20 @@ public:
             if (m_name->text() != m_deviceName.name())
                 m_name->setText(m_deviceName.name());
         });
-        const std::string model = about::computerModel();
+        const auto info = tilanux::system::systemInfo();
+        const auto& model = info.model;
         if (!model.empty())
             card->addChild<InfoRow>(tr("Model"), model)->setName("about:info");
-        card->addChild<InfoRow>(tr("Tilanux release"), about::tilanuxRelease())->setName("about:info");
+        card->addChild<InfoRow>(tr("Tilanux release"), info.release)->setName("about:info");
         // Only the preserved Debian os-release can say what the base is; a
         // system without it shows no invented value.
-        if (const std::string base = about::baseSystem(); !base.empty())
+        if (const auto& base = info.base; !base.empty())
             card->addChild<InfoRow>(tr("Base system"), base)->setName("about:info");
-        card->addChild<InfoRow>(tr("System type"), about::architecture())->setName("about:info");
-        card->addChild<InfoRow>(tr("Kernel version"), about::kernelVersion())->setName("about:info");
-        card->addChild<InfoRow>(tr("Processor"), about::processor())->setName("about:info");
-        card->addChild<InfoRow>(tr("RAM"), about::memorySize())->setName("about:info");
-        card->addChild<InfoRow>(tr("Internal storage"), about::internalStorage())->setName("about:info");
+        card->addChild<InfoRow>(tr("System type"), info.architecture)->setName("about:info");
+        card->addChild<InfoRow>(tr("Kernel version"), info.kernel)->setName("about:info");
+        card->addChild<InfoRow>(tr("Processor"), about::processor(info.cpu))->setName("about:info");
+        card->addChild<InfoRow>(tr("RAM"), info.usableMemoryBytes ? about::formatByteSize(*info.usableMemoryBytes) : tr("Unknown"))->setName("about:info");
+        card->addChild<InfoRow>(tr("Internal storage"), about::storage(info.root))->setName("about:info");
 
         Card* licensesCard = content()->addChild<Card>(Card::Style::List);
         NavigationItem* licenses = licensesCard->addChild<NavigationItem>(tr("Open-Source Licenses"));

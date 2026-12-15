@@ -1,11 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
-#include "fileutil.h"
+#include "tilanux/system/fileutil.h"
 #include "monitor.h"
-#include "processrecord.h"
+#include "tilanux/system/processrecord.h"
 
 #include "base/event_loop.h"
 #include "base/timer.h"
@@ -23,6 +26,8 @@
 #include <sys/wait.h>
 #include <unistd.h>
 #include <vector>
+
+using namespace tilanux::resources;
 
 using namespace std::chrono_literals;
 namespace base = tilanux::base;

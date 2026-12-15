@@ -1,8 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "networkreader.h"
 #include "fileutil.h"
+
+namespace tilanux::resources {
 
 NetworkReader::NetworkReader(std::string procRoot, std::string sysRoot)
     : m_procRoot(std::move(procRoot))
@@ -61,3 +66,5 @@ void NetworkReader::sample(Metrics* metrics, double elapsed)
 
     m_previous = std::move(networks);
 }
+
+} // namespace tilanux::resources

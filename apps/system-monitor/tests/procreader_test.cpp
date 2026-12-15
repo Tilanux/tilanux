@@ -1,10 +1,17 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
+#include "textutil.h"
 #include "testsupport.h"
-#include "procreader.h"
+#include "tilanux/system/procreader.h"
+#include "tilanux/system/process_info.h"
 
 #include <algorithm>
+
+using namespace tilanux::resources;
 
 TEST(ProcReaderTest, CpuAccounting)
 {
@@ -56,11 +63,11 @@ TEST(ProcReaderTest, ProcessNamesAndFields)
     EXPECT_EQ(uid, 1001u);
     EXPECT_FALSE(ProcReader::parseUid("Name:\tagent\n", &uid));
 
-    EXPECT_EQ(ProcReader::applicationProgram(commandLine({"/usr/lib/chromium/chromium", "--type=renderer"})),
+    EXPECT_EQ(tilanux::system::parseCommand(commandLine({"/usr/lib/chromium/chromium", "--type=renderer"})).program,
               "/usr/lib/chromium/chromium");
-    EXPECT_EQ(ProcReader::applicationProgram(commandLine({"/usr/bin/python3", "-u", "/usr/bin/fixture-app", "--flag"})),
+    EXPECT_EQ(tilanux::system::parseCommand(commandLine({"/usr/bin/python3", "-u", "/usr/bin/fixture-app", "--flag"})).program,
               "/usr/bin/fixture-app");
-    EXPECT_EQ(ProcReader::applicationProgram(commandLine({"sh", "-c", "fixture-app"})), "");
+    EXPECT_EQ(tilanux::system::parseCommand(commandLine({"sh", "-c", "fixture-app"})).program, "");
 
     const std::string browser = "/usr/lib/chromium/chromium";
     const std::string title = commandLine({"/usr/lib/chromium/chromium --type=renderer --lang=en-US"});
@@ -80,10 +87,10 @@ TEST(ProcReaderTest, ProcessNamesAndFields)
                                                   "--utility-sub-type=network.mojom.NetworkService"})),
               "network.mojom.NetworkService");
     EXPECT_EQ(ProcReader::helperType(commandLine({"/usr/bin/fixture-app", "--verbose", "--type=renderer"})), "");
-    EXPECT_EQ(ProcReader::helperName("gpu-process"), "GPU");
-    EXPECT_EQ(ProcReader::helperName("network.mojom.NetworkService"), "Network");
-    EXPECT_EQ(ProcReader::helperName("unzip.mojom.Unzipper"), "Utility");
-    EXPECT_EQ(ProcReader::helperName("broker"), "broker");
+    EXPECT_EQ(textutil::helperName("gpu-process"), "GPU");
+    EXPECT_EQ(textutil::helperName("network.mojom.NetworkService"), "Network");
+    EXPECT_EQ(textutil::helperName("unzip.mojom.Unzipper"), "Utility");
+    EXPECT_EQ(textutil::helperName("broker"), "broker");
 
     ProcessRecord helper = record(11, "fixture");
     helper.program = "/opt/fixture/fixture-app";
@@ -141,11 +148,16 @@ TEST(ProcReaderTest, OfflineProcessors)
     ASSERT_TRUE(writeFile(proc + "/meminfo", "MemTotal: 1000 kB\n"));
     ASSERT_TRUE(writeFile(proc + "/stat", "cpu 0 0 0 200 0 0 0 0\ncpu0 0 0 0 100 0 0 0 0\n"
                                           "cpu2 0 0 0 100 0 0 0 0\n"));
+    ASSERT_TRUE(writeFile(proc + "/123/stat", processStat(123, "worker", 10, 1000)));
     ProcReader reader(proc, directory.path() + "/sys");
     reader.sample();
     ASSERT_TRUE(writeFile(proc + "/stat", "cpu 100 0 0 300 0 0 0 0\ncpu0 0 0 0 200 0 0 0 0\n"
                                           "cpu2 100 0 0 100 0 0 0 0\n"));
+    ASSERT_TRUE(writeFile(proc + "/123/stat", processStat(123, "worker", 160, 1000)));
     const auto sample = reader.sample();
+    ASSERT_EQ(sample.processes.size(), 1u);
+    EXPECT_TRUE(sample.processes.front().cpuAvailable);
+    EXPECT_DOUBLE_EQ(sample.processes.front().cpu, 150.0);
     ASSERT_EQ(sample.metrics.cores.size(), 2u);
     EXPECT_EQ(sample.metrics.cores[0].number, 0);
     EXPECT_EQ(sample.metrics.cores[0].usage, 0.0);

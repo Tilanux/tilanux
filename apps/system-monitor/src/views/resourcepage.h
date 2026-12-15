@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -13,7 +16,7 @@ class InfoRow;
 class ListCard;
 class Monitor;
 class SectionLabel;
-struct Gpu;
+namespace tilanux::resources { struct Gpu; }
 
 namespace tilanux::ui {
 class Column;
@@ -24,7 +27,7 @@ class ProgressBar;
 } // namespace tilanux::ui
 
 // A resource's chart and details: CPU (1), memory (2), network (3), disks (4)
-// or one GPU (5 and on, in the order of Metrics::gpus).
+// or one GPU (5 and on, in the order of tilanux::resources::Metrics::gpus).
 class ResourcePage : public tilanux::ui::ScrollView
 {
 public:
@@ -49,7 +52,7 @@ private:
 
     void rebuild();
     // The page's GPU, while it is listed.
-    const Gpu* gpu() const;
+    const tilanux::resources::Gpu* gpu() const;
     void update();
     void updateChart();
     Section addSection(tilanux::ui::View* parent, size_t rows);

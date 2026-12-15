@@ -1,8 +1,11 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
-#include "shell/common/process_info.h"
+#include "process_info.h"
 
 #include <optional>
 #include <vector>
@@ -10,7 +13,7 @@
 #include "base/file.h"
 #include "base/strings.h"
 
-namespace tilanux::shell {
+namespace tilanux::system {
 
 static bool isScriptInterpreter(const std::string &name)
 {
@@ -42,7 +45,14 @@ ProcessCommand processCommand(int64_t pid)
     if (!cmdline || cmdline->empty() || cmdline->front() == '\0')
         return {};
 
-    const std::vector<std::string> arguments = base::strings::split(*cmdline, '\0');
+    return parseCommand(*cmdline);
+}
+
+ProcessCommand parseCommand(std::string_view commandLine)
+{
+    if (commandLine.empty() || commandLine.front() == '\0')
+        return {};
+    const std::vector<std::string> arguments = base::strings::split(commandLine, '\0');
     std::string program = arguments.front();
 
     if (isScriptInterpreter(fileName(program))) {
@@ -80,4 +90,4 @@ int64_t parentProcess(int64_t pid)
     return base::strings::toNumber<int64_t>(fields[1]).value_or(0);
 }
 
-} // namespace tilanux::shell
+} // namespace tilanux::system

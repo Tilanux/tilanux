@@ -1,12 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
+#include "textutil.h"
 #include "processdetails.h"
 
 #include "components.h"
-#include "fileutil.h"
+#include "tilanux/system/fileutil.h"
 #include "monitor.h"
-#include "procreader.h"
+#include "tilanux/system/procreader.h"
 
 #include "base/i18n.h"
 #include "base/locale.h"
@@ -24,6 +28,8 @@
 #include <array>
 #include <ctime>
 #include <unistd.h>
+
+using namespace tilanux::resources;
 
 using namespace tilanux::ui;
 using tilanux::i18n::format;
@@ -299,7 +305,7 @@ public:
             subtitle.push_back(format(trn("{count} process", "{count} processes", process->members.size()),
                                       {{"count", std::to_string(process->members.size())}}));
         } else if (process) {
-            const std::string state = ProcReader::stateName(process->state);
+            const std::string state = textutil::stateName(process->state);
             if (!state.empty())
                 subtitle.push_back(state);
             if (!process->user.empty())

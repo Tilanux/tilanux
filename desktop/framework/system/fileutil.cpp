@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "fileutil.h"
 
@@ -11,6 +14,8 @@
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <unistd.h>
+
+namespace tilanux::resources {
 
 std::string readFile(const std::string& path)
 {
@@ -221,3 +226,5 @@ double byteRate(uint64_t current, uint64_t previous, double elapsed)
 {
     return elapsed > 0 ? counterDelta(current, previous) / elapsed : 0;
 }
+
+} // namespace tilanux::resources

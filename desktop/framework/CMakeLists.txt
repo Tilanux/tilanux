@@ -15,6 +15,7 @@ include(CTest)
 include(TilanuxFrameworkHelpers)
 
 add_subdirectory(clients)
+add_subdirectory(system)
 add_subdirectory(files)
 add_subdirectory(pdf)
 

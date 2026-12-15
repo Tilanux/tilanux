@@ -1,12 +1,17 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "testsupport.h"
-#include "nvmlreader.h"
-#include "procreader.h"
+#include "tilanux/system/nvmlreader.h"
+#include "tilanux/system/procreader.h"
 
 #include <cstdio>
 #include <cstring>
+
+using namespace tilanux::resources;
 
 // The NVIDIA library's stand-in: what it reports, and how often it was asked.
 struct FakeNvml

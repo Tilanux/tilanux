@@ -12,23 +12,18 @@ include(GNUInstallDirs)
 include(CTest)
 
 find_package(TilanuxToolkit REQUIRED)
+find_package(TilanuxSystem REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(ICU REQUIRED IMPORTED_TARGET icu-uc icu-i18n)
 
 add_library(monitor-backend STATIC
-    src/diskreader.cpp
-    src/fileutil.cpp
-    src/gpureader.cpp
     src/monitor.cpp
-    src/networkreader.cpp
-    src/nvmlreader.cpp
     src/preferences.cpp
     src/processlist.cpp
-    src/procreader.cpp
     src/textutil.cpp
 )
 target_include_directories(monitor-backend PUBLIC src)
-target_link_libraries(monitor-backend PUBLIC Tilanux::ToolkitBase PRIVATE PkgConfig::ICU ${CMAKE_DL_LIBS})
+target_link_libraries(monitor-backend PUBLIC Tilanux::Resources PRIVATE PkgConfig::ICU)
 
 # The glyphs, built in.
 file(GLOB SYSTEM_MONITOR_ICONS CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/icons/*.svg)

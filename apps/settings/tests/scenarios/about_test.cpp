@@ -1,9 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include <gtest/gtest.h>
 
-#include "pages/about/aboutinfo.h"
+#include "pages/about/aboutformat.h"
 #include "scenario.h"
 #include "ui/keys.h"
 #include "ui/text_field.h"
@@ -19,8 +22,8 @@ TEST(AboutPage, ShowsTheSystemRows)
     // here; the model row depends on the machine's firmware, and the base
     // system row on the preserved Debian os-release a Tilanux installation
     // carries (this test system has neither).
-    const size_t modelRows = settings::about::computerModel().empty() ? 0 : 1;
-    const size_t baseRows = settings::about::baseSystem().empty() ? 0 : 1;
+    const size_t modelRows = tilanux::system::computerModel().empty() ? 0 : 1;
+    const size_t baseRows = tilanux::system::baseSystem().empty() ? 0 : 1;
     EXPECT_EQ(driver.countShown("about:info"), 6 + modelRows + baseRows);
 }
 

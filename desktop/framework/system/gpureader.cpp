@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "gpureader.h"
 #include "fileutil.h"
@@ -9,6 +12,8 @@
 #include <dirent.h>
 #include <sys/stat.h>
 #include <unistd.h>
+
+namespace tilanux::resources {
 
 static bool isDirectory(const std::string& path)
 {
@@ -397,3 +402,5 @@ void GpuReader::sample(Metrics* metrics, const std::vector<ProcessRecord>& proce
     metrics->gpuTemperature = main ? std::max(0.0, main->temperature) : 0;
     metrics->gpus = std::move(gpus);
 }
+
+} // namespace tilanux::resources

@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
-#include "pages/about/aboutinfo.h"
+#include "system_info.h"
 
 #include <cmath>
 #include <cstdio>
@@ -11,14 +14,9 @@
 #include <sys/sysinfo.h>
 #include <sys/utsname.h>
 
-#include "base/i18n.h"
 #include "base/strings.h"
 
-using tilanux::i18n::format;
-using tilanux::i18n::tr;
-using tilanux::i18n::trNoop;
-
-namespace settings::about {
+namespace tilanux::system {
 
 static std::string unquoted(std::string value)
 {
@@ -185,73 +183,41 @@ std::string kernelVersion()
     return uname(&system) == 0 ? system.release : std::string();
 }
 
-std::string processor()
+ProcessorInfo processorInfo(const std::string& procRoot)
 {
-    std::ifstream file("/proc/cpuinfo");
-    if (!file)
-        return {};
-    std::string model;
-    bool found = false;
-    int count = 0;
+    std::ifstream file(procRoot + "/cpuinfo");
+    ProcessorInfo info;
     std::string line;
     while (std::getline(file, line)) {
-        if (!found && line.starts_with("model name")) {
-            const size_t colon = line.find(':');
-            if (colon != std::string::npos) {
-                // The space after the colon stays, as it always did.
-                const size_t end = line.find(':', colon + 1);
-                model = line.substr(colon + 1, end == std::string::npos ? std::string::npos : end - colon - 1);
-            }
-            found = true;
-        } else if (line.starts_with("processor")) {
-            ++count;
-        }
+        const auto colon = line.find(':');
+        if (colon == std::string::npos)
+            continue;
+        const auto key = base::strings::trimmed(std::string_view(line).substr(0, colon));
+        if (key == "processor")
+            ++info.logicalProcessors;
+        if (info.model.empty() && (key == "model name" || key == "Hardware"))
+            info.model = base::strings::trimmed(std::string_view(line).substr(colon + 1));
     }
-    if (!found)
-        return tr("Unknown");
-    if (count > 0)
-        // TRANSLATORS: a processor model and its number of cores, such as "Intel Core i5 x 8".
-        model = format(tr("{model} x {count}"), {{"model", model}, {"count", std::to_string(count)}});
-    return model;
+    return info;
 }
 
-std::string formatByteSize(double size)
+SystemInfo systemInfo()
 {
-    static const char* const units[] = {trNoop("B"), trNoop("KB"), trNoop("MB"), trNoop("GB"), trNoop("TB"),
-                                        trNoop("PB"), trNoop("EB"), trNoop("ZB"), trNoop("YB")};
-    int unit = 0;
-    while (std::abs(size) >= 1024 && unit < 8) {
-        size /= 1024;
-        ++unit;
-    }
-    char number[64];
-    snprintf(number, sizeof(number), "%.0f", size);
-    // TRANSLATORS: a size, such as "16 GB".
-    return format(tr("{value} {unit}"), {{"value", number}, {"unit", tr(units[unit])}});
-}
-
-std::string memorySize()
-{
-    struct sysinfo info;
-    if (sysinfo(&info) != 0)
-        return {};
-    return formatByteSize(double(info.totalram) * info.mem_unit);
-}
-
-static std::string storageText(const std::string& used, const std::string& total)
-{
-    // TRANSLATORS: the space used on the system disk and its size, such as "40 GB / 256 GB".
-    return format(tr("{used} / {total}"), {{"used", used}, {"total", total}});
-}
-
-std::string internalStorage()
-{
+    SystemInfo info;
+    info.model = computerModel();
+    info.release = tilanuxRelease();
+    info.base = baseSystem();
+    info.architecture = architecture();
+    info.kernel = kernelVersion();
+    info.cpu = processorInfo();
+    struct sysinfo memory;
+    if (sysinfo(&memory) == 0 && memory.mem_unit)
+        info.usableMemoryBytes = uint64_t(memory.totalram) * memory.mem_unit;
     struct statvfs root;
-    if (statvfs("/", &root) != 0)
-        return storageText(formatByteSize(0), formatByteSize(0));
-    const double total = double(root.f_blocks) * root.f_frsize;
-    const double available = double(root.f_bavail) * root.f_frsize;
-    return storageText(formatByteSize(total - available), formatByteSize(total));
+    if (statvfs("/", &root) == 0 && root.f_frsize && root.f_blocks >= root.f_bfree)
+        info.root = StorageInfo{uint64_t(root.f_blocks) * root.f_frsize,
+                                uint64_t(root.f_blocks - root.f_bfree) * root.f_frsize};
+    return info;
 }
 
-} // namespace settings::about
+} // namespace tilanux::system

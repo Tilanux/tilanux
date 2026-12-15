@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -15,6 +18,8 @@
 #include <string_view>
 #include <unordered_map>
 #include <vector>
+
+namespace tilanux::resources {
 
 struct CpuCounters
 {
@@ -51,9 +56,7 @@ public:
     static bool parseProcess(std::string_view contents, ProcessRecord* process, int64_t pageSize);
     static bool parseUid(std::string_view status, uint32_t* uid);
     static std::string commandArguments(std::string_view commandLine, const std::string& executable);
-    static std::string applicationProgram(std::string_view commandLine);
     static std::string helperType(std::string_view commandLine);
-    static std::string helperName(const std::string& type);
     static std::string scopeApplication(std::string_view cgroup);
     static bool parsePss(std::string_view rollup, uint64_t* pss);
     static std::string cgroupUnit(std::string_view cgroup);
@@ -62,7 +65,6 @@ public:
     // Empty when the PID no longer belongs to the process that started then.
     static ProcessExtras readExtras(const std::string& procRoot, int pid, uint64_t startTicks);
     static double cpuUsage(const CpuCounters& current, const CpuCounters& previous);
-    static std::string stateName(const std::string& state);
 
 private:
     void readIdentity(const std::string& path, ProcessRecord* process) const;
@@ -82,3 +84,5 @@ private:
     DiskReader m_disks;
     GpuReader m_gpus;
 };
+
+} // namespace tilanux::resources

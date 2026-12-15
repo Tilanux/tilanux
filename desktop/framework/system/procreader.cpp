@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "procreader.h"
 #include "fileutil.h"
@@ -11,26 +14,13 @@
 #include <dirent.h>
 #include <pwd.h>
 #include <sys/stat.h>
-#include <sys/utsname.h>
+#include "process_info.h"
+#include "system_info.h"
 #include <unistd.h>
 
-using tilanux::i18n::tr;
+namespace tilanux::resources {
 
-// python, perl, ruby and lua with any version suffix, and a few more.
-static bool isScriptInterpreter(std::string_view name)
-{
-    for (const std::string_view versioned : {"python", "perl", "ruby", "lua"}) {
-        if (name.starts_with(versioned)
-            && std::all_of(name.begin() + versioned.size(), name.end(),
-                           [](char c) { return (c >= '0' && c <= '9') || c == '.'; }))
-            return true;
-    }
-    for (const std::string_view exact : {"node", "nodejs", "gjs", "sh", "bash", "dash"}) {
-        if (name == exact)
-            return true;
-    }
-    return false;
-}
+using tilanux::i18n::tr;
 
 static bool parseInt(std::string_view text, int* value)
 {
@@ -63,19 +53,7 @@ ProcReader::ProcReader(std::string procRoot, std::string sysRoot)
     if (pageSize > 0)
         m_pageSize = pageSize;
 
-    const std::string cpuInfo = readFile(m_procRoot + "/cpuinfo");
-    for (const std::string_view line : split(cpuInfo, '\n')) {
-        if (line.starts_with("model name") || line.starts_with("Hardware")) {
-            const size_t colon = line.find(':');
-            m_cpuName = validUtf8(trimmed(colon == std::string_view::npos ? line : line.substr(colon + 1)));
-            break;
-        }
-    }
-    if (m_cpuName.empty()) {
-        utsname system;
-        if (uname(&system) == 0)
-            m_cpuName = std::string_view(system.machine) == "aarch64" ? "arm64" : system.machine;
-    }
+    m_cpuName = validUtf8(system::processorInfo(m_procRoot).model);
 }
 
 CpuCounters ProcReader::parseCpu(std::string_view line)
@@ -160,21 +138,6 @@ bool ProcReader::parseProcess(std::string_view contents, ProcessRecord* process,
     return validPid && validStart && process->pid > 0;
 }
 
-std::string ProcReader::stateName(const std::string& state)
-{
-    if (state == "R")
-        return tr("Running");
-    if (state == "S" || state == "I")
-        return tr("Sleeping");
-    if (state == "D")
-        return tr("Waiting for I/O");
-    if (state == "T" || state == "t")
-        return tr("Stopped");
-    if (state == "Z")
-        return tr("Zombie");
-    return state;
-}
-
 bool ProcReader::parseUid(std::string_view status, uint32_t* uid)
 {
     for (const std::string_view line : split(status, '\n')) {
@@ -204,31 +167,6 @@ std::string ProcReader::commandArguments(std::string_view commandLine, const std
     return arguments;
 }
 
-std::string ProcReader::applicationProgram(std::string_view commandLine)
-{
-    const auto arguments = split(commandLine, '\0');
-    std::string program(field(arguments, 0));
-
-    // A script started through its shebang runs as the interpreter, which
-    // would match every application written in that language. The script
-    // names the application; inline code (-c, -e) or a module names none.
-    if (isScriptInterpreter(fileName(program))) {
-        program.clear();
-        for (size_t i = 1; i < arguments.size(); ++i) {
-            const std::string_view argument = arguments[i];
-            if (argument.empty() || argument == "-c" || argument == "-e" || argument == "-m")
-                break;
-            if (argument.starts_with('-'))
-                continue;
-
-            program = argument;
-            break;
-        }
-    }
-
-    return validUtf8(program);
-}
-
 std::string ProcReader::helperType(std::string_view commandLine)
 {
     // Chromium starts its helpers from the browser's own binary with --type=
@@ -246,29 +184,6 @@ std::string ProcReader::helperType(std::string_view commandLine)
             return validUtf8(argument.substr(19));
     }
     return validUtf8(type);
-}
-
-std::string ProcReader::helperName(const std::string& type)
-{
-    if (type == "renderer")
-        return tr("Renderer");
-    if (type == "extension")
-        return tr("Extension");
-    if (type == "gpu-process")
-        return tr("GPU");
-    if (type == "zygote")
-        return tr("Zygote");
-    if (type == "network.mojom.NetworkService")
-        return tr("Network");
-    if (type == "audio.mojom.AudioService")
-        return tr("Audio");
-    if (type == "storage.mojom.StorageService")
-        return tr("Storage");
-    if (type == "video_capture.mojom.VideoCaptureService")
-        return tr("Video Capture");
-    if (type == "utility" || type.find(".mojom.") != std::string::npos)
-        return tr("Utility");
-    return type;
 }
 
 static int hexValue(char c)
@@ -392,7 +307,7 @@ void ProcReader::readIdentity(const std::string& path, ProcessRecord* process) c
 
     const std::string commandLine = readFile(path + "/cmdline");
     const std::string arguments = commandArguments(commandLine, executable);
-    process->program = commandLine.empty() ? executable : applicationProgram(arguments);
+    process->program = commandLine.empty() ? executable : validUtf8(system::parseCommand(arguments).program);
     process->helperType = helperType(arguments);
     std::string command = commandLine;
     std::replace(command.begin(), command.end(), '\0', ' ');
@@ -523,9 +438,12 @@ Snapshot ProcReader::sample()
                 continue;
         }
         if (sameProcess) {
-            if (totalDelta > 0)
-                process.cpu = std::min(100.0, 100.0 * counterDelta(process.cpuTicks, previous->cpuTicks)
-                                                  / totalDelta);
+            // The aggregate advances by one tick per online CPU per clock tick.
+            if (totalDelta && cpus.size() == m_previousCpu.size() && !metrics.cores.empty()) {
+                const auto ticks = counterDelta(process.cpuTicks, previous->cpuTicks);
+                process.cpu = 100.0 * metrics.cores.size() * ticks / totalDelta;
+                process.cpuAvailable = true;
+            }
             if (previous->ioAvailable && process.ioAvailable) {
                 process.readRate = byteRate(process.readBytes, previous->readBytes, elapsed);
                 process.writeRate = byteRate(process.writeBytes, previous->writeBytes, elapsed);
@@ -571,3 +489,5 @@ Snapshot ProcReader::sample()
     snapshot.available = true;
     return snapshot;
 }
+
+} // namespace tilanux::resources
