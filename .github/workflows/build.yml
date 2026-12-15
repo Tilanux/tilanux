@@ -418,6 +418,8 @@ jobs:
                 --emit-manifest /work/repo/Distribution/Debian/out/debian/manifest.tsv
             '
           sudo chown -R "$(id -u):$(id -g)" repo/Distribution/Debian/out
+          diff -u <(LC_ALL=C sort state/manifest.new) \
+            <(LC_ALL=C sort repo/Distribution/Debian/out/debian/manifest.tsv)
           cat repo/Distribution/Debian/out/debian/manifest.tsv
 
       # A failed build keeps its finished packages for the next run's
@@ -688,10 +690,13 @@ jobs:
               cmake --build /consumer --parallel
               /consumer/document-list --verify /example/Main.cpp /example/CMakeLists.txt
               ldd /consumer/document-list
-              ldd /usr/lib/x86_64-linux-gnu/libtilanux-foundation.so > /dependencies
-              if grep -Ei "tilanux-ui|tilanux-graphics|wayland|libEGL|libGLES|not found" /dependencies; then
-                exit 1
-              fi
+              for library in foundation launch system resources files; do
+                echo "Checking the dependency closure of $library"
+                ldd "/usr/lib/x86_64-linux-gnu/libtilanux-$library.so" > /dependencies
+                if grep -Ei "tilanux-ui|tilanux-graphics|wayland|libEGL|libGLES|not found" /dependencies; then
+                  exit 1
+                fi
+              done
             '
 
   # The signed repository goes to the archive host: Tilanux/apt's Pages,
@@ -915,6 +920,15 @@ jobs:
           mkdir -p baseline-repo
           cat baseline/pool.tar.zst* | tar --zstd -xf - -C baseline-repo
           tar --zstd -xf baseline/dists.tar.zst -C baseline-repo
+          cmp state/manifest.pub "baseline-repo/dists/$SUITE/manifest.tsv"
+          # Pool filenames contain the version. Previously published files
+          # at the same path must be byte-identical, even on a forced build.
+          while IFS= read -r -d '' path; do
+            previous="baseline-repo/${path#repo-out/}"
+            if [[ -f "$previous" ]]; then
+              cmp "$previous" "$path"
+            fi
+          done < <(find repo-out/pool -type f -print0)
           [[ -f "baseline-repo/dists/$SUITE/InRelease" ]] || {
             echo "The baseline snapshot has no signed metadata." >&2
             exit 1
