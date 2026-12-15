@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_SHELL_MENUBAR_APP_MENU_REGISTRAR_H_
 #define TILANUX_SHELL_MENUBAR_APP_MENU_REGISTRAR_H_
@@ -13,7 +16,7 @@
 
 #include "base/dbus.h"
 #include "base/signal.h"
-#include "shell/common/pending_calls.h"
+#include "base/pending_calls.h"
 
 namespace tilanux::shell {
 
@@ -55,7 +58,7 @@ private:
 
     base::dbus::Connection *m_bus;
     std::unique_ptr<base::dbus::Object> m_object;
-    PendingCalls m_calls;
+    base::PendingCalls m_calls;
     // Oldest first; the newest registration of a process wins.
     std::vector<Registration> m_registrations;
     std::map<std::string, base::dbus::NameWatch> m_watches;

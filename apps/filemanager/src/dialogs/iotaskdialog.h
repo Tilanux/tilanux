@@ -8,6 +8,7 @@
 
 #include "core/common.h"
 #include "ui/dialog_window.h"
+#include "ui/window.h"
 #include "ops/operations.h"
 
 #include "base/signal.h"

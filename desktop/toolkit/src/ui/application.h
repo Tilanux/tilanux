@@ -19,6 +19,7 @@
 
 namespace tilanux::base {
 class EventLoop;
+class ApplicationLauncher;
 class SessionLanguage;
 }
 
@@ -118,6 +119,7 @@ public:
 
     // The loop's shared session bus connection, when there is one.
     base::dbus::Connection* sessionBus() const { return m_sessionBus; }
+    base::ApplicationLauncher& launcher();
     const std::vector<Window*>& windows() const { return m_windows; }
 
     // The main menu the menu bar shows while one of the application's
@@ -198,6 +200,7 @@ private:
     mutable std::thread m_textLoader;
     mutable bool m_fontsChangedWhileLoading = false;
     base::dbus::Connection* m_sessionBus = nullptr;
+    std::unique_ptr<base::ApplicationLauncher> m_launcher;
     std::unique_ptr<AppearanceSubscription> m_appearance;
     std::unique_ptr<base::SessionLanguage> m_languageWatch;
     base::Subscription m_languageChanged;

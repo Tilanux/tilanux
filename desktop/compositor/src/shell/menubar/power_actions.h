@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_SHELL_MENUBAR_POWER_ACTIONS_H_
 #define TILANUX_SHELL_MENUBAR_POWER_ACTIONS_H_
@@ -8,7 +11,7 @@
 #include "base/dbus.h"
 #include "base/signal.h"
 #include "base/timer.h"
-#include "shell/common/pending_calls.h"
+#include "base/pending_calls.h"
 
 namespace tilanux::shell {
 
@@ -48,7 +51,7 @@ private:
 
     base::dbus::Proxy m_session;
     base::dbus::Proxy m_screenSaver;
-    PendingCalls m_calls;
+    base::PendingCalls m_calls;
     Action m_pending = None;
     base::Timer m_clear;
 };

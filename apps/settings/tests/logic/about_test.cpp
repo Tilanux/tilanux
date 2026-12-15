@@ -6,7 +6,7 @@
 
 #include <gtest/gtest.h>
 
-#include "pages/about/aboutformat.h"
+#include "tilanux/system/system_format.h"
 #include "pages/about/devicename.h"
 
 TEST(AboutPage, NamesTheDeviceAsHostnamedDoes)
@@ -19,7 +19,7 @@ TEST(AboutPage, NamesTheDeviceAsHostnamedDoes)
 
 TEST(AboutPage, FormatsSizesAsTheQtVersionDid)
 {
-    using settings::about::formatByteSize;
+    using tilanux::system::formatByteSize;
     EXPECT_EQ(formatByteSize(512), "512 B");
     EXPECT_EQ(formatByteSize(1536), "2 KB");
     EXPECT_EQ(formatByteSize(16.0 * 1024 * 1024 * 1024), "16 GB");
@@ -28,6 +28,8 @@ TEST(AboutPage, FormatsSizesAsTheQtVersionDid)
 TEST(AboutPage, NamesTheComputerModel)
 {
     using tilanux::system::computerModel;
+    EXPECT_TRUE(computerModel("QEMU", "", "Standard PC (Q35 + ICH9, 2009)", "").empty());
+    EXPECT_TRUE(computerModel("Microsoft Corporation", "", "Virtual Machine", "").empty());
     EXPECT_EQ(computerModel("VENDOR", "Book 13", "AB-1234", ""), "VENDOR Book 13");
     EXPECT_EQ(computerModel("Vendor Inc.", "Vendor Book", "", ""), "Vendor Book");
     EXPECT_EQ(computerModel("Vendor", "To be filled by O.E.M.", "Book 14", ""), "Vendor Book 14");

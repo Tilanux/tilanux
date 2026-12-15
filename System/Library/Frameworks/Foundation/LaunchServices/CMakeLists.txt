@@ -6,6 +6,7 @@
 add_library(tilanux-launch SHARED
     base/application_bundle.cpp
     base/application_registry.cpp
+    base/app_launcher.cpp
     base/desktop_entry.cpp
     base/mime_apps.cpp
     base/mime_database.cpp
@@ -23,6 +24,7 @@ install(TARGETS tilanux-launch EXPORT TilanuxFoundationTargets
 install(FILES
     base/application_bundle.h
     base/application_registry.h
+    base/app_launcher.h
     base/desktop_entry.h
     base/mime_apps.h
     base/mime_database.h

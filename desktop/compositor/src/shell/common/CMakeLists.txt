@@ -1,6 +1,4 @@
 add_library(tilanux-shell-common STATIC
-    app_launcher.cpp
-    app_launcher.h
     application_badges.cpp
     application_badges.h
     applications.cpp
@@ -14,7 +12,6 @@ add_library(tilanux-shell-common STATIC
     list_model.h
     mime_icons.cpp
     mime_icons.h
-    pending_calls.h
     running_applications.cpp
     running_applications.h
     sender_filter.h

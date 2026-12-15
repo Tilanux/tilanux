@@ -2,14 +2,15 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "shell/common/app_launcher.h"
+#include "base/app_launcher.h"
 
 #include <chrono>
 
 #include "base/desktop_entry.h"
 #include "base/process.h"
+#include "base/file.h"
 
-namespace tilanux::shell {
+namespace tilanux::base {
 
 // A runtime that stops answering must not hold a start for the bus's default
 // timeout.
@@ -39,42 +40,49 @@ static bool startHere(const std::vector<std::string> &command, const std::string
 }
 
 void ApplicationLauncher::launch(const base::DesktopEntry &entry, const std::vector<std::string> &arguments,
-                                 Done done)
+                                 Done done, std::string token)
 {
     const std::vector<std::string> command = entry.commandForArguments(arguments);
     const std::string workingDirectory = entry.workingDirectory;
     const std::string id = entry.id;
+    if (token.empty())
+        token = newToken();
     if (!m_runtime.isValid() || id.empty()) {
-        launchCommand(command, workingDirectory, id, std::move(done));
+        launchCommand(command, workingDirectory, id, std::move(done), std::move(token));
         return;
     }
 
     m_calls.track([&](std::function<void()> finished) {
         return m_runtime.callAsync(
                 "launchApplication",
-                [this, command, workingDirectory, id, done, finished](const base::dbus::Reply &reply) {
+                [this, command, workingDirectory, id, token, done, finished](const base::dbus::Reply &reply) {
+                    finished();
                     if (reply.value<uint32_t>().value_or(0) != 0) {
                         if (done)
                             done(true);
+                    } else if (reply.error().name == "org.freedesktop.DBus.Error.NoReply") {
+                        if (done)
+                            done(false);
                     } else {
-                        launchCommand(command, workingDirectory, id, done);
+                        launchCommand(command, workingDirectory, id, done, token);
                     }
-                    finished();
                 },
-                id, arguments, newToken());
+                id, arguments, token);
     });
 }
 
 void ApplicationLauncher::launchCommand(const std::vector<std::string> &command,
-                                        const std::string &workingDirectory, const std::string &appId, Done done)
+                                        const std::string &workingDirectory, const std::string &appId, Done done, std::string token)
 {
+    if (token.empty())
+        token = newToken();
     if (command.empty() || command.front().empty()) {
         if (done)
             done(false);
         return;
     }
     if (!m_runtime.isValid()) {
-        const bool started = startHere(command, workingDirectory, newToken());
+        const bool started = startHere(command, workingDirectory, token);
         if (done)
             done(started);
         return;
@@ -83,14 +91,16 @@ void ApplicationLauncher::launchCommand(const std::vector<std::string> &command,
     m_calls.track([&](std::function<void()> finished) {
         return m_runtime.callAsync(
                 "launchCommand",
-                [this, command, workingDirectory, done, finished](const base::dbus::Reply &reply) {
+                [this, command, workingDirectory, token, done, finished](const base::dbus::Reply &reply) {
+                    finished();
                     const bool started = reply.value<uint32_t>().value_or(0) != 0
-                                         || startHere(command, workingDirectory, newToken());
+                                         || ((reply.error().name == "org.freedesktop.DBus.Error.ServiceUnknown"
+                                              || reply.error().name == "org.freedesktop.DBus.Error.NameHasNoOwner")
+                                             && startHere(command, workingDirectory, token));
                     if (done)
                         done(started);
-                    finished();
                 },
-                appId, command, workingDirectory, newToken());
+                appId, command, workingDirectory, token);
     });
 }
 
@@ -111,10 +121,26 @@ void ApplicationLauncher::openInFileManager(const std::string &path)
     bus->send(message);
 }
 
-bool ApplicationLauncher::startDetached(const std::string &program, const std::vector<std::string> &arguments,
-                                        const std::vector<std::string> &environment)
+void ApplicationLauncher::launchSystem(const std::string& id, const std::vector<std::string>& arguments,
+                                        Done done, std::string token)
 {
-    return base::Process::startDetached(program, arguments, {}, environment) > 0;
+    if (id.empty() || id.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-_")
+                      != std::string::npos) {
+        if (done)
+            done(false);
+        return;
+    }
+    const auto path = "/usr/share/applications/" + id + ".desktop";
+    const auto data = file::read(path);
+    const auto entry = data ? DesktopEntry::parse(id, path, *data) : std::nullopt;
+    if (!entry || !entry->systemOwned()) {
+        if (done)
+            done(false);
+        return;
+    }
+    std::vector<std::string> command{"/usr/bin/" + id};
+    command.insert(command.end(), arguments.begin(), arguments.end());
+    launchCommand(command, {}, id, std::move(done), std::move(token));
 }
 
-} // namespace tilanux::shell
+} // namespace tilanux::base

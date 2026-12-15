@@ -12,7 +12,7 @@
 #include "base/strings.h"
 #include "dbus_test_client.h"
 #include "loop_test_util.h"
-#include "shell/common/app_launcher.h"
+#include "base/app_launcher.h"
 #include "shell/common/file_thread.h"
 #include "shell/common/task_manager.h"
 #include "shell/launchpad/launchpad.h"
@@ -57,7 +57,7 @@ protected:
     test::FakeApplications applications;
     test::FakeTaskWindows windows;
     shell::TaskManager tasks{windows, applications, [](int64_t) { return tilanux::system::ProcessCommand(); }};
-    shell::ApplicationLauncher starter{nullptr};
+    tilanux::base::ApplicationLauncher starter{nullptr};
     std::unique_ptr<shell::Launchpad> launchpad;
 };
 
@@ -415,7 +415,7 @@ TEST(LaunchpadSearchTest, MatchesTheQtLauncherOnTheReferenceApplications)
     directory.write("shell.conf", "[Launchpad]\norder=" + order + "\n");
     test::FakeTaskWindows windows;
     shell::TaskManager tasks{windows, applications, [](int64_t) { return tilanux::system::ProcessCommand(); }};
-    shell::ApplicationLauncher starter{nullptr};
+    tilanux::base::ApplicationLauncher starter{nullptr};
     shell::Launchpad launchpad(nullptr, tasks, starter, nullptr, directory.filePath("shell.conf"));
     applications.scan();
     ASSERT_TRUE(test::runUntil([&] { return launchpad.applications().count() == int(std::size(apps)); }));

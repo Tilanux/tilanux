@@ -34,7 +34,7 @@ add_library(calendar-core STATIC
     src/uuid.cpp
 )
 target_include_directories(calendar-core PUBLIC src)
-target_link_libraries(calendar-core PUBLIC Tilanux::Foundation PkgConfig::LIBICAL PkgConfig::ICU PkgConfig::CURL)
+target_link_libraries(calendar-core PUBLIC Tilanux::LaunchServices PkgConfig::LIBICAL PkgConfig::ICU PkgConfig::CURL)
 
 add_library(calendar-ui STATIC
     src/ui/calendarroot.cpp

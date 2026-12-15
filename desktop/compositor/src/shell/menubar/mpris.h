@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_SHELL_MENUBAR_MPRIS_H_
 #define TILANUX_SHELL_MENUBAR_MPRIS_H_
@@ -12,7 +15,7 @@
 
 #include "base/dbus.h"
 #include "base/signal.h"
-#include "shell/common/pending_calls.h"
+#include "base/pending_calls.h"
 #include "shell/common/sender_filter.h"
 
 namespace tilanux::shell {
@@ -69,7 +72,7 @@ private:
     base::dbus::Proxy m_player;
     SenderFilter m_sender;
     std::vector<base::dbus::Match> m_matches;
-    PendingCalls m_calls;
+    base::PendingCalls m_calls;
     base::dbus::VariantMap m_rootProperties;
     base::dbus::VariantMap m_playerProperties;
     base::dbus::VariantMap m_metadata;
@@ -115,7 +118,7 @@ private:
     uint64_t m_clock = 0;
     base::Subscription m_currentSubscription;
     base::dbus::Match m_nameOwnerChanged;
-    PendingCalls m_calls;
+    base::PendingCalls m_calls;
 };
 
 } // namespace tilanux::shell

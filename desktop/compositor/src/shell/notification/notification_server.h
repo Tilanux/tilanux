@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_SHELL_NOTIFICATION_NOTIFICATION_SERVER_H_
 #define TILANUX_SHELL_NOTIFICATION_NOTIFICATION_SERVER_H_
@@ -15,13 +18,14 @@
 #include "base/signal.h"
 #include "base/thread_pool.h"
 #include "shell/common/applications.h"
-#include "shell/common/pending_calls.h"
+#include "base/pending_calls.h"
 #include "shell/notification/notification.h"
 #include "shell/notification/notification_images.h"
 
+#include "base/app_launcher.h"
+
 namespace tilanux::shell {
 
-class ApplicationLauncher;
 class NotificationSettings;
 class TaskManager;
 
@@ -45,7 +49,7 @@ public:
     // `tasks` and `launcher` may be null.
     NotificationServer(base::dbus::Connection *bus, NotificationSettings &settings, Applications &applications,
                        TaskManager *tasks, std::string imageDirectory = notification_images::defaultDirectory(),
-                       ApplicationLauncher *launcher = nullptr);
+                       base::ApplicationLauncher *launcher = nullptr);
     ~NotificationServer();
 
     NotificationServer(const NotificationServer &) = delete;
@@ -100,9 +104,9 @@ private:
     Applications &m_applications;
     TaskManager *m_tasks;
     std::string m_imageDirectory;
-    ApplicationLauncher *m_launcher;
+    base::ApplicationLauncher *m_launcher;
     std::unique_ptr<base::dbus::Object> m_object;
-    PendingCalls m_calls;
+    base::PendingCalls m_calls;
     uint32_t m_nextId = 1;
     Notification m_last;
     std::map<uint32_t, Sender> m_open;

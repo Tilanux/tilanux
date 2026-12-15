@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include <chrono>
 #include <cmath>
@@ -21,7 +24,7 @@
 #include "scene/node.h"
 #include "scene/scene.h"
 #include "shell/common/file_thread.h"
-#include "shell/common/app_launcher.h"
+#include "base/app_launcher.h"
 #include "shell/common/count_badge.h"
 #include "shell/common/task_manager.h"
 #include "shell/launchpad/launchpad.h"

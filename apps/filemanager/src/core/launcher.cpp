@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "core/launcher.h"
 #include "core/common.h"
@@ -11,7 +14,8 @@
 #include "base/file.h"
 #include "base/mime_apps.h"
 #include "base/mime_database.h"
-#include "base/process.h"
+#include "base/app_launcher.h"
+#include "ui/application.h"
 
 #include <algorithm>
 #include <unistd.h>
@@ -21,17 +25,6 @@
 #include <sys/stat.h>
 
 namespace fm::launcher {
-
-static constexpr char kRuntime[] = "org.tilanux.AppRuntime";
-static constexpr char kRuntimePath[] = "/AppRuntime";
-
-static base::dbus::Proxy runtime()
-{
-    base::dbus::Proxy proxy(base::dbus::Connection::session(), kRuntime, kRuntimePath, kRuntime);
-    // A runtime that stops answering must not freeze the window for half a minute.
-    proxy.setTimeout(std::chrono::seconds(5));
-    return proxy;
-}
 
 // Hidden entries only mask a system entry; programs that need a terminal
 // are not offered for opening files.
@@ -86,12 +79,11 @@ static std::function<void(std::function<void(const std::string&)>)> s_tokenSourc
 static bool startCommandWithToken(const std::vector<std::string>& command, const std::string& workingDirectory,
                                   const std::string& appId, const std::string& token)
 {
-    const auto reply = runtime().call("launchCommand", appId, command, workingDirectory, token);
-    if (reply.value<uint32_t>().value_or(0) != 0)
-        return true;
-
-    std::vector<std::string> arguments(command.begin() + 1, command.end());
-    return base::Process::startDetached(command.front(), arguments, workingDirectory) > 0;
+    auto* app = ui::Application::instance();
+    if (!app || command.empty() || command.front().empty())
+        return false;
+    app->launcher().launchCommand(command, workingDirectory, appId, {}, token);
+    return true;
 }
 
 bool startCommand(const std::vector<std::string>& command, const std::string& workingDirectory,
@@ -122,23 +114,31 @@ void setActivationTokenSource(std::function<void(std::function<void(const std::s
 static bool launchWithToken(const std::string& desktopFile, const std::vector<std::string>& arguments,
                             const std::string& token)
 {
-    // The runtime knows the entry: it expands Exec and tracks the instance
-    // under the application's own id.
-    const auto reply = runtime().call("launchApplication", desktopFile, arguments, token);
-    if (reply.value<uint32_t>().value_or(0) != 0)
+    auto* app = ui::Application::instance();
+    if (!app)
+        return false;
+    auto& registry = base::ApplicationRegistry::instance();
+    auto entry = desktopFile.find('/') == std::string::npos ? registry.byId(desktopFile) : registry.byPath(desktopFile);
+    if (entry) {
+        app->launcher().launch(*entry, arguments, {}, token);
         return true;
-
-    // Without the runtime, or for an entry it does not know, Exec is expanded here.
+    }
+    if (!base::bundle::bundlePath(desktopFile).empty()) {
+        base::DesktopEntry bundle;
+        bundle.id = desktopFile;
+        app->launcher().launch(bundle, arguments, {}, token);
+        return true;
+    }
     const auto contents = base::file::read(desktopFile);
     if (!contents)
         return false;
     std::string id = fileName(desktopFile);
     if (id.ends_with(".desktop"))
         id.resize(id.size() - 8);
-    const auto entry = base::DesktopEntry::parse(id, desktopFile, *contents);
-    if (!entry)
+    const auto parsed = base::DesktopEntry::parse(id, desktopFile, *contents);
+    if (!parsed)
         return false;
-    return startCommandWithToken(entry->commandForArguments(arguments), entry->workingDirectory, entry->id, token);
+    return startCommandWithToken(parsed->commandForArguments(arguments), parsed->workingDirectory, parsed->id, token);
 }
 
 bool launchApplication(const std::string& desktopFile, const std::string& file)

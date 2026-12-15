@@ -473,7 +473,8 @@ bool Window::effectiveDarkMode() const
 {
     if (m_appearanceMode)
         return *m_appearanceMode;
-    return m_parent ? m_parent->effectiveDarkMode() : Theme::applicationTheme().darkMode;
+    const auto* parent = m_parent ? m_parent : m_transientParent;
+    return parent ? parent->effectiveDarkMode() : Theme::applicationTheme().darkMode;
 }
 
 Color Window::backgroundColor() const

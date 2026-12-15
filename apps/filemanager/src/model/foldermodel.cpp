@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "model/foldermodel.h"
 #include "core/config.h"
@@ -1370,7 +1373,7 @@ void FolderModel::openInTerminal()
 
 void FolderModel::openChangeWallpaperDialog()
 {
-    launcher::startCommand({"tilanux-settings", "-m", "background"});
+    launcher::startCommand({"/usr/bin/tilanux-settings", "-m", "background"}, {}, "tilanux-settings");
 }
 
 void FolderModel::openDeleteDialog()

@@ -4,7 +4,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "pages/about/aboutformat.h"
+#include "tilanux/system/system_format.h"
 #include "base/i18n.h"
 
 #include <cmath>
@@ -14,7 +14,7 @@ using tilanux::i18n::format;
 using tilanux::i18n::tr;
 using tilanux::i18n::trNoop;
 
-namespace settings::about {
+namespace tilanux::system {
 
 std::string formatByteSize(double size)
 {
@@ -48,4 +48,4 @@ std::string storage(const std::optional<tilanux::system::StorageInfo>& root)
                                           {"total", formatByteSize(root->totalBytes)}});
 }
 
-} // namespace settings::about
+} // namespace tilanux::system

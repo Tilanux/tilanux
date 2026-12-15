@@ -9,6 +9,7 @@
 #include "core/launcher.h"
 #include "core/common.h"
 #include "ui/dialog_window.h"
+#include "ui/window.h"
 
 #include <functional>
 #include <string>

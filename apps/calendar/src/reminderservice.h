@@ -1,11 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
 #include "reminders.h"
 
 #include <base/dbus.h>
+#include <base/app_launcher.h>
 #include <base/signal.h>
 #include <base/timer.h>
 
@@ -34,7 +38,7 @@ private:
     void actionInvoked(uint32_t id, const std::string& key);
 
     CalendarStore* m_store;
-    tilanux::base::dbus::Connection* m_bus;
+    tilanux::base::ApplicationLauncher m_launcher;
     tilanux::base::dbus::Proxy m_notifications;
     tilanux::base::Timer m_timer;
     DateTime m_checked;

@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "shell/launchpad/launchpad.h"
 
@@ -14,7 +17,7 @@ namespace tilanux::shell {
 
 static const base::LogCategory cfLaunchpad("tilanux.shell.launchpad");
 
-Launchpad::Launchpad(base::dbus::Connection *bus, TaskManager &tasks, ApplicationLauncher &launcher, Dock *dock,
+Launchpad::Launchpad(base::dbus::Connection *bus, TaskManager &tasks, base::ApplicationLauncher &launcher, Dock *dock,
                      std::string settingsPath)
     : m_bus(bus)
     , m_tasks(tasks)

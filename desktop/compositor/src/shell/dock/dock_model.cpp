@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "shell/dock/dock_model.h"
 
@@ -11,7 +14,7 @@
 #include "base/i18n.h"
 #include "base/mime_database.h"
 #include "base/settings.h"
-#include "shell/common/app_launcher.h"
+#include "base/app_launcher.h"
 #include "shell/common/file_thread.h"
 #include "shell/common/running_applications.h"
 #include "shell/common/task_manager.h"
@@ -56,7 +59,7 @@ static std::string absolutePath(const std::string &path)
     return std::filesystem::absolute(path, error).lexically_normal().string();
 }
 
-DockModel::DockModel(TaskManager &tasks, ApplicationLauncher &launcher, std::string pinsPath,
+DockModel::DockModel(TaskManager &tasks, base::ApplicationLauncher &launcher, std::string pinsPath,
                      RunningApplications *running)
     : m_tasks(tasks)
     , m_windows(tasks.taskWindows())
@@ -337,7 +340,7 @@ bool DockModel::openNewInstance(const std::string &id)
         bundle.id = item->desktopPath;
         m_launcher.launch(bundle);
     } else if (entry && entry->bundle && entry->exec.empty()) {
-        ApplicationLauncher::openInFileManager(entry->path);
+        base::ApplicationLauncher::openInFileManager(entry->path);
     } else if (entry) {
         m_launcher.launch(*entry);
     } else {

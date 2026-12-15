@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=System Information
+Exec=/usr/bin/tilanux-system-information
+Icon=dialog-information
+X-Tilanux-Role=Utility
+StartupNotify=true
+Categories=System;Utility;

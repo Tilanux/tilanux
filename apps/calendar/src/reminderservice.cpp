@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "reminderservice.h"
 #include "calendarstore.h"
@@ -8,12 +11,6 @@
 #include <base/i18n.h>
 
 #include <algorithm>
-
-#include <spawn.h>
-#include <sys/wait.h>
-#include <unistd.h>
-
-extern char** environ;
 
 namespace dbus = tilanux::base::dbus;
 using tilanux::i18n::format;
@@ -75,35 +72,9 @@ static std::string timeText(const Occurrence& occurrence)
     return format(tr("{date}, {time}"), {{"date", LocaleData::longDate(occurrence.start.date())}, {"time", range}});
 }
 
-// Through the session's application runtime, or as a process of its own
-// when the runtime is not there.
-static void startCalendar(dbus::Connection* bus, const std::vector<std::string>& command)
-{
-    dbus::Proxy runtime(bus, "org.tilanux.AppRuntime", "/AppRuntime", "org.tilanux.AppRuntime");
-    runtime.setTimeout(std::chrono::seconds(5));
-    const dbus::Reply reply = runtime.call("launchCommand", std::string("tilanux-calendar"), command, std::string(),
-                                           std::string());
-    if (reply.value<uint32_t>(0).value_or(0) != 0)
-        return;
-
-    std::vector<char*> arguments;
-    for (const std::string& argument : command)
-        arguments.push_back(const_cast<char*>(argument.c_str()));
-    arguments.push_back(nullptr);
-    // Detached: the child starts the calendar and leaves at once.
-    const pid_t child = fork();
-    if (child == 0) {
-        setsid();
-        pid_t pid;
-        _exit(posix_spawnp(&pid, arguments[0], nullptr, nullptr, arguments.data(), environ) == 0 ? 0 : 1);
-    }
-    if (child > 0)
-        waitpid(child, nullptr, 0);
-}
-
 ReminderService::ReminderService(CalendarStore* store, dbus::Connection* bus)
     : m_store(store)
-    , m_bus(bus)
+    , m_launcher(bus)
     , m_notifications(bus, "org.freedesktop.Notifications", "/org/freedesktop/Notifications",
                       "org.freedesktop.Notifications")
 {
@@ -212,5 +183,5 @@ void ReminderService::actionInvoked(uint32_t id, const std::string& key)
     }
     const Occurrence& occurrence = reminder.occurrence;
     const Date date = occurrence.allDay ? occurrence.firstDay : occurrence.start.date();
-    startCalendar(m_bus, {"tilanux-calendar", "--date", date.toIsoString()});
+    m_launcher.launchCommand({"/usr/bin/tilanux-calendar", "--date", date.toIsoString()}, {}, "tilanux-calendar");
 }

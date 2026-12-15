@@ -18,6 +18,7 @@ set(TILANUX_FOUNDATION_PUBLIC_HEADERS
     logging.h
     lru_cache.h
     paths.h
+    pending_calls.h
     process.h
     property_list.h
     region.h

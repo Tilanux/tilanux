@@ -11,7 +11,7 @@
 
 #include "base/dbus.h"
 
-namespace tilanux::shell {
+namespace tilanux::base {
 
 // Pending replies are dropped with the owner, so none reaches a destroyed
 // object.
@@ -49,6 +49,6 @@ private:
     std::list<Call> m_calls;
 };
 
-} // namespace tilanux::shell
+} // namespace tilanux::base
 
 #endif // TILANUX_SHELL_COMMON_PENDING_CALLS_H_

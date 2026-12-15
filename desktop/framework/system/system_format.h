@@ -7,8 +7,8 @@
 
 #include "tilanux/system/system_info.h"
 
-namespace settings::about {
+namespace tilanux::system {
 std::string formatByteSize(double size);
 std::string processor(const tilanux::system::ProcessorInfo& cpu);
 std::string storage(const std::optional<tilanux::system::StorageInfo>& root);
-} // namespace settings::about
+} // namespace tilanux::system

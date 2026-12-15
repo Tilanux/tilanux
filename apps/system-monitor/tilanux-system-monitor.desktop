@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 [Desktop Entry]
+X-Tilanux-Role=Utility
 Version=1.0
 Name=Activity Monitor
 Comment=View resource usage and manage running processes

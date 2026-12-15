@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_SHELL_MENUBAR_BRIGHTNESS_H_
 #define TILANUX_SHELL_MENUBAR_BRIGHTNESS_H_
@@ -10,7 +13,7 @@
 
 #include "base/dbus.h"
 #include "base/signal.h"
-#include "shell/common/pending_calls.h"
+#include "base/pending_calls.h"
 
 namespace tilanux::shell {
 
@@ -32,7 +35,7 @@ private:
     base::dbus::Proxy m_proxy;
     base::dbus::Match m_changed;
     base::dbus::NameWatch m_owner;
-    PendingCalls m_calls;
+    base::PendingCalls m_calls;
     int m_value = 0;
     bool m_enabled = false;
 };
@@ -58,7 +61,7 @@ private:
 
     base::dbus::Proxy m_proxy;
     base::dbus::Match m_changed;
-    PendingCalls m_calls;
+    base::PendingCalls m_calls;
     int m_value = 0;
     int m_maximum = 0;
 };

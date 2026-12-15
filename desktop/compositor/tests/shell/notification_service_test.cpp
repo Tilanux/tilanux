@@ -19,7 +19,7 @@
 #include "base/settings.h"
 #include "dbus_test_client.h"
 #include "loop_test_util.h"
-#include "shell/common/app_launcher.h"
+#include "base/app_launcher.h"
 #include "shell/common/file_thread.h"
 #include "shell/common/task_manager.h"
 #include "shell/notification/notifications.h"
@@ -91,7 +91,7 @@ protected:
     test::FakeTaskWindows windows;
     std::map<int64_t, tilanux::system::ProcessCommand> commands;
     std::unique_ptr<shell::TaskManager> tasks;
-    shell::ApplicationLauncher launcher{dbus::Connection::session(core::mainLoop())};
+    tilanux::base::ApplicationLauncher launcher{dbus::Connection::session(core::mainLoop())};
     std::unique_ptr<shell::Notifications> notifications;
     test::DBusTestClient client;
 };

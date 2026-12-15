@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_SHELL_DOCK_DOCK_H_
 #define TILANUX_SHELL_DOCK_DOCK_H_
@@ -26,7 +29,7 @@ class Dock
 {
 public:
     // Everything must outlive the dock.
-    Dock(base::dbus::Connection *bus, TaskManager &tasks, ApplicationLauncher &launcher, std::string settingsPath,
+    Dock(base::dbus::Connection *bus, TaskManager &tasks, base::ApplicationLauncher &launcher, std::string settingsPath,
          std::unique_ptr<TrashMonitor> trash = {});
     ~Dock();
 

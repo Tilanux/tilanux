@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_SHELL_LAUNCHPAD_LAUNCHPAD_H_
 #define TILANUX_SHELL_LAUNCHPAD_LAUNCHPAD_H_
@@ -24,7 +27,7 @@ class Launchpad
 {
 public:
     // `dock` may be null.
-    Launchpad(base::dbus::Connection *bus, TaskManager &tasks, ApplicationLauncher &launcher, Dock *dock,
+    Launchpad(base::dbus::Connection *bus, TaskManager &tasks, base::ApplicationLauncher &launcher, Dock *dock,
               std::string settingsPath);
     ~Launchpad();
 

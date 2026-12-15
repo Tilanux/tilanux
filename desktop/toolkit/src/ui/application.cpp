@@ -14,6 +14,7 @@
 #include <utility>
 
 #include "base/dbus.h"
+#include "base/app_launcher.h"
 #include "base/i18n.h"
 #include "base/paths.h"
 #include "base/event_loop.h"
@@ -112,6 +113,7 @@ Application::~Application()
     // keeps its tasks.
     if (m_ownedLoop)
         m_loop->dropPosted();
+    m_launcher.reset();
     m_appearance.reset();
     m_languageWatch.reset();
     m_sessionBus = nullptr;
@@ -122,6 +124,13 @@ Application::~Application()
     m_ownedLoop.reset();
     m_loop = nullptr;
     s_instance = nullptr;
+}
+
+base::ApplicationLauncher& Application::launcher()
+{
+    if (!m_launcher)
+        m_launcher = std::make_unique<base::ApplicationLauncher>(m_sessionBus);
+    return *m_launcher;
 }
 
 Application* Application::instance()

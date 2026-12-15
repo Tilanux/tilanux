@@ -8,7 +8,7 @@
 
 #include "base/i18n.h"
 #include "base/thread_pool.h"
-#include "pages/about/aboutformat.h"
+#include "tilanux/system/system_format.h"
 #include "pages/about/devicename.h"
 #include "ui/label.h"
 #include "ui/cell_layout.h"
@@ -102,11 +102,11 @@ public:
                 card->addChild<InfoRow>(tr("Base system"), base)->setName("about:info");
             card->addChild<InfoRow>(tr("System type"), info.architecture)->setName("about:info");
             card->addChild<InfoRow>(tr("Kernel version"), info.kernel)->setName("about:info");
-            card->addChild<InfoRow>(tr("Processor"), about::processor(info.cpu))->setName("about:info");
+            card->addChild<InfoRow>(tr("Processor"), tilanux::system::processor(info.cpu))->setName("about:info");
             for (const auto& gpu : info.graphics)
                 card->addChild<InfoRow>(tr("Graphics"), gpu.name)->setName("about:info");
-            card->addChild<InfoRow>(tr("RAM"), info.usableMemoryBytes ? about::formatByteSize(*info.usableMemoryBytes) : tr("Unknown"))->setName("about:info");
-            card->addChild<InfoRow>(tr("Internal storage"), about::storage(info.root))->setName("about:info");
+            card->addChild<InfoRow>(tr("RAM"), info.usableMemoryBytes ? tilanux::system::formatByteSize(*info.usableMemoryBytes) : tr("Unknown"))->setName("about:info");
+            card->addChild<InfoRow>(tr("Internal storage"), tilanux::system::storage(info.root))->setName("about:info");
         });
 
         Card* licensesCard = content()->addChild<Card>(Card::Style::List);

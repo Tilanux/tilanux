@@ -1,4 +1,5 @@
 [Desktop Entry]
+X-Tilanux-Role=Helper
 Type=Application
 Name=Clock Alarms
 Exec=tilanux-clock-alarms

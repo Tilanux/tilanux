@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_SHELL_DOCK_DOCK_MODEL_H_
 #define TILANUX_SHELL_DOCK_DOCK_MODEL_H_
@@ -21,9 +24,10 @@ namespace tilanux::compositor {
 class MenuModel;
 }
 
+#include "base/app_launcher.h"
+
 namespace tilanux::shell {
 
-class ApplicationLauncher;
 class RunningApplications;
 class TaskManager;
 class TaskWindows;
@@ -66,7 +70,7 @@ public:
 
     // Everything must outlive the model; without `running`, applications run
     // while they have windows.
-    DockModel(TaskManager &tasks, ApplicationLauncher &launcher, std::string pinsPath,
+    DockModel(TaskManager &tasks, base::ApplicationLauncher &launcher, std::string pinsPath,
               RunningApplications *running = nullptr);
     ~DockModel();
 
@@ -152,7 +156,7 @@ private:
     TaskManager &m_tasks;
     TaskWindows &m_windows;
     Applications &m_applications;
-    ApplicationLauncher &m_launcher;
+    base::ApplicationLauncher &m_launcher;
     RunningApplications *m_running;
     std::string m_pinsPath;
     std::vector<std::unique_ptr<DockItem>> m_items;

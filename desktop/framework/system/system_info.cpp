@@ -145,6 +145,13 @@ static bool isPlaceholder(const std::string& value)
 std::string computerModel(const std::string& vendor, const std::string& family, const std::string& product,
                           const std::string& deviceTreeModel)
 {
+    const auto manufacturer = base::strings::toAsciiLower(vendor);
+    const auto machine = base::strings::toAsciiLower(product);
+    // Virtual chipsets identify the emulation target, not the host computer.
+    if (manufacturer == "qemu" || machine.starts_with("standard pc (")
+        || machine == "virtualbox" || machine == "virtual machine"
+        || machine.starts_with("vmware virtual platform") || machine == "kvm")
+        return {};
     std::string model = !isPlaceholder(family) ? family : !isPlaceholder(product) ? product : std::string();
     if (model.empty())
         return isPlaceholder(deviceTreeModel) ? std::string() : deviceTreeModel;

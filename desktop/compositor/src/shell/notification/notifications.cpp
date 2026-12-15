@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "shell/notification/notifications.h"
 
@@ -20,7 +23,7 @@ Notifications::Files Notifications::Files::defaults()
 }
 
 Notifications::Notifications(dbus::Connection *bus, Applications &applications, TaskManager *tasks, Files files,
-                             ApplicationLauncher *launcher)
+                             base::ApplicationLauncher *launcher)
     : m_bus(bus)
     , m_settings(applications, files.settings)
     , m_server(bus, m_settings, applications, tasks, files.images, launcher)

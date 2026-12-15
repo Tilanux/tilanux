@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "shell/notification/notification_server.h"
 
@@ -10,7 +13,7 @@
 #include "base/logging.h"
 #include "base/strings.h"
 #include "base/url.h"
-#include "shell/common/app_launcher.h"
+#include "base/app_launcher.h"
 #include "shell/common/file_thread.h"
 #include "shell/common/task_manager.h"
 #include "shell/notification/notification_settings.h"
@@ -79,7 +82,7 @@ static std::string stringHint(const dbus::VariantMap &hints, const char *key)
 
 NotificationServer::NotificationServer(dbus::Connection *bus, NotificationSettings &settings,
                                        Applications &applications, TaskManager *tasks,
-                                       std::string imageDirectory, ApplicationLauncher *launcher)
+                                       std::string imageDirectory, base::ApplicationLauncher *launcher)
     : m_bus(bus)
     , m_settings(settings)
     , m_applications(applications)

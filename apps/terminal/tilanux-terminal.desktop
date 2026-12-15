@@ -1,4 +1,5 @@
 [Desktop Entry]
+X-Tilanux-Role=Application
 Version=1.0
 Name=Terminal
 Exec=/usr/bin/tilanux-terminal

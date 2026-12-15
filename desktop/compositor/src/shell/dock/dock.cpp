@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "shell/dock/dock.h"
 
@@ -14,7 +17,7 @@ namespace dbus = base::dbus;
 
 static const base::LogCategory cfDock("tilanux.shell.dock");
 
-Dock::Dock(dbus::Connection *bus, TaskManager &tasks, ApplicationLauncher &launcher, std::string settingsPath,
+Dock::Dock(dbus::Connection *bus, TaskManager &tasks, base::ApplicationLauncher &launcher, std::string settingsPath,
            std::unique_ptr<TrashMonitor> trash)
     : m_bus(bus)
     , m_settings(settingsPath)

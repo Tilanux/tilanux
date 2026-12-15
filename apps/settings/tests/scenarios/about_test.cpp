@@ -6,7 +6,7 @@
 
 #include <gtest/gtest.h>
 
-#include "pages/about/aboutformat.h"
+#include "tilanux/system/system_format.h"
 #include "scenario.h"
 #include "ui/keys.h"
 #include "ui/text_field.h"

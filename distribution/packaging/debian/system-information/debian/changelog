@@ -1,0 +1,5 @@
+tilanux-system-information (1.0-1) UNRELEASED; urgency=medium
+
+  * Install System Information as a separate native utility.
+
+ -- Asaad Khan <developer.asaad@gmail.com>  Tue, 15 Dec 2026 15:00:00 +0000

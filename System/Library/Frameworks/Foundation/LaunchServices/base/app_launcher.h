@@ -2,21 +2,21 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TILANUX_SHELL_COMMON_APP_LAUNCHER_H_
-#define TILANUX_SHELL_COMMON_APP_LAUNCHER_H_
+#ifndef TILANUX_BASE_APP_LAUNCHER_H_
+#define TILANUX_BASE_APP_LAUNCHER_H_
 
 #include <functional>
 #include <string>
 #include <vector>
 
 #include "base/dbus.h"
-#include "shell/common/pending_calls.h"
+#include "base/pending_calls.h"
 
 namespace tilanux::base {
 struct DesktopEntry;
 } // namespace tilanux::base
 
-namespace tilanux::shell {
+namespace tilanux::base {
 
 // Starts applications through org.tilanux.AppRuntime, or directly when it does
 // not answer.
@@ -31,16 +31,17 @@ public:
                                  TokenSource createToken = {});
 
     void launch(const base::DesktopEntry &entry, const std::vector<std::string> &arguments = {},
-                Done done = {});
+                Done done = {}, std::string token = {});
     void launchCommand(const std::vector<std::string> &command, const std::string &workingDirectory,
-                       const std::string &appId, Done done = {});
+                       const std::string &appId, Done done = {}, std::string token = {});
     void quitApplication(const std::string &appId);
     // For a bundle while nothing runs bundles: the file manager offers to
     // install what does.
     static void openInFileManager(const std::string &path);
-    // `environment` holds `NAME=value` entries set over the compositor's.
-    static bool startDetached(const std::string &program, const std::vector<std::string> &arguments = {},
-                              const std::vector<std::string> &environment = {});
+
+    // Only desktop entries installed by the system can resolve these requests.
+    void launchSystem(const std::string& id, const std::vector<std::string>& arguments = {},
+                      Done done = {}, std::string token = {});
 
 private:
     std::string newToken() const;
@@ -50,6 +51,6 @@ private:
     PendingCalls m_calls;
 };
 
-} // namespace tilanux::shell
+} // namespace tilanux::base
 
-#endif // TILANUX_SHELL_COMMON_APP_LAUNCHER_H_
+#endif // TILANUX_BASE_APP_LAUNCHER_H_

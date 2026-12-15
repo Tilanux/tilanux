@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 [Desktop Entry]
+X-Tilanux-Role=Application
 Version=1.0
 Name=Video Player
 Comment=Play videos and other media files

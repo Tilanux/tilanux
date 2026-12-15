@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -48,6 +51,14 @@ struct DesktopEntry
     // An application bundle rather than a .desktop file: path and id are the
     // bundle's folder.
     bool bundle = false;
+
+    // Installation classification only. IPC authority always comes from the caller.
+    enum class Kind { Application, SystemApplication, SystemUtility, Helper };
+    Kind kind = Kind::Application;
+    bool systemOwned() const
+    {
+        return kind == Kind::SystemApplication || kind == Kind::SystemUtility;
+    }
 
     // The XDG display rules for this desktop: Hidden, NoDisplay, TryExec,
     // OnlyShowIn and NotShowIn.

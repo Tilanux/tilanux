@@ -96,7 +96,7 @@ void AppMenusModel::buildUserMenu()
 {
     ui::Menu &menu = *m_userMenu;
     Shell *shell = m_shell;
-    menu.addItem(tr("About Tilanux"), [shell] { shell->openSettings({"--about"}); });
+    menu.addItem(tr("About Tilanux"), [shell] { shell->launcher().launchSystem("tilanux-system-information"); });
     menu.addItem(tr("System Settings…"), [shell] { shell->openSettings(); });
     menu.addSeparator();
     PowerActions *power = m_power;

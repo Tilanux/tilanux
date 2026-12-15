@@ -13,7 +13,7 @@
 #include "base/settings.h"
 #include "dbus_test_client.h"
 #include "loop_test_util.h"
-#include "shell/common/app_launcher.h"
+#include "base/app_launcher.h"
 #include "shell/common/file_thread.h"
 #include "shell/common/task_manager.h"
 #include "shell/dock/dock.h"
@@ -142,7 +142,7 @@ protected:
     shell::TaskManager tasks{windows, applications, [](int64_t) { return tilanux::system::ProcessCommand(); }};
     test::DBusTestClient runtimeClient;
     FakeAppRuntime runtime{runtimeClient.connection.get()};
-    shell::ApplicationLauncher launcher{dbus::Connection::session(core::mainLoop()),
+    tilanux::base::ApplicationLauncher launcher{dbus::Connection::session(core::mainLoop()),
                                         [] { return std::string("launch-token"); }};
     std::unique_ptr<shell::Dock> dock;
 };

@@ -1,7 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "base/desktop_entry.h"
+
+#include <sys/stat.h>
 
 #include <algorithm>
 #include <cctype>
@@ -329,6 +334,20 @@ std::optional<DesktopEntry> DesktopEntry::parse(const std::string& id, const std
             data.mimeTypes = splitList(valueOf(values, "MimeType"));
             data.onlyShowIn = splitList(valueOf(values, "OnlyShowIn"));
             data.notShowIn = splitList(valueOf(values, "NotShowIn"));
+            const std::string role = valueOf(values, "X-Tilanux-Role");
+            if (!role.empty() && id.find('/') == std::string::npos
+                && path == "/usr/share/applications/" + id + ".desktop") {
+                struct stat metadata {};
+                if (::lstat(path.c_str(), &metadata) == 0 && S_ISREG(metadata.st_mode)
+                    && metadata.st_uid == 0 && !(metadata.st_mode & (S_IWGRP | S_IWOTH))) {
+                    if (role == "Application")
+                        data.kind = Kind::SystemApplication;
+                    else if (role == "Utility")
+                        data.kind = Kind::SystemUtility;
+                    else if (role == "Helper")
+                        data.kind = Kind::Helper;
+                }
+            }
             data.terminal = parseBool(valueOf(values, "Terminal"));
             data.noDisplay = parseBool(valueOf(values, "NoDisplay"));
             data.hidden = parseBool(valueOf(values, "Hidden"));

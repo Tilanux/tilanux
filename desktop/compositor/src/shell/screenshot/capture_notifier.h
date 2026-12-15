@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_SHELL_SCREENSHOT_CAPTURE_NOTIFIER_H_
 #define TILANUX_SHELL_SCREENSHOT_CAPTURE_NOTIFIER_H_
@@ -13,7 +16,7 @@
 
 #include "base/dbus.h"
 #include "base/thread_pool.h"
-#include "shell/common/pending_calls.h"
+#include "base/pending_calls.h"
 #include "ui/bitmap.h"
 
 namespace tilanux::shell {
@@ -51,7 +54,7 @@ private:
     base::dbus::Match m_closed;
     std::map<uint32_t, std::string> m_paths;
     std::vector<base::Job> m_thumbnails;
-    PendingCalls m_calls;
+    base::PendingCalls m_calls;
 };
 
 } // namespace tilanux::shell

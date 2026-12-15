@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_SHELL_LAUNCHPAD_LAUNCHPAD_MODEL_H_
 #define TILANUX_SHELL_LAUNCHPAD_LAUNCHPAD_MODEL_H_
@@ -16,10 +19,11 @@
 #include "shell/common/list_model.h"
 #include "shell/common/synced_list.h"
 
+#include "base/app_launcher.h"
+
 namespace tilanux::shell {
 
 class Applications;
-class ApplicationLauncher;
 
 struct LaunchpadItem {
     // A desktop id, or for a folder kFolderPrefix and its number.
@@ -47,7 +51,7 @@ public:
     static constexpr std::chrono::milliseconds kSaveDelay{1000};
 
     // Both must outlive the model.
-    LaunchpadModel(Applications &applications, ApplicationLauncher &launcher, std::string path);
+    LaunchpadModel(Applications &applications, base::ApplicationLauncher &launcher, std::string path);
     ~LaunchpadModel();
 
     LaunchpadModel(const LaunchpadModel &) = delete;
@@ -118,7 +122,7 @@ private:
     void delaySave();
 
     Applications &m_applications;
-    ApplicationLauncher &m_launcher;
+    base::ApplicationLauncher &m_launcher;
     std::string m_path;
     std::vector<LaunchpadItem> m_items;
     std::vector<Absent> m_absent;

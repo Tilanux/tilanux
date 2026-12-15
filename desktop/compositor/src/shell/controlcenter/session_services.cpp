@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "shell/controlcenter/session_services.h"
 
@@ -23,7 +26,7 @@
 #include "tilanux/networkmanager/network_model.h"
 #include "tilanux/powerprofiles/power_profiles.h"
 #include "tilanux/upower/battery_status.h"
-#include "shell/common/pending_calls.h"
+#include "base/pending_calls.h"
 #include "shell/notification/notification_settings.h"
 #include "shell/shell.h"
 #include "shell/menubar/menu_bar.h"
@@ -484,7 +487,7 @@ private:
     std::unique_ptr<audio::AudioModel> m_audio;
     dbus::Proxy m_appearance;
     dbus::Proxy m_privacy;
-    PendingCalls m_calls;
+    base::PendingCalls m_calls;
     base::Job m_privacyState;
     bool m_cameraEnabled = true;
     bool m_microphoneEnabled = true;

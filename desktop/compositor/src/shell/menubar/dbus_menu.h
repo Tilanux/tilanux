@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_SHELL_MENUBAR_DBUS_MENU_H_
 #define TILANUX_SHELL_MENUBAR_DBUS_MENU_H_
@@ -17,7 +20,7 @@
 #include "base/signal.h"
 #include "base/thread_pool.h"
 #include "base/timer.h"
-#include "shell/common/pending_calls.h"
+#include "base/pending_calls.h"
 #include "shell/common/sender_filter.h"
 
 namespace tilanux::shell {
@@ -64,7 +67,7 @@ private:
     SenderFilter m_sender;
     std::unordered_map<int32_t, compositor::MenuItem> m_items;
     std::vector<base::dbus::Match> m_matches;
-    PendingCalls m_calls;
+    base::PendingCalls m_calls;
     std::set<int32_t> m_pendingLayoutUpdates;
     std::set<int32_t> m_open;
     base::Timer m_layoutTimer;

@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "shell/launchpad/launchpad_model.h"
 
@@ -16,7 +19,7 @@
 #include "base/paths.h"
 #include "base/settings.h"
 #include "base/strings.h"
-#include "shell/common/app_launcher.h"
+#include "base/app_launcher.h"
 #include "shell/common/applications.h"
 #include "shell/common/file_thread.h"
 #include "shell/common/text_match.h"
@@ -43,7 +46,7 @@ static std::string folderNumber(const std::string &id)
     return id.substr(std::strlen(LaunchpadItem::kFolderPrefix));
 }
 
-LaunchpadModel::LaunchpadModel(Applications &applications, ApplicationLauncher &launcher, std::string path)
+LaunchpadModel::LaunchpadModel(Applications &applications, base::ApplicationLauncher &launcher, std::string path)
     : m_applications(applications)
     , m_launcher(launcher)
     , m_path(std::move(path))
@@ -544,14 +547,14 @@ bool LaunchpadModel::launch(const std::string &idOrPath)
 
     clearNewInstalled({entry->id});
     if (entry->bundle && entry->exec.empty()) {
-        ApplicationLauncher::openInFileManager(entry->path);
+        base::ApplicationLauncher::openInFileManager(entry->path);
         applicationLaunched();
         return true;
     }
     const std::vector<std::string> command = entry->command();
     if (command.empty())
         return false;
-    m_launcher.launchCommand(command, entry->workingDirectory, entry->id);
+    m_launcher.launch(*entry);
     applicationLaunched();
     return true;
 }

@@ -2,8 +2,8 @@ find_package(TilanuxFoundation REQUIRED)
 
 tilanux_framework_add_library(tilanux-system
     TARGET System MODULE system EXPORT TilanuxSystemTargets
-    SOURCES system_info.cpp process_info.cpp fileutil.cpp
-    HEADERS system_info.h process_info.h fileutil.h
+    SOURCES system_info.cpp system_format.cpp process_info.cpp fileutil.cpp
+    HEADERS system_info.h system_format.h process_info.h fileutil.h
     PUBLIC_LIBRARIES Tilanux::Foundation
 )
 tilanux_framework_add_library(tilanux-resources

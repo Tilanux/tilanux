@@ -16,7 +16,7 @@
 #include "core/preferences.h"
 #include "decoration/decoration_theme.h"
 #include "display/display_manager.h"
-#include "shell/common/app_launcher.h"
+#include "base/app_launcher.h"
 #include "shell/common/application_badges.h"
 #include "shell/common/applications.h"
 #include "shell/common/file_thread.h"
@@ -126,10 +126,10 @@ TaskManager &Shell::tasks()
     return *m_tasks;
 }
 
-ApplicationLauncher &Shell::launcher()
+base::ApplicationLauncher &Shell::launcher()
 {
     if (!m_launcher)
-        m_launcher = std::make_unique<ApplicationLauncher>(bus(), m_environment.createActivationToken);
+        m_launcher = std::make_unique<base::ApplicationLauncher>(bus(), m_environment.createActivationToken);
     return *m_launcher;
 }
 
@@ -142,11 +142,7 @@ ApplicationBadges &Shell::badges()
 
 void Shell::openSettings(const std::vector<std::string> &arguments)
 {
-    const std::string token = m_environment.createActivationToken ? m_environment.createActivationToken()
-                                                                  : std::string();
-    ApplicationLauncher::startDetached("tilanux-settings", arguments,
-                                       token.empty() ? std::vector<std::string>()
-                                                     : std::vector<std::string> {"XDG_ACTIVATION_TOKEN=" + token});
+    launcher().launchSystem("tilanux-settings", arguments);
 }
 
 void Shell::setApplications(std::unique_ptr<Applications> applications)

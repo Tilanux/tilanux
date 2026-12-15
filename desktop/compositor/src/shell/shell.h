@@ -45,10 +45,11 @@ namespace tilanux::wm {
 class WindowManager;
 }
 
+#include "base/app_launcher.h"
+
 namespace tilanux::shell {
 
 class ApplicationBadges;
-class ApplicationLauncher;
 class Applications;
 class ShellHost;
 class ShellInput;
@@ -128,7 +129,7 @@ public:
     Applications &applications();
     TaskWindows &taskWindows();
     TaskManager &tasks();
-    ApplicationLauncher &launcher();
+    base::ApplicationLauncher &launcher();
     ApplicationBadges &badges();
     void openSettings(const std::vector<std::string> &arguments = {});
     // Tests hand in their own before the first use.
@@ -162,7 +163,7 @@ private:
     std::unique_ptr<Applications> m_applications;
     std::unique_ptr<TaskWindows> m_taskWindows;
     std::unique_ptr<TaskManager> m_tasks;
-    std::unique_ptr<ApplicationLauncher> m_launcher;
+    std::unique_ptr<base::ApplicationLauncher> m_launcher;
     std::unique_ptr<ApplicationBadges> m_badges;
     base::Subscription m_outputsChanged;
     base::Subscription m_languageChanged;

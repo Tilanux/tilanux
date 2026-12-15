@@ -9,6 +9,7 @@
 #include "core/fileitem.h"
 #include "core/common.h"
 #include "ui/dialog_window.h"
+#include "ui/window.h"
 
 #include "base/thread_pool.h"
 

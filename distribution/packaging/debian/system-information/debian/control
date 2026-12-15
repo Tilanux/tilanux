@@ -1,0 +1,14 @@
+Source: tilanux-system-information
+Section: utils
+Priority: optional
+Maintainer: Asaad Khan <developer.asaad@gmail.com>
+Build-Depends: cmake, debhelper-compat (= 13), tilanux-framework-dev, tilanux-ui-dev
+Standards-Version: 4.7.2
+Homepage: https://github.com/Tilanux/tilanux
+
+Package: tilanux-system-information
+Architecture: any
+Depends: tilanux-settings, ${misc:Depends}, ${shlibs:Depends}
+Description: Tilanux System Information
+ Displays hardware, storage and operating system details and opens the
+ corresponding System Settings page.

@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -29,7 +32,7 @@ bool setDefaultApplication(const std::string& mimeType, const std::string& deskt
 // Where launches get an xdg-activation token: the active window's, asked
 // for asynchronously; unset launches without one.
 void setActivationTokenSource(std::function<void(std::function<void(const std::string& token)>)> source);
-// Starts the application (a desktop file path or id) with the file.
+// True means submitted for activation. Only the runtime knows the final PID.
 bool launchApplication(const std::string& desktopFile, const std::string& file = {});
 // Runs a program, a .desktop launcher or an application bundle.
 bool launchFile(const std::string& path);
