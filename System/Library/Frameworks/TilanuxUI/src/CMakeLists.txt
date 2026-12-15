@@ -43,9 +43,8 @@ tilanux_wayland_protocol(xdg-output-unstable-v1
 # cursor-shape-v1 refers to the tablet tool interface.
 tilanux_wayland_protocol(tablet-unstable-v2
     ${WAYLAND_PROTOCOLS_DATADIR}/unstable/tablet/tablet-unstable-v2.xml)
-# Not in wayland-protocols; the same copy as tilanux-compositor's.
 tilanux_wayland_protocol(virtual-keyboard-unstable-v1
-    ${PROJECT_SOURCE_DIR}/protocols/virtual-keyboard-unstable-v1.xml)
+    ${TILANUX_PROTOCOLS}/virtual-keyboard-unstable-v1.xml)
 tilanux_wayland_protocol(tilanux-window-hints-v1
     ${TILANUX_PROTOCOLS}/tilanux-window-hints-v1.xml)
 tilanux_wayland_protocol(tilanux-surface-blur-v1

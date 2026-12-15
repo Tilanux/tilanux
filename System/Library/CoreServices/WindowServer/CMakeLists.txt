@@ -148,7 +148,7 @@ tilanux_wayland_protocol(text-input-unstable-v3
 tilanux_wayland_protocol(input-method-unstable-v2
     ${TILANUX_PRIVATE_PROTOCOL_DIR}/input-method-unstable-v2.xml)
 tilanux_wayland_protocol(virtual-keyboard-unstable-v1
-    ${TILANUX_PRIVATE_PROTOCOL_DIR}/virtual-keyboard-unstable-v1.xml)
+    ${TILANUX_PROTOCOLS}/virtual-keyboard-unstable-v1.xml)
 add_library(tilanux-protocols STATIC
     ${text-input-unstable-v1_SOURCES}
     ${text-input-unstable-v3_SOURCES}
@@ -1019,7 +1019,7 @@ endif()
 install(TARGETS tilanux-compositor tilanux-displayctl tilanux-screenshot RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES
     ${TILANUX_PRIVATE_PROTOCOL_DIR}/input-method-unstable-v2.xml
-    ${TILANUX_PRIVATE_PROTOCOL_DIR}/virtual-keyboard-unstable-v1.xml
+    ${TILANUX_PROTOCOLS}/virtual-keyboard-unstable-v1.xml
     DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/tilanux-compositor)
 install(FILES LICENSE LICENSE.chromium LICENSE.sommelier DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/tilanux-compositor)
 install(FILES ${DISPLAY_CONFIG_XML} DESTINATION ${CMAKE_INSTALL_DATADIR}/dbus-1/interfaces)

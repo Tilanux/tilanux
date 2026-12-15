@@ -44,12 +44,7 @@ Files: protocols/appmenu.xml
 Copyright: 2017 David Edmundson
 License: Expat
 
-Files: protocols/hardware-integration.xml
-Copyright: 2015 The Qt Company Ltd.
-License: BSD-3-Clause
-
 Files: protocols/input-method-unstable-v2.xml
-Files:        protocols/virtual-keyboard-unstable-v1.xml
 Copyright: 2008-2011 Kristian Høgsberg
 License: Expat
 Comment: Further holders are listed in each file.

@@ -6,4 +6,4 @@
 cmake_minimum_required(VERSION 3.22)
 project(TilanuxProtocols LANGUAGES NONE)
 file(GLOB protocols CONFIGURE_DEPENDS tilanux-*.xml)
-install(FILES ${protocols} DESTINATION share/tilanux/protocols)
+install(FILES ${protocols} virtual-keyboard-unstable-v1.xml DESTINATION share/tilanux/protocols)
