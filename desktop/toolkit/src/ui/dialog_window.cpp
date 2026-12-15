@@ -733,9 +733,7 @@ protected:
         m_darkMode = darkMode;
         // The menus' glass, its tint thicker: a dialog sits over the
         // middle of the screen, where the backdrop greys a thin one.
-        GlassMaterial glass = popupGlass(darkMode);
-        glass.tintAlpha = 0.8;
-        window->setBackgroundGlass(glass);
+        window->setBackgroundGlass(popupGlass(darkMode, SurfaceRole::Dialog));
     }
 
     // The empty parts of the window move it.
