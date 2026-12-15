@@ -1,6 +1,8 @@
 # File Manager
 
-Tilanux File Manager, simple to use, beautiful, and retain the classic PC interactive design.
+File Manager provides tabbed navigation, search and file operations. Use
+the toolbar to switch between icon and list views. The sidebar lists places,
+favorites and mounted devices.
 
 <img src="screenshots/filemanager.png" alt="File Manager" width="945">
 

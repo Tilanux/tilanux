@@ -12,6 +12,11 @@ library:
 - `pdf/`: PDF documents (pages, rendering, text, search, links, outline)
   read with [PDFium](https://pdfium.googlesource.com/pdfium/), in the
   `TilanuxPdf` package.
+- `system/` provides two libraries in `TilanuxSystem`. Link `Tilanux::System`
+  for machine and process identity, or `Tilanux::Resources` for resource
+  snapshots. The reader keeps the previous sample to calculate rates.
+  Use one reader per sampling stream on a worker thread. Check the snapshot
+  status before displaying rates. The first sample establishes a baseline.
 
 ## Dependencies
 

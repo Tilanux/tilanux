@@ -1,11 +1,10 @@
 # Text Editor
 
-A simple text editor for Tilanux Desktop, made for quick edits such as a
-configuration file or a note. It has tabs, find and replace, encoding
-detection and syntax highlighting for common languages, and is not meant to
-replace a code editor.
-
-<img src="screenshots/text-editor.png" alt="Text Editor" width="945">
+The window title shows the document name and marks unsaved edits.
+Opening a second tab reveals the tab bar. Choose **View → Always Show Tab Bar**
+to keep it visible with one document. **View → Show Status Bar** exposes
+the encoding selector and document position. These preferences apply to
+open windows without reloading their documents.
 
 ## Dependencies
 

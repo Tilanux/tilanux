@@ -51,7 +51,7 @@ one checkout.
 | Component | What it is |
 |---|---|
 | `tilanux-toolkit` | The UI toolkit, and the base library that daemons use on its own |
-| `tilanux-framework` | Clients of system services, the file library, PDF documents |
+| `tilanux-framework` | Service clients, system information, resource sampling, files and PDF documents |
 | `tilanux-compositor` | Wayland compositor, window manager, renderer, shell, lock and login screen |
 | `tilanux-core` | The session, the app runtime, the services daemon, polkit agent, privacy service, screen recorder |
 | `tilanux-dm` | Display manager |
@@ -232,6 +232,16 @@ Center and its status panels, notifications, the on-screen display, the
 clipboard picker, the screenshot interface, password prompts for networks and
 Bluetooth, not-responding sheets and the wallpaper are all part of the
 compositor, in `src/shell/`. There is no shell process.
+
+The system menu starts `tilanux-settings --about` for **About Tilanux**.
+The utility shares hardware discovery with the detailed Settings page.
+**More Info…** opens that page with `tilanux-settings -m about`.
+
+Banners appear without taking keyboard focus. **Meta+Alt+N** focuses a
+visible banner and pauses its expiration. Use **Tab** to reach its actions,
+**Enter** to activate the focused item, **Delete** on the card to dismiss
+it and **Escape** to return focus to the application. Banners and history
+groups use the same card layout.
 
 This costs something: a crash in the shell ends the session. In return the
 shell has no IPC round trips, it animates on the exact frame the compositor
@@ -444,7 +454,7 @@ applications render text the way Tilanux does.
 
 ### tilanux-framework
 
-The framework builds on `ToolkitBase` and installs three CMake packages:
+The framework builds on `ToolkitBase` and installs four CMake packages.
 
 - `TilanuxClients`: one small library per system service, asked for by name:
   accounts, appearance, audio (native PipeWire with WirePlumber), BlueZ,
@@ -454,6 +464,13 @@ The framework builds on `ToolkitBase` and installs three CMake packages:
   as tasks, trash, volumes and thumbnails.
 - `TilanuxPdf`: PDF pages, text, search, links and outlines, read with
   PDFium.
+- `TilanuxSystem` exports `Tilanux::System` for system information, DRM
+  device identity and process identification. The shell can resolve a
+  window's program and parent process without starting a resource sampler.
+  `Tilanux::Resources` supplies CPU, memory, process, disk, network, battery
+  and GPU snapshots. Activity Monitor owns the sampling schedule, history,
+  application grouping and table state. It checks the process start time
+  and sends termination signals through a PID file descriptor.
 
 The compositor's shell, Settings, tilanux-core, the file manager and Preview
 use these instead of each talking to the services in its own way.
