@@ -34,7 +34,7 @@ Depends: accountsservice,
          packagekit,
          polkitd,
          gsettings-desktop-schemas,
-         tilanux-toolkit,
+         tilanux-ui1,
          tilanux-framework,
          ${misc:Depends},
          ${shlibs:Depends}

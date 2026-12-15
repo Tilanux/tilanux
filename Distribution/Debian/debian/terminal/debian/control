@@ -16,7 +16,7 @@ Package: tilanux-terminal
 Conflicts: titanium-terminal
 Replaces: titanium-terminal
 Architecture: any
-Depends: tilanux-toolkit,
+Depends: tilanux-ui1,
          ${misc:Depends},
          ${shlibs:Depends}
 Provides: x-terminal-emulator

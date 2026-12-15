@@ -1,5 +1,5 @@
 # Desktop
-tilanux-desktop
+tilanux-system
 tilanux-computer-use
 # The browser the desktop recommends, selected explicitly: live-build
 # installs without Recommends, so firefox-esr would otherwise be absent

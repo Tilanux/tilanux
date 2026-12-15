@@ -41,7 +41,7 @@ Package: tilanux-compositor
 Conflicts: titanium-compositor
 Replaces: titanium-compositor
 Architecture: any
-Depends: tilanux-toolkit,
+Depends: tilanux-ui1,
          tilanux-framework,
          ${misc:Depends},
          ${shlibs:Depends}

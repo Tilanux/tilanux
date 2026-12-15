@@ -12,7 +12,7 @@ Package: tilanux-disk-utility
 Conflicts: titanium-disk-utility
 Replaces: titanium-disk-utility
 Architecture: any
-Depends: tilanux-toolkit,
+Depends: tilanux-ui1,
          btrfs-progs,
          dosfstools,
          e2fsprogs,

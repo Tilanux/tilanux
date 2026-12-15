@@ -15,7 +15,7 @@ Package: tilanux-video-player
 Conflicts: titanium-video-player
 Replaces: titanium-video-player
 Architecture: any
-Depends: tilanux-toolkit,
+Depends: tilanux-ui1,
          libmpv2,
          ${misc:Depends},
          ${shlibs:Depends}

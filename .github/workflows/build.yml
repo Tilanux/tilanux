@@ -127,7 +127,7 @@ jobs:
               echo "Recovering packages from run $run."
               (( $(wc -w <<<"$recover_runs") >= 6 )) && break
             fi
-          done < <(gh run list --repo "$GITHUB_REPOSITORY" --branch main \
+          done < <(gh run list --repo "$GITHUB_REPOSITORY" --branch "$GITHUB_REF_NAME" \
                      --workflow build.yml -L 8 --json databaseId --jq \
                      '.[] | select(.databaseId != ${{ github.run_id }}) | .databaseId' \
                      | sed 's/"//g')
@@ -324,12 +324,18 @@ jobs:
               return 0
             }
             all_recovered() {
-              local rundir
-              while read -r rundir; do
-                while read -r project source version _; do
-                  project_recovered "$rundir" "$project" "$source" "$version" || return 1
-                done < <(grep -v "^#" state/manifest.new)
-              done < <(find recovered -mindepth 1 -maxdepth 1 -type d 2>/dev/null)
+              local rundir project source version found
+              while read -r project source version _; do
+                found=false
+                for rundir in recovered/*; do
+                  [[ -d "$rundir" ]] || continue
+                  if project_recovered "$rundir" "$project" "$source" "$version"; then
+                    found=true
+                    break
+                  fi
+                done
+                [[ "$found" == true ]] || return 1
+              done < <(grep -v "^#" state/manifest.new)
               return 0
             }
             for run in $RECOVER_RUNS; do
@@ -521,7 +527,7 @@ jobs:
               apt-get install -y --no-install-recommends gnupg
               echo "deb [signed-by=/keyring.gpg] file:/repo $SUITE main" > /etc/apt/sources.list.d/tilanux.list
               apt-get update
-              apt-get --simulate install tilanux-desktop
+              apt-get --simulate install tilanux-system
             '
 
           bytes="$(du -sb repo-out | cut -f1)"
@@ -602,20 +608,20 @@ jobs:
               apt-get update
 
               # The clean install of the desktop.
-              apt-get install -y --no-install-recommends tilanux-desktop
-              dpkg -l | grep tilanux | head -40
+              apt-get install -y --no-install-recommends tilanux-system
+              dpkg -l | grep tilanux | sed -n "1,40p"
 
               # The desktop metapackage preconfigures Flathub system-wide: the
               # remotes.d file is its payload, applied by Flatpak itself.
               # No apostrophe anywhere in this docker script.
               [[ -f /usr/share/flatpak/remotes.d/flathub.flatpakrepo ]] || {
-                echo "tilanux-desktop did not install the Flathub preconfiguration." >&2
+                echo "tilanux-system did not install the Flathub preconfiguration." >&2
                 echo "-- the filesystem under /usr/share/flatpak:" >&2
                 ls -laR /usr/share/flatpak 2>&1 | head -40 >&2
-                echo "-- dpkg record of tilanux-desktop flatpak and flathub files:" >&2
-                dpkg --listfiles tilanux-desktop 2>&1 | grep -E "flatpak|flathub" >&2
-                echo "-- dpkg verification of tilanux-desktop:" >&2
-                dpkg -V tilanux-desktop 2>&1 | head -20 >&2
+                echo "-- dpkg record of tilanux-system flatpak and flathub files:" >&2
+                dpkg --listfiles tilanux-system 2>&1 | grep -E "flatpak|flathub" >&2
+                echo "-- dpkg verification of tilanux-system:" >&2
+                dpkg -V tilanux-system 2>&1 | head -20 >&2
                 echo "-- dpkg audit:" >&2
                 dpkg --audit 2>&1 | head -20 >&2
                 exit 1
@@ -649,12 +655,33 @@ jobs:
               echo "Reinstated, the system identifies as Tilanux again."
             '
 
+      - name: Build and render the independent installed SDK client
+        run: |
+          docker run --rm \
+            -v "$PWD/repo-out:/repo:ro" \
+            -v "$PWD/repo/Developer/Examples/DocumentList:/example:ro" \
+            -v "$PWD/repo/Distribution/Debian/debian/tilanux-archive-keyring/keys/tilanux-archive-keyring.gpg:/keyring.gpg:ro" \
+            -e SUITE -e DEBIAN_FRONTEND=noninteractive "$IMAGE" bash -euo pipefail -c '
+              echo "deb [signed-by=/keyring.gpg] file:/repo $SUITE main" > /etc/apt/sources.list.d/tilanux.list
+              apt-get update
+              apt-get install -y --no-install-recommends cmake g++ make fonts-inter tilanux-framework-dev
+              cmake -S /example -B /consumer -DCMAKE_BUILD_TYPE=Release
+              cmake --build /consumer --parallel
+              /consumer/document-list --verify
+              ldd /consumer/document-list
+              ldd /usr/lib/x86_64-linux-gnu/libtilanux-foundation.so > /dependencies
+              if grep -Ei "tilanux-ui|tilanux-graphics|wayland|libEGL|libGLES|not found" /dependencies; then
+                exit 1
+              fi
+            '
+
   # The signed repository goes to the archive host: Tilanux/apt's Pages,
   # the public APT archive at https://tilanux.github.io/apt. The host is a
   # deployment artifact, not a second source of truth: this push is its
   # only writer, and the canonical repository's Releases keep the
   # versioned snapshots.
   deploy:
+    if: github.ref == 'refs/heads/main'
     name: Deploy the archive
     needs: [plan, install, upgrade]
     runs-on: ubuntu-24.04
@@ -776,8 +803,8 @@ jobs:
               apt-get install -y --no-install-recommends ca-certificates gnupg
               echo "deb [signed-by=/keyring.gpg] $ARCHIVE_URL $SUITE main" > /etc/apt/sources.list.d/tilanux.list
               apt-get update
-              apt-get install -y --no-install-recommends tilanux-desktop
-              dpkg -l | grep tilanux | head -40
+              apt-get install -y --no-install-recommends tilanux-system
+              dpkg -l | grep tilanux | sed -n "1,40p"
             '
           {
             echo "## Public archive"
@@ -872,9 +899,13 @@ jobs:
               # desktop itself installs does not exist yet.
               echo "deb [signed-by=/keyring.gpg] file:/baseline $SUITE main" > /etc/apt/sources.list.d/tilanux.list
               apt-get update
-              apt-get install -y --no-install-recommends tilanux-desktop
+              if apt-cache show tilanux-system >/dev/null 2>&1; then
+                apt-get install -y --no-install-recommends tilanux-system
+              else
+                apt-get install -y --no-install-recommends tilanux-desktop
+              fi
               echo "The baseline installation:"
-              dpkg -l | grep tilanux | head -40
+              dpkg -l | grep tilanux | sed -n "1,40p"
 
               # The baseline installation now carries the production
               # source declaration itself -- /etc/apt/sources.list.d/
@@ -900,13 +931,13 @@ jobs:
               # The upgrade the release notes tell a user to run, with
               # nothing skipped and nothing weakened: it must propose
               # removing nothing, and it must complete.
-              apt-get --simulate upgrade | sed -n "/upgraded,/p"
-              summary="$(apt-get --simulate upgrade | grep -E "^[0-9]+ upgraded, [0-9]+ newly installed, 0 to remove")"
+              apt-get --simulate --with-new-pkgs upgrade | sed -n "/upgraded,/p"
+              summary="$(apt-get --simulate --with-new-pkgs upgrade | grep -E "^[0-9]+ upgraded, [0-9]+ newly installed, 0 to remove")"
               [[ -n "$summary" ]] || {
                 echo "The upgrade would remove packages -- that is not an upgrade path." >&2
                 exit 1
               }
-              apt-get -y upgrade
+              apt-get -y --with-new-pkgs upgrade
 
               # The upgraded desktop may have reinstated its own source
               # declaration, named for the public archive again; the
@@ -935,10 +966,13 @@ jobs:
               # always its name with a prefix, so the pairs are explicit.
               expected() { awk -F"\t" -v project="$1" '"'"'$1 == project { print $3; exit }'"'"' /new-manifest.tsv; }
               installed() { dpkg-query -W -f "\${Version}" "$1" 2>/dev/null || true; }
-              for pair in tilanux-toolkit:tilanux-toolkit \
+              for pair in tilanux-toolkit:tilanux-ui1 \
+                          tilanux-foundation:tilanux-foundation \
+                          file-services:tilanux-file-services \
+                          system-information:tilanux-system-information \
                           tilanux-compositor:tilanux-compositor \
                           tilanux-framework:tilanux-framework \
-                          tilanux-desktop:tilanux-desktop \
+                          tilanux-desktop:tilanux-system \
                           tilanux-release:tilanux-release; do
                 project="${pair%%:*}" binary="${pair##*:}"
                 want="$(expected "$project")"
@@ -964,10 +998,10 @@ jobs:
                 echo "The upgraded desktop did not keep the Flathub preconfiguration." >&2
                 echo "-- the filesystem under /usr/share/flatpak:" >&2
                 ls -laR /usr/share/flatpak 2>&1 | head -40 >&2
-                echo "-- dpkg record of tilanux-desktop flatpak and flathub files:" >&2
-                dpkg --listfiles tilanux-desktop 2>&1 | grep -E "flatpak|flathub" >&2
-                echo "-- dpkg verification of tilanux-desktop:" >&2
-                dpkg -V tilanux-desktop 2>&1 | head -20 >&2
+                echo "-- dpkg record of tilanux-system flatpak and flathub files:" >&2
+                dpkg --listfiles tilanux-system 2>&1 | grep -E "flatpak|flathub" >&2
+                echo "-- dpkg verification of tilanux-system:" >&2
+                dpkg -V tilanux-system 2>&1 | head -20 >&2
                 exit 1
               }
               echo "Upgraded, the system identifies as Tilanux $EXPECTED_VERSION, the diversion holds, and Flathub is preconfigured."

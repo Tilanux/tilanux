@@ -33,8 +33,16 @@ Standards-Version: 4.7.2
 Homepage: https://github.com/Tilanux/tilanux
 
 Package: tilanux-toolkit
+Section: oldlibs
+Architecture: any
+Depends: tilanux-ui1 (= ${binary:Version}), ${misc:Depends}
+Description: Transitional package for TilanuxUI
+ Updates the native runtime on existing Tilanux installations.
+
+Package: tilanux-ui1
+Breaks: tilanux-toolkit (<< 2.0~)
 Conflicts: titanium-toolkit
-Replaces: titanium-toolkit
+Replaces: titanium-toolkit, tilanux-toolkit (<< 2.0~)
 Architecture: any
 Depends: ${misc:Depends},
          ${shlibs:Depends}
@@ -45,6 +53,6 @@ Description: TilanuxUI and CoreGraphics runtime
 Package: tilanux-ui-dev
 Architecture: any
 Section: libdevel
-Depends: tilanux-toolkit (= ${binary:Version}), tilanux-foundation-dev, ${misc:Depends}
+Depends: tilanux-ui1 (= ${binary:Version}), tilanux-foundation-dev, ${misc:Depends}
 Description: TilanuxUI development files
  C++ headers and CMake targets for native graphical applications.

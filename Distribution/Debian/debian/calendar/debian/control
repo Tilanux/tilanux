@@ -16,7 +16,7 @@ Package: tilanux-calendar
 Conflicts: titanium-calendar
 Replaces: titanium-calendar
 Architecture: any
-Depends: tilanux-toolkit,
+Depends: tilanux-ui1,
          ${misc:Depends},
          ${shlibs:Depends}
 Description: Tilanux Calendar

@@ -15,7 +15,7 @@ Package: tilanux-text-editor
 Conflicts: titanium-text-editor
 Replaces: titanium-text-editor
 Architecture: any
-Depends: tilanux-toolkit,
+Depends: tilanux-ui1,
          ${misc:Depends},
          ${shlibs:Depends}
 Description: Tilanux Text Editor

@@ -16,7 +16,7 @@ Package: tilanux-preview
 Conflicts: titanium-preview
 Replaces: titanium-preview
 Architecture: any
-Depends: tilanux-toolkit,
+Depends: tilanux-ui1,
          tilanux-framework,
          ${misc:Depends},
          ${shlibs:Depends}

@@ -11,7 +11,7 @@
 # this repository, and placed in config/archives/, where live-build
 # installs it into the chroot before the archive's source is first used.
 # The list is chroot-only; the installed system's Tilanux source is the
-# deb822 file the tilanux-desktop metapackage ships, Signed-By the same
+# deb822 file the tilanux-system metapackage ships, Signed-By the same
 # keyring. TILANUX_ARCHIVE_URL builds against another signed archive
 # instead. The base system is Debian 13 trixie.
 set -euo pipefail

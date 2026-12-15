@@ -15,7 +15,7 @@ Package: tilanux-clock
 Conflicts: titanium-clock
 Replaces: titanium-clock
 Architecture: any
-Depends: tilanux-toolkit,
+Depends: tilanux-ui1,
          tzdata,
          ${misc:Depends},
          ${shlibs:Depends}

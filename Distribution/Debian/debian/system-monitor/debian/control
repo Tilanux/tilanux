@@ -16,7 +16,7 @@ Conflicts: titanium-system-monitor
 Replaces: titanium-system-monitor
 Architecture: any
 Depends: tilanux-framework,
-         tilanux-toolkit,
+         tilanux-ui1,
          ${misc:Depends},
          ${shlibs:Depends}
 Description: Tilanux Activity Monitor

@@ -28,7 +28,7 @@ provenance as Actions artifacts. It does not publish an OS release.
 
 - **The base**: Debian 13 trixie, `main contrib non-free-firmware`, the
   generic Debian kernel.
-- **The desktop**: the `tilanux-desktop` package set from the Tilanux APT
+- **The desktop**: the `tilanux-system` package set from the Tilanux APT
   archive — the public archive at https://tilanux.github.io/apt,
   named by the chroot-only `config/archives/tilanux.list.chroot` and
   verified with the keyring package live-build installs into the chroot
@@ -37,7 +37,7 @@ provenance as Actions artifacts. It does not publish an OS release.
   from the archive itself before building, verified by apt against the
   keyring committed beside the list. The list is removed again once the
   packages are installed; the installed system's Tilanux source is the
-  deb822 file the `tilanux-desktop` metapackage ships, Signed-By the same
+  deb822 file the `tilanux-system` metapackage ships, Signed-By the same
   keyring.
 - **Hardware**: the audited firmware list
   (`config/package-lists/firmware.list.chroot`) — Intel and AMD graphics,

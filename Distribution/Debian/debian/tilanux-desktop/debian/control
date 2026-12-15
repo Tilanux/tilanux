@@ -8,8 +8,16 @@ Rules-Requires-Root: no
 Homepage: https://github.com/Tilanux/tilanux
 
 Package: tilanux-desktop
+Architecture: all
+Section: oldlibs
+Depends: tilanux-system (= ${binary:Version}), ${misc:Depends}
+Description: Transitional package for the Tilanux system
+ Existing installations acquire the coordinated system package on upgrade.
+
+Package: tilanux-system
+Breaks: tilanux-desktop (<< 1.3)
 Conflicts: titanium-desktop
-Replaces: titanium-desktop, tilanux-store
+Replaces: titanium-desktop, tilanux-store, tilanux-desktop (<< 1.3)
 Architecture: all
 Depends: tilanux-archive-keyring,
          tilanux-calculator,
@@ -21,6 +29,8 @@ Depends: tilanux-archive-keyring,
          tilanux-dm,
          tilanux-filemanager,
          tilanux-framework,
+         tilanux-foundation,
+         tilanux-file-services,
          tilanux-icon-theme,
          tilanux-plymouth-theme,
          tilanux-preview,
@@ -34,7 +44,7 @@ Depends: tilanux-archive-keyring,
          tilanux-system-information,
          tilanux-terminal,
          tilanux-text-editor,
-         tilanux-toolkit,
+         tilanux-ui1,
          tilanux-video-player,
          tilanux-wallpapers,
          sound-theme-freedesktop,
@@ -47,7 +57,7 @@ Recommends: firefox-esr,
             fonts-noto-core,
             fonts-noto-mono,
             tilanux-computer-use
-Description: Tilanux desktop environment
+Description: Tilanux system
  This metapackage installs the complete Tilanux desktop: the compositor and
  shell, the display manager, the system components and the applications.
  The web browser (Firefox ESR) and the agent-control server are recommended,

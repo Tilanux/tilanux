@@ -12,7 +12,7 @@ Package: tilanux-calculator
 Conflicts: titanium-calculator
 Replaces: titanium-calculator
 Architecture: any
-Depends: tilanux-toolkit,
+Depends: tilanux-ui1,
          ${misc:Depends},
          ${shlibs:Depends}
 Description: Tilanux Calculator

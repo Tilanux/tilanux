@@ -17,7 +17,7 @@ Conflicts: titanium-filemanager
 Replaces: titanium-filemanager
 Architecture: any
 Depends: tilanux-file-services,
-         tilanux-toolkit,
+         tilanux-ui1,
          tilanux-framework,
          ${misc:Depends},
          ${shlibs:Depends}

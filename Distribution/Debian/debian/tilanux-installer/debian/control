@@ -15,7 +15,7 @@ Conflicts: titanium-installer
 Replaces: titanium-installer
 Architecture: any
 Depends: tilanux-release,
-         tilanux-toolkit,
+         tilanux-ui1,
          dosfstools,
          e2fsprogs,
          fdisk,

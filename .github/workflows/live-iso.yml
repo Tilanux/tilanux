@@ -364,7 +364,20 @@ jobs:
           print("  ok   tilanux-store is absent from the live image.")
 
           required_pairs = [
-              ("tilanux-toolkit", "tilanux-toolkit"),
+              ("tilanux-toolkit", "tilanux-ui1"),
+              ("tilanux-foundation", "tilanux-foundation"),
+              ("system-information", "tilanux-system-information"),
+              ("file-services", "tilanux-file-services"),
+              ("disk-utility", "tilanux-disk-utility"),
+              ("calculator", "tilanux-calculator"),
+              ("clock", "tilanux-clock"),
+              ("calendar", "tilanux-calendar"),
+              ("preview", "tilanux-preview"),
+              ("video-player", "tilanux-video-player"),
+              ("wallpapers", "tilanux-wallpapers"),
+              ("plymouth-theme", "tilanux-plymouth-theme"),
+              ("tilanux-computer-use", "tilanux-computer-use"),
+              ("tilanux-archive-keyring", "tilanux-archive-keyring"),
               ("tilanux-framework", "tilanux-framework"),
               ("qt-plugins", "tilanux-qt-plugins"),
               ("icons", "tilanux-icon-theme"),
@@ -378,7 +391,7 @@ jobs:
               ("text-editor", "tilanux-text-editor"),
               ("tilanux-compositor", "tilanux-compositor"),
               ("tilanux-installer", "tilanux-installer"),
-              ("tilanux-desktop", "tilanux-desktop"),
+              ("tilanux-desktop", "tilanux-system"),
               ("tilanux-release", "tilanux-release"),
           ]
           for project, binary in required_pairs:

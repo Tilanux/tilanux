@@ -25,7 +25,7 @@ Replaces: titanium-settings
 Architecture: any
 Depends: power-profiles-daemon,
          tilanux-release,
-         tilanux-toolkit,
+         tilanux-ui1,
          tilanux-framework,
          tilanux-wallpapers,
          ${misc:Depends},

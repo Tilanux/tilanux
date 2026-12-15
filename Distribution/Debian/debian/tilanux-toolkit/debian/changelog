@@ -1,3 +1,9 @@
+tilanux-toolkit (2.0-1) UNRELEASED; urgency=medium
+
+  * Transition native applications to TilanuxUI and CoreGraphics.
+
+ -- Asaad Khan <developer.asaad@gmail.com>  Tue, 15 Dec 2026 15:30:00 +0000
+
 tilanux-toolkit (1.0-1) UNRELEASED; urgency=medium
 
   * The package adopts the Tilanux identity: renamed from

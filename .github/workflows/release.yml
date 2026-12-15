@@ -239,7 +239,7 @@ jobs:
 
           # The installed package set: the desktop, the installer,
           # Firefox ESR and the release identity itself.
-          for package in tilanux-desktop tilanux-installer firefox-esr; do
+          for package in tilanux-system tilanux-installer firefox-esr; do
             grep -A2 "^Package: $package$" isoverify/root/var/lib/dpkg/status \
               | grep -q "^Status: install ok installed$" \
               || { echo "$package is not installed in the live system." >&2; exit 1; }
@@ -303,7 +303,7 @@ jobs:
             echo "## Installing updates"
             echo
             echo "Installed systems receive updates through the signed Tilanux APT"
-            echo "archive, configured by the tilanux-desktop metapackage:"
+            echo "archive, configured by the tilanux-system metapackage:"
             echo
             echo '```'
             echo "sudo apt update && sudo apt upgrade"
