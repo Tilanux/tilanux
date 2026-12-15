@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "pages/shortcuts/shortcutsmodel.h"
 
@@ -41,6 +44,7 @@ static const Layout kLayouts[] = {
         {"toggle-app-list", kGeneral, trNoop("Open Apps")},
         {"lock-screen", kGeneral, trNoop("Lock the screen")},
         {"toggle-clipboard-history", kGeneral, trNoop("Show the clipboard history")},
+        {"focus-notification", kGeneral, trNoop("Focus the next notification")},
 
         {"cycle-forward-mru", kWindows, trNoop("Switch to the next window")},
         {"cycle-backward-mru", kWindows, trNoop("Switch to the previous window")},

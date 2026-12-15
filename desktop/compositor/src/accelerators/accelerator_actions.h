@@ -4,6 +4,9 @@
 //
 // Upstream: chromium/src/ash/public/cpp/accelerator_actions.h
 // Revision: 8abbac30b9cf2fe976422c58c000c94685648b65
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_ACCELERATORS_ACCELERATOR_ACTIONS_H_
 #define TILANUX_ACCELERATORS_ACCELERATOR_ACTIONS_H_
@@ -61,6 +64,7 @@ enum class AcceleratorAction : uint32_t {
     StopScreenRecording,
 
     ToggleClipboardHistory,
+    FocusNotification,
 
     MediaPlayPause,
     MediaPause,

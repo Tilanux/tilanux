@@ -4,6 +4,9 @@
 //
 // Upstream: chromium/src/ash/accelerators/accelerator_controller_impl.cc
 // Revision: 8abbac30b9cf2fe976422c58c000c94685648b65
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "accelerators/accelerator_controller.h"
 
@@ -147,6 +150,8 @@ bool AcceleratorController::canPerformAction(AcceleratorAction action,
 
     // False gives the focused window a chance at the key instead.
     switch (action) {
+    case AcceleratorAction::FocusNotification:
+        return bool(focusNotification);
     case AcceleratorAction::CycleBackwardMru:
     case AcceleratorAction::CycleForwardMru:
         return commands::canCycleMru(m_context);
@@ -309,6 +314,9 @@ void AcceleratorController::performAction(AcceleratorAction action, const Accele
         break;
     case AcceleratorAction::StopScreenRecording:
         commands::stopScreenRecording(m_context);
+        break;
+    case AcceleratorAction::FocusNotification:
+        focusNotification();
         break;
     case AcceleratorAction::ToggleClipboardHistory:
         commands::toggleClipboardHistory(m_context);

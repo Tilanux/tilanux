@@ -8,6 +8,9 @@
 //
 // Adapted for Tilanux: without a key-ack extension, every accelerator here is
 // handled before the focused window sees it.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_ACCELERATORS_ACCELERATOR_TABLE_H_
 #define TILANUX_ACCELERATORS_ACCELERATOR_TABLE_H_
@@ -76,6 +79,7 @@ inline constexpr auto kAcceleratorData = std::to_array<AcceleratorData>({
         {true, XKB_KEY_Escape, ControlDown | MetaDown, AcceleratorAction::StopScreenRecording},
 
         {true, XKB_KEY_v, MetaDown, AcceleratorAction::ToggleClipboardHistory},
+        {true, XKB_KEY_n, MetaDown | AltDown, AcceleratorAction::FocusNotification},
 
         {true, XKB_KEY_XF86AudioPlay, NoModifier, AcceleratorAction::MediaPlayPause},
         {true, XKB_KEY_XF86AudioPause, NoModifier, AcceleratorAction::MediaPause},
@@ -146,6 +150,7 @@ inline constexpr auto kCommandAcceleratorData = std::to_array<AcceleratorData>({
         {true, XKB_KEY_Escape, ControlDown | MetaDown, AcceleratorAction::StopScreenRecording},
 
         {true, XKB_KEY_v, ControlDown | MetaDown, AcceleratorAction::ToggleClipboardHistory},
+        {true, XKB_KEY_n, MetaDown | AltDown, AcceleratorAction::FocusNotification},
 
         {true, XKB_KEY_XF86AudioPlay, NoModifier, AcceleratorAction::MediaPlayPause},
         {true, XKB_KEY_XF86AudioPause, NoModifier, AcceleratorAction::MediaPause},

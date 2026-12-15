@@ -394,6 +394,24 @@ TEST_F(NotificationViewTest, ClicksInvokeAndClose)
     EXPECT_EQ(std::vector<uint32_t> {closable}, closedSignals(2));
 }
 
+TEST_F(NotificationViewTest, KeyboardFocusPausesExpiryAndEscapeRestoresTheApplication)
+{
+    notify("Keyboard", "Body", {"ok", "OK"}, 5000);
+    auto *banner = popups().banners().back().get();
+    ASSERT_TRUE(banner->isTimerRunning());
+    popups().focusNext();
+    frames();
+    EXPECT_EQ(manager.keyboardGrab(), banner->window()->wmWindow());
+    EXPECT_FALSE(banner->isTimerRunning());
+    key(KEY_ESC);
+    EXPECT_EQ(manager.keyboardGrab(), nullptr);
+    EXPECT_TRUE(banner->isTimerRunning());
+    popups().focusNext();
+    key(KEY_DELETE);
+    EXPECT_TRUE(test::runUntil([&] { return popups().banners().empty(); }));
+    EXPECT_EQ(manager.keyboardGrab(), nullptr);
+}
+
 TEST_F(NotificationViewTest, AdditionalActionsKeepTheBannerHeightAndInvokeByKey)
 {
     const uint32_t id = notify("Actions", "Body", {"one", "default", "two", "Two", "three", "Three",
