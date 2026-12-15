@@ -35,7 +35,7 @@
 #include "shell/ShellWindow.h"
 #include "shell/WindowRenderer.h"
 #include "ShmTestUtil.h"
-#include "ui/EmbeddedWindow.h"
+#include "platform/EmbeddedWindow.h"
 #include "ui/FrameClient.h"
 #include "ui/Painter.h"
 #include "ui/TextField.h"

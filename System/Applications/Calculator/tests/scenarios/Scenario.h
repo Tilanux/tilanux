@@ -5,7 +5,7 @@
 
 #include "CalculatorWindow.h"
 
-#include "ui/TestDriver.h"
+#include "platform/TestDriver.h"
 
 #include <gtest/gtest.h>
 

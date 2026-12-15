@@ -18,7 +18,7 @@
 #include "shell/Shell.h"
 #include "shell/ShellData.h"
 #include "shell/ShellWindow.h"
-#include "ui/EmbeddedWindow.h"
+#include "platform/EmbeddedWindow.h"
 #include "ui/Keys.h"
 #include "ui/Theme.h"
 #include "wm/WindowManager.h"

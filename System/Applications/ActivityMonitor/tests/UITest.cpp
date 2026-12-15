@@ -24,7 +24,7 @@
 #include "ui/Label.h"
 #include "ui/ListView.h"
 #include "ui/SegmentedControl.h"
-#include "ui/TestInput.h"
+#include "platform/TestInput.h"
 #include "ui/TextArea.h"
 #include "ui/TextField.h"
 #include "ui/Theme.h"

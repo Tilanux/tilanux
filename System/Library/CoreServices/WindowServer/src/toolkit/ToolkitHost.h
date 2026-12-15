@@ -10,7 +10,7 @@
 
 #include "base/Region.h"
 #include "ui/Bitmap.h"
-#include "ui/EmbeddedGPU.h"
+#include "platform/EmbeddedGPU.h"
 
 namespace tilanux::render {
 class Renderer;

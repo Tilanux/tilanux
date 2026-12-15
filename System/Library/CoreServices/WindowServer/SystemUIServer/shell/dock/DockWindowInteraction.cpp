@@ -23,7 +23,7 @@
 #include "shell/ShellWindow.h"
 #include "ui/BubbleShape.h"
 #include "ui/Drag.h"
-#include "ui/EmbeddedWindow.h"
+#include "platform/EmbeddedWindow.h"
 #include "ui/Event.h"
 #include "ui/Image.h"
 #include "ui/Menu.h"

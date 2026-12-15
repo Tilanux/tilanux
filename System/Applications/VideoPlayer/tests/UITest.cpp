@@ -17,7 +17,7 @@
 #include "ui/Label.h"
 #include "ui/Menu.h"
 #include "ui/ScrollView.h"
-#include "ui/TestInput.h"
+#include "platform/TestInput.h"
 #include "ui/Theme.h"
 
 #include <gtest/gtest.h>

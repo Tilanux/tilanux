@@ -5,8 +5,8 @@
 
 #include "base/Settings.h"
 #include "ui/Keys.h"
-#include "ui/TestDriver.h"
-#include "ui/TestInput.h"
+#include "platform/TestDriver.h"
+#include "platform/TestInput.h"
 #include "ui/Window.h"
 #include "world/AddCityDialog.h"
 #include "world/CardGrid.h"

@@ -40,7 +40,7 @@
 #include "ui/Application.h"
 #include "ui/CheckBox.h"
 #include "ui/DialogWindow.h"
-#include "ui/EmbeddedWindow.h"
+#include "platform/EmbeddedWindow.h"
 #include "ui/Keys.h"
 #include "ui/Label.h"
 #include "ui/TextField.h"

@@ -16,7 +16,7 @@
 #include "shell/ShellHost.h"
 #include "shell/ShellWindow.h"
 #include "ui/BubbleShape.h"
-#include "ui/EmbeddedWindow.h"
+#include "platform/EmbeddedWindow.h"
 #include "ui/Label.h"
 #include "ui/Theme.h"
 #include "ui/Window.h"

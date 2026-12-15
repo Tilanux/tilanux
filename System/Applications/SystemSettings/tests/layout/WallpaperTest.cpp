@@ -9,7 +9,7 @@
 
 #include "pages/wallpaper/WallpaperGrid.h"
 #include "Pagetest.h"
-#include "ui/TestInput.h"
+#include "platform/TestInput.h"
 #include "ui/Window.h"
 
 using namespace tilanux::ui;

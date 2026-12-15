@@ -31,7 +31,7 @@
 #include "scene/WindowAnimation.h"
 #include "shell/Shell.h"
 #include "shell/ShellWindow.h"
-#include "ui/EmbeddedWindow.h"
+#include "platform/EmbeddedWindow.h"
 #include "ui/View.h"
 #include "shell/wallpaper/BarBackdrop.h"
 #include "shell/wallpaper/Wallpaper.h"

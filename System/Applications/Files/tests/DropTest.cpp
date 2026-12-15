@@ -16,7 +16,7 @@
 #include "ui/Application.h"
 #include "ui/Clipboard.h"
 #include "ui/Drag.h"
-#include "ui/TestInput.h"
+#include "platform/TestInput.h"
 #include "ui/Window.h"
 
 #include <gtest/gtest.h>

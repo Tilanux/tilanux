@@ -23,7 +23,7 @@
 #include "ui/Keys.h"
 #include "ui/Menu.h"
 #include "ui/ShortcutConvention.h"
-#include "ui/TrustedConnection.h"
+#include "platform/TrustedConnection.h"
 #include "ui/Window.h"
 
 #include <cmath>

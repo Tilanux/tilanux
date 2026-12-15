@@ -18,7 +18,7 @@
 #include "shell/ShellInput.h"
 #include "shell/WindowRenderer.h"
 #include "toolkit/ToolkitHost.h"
-#include "ui/EmbeddedWindow.h"
+#include "platform/EmbeddedWindow.h"
 #include "ui/View.h"
 #include "wayland/protocols/XdgPositioner.h"
 #include "wm/ShellSurface.h"

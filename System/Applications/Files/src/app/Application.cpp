@@ -24,7 +24,7 @@
 #include "base/MimeDatabase.h"
 #include "base/URL.h"
 #include "ui/Application.h"
-#include "ui/TrustedConnection.h"
+#include "platform/TrustedConnection.h"
 #include "ui/Window.h"
 
 #include <algorithm>

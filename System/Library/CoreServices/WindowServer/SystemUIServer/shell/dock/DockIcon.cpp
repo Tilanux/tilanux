@@ -17,7 +17,7 @@
 #include "shell/dock/DockWindow.h"
 #include "shell/ShellWindow.h"
 #include "ui/Animation.h"
-#include "ui/EmbeddedWindow.h"
+#include "platform/EmbeddedWindow.h"
 #include "ui/Icon.h"
 #include "ui/Painter.h"
 #include "ui/Theme.h"

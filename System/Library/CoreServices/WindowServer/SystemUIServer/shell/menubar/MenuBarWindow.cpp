@@ -32,7 +32,7 @@
 #include "shell/menubar/StatusItemsView.h"
 #include "shell/menubar/SystemTrayView.h"
 #include "shell/menubar/VpnNotifier.h"
-#include "ui/EmbeddedWindow.h"
+#include "platform/EmbeddedWindow.h"
 #include "ui/CellLayout.h"
 #include "ui/Menu.h"
 #include "ui/Path.h"

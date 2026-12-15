@@ -56,3 +56,11 @@ Section: libdevel
 Depends: tilanux-ui1 (= ${binary:Version}), tilanux-foundation-dev, ${misc:Depends}
 Description: TilanuxUI development files
  C++ headers and CMake targets for native graphical applications.
+
+Package: tilanux-platform-dev
+Architecture: any
+Section: libdevel
+Depends: tilanux-ui-dev (= ${binary:Version}), ${misc:Depends}
+Description: Internal native host and test interfaces
+ Embedded rendering, trusted session connections and test drivers for
+ components maintained with the system.

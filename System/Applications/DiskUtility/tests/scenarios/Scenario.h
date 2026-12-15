@@ -8,7 +8,7 @@
 #include "Application.h"
 #include "views/DiskWindow.h"
 
-#include "ui/TestDriver.h"
+#include "platform/TestDriver.h"
 #include "ui/Window.h"
 
 #include <gtest/gtest.h>

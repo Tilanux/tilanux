@@ -20,7 +20,7 @@
 #include "shell/ShellData.h"
 #include "shell/ShellWindow.h"
 #include "ui/BubbleShape.h"
-#include "ui/EmbeddedWindow.h"
+#include "platform/EmbeddedWindow.h"
 #include "ui/Keys.h"
 #include "ui/Label.h"
 #include "ui/Painter.h"

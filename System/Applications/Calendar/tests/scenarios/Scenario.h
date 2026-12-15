@@ -13,7 +13,7 @@
 #include <ui/Application.h>
 #include <ui/ComboBox.h>
 #include <ui/Keys.h>
-#include <ui/TestDriver.h>
+#include <platform/TestDriver.h>
 #include <ui/Theme.h>
 #include <ui/Window.h>
 

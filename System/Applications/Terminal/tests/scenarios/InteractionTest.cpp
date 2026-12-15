@@ -12,7 +12,7 @@
 #include "ui/Clipboard.h"
 #include "ui/Event.h"
 #include "ui/Keys.h"
-#include "ui/TestInput.h"
+#include "platform/TestInput.h"
 
 #include "Session.h"
 #include "TerminalView.h"

@@ -21,7 +21,7 @@
 #include "shell/Shell.h"
 #include "shell/ShellInput.h"
 #include "shell/ShellWindow.h"
-#include "ui/EmbeddedWindow.h"
+#include "platform/EmbeddedWindow.h"
 
 namespace tilanux::shell {
 

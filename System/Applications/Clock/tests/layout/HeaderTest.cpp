@@ -6,7 +6,7 @@
 #include "ui/HeaderButtonGroup.h"
 #include "ui/Image.h"
 #include "ui/SegmentedControl.h"
-#include "ui/TestInput.h"
+#include "platform/TestInput.h"
 #include "ui/WindowControls.h"
 #include "ui/WindowHeader.h"
 

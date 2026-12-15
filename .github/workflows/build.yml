@@ -665,6 +665,7 @@ jobs:
               echo "deb [signed-by=/keyring.gpg] file:/repo $SUITE main" > /etc/apt/sources.list.d/tilanux.list
               apt-get update
               apt-get install -y --no-install-recommends cmake g++ make fonts-inter tilanux-framework-dev
+              [[ ! -e /usr/include/tilanux-ui/platform ]]
               cmake -S /example -B /consumer -DCMAKE_BUILD_TYPE=Release
               cmake --build /consumer --parallel
               /consumer/document-list --verify

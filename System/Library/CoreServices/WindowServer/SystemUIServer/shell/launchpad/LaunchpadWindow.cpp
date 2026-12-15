@@ -13,7 +13,7 @@
 #include "shell/launchpad/LaunchpadView.h"
 #include "shell/launchpad/LaunchpadWallpaper.h"
 #include "shell/ShellWindow.h"
-#include "ui/EmbeddedWindow.h"
+#include "platform/EmbeddedWindow.h"
 #include "wm/Window.h"
 #include "wm/WindowManager.h"
 

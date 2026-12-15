@@ -13,8 +13,8 @@
 #include "render/GLTexture.h"
 #include "render/Renderer.h"
 #include "ui/Application.h"
-#include "ui/EmbeddedGPU.h"
-#include "ui/EmbeddedWindow.h"
+#include "platform/EmbeddedGPU.h"
+#include "platform/EmbeddedWindow.h"
 
 namespace tilanux::toolkit {
 

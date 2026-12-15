@@ -42,7 +42,7 @@
 #include "ShellTestUtil.h"
 #include "TemporaryDirectory.h"
 #include "ui/Bitmap.h"
-#include "ui/EmbeddedWindow.h"
+#include "platform/EmbeddedWindow.h"
 #include "ui/Menu.h"
 #include "ui/TextField.h"
 #include "wm/Window.h"

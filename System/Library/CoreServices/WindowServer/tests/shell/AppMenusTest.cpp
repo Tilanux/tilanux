@@ -38,7 +38,7 @@
 #include "shell/menubar/MenuBar.h"
 #include "ShellTestUtil.h"
 #include "TemporaryDirectory.h"
-#include "ui/EmbeddedWindow.h"
+#include "platform/EmbeddedWindow.h"
 #include "ui/Menu.h"
 #include "wm/Window.h"
 #include "wm/WindowManager.h"

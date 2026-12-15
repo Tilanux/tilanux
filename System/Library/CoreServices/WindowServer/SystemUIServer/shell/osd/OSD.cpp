@@ -16,7 +16,7 @@
 #include "shell/osd/LevelTrack.h"
 #include "shell/ShellData.h"
 #include "shell/ShellWindow.h"
-#include "ui/EmbeddedWindow.h"
+#include "platform/EmbeddedWindow.h"
 #include "ui/Theme.h"
 #include "wm/Window.h"
 

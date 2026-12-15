@@ -12,7 +12,7 @@
 #include "base/File.h"
 #include "ui/Event.h"
 #include "ui/ScrollBar.h"
-#include "ui/TestInput.h"
+#include "platform/TestInput.h"
 #include "ui/Window.h"
 
 #include "Session.h"

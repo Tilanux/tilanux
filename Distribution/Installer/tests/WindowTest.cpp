@@ -7,7 +7,7 @@
 #include "Pages.h"
 
 #include "ui/Application.h"
-#include "ui/TestInput.h"
+#include "platform/TestInput.h"
 #include "ui/TextField.h"
 
 #include <gtest/gtest.h>

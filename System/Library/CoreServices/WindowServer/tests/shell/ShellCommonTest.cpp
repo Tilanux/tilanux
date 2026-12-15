@@ -25,7 +25,7 @@
 #include "TemporaryDirectory.h"
 #include "toolkit/ToolkitHost.h"
 #include "ui/Bitmap.h"
-#include "ui/EmbeddedWindow.h"
+#include "platform/EmbeddedWindow.h"
 
 using namespace tilanux;
 

@@ -13,7 +13,7 @@
 #include "Pagetest.h"
 #include "ui/Label.h"
 #include "ui/Theme.h"
-#include "ui/TestInput.h"
+#include "platform/TestInput.h"
 #include "ui/Window.h"
 #include "window/Options.h"
 #include "window/Page.h"

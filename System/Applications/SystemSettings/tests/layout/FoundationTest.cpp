@@ -12,7 +12,7 @@
 
 #include "Pagetest.h"
 #include "ui/Layout.h"
-#include "ui/TestInput.h"
+#include "platform/TestInput.h"
 #include "ui/Theme.h"
 #include "window/Pagelist.h"
 #include "window/Sidebar.h"

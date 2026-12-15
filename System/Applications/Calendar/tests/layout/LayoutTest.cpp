@@ -17,7 +17,7 @@
 #include <ui/Keys.h>
 #include <ui/Label.h>
 #include <ui/ScrollView.h>
-#include <ui/TestInput.h>
+#include <platform/TestInput.h>
 #include <ui/Theme.h>
 #include <ui/View.h>
 #include <ui/Window.h>

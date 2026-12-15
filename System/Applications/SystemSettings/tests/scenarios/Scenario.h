@@ -10,7 +10,7 @@
 #include <string>
 
 #include "ui/Keys.h"
-#include "ui/TestDriver.h"
+#include "platform/TestDriver.h"
 #include "ui/Window.h"
 #include "window/SettingsWindow.h"
 

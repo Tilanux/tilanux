@@ -21,7 +21,7 @@
 #include "shell/WindowRenderer.h"
 #include "toolkit/ToolkitHost.h"
 #include "ui/Bitmap.h"
-#include "ui/EmbeddedWindow.h"
+#include "platform/EmbeddedWindow.h"
 #include "ui/FrameClient.h"
 #include "ui/Painter.h"
 #include "ui/View.h"

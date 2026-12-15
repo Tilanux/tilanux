@@ -43,7 +43,7 @@
 #include "ShellTestUtil.h"
 #include "TemporaryDirectory.h"
 #include "ui/Drag.h"
-#include "ui/EmbeddedWindow.h"
+#include "platform/EmbeddedWindow.h"
 #include "ui/Menu.h"
 #include "ui/Theme.h"
 #include "wm/Window.h"

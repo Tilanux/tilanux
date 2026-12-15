@@ -15,7 +15,7 @@
 #include "widgets/Metrics.h"
 #include "ui/Keys.h"
 #include "ui/Layout.h"
-#include "ui/TestInput.h"
+#include "platform/TestInput.h"
 #include "ui/Window.h"
 
 using namespace tilanux;

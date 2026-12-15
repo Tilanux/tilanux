@@ -45,7 +45,7 @@
 #include "MenubarFakes.h"
 #include "TemporaryDirectory.h"
 #include "ui/Bitmap.h"
-#include "ui/EmbeddedWindow.h"
+#include "platform/EmbeddedWindow.h"
 #include "ui/Menu.h"
 #include "ui/Theme.h"
 #include "wm/StatusItems.h"

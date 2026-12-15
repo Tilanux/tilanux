@@ -18,7 +18,7 @@
 #include "base/Timer.h"
 #include "ui/Application.h"
 #include "ui/Event.h"
-#include "ui/TestInput.h"
+#include "platform/TestInput.h"
 #include "ui/View.h"
 #include "ui/Window.h"
 

@@ -12,7 +12,7 @@
 #include "ServiceThread.h"
 #include "ui/ImageView.h"
 #include "ui/Layout.h"
-#include "ui/TestInput.h"
+#include "platform/TestInput.h"
 #include "ui/Window.h"
 #include "widgets/Card.h"
 #include "widgets/IconButton.h"

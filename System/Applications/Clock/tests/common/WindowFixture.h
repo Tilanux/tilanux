@@ -9,7 +9,7 @@
 #include "ui/SegmentedControl.h"
 #include "HeaderBar.h"
 
-#include "ui/TestDriver.h"
+#include "platform/TestDriver.h"
 #include "ui/Window.h"
 
 #include <gtest/gtest.h>

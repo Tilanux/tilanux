@@ -70,7 +70,7 @@
 #include "shell/wallpaper/Wallpaper.h"
 #include "toolkit/ToolkitHost.h"
 #include "ui/Bitmap.h"
-#include "ui/EmbeddedWindow.h"
+#include "platform/EmbeddedWindow.h"
 #include "ui/View.h"
 #include "wm/ShadowController.h"
 #include "wm/WindowManager.h"

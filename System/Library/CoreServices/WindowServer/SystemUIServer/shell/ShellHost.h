@@ -9,7 +9,7 @@
 #include <memory>
 #include <vector>
 
-#include "ui/EmbeddedHost.h"
+#include "platform/EmbeddedHost.h"
 
 namespace tilanux::wayland {
 class InputMethodRelay;

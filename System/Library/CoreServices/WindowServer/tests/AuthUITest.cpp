@@ -42,7 +42,7 @@
 #include "toolkit/ToolkitHost.h"
 #include "ui/Application.h"
 #include "ui/Bitmap.h"
-#include "ui/EmbeddedWindow.h"
+#include "platform/EmbeddedWindow.h"
 #include "ui/Label.h"
 #include "ui/TextField.h"
 #include "ui/View.h"

@@ -23,7 +23,7 @@
 #include "shell/menubar/PowerActions.h"
 #include "shell/menubar/MenuBar.h"
 #include "ui/Application.h"
-#include "ui/EmbeddedWindow.h"
+#include "platform/EmbeddedWindow.h"
 #include "ui/Keys.h"
 #include "ui/Theme.h"
 #include "ui/Window.h"

@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include "ui/Appearance.h"
+#include "platform/Appearance.h"
 
 namespace tilanux::decoration {
 class Theme;

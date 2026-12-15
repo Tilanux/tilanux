@@ -59,5 +59,5 @@ a rebuild of consumers. The package manifest fingerprints dependencies
 transitively. Keep header-only changes and inline functions in that review.
 Installed APIs for application views, controls and system clients are the
 developer interface. Test drivers, trusted connections, embedded host and
-GPU integration belong to the platform and can change with it. The SDK
+GPU integration ship in `tilanux-platform-dev` and can change with the platform. The SDK
 supplies no WindowServer sources or private compositor headers.

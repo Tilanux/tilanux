@@ -9,7 +9,7 @@
 #include "TestSupport.h"
 #include "ui/Keys.h"
 #include "ui/ScrollBar.h"
-#include "ui/TestInput.h"
+#include "platform/TestInput.h"
 #include "ui/Window.h"
 
 #include <gtest/gtest.h>

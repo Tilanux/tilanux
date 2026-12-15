@@ -12,7 +12,7 @@
 #include "views/Context.h"
 
 #include "ui/Keys.h"
-#include "ui/TestInput.h"
+#include "platform/TestInput.h"
 #include "ui/TextField.h"
 
 #include <gtest/gtest.h>

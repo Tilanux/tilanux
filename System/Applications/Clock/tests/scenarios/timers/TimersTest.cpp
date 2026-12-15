@@ -11,7 +11,7 @@
 #include "timers/Wheelpicker.h"
 
 #include "ui/Keys.h"
-#include "ui/TestInput.h"
+#include "platform/TestInput.h"
 
 #include <gtest/gtest.h>
 

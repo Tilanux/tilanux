@@ -27,7 +27,7 @@
 #include "shell/ShellWindow.h"
 #include "toolkit/CompositorColors.h"
 #include "ui/Application.h"
-#include "ui/EmbeddedWindow.h"
+#include "platform/EmbeddedWindow.h"
 #include "ui/Event.h"
 #include "ui/FrameClient.h"
 #include "ui/Menu.h"

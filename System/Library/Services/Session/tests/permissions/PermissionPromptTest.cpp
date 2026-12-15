@@ -15,7 +15,7 @@
 #include "support/Wait.h"
 #include "ui/Application.h"
 #include "ui/Keys.h"
-#include "ui/TestInput.h"
+#include "platform/TestInput.h"
 #include "ui/Window.h"
 
 using namespace tilanux;

@@ -19,8 +19,8 @@
 #include "base/File.h"
 #include "ui/Clipboard.h"
 #include "ui/Keys.h"
-#include "ui/TestInput.h"
-#include "ui/TestDriver.h"
+#include "platform/TestInput.h"
+#include "platform/TestDriver.h"
 #include "ui/Window.h"
 
 #include "Session.h"

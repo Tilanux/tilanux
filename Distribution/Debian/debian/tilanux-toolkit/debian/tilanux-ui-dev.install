@@ -1,3 +1,4 @@
-usr/include
+usr/include/tilanux-ui/ui
+usr/include/tilanux-graphics
 usr/lib/*/cmake
 usr/lib/*/*.so

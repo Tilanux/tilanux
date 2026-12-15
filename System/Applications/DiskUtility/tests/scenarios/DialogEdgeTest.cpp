@@ -7,7 +7,7 @@
 
 #include "ui/ScrollBar.h"
 #include "ui/ScrollView.h"
-#include "ui/TestInput.h"
+#include "platform/TestInput.h"
 
 #include <gtest/gtest.h>
 

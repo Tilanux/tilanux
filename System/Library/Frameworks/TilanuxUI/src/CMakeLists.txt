@@ -61,12 +61,11 @@ tilanux_wayland_protocol(tilanux-window-placement-v1
 
 add_subdirectory(CoreGraphics)
 
-set(TILANUX_TOOLKIT_PUBLIC_HEADERS
+set(TILANUX_UI_PUBLIC_HEADERS
     ui/AboutDialog.h
     ui/AnimatedImage.h
     ui/Animation.h
     ui/Application.h
-    ui/Appearance.h
     ui/Canvas2d.h
     ui/BlurredCopy.h
     ui/FastBlur.h
@@ -85,9 +84,6 @@ set(TILANUX_TOOLKIT_PUBLIC_HEADERS
     ui/DropDownPopup.h
     ui/EditableText.h
     ui/FileDropArea.h
-    ui/EmbeddedGPU.h
-    ui/EmbeddedHost.h
-    ui/EmbeddedWindow.h
     ui/Event.h
     ui/FrameClient.h
     ui/GeometryConversions.h
@@ -124,14 +120,11 @@ set(TILANUX_TOOLKIT_PUBLIC_HEADERS
     ui/StyledLabel.h
     ui/Subsurface.h
     ui/Switch.h
-    ui/TestDriver.h
-    ui/TestInput.h
     ui/TextArea.h
     ui/TextField.h
     ui/TextLayout.h
     ui/Theme.h
     ui/Toast.h
-    ui/TrustedConnection.h
     ui/ToggleControl.h
     ui/View.h
     ui/ViewUnderlay.h
@@ -340,10 +333,21 @@ install(TARGETS tilanux-ui EXPORT TilanuxUITargets
 # Skia stays private to one ELF object so GPU resources and caches share a context.
 install(FILES CoreGraphics/ui/Path.h CoreGraphics/ui/Bitmap.h CoreGraphics/ui/BitmapPainter.h
     CoreGraphics/ui/RasterImage.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/tilanux-ui/ui)
-foreach(header ${TILANUX_TOOLKIT_PUBLIC_HEADERS})
+foreach(header ${TILANUX_UI_PUBLIC_HEADERS})
     get_filename_component(directory ${header} DIRECTORY)
     install(FILES ${header} DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/tilanux-ui/${directory})
 endforeach()
+
+# Internal host and testing contracts ship only with the platform development package.
+install(FILES
+    ui/Appearance.h
+    ui/EmbeddedGPU.h
+    ui/EmbeddedHost.h
+    ui/EmbeddedWindow.h
+    ui/TestDriver.h
+    ui/TestInput.h
+    ui/TrustedConnection.h
+    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/tilanux-ui/platform)
 
 install(EXPORT TilanuxUITargets
     NAMESPACE Tilanux::

@@ -22,7 +22,7 @@
 #include "scene/WindowVisualNode.h"
 #include "toolkit/CompositorColors.h"
 #include "toolkit/ToolkitHost.h"
-#include "ui/EmbeddedWindow.h"
+#include "platform/EmbeddedWindow.h"
 #include "ui/IconImage.h"
 #include "ui/Label.h"
 #include "ui/Theme.h"

@@ -12,7 +12,7 @@
 #include "base/URL.h"
 #include "ui/Application.h"
 #include "ui/Menu.h"
-#include "ui/TestInput.h"
+#include "platform/TestInput.h"
 #include "ui/TextArea.h"
 #include "ui/Window.h"
 

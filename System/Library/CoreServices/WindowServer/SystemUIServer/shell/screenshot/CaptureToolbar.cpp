@@ -24,7 +24,7 @@
 #include "shell/ShellWindow.h"
 #include "ui/Application.h"
 #include "ui/BubbleShape.h"
-#include "ui/EmbeddedWindow.h"
+#include "platform/EmbeddedWindow.h"
 #include "ui/Icon.h"
 #include "ui/Label.h"
 #include "ui/Menu.h"

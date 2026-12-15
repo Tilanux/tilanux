@@ -16,7 +16,7 @@
 #include "shell/ShellDrag.h"
 #include "shell/ShellTextInput.h"
 #include "shell/ShellWindow.h"
-#include "ui/EmbeddedWindow.h"
+#include "platform/EmbeddedWindow.h"
 #include "ui/Theme.h"
 
 namespace tilanux::shell {
