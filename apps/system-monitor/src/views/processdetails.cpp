@@ -204,7 +204,6 @@ public:
 
     void setMembers(std::vector<ProcessRecord> members)
     {
-        // Heaviest first; PSS changes every few seconds, so the order rarely moves.
         std::sort(members.begin(), members.end(), [](const ProcessRecord& left, const ProcessRecord& right) {
             return left.rss != right.rss ? left.rss > right.rss : left.pid < right.pid;
         });

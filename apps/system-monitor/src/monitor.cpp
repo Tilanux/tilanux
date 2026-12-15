@@ -93,8 +93,13 @@ void Monitor::acceptSample(Snapshot snapshot)
     }
 
     m_error = snapshot.status == Snapshot::Status::Unavailable ? tr("System information is unavailable.") : "";
-    if (snapshot.status == Snapshot::Status::Ready) {
-        m_ready = true;
+    m_ready = snapshot.status == Snapshot::Status::Ready;
+    if (!m_ready) {
+        m_metrics = {};
+        m_history = {};
+        m_processes.apply({});
+        m_applications.apply({});
+    } else {
         m_metrics = std::move(snapshot.metrics);
         m_metrics.volumes = m_volumes;
         ++m_samples;
@@ -111,21 +116,24 @@ void Monitor::acceptSample(Snapshot snapshot)
         m_history.timestamps.push_back(timestamp);
         m_history.cpuPercent.push_back(m_metrics.cpuPercent);
         m_history.memoryPercent.push_back(m_metrics.memory.percent);
-        m_history.download.push_back(m_metrics.download);
-        m_history.upload.push_back(m_metrics.upload);
-        m_history.diskRead.push_back(m_metrics.diskRead);
-        m_history.diskWrite.push_back(m_metrics.diskWrite);
-        // A GPU listed later starts with an idle past.
+        const auto append = [](std::vector<double>& series, bool measured, double value) {
+            if (measured)
+                series.push_back(value);
+            else
+                series.clear();
+        };
+        append(m_history.download, m_metrics.networkRatesAvailable, m_metrics.download);
+        append(m_history.upload, m_metrics.networkRatesAvailable, m_metrics.upload);
+        append(m_history.diskRead, m_metrics.diskRatesAvailable, m_metrics.diskRead);
+        append(m_history.diskWrite, m_metrics.diskRatesAvailable, m_metrics.diskWrite);
         std::vector<GpuHistory> gpus;
         for (const Gpu& gpu : m_metrics.gpus) {
             const auto known = std::find_if(m_history.gpus.begin(), m_history.gpus.end(),
                                             [&gpu](const GpuHistory& history) { return history.id == gpu.id; });
             GpuHistory history = known == m_history.gpus.end() ? GpuHistory() : std::move(*known);
             history.id = gpu.id;
-            history.percent.resize(m_history.timestamps.size() - 1);
-            history.temperature.resize(m_history.timestamps.size() - 1);
-            history.percent.push_back(gpu.busy);
-            history.temperature.push_back(std::max(0.0, gpu.temperature));
+            append(history.percent, gpu.active && gpu.hasBusy, gpu.busy);
+            append(history.temperature, gpu.active && gpu.hasTemperature, gpu.temperature);
             gpus.push_back(std::move(history));
         }
         m_history.gpus = std::move(gpus);
@@ -133,12 +141,16 @@ void Monitor::acceptSample(Snapshot snapshot)
         // Retain the sample before the visible window to interpolate its left edge.
         const int64_t cutoff = timestamp - historyDuration() * 1000;
         while (m_history.timestamps.size() > 2 && m_history.timestamps[1] < cutoff) {
+            const auto trim = [this](std::vector<double>& series) {
+                if (series.size() == m_history.timestamps.size())
+                    series.erase(series.begin());
+            };
             for (auto* series : {&m_history.cpuPercent, &m_history.memoryPercent, &m_history.download,
                                  &m_history.upload, &m_history.diskRead, &m_history.diskWrite})
-                series->erase(series->begin());
+                trim(*series);
             for (GpuHistory& gpu : m_history.gpus) {
-                gpu.percent.erase(gpu.percent.begin());
-                gpu.temperature.erase(gpu.temperature.begin());
+                trim(gpu.percent);
+                trim(gpu.temperature);
             }
             m_history.timestamps.erase(m_history.timestamps.begin());
         }

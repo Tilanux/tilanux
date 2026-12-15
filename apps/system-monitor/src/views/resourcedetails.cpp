@@ -257,18 +257,18 @@ void ResourceDetails::update()
     }
     case 4: {
         const auto& rows = m_card->children();
-        static_cast<InfoRow*>(rows[0].get())->setValue(Monitor::formatRate(metrics.download));
-        static_cast<InfoRow*>(rows[1].get())->setValue(Monitor::formatRate(metrics.upload));
-        static_cast<InfoRow*>(rows[2].get())->setValue(Monitor::formatBytes(double(metrics.received)));
-        static_cast<InfoRow*>(rows[3].get())->setValue(Monitor::formatBytes(double(metrics.sent)));
+        static_cast<InfoRow*>(rows[0].get())->setValue(metrics.networkRatesAvailable ? Monitor::formatRate(metrics.download) : "—");
+        static_cast<InfoRow*>(rows[1].get())->setValue(metrics.networkRatesAvailable ? Monitor::formatRate(metrics.upload) : "—");
+        static_cast<InfoRow*>(rows[2].get())->setValue(metrics.networkTotalsAvailable ? Monitor::formatBytes(double(metrics.received)) : "—");
+        static_cast<InfoRow*>(rows[3].get())->setValue(metrics.networkTotalsAvailable ? Monitor::formatBytes(double(metrics.sent)) : "—");
         for (size_t i = 0; i < m_sections.size(); ++i) {
             const NetworkInterface& adapter = metrics.interfaces[i];
             m_sections[i].title->setText(adapter.name);
             m_sections[i].rows[0]->setValue(adapter.state == "up"     ? tr("Connected")
                                             : adapter.state == "down" ? tr("Disconnected")
                                                                       : tr("Unknown"));
-            m_sections[i].rows[1]->setValue(Monitor::formatRate(adapter.download));
-            m_sections[i].rows[2]->setValue(Monitor::formatRate(adapter.upload));
+            m_sections[i].rows[1]->setValue(adapter.ratesAvailable ? Monitor::formatRate(adapter.download) : "—");
+            m_sections[i].rows[2]->setValue(adapter.ratesAvailable ? Monitor::formatRate(adapter.upload) : "—");
             m_sections[i].rows[3]->setValue(adapter.address.empty() ? "—" : adapter.address);
         }
         break;
@@ -279,8 +279,8 @@ void ResourceDetails::update()
             m_sections[i].title->setText(disk.model.empty() ? disk.name : disk.model);
             m_sections[i].rows[0]->setValue("/dev/" + disk.name);
             m_sections[i].rows[1]->setValue(Monitor::formatBytes(double(disk.size)));
-            m_sections[i].rows[2]->setValue(Monitor::formatRate(disk.read));
-            m_sections[i].rows[3]->setValue(Monitor::formatRate(disk.write));
+            m_sections[i].rows[2]->setValue(disk.ratesAvailable ? Monitor::formatRate(disk.read) : "—");
+            m_sections[i].rows[3]->setValue(disk.ratesAvailable ? Monitor::formatRate(disk.write) : "—");
         }
         for (size_t i = 0; i < m_volumes.size(); ++i) {
             const Volume& volume = metrics.volumes[i];

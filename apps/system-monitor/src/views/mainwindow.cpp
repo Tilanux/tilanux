@@ -316,6 +316,9 @@ void MainWindow::update()
     }
     const auto bytes = [](uint64_t n) { return Monitor::formatBytes(double(n)); };
     const auto percent = [](double value) { return Monitor::formatPercent(value); };
+    const auto diskRate = [&metrics](double rate) {
+        return metrics.diskRatesAvailable ? Monitor::formatRate(rate) : "—";
+    };
     auto* graph = m_root->graph;
     graph->setColor(Theme::current().highlight);
     graph->setSecondaryColor(accent::orange);
@@ -348,16 +351,17 @@ void MainWindow::update()
         lines[2] = tr("Per-process power unavailable");
         break;
     case 3:
-        lines[1] = tr("Read") + std::string("  ") + Monitor::formatRate(metrics.diskRead);
-        lines[2] = tr("Write") + std::string("  ") + Monitor::formatRate(metrics.diskWrite);
+        lines[1] = tr("Read") + std::string("  ") + diskRate(metrics.diskRead);
+        lines[2] = tr("Write") + std::string("  ") + diskRate(metrics.diskWrite);
         lines[3] = tr("Physical disks") + std::string("  ") + std::to_string(metrics.disks.size());
         graph->setValues(history.diskRead);
         graph->setSecondaryValues(history.diskWrite);
         break;
     case 4:
-        lines[1] = tr("Received") + std::string("  ") + bytes(metrics.received);
-        lines[2] = tr("Sent") + std::string("  ") + bytes(metrics.sent);
-        lines[3] = "↓ " + Monitor::formatRate(metrics.download) + "  ↑ " + Monitor::formatRate(metrics.upload);
+        lines[1] = tr("Received") + std::string("  ") + (metrics.networkTotalsAvailable ? bytes(metrics.received) : "—");
+        lines[2] = tr("Sent") + std::string("  ") + (metrics.networkTotalsAvailable ? bytes(metrics.sent) : "—");
+        if (metrics.networkRatesAvailable)
+            lines[3] = "↓ " + Monitor::formatRate(metrics.download) + "  ↑ " + Monitor::formatRate(metrics.upload);
         lines[4] = tr("Per-process traffic unavailable");
         graph->setValues(history.download);
         graph->setSecondaryValues(history.upload);
@@ -382,6 +386,7 @@ void MainWindow::update()
         break;
     }
     }
+    m_root->details->setVisible(ready);
     if (!ready || !m_monitor.error().empty())
         lines = {pageTitle(m_page), m_monitor.error().empty() ? tr("Collecting data…") : m_monitor.error()};
     for (size_t i = 0; i < lines.size(); ++i) {

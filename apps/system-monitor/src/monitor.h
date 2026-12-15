@@ -53,7 +53,8 @@ struct GpuHistory
     std::vector<double> temperature;
 };
 
-// The last minute of the system-wide measurements, one value per sample.
+// Series end at the latest timestamp. A measurement gap starts a new series
+// so the graph never interpolates across unavailable samples.
 struct History
 {
     // Milliseconds since the monitor started.

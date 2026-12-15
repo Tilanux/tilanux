@@ -11,6 +11,8 @@ pages in each process. PSS divides shared pages among their users. A dash
 indicates a missing measurement, including restricted access to process I/O
 or memory counters.
 
+Transfer rates require two comparable samples. A device change or counter
+reset can interrupt a series. The graph resumes with measured samples.
 The memory graph tracks usage. Stall time comes from the kernel's ten-second
 memory pressure average. Network traffic belongs to interfaces and power
 readings come from batteries that expose instantaneous power. Neither is

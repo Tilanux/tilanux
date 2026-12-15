@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "historygraph.h"
 
@@ -135,31 +138,17 @@ std::vector<HistoryGraph::Segment> HistoryGraph::curve(const std::vector<PointF>
     return segments;
 }
 
-std::vector<PointF> HistoryGraph::points(const std::vector<double>& values, const RectF& area, bool filled) const
+std::vector<PointF> HistoryGraph::points(const std::vector<double>& values, const RectF& area) const
 {
     std::vector<PointF> result;
-    if (values.empty() && !filled)
-        return result;
-
-    // History before the first sample is drawn as idle: flat along the bottom, rising to the
-    // first sample over one sampling interval. An empty primary series is just that baseline.
     const double scale = effectiveMaximum();
-    const bool timed = m_timestamps.size() == values.size();
+    const bool timed = m_timestamps.size() >= values.size();
+    const size_t offset = timed ? m_timestamps.size() - values.size() : 0;
     for (size_t i = 0; i < values.size(); ++i) {
-        const int64_t age = timed ? m_timestamps.back() - m_timestamps[i] : int64_t(values.size() - 1 - i) * 1000;
+        const int64_t age = timed ? m_timestamps.back() - m_timestamps[offset + i] : int64_t(values.size() - 1 - i) * 1000;
         const double x = area.right() - area.width * double(age) / double(m_duration);
         const double y = area.bottom() - area.height * std::clamp(values[i] / scale, 0.0, 1.0);
         result.push_back({x, y});
-    }
-    if (result.empty()) {
-        result = {{area.x, area.bottom()}, {area.right(), area.bottom()}};
-    } else if (result.front().x > area.x) {
-        const double step = result.size() > 1 ? result[1].x - result[0].x
-                                              : area.width * 1000 / double(m_duration);
-        const double rampStart = std::max(area.x, result.front().x - step);
-        if (rampStart > area.x)
-            result.insert(result.begin(), {rampStart, area.bottom()});
-        result.insert(result.begin(), {area.x, area.bottom()});
     }
     return result;
 }
@@ -182,8 +171,8 @@ void HistoryGraph::paint(Painter& painter)
     painter.save();
     painter.clip(localRect());
     const auto draw = [&](const std::vector<double>& values, Color color, bool filled) {
-        const std::vector<PointF> points = this->points(values, area, filled);
-        if (points.empty())
+        const std::vector<PointF> points = this->points(values, area);
+        if (points.size() < 2)
             return;
         Path line;
         line.moveTo(points.front());

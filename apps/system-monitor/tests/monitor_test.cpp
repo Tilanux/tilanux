@@ -274,13 +274,13 @@ TEST_F(MonitorTest, HistoryPerGpu)
     EXPECT_EQ(history.gpus[0].id, "card1");
     EXPECT_EQ(history.gpus[1].id, "card0");
     for (const GpuHistory& gpu : history.gpus) {
-        EXPECT_EQ(gpu.percent.size(), history.timestamps.size());
-        EXPECT_EQ(gpu.temperature.size(), history.timestamps.size());
+        ASSERT_EQ(gpu.percent.size(), history.timestamps.size());
     }
     EXPECT_EQ(history.gpus[0].percent.back(), 80.0);
+    ASSERT_EQ(history.gpus[0].temperature.size(), history.timestamps.size());
     EXPECT_EQ(history.gpus[0].temperature.back(), 45.0);
     EXPECT_EQ(history.gpus[1].percent.back(), 20.0);
-    EXPECT_EQ(history.gpus[1].temperature.back(), 0.0);
+    EXPECT_TRUE(history.gpus[1].temperature.empty());
 }
 
 TEST_F(MonitorTest, RememberedPreferences)

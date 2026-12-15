@@ -37,6 +37,7 @@ struct NetworkInterface
     uint64_t received = 0;
     uint64_t sent = 0;
     bool physical = false;
+    bool ratesAvailable = false;
 };
 
 struct Disk
@@ -46,6 +47,7 @@ struct Disk
     double read = 0;
     double write = 0;
     uint64_t size = 0;
+    bool ratesAvailable = false;
 };
 
 struct Volume
@@ -116,10 +118,13 @@ struct Metrics
     double upload = 0;
     uint64_t received = 0;
     uint64_t sent = 0;
+    bool networkTotalsAvailable = false;
+    bool networkRatesAvailable = false;
     std::vector<NetworkInterface> interfaces;
 
     double diskRead = 0;
     double diskWrite = 0;
+    bool diskRatesAvailable = false;
     std::vector<Disk> disks;
     std::vector<Volume> volumes;
 

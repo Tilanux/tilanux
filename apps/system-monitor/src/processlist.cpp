@@ -7,7 +7,6 @@
 #include "processlist.h"
 
 #include "tilanux/system/fileutil.h"
-#include "tilanux/system/procreader.h"
 #include "textutil.h"
 
 #include "base/i18n.h"
@@ -184,7 +183,7 @@ void ProcessList::update()
         default: return true;
         }
     };
-    std::stable_sort(m_rows.begin(), m_rows.end(), [this](size_t left, size_t right) {
+    std::stable_sort(m_rows.begin(), m_rows.end(), [this, &available](size_t left, size_t right) {
         const bool leftKnown = available(m_processes[left]);
         const bool rightKnown = available(m_processes[right]);
         if (leftKnown != rightKnown)

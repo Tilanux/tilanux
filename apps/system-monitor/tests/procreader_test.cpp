@@ -230,6 +230,9 @@ TEST(ProcReaderTest, DeviceAccounting)
     ASSERT_TRUE(writeFile(proc + "/diskstats", "8 0 sda 0 0 100 0 0 0 200 0 0 0 0\n8 1 sda1 0 0 100 0 0 0 200 0 0 0 0\n"));
     ProcReader reader(proc, sys);
     const auto first = reader.sample();
+    EXPECT_TRUE(first.metrics.networkTotalsAvailable);
+    EXPECT_FALSE(first.metrics.networkRatesAvailable);
+    EXPECT_FALSE(first.metrics.diskRatesAvailable);
     EXPECT_EQ(first.metrics.received, 1000u);
     EXPECT_EQ(first.metrics.interfaces.size(), 2u);
     EXPECT_EQ(first.metrics.disks.size(), 1u);
@@ -238,10 +241,18 @@ TEST(ProcReaderTest, DeviceAccounting)
     ASSERT_TRUE(writeFile(proc + "/net/dev", "test0: 3000 0 0 0 0 0 0 0 4000 0 0 0 0 0 0 0\n"));
     ASSERT_TRUE(writeFile(proc + "/diskstats", "8 0 sda 0 0 200 0 0 0 400 0 0 0 0\n"));
     const auto second = reader.sample();
+    EXPECT_TRUE(second.metrics.networkRatesAvailable);
+    EXPECT_TRUE(second.metrics.diskRatesAvailable);
     EXPECT_GT(second.metrics.download, 0);
     EXPECT_GT(second.metrics.diskRead, 0);
     ASSERT_TRUE(writeFile(proc + "/net/dev", "test0: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n"));
-    EXPECT_EQ(reader.sample().metrics.download, 0.0);
+    const auto reset = reader.sample();
+    EXPECT_FALSE(reset.metrics.networkRatesAvailable);
+    EXPECT_TRUE(reset.metrics.networkTotalsAvailable);
+    EXPECT_EQ(reset.metrics.received, 0u);
+    const auto idle = reader.sample();
+    EXPECT_TRUE(idle.metrics.networkRatesAvailable);
+    EXPECT_EQ(idle.metrics.download, 0.0);
 }
 
 TEST(ProcReaderTest, UnavailableProc)

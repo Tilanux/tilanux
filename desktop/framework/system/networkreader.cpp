@@ -23,6 +23,8 @@ void NetworkReader::sample(Metrics* metrics, double elapsed)
     double upload = 0;
     uint64_t received = 0;
     uint64_t sent = 0;
+    bool measured = false;
+    bool comparable = true;
     const std::string devices = readFile(m_procRoot + "/net/dev");
     for (const std::string_view line : split(devices, '\n')) {
         const size_t separator = line.find(':');
@@ -32,16 +34,21 @@ void NetworkReader::sample(Metrics* metrics, double elapsed)
         const auto values = splitFields(line.substr(separator + 1));
         if (name == "lo" || values.size() < 16)
             continue;
-        const uint64_t rx = toUnsigned(values[0]);
-        const uint64_t tx = toUnsigned(values[8]);
+        uint64_t rx = 0;
+        uint64_t tx = 0;
+        if (!parseNumber(values[0], &rx) || !parseNumber(values[8], &tx))
+            continue;
         networks[name] = {rx, tx};
         const auto previous = m_previous.find(name);
-        const bool known = previous != m_previous.end();
+        const bool known = previous != m_previous.end() && elapsed > 0
+                           && rx >= previous->second.first && tx >= previous->second.second;
         const double rxRate = known ? byteRate(rx, previous->second.first, elapsed) : 0;
         const double txRate = known ? byteRate(tx, previous->second.second, elapsed) : 0;
         const std::string directory = m_sysRoot + "/class/net/" + name;
         const bool physical = fileExists(directory + "/device");
         if (physical) {
+            measured = true;
+            comparable &= known;
             download += rxRate;
             upload += txRate;
             received += rx;
@@ -56,8 +63,11 @@ void NetworkReader::sample(Metrics* metrics, double elapsed)
         interface.received = rx;
         interface.sent = tx;
         interface.physical = physical;
+        interface.ratesAvailable = known;
         interfaces.push_back(std::move(interface));
     }
+    metrics->networkTotalsAvailable = measured;
+    metrics->networkRatesAvailable = measured && comparable;
     metrics->download = download;
     metrics->upload = upload;
     metrics->received = received;
