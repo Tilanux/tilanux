@@ -45,6 +45,13 @@ alive while a window uses it. Bind printable shortcuts to menu rows through
 selection state and keyboard focus are available in process. These semantics
 alone do not establish screen-reader coverage.
 
+Use `ActionButton` for a custom control with native keyboard and pointer
+activation. Use `CardField` for Return, Shift+Return and Escape handling
+in a floating document search panel. `runSingleWindow` publishes a utility
+after it owns its application service name. Document applications handle
+`launchRequested` and `quitRequested` explicitly so they can prompt for
+unsaved work.
+
 Keep a `FileChooser` alive through the portal response. Closing it or
 destroying the parent cancels the request. Notification callbacks stop
 when their `tilanux::system::Notifications` owner is destroyed. A nonzero

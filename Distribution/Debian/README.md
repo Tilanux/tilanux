@@ -80,7 +80,11 @@ checks it.
 `trixie-nightly` suite of an APT repository under `repo/`; `--key FPR`
 signs it with that key (signing is the only way the script produces
 `InRelease` and `Release.gpg`), `--manifest F` places the build
-manifest inside the suite.
+manifest in the signed suite. The manifest names the source revision and
+package snapshot. Before public installation the workflow requires the
+deployed `InRelease` digest and its SHA-256 entries for the manifest and
+AMD64 index. It compares APT's own signed metadata with that deployment
+and checks the installed system version.
 
 ## Snapshot versions, fingerprints and reuse
 
@@ -88,8 +92,8 @@ A snapshot version names the exact inputs that produced the package:
 `1.0~tree<stamp>.<source8>-1+t<pkg8>` for a component built from the
 monorepo (the stamp is the date of the last commit that touched its
 build inputs, `<source8>` the hash of the tracked source directory
-itself), `1.0.1-1+t<pkg8>` for one built from pinned release tarballs,
-and `1.0+t<pkg8>` for a native package. The `<pkg8>` suffix covers the
+itself), `1.0.1-1.<stamp>+t<pkg8>` for one built from pinned release tarballs,
+and `1.0.<stamp>+t<pkg8>` for a native package. The `<pkg8>` suffix covers the
 project's packaging tree, its pins, the toolchain (the pinned container
 of `debian/build-env.txt`, the build script, the environment) and the
 exact versions of the Tilanux packages it builds against — so an

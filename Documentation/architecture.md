@@ -116,6 +116,21 @@ in a systemd scope of its own. The runtime tracks its launches independently of 
 A process handle keeps termination tied to the same kernel process across
 PID reuse. Third-party launches may occur outside the runtime.
 
+## Native graphics
+
+CoreGraphics builds geometry and image metadata into `libtilanux-graphics`.
+It compiles raster drawing, paths, decoding, blur, GPU contexts and buffer
+imports as a separate object target without TilanuxUI headers. The UI
+library links those objects with its private Skia build. This keeps Skia
+symbols local and gives controls and custom drawing the same caches.
+The bitmap test executable links the rendering objects without TilanuxUI.
+
+TilanuxUI resolves theme and icon choices and shapes text. WindowServer
+retains scene composition, scanout and output scheduling. Embedded shell
+windows use the host's current GL context. Texture storage is retired on
+the drawing context that created it, including when a client handle
+outlives that context.
+
 ## tilanux-compositor
 
 The compositor is one process: Wayland server, window manager, renderer,
