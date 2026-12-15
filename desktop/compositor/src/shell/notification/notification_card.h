@@ -101,6 +101,7 @@ private:
 
     Geometry computeGeometry(double width) const;
     void updateClose();
+    void showActions(size_t first);
     void heightMayHaveChanged();
     void updateBody();
     ui::Color secondaryTextColor() const;
@@ -124,6 +125,8 @@ private:
     ui::Label *m_more = nullptr;
     ui::ImageView *m_thumbnail = nullptr;
     std::vector<ActionButton *> m_actions;
+    std::vector<Notification::Action> m_choices;
+    size_t m_firstChoice = 0;
     std::unique_ptr<Tween> m_progress;
     double m_lastHeight = -1;
     std::string m_bodyText;

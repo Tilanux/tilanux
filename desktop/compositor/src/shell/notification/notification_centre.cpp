@@ -341,6 +341,12 @@ void NotificationCentre::GroupHeader::place()
     }
 }
 
+void NotificationCentre::GroupHeader::paint(ui::Painter &painter)
+{
+    painter.drawRoundedRect({kInset, 0, geometry().width - 2 * kInset, kGroupHeaderHeight},
+                            {8, 0, ui::themeCorners()}, cardColor());
+}
+
 void NotificationCentre::GroupHeader::layout()
 {
     const double width = geometry().width;
@@ -405,8 +411,8 @@ protected:
         ui::Label *title = m_centre->m_title;
         title->setFontSize(10.5 * 4 / 3);
         const ui::SizeF size = title->sizeHint();
-        title->setGeometry({kInset, top + (kHeaderHeight - size.height) / 2,
-                            std::max(0.0, clearX - theme.largeSpacing - kInset), size.height});
+        title->setGeometry({kInset + 10, top + (kHeaderHeight - size.height) / 2,
+                            std::max(0.0, clearX - theme.largeSpacing - kInset - 10), size.height});
 
         const double listTop = top + kHeaderHeight + theme.largeSpacing;
         const ui::RectF list {0, listTop, width, std::max(0.0, geometry().height - listTop)};
@@ -422,7 +428,12 @@ protected:
 
     void paint(ui::Painter &painter) override
     {
-        const double height = m_centre->m_empty->isVisible() ? geometry().height : m_centre->m_scroll->geometry().y - 4;
+        const double height = m_centre->m_scroll->geometry().y - 4;
+        if (m_centre->m_empty->isVisible()) {
+            const auto rect = m_centre->m_empty->geometry();
+            painter.drawRoundedRect({kInset, rect.y - 16, geometry().width - 2 * kInset, rect.height + 32},
+                                    {kRadius, 0, ui::themeCorners()}, cardColor());
+        }
         painter.drawRoundedRect({kInset, 0, geometry().width - 2 * kInset, height},
                                 {kRadius, 0, ui::themeCorners()}, cardColor());
         const uint64_t generation = ui::Theme::generation();

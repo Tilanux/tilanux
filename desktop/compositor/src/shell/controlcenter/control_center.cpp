@@ -17,6 +17,7 @@
 #include "shell/controlcenter/power_dialog.h"
 #include "shell/controlcenter/session_services.h"
 #include "shell/controlcenter/status_panel.h"
+#include "shell/shell_data.h"
 #include "shell/shell_host.h"
 #include "shell/shell_window.h"
 #include "shell/menubar/power_actions.h"
@@ -304,9 +305,10 @@ void ControlCenter::updateWindow(Panel panel)
         height = std::max(1, int(std::lround(open.panel->shownBottom())));
         open.window->resize({double(open.geometry.width()), double(height)});
     }
-    window->setBackgroundBlur(base::Rect(0, 0, open.geometry.width(), height),
-                              int(panel::kPanelRadius),
-                              panel::panelGlass());
+    const auto role = open.panel ? ui::SurfaceRole::Status : ui::SurfaceRole::ControlCenter;
+    const double radius = open.panel ? status_panel::kWindowRadius : panel::kPanelRadius;
+    window->setBackgroundBlur(base::Rect(0, 0, open.geometry.width(), height), int(radius),
+                              surfaceGlass(open.dark, role));
 }
 
 void ControlCenter::fitToWorkArea(Panel panel)

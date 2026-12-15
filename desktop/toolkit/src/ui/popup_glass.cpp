@@ -10,6 +10,11 @@
 
 namespace tilanux::ui {
 
+GlassMaterial popupGlass(bool darkMode)
+{
+    return popupGlass(darkMode, SurfaceRole::Menu);
+}
+
 GlassMaterial popupGlass(bool darkMode, SurfaceRole role)
 {
     GlassMaterial glass;

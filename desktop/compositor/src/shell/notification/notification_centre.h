@@ -223,6 +223,7 @@ public:
 
 protected:
     void layout() override;
+    void paint(ui::Painter &painter) override;
 
 private:
     void place();

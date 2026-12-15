@@ -61,6 +61,8 @@ public:
     bool acceptsPointer() const override { return true; }
 
 protected:
+    bool acceptsFocus() const override { return true; }
+    bool keyPress(const ui::KeyEvent &event) override;
     void pointerEnter() override;
     void pointerLeave() override;
     void pointerPress(const ui::PointerEvent &event) override;
@@ -96,6 +98,8 @@ public:
     bool acceptsPointer() const override { return true; }
 
 protected:
+    bool acceptsFocus() const override { return true; }
+    bool keyPress(const ui::KeyEvent &event) override;
     void pointerEnter() override;
     void pointerLeave() override;
     void pointerPress(const ui::PointerEvent &event) override;

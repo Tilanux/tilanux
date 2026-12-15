@@ -11,6 +11,7 @@
 #include <cmath>
 #include <cstdlib>
 
+#include "base/i18n.h"
 #include "base/process.h"
 #include "base/strings.h"
 #include "shell/notification/notification_controls.h"
@@ -186,12 +187,10 @@ std::vector<ui::Label::Span> styledTextSpans(const std::string &markup, ui::Colo
 class NotificationCard::ActionButton : public ui::View
 {
 public:
-    ActionButton(NotificationCard *card, std::string key, std::string label)
+    explicit ActionButton(NotificationCard *card)
         : m_card(card)
-        , m_key(std::move(key))
     {
-        setToolTip(label);
-        m_label = addChild<ui::Label>(std::move(label));
+        m_label = addChild<ui::Label>();
         m_label->setElide(ui::Label::Elide::Right);
         m_label->setFontSize(12);
         m_label->setWeight(500);
@@ -203,12 +202,31 @@ public:
     bool acceptsFocus() const override { return true; }
     double preferredWidth() const { return m_label->sizeHint().width + 18; }
 
+    void setChoice(const Notification::Action *choice)
+    {
+        m_next = !choice;
+        m_key = choice ? choice->key : std::string{};
+        const std::string label = choice ? choice->label : i18n::tr("More…");
+        setToolTip(label);
+        m_label->setText(label);
+    }
+
+    void activate()
+    {
+        if (m_next) {
+            const size_t next = m_card->m_firstChoice + 2;
+            m_card->showActions(next < m_card->m_choices.size() ? next : 0);
+        } else if (m_card->onActionClicked) {
+            const auto key = m_key;
+            m_card->onActionClicked(key);
+        }
+    }
+
     bool keyPress(const ui::KeyEvent &event) override
     {
         if (event.key != ui::key::Return && event.key != ui::key::Space)
             return false;
-        if (m_card->onActionClicked)
-            m_card->onActionClicked(m_key);
+        activate();
         return true;
     }
 
@@ -239,8 +257,8 @@ protected:
             return;
         m_pressed = false;
         requestPaint();
-        if (localRect().contains(event.position) && m_card->onActionClicked)
-            m_card->onActionClicked(m_key);
+        if (localRect().contains(event.position))
+            activate();
     }
 
     void layout() override
@@ -259,6 +277,7 @@ protected:
 private:
     NotificationCard *m_card;
     std::string m_key;
+    bool m_next = false;
     ui::Label *m_label = nullptr;
     bool m_hovered = false;
     bool m_pressed = false;
@@ -351,16 +370,35 @@ void NotificationCard::setNotification(const Notification &notification)
     const double fraction = std::clamp(notification.value, 0, 100) / 100.0;
     m_progress->setTarget(fraction, previous.value >= 0 && notification.value >= 0 && m_progress->window());
 
-    for (ActionButton *button : m_actions)
-        takeChild(button);
-    m_actions.clear();
-    for (const auto &action : notification.actionList())
-        m_actions.push_back(addChild<ActionButton>(this, action.key, action.label));
-    raiseChild(m_close);
+    if (notification.actions != previous.actions) {
+        m_choices = notification.actionList();
+        const size_t slots = std::min<size_t>(3, m_choices.size());
+        while (m_actions.size() > slots) {
+            takeChild(m_actions.back());
+            m_actions.pop_back();
+        }
+        while (m_actions.size() < slots)
+            m_actions.push_back(addChild<ActionButton>(this));
+        showActions(0);
+        raiseChild(m_close);
+    }
 
     requestLayout();
     requestPaint();
     heightMayHaveChanged();
+}
+
+void NotificationCard::showActions(size_t first)
+{
+    m_firstChoice = first;
+    for (size_t i = 0; i < m_actions.size(); ++i) {
+        auto *button = m_actions[i];
+        const bool next = m_choices.size() > m_actions.size() && i == 2;
+        button->setVisible(next || first + i < m_choices.size());
+        if (button->isVisible())
+            button->setChoice(next ? nullptr : &m_choices[first + i]);
+    }
+    requestLayout();
 }
 
 void NotificationCard::setTimeText(const std::string &text)
@@ -422,7 +460,8 @@ std::vector<ui::RectF> NotificationCard::actionRects() const
 {
     std::vector<ui::RectF> rects;
     for (const ActionButton *button : m_actions)
-        rects.push_back(button->geometry());
+        if (button->isVisible())
+            rects.push_back(button->geometry());
     return rects;
 }
 
@@ -446,8 +485,11 @@ NotificationCard::Geometry NotificationCard::computeGeometry(double width) const
         g.iconSize = 36;
         g.textX += g.iconSize + theme.smallSpacing;
     }
-    for (const auto *action : m_actions)
-        g.actionWidth = std::max(g.actionWidth, action->preferredWidth());
+    if (m_choices.size() > m_actions.size())
+        g.actionWidth = width * 0.31;
+    else
+        for (const auto *action : m_actions)
+            g.actionWidth = std::max(g.actionWidth, action->preferredWidth());
     if (!m_actions.empty())
         g.actionWidth = std::min(width * 0.31, std::max(68.0, g.actionWidth));
     const double right = width - kPadding - (m_actions.empty() ? 0 : g.actionWidth + theme.smallSpacing);

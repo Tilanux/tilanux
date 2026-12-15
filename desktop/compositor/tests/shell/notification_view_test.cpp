@@ -394,6 +394,38 @@ TEST_F(NotificationViewTest, ClicksInvokeAndClose)
     EXPECT_EQ(std::vector<uint32_t> {closable}, closedSignals(2));
 }
 
+TEST_F(NotificationViewTest, AdditionalActionsKeepTheBannerHeightAndInvokeByKey)
+{
+    const uint32_t id = notify("Actions", "Body", {"one", "default", "two", "Two", "three", "Three",
+                                                 "four", "Four", "five", "A long final action"});
+    auto *banner = popups().banners().back().get();
+    EXPECT_FALSE(banner->notification().hasAction("default"));
+    const int height = banner->height();
+    const auto origin = banner->window()->geometry().topLeft();
+    const auto press = [&](const ui::RectF &rect) {
+        click(origin.x() + rect.x + 10, origin.y() + rect.y + 10);
+    };
+    for (int page = 0; page < 2; ++page) {
+        const auto rects = banner->card()->actionRects();
+        ASSERT_EQ(3u, rects.size());
+        press(rects.back());
+        EXPECT_EQ(height, banner->height());
+    }
+    const auto rects = banner->card()->actionRects();
+    ASSERT_EQ(2u, rects.size());
+    client.signalsSeen.clear();
+    press(rects.front());
+    ASSERT_TRUE(test::runUntil([&] { return !closedSignals(2).empty(); }));
+    bool invoked = false;
+    for (const auto &message : client.signalsSeen) {
+        uint32_t sender = 0;
+        std::string key;
+        if (message.member() == "ActionInvoked" && message.read(sender, key))
+            invoked |= sender == id && key == "five";
+    }
+    EXPECT_TRUE(invoked);
+}
+
 TEST_F(NotificationViewTest, AReplacementRestartsTheCountdownAndGlidesTheProgress)
 {
     const uint32_t id = notify("Copying", "1 of 4", {}, -1, {{"value", dbus::Variant(int32_t(25))}});

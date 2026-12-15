@@ -9,7 +9,6 @@
 
 #include <cmath>
 
-#include "shell/shell_data.h"
 #include "ui/painter.h"
 #include "ui/theme.h"
 
@@ -39,11 +38,6 @@ ui::Color tileInkColor()
 ui::Color secondaryTextColor()
 {
     return dark() ? rgba(1, 1, 1, 0.6) : ui::Theme::current().disabledText;
-}
-
-render::GlassParams panelGlass()
-{
-    return surfaceGlass(dark(), ui::SurfaceRole::ControlCenter);
 }
 
 ui::Color statusSurfaceColor()

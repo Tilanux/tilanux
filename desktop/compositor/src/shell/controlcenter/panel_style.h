@@ -11,7 +11,6 @@
 #include <string>
 #include <string_view>
 
-#include "render/glass.h"
 #include "ui/geometry.h"
 
 namespace tilanux::ui {
@@ -30,7 +29,6 @@ bool dark();
 ui::Color tileColor();
 ui::Color tileInkColor();
 ui::Color secondaryTextColor();
-render::GlassParams panelGlass();
 ui::Color statusSurfaceColor();
 ui::Color textColor(double opacity = 1);
 
