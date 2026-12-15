@@ -51,36 +51,13 @@ void IconButton::layout()
         child->setGeometry(localRect());
 }
 
-void IconButton::setPressedInside(bool inside)
+void IconButton::stateChanged()
 {
+    ActionButton::stateChanged();
     if (m_overlay)
-        m_overlay->setVisible(inside);
+        m_overlay->setVisible(isPressed());
     if (m_pictureOverlay)
-        m_pictureOverlay->setVisible(inside);
-}
-
-void IconButton::pointerPress(const PointerEvent& event)
-{
-    if (event.button != MouseButton::Left)
-        return;
-    m_pressed = true;
-    setPressedInside(true);
-}
-
-void IconButton::pointerMove(const PointerEvent& event)
-{
-    if (m_pressed)
-        setPressedInside(localRect().contains(event.position));
-}
-
-void IconButton::pointerRelease(const PointerEvent& event)
-{
-    if (!m_pressed)
-        return;
-    m_pressed = false;
-    setPressedInside(false);
-    if (localRect().contains(event.position) && onClicked)
-        onClicked();
+        m_pictureOverlay->setVisible(isPressed());
 }
 
 } // namespace settings

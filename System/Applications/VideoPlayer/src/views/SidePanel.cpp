@@ -12,6 +12,7 @@
 #include "ui/CellLayout.h"
 #include "ui/ScrollBar.h"
 #include "ui/ScrollView.h"
+#include "ui/SegmentedControl.h"
 #include "ui/Theme.h"
 
 #include <algorithm>
@@ -21,7 +22,6 @@ using namespace tilanux::ui;
 using views::white;
 using tilanux::i18n::format;
 using tilanux::i18n::tr;
-using tilanux::i18n::trNoop;
 
 // The plate's corner radius, and the gap its tabs and rows keep to its edges.
 static constexpr double kRadius = 20;
@@ -33,6 +33,7 @@ PanelRow::PanelRow(std::string text, bool checkable, std::string detail)
     , m_detail(views::addLabel(this, std::move(detail), 0, white(0.55)))
     , m_checkable(checkable)
 {
+    setAccessibleName(m_label->text());
     m_check->setColor(white());
     m_check->setVisible(false);
     m_label->setElide(Label::Elide::Middle);
@@ -47,13 +48,14 @@ void PanelRow::setChecked(bool checked)
 
 void PanelRow::setText(const std::string& text)
 {
+    setAccessibleName(text);
     if (m_label->text() != text)
         m_label->setText(text);
 }
 
 void PanelRow::enabledChanged()
 {
-    Clickable::enabledChanged();
+    ActionButton::enabledChanged();
     setOpacity(isEnabled() ? 1 : 0.45);
 }
 
@@ -81,7 +83,8 @@ void PanelRow::layout()
 
 void PanelRow::paint(Painter& painter)
 {
-    const double alpha = m_pressed ? 0.14 : m_hovered ? 0.08 : 0;
+    ActionButton::paint(painter);
+    const double alpha = isPressed() ? 0.14 : isHovered() ? 0.08 : 0;
     if (alpha > 0)
         painter.drawRoundedRect(localRect(), {Theme::current().mediumRadius, 0, Corners::Circular}, white(alpha));
 }
@@ -182,8 +185,8 @@ public:
         , m_later(addChild<views::ControlButton>("add", 30, 16))
     {
         views::setTabular(m_delay);
-        m_earlier->setToolTipText(tr("Show Earlier"));
-        m_later->setToolTipText(tr("Show Later"));
+        m_earlier->setToolTip(tr("Show Earlier"));
+        m_later->setToolTip(tr("Show Later"));
         m_earlier->onClicked = [&owner] { owner.shiftSubtitles(-0.1); };
         m_later->onClicked = [&owner] { owner.shiftSubtitles(0.1); };
     }
@@ -223,76 +226,8 @@ private:
     views::ControlButton* m_later;
 };
 
-static const char* const kTabNames[] = {trNoop("Playlist"), trNoop("Tracks"), trNoop("Playback")};
-
-// The segmented tabs.
-class SidePanel::Tabs : public View
-{
-public:
-    explicit Tabs(MainWindow& owner)
-        : m_owner(owner)
-    {
-        for (const char* name : kTabNames) {
-            auto* tab = addChild<views::Clickable>();
-            const int index = int(m_tabs.size());
-            tab->setName("panelTab" + std::to_string(index));
-            tab->onClicked = [this, index] { m_owner.setPanelTab(index); };
-            tab->onHoverChanged = [this] { requestPaint(); };
-            m_tabs.push_back(tab);
-            m_labels.push_back(views::addLabel(tab, tr(name), 0, white()));
-        }
-    }
-
-    void retranslate()
-    {
-        for (size_t i = 0; i < m_labels.size(); ++i)
-            m_labels[i]->setText(tr(kTabNames[i]));
-        requestLayout();
-    }
-
-    void update(int current)
-    {
-        m_current = current;
-        for (size_t i = 0; i < m_labels.size(); ++i)
-            m_labels[i]->setWeight(int(i) == current ? 500 : 400);
-        requestLayout();
-        requestPaint();
-    }
-
-protected:
-    void layout() override
-    {
-        const RectF inner = localRect().adjusted(2, 2, -2, -2);
-        const double width = inner.width / double(m_tabs.size());
-        for (size_t i = 0; i < m_tabs.size(); ++i) {
-            m_tabs[i]->setGeometry({inner.x + width * double(i), inner.y, width, inner.height});
-            const SizeF size = m_labels[i]->sizeHint();
-            m_labels[i]->setGeometry({rounding::centeredStart(width, size.width), rounding::centeredStart(inner.height, size.height),
-                                      size.width, size.height});
-        }
-    }
-
-    void paint(Painter& painter) override
-    {
-        const Theme& theme = Theme::current();
-        painter.drawRoundedRect(localRect(), {theme.smallRadius, 0, Corners::Circular}, white(0.08));
-        for (size_t i = 0; i < m_tabs.size(); ++i) {
-            const double alpha = int(i) == m_current ? 0.2 : m_tabs[i]->isHoveredNow() ? 0.06 : 0;
-            if (alpha > 0)
-                painter.drawRoundedRect(m_tabs[i]->geometry(), {theme.smallRadius - 2, 0, Corners::Circular},
-                                        white(alpha));
-        }
-    }
-
-private:
-    MainWindow& m_owner;
-    std::vector<views::Clickable*> m_tabs;
-    std::vector<Label*> m_labels;
-    int m_current = 0;
-};
-
 // A playlist row: the play glyph or the number, the title, the length.
-class SidePanel::PlaylistRow : public views::Clickable
+class SidePanel::PlaylistRow : public View
 {
 public:
     explicit PlaylistRow(SidePanel& panel)
@@ -307,8 +242,12 @@ public:
         views::setTabular(m_number);
         views::setTabular(m_duration);
         m_duration->setName("playlistDuration");
-        onHoverChanged = [this] { requestPaint(); };
+        setTracksHover(true);
     }
+
+    bool acceptsPointer() const override { return true; }
+    void hoverChanged() override { requestPaint(); }
+    bool accessibleSelected() const override { return m_current; }
 
     void bind(int row)
     {
@@ -320,6 +259,7 @@ public:
         m_number->setVisible(!current);
         m_number->setText(std::to_string(row + 1));
         m_title->setText(playlist.title(row));
+        setAccessibleName(m_title->text());
         const double duration = playlist.duration(row);
         m_duration->setVisible(duration > 0);
         m_duration->setText(::Application::formatTime(duration, duration));
@@ -356,7 +296,7 @@ protected:
         Color color{0, 0, 0, 0};
         if (m_current)
             color = theme.highlight.withAlpha(0.55);
-        else if (m_hovered || (m_row == m_panel.m_currentRow && m_panel.hasFocus()))
+        else if (isHovered() || (m_row == m_panel.m_currentRow && m_panel.hasFocus()))
             color = white(0.08);
         if (color.a > 0)
             painter.drawRoundedRect(localRect(), {theme.mediumRadius, 0, Corners::Circular}, color);
@@ -402,12 +342,13 @@ private:
     Label* m_duration;
     int m_row = -1;
     bool m_current = false;
+    bool m_pressed = false;
     double m_pressY = 0;
 };
 
 SidePanel::SidePanel(MainWindow& owner)
     : m_owner(owner)
-    , m_tabs(addChild<Tabs>(owner))
+    , m_tabs(addChild<SegmentedControl>())
     , m_playlistPage(addChild<View>())
     , m_list(m_playlistPage->addChild<ListView>())
     , m_emptyLabel(views::addLabel(m_playlistPage, {}, 0, white(0.6)))
@@ -419,6 +360,10 @@ SidePanel::SidePanel(MainWindow& owner)
     , m_playback(m_playbackView->setContent<PanelColumn>())
 {
     setName("sidePanel");
+    setAppearanceMode(true);
+    m_tabs->setName("panelTabs");
+    m_tabs->setTrackColor(white(0.08));
+    m_tabs->onCurrentChanged = [this](int index) { m_owner.setPanelTab(index); };
     m_list->setName("playlistView");
     m_repeat->setName("repeatButton");
     m_add->setName("addFilesButton");
@@ -455,9 +400,9 @@ SidePanel::SidePanel(MainWindow& owner)
 // positions and the playlist its current row.
 void SidePanel::retranslate()
 {
-    m_tabs->retranslate();
+    m_tabs->setItems({tr("Playlist"), tr("Tracks"), tr("Playback")});
     m_emptyLabel->setText(tr("Drop files here to add them."));
-    m_add->setToolTipText(tr("Add Files…"));
+    m_add->setToolTip(tr("Add Files…"));
     m_tracksKey.clear();
     m_playbackKey.clear();
     refresh();
@@ -465,7 +410,7 @@ void SidePanel::retranslate()
 
 void SidePanel::refresh()
 {
-    m_tabs->update(m_owner.panelTab());
+    m_tabs->setCurrentIndex(m_owner.panelTab());
     m_playlistPage->setVisible(m_owner.panelTab() == 0);
     m_tracksView->setVisible(m_owner.panelTab() == 1);
     m_playbackView->setVisible(m_owner.panelTab() == 2);
@@ -480,7 +425,7 @@ void SidePanel::refreshPlaylist()
     const auto mode = playlist.repeatMode();
     m_repeat->setIcon(mode == Playlist::RepeatMode::One ? "repeat-one" : "repeat");
     m_repeat->setChecked(mode != Playlist::RepeatMode::Off);
-    m_repeat->setToolTipText(mode == Playlist::RepeatMode::Off   ? tr("Repeat Off")
+    m_repeat->setToolTip(mode == Playlist::RepeatMode::Off   ? tr("Repeat Off")
                              : mode == Playlist::RepeatMode::One ? tr("Repeat One")
                                                                  : tr("Repeat All"));
     if (m_list->rowCount() != size_t(playlist.count()))

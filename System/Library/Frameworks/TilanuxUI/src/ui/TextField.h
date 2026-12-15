@@ -35,6 +35,7 @@ public:
     const std::string& text() const;
     // Moves the cursor to the end and clears the undo history.
     void setText(std::string text);
+    std::string accessibleName() const override;
     void setPlaceholder(std::string placeholder);
     void setEchoMode(EchoMode mode);
     EchoMode echoMode() const;

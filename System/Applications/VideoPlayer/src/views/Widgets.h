@@ -9,7 +9,7 @@
 #include "ui/Label.h"
 #include "ui/Painter.h"
 #include "ui/CellLayout.h"
-#include "ui/View.h"
+#include "ui/ActionButton.h"
 
 #include <chrono>
 #include <cmath>
@@ -67,66 +67,33 @@ void setTabular(tilanux::ui::Label* label);
 bool compositorGlass();
 void paintPlate(tilanux::ui::Painter& painter, const RectF& rect, double radius);
 
-// A view taking a click: pressed, hovered and released inside call onClicked.
-class Clickable : public tilanux::ui::View
-{
-public:
-    bool acceptsPointer() const override { return isEnabled(); }
-    bool isPressed() const { return m_pressed; }
-    bool isHoveredNow() const { return m_hovered; }
-
-    std::function<void()> onClicked;
-    // Pressing with the right button.
-    std::function<void(tilanux::ui::PointF windowPosition)> onRightClicked;
-    std::function<void()> onDoubleClicked;
-    std::function<void()> onHoverChanged;
-
-protected:
-    void pointerEnter() override;
-    void pointerLeave() override;
-    void pointerPress(const tilanux::ui::PointerEvent& event) override;
-    void pointerRelease(const tilanux::ui::PointerEvent& event) override;
-    void enabledChanged() override;
-
-    bool m_pressed = false;
-    bool m_hovered = false;
-};
-
 // A white glyph on the dark plates, with a round hover
-// plate, and a tool tip after 800 ms.
-class ControlButton : public Clickable
+// plate.
+class ControlButton : public tilanux::ui::ActionButton
 {
 public:
     explicit ControlButton(std::string icon, double size = 36, double iconSize = 20);
 
     void setIcon(std::string icon);
     void setChecked(bool checked);
-    void setToolTipText(std::string text);
+    bool accessibleSelected() const override { return m_checked; }
     SizeF sizeHint() const override { return {m_size, m_size}; }
 
 protected:
     void layout() override;
     void paint(tilanux::ui::Painter& painter) override;
-    void pointerEnter() override;
-    void pointerLeave() override;
-    void pointerPress(const tilanux::ui::PointerEvent& event) override;
     void enabledChanged() override;
 
 private:
-    void hideToolTip();
-
     tilanux::ui::Icon* m_glyph;
     std::string m_icon;
     double m_size;
     double m_iconSize;
     bool m_checked = false;
-    std::string m_toolTip;
-    bool m_toolTipShown = false;
-    tilanux::base::Timer m_toolTipTimer;
 };
 
 // A text button on the dark plates.
-class PillButton : public Clickable
+class PillButton : public tilanux::ui::ActionButton
 {
 public:
     explicit PillButton(std::string text, bool prominent = false);

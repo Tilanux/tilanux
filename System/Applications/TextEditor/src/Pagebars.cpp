@@ -33,17 +33,9 @@ namespace strings = tilanux::base::strings;
 
 static const char *const lineEndingShortNames[] = {"LF", "CRLF", "CR"};
 
-bool CardField::keyPress(const KeyEvent &event)
+static void drawHairline(Painter &painter, double x, double y, double width, Color color)
 {
-    if ((event.key == key::Return || event.key == key::KeypadEnter) && onReturn) {
-        onReturn(event.modifiers & ShiftModifier);
-        return true;
-    }
-    if (event.key == key::Escape && onEscape) {
-        onEscape();
-        return true;
-    }
-    return TextField::keyPress(event);
+    painter.drawRoundedRect({x, y, width, 1 / painter.scale()}, {0, 0, Corners::Circular}, color);
 }
 
 // Vertically centred in a row, at whole-pixel positions.
@@ -79,10 +71,10 @@ StatusBar::StatusBar(EditorPage &page)
 
 StatusBar::~StatusBar() = default;
 
-RoundButton *StatusBar::addItem(const std::string &name)
+CardButton *StatusBar::addItem(const std::string &name)
 {
     // A status item: plain text with a hover plate, opening its menu.
-    RoundButton *item = addChild<RoundButton>(22);
+    CardButton *item = addChild<CardButton>(22);
     item->setName(name);
     Label *label = item->setLabel({}, 8);
     label->setFontSize(12);
@@ -114,7 +106,7 @@ void StatusBar::update()
     m_language->label()->setText(document.languageName());
     m_lineEnding->label()->setText(lineEndingShortNames[document.lineEnding()]);
     m_encoding->label()->setText(document.encoding() + (document.hasBom() ? " BOM" : ""));
-    for (RoundButton *item : m_items)
+    for (CardButton *item : m_items)
         item->label()->setColor(ColorId::DisabledText);
     requestLayout();
 }
@@ -130,7 +122,7 @@ void StatusBar::layout()
     m_position->setGeometry({x, centreIn(height, first.height), first.width, first.height});
     double right = width - 8;
     for (auto it = m_items.rbegin(); it != m_items.rend(); ++it) {
-        RoundButton *item = *it;
+        CardButton *item = *it;
         if (item == m_position || !item->isVisible())
             continue;
         const SizeF size = item->sizeHint();
@@ -316,12 +308,12 @@ void InfoBar::update()
     }
     m_label->setText(m_message);
 
-    for (TextButton *button : m_buttons)
+    for (Button *button : m_buttons)
         takeChild(button).reset();
     m_buttons.clear();
     m_actions.clear();
     for (size_t i = 0; i < actions.size(); ++i) {
-        TextButton *button = addChild<TextButton>(actions[i].first, i + 1 < actions.size());
+        Button *button = addChild<Button>(actions[i].first, i + 1 < actions.size() ? Button::Style::Tinted : Button::Style::Inline);
         // Each action is [label, function]; the last one is the default.
         const size_t index = i;
         button->onClicked = [this, index] {
@@ -341,7 +333,7 @@ double InfoBar::heightForWidth(double width) const
 {
     double buttons = 0;
     double buttonHeight = 0;
-    for (const TextButton *button : m_buttons) {
+    for (const Button *button : m_buttons) {
         const SizeF size = button->sizeHint();
         buttons += std::ceil(size.width) + 8;
         buttonHeight = std::max(buttonHeight, std::ceil(size.height));
@@ -359,7 +351,7 @@ void InfoBar::layout()
     double right = width - 10;
     double layoutHeight = 0;
     std::vector<SizeF> sizes;
-    for (const TextButton *button : m_buttons) {
+    for (const Button *button : m_buttons) {
         const SizeF size = button->sizeHint();
         sizes.push_back({std::ceil(size.width), std::ceil(size.height)});
         layoutHeight = std::max(layoutHeight, std::ceil(size.height));
@@ -394,13 +386,12 @@ void InfoBar::paint(Painter &painter)
 
 FindBar::FindBar(EditorPage &page)
     : m_page(page)
-    , m_disclosure(addChild<RoundButton>(28))
+    , m_disclosure(addChild<CardButton>(28))
     , m_field(addChild<CardField>())
     , m_count(addChild<Label>())
 {
     setName("findBar");
     // Concentric with the fields inside; too small a card for continuous corners.
-    setRadius(Theme::current().smallRadius + padding);
     setVisible(false);
 
     m_disclosure->setName("replaceToggle");
@@ -444,14 +435,14 @@ FindBar::FindBar(EditorPage &page)
         update();
     };
 
-    m_previous = addChild<RoundButton>(28);
+    m_previous = addChild<CardButton>(28);
     m_previous->setName("previousMatchButton");
     m_previous->setGlyph("chevron-up", 16);
     m_previous->onClicked = [this] { find(true); };
-    m_next = addChild<RoundButton>(28);
+    m_next = addChild<CardButton>(28);
     m_next->setGlyph("chevron-down", 16);
     m_next->onClicked = [this] { find(false); };
-    m_close = addChild<RoundButton>(28);
+    m_close = addChild<CardButton>(28);
     m_close->setName("closeFindButton");
     m_close->setGlyph("close", 16);
     m_close->onClicked = [this] { close(); };
@@ -460,10 +451,10 @@ FindBar::FindBar(EditorPage &page)
     m_replaceField->setName("replaceField");
     m_replaceField->onReturn = [this](bool) { m_page.document().replaceCurrent(m_replaceField->text()); };
     m_replaceField->onEscape = [this] { close(); };
-    m_replace = addChild<TextButton>();
+    m_replace = addChild<Button>(std::string(), Button::Style::Inline);
     m_replace->setName("replaceButton");
     m_replace->onClicked = [this] { m_page.document().replaceCurrent(m_replaceField->text()); };
-    m_replaceAll = addChild<TextButton>();
+    m_replaceAll = addChild<Button>(std::string(), Button::Style::Inline);
     m_replaceAll->setName("replaceAllButton");
     m_replaceAll->onClicked = [this] {
         const int count = m_page.document().replaceAll(m_replaceField->text());
@@ -482,6 +473,10 @@ FindBar::~FindBar() = default;
 
 void FindBar::setTexts()
 {
+    m_disclosure->setAccessibleName(tr("Replace"));
+    m_previous->setAccessibleName(tr("Previous Match"));
+    m_next->setAccessibleName(tr("Next Match"));
+    m_close->setAccessibleName(tr("Close"));
     m_field->setPlaceholder(tr("Find"));
     m_caseToggle->setToolTip(tr("Match Case"));
     m_wordsToggle->setToolTip(tr("Whole Words"));
@@ -498,10 +493,10 @@ void FindBar::retranslate()
     refresh();
 }
 
-RoundButton *FindBar::addToggle(const std::string &text)
+CardButton *FindBar::addToggle(const std::string &text)
 {
     // A two-state option inside the field, drawn as its own short label.
-    RoundButton *toggle = addChild<RoundButton>(24);
+    CardButton *toggle = addChild<CardButton>(24);
     Label *label = toggle->setLabel(text, 0);
     label->setFontSize(11);
     label->setWeight(600);
@@ -574,7 +569,6 @@ void FindBar::find(bool backwards)
 
 void FindBar::refresh()
 {
-    const Theme &theme = Theme::current();
     const EditorSettings &settings = m_page.application().settings();
     const Document &document = m_page.document();
     const bool hasText = !m_field->text().empty();
@@ -604,14 +598,10 @@ void FindBar::refresh()
     m_count->setVisible(!count.empty());
     m_count->setColor(invalid || notFound ? ColorRecipe(accent::red) : ColorRecipe(ColorId::DisabledText));
 
-    const auto setToggle = [&theme](RoundButton *toggle, bool on) {
-        toggle->setBackgroundColor(on ? theme.highlight.withAlpha(0.18) : Color{0, 0, 0, 0});
-        toggle->label()->setColor(on ? ColorId::Highlight : ColorId::Text);
-    };
-    setToggle(m_caseToggle, settings.findCaseSensitive);
-    setToggle(m_wordsToggle, settings.findWholeWords);
-    setToggle(m_regexToggle, settings.findRegex);
-    setToggle(m_selectionToggle, m_inSelection);
+    m_caseToggle->setChecked(settings.findCaseSensitive);
+    m_wordsToggle->setChecked(settings.findWholeWords);
+    m_regexToggle->setChecked(settings.findRegex);
+    m_selectionToggle->setChecked(m_inSelection);
     m_selectionToggle->setEnabled(m_inSelection || document.hasSelection());
 
     const bool matches = document.matchCount() > 0;
@@ -640,7 +630,7 @@ void FindBar::layout()
     const double fieldX = x0 + 28 + 2;
     m_field->setGeometry({fieldX, y0, fieldWidth, 32});
     double x = fieldX + fieldWidth + 2;
-    for (RoundButton *button : {m_previous, m_next, m_close}) {
+    for (CardButton *button : {m_previous, m_next, m_close}) {
         button->setGeometry({x, buttonY, 28, 28});
         x += 28 + 2;
     }
@@ -649,7 +639,7 @@ void FindBar::layout()
     std::vector<View *> inside;
     if (m_count->isVisible())
         inside.push_back(m_count);
-    for (RoundButton *toggle : {m_caseToggle, m_wordsToggle, m_regexToggle, m_selectionToggle})
+    for (CardButton *toggle : {m_caseToggle, m_wordsToggle, m_regexToggle, m_selectionToggle})
         inside.push_back(toggle);
     double insideWidth = 0;
     const SizeF countSize = m_count->sizeHint();
@@ -662,7 +652,7 @@ void FindBar::layout()
         m_count->setGeometry({ix, y0 + rounding::centeredStart(32, countSize.height), countSize.width, countSize.height});
         ix += countWidth;
     }
-    for (RoundButton *toggle : {m_caseToggle, m_wordsToggle, m_regexToggle, m_selectionToggle}) {
+    for (CardButton *toggle : {m_caseToggle, m_wordsToggle, m_regexToggle, m_selectionToggle}) {
         toggle->setGeometry({ix, y0 + rounding::centeredStart(32, 24), 24, 24});
         ix += 24;
     }
@@ -689,11 +679,11 @@ void FindBar::layout()
 GoToLineBar::GoToLineBar(EditorPage &page)
     : m_page(page)
     , m_field(addChild<CardField>())
-    , m_close(addChild<RoundButton>(28))
+    , m_close(addChild<CardButton>(28))
 {
     setName("goToLineBar");
-    setRadius(Theme::current().smallRadius + padding);
     setVisible(false);
+    m_close->setAccessibleName(tr("Close"));
     m_field->setName("goToLineField");
     m_field->setValidator([](const std::string &text) {
         return std::all_of(text.begin(), text.end(), [](char c) { return (c >= '0' && c <= '9') || c == ':' || c == ',' || c == ' '; });
@@ -775,7 +765,7 @@ LoadingView::LoadingView(EditorPage &page)
     : m_page(page)
     , m_label(addChild<Label>())
     , m_progress(addChild<ProgressBar>())
-    , m_cancel(addChild<TextButton>(tr("Cancel")))
+    , m_cancel(addChild<Button>(tr("Cancel"), Button::Style::Inline))
 {
     m_label->setElide(Label::Elide::Middle);
     m_cancel->onClicked = [this] {

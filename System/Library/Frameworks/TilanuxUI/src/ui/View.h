@@ -93,7 +93,7 @@ public:
     const std::string& name() const { return m_name; }
     void setName(std::string name) { m_name = std::move(name); }
 
-    enum class AccessibleRole { Group, Button, Toggle, Segment, TextInput, Slider, List };
+    enum class AccessibleRole { Group, Button, Toggle, Segment, TextInput, Slider, List, ListItem, ComboBox };
     virtual AccessibleRole accessibleRole() const { return AccessibleRole::Group; }
     virtual bool accessibleSelected() const { return false; }
     virtual std::string accessibleName() const { return m_accessibleName.empty() ? m_toolTip : m_accessibleName; }

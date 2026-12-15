@@ -10,9 +10,31 @@
 #include <optional>
 #include <string>
 
-#include "ui/View.h"
+#include "ui/ActionButton.h"
 
 namespace tilanux::ui {
+
+class Label;
+
+class HeaderTextButton : public ActionButton
+{
+public:
+    explicit HeaderTextButton(std::string text = {}, bool prominent = false);
+    void setText(std::string text);
+    void setMaximumWidth(double width);
+    std::string accessibleName() const override;
+    SizeF sizeHint() const override;
+    RectF visualRect() const override;
+
+protected:
+    void layout() override;
+    void paint(Painter& painter) override;
+
+private:
+    Label* m_label;
+    bool m_prominent;
+    double m_maximumWidth = 0;
+};
 
 // A title bar button: window button artwork on a round plate that
 // shows on hover, dimmed while the window is inactive.
@@ -57,6 +79,7 @@ public:
     RectF visualRect() const override;
     AccessibleRole accessibleRole() const override { return AccessibleRole::Button; }
     bool accessibleSelected() const override { return isChecked(); }
+    bool acceptsFocus() const override { return !m_windowControl; }
     bool acceptsPointer() const override { return true; }
 
     std::function<void()> onClicked;
@@ -67,6 +90,7 @@ protected:
     void paint(Painter& painter) override;
     void paintWindowControl(Painter& painter);
     void paintSegment(Painter& painter);
+    bool keyPress(const KeyEvent& event) override;
     void pointerEnter() override;
     void pointerLeave() override;
     void pointerPress(const PointerEvent& event) override;

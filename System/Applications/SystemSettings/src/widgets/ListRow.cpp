@@ -84,6 +84,8 @@ void ListRow::setText(std::string text)
         return;
     m_text = std::move(text);
     m_label->setText(m_text);
+    if (m_labelledControl)
+        m_labelledControl->setAccessibleName(m_text);
     m_label->setVisible(!m_text.empty());
 }
 
@@ -367,6 +369,8 @@ SwitchRow::SwitchRow(std::string text)
 {
     setInteractive(false);
     m_switch = addContent<Switch>();
+    m_labelledControl = m_switch;
+    m_switch->setAccessibleName(this->text());
     setTrailingSwitchPadding(m_switch);
     m_switch->onToggled = [this](bool checked) {
         if (onToggled)
@@ -389,6 +393,8 @@ TextFieldRow::TextFieldRow(std::string text, double fieldWidth)
 {
     setInteractive(false);
     m_field = addContent<TextField>();
+    m_labelledControl = m_field;
+    m_field->setAccessibleName(this->text());
     m_field->setFrameVisible(false);
     m_field->setRightAligned(true);
     m_field->setTextMargins(0, 0);

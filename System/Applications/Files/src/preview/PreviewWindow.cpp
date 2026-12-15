@@ -75,89 +75,6 @@ static bool isWindowKey(uint32_t key, uint32_t modifiers, bool multiple)
     return key == ui::key::Left || key == ui::key::Right || key == ui::key::Up || key == ui::key::Down;
 }
 
-// The header's action, "Open with …" or a font's Install: a plate like the
-// window controls', its label dimmed while the window is inactive or the
-// action is not offered.
-class OpenButton : public ui::View
-{
-public:
-    OpenButton()
-    {
-        setTracksHover(true);
-        m_label = addChild<ui::Label>();
-        m_label->setElide(ui::Label::Elide::Right);
-        m_label->setTextAlignment(ui::Label::TextAlignment::Center);
-    }
-
-    void setText(std::string text)
-    {
-        m_label->setText(std::move(text));
-        requestLayout();
-    }
-
-    void setActive(bool active)
-    {
-        m_active = active;
-        updateLabel();
-    }
-
-    ui::SizeF sizeHint() const override { return {std::min(220.0, m_label->sizeHint().width + 24), 26}; }
-    ui::RectF visualRect() const override { return ui::window_controls::visualRect(localRect(), {}); }
-    bool acceptsPointer() const override { return true; }
-
-    std::function<void()> onClicked;
-
-protected:
-    void layout() override
-    {
-        const ui::SizeF hint = m_label->sizeHint();
-        m_label->setColor(ui::Theme::current().text);
-        m_label->setGeometry({12, centeredStart(geometry().height, hint.height), std::max(0.0, geometry().width - 24),
-                              hint.height});
-    }
-
-    void paint(ui::Painter& painter) override
-    {
-        const ui::Window* window = this->window();
-        const bool dark = window ? window->headerDarkMode() : ui::Theme::current().darkMode;
-        const ui::RectF bounds = localRect();
-        const bool lit = isEnabled() && (m_pressed || isHovered());
-        ui::window_controls::paintToolbarPlate(painter, bounds, dark, true, lit ? (m_pressed ? 0.08 : 0.04) : 0);
-    }
-
-    void hoverChanged() override { requestPaint(); }
-
-    void enabledChanged() override
-    {
-        updateLabel();
-        requestPaint();
-    }
-
-    void pointerPress(const ui::PointerEvent&) override
-    {
-        m_pressed = true;
-        requestPaint();
-    }
-
-    void pointerRelease(const ui::PointerEvent& event) override
-    {
-        m_pressed = false;
-        requestPaint();
-        if (isEnabled() && localRect().contains(event.position) && onClicked)
-            onClicked();
-    }
-
-private:
-    void updateLabel()
-    {
-        m_label->setOpacity(!isEnabled() ? 0.4 : m_active ? 1.0 : 0.6);
-    }
-
-    ui::Label* m_label;
-    bool m_active = true;
-    bool m_pressed = false;
-};
-
 // The header's contents before the close button.
 class PreviewHeaderRow : public ui::View
 {
@@ -166,16 +83,19 @@ public:
         : m_controller(controller)
     {
         previous = addChild<ui::HeaderButton>(std::string(), 32);
+        previous->setAccessibleName(tr("Previous"));
         previous->setGlyph("chevron-left", 16);
         previous->onClicked = [this] { m_controller.step(-1); };
         next = addChild<ui::HeaderButton>(std::string(), 32);
+        next->setAccessibleName(tr("Next"));
         next->setGlyph("chevron-right", 16);
         next->onClicked = [this] { m_controller.step(1); };
         position = addChild<ui::Label>();
         title = addChild<ui::Label>();
         title->setWeight(700);
         title->setElide(ui::Label::Elide::Middle);
-        open = addChild<OpenButton>();
+        open = addChild<ui::HeaderTextButton>();
+        open->setMaximumWidth(220);
         open->onClicked = [this] {
             const PreviewFile& file = m_controller.file();
             if (file.kind != PreviewFile::Kind::Font)
@@ -187,7 +107,7 @@ public:
         };
     }
 
-    void update(const PreviewFile& shown, bool pageMode, bool active)
+    void update(const PreviewFile& shown, bool pageMode)
     {
         const bool multiple = m_controller.items().size() > 1;
         m_multiple = multiple;
@@ -219,7 +139,6 @@ public:
                 open->setText(format(tr("Open with {application}"), {{"application", shown.application->name}}));
             open->setEnabled(true);
         }
-        open->setActive(active);
         requestLayout();
     }
 
@@ -227,7 +146,7 @@ public:
     ui::HeaderButton* next;
     ui::Label* position;
     ui::Label* title;
-    OpenButton* open;
+    ui::HeaderTextButton* open;
 
 protected:
     void layout() override
@@ -685,7 +604,7 @@ public:
 
     void updateHeader()
     {
-        row->update(m_preview->m_shown, m_pageMode, window() && window()->isActive());
+        row->update(m_preview->m_shown, m_pageMode);
     }
 
     void retranslate()
@@ -953,10 +872,7 @@ void PreviewWindow::open()
     m_window->onCloseRequested = [this] {
         base::EventLoop::current()->post([this] { m_controller.close(); });
     };
-    m_window->onActiveChanged = [this] {
-        if (m_root)
-            m_root->updateHeader();
-    };
+
 }
 
 void PreviewWindow::updateGlass()

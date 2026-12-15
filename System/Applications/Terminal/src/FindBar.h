@@ -15,9 +15,8 @@ class TerminalView;
 
 namespace tilanux::ui {
 class HeaderButton;
+class CardField;
 }
-
-class FindField;
 
 // Floats over a terminal while searching its output and history. Enter goes to
 // the next older match, Shift+Enter to the next newer one. Drawn in the
@@ -50,7 +49,7 @@ private:
     void updateColors();
 
     term::TerminalView* m_terminal;
-    FindField* m_field;
+    tilanux::ui::CardField* m_field;
     tilanux::ui::HeaderButton* m_previous;
     tilanux::ui::HeaderButton* m_next;
     tilanux::ui::HeaderButton* m_close;

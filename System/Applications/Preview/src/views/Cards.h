@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include "ui/TextField.h"
+#include "ui/FloatingCard.h"
 #include "ui/View.h"
 
 #include <functional>
@@ -15,66 +15,9 @@ class Icon;
 class Label;
 }
 
-// A round plate inset a tenth of its size, tinted with the text colour when
-// hovered or pressed, around a glyph: the Text Editor's card buttons.
-class RoundButton : public tilanux::ui::View
-{
-public:
-    explicit RoundButton(double size = 28);
-
-    void setGlyph(std::string name, double iconSize = 16);
-
-    bool acceptsPointer() const override { return true; }
-
-    std::function<void()> onClicked;
-
-protected:
-    void layout() override;
-    void paint(tilanux::ui::Painter& painter) override;
-    void enabledChanged() override;
-    void pointerEnter() override;
-    void pointerLeave() override;
-    void pointerPress(const tilanux::ui::PointerEvent& event) override;
-    void pointerRelease(const tilanux::ui::PointerEvent& event) override;
-
-private:
-    double m_size;
-    double m_iconSize = 16;
-    tilanux::ui::Icon* m_icon = nullptr;
-    bool m_hovered = false;
-    bool m_pressed = false;
-};
-
-// A text field that hands Return, Shift+Return and Escape to its owner.
-class CardField : public tilanux::ui::TextField
-{
-public:
-    std::function<void(bool shift)> onReturn;
-    std::function<void()> onEscape;
-
-protected:
-    bool keyPress(const tilanux::ui::KeyEvent& event) override;
-};
-
-// The menus' surface colour, rounded, a hairline edge and a soft shadow, as
-// the Text Editor's floating cards; its content inset by `padding`.
-class FloatingCard : public tilanux::ui::View
-{
-public:
-    static constexpr double padding = 6;
-
-    FloatingCard();
-
-    tilanux::ui::RectF visualRect() const override;
-    bool acceptsPointer() const override { return true; }
-
-protected:
-    void paint(tilanux::ui::Painter& painter) override;
-};
-
 // The Text Editor's find card without its options: the field with the
 // count inside it, previous, next and close. Its owner searches.
-class FindCard : public FloatingCard
+class FindCard : public tilanux::ui::FloatingCard
 {
 public:
     static constexpr double implicitWidth = 360;
@@ -97,16 +40,16 @@ protected:
     void layout() override;
 
 private:
-    CardField* m_field;
+    tilanux::ui::CardField* m_field;
     tilanux::ui::Label* m_count;
-    RoundButton* m_previous;
-    RoundButton* m_next;
-    RoundButton* m_close;
+    tilanux::ui::CardButton* m_previous;
+    tilanux::ui::CardButton* m_next;
+    tilanux::ui::CardButton* m_close;
 };
 
 // "Page" in a small card where the find card floats; Enter goes there,
 // Escape closes it.
-class GoToPageCard : public FloatingCard
+class GoToPageCard : public tilanux::ui::FloatingCard
 {
 public:
     static constexpr double implicitWidth = 300;
@@ -129,7 +72,7 @@ private:
     int target() const;
     void refresh();
 
-    CardField* m_field;
-    RoundButton* m_close;
+    tilanux::ui::CardField* m_field;
+    tilanux::ui::CardButton* m_close;
     int m_pageCount = 0;
 };

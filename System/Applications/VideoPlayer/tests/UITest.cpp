@@ -435,9 +435,15 @@ TEST_F(UiTest, LanguageChangeKeepsPlaying)
     // The track rows are made again, in the language of the moment.
     EXPECT_TRUE(find(view("sidePanel"), "firstSection"));
     EXPECT_FALSE(find(view("sidePanel"), "oldTrackRow"));
-    auto* tab = dynamic_cast<ui::Label*>(view("panelTab1")->children().front().get());
-    ASSERT_TRUE(tab);
-    EXPECT_FALSE(tab->text().empty());
+    auto* tabs = view("panelTabs");
+    ASSERT_TRUE(tabs);
+    ASSERT_EQ(tabs->children().size(), 3u);
+    const auto& tab = tabs->children()[1];
+    EXPECT_TRUE(tab->accessibleSelected());
+    EXPECT_FALSE(tab->accessibleName().empty());
+    auto* label = dynamic_cast<ui::Label*>(tab->children().front().get());
+    ASSERT_TRUE(label);
+    EXPECT_EQ(label->text(), tab->accessibleName());
 }
 
 TEST_F(UiTest, WindowShowsItsMenusInTheMenuBar)

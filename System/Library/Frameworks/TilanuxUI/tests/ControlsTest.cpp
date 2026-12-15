@@ -17,6 +17,7 @@
 #include "ui/ColorProvider.h"
 #include "ui/Application.h"
 #include "ui/CheckBox.h"
+#include "ui/FloatingCard.h"
 #include "ui/FileChooser.h"
 #include "ui/ComboBox.h"
 #include "ui/HeaderButton.h"
@@ -925,4 +926,27 @@ TEST(ControlsTest, ListStepsFromModelSelectionAfterReordering)
     selected.reset();
     TestInput::typeKey(window, key::Down);
     EXPECT_FALSE(selected);
+}
+
+TEST(ControlsTest, CardButtonCancelsAnInterruptedPress)
+{
+    Window window;
+    auto* button = host(window, std::make_unique<CardButton>(28));
+    button->setGlyph("close");
+    button->setAccessibleName("Close");
+    EXPECT_EQ(button->accessibleName(), "Close");
+    EXPECT_EQ(button->accessibleRole(), View::AccessibleRole::Button);
+    int clicks = 0;
+    button->onClicked = [&] { ++clicks; };
+    button->setFocus();
+    TestInput::pressKey(window, {.key = key::Space});
+    EXPECT_TRUE(button->isPressed());
+    button->setEnabled(false);
+    TestInput::releaseKey(window, {.key = key::Space});
+    EXPECT_FALSE(button->isPressed());
+    EXPECT_EQ(clicks, 0);
+    button->setEnabled(true);
+    button->setFocus();
+    TestInput::typeKey(window, key::Space);
+    EXPECT_EQ(clicks, 1);
 }

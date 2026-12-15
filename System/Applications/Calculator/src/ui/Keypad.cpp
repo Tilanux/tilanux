@@ -6,6 +6,7 @@
 #include "Colors.h"
 
 #include "ui/Icon.h"
+#include "base/I18n.h"
 #include "ui/Label.h"
 #include "ui/Painter.h"
 #include "ui/Path.h"
@@ -112,12 +113,12 @@ void KeypadButton::paint(Painter& painter)
     CalculatorColor rim;
     switch (m_kind) {
     case Kind::Digit:
-        base = isPressed() ? CalculatorColor::KeyPressed : m_hovered ? CalculatorColor::KeyHovered : CalculatorColor::Key;
+        base = isPressed() ? CalculatorColor::KeyPressed : isHovered() ? CalculatorColor::KeyHovered : CalculatorColor::Key;
         rim = CalculatorColor::KeyRim;
         break;
     case Kind::Operator:
         base = isPressed() ? CalculatorColor::OperatorKeyPressed
-               : m_hovered ? CalculatorColor::OperatorKeyHovered
+               : isHovered() ? CalculatorColor::OperatorKeyHovered
                            : CalculatorColor::OperatorKey;
         rim = CalculatorColor::OperatorKeyRim;
         break;
@@ -128,7 +129,7 @@ void KeypadButton::paint(Painter& painter)
             break;
         }
         base = isPressed() ? CalculatorColor::AccentKeyPressed
-               : m_hovered ? CalculatorColor::AccentKeyHovered
+               : isHovered() ? CalculatorColor::AccentKeyHovered
                            : CalculatorColor::AccentKey;
         rim = CalculatorColor::AccentKeyRim;
         break;
@@ -150,6 +151,7 @@ void KeypadButton::paint(Painter& painter)
     painter.fillRoundedRect(plate, plate.width / 2, gradient);
     const double inset = std::max(1.0, std::round(plate.width * kRimWidth * scale)) / scale;
     painter.fillEllipse(plate.adjusted(inset, inset, -inset, -inset), fill);
+    ActionButton::paint(painter);
 }
 
 void KeypadButton::setKeyDown(bool down)
@@ -162,38 +164,9 @@ void KeypadButton::setKeyDown(bool down)
 
 void KeypadButton::setText(const std::string& text)
 {
+    setAccessibleName(text);
     if (m_label)
         m_label->setText(text);
-}
-
-void KeypadButton::pointerEnter()
-{
-    m_hovered = true;
-    requestPaint();
-}
-
-void KeypadButton::pointerLeave()
-{
-    m_hovered = false;
-    requestPaint();
-}
-
-void KeypadButton::pointerPress(const PointerEvent& event)
-{
-    if (event.button != MouseButton::Left)
-        return;
-    m_pressed = true;
-    requestPaint();
-}
-
-void KeypadButton::pointerRelease(const PointerEvent& event)
-{
-    if (!m_pressed)
-        return;
-    m_pressed = false;
-    requestPaint();
-    if (localRect().contains(event.position) && onClicked)
-        onClicked();
 }
 
 Keypad::Keypad()
@@ -203,6 +176,8 @@ Keypad::Keypad()
         KeypadButton* button = addChild<KeypadButton>(info.label ? info.label : "", info.kind,
                                                       info.glyph ? info.glyph : "");
         button->setName("key:" + key);
+        button->setAccessibleName(key == Backspace ? tilanux::i18n::tr("Backspace")
+                                  : key == Clear ? tilanux::i18n::tr("Clear") : key);
         button->onClicked = [this, key] {
             if (onPressed)
                 onPressed(key);

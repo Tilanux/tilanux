@@ -8,7 +8,7 @@
 #include "base/I18n.h"
 #include "base/Strings.h"
 #include "ui/HeaderButton.h"
-#include "ui/Keys.h"
+#include "ui/FloatingCard.h"
 #include "ui/Painter.h"
 #include "ui/CellLayout.h"
 #include "ui/TextField.h"
@@ -18,28 +18,6 @@
 
 using namespace tilanux::ui;
 using tilanux::i18n::tr;
-
-// The field's keys: Enter searches, Shift+Enter searches the other way, Escape closes.
-class FindField : public TextField
-{
-public:
-    std::function<void(bool shift)> onReturn;
-    std::function<void()> onEscape;
-
-protected:
-    bool keyPress(const KeyEvent& event) override
-    {
-        if ((event.key == key::Return || event.key == key::KeypadEnter) && onReturn) {
-            onReturn(event.modifiers & ShiftModifier);
-            return true;
-        }
-        if (event.key == key::Escape && onEscape) {
-            onEscape();
-            return true;
-        }
-        return TextField::keyPress(event);
-    }
-};
 
 // The overlay's colour over the base, mixed by the overlay's alpha.
 static Color tint(Color base, Color overlay)
@@ -51,7 +29,7 @@ static Color tint(Color base, Color overlay)
 
 FindBar::FindBar(term::TerminalView* terminal)
     : m_terminal(terminal)
-    , m_field(addChild<FindField>())
+    , m_field(addChild<CardField>())
     , m_previous(addChild<HeaderButton>(std::string(), 28))
     , m_next(addChild<HeaderButton>(std::string(), 28))
     , m_close(addChild<HeaderButton>("close", 28))
@@ -95,12 +73,11 @@ void FindBar::setColors(Color background, Color text, bool darkMode, Color error
 void FindBar::updateColors()
 {
     m_field->setTextColor(m_notFound ? m_error : m_text);
+    m_previous->setAccessibleName(tr("Previous Match"));
+    m_next->setAccessibleName(tr("Next Match"));
+    m_close->setAccessibleName(tr("Close"));
     m_field->setPlaceholderColor(m_text.withAlpha(0.45));
     m_field->setSelectionColors(m_accent.withAlpha(0.4), m_text);
-    // The tint the hover and press plates are drawn in: white on dark, #323238 on light.
-    m_previous->setPlateAlphas({0.11, 0.21}, {0.12, 0.06});
-    m_next->setPlateAlphas({0.11, 0.21}, {0.12, 0.06});
-    m_close->setPlateAlphas({0.11, 0.21}, {0.12, 0.06});
     // The chevrons in the scheme foreground; the close artwork and the plates follow the header's dark mode.
     m_previous->setGlyphColor(m_text);
     m_next->setGlyphColor(m_text);
@@ -129,6 +106,9 @@ void FindBar::close()
 
 void FindBar::retranslate()
 {
+    m_previous->setAccessibleName(tr("Previous Match"));
+    m_next->setAccessibleName(tr("Next Match"));
+    m_close->setAccessibleName(tr("Close"));
     m_field->setPlaceholder(tr("Find"));
 }
 

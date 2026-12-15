@@ -321,7 +321,7 @@ void VolumeControl::update(int volume, bool muted)
 
 void VolumeControl::retranslate()
 {
-    m_mute->setToolTipText(m_muted ? tr("Unmute") : tr("Mute"));
+    m_mute->setToolTip(m_muted ? tr("Unmute") : tr("Mute"));
 }
 
 RectF VolumeControl::trackRect() const
@@ -428,7 +428,7 @@ ControlBar::ControlBar(MainWindow& owner)
     , m_fullScreen(addChild<views::ControlButton>("fullscreen"))
     , m_elapsed(views::addLabel(this, "0:00", 8, white()))
     , m_seekBar(addChild<SeekBar>(owner))
-    , m_totalArea(addChild<views::Clickable>())
+    , m_totalArea(addChild<tilanux::ui::ActionButton>())
     , m_total(views::addLabel(m_totalArea, "0:00", 8, white()))
     , m_metrics(views::addLabel(this, "-0:00", 8))
 {
@@ -462,9 +462,10 @@ ControlBar::ControlBar(MainWindow& owner)
 
 void ControlBar::retranslate()
 {
-    m_skipBack->setToolTipText(tr("Back 10 Seconds"));
-    m_skipForward->setToolTipText(tr("Forward 10 Seconds"));
-    m_panel->setToolTipText(tr("Playlist, Tracks and Playback"));
+    m_totalArea->setAccessibleName(tr("Toggle Remaining Time"));
+    m_skipBack->setToolTip(tr("Back 10 Seconds"));
+    m_skipForward->setToolTip(tr("Forward 10 Seconds"));
+    m_panel->setToolTip(tr("Playlist, Tracks and Playback"));
     m_volume->retranslate();
 }
 
@@ -475,10 +476,10 @@ void ControlBar::refresh()
     m_skipBack->setEnabled(player.seekable());
     m_skipForward->setEnabled(player.seekable());
     m_play->setIcon(player.endReached() ? "replay" : player.paused() ? "play" : "pause");
-    m_play->setToolTipText(player.endReached() ? tr("Play Again") : player.paused() ? tr("Play") : tr("Pause"));
+    m_play->setToolTip(player.endReached() ? tr("Play Again") : player.paused() ? tr("Play") : tr("Pause"));
     m_panel->setChecked(m_owner.panelOpen());
     m_fullScreen->setIcon(m_owner.isFullScreen() ? "fullscreen-exit" : "fullscreen");
-    m_fullScreen->setToolTipText(m_owner.isFullScreen() ? tr("Exit Full Screen") : tr("Full Screen"));
+    m_fullScreen->setToolTip(m_owner.isFullScreen() ? tr("Exit Full Screen") : tr("Full Screen"));
 
     m_seekBar->update(player.duration(), player.position(), player.chapters(),
                       player.hasVideo() ? &m_owner.app().thumbnailer() : nullptr,

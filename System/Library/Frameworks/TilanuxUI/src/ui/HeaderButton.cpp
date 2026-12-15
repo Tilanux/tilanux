@@ -14,12 +14,81 @@
 #include "include/core/SkImage.h"
 
 #include "ui/IconLoader.h"
+#include "ui/Label.h"
+#include "ui/Keys.h"
+#include "ui/HeaderButtonGroup.h"
 #include "ui/Painter.h"
 #include "ui/Theme.h"
 #include "ui/Window.h"
 #include "ui/WindowControls.h"
 
 namespace tilanux::ui {
+
+HeaderTextButton::HeaderTextButton(std::string text, bool prominent)
+    : m_label(addChild<Label>(std::move(text)))
+    , m_prominent(prominent)
+{
+    m_label->setFontSize(9.5 * 4 / 3);
+    m_label->setWeight(prominent ? 600 : 500);
+    m_label->setElide(Label::Elide::Right);
+    m_label->setFadesWhenDisabled(false);
+    m_label->setTextAlignment(Label::TextAlignment::Center);
+}
+
+void HeaderTextButton::setText(std::string text)
+{
+    m_label->setText(std::move(text));
+    requestLayout();
+}
+
+void HeaderTextButton::setMaximumWidth(double width)
+{
+    m_maximumWidth = width;
+    requestLayout();
+}
+
+std::string HeaderTextButton::accessibleName() const
+{
+    auto name = View::accessibleName();
+    return name.empty() ? m_label->text() : name;
+}
+
+SizeF HeaderTextButton::sizeHint() const
+{
+    const auto hint = m_label->sizeHint();
+    const double width = std::ceil(hint.width) + 24;
+    return {m_maximumWidth > 0 ? std::min(width, m_maximumWidth) : width,
+            std::max(HeaderButtonGroup::kSegment, std::ceil(hint.height))};
+}
+
+RectF HeaderTextButton::visualRect() const
+{
+    return window_controls::visualRect(localRect(), {});
+}
+
+void HeaderTextButton::layout()
+{
+    const double scale = window() ? window()->scale() : 1;
+    const double baseline = std::round((geometry().height + m_label->capHeight()) * scale / 2) / scale;
+    m_label->setGeometry({12, baseline - m_label->baselineOffset(), std::max(0.0, geometry().width - 24),
+                          m_label->sizeHint().height});
+}
+
+void HeaderTextButton::paint(Painter& painter)
+{
+    const auto& theme = Theme::current();
+    const bool dark = window() ? window()->headerDarkMode() : theme.darkMode;
+    const bool active = (window() && window()->isActive()) || isHovered();
+    const double overlay = !isEnabled() ? 0 : isPressed() ? 0.08 : isHovered() ? 0.04 : 0;
+    window_controls::paintToolbarPlate(painter, localRect(), dark, true, overlay);
+    auto ink = m_prominent ? theme.highlight.withAlpha(active ? 1 : 0.5) : window_controls::inkColor(dark, active);
+    if (!isEnabled())
+        ink = theme.disabledText;
+    else if (isPressed())
+        ink = ink.withAlpha(0.6 * ink.a / 255.0);
+    m_label->setColor(ink);
+    ActionButton::paint(painter);
+}
 
 // The artwork is drawn on a 24-pixel grid; any other size would be soft.
 static constexpr double kArtwork = 24;
@@ -154,6 +223,9 @@ void HeaderButton::paint(Painter& painter)
         paintWindowControl(painter);
         return;
     }
+    if (hasVisibleFocus())
+        painter.drawRoundedRect(localRect(), {Theme::current().smallRadius}, {0, 0, 0, 0}, 2,
+                                color(ColorId::ButtonFocusRing));
     if (m_segment) {
         paintSegment(painter);
         return;
@@ -198,6 +270,18 @@ void HeaderButton::paint(Painter& painter)
     painter.multiplyOpacity(opacity);
     painter.drawImage(image.get(), icon.x, icon.y);
     painter.restore();
+}
+
+bool HeaderButton::keyPress(const KeyEvent& event)
+{
+    if (event.modifiers != NoModifier || !isEnabled() || m_windowControl
+        || (event.key != key::Space && event.key != key::Return && event.key != key::KeypadEnter))
+        return false;
+    if (!event.repeat && onClicked) {
+        auto action = onClicked;
+        action();
+    }
+    return true;
 }
 
 void HeaderButton::pointerEnter()

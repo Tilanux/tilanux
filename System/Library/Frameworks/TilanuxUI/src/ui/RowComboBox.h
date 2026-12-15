@@ -41,6 +41,12 @@ public:
     // Does not call onActivated.
     void setCurrentIndex(int index);
     std::string currentText() const;
+    AccessibleRole accessibleRole() const override { return AccessibleRole::ComboBox; }
+    std::string accessibleName() const override
+    {
+        auto name = View::accessibleName();
+        return name.empty() ? currentText() : name;
+    }
     // Shown in place of the current item's text while set.
     void setDisplayText(std::optional<std::string> text);
     // Each row of the list in the font family its text names, as fontPreview.

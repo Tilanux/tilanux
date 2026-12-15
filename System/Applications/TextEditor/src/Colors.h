@@ -10,9 +10,7 @@
 // The text editor's own colours, after the toolkit's; colors.cpp gives them
 // for each theme. The code's colours are the syntax theme's.
 enum class EditorColor : uint16_t {
-    FloatingCardShadow = uint16_t(tilanux::ui::ColorId::ApplicationFirst),
-    FloatingCardBorder,
-    WindowBackground,
+    WindowBackground = uint16_t(tilanux::ui::ColorId::ApplicationFirst),
 };
 
 void addEditorColors(tilanux::ui::ColorMixer &mixer, const tilanux::ui::Theme &theme);

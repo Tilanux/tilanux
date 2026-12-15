@@ -18,7 +18,7 @@ class Label;
 class Button : public View
 {
 public:
-    enum class Style { Standard, Form };
+    enum class Style { Standard, Form, Inline, Tinted };
     explicit Button(std::string text = {}, Style style = Style::Standard);
     ~Button() override;
 

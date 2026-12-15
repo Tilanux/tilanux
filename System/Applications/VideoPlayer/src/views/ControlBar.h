@@ -137,7 +137,7 @@ private:
     views::ControlButton* m_fullScreen;
     tilanux::ui::Label* m_elapsed;
     SeekBar* m_seekBar;
-    views::Clickable* m_totalArea;
+    tilanux::ui::ActionButton* m_totalArea;
     tilanux::ui::Label* m_total;
     tilanux::ui::Label* m_metrics;
     bool m_showRemaining = false;

@@ -42,6 +42,8 @@ public:
     explicit ListRow(std::string text = {});
     ~ListRow() override;
 
+    AccessibleRole accessibleRole() const override { return m_interactive ? AccessibleRole::Button : AccessibleRole::Group; }
+    std::string accessibleName() const override { return m_text; }
     void setText(std::string text);
     const std::string& text() const { return m_text; }
 
@@ -128,6 +130,11 @@ private:
     void setPressed(bool pressed);
 
     void updateLabelHints();
+
+protected:
+    tilanux::ui::View* m_labelledControl = nullptr;
+
+private:
 
     std::string m_text;
     tilanux::ui::RowLayout* m_row;

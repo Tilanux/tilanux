@@ -5,7 +5,7 @@
 
 #include "Calculator.h"
 
-#include "ui/View.h"
+#include "ui/ActionButton.h"
 
 #include <functional>
 #include <string>
@@ -17,7 +17,7 @@ class Label;
 }
 
 // A key of the keypad: a round plate as large as the key, with a label or a glyph.
-class KeypadButton : public tilanux::ui::View
+class KeypadButton : public tilanux::ui::ActionButton
 {
 public:
     enum class Kind {
@@ -31,22 +31,14 @@ public:
     KeypadButton(const std::string& text, Kind kind, const std::string& glyph = {});
 
     Kind kind() const { return m_kind; }
-    bool isPressed() const { return m_pressed || m_keyDown; }
+    bool isPressed() const { return ActionButton::isPressed() || m_keyDown; }
     // Shown pressed while a keyboard key holds it.
     void setKeyDown(bool down);
     void setText(const std::string& text);
 
-    bool acceptsPointer() const override { return true; }
-
-    std::function<void()> onClicked;
-
 protected:
     void layout() override;
     void paint(tilanux::ui::Painter& painter) override;
-    void pointerEnter() override;
-    void pointerLeave() override;
-    void pointerPress(const tilanux::ui::PointerEvent& event) override;
-    void pointerRelease(const tilanux::ui::PointerEvent& event) override;
 
 private:
     Kind m_kind;
@@ -54,8 +46,6 @@ private:
     tilanux::ui::Icon* m_icon = nullptr;
     // The glyph's size as a share of the key's.
     double m_glyphScale = 0.29;
-    bool m_hovered = false;
-    bool m_pressed = false;
     bool m_keyDown = false;
 };
 

@@ -78,6 +78,7 @@ public:
         tabBar->setPressedFeedback(true);
         tabBar->setVisible(false);
         newTab = addChild<HeaderButton>("add", kNewTabButtonSize);
+        newTab->setAccessibleName(tr("New Tab"));
         newTab->setName("tabs:new");
         newTab->setPlateAlphas({0.05, 0.10}, {0.05, 0.10});
         newTab->setVisible(false);

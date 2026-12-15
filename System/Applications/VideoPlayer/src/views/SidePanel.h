@@ -12,16 +12,18 @@ class MainWindow;
 
 namespace tilanux::ui {
 class ListView;
+class SegmentedControl;
 class ScrollView;
 }
 
 // An optional check mark, the text, an optional detail.
-class PanelRow : public views::Clickable
+class PanelRow : public tilanux::ui::ActionButton
 {
 public:
     PanelRow(std::string text, bool checkable, std::string detail = {});
 
     void setChecked(bool checked);
+    bool accessibleSelected() const override { return m_check->isVisible(); }
     void setText(const std::string& text);
     tilanux::ui::SizeF sizeHint() const override { return {0, 34}; }
 
@@ -93,7 +95,6 @@ protected:
     void focusOut() override;
 
 private:
-    class Tabs;
     class PlaylistRow;
     friend class PlaylistRow;
 
@@ -103,7 +104,7 @@ private:
     void setDragging(bool dragging);
 
     MainWindow& m_owner;
-    Tabs* m_tabs;
+    tilanux::ui::SegmentedControl* m_tabs;
     tilanux::ui::View* m_playlistPage;
     tilanux::ui::ListView* m_list;
     tilanux::ui::Label* m_emptyLabel;

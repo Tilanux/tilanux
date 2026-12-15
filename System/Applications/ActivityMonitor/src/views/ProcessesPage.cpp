@@ -107,7 +107,10 @@ static std::string cell(const ProcessRecord& p, ProcessColumn key)
 class ProcessesPage::Row : public View
 {
 public:
+    AccessibleRole accessibleRole() const override { return AccessibleRole::ListItem; }
+    std::string accessibleName() const override { return m_name->text(); }
     bool accessibleSelected() const override { return m_highlighted; }
+
     explicit Row(ProcessesPage* page)
         : m_page(page)
         , m_icon(addChild<ThemeIcon>("application-x-executable", 16))

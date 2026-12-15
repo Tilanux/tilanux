@@ -11,6 +11,7 @@
 #include <vector>
 
 namespace tilanux::ui {
+class CardButton;
 class HeaderButton;
 class HeaderButtonGroup;
 class Icon;
@@ -20,33 +21,6 @@ class SegmentedControl;
 }
 
 class CalendarWindow;
-
-// A pill on the calendar's surface: a round one for an icon, a wider one for text.
-class NavigationButton : public tilanux::ui::View
-{
-public:
-    // An icon name, or the text with an empty one.
-    NavigationButton(std::string icon, std::string text = {});
-
-    tilanux::ui::SizeF sizeHint() const override;
-    bool acceptsPointer() const override { return true; }
-
-    std::function<void()> onClicked;
-
-protected:
-    void layout() override;
-    void paint(tilanux::ui::Painter& painter) override;
-    void pointerEnter() override;
-    void pointerLeave() override;
-    void pointerPress(const tilanux::ui::PointerEvent& event) override;
-    void pointerRelease(const tilanux::ui::PointerEvent& event) override;
-
-private:
-    tilanux::ui::Icon* m_icon = nullptr;
-    tilanux::ui::Label* m_label = nullptr;
-    bool m_hovered = false;
-    bool m_pressed = false;
-};
 
 // The title bar's tools: the sidebar button at the start, the view switch in
 // the middle, search at the end.
@@ -94,8 +68,8 @@ private:
 
     CalendarWindow* m_window;
     tilanux::ui::Label* m_title;
-    NavigationButton* m_previous;
-    NavigationButton* m_today;
-    NavigationButton* m_next;
+    tilanux::ui::CardButton* m_previous;
+    tilanux::ui::CardButton* m_today;
+    tilanux::ui::CardButton* m_next;
     std::vector<tilanux::base::Subscription> m_subscriptions;
 };

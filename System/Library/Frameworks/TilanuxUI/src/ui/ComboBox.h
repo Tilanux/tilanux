@@ -33,6 +33,12 @@ public:
     // and shows the current item's text in its field.
     void setCurrentIndex(int index);
     std::string currentText() const;
+    AccessibleRole accessibleRole() const override { return AccessibleRole::ComboBox; }
+    std::string accessibleName() const override
+    {
+        auto name = View::accessibleName();
+        return name.empty() ? currentText() : name;
+    }
     // Theme icon names (or paths) beside the items, in the box and the list,
     // as an iconRole; one for each item.
     void setItemIcons(std::vector<std::string> icons);

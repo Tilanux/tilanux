@@ -64,7 +64,7 @@ private:
     double m_scale = 1;
 };
 
-class RecentRow : public views::Clickable
+class RecentRow : public tilanux::ui::ActionButton
 {
 public:
     explicit RecentRow(const PlayerSettings::RecentFile& file, double resumeAt, bool last);
@@ -107,7 +107,7 @@ private:
     views::PillButton* m_openFile;
     views::PillButton* m_openUrl;
     tilanux::ui::Label* m_recentLabel;
-    views::Clickable* m_clear;
+    tilanux::ui::ActionButton* m_clear;
     tilanux::ui::Label* m_clearLabel;
     tilanux::ui::View* m_card;
     std::vector<RecentRow*> m_rows;

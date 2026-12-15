@@ -84,53 +84,6 @@ void darkenBars(ScrollView* view)
     }
 }
 
-void Clickable::pointerEnter()
-{
-    m_hovered = true;
-    requestPaint();
-    if (onHoverChanged)
-        onHoverChanged();
-}
-
-void Clickable::pointerLeave()
-{
-    m_hovered = false;
-    requestPaint();
-    if (onHoverChanged)
-        onHoverChanged();
-}
-
-void Clickable::pointerPress(const PointerEvent& event)
-{
-    if (event.button == MouseButton::Right) {
-        if (onRightClicked)
-            onRightClicked(mapToWindow(event.position));
-        return;
-    }
-    if (event.button != MouseButton::Left)
-        return;
-    m_pressed = true;
-    requestPaint();
-    if (event.clickCount == 2 && onDoubleClicked)
-        onDoubleClicked();
-}
-
-void Clickable::pointerRelease(const PointerEvent& event)
-{
-    if (!m_pressed)
-        return;
-    m_pressed = false;
-    requestPaint();
-    if (localRect().contains(event.position) && onClicked)
-        onClicked();
-}
-
-void Clickable::enabledChanged()
-{
-    m_pressed = false;
-    requestPaint();
-}
-
 ControlButton::ControlButton(std::string icon, double size, double iconSize)
     : m_glyph(addChild<Icon>(icon.empty() ? std::string() : glyph(icon), iconSize))
     , m_icon(std::move(icon))
@@ -138,13 +91,7 @@ ControlButton::ControlButton(std::string icon, double size, double iconSize)
     , m_iconSize(iconSize)
 {
     m_glyph->setColor(white());
-    m_toolTipTimer.setSingleShot(true);
-    m_toolTipTimer.onTimeout = [this] {
-        if (!m_hovered || m_pressed || m_toolTip.empty() || !window())
-            return;
-        window()->pinToolTip(this, localRect(), m_toolTip);
-        m_toolTipShown = true;
-    };
+
 }
 
 void ControlButton::setIcon(std::string icon)
@@ -163,43 +110,10 @@ void ControlButton::setChecked(bool checked)
     requestPaint();
 }
 
-void ControlButton::setToolTipText(std::string text)
-{
-    m_toolTip = std::move(text);
-}
-
-void ControlButton::hideToolTip()
-{
-    m_toolTipTimer.stop();
-    if (m_toolTipShown && window())
-        window()->unpinToolTip(this);
-    m_toolTipShown = false;
-}
-
-void ControlButton::pointerEnter()
-{
-    Clickable::pointerEnter();
-    if (!m_toolTip.empty())
-        m_toolTipTimer.start(800ms);
-}
-
-void ControlButton::pointerLeave()
-{
-    Clickable::pointerLeave();
-    hideToolTip();
-}
-
-void ControlButton::pointerPress(const PointerEvent& event)
-{
-    hideToolTip();
-    Clickable::pointerPress(event);
-}
-
 void ControlButton::enabledChanged()
 {
-    Clickable::enabledChanged();
+    ActionButton::enabledChanged();
     setOpacity(isEnabled() ? 1 : 0.4);
-    hideToolTip();
 }
 
 void ControlButton::layout()
@@ -212,7 +126,8 @@ void ControlButton::layout()
 void ControlButton::paint(Painter& painter)
 {
     const RectF rect = localRect();
-    const double alpha = m_pressed ? 0.22 : m_hovered || m_checked ? 0.12 : 0;
+    ActionButton::paint(painter);
+    const double alpha = isPressed() ? 0.22 : isHovered() || m_checked ? 0.12 : 0;
     if (alpha > 0)
         painter.drawRoundedRect(rect, {rect.height / 2, 0, Corners::Circular}, white(alpha));
 }
@@ -221,10 +136,12 @@ PillButton::PillButton(std::string text, bool prominent)
     : m_label(addLabel(this, std::move(text), 0, white(), 500))
     , m_prominent(prominent)
 {
+    setAccessibleName(m_label->text());
 }
 
 void PillButton::setText(std::string text)
 {
+    setAccessibleName(text);
     m_label->setText(std::move(text));
     requestLayout();
 }
@@ -258,10 +175,11 @@ void PillButton::paint(Painter& painter)
     const Color highlight = Theme::current().highlight;
     Color fill;
     if (m_prominent)
-        fill = highlight.withAlpha(m_pressed ? 0.8 * highlight.a / 255.0 : highlight.a / 255.0);
+        fill = highlight.withAlpha(isPressed() ? 0.8 * highlight.a / 255.0 : highlight.a / 255.0);
     else
-        fill = white(m_pressed ? 0.3 : m_hovered ? 0.24 : 0.16);
+        fill = white(isPressed() ? 0.3 : isHovered() ? 0.24 : 0.16);
     painter.drawRoundedRect(rect, {radius, 0, Corners::Circular}, fill);
+    ActionButton::paint(painter);
 }
 
 Tween::Tween(double value, std::chrono::milliseconds duration, Animation::Easing easing)

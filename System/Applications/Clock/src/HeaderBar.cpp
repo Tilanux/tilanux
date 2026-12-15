@@ -29,118 +29,11 @@ using namespace tilanux::ui;
 namespace clockapp {
 
 static constexpr double kPlateHeight = HeaderButtonGroup::kSegment;
-static constexpr double kTextPadding = 12;
 // The switch keeps this clear of the window buttons and the page's buttons.
 static constexpr double kSwitchMargin = 12;
 static constexpr double kSwitchMinimumWidth = 280;
 // Around the widest tab's label, in every tab, as the tabs share the width.
 static constexpr double kSwitchLabelPadding = 12;
-
-// A text button on a plate of the window controls' style, as "Edit".
-class HeaderTextButton : public View
-{
-public:
-    explicit HeaderTextButton(const HeaderAction& action)
-        : m_label(addChild<Label>(action.text))
-        , m_triggered(action.triggered)
-        , m_prominent(action.prominent)
-    {
-        m_label->setFontSize(style::points(9.5));
-        m_label->setWeight(m_prominent ? 600 : 500);
-        m_label->setElide(Label::Elide::None);
-        setEnabled(action.enabled);
-    }
-
-    SizeF sizeHint() const override
-    {
-        return {std::ceil(m_label->sizeHint().width) + 2 * kTextPadding, kPlateHeight};
-    }
-
-    bool acceptsPointer() const override { return true; }
-
-    void updateActive() { updateColor(); }
-
-protected:
-    void layout() override
-    {
-        const double scale = window() ? window()->scale() : 1;
-        const SizeF text = m_label->sizeHint();
-        const double baseline = style::snap(geometry().height / 2 + m_label->capHeight() / 2, scale);
-        m_label->setGeometry({style::snap((geometry().width - text.width) / 2, scale),
-                              baseline - m_label->baselineOffset(), text.width, text.height});
-        updateColor();
-    }
-
-    void paint(Painter& painter) override
-    {
-        const Window* window = this->window();
-        const bool dark = window ? window->headerDarkMode() : Theme::current().darkMode;
-        const double overlay = m_hovered && isEnabled() ? (m_pressed ? 0.08 : 0.04) : 0;
-        window_controls::paintToolbarPlate(painter, localRect(), dark, true, overlay);
-    }
-
-    void enabledChanged() override
-    {
-        updateColor();
-        requestPaint();
-    }
-
-    void pointerEnter() override
-    {
-        m_hovered = true;
-        updateColor();
-        requestPaint();
-    }
-
-    void pointerLeave() override
-    {
-        m_hovered = false;
-        m_pressed = false;
-        updateColor();
-        requestPaint();
-    }
-
-    void pointerPress(const PointerEvent& event) override
-    {
-        if (event.button != MouseButton::Left || !isEnabled())
-            return;
-        m_pressed = true;
-        updateColor();
-        requestPaint();
-    }
-
-    void pointerRelease(const PointerEvent& event) override
-    {
-        if (!m_pressed)
-            return;
-        m_pressed = false;
-        updateColor();
-        requestPaint();
-        if (localRect().contains(event.position) && m_triggered)
-            m_triggered();
-    }
-
-private:
-    void updateColor()
-    {
-        const Window* window = this->window();
-        const bool dark = window ? window->headerDarkMode() : Theme::current().darkMode;
-        const bool strong = (window && window->isActive()) || m_hovered;
-        Color color = m_prominent ? style::withAlpha(style::accent(), strong ? 1.0 : 0.5)
-                                  : window_controls::inkColor(dark, strong);
-        if (!isEnabled())
-            color = Theme::current().disabledText;
-        else if (m_pressed)
-            color = style::withAlpha(color, 0.6);
-        m_label->setColor(ColorRecipe(color));
-    }
-
-    Label* m_label;
-    std::function<void()> m_triggered;
-    bool m_prominent;
-    bool m_hovered = false;
-    bool m_pressed = false;
-};
 
 // The page's buttons in a row: glyph buttons next to each other share a plate.
 class HeaderBar::Actions : public View
@@ -152,10 +45,11 @@ public:
         for (HeaderAction& action : actions) {
             if (action.glyph.empty()) {
                 group = nullptr;
-                auto* button = addChild<HeaderTextButton>(action);
+                auto* button = addChild<HeaderTextButton>(action.text, action.prominent);
+                button->setEnabled(action.enabled);
+                button->onClicked = action.triggered;
                 button->setName("header:" + action.id);
                 m_items.push_back(button);
-                m_textButtons.push_back(button);
                 continue;
             }
             if (!group) {
@@ -168,12 +62,6 @@ public:
             button->setEnabled(action.enabled);
             button->onClicked = action.triggered;
         }
-    }
-
-    void updateActive()
-    {
-        for (HeaderTextButton* button : m_textButtons)
-            button->updateActive();
     }
 
     SizeF sizeHint() const override
@@ -199,7 +87,6 @@ protected:
 
 private:
     std::vector<View*> m_items;
-    std::vector<HeaderTextButton*> m_textButtons;
 };
 
 HeaderBar::HeaderBar()
@@ -244,12 +131,6 @@ void HeaderBar::setActions(std::vector<HeaderAction> actions, bool animated)
     m_fade->start();
 }
 
-void HeaderBar::updateActive()
-{
-    if (m_actions)
-        m_actions->updateActive();
-}
-
 double HeaderBar::controlCentre() const
 {
     const auto* header = dynamic_cast<const WindowHeader*>(parent());
@@ -286,7 +167,7 @@ void HeaderBar::layout()
     for (size_t i = 0; i < m_tabs->count(); ++i)
         widest = std::max(widest, m_tabs->implicitItemWidth(i));
     const double hint = (widest + 2 * kSwitchLabelPadding) * double(m_tabs->count()) + 2 * m_tabs->padding();
-    const double switchWidth = std::max(std::min(kSwitchMinimumWidth, stop - start), std::min(hint, stop - start));
+    const double switchWidth = std::clamp(std::max(kSwitchMinimumWidth, hint), 0.0, std::max(0.0, stop - start));
     const double x = std::max(start, std::min(stop - switchWidth, (width - switchWidth) / 2));
     m_tabs->setGeometry({style::snap(x, scale), style::snap(centre - kSwitchHeight / 2, scale),
                          style::snap(switchWidth, scale), kSwitchHeight});

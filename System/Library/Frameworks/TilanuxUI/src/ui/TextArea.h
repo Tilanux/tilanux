@@ -19,6 +19,7 @@ namespace tilanux::ui {
 class TextArea : public View
 {
 public:
+    AccessibleRole accessibleRole() const override { return AccessibleRole::TextInput; }
     enum class WrapMode {
         NoWrap,
         // At word boundaries, as Text.WordWrap.
@@ -35,6 +36,7 @@ public:
     const std::string& text() const;
     // Moves the cursor to the end and clears the undo history.
     void setText(std::string text);
+    std::string accessibleName() const override;
     void setPlaceholder(std::string placeholder);
     void setReadOnly(bool readOnly);
     bool isReadOnly() const;

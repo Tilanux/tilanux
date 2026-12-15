@@ -4,11 +4,11 @@
 #ifndef PAGEBARS_H
 #define PAGEBARS_H
 
-#include "Controls.h"
 
 #include "base/Signal.h"
 #include "base/Timer.h"
-#include "ui/TextField.h"
+#include "ui/FloatingCard.h"
+#include "ui/Button.h"
 #include "ui/View.h"
 
 #include <functional>
@@ -24,17 +24,6 @@ class ProgressBar;
 
 class Document;
 class EditorPage;
-
-// A text field that hands Return, Shift+Return and Escape to its owner.
-class CardField : public tilanux::ui::TextField
-{
-public:
-    std::function<void(bool shift)> onReturn;
-    std::function<void()> onEscape;
-
-protected:
-    bool keyPress(const tilanux::ui::KeyEvent &event) override;
-};
 
 // One line under the text: where the cursor is, and the document's
 // indentation, language, line endings and encoding, each a menu to change it.
@@ -55,20 +44,20 @@ protected:
     void paint(tilanux::ui::Painter &painter) override;
 
 private:
-    RoundButton *addItem(const std::string &name);
+    tilanux::ui::CardButton *addItem(const std::string &name);
     void openIndentMenu(tilanux::ui::PointF position);
     void openLanguageMenu(tilanux::ui::PointF position);
     void openLineEndingMenu(tilanux::ui::PointF position);
 
     EditorPage &m_page;
-    RoundButton *m_position;
-    RoundButton *m_zoom;
-    RoundButton *m_readOnly;
-    RoundButton *m_indentation;
-    RoundButton *m_language;
-    RoundButton *m_lineEnding;
-    RoundButton *m_encoding;
-    std::vector<RoundButton *> m_items;
+    tilanux::ui::CardButton *m_position;
+    tilanux::ui::CardButton *m_zoom;
+    tilanux::ui::CardButton *m_readOnly;
+    tilanux::ui::CardButton *m_indentation;
+    tilanux::ui::CardButton *m_language;
+    tilanux::ui::CardButton *m_lineEnding;
+    tilanux::ui::CardButton *m_encoding;
+    std::vector<tilanux::ui::CardButton *> m_items;
     std::unique_ptr<tilanux::ui::Menu> m_menu;
 };
 
@@ -93,7 +82,7 @@ private:
 
     EditorPage &m_page;
     tilanux::ui::Label *m_label;
-    std::vector<TextButton *> m_buttons;
+    std::vector<tilanux::ui::Button *> m_buttons;
     std::vector<std::function<void()>> m_actions;
     std::string m_message;
     int m_notice = 0;
@@ -102,7 +91,7 @@ private:
 // Find, and with the disclosure open, replace: a card floating over the top
 // right of the text, which stays where it is. Matches are found while typing;
 // the options sit inside the field.
-class FindBar : public FloatingCard
+class FindBar : public tilanux::ui::FloatingCard
 {
 public:
     explicit FindBar(EditorPage &page);
@@ -123,32 +112,32 @@ protected:
     void layout() override;
 
 private:
-    RoundButton *addToggle(const std::string &label);
+    tilanux::ui::CardButton *addToggle(const std::string &label);
     void setTexts();
     void setReplacing(bool replacing);
 
     EditorPage &m_page;
     bool m_replacing = false;
     bool m_inSelection = false;
-    RoundButton *m_disclosure;
-    CardField *m_field;
+    tilanux::ui::CardButton *m_disclosure;
+    tilanux::ui::CardField *m_field;
     tilanux::ui::Label *m_count;
-    RoundButton *m_caseToggle;
-    RoundButton *m_wordsToggle;
-    RoundButton *m_regexToggle;
-    RoundButton *m_selectionToggle;
-    RoundButton *m_previous;
-    RoundButton *m_next;
-    RoundButton *m_close;
-    CardField *m_replaceField;
-    TextButton *m_replace;
-    TextButton *m_replaceAll;
+    tilanux::ui::CardButton *m_caseToggle;
+    tilanux::ui::CardButton *m_wordsToggle;
+    tilanux::ui::CardButton *m_regexToggle;
+    tilanux::ui::CardButton *m_selectionToggle;
+    tilanux::ui::CardButton *m_previous;
+    tilanux::ui::CardButton *m_next;
+    tilanux::ui::CardButton *m_close;
+    tilanux::ui::CardField *m_replaceField;
+    tilanux::ui::Button *m_replace;
+    tilanux::ui::Button *m_replaceAll;
     tilanux::base::Timer m_wrapped;
 };
 
 // "Line" or "line:column" in a small card where the find card floats; Enter
 // jumps, Escape goes back to the text.
-class GoToLineBar : public FloatingCard
+class GoToLineBar : public tilanux::ui::FloatingCard
 {
 public:
     explicit GoToLineBar(EditorPage &page);
@@ -169,8 +158,8 @@ private:
     bool valid() const;
 
     EditorPage &m_page;
-    CardField *m_field;
-    RoundButton *m_close;
+    tilanux::ui::CardField *m_field;
+    tilanux::ui::CardButton *m_close;
 };
 
 // "Opening …", its progress and Cancel, over the editor while a file loads.
@@ -189,7 +178,7 @@ private:
     EditorPage &m_page;
     tilanux::ui::Label *m_label;
     tilanux::ui::ProgressBar *m_progress;
-    TextButton *m_cancel;
+    tilanux::ui::Button *m_cancel;
 };
 
 #endif

@@ -240,6 +240,7 @@ public:
         label->setMargins({metrics::cardHorizontalPadding, 0, metrics::s, 0});
         label->setLayoutHints({});
         m_check = header->addChild<IconButton>("refresh", kCheckGlyph);
+        m_check->setAccessibleName(tr("Check for Updates"));
         m_check->setName("softwareupdate:check");
         m_check->setColor(withAlpha(ColorId::Text, 0.85));
         m_check->setLayoutHints({.alignment = Alignment::Center});

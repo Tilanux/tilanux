@@ -180,6 +180,7 @@ RecentRow::RecentRow(const PlayerSettings::RecentFile& file, double resumeAt, bo
                                white(0.5)))
     , m_last(last)
 {
+    setAccessibleName(m_name->text());
     m_name->setElide(Label::Elide::Middle);
     m_folder->setElide(Label::Elide::Middle);
     views::setTabular(m_resume);
@@ -209,9 +210,10 @@ void RecentRow::layout()
 void RecentRow::paint(Painter& painter)
 {
     const RectF rect = localRect();
-    if (m_hovered || m_pressed)
+    ActionButton::paint(painter);
+    if (isHovered() || isPressed())
         painter.drawRoundedRect(rect.adjusted(4, 4, -4, -4), {Theme::current().mediumRadius, 0, Corners::Circular},
-                                white(m_pressed ? 0.12 : 0.06));
+                                white(isPressed() ? 0.12 : 0.06));
     if (!m_last)
         views::paintSeparator(painter, 16, rect.height - 1 / painter.scale(), rect.width - 32, white(0.12));
 }
@@ -267,7 +269,7 @@ EmptyPage::EmptyPage(MainWindow& owner)
     , m_openFile(m_column->addChild<views::PillButton>(std::string(), true))
     , m_openUrl(m_column->addChild<views::PillButton>(std::string()))
     , m_recentLabel(views::addLabel(m_column, {}, 0, white(0.5)))
-    , m_clear(m_column->addChild<views::Clickable>())
+    , m_clear(m_column->addChild<tilanux::ui::ActionButton>())
     , m_clearLabel(views::addLabel(m_clear, {}))
     , m_card(m_column->addChild<RecentCard>())
 {
@@ -284,7 +286,7 @@ EmptyPage::EmptyPage(MainWindow& owner)
     m_openUrl->onClicked = [this] { m_owner.openUrlDialog(); };
     m_clear->onClicked = [this] { m_owner.app().settings().clearRecentFiles(); };
     m_clear->onHoverChanged = [this] {
-        m_clearLabel->setColor(m_clear->isHoveredNow() ? lighter(ColorId::Highlight, 1.2)
+        m_clearLabel->setColor(m_clear->isHovered() ? lighter(ColorId::Highlight, 1.2)
                                                        : ColorRecipe(ColorId::Highlight));
     };
     retranslate();
@@ -299,6 +301,7 @@ void EmptyPage::retranslate()
     m_openUrl->setText(tr("Open URL…"));
     m_recentLabel->setText(tr("Recent"));
     m_clearLabel->setText(tr("Clear"));
+    m_clear->setAccessibleName(m_clearLabel->text());
     m_column->requestLayout();
 }
 

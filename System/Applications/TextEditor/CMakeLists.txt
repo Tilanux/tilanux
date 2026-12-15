@@ -36,7 +36,6 @@ add_library(editor-ui STATIC
     src/Application.cpp
     src/CodeLayout.cpp
     src/Colors.cpp
-    src/Controls.cpp
     src/Dialogs.cpp
     src/EditorPage.cpp
     src/EditorSettings.cpp

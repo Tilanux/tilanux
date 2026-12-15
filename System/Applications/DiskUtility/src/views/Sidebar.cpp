@@ -12,6 +12,7 @@
 
 #include "base/EventLoop.h"
 #include "base/I18n.h"
+#include "ui/ActionButton.h"
 #include "ui/ColorProvider.h"
 #include "ui/Icon.h"
 #include "ui/Keys.h"
@@ -130,12 +131,11 @@ private:
 
 // The eject glyph at a row's end, on a plate under the pointer that keeps
 // one gap to the row's edges.
-class EjectButton : public View
+class EjectButton : public ActionButton
 {
 public:
     EjectButton()
     {
-        setTracksHover(true);
         m_icon = addChild<Icon>("eject", metrics::ejectGlyph);
         setToolTip(actionTitle(Action::Eject));
     }
@@ -148,10 +148,6 @@ public:
         requestPaint();
     }
 
-    bool acceptsPointer() const override { return true; }
-
-    std::function<void()> onClicked;
-
 protected:
     void layout() override
     {
@@ -163,36 +159,16 @@ protected:
 
     void paint(Painter& painter) override
     {
-        if (!isHovered() && !m_pressed)
+        ActionButton::paint(painter);
+        if (!isHovered() && !isPressed())
             return;
-        const Color fill = m_onAccent ? palette::onAccent().withAlpha(m_pressed ? 0.3 : 0.18)
-                                      : (m_pressed ? palette::pressFill() : palette::hoverFill());
+        const Color fill = m_onAccent ? palette::onAccent().withAlpha(isPressed() ? 0.3 : 0.18)
+                                      : (isPressed() ? palette::pressFill() : palette::hoverFill());
         painter.drawRoundedRect(localRect(), {rowRadius() - metrics::ejectGap, 0, themeCorners()}, fill);
-    }
-
-    void hoverChanged() override { requestPaint(); }
-
-    void pointerPress(const PointerEvent& event) override
-    {
-        if (event.button != MouseButton::Left)
-            return;
-        m_pressed = true;
-        requestPaint();
-    }
-
-    void pointerRelease(const PointerEvent& event) override
-    {
-        if (!m_pressed)
-            return;
-        m_pressed = false;
-        requestPaint();
-        if (localRect().contains(event.position) && onClicked)
-            onClicked();
     }
 
 private:
     Icon* m_icon;
-    bool m_pressed = false;
     bool m_onAccent = false;
 };
 

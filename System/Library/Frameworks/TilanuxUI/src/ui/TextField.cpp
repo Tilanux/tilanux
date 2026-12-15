@@ -508,6 +508,12 @@ void TextField::clear()
     setText({});
 }
 
+std::string TextField::accessibleName() const
+{
+    auto name = View::accessibleName();
+    return name.empty() ? d->placeholder : name;
+}
+
 void TextField::setPlaceholder(std::string placeholder)
 {
     if (placeholder == d->placeholder)

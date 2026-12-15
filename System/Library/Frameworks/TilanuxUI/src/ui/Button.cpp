@@ -51,6 +51,9 @@ SizeF Button::sizeHint() const
     const SizeF text = m_label->sizeHint();
     if (m_style == Style::Form)
         return {text.width + 4 * theme.mediumSpacing, std::max(28.0, text.height + 2 * theme.smallSpacing)};
+    if (m_style == Style::Inline || m_style == Style::Tinted)
+        return {std::max(64.0, text.width + 2 * theme.largeSpacing),
+                std::max(32.0, text.height + 2 * theme.smallSpacing)};
     return {std::max(kMinimumWidth, text.width + 2 * theme.largeSpacing),
             std::max(kMinimumHeight, text.height + 2 * theme.smallSpacing)};
 }
@@ -60,7 +63,10 @@ void Button::layout()
     const Theme& theme = Theme::current();
     const double padding = m_style == Style::Form ? 2 * theme.mediumSpacing : theme.largeSpacing;
     m_label->setGeometry(localRect().adjusted(padding, 0, -padding, 0));
-    m_label->setColor(isEnabled() ? std::nullopt : std::optional<Color>(theme.disabledText));
+    if (!isEnabled())
+        m_label->setColor(theme.disabledText);
+    else
+        m_label->setColor(m_style == Style::Tinted ? std::optional<Color>(theme.highlight) : std::nullopt);
 }
 
 void Button::enabledChanged()
@@ -85,6 +91,13 @@ void Button::paint(Painter& painter)
         background = ColorId::ButtonBackgroundPressed;
     else if (enabled && m_hovered)
         background = ColorId::ButtonBackgroundHovered;
+    if (m_style == Style::Inline || m_style == Style::Tinted) {
+        const auto fill = m_style == Style::Tinted && enabled
+            ? theme.highlight.withAlpha(m_pressed ? 0.25 : m_hovered ? 0.2 : 0.1) : color(background);
+        painter.drawRoundedRect(localRect(), {theme.mediumRadius, 0, themeCorners()}, fill, 1 / painter.scale(),
+                                hasVisibleFocus() ? color(ColorId::ButtonFocusRing) : Color{0, 0, 0, 0});
+        return;
+    }
     const RectF bounds = localRect();
     const Color border = hasVisibleFocus()
         ? color(ColorId::ButtonFocusRing)

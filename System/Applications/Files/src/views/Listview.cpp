@@ -289,6 +289,10 @@ static constexpr double kThumbnailMaximumRequest = 1024;
 class ListRow : public ui::View
 {
 public:
+    AccessibleRole accessibleRole() const override { return AccessibleRole::ListItem; }
+    std::string accessibleName() const override { return m_name->text(); }
+    bool accessibleSelected() const override { return m_selected; }
+
     explicit ListRow(FolderListView* list)
         : m_list(list)
     {

@@ -62,6 +62,8 @@ tilanux_wayland_protocol(tilanux-window-placement-v1
 add_subdirectory(CoreGraphics)
 
 set(TILANUX_UI_PUBLIC_HEADERS
+    ui/ActionButton.h
+    ui/FloatingCard.h
     ui/AboutDialog.h
     ui/AnimatedImage.h
     ui/Animation.h
@@ -143,6 +145,8 @@ add_library(tilanux-ui SHARED
     wayland/TextInput.cpp
     wayland/ShellSurface.cpp
     wayland/WaylandWindow.cpp
+    ui/ActionButton.cpp
+    ui/FloatingCard.cpp
     ui/AboutDialog.cpp
     ui/AnimatedImage.cpp
     ui/Animation.cpp

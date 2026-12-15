@@ -8,7 +8,7 @@
 #include <base/I18n.h>
 #include <ui/HeaderButton.h>
 #include <ui/HeaderButtonGroup.h>
-#include <ui/Icon.h>
+#include <ui/FloatingCard.h>
 #include <ui/Label.h>
 #include <ui/Painter.h>
 #include <ui/SearchField.h>
@@ -29,72 +29,6 @@ static constexpr double SwitchWidth = 240;
 static constexpr double ControlHeight = 30;
 static const std::vector<std::string> Views{"day", "week", "month", "year"};
 
-NavigationButton::NavigationButton(std::string icon, std::string text)
-{
-    if (!icon.empty()) {
-        m_icon = addChild<Icon>(std::move(icon), 16);
-    } else {
-        m_label = addChild<Label>(std::move(text));
-        m_label->setFontSize(Style::points(9));
-        m_label->setWeight(500);
-        m_label->setElide(Label::Elide::None);
-    }
-}
-
-SizeF NavigationButton::sizeHint() const
-{
-    return {m_icon ? 30 : m_label->sizeHint().width + 28, 30};
-}
-
-void NavigationButton::layout()
-{
-    const SizeF size = geometry().size();
-    if (m_icon)
-        m_icon->setGeometry({Style::centred(size.width, 16), Style::centred(size.height, 16), 16, 16});
-    if (m_label) {
-        const SizeF text = m_label->sizeHint();
-        m_label->setGeometry({Style::centred(size.width, text.width), Style::centred(size.height, text.height),
-                              text.width, text.height});
-    }
-}
-
-void NavigationButton::paint(Painter& painter)
-{
-    const Theme& theme = Theme::current();
-    const double alpha = m_pressed ? 0.12 : m_hovered ? 0.08 : 0.05;
-    painter.fillRoundedRect(localRect(), geometry().height / 2, Style::withAlpha(theme.text, alpha));
-}
-
-void NavigationButton::pointerEnter()
-{
-    m_hovered = true;
-    requestPaint();
-}
-
-void NavigationButton::pointerLeave()
-{
-    m_hovered = false;
-    requestPaint();
-}
-
-void NavigationButton::pointerPress(const PointerEvent& event)
-{
-    if (event.button != MouseButton::Left)
-        return;
-    m_pressed = true;
-    requestPaint();
-}
-
-void NavigationButton::pointerRelease(const PointerEvent& event)
-{
-    if (!m_pressed)
-        return;
-    m_pressed = false;
-    requestPaint();
-    if (localRect().contains(event.position) && onClicked)
-        onClicked();
-}
-
 HeaderBar::HeaderBar(CalendarWindow* window)
     : m_window(window)
     , m_title(addChild<Label>())
@@ -108,6 +42,7 @@ HeaderBar::HeaderBar(CalendarWindow* window)
     m_title->setFontSize(Style::points(11));
     m_title->setBaseline(CalendarWindow::HeaderBaseline);
     m_title->setVisible(false);
+    m_sidebarButton->setAccessibleName(tr("Toggle Sidebar"));
     m_sidebarButton->setName("header:sidebar");
     m_sidebarButton->onClicked = [window] { window->toggleSidebar(); };
     m_viewSwitch->setName("header:viewSwitch");
@@ -180,10 +115,18 @@ void HeaderBar::layout()
 NavigationRow::NavigationRow(CalendarWindow* window)
     : m_window(window)
     , m_title(addChild<Label>())
-    , m_previous(addChild<NavigationButton>("chevron-left"))
-    , m_today(addChild<NavigationButton>(std::string(), tr("Today")))
-    , m_next(addChild<NavigationButton>("chevron-right"))
+    , m_previous(addChild<CardButton>(30, CardButton::Style::Pill))
+    , m_today(addChild<CardButton>(30, CardButton::Style::Pill))
+    , m_next(addChild<CardButton>(30, CardButton::Style::Pill))
 {
+    m_previous->setGlyph("chevron-left");
+    m_previous->setAccessibleName(tr("Previous"));
+    m_next->setGlyph("chevron-right");
+    m_next->setAccessibleName(tr("Next"));
+    auto* today = m_today->setLabel(tr("Today"), 14);
+    today->setFontSize(Style::points(9));
+    today->setWeight(500);
+    today->setElide(Label::Elide::None);
     m_title->setName("navigation:title");
     m_title->setFontSize(Style::points(18));
     m_previous->setName("navigation:previous");
@@ -225,7 +168,7 @@ void NavigationRow::layout()
 {
     const double width = geometry().width;
     double x = width - 12;
-    for (NavigationButton* button : {m_next, m_today, m_previous}) {
+    for (CardButton* button : {m_next, m_today, m_previous}) {
         // A layout takes whole pixels of the implicit width.
         const double buttonWidth = std::ceil(button->sizeHint().width);
         x -= buttonWidth;
