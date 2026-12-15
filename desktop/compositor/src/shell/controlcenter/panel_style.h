@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_SHELL_CONTROLCENTER_PANEL_STYLE_H_
 #define TILANUX_SHELL_CONTROLCENTER_PANEL_STYLE_H_
@@ -8,7 +11,6 @@
 #include <string>
 #include <string_view>
 
-#include "render/glass.h"
 #include "ui/geometry.h"
 
 namespace tilanux::ui {
@@ -18,8 +20,8 @@ class Painter;
 namespace tilanux::shell::panel {
 
 inline constexpr double kPopupMargin = 6;
-inline constexpr double kPanelRadius = 16;
-inline constexpr double kTileRadius = 12;
+inline constexpr double kPanelRadius = 13;
+inline constexpr double kTileRadius = 10;
 inline constexpr double kTileShadowSigma = 1.5;
 inline constexpr double kTileShadowOffset = 1;
 
@@ -27,7 +29,6 @@ bool dark();
 ui::Color tileColor();
 ui::Color tileInkColor();
 ui::Color secondaryTextColor();
-render::GlassParams panelGlass();
 ui::Color statusSurfaceColor();
 ui::Color textColor(double opacity = 1);
 

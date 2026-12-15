@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "shell/notification/notification_controls.h"
 
@@ -10,6 +13,7 @@
 #include "base/i18n.h"
 #include "shell/notification/notification_motion.h"
 #include "ui/application.h"
+#include "ui/keys.h"
 #include "ui/label.h"
 #include "ui/painter.h"
 #include "ui/path.h"
@@ -136,7 +140,7 @@ void ClearButton::reset()
 
 double ClearButton::buttonHeight() const
 {
-    return m_kind == Kind::Clear ? 26 : 24;
+    return m_kind == Kind::Clear ? 26 : 20;
 }
 
 double ClearButton::currentWidth() const
@@ -182,6 +186,19 @@ void ClearButton::pointerRelease(const ui::PointerEvent &event)
     requestPaint();
     if (!localRect().contains(event.position))
         return;
+    activate();
+}
+
+bool ClearButton::keyPress(const ui::KeyEvent &event)
+{
+    if (event.key != ui::key::Return && event.key != ui::key::Space)
+        return false;
+    activate();
+    return true;
+}
+
+void ClearButton::activate()
+{
     if (m_confirm && !m_armed) {
         setArmed(true);
         return;
@@ -212,8 +229,8 @@ void ClearButton::paint(ui::Painter &painter)
     const ui::RectF rect = localRect();
     const double radius = rect.height / 2;
     if (m_kind == Kind::Clear) {
-        painter.drawSmoothRectangle(rect, radius, pillFill(theme.background, m_hovered, m_pressed));
-    } else if ((m_hovered || progress() > 0) && m_tint) {
+        painter.drawSmoothRectangle(rect, radius, pillFill(theme.background, m_hovered || hasVisibleFocus(), m_pressed));
+    } else if ((m_hovered || hasVisibleFocus() || progress() > 0) && m_tint) {
         painter.drawSmoothRectangle(rect, radius, m_tint(m_pressed ? 2 : 1));
     }
 
@@ -253,6 +270,15 @@ double PillButton::preferredWidth() const
 {
     m_label->setFontSize(smallFontSize());
     return m_label->sizeHint().width + ui::Theme::current().largeSpacing * 2;
+}
+
+bool PillButton::keyPress(const ui::KeyEvent &event)
+{
+    if (event.key != ui::key::Return && event.key != ui::key::Space)
+        return false;
+    if (onClicked)
+        onClicked();
+    return true;
 }
 
 void PillButton::pointerEnter()
@@ -296,7 +322,7 @@ void PillButton::layout()
 void PillButton::paint(ui::Painter &painter)
 {
     const ui::RectF rect = localRect();
-    painter.drawSmoothRectangle(rect, rect.height / 2, pillFill(ui::Theme::current().background, m_hovered, m_pressed));
+    painter.drawSmoothRectangle(rect, rect.height / 2, pillFill(ui::Theme::current().background, m_hovered || hasVisibleFocus(), m_pressed));
 }
 
 } // namespace tilanux::shell

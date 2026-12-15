@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "shell/controlcenter/control_center.h"
 
@@ -14,6 +17,7 @@
 #include "shell/controlcenter/power_dialog.h"
 #include "shell/controlcenter/session_services.h"
 #include "shell/controlcenter/status_panel.h"
+#include "shell/shell_data.h"
 #include "shell/shell_host.h"
 #include "shell/shell_window.h"
 #include "shell/menubar/power_actions.h"
@@ -26,7 +30,6 @@
 
 namespace tilanux::shell {
 
-static constexpr int kBarHeight = 32;
 
 class ControlCenter::PopupRoot final : public ui::View
 {
@@ -190,14 +193,14 @@ base::Rect ControlCenter::panelGeometry(Panel panel, ShellWindow *bar, const bas
             x = screen.x() + screen.width() - width - margin;
         x = std::max(x, screen.x() + margin);
         // The bar sits at the top of its own screen, which need not be at y 0.
-        return base::Rect(x, screen.y() + kBarHeight + margin, width, height);
+        return base::Rect(x, std::max(screen.y(), position.y()), width, height);
     }
 
     const base::Rect area = output ? m_shell->workArea(*output) : screen;
     const int width = int(status_panel::kWidth);
     const int height = std::max(0, area.height() - margin * 2);
     const int x = std::max(area.x() + margin, std::min(position.x(), area.x() + area.width() - width - margin));
-    const int y = std::max(area.y() + margin, std::min(position.y() + margin, area.y() + area.height() - height - margin));
+    const int y = std::max(area.y(), std::min(position.y(), area.y() + area.height() - height - margin));
     return base::Rect(x, y, width, height);
 }
 
@@ -302,9 +305,10 @@ void ControlCenter::updateWindow(Panel panel)
         height = std::max(1, int(std::lround(open.panel->shownBottom())));
         open.window->resize({double(open.geometry.width()), double(height)});
     }
-    window->setBackgroundBlur(base::Rect(0, 0, open.geometry.width(), height),
-                              int(panel::kPanelRadius),
-                              panel::panelGlass());
+    const auto role = open.panel ? ui::SurfaceRole::Status : ui::SurfaceRole::ControlCenter;
+    const double radius = open.panel ? status_panel::kWindowRadius : panel::kPanelRadius;
+    window->setBackgroundBlur(base::Rect(0, 0, open.geometry.width(), height), int(radius),
+                              surfaceGlass(open.dark, role));
 }
 
 void ControlCenter::fitToWorkArea(Panel panel)

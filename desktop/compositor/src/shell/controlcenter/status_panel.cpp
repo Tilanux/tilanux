@@ -1,11 +1,15 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "shell/controlcenter/status_panel.h"
 
 #include <algorithm>
 #include <cmath>
+#include <utility>
 
 #include "base/i18n.h"
 #include "shell/controlcenter/level_slider.h"
@@ -13,6 +17,7 @@
 #include "shell/controlcenter/tiles.h"
 #include "ui/animation.h"
 #include "ui/icon.h"
+#include "ui/keys.h"
 #include "ui/label.h"
 #include "ui/painter.h"
 #include "ui/progress_bar.h"
@@ -33,9 +38,9 @@ static constexpr double kBadgeSize = 26;
 static constexpr double kGlyphSize = 14;
 static constexpr double kRowSpacing = 10;
 static constexpr double kListSpacing = 2;
-static constexpr double kMinimumRowHeight = 32;
+static constexpr double kMinimumRowHeight = 30;
 static constexpr double kBadgeInset = (kMinimumRowHeight - kBadgeSize) / 2;
-static constexpr double kFooterGap = 14;
+static constexpr double kFooterGap = 11;
 static constexpr int kDemiBold = 600;
 static constexpr ui::Color kLightArtwork = ui::Color::rgb(0x383838);
 static constexpr ui::Color kWhite = ui::Color::rgb(0xFFFFFF);
@@ -228,7 +233,7 @@ void PanelRow::layout()
 void PanelRow::paint(ui::Painter &painter)
 {
     const bool enabled = m_rowEnabled && isEnabled();
-    const ui::Color background = rowColor(enabled && m_pressed, enabled && isHovered());
+    const ui::Color background = rowColor(enabled && m_pressed, enabled && (isHovered() || hasVisibleFocus()));
     if (background.a > 0)
         painter.fillRoundedRect(localRect(), kBackgroundRadius, background);
     const ui::Color surface = panel::statusSurfaceColor();
@@ -251,6 +256,14 @@ void PanelRow::pointerPress(const ui::PointerEvent &event)
         return;
     m_pressed = true;
     requestPaint();
+}
+
+bool PanelRow::keyPress(const ui::KeyEvent &event)
+{
+    if (!m_rowEnabled || !onClicked || (event.key != ui::key::Return && event.key != ui::key::Space))
+        return false;
+    onClicked();
+    return true;
 }
 
 void PanelRow::pointerRelease(const ui::PointerEvent &event)
@@ -291,12 +304,22 @@ public:
 
     bool acceptsPointer() const override { return true; }
 
+    bool acceptsFocus() const override { return true; }
+
 protected:
+    bool keyPress(const ui::KeyEvent &event) override
+    {
+        if (!onClicked || (event.key != ui::key::Return && event.key != ui::key::Space))
+            return false;
+        onClicked();
+        return true;
+    }
+
     void layout() override { placeLabel(); }
 
     void paint(ui::Painter &painter) override
     {
-        const ui::Color background = rowColor(m_pressed, isHovered());
+        const ui::Color background = rowColor(m_pressed, isHovered() || hasVisibleFocus());
         if (background.a > 0)
             painter.fillRoundedRect(localRect(), kBackgroundRadius, background);
     }
@@ -343,6 +366,7 @@ StatusPanelView::StatusPanelView(std::string title, std::string settingsText, st
     m_body = m_clip->addChild<ui::View>();
     m_title = m_clip->addChild<ui::Label>(std::move(title));
     m_title->setFontSize(kTitleFontSize);
+    m_title->setWeight(kDemiBold);
     m_title->setElide(ui::Label::Elide::Right);
     m_detail = m_clip->addChild<ui::Label>();
     m_detail->setVisible(false);
@@ -612,6 +636,13 @@ NetworkPanel::NetworkPanel(ControlCenterServices &services)
     m_scroll->setScrollDirections(false, true);
     m_list = m_scroll->setContent<PanelRowList>();
     m_hotspot = m_list->addChild<PanelRow>();
+    m_known = m_list->addChild<ui::Label>(tr("Known Networks"));
+    m_other = m_list->addChild<ui::Label>(tr("Other Networks"));
+    for (auto *heading : {m_known, m_other}) {
+        heading->setWeight(kDemiBold);
+        heading->setFontSize(12);
+        heading->setVisible(false);
+    }
     m_hotspot->setGlyph("network-wireless-hotspot");
     m_hotspot->setActive(true);
     m_hotspot->setBold(true);
@@ -635,6 +666,8 @@ void NetworkPanel::opened()
 void NetworkPanel::retranslate()
 {
     setTitles(tr("Wi-Fi"), tr("Wi-Fi Settings"));
+    m_known->setText(tr("Known Networks"));
+    m_other->setText(tr("Other Networks"));
     m_hotspot->setDetail(tr("Hotspot"));
     refresh();
 }
@@ -658,25 +691,35 @@ void NetworkPanel::refresh()
     m_hotspot->setText(services.hotspotName());
 
     std::vector<WirelessNetwork> networks = services.wirelessNetworks();
+    const auto other = std::stable_partition(networks.begin(), networks.end(),
+                                             [](const WirelessNetwork &item) { return item.saved(); });
     if (networks != m_networks) {
-        while (m_rows.size() > networks.size()) {
-            m_list->takeChild(m_rows.back());
-            m_rows.pop_back();
-        }
-        while (m_rows.size() < networks.size()) {
-            PanelRow *row = m_list->addChild<PanelRow>();
-            const size_t index = m_rows.size();
-            row->onClicked = [this, index] {
-                if (index >= m_networks.size())
-                    return;
-                if (this->services().activateNetwork(m_networks[index]) && onCloseRequested)
+        m_known->setVisible(other != networks.begin());
+        m_other->setVisible(other != networks.end());
+        std::vector<PanelRow *> rows;
+        rows.reserve(networks.size());
+        m_list->raiseChild(m_known);
+        for (auto it = networks.begin(); it != networks.end(); ++it) {
+            if (it == other)
+                m_list->raiseChild(m_other);
+            const WirelessNetwork &network = *it;
+            PanelRow *row = nullptr;
+            for (size_t i = 0; i < m_networks.size(); ++i) {
+                if (m_rows[i] && m_networks[i].key == network.key) {
+                    row = std::exchange(m_rows[i], nullptr);
+                    break;
+                }
+            }
+            if (!row)
+                row = m_list->addChild<PanelRow>();
+            m_list->raiseChild(row);
+            rows.push_back(row);
+            row->onClicked = [this, key = network.key] {
+                const auto current = std::find_if(m_networks.begin(), m_networks.end(),
+                                                  [&](const auto &item) { return item.key == key; });
+                if (current != m_networks.end() && this->services().activateNetwork(*current) && onCloseRequested)
                     onCloseRequested();
             };
-            m_rows.push_back(row);
-        }
-        for (size_t i = 0; i < networks.size(); ++i) {
-            const WirelessNetwork &network = networks[i];
-            PanelRow *row = m_rows[i];
             const bool connected = network.state == WirelessNetwork::State::Activated;
             row->setGlyph(network.icon);
             row->setText(network.name);
@@ -687,6 +730,11 @@ void NetworkPanel::refresh()
                            && network.security != WirelessNetwork::Security::Unknown);
             row->setRowEnabled(connected || network.state == WirelessNetwork::State::Deactivated);
         }
+        for (PanelRow *removed : m_rows) {
+            if (removed)
+                m_list->takeChild(removed);
+        }
+        m_rows = std::move(rows);
         m_networks = std::move(networks);
         m_list->requestLayout();
     }
@@ -699,7 +747,7 @@ double NetworkPanel::listHeight() const
     return m_list->heightForWidth(kWidth);
 }
 
-static constexpr double kHeaderLineGap = 14;
+static constexpr double kHeaderLineGap = 11;
 
 double NetworkPanel::listLead() const
 {

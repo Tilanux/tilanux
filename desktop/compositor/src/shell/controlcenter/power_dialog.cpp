@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "shell/controlcenter/power_dialog.h"
 
@@ -275,7 +278,7 @@ void PowerDialog::updateGlass()
     // of the screen, where the backdrop greys a thin one.
     m_window->setBackgroundBlur(base::Rect(0, 0, size.width(), size.height()),
                                 int(std::lround(ui::Theme::current().windowRadius)),
-                                dark ? popupGlass(0.16, 0.16, 0.18, 0.86) : popupGlass(0.95, 0.95, 0.95, 0.92));
+                                surfaceGlass(dark, ui::SurfaceRole::Dialog));
 }
 
 void PowerDialog::close()

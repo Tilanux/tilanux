@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_SHELL_CONTROLCENTER_STATUS_PANEL_H_
 #define TILANUX_SHELL_CONTROLCENTER_STATUS_PANEL_H_
@@ -38,7 +41,7 @@ inline constexpr double kRowInset = 6;
 inline constexpr double kRowMargin = kHorizontalPadding - kRowInset;
 inline constexpr double kBottomPadding = kContentPadding - kRowInset;
 inline constexpr double kBackgroundMargin = kBottomPadding;
-inline constexpr double kWindowRadius = 14;
+inline constexpr double kWindowRadius = 10;
 inline constexpr double kBackgroundRadius = kWindowRadius - kBackgroundMargin;
 inline constexpr double kHeaderHeight = 26;
 inline constexpr double kSectionSpacing = 8;
@@ -68,6 +71,8 @@ public:
 
     double heightForWidth(double width) const override;
     bool acceptsPointer() const override { return true; }
+    bool acceptsFocus() const override { return m_rowEnabled; }
+    bool keyPress(const ui::KeyEvent &event) override;
 
 protected:
     void layout() override;
@@ -194,6 +199,8 @@ private:
     ui::View *m_separator;
     PanelRowList *m_list;
     PanelRow *m_hotspot;
+    ui::Label *m_known;
+    ui::Label *m_other;
     std::vector<PanelRow *> m_rows;
     std::vector<WirelessNetwork> m_networks;
     base::Timer m_scanTimer;

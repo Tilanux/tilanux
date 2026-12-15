@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "shell/notification/notification_centre.h"
 
@@ -338,6 +341,12 @@ void NotificationCentre::GroupHeader::place()
     }
 }
 
+void NotificationCentre::GroupHeader::paint(ui::Painter &painter)
+{
+    painter.drawRoundedRect({kInset, 0, geometry().width - 2 * kInset, kGroupHeaderHeight},
+                            {8, 0, ui::themeCorners()}, cardColor());
+}
+
 void NotificationCentre::GroupHeader::layout()
 {
     const double width = geometry().width;
@@ -402,8 +411,8 @@ protected:
         ui::Label *title = m_centre->m_title;
         title->setFontSize(10.5 * 4 / 3);
         const ui::SizeF size = title->sizeHint();
-        title->setGeometry({kInset, top + (kHeaderHeight - size.height) / 2,
-                            std::max(0.0, clearX - theme.largeSpacing - kInset), size.height});
+        title->setGeometry({kInset + 10, top + (kHeaderHeight - size.height) / 2,
+                            std::max(0.0, clearX - theme.largeSpacing - kInset - 10), size.height});
 
         const double listTop = top + kHeaderHeight + theme.largeSpacing;
         const ui::RectF list {0, listTop, width, std::max(0.0, geometry().height - listTop)};
@@ -417,13 +426,20 @@ protected:
                             list.y + (list.height - emptySize.height) / 2, emptySize.width, emptySize.height});
     }
 
-    void paint(ui::Painter &) override
+    void paint(ui::Painter &painter) override
     {
+        const double height = m_centre->m_scroll->geometry().y - 4;
+        if (m_centre->m_empty->isVisible()) {
+            const auto rect = m_centre->m_empty->geometry();
+            painter.drawRoundedRect({kInset, rect.y - 16, geometry().width - 2 * kInset, rect.height + 32},
+                                    {kRadius, 0, ui::themeCorners()}, cardColor());
+        }
+        painter.drawRoundedRect({kInset, 0, geometry().width - 2 * kInset, height},
+                                {kRadius, 0, ui::themeCorners()}, cardColor());
         const uint64_t generation = ui::Theme::generation();
         if (generation == m_theme)
             return;
         m_theme = generation;
-        m_centre->applyGlass();
         for (Row *row : m_centre->m_rows)
             row->card()->setSurfaceColor(cardInkColor());
     }
@@ -528,7 +544,6 @@ void NotificationCentre::open(ShellWindow *parent, const base::Point &position)
     m_history.updateTime();
     m_scroll->setScrollPosition({0, 0});
     m_window->show();
-    applyGlass();
     m_timeTimer.start();
     openChanged();
 }
@@ -602,6 +617,7 @@ void NotificationCentre::build(const Placement &placement)
     popup.gravity = ui::PopupAnchor::BottomRight;
     popup.flipX = popup.flipY = popup.slide = false;
     m_window = ui::Window::createPopup(m_parent->window(), popup, true);
+    m_window->setBackgroundColor(ui::Color::rgb(0).withAlpha(0));
     ui::Window *window = m_window.get();
 
     auto content = std::make_unique<Content>(this);
@@ -624,16 +640,6 @@ void NotificationCentre::build(const Placement &placement)
     m_window->onPointerPressed = [this](ui::PointF position, ui::MouseButton) { disarmClears(position); };
 
     resetRows();
-}
-
-void NotificationCentre::applyGlass()
-{
-    ShellWindow *window = shellWindow();
-    if (!window)
-        return;
-    const bool dark = ui::Theme::current().darkMode;
-    window->setBackgroundBlur(base::Rect(0, 0, m_geometry.width(), m_geometry.height()), int(kRadius),
-                              dark ? popupGlass(0.17, 0.17, 0.19, 0.6) : popupGlass(1, 1, 1, 0.6));
 }
 
 NotificationCentre::Row *NotificationCentre::makeRow(int index)

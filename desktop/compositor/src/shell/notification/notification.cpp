@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "shell/notification/notification.h"
 
@@ -34,8 +37,8 @@ std::vector<Notification::Action> Notification::actionList() const
 
 bool Notification::hasAction(const std::string &key) const
 {
-    for (const std::string &action : actions) {
-        if (action == key)
+    for (size_t i = 0; i + 1 < actions.size(); i += 2) {
+        if (actions[i] == key)
             return true;
     }
     return false;

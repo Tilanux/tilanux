@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "shell/notification/notification_popups.h"
 
@@ -16,15 +19,16 @@
 #include "shell/shell_data.h"
 #include "shell/shell_window.h"
 #include "ui/embedded_window.h"
+#include "ui/keys.h"
 #include "ui/theme.h"
 #include "wm/window_manager.h"
-#include "toolkit/compositor_colors.h"
 
 namespace tilanux::shell {
 
 static ui::Color bannerSurface()
 {
-    return ui::color(toolkit::CompositorColor::NotificationBannerSurface);
+    const auto glass = ui::popupGlass(ui::Theme::current().darkMode, ui::SurfaceRole::Notification);
+    return rgba(glass.tintRed, glass.tintGreen, glass.tintBlue, glass.tintAlpha);
 }
 
 class NotificationPopups::Banner::Content : public ui::View
@@ -98,6 +102,13 @@ NotificationPopups::Banner::Banner(NotificationPopups *popups, const Notificatio
         model.close(bannerId);
     };
     m_card->onHoveredChanged = [this] { updateTimer(); };
+    m_window->onKeyboardFocusChanged = [this](bool focused) {
+        m_keyboard = focused;
+        updateTimer();
+    };
+    window->addShortcut(ui::NoModifier, ui::key::Escape, [this] {
+        m_popups->m_shell->windowManager()->releaseKeyboardGrab(m_window->wmWindow());
+    });
     m_card->onImplicitHeightChanged = [this] {
         if (height() != m_height)
             m_popups->schedulePositioning();
@@ -110,6 +121,7 @@ NotificationPopups::Banner::Banner(NotificationPopups *popups, const Notificatio
 
 NotificationPopups::Banner::~Banner()
 {
+    m_window->onKeyboardFocusChanged = {};
     m_timer.stop();
     m_stackY.reset();
     m_window.reset();
@@ -149,7 +161,7 @@ int NotificationPopups::Banner::height() const
 
 void NotificationPopups::Banner::updateTimer()
 {
-    const bool running = m_shown && timeout().count() > 0 && !m_card->isHovered();
+    const bool running = m_shown && timeout().count() > 0 && !m_keyboard && !m_card->isHovered();
     if (running == m_timerRunning)
         return;
     m_timerRunning = running;
@@ -163,7 +175,7 @@ void NotificationPopups::Banner::updateGlass()
 {
     const bool dark = ui::Theme::current().darkMode;
     m_window->setBackgroundBlur(base::Rect(0, 0, kWidth, m_height), int(kRadius),
-                                dark ? popupGlass(0.17, 0.17, 0.19, 0.6) : popupGlass(1, 1, 1, 0.6));
+                                surfaceGlass(dark, ui::SurfaceRole::Notification));
 }
 
 void NotificationPopups::Banner::place(const base::Point &position)
@@ -258,6 +270,36 @@ void NotificationPopups::schedulePositioning()
         m_positionScheduled = false;
         positionPopups();
     });
+}
+
+void NotificationPopups::focusNext()
+{
+    auto *manager = m_shell->windowManager();
+    auto *current = manager->keyboardGrab();
+    Banner *first = nullptr;
+    Banner *next = nullptr;
+    bool found = current == nullptr;
+    for (auto it = m_banners.rbegin(); it != m_banners.rend(); ++it) {
+        Banner *banner = it->get();
+        if (!banner->isShown() || !banner->window()->wmWindow())
+            continue;
+        if (!first)
+            first = banner;
+        if (found) {
+            next = banner;
+            break;
+        }
+        found = banner->window()->wmWindow() == current;
+    }
+    // Never replace another component's keyboard grab.
+    if (!found || !first)
+        return;
+    if (!next)
+        next = first;
+    auto *target = next->window()->wmWindow();
+    manager->setKeyboardGrab(target);
+    if (manager->keyboardGrab() == target)
+        next->card()->setFocus(ui::FocusReason::Keyboard);
 }
 
 void NotificationPopups::positionPopups()

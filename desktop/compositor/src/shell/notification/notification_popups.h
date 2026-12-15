@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_SHELL_NOTIFICATION_NOTIFICATION_POPUPS_H_
 #define TILANUX_SHELL_NOTIFICATION_NOTIFICATION_POPUPS_H_
@@ -72,6 +75,7 @@ public:
         bool m_placed = false;
         bool m_shown = false;
         bool m_timerRunning = false;
+        bool m_keyboard = false;
         base::Timer m_timer;
         int m_height = 0;
     };
@@ -85,6 +89,7 @@ public:
     const std::vector<std::unique_ptr<Banner>> &banners() const { return m_banners; }
 
     void positionPopups();
+    void focusNext();
 
 private:
     void insert(int first, int count);

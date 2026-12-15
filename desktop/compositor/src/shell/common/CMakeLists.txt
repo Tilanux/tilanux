@@ -15,8 +15,6 @@ add_library(tilanux-shell-common STATIC
     mime_icons.cpp
     mime_icons.h
     pending_calls.h
-    process_info.cpp
-    process_info.h
     running_applications.cpp
     running_applications.h
     sender_filter.h
@@ -30,5 +28,6 @@ add_library(tilanux-shell-common STATIC
     wm_task_windows.cpp
     wm_task_windows.h
 )
-target_link_libraries(tilanux-shell-common PUBLIC tilanux-core tilanux-wm Tilanux::ToolkitBase
+find_package(TilanuxSystem REQUIRED)
+target_link_libraries(tilanux-shell-common PUBLIC Tilanux::System tilanux-core tilanux-wm Tilanux::ToolkitBase
     Tilanux::Toolkit PkgConfig::TitleText)
