@@ -13,7 +13,7 @@ namespace tilanux::ui {
 static void applyAppearance(const AppearancePreferences& appearance)
 {
     const Theme theme = appearance.resolve();
-    Theme::setCurrent(theme);
+    Theme::setSessionPreferences(theme);
 }
 
 AppearanceSubscription::AppearanceSubscription(base::dbus::Connection* bus, const std::string& settingsPath)

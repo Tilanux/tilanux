@@ -19,6 +19,7 @@
 
 namespace tilanux::base {
 class EventLoop;
+class ThreadPool;
 class ApplicationLauncher;
 class SessionLanguage;
 }
@@ -190,6 +191,8 @@ public:
 private:
     friend class EmbeddedWindow;
     friend class IconLoader;
+    friend class ImageView;
+    base::ThreadPool& imageDecoders();
     friend struct Theme;
     friend class Window;
 
@@ -205,6 +208,7 @@ private:
     std::string m_activationToken;
     Platform m_platform;
     std::unique_ptr<base::EventLoop> m_ownedLoop;
+    std::unique_ptr<base::ThreadPool> m_imageDecoders;
     base::EventLoop* m_loop = nullptr;
     std::unique_ptr<wayland::Connection> m_connection;
     std::unique_ptr<gpu::EglContext> m_gpu;

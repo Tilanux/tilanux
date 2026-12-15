@@ -75,6 +75,7 @@ struct Theme
     Theme withMode(bool dark) const;
     // Every window lays out and paints again.
     static void setCurrent(const Theme& theme);
+    static void setSessionPreferences(const Theme& theme);
     // Counts the changes, for caches of what the theme decides.
     static uint64_t generation();
     // After setCurrent has reached the windows: for what takes the theme

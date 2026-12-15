@@ -124,13 +124,18 @@ void Theme::setApplicationDarkMode(std::optional<bool> dark)
     setCurrent(s_session);
 }
 
+void Theme::setSessionPreferences(const Theme& theme)
+{
+    if (theme != s_session)
+        setCurrent(theme);
+}
+
+// An explicit refresh may also reflect a change of renderer materials.
 void Theme::setCurrent(const Theme& preferences)
 {
     s_session = preferences;
     const Theme theme = preferences.withMode(s_applicationMode.value_or(preferences.darkMode));
     s_other = theme.withMode(!theme.darkMode);
-    if (s_current == theme)
-        return;
     const bool fontChanged = theme.fontFamily != s_current.fontFamily
         || theme.fixedFontFamily != s_current.fixedFontFamily;
     s_current = theme;

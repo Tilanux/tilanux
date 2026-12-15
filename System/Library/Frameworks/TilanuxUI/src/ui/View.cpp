@@ -442,8 +442,10 @@ bool View::effectiveDarkMode() const
     for (auto* view = this; view; view = view->m_parent) {
         if (view->m_appearanceMode)
             return *view->m_appearanceMode;
+        if (view->m_window)
+            return view->m_window->effectiveDarkMode();
     }
-    return m_window ? m_window->effectiveDarkMode() : Theme::applicationTheme().darkMode;
+    return Theme::applicationTheme().darkMode;
 }
 
 void View::layoutTree()

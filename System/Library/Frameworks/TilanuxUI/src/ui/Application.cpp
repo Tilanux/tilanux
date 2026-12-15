@@ -102,12 +102,20 @@ Application::Application(int argc, char** argv, Platform platform, AppearanceSou
         followSessionLanguage(m_sessionBus);
 }
 
+base::ThreadPool& Application::imageDecoders()
+{
+    if (!m_imageDecoders)
+        m_imageDecoders = std::make_unique<base::ThreadPool>(2);
+    return *m_imageDecoders;
+}
+
 Application::~Application()
 {
     if (m_textLoader.joinable())
         m_textLoader.join();
     // Work on the shared pool uses static tables that exit() destroys before
     // the pool, which would otherwise wait for that work only then.
+    m_imageDecoders.reset();
     base::ThreadPool::global().shutdown();
     // Posted tasks may own windows, whose views still need the loop, the
     // connection and the GPU context while they are destroyed. A host's loop

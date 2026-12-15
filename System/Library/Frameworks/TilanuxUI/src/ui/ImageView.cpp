@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "ui/ImageView.h"
 
@@ -21,6 +24,7 @@
 
 #include "base/EventLoop.h"
 #include "base/ThreadPool.h"
+#include "ui/Application.h"
 #include "ui/ImageDecoder.h"
 #include "ui/MaskedLayer.h"
 #include "ui/ThumbnailCache.h"
@@ -191,13 +195,6 @@ static std::string fileStamp(const std::string& path)
         return {};
     return std::to_string(info.st_ino) + ":" + std::to_string(info.st_size) + ":"
             + std::to_string(info.st_mtim.tv_sec) + "." + std::to_string(info.st_mtim.tv_nsec);
-}
-
-static base::ThreadPool& decodePool()
-{
-    // Two threads: scrolling a grid queues many.
-    static base::ThreadPool pool(2);
-    return pool;
 }
 
 ImageView::ImageView(std::string path)
@@ -418,7 +415,7 @@ void ImageView::load(double scale)
     const MaskedLayerItem item = layerItem(scale);
     m_loading = std::make_unique<Loading>();
     std::shared_ptr<std::atomic<bool>> abandoned = m_loading->abandoned;
-    m_loading->job = decodePool().run(
+    m_loading->job = Application::instance()->imageDecoders().run(
             [request, thumbnail, ratio, abandoned, layered, item]() -> std::shared_ptr<const Picture> {
                 // Scrolled away before its turn came.
                 if (abandoned->load())
