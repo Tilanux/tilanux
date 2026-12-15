@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -13,6 +16,22 @@
 namespace tilanux::base {
 
 class EventLoop;
+
+// Pins the identity of an existing process without taking ownership of its lifetime.
+class ProcessHandle
+{
+public:
+    explicit ProcessHandle(pid_t pid);
+    ~ProcessHandle();
+    ProcessHandle(const ProcessHandle&) = delete;
+    ProcessHandle& operator=(const ProcessHandle&) = delete;
+
+    bool valid() const { return m_fd >= 0; }
+    bool sendSignal(int signal) const;
+
+private:
+    int m_fd;
+};
 
 // Takes the oom_score_adj value in the file at `path` back to 0 when it is
 // below, and never lowers it: what the session protects from the

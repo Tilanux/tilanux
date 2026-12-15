@@ -16,7 +16,7 @@ function(session_test name)
     cmake_parse_arguments(arg "" "" "SOURCES" ${ARGN})
     add_executable(${name}-test ${arg_SOURCES})
     target_include_directories(${name}-test PRIVATE ${SESSION_DIR} ${CMAKE_CURRENT_SOURCE_DIR})
-    target_link_libraries(${name}-test PRIVATE tilanux-core-common Tilanux::Foundation GTest::gtest)
+    target_link_libraries(${name}-test PRIVATE tilanux-core-common Tilanux::LaunchServices GTest::gtest)
     add_test(NAME ${name} COMMAND ${name}-test)
 endfunction()
 

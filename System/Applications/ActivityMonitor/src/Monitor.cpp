@@ -18,7 +18,7 @@
 #include <cerrno>
 #include <cstring>
 #include <signal.h>
-#include <sys/syscall.h>
+#include "base/Process.h"
 #include <unistd.h>
 #include <unordered_set>
 
@@ -428,19 +428,8 @@ std::string Monitor::signalProcess(int pid, uint64_t startTicks, bool force)
         return tr("This process cannot be ended here.");
 
     // A pidfd binds the signal to this process even if its PID is reused.
-    struct PidFd {
-        explicit PidFd(int pid) : fd(int(syscall(SYS_pidfd_open, pid, 0))) {}
-        ~PidFd()
-        {
-            if (fd >= 0)
-                close(fd);
-        }
-        PidFd(const PidFd&) = delete;
-        PidFd& operator=(const PidFd&) = delete;
-        const int fd;
-    };
-    const PidFd descriptor(pid);
-    if (descriptor.fd < 0)
+    const tilanux::base::ProcessHandle descriptor(pid);
+    if (!descriptor.valid())
         return errno == ESRCH ? exitedText() : format(tr("Unable to open the process: {error}"), {{"error", std::strerror(errno)}});
 
     ProcessRecord record;
@@ -448,7 +437,7 @@ std::string Monitor::signalProcess(int pid, uint64_t startTicks, bool force)
     if (!ProcReader::parseProcess(readFile("/proc/" + std::to_string(pid) + "/stat"), &record, 1)
         || record.startTicks != startTicks) {
         error = exitedText();
-    } else if (syscall(SYS_pidfd_send_signal, descriptor.fd, force ? SIGKILL : SIGTERM, nullptr, 0) != 0) {
+    } else if (!descriptor.sendSignal(force ? SIGKILL : SIGTERM)) {
         const int failure = errno;
         if (failure == ESRCH)
             error = exitedText();

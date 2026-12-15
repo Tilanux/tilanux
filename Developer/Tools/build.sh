@@ -253,8 +253,21 @@ for project in "${CLOSURE[@]}"; do
   [[ "$kind" == tree ]] || continue
   if [[ " ${SELECTION[*]} " == *" $project "* ]]; then
     build_component "$project" "$TESTS"
-    [[ "$TESTS" == true && -d "$ROOT/build/$project" ]] \
-      && test_dirs+=("$ROOT/build/$project")
+    if [[ "$TESTS" == true && -d "$ROOT/build/$project" ]]; then
+      test_dirs+=("$ROOT/build/$project")
+      # Session suites build private copies of their daemons under isolated buses.
+      if [[ "$project" == tilanux-core ]]; then
+        session="$ROOT/${DIRS[$project]}"
+        for suite in "$session"/*/tests "$session"/tests/*; do
+          [[ -f "$suite/CMakeLists.txt" ]] || continue
+          target="$ROOT/build/$project/${suite#"$session"/}"
+          cmake -S "$suite" -B "$target" -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX=/usr "${launcher_options[@]}" "${sanitize_options[@]}"
+          cmake --build "$target" --parallel "$JOBS"
+          test_dirs+=("$target")
+        done
+      fi
+    fi
   else
     build_component "$project" OFF
   fi

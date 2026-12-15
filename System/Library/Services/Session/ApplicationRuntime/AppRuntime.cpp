@@ -8,6 +8,8 @@
 #include "base/File.h"
 #include "base/Logging.h"
 #include "base/Paths.h"
+#include "base/Process.h"
+#include <memory>
 #include "base/Strings.h"
 #include "common/DetachedProcess.h"
 #include "common/LanguageEnvironment.h"
@@ -195,20 +197,22 @@ bool AppRuntime::forceQuitByPid(uint32_t pid)
 
 bool AppRuntime::terminate(uint32_t pid)
 {
-    if (!isSafeTarget(pid) || !isAlive(pid) || !isOwnedByUser(pid))
+    if (!isSafeTarget(pid))
         return false;
 
-    // Read before SIGTERM: an exited process reads as 0, which would let the
-    // delayed SIGKILL hit whatever has recycled the pid.
-    const uint64_t started = startTime(pid);
+    const auto process = std::make_shared<base::ProcessHandle>(static_cast<pid_t>(pid));
+    if (!process->valid() || !isOwnedByUser(pid) || !isSafeTarget(pid))
+        return false;
+    const auto instance = m_instances.find(pid);
+    if (instance != m_instances.end()
+        && (!instance->second.startTime || instance->second.startTime != startTime(pid)))
+        return false;
 
-    // Never signal a process group: the group is not ours to interpret, and a
-    // wrong one takes down the whole login session.
-    ::kill(static_cast<pid_t>(pid), SIGTERM);
-
-    base::EventLoop::current()->startTimer(kTerminateTimeout, false, [pid, started] {
-        if (isAlive(pid) && isOwnedByUser(pid) && (started == 0 || startTime(pid) == started))
-            ::kill(static_cast<pid_t>(pid), SIGKILL);
+    if (!process->sendSignal(SIGTERM))
+        return false;
+    // The timer can outlive both the application and the numeric PID assignment.
+    base::EventLoop::current()->startTimer(kTerminateTimeout, false, [process] {
+        process->sendSignal(SIGKILL);
     });
 
     if (!m_reaper.isActive())
@@ -226,6 +230,8 @@ std::vector<std::string> AppRuntime::runningApplications() const
 {
     std::vector<std::string> result;
     for (const auto &[pid, instance] : m_instances) {
+        if (!instance.startTime || startTime(pid) != instance.startTime)
+            continue;
         if (std::find(result.begin(), result.end(), instance.appId) == result.end())
             result.push_back(instance.appId);
     }
@@ -236,7 +242,7 @@ std::vector<uint32_t> AppRuntime::pidsForApplication(const std::string &appId) c
 {
     std::vector<uint32_t> result;
     for (const auto &[pid, instance] : m_instances) {
-        if (instance.appId == appId)
+        if (instance.appId == appId && instance.startTime && startTime(pid) == instance.startTime)
             result.push_back(pid);
     }
     return result;

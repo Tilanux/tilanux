@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "base/Process.h"
 
@@ -161,6 +164,22 @@ static int openPidfd(pid_t pid)
 static int signalPidfd(int pidfd, int signal)
 {
     return int(syscall(SYS_pidfd_send_signal, pidfd, signal, nullptr, 0));
+}
+
+ProcessHandle::ProcessHandle(pid_t pid)
+    : m_fd(openPidfd(pid))
+{
+}
+
+ProcessHandle::~ProcessHandle()
+{
+    if (valid())
+        ::close(m_fd);
+}
+
+bool ProcessHandle::sendSignal(int signal) const
+{
+    return signalPidfd(m_fd, signal) == 0;
 }
 
 static void closeFd(int& fd)
