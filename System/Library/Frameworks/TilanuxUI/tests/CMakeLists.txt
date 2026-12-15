@@ -34,11 +34,16 @@ target_link_libraries(tilanux-foundation-tests PRIVATE Tilanux::LaunchServices G
 
 gtest_discover_tests(tilanux-foundation-tests PROPERTIES FIXTURES_REQUIRED isolation)
 
+# Link drawing without an Application, window host or UI library.
+add_executable(tilanux-graphics-tests BitmapTest.cpp)
+target_link_libraries(tilanux-graphics-tests PRIVATE tilanux-rendering Tilanux::CoreGraphics
+    skia PkgConfig::ImageCodecs PkgConfig::WaylandClient GTest::gtest_main)
+gtest_discover_tests(tilanux-graphics-tests PROPERTIES FIXTURES_REQUIRED isolation)
+
 add_executable(tilanux-ui-tests
     Main.cpp
     AboutDialogTest.cpp
     AnimationTest.cpp
-    BitmapTest.cpp
     Canvas2dTest.cpp
     BubbleShapeTest.cpp
     ClipboardTest.cpp

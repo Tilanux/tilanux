@@ -15,10 +15,12 @@
 namespace tilanux::ui {
 
 Image::Image(int width, int height)
-    : m_width(width)
-    , m_height(height)
-    , m_pixels(size_t(width) * size_t(height))
 {
+    if (width <= 0 || height <= 0 || size_t(width) > (size_t(256) << 20) / 4 / size_t(height))
+        return;
+    m_pixels.resize(size_t(width) * size_t(height));
+    m_width = width;
+    m_height = height;
 }
 
 // 0xAARRGGBB words are BGRA bytes on little-endian machines.

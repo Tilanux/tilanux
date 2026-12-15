@@ -55,10 +55,6 @@ public:
     std::string themeIconPath(const std::string& name, int size, double scale);
     // An SVG file filling the size, tinted when a tint is given.
     sk_sp<SkImage> svg(const std::string& path, int width, int height, const Color* tint);
-    // The same drawing, uncached, on any thread, as image views decode files.
-    static sk_sp<SkImage> renderSvgFile(const std::string& path, int width, int height);
-    // From an SVG file's bytes.
-    static sk_sp<SkImage> renderSvgData(sk_sp<SkData> data, int width, int height);
     // An application's own single-colour glyph, drawn as the built-in ones.
     void registerGlyph(const std::string& name, std::string svg);
     // Reads the themes again at the next lookup; rasterised images stay.

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include "gpu/Texture.h"
 #include "ui/Canvas2d.h"
 #include "ui/BitmapPrivate.h"
 #include "ui/PathPrivate.h"
@@ -28,7 +29,6 @@
 #include "include/effects/SkImageFilters.h"
 
 #include "ui/Painter.h"
-#include "ui/TextLayout.h"
 
 namespace tilanux::ui {
 
@@ -403,23 +403,9 @@ struct RetainedBitmap::Data
     std::mutex lock;
     SkBitmap pixels;
     sk_sp<SkImage> image;
-    sk_sp<SkSurface> texture;
-    GrRecordingContext* context = nullptr;
+    std::shared_ptr<gpu::Texture> texture;
     SkIRect stale = SkIRect::MakeEmpty();
-
-    ~Data();
 };
-
-static std::mutex s_releasedLock;
-static std::vector<sk_sp<SkSurface>> s_releasedTextures;
-
-RetainedBitmap::Data::~Data()
-{
-    if (texture) {
-        std::lock_guard<std::mutex> guard(s_releasedLock);
-        s_releasedTextures.push_back(std::move(texture));
-    }
-}
 
 RetainedBitmap::RetainedBitmap() = default;
 
@@ -496,10 +482,6 @@ void Canvas2D::withImage(const RetainedBitmap& bitmap, const std::function<void(
     if (!m_canvas || bitmap.isNull())
         return;
     GrRecordingContext* context = m_canvas->recordingContext();
-    if (context) {
-        std::lock_guard<std::mutex> guard(s_releasedLock);
-        s_releasedTextures.clear();
-    }
     RetainedBitmap::Data& data = *bitmap.d;
     std::unique_lock<std::mutex> guard(data.lock);
     // Drawn as an image until a part of it changes; from then on from a
@@ -510,24 +492,25 @@ void Canvas2D::withImage(const RetainedBitmap& bitmap, const std::function<void(
         use(image.get());
         return;
     }
-    if (!data.texture || data.context != context) {
+    if (!data.texture || data.texture->owner != context) {
         const SkSurfaceProps properties;
-        data.texture = m_canvas->makeSurface(data.pixels.info(), &properties);
-        data.context = context;
-        if (!data.texture) {
+        auto surface = m_canvas->makeSurface(data.pixels.info(), &properties);
+        if (!surface) {
             const sk_sp<SkImage> image = data.image;
             guard.unlock();
             use(image.get());
             return;
         }
-        data.texture->writePixels(data.pixels.pixmap(), 0, 0);
+        data.texture = gpu::makeTexture(context);
+        data.texture->surface = std::move(surface);
+        data.texture->surface->writePixels(data.pixels.pixmap(), 0, 0);
     } else if (!data.stale.isEmpty()) {
         SkPixmap part;
         if (data.pixels.pixmap().extractSubset(&part, data.stale))
-            data.texture->writePixels(part, data.stale.x(), data.stale.y());
+            data.texture->surface->writePixels(part, data.stale.x(), data.stale.y());
     }
     data.stale.setEmpty();
-    const sk_sp<SkImage> image = data.texture->makeImageSnapshot();
+    const sk_sp<SkImage> image = data.texture->surface->makeImageSnapshot();
     guard.unlock();
     use(image.get());
 }
@@ -702,44 +685,6 @@ double Canvas2D::deviceScale() const
     total.preConcat(toSkMatrix(m_state.transform));
     const double determinant = double(total.getScaleX()) * total.getScaleY() - double(total.getSkewX()) * total.getSkewY();
     return std::sqrt(std::abs(determinant));
-}
-
-void Canvas2D::drawText(TextLayout& layout, PointF origin)
-{
-    if (!m_canvas)
-        return;
-    const double scale = deviceScale();
-    if (scale <= 0)
-        return;
-    SkMatrix total = m_owned->base;
-    total.preConcat(toSkMatrix(m_state.transform));
-    const SkPoint device = total.mapPoint({SkScalar(origin.x), SkScalar(origin.y)});
-    m_canvas->save();
-    m_canvas->resetMatrix();
-    Painter painter(m_canvas, scale);
-    painter.multiplyOpacity(m_state.alpha);
-    // Text keeps to the device's pixels at the space's scale; a turned
-    // space turns it about its origin, a mirrored one leaves it upright.
-    const double determinant = double(total.getScaleX()) * total.getScaleY() - double(total.getSkewX()) * total.getSkewY();
-    const bool turned = determinant > 0 && (total.getSkewX() != 0 || total.getSkewY() != 0 || total.getScaleX() < 0);
-    if (turned) {
-        SkMatrix placed = SkMatrix::Translate(device.x(), device.y());
-        placed.preRotate(SkRadiansToDegrees(std::atan2(total.getSkewY(), total.getScaleX())));
-        m_canvas->setMatrix(placed);
-        layout.draw(painter, {0, 0});
-    } else {
-        PointF at {device.x() / scale, device.y() / scale};
-        // The layout rounds its origin and its baseline offset each on
-        // their own; a fractional origin then lands the baseline a pixel off.
-        if (layout.lineCount() > 0) {
-            const TextLayout::Line& first = layout.lineAt(0);
-            const double baseline = (first.position.y + first.ascent) * scale;
-            at.y = (std::round(device.y() + baseline) - std::round(baseline)) / scale;
-        }
-        layout.draw(painter, at);
-    }
-    m_canvas->restore();
-    applyMatrix();
 }
 
 } // namespace tilanux::ui

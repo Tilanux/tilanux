@@ -13,6 +13,7 @@
 #include <vector>
 
 #include "ui/EmbeddedGPU.h"
+#include "ui/Canvas2d.h"
 #include "ui/EmbeddedWindow.h"
 #include "ui/Label.h"
 #include "ui/Painter.h"
@@ -614,4 +615,41 @@ TEST(EmbeddedGpuTest, ReportsAndTrimsItsCache)
     gpu->setCacheLimit(64 << 20);
     gpu->release();
     EXPECT_EQ(gpu->cacheUsage().bytes, 0u);
+}
+
+TEST(EmbeddedGpuTest, RetainedPixelsSurviveContextReplacement)
+{
+    GlHost host;
+    if (!host.isValid())
+        GTEST_SKIP() << "no surfaceless EGL";
+    class Picture : public View
+    {
+    public:
+        RetainedBitmap bitmap;
+        void paint(Painter& painter) override
+        {
+            Canvas2D canvas(painter);
+            canvas.drawBitmap(bitmap, {0, 0, 8, 8});
+        }
+    };
+    Bitmap pixels(8, 8, Bitmap::Format::Argb32Premultiplied);
+    pixels.fill(0xff000000);
+    RetainedBitmap retained(pixels);
+    pixels.fill(0xff00ff00);
+    retained.update(pixels, {0, 0, 8, 8});
+    for (int i = 0; i < 2; ++i) {
+        auto gpu = EmbeddedGpu::createForCurrentContext();
+        ASSERT_TRUE(gpu);
+        EmbeddedWindow window;
+        auto picture = std::make_unique<Picture>();
+        picture->bitmap = retained;
+        window.setContentView(std::move(picture));
+        window.setSize({8, 8});
+        const GLuint texture = GlHost::texture(8, 8);
+        ASSERT_NE(window.render(*gpu, {texture, 8, 8, true}), nullptr);
+        const auto result = GlHost::read(texture, 8, 8);
+        EXPECT_EQ(result[1], 255);
+        glDeleteTextures(1, &texture);
+        gpu->release();
+    }
 }

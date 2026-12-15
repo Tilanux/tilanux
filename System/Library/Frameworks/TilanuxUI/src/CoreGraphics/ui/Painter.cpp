@@ -21,12 +21,10 @@
 #include "include/core/SkRegion.h"
 #include "include/effects/SkGradient.h"
 
-#include "ui/IconLoader.h"
 #include "ui/Image.h"
 #include "ui/SmoothRectangle.h"
 #include "ui/RoundedPath.h"
 #include "ui/RoundedShape.h"
-#include "ui/Theme.h"
 
 namespace tilanux::ui {
 
@@ -159,11 +157,6 @@ int Painter::borderWidth(double logical) const
 void Painter::fillRect(const RectF& rect, Color color)
 {
     m_canvas->drawRect(toSkRect(deviceRect(rect)), makePaint(color, m_opacity, false));
-}
-
-Corners themeCorners()
-{
-    return Theme::current().continuousCorners ? Corners::Continuous : Corners::Circular;
 }
 
 Rect Painter::snappedRect(const RectF& rect) const
@@ -312,15 +305,6 @@ void Painter::strokePath(const Path& path, Color color, double width, LineCap ca
         break;
     }
     m_canvas->drawPath(toSkPath(path), paint);
-}
-
-void Painter::drawSvg(const std::string& file, const RectF& rect, std::optional<Color> tint)
-{
-    const Rect device = deviceRect(rect);
-    if (device.width <= 0 || device.height <= 0)
-        return;
-    const sk_sp<SkImage> image = IconLoader::instance().svg(file, device.width, device.height, tint ? &*tint : nullptr);
-    drawImage(image.get(), device.x, device.y);
 }
 
 void Painter::drawSmoothRectangle(const RectF& rect, double radius, Color fill, double borderWidth, Color border)

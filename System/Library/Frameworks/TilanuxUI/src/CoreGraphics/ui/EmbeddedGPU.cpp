@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include "gpu/Texture.h"
 #include "ui/EmbeddedGPU.h"
 
 #include <GLES3/gl3.h>
@@ -28,9 +29,7 @@ EmbeddedGpu::EmbeddedGpu()
 EmbeddedGpu::~EmbeddedGpu()
 {
     d->batch.reset();
-    // An abandoned context frees nothing through GL.
-    if (d->context && !d->abandoned && eglGetCurrentContext() != d->egl)
-        d->context->abandonContext();
+    release();
 }
 
 std::unique_ptr<EmbeddedGpu> EmbeddedGpu::createForCurrentContext()
@@ -58,18 +57,23 @@ std::unique_ptr<EmbeddedGpu> EmbeddedGpu::createForCurrentContext()
 
 void EmbeddedGpu::abandon()
 {
-    if (d->context && !d->abandoned)
+    if (d->context && !d->abandoned) {
         d->context->abandonContext();
+        gpu::releaseTextures(d->context.get());
+    }
     d->abandoned = true;
 }
 
 void EmbeddedGpu::release()
 {
     if (d->context && !d->abandoned) {
-        if (eglGetCurrentContext() == d->egl)
-            d->context->releaseResourcesAndAbandonContext();
-        else
-            d->context->abandonContext();
+        if (eglGetCurrentContext() != d->egl) {
+            abandon();
+            return;
+        }
+        d->context->flushAndSubmit(GrSyncCpu::kNo);
+        gpu::releaseTextures(d->context.get());
+        d->context->releaseResourcesAndAbandonContext();
     }
     d->abandoned = true;
 }
@@ -152,15 +156,16 @@ EmbeddedGpuScope::EmbeddedGpuScope(EmbeddedGpu& gpu)
 
 EmbeddedGpuScope::~EmbeddedGpuScope()
 {
-    if (!m_valid || m_nested)
+    if (!m_valid || m_nested || m_gpu.d->abandoned || eglGetCurrentContext() != m_gpu.d->egl)
         return;
     GrDirectContext* context = m_gpu.d->context.get();
     context->flushAndSubmit(GrSyncCpu::kNo);
     if (context->abandoned()) {
-        m_gpu.d->abandoned = true;
+        m_gpu.abandon();
         return;
     }
 
+    gpu::collectTextures(context);
     const bool es3 = m_gpu.d->es3;
     glUseProgram(0);
     if (es3)

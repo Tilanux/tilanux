@@ -66,7 +66,6 @@ set(TILANUX_UI_PUBLIC_HEADERS
     ui/AnimatedImage.h
     ui/Animation.h
     ui/Application.h
-    ui/Canvas2d.h
     ui/BlurredCopy.h
     ui/FastBlur.h
     ui/FrameSubmission.h
@@ -96,7 +95,6 @@ set(TILANUX_UI_PUBLIC_HEADERS
     ui/HeaderButtonGroup.h
     ui/Icon.h
     ui/IconImage.h
-    ui/Image.h
     ui/ImageView.h
     ui/Keys.h
     ui/Label.h
@@ -104,7 +102,6 @@ set(TILANUX_UI_PUBLIC_HEADERS
     ui/ListView.h
     ui/Menu.h
     ui/NavigationButtons.h
-    ui/Painter.h
     ui/PopupGlass.h
     ui/ProgressBar.h
     ui/CellLayout.h
@@ -137,9 +134,6 @@ set(TILANUX_UI_PUBLIC_HEADERS
 )
 
 add_library(tilanux-ui SHARED
-    CoreGraphics/gpu/EGLContext.cpp
-    CoreGraphics/gpu/GLInterface.cpp
-    CoreGraphics/gpu/ProgramCache.cpp
     wayland/Connection.cpp
     wayland/DataDevice.cpp
     wayland/PrimarySelection.cpp
@@ -159,14 +153,12 @@ add_library(tilanux-ui SHARED
     ui/CheckBox.cpp
     ui/Clipboard.cpp
     ui/ColorMixer.cpp
-    CoreGraphics/ui/ColorProfile.cpp
     ui/ColorProvider.cpp
     ui/ComboBox.cpp
     ui/RowComboBox.cpp
     ui/DialogWindow.cpp
     ui/DropDownPopup.cpp
     ui/EditableText.cpp
-    ui/EmbeddedGPU.cpp
     ui/EmbeddedWindow.cpp
     ui/FontFallback.cpp
     ui/FontFile.cpp
@@ -182,9 +174,6 @@ add_library(tilanux-ui SHARED
     ui/Icon.cpp
     ui/IconImage.cpp
     ui/IconLoader.cpp
-    ui/Image.cpp
-    ui/ImageDecoder.cpp
-    CoreGraphics/ui/JxlLibrary.cpp
     ui/ImageView.cpp
     ui/Label.cpp
     ui/LineBreaks.cpp
@@ -192,25 +181,14 @@ add_library(tilanux-ui SHARED
     ui/ListView.cpp
     ui/Menu.cpp
     ui/NavigationButtons.cpp
-    ui/MultiEffectBlur.cpp
-    ui/Painter.cpp
-    CoreGraphics/ui/RasterImage.cpp
-    CoreGraphics/ui/Path.cpp
-    CoreGraphics/ui/Bitmap.cpp
-    CoreGraphics/ui/BitmapPainter.cpp
-    ui/Canvas2d.cpp
-    ui/DmaBufImage.cpp
     ui/BlurredCopy.cpp
     ui/FastBlur.cpp
+    ui/PresentationDrawing.cpp
     ui/PlatformWindow.cpp
     ui/PopupGlass.cpp
     ui/ProgressBar.cpp
-    ui/MaskedLayer.cpp
     ui/CellLayout.cpp
-    CoreGraphics/ui/SmoothRectangle.cpp
     ui/RoundImageButton.cpp
-    CoreGraphics/ui/RoundedPath.cpp
-    ui/RoundedShape.cpp
     ui/ScrollBar.cpp
     ui/ScrollView.cpp
     ui/Scroller.cpp
@@ -269,20 +247,6 @@ add_library(tilanux-ui SHARED
     ${tilanux-window-placement-v1_SOURCES}
 )
 
-# The glyph icons and the runtime shaders, built in so they need no install
-# location.
-file(GLOB TILANUX_UI_ICONS CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/data/icons/*.svg
-    ${PROJECT_SOURCE_DIR}/data/shaders/*.sksl)
-set(TILANUX_UI_EMBEDDED ${CMAKE_CURRENT_BINARY_DIR}/embedded_files.cpp)
-# A list would be split into separate arguments on the way to the script.
-string(REPLACE ";" "|" TILANUX_UI_ICON_LIST "${TILANUX_UI_ICONS}")
-add_custom_command(OUTPUT ${TILANUX_UI_EMBEDDED}
-    COMMAND ${CMAKE_COMMAND} -DOUTPUT=${TILANUX_UI_EMBEDDED}
-            -DFILES=${TILANUX_UI_ICON_LIST} -P ${PROJECT_SOURCE_DIR}/cmake/EmbedFiles.cmake
-    DEPENDS ${TILANUX_UI_ICONS} ${PROJECT_SOURCE_DIR}/cmake/EmbedFiles.cmake
-    VERBATIM)
-target_sources(tilanux-ui PRIVATE ${TILANUX_UI_EMBEDDED})
-
 add_library(Tilanux::UI ALIAS tilanux-ui)
 
 # Only the toolkit's own symbols: Skia's inline functions and the
@@ -311,6 +275,7 @@ target_link_libraries(tilanux-ui
         Tilanux::LaunchServices
         Tilanux::CoreGraphics
     PRIVATE
+        tilanux-rendering
         skia
         PkgConfig::WaylandClient
         PkgConfig::Egl
@@ -322,18 +287,13 @@ target_link_libraries(tilanux-ui
         PkgConfig::Icu
         ${CMAKE_DL_LIBS}
 )
-target_include_directories(tilanux-ui PRIVATE ${Jxl_INCLUDE_DIRS})
-target_compile_definitions(tilanux-ui PRIVATE
-    TILANUX_JXL_LIBRARY="${TILANUX_jxl_SONAME}"
-    TILANUX_JXL_THREADS_LIBRARY="${TILANUX_jxl_threads_SONAME}"
-)
-
 install(TARGETS tilanux-ui EXPORT TilanuxUITargets
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
 )
 
 # Skia stays private to one ELF object so GPU resources and caches share a context.
-install(FILES CoreGraphics/ui/Path.h CoreGraphics/ui/Bitmap.h CoreGraphics/ui/BitmapPainter.h
+install(FILES CoreGraphics/ui/Canvas2d.h CoreGraphics/ui/Painter.h CoreGraphics/ui/Image.h
+    CoreGraphics/ui/Path.h CoreGraphics/ui/Bitmap.h CoreGraphics/ui/BitmapPainter.h
     CoreGraphics/ui/RasterImage.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/tilanux-ui/ui)
 foreach(header ${TILANUX_UI_PUBLIC_HEADERS})
     get_filename_component(directory ${header} DIRECTORY)
@@ -343,7 +303,7 @@ endforeach()
 # Internal host and testing contracts ship only with the platform development package.
 install(FILES
     ui/Appearance.h
-    ui/EmbeddedGPU.h
+    CoreGraphics/ui/EmbeddedGPU.h
     ui/EmbeddedHost.h
     ui/EmbeddedWindow.h
     ui/TestDriver.h

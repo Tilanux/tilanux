@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include "gpu/Texture.h"
 #include "gpu/EGLContext.h"
 
 #include <EGL/eglext.h>
@@ -140,7 +141,8 @@ bool EglContext::initialize(wl_display* display)
     }
 
     // Skia needs a current context to probe the driver; no window exists yet.
-    eglMakeCurrent(m_display, EGL_NO_SURFACE, EGL_NO_SURFACE, m_context);
+    if (!eglMakeCurrent(m_display, EGL_NO_SURFACE, EGL_NO_SURFACE, m_context))
+        return false;
     const auto glString = [](GLenum name) {
         const GLubyte* value = glGetString(name);
         return std::string(value ? reinterpret_cast<const char*>(value) : "");
@@ -168,6 +170,7 @@ EglContext::~EglContext()
     if (m_skiaContext) {
         eglMakeCurrent(m_display, EGL_NO_SURFACE, EGL_NO_SURFACE, m_context);
         m_skiaContext->abandonContext();
+        releaseTextures(m_skiaContext.get());
         m_skiaContext.reset();
     }
     if (m_display != EGL_NO_DISPLAY) {
@@ -250,6 +253,7 @@ void EglContext::armIdleTimer()
 
 bool EglContext::swapBuffers(EGLSurface surface, const std::vector<Rect>& damage, int height)
 {
+    collectTextures(m_skiaContext.get());
     ++m_frames;
     if (!m_idleArmed)
         armIdleTimer();

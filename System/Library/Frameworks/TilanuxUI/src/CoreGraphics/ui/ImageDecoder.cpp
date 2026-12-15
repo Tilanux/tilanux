@@ -4,13 +4,12 @@
 #include "ui/ImageDecoder.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstring>
 #include <memory>
 #include <optional>
 #include <vector>
 
-#include <jxl/decode.h>
-#include <jxl/resizable_parallel_runner.h>
 #include <libheif/heif.h>
 #include <tiffio.h>
 #include <webp/decode.h>
@@ -36,7 +35,7 @@
 
 #include "base/File.h"
 #include "ui/ColorProfile.h"
-#include "ui/IconLoader.h"
+#include "ui/Svg.h"
 #include "ui/ImageFormats.h"
 
 namespace tilanux::ui {
@@ -79,7 +78,7 @@ void scaledSize(int width, int height, int boxWidth, int boxHeight, ImageScaling
 
 static bool withinLimit(int64_t width, int64_t height)
 {
-    return width > 0 && height > 0 && width * height * 4 <= kAllocationLimit;
+    return width > 0 && height > 0 && width <= kAllocationLimit / 4 / height;
 }
 
 static sk_sp<SkImage> imageFromRgba(const uint8_t* pixels, int width, int height, size_t stride, bool alpha)
@@ -341,96 +340,18 @@ static Source decodeHeif(const std::string& data)
     return source;
 }
 
-static Source decodeJxl(const std::string& data)
-{
-    std::unique_ptr<JxlDecoder, decltype(&JxlDecoderDestroy)> decoder(JxlDecoderCreate(nullptr), JxlDecoderDestroy);
-    std::unique_ptr<void, decltype(&JxlResizableParallelRunnerDestroy)> runner(
-            JxlResizableParallelRunnerCreate(nullptr), JxlResizableParallelRunnerDestroy);
-    if (!decoder || !runner
-        || JxlDecoderSubscribeEvents(decoder.get(), JXL_DEC_BASIC_INFO | JXL_DEC_COLOR_ENCODING | JXL_DEC_FULL_IMAGE)
-                   != JXL_DEC_SUCCESS
-        || JxlDecoderSetParallelRunner(decoder.get(), JxlResizableParallelRunner, runner.get()) != JXL_DEC_SUCCESS
-        || JxlDecoderSetUnpremultiplyAlpha(decoder.get(), JXL_TRUE) != JXL_DEC_SUCCESS)
-        return {};
-    JxlDecoderSetInput(decoder.get(), reinterpret_cast<const uint8_t*>(data.data()), data.size());
-    JxlDecoderCloseInput(decoder.get());
-    const JxlPixelFormat format{4, JXL_TYPE_UINT8, JXL_NATIVE_ENDIAN, 0};
-    std::vector<uint8_t> pixels;
-    int width = 0;
-    int height = 0;
-    bool alpha = false;
-    std::unique_ptr<SourceProfile> profile;
-    while (true) {
-        const JxlDecoderStatus status = JxlDecoderProcessInput(decoder.get());
-        if (status == JXL_DEC_BASIC_INFO) {
-            JxlBasicInfo info;
-            if (JxlDecoderGetBasicInfo(decoder.get(), &info) != JXL_DEC_SUCCESS)
-                return {};
-            // The decoder turns the pixels; orientations 5 to 8 swap the sides.
-            const bool swaps = info.orientation >= JXL_ORIENT_TRANSPOSE;
-            width = int(swaps ? info.ysize : info.xsize);
-            height = int(swaps ? info.xsize : info.ysize);
-            alpha = info.alpha_bits > 0;
-            if (!withinLimit(width, height))
-                return {};
-            JxlResizableParallelRunnerSetThreads(runner.get(),
-                                                 JxlResizableParallelRunnerSuggestThreads(info.xsize, info.ysize));
-        } else if (status == JXL_DEC_COLOR_ENCODING) {
-            // Taken only by images in the codec's own colour space; others come
-            // in their file's colours, which the target profile then names.
-            JxlColorEncoding srgb = {};
-            srgb.color_space = JXL_COLOR_SPACE_RGB;
-            srgb.white_point = JXL_WHITE_POINT_D65;
-            srgb.primaries = JXL_PRIMARIES_SRGB;
-            srgb.transfer_function = JXL_TRANSFER_FUNCTION_SRGB;
-            srgb.rendering_intent = JXL_RENDERING_INTENT_PERCEPTUAL;
-            JxlDecoderSetPreferredColorProfile(decoder.get(), &srgb);
-            size_t iccSize = 0;
-            if (JxlDecoderGetICCProfileSize(decoder.get(), JXL_COLOR_PROFILE_TARGET_DATA, &iccSize)
-                == JXL_DEC_SUCCESS) {
-                std::vector<uint8_t> icc(iccSize);
-                if (JxlDecoderGetColorAsICCProfile(decoder.get(), JXL_COLOR_PROFILE_TARGET_DATA, icc.data(),
-                                                   icc.size())
-                    == JXL_DEC_SUCCESS)
-                    profile = SourceProfile::fromIcc(icc.data(), icc.size());
-            }
-        } else if (status == JXL_DEC_NEED_IMAGE_OUT_BUFFER) {
-            size_t needed = 0;
-            if (JxlDecoderImageOutBufferSize(decoder.get(), &format, &needed) != JXL_DEC_SUCCESS
-                || needed != size_t(width) * size_t(height) * 4)
-                return {};
-            pixels.resize(needed);
-            if (JxlDecoderSetImageOutBuffer(decoder.get(), &format, pixels.data(), needed) != JXL_DEC_SUCCESS)
-                return {};
-        } else if (status == JXL_DEC_FULL_IMAGE || status == JXL_DEC_SUCCESS) {
-            // Only the first frame of an animation.
-            break;
-        } else {
-            return {};
-        }
-    }
-    if (pixels.empty())
-        return {};
-    if (profile)
-        profile->toSrgb(pixels.data(), width, height, size_t(width) * 4, false, false);
-    Source source;
-    source.width = width;
-    source.height = height;
-    source.image = imageFromRgba(pixels.data(), width, height, size_t(width) * 4, alpha);
-    return source;
-}
-
 static Source decodeSvg(const std::string& data, int boxWidth, int boxHeight, ImageScaling scaling)
 {
-    // Read for its size only; the drawing is the icon loader's, which knows
-    // the style sheets and data URIs themes use.
-    SkMemoryStream stream(data.data(), data.size());
-    sk_sp<SkSVGDOM> svg = SkSVGDOM::Builder().make(stream);
+    auto svg = loadSvg(SkData::MakeWithoutCopy(data.data(), data.size()));
     if (!svg || !svg->getRoot())
         return {};
     SkSize intrinsic = svg->getRoot()->intrinsicSize(SkSVGLengthContext(SkSize::Make(0, 0)));
     if ((intrinsic.width() <= 0 || intrinsic.height() <= 0) && svg->getRoot()->getViewBox().has_value())
         intrinsic = SkSize::Make(svg->getRoot()->getViewBox()->width(), svg->getRoot()->getViewBox()->height());
+    if (!std::isfinite(intrinsic.width()) || !std::isfinite(intrinsic.height())
+        || intrinsic.width() < 0 || intrinsic.height() < 0
+        || intrinsic.width() > kAllocationLimit || intrinsic.height() > kAllocationLimit)
+        return {};
     int width = std::max(1, int(intrinsic.width()));
     int height = std::max(1, int(intrinsic.height()));
     Source source;
@@ -441,7 +362,7 @@ static Source decodeSvg(const std::string& data, int boxWidth, int boxHeight, Im
         scaledSize(width, height, boxWidth, boxHeight, scaling, &width, &height);
     if (!withinLimit(width, height))
         return {};
-    source.image = IconLoader::renderSvgData(SkData::MakeWithCopy(data.data(), data.size()), width, height);
+    source.image = renderSvg(svg, width, nullptr, height);
     return source;
 }
 
@@ -492,7 +413,15 @@ DecodedImage decodeImage(const ImageRequest& request)
         source = decodeHeif(*data);
     } else if (startsWith(*data, 0, "\xff\x0a")
                || startsWith(*data, 0, std::string_view("\0\0\0\x0cJXL \x0d\x0a\x87\x0a", 12))) {
-        source = decodeJxl(*data);
+        auto decoded = image_formats::decodeJxl(*data, kAllocationLimit);
+        if (decoded.pixels.empty())
+            return {};
+        source.width = decoded.width;
+        source.height = decoded.height;
+        if (auto profile = SourceProfile::fromIcc(decoded.icc.data(), decoded.icc.size()))
+            profile->toSrgb(decoded.pixels.data(), source.width, source.height, size_t(source.width) * 4, false, false);
+        source.image = imageFromRgba(decoded.pixels.data(), source.width, source.height, size_t(source.width) * 4,
+                                     decoded.alpha);
     } else if (image_formats::isGif(*data)) {
         source = fromRaw(image_formats::decodeGif(*data));
     } else if (image_formats::isPnm(*data)) {
@@ -530,6 +459,8 @@ DecodedImage decodeImage(const ImageRequest& request)
     }
     width = std::max(1, width);
     height = std::max(1, height);
+    if (!withinLimit(width, height))
+        return {};
     if (origin == kTopLeft_SkEncodedOrigin && width == source.image->width() && height == source.image->height()) {
         result.image = source.image;
         return result;

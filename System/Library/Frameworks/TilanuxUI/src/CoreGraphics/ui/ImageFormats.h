@@ -21,6 +21,17 @@ struct RawImage
     bool isNull() const { return pixels.empty(); }
 };
 
+struct JxlImage
+{
+    int width = 0;
+    int height = 0;
+    bool alpha = false;
+    std::vector<uint8_t> pixels;
+    std::vector<uint8_t> icc;
+};
+
+JxlImage decodeJxl(std::string_view data, size_t limit);
+
 // Formats read in process that Skia leaves out.
 bool isGif(std::string_view data);
 RawImage decodeGif(std::string_view data);

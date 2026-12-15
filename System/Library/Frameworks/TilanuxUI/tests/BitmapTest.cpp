@@ -11,6 +11,7 @@
 #include "ui/Bitmap.h"
 #include "ui/BitmapPainter.h"
 #include "ui/Path.h"
+#include "ui/Image.h"
 
 using namespace tilanux;
 using ui::Bitmap;
@@ -311,4 +312,11 @@ TEST(BitmapPainterTest, PolygonsLinesAndBitmaps)
     BitmapPainter inactive(empty);
     EXPECT_FALSE(inactive.isActive());
     inactive.fillRect({0, 0, 1, 1}, Color());
+}
+
+TEST(BitmapTest, RejectsInvalidImageDimensionsBeforeAllocating)
+{
+    EXPECT_TRUE(ui::Image(-2, 4).isNull());
+    EXPECT_TRUE(ui::Image(1024, 0).isNull());
+    EXPECT_TRUE(ui::Image(1 << 24, 1024).isNull());
 }
