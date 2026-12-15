@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include <gtest/gtest.h>
 
@@ -36,7 +39,7 @@ struct Notice {
     std::vector<std::string> actions;
 };
 
-using PackageEntry = std::tuple<uint32_t, std::string, std::string>;
+using PackageEntry = std::tuple<uint32_t, uint32_t, std::string, std::string>;
 
 // PackageKit, the notification server and the session, on a connection of
 // their own, so every call crosses the bus. PackageKit is on the system bus,
@@ -98,8 +101,8 @@ public:
     }
 
     std::vector<PackageEntry> updates = {
-        {5, "tzdata;2026f-0+deb13u1;all;debian-stable-updates", "time zone and daylight-saving time data"},
-        {8, "openssl;3.5.4-1~deb13u2;amd64;debian-security", "Secure Sockets Layer toolkit"},
+        {5, 0, "tzdata;2026f-0+deb13u1;all;debian-stable-updates", "time zone and daylight-saving time data"},
+        {8, 6, "openssl;3.5.4-1~deb13u2;amd64;debian-security", "Secure Sockets Layer toolkit"},
     };
     bool failRefresh = false;
     // Leaves an update running until finishUpdate() or Cancel.
@@ -120,7 +123,7 @@ private:
         object->addProperty("Status", [] { return uint32_t(8); });
         object->addProperty("Percentage", [] { return uint32_t(30); });
         object->addProperty("AllowCancel", [] { return true; });
-        object->addSignal("Packages", "a(uss)");
+        object->addSignal("Packages", "a(uuss)");
         object->addSignal("ErrorCode", "us");
         object->addSignal("Finished", "uu");
         object->addMethod("SetHints", [](const std::vector<std::string> &) {});

@@ -78,12 +78,13 @@ public:
         return attach(window ? *window : driver.window());
     }
 
-    // Answers the window's question with Return, as its default button does.
-    void confirm(tilanux::ui::TestDriver& driver)
+    void confirm(tilanux::ui::TestDriver& driver, bool destructive = false)
     {
         tilanux::ui::TestDriver& question = dialog(driver);
         ASSERT_NE(&question.window(), &driver.window());
         question.setKeyboardFocus(true);
+        if (destructive)
+            question.typeKey(tilanux::ui::key::Tab);
         question.typeKey(tilanux::ui::key::Return);
     }
 

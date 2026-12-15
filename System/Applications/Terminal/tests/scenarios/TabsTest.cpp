@@ -90,7 +90,7 @@ TEST(TabsTest, CloseOtherTabsKeepsTheChosenTab)
     ASSERT_EQ(tabs(driver).size(), 2u);
 
     driver.chooseMenuItem("Shell", "Close Other Tabs");
-    scenario.confirm(driver);
+    scenario.confirm(driver, true);
     ASSERT_EQ(tabs(driver).size(), 1u);
     ASSERT_NE(shownTab(driver), nullptr);
     EXPECT_NE(shownTab(driver), busy);
@@ -111,7 +111,7 @@ TEST(TabsTest, CloseOtherTabsAfterTheKeptTabEnded)
 
     driver.chooseMenuItem("Shell", "Close Other Tabs");
     ASSERT_TRUE(waitFor([&] { return tabs(driver).size() == 1; }));
-    scenario.confirm(driver);
+    scenario.confirm(driver, true);
     ASSERT_EQ(tabs(driver).size(), 1u);
     EXPECT_EQ(shownTab(driver), busy);
     EXPECT_TRUE(busy->isVisible());
@@ -161,7 +161,7 @@ TEST(TabsTest, LanguageChangeKeepsTheShellsAndTheSearch)
     EXPECT_NE(rebuilt, settingsContent);
 
     // The close question is asked again and still closes the other tab.
-    scenario.confirm(driver);
+    scenario.confirm(driver, true);
     ASSERT_EQ(tabs(driver).size(), 1u);
     EXPECT_EQ(shownTab(driver), page);
 }

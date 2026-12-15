@@ -1,0 +1,2 @@
+# Media and playback tests generate their local clips with ffmpeg.
+ffmpeg
