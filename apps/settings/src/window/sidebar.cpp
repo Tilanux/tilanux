@@ -264,6 +264,8 @@ Sidebar::Sidebar()
     m_search = addChild<SearchField>();
     m_search->setName("sidebar:search");
     m_search->setFill(SettingsColor::SidebarSearch);
+    m_search->setFontSize(13);
+    m_search->setIconMetrics(9, 6, 7);
     m_search->onTextChanged = [this] { updateResults(); };
     m_search->onAccepted = [this] {
         if (isSearching() && m_currentResult >= 0)

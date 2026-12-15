@@ -441,6 +441,7 @@ TEST_F(AppTest, FindCardKeepsMatchVisible)
 
 TEST_F(AppTest, Gutter)
 {
+    m_settings->lineNumbers = true;
     for (const int lines : {5, 15, 10050}) {
         SCOPED_TRACE(lines);
         std::string data;
@@ -575,6 +576,28 @@ TEST_F(AppTest, LargeFilePerformance)
                 loadMs, firstMs, typingMs / 50, editMs / 200, enterMs / 20, scrollMs / 50, jumpMs);
     EXPECT_LT(typingMs / 50, 50);
     EXPECT_LT(scrollMs / 50, 100);
+}
+
+TEST_F(AppTest, MixedScriptSelectionUndoAndSave)
+{
+    const auto path = writeFile("mixed.txt", "Hello दुनिया\n");
+    EditorWindow *window = start({path});
+    ASSERT_TRUE(window);
+    auto &document = window->currentPage()->document();
+    auto *view = editor(window);
+    document.setCursor({0, 6}, {0, 0});
+    frame(window);
+    EXPECT_EQ(document.selectedText(), "Hello ");
+    const auto caret = view->cursorRectangle();
+    EXPECT_GT(caret.x, view->gutterWidth());
+    EXPECT_EQ(view->positionAt({caret.x, caret.y + caret.height / 2}).column, 6);
+    document.insertText("नमस्ते World ");
+    document.undo();
+    document.redo();
+    frame(window);
+    window->saveAll();
+    EXPECT_EQ(readFile(path), "नमस्ते World दुनिया\n");
+    EXPECT_FALSE(document.isModified());
 }
 
 TEST_F(AppTest, SaveAllAndSaveChanges)

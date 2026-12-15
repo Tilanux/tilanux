@@ -28,7 +28,7 @@ public:
     bool wordWrap = true;
     bool showStatusBar = false;
     bool alwaysShowTabs = false;
-    bool lineNumbers = true;
+    bool lineNumbers = false;
     bool highlightCurrentLine = false;
     bool showWhitespace = false;
     bool matchBrackets = true;

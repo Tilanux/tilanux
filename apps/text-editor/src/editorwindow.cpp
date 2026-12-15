@@ -11,7 +11,6 @@
 #include "editorsettings.h"
 #include "editorview.h"
 #include "pagebars.h"
-#include "ui/label.h"
 
 #include "base/event_loop.h"
 #include "base/i18n.h"
@@ -23,7 +22,9 @@
 #include "ui/file_chooser.h"
 #include "ui/frame_client.h"
 #include "ui/header_button.h"
+#include "ui/icon.h"
 #include "ui/keys.h"
+#include "ui/label.h"
 #include "ui/menu.h"
 #include "ui/painter.h"
 #include "ui/cell_layout.h"
@@ -84,6 +85,7 @@ public:
         , newTab(addChild<HeaderButton>("add", 32))
     {
         setName("headerContent");
+        documentIcon = addChild<ThemeIcon>("text-x-generic", 16);
         identity = addChild<Label>();
         identity->setName("documentTitle");
         identity->setElide(Label::Elide::Middle);
@@ -97,6 +99,7 @@ public:
     EditorWindow *owner;
     WindowTabBar *tabBar;
     HeaderButton *newTab;
+    ThemeIcon *documentIcon;
     Label *identity;
 
     void updatePresentation()
@@ -105,6 +108,7 @@ public:
         tabBar->setVisible(tabs);
         newTab->setVisible(tabs);
         identity->setVisible(!tabs);
+        documentIcon->setVisible(!tabs);
         requestLayout();
     }
 
@@ -193,11 +197,14 @@ protected:
         const double height = geometry().height;
         if (identity->isVisible()) {
             const double inset = geometry().x;
-            const double available = window() ? window()->size().width - 2 * inset : width;
+            const double available = std::max(0.0, window() ? window()->size().width - 2 * inset : width);
             const auto size = identity->sizeHint();
-            const double w = std::clamp(size.width, 0.0, std::max(0.0, std::min(width, available)));
-            identity->setGeometry({rounding::centeredStart(available, w),
-                                   rounding::centeredStart(height, size.height), w, size.height});
+            const double iconSpace = available >= 80 ? 21 : 0;
+            const double w = std::min(size.width, available - iconSpace);
+            const double x = rounding::centeredStart(available, w + iconSpace);
+            documentIcon->setVisible(iconSpace > 0);
+            documentIcon->setGeometry({x, rounding::centeredStart(height, 16), 16, 16});
+            identity->setGeometry({x + iconSpace, rounding::centeredStart(height, size.height), w, size.height});
             return;
         }
         // The terminal's inset; past the new tab button, a stretch of title
