@@ -31,10 +31,13 @@ TEST(TabsTest, ProfileChangesLeaveTitleMetricsAndHeaderFillAlone)
 {
     Scenario scenario;
     auto& driver = scenario.open(scenario.shell());
+    driver.chooseMenuItem("Shell", "New Tab");
+    driver.layout();
     driver.chooseMenuItem("Shell", "Rename Tab…");
     driver.typeText("Build");
     driver.typeKey(ui::key::Return);
     driver.layout();
+    ASSERT_EQ(driver.text("header:title"), "Build");
     const auto* title = driver.find("header:title");
     ASSERT_NE(title, nullptr);
     const auto size = title->sizeHint();

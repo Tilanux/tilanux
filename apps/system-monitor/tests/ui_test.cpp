@@ -29,6 +29,7 @@
 #include "ui/text_field.h"
 #include "ui/theme.h"
 #include "ui/window.h"
+#include "ui/window_controls.h"
 
 #include <gtest/gtest.h>
 
@@ -563,7 +564,7 @@ TEST(UiTest, DetailsSize)
     }
     // CPU, memory and five more rows of 36.
     EXPECT_EQ(windowRect(activity).height, 7 * 36);
-    EXPECT_NEAR(windowRect(activity).y, 42 + 8 + 40 + 12, 0.5);
+    EXPECT_NEAR(windowRect(activity).y, window_controls::kDialogHeaderHeight + 8 + 40 + 12, 0.5);
     EXPECT_NEAR(windowRect(process).y - windowRect(activity).bottom(), 12, 0.5);
     EXPECT_NEAR(dialog->size().height - windowRect(process).bottom(), 16, 1);
 
