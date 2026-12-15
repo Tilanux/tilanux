@@ -9,6 +9,7 @@
 
 #include <cmath>
 
+#include "shell/shell_data.h"
 #include "ui/painter.h"
 #include "ui/theme.h"
 
