@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "application.h"
 #include "editorpage.h"
@@ -291,6 +294,12 @@ TEST_F(AppTest, Tabs)
     EXPECT_EQ(window->currentPage()->title(), "untitled text");
     window->closeTab(2, false);
     EXPECT_EQ(window->tabCount(), 2);
+    EXPECT_TRUE(window->tabBar()->isVisible());
+    window->closeTab(1, false);
+    frame(window);
+    EXPECT_FALSE(window->tabBar()->isVisible());
+    EXPECT_FALSE(window->currentPage()->statusBar().isVisible());
+    EXPECT_EQ(window->currentPage()->document().filePath(), a);
 }
 
 TEST_F(AppTest, CrowdedTabs)

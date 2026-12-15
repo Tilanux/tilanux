@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef EDITORSETTINGS_H
 #define EDITORSETTINGS_H
@@ -23,6 +26,8 @@ public:
     // 0: the system font's size.
     double fontSize = 0;
     bool wordWrap = true;
+    bool showStatusBar = false;
+    bool alwaysShowTabs = false;
     bool lineNumbers = true;
     bool highlightCurrentLine = false;
     bool showWhitespace = false;
