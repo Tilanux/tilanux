@@ -182,7 +182,7 @@ double PanelRow::contentHeight() const
 
 double PanelRow::heightForWidth(double) const
 {
-    return std::max(kMinimumRowHeight, contentHeight() + 8);
+    return contentHeight() + 2 * kBadgeInset;
 }
 
 void PanelRow::layout()
