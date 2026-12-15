@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: MIT
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include <gtest/gtest.h>
 
@@ -22,6 +25,31 @@ using namespace tilanux;
 static bool runsSleep(TerminalPage* page)
 {
     return page->session().foregroundProcessName() == "sleep";
+}
+
+TEST(TabsTest, ProfileChangesLeaveTitleMetricsAndHeaderFillAlone)
+{
+    Scenario scenario;
+    auto& driver = scenario.open(scenario.shell());
+    driver.chooseMenuItem("Shell", "Rename Tab…");
+    driver.typeText("Build");
+    driver.typeKey(ui::key::Return);
+    driver.layout();
+    const auto* title = driver.find("header:title");
+    ASSERT_NE(title, nullptr);
+    const auto size = title->sizeHint();
+    const auto before = driver.window().grab();
+    scenario.settings().setFontName("serif");
+    scenario.settings().setFontPointSize(18);
+    scenario.settings().setColorScheme("SolarizedLight");
+    driver.layout();
+    const auto after = driver.window().grab();
+    title = driver.find("header:title");
+    ASSERT_NE(title, nullptr);
+    EXPECT_EQ(title->sizeHint().width, size.width);
+    EXPECT_EQ(title->sizeHint().height, size.height);
+    const auto scale = driver.window().scale();
+    EXPECT_EQ(before.pixel(int(112 * scale), int(15 * scale)), after.pixel(int(112 * scale), int(15 * scale)));
 }
 
 TEST(TabsTest, ManyTabsOpenAndClose)
