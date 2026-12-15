@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "shell/osd/osd.h"
 
@@ -129,8 +132,7 @@ void Osd::place()
 void Osd::applyGlass()
 {
     const bool dark = ui::Theme::current().darkMode;
-    const render::GlassParams glass = dark ? popupGlass(0.10, 0.10, 0.11, 0.75)
-                                           : popupGlass(0.90, 0.90, 0.92, 0.72);
+    const render::GlassParams glass = surfaceGlass(dark, ui::SurfaceRole::Utility);
     m_window->setBackgroundBlur(base::Rect(0, 0, kWidth, kHeight), int(kRadius), glass);
 }
 

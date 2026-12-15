@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "shell/shell_data.h"
 
@@ -35,11 +38,12 @@ static double colorComponent(double value)
     return std::round(value * 65535.0) / 65535.0;
 }
 
-render::GlassParams fishuiGlass()
+render::GlassParams surfaceGlass(bool dark, ui::SurfaceRole role)
 {
+    const auto material = ui::popupGlass(dark, role);
     render::GlassParams glass;
     glass.enabled = true;
-    glass.blurSigma = glassFixed(8.5);
+    glass.blurSigma = glassFixed(material.blurSigma);
     glass.bevel = 0;
     glass.depth = 0;
     glass.ior = glassFixed(1.0);
@@ -52,26 +56,12 @@ render::GlassParams fishuiGlass()
     glass.sheen = 0;
     glass.ambientOcclusion = 0;
     glass.ambientOcclusionRadius = glassFixed(4);
-    glass.saturation = glassFixed(1.18);
+    glass.saturation = glassFixed(material.saturation);
     glass.rim = 0;
-    glass.tintRed = glassFixed(1);
-    glass.tintGreen = glassFixed(1);
-    glass.tintBlue = glassFixed(1);
-    glass.tintAlpha = glassFixed(colorComponent(0.24));
-    return glass;
-}
-
-render::GlassParams popupGlass(double red, double green, double blue, double alpha)
-{
-    render::GlassParams glass = fishuiGlass();
-    glass.blurSigma = glassFixed(9.0);
-    glass.displacement = 0;
-    glass.chroma = 0;
-    glass.saturation = glassFixed(1.2);
-    glass.tintRed = glassFixed(colorComponent(red));
-    glass.tintGreen = glassFixed(colorComponent(green));
-    glass.tintBlue = glassFixed(colorComponent(blue));
-    glass.tintAlpha = glassFixed(colorComponent(alpha));
+    glass.tintRed = glassFixed(colorComponent(material.tintRed));
+    glass.tintGreen = glassFixed(colorComponent(material.tintGreen));
+    glass.tintBlue = glassFixed(colorComponent(material.tintBlue));
+    glass.tintAlpha = glassFixed(colorComponent(material.tintAlpha));
     return glass;
 }
 

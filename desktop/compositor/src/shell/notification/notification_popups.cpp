@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "shell/notification/notification_popups.h"
 
@@ -163,7 +166,7 @@ void NotificationPopups::Banner::updateGlass()
 {
     const bool dark = ui::Theme::current().darkMode;
     m_window->setBackgroundBlur(base::Rect(0, 0, kWidth, m_height), int(kRadius),
-                                dark ? popupGlass(0.17, 0.17, 0.19, 0.6) : popupGlass(1, 1, 1, 0.6));
+                                surfaceGlass(dark, ui::SurfaceRole::Notification));
 }
 
 void NotificationPopups::Banner::place(const base::Point &position)

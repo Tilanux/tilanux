@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_SHELL_NOTIFICATION_NOTIFICATION_CARD_H_
 #define TILANUX_SHELL_NOTIFICATION_NOTIFICATION_CARD_H_
@@ -32,8 +35,7 @@ public:
     static constexpr double kHeaderHeight = 20;
     static constexpr double kIconSize = 16;
     static constexpr double kThumbnailSize = 44;
-    static constexpr double kActionHeight = 30;
-    static constexpr int kMaxActions = 3;
+    static constexpr double kActionHeight = 24;
 
     explicit NotificationCard(ui::Window *window);
     ~NotificationCard() override;
@@ -68,6 +70,8 @@ public:
     bool acceptsPointer() const override { return true; }
 
 protected:
+    bool acceptsFocus() const override { return true; }
+    bool keyPress(const ui::KeyEvent &event) override;
     void pointerPress(const ui::PointerEvent &event) override;
     void pointerRelease(const ui::PointerEvent &event) override;
     void hoverChanged() override;
@@ -79,8 +83,9 @@ private:
 
     struct Geometry {
         double headerWidth = 0;
-        double closeX = 0;
-        double closeY = 0;
+        double iconSize = kIconSize;
+        double textX = kPadding;
+        double actionWidth = 0;
         double contentWidth = 0;
         double titleY = -1;
         double bodyY = -1;

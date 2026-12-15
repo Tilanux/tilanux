@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "shell/notification/notification_controls.h"
 
@@ -136,7 +139,7 @@ void ClearButton::reset()
 
 double ClearButton::buttonHeight() const
 {
-    return m_kind == Kind::Clear ? 26 : 24;
+    return m_kind == Kind::Clear ? 26 : 20;
 }
 
 double ClearButton::currentWidth() const
@@ -182,6 +185,11 @@ void ClearButton::pointerRelease(const ui::PointerEvent &event)
     requestPaint();
     if (!localRect().contains(event.position))
         return;
+    activate();
+}
+
+void ClearButton::activate()
+{
     if (m_confirm && !m_armed) {
         setArmed(true);
         return;

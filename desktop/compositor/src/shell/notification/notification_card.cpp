@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "shell/notification/notification_card.h"
 
@@ -13,6 +16,7 @@
 #include "shell/notification/notification_controls.h"
 #include "shell/notification/notification_motion.h"
 #include "ui/icon.h"
+#include "ui/keys.h"
 #include "ui/image_view.h"
 #include "ui/painter.h"
 #include "ui/theme.h"
@@ -186,13 +190,27 @@ public:
         : m_card(card)
         , m_key(std::move(key))
     {
+        setToolTip(label);
         m_label = addChild<ui::Label>(std::move(label));
+        m_label->setElide(ui::Label::Elide::Right);
+        m_label->setFontSize(12);
         m_label->setWeight(500);
         m_label->setTextAlignment(ui::Label::TextAlignment::Center);
         m_label->setVerticallyCentered(true);
     }
 
     bool acceptsPointer() const override { return true; }
+    bool acceptsFocus() const override { return true; }
+    double preferredWidth() const { return m_label->sizeHint().width + 18; }
+
+    bool keyPress(const ui::KeyEvent &event) override
+    {
+        if (event.key != ui::key::Return && event.key != ui::key::Space)
+            return false;
+        if (m_card->onActionClicked)
+            m_card->onActionClicked(m_key);
+        return true;
+    }
 
 protected:
     void pointerEnter() override
@@ -234,8 +252,8 @@ protected:
     void paint(ui::Painter &painter) override
     {
         const ui::RectF rect = localRect();
-        painter.drawRoundedRect(rect, {rect.height / 2, 0, ui::Corners::Circular},
-                                m_card->controlTint(m_pressed ? 2 : m_hovered ? 1 : 0));
+        painter.drawRoundedRect(rect, {5, 0, ui::Corners::Circular},
+                                m_card->controlTint(m_pressed ? 2 : (m_hovered || hasVisibleFocus()) ? 1 : 0));
     }
 
 private:
@@ -293,7 +311,9 @@ NotificationCard::NotificationCard(ui::Window *window)
         if (onCloseClicked)
             onCloseClicked();
     };
-    m_close->onWidthChanged = [this] { requestLayout(); };
+    m_close->onWidthChanged = [this] {
+        m_close->setGeometry({2, 2, m_close->currentWidth(), m_close->buttonHeight()});
+    };
     m_close->onArmedChanged = [this] { updateClose(); };
 
     m_progress->onChanged = [this] { requestPaint(); };
@@ -331,18 +351,11 @@ void NotificationCard::setNotification(const Notification &notification)
     const double fraction = std::clamp(notification.value, 0, 100) / 100.0;
     m_progress->setTarget(fraction, previous.value >= 0 && notification.value >= 0 && m_progress->window());
 
-    const std::vector<Notification::Action> actions = notification.actionList();
-    std::vector<std::pair<std::string, std::string>> wanted;
-    for (const Notification::Action &action : actions) {
-        if (int(wanted.size()) == kMaxActions)
-            break;
-        wanted.emplace_back(action.key, action.label);
-    }
     for (ActionButton *button : m_actions)
         takeChild(button);
     m_actions.clear();
-    for (auto &[key, label] : wanted)
-        m_actions.push_back(addChild<ActionButton>(this, key, label));
+    for (const auto &action : notification.actionList())
+        m_actions.push_back(addChild<ActionButton>(this, action.key, action.label));
     raiseChild(m_close);
 
     requestLayout();
@@ -355,6 +368,7 @@ void NotificationCard::setTimeText(const std::string &text)
     if (text == m_timeText)
         return;
     m_timeText = text;
+    heightMayHaveChanged();
     requestLayout();
 }
 
@@ -426,15 +440,21 @@ NotificationCard::Geometry NotificationCard::computeGeometry(double width) const
 {
     const ui::Theme &theme = ui::Theme::current();
     Geometry g;
-    g.closeY = kPadding + (kHeaderHeight - m_close->buttonHeight()) / 2 - 3;
-    g.closeX = width - g.closeY - m_close->currentWidth();
-    g.headerWidth = g.closeX - theme.smallSpacing - kPadding;
-
     const bool thumbnail = showsThumbnail();
-    g.thumbnailX = width - kPadding - kThumbnailSize;
-    g.contentWidth = (thumbnail ? g.thumbnailX - theme.largeSpacing : width - kPadding) - kPadding;
-
-    const double top = kPadding + kHeaderHeight + theme.smallSpacing;
+    const bool compact = !m_actions.empty() && !thumbnail && m_timeText.empty() && width >= 300;
+    if (compact) {
+        g.iconSize = 36;
+        g.textX += g.iconSize + theme.smallSpacing;
+    }
+    for (const auto *action : m_actions)
+        g.actionWidth = std::max(g.actionWidth, action->preferredWidth());
+    if (!m_actions.empty())
+        g.actionWidth = std::min(width * 0.31, std::max(68.0, g.actionWidth));
+    const double right = width - kPadding - (m_actions.empty() ? 0 : g.actionWidth + theme.smallSpacing);
+    g.headerWidth = right - kPadding;
+    g.thumbnailX = right - kThumbnailSize;
+    g.contentWidth = std::max(0.0, (thumbnail ? g.thumbnailX - theme.smallSpacing : right) - g.textX);
+    const double top = kPadding + kHeaderHeight + 2;
     double y = top;
     bool first = true;
     const auto place = [&](double height) {
@@ -458,10 +478,13 @@ NotificationCard::Geometry NotificationCard::computeGeometry(double width) const
     g.contentBottom = y;
 
     g.thumbnailY = top + 2;
-    const double bottom = std::max(g.contentBottom, thumbnail ? g.thumbnailY + kThumbnailSize : 0.0);
-    if (!m_actions.empty())
-        g.actionsY = bottom + theme.largeSpacing;
-    g.height = bottom + (m_actions.empty() ? 0 : kActionHeight + theme.largeSpacing) + kPadding;
+    double bottom = std::max(g.contentBottom, thumbnail ? g.thumbnailY + kThumbnailSize : kPadding + g.iconSize);
+    if (!m_actions.empty()) {
+        const double controls = double(m_actions.size()) * (kActionHeight + 4) - 4;
+        bottom = std::max(bottom, kPadding + controls);
+        g.actionsY = (bottom + kPadding - controls) / 2;
+    }
+    g.height = bottom + kPadding;
     return g;
 }
 
@@ -506,6 +529,19 @@ void NotificationCard::hoverChanged()
         onHoveredChanged();
 }
 
+bool NotificationCard::keyPress(const ui::KeyEvent &event)
+{
+    if (event.key == ui::key::Delete) {
+        m_close->activate();
+        return true;
+    }
+    if ((event.key == ui::key::Return || event.key == ui::key::Space) && onClicked) {
+        onClicked();
+        return true;
+    }
+    return false;
+}
+
 void NotificationCard::pointerPress(const ui::PointerEvent &event)
 {
     m_pressed = event.button == ui::MouseButton::Left;
@@ -546,15 +582,16 @@ void NotificationCard::layout()
     const double width = geometry().width;
     const Geometry g = computeGeometry(width);
 
-    m_close->setGeometry({g.closeX, g.closeY, m_close->currentWidth(), m_close->buttonHeight()});
-
-    const double iconY = kPadding + (kHeaderHeight - kIconSize) / 2;
-    m_themeIcon->setGeometry({kPadding, iconY, kIconSize, kIconSize});
-    m_fileIcon->setGeometry({kPadding, iconY, kIconSize, kIconSize});
+    m_close->setGeometry({2, 2, m_close->currentWidth(), m_close->buttonHeight()});
+    const double iconY = g.iconSize > kIconSize ? (g.height - g.iconSize) / 2
+                                               : kPadding + (kHeaderHeight - kIconSize) / 2;
+    m_themeIcon->setSize(g.iconSize);
+    m_themeIcon->setGeometry({kPadding, iconY, g.iconSize, g.iconSize});
+    m_fileIcon->setGeometry(m_themeIcon->geometry());
     m_when->setText((m_notification.appName.empty() ? "" : "  ·  ") + m_timeText);
-    const ui::SizeF when = m_when->sizeHint();
+    const ui::SizeF when = m_timeText.empty() ? ui::SizeF{} : m_when->sizeHint();
     const ui::SizeF name = m_appName->sizeHint();
-    const double nameX = kPadding + kIconSize + theme.smallSpacing;
+    const double nameX = kPadding + g.iconSize + theme.smallSpacing;
     const double nameWidth = std::max(0.0, std::min(name.width, g.headerWidth - (nameX - kPadding) - when.width));
     const double nameY = kPadding + (kHeaderHeight - name.height) / 2;
     m_appName->setGeometry({nameX, nameY, nameWidth, name.height});
@@ -563,25 +600,19 @@ void NotificationCard::layout()
                          when.width, when.height});
 
     if (g.titleY >= 0)
-        m_title->setGeometry({kPadding, g.titleY, g.contentWidth, m_title->sizeHint().height});
+        m_title->setGeometry({g.textX, g.titleY, g.contentWidth, m_title->sizeHint().height});
     if (g.bodyY >= 0)
-        m_body->setGeometry({kPadding, g.bodyY, g.contentWidth, g.bodyHeight});
+        m_body->setGeometry({g.textX, g.bodyY, g.contentWidth, g.bodyHeight});
     m_more->setVisible(g.moreY >= 0);
     if (g.moreY >= 0)
-        m_more->setGeometry({kPadding, g.moreY, g.contentWidth, m_more->sizeHint().height});
+        m_more->setGeometry({g.textX, g.moreY, g.contentWidth, m_more->sizeHint().height});
 
     m_thumbnail->setVisible(showsThumbnail());
     m_thumbnail->setGeometry({g.thumbnailX, g.thumbnailY, kThumbnailSize, kThumbnailSize});
 
-    if (!m_actions.empty()) {
-        const double spacing = theme.smallSpacing;
-        const double rowWidth = width - kPadding * 2;
-        const double count = double(m_actions.size());
-        const double buttonWidth = (rowWidth - spacing * (count - 1)) / count;
-        for (size_t i = 0; i < m_actions.size(); ++i) {
-            m_actions[i]->setGeometry({kPadding + double(i) * (buttonWidth + spacing), g.actionsY, buttonWidth,
-                                       kActionHeight});
-        }
+    for (size_t i = 0; i < m_actions.size(); ++i) {
+        m_actions[i]->setGeometry({width - kPadding - g.actionWidth, g.actionsY + double(i) * (kActionHeight + 4),
+                                   g.actionWidth, kActionHeight});
     }
 
     if (g.height != m_lastHeight) {
@@ -600,7 +631,7 @@ void NotificationCard::paint(ui::Painter &painter)
     }
 
     if (g.progressY >= 0) {
-        const ui::RectF track {kPadding, g.progressY + kProgressHeight - 4, g.contentWidth, 4};
+        const ui::RectF track {g.textX, g.progressY + kProgressHeight - 4, g.contentWidth, 4};
         painter.drawSmoothRectangle(track, 2, controlTint(0));
         const double fill = track.width * m_progress->value();
         if (fill > 0)

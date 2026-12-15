@@ -47,7 +47,6 @@ namespace tilanux::shell {
 
 using Panel = MenuBarPanels::Panel;
 
-static constexpr double kMenuGap = 6;
 
 class MenuBarWindow::Root final : public ui::RowLayout
 {
@@ -582,7 +581,7 @@ void MenuBarWindow::toggleControlMenu(StatusIcon *icon, MenuBar::Control control
     m_controlMenuIcon = icon;
     icon->setContextMenuPressed(true);
     menu.setAvailableGeometry(availableGeometry());
-    menu.popupAt(icon->window(), icon->mapToWindow({icon->leftInset(), icon->geometry().height + kMenuGap}));
+    menu.popupAt(icon->window(), icon->mapToWindow({icon->leftInset(), icon->geometry().height}));
 }
 
 void MenuBarWindow::closeControlMenu()

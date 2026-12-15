@@ -10,7 +10,7 @@
 
 namespace tilanux::ui {
 
-GlassMaterial popupGlass(bool darkMode)
+GlassMaterial popupGlass(bool darkMode, SurfaceRole role)
 {
     GlassMaterial glass;
     // Sequoia frosted translucent surface: controlled Gaussian blur without
@@ -29,6 +29,27 @@ GlassMaterial popupGlass(bool darkMode)
         glass.tintGreen = 0.97;
         glass.tintBlue = 0.98;
         glass.tintAlpha = 0.76;
+    }
+    switch (role) {
+    case SurfaceRole::Menu:
+        break;
+    case SurfaceRole::Status:
+        glass.tintAlpha = darkMode ? 0.73 : 0.68;
+        break;
+    case SurfaceRole::Notification:
+        glass.tintAlpha = darkMode ? 0.80 : 0.74;
+        glass.saturation = 1.14;
+        break;
+    case SurfaceRole::ControlCenter:
+        glass.tintAlpha = darkMode ? 0.66 : 0.59;
+        break;
+    case SurfaceRole::Dialog:
+        glass.tintAlpha = darkMode ? 0.86 : 0.88;
+        break;
+    case SurfaceRole::Utility:
+        glass.tintAlpha = 0.74;
+        glass.saturation = 1.12;
+        break;
     }
     return glass;
 }

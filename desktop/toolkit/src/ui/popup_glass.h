@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -9,10 +12,9 @@
 
 namespace tilanux::ui {
 
-// The glass of menus and drop-downs, frosted enough that text reads over any
-// backdrop; the lens is kept to the lip and the edge is the compositor's
-// window outline, so there is no rim. The rest is the compositor's defaults.
-GlassMaterial popupGlass(bool darkMode);
+enum class SurfaceRole { Menu, Status, Notification, ControlCenter, Dialog, Utility };
+
+GlassMaterial popupGlass(bool darkMode, SurfaceRole role = SurfaceRole::Menu);
 
 // A popup's glass, kept in the theme's colours.
 class PopupGlass
