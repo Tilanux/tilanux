@@ -41,9 +41,8 @@ struct ProcessExtras
 
 struct Snapshot
 {
-    bool available = false;
-    bool baseline = false;
-    std::string error;
+    enum class Status { Unavailable, Baseline, Ready };
+    Status status = Status::Unavailable;
     Metrics metrics;
     std::vector<ProcessRecord> processes;
 };

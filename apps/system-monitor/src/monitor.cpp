@@ -86,14 +86,14 @@ void Monitor::sample()
 
 void Monitor::acceptSample(Snapshot snapshot)
 {
-    if (snapshot.baseline) {
+    if (snapshot.status == Snapshot::Status::Baseline) {
         // Rates need a previous sample; publish from the next one.
         m_baselineTimer.start(250ms);
         return;
     }
 
-    m_error = snapshot.error;
-    if (snapshot.available) {
+    m_error = snapshot.status == Snapshot::Status::Unavailable ? tr("System information is unavailable.") : "";
+    if (snapshot.status == Snapshot::Status::Ready) {
         m_ready = true;
         m_metrics = std::move(snapshot.metrics);
         m_metrics.volumes = m_volumes;

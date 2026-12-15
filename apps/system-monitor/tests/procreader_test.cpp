@@ -109,8 +109,7 @@ TEST(ProcReaderTest, SamplingAndPidReuse)
     fs::create_symlink("/usr/bin/fixture-tool (deleted)", proc + "/123/exe");
     ProcReader reader(proc, sys);
     const auto first = reader.sample();
-    ASSERT_TRUE(first.available);
-    EXPECT_TRUE(first.baseline);
+    ASSERT_EQ(first.status, Snapshot::Status::Baseline);
     ASSERT_EQ(first.processes.size(), 1u);
     EXPECT_EQ(first.processes[0].uid, getuid());
     EXPECT_FALSE(first.processes[0].kernelThread);
@@ -121,7 +120,7 @@ TEST(ProcReaderTest, SamplingAndPidReuse)
     ASSERT_TRUE(writeFile(proc + "/stat", "cpu 200 0 100 1700 0 0 0 0\ncpu0 200 0 100 1700 0 0 0 0\n"));
     ASSERT_TRUE(writeFile(proc + "/123/stat", processStat(123, "sample", 70, 1000)));
     const auto second = reader.sample();
-    EXPECT_FALSE(second.baseline);
+    EXPECT_EQ(second.status, Snapshot::Status::Ready);
     EXPECT_EQ(second.metrics.cpuPercent, 15.0);
     EXPECT_EQ(second.processes[0].cpu, 5.0);
 
@@ -241,8 +240,13 @@ TEST(ProcReaderTest, UnavailableProc)
     TemporaryDirectory directory;
     ProcReader reader(directory.path(), directory.path());
     const auto snapshot = reader.sample();
-    EXPECT_FALSE(snapshot.available);
-    EXPECT_FALSE(snapshot.error.empty());
+    EXPECT_EQ(snapshot.status, Snapshot::Status::Unavailable);
+    ASSERT_TRUE(writeFile(directory.path() + "/stat", "cpu 1 0 0 100 0 0 0 0\n"));
+    ASSERT_TRUE(writeFile(directory.path() + "/meminfo", "MemTotal: unknown\n"));
+    EXPECT_EQ(reader.sample().status, Snapshot::Status::Unavailable);
+    ASSERT_TRUE(writeFile(directory.path() + "/meminfo", "MemTotal: 1024 kB\n"));
+    EXPECT_EQ(reader.sample().status, Snapshot::Status::Baseline);
+    EXPECT_EQ(reader.sample().status, Snapshot::Status::Ready);
 }
 
 TEST(ProcReaderTest, Volumes)

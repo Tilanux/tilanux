@@ -9,8 +9,6 @@
 #include "process_info.h"
 #include "system_info.h"
 
-#include "base/i18n.h"
-
 #include <algorithm>
 #include <climits>
 #include <charconv>
@@ -20,8 +18,6 @@
 #include <unistd.h>
 
 namespace tilanux::resources {
-
-using tilanux::i18n::tr;
 
 static bool parseInt(std::string_view text, int* value)
 {
@@ -54,7 +50,6 @@ ProcReader::ProcReader(std::string procRoot, std::string sysRoot)
     const long pageSize = sysconf(_SC_PAGESIZE);
     if (pageSize > 0)
         m_pageSize = pageSize;
-
 }
 
 CpuCounters ProcReader::parseCpu(std::string_view line)
@@ -339,7 +334,7 @@ Snapshot ProcReader::sample()
     const std::string stat = readFile(m_procRoot + "/stat");
     const std::string memory = readFile(m_procRoot + "/meminfo");
     if (!stat.starts_with("cpu ") || memory.empty()) {
-        snapshot.error = tr("System information is unavailable.");
+        m_hasPreviousSample = false;
         return snapshot;
     }
 
@@ -350,6 +345,10 @@ Snapshot ProcReader::sample()
     Metrics& metrics = snapshot.metrics;
     metrics.bootTime = bootTime(stat);
     metrics.memory = parseMemory(memory);
+    if (metrics.memory.total == 0) {
+        m_hasPreviousSample = false;
+        return snapshot;
+    }
     const std::string pressure = readFile(m_procRoot + "/pressure/memory");
     for (auto line : split(pressure, '\n')) {
         if (!line.starts_with("some "))
@@ -525,9 +524,8 @@ Snapshot ProcReader::sample()
     m_previousCpu = std::move(cpus);
     m_previousProcesses = std::move(processes);
     m_previousTime = now;
-    snapshot.baseline = !m_hasPreviousSample;
+    snapshot.status = m_hasPreviousSample ? Snapshot::Status::Ready : Snapshot::Status::Baseline;
     m_hasPreviousSample = true;
-    snapshot.available = true;
     return snapshot;
 }
 
