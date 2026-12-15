@@ -267,8 +267,6 @@ static void paintPlate(Painter& painter, const RectF& bounds, const State& state
     const double side = sideOf(bounds);
     const RectF plate = snappedPlate(painter, {bounds.x + std::round((bounds.width - side) / 2),
                                                bounds.y + std::round((bounds.height - side) / 2), side, side});
-    const Rect device = painter.deviceRect(plate);
-
     painter.save();
     painter.multiplyOpacity(state.enabled ? 1.0 : 0.35);
     const bool lit = state.enabled && (state.hovered || state.pressed);

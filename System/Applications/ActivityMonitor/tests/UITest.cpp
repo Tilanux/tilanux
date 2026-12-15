@@ -4,7 +4,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "views/HistoryGraph.h"
+#include "ui/HistoryGraph.h"
 #include "Icons.h"
 #include "MainWindow.h"
 #include "Monitor.h"
@@ -382,6 +382,8 @@ TEST(UiTest, TimestampedGraph)
     view->setColor(Color::rgb(0xFF0000));
     view->setDuration(10000);
     view->setValues({0, 0, 100, 0});
+    const auto untimed = window.grab();
+    EXPECT_EQ(untimed.pixel(141, 2), Color::rgb(0xFFFFFF));
     view->setTimestamps({0, 1000, 3000, 10000});
     const Image image = window.grab();
     int left = image.width();

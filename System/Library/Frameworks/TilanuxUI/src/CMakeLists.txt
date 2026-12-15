@@ -91,6 +91,7 @@ set(TILANUX_UI_PUBLIC_HEADERS
     ui/FileChooser.h
     ui/FontFile.h
     ui/HeaderBackdrop.h
+    ui/HistoryGraph.h
     ui/HeaderButton.h
     ui/HeaderButtonGroup.h
     ui/Icon.h
@@ -175,6 +176,7 @@ add_library(tilanux-ui SHARED
     ui/FileDropArea.cpp
     ui/FrameSubmission.cpp
     ui/HeaderBackdrop.cpp
+    ui/HistoryGraph.cpp
     ui/HeaderButton.cpp
     ui/HeaderButtonGroup.cpp
     ui/Icon.cpp

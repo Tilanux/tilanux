@@ -58,6 +58,7 @@ public:
     std::function<void()> onWidthChanged;
     std::function<void()> onArmedChanged;
 
+    AccessibleRole accessibleRole() const override { return AccessibleRole::Button; }
     bool acceptsPointer() const override { return true; }
 
 protected:
@@ -95,6 +96,7 @@ public:
 
     std::function<void()> onClicked;
 
+    AccessibleRole accessibleRole() const override { return AccessibleRole::Button; }
     bool acceptsPointer() const override { return true; }
 
 protected:

@@ -4,7 +4,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "HistoryGraph.h"
+#include "ui/HistoryGraph.h"
 
 #include "ui/Painter.h"
 #include "ui/Path.h"
@@ -12,7 +12,7 @@
 #include <algorithm>
 #include <cmath>
 
-using namespace tilanux::ui;
+namespace tilanux::ui {
 
 void HistoryGraph::setValues(std::vector<double> values)
 {
@@ -89,9 +89,10 @@ double HistoryGraph::effectiveMaximum() const
     double peak = m_scaleFloor;
     for (const auto* series : {&m_values, &m_secondaryValues}) {
         for (const double value : *series)
-            peak = std::max(peak, value);
+            if (std::isfinite(value))
+                peak = std::max(peak, value);
     }
-    return std::pow(2.0, std::ceil(std::log2(peak)));
+    return peak > 0 ? std::pow(2.0, std::ceil(std::log2(peak))) : 1;
 }
 
 // Monotone cubic interpolation: the curve passes through every sample and never overshoots
@@ -142,11 +143,15 @@ std::vector<PointF> HistoryGraph::points(const std::vector<double>& values, cons
 {
     std::vector<PointF> result;
     const double scale = effectiveMaximum();
-    const bool timed = m_timestamps.size() >= values.size();
-    const size_t offset = timed ? m_timestamps.size() - values.size() : 0;
+    if (values.size() > m_timestamps.size())
+        return {};
+    const size_t offset = m_timestamps.size() - values.size();
+    result.reserve(values.size());
     for (size_t i = 0; i < values.size(); ++i) {
-        const int64_t age = timed ? m_timestamps.back() - m_timestamps[offset + i] : int64_t(values.size() - 1 - i) * 1000;
-        const double x = area.right() - area.width * double(age) / double(m_duration);
+        if (!std::isfinite(values[i]) || (i && m_timestamps[offset + i] < m_timestamps[offset + i - 1]))
+            return {};
+        const double age = double(m_timestamps.back()) - double(m_timestamps[offset + i]);
+        const double x = area.right() - area.width * age / double(m_duration);
         const double y = area.bottom() - area.height * std::clamp(values[i] / scale, 0.0, 1.0);
         result.push_back({x, y});
     }
@@ -191,3 +196,5 @@ void HistoryGraph::paint(Painter& painter)
     draw(m_secondaryValues, m_secondaryColor, false);
     painter.restore();
 }
+
+} // namespace tilanux::ui

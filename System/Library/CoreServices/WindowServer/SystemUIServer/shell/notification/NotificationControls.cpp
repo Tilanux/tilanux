@@ -78,6 +78,7 @@ ClearButton::ClearButton(ui::Window *window, Kind kind)
     , m_confirm(kind == Kind::Clear)
     , m_progress(std::make_unique<Tween>(window, std::chrono::milliseconds(240), outCubic))
 {
+    setAccessibleName(kind == Kind::CardClose ? tr("Dismiss notification") : tr("Clear"));
     m_label = addChild<ui::Label>(tr("Clear"));
     m_label->setWeight(500);
     m_label->setElide(ui::Label::Elide::None);
@@ -90,6 +91,7 @@ ClearButton::ClearButton(ui::Window *window, Kind kind)
             onWidthChanged();
     };
     m_languageChanged = ui::Application::instance()->languageChanged.connect([this] {
+        setAccessibleName(m_kind == Kind::CardClose ? tr("Dismiss notification") : tr("Clear"));
         m_label->setText(tr("Clear"));
         requestLayout();
         if (onWidthChanged)

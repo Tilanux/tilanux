@@ -10,7 +10,7 @@
 #include "Monitor.h"
 #include "ProcessDetails.h"
 #include "ResourceDetails.h"
-#include "HistoryGraph.h"
+#include "ui/HistoryGraph.h"
 
 #include "base/I18n.h"
 #include "ui/AboutDialog.h"

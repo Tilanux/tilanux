@@ -38,7 +38,6 @@ add_custom_command(OUTPUT ${SYSTEM_MONITOR_EMBEDDED}
 
 add_library(monitor-ui STATIC
     src/views/Components.cpp
-    src/views/HistoryGraph.cpp
     src/views/MainWindow.cpp
     src/views/ProcessDetails.cpp
     src/views/ProcessesPage.cpp
