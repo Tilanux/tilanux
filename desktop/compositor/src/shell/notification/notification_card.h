@@ -82,6 +82,7 @@ private:
     class ActionButton;
 
     struct Geometry {
+        bool compact = false;
         double headerWidth = 0;
         double iconSize = kIconSize;
         double textX = kPadding;
@@ -92,7 +93,6 @@ private:
         double bodyHeight = 0;
         double progressY = -1;
         double moreY = -1;
-        double contentBottom = 0;
         double thumbnailX = 0;
         double thumbnailY = 0;
         double actionsY = -1;

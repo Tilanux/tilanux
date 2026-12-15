@@ -412,6 +412,23 @@ TEST_F(NotificationViewTest, KeyboardFocusPausesExpiryAndEscapeRestoresTheApplic
     EXPECT_EQ(manager.keyboardGrab(), nullptr);
 }
 
+TEST_F(NotificationViewTest, CompactBannerKeepsSourceIdentityWhenTheIconIsMissing)
+{
+    notify("Updates", "Install now?", {"install", "Install"});
+    auto *card = popups().banners().back()->card();
+    auto notification = card->notification();
+    notification.appIcon = "system-software-update";
+    card->setNotification(notification);
+    const double compact = card->implicitHeight(380);
+    card->setTimeText("2 min");
+    EXPECT_GT(card->implicitHeight(380), compact);
+    card->setTimeText({});
+    EXPECT_EQ(card->implicitHeight(380), compact);
+    notification.appIcon.clear();
+    card->setNotification(notification);
+    EXPECT_GT(card->implicitHeight(380), compact);
+}
+
 TEST_F(NotificationViewTest, AdditionalActionsKeepTheBannerHeightAndInvokeByKey)
 {
     const uint32_t id = notify("Actions", "Body", {"one", "default", "two", "Two", "three", "Three",

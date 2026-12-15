@@ -22,13 +22,13 @@
 #include "ui/keys.h"
 #include "ui/theme.h"
 #include "wm/window_manager.h"
-#include "toolkit/compositor_colors.h"
 
 namespace tilanux::shell {
 
 static ui::Color bannerSurface()
 {
-    return ui::color(toolkit::CompositorColor::NotificationBannerSurface);
+    const auto glass = ui::popupGlass(ui::Theme::current().darkMode, ui::SurfaceRole::Notification);
+    return rgba(glass.tintRed, glass.tintGreen, glass.tintBlue, glass.tintAlpha);
 }
 
 class NotificationPopups::Banner::Content : public ui::View
