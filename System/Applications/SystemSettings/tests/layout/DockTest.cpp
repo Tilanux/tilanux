@@ -3,7 +3,7 @@
 
 #include <gtest/gtest.h>
 
-#include "Pagetest.h"
+#include "PageTest.h"
 #include "ui/SegmentedControl.h"
 
 using namespace tilanux::ui;

@@ -103,39 +103,39 @@ msgstr "그 안의 파티션이 마운트되어 있거나 잠금 해제되어 �
 msgid "{choice} ({reason})"
 msgstr "{choice}({reason})"
 
-#: src/dialogs/Copyprogress.cpp
+#: src/dialogs/CopyProgress.cpp
 msgid "Preparing…"
 msgstr "준비 중…"
 
-#: src/dialogs/Copyprogress.cpp src/dialogs/Erase.cpp src/dialogs/Partition.cpp
+#: src/dialogs/CopyProgress.cpp src/dialogs/Erase.cpp src/dialogs/Partition.cpp
 msgid "Stop"
 msgstr "정지"
 
-#: src/dialogs/Copyprogress.cpp
+#: src/dialogs/CopyProgress.cpp
 msgid "Stopping…"
 msgstr "정지하는 중…"
 
-#: src/dialogs/Copyprogress.cpp
+#: src/dialogs/CopyProgress.cpp
 msgid "Unmounting…"
 msgstr "마운트 해제하는 중…"
 
-#: src/dialogs/Copyprogress.cpp
+#: src/dialogs/CopyProgress.cpp
 msgid "Opening…"
 msgstr "여는 중…"
 
-#: src/dialogs/Copyprogress.cpp
+#: src/dialogs/CopyProgress.cpp
 msgid "Stopped. The incomplete image file was removed."
 msgstr "중지되었습니다. 불완전한 이미지 파일이 제거되었습니다."
 
-#: src/dialogs/Copyprogress.cpp
+#: src/dialogs/CopyProgress.cpp
 msgid "Stopped."
 msgstr "정지되었습니다."
 
-#: src/dialogs/Copyprogress.cpp
+#: src/dialogs/CopyProgress.cpp
 msgid "The destination was overwritten in part. Restore or erase it again before you use it."
 msgstr "대상이 일부 덮어쓰였습니다. 사용하기 전에 다시 복원하거나 지우십시오."
 
-#: src/dialogs/Copyprogress.cpp
+#: src/dialogs/CopyProgress.cpp
 msgid "The incomplete image file was removed."
 msgstr "불완전한 이미지 파일이 제거되었습니다."
 
@@ -207,7 +207,7 @@ msgstr "폴더 선택"
 msgid "“{name}” could not be opened."
 msgstr "“{name}”을(를) 열 수 없습니다."
 
-#: src/dialogs/DiskImages.cpp src/dialogs/Newimage.cpp
+#: src/dialogs/DiskImages.cpp src/dialogs/NewImage.cpp
 #: src/dialogs/VolumeFormat.cpp
 msgid "Untitled"
 msgstr "제목 없음"
@@ -277,18 +277,18 @@ msgstr "“{name}”을(를) 지우면 그 안의 모든 볼륨과 볼륨에 저
 msgid "Erasing “{name}” deletes everything stored on it. This can't be undone. Choose a name and a format for it."
 msgstr "“{name}”을(를) 지우면 저장된 모든 내용이 삭제됩니다. 이 작업은 되돌릴 수 없습니다. 이름과 포맷을 선택하십시오."
 
-#: src/dialogs/Erase.cpp src/dialogs/Newimage.cpp src/dialogs/Partition.cpp
+#: src/dialogs/Erase.cpp src/dialogs/NewImage.cpp src/dialogs/Partition.cpp
 #: src/dialogs/Rename.cpp src/dialogs/VolumeActions.cpp
 #: src/udisks/Properties.cpp
 msgid "Name"
 msgstr "이름"
 
-#: src/dialogs/Erase.cpp src/dialogs/Newimage.cpp src/dialogs/Partition.cpp
+#: src/dialogs/Erase.cpp src/dialogs/NewImage.cpp src/dialogs/Partition.cpp
 #: src/dialogs/VolumeActions.cpp src/udisks/Properties.cpp
 msgid "Format"
 msgstr "포맷"
 
-#: src/dialogs/Erase.cpp src/dialogs/Newimage.cpp
+#: src/dialogs/Erase.cpp src/dialogs/NewImage.cpp
 msgid "Scheme"
 msgstr "방식"
 
@@ -304,7 +304,7 @@ msgstr "암호문"
 msgid "Required"
 msgstr "필수"
 
-#: src/dialogs/Erase.cpp src/dialogs/Newimage.cpp
+#: src/dialogs/Erase.cpp src/dialogs/NewImage.cpp
 msgid "Verify"
 msgstr "확인"
 
@@ -636,94 +636,94 @@ msgstr "{programs}에서 사용 중입니다. 해당 프로그램에서 파일�
 msgid "Another operation on this disk is still running."
 msgstr "이 디스크에서 다른 작업이 아직 실행 중입니다."
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "New Blank Image"
 msgstr "새로운 빈 이미지"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Save As"
 msgstr "저장 위치"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Where"
 msgstr "위치"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Choose…"
 msgstr "선택…"
 
-#: src/dialogs/Newimage.cpp src/dialogs/Partition.cpp
+#: src/dialogs/NewImage.cpp src/dialogs/Partition.cpp
 #: src/dialogs/VolumeActions.cpp src/udisks/Properties.cpp
 msgid "Size"
 msgstr "크기"
 
-#: src/dialogs/Newimage.cpp src/udisks/Properties.cpp
+#: src/dialogs/NewImage.cpp src/udisks/Properties.cpp
 msgid "None"
 msgstr "없음"
 
-#: src/dialogs/Newimage.cpp src/udisks/Properties.cpp
+#: src/dialogs/NewImage.cpp src/udisks/Properties.cpp
 msgid "Encryption"
 msgstr "암호화"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Encrypted with a Password"
 msgstr "암호로 암호화됨"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Password"
 msgstr "암호"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Create"
 msgstr "생성"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Type a name for the image file."
 msgstr "이미지 파일의 이름을 입력하십시오."
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "The folder is no longer there."
 msgstr "폴더가 더 이상 없습니다."
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 #, python-brace-format
 msgid "A file named “{name}” already exists in this folder."
 msgstr "이 폴더에 이름이 “{name}”인 파일이 이미 있습니다."
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Type a size, such as 100 MB."
 msgstr "100 MB와 같이 크기를 입력하십시오."
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 #, python-brace-format
 msgid "A {format} image needs at least {size}."
 msgstr "{format} 이미지에는 최소 {size}이(가) 필요합니다."
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Type a password for the image."
 msgstr "이미지의 암호를 입력하십시오."
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "The passwords do not match."
 msgstr "암호가 일치하지 않습니다."
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Creating the file…"
 msgstr "파일을 만드는 중…"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Attaching the image…"
 msgstr "이미지를 연결하는 중…"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Creating the partition map…"
 msgstr "파티션 맵을 만드는 중…"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Formatting…"
 msgstr "포맷하는 중…"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Mounting…"
 msgstr "마운트하는 중…"
 
@@ -1305,20 +1305,20 @@ msgstr "소스를 모두 읽기 전에 끝났습니다."
 msgid "The data could not be saved on the destination: {reason}"
 msgstr "데이터를 대상에 저장할 수 없습니다: {reason}"
 
-#: src/images/Imagefile.cpp
+#: src/images/ImageFile.cpp
 msgid "There is not enough free space for an image of that size."
 msgstr "그 크기의 이미지를 만들 여유 공간이 부족합니다."
 
-#: src/images/Imagefile.cpp
+#: src/images/ImageFile.cpp
 msgid "A file with that name already exists."
 msgstr "같은 이름의 파일이 이미 있습니다."
 
-#: src/images/Imagefile.cpp
+#: src/images/ImageFile.cpp
 #, python-brace-format
 msgid "The file could not be created: {reason}"
 msgstr "파일을 만들 수 없습니다: {reason}"
 
-#: src/images/Imagefile.cpp
+#: src/images/ImageFile.cpp
 msgid "The file is too large for the disk it is on."
 msgstr "파일이 위치한 디스크에 비해 파일이 너무 큽니다."
 
@@ -2210,7 +2210,7 @@ msgstr "디스크 없음"
 msgid "Disks, volumes and disk images show here when they are attached."
 msgstr "디스크, 볼륨 및 디스크 이미지가 연결되면 여기에 표시됩니다."
 
-#: src/views/Detailcards.cpp
+#: src/views/DetailCards.cpp
 #, python-brace-format
 msgid "{percent}%"
 msgstr "{percent}%"

@@ -24,7 +24,7 @@ add_library(player-backend STATIC
     src/DurationProbe.cpp
     src/Languages.cpp
     src/MprisServer.cpp
-    src/Mpvlibrary.cpp
+    src/MpvLibrary.cpp
     src/MpvNode.cpp
     src/Player.cpp
     src/PlayerSettings.cpp
@@ -37,7 +37,7 @@ add_library(player-backend STATIC
     src/Urls.cpp
 )
 target_include_directories(player-backend PUBLIC src)
-# libmpv is opened on first use (src/Mpvlibrary.cpp); only its headers are needed here.
+# libmpv is opened on first use (src/MpvLibrary.cpp); only its headers are needed here.
 target_include_directories(player-backend PUBLIC ${Mpv_INCLUDE_DIRS})
 target_link_libraries(player-backend PUBLIC Tilanux::UI ${CMAKE_DL_LIBS} PRIVATE PkgConfig::ICU)
 

@@ -78,23 +78,23 @@ msgstr ""
 msgid "{label}, {repeat}"
 msgstr ""
 
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 msgid "Every Day"
 msgstr ""
 
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 msgid "Weekdays"
 msgstr ""
 
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 msgid "Weekends"
 msgstr ""
 
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 msgid "in less than a minute"
 msgstr ""
 
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 #, python-brace-format
 msgid "in {n} day"
 msgid_plural "in {n} days"
@@ -102,33 +102,33 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. TRANSLATORS: "in 1 day 3 hours"; {days} and {hours} as below.
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 #, python-brace-format
 msgid "in {days} {hours}"
 msgstr ""
 
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 #, python-brace-format
 msgid "{n} day"
 msgid_plural "{n} days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/alarms/Alarmtime.cpp src/service/AlarmService.cpp
+#: src/alarms/AlarmTime.cpp src/service/AlarmService.cpp
 #, python-brace-format
 msgid "{n} hour"
 msgid_plural "{n} hours"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 #, python-brace-format
 msgid "in {n} minute"
 msgid_plural "in {n} minutes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 #, python-brace-format
 msgid "in {n} hour"
 msgid_plural "in {n} hours"
@@ -136,12 +136,12 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. TRANSLATORS: "in 7 hours 20 minutes".
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 #, python-brace-format
 msgid "in {hours} {minutes}"
 msgstr ""
 
-#: src/alarms/Alarmtime.cpp src/service/AlarmService.cpp
+#: src/alarms/AlarmTime.cpp src/service/AlarmService.cpp
 #, python-brace-format
 msgid "{n} minute"
 msgid_plural "{n} minutes"
@@ -317,17 +317,17 @@ msgstr ""
 msgid "Pause"
 msgstr ""
 
-#: src/timers/Timermath.cpp
+#: src/timers/TimerMath.cpp
 #, python-brace-format
 msgid "{n} hr"
 msgstr ""
 
-#: src/timers/Timermath.cpp
+#: src/timers/TimerMath.cpp
 #, python-brace-format
 msgid "{n} min"
 msgstr ""
 
-#: src/timers/Timermath.cpp
+#: src/timers/TimerMath.cpp
 #, python-brace-format
 msgid "{n} sec"
 msgstr ""
@@ -340,15 +340,15 @@ msgstr ""
 msgid "Clear Recent Timers"
 msgstr ""
 
-#: src/timers/Wheelpicker.cpp
+#: src/timers/WheelPicker.cpp
 msgid "hours"
 msgstr ""
 
-#: src/timers/Wheelpicker.cpp
+#: src/timers/WheelPicker.cpp
 msgid "min"
 msgstr ""
 
-#: src/timers/Wheelpicker.cpp
+#: src/timers/WheelPicker.cpp
 msgid "sec"
 msgstr ""
 

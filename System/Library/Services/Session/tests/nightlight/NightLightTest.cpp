@@ -14,7 +14,7 @@
 #include "base/Settings.h"
 #include "tilanux/display/DisplayTypes.h"
 #include "NightLight.h"
-#include "Scheduleutils.h"
+#include "ScheduleUtils.h"
 #include "support/Wait.h"
 
 using namespace tilanux::base;

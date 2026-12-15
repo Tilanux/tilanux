@@ -3,7 +3,7 @@
 
 #include "views/Detail.h"
 #include "views/Context.h"
-#include "views/Detailcards.h"
+#include "views/DetailCards.h"
 #include "views/Style.h"
 
 #include "udisks/Model.h"

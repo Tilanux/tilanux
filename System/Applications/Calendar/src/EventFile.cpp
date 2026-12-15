@@ -3,7 +3,7 @@
 
 #include "EventFile.h"
 #include "Text.h"
-#include "Timezones.h"
+#include "TimeZones.h"
 #include "UUID.h"
 
 #include <base/Strings.h>

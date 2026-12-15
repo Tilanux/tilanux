@@ -5,10 +5,10 @@
 // See LICENSE and NOTICE at the repository root.
 
 #include "CalendarModel.h"
-#include "Eventlayout.h"
-#include "Localedata.h"
+#include "EventLayout.h"
+#include "LocaleData.h"
 #include "Text.h"
-#include "Userdirs.h"
+#include "UserDirs.h"
 
 #include <base/File.h>
 #include <base/I18n.h>

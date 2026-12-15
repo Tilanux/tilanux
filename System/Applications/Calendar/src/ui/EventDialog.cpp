@@ -4,7 +4,7 @@
 #include "EventDialog.h"
 #include "Dates.h"
 #include "Dialogs.h"
-#include "Localedata.h"
+#include "LocaleData.h"
 #include "Style.h"
 #include "Text.h"
 

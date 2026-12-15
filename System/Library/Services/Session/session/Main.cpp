@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include "Application.h"
-#include "Journalstream.h"
+#include "JournalStream.h"
 
 int main(int argc, char* argv[])
 {

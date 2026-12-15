@@ -12,7 +12,7 @@ target_link_libraries(mountd-tests PRIVATE mountd-core GTest::gtest_main)
 target_compile_definitions(mountd-tests PRIVATE FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data")
 gtest_discover_tests(mountd-tests)
 
-add_executable(fileoperationsdaemon-tests FileoperationsdaemonTest.cpp)
+add_executable(fileoperationsdaemon-tests FileOperationsDaemonTest.cpp)
 target_link_libraries(fileoperationsdaemon-tests PRIVATE Tilanux::Foundation PkgConfig::LibArchive GTest::gtest_main)
 target_compile_definitions(fileoperationsdaemon-tests PRIVATE
     FILEMANAGER_DAEMON="$<TARGET_FILE:tilanux-filemanager-daemon>")

@@ -6,12 +6,12 @@
 
 #include "dialogs/DiskImages.h"
 #include "dialogs/IdentityGuard.h"
-#include "dialogs/Copyprogress.h"
-#include "dialogs/Newimage.h"
+#include "dialogs/CopyProgress.h"
+#include "dialogs/NewImage.h"
 #include "dialogs/Restore.h"
 
 #include "Application.h"
-#include "images/Imagefile.h"
+#include "images/ImageFile.h"
 #include "udisks/Describe.h"
 #include "udisks/Model.h"
 #include "udisks/Operations.h"

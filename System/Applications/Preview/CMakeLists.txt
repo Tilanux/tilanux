@@ -51,8 +51,8 @@ add_library(preview-ui STATIC
     src/views/PasswordDialog.cpp
     src/views/PdfPage.cpp
     src/views/PdfView.cpp
-    src/views/Previewmenus.cpp
-    src/views/Previewroot.cpp
+    src/views/PreviewMenus.cpp
+    src/views/PreviewRoot.cpp
     src/views/PreviewWindow.cpp
     src/views/ShortcutsDialog.cpp
     src/views/Sidebar.cpp

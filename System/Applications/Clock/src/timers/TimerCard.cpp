@@ -6,7 +6,7 @@
 #include "stopwatch/DigitDisplay.h"
 #include "stopwatch/RoundButton.h"
 #include "Style.h"
-#include "timers/Timermath.h"
+#include "timers/TimerMath.h"
 #include "timers/TimerRing.h"
 
 #include <base/I18n.h>

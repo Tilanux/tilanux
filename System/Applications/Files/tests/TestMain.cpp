@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include "core/Config.h"
-#include "Testutil.h"
+#include "TestUtil.h"
 
 #include "ui/Application.h"
 

@@ -27,19 +27,19 @@ pkg_check_modules(ICU REQUIRED IMPORTED_TARGET icu-uc icu-i18n)
 add_library(fm-core STATIC
     src/core/Config.cpp
     src/core/Dates.cpp
-    src/core/Dsstore.cpp
+    src/core/DSStore.cpp
     src/core/FileItem.cpp
     src/core/Launcher.cpp
     src/core/Lister.cpp
     src/core/Preferences.cpp
-    src/core/Previewkeys.cpp
-    src/core/Standardfolders.cpp
+    src/core/PreviewKeys.cpp
+    src/core/StandardFolders.cpp
     src/core/Mounts.cpp
     src/core/Thumbnails.cpp
     src/model/FolderContents.cpp
     src/model/FolderModel.cpp
     src/model/FolderSizeCache.cpp
-    src/model/Pathbarmodel.cpp
+    src/model/PathBarModel.cpp
     src/model/PathHistory.cpp
     src/model/Places.cpp
     src/model/Positioner.cpp
@@ -52,13 +52,13 @@ target_link_libraries(fm-core PUBLIC Tilanux::UI Tilanux::Files Tilanux::FilesTh
 add_library(fm-ui STATIC
     src/views/Colors.cpp
     src/views/CompletionPopup.cpp
-    src/views/Foldermenu.cpp
+    src/views/FolderMenu.cpp
     src/views/FolderPage.cpp
     src/views/FolderView.cpp
     src/views/FolderWindow.cpp
-    src/views/Gridview.cpp
+    src/views/FolderGridView.cpp
     src/views/IconGridView.cpp
-    src/views/Listview.cpp
+    src/views/FolderListView.cpp
     src/views/PathBar.cpp
     src/views/PreviewClient.cpp
     src/views/RenameEditor.cpp
@@ -70,10 +70,10 @@ add_library(fm-ui STATIC
     src/dialogs/OpenWithDialog.cpp
     src/dialogs/ProgressRow.cpp
     src/dialogs/PropertiesDialog.cpp
-    src/dialogs/Serverdialogs.cpp
-    src/dialogs/Unlockdialog.cpp
+    src/dialogs/ServerDialogs.cpp
+    src/dialogs/UnlockDialog.cpp
     src/chooser/ChooserWindow.cpp
-    src/desktop/Desktopview.cpp
+    src/desktop/DesktopGridView.cpp
     src/desktop/DesktopWindow.cpp
     src/chooser/FileChooser.cpp
     src/preview/FontPreview.cpp

@@ -5,8 +5,8 @@
 #include "CalendarWindow.h"
 #include "Colors.h"
 #include "Dates.h"
-#include "Eventviews.h"
-#include "Localedata.h"
+#include "EventViews.h"
+#include "LocaleData.h"
 #include "Style.h"
 
 #include <ui/Label.h>

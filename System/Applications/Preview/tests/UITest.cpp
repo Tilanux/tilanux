@@ -7,9 +7,9 @@
 #include "PreviewWindow.h"
 #include "ShortcutsDialog.h"
 #include "Sidebar.h"
-#include "Testutil.h"
+#include "TestUtil.h"
 #include "TurnSaver.h"
-#include "Waitfor.h"
+#include "WaitFor.h"
 
 #include "base/Paths.h"
 #include "ui/WindowControls.h"

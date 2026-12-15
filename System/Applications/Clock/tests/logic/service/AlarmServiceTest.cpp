@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "alarms/Alarmtime.h"
+#include "alarms/AlarmTime.h"
 #include "alarms/TonePlayer.h"
 #include "service/AlarmService.h"
 #include "store/Store.h"

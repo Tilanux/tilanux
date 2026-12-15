@@ -8,7 +8,7 @@
 #include "store/Store.h"
 #include "timers/Composer.h"
 #include "timers/TimersPage.h"
-#include "timers/Wheelpicker.h"
+#include "timers/WheelPicker.h"
 
 #include "ui/Keys.h"
 #include "platform/TestInput.h"

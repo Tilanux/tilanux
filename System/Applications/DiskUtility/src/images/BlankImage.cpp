@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include "images/BlankImage.h"
-#include "images/Imagefile.h"
+#include "images/ImageFile.h"
 
 #include "dialogs/VolumeFormat.h"
 

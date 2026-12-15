@@ -23,7 +23,7 @@ add_library(monitor-backend STATIC
     src/Monitor.cpp
     src/Preferences.cpp
     src/ProcessList.cpp
-    src/Textutil.cpp
+    src/TextUtil.cpp
 )
 target_include_directories(monitor-backend PUBLIC src)
 target_link_libraries(monitor-backend PUBLIC Tilanux::Resources PRIVATE PkgConfig::ICU)

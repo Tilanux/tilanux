@@ -3,8 +3,8 @@
 
 #include "ImageSequence.h"
 #include "PreviewSettings.h"
-#include "Testutil.h"
-#include "Waitfor.h"
+#include "TestUtil.h"
+#include "WaitFor.h"
 
 #include "ui/Application.h"
 #include "ui/ImageInfo.h"

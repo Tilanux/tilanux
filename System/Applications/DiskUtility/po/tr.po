@@ -103,39 +103,39 @@ msgstr "İçindeki bir bölüm bağlı veya kilidi açık."
 msgid "{choice} ({reason})"
 msgstr "{choice} ({reason})"
 
-#: src/dialogs/Copyprogress.cpp
+#: src/dialogs/CopyProgress.cpp
 msgid "Preparing…"
 msgstr "Hazırlanıyor…"
 
-#: src/dialogs/Copyprogress.cpp src/dialogs/Erase.cpp src/dialogs/Partition.cpp
+#: src/dialogs/CopyProgress.cpp src/dialogs/Erase.cpp src/dialogs/Partition.cpp
 msgid "Stop"
 msgstr "Durdur"
 
-#: src/dialogs/Copyprogress.cpp
+#: src/dialogs/CopyProgress.cpp
 msgid "Stopping…"
 msgstr "Durduruluyor…"
 
-#: src/dialogs/Copyprogress.cpp
+#: src/dialogs/CopyProgress.cpp
 msgid "Unmounting…"
 msgstr "Ayrılıyor…"
 
-#: src/dialogs/Copyprogress.cpp
+#: src/dialogs/CopyProgress.cpp
 msgid "Opening…"
 msgstr "Açılıyor…"
 
-#: src/dialogs/Copyprogress.cpp
+#: src/dialogs/CopyProgress.cpp
 msgid "Stopped. The incomplete image file was removed."
 msgstr "Durduruldu. Eksik görüntü dosyası kaldırıldı."
 
-#: src/dialogs/Copyprogress.cpp
+#: src/dialogs/CopyProgress.cpp
 msgid "Stopped."
 msgstr "Durduruldu."
 
-#: src/dialogs/Copyprogress.cpp
+#: src/dialogs/CopyProgress.cpp
 msgid "The destination was overwritten in part. Restore or erase it again before you use it."
 msgstr "Hedefin bir kısmının üzerine yazıldı. Kullanmadan önce yeniden geri yükleyin veya silin."
 
-#: src/dialogs/Copyprogress.cpp
+#: src/dialogs/CopyProgress.cpp
 msgid "The incomplete image file was removed."
 msgstr "Eksik görüntü dosyası kaldırıldı."
 
@@ -207,7 +207,7 @@ msgstr "Bir Klasör Seçin"
 msgid "“{name}” could not be opened."
 msgstr "“{name}” açılamadı."
 
-#: src/dialogs/DiskImages.cpp src/dialogs/Newimage.cpp
+#: src/dialogs/DiskImages.cpp src/dialogs/NewImage.cpp
 #: src/dialogs/VolumeFormat.cpp
 msgid "Untitled"
 msgstr "Adsız"
@@ -277,18 +277,18 @@ msgstr "“{name}” silindiğinde üzerindeki tüm birimler ve bunlarda depolan
 msgid "Erasing “{name}” deletes everything stored on it. This can't be undone. Choose a name and a format for it."
 msgstr "“{name}” silindiğinde üzerinde depolanan her şey silinir. Bu işlem geri alınamaz. Bunun için bir ad ve biçim seçin."
 
-#: src/dialogs/Erase.cpp src/dialogs/Newimage.cpp src/dialogs/Partition.cpp
+#: src/dialogs/Erase.cpp src/dialogs/NewImage.cpp src/dialogs/Partition.cpp
 #: src/dialogs/Rename.cpp src/dialogs/VolumeActions.cpp
 #: src/udisks/Properties.cpp
 msgid "Name"
 msgstr "Ad"
 
-#: src/dialogs/Erase.cpp src/dialogs/Newimage.cpp src/dialogs/Partition.cpp
+#: src/dialogs/Erase.cpp src/dialogs/NewImage.cpp src/dialogs/Partition.cpp
 #: src/dialogs/VolumeActions.cpp src/udisks/Properties.cpp
 msgid "Format"
 msgstr "Biçim"
 
-#: src/dialogs/Erase.cpp src/dialogs/Newimage.cpp
+#: src/dialogs/Erase.cpp src/dialogs/NewImage.cpp
 msgid "Scheme"
 msgstr "Şema"
 
@@ -304,7 +304,7 @@ msgstr "Parola"
 msgid "Required"
 msgstr "Gerekli"
 
-#: src/dialogs/Erase.cpp src/dialogs/Newimage.cpp
+#: src/dialogs/Erase.cpp src/dialogs/NewImage.cpp
 msgid "Verify"
 msgstr "Doğrula"
 
@@ -637,94 +637,94 @@ msgstr "{programs} tarafından kullanılıyor. Bu programların üzerindeki dosy
 msgid "Another operation on this disk is still running."
 msgstr "Bu diskte başka bir işlem hâlâ sürüyor."
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "New Blank Image"
 msgstr "Yeni Boş Görüntü"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Save As"
 msgstr "Farklı Kaydet"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Where"
 msgstr "Konum"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Choose…"
 msgstr "Seç…"
 
-#: src/dialogs/Newimage.cpp src/dialogs/Partition.cpp
+#: src/dialogs/NewImage.cpp src/dialogs/Partition.cpp
 #: src/dialogs/VolumeActions.cpp src/udisks/Properties.cpp
 msgid "Size"
 msgstr "Boyut"
 
-#: src/dialogs/Newimage.cpp src/udisks/Properties.cpp
+#: src/dialogs/NewImage.cpp src/udisks/Properties.cpp
 msgid "None"
 msgstr "Yok"
 
-#: src/dialogs/Newimage.cpp src/udisks/Properties.cpp
+#: src/dialogs/NewImage.cpp src/udisks/Properties.cpp
 msgid "Encryption"
 msgstr "Şifreleme"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Encrypted with a Password"
 msgstr "Parolayla Şifrelenmiş"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Password"
 msgstr "Parola"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Create"
 msgstr "Oluştur"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Type a name for the image file."
 msgstr "Görüntü dosyası için bir ad yazın."
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "The folder is no longer there."
 msgstr "Klasör artık orada değil."
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 #, python-brace-format
 msgid "A file named “{name}” already exists in this folder."
 msgstr "Bu klasörde “{name}” adlı bir dosya zaten var."
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Type a size, such as 100 MB."
 msgstr "100 MB gibi bir boyut yazın."
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 #, python-brace-format
 msgid "A {format} image needs at least {size}."
 msgstr "Bir {format} görüntüsü en az {size} gerektirir."
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Type a password for the image."
 msgstr "Görüntü için bir parola yazın."
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "The passwords do not match."
 msgstr "Parolalar eşleşmiyor."
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Creating the file…"
 msgstr "Dosya oluşturuluyor…"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Attaching the image…"
 msgstr "Görüntü ekleniyor…"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Creating the partition map…"
 msgstr "Bölüm haritası oluşturuluyor…"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Formatting…"
 msgstr "Biçimlendiriliyor…"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Mounting…"
 msgstr "Bağlanıyor…"
 
@@ -1306,20 +1306,20 @@ msgstr "Kaynak, tamamı okunmadan sona erdi."
 msgid "The data could not be saved on the destination: {reason}"
 msgstr "Veriler hedefe kaydedilemedi: {reason}"
 
-#: src/images/Imagefile.cpp
+#: src/images/ImageFile.cpp
 msgid "There is not enough free space for an image of that size."
 msgstr "Bu boyutta bir görüntü için yeterli boş alan yok."
 
-#: src/images/Imagefile.cpp
+#: src/images/ImageFile.cpp
 msgid "A file with that name already exists."
 msgstr "Bu ada sahip bir dosya zaten var."
 
-#: src/images/Imagefile.cpp
+#: src/images/ImageFile.cpp
 #, python-brace-format
 msgid "The file could not be created: {reason}"
 msgstr "Dosya oluşturulamadı: {reason}"
 
-#: src/images/Imagefile.cpp
+#: src/images/ImageFile.cpp
 msgid "The file is too large for the disk it is on."
 msgstr "Dosya, bulunduğu disk için çok büyük."
 
@@ -2219,7 +2219,7 @@ msgstr "Disk Yok"
 msgid "Disks, volumes and disk images show here when they are attached."
 msgstr "Diskler, birimler ve disk görüntüleri eklendiklerinde burada görünür."
 
-#: src/views/Detailcards.cpp
+#: src/views/DetailCards.cpp
 #, python-brace-format
 msgid "{percent}%"
 msgstr "%{percent}"

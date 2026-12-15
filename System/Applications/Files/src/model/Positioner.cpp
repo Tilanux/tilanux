@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include "model/Positioner.h"
-#include "core/Standardfolders.h"
+#include "core/StandardFolders.h"
 #include "model/FolderContents.h"
 #include "model/FolderModel.h"
 

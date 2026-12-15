@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include "Archives.h"
-#include "Testutil.h"
+#include "TestUtil.h"
 
 #include "core/Preferences.h"
 #include "core/Thumbnails.h"
 #include "model/FolderModel.h"
-#include "views/Gridview.h"
+#include "views/FolderGridView.h"
 #include "views/Style.h"
 #include "model/FolderSizeCache.h"
 #include "ops/Operations.h"

@@ -20,7 +20,7 @@
 #include "ui/Window.h"
 
 #include "CellFont.h"
-#include "Colorschemes.h"
+#include "ColorSchemes.h"
 
 #include "TerminalSettings.h"
 #include "TerminalWindow.h"

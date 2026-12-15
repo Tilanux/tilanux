@@ -19,12 +19,12 @@ add_subdirectory(lib)
 add_executable(${PROJECT_NAME}
     src/FindBar.cpp
     src/Main.cpp
-    src/Processhelper.cpp
+    src/ProcessHelper.cpp
     src/SettingsDialog.cpp
     src/TerminalPage.cpp
     src/TerminalSettings.cpp
     src/TerminalWindow.cpp
-    src/Terminalwindowdialogs.cpp
+    src/TerminalWindowDialogs.cpp
     src/Windows.cpp
 )
 target_include_directories(${PROJECT_NAME} PRIVATE src)

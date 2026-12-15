@@ -275,8 +275,8 @@ msgid "New Folder"
 msgstr "新增檔案夾"
 
 #: src/chooser/ChooserWindow.cpp src/dialogs/ArchivePasswordDialog.cpp
-#: src/dialogs/OpenWithDialog.cpp src/dialogs/Serverdialogs.cpp
-#: src/dialogs/Unlockdialog.cpp
+#: src/dialogs/OpenWithDialog.cpp src/dialogs/ServerDialogs.cpp
+#: src/dialogs/UnlockDialog.cpp
 msgid "Cancel"
 msgstr "取消"
 
@@ -417,43 +417,43 @@ msgstr "昨天 {time}"
 msgid "No session bus"
 msgstr "沒有工作階段匯流排"
 
-#: src/core/Standardfolders.cpp src/views/FolderWindow.cpp
+#: src/core/StandardFolders.cpp src/views/FolderWindow.cpp
 msgid "Home"
 msgstr "主目錄"
 
-#: src/core/Standardfolders.cpp src/desktop/DesktopWindow.cpp
+#: src/core/StandardFolders.cpp src/desktop/DesktopWindow.cpp
 msgid "Desktop"
 msgstr "桌面"
 
-#: src/core/Standardfolders.cpp
+#: src/core/StandardFolders.cpp
 msgid "Documents"
 msgstr "文件"
 
-#: src/core/Standardfolders.cpp
+#: src/core/StandardFolders.cpp
 msgid "Downloads"
 msgstr "下載"
 
-#: src/core/Standardfolders.cpp
+#: src/core/StandardFolders.cpp
 msgid "Music"
 msgstr "音樂"
 
-#: src/core/Standardfolders.cpp
+#: src/core/StandardFolders.cpp
 msgid "Pictures"
 msgstr "圖片"
 
-#: src/core/Standardfolders.cpp
+#: src/core/StandardFolders.cpp
 msgid "Videos"
 msgstr "影片"
 
-#: src/core/Standardfolders.cpp
+#: src/core/StandardFolders.cpp
 msgid "Templates"
 msgstr "範本"
 
-#: src/core/Standardfolders.cpp
+#: src/core/StandardFolders.cpp
 msgid "Public"
 msgstr "公用"
 
-#: src/core/Standardfolders.cpp
+#: src/core/StandardFolders.cpp
 msgid "Applications"
 msgstr "應用程式"
 
@@ -469,7 +469,7 @@ msgstr "新增視窗"
 msgid "Edit"
 msgstr "編輯"
 
-#: src/desktop/DesktopWindow.cpp src/views/Foldermenu.cpp
+#: src/desktop/DesktopWindow.cpp src/views/FolderMenu.cpp
 #: src/views/FolderWindow.cpp
 msgid "Select All"
 msgstr "全選"
@@ -488,7 +488,7 @@ msgstr "「{name}」的密碼不正確。請再試一次。"
 msgid "Enter the password to extract “{name}”."
 msgstr "請輸入密碼以解壓縮「{name}」。"
 
-#: src/dialogs/ArchivePasswordDialog.cpp src/dialogs/Serverdialogs.cpp
+#: src/dialogs/ArchivePasswordDialog.cpp src/dialogs/ServerDialogs.cpp
 msgid "Password"
 msgstr "密碼"
 
@@ -786,75 +786,75 @@ msgid "Accessed:"
 msgstr "存取日期："
 
 #. TRANSLATORS: example addresses; keep the two addresses as they are.
-#: src/dialogs/Serverdialogs.cpp
+#: src/dialogs/ServerDialogs.cpp
 msgid "smb://server/share or sftp://user@server"
 msgstr "smb://server/share 或 sftp://user@server"
 
-#: src/dialogs/Serverdialogs.cpp
+#: src/dialogs/ServerDialogs.cpp
 msgid "Recent Servers"
 msgstr "最近使用的伺服器"
 
-#: src/dialogs/Serverdialogs.cpp src/views/Sidebar.cpp
+#: src/dialogs/ServerDialogs.cpp src/views/Sidebar.cpp
 msgid "Connect"
 msgstr "連線"
 
-#: src/dialogs/Serverdialogs.cpp
+#: src/dialogs/ServerDialogs.cpp
 msgid "Connect to Server"
 msgstr "連接伺服器"
 
-#: src/dialogs/Serverdialogs.cpp
+#: src/dialogs/ServerDialogs.cpp
 #, python-brace-format
 msgid "The name or password for “{address}” is incorrect. Try again."
 msgstr "「{address}」的名稱或密碼不正確。請再試一次。"
 
-#: src/dialogs/Serverdialogs.cpp
+#: src/dialogs/ServerDialogs.cpp
 #, python-brace-format
 msgid "Enter your name and password for “{address}”."
 msgstr "請輸入你在「{address}」的名稱與密碼。"
 
-#: src/dialogs/Serverdialogs.cpp
+#: src/dialogs/ServerDialogs.cpp
 msgid "Registered user"
 msgstr "已註冊用戶"
 
-#: src/dialogs/Serverdialogs.cpp
+#: src/dialogs/ServerDialogs.cpp
 msgid "Guest"
 msgstr "訪客"
 
-#: src/dialogs/Serverdialogs.cpp
+#: src/dialogs/ServerDialogs.cpp
 msgctxt "user name"
 msgid "Name"
 msgstr "名稱"
 
-#: src/dialogs/Serverdialogs.cpp
+#: src/dialogs/ServerDialogs.cpp
 msgid "Domain (optional)"
 msgstr "網域（選填）"
 
-#: src/dialogs/Serverdialogs.cpp
+#: src/dialogs/ServerDialogs.cpp
 msgid "Remember this password"
 msgstr "記住此密碼"
 
-#: src/dialogs/Unlockdialog.cpp
+#: src/dialogs/UnlockDialog.cpp
 #, python-brace-format
 msgid "Enter the passphrase to unlock “{name}”."
 msgstr "請輸入密碼片語以解鎖「{name}」。"
 
-#: src/dialogs/Unlockdialog.cpp
+#: src/dialogs/UnlockDialog.cpp
 msgid "Passphrase"
 msgstr "密碼片語"
 
-#: src/dialogs/Unlockdialog.cpp
+#: src/dialogs/UnlockDialog.cpp
 msgid "Unlock"
 msgstr "解鎖"
 
-#: src/dialogs/Unlockdialog.cpp
+#: src/dialogs/UnlockDialog.cpp
 msgid "Unlocking…"
 msgstr "正在解鎖…"
 
-#: src/dialogs/Unlockdialog.cpp
+#: src/dialogs/UnlockDialog.cpp
 msgid "Unlock failed."
 msgstr "解鎖失敗。"
 
-#: src/dialogs/Unlockdialog.cpp
+#: src/dialogs/UnlockDialog.cpp
 msgid "Unlock Volume"
 msgstr "解鎖宗卷"
 
@@ -994,7 +994,7 @@ msgstr "壓縮項目"
 msgid "Hide Hidden Files"
 msgstr "不顯示隱藏檔案"
 
-#: src/model/Pathbarmodel.cpp src/model/Places.cpp
+#: src/model/PathBarModel.cpp src/model/Places.cpp
 msgid "Computer"
 msgstr "電腦"
 
@@ -1078,12 +1078,12 @@ msgstr "無法顯示此影像。"
 msgid "Quick Look"
 msgstr "快速查看"
 
-#: src/views/Foldermenu.cpp
+#: src/views/FolderMenu.cpp
 msgid "New Documents"
 msgstr "新增文件"
 
 #. TRANSLATORS: the last item of the Open with submenu, which lists every application.
-#: src/views/Foldermenu.cpp
+#: src/views/FolderMenu.cpp
 msgid "Other"
 msgstr "其他"
 
@@ -1159,15 +1159,15 @@ msgstr "排序方式"
 msgid "Refresh"
 msgstr "重新整理"
 
-#: src/views/FolderWindow.cpp src/views/Listview.cpp
+#: src/views/FolderWindow.cpp src/views/FolderListView.cpp
 msgid "Name"
 msgstr "名稱"
 
-#: src/views/FolderWindow.cpp src/views/Listview.cpp
+#: src/views/FolderWindow.cpp src/views/FolderListView.cpp
 msgid "Original Location"
 msgstr "原始位置"
 
-#: src/views/FolderWindow.cpp src/views/Listview.cpp
+#: src/views/FolderWindow.cpp src/views/FolderListView.cpp
 msgid "Date Deleted"
 msgstr "刪除日期"
 
@@ -1179,7 +1179,7 @@ msgstr "日期"
 msgid "Type"
 msgstr "類型"
 
-#: src/views/FolderWindow.cpp src/views/Listview.cpp
+#: src/views/FolderWindow.cpp src/views/FolderListView.cpp
 msgid "Size"
 msgstr "大小"
 
@@ -1227,11 +1227,11 @@ msgstr "顯示上一個標籤頁"
 msgid "Show Next Tab"
 msgstr "顯示下一個標籤頁"
 
-#: src/views/Listview.cpp
+#: src/views/FolderListView.cpp
 msgid "Date Modified"
 msgstr "修改日期"
 
-#: src/views/Listview.cpp
+#: src/views/FolderListView.cpp
 msgid "Kind"
 msgstr "種類"
 

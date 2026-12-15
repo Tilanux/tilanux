@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include "images/Transfer.h"
-#include "images/Imagefile.h"
+#include "images/ImageFile.h"
 
 #include "udisks/Describe.h"
 #include "udisks/Model.h"

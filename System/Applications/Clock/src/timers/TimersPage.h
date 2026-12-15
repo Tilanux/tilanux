@@ -5,7 +5,7 @@
 
 #include "Page.h"
 #include "stopwatch/Motion.h"
-#include "timers/Timermath.h"
+#include "timers/TimerMath.h"
 
 #include <base/Signal.h>
 

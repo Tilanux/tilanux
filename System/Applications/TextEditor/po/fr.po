@@ -16,7 +16,7 @@ msgstr ""
 msgid "If you don't save, your changes will be lost."
 msgstr "Si vous n'enregistrez pas, vos modifications seront perdues."
 
-#: src/Dialogs.cpp src/Pagebars.cpp
+#: src/Dialogs.cpp src/PageBars.cpp
 msgid "Cancel"
 msgstr "Annuler"
 
@@ -28,7 +28,7 @@ msgstr "Tout abandonner"
 msgid "Don't Save"
 msgstr "Ne pas enregistrer"
 
-#: src/Dialogs.cpp src/EditorWindow.cpp src/Pagebars.cpp
+#: src/Dialogs.cpp src/EditorWindow.cpp src/PageBars.cpp
 msgid "Save"
 msgstr "Enregistrer"
 
@@ -229,7 +229,7 @@ msgstr "Fermer l'onglet"
 msgid "Close Window"
 msgstr "Fermer la fenêtre"
 
-#: src/EditorWindow.cpp src/Pagebars.cpp
+#: src/EditorWindow.cpp src/PageBars.cpp
 msgid "Save As…"
 msgstr "Enregistrer sous…"
 
@@ -334,240 +334,240 @@ msgid "Show in Folder"
 msgstr "Afficher dans le dossier"
 
 #. TRANSLATORS: the cursor position in the status bar; "Ln" and "Col" abbreviate line and column.
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 #, python-brace-format
 msgid "Ln {line}, Col {column}"
 msgstr "Lig {line}, Col {column}"
 
 #. TRANSLATORS: {position} is the cursor position, such as "Ln 3, Col 7".
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 #, python-brace-format
 msgid "{position}  ({n} selected)"
 msgid_plural "{position}  ({n} selected)"
 msgstr[0] "{position}  ({n} sélectionné)"
 msgstr[1] "{position}  ({n} sélectionnés)"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Read-Only"
 msgstr "Lecture seule"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 #, python-brace-format
 msgid "Spaces: {width}"
 msgstr "Espaces : {width}"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 #, python-brace-format
 msgid "Tab Width: {width}"
 msgstr "Largeur de tabulation : {width}"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Indent with Spaces"
 msgstr "Indenter avec des espaces"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Indent with Tabs"
 msgstr "Indenter avec des tabulations"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 #, python-brace-format
 msgid "Width: {width}"
 msgstr "Largeur : {width}"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Unix (LF)"
 msgstr "Unix (LF)"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Windows (CRLF)"
 msgstr "Windows (CRLF)"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Classic Mac (CR)"
 msgstr "Mac classique (CR)"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Reopen with Encoding"
 msgstr "Rouvrir avec l'encodage"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Save with Encoding"
 msgstr "Enregistrer avec l'encodage"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Byte Order Mark"
 msgstr "Indicateur d'ordre des octets (BOM)"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "The file has changed on disk. Saving now would overwrite that change."
 msgstr "Le fichier a été modifié sur le disque. L'enregistrer maintenant écraserait cette modification."
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Keep My Version"
 msgstr "Conserver ma version"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Reload"
 msgstr "Recharger"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "The file was deleted or moved. Your text is still here."
 msgstr "Le fichier a été supprimé ou déplacé. Votre texte est toujours là."
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Close"
 msgstr "Fermer"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 #, python-brace-format
 msgid "Some characters could not be read as {encoding} and show as �."
 msgstr "Certains caractères n'ont pas pu être lus en {encoding} et s'affichent sous la forme �."
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Dismiss"
 msgstr "Ignorer"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Choose Encoding…"
 msgstr "Choisir l'encodage…"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "This file does not look like text. Editing it could damage it."
 msgstr "Ce fichier ne semble pas être du texte. Le modifier pourrait l'endommager."
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Edit Anyway"
 msgstr "Modifier quand même"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "You do not have permission to save this file."
 msgstr "Vous n'êtes pas autorisé à enregistrer ce fichier."
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "You do not have permission to open this file."
 msgstr "Vous n'êtes pas autorisé à ouvrir ce fichier."
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Retry"
 msgstr "Réessayer"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "The file could not be opened."
 msgstr "Impossible d'ouvrir le fichier."
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 #, python-brace-format
 msgid "The file could not be opened. {error}"
 msgstr "Impossible d'ouvrir le fichier. {error}"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "The file is too large to open (more than 256 MB)."
 msgstr "Le fichier est trop volumineux pour être ouvert (plus de 256 Mo)."
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "The file could not be saved."
 msgstr "Impossible d'enregistrer le fichier."
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 #, python-brace-format
 msgid "The file could not be saved. {error}"
 msgstr "Impossible d'enregistrer le fichier. {error}"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 #, python-brace-format
 msgid "Some characters cannot be saved as {encoding}. Nothing was saved."
 msgstr "Certains caractères ne peuvent pas être enregistrés en {encoding}. Rien n'a été enregistré."
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Save as UTF-8"
 msgstr "Enregistrer en UTF-8"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Syntax highlighting is off for this large file."
 msgstr "La coloration syntaxique est désactivée pour ce fichier volumineux."
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Highlight Anyway"
 msgstr "Colorer quand même"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 #, python-brace-format
 msgid "Saving would replace the characters that could not be read as {encoding}."
 msgstr "L'enregistrement remplacerait les caractères qui n'ont pas pu être lus en {encoding}."
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Save Anyway"
 msgstr "Enregistrer quand même"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 #, python-brace-format
 msgid "This file mixes line endings. Saving will use {ending} throughout."
 msgstr "Ce fichier mélange plusieurs fins de ligne. L'enregistrement utilisera {ending} partout."
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "OK"
 msgstr "OK"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 #, python-brace-format
 msgid "Replaced {n} occurrence"
 msgid_plural "Replaced {n} occurrences"
 msgstr[0] "{n} occurrence remplacée"
 msgstr[1] "{n} occurrences remplacées"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Find"
 msgstr "Rechercher"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Match Case"
 msgstr "Respecter la casse"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Whole Words"
 msgstr "Mots entiers"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Regular Expression"
 msgstr "Expression régulière"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "In Selection"
 msgstr "Dans la sélection"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Replace with"
 msgstr "Remplacer par"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Replace"
 msgstr "Remplacer"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Replace All"
 msgstr "Tout remplacer"
 
 #. TRANSLATORS: beside the find field, when the search is not a valid regular expression.
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Invalid"
 msgstr "Non valide"
 
 #. TRANSLATORS: beside the find field, when the search has continued from the other end of the document.
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Wrapped"
 msgstr "Reprise au début"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "No matches"
 msgstr "Aucun résultat"
 
 #. TRANSLATORS: the current match and the number of matches, such as "2 of 5".
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 #, python-brace-format
 msgid "{index} of {count}"
 msgstr "{index} sur {count}"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 #, python-brace-format
 msgid "{n} match"
 msgid_plural "{n} matches"
@@ -575,12 +575,12 @@ msgstr[0] "{n} résultat"
 msgstr[1] "{n} résultats"
 
 #. TRANSLATORS: {count} is the number of lines; a column number can follow the line number after a colon.
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 #, python-brace-format
 msgid "Go to line (1–{count}), :column"
 msgstr "Aller à la ligne (1–{count}), :colonne"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 #, python-brace-format
 msgid "Opening “{name}”…"
 msgstr "Ouverture de « {name} »…"
@@ -590,99 +590,99 @@ msgid "Plain Text"
 msgstr "Texte brut"
 
 #. TRANSLATORS: an encoding menu entry; the codec name in parentheses stays as it is.
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Unicode (UTF-8)"
 msgstr "Unicode (UTF-8)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Unicode (UTF-16 LE)"
 msgstr "Unicode (UTF-16 LE)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Unicode (UTF-16 BE)"
 msgstr "Unicode (UTF-16 BE)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Chinese Simplified (GB18030)"
 msgstr "Chinois simplifié (GB18030)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Chinese Traditional (Big5)"
 msgstr "Chinois traditionnel (Big5)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Chinese Traditional (Big5-HKSCS)"
 msgstr "Chinois traditionnel (Big5-HKSCS)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Japanese (Shift_JIS)"
 msgstr "Japonais (Shift_JIS)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Japanese (EUC-JP)"
 msgstr "Japonais (EUC-JP)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Korean (EUC-KR)"
 msgstr "Coréen (EUC-KR)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Western (Windows-1252)"
 msgstr "Occidental (Windows-1252)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Western (ISO-8859-1)"
 msgstr "Occidental (ISO-8859-1)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Western (ISO-8859-15)"
 msgstr "Occidental (ISO-8859-15)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Central European (Windows-1250)"
 msgstr "Europe centrale (Windows-1250)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Central European (ISO-8859-2)"
 msgstr "Europe centrale (ISO-8859-2)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Cyrillic (Windows-1251)"
 msgstr "Cyrillique (Windows-1251)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Cyrillic (KOI8-R)"
 msgstr "Cyrillique (KOI8-R)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Cyrillic (KOI8-U)"
 msgstr "Cyrillique (KOI8-U)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Greek (Windows-1253)"
 msgstr "Grec (Windows-1253)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Turkish (Windows-1254)"
 msgstr "Turc (Windows-1254)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Hebrew (Windows-1255)"
 msgstr "Hébreu (Windows-1255)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Arabic (Windows-1256)"
 msgstr "Arabe (Windows-1256)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Baltic (Windows-1257)"
 msgstr "Balte (Windows-1257)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Vietnamese (Windows-1258)"
 msgstr "Vietnamien (Windows-1258)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Thai (Windows-874)"
 msgstr "Thaï (Windows-874)"
 

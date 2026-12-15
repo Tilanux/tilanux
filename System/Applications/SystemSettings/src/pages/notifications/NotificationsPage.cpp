@@ -11,7 +11,7 @@
 #include "widgets/RowComboBox.h"
 #include "widgets/Sections.h"
 #include "window/Page.h"
-#include "window/Pagelist.h"
+#include "window/PageList.h"
 
 using namespace tilanux::ui;
 using tilanux::i18n::tr;

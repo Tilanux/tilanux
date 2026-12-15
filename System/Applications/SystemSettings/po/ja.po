@@ -70,7 +70,7 @@ msgstr "{value} {unit}"
 msgid "{used} / {total}"
 msgstr "{used} / {total}"
 
-#: src/pages/about/AboutPage.cpp src/window/Pagelist.cpp
+#: src/pages/about/AboutPage.cpp src/window/PageList.cpp
 msgid "About"
 msgstr "情報"
 
@@ -111,7 +111,7 @@ msgid "Internal storage"
 msgstr "内蔵ストレージ"
 
 #: src/pages/about/AboutPage.cpp src/pages/about/LicensesPage.cpp
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "Open-Source Licenses"
 msgstr "オープンソースライセンス"
 
@@ -143,7 +143,7 @@ msgstr "ポインタの加速曲線"
 msgid "The source code of the pointer acceleration curve is available under the Apple Public Source License 2.0 at https://github.com/Tilanux/tilanux-compositor."
 msgstr "ポインタの加速曲線のソースコードは、Apple Public Source License 2.0 の下で https://github.com/Tilanux/tilanux-compositor で公開されています。"
 
-#: src/pages/accounts/AccountsPage.cpp src/window/Pagelist.cpp
+#: src/pages/accounts/AccountsPage.cpp src/window/PageList.cpp
 msgid "Users"
 msgstr "ユーザ"
 
@@ -184,7 +184,7 @@ msgstr "ファイルを選択…"
 
 #: src/pages/accounts/PictureDialog.cpp
 #: src/pages/network/common/IpSettingsView.cpp
-#: src/pages/network/proxy/ProxyPage.cpp src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/network/proxy/ProxyPage.cpp src/pages/network/vpn/VpnDialogs.cpp
 msgid "Save"
 msgstr "保存"
 
@@ -195,12 +195,12 @@ msgid "Image files ({patterns})"
 msgstr "イメージファイル ({patterns})"
 
 #. TRANSLATORS: keep the ASCII parentheses and the pattern in them unchanged.
-#: src/pages/accounts/PictureDialog.cpp src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/accounts/PictureDialog.cpp src/pages/network/vpn/VpnDialogs.cpp
 #: src/pages/network/vpn/VpnPage.cpp
 msgid "All files (*)"
 msgstr "すべてのファイル (*)"
 
-#: src/pages/accounts/UserDetailsDialog.cpp src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDetailsDialog.cpp src/pages/accounts/UserDialogs.cpp
 msgid "Account type"
 msgstr "アカウントの種類"
 
@@ -208,68 +208,68 @@ msgstr "アカウントの種類"
 msgid "Change password…"
 msgstr "パスワードを変更…"
 
-#: src/pages/accounts/UserDetailsDialog.cpp src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDetailsDialog.cpp src/pages/accounts/UserDialogs.cpp
 msgid "Standard"
 msgstr "通常"
 
-#: src/pages/accounts/UserDetailsDialog.cpp src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDetailsDialog.cpp src/pages/accounts/UserDialogs.cpp
 msgid "Administrator"
 msgstr "管理者"
 
-#: src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDialogs.cpp
 #: src/pages/network/common/IpSettingsView.cpp
 #: src/pages/network/vpn/VpnEditor.cpp
 #: src/pages/network/wlan/NewNetworkDialog.cpp
 msgid "Required"
 msgstr "必須"
 
-#: src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDialogs.cpp
 msgid "Change password"
 msgstr "パスワードを変更"
 
-#: src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDialogs.cpp
 msgid "User name"
 msgstr "ユーザ名"
 
-#: src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDialogs.cpp
 msgid "Current password"
 msgstr "現在のパスワード"
 
-#: src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDialogs.cpp
 msgid "New password"
 msgstr "新しいパスワード"
 
-#: src/pages/accounts/Userdialogs.cpp src/pages/network/hotspot/HotspotPage.cpp
+#: src/pages/accounts/UserDialogs.cpp src/pages/network/hotspot/HotspotPage.cpp
 #: src/pages/network/wlan/NewNetworkDialog.cpp
 msgid "Password"
 msgstr "パスワード"
 
-#: src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDialogs.cpp
 msgid "Verify password"
 msgstr "パスワードの確認"
 
-#: src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDialogs.cpp
 msgid "The current password is incorrect"
 msgstr "現在のパスワードが正しくありません"
 
-#: src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDialogs.cpp
 msgid "The new password was not accepted"
 msgstr "新しいパスワードは受け入れられませんでした"
 
-#: src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDialogs.cpp
 msgid "The password could not be changed"
 msgstr "パスワードを変更できませんでした"
 
-#: src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDialogs.cpp
 msgid "The password change did not finish in time"
 msgstr "パスワードの変更が時間内に完了しませんでした"
 
-#: src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDialogs.cpp
 msgid "Add new user"
 msgstr "新しいユーザを追加"
 
-#: src/pages/accounts/Userdialogs.cpp src/pages/language/AddLanguageDialog.cpp
-#: src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/accounts/UserDialogs.cpp src/pages/language/AddLanguageDialog.cpp
+#: src/pages/network/vpn/VpnDialogs.cpp
 msgid "Add"
 msgstr "追加"
 
@@ -277,7 +277,7 @@ msgstr "追加"
 msgid "Logged in"
 msgstr "ログイン中"
 
-#: src/pages/appearance/AppearancePage.cpp src/window/Pagelist.cpp
+#: src/pages/appearance/AppearancePage.cpp src/window/PageList.cpp
 msgid "Appearance"
 msgstr "外観"
 
@@ -306,17 +306,17 @@ msgid "Colored Window Buttons"
 msgstr "カラーのウインドウボタン"
 
 #: src/pages/appearance/AppearancePage.cpp src/pages/fonts/FontsPage.cpp
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "Fonts"
 msgstr "フォント"
 
 #: src/pages/appearance/AppearancePage.cpp
-#: src/pages/icontheme/IconThemePage.cpp src/window/Pagelist.cpp
+#: src/pages/icontheme/IconThemePage.cpp src/window/PageList.cpp
 msgid "Icon Theme"
 msgstr "アイコンテーマ"
 
 #: src/pages/appearance/AppearancePage.cpp
-#: src/pages/cursortheme/CursorThemePage.cpp src/window/Pagelist.cpp
+#: src/pages/cursortheme/CursorThemePage.cpp src/window/PageList.cpp
 msgid "Cursor Style"
 msgstr "カーソルのスタイル"
 
@@ -342,7 +342,7 @@ msgstr "24 時間"
 msgid "7 days"
 msgstr "7 日間"
 
-#: src/pages/battery/BatteryPage.cpp src/window/Pagelist.cpp
+#: src/pages/battery/BatteryPage.cpp src/window/PageList.cpp
 msgid "Battery"
 msgstr "バッテリー"
 
@@ -447,123 +447,123 @@ msgstr "{day} {time}"
 msgid "{state} · {time}"
 msgstr "{state} · {time}"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Audio device"
 msgstr "オーディオデバイス"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Headphones"
 msgstr "ヘッドフォン"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Headset"
 msgstr "ヘッドセット"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Camera"
 msgstr "カメラ"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Video camera"
 msgstr "ビデオカメラ"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Computer"
 msgstr "コンピュータ"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Game controller"
 msgstr "ゲームコントローラ"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp src/pages/keyboard/KeyboardPage.cpp
-#: src/window/Pagelist.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp src/pages/keyboard/KeyboardPage.cpp
+#: src/window/PageList.cpp
 msgid "Keyboard"
 msgstr "キーボード"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp src/pages/mouse/MousePage.cpp
-#: src/window/Pagelist.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp src/pages/mouse/MousePage.cpp
+#: src/window/PageList.cpp
 msgid "Mouse"
 msgstr "マウス"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Drawing tablet"
 msgstr "ペンタブレット"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Modem"
 msgstr "モデム"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Media player"
 msgstr "メディアプレーヤ"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Network device"
 msgstr "ネットワークデバイス"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Phone"
 msgstr "電話"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Printer"
 msgstr "プリンタ"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Scanner"
 msgstr "スキャナ"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgctxt "device type"
 msgid "Display"
 msgstr "ディスプレイ"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp src/pages/network/vpn/VpnEditor.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp src/pages/network/vpn/VpnEditor.cpp
 msgid "Address"
 msgstr "アドレス"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Powered"
 msgstr "電源"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Visible to other devices"
 msgstr "ほかのデバイスから見える"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Allow incoming pairing"
 msgstr "ペアリングの受け入れを許可"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Device type"
 msgstr "デバイスの種類"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Model number"
 msgstr "型番"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Version"
 msgstr "バージョン"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Trusted"
 msgstr "信頼済み"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 #: src/pages/bluetooth/BluetoothPage.cpp
 msgid "Blocked"
 msgstr "ブロック中"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Forget this device"
 msgstr "このデバイスの登録を解除"
 
-#: src/pages/bluetooth/BluetoothPage.cpp src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/bluetooth/BluetoothPage.cpp src/pages/network/vpn/VpnDialogs.cpp
 msgid "Connected"
 msgstr "接続済み"
 
-#: src/pages/bluetooth/BluetoothPage.cpp src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/bluetooth/BluetoothPage.cpp src/pages/network/vpn/VpnDialogs.cpp
 msgid "Not connected"
 msgstr "未接続"
 
@@ -591,7 +591,7 @@ msgid "Not discoverable"
 msgstr "検出不可"
 
 #: src/pages/bluetooth/BluetoothPage.cpp src/pages/sound/SoundPage.cpp
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "Bluetooth"
 msgstr "Bluetooth"
 
@@ -627,7 +627,7 @@ msgstr "カーソルテーマ"
 msgid "Cursor size"
 msgstr "カーソルのサイズ"
 
-#: src/pages/datetime/DateTimePage.cpp src/window/Pagelist.cpp
+#: src/pages/datetime/DateTimePage.cpp src/window/PageList.cpp
 msgid "Date & Time"
 msgstr "日付と時刻"
 
@@ -729,7 +729,7 @@ msgstr "明日"
 msgid "Yesterday"
 msgstr "昨日"
 
-#: src/pages/defaultapps/DefaultAppsPage.cpp src/window/Pagelist.cpp
+#: src/pages/defaultapps/DefaultAppsPage.cpp src/window/PageList.cpp
 msgid "Default Apps"
 msgstr "デフォルトのアプリ"
 
@@ -772,7 +772,7 @@ msgstr "なし"
 msgid "{item} (Recommended)"
 msgstr "{item}（推奨）"
 
-#: src/pages/display/DisplayPage.cpp src/window/Pagelist.cpp
+#: src/pages/display/DisplayPage.cpp src/window/PageList.cpp
 msgid "Display"
 msgstr "ディスプレイ"
 
@@ -891,7 +891,7 @@ msgstr "元に戻す"
 msgid "Keep"
 msgstr "維持"
 
-#: src/pages/dock/DockPage.cpp src/window/Pagelist.cpp
+#: src/pages/dock/DockPage.cpp src/window/PageList.cpp
 msgid "Dock & Desktop"
 msgstr "Dock とデスクトップ"
 
@@ -981,7 +981,7 @@ msgid "Desktop"
 msgstr "デスクトップ"
 
 #: src/pages/dock/DockPage.cpp src/pages/hotcorners/HotCornersPage.cpp
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "Hot Corners"
 msgstr "ホットコーナー"
 
@@ -1089,7 +1089,7 @@ msgstr "指紋を使用できる状態になりました。"
 msgid "Try Again"
 msgstr "再試行"
 
-#: src/pages/fingerprint/FingerprintPage.cpp src/window/Pagelist.cpp
+#: src/pages/fingerprint/FingerprintPage.cpp src/window/PageList.cpp
 msgid "Fingerprint"
 msgstr "指紋"
 
@@ -1171,7 +1171,7 @@ msgid "Anti-Aliasing"
 msgstr "アンチエイリアス"
 
 #: src/pages/general/GeneralPage.cpp src/pages/shortcuts/ShortcutsModel.cpp
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "General"
 msgstr "一般"
 
@@ -1287,7 +1287,7 @@ msgid "Layout"
 msgstr "レイアウト"
 
 #: src/pages/keyboard/KeyboardPage.cpp src/pages/shortcuts/ShortcutsPage.cpp
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "Keyboard Shortcuts"
 msgstr "キーボードショートカット"
 
@@ -1387,7 +1387,7 @@ msgstr "華氏（°F）"
 msgid "Celsius (°C)"
 msgstr "摂氏（°C）"
 
-#: src/pages/language/LanguagePage.cpp src/window/Pagelist.cpp
+#: src/pages/language/LanguagePage.cpp src/window/PageList.cpp
 msgid "Language & Region"
 msgstr "言語と地域"
 
@@ -1451,7 +1451,7 @@ msgstr "システムの言語"
 msgid "Remove language"
 msgstr "言語を削除"
 
-#: src/pages/menubar/MenuBarPage.cpp src/window/Pagelist.cpp
+#: src/pages/menubar/MenuBarPage.cpp src/window/PageList.cpp
 msgid "Menu Bar"
 msgstr "メニューバー"
 
@@ -1501,7 +1501,7 @@ msgid "Wi-Fi type"
 msgstr "Wi-Fi の種類"
 
 #: src/pages/network/common/DetailsDialog.cpp
-#: src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/network/vpn/VpnDialogs.cpp
 msgid "IPv4 address"
 msgstr "IPv4 アドレス"
 
@@ -1568,16 +1568,16 @@ msgid "These servers are asked before the network's own."
 msgstr "これらのサーバには、ネットワーク自身のサーバより先に問い合わせます。"
 
 #: src/pages/network/common/IpSettingsView.cpp
-#: src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/network/vpn/VpnDialogs.cpp
 msgid "Saving…"
 msgstr "保存中…"
 
-#: src/pages/network/ethernet/EthernetPage.cpp src/window/Pagelist.cpp
+#: src/pages/network/ethernet/EthernetPage.cpp src/window/PageList.cpp
 msgid "Ethernet"
 msgstr "イーサネット"
 
 #: src/pages/network/hotspot/HotspotPage.cpp src/pages/network/NetworkPage.cpp
-#: src/pages/network/wlan/WlanPage.cpp src/window/Pagelist.cpp
+#: src/pages/network/wlan/WlanPage.cpp src/window/PageList.cpp
 msgid "Hotspot"
 msgstr "ホットスポット"
 
@@ -1640,17 +1640,17 @@ msgstr "パスワードは 8 文字以上にしてください。"
 msgid "The password must have at most 63 characters."
 msgstr "パスワードは 63 文字以下にしてください。"
 
-#: src/pages/network/NetworkPage.cpp src/window/Pagelist.cpp
+#: src/pages/network/NetworkPage.cpp src/window/PageList.cpp
 msgid "Network"
 msgstr "ネットワーク"
 
 #: src/pages/network/NetworkPage.cpp src/pages/network/vpn/VpnPage.cpp
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "VPN"
 msgstr "VPN"
 
 #: src/pages/network/NetworkPage.cpp src/pages/network/proxy/ProxyPage.cpp
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "Proxy"
 msgstr "プロキシ"
 
@@ -1690,42 +1690,42 @@ msgstr "FTP プロキシ"
 msgid "SOCKS proxy"
 msgstr "SOCKS プロキシ"
 
-#: src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/network/vpn/VpnDialogs.cpp
 msgid "Add VPN"
 msgstr "VPN を追加"
 
-#: src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/network/vpn/VpnDialogs.cpp
 msgid "Type"
 msgstr "種類"
 
-#: src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/network/vpn/VpnDialogs.cpp
 #, python-brace-format
 msgid "{type} (Not Installed)"
 msgstr "{type}（未インストール）"
 
-#: src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/network/vpn/VpnDialogs.cpp
 msgid "Status"
 msgstr "状況"
 
-#: src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/network/vpn/VpnDialogs.cpp
 msgid "Export to file…"
 msgstr "ファイルに書き出す…"
 
-#: src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/network/vpn/VpnDialogs.cpp
 msgid "Export VPN Configuration"
 msgstr "VPN 構成を書き出す"
 
 #. TRANSLATORS: keep the ASCII parentheses and the pattern in them unchanged.
-#: src/pages/network/vpn/Vpndialogs.cpp src/pages/network/vpn/VpnPage.cpp
+#: src/pages/network/vpn/VpnDialogs.cpp src/pages/network/vpn/VpnPage.cpp
 #, python-brace-format
 msgid "VPN configurations ({patterns})"
 msgstr "VPN 構成 ({patterns})"
 
-#: src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/network/vpn/VpnDialogs.cpp
 msgid "Remove VPN"
 msgstr "VPN を削除"
 
-#: src/pages/network/vpn/Vpndialogs.cpp src/pages/network/vpn/VpnPage.cpp
+#: src/pages/network/vpn/VpnDialogs.cpp src/pages/network/vpn/VpnPage.cpp
 msgid "Connecting…"
 msgstr "接続中…"
 
@@ -1919,7 +1919,7 @@ msgstr "このネットワークは証明書でサインインしますが、こ
 msgid "Join"
 msgstr "接続"
 
-#: src/pages/network/wlan/WlanPage.cpp src/window/Pagelist.cpp
+#: src/pages/network/wlan/WlanPage.cpp src/window/PageList.cpp
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
@@ -1935,7 +1935,7 @@ msgstr "ほかのネットワーク"
 msgid "Add other…"
 msgstr "その他を追加…"
 
-#: src/pages/notifications/NotificationsPage.cpp src/window/Pagelist.cpp
+#: src/pages/notifications/NotificationsPage.cpp src/window/PageList.cpp
 msgid "Notifications"
 msgstr "通知"
 
@@ -1981,7 +1981,7 @@ msgstr "バランス"
 msgid "Performance"
 msgstr "パフォーマンス"
 
-#: src/pages/power/PowerPage.cpp src/window/Pagelist.cpp
+#: src/pages/power/PowerPage.cpp src/window/PageList.cpp
 msgid "Power"
 msgstr "電源"
 
@@ -2029,7 +2029,7 @@ msgstr "電源アダプタ使用時、ディスプレイがオフのときに自
 msgid "Prevent automatic sleeping when the display is off"
 msgstr "ディスプレイがオフのときに自動でスリープしない"
 
-#: src/pages/privacy/PrivacyPage.cpp src/window/Pagelist.cpp
+#: src/pages/privacy/PrivacyPage.cpp src/window/PageList.cpp
 msgid "Privacy"
 msgstr "プライバシー"
 
@@ -2464,7 +2464,7 @@ msgstr "復元"
 msgid "Stop"
 msgstr "停止"
 
-#: src/pages/softwareupdate/SoftwareUpdatePage.cpp src/window/Pagelist.cpp
+#: src/pages/softwareupdate/SoftwareUpdatePage.cpp src/window/PageList.cpp
 msgid "Software Update"
 msgstr "ソフトウェアアップデート"
 
@@ -2559,7 +2559,7 @@ msgstr "仮想"
 msgid "Built-in"
 msgstr "内蔵"
 
-#: src/pages/sound/SoundPage.cpp src/window/Pagelist.cpp
+#: src/pages/sound/SoundPage.cpp src/window/PageList.cpp
 msgid "Sound"
 msgstr "サウンド"
 
@@ -2618,7 +2618,7 @@ msgstr "入力装置がありません"
 msgid "No output devices"
 msgstr "出力装置がありません"
 
-#: src/pages/touchpad/TouchpadPage.cpp src/window/Pagelist.cpp
+#: src/pages/touchpad/TouchpadPage.cpp src/window/PageList.cpp
 msgid "Touchpad"
 msgstr "タッチパッド"
 
@@ -2658,7 +2658,7 @@ msgstr "右下隅を押す"
 msgid "Scroll speed"
 msgstr "スクロールの速さ"
 
-#: src/pages/touchscreen/TouchscreenPage.cpp src/window/Pagelist.cpp
+#: src/pages/touchscreen/TouchscreenPage.cpp src/window/PageList.cpp
 msgid "Touchscreen"
 msgstr "タッチスクリーン"
 
@@ -2680,7 +2680,7 @@ msgstr "表示を減らす"
 msgid "Show all"
 msgstr "すべて表示"
 
-#: src/pages/wallpaper/WallpaperPage.cpp src/window/Pagelist.cpp
+#: src/pages/wallpaper/WallpaperPage.cpp src/window/PageList.cpp
 msgid "Wallpaper"
 msgstr "壁紙"
 
@@ -2717,147 +2717,147 @@ msgstr "検索"
 msgid "This page is not ported yet."
 msgstr "このページはまだ移植されていません。"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "wireless, WLAN, network, internet, password, DNS, IP address"
 msgstr "Wi-Fi, WLAN, DNS, IP, 無線, ワイヤレス, ネットワーク, インターネット, パスワード, IP アドレス"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "wired, LAN, network, internet, cable, IP address"
 msgstr "LAN, IP, 有線, イーサネット, ネットワーク, インターネット, ケーブル, IP アドレス"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "wireless, devices, pairing, headphones"
 msgstr "無線, ワイヤレス, デバイス, ペアリング, ヘッドフォン, イヤホン"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "VPN, proxy, hotspot, tethering, internet"
 msgstr "VPN, プロキシ, ホットスポット, テザリング, インターネット"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "charge, charging limit, battery health, capacity, history, percentage"
 msgstr "充電, 充電制限, バッテリーの状態, 容量, 履歴, パーセント, 残量"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "theme, dark mode, light mode, accent color, dim wallpaper"
 msgstr "テーマ, ダークモード, ライトモード, アクセントカラー, 壁紙を暗く"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "taskbar, position, size, auto hide, glass effect"
 msgstr "タスクバー, 位置, サイズ, 自動的に隠す, ガラス効果"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "monitor, screen, resolution, refresh rate, scaling, brightness, rotation"
 msgstr "モニタ, モニター, 画面, 解像度, リフレッシュレート, 拡大縮小, スケーリング, 明るさ, 回転"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "top bar, controls, Wi-Fi, Bluetooth, battery, sound, volume"
 msgstr "トップバー, メニューバー, コントロール, Wi-Fi, Bluetooth, バッテリー, サウンド, 音量"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "background, desktop picture, image"
 msgstr "背景, 壁紙, デスクトップピクチャ, 画像"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "do not disturb, banners, alerts"
 msgstr "おやすみモード, バナー, 通知, アラート"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "audio, volume, speakers, headphones, microphone, input, output"
 msgstr "オーディオ, 音量, スピーカ, スピーカー, ヘッドフォン, イヤホン, マイク, 入力, 出力"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "computer control, agents, allowed apps, permissions"
 msgstr "コンピュータの操作, エージェント, 許可したアプリ, アクセス許可, 権限"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "energy, performance, power saving, sleep, turn off display"
 msgstr "電源, エネルギー, パフォーマンス, 省電力, スリープ, ディスプレイをオフ"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "fingerprint reader, sensor, biometrics, unlock, authenticate, scan, finger"
 msgstr "指紋リーダー, センサー, 生体認証, ロック解除, 認証, スキャン, 指"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "accounts, password, login, administrator, avatar"
 msgstr "アカウント, パスワード, ログイン, 管理者, アバター, ユーザ, ユーザー"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "input method, key repeat, keyboard style"
 msgstr "IME, 入力方式, 日本語入力, キーのリピート, キーボード"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "pointer speed, acceleration, natural scrolling, left-handed"
 msgstr "ポインタの速度, 加速, ナチュラルスクロール, 左利き"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "trackpad, tap to click, natural scrolling, secondary click, pointer speed"
 msgstr "トラックパッド, タッチパッド, タップでクリック, ナチュラルスクロール, 副ボタンのクリック, 右クリック, ポインタの速度"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "touch, touch screen, touch panel"
 msgstr "タッチ, タッチスクリーン, タッチパネル"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "system, version, kernel, processor, memory, storage, hardware"
 msgstr "CPU, システム, バージョン, カーネル, プロセッサ, メモリ, ストレージ, ハードウェア"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "region, locale, system language, country, formats, first day of week, measurement system, temperature"
 msgstr "地域, ロケール, 言語, 国, 表示形式, 週の最初の曜日, 単位系, 温度"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "clock, time zone, 24-hour time, NTP, sync"
 msgstr "NTP, 時計, 時間帯, タイムゾーン, 24 時間表示, 同期"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "web browser, email client, terminal"
 msgstr "Web ブラウザ, ブラウザ, メール, ターミナル"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "updates, upgrade, packages, security, install, restart"
 msgstr "アップデート, 更新, アップグレード, パッケージ, セキュリティ, インストール, 再起動"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "VPN, WireGuard, OpenVPN, tunnel, network"
 msgstr "VPN, WireGuard, OpenVPN, トンネル, ネットワーク"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "HTTP, HTTPS, SOCKS, FTP, PAC, network"
 msgstr "HTTP, HTTPS, SOCKS, FTP, PAC, プロキシ, ネットワーク"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "tethering, share internet, access point, Wi-Fi, wireless"
 msgstr "Wi-Fi, テザリング, インターネット共有, アクセスポイント, 無線, ワイヤレス"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "general font, fixed font, font size, anti-aliasing, hinting"
 msgstr "標準フォント, 等幅フォント, フォントサイズ, アンチエイリアス, ヒンティング, 文字"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "icons"
 msgstr "アイコン"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "cursor theme, cursor size, pointer"
 msgstr "カーソルテーマ, カーソルのサイズ, ポインタ, マウスカーソル"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "Keyboard Layout"
 msgstr "キーボードレイアウト"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "input source"
 msgstr "入力ソース, 配列, キー配列"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "screen corners, show desktop, show all windows"
 msgstr "画面の隅, デスクトップを表示, すべてのウインドウを表示"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "hotkeys, key bindings"
 msgstr "ホットキー, キー割り当て, ショートカット"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "license, copyright, source code, open source"
 msgstr "ライセンス, 著作権, ソースコード, オープンソース"
 

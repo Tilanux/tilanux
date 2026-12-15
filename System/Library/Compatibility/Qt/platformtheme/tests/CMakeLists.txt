@@ -3,7 +3,7 @@ find_package(Qt6 REQUIRED COMPONENTS Test)
 add_executable(platformtheme-test
     PlatformThemeTest.cpp
     ../FileDialogHelper.cpp
-    ../Hintsettings.cpp
+    ../HintSettings.cpp
     ../WaylandExport.cpp
 )
 target_include_directories(platformtheme-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/..)

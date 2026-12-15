@@ -4,7 +4,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "Testsupport.h"
+#include "TestSupport.h"
 #include "tilanux/system/SystemInfo.h"
 #include "tilanux/system/NvmlReader.h"
 #include "tilanux/system/ProcReader.h"

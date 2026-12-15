@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include "preview/FontPreview.h"
-#include "core/Standardfolders.h"
+#include "core/StandardFolders.h"
 
 #include "base/Locale.h"
 #include "base/Paths.h"

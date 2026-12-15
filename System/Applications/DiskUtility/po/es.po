@@ -103,39 +103,39 @@ msgstr "Una de sus particiones está montada o desbloqueada."
 msgid "{choice} ({reason})"
 msgstr "{choice} ({reason})"
 
-#: src/dialogs/Copyprogress.cpp
+#: src/dialogs/CopyProgress.cpp
 msgid "Preparing…"
 msgstr "Preparando…"
 
-#: src/dialogs/Copyprogress.cpp src/dialogs/Erase.cpp src/dialogs/Partition.cpp
+#: src/dialogs/CopyProgress.cpp src/dialogs/Erase.cpp src/dialogs/Partition.cpp
 msgid "Stop"
 msgstr "Detener"
 
-#: src/dialogs/Copyprogress.cpp
+#: src/dialogs/CopyProgress.cpp
 msgid "Stopping…"
 msgstr "Deteniendo…"
 
-#: src/dialogs/Copyprogress.cpp
+#: src/dialogs/CopyProgress.cpp
 msgid "Unmounting…"
 msgstr "Desmontando…"
 
-#: src/dialogs/Copyprogress.cpp
+#: src/dialogs/CopyProgress.cpp
 msgid "Opening…"
 msgstr "Abriendo…"
 
-#: src/dialogs/Copyprogress.cpp
+#: src/dialogs/CopyProgress.cpp
 msgid "Stopped. The incomplete image file was removed."
 msgstr "Detenido. Se eliminó el archivo de imagen incompleto."
 
-#: src/dialogs/Copyprogress.cpp
+#: src/dialogs/CopyProgress.cpp
 msgid "Stopped."
 msgstr "Detenido."
 
-#: src/dialogs/Copyprogress.cpp
+#: src/dialogs/CopyProgress.cpp
 msgid "The destination was overwritten in part. Restore or erase it again before you use it."
 msgstr "El destino se sobrescribió en parte. Restáuralo o bórralo de nuevo antes de usarlo."
 
-#: src/dialogs/Copyprogress.cpp
+#: src/dialogs/CopyProgress.cpp
 msgid "The incomplete image file was removed."
 msgstr "Se eliminó el archivo de imagen incompleto."
 
@@ -207,7 +207,7 @@ msgstr "Elegir una carpeta"
 msgid "“{name}” could not be opened."
 msgstr "No se ha podido abrir “{name}”."
 
-#: src/dialogs/DiskImages.cpp src/dialogs/Newimage.cpp
+#: src/dialogs/DiskImages.cpp src/dialogs/NewImage.cpp
 #: src/dialogs/VolumeFormat.cpp
 msgid "Untitled"
 msgstr "Sin título"
@@ -277,18 +277,18 @@ msgstr "Al borrar “{name}” se eliminan todos sus volúmenes y todo lo que co
 msgid "Erasing “{name}” deletes everything stored on it. This can't be undone. Choose a name and a format for it."
 msgstr "Al borrar “{name}” se elimina todo lo que contiene. Esta acción no se puede deshacer. Elige un nombre y un formato."
 
-#: src/dialogs/Erase.cpp src/dialogs/Newimage.cpp src/dialogs/Partition.cpp
+#: src/dialogs/Erase.cpp src/dialogs/NewImage.cpp src/dialogs/Partition.cpp
 #: src/dialogs/Rename.cpp src/dialogs/VolumeActions.cpp
 #: src/udisks/Properties.cpp
 msgid "Name"
 msgstr "Nombre"
 
-#: src/dialogs/Erase.cpp src/dialogs/Newimage.cpp src/dialogs/Partition.cpp
+#: src/dialogs/Erase.cpp src/dialogs/NewImage.cpp src/dialogs/Partition.cpp
 #: src/dialogs/VolumeActions.cpp src/udisks/Properties.cpp
 msgid "Format"
 msgstr "Formato"
 
-#: src/dialogs/Erase.cpp src/dialogs/Newimage.cpp
+#: src/dialogs/Erase.cpp src/dialogs/NewImage.cpp
 msgid "Scheme"
 msgstr "Esquema"
 
@@ -304,7 +304,7 @@ msgstr "Frase de contraseña"
 msgid "Required"
 msgstr "Obligatorio"
 
-#: src/dialogs/Erase.cpp src/dialogs/Newimage.cpp
+#: src/dialogs/Erase.cpp src/dialogs/NewImage.cpp
 msgid "Verify"
 msgstr "Verificar"
 
@@ -637,94 +637,94 @@ msgstr "{programs} lo está usando. Cierra sus archivos en él o sal de ellos; d
 msgid "Another operation on this disk is still running."
 msgstr "Todavía hay otra operación en curso en este disco."
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "New Blank Image"
 msgstr "Nueva imagen vacía"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Save As"
 msgstr "Guardar como"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Where"
 msgstr "Ubicación"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Choose…"
 msgstr "Elegir…"
 
-#: src/dialogs/Newimage.cpp src/dialogs/Partition.cpp
+#: src/dialogs/NewImage.cpp src/dialogs/Partition.cpp
 #: src/dialogs/VolumeActions.cpp src/udisks/Properties.cpp
 msgid "Size"
 msgstr "Tamaño"
 
-#: src/dialogs/Newimage.cpp src/udisks/Properties.cpp
+#: src/dialogs/NewImage.cpp src/udisks/Properties.cpp
 msgid "None"
 msgstr "Ninguno"
 
-#: src/dialogs/Newimage.cpp src/udisks/Properties.cpp
+#: src/dialogs/NewImage.cpp src/udisks/Properties.cpp
 msgid "Encryption"
 msgstr "Cifrado"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Encrypted with a Password"
 msgstr "Cifrada con contraseña"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Password"
 msgstr "Contraseña"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Create"
 msgstr "Crear"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Type a name for the image file."
 msgstr "Escribe un nombre para el archivo de imagen."
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "The folder is no longer there."
 msgstr "La carpeta ya no está."
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 #, python-brace-format
 msgid "A file named “{name}” already exists in this folder."
 msgstr "Ya existe un archivo llamado “{name}” en esta carpeta."
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Type a size, such as 100 MB."
 msgstr "Escribe un tamaño, por ejemplo 100 MB."
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 #, python-brace-format
 msgid "A {format} image needs at least {size}."
 msgstr "Una imagen {format} necesita al menos {size}."
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Type a password for the image."
 msgstr "Escribe una contraseña para la imagen."
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "The passwords do not match."
 msgstr "Las contraseñas no coinciden."
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Creating the file…"
 msgstr "Creando el archivo…"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Attaching the image…"
 msgstr "Conectando la imagen…"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Creating the partition map…"
 msgstr "Creando el mapa de particiones…"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Formatting…"
 msgstr "Formateando…"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Mounting…"
 msgstr "Montando…"
 
@@ -1306,20 +1306,20 @@ msgstr "El origen terminó antes de leerlo por completo."
 msgid "The data could not be saved on the destination: {reason}"
 msgstr "No se han podido guardar los datos en el destino: {reason}"
 
-#: src/images/Imagefile.cpp
+#: src/images/ImageFile.cpp
 msgid "There is not enough free space for an image of that size."
 msgstr "No hay suficiente espacio libre para una imagen de ese tamaño."
 
-#: src/images/Imagefile.cpp
+#: src/images/ImageFile.cpp
 msgid "A file with that name already exists."
 msgstr "Ya existe un archivo con ese nombre."
 
-#: src/images/Imagefile.cpp
+#: src/images/ImageFile.cpp
 #, python-brace-format
 msgid "The file could not be created: {reason}"
 msgstr "No se ha podido crear el archivo: {reason}"
 
-#: src/images/Imagefile.cpp
+#: src/images/ImageFile.cpp
 msgid "The file is too large for the disk it is on."
 msgstr "El archivo es demasiado grande para el disco en el que está."
 
@@ -2219,7 +2219,7 @@ msgstr "No hay discos"
 msgid "Disks, volumes and disk images show here when they are attached."
 msgstr "Los discos, volúmenes e imágenes de disco aparecen aquí cuando se conectan."
 
-#: src/views/Detailcards.cpp
+#: src/views/DetailCards.cpp
 #, python-brace-format
 msgid "{percent}%"
 msgstr "{percent}%"

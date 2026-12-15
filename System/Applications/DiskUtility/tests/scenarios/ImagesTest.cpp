@@ -3,10 +3,10 @@
 
 #include "Scenario.h"
 
-#include "dialogs/Copyprogress.h"
+#include "dialogs/CopyProgress.h"
 #include "dialogs/ChoiceButton.h"
 #include "dialogs/DiskImages.h"
-#include "dialogs/Newimage.h"
+#include "dialogs/NewImage.h"
 #include "dialogs/Restore.h"
 #include "udisks/Describe.h"
 #include "udisks/Tree.h"

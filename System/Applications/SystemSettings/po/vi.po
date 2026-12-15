@@ -70,7 +70,7 @@ msgstr "{value} {unit}"
 msgid "{used} / {total}"
 msgstr "{used} / {total}"
 
-#: src/pages/about/AboutPage.cpp src/window/Pagelist.cpp
+#: src/pages/about/AboutPage.cpp src/window/PageList.cpp
 msgid "About"
 msgstr "Giới thiệu"
 
@@ -111,7 +111,7 @@ msgid "Internal storage"
 msgstr "Bộ nhớ trong"
 
 #: src/pages/about/AboutPage.cpp src/pages/about/LicensesPage.cpp
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "Open-Source Licenses"
 msgstr "Giấy phép nguồn mở"
 
@@ -143,7 +143,7 @@ msgstr "Đường cong gia tốc con trỏ"
 msgid "The source code of the pointer acceleration curve is available under the Apple Public Source License 2.0 at https://github.com/Tilanux/tilanux-compositor."
 msgstr "Mã nguồn của đường cong gia tốc con trỏ được phát hành theo Apple Public Source License 2.0 tại https://github.com/Tilanux/tilanux-compositor."
 
-#: src/pages/accounts/AccountsPage.cpp src/window/Pagelist.cpp
+#: src/pages/accounts/AccountsPage.cpp src/window/PageList.cpp
 msgid "Users"
 msgstr "Người dùng"
 
@@ -184,7 +184,7 @@ msgstr "Chọn tệp…"
 
 #: src/pages/accounts/PictureDialog.cpp
 #: src/pages/network/common/IpSettingsView.cpp
-#: src/pages/network/proxy/ProxyPage.cpp src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/network/proxy/ProxyPage.cpp src/pages/network/vpn/VpnDialogs.cpp
 msgid "Save"
 msgstr "Lưu"
 
@@ -195,12 +195,12 @@ msgid "Image files ({patterns})"
 msgstr "Tệp hình ảnh ({patterns})"
 
 #. TRANSLATORS: keep the ASCII parentheses and the pattern in them unchanged.
-#: src/pages/accounts/PictureDialog.cpp src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/accounts/PictureDialog.cpp src/pages/network/vpn/VpnDialogs.cpp
 #: src/pages/network/vpn/VpnPage.cpp
 msgid "All files (*)"
 msgstr "Tất cả tệp (*)"
 
-#: src/pages/accounts/UserDetailsDialog.cpp src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDetailsDialog.cpp src/pages/accounts/UserDialogs.cpp
 msgid "Account type"
 msgstr "Loại tài khoản"
 
@@ -208,68 +208,68 @@ msgstr "Loại tài khoản"
 msgid "Change password…"
 msgstr "Đổi mật khẩu…"
 
-#: src/pages/accounts/UserDetailsDialog.cpp src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDetailsDialog.cpp src/pages/accounts/UserDialogs.cpp
 msgid "Standard"
 msgstr "Tiêu chuẩn"
 
-#: src/pages/accounts/UserDetailsDialog.cpp src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDetailsDialog.cpp src/pages/accounts/UserDialogs.cpp
 msgid "Administrator"
 msgstr "Quản trị viên"
 
-#: src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDialogs.cpp
 #: src/pages/network/common/IpSettingsView.cpp
 #: src/pages/network/vpn/VpnEditor.cpp
 #: src/pages/network/wlan/NewNetworkDialog.cpp
 msgid "Required"
 msgstr "Bắt buộc"
 
-#: src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDialogs.cpp
 msgid "Change password"
 msgstr "Đổi mật khẩu"
 
-#: src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDialogs.cpp
 msgid "User name"
 msgstr "Tên người dùng"
 
-#: src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDialogs.cpp
 msgid "Current password"
 msgstr "Mật khẩu hiện tại"
 
-#: src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDialogs.cpp
 msgid "New password"
 msgstr "Mật khẩu mới"
 
-#: src/pages/accounts/Userdialogs.cpp src/pages/network/hotspot/HotspotPage.cpp
+#: src/pages/accounts/UserDialogs.cpp src/pages/network/hotspot/HotspotPage.cpp
 #: src/pages/network/wlan/NewNetworkDialog.cpp
 msgid "Password"
 msgstr "Mật khẩu"
 
-#: src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDialogs.cpp
 msgid "Verify password"
 msgstr "Nhập lại mật khẩu"
 
-#: src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDialogs.cpp
 msgid "The current password is incorrect"
 msgstr "Mật khẩu hiện tại không đúng"
 
-#: src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDialogs.cpp
 msgid "The new password was not accepted"
 msgstr "Mật khẩu mới không được chấp nhận"
 
-#: src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDialogs.cpp
 msgid "The password could not be changed"
 msgstr "Không thể đổi mật khẩu"
 
-#: src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDialogs.cpp
 msgid "The password change did not finish in time"
 msgstr "Đổi mật khẩu không hoàn tất kịp thời"
 
-#: src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDialogs.cpp
 msgid "Add new user"
 msgstr "Thêm người dùng mới"
 
-#: src/pages/accounts/Userdialogs.cpp src/pages/language/AddLanguageDialog.cpp
-#: src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/accounts/UserDialogs.cpp src/pages/language/AddLanguageDialog.cpp
+#: src/pages/network/vpn/VpnDialogs.cpp
 msgid "Add"
 msgstr "Thêm"
 
@@ -277,7 +277,7 @@ msgstr "Thêm"
 msgid "Logged in"
 msgstr "Đã đăng nhập"
 
-#: src/pages/appearance/AppearancePage.cpp src/window/Pagelist.cpp
+#: src/pages/appearance/AppearancePage.cpp src/window/PageList.cpp
 msgid "Appearance"
 msgstr "Giao diện"
 
@@ -306,17 +306,17 @@ msgid "Colored Window Buttons"
 msgstr "Nút cửa sổ có màu"
 
 #: src/pages/appearance/AppearancePage.cpp src/pages/fonts/FontsPage.cpp
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "Fonts"
 msgstr "Phông chữ"
 
 #: src/pages/appearance/AppearancePage.cpp
-#: src/pages/icontheme/IconThemePage.cpp src/window/Pagelist.cpp
+#: src/pages/icontheme/IconThemePage.cpp src/window/PageList.cpp
 msgid "Icon Theme"
 msgstr "Chủ đề biểu tượng"
 
 #: src/pages/appearance/AppearancePage.cpp
-#: src/pages/cursortheme/CursorThemePage.cpp src/window/Pagelist.cpp
+#: src/pages/cursortheme/CursorThemePage.cpp src/window/PageList.cpp
 msgid "Cursor Style"
 msgstr "Kiểu con trỏ"
 
@@ -342,7 +342,7 @@ msgstr "24 giờ"
 msgid "7 days"
 msgstr "7 ngày"
 
-#: src/pages/battery/BatteryPage.cpp src/window/Pagelist.cpp
+#: src/pages/battery/BatteryPage.cpp src/window/PageList.cpp
 msgid "Battery"
 msgstr "Pin"
 
@@ -447,123 +447,123 @@ msgstr "{day} {time}"
 msgid "{state} · {time}"
 msgstr "{state} · {time}"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Audio device"
 msgstr "Thiết bị âm thanh"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Headphones"
 msgstr "Tai nghe"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Headset"
 msgstr "Tai nghe có micrô"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Camera"
 msgstr "Máy ảnh"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Video camera"
 msgstr "Máy quay video"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Computer"
 msgstr "Máy tính"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Game controller"
 msgstr "Tay cầm chơi game"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp src/pages/keyboard/KeyboardPage.cpp
-#: src/window/Pagelist.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp src/pages/keyboard/KeyboardPage.cpp
+#: src/window/PageList.cpp
 msgid "Keyboard"
 msgstr "Bàn phím"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp src/pages/mouse/MousePage.cpp
-#: src/window/Pagelist.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp src/pages/mouse/MousePage.cpp
+#: src/window/PageList.cpp
 msgid "Mouse"
 msgstr "Chuột"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Drawing tablet"
 msgstr "Bảng vẽ"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Modem"
 msgstr "Modem"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Media player"
 msgstr "Trình phát đa phương tiện"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Network device"
 msgstr "Thiết bị mạng"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Phone"
 msgstr "Điện thoại"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Printer"
 msgstr "Máy in"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Scanner"
 msgstr "Máy quét"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgctxt "device type"
 msgid "Display"
 msgstr "Màn hình"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp src/pages/network/vpn/VpnEditor.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp src/pages/network/vpn/VpnEditor.cpp
 msgid "Address"
 msgstr "Địa chỉ"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Powered"
 msgstr "Bật nguồn"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Visible to other devices"
 msgstr "Hiển thị với thiết bị khác"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Allow incoming pairing"
 msgstr "Cho phép ghép nối từ thiết bị khác"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Device type"
 msgstr "Loại thiết bị"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Model number"
 msgstr "Số kiểu máy"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Version"
 msgstr "Phiên bản"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Trusted"
 msgstr "Tin cậy"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 #: src/pages/bluetooth/BluetoothPage.cpp
 msgid "Blocked"
 msgstr "Đã chặn"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Forget this device"
 msgstr "Quên thiết bị này"
 
-#: src/pages/bluetooth/BluetoothPage.cpp src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/bluetooth/BluetoothPage.cpp src/pages/network/vpn/VpnDialogs.cpp
 msgid "Connected"
 msgstr "Đã kết nối"
 
-#: src/pages/bluetooth/BluetoothPage.cpp src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/bluetooth/BluetoothPage.cpp src/pages/network/vpn/VpnDialogs.cpp
 msgid "Not connected"
 msgstr "Chưa kết nối"
 
@@ -591,7 +591,7 @@ msgid "Not discoverable"
 msgstr "Không thể phát hiện"
 
 #: src/pages/bluetooth/BluetoothPage.cpp src/pages/sound/SoundPage.cpp
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "Bluetooth"
 msgstr "Bluetooth"
 
@@ -627,7 +627,7 @@ msgstr "Chủ đề con trỏ"
 msgid "Cursor size"
 msgstr "Kích thước con trỏ"
 
-#: src/pages/datetime/DateTimePage.cpp src/window/Pagelist.cpp
+#: src/pages/datetime/DateTimePage.cpp src/window/PageList.cpp
 msgid "Date & Time"
 msgstr "Ngày & giờ"
 
@@ -729,7 +729,7 @@ msgstr "Ngày mai"
 msgid "Yesterday"
 msgstr "Hôm qua"
 
-#: src/pages/defaultapps/DefaultAppsPage.cpp src/window/Pagelist.cpp
+#: src/pages/defaultapps/DefaultAppsPage.cpp src/window/PageList.cpp
 msgid "Default Apps"
 msgstr "Ứng dụng mặc định"
 
@@ -772,7 +772,7 @@ msgstr "Không có"
 msgid "{item} (Recommended)"
 msgstr "{item} (Khuyên dùng)"
 
-#: src/pages/display/DisplayPage.cpp src/window/Pagelist.cpp
+#: src/pages/display/DisplayPage.cpp src/window/PageList.cpp
 msgid "Display"
 msgstr "Màn hình"
 
@@ -891,7 +891,7 @@ msgstr "Hoàn nguyên"
 msgid "Keep"
 msgstr "Giữ"
 
-#: src/pages/dock/DockPage.cpp src/window/Pagelist.cpp
+#: src/pages/dock/DockPage.cpp src/window/PageList.cpp
 msgid "Dock & Desktop"
 msgstr "Dock & Màn hình nền"
 
@@ -981,7 +981,7 @@ msgid "Desktop"
 msgstr "Màn hình nền"
 
 #: src/pages/dock/DockPage.cpp src/pages/hotcorners/HotCornersPage.cpp
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "Hot Corners"
 msgstr "Góc nóng"
 
@@ -1089,7 +1089,7 @@ msgstr "Vân tay của bạn đã sẵn sàng để sử dụng."
 msgid "Try Again"
 msgstr "Thử lại"
 
-#: src/pages/fingerprint/FingerprintPage.cpp src/window/Pagelist.cpp
+#: src/pages/fingerprint/FingerprintPage.cpp src/window/PageList.cpp
 msgid "Fingerprint"
 msgstr "Vân tay"
 
@@ -1171,7 +1171,7 @@ msgid "Anti-Aliasing"
 msgstr "Khử răng cưa"
 
 #: src/pages/general/GeneralPage.cpp src/pages/shortcuts/ShortcutsModel.cpp
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "General"
 msgstr "Chung"
 
@@ -1287,7 +1287,7 @@ msgid "Layout"
 msgstr "Bố cục"
 
 #: src/pages/keyboard/KeyboardPage.cpp src/pages/shortcuts/ShortcutsPage.cpp
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "Keyboard Shortcuts"
 msgstr "Phím tắt"
 
@@ -1387,7 +1387,7 @@ msgstr "Độ F (°F)"
 msgid "Celsius (°C)"
 msgstr "Độ C (°C)"
 
-#: src/pages/language/LanguagePage.cpp src/window/Pagelist.cpp
+#: src/pages/language/LanguagePage.cpp src/window/PageList.cpp
 msgid "Language & Region"
 msgstr "Ngôn ngữ & khu vực"
 
@@ -1451,7 +1451,7 @@ msgstr "Ngôn ngữ hệ thống"
 msgid "Remove language"
 msgstr "Xóa ngôn ngữ"
 
-#: src/pages/menubar/MenuBarPage.cpp src/window/Pagelist.cpp
+#: src/pages/menubar/MenuBarPage.cpp src/window/PageList.cpp
 msgid "Menu Bar"
 msgstr "Thanh menu"
 
@@ -1501,7 +1501,7 @@ msgid "Wi-Fi type"
 msgstr "Loại Wi-Fi"
 
 #: src/pages/network/common/DetailsDialog.cpp
-#: src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/network/vpn/VpnDialogs.cpp
 msgid "IPv4 address"
 msgstr "Địa chỉ IPv4"
 
@@ -1568,16 +1568,16 @@ msgid "These servers are asked before the network's own."
 msgstr "Các máy chủ này được hỏi trước máy chủ của mạng."
 
 #: src/pages/network/common/IpSettingsView.cpp
-#: src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/network/vpn/VpnDialogs.cpp
 msgid "Saving…"
 msgstr "Đang lưu…"
 
-#: src/pages/network/ethernet/EthernetPage.cpp src/window/Pagelist.cpp
+#: src/pages/network/ethernet/EthernetPage.cpp src/window/PageList.cpp
 msgid "Ethernet"
 msgstr "Ethernet"
 
 #: src/pages/network/hotspot/HotspotPage.cpp src/pages/network/NetworkPage.cpp
-#: src/pages/network/wlan/WlanPage.cpp src/window/Pagelist.cpp
+#: src/pages/network/wlan/WlanPage.cpp src/window/PageList.cpp
 msgid "Hotspot"
 msgstr "Điểm phát sóng"
 
@@ -1640,17 +1640,17 @@ msgstr "Mật khẩu phải có ít nhất 8 ký tự."
 msgid "The password must have at most 63 characters."
 msgstr "Mật khẩu chỉ được có tối đa 63 ký tự."
 
-#: src/pages/network/NetworkPage.cpp src/window/Pagelist.cpp
+#: src/pages/network/NetworkPage.cpp src/window/PageList.cpp
 msgid "Network"
 msgstr "Mạng"
 
 #: src/pages/network/NetworkPage.cpp src/pages/network/vpn/VpnPage.cpp
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "VPN"
 msgstr "VPN"
 
 #: src/pages/network/NetworkPage.cpp src/pages/network/proxy/ProxyPage.cpp
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "Proxy"
 msgstr "Proxy"
 
@@ -1690,42 +1690,42 @@ msgstr "Proxy FTP"
 msgid "SOCKS proxy"
 msgstr "Proxy SOCKS"
 
-#: src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/network/vpn/VpnDialogs.cpp
 msgid "Add VPN"
 msgstr "Thêm VPN"
 
-#: src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/network/vpn/VpnDialogs.cpp
 msgid "Type"
 msgstr "Loại"
 
-#: src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/network/vpn/VpnDialogs.cpp
 #, python-brace-format
 msgid "{type} (Not Installed)"
 msgstr "{type} (Chưa cài đặt)"
 
-#: src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/network/vpn/VpnDialogs.cpp
 msgid "Status"
 msgstr "Trạng thái"
 
-#: src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/network/vpn/VpnDialogs.cpp
 msgid "Export to file…"
 msgstr "Xuất ra tệp…"
 
-#: src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/network/vpn/VpnDialogs.cpp
 msgid "Export VPN Configuration"
 msgstr "Xuất cấu hình VPN"
 
 #. TRANSLATORS: keep the ASCII parentheses and the pattern in them unchanged.
-#: src/pages/network/vpn/Vpndialogs.cpp src/pages/network/vpn/VpnPage.cpp
+#: src/pages/network/vpn/VpnDialogs.cpp src/pages/network/vpn/VpnPage.cpp
 #, python-brace-format
 msgid "VPN configurations ({patterns})"
 msgstr "Cấu hình VPN ({patterns})"
 
-#: src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/network/vpn/VpnDialogs.cpp
 msgid "Remove VPN"
 msgstr "Xóa VPN"
 
-#: src/pages/network/vpn/Vpndialogs.cpp src/pages/network/vpn/VpnPage.cpp
+#: src/pages/network/vpn/VpnDialogs.cpp src/pages/network/vpn/VpnPage.cpp
 msgid "Connecting…"
 msgstr "Đang kết nối…"
 
@@ -1919,7 +1919,7 @@ msgstr "Mạng này đăng nhập bằng chứng chỉ, hiện chưa thể thi�
 msgid "Join"
 msgstr "Kết nối"
 
-#: src/pages/network/wlan/WlanPage.cpp src/window/Pagelist.cpp
+#: src/pages/network/wlan/WlanPage.cpp src/window/PageList.cpp
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
@@ -1935,7 +1935,7 @@ msgstr "Mạng khác"
 msgid "Add other…"
 msgstr "Thêm mạng khác…"
 
-#: src/pages/notifications/NotificationsPage.cpp src/window/Pagelist.cpp
+#: src/pages/notifications/NotificationsPage.cpp src/window/PageList.cpp
 msgid "Notifications"
 msgstr "Thông báo"
 
@@ -1981,7 +1981,7 @@ msgstr "Cân bằng"
 msgid "Performance"
 msgstr "Hiệu năng"
 
-#: src/pages/power/PowerPage.cpp src/window/Pagelist.cpp
+#: src/pages/power/PowerPage.cpp src/window/PageList.cpp
 msgid "Power"
 msgstr "Nguồn điện"
 
@@ -2029,7 +2029,7 @@ msgstr "Không tự động ngủ khi cắm sạc và màn hình đang tắt"
 msgid "Prevent automatic sleeping when the display is off"
 msgstr "Không tự động ngủ khi màn hình đang tắt"
 
-#: src/pages/privacy/PrivacyPage.cpp src/window/Pagelist.cpp
+#: src/pages/privacy/PrivacyPage.cpp src/window/PageList.cpp
 msgid "Privacy"
 msgstr "Quyền riêng tư"
 
@@ -2464,7 +2464,7 @@ msgstr "Khôi phục"
 msgid "Stop"
 msgstr "Dừng"
 
-#: src/pages/softwareupdate/SoftwareUpdatePage.cpp src/window/Pagelist.cpp
+#: src/pages/softwareupdate/SoftwareUpdatePage.cpp src/window/PageList.cpp
 msgid "Software Update"
 msgstr "Cập nhật phần mềm"
 
@@ -2559,7 +2559,7 @@ msgstr "Ảo"
 msgid "Built-in"
 msgstr "Tích hợp"
 
-#: src/pages/sound/SoundPage.cpp src/window/Pagelist.cpp
+#: src/pages/sound/SoundPage.cpp src/window/PageList.cpp
 msgid "Sound"
 msgstr "Âm thanh"
 
@@ -2618,7 +2618,7 @@ msgstr "Không có thiết bị đầu vào"
 msgid "No output devices"
 msgstr "Không có thiết bị đầu ra"
 
-#: src/pages/touchpad/TouchpadPage.cpp src/window/Pagelist.cpp
+#: src/pages/touchpad/TouchpadPage.cpp src/window/PageList.cpp
 msgid "Touchpad"
 msgstr "Bàn di chuột"
 
@@ -2658,7 +2658,7 @@ msgstr "Nhấn góc dưới bên phải"
 msgid "Scroll speed"
 msgstr "Tốc độ cuộn"
 
-#: src/pages/touchscreen/TouchscreenPage.cpp src/window/Pagelist.cpp
+#: src/pages/touchscreen/TouchscreenPage.cpp src/window/PageList.cpp
 msgid "Touchscreen"
 msgstr "Màn hình cảm ứng"
 
@@ -2680,7 +2680,7 @@ msgstr "Thu gọn"
 msgid "Show all"
 msgstr "Hiện tất cả"
 
-#: src/pages/wallpaper/WallpaperPage.cpp src/window/Pagelist.cpp
+#: src/pages/wallpaper/WallpaperPage.cpp src/window/PageList.cpp
 msgid "Wallpaper"
 msgstr "Hình nền"
 
@@ -2717,147 +2717,147 @@ msgstr "Tìm kiếm"
 msgid "This page is not ported yet."
 msgstr "Trang này chưa được chuyển sang giao diện mới."
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "wireless, WLAN, network, internet, password, DNS, IP address"
 msgstr "không dây, wlan, wifi, wi-fi, mạng, internet, mật khẩu, dns, địa chỉ ip"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "wired, LAN, network, internet, cable, IP address"
 msgstr "có dây, lan, mạng, internet, cáp, ethernet, địa chỉ ip"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "wireless, devices, pairing, headphones"
 msgstr "không dây, thiết bị, ghép nối, tai nghe, bluetooth"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "VPN, proxy, hotspot, tethering, internet"
 msgstr "vpn, proxy, điểm phát sóng, chia sẻ kết nối, tethering, internet"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "charge, charging limit, battery health, capacity, history, percentage"
 msgstr "sạc, giới hạn sạc, sức khỏe pin, pin, dung lượng, lịch sử, phần trăm, battery"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "theme, dark mode, light mode, accent color, dim wallpaper"
 msgstr "chủ đề, chế độ tối, chế độ sáng, màu nhấn, làm tối hình nền, dark mode, theme"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "taskbar, position, size, auto hide, glass effect"
 msgstr "thanh tác vụ, vị trí, kích thước, tự động ẩn, hiệu ứng kính, dock, taskbar"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "monitor, screen, resolution, refresh rate, scaling, brightness, rotation"
 msgstr "màn hình, độ phân giải, tần số quét, tỷ lệ, độ sáng, xoay, monitor, display"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "top bar, controls, Wi-Fi, Bluetooth, battery, sound, volume"
 msgstr "thanh trên cùng, thanh menu, điều khiển, wi-fi, bluetooth, pin, âm thanh, âm lượng, top bar"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "background, desktop picture, image"
 msgstr "nền, hình nền, ảnh màn hình nền, hình ảnh, wallpaper"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "do not disturb, banners, alerts"
 msgstr "không làm phiền, biểu ngữ, cảnh báo, thông báo, notifications"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "audio, volume, speakers, headphones, microphone, input, output"
 msgstr "âm thanh, âm lượng, loa, tai nghe, micrô, đầu vào, đầu ra, audio, volume"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "computer control, agents, allowed apps, permissions"
 msgstr "điều khiển máy tính, tác nhân, ứng dụng được phép, quyền, agents, permissions"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "energy, performance, power saving, sleep, turn off display"
 msgstr "năng lượng, nguồn điện, hiệu năng, tiết kiệm điện, ngủ, tắt màn hình, power"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "fingerprint reader, sensor, biometrics, unlock, authenticate, scan, finger"
 msgstr "đầu đọc vân tay, cảm biến, sinh trắc học, mở khóa, xác thực, quét, ngón tay"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "accounts, password, login, administrator, avatar"
 msgstr "tài khoản, người dùng, mật khẩu, đăng nhập, quản trị viên, ảnh đại diện, avatar"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "input method, key repeat, keyboard style"
 msgstr "phương thức nhập, bộ gõ, lặp phím, kiểu bàn phím, keyboard"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "pointer speed, acceleration, natural scrolling, left-handed"
 msgstr "tốc độ con trỏ, gia tốc, cuộn tự nhiên, thuận tay trái, mouse"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "trackpad, tap to click, natural scrolling, secondary click, pointer speed"
 msgstr "bàn di chuột, chạm để nhấp, cuộn tự nhiên, nhấp phụ, nhấp chuột phải, tốc độ con trỏ, touchpad, trackpad"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "touch, touch screen, touch panel"
 msgstr "cảm ứng, màn hình cảm ứng, bảng cảm ứng, touch, touchscreen"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "system, version, kernel, processor, memory, storage, hardware"
 msgstr "hệ thống, phiên bản, nhân, kernel, bộ xử lý, bộ nhớ, lưu trữ, phần cứng, hardware"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "region, locale, system language, country, formats, first day of week, measurement system, temperature"
 msgstr "khu vực, ngôn ngữ, ngôn ngữ hệ thống, quốc gia, định dạng, ngày đầu tuần, hệ đo lường, nhiệt độ, locale, language"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "clock, time zone, 24-hour time, NTP, sync"
 msgstr "đồng hồ, giờ, múi giờ, định dạng 24 giờ, ntp, đồng bộ, time zone"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "web browser, email client, terminal"
 msgstr "trình duyệt web, trình duyệt, ứng dụng email, thư, terminal, browser"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "updates, upgrade, packages, security, install, restart"
 msgstr "cập nhật, nâng cấp, gói, bảo mật, cài đặt, khởi động lại, updates, upgrade"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "VPN, WireGuard, OpenVPN, tunnel, network"
 msgstr "vpn, wireguard, openvpn, đường hầm, tunnel, mạng"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "HTTP, HTTPS, SOCKS, FTP, PAC, network"
 msgstr "http, https, socks, ftp, pac, mạng, proxy"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "tethering, share internet, access point, Wi-Fi, wireless"
 msgstr "chia sẻ kết nối, chia sẻ internet, điểm truy cập, điểm phát sóng, wi-fi, không dây, tethering, hotspot"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "general font, fixed font, font size, anti-aliasing, hinting"
 msgstr "phông chữ chung, phông chữ đơn cách, cỡ chữ, khử răng cưa, hinting, font"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "icons"
 msgstr "biểu tượng, icons"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "cursor theme, cursor size, pointer"
 msgstr "chủ đề con trỏ, kích thước con trỏ, con trỏ, con trỏ chuột, cursor"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "Keyboard Layout"
 msgstr "Bố cục bàn phím"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "input source"
 msgstr "nguồn nhập, bố cục bàn phím, bố cục, layout"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "screen corners, show desktop, show all windows"
 msgstr "góc màn hình, hiện màn hình nền, hiện tất cả cửa sổ, hot corners"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "hotkeys, key bindings"
 msgstr "phím nóng, tổ hợp phím, phím tắt, hotkeys, shortcuts"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "license, copyright, source code, open source"
 msgstr "giấy phép, bản quyền, mã nguồn, nguồn mở, license, open source"
 

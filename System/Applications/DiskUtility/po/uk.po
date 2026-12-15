@@ -103,39 +103,39 @@ msgstr "Один з розділів на ньому змонтовано або
 msgid "{choice} ({reason})"
 msgstr "{choice} ({reason})"
 
-#: src/dialogs/Copyprogress.cpp
+#: src/dialogs/CopyProgress.cpp
 msgid "Preparing…"
 msgstr "Підготовка…"
 
-#: src/dialogs/Copyprogress.cpp src/dialogs/Erase.cpp src/dialogs/Partition.cpp
+#: src/dialogs/CopyProgress.cpp src/dialogs/Erase.cpp src/dialogs/Partition.cpp
 msgid "Stop"
 msgstr "Зупинити"
 
-#: src/dialogs/Copyprogress.cpp
+#: src/dialogs/CopyProgress.cpp
 msgid "Stopping…"
 msgstr "Зупинення…"
 
-#: src/dialogs/Copyprogress.cpp
+#: src/dialogs/CopyProgress.cpp
 msgid "Unmounting…"
 msgstr "Демонтування…"
 
-#: src/dialogs/Copyprogress.cpp
+#: src/dialogs/CopyProgress.cpp
 msgid "Opening…"
 msgstr "Відкриття…"
 
-#: src/dialogs/Copyprogress.cpp
+#: src/dialogs/CopyProgress.cpp
 msgid "Stopped. The incomplete image file was removed."
 msgstr "Зупинено. Неповний файл образу вилучено."
 
-#: src/dialogs/Copyprogress.cpp
+#: src/dialogs/CopyProgress.cpp
 msgid "Stopped."
 msgstr "Зупинено."
 
-#: src/dialogs/Copyprogress.cpp
+#: src/dialogs/CopyProgress.cpp
 msgid "The destination was overwritten in part. Restore or erase it again before you use it."
 msgstr "Призначення частково перезаписано. Перш ніж користуватися ним, відновіть або зітріть його знову."
 
-#: src/dialogs/Copyprogress.cpp
+#: src/dialogs/CopyProgress.cpp
 msgid "The incomplete image file was removed."
 msgstr "Неповний файл образу вилучено."
 
@@ -207,7 +207,7 @@ msgstr "Виберіть теку"
 msgid "“{name}” could not be opened."
 msgstr "Не вдалося відкрити «{name}»."
 
-#: src/dialogs/DiskImages.cpp src/dialogs/Newimage.cpp
+#: src/dialogs/DiskImages.cpp src/dialogs/NewImage.cpp
 #: src/dialogs/VolumeFormat.cpp
 msgid "Untitled"
 msgstr "Без назви"
@@ -277,18 +277,18 @@ msgstr "Стирання «{name}» видалить на ньому всі то
 msgid "Erasing “{name}” deletes everything stored on it. This can't be undone. Choose a name and a format for it."
 msgstr "Стирання «{name}» видалить усе, що на ньому зберігається. Цю дію неможливо скасувати. Виберіть для нього назву й формат."
 
-#: src/dialogs/Erase.cpp src/dialogs/Newimage.cpp src/dialogs/Partition.cpp
+#: src/dialogs/Erase.cpp src/dialogs/NewImage.cpp src/dialogs/Partition.cpp
 #: src/dialogs/Rename.cpp src/dialogs/VolumeActions.cpp
 #: src/udisks/Properties.cpp
 msgid "Name"
 msgstr "Назва"
 
-#: src/dialogs/Erase.cpp src/dialogs/Newimage.cpp src/dialogs/Partition.cpp
+#: src/dialogs/Erase.cpp src/dialogs/NewImage.cpp src/dialogs/Partition.cpp
 #: src/dialogs/VolumeActions.cpp src/udisks/Properties.cpp
 msgid "Format"
 msgstr "Формат"
 
-#: src/dialogs/Erase.cpp src/dialogs/Newimage.cpp
+#: src/dialogs/Erase.cpp src/dialogs/NewImage.cpp
 msgid "Scheme"
 msgstr "Схема"
 
@@ -304,7 +304,7 @@ msgstr "Парольна фраза"
 msgid "Required"
 msgstr "Обов’язково"
 
-#: src/dialogs/Erase.cpp src/dialogs/Newimage.cpp
+#: src/dialogs/Erase.cpp src/dialogs/NewImage.cpp
 msgid "Verify"
 msgstr "Повторіть"
 
@@ -638,94 +638,94 @@ msgstr "Його використовують {programs}. Закрийте їх�
 msgid "Another operation on this disk is still running."
 msgstr "Інша операція з цим диском досі виконується."
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "New Blank Image"
 msgstr "Новий порожній образ"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Save As"
 msgstr "Зберегти як"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Where"
 msgstr "Де"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Choose…"
 msgstr "Вибрати…"
 
-#: src/dialogs/Newimage.cpp src/dialogs/Partition.cpp
+#: src/dialogs/NewImage.cpp src/dialogs/Partition.cpp
 #: src/dialogs/VolumeActions.cpp src/udisks/Properties.cpp
 msgid "Size"
 msgstr "Розмір"
 
-#: src/dialogs/Newimage.cpp src/udisks/Properties.cpp
+#: src/dialogs/NewImage.cpp src/udisks/Properties.cpp
 msgid "None"
 msgstr "Немає"
 
-#: src/dialogs/Newimage.cpp src/udisks/Properties.cpp
+#: src/dialogs/NewImage.cpp src/udisks/Properties.cpp
 msgid "Encryption"
 msgstr "Шифрування"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Encrypted with a Password"
 msgstr "Зашифровано паролем"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Password"
 msgstr "Пароль"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Create"
 msgstr "Створити"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Type a name for the image file."
 msgstr "Введіть назву файлу образу."
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "The folder is no longer there."
 msgstr "Теки більше немає."
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 #, python-brace-format
 msgid "A file named “{name}” already exists in this folder."
 msgstr "Файл із назвою «{name}» уже є в цій теці."
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Type a size, such as 100 MB."
 msgstr "Введіть розмір, наприклад 100 MB."
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 #, python-brace-format
 msgid "A {format} image needs at least {size}."
 msgstr "Образу {format} потрібно щонайменше {size}."
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Type a password for the image."
 msgstr "Введіть пароль для образу."
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "The passwords do not match."
 msgstr "Паролі не збігаються."
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Creating the file…"
 msgstr "Створення файлу…"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Attaching the image…"
 msgstr "Підключення образу…"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Creating the partition map…"
 msgstr "Створення схеми розділів…"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Formatting…"
 msgstr "Форматування…"
 
-#: src/dialogs/Newimage.cpp
+#: src/dialogs/NewImage.cpp
 msgid "Mounting…"
 msgstr "Монтування…"
 
@@ -1307,20 +1307,20 @@ msgstr "Джерело закінчилося, перш ніж його було
 msgid "The data could not be saved on the destination: {reason}"
 msgstr "Не вдалося зберегти дані на призначенні: {reason}"
 
-#: src/images/Imagefile.cpp
+#: src/images/ImageFile.cpp
 msgid "There is not enough free space for an image of that size."
 msgstr "Недостатньо вільного місця для образу такого розміру."
 
-#: src/images/Imagefile.cpp
+#: src/images/ImageFile.cpp
 msgid "A file with that name already exists."
 msgstr "Файл із такою назвою вже існує."
 
-#: src/images/Imagefile.cpp
+#: src/images/ImageFile.cpp
 #, python-brace-format
 msgid "The file could not be created: {reason}"
 msgstr "Не вдалося створити файл: {reason}"
 
-#: src/images/Imagefile.cpp
+#: src/images/ImageFile.cpp
 msgid "The file is too large for the disk it is on."
 msgstr "Файл завеликий для диска, на якому він міститься."
 
@@ -2228,7 +2228,7 @@ msgstr "Немає дисків"
 msgid "Disks, volumes and disk images show here when they are attached."
 msgstr "Тут з’являтимуться диски, томи й образи дисків, коли їх буде підключено."
 
-#: src/views/Detailcards.cpp
+#: src/views/DetailCards.cpp
 #, python-brace-format
 msgid "{percent}%"
 msgstr "{percent}%"

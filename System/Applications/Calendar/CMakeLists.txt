@@ -24,16 +24,16 @@ add_library(calendar-core STATIC
     src/DateTime.cpp
     src/Download.cpp
     src/EventFile.cpp
-    src/Eventlayout.cpp
-    src/Holidayfeeds.cpp
-    src/Localedata.cpp
+    src/EventLayout.cpp
+    src/HolidayFeeds.cpp
+    src/LocaleData.cpp
     src/Reminders.cpp
     src/Sha1.cpp
     src/Subscriptions.cpp
     src/Text.cpp
-    src/Timezones.cpp
+    src/TimeZones.cpp
     src/Trash.cpp
-    src/Userdirs.cpp
+    src/UserDirs.cpp
     src/UUID.cpp
 )
 target_include_directories(calendar-core PUBLIC src)
@@ -45,7 +45,7 @@ add_library(calendar-ui STATIC
     src/ui/Colors.cpp
     src/ui/Dialogs.cpp
     src/ui/EventDialog.cpp
-    src/ui/Eventviews.cpp
+    src/ui/EventViews.cpp
     src/ui/Glyphs.cpp
     src/ui/HeaderBar.cpp
     src/ui/MiniMonth.cpp
@@ -62,7 +62,7 @@ target_compile_definitions(tilanux-calendar PRIVATE CALENDAR_VERSION="${PROJECT_
 target_link_libraries(tilanux-calendar PRIVATE calendar-ui)
 
 add_executable(tilanux-calendar-reminders
-    src/Remindersmain.cpp
+    src/RemindersMain.cpp
     src/ReminderService.cpp
 )
 target_link_libraries(tilanux-calendar-reminders PRIVATE calendar-core)

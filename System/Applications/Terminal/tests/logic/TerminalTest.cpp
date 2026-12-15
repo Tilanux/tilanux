@@ -9,7 +9,7 @@
 #include <linux/input-event-codes.h>
 #include <xkbcommon/xkbcommon-keysyms.h>
 
-#include "Colorschemes.h"
+#include "ColorSchemes.h"
 #include "Search.h"
 #include "Terminal.h"
 

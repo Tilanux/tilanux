@@ -3,7 +3,7 @@
 
 #include "Dialogs.h"
 #include "Dates.h"
-#include "Localedata.h"
+#include "LocaleData.h"
 #include "MiniMonth.h"
 #include "Style.h"
 #include "Text.h"

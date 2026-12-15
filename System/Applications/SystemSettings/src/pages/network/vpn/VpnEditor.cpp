@@ -8,7 +8,7 @@
 
 #include "base/EventLoop.h"
 #include "base/I18n.h"
-#include "pages/network/common/Textchecks.h"
+#include "pages/network/common/TextChecks.h"
 #include "ui/Button.h"
 #include "ui/FileChooser.h"
 #include "ui/Label.h"

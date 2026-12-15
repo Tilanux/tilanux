@@ -77,65 +77,65 @@ msgstr "即使“时钟”已关闭，闹钟也会响铃。"
 msgid "{label}, {repeat}"
 msgstr "{label}，{repeat}"
 
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 msgid "Every Day"
 msgstr "每天"
 
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 msgid "Weekdays"
 msgstr "工作日"
 
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 msgid "Weekends"
 msgstr "周末"
 
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 msgid "in less than a minute"
 msgstr "1 分钟内"
 
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 #, python-brace-format
 msgid "in {n} day"
 msgid_plural "in {n} days"
 msgstr[0] "{n} 天后"
 
 #. TRANSLATORS: "in 1 day 3 hours"; {days} and {hours} as below.
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 #, python-brace-format
 msgid "in {days} {hours}"
 msgstr "{days} {hours}后"
 
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 #, python-brace-format
 msgid "{n} day"
 msgid_plural "{n} days"
 msgstr[0] "{n} 天"
 
-#: src/alarms/Alarmtime.cpp src/service/AlarmService.cpp
+#: src/alarms/AlarmTime.cpp src/service/AlarmService.cpp
 #, python-brace-format
 msgid "{n} hour"
 msgid_plural "{n} hours"
 msgstr[0] "{n} 小时"
 
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 #, python-brace-format
 msgid "in {n} minute"
 msgid_plural "in {n} minutes"
 msgstr[0] "{n} 分钟后"
 
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 #, python-brace-format
 msgid "in {n} hour"
 msgid_plural "in {n} hours"
 msgstr[0] "{n} 小时后"
 
 #. TRANSLATORS: "in 7 hours 20 minutes".
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 #, python-brace-format
 msgid "in {hours} {minutes}"
 msgstr "{hours} {minutes}后"
 
-#: src/alarms/Alarmtime.cpp src/service/AlarmService.cpp
+#: src/alarms/AlarmTime.cpp src/service/AlarmService.cpp
 #, python-brace-format
 msgid "{n} minute"
 msgid_plural "{n} minutes"
@@ -309,17 +309,17 @@ msgstr "继续"
 msgid "Pause"
 msgstr "暂停"
 
-#: src/timers/Timermath.cpp
+#: src/timers/TimerMath.cpp
 #, python-brace-format
 msgid "{n} hr"
 msgstr "{n} 小时"
 
-#: src/timers/Timermath.cpp
+#: src/timers/TimerMath.cpp
 #, python-brace-format
 msgid "{n} min"
 msgstr "{n} 分钟"
 
-#: src/timers/Timermath.cpp
+#: src/timers/TimerMath.cpp
 #, python-brace-format
 msgid "{n} sec"
 msgstr "{n} 秒"
@@ -332,15 +332,15 @@ msgstr "新建计时器"
 msgid "Clear Recent Timers"
 msgstr "清除最近使用的计时器"
 
-#: src/timers/Wheelpicker.cpp
+#: src/timers/WheelPicker.cpp
 msgid "hours"
 msgstr "小时"
 
-#: src/timers/Wheelpicker.cpp
+#: src/timers/WheelPicker.cpp
 msgid "min"
 msgstr "分钟"
 
-#: src/timers/Wheelpicker.cpp
+#: src/timers/WheelPicker.cpp
 msgid "sec"
 msgstr "秒"
 

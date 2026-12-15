@@ -103,64 +103,64 @@ msgstr ""
 msgid "{seconds} s"
 msgstr ""
 
-#: src/Textutil.cpp
+#: src/TextUtil.cpp
 msgid "Running"
 msgstr ""
 
-#: src/Textutil.cpp
+#: src/TextUtil.cpp
 msgid "Sleeping"
 msgstr ""
 
-#: src/Textutil.cpp
+#: src/TextUtil.cpp
 msgid "Waiting for I/O"
 msgstr ""
 
-#: src/Textutil.cpp
+#: src/TextUtil.cpp
 msgid "Stopped"
 msgstr ""
 
-#: src/Textutil.cpp
+#: src/TextUtil.cpp
 msgid "Zombie"
 msgstr ""
 
-#: src/Textutil.cpp
+#: src/TextUtil.cpp
 msgid "Renderer"
 msgstr ""
 
-#: src/Textutil.cpp
+#: src/TextUtil.cpp
 msgid "Extension"
 msgstr ""
 
-#: src/Textutil.cpp
+#: src/TextUtil.cpp
 #: src/views/MainWindow.cpp
 #: src/views/ProcessesPage.cpp
 msgid "GPU"
 msgstr ""
 
-#: src/Textutil.cpp
+#: src/TextUtil.cpp
 msgid "Zygote"
 msgstr ""
 
-#: src/Textutil.cpp
+#: src/TextUtil.cpp
 #: src/views/MainWindow.cpp
 #: src/views/ProcessesPage.cpp
 msgid "Network"
 msgstr ""
 
-#: src/Textutil.cpp
+#: src/TextUtil.cpp
 msgid "Audio"
 msgstr ""
 
-#: src/Textutil.cpp
+#: src/TextUtil.cpp
 #: src/views/ResourceDetails.cpp
 msgid "Storage"
 msgstr ""
 
-#: src/Textutil.cpp
+#: src/TextUtil.cpp
 msgid "Video Capture"
 msgstr ""
 
-#: src/Textutil.cpp
+#: src/TextUtil.cpp
 msgid "Utility"
 msgstr ""
 

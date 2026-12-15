@@ -5,7 +5,7 @@
 
 #include <memory>
 
-#include "window/Pagelist.h"
+#include "window/PageList.h"
 
 namespace settings {
 

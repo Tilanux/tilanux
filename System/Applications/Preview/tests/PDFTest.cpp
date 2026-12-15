@@ -11,8 +11,8 @@
 #include "PreviewSettings.h"
 #include "PreviewWindow.h"
 #include "Sidebar.h"
-#include "Testutil.h"
-#include "Waitfor.h"
+#include "TestUtil.h"
+#include "WaitFor.h"
 
 #include "base/ElapsedTimer.h"
 #include "ui/Application.h"

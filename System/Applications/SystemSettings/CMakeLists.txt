@@ -40,12 +40,12 @@ endforeach()
 # tests build on them without a window.
 set(SETTINGS_CORE_PAGE_SOURCES
     about/DeviceName.cpp
-    accounts/Accountorder.cpp
+    accounts/AccountOrder.cpp
     accounts/Password.cpp
     accounts/PasswordChanger.cpp
     battery/Battery.cpp
     battery/BatteryHistory.cpp
-    battery/Timeformat.cpp
+    battery/TimeFormat.cpp
     datetime/Time.cpp
     datetime/TimeZoneMap.cpp
     defaultapps/DefaultApplications.cpp
@@ -54,7 +54,7 @@ set(SETTINGS_CORE_PAGE_SOURCES
     fingerprint/Fingers.cpp
     fonts/FontList.cpp
     hotcorners/HotCorners.cpp
-    icontheme/Iconthemes.cpp
+    icontheme/IconThemes.cpp
     input/CompositorService.cpp
     keyboard/InputMethod.cpp
     keyboard/Keyboard.cpp
@@ -63,7 +63,7 @@ set(SETTINGS_CORE_PAGE_SOURCES
     menubar/MenuBarSettings.cpp
     mouse/Mouse.cpp
     network/common/NetworkList.cpp
-    network/common/Textchecks.cpp
+    network/common/TextChecks.cpp
     network/proxy/ProxySettings.cpp
     network/vpn/VpnFormModel.cpp
     notifications/Notifications.cpp
@@ -103,7 +103,7 @@ add_library(settings-ui OBJECT
     src/widgets/SliderRow.cpp
     src/widgets/TileGrid.cpp
     src/window/Page.cpp
-    src/window/Pagelist.cpp
+    src/window/PageList.cpp
     src/window/SettingsWindow.cpp
     src/window/Sidebar.cpp
     ${SETTINGS_PAGE_SOURCES}

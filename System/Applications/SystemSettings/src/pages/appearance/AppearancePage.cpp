@@ -21,7 +21,7 @@
 #include "widgets/RowIcon.h"
 #include "widgets/Sections.h"
 #include "window/Page.h"
-#include "window/Pagelist.h"
+#include "window/PageList.h"
 #include "window/SettingsWindow.h"
 
 using namespace tilanux::ui;

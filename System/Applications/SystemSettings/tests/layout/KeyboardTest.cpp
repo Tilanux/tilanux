@@ -4,7 +4,7 @@
 #include <gtest/gtest.h>
 
 #include "pages/keyboard/Keyboard.h"
-#include "Pagetest.h"
+#include "PageTest.h"
 #include "ui/Window.h"
 #include "window/SettingsWindow.h"
 

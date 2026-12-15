@@ -4,7 +4,7 @@
 #include "CompositorProcess.h"
 
 #include "base/EventLoop.h"
-#include "Journalstream.h"
+#include "JournalStream.h"
 
 #include <fcntl.h>
 #include <sys/epoll.h>

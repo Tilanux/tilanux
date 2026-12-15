@@ -15,7 +15,7 @@
 #include "base/Settings.h"
 #include "tilanux/upower/BatteryStatus.h"
 #include "tilanux/upower/Device.h"
-#include "pages/battery/Timeformat.h"
+#include "pages/battery/TimeFormat.h"
 #include "window/Options.h"
 
 using namespace tilanux;

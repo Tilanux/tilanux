@@ -4,7 +4,7 @@
 #include "SearchResults.h"
 #include "CalendarWindow.h"
 #include "Colors.h"
-#include "Localedata.h"
+#include "LocaleData.h"
 #include "Style.h"
 
 #include <base/I18n.h>

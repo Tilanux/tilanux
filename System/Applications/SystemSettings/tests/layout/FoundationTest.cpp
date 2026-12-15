@@ -10,11 +10,11 @@
 #include <cstdlib>
 #include <memory>
 
-#include "Pagetest.h"
+#include "PageTest.h"
 #include "ui/Layout.h"
 #include "platform/TestInput.h"
 #include "ui/Theme.h"
-#include "window/Pagelist.h"
+#include "window/PageList.h"
 #include "window/Sidebar.h"
 #include "ui/Window.h"
 #include "widgets/Card.h"

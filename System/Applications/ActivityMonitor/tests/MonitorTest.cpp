@@ -4,7 +4,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "Testsupport.h"
+#include "TestSupport.h"
 #include "Preferences.h"
 #include "tilanux/system/ProcReader.h"
 

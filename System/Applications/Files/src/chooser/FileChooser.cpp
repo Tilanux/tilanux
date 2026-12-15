@@ -3,7 +3,7 @@
 
 #include "chooser/FileChooser.h"
 #include "core/Preferences.h"
-#include "core/Standardfolders.h"
+#include "core/StandardFolders.h"
 
 #include "base/I18n.h"
 #include "base/MimeDatabase.h"

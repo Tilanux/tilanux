@@ -9,7 +9,7 @@
 #include "Document.h"
 #include "EditorSettings.h"
 #include "Syntax.h"
-#include "Textcodec.h"
+#include "TextCodec.h"
 
 #include "base/DBus.h"
 #include "base/EventLoop.h"

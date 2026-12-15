@@ -14,8 +14,8 @@ add_library(installer-ui STATIC
     Pages.h
     PartitionPage.cpp
     PartitionPage.h
-    Timezones.cpp
-    Timezones.h
+    TimeZones.cpp
+    TimeZones.h
 )
 target_include_directories(installer-ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_definitions(installer-ui PRIVATE

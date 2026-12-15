@@ -10,7 +10,7 @@
 #include "tilanux/accounts/AccountsManager.h"
 #include "pages/accounts/PictureDialog.h"
 #include "pages/accounts/UserDetailsDialog.h"
-#include "pages/accounts/Userdialogs.h"
+#include "pages/accounts/UserDialogs.h"
 #include "pages/accounts/UserRow.h"
 #include "Scenario.h"
 #include "ui/DialogWindow.h"

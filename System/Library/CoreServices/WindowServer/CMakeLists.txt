@@ -989,7 +989,7 @@ pkg_check_modules(WaylandCaptureClient REQUIRED IMPORTED_TARGET wayland-client)
 add_executable(tilanux-screenshot src/tools/Screenshot.cpp)
 target_link_libraries(tilanux-screenshot PRIVATE PkgConfig::WaylandCaptureClient Tilanux::Foundation)
 
-add_executable(tilanux-displayctl src/tools/Displayctl.cpp)
+add_executable(tilanux-displayctl src/tools/DisplayCtl.cpp)
 target_link_libraries(tilanux-displayctl PRIVATE tilanux-display-ipc Tilanux::Foundation)
 
 option(TILANUX_ENABLE_XWAYLAND "Build the native Xwayland frontend" ON)

@@ -3,7 +3,7 @@ pkg_check_modules(PipeWire REQUIRED IMPORTED_TARGET libpipewire-0.3)
 
 # What the alarm service shares with the page: ring times and the tones.
 add_library(clock-alarm-logic STATIC
-    Alarmtime.cpp
+    AlarmTime.cpp
     Tones.cpp
     TonePlayer.cpp
 )

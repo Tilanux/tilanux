@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include "base/I18n.h"
-#include "pages/network/common/Textchecks.h"
+#include "pages/network/common/TextChecks.h"
 #include "pages/network/proxy/ProxySettings.h"
 #include "ui/Button.h"
 #include "ui/CheckBox.h"
@@ -18,7 +18,7 @@
 #include "widgets/Colors.h"
 #include "widgets/Metrics.h"
 #include "window/Page.h"
-#include "window/Pagelist.h"
+#include "window/PageList.h"
 #include "window/SettingsWindow.h"
 
 using namespace tilanux::ui;

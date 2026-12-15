@@ -5,7 +5,7 @@
 #include "core/Config.h"
 #include "core/Mounts.h"
 #include "core/Preferences.h"
-#include "core/Standardfolders.h"
+#include "core/StandardFolders.h"
 #include "ops/Operations.h"
 
 #include "base/I18n.h"

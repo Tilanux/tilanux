@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include "core/Lister.h"
-#include "core/Standardfolders.h"
+#include "core/StandardFolders.h"
 
 #include "base/ApplicationBundle.h"
 #include "base/DesktopEntry.h"

@@ -24,7 +24,7 @@
 #include "TerminalView.h"
 
 #include "FindBar.h"
-#include "Processhelper.h"
+#include "ProcessHelper.h"
 #include "TerminalSettings.h"
 #include "TerminalWindow.h"
 

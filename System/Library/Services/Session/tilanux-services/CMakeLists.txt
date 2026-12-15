@@ -18,13 +18,13 @@ add_executable(${TARGET}
     Main.cpp
     Application.cpp
     Application.h
-    Dbuscall.h
+    DBusCall.h
     Log.cpp
     Log.h
     Notification.cpp
     Notification.h
-    appearance/Fontconfigwriter.cpp
-    appearance/Fontconfigwriter.h
+    appearance/FontconfigWriter.cpp
+    appearance/FontconfigWriter.h
     appearance/GtkSettings.cpp
     appearance/GtkSettings.h
     appearance/LoginBackground.cpp
@@ -72,8 +72,8 @@ add_executable(${TARGET}
     proxy/ProxyService.h
     schedule/ScheduledFeature.cpp
     schedule/ScheduledFeature.h
-    schedule/Scheduleutils.cpp
-    schedule/Scheduleutils.h
+    schedule/ScheduleUtils.cpp
+    schedule/ScheduleUtils.h
     softwareupdate/SoftwareUpdate.cpp
     softwareupdate/SoftwareUpdate.h
 )

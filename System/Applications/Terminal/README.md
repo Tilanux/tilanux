@@ -34,7 +34,7 @@ sudo make install
 
 ## Open-source references
 
-`lib/Colorschemes.cpp` holds the published palettes of these themes, their
+`lib/ColorSchemes.cpp` holds the published palettes of these themes, their
 values taken over unchanged: [Catppuccin](https://github.com/catppuccin/catppuccin)
 (MIT), [Dracula](https://github.com/dracula/dracula-theme) (MIT),
 [Gruvbox](https://github.com/morhetz/gruvbox) (MIT), [Nord](https://github.com/nordtheme/nord)
@@ -45,7 +45,7 @@ values taken over unchanged: [Catppuccin](https://github.com/catppuccin/catppucc
 and [Tomorrow Night](https://github.com/chriskempson/tomorrow-theme) (MIT, copyright 2011 Chris Kempson).
 
 The view's pointer, selection, paste, link, focus and cursor blink behaviour
-(`lib/TerminalView.cpp`, `lib/Terminalviewinput.cpp`, `lib/Terminalviewpaint.cpp`)
+(`lib/TerminalView.cpp`, `lib/TerminalViewInput.cpp`, `lib/TerminalViewPaint.cpp`)
 follows [Ghostty](https://github.com/ghostty-org/ghostty)'s `src/Surface.zig`
 and its default configuration as of v1.4.0 (MIT): Shift+click extending the
 selection, a double click taking a whole link, typing letting the selection

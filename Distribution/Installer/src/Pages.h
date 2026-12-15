@@ -6,7 +6,7 @@
 #include "Backend.h"
 #include "Components.h"
 #include "Languages.h"
-#include "Timezones.h"
+#include "TimeZones.h"
 
 #include "common/Installer.h"
 #include "common/Partitioning.h"

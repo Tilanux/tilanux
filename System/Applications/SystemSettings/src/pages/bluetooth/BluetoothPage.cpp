@@ -11,7 +11,7 @@
 #include "base/Signal.h"
 #include "tilanux/bluez/DevicesModel.h"
 #include "tilanux/bluez/Manager.h"
-#include "pages/bluetooth/Bluetoothdialogs.h"
+#include "pages/bluetooth/BluetoothDialogs.h"
 #include "ui/Button.h"
 #include "ui/Icon.h"
 #include "ui/Label.h"
@@ -25,7 +25,7 @@
 #include "widgets/Metrics.h"
 #include "widgets/Sections.h"
 #include "window/Page.h"
-#include "window/Pagelist.h"
+#include "window/PageList.h"
 #include "window/SettingsWindow.h"
 
 using namespace tilanux;

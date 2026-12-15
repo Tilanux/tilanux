@@ -8,7 +8,7 @@
 #include <vector>
 
 #include "pages/wallpaper/WallpaperGrid.h"
-#include "Pagetest.h"
+#include "PageTest.h"
 #include "platform/TestInput.h"
 #include "ui/Window.h"
 

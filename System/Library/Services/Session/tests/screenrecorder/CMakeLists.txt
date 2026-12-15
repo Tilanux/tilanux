@@ -12,7 +12,7 @@ pkg_check_modules(Gbm REQUIRED IMPORTED_TARGET gbm)
 set(RECORDER_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../../screenrecorder)
 # The encoder, fed made-up frames and sound, and DMA-BUFs where a render node can
 # allocate them; the files it writes are read back with FFmpeg.
-add_executable(screenrecorder_encoder_test ScreenrecorderEncoderTest.cpp
+add_executable(screenrecorder_encoder_test ScreenRecorderEncoderTest.cpp
     ${RECORDER_DIR}/Encoder.cpp ${RECORDER_DIR}/Image.cpp)
 target_include_directories(screenrecorder_encoder_test PRIVATE ${RECORDER_DIR})
 target_link_libraries(screenrecorder_encoder_test PRIVATE Tilanux::Foundation GTest::gtest_main

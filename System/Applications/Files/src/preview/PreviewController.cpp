@@ -3,7 +3,7 @@
 
 #include "preview/PreviewController.h"
 #include "core/FileItem.h"
-#include "core/Standardfolders.h"
+#include "core/StandardFolders.h"
 
 #include "base/ApplicationRegistry.h"
 #include "base/I18n.h"

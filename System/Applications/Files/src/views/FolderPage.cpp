@@ -6,8 +6,8 @@
 #include "core/Mounts.h"
 #include "core/Preferences.h"
 #include "model/FolderModel.h"
-#include "views/Gridview.h"
-#include "views/Listview.h"
+#include "views/FolderGridView.h"
+#include "views/FolderListView.h"
 #include "views/PathBar.h"
 #include "views/Style.h"
 

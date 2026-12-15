@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "Chromiumswitches.h"
+#include "ChromiumSwitches.h"
 
 #include "base/File.h"
 

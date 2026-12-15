@@ -7,7 +7,7 @@ add_executable(terminal-logic-tests
     logic/LinksTest.cpp
     logic/ProxyTest.cpp
     logic/SessionTest.cpp
-    logic/ShellintegrationTest.cpp
+    logic/ShellIntegrationTest.cpp
     logic/TerminalTest.cpp
 )
 target_link_libraries(terminal-logic-tests PRIVATE terminal-emulator GTest::gtest)
@@ -17,12 +17,12 @@ gtest_discover_tests(terminal-logic-tests PROPERTIES LABELS logic)
 # The windows and tabs on the headless platform.
 set(TERMINAL_WINDOW_SOURCES
     ../src/FindBar.cpp
-    ../src/Processhelper.cpp
+    ../src/ProcessHelper.cpp
     ../src/SettingsDialog.cpp
     ../src/TerminalPage.cpp
     ../src/TerminalSettings.cpp
     ../src/TerminalWindow.cpp
-    ../src/Terminalwindowdialogs.cpp
+    ../src/TerminalWindowDialogs.cpp
     ../src/Windows.cpp
 )
 
@@ -51,5 +51,5 @@ target_link_libraries(terminal-layout-tests PRIVATE terminal-display GTest::gtes
 gtest_discover_tests(terminal-layout-tests PROPERTIES LABELS layout)
 
 # Throughput, measured as in the terminal's performance notes.
-add_executable(termbench Termbench.cpp)
+add_executable(termbench TermBench.cpp)
 target_link_libraries(termbench PRIVATE terminal-emulator)

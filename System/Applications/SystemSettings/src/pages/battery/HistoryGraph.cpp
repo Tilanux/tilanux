@@ -11,7 +11,7 @@
 
 #include "base/I18n.h"
 #include "base/Locale.h"
-#include "pages/battery/Timeformat.h"
+#include "pages/battery/TimeFormat.h"
 #include "ui/Animation.h"
 #include "ui/ColorProvider.h"
 #include "ui/Label.h"

@@ -7,7 +7,7 @@
 #include "ProcessList.h"
 
 #include "tilanux/system/FileUtil.h"
-#include "Textutil.h"
+#include "TextUtil.h"
 
 #include "base/I18n.h"
 #include "base/Locale.h"

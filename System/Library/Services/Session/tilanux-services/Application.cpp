@@ -23,7 +23,7 @@
 
 #include "base/DBus.h"
 #include "base/Paths.h"
-#include "Dbuscall.h"
+#include "DBusCall.h"
 #include "ui/Application.h"
 #include "ui/Theme.h"
 #include "Log.h"

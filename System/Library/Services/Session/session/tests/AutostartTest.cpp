@@ -6,9 +6,9 @@
 
 #include <gtest/gtest.h>
 
-#include "Autostartentries.h"
+#include "AutostartEntries.h"
 #include "base/File.h"
-#include "Testutil.h"
+#include "TestUtil.h"
 
 using tilanux::base::file::TemporaryDirectory;
 using Entries = std::vector<std::string>;

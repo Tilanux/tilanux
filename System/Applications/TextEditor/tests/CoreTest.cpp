@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include "Document.h"
-#include "Fileoptions.h"
+#include "FileOptions.h"
 #include "RecentFiles.h"
 #include "Searcher.h"
 #include "Syntax.h"
 #include "TextBuffer.h"
-#include "Textcodec.h"
+#include "TextCodec.h"
 #include "UndoStack.h"
 
 #include "base/EventLoop.h"

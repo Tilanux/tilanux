@@ -19,7 +19,7 @@
 #include "widgets/Sections.h"
 #include "widgets/SliderRow.h"
 #include "window/Page.h"
-#include "window/Pagelist.h"
+#include "window/PageList.h"
 #include "window/SettingsWindow.h"
 
 using namespace tilanux::ui;

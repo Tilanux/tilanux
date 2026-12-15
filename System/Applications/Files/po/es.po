@@ -275,8 +275,8 @@ msgid "New Folder"
 msgstr "Nueva carpeta"
 
 #: src/chooser/ChooserWindow.cpp src/dialogs/ArchivePasswordDialog.cpp
-#: src/dialogs/OpenWithDialog.cpp src/dialogs/Serverdialogs.cpp
-#: src/dialogs/Unlockdialog.cpp
+#: src/dialogs/OpenWithDialog.cpp src/dialogs/ServerDialogs.cpp
+#: src/dialogs/UnlockDialog.cpp
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -421,43 +421,43 @@ msgstr "Ayer a las {time}"
 msgid "No session bus"
 msgstr "No hay bus de sesión"
 
-#: src/core/Standardfolders.cpp src/views/FolderWindow.cpp
+#: src/core/StandardFolders.cpp src/views/FolderWindow.cpp
 msgid "Home"
 msgstr "Carpeta personal"
 
-#: src/core/Standardfolders.cpp src/desktop/DesktopWindow.cpp
+#: src/core/StandardFolders.cpp src/desktop/DesktopWindow.cpp
 msgid "Desktop"
 msgstr "Escritorio"
 
-#: src/core/Standardfolders.cpp
+#: src/core/StandardFolders.cpp
 msgid "Documents"
 msgstr "Documentos"
 
-#: src/core/Standardfolders.cpp
+#: src/core/StandardFolders.cpp
 msgid "Downloads"
 msgstr "Descargas"
 
-#: src/core/Standardfolders.cpp
+#: src/core/StandardFolders.cpp
 msgid "Music"
 msgstr "Música"
 
-#: src/core/Standardfolders.cpp
+#: src/core/StandardFolders.cpp
 msgid "Pictures"
 msgstr "Imágenes"
 
-#: src/core/Standardfolders.cpp
+#: src/core/StandardFolders.cpp
 msgid "Videos"
 msgstr "Videos"
 
-#: src/core/Standardfolders.cpp
+#: src/core/StandardFolders.cpp
 msgid "Templates"
 msgstr "Plantillas"
 
-#: src/core/Standardfolders.cpp
+#: src/core/StandardFolders.cpp
 msgid "Public"
 msgstr "Público"
 
-#: src/core/Standardfolders.cpp
+#: src/core/StandardFolders.cpp
 msgid "Applications"
 msgstr "Aplicaciones"
 
@@ -473,7 +473,7 @@ msgstr "Nueva ventana"
 msgid "Edit"
 msgstr "Editar"
 
-#: src/desktop/DesktopWindow.cpp src/views/Foldermenu.cpp
+#: src/desktop/DesktopWindow.cpp src/views/FolderMenu.cpp
 #: src/views/FolderWindow.cpp
 msgid "Select All"
 msgstr "Seleccionar todo"
@@ -492,7 +492,7 @@ msgstr "La contraseña de “{name}” es incorrecta. Inténtalo de nuevo."
 msgid "Enter the password to extract “{name}”."
 msgstr "Escribe la contraseña para extraer “{name}”."
 
-#: src/dialogs/ArchivePasswordDialog.cpp src/dialogs/Serverdialogs.cpp
+#: src/dialogs/ArchivePasswordDialog.cpp src/dialogs/ServerDialogs.cpp
 msgid "Password"
 msgstr "Contraseña"
 
@@ -799,75 +799,75 @@ msgid "Accessed:"
 msgstr "Último acceso:"
 
 #. TRANSLATORS: example addresses; keep the two addresses as they are.
-#: src/dialogs/Serverdialogs.cpp
+#: src/dialogs/ServerDialogs.cpp
 msgid "smb://server/share or sftp://user@server"
 msgstr "smb://server/share o sftp://user@server"
 
-#: src/dialogs/Serverdialogs.cpp
+#: src/dialogs/ServerDialogs.cpp
 msgid "Recent Servers"
 msgstr "Servidores recientes"
 
-#: src/dialogs/Serverdialogs.cpp src/views/Sidebar.cpp
+#: src/dialogs/ServerDialogs.cpp src/views/Sidebar.cpp
 msgid "Connect"
 msgstr "Conectar"
 
-#: src/dialogs/Serverdialogs.cpp
+#: src/dialogs/ServerDialogs.cpp
 msgid "Connect to Server"
 msgstr "Conectarse al servidor"
 
-#: src/dialogs/Serverdialogs.cpp
+#: src/dialogs/ServerDialogs.cpp
 #, python-brace-format
 msgid "The name or password for “{address}” is incorrect. Try again."
 msgstr "El nombre o la contraseña de “{address}” son incorrectos. Inténtalo de nuevo."
 
-#: src/dialogs/Serverdialogs.cpp
+#: src/dialogs/ServerDialogs.cpp
 #, python-brace-format
 msgid "Enter your name and password for “{address}”."
 msgstr "Escribe tu nombre y contraseña para “{address}”."
 
-#: src/dialogs/Serverdialogs.cpp
+#: src/dialogs/ServerDialogs.cpp
 msgid "Registered user"
 msgstr "Usuario registrado"
 
-#: src/dialogs/Serverdialogs.cpp
+#: src/dialogs/ServerDialogs.cpp
 msgid "Guest"
 msgstr "Invitado"
 
-#: src/dialogs/Serverdialogs.cpp
+#: src/dialogs/ServerDialogs.cpp
 msgctxt "user name"
 msgid "Name"
 msgstr "Nombre"
 
-#: src/dialogs/Serverdialogs.cpp
+#: src/dialogs/ServerDialogs.cpp
 msgid "Domain (optional)"
 msgstr "Dominio (opcional)"
 
-#: src/dialogs/Serverdialogs.cpp
+#: src/dialogs/ServerDialogs.cpp
 msgid "Remember this password"
 msgstr "Recordar esta contraseña"
 
-#: src/dialogs/Unlockdialog.cpp
+#: src/dialogs/UnlockDialog.cpp
 #, python-brace-format
 msgid "Enter the passphrase to unlock “{name}”."
 msgstr "Escribe la frase de contraseña para desbloquear “{name}”."
 
-#: src/dialogs/Unlockdialog.cpp
+#: src/dialogs/UnlockDialog.cpp
 msgid "Passphrase"
 msgstr "Frase de contraseña"
 
-#: src/dialogs/Unlockdialog.cpp
+#: src/dialogs/UnlockDialog.cpp
 msgid "Unlock"
 msgstr "Desbloquear"
 
-#: src/dialogs/Unlockdialog.cpp
+#: src/dialogs/UnlockDialog.cpp
 msgid "Unlocking…"
 msgstr "Desbloqueando…"
 
-#: src/dialogs/Unlockdialog.cpp
+#: src/dialogs/UnlockDialog.cpp
 msgid "Unlock failed."
 msgstr "No se pudo desbloquear."
 
-#: src/dialogs/Unlockdialog.cpp
+#: src/dialogs/UnlockDialog.cpp
 msgid "Unlock Volume"
 msgstr "Desbloquear volumen"
 
@@ -1008,7 +1008,7 @@ msgstr "Comprimir elementos"
 msgid "Hide Hidden Files"
 msgstr "Ocultar archivos ocultos"
 
-#: src/model/Pathbarmodel.cpp src/model/Places.cpp
+#: src/model/PathBarModel.cpp src/model/Places.cpp
 msgid "Computer"
 msgstr "Computadora"
 
@@ -1092,12 +1092,12 @@ msgstr "No se pudo mostrar esta imagen."
 msgid "Quick Look"
 msgstr "Vista rápida"
 
-#: src/views/Foldermenu.cpp
+#: src/views/FolderMenu.cpp
 msgid "New Documents"
 msgstr "Nuevos documentos"
 
 #. TRANSLATORS: the last item of the Open with submenu, which lists every application.
-#: src/views/Foldermenu.cpp
+#: src/views/FolderMenu.cpp
 msgid "Other"
 msgstr "Otra"
 
@@ -1173,15 +1173,15 @@ msgstr "Ordenar por"
 msgid "Refresh"
 msgstr "Actualizar"
 
-#: src/views/FolderWindow.cpp src/views/Listview.cpp
+#: src/views/FolderWindow.cpp src/views/FolderListView.cpp
 msgid "Name"
 msgstr "Nombre"
 
-#: src/views/FolderWindow.cpp src/views/Listview.cpp
+#: src/views/FolderWindow.cpp src/views/FolderListView.cpp
 msgid "Original Location"
 msgstr "Ubicación original"
 
-#: src/views/FolderWindow.cpp src/views/Listview.cpp
+#: src/views/FolderWindow.cpp src/views/FolderListView.cpp
 msgid "Date Deleted"
 msgstr "Fecha de eliminación"
 
@@ -1193,7 +1193,7 @@ msgstr "Fecha"
 msgid "Type"
 msgstr "Tipo"
 
-#: src/views/FolderWindow.cpp src/views/Listview.cpp
+#: src/views/FolderWindow.cpp src/views/FolderListView.cpp
 msgid "Size"
 msgstr "Tamaño"
 
@@ -1241,11 +1241,11 @@ msgstr "Mostrar la pestaña anterior"
 msgid "Show Next Tab"
 msgstr "Mostrar la pestaña siguiente"
 
-#: src/views/Listview.cpp
+#: src/views/FolderListView.cpp
 msgid "Date Modified"
 msgstr "Fecha de modificación"
 
-#: src/views/Listview.cpp
+#: src/views/FolderListView.cpp
 msgid "Kind"
 msgstr "Tipo"
 

@@ -6,12 +6,12 @@
 
 #include "chooser/ChooserWindow.h"
 #include "chooser/FileChooser.h"
-#include "dialogs/Unlockdialog.h"
-#include "model/Pathbarmodel.h"
+#include "dialogs/UnlockDialog.h"
+#include "model/PathBarModel.h"
 #include "model/Places.h"
 #include "views/Colors.h"
 #include "views/CompletionPopup.h"
-#include "views/Listview.h"
+#include "views/FolderListView.h"
 #include "views/PathBar.h"
 #include "views/Style.h"
 

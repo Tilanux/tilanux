@@ -6,7 +6,7 @@
 
 #include "core/Launcher.h"
 #include "core/Common.h"
-#include "core/Standardfolders.h"
+#include "core/StandardFolders.h"
 
 #include "base/ApplicationBundle.h"
 #include "base/ApplicationRegistry.h"

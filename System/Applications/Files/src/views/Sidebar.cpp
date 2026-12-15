@@ -5,8 +5,8 @@
 // See LICENSE and NOTICE at the repository root.
 
 #include "views/Sidebar.h"
-#include "dialogs/Serverdialogs.h"
-#include "dialogs/Unlockdialog.h"
+#include "dialogs/ServerDialogs.h"
+#include "dialogs/UnlockDialog.h"
 #include "model/Places.h"
 #include "views/Style.h"
 

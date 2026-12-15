@@ -7,7 +7,7 @@
 #include <optional>
 
 #include "MouseFake.h"
-#include "Pagetest.h"
+#include "PageTest.h"
 #include "ServiceThread.h"
 #include "ui/Window.h"
 #include "window/SettingsWindow.h"

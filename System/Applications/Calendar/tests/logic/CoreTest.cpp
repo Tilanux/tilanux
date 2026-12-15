@@ -4,8 +4,8 @@
 #include "CalendarModel.h"
 #include "CalendarStore.h"
 #include "EventFile.h"
-#include "Eventlayout.h"
-#include "Holidayfeeds.h"
+#include "EventLayout.h"
+#include "HolidayFeeds.h"
 #include "Reminders.h"
 #include "Text.h"
 

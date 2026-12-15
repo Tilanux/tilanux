@@ -77,65 +77,65 @@ msgstr "시계를 닫아도 알람이 울립니다."
 msgid "{label}, {repeat}"
 msgstr "{label}, {repeat}"
 
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 msgid "Every Day"
 msgstr "매일"
 
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 msgid "Weekdays"
 msgstr "평일"
 
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 msgid "Weekends"
 msgstr "주말"
 
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 msgid "in less than a minute"
 msgstr "1분 이내"
 
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 #, python-brace-format
 msgid "in {n} day"
 msgid_plural "in {n} days"
 msgstr[0] "{n}일 후"
 
 #. TRANSLATORS: "in 1 day 3 hours"; {days} and {hours} as below.
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 #, python-brace-format
 msgid "in {days} {hours}"
 msgstr "{days} {hours} 후"
 
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 #, python-brace-format
 msgid "{n} day"
 msgid_plural "{n} days"
 msgstr[0] "{n}일"
 
-#: src/alarms/Alarmtime.cpp src/service/AlarmService.cpp
+#: src/alarms/AlarmTime.cpp src/service/AlarmService.cpp
 #, python-brace-format
 msgid "{n} hour"
 msgid_plural "{n} hours"
 msgstr[0] "{n}시간"
 
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 #, python-brace-format
 msgid "in {n} minute"
 msgid_plural "in {n} minutes"
 msgstr[0] "{n}분 후"
 
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 #, python-brace-format
 msgid "in {n} hour"
 msgid_plural "in {n} hours"
 msgstr[0] "{n}시간 후"
 
 #. TRANSLATORS: "in 7 hours 20 minutes".
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 #, python-brace-format
 msgid "in {hours} {minutes}"
 msgstr "{hours} {minutes} 후"
 
-#: src/alarms/Alarmtime.cpp src/service/AlarmService.cpp
+#: src/alarms/AlarmTime.cpp src/service/AlarmService.cpp
 #, python-brace-format
 msgid "{n} minute"
 msgid_plural "{n} minutes"
@@ -309,17 +309,17 @@ msgstr "재개"
 msgid "Pause"
 msgstr "일시 정지"
 
-#: src/timers/Timermath.cpp
+#: src/timers/TimerMath.cpp
 #, python-brace-format
 msgid "{n} hr"
 msgstr "{n}시간"
 
-#: src/timers/Timermath.cpp
+#: src/timers/TimerMath.cpp
 #, python-brace-format
 msgid "{n} min"
 msgstr "{n}분"
 
-#: src/timers/Timermath.cpp
+#: src/timers/TimerMath.cpp
 #, python-brace-format
 msgid "{n} sec"
 msgstr "{n}초"
@@ -332,15 +332,15 @@ msgstr "새로운 타이머"
 msgid "Clear Recent Timers"
 msgstr "최근 타이머 지우기"
 
-#: src/timers/Wheelpicker.cpp
+#: src/timers/WheelPicker.cpp
 msgid "hours"
 msgstr "시간"
 
-#: src/timers/Wheelpicker.cpp
+#: src/timers/WheelPicker.cpp
 msgid "min"
 msgstr "분"
 
-#: src/timers/Wheelpicker.cpp
+#: src/timers/WheelPicker.cpp
 msgid "sec"
 msgstr "초"
 

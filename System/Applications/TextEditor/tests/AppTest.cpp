@@ -9,7 +9,7 @@
 #include "EditorSettings.h"
 #include "EditorView.h"
 #include "EditorWindow.h"
-#include "Pagebars.h"
+#include "PageBars.h"
 
 #include "base/ElapsedTimer.h"
 #include "base/File.h"

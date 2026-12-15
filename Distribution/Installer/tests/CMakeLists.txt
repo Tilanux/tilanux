@@ -8,7 +8,7 @@ add_executable(installer-tests
     LanguagesTest.cpp
     PartitioningTest.cpp
     PlanTest.cpp
-    TimezonesTest.cpp
+    TimeZonesTest.cpp
     WindowTest.cpp
 )
 target_link_libraries(installer-tests PRIVATE installer-service installer-ui GTest::gtest_main)

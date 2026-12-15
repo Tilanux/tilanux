@@ -7,7 +7,7 @@
 #include <vector>
 
 #include "pages/battery/BatteryHistory.h"
-#include "pages/battery/Timeformat.h"
+#include "pages/battery/TimeFormat.h"
 
 using tilanux::upower::HistorySample;
 using namespace settings;

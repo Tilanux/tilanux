@@ -10,7 +10,7 @@
 #include "stopwatch/StopwatchPage.h"
 #include "store/Store.h"
 #include "Style.h"
-#include "timers/Timermath.h"
+#include "timers/TimerMath.h"
 #include "timers/TimersPage.h"
 
 #include "ui/Application.h"

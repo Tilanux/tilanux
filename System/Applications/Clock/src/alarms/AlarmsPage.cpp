@@ -5,7 +5,7 @@
 
 #include "alarms/AlarmEditor.h"
 #include "alarms/AlarmRow.h"
-#include "alarms/Alarmtime.h"
+#include "alarms/AlarmTime.h"
 #include "alarms/Spring.h"
 #include "PageContext.h"
 #include "Style.h"

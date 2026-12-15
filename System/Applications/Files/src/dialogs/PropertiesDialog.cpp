@@ -5,7 +5,7 @@
 // See LICENSE and NOTICE at the repository root.
 
 #include "dialogs/PropertiesDialog.h"
-#include "core/Standardfolders.h"
+#include "core/StandardFolders.h"
 
 #include "base/I18n.h"
 #include "base/Locale.h"

@@ -33,7 +33,7 @@
 #include "ui/WindowHeader.h"
 #include "widgets/Metrics.h"
 #include "window/Page.h"
-#include "window/Pagelist.h"
+#include "window/PageList.h"
 #include "window/Sidebar.h"
 
 using namespace tilanux::ui;

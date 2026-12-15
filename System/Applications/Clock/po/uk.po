@@ -77,23 +77,23 @@ msgstr "Будильники дзвонять, навіть коли «Годи�
 msgid "{label}, {repeat}"
 msgstr "{label}, {repeat}"
 
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 msgid "Every Day"
 msgstr "Щодня"
 
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 msgid "Weekdays"
 msgstr "Будні"
 
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 msgid "Weekends"
 msgstr "Вихідні"
 
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 msgid "in less than a minute"
 msgstr "менш ніж за хвилину"
 
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 #, python-brace-format
 msgid "in {n} day"
 msgid_plural "in {n} days"
@@ -102,12 +102,12 @@ msgstr[1] "через {n} дні"
 msgstr[2] "через {n} днів"
 
 #. TRANSLATORS: "in 1 day 3 hours"; {days} and {hours} as below.
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 #, python-brace-format
 msgid "in {days} {hours}"
 msgstr "через {days} {hours}"
 
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 #, python-brace-format
 msgid "{n} day"
 msgid_plural "{n} days"
@@ -115,7 +115,7 @@ msgstr[0] "{n} день"
 msgstr[1] "{n} дні"
 msgstr[2] "{n} днів"
 
-#: src/alarms/Alarmtime.cpp src/service/AlarmService.cpp
+#: src/alarms/AlarmTime.cpp src/service/AlarmService.cpp
 #, python-brace-format
 msgid "{n} hour"
 msgid_plural "{n} hours"
@@ -123,7 +123,7 @@ msgstr[0] "{n} годину"
 msgstr[1] "{n} години"
 msgstr[2] "{n} годин"
 
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 #, python-brace-format
 msgid "in {n} minute"
 msgid_plural "in {n} minutes"
@@ -131,7 +131,7 @@ msgstr[0] "через {n} хвилину"
 msgstr[1] "через {n} хвилини"
 msgstr[2] "через {n} хвилин"
 
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 #, python-brace-format
 msgid "in {n} hour"
 msgid_plural "in {n} hours"
@@ -140,12 +140,12 @@ msgstr[1] "через {n} години"
 msgstr[2] "через {n} годин"
 
 #. TRANSLATORS: "in 7 hours 20 minutes".
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 #, python-brace-format
 msgid "in {hours} {minutes}"
 msgstr "через {hours} {minutes}"
 
-#: src/alarms/Alarmtime.cpp src/service/AlarmService.cpp
+#: src/alarms/AlarmTime.cpp src/service/AlarmService.cpp
 #, python-brace-format
 msgid "{n} minute"
 msgid_plural "{n} minutes"
@@ -323,17 +323,17 @@ msgstr "Далі"
 msgid "Pause"
 msgstr "Пауза"
 
-#: src/timers/Timermath.cpp
+#: src/timers/TimerMath.cpp
 #, python-brace-format
 msgid "{n} hr"
 msgstr "{n} год"
 
-#: src/timers/Timermath.cpp
+#: src/timers/TimerMath.cpp
 #, python-brace-format
 msgid "{n} min"
 msgstr "{n} хв"
 
-#: src/timers/Timermath.cpp
+#: src/timers/TimerMath.cpp
 #, python-brace-format
 msgid "{n} sec"
 msgstr "{n} с"
@@ -346,15 +346,15 @@ msgstr "Новий таймер"
 msgid "Clear Recent Timers"
 msgstr "Очистити недавні таймери"
 
-#: src/timers/Wheelpicker.cpp
+#: src/timers/WheelPicker.cpp
 msgid "hours"
 msgstr "год"
 
-#: src/timers/Wheelpicker.cpp
+#: src/timers/WheelPicker.cpp
 msgid "min"
 msgstr "хв"
 
-#: src/timers/Wheelpicker.cpp
+#: src/timers/WheelPicker.cpp
 msgid "sec"
 msgstr "с"
 

@@ -70,7 +70,7 @@ msgstr "{value} {unit}"
 msgid "{used} / {total}"
 msgstr "{used} / {total}"
 
-#: src/pages/about/AboutPage.cpp src/window/Pagelist.cpp
+#: src/pages/about/AboutPage.cpp src/window/PageList.cpp
 msgid "About"
 msgstr "Sobre"
 
@@ -111,7 +111,7 @@ msgid "Internal storage"
 msgstr "Armazenamento interno"
 
 #: src/pages/about/AboutPage.cpp src/pages/about/LicensesPage.cpp
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "Open-Source Licenses"
 msgstr "Licenças de código aberto"
 
@@ -143,7 +143,7 @@ msgstr "Curva de aceleração do ponteiro"
 msgid "The source code of the pointer acceleration curve is available under the Apple Public Source License 2.0 at https://github.com/Tilanux/tilanux-compositor."
 msgstr "O código-fonte da curva de aceleração do ponteiro está disponível sob a Apple Public Source License 2.0 em https://github.com/Tilanux/tilanux-compositor."
 
-#: src/pages/accounts/AccountsPage.cpp src/window/Pagelist.cpp
+#: src/pages/accounts/AccountsPage.cpp src/window/PageList.cpp
 msgid "Users"
 msgstr "Usuários"
 
@@ -184,7 +184,7 @@ msgstr "Escolher arquivo…"
 
 #: src/pages/accounts/PictureDialog.cpp
 #: src/pages/network/common/IpSettingsView.cpp
-#: src/pages/network/proxy/ProxyPage.cpp src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/network/proxy/ProxyPage.cpp src/pages/network/vpn/VpnDialogs.cpp
 msgid "Save"
 msgstr "Salvar"
 
@@ -195,12 +195,12 @@ msgid "Image files ({patterns})"
 msgstr "Arquivos de imagem ({patterns})"
 
 #. TRANSLATORS: keep the ASCII parentheses and the pattern in them unchanged.
-#: src/pages/accounts/PictureDialog.cpp src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/accounts/PictureDialog.cpp src/pages/network/vpn/VpnDialogs.cpp
 #: src/pages/network/vpn/VpnPage.cpp
 msgid "All files (*)"
 msgstr "Todos os arquivos (*)"
 
-#: src/pages/accounts/UserDetailsDialog.cpp src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDetailsDialog.cpp src/pages/accounts/UserDialogs.cpp
 msgid "Account type"
 msgstr "Tipo de conta"
 
@@ -208,68 +208,68 @@ msgstr "Tipo de conta"
 msgid "Change password…"
 msgstr "Alterar senha…"
 
-#: src/pages/accounts/UserDetailsDialog.cpp src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDetailsDialog.cpp src/pages/accounts/UserDialogs.cpp
 msgid "Standard"
 msgstr "Padrão"
 
-#: src/pages/accounts/UserDetailsDialog.cpp src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDetailsDialog.cpp src/pages/accounts/UserDialogs.cpp
 msgid "Administrator"
 msgstr "Administrador"
 
-#: src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDialogs.cpp
 #: src/pages/network/common/IpSettingsView.cpp
 #: src/pages/network/vpn/VpnEditor.cpp
 #: src/pages/network/wlan/NewNetworkDialog.cpp
 msgid "Required"
 msgstr "Obrigatório"
 
-#: src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDialogs.cpp
 msgid "Change password"
 msgstr "Alterar senha"
 
-#: src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDialogs.cpp
 msgid "User name"
 msgstr "Nome de usuário"
 
-#: src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDialogs.cpp
 msgid "Current password"
 msgstr "Senha atual"
 
-#: src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDialogs.cpp
 msgid "New password"
 msgstr "Nova senha"
 
-#: src/pages/accounts/Userdialogs.cpp src/pages/network/hotspot/HotspotPage.cpp
+#: src/pages/accounts/UserDialogs.cpp src/pages/network/hotspot/HotspotPage.cpp
 #: src/pages/network/wlan/NewNetworkDialog.cpp
 msgid "Password"
 msgstr "Senha"
 
-#: src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDialogs.cpp
 msgid "Verify password"
 msgstr "Confirmar senha"
 
-#: src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDialogs.cpp
 msgid "The current password is incorrect"
 msgstr "A senha atual está incorreta"
 
-#: src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDialogs.cpp
 msgid "The new password was not accepted"
 msgstr "A nova senha não foi aceita"
 
-#: src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDialogs.cpp
 msgid "The password could not be changed"
 msgstr "Não foi possível alterar a senha"
 
-#: src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDialogs.cpp
 msgid "The password change did not finish in time"
 msgstr "A alteração da senha não terminou a tempo"
 
-#: src/pages/accounts/Userdialogs.cpp
+#: src/pages/accounts/UserDialogs.cpp
 msgid "Add new user"
 msgstr "Adicionar novo usuário"
 
-#: src/pages/accounts/Userdialogs.cpp src/pages/language/AddLanguageDialog.cpp
-#: src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/accounts/UserDialogs.cpp src/pages/language/AddLanguageDialog.cpp
+#: src/pages/network/vpn/VpnDialogs.cpp
 msgid "Add"
 msgstr "Adicionar"
 
@@ -277,7 +277,7 @@ msgstr "Adicionar"
 msgid "Logged in"
 msgstr "Sessão iniciada"
 
-#: src/pages/appearance/AppearancePage.cpp src/window/Pagelist.cpp
+#: src/pages/appearance/AppearancePage.cpp src/window/PageList.cpp
 msgid "Appearance"
 msgstr "Aparência"
 
@@ -306,17 +306,17 @@ msgid "Colored Window Buttons"
 msgstr "Botões de janela coloridos"
 
 #: src/pages/appearance/AppearancePage.cpp src/pages/fonts/FontsPage.cpp
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "Fonts"
 msgstr "Fontes"
 
 #: src/pages/appearance/AppearancePage.cpp
-#: src/pages/icontheme/IconThemePage.cpp src/window/Pagelist.cpp
+#: src/pages/icontheme/IconThemePage.cpp src/window/PageList.cpp
 msgid "Icon Theme"
 msgstr "Tema de ícones"
 
 #: src/pages/appearance/AppearancePage.cpp
-#: src/pages/cursortheme/CursorThemePage.cpp src/window/Pagelist.cpp
+#: src/pages/cursortheme/CursorThemePage.cpp src/window/PageList.cpp
 msgid "Cursor Style"
 msgstr "Estilo do cursor"
 
@@ -342,7 +342,7 @@ msgstr "24 horas"
 msgid "7 days"
 msgstr "7 dias"
 
-#: src/pages/battery/BatteryPage.cpp src/window/Pagelist.cpp
+#: src/pages/battery/BatteryPage.cpp src/window/PageList.cpp
 msgid "Battery"
 msgstr "Bateria"
 
@@ -447,123 +447,123 @@ msgstr "{day} {time}"
 msgid "{state} · {time}"
 msgstr "{state} · {time}"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Audio device"
 msgstr "Dispositivo de áudio"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Headphones"
 msgstr "Fones de ouvido"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Headset"
 msgstr "Headset"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Camera"
 msgstr "Câmera"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Video camera"
 msgstr "Câmera de vídeo"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Computer"
 msgstr "Computador"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Game controller"
 msgstr "Controle de jogo"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp src/pages/keyboard/KeyboardPage.cpp
-#: src/window/Pagelist.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp src/pages/keyboard/KeyboardPage.cpp
+#: src/window/PageList.cpp
 msgid "Keyboard"
 msgstr "Teclado"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp src/pages/mouse/MousePage.cpp
-#: src/window/Pagelist.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp src/pages/mouse/MousePage.cpp
+#: src/window/PageList.cpp
 msgid "Mouse"
 msgstr "Mouse"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Drawing tablet"
 msgstr "Mesa digitalizadora"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Modem"
 msgstr "Modem"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Media player"
 msgstr "Reprodutor de mídia"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Network device"
 msgstr "Dispositivo de rede"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Phone"
 msgstr "Telefone"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Printer"
 msgstr "Impressora"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Scanner"
 msgstr "Scanner"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgctxt "device type"
 msgid "Display"
 msgstr "Monitor"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp src/pages/network/vpn/VpnEditor.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp src/pages/network/vpn/VpnEditor.cpp
 msgid "Address"
 msgstr "Endereço"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Powered"
 msgstr "Ligado"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Visible to other devices"
 msgstr "Visível para outros dispositivos"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Allow incoming pairing"
 msgstr "Permitir pareamento de entrada"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Device type"
 msgstr "Tipo de dispositivo"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Model number"
 msgstr "Número do modelo"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Version"
 msgstr "Versão"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Trusted"
 msgstr "Confiável"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 #: src/pages/bluetooth/BluetoothPage.cpp
 msgid "Blocked"
 msgstr "Bloqueado"
 
-#: src/pages/bluetooth/Bluetoothdialogs.cpp
+#: src/pages/bluetooth/BluetoothDialogs.cpp
 msgid "Forget this device"
 msgstr "Esquecer este dispositivo"
 
-#: src/pages/bluetooth/BluetoothPage.cpp src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/bluetooth/BluetoothPage.cpp src/pages/network/vpn/VpnDialogs.cpp
 msgid "Connected"
 msgstr "Conectado"
 
-#: src/pages/bluetooth/BluetoothPage.cpp src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/bluetooth/BluetoothPage.cpp src/pages/network/vpn/VpnDialogs.cpp
 msgid "Not connected"
 msgstr "Não conectado"
 
@@ -591,7 +591,7 @@ msgid "Not discoverable"
 msgstr "Não detectável"
 
 #: src/pages/bluetooth/BluetoothPage.cpp src/pages/sound/SoundPage.cpp
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "Bluetooth"
 msgstr "Bluetooth"
 
@@ -627,7 +627,7 @@ msgstr "Tema do cursor"
 msgid "Cursor size"
 msgstr "Tamanho do cursor"
 
-#: src/pages/datetime/DateTimePage.cpp src/window/Pagelist.cpp
+#: src/pages/datetime/DateTimePage.cpp src/window/PageList.cpp
 msgid "Date & Time"
 msgstr "Data e hora"
 
@@ -733,7 +733,7 @@ msgstr "Amanhã"
 msgid "Yesterday"
 msgstr "Ontem"
 
-#: src/pages/defaultapps/DefaultAppsPage.cpp src/window/Pagelist.cpp
+#: src/pages/defaultapps/DefaultAppsPage.cpp src/window/PageList.cpp
 msgid "Default Apps"
 msgstr "Apps padrão"
 
@@ -776,7 +776,7 @@ msgstr "Nenhum"
 msgid "{item} (Recommended)"
 msgstr "{item} (recomendado)"
 
-#: src/pages/display/DisplayPage.cpp src/window/Pagelist.cpp
+#: src/pages/display/DisplayPage.cpp src/window/PageList.cpp
 msgid "Display"
 msgstr "Tela"
 
@@ -896,7 +896,7 @@ msgstr "Reverter"
 msgid "Keep"
 msgstr "Manter"
 
-#: src/pages/dock/DockPage.cpp src/window/Pagelist.cpp
+#: src/pages/dock/DockPage.cpp src/window/PageList.cpp
 msgid "Dock & Desktop"
 msgstr "Dock e área de trabalho"
 
@@ -986,7 +986,7 @@ msgid "Desktop"
 msgstr "Área de trabalho"
 
 #: src/pages/dock/DockPage.cpp src/pages/hotcorners/HotCornersPage.cpp
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "Hot Corners"
 msgstr "Cantos ativos"
 
@@ -1094,7 +1094,7 @@ msgstr "Sua impressão digital está pronta para uso."
 msgid "Try Again"
 msgstr "Tentar novamente"
 
-#: src/pages/fingerprint/FingerprintPage.cpp src/window/Pagelist.cpp
+#: src/pages/fingerprint/FingerprintPage.cpp src/window/PageList.cpp
 msgid "Fingerprint"
 msgstr "Impressão digital"
 
@@ -1176,7 +1176,7 @@ msgid "Anti-Aliasing"
 msgstr "Suavização"
 
 #: src/pages/general/GeneralPage.cpp src/pages/shortcuts/ShortcutsModel.cpp
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "General"
 msgstr "Geral"
 
@@ -1292,7 +1292,7 @@ msgid "Layout"
 msgstr "Layout"
 
 #: src/pages/keyboard/KeyboardPage.cpp src/pages/shortcuts/ShortcutsPage.cpp
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "Keyboard Shortcuts"
 msgstr "Atalhos de teclado"
 
@@ -1392,7 +1392,7 @@ msgstr "Fahrenheit (°F)"
 msgid "Celsius (°C)"
 msgstr "Celsius (°C)"
 
-#: src/pages/language/LanguagePage.cpp src/window/Pagelist.cpp
+#: src/pages/language/LanguagePage.cpp src/window/PageList.cpp
 msgid "Language & Region"
 msgstr "Idioma e região"
 
@@ -1456,7 +1456,7 @@ msgstr "Idioma do sistema"
 msgid "Remove language"
 msgstr "Remover idioma"
 
-#: src/pages/menubar/MenuBarPage.cpp src/window/Pagelist.cpp
+#: src/pages/menubar/MenuBarPage.cpp src/window/PageList.cpp
 msgid "Menu Bar"
 msgstr "Barra de menus"
 
@@ -1506,7 +1506,7 @@ msgid "Wi-Fi type"
 msgstr "Tipo de Wi-Fi"
 
 #: src/pages/network/common/DetailsDialog.cpp
-#: src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/network/vpn/VpnDialogs.cpp
 msgid "IPv4 address"
 msgstr "Endereço IPv4"
 
@@ -1573,16 +1573,16 @@ msgid "These servers are asked before the network's own."
 msgstr "Estes servidores são consultados antes dos da própria rede."
 
 #: src/pages/network/common/IpSettingsView.cpp
-#: src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/network/vpn/VpnDialogs.cpp
 msgid "Saving…"
 msgstr "Salvando…"
 
-#: src/pages/network/ethernet/EthernetPage.cpp src/window/Pagelist.cpp
+#: src/pages/network/ethernet/EthernetPage.cpp src/window/PageList.cpp
 msgid "Ethernet"
 msgstr "Ethernet"
 
 #: src/pages/network/hotspot/HotspotPage.cpp src/pages/network/NetworkPage.cpp
-#: src/pages/network/wlan/WlanPage.cpp src/window/Pagelist.cpp
+#: src/pages/network/wlan/WlanPage.cpp src/window/PageList.cpp
 msgid "Hotspot"
 msgstr "Ponto de acesso"
 
@@ -1645,17 +1645,17 @@ msgstr "A senha deve ter pelo menos 8 caracteres."
 msgid "The password must have at most 63 characters."
 msgstr "A senha deve ter no máximo 63 caracteres."
 
-#: src/pages/network/NetworkPage.cpp src/window/Pagelist.cpp
+#: src/pages/network/NetworkPage.cpp src/window/PageList.cpp
 msgid "Network"
 msgstr "Rede"
 
 #: src/pages/network/NetworkPage.cpp src/pages/network/vpn/VpnPage.cpp
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "VPN"
 msgstr "VPN"
 
 #: src/pages/network/NetworkPage.cpp src/pages/network/proxy/ProxyPage.cpp
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "Proxy"
 msgstr "Proxy"
 
@@ -1695,42 +1695,42 @@ msgstr "Proxy FTP"
 msgid "SOCKS proxy"
 msgstr "Proxy SOCKS"
 
-#: src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/network/vpn/VpnDialogs.cpp
 msgid "Add VPN"
 msgstr "Adicionar VPN"
 
-#: src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/network/vpn/VpnDialogs.cpp
 msgid "Type"
 msgstr "Tipo"
 
-#: src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/network/vpn/VpnDialogs.cpp
 #, python-brace-format
 msgid "{type} (Not Installed)"
 msgstr "{type} (não instalado)"
 
-#: src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/network/vpn/VpnDialogs.cpp
 msgid "Status"
 msgstr "Status"
 
-#: src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/network/vpn/VpnDialogs.cpp
 msgid "Export to file…"
 msgstr "Exportar para arquivo…"
 
-#: src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/network/vpn/VpnDialogs.cpp
 msgid "Export VPN Configuration"
 msgstr "Exportar configuração de VPN"
 
 #. TRANSLATORS: keep the ASCII parentheses and the pattern in them unchanged.
-#: src/pages/network/vpn/Vpndialogs.cpp src/pages/network/vpn/VpnPage.cpp
+#: src/pages/network/vpn/VpnDialogs.cpp src/pages/network/vpn/VpnPage.cpp
 #, python-brace-format
 msgid "VPN configurations ({patterns})"
 msgstr "Configurações de VPN ({patterns})"
 
-#: src/pages/network/vpn/Vpndialogs.cpp
+#: src/pages/network/vpn/VpnDialogs.cpp
 msgid "Remove VPN"
 msgstr "Remover VPN"
 
-#: src/pages/network/vpn/Vpndialogs.cpp src/pages/network/vpn/VpnPage.cpp
+#: src/pages/network/vpn/VpnDialogs.cpp src/pages/network/vpn/VpnPage.cpp
 msgid "Connecting…"
 msgstr "Conectando…"
 
@@ -1924,7 +1924,7 @@ msgstr "Esta rede faz login com um certificado, o que ainda não pode ser config
 msgid "Join"
 msgstr "Conectar"
 
-#: src/pages/network/wlan/WlanPage.cpp src/window/Pagelist.cpp
+#: src/pages/network/wlan/WlanPage.cpp src/window/PageList.cpp
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
@@ -1940,7 +1940,7 @@ msgstr "Outras redes"
 msgid "Add other…"
 msgstr "Adicionar outra…"
 
-#: src/pages/notifications/NotificationsPage.cpp src/window/Pagelist.cpp
+#: src/pages/notifications/NotificationsPage.cpp src/window/PageList.cpp
 msgid "Notifications"
 msgstr "Notificações"
 
@@ -1987,7 +1987,7 @@ msgstr "Equilibrado"
 msgid "Performance"
 msgstr "Desempenho"
 
-#: src/pages/power/PowerPage.cpp src/window/Pagelist.cpp
+#: src/pages/power/PowerPage.cpp src/window/PageList.cpp
 msgid "Power"
 msgstr "Energia"
 
@@ -2035,7 +2035,7 @@ msgstr "Impedir a suspensão automática no adaptador de energia quando a tela e
 msgid "Prevent automatic sleeping when the display is off"
 msgstr "Impedir a suspensão automática quando a tela estiver desligada"
 
-#: src/pages/privacy/PrivacyPage.cpp src/window/Pagelist.cpp
+#: src/pages/privacy/PrivacyPage.cpp src/window/PageList.cpp
 msgid "Privacy"
 msgstr "Privacidade"
 
@@ -2470,7 +2470,7 @@ msgstr "Restaurar"
 msgid "Stop"
 msgstr "Parar"
 
-#: src/pages/softwareupdate/SoftwareUpdatePage.cpp src/window/Pagelist.cpp
+#: src/pages/softwareupdate/SoftwareUpdatePage.cpp src/window/PageList.cpp
 msgid "Software Update"
 msgstr "Atualização de Software"
 
@@ -2566,7 +2566,7 @@ msgstr "Virtual"
 msgid "Built-in"
 msgstr "Integrado"
 
-#: src/pages/sound/SoundPage.cpp src/window/Pagelist.cpp
+#: src/pages/sound/SoundPage.cpp src/window/PageList.cpp
 msgid "Sound"
 msgstr "Som"
 
@@ -2625,7 +2625,7 @@ msgstr "Nenhum dispositivo de entrada"
 msgid "No output devices"
 msgstr "Nenhum dispositivo de saída"
 
-#: src/pages/touchpad/TouchpadPage.cpp src/window/Pagelist.cpp
+#: src/pages/touchpad/TouchpadPage.cpp src/window/PageList.cpp
 msgid "Touchpad"
 msgstr "Touchpad"
 
@@ -2665,7 +2665,7 @@ msgstr "Pressionar o canto inferior direito"
 msgid "Scroll speed"
 msgstr "Velocidade de rolagem"
 
-#: src/pages/touchscreen/TouchscreenPage.cpp src/window/Pagelist.cpp
+#: src/pages/touchscreen/TouchscreenPage.cpp src/window/PageList.cpp
 msgid "Touchscreen"
 msgstr "Tela sensível ao toque"
 
@@ -2687,7 +2687,7 @@ msgstr "Mostrar menos"
 msgid "Show all"
 msgstr "Mostrar tudo"
 
-#: src/pages/wallpaper/WallpaperPage.cpp src/window/Pagelist.cpp
+#: src/pages/wallpaper/WallpaperPage.cpp src/window/PageList.cpp
 msgid "Wallpaper"
 msgstr "Papel de parede"
 
@@ -2724,147 +2724,147 @@ msgstr "Pesquisar"
 msgid "This page is not ported yet."
 msgstr "Esta página ainda não foi portada."
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "wireless, WLAN, network, internet, password, DNS, IP address"
 msgstr "sem fio, WLAN, Wi-Fi, rede, internet, senha, DNS, endereço IP, wireless"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "wired, LAN, network, internet, cable, IP address"
 msgstr "cabeada, cabo, LAN, rede, internet, endereço IP, ethernet"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "wireless, devices, pairing, headphones"
 msgstr "sem fio, dispositivos, parear, pareamento, fones de ouvido, wireless"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "VPN, proxy, hotspot, tethering, internet"
 msgstr "VPN, proxy, ponto de acesso, hotspot, roteador, ancoragem, internet"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "charge, charging limit, battery health, capacity, history, percentage"
 msgstr "carga, carregamento, limite de carga, saúde da bateria, capacidade, histórico, porcentagem"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "theme, dark mode, light mode, accent color, dim wallpaper"
 msgstr "tema, modo escuro, modo claro, cor de destaque, escurecer papel de parede, dark mode"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "taskbar, position, size, auto hide, glass effect"
 msgstr "barra de tarefas, posição, tamanho, ocultar automaticamente, efeito de vidro, dock"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "monitor, screen, resolution, refresh rate, scaling, brightness, rotation"
 msgstr "monitor, tela, resolução, taxa de atualização, escala, brilho, rotação"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "top bar, controls, Wi-Fi, Bluetooth, battery, sound, volume"
 msgstr "barra superior, barra de menus, controles, wi-fi, bluetooth, bateria, som, volume"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "background, desktop picture, image"
 msgstr "fundo, plano de fundo, imagem da área de trabalho, imagem, wallpaper"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "do not disturb, banners, alerts"
 msgstr "não perturbe, banners, alertas, avisos"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "audio, volume, speakers, headphones, microphone, input, output"
 msgstr "áudio, volume, alto-falantes, fones de ouvido, microfone, entrada, saída, som"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "computer control, agents, allowed apps, permissions"
 msgstr "controle do computador, agentes, aplicativos permitidos, permissões"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "energy, performance, power saving, sleep, turn off display"
 msgstr "energia, desempenho, economia de energia, suspensão, repouso, desligar a tela"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "fingerprint reader, sensor, biometrics, unlock, authenticate, scan, finger"
 msgstr "leitor de impressão digital, sensor, biometria, desbloquear, autenticar, escanear, dedo"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "accounts, password, login, administrator, avatar"
 msgstr "contas, usuários, senha, login, administrador, avatar, foto"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "input method, key repeat, keyboard style"
 msgstr "método de entrada, repetição de teclas, layout do teclado, teclado"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "pointer speed, acceleration, natural scrolling, left-handed"
 msgstr "velocidade do ponteiro, aceleração, rolagem natural, canhoto, mouse"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "trackpad, tap to click, natural scrolling, secondary click, pointer speed"
 msgstr "trackpad, touchpad, tocar para clicar, rolagem natural, clique secundário, velocidade do ponteiro"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "touch, touch screen, touch panel"
 msgstr "toque, tela sensível ao toque, touchscreen, painel de toque"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "system, version, kernel, processor, memory, storage, hardware"
 msgstr "sistema, versão, kernel, processador, memória, armazenamento, hardware"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "region, locale, system language, country, formats, first day of week, measurement system, temperature"
 msgstr "região, localidade, idioma do sistema, país, formatos, primeiro dia da semana, sistema de medidas, temperatura"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "clock, time zone, 24-hour time, NTP, sync"
 msgstr "relógio, hora, fuso horário, formato de 24 horas, NTP, sincronização"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "web browser, email client, terminal"
 msgstr "navegador, navegador da web, cliente de e-mail, e-mail, terminal"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "updates, upgrade, packages, security, install, restart"
 msgstr "atualizações, atualizar, pacotes, segurança, instalar, reiniciar, update, upgrade"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "VPN, WireGuard, OpenVPN, tunnel, network"
 msgstr "VPN, WireGuard, OpenVPN, túnel, rede"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "HTTP, HTTPS, SOCKS, FTP, PAC, network"
 msgstr "HTTP, HTTPS, SOCKS, FTP, PAC, rede"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "tethering, share internet, access point, Wi-Fi, wireless"
 msgstr "ancoragem, compartilhar internet, ponto de acesso, roteador, hotspot, Wi-Fi, sem fio"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "general font, fixed font, font size, anti-aliasing, hinting"
 msgstr "fonte geral, fonte de largura fixa, monoespaçada, tamanho da fonte, suavização, antialiasing, hinting"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "icons"
 msgstr "ícones, tema de ícones"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "cursor theme, cursor size, pointer"
 msgstr "tema do cursor, tamanho do cursor, ponteiro"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "Keyboard Layout"
 msgstr "Layout do teclado"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "input source"
 msgstr "fonte de entrada, método de entrada, teclado"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "screen corners, show desktop, show all windows"
 msgstr "cantos da tela, cantos ativos, mostrar a área de trabalho, mostrar todas as janelas"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "hotkeys, key bindings"
 msgstr "teclas de atalho, atalhos, combinações de teclas"
 
-#: src/window/Pagelist.cpp
+#: src/window/PageList.cpp
 msgid "license, copyright, source code, open source"
 msgstr "licença, direitos autorais, copyright, código-fonte, código aberto, open source"
 

@@ -3,7 +3,7 @@
 
 #include <gtest/gtest.h>
 
-#include "Proxyenvironment.h"
+#include "ProxyEnvironment.h"
 
 using term::proxyEnvironment;
 

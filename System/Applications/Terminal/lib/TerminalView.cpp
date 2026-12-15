@@ -11,7 +11,7 @@
 #include "ui/Clipboard.h"
 #include "ui/Window.h"
 
-#include "Colorschemes.h"
+#include "ColorSchemes.h"
 #include "Links.h"
 #include "Search.h"
 #include "Session.h"

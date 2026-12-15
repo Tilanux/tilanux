@@ -6,7 +6,7 @@
 #include "alarms/Tones.h"
 #include "stopwatch/RoundButton.h"
 #include "Style.h"
-#include "timers/Wheelpicker.h"
+#include "timers/WheelPicker.h"
 
 #include <base/I18n.h>
 

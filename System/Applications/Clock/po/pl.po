@@ -77,23 +77,23 @@ msgstr "Alarmy dzwonią nawet wtedy, gdy Zegar jest zamknięty."
 msgid "{label}, {repeat}"
 msgstr "{label}, {repeat}"
 
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 msgid "Every Day"
 msgstr "Codziennie"
 
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 msgid "Weekdays"
 msgstr "Dni robocze"
 
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 msgid "Weekends"
 msgstr "Weekendy"
 
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 msgid "in less than a minute"
 msgstr "za mniej niż minutę"
 
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 #, python-brace-format
 msgid "in {n} day"
 msgid_plural "in {n} days"
@@ -102,12 +102,12 @@ msgstr[1] "za {n} dni"
 msgstr[2] "za {n} dni"
 
 #. TRANSLATORS: "in 1 day 3 hours"; {days} and {hours} as below.
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 #, python-brace-format
 msgid "in {days} {hours}"
 msgstr "za {days} {hours}"
 
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 #, python-brace-format
 msgid "{n} day"
 msgid_plural "{n} days"
@@ -115,7 +115,7 @@ msgstr[0] "{n} dzień"
 msgstr[1] "{n} dni"
 msgstr[2] "{n} dni"
 
-#: src/alarms/Alarmtime.cpp src/service/AlarmService.cpp
+#: src/alarms/AlarmTime.cpp src/service/AlarmService.cpp
 #, python-brace-format
 msgid "{n} hour"
 msgid_plural "{n} hours"
@@ -123,7 +123,7 @@ msgstr[0] "{n} godzinę"
 msgstr[1] "{n} godziny"
 msgstr[2] "{n} godzin"
 
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 #, python-brace-format
 msgid "in {n} minute"
 msgid_plural "in {n} minutes"
@@ -131,7 +131,7 @@ msgstr[0] "za {n} minutę"
 msgstr[1] "za {n} minuty"
 msgstr[2] "za {n} minut"
 
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 #, python-brace-format
 msgid "in {n} hour"
 msgid_plural "in {n} hours"
@@ -140,12 +140,12 @@ msgstr[1] "za {n} godziny"
 msgstr[2] "za {n} godzin"
 
 #. TRANSLATORS: "in 7 hours 20 minutes".
-#: src/alarms/Alarmtime.cpp
+#: src/alarms/AlarmTime.cpp
 #, python-brace-format
 msgid "in {hours} {minutes}"
 msgstr "za {hours} {minutes}"
 
-#: src/alarms/Alarmtime.cpp src/service/AlarmService.cpp
+#: src/alarms/AlarmTime.cpp src/service/AlarmService.cpp
 #, python-brace-format
 msgid "{n} minute"
 msgid_plural "{n} minutes"
@@ -323,17 +323,17 @@ msgstr "Wznów"
 msgid "Pause"
 msgstr "Wstrzymaj"
 
-#: src/timers/Timermath.cpp
+#: src/timers/TimerMath.cpp
 #, python-brace-format
 msgid "{n} hr"
 msgstr "{n} godz."
 
-#: src/timers/Timermath.cpp
+#: src/timers/TimerMath.cpp
 #, python-brace-format
 msgid "{n} min"
 msgstr "{n} min"
 
-#: src/timers/Timermath.cpp
+#: src/timers/TimerMath.cpp
 #, python-brace-format
 msgid "{n} sec"
 msgstr "{n} s"
@@ -346,15 +346,15 @@ msgstr "Nowy minutnik"
 msgid "Clear Recent Timers"
 msgstr "Wyczyść ostatnie minutniki"
 
-#: src/timers/Wheelpicker.cpp
+#: src/timers/WheelPicker.cpp
 msgid "hours"
 msgstr "godz."
 
-#: src/timers/Wheelpicker.cpp
+#: src/timers/WheelPicker.cpp
 msgid "min"
 msgstr "min"
 
-#: src/timers/Wheelpicker.cpp
+#: src/timers/WheelPicker.cpp
 msgid "sec"
 msgstr "s"
 

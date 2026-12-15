@@ -29,11 +29,11 @@
 #include "ui/WindowHeader.h"
 #include "ui/WindowTabBar.h"
 
-#include "Colorschemes.h"
+#include "ColorSchemes.h"
 #include "Session.h"
 #include "TerminalView.h"
 
-#include "Processhelper.h"
+#include "ProcessHelper.h"
 #include "SettingsDialog.h"
 #include "TerminalPage.h"
 #include "TerminalSettings.h"

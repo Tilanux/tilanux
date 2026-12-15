@@ -41,7 +41,7 @@ msgid "Tomorrow, all day"
 msgstr "Завтра, увесь день"
 
 #. TRANSLATORS: a time range, such as "9:00 – 10:00".
-#: src/ReminderService.cpp src/ui/Eventviews.cpp src/ui/TimeGridView.cpp
+#: src/ReminderService.cpp src/ui/EventViews.cpp src/ui/TimeGridView.cpp
 #, python-brace-format
 msgid "{start} – {end}"
 msgstr "{start} – {end}"
@@ -66,7 +66,7 @@ msgstr[1] "Відкласти на {n} хвилини"
 msgstr[2] "Відкласти на {n} хвилин"
 
 #: src/ReminderService.cpp src/ui/CalendarWindow.cpp src/ui/EventDialog.cpp
-#: src/ui/Eventviews.cpp src/ui/SearchResults.cpp
+#: src/ui/EventViews.cpp src/ui/SearchResults.cpp
 msgid "New Event"
 msgstr "Нова подія"
 
@@ -597,7 +597,7 @@ msgstr[1] "разів"
 msgstr[2] "разів"
 
 #. TRANSLATORS: the events of a day that do not fit in it, as in "3 more".
-#: src/ui/Eventviews.cpp
+#: src/ui/EventViews.cpp
 #, python-brace-format
 msgid "{n} more"
 msgid_plural "{n} more"
@@ -606,7 +606,7 @@ msgstr[1] "ще {n}"
 msgstr[2] "ще {n}"
 
 #. TRANSLATORS: an event that began on an earlier day, such as "until 10:00".
-#: src/ui/Eventviews.cpp
+#: src/ui/EventViews.cpp
 #, python-brace-format
 msgid "until {time}"
 msgstr "до {time}"

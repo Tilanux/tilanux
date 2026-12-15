@@ -275,8 +275,8 @@ msgid "New Folder"
 msgstr "Thư mục mới"
 
 #: src/chooser/ChooserWindow.cpp src/dialogs/ArchivePasswordDialog.cpp
-#: src/dialogs/OpenWithDialog.cpp src/dialogs/Serverdialogs.cpp
-#: src/dialogs/Unlockdialog.cpp
+#: src/dialogs/OpenWithDialog.cpp src/dialogs/ServerDialogs.cpp
+#: src/dialogs/UnlockDialog.cpp
 msgid "Cancel"
 msgstr "Hủy"
 
@@ -417,43 +417,43 @@ msgstr "Hôm qua lúc {time}"
 msgid "No session bus"
 msgstr "Không có bus phiên"
 
-#: src/core/Standardfolders.cpp src/views/FolderWindow.cpp
+#: src/core/StandardFolders.cpp src/views/FolderWindow.cpp
 msgid "Home"
 msgstr "Thư mục chính"
 
-#: src/core/Standardfolders.cpp src/desktop/DesktopWindow.cpp
+#: src/core/StandardFolders.cpp src/desktop/DesktopWindow.cpp
 msgid "Desktop"
 msgstr "Màn hình nền"
 
-#: src/core/Standardfolders.cpp
+#: src/core/StandardFolders.cpp
 msgid "Documents"
 msgstr "Tài liệu"
 
-#: src/core/Standardfolders.cpp
+#: src/core/StandardFolders.cpp
 msgid "Downloads"
 msgstr "Tải xuống"
 
-#: src/core/Standardfolders.cpp
+#: src/core/StandardFolders.cpp
 msgid "Music"
 msgstr "Nhạc"
 
-#: src/core/Standardfolders.cpp
+#: src/core/StandardFolders.cpp
 msgid "Pictures"
 msgstr "Hình ảnh"
 
-#: src/core/Standardfolders.cpp
+#: src/core/StandardFolders.cpp
 msgid "Videos"
 msgstr "Video"
 
-#: src/core/Standardfolders.cpp
+#: src/core/StandardFolders.cpp
 msgid "Templates"
 msgstr "Mẫu"
 
-#: src/core/Standardfolders.cpp
+#: src/core/StandardFolders.cpp
 msgid "Public"
 msgstr "Công khai"
 
-#: src/core/Standardfolders.cpp
+#: src/core/StandardFolders.cpp
 msgid "Applications"
 msgstr "Ứng dụng"
 
@@ -469,7 +469,7 @@ msgstr "Cửa sổ mới"
 msgid "Edit"
 msgstr "Sửa"
 
-#: src/desktop/DesktopWindow.cpp src/views/Foldermenu.cpp
+#: src/desktop/DesktopWindow.cpp src/views/FolderMenu.cpp
 #: src/views/FolderWindow.cpp
 msgid "Select All"
 msgstr "Chọn tất cả"
@@ -488,7 +488,7 @@ msgstr "Mật khẩu cho “{name}” không đúng. Hãy thử lại."
 msgid "Enter the password to extract “{name}”."
 msgstr "Nhập mật khẩu để giải nén “{name}”."
 
-#: src/dialogs/ArchivePasswordDialog.cpp src/dialogs/Serverdialogs.cpp
+#: src/dialogs/ArchivePasswordDialog.cpp src/dialogs/ServerDialogs.cpp
 msgid "Password"
 msgstr "Mật khẩu"
 
@@ -786,75 +786,75 @@ msgid "Accessed:"
 msgstr "Truy cập lần cuối:"
 
 #. TRANSLATORS: example addresses; keep the two addresses as they are.
-#: src/dialogs/Serverdialogs.cpp
+#: src/dialogs/ServerDialogs.cpp
 msgid "smb://server/share or sftp://user@server"
 msgstr "smb://server/share hoặc sftp://user@server"
 
-#: src/dialogs/Serverdialogs.cpp
+#: src/dialogs/ServerDialogs.cpp
 msgid "Recent Servers"
 msgstr "Máy chủ gần đây"
 
-#: src/dialogs/Serverdialogs.cpp src/views/Sidebar.cpp
+#: src/dialogs/ServerDialogs.cpp src/views/Sidebar.cpp
 msgid "Connect"
 msgstr "Kết nối"
 
-#: src/dialogs/Serverdialogs.cpp
+#: src/dialogs/ServerDialogs.cpp
 msgid "Connect to Server"
 msgstr "Kết nối tới máy chủ"
 
-#: src/dialogs/Serverdialogs.cpp
+#: src/dialogs/ServerDialogs.cpp
 #, python-brace-format
 msgid "The name or password for “{address}” is incorrect. Try again."
 msgstr "Tên hoặc mật khẩu cho “{address}” không đúng. Hãy thử lại."
 
-#: src/dialogs/Serverdialogs.cpp
+#: src/dialogs/ServerDialogs.cpp
 #, python-brace-format
 msgid "Enter your name and password for “{address}”."
 msgstr "Nhập tên và mật khẩu của bạn cho “{address}”."
 
-#: src/dialogs/Serverdialogs.cpp
+#: src/dialogs/ServerDialogs.cpp
 msgid "Registered user"
 msgstr "Người dùng đã đăng ký"
 
-#: src/dialogs/Serverdialogs.cpp
+#: src/dialogs/ServerDialogs.cpp
 msgid "Guest"
 msgstr "Khách"
 
-#: src/dialogs/Serverdialogs.cpp
+#: src/dialogs/ServerDialogs.cpp
 msgctxt "user name"
 msgid "Name"
 msgstr "Tên"
 
-#: src/dialogs/Serverdialogs.cpp
+#: src/dialogs/ServerDialogs.cpp
 msgid "Domain (optional)"
 msgstr "Miền (không bắt buộc)"
 
-#: src/dialogs/Serverdialogs.cpp
+#: src/dialogs/ServerDialogs.cpp
 msgid "Remember this password"
 msgstr "Ghi nhớ mật khẩu này"
 
-#: src/dialogs/Unlockdialog.cpp
+#: src/dialogs/UnlockDialog.cpp
 #, python-brace-format
 msgid "Enter the passphrase to unlock “{name}”."
 msgstr "Nhập cụm mật khẩu để mở khóa “{name}”."
 
-#: src/dialogs/Unlockdialog.cpp
+#: src/dialogs/UnlockDialog.cpp
 msgid "Passphrase"
 msgstr "Cụm mật khẩu"
 
-#: src/dialogs/Unlockdialog.cpp
+#: src/dialogs/UnlockDialog.cpp
 msgid "Unlock"
 msgstr "Mở khóa"
 
-#: src/dialogs/Unlockdialog.cpp
+#: src/dialogs/UnlockDialog.cpp
 msgid "Unlocking…"
 msgstr "Đang mở khóa…"
 
-#: src/dialogs/Unlockdialog.cpp
+#: src/dialogs/UnlockDialog.cpp
 msgid "Unlock failed."
 msgstr "Mở khóa không thành công."
 
-#: src/dialogs/Unlockdialog.cpp
+#: src/dialogs/UnlockDialog.cpp
 msgid "Unlock Volume"
 msgstr "Mở khóa ổ đĩa"
 
@@ -994,7 +994,7 @@ msgstr "Nén các mục"
 msgid "Hide Hidden Files"
 msgstr "Ẩn tệp ẩn"
 
-#: src/model/Pathbarmodel.cpp src/model/Places.cpp
+#: src/model/PathBarModel.cpp src/model/Places.cpp
 msgid "Computer"
 msgstr "Máy tính"
 
@@ -1078,12 +1078,12 @@ msgstr "Không thể hiển thị hình ảnh này."
 msgid "Quick Look"
 msgstr "Xem nhanh"
 
-#: src/views/Foldermenu.cpp
+#: src/views/FolderMenu.cpp
 msgid "New Documents"
 msgstr "Tài liệu mới"
 
 #. TRANSLATORS: the last item of the Open with submenu, which lists every application.
-#: src/views/Foldermenu.cpp
+#: src/views/FolderMenu.cpp
 msgid "Other"
 msgstr "Khác"
 
@@ -1159,15 +1159,15 @@ msgstr "Sắp xếp theo"
 msgid "Refresh"
 msgstr "Làm mới"
 
-#: src/views/FolderWindow.cpp src/views/Listview.cpp
+#: src/views/FolderWindow.cpp src/views/FolderListView.cpp
 msgid "Name"
 msgstr "Tên"
 
-#: src/views/FolderWindow.cpp src/views/Listview.cpp
+#: src/views/FolderWindow.cpp src/views/FolderListView.cpp
 msgid "Original Location"
 msgstr "Vị trí gốc"
 
-#: src/views/FolderWindow.cpp src/views/Listview.cpp
+#: src/views/FolderWindow.cpp src/views/FolderListView.cpp
 msgid "Date Deleted"
 msgstr "Ngày xóa"
 
@@ -1179,7 +1179,7 @@ msgstr "Ngày"
 msgid "Type"
 msgstr "Loại"
 
-#: src/views/FolderWindow.cpp src/views/Listview.cpp
+#: src/views/FolderWindow.cpp src/views/FolderListView.cpp
 msgid "Size"
 msgstr "Kích thước"
 
@@ -1227,11 +1227,11 @@ msgstr "Hiện thẻ trước"
 msgid "Show Next Tab"
 msgstr "Hiện thẻ tiếp theo"
 
-#: src/views/Listview.cpp
+#: src/views/FolderListView.cpp
 msgid "Date Modified"
 msgstr "Ngày sửa đổi"
 
-#: src/views/Listview.cpp
+#: src/views/FolderListView.cpp
 msgid "Kind"
 msgstr "Loại"
 

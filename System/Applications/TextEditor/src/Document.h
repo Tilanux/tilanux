@@ -7,7 +7,7 @@
 #include "Searcher.h"
 #include "Syntax.h"
 #include "TextBuffer.h"
-#include "Textcodec.h"
+#include "TextCodec.h"
 #include "UndoStack.h"
 
 #include "base/FileWatcher.h"

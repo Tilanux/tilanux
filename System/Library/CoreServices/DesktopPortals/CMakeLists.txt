@@ -43,18 +43,18 @@ add_library(portal-core STATIC
     src/SettingsPortal.h
     src/FileChooserPortal.cpp
     src/FileChooserPortal.h
-    src/Filechoosertypes.h
+    src/FileChooserTypes.h
     src/Options.cpp
     src/Options.h
     src/PipeWireCore.cpp
     src/PipeWireCore.h
-    src/Requestobject.cpp
-    src/Requestobject.h
+    src/RequestObject.cpp
+    src/RequestObject.h
     src/ScreenCastPortal.cpp
     src/ScreenCastPortal.h
     src/ScreenCastStream.cpp
     src/ScreenCastStream.h
-    src/Screencasttypes.h
+    src/ScreencastTypes.h
     src/WaylandCapture.cpp
     src/WaylandCapture.h
 )

@@ -7,10 +7,10 @@
 #include "store/Store.h"
 #include "timers/Composer.h"
 #include "timers/TimerCard.h"
-#include "timers/Timermath.h"
+#include "timers/TimerMath.h"
 #include "timers/TimerRing.h"
 #include "timers/TimersPage.h"
-#include "timers/Wheelpicker.h"
+#include "timers/WheelPicker.h"
 
 #include "ui/Bitmap.h"
 #include "ui/RowComboBox.h"

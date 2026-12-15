@@ -4,7 +4,7 @@
 #pragma once
 
 #include "stopwatch/Motion.h"
-#include "timers/Timermath.h"
+#include "timers/TimerMath.h"
 #include "ui/View.h"
 
 #include <functional>

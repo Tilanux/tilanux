@@ -22,13 +22,13 @@ pkg_check_modules(PCRE2 REQUIRED IMPORTED_TARGET libpcre2-8)
 
 add_library(editor-core STATIC
     src/Document.cpp
-    src/Fileoptions.cpp
+    src/FileOptions.cpp
     src/RecentFiles.cpp
     src/RegExp.cpp
     src/Searcher.cpp
     src/Syntax.cpp
     src/TextBuffer.cpp
-    src/Textcodec.cpp
+    src/TextCodec.cpp
     src/UndoStack.cpp
     src/Unicode.cpp
 )
@@ -44,7 +44,7 @@ add_library(editor-ui STATIC
     src/EditorSettings.cpp
     src/EditorView.cpp
     src/EditorWindow.cpp
-    src/Pagebars.cpp
+    src/PageBars.cpp
     src/SyntaxTheme.cpp
 )
 target_include_directories(editor-ui PUBLIC src)

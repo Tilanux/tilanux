@@ -12,11 +12,11 @@
 #include "core/Launcher.h"
 #include "core/Lister.h"
 #include "core/Mounts.h"
-#include "core/Standardfolders.h"
+#include "core/StandardFolders.h"
 #include "model/FolderModel.h"
 #include "ops/Operations.h"
 #include "preview/FontPreview.h"
-#include "views/Gridview.h"
+#include "views/FolderGridView.h"
 
 #include "base/ApplicationBundle.h"
 #include "base/ApplicationRegistry.h"

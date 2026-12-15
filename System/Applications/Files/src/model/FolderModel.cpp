@@ -10,7 +10,7 @@
 #include "core/Launcher.h"
 #include "core/Mounts.h"
 #include "core/Preferences.h"
-#include "core/Standardfolders.h"
+#include "core/StandardFolders.h"
 #include "core/Thumbnails.h"
 
 #include "base/ApplicationRegistry.h"

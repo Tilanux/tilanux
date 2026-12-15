@@ -11,7 +11,7 @@
 #include "base/JSON.h"
 #include "base/Process.h"
 #include "common/Environment.h"
-#include "Testutil.h"
+#include "TestUtil.h"
 #include "XwaylandEnvironment.h"
 
 using tilanux::base::EventLoop;

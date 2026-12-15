@@ -4,7 +4,7 @@
 #include "Scenario.h"
 
 #include "EventFile.h"
-#include "Localedata.h"
+#include "LocaleData.h"
 #include "ui/Dialogs.h"
 
 #include <ui/ComboBox.h>

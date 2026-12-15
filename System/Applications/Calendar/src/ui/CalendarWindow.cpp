@@ -10,7 +10,7 @@
 #include "Dialogs.h"
 #include "EventDialog.h"
 #include "HeaderBar.h"
-#include "Localedata.h"
+#include "LocaleData.h"
 #include "Sidebar.h"
 #include "TimeGridView.h"
 

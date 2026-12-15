@@ -3,7 +3,7 @@
 
 #include "alarms/AlarmEditor.h"
 
-#include "alarms/Alarmtime.h"
+#include "alarms/AlarmTime.h"
 #include "alarms/Spring.h"
 #include "alarms/TimePicker.h"
 #include "alarms/TonePlayer.h"

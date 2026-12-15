@@ -4,8 +4,8 @@
 #include "TimeGridView.h"
 #include "CalendarWindow.h"
 #include "Dates.h"
-#include "Eventviews.h"
-#include "Localedata.h"
+#include "EventViews.h"
+#include "LocaleData.h"
 #include "Style.h"
 
 #include <base/I18n.h>

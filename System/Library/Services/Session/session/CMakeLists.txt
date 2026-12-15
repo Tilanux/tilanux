@@ -5,8 +5,8 @@ pkg_check_modules(Systemd REQUIRED IMPORTED_TARGET libsystemd)
 
 set(SOURCES
     Application.cpp
-    Autostartentries.cpp
-    Journalstream.cpp
+    AutostartEntries.cpp
+    JournalStream.cpp
     Main.cpp
     ProcessManager.cpp
     RestartPolicy.cpp

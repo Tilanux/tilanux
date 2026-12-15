@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "Testutil.h"
+#include "TestUtil.h"
 
-#include "core/Standardfolders.h"
-#include "model/Pathbarmodel.h"
+#include "core/StandardFolders.h"
+#include "model/PathBarModel.h"
 #include "model/Places.h"
 
 #include "base/DBus.h"

@@ -16,7 +16,7 @@ msgstr ""
 msgid "If you don't save, your changes will be lost."
 msgstr "Pokud změny neuložíte, budou ztraceny."
 
-#: src/Dialogs.cpp src/Pagebars.cpp
+#: src/Dialogs.cpp src/PageBars.cpp
 msgid "Cancel"
 msgstr "Zrušit"
 
@@ -28,7 +28,7 @@ msgstr "Zahodit vše"
 msgid "Don't Save"
 msgstr "Neukládat"
 
-#: src/Dialogs.cpp src/EditorWindow.cpp src/Pagebars.cpp
+#: src/Dialogs.cpp src/EditorWindow.cpp src/PageBars.cpp
 msgid "Save"
 msgstr "Uložit"
 
@@ -230,7 +230,7 @@ msgstr "Zavřít kartu"
 msgid "Close Window"
 msgstr "Zavřít okno"
 
-#: src/EditorWindow.cpp src/Pagebars.cpp
+#: src/EditorWindow.cpp src/PageBars.cpp
 msgid "Save As…"
 msgstr "Uložit jako…"
 
@@ -335,13 +335,13 @@ msgid "Show in Folder"
 msgstr "Zobrazit ve složce"
 
 #. TRANSLATORS: the cursor position in the status bar; "Ln" and "Col" abbreviate line and column.
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 #, python-brace-format
 msgid "Ln {line}, Col {column}"
 msgstr "Ř {line}, Sl {column}"
 
 #. TRANSLATORS: {position} is the cursor position, such as "Ln 3, Col 7".
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 #, python-brace-format
 msgid "{position}  ({n} selected)"
 msgid_plural "{position}  ({n} selected)"
@@ -349,168 +349,168 @@ msgstr[0] "{position}  (vybrán {n})"
 msgstr[1] "{position}  (vybrány {n})"
 msgstr[2] "{position}  (vybráno {n})"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Read-Only"
 msgstr "Jen pro čtení"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 #, python-brace-format
 msgid "Spaces: {width}"
 msgstr "Mezery: {width}"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 #, python-brace-format
 msgid "Tab Width: {width}"
 msgstr "Šířka tabulátoru: {width}"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Indent with Spaces"
 msgstr "Odsazovat mezerami"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Indent with Tabs"
 msgstr "Odsazovat tabulátory"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 #, python-brace-format
 msgid "Width: {width}"
 msgstr "Šířka: {width}"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Unix (LF)"
 msgstr "Unix (LF)"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Windows (CRLF)"
 msgstr "Windows (CRLF)"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Classic Mac (CR)"
 msgstr "Klasický Mac (CR)"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Reopen with Encoding"
 msgstr "Znovu otevřít v kódování"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Save with Encoding"
 msgstr "Uložit v kódování"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Byte Order Mark"
 msgstr "Značka pořadí bajtů (BOM)"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "The file has changed on disk. Saving now would overwrite that change."
 msgstr "Soubor se na disku změnil. Uložením byste tuto změnu přepsali."
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Keep My Version"
 msgstr "Ponechat mou verzi"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Reload"
 msgstr "Načíst znovu"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "The file was deleted or moved. Your text is still here."
 msgstr "Soubor byl smazán nebo přesunut. Váš text tu stále je."
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Close"
 msgstr "Zavřít"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 #, python-brace-format
 msgid "Some characters could not be read as {encoding} and show as �."
 msgstr "Některé znaky nelze přečíst jako {encoding} a zobrazují se jako �."
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Dismiss"
 msgstr "Zavřít"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Choose Encoding…"
 msgstr "Zvolit kódování…"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "This file does not look like text. Editing it could damage it."
 msgstr "Tento soubor nevypadá jako text. Úpravy by ho mohly poškodit."
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Edit Anyway"
 msgstr "Přesto upravit"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "You do not have permission to save this file."
 msgstr "K uložení tohoto souboru nemáte oprávnění."
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "You do not have permission to open this file."
 msgstr "K otevření tohoto souboru nemáte oprávnění."
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Retry"
 msgstr "Zkusit znovu"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "The file could not be opened."
 msgstr "Soubor nelze otevřít."
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 #, python-brace-format
 msgid "The file could not be opened. {error}"
 msgstr "Soubor nelze otevřít. {error}"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "The file is too large to open (more than 256 MB)."
 msgstr "Soubor je příliš velký k otevření (více než 256 MB)."
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "The file could not be saved."
 msgstr "Soubor nelze uložit."
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 #, python-brace-format
 msgid "The file could not be saved. {error}"
 msgstr "Soubor nelze uložit. {error}"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 #, python-brace-format
 msgid "Some characters cannot be saved as {encoding}. Nothing was saved."
 msgstr "Některé znaky nelze uložit v kódování {encoding}. Nic nebylo uloženo."
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Save as UTF-8"
 msgstr "Uložit jako UTF-8"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Syntax highlighting is off for this large file."
 msgstr "Zvýrazňování syntaxe je u tohoto velkého souboru vypnuto."
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Highlight Anyway"
 msgstr "Přesto zvýraznit"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 #, python-brace-format
 msgid "Saving would replace the characters that could not be read as {encoding}."
 msgstr "Uložením se nahradí znaky, které nešlo přečíst jako {encoding}."
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Save Anyway"
 msgstr "Přesto uložit"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 #, python-brace-format
 msgid "This file mixes line endings. Saving will use {ending} throughout."
 msgstr "Tento soubor míchá konce řádků. Při uložení se všude použije {ending}."
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "OK"
 msgstr "OK"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 #, python-brace-format
 msgid "Replaced {n} occurrence"
 msgid_plural "Replaced {n} occurrences"
@@ -518,59 +518,59 @@ msgstr[0] "Nahrazen {n} výskyt"
 msgstr[1] "Nahrazeny {n} výskyty"
 msgstr[2] "Nahrazeno {n} výskytů"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Find"
 msgstr "Najít"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Match Case"
 msgstr "Rozlišovat velikost písmen"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Whole Words"
 msgstr "Celá slova"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Regular Expression"
 msgstr "Regulární výraz"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "In Selection"
 msgstr "Ve výběru"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Replace with"
 msgstr "Nahradit čím"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Replace"
 msgstr "Nahradit"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Replace All"
 msgstr "Nahradit vše"
 
 #. TRANSLATORS: beside the find field, when the search is not a valid regular expression.
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Invalid"
 msgstr "Neplatné"
 
 #. TRANSLATORS: beside the find field, when the search has continued from the other end of the document.
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "Wrapped"
 msgstr "Od začátku"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 msgid "No matches"
 msgstr "Žádné shody"
 
 #. TRANSLATORS: the current match and the number of matches, such as "2 of 5".
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 #, python-brace-format
 msgid "{index} of {count}"
 msgstr "{index} z {count}"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 #, python-brace-format
 msgid "{n} match"
 msgid_plural "{n} matches"
@@ -579,12 +579,12 @@ msgstr[1] "{n} shody"
 msgstr[2] "{n} shod"
 
 #. TRANSLATORS: {count} is the number of lines; a column number can follow the line number after a colon.
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 #, python-brace-format
 msgid "Go to line (1–{count}), :column"
 msgstr "Přejít na řádek (1–{count}), :sloupec"
 
-#: src/Pagebars.cpp
+#: src/PageBars.cpp
 #, python-brace-format
 msgid "Opening “{name}”…"
 msgstr "Otevírání „{name}“…"
@@ -594,99 +594,99 @@ msgid "Plain Text"
 msgstr "Prostý text"
 
 #. TRANSLATORS: an encoding menu entry; the codec name in parentheses stays as it is.
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Unicode (UTF-8)"
 msgstr "Unicode (UTF-8)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Unicode (UTF-16 LE)"
 msgstr "Unicode (UTF-16 LE)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Unicode (UTF-16 BE)"
 msgstr "Unicode (UTF-16 BE)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Chinese Simplified (GB18030)"
 msgstr "Čínština zjednodušená (GB18030)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Chinese Traditional (Big5)"
 msgstr "Čínština tradiční (Big5)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Chinese Traditional (Big5-HKSCS)"
 msgstr "Čínština tradiční (Big5-HKSCS)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Japanese (Shift_JIS)"
 msgstr "Japonština (Shift_JIS)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Japanese (EUC-JP)"
 msgstr "Japonština (EUC-JP)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Korean (EUC-KR)"
 msgstr "Korejština (EUC-KR)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Western (Windows-1252)"
 msgstr "Západní (Windows-1252)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Western (ISO-8859-1)"
 msgstr "Západní (ISO-8859-1)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Western (ISO-8859-15)"
 msgstr "Západní (ISO-8859-15)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Central European (Windows-1250)"
 msgstr "Středoevropské (Windows-1250)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Central European (ISO-8859-2)"
 msgstr "Středoevropské (ISO-8859-2)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Cyrillic (Windows-1251)"
 msgstr "Cyrilice (Windows-1251)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Cyrillic (KOI8-R)"
 msgstr "Cyrilice (KOI8-R)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Cyrillic (KOI8-U)"
 msgstr "Cyrilice (KOI8-U)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Greek (Windows-1253)"
 msgstr "Řečtina (Windows-1253)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Turkish (Windows-1254)"
 msgstr "Turečtina (Windows-1254)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Hebrew (Windows-1255)"
 msgstr "Hebrejština (Windows-1255)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Arabic (Windows-1256)"
 msgstr "Arabština (Windows-1256)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Baltic (Windows-1257)"
 msgstr "Baltské (Windows-1257)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Vietnamese (Windows-1258)"
 msgstr "Vietnamština (Windows-1258)"
 
-#: src/Textcodec.cpp
+#: src/TextCodec.cpp
 msgid "Thai (Windows-874)"
 msgstr "Thajština (Windows-874)"
 

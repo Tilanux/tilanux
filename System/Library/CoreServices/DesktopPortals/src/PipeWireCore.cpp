@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include "PipeWireCore.h"
-#include "Requestobject.h"
+#include "RequestObject.h"
 
 #include "base/EventLoop.h"
 #include "base/Logging.h"

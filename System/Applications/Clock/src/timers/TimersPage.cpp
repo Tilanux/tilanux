@@ -8,7 +8,7 @@
 #include "Style.h"
 #include "timers/Composer.h"
 #include "timers/TimerCard.h"
-#include "timers/Wheelpicker.h"
+#include "timers/WheelPicker.h"
 
 #include <base/I18n.h>
 

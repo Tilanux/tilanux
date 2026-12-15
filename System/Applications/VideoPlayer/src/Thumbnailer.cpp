@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include "Thumbnailer.h"
-#include "Mpvwait.h"
+#include "MpvWait.h"
 #include "Urls.h"
 
 #include "base/ElapsedTimer.h"

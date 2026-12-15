@@ -7,7 +7,7 @@
 
 #include "base/URL.h"
 
-#include "Dbuscall.h"
+#include "DBusCall.h"
 #include "Log.h"
 #include "WallpaperManager.h"
 

@@ -6,7 +6,7 @@
 #include "Page.h"
 #include "stopwatch/RoundButton.h"
 #include "store/Store.h"
-#include "timers/Timermath.h"
+#include "timers/TimerMath.h"
 #include "timers/Wheel.h"
 
 #include "base/I18n.h"

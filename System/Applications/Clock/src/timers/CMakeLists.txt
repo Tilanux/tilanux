@@ -8,9 +8,9 @@ target_link_libraries(clock-wheel PUBLIC clock-page clock-stopwatch)
 add_library(clock-timers STATIC
     Composer.cpp
     TimerCard.cpp
-    Timermath.cpp
+    TimerMath.cpp
     TimerRing.cpp
     TimersPage.cpp
-    Wheelpicker.cpp
+    WheelPicker.cpp
 )
 target_link_libraries(clock-timers PUBLIC clock-page clock-stopwatch clock-wheel clock-store clock-alarm-logic)

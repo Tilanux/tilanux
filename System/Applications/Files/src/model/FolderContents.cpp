@@ -4,7 +4,7 @@
 #include "model/FolderContents.h"
 #include "core/Lister.h"
 #include "core/Preferences.h"
-#include "core/Standardfolders.h"
+#include "core/StandardFolders.h"
 
 #include "base/Collator.h"
 

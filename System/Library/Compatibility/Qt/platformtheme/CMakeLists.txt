@@ -20,8 +20,8 @@ set (SRCS
     PlatformTheme.cpp
     FileDialogHelper.h
     FileDialogHelper.cpp
-    Hintsettings.h
-    Hintsettings.cpp
+    HintSettings.h
+    HintSettings.cpp
     TouchpadScrolling.h
     TouchpadScrolling.cpp
 )

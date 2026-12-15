@@ -10,7 +10,7 @@
 #include "base/Strings.h"
 #include "base/URL.h"
 
-#include "Colorschemes.h"
+#include "ColorSchemes.h"
 
 namespace term {
 

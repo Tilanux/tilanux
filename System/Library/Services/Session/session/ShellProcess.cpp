@@ -6,7 +6,7 @@
 #include <unistd.h>
 
 #include "common/Environment.h"
-#include "Journalstream.h"
+#include "JournalStream.h"
 #include "Logs.h"
 #include "ShellConnection.h"
 

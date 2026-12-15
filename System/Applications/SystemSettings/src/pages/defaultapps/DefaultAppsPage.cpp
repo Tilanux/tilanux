@@ -9,7 +9,7 @@
 #include "widgets/ListRow.h"
 #include "widgets/RowComboBox.h"
 #include "window/Page.h"
-#include "window/Pagelist.h"
+#include "window/PageList.h"
 
 using namespace tilanux::ui;
 using tilanux::i18n::tr;

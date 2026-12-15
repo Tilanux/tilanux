@@ -6,7 +6,7 @@
 
 #include "base/I18n.h"
 #include "tilanux/appearance/Appearance.h"
-#include "pages/cursortheme/Cursorthemes.h"
+#include "pages/cursortheme/CursorThemes.h"
 #include "ui/ImageView.h"
 #include "ui/Label.h"
 #include "ui/Layout.h"
@@ -19,7 +19,7 @@
 #include "widgets/SliderRow.h"
 #include "widgets/TileGrid.h"
 #include "window/Page.h"
-#include "window/Pagelist.h"
+#include "window/PageList.h"
 
 using namespace tilanux::ui;
 using tilanux::appearance::Appearance;

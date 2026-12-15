@@ -7,7 +7,7 @@
 #include "dialogs/IoTaskDialog.h"
 #include "dialogs/ProgressRow.h"
 #include "core/Lister.h"
-#include "core/Standardfolders.h"
+#include "core/StandardFolders.h"
 
 #include "base/I18n.h"
 #include "base/Locale.h"

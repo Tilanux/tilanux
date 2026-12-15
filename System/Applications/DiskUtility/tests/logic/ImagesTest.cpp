@@ -6,7 +6,7 @@
 #include "Application.h"
 #include "dialogs/VolumeFormat.h"
 #include "images/Formats.h"
-#include "images/Imagefile.h"
+#include "images/ImageFile.h"
 #include "images/Progress.h"
 #include "images/Size.h"
 

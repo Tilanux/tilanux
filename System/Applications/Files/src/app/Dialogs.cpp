@@ -6,7 +6,7 @@
 
 #include "app/Dialogs.h"
 #include "core/Launcher.h"
-#include "core/Standardfolders.h"
+#include "core/StandardFolders.h"
 #include "dialogs/IoTaskDialog.h"
 #include "dialogs/OpenWithDialog.h"
 #include "dialogs/PropertiesDialog.h"

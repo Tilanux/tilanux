@@ -6,7 +6,7 @@
 #include "SoftwareVideo.h"
 #include "Thumbnailer.h"
 #include "Urls.h"
-#include "Waitfor.h"
+#include "WaitFor.h"
 
 #include "base/ElapsedTimer.h"
 #include "base/EventLoop.h"

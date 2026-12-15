@@ -13,8 +13,8 @@
 
 #include "base/File.h"
 #include "base/Process.h"
-#include "Journalstream.h"
-#include "Testutil.h"
+#include "JournalStream.h"
+#include "TestUtil.h"
 
 using tilanux::base::EventLoop;
 using tilanux::base::Process;

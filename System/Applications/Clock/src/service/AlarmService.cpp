@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include "service/AlarmService.h"
-#include "alarms/Alarmtime.h"
+#include "alarms/AlarmTime.h"
 #include "alarms/TonePlayer.h"
 
 #include <base/I18n.h>

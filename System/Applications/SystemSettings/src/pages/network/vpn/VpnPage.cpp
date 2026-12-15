@@ -5,7 +5,7 @@
 #include "tilanux/networkmanager/Handler.h"
 #include "pages/network/common/NetworkList.h"
 #include "pages/network/common/Rows.h"
-#include "pages/network/vpn/Vpndialogs.h"
+#include "pages/network/vpn/VpnDialogs.h"
 #include "ui/FileChooser.h"
 #include "ui/Icon.h"
 #include "ui/Label.h"
@@ -19,7 +19,7 @@
 #include "widgets/ListRow.h"
 #include "widgets/Metrics.h"
 #include "window/Page.h"
-#include "window/Pagelist.h"
+#include "window/PageList.h"
 #include "window/SettingsWindow.h"
 
 using namespace tilanux::ui;

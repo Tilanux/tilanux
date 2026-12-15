@@ -4,8 +4,8 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "Textutil.h"
-#include "Testsupport.h"
+#include "TextUtil.h"
+#include "TestSupport.h"
 #include "tilanux/system/ProcReader.h"
 #include "tilanux/system/ProcessInfo.h"
 

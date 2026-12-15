@@ -4,7 +4,7 @@
 #pragma once
 
 #include "CalendarModel.h"
-#include "Holidayfeeds.h"
+#include "HolidayFeeds.h"
 
 #include <ui/View.h>
 

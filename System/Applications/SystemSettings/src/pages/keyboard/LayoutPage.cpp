@@ -23,7 +23,7 @@
 #include "widgets/Metrics.h"
 #include "ui/SearchField.h"
 #include "window/Page.h"
-#include "window/Pagelist.h"
+#include "window/PageList.h"
 
 using namespace tilanux;
 using namespace tilanux::ui;

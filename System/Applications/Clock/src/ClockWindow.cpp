@@ -21,7 +21,7 @@
 
 #ifdef CLOCK_HAS_TIMERS
 #include "store/Store.h"
-#include "timers/Timermath.h"
+#include "timers/TimerMath.h"
 #endif
 
 #include <algorithm>

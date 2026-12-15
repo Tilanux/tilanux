@@ -26,7 +26,7 @@ add_library(disk-utility-core STATIC
     src/images/BlankImage.cpp
     src/images/Copy.cpp
     src/images/Formats.cpp
-    src/images/Imagefile.cpp
+    src/images/ImageFile.cpp
     src/images/Progress.cpp
     src/images/Size.cpp
     src/images/Transfer.cpp
@@ -73,13 +73,13 @@ add_library(disk-utility-ui STATIC
     src/dialogs/Unlock.cpp
     src/dialogs/VolumeActions.cpp
     src/dialogs/VolumeTools.cpp
-    src/dialogs/Copyprogress.cpp
+    src/dialogs/CopyProgress.cpp
     src/dialogs/DiskImages.cpp
-    src/dialogs/Newimage.cpp
+    src/dialogs/NewImage.cpp
     src/dialogs/Restore.cpp
     src/views/Context.cpp
     src/views/Detail.cpp
-    src/views/Detailcards.cpp
+    src/views/DetailCards.cpp
     src/views/DetailContent.cpp
     src/views/DiskWindow.cpp
     src/views/Sidebar.cpp

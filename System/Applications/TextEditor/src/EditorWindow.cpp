@@ -10,7 +10,7 @@
 #include "Dialogs.h"
 #include "EditorSettings.h"
 #include "EditorView.h"
-#include "Pagebars.h"
+#include "PageBars.h"
 
 #include "base/EventLoop.h"
 #include "base/I18n.h"

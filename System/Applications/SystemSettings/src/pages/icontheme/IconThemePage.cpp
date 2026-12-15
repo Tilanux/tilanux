@@ -3,7 +3,7 @@
 
 #include "base/I18n.h"
 #include "tilanux/appearance/Appearance.h"
-#include "pages/icontheme/Iconthemes.h"
+#include "pages/icontheme/IconThemes.h"
 #include "ui/ImageView.h"
 #include "widgets/Card.h"
 #include "widgets/ImageSelectionItem.h"
@@ -11,7 +11,7 @@
 #include "widgets/Sections.h"
 #include "widgets/TileGrid.h"
 #include "window/Page.h"
-#include "window/Pagelist.h"
+#include "window/PageList.h"
 
 using namespace tilanux::ui;
 using tilanux::appearance::Appearance;

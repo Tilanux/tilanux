@@ -11,7 +11,7 @@
 #include "widgets/ListRow.h"
 #include "widgets/SliderRow.h"
 #include "window/Page.h"
-#include "window/Pagelist.h"
+#include "window/PageList.h"
 
 using namespace tilanux;
 using namespace tilanux::ui;

@@ -9,8 +9,8 @@
 #include <string>
 #include <vector>
 
-#include "pages/battery/Timeformat.h"
-#include "Pagetest.h"
+#include "pages/battery/TimeFormat.h"
+#include "PageTest.h"
 #include "ui/Label.h"
 #include "ui/Theme.h"
 #include "platform/TestInput.h"

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include "Document.h"
-#include "Fileoptions.h"
+#include "FileOptions.h"
 #include "Unicode.h"
 
 #include "base/ElapsedTimer.h"

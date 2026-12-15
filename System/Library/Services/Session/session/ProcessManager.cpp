@@ -23,9 +23,9 @@
 #include "base/Strings.h"
 #include "common/RuntimeClient.h"
 
-#include "Autostartentries.h"
+#include "AutostartEntries.h"
 #include "CompositorProcess.h"
-#include "Journalstream.h"
+#include "JournalStream.h"
 #include "Logs.h"
 #include "RestartPolicy.h"
 #include "ShellConnection.h"

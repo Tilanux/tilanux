@@ -2,5 +2,5 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 clock_add_test(clock-world-scenario-tests scenario
-    SOURCES WorldclockTest.cpp
+    SOURCES WorldClockTest.cpp
     LIBRARIES clock-world)

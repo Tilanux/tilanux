@@ -4,7 +4,7 @@
 #include <gtest/gtest.h>
 
 #include "RestartPolicy.h"
-#include "Testutil.h"
+#include "TestUtil.h"
 
 using tilanux::base::EventLoop;
 using sessiontest::runFor;

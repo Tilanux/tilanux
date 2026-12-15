@@ -5,8 +5,8 @@
 // See LICENSE and NOTICE at the repository root.
 
 #include "AppRuntime.h"
-#include "Applicationscope.h"
-#include "Chromiumswitches.h"
+#include "ApplicationScope.h"
+#include "ChromiumSwitches.h"
 
 #include "base/ApplicationBundle.h"
 #include "base/ApplicationRegistry.h"

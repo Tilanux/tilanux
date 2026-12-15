@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include "FileDialogHelper.h"
-#include "Hintsettings.h"
+#include "HintSettings.h"
 
 #include <QDBusArgument>
 #include <QDBusConnection>

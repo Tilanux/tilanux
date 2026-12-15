@@ -41,7 +41,7 @@ msgid "Tomorrow, all day"
 msgstr "내일, 하루 종일"
 
 #. TRANSLATORS: a time range, such as "9:00 – 10:00".
-#: src/ReminderService.cpp src/ui/Eventviews.cpp src/ui/TimeGridView.cpp
+#: src/ReminderService.cpp src/ui/EventViews.cpp src/ui/TimeGridView.cpp
 #, python-brace-format
 msgid "{start} – {end}"
 msgstr "{start} – {end}"
@@ -64,7 +64,7 @@ msgid_plural "Snooze {n} Minutes"
 msgstr[0] "{n}분 후 다시 알림"
 
 #: src/ReminderService.cpp src/ui/CalendarWindow.cpp src/ui/EventDialog.cpp
-#: src/ui/Eventviews.cpp src/ui/SearchResults.cpp
+#: src/ui/EventViews.cpp src/ui/SearchResults.cpp
 msgid "New Event"
 msgstr "새 이벤트"
 
@@ -575,14 +575,14 @@ msgid_plural "times"
 msgstr[0] "회 후"
 
 #. TRANSLATORS: the events of a day that do not fit in it, as in "3 more".
-#: src/ui/Eventviews.cpp
+#: src/ui/EventViews.cpp
 #, python-brace-format
 msgid "{n} more"
 msgid_plural "{n} more"
 msgstr[0] "{n}개 더"
 
 #. TRANSLATORS: an event that began on an earlier day, such as "until 10:00".
-#: src/ui/Eventviews.cpp
+#: src/ui/EventViews.cpp
 #, python-brace-format
 msgid "until {time}"
 msgstr "{time}까지"

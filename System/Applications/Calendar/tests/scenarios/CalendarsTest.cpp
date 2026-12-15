@@ -4,7 +4,7 @@
 #include "Scenario.h"
 
 #include "Download.h"
-#include "Holidayfeeds.h"
+#include "HolidayFeeds.h"
 #include "Subscriptions.h"
 
 #include <ui/ComboBox.h>

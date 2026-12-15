@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include "DurationProbe.h"
-#include "Mpvwait.h"
+#include "MpvWait.h"
 #include "Urls.h"
 
 #include <mpv/client.h>

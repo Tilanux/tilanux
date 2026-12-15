@@ -16,7 +16,7 @@
 #include "common/Environment.h"
 #include "ShellConnection.h"
 #include "ShellProcess.h"
-#include "Testutil.h"
+#include "TestUtil.h"
 
 using tilanux::base::EventLoop;
 using sessiontest::runUntil;

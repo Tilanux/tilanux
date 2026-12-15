@@ -8,7 +8,7 @@
 #include "PdfDocument.h"
 #include "PdfPage.h"
 #include "PdfView.h"
-#include "Previewroot.h"
+#include "PreviewRoot.h"
 #include "Rotation.h"
 #include "TurnSaver.h"
 #include "ShortcutsDialog.h"

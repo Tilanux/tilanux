@@ -7,7 +7,7 @@
 #include <vector>
 
 #include "KeyFile.h"
-#include "pages/network/common/Textchecks.h"
+#include "pages/network/common/TextChecks.h"
 #include "pages/network/proxy/ProxySettings.h"
 
 using namespace settings::network;

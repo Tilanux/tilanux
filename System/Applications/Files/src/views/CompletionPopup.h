@@ -4,7 +4,7 @@
 #pragma once
 
 #include "core/Common.h"
-#include "model/Pathbarmodel.h"
+#include "model/PathBarModel.h"
 
 #include "ui/Event.h"
 

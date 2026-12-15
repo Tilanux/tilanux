@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include "Rotation.h"
-#include "Testutil.h"
+#include "TestUtil.h"
 
 #include "base/File.h"
 #include "ui/Image.h"

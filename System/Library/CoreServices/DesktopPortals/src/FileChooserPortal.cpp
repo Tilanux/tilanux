@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include "FileChooserPortal.h"
-#include "Filechoosertypes.h"
+#include "FileChooserTypes.h"
 #include "Options.h"
-#include "Requestobject.h"
+#include "RequestObject.h"
 
 #include "base/JSON.h"
 #include "base/Logging.h"

@@ -4,9 +4,9 @@
 #include "ScreenCastPortal.h"
 #include "Options.h"
 #include "PipeWireCore.h"
-#include "Requestobject.h"
+#include "RequestObject.h"
 #include "ScreenCastStream.h"
-#include "Screencasttypes.h"
+#include "ScreencastTypes.h"
 #include "WaylandCapture.h"
 
 #include "base/EventLoop.h"

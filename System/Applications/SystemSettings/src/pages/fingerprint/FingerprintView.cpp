@@ -6,7 +6,7 @@
 #include <algorithm>
 #include <chrono>
 
-#include "pages/fingerprint/Fingerprintglyph.h"
+#include "pages/fingerprint/FingerprintGlyph.h"
 #include "ui/Animation.h"
 #include "ui/Painter.h"
 #include "ui/Theme.h"

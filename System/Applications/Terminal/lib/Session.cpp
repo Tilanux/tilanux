@@ -13,8 +13,8 @@
 #include "base/Paths.h"
 #include "base/Strings.h"
 
-#include "Proxyenvironment.h"
-#include "Shellintegration.h"
+#include "ProxyEnvironment.h"
+#include "ShellIntegration.h"
 
 namespace strings = tilanux::base::strings;
 

@@ -8,7 +8,7 @@
 
 #include "base/File.h"
 #include "base/Paths.h"
-#include "Testutil.h"
+#include "TestUtil.h"
 #include "UserDirectories.h"
 
 using tilanux::base::file::TemporaryDirectory;

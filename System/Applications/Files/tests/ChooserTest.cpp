@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "Testutil.h"
+#include "TestUtil.h"
 
 #include "chooser/FileChooser.h"
 #include "core/Preferences.h"

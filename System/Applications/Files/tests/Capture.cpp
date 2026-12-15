@@ -4,7 +4,7 @@
 // Renders a browser window headless with its layout:
 //   filemanager-capture OUT.png FOLDER [WIDTH HEIGHT SCALE [dark] [list] [select=NAME...]]
 #include "model/FolderModel.h"
-#include "desktop/Desktopview.h"
+#include "desktop/DesktopGridView.h"
 #include "views/FolderWindow.h"
 
 #include "base/EventLoop.h"

@@ -6,7 +6,7 @@
 
 #include "ReminderService.h"
 #include "CalendarStore.h"
-#include "Localedata.h"
+#include "LocaleData.h"
 
 #include <base/I18n.h>
 

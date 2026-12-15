@@ -4,7 +4,7 @@
 #ifndef THEMEMANAGER_H
 #define THEMEMANAGER_H
 
-#include "Fontconfigwriter.h"
+#include "FontconfigWriter.h"
 
 #include <memory>
 #include <string>

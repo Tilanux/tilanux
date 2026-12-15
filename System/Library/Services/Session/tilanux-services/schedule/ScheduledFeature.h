@@ -15,7 +15,7 @@
 #include "base/Signal.h"
 #include "base/Timer.h"
 
-#include "Scheduleutils.h"
+#include "ScheduleUtils.h"
 
 // A feature that turns on and off on a schedule: from sunset to sunrise, or
 // between custom times. Modelled on Ash's ScheduledFeature: where the schedule

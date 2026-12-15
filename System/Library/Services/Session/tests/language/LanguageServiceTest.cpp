@@ -9,7 +9,7 @@
 #include <string>
 #include <vector>
 
-#include "appearance/Fontconfigwriter.h"
+#include "appearance/FontconfigWriter.h"
 #include "base/DBus.h"
 #include "base/EventLoop.h"
 #include "base/File.h"

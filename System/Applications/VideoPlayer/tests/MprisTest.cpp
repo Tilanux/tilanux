@@ -4,7 +4,7 @@
 #include "Application.h"
 #include "MprisServer.h"
 #include "SleepInhibitor.h"
-#include "Waitfor.h"
+#include "WaitFor.h"
 
 #include "base/DBus.h"
 #include "base/EventLoop.h"

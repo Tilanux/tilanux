@@ -3,7 +3,7 @@
 
 #include "CalendarModel.h"
 #include "CalendarStore.h"
-#include "Holidayfeeds.h"
+#include "HolidayFeeds.h"
 #include "ui/CalendarWindow.h"
 #include "ui/Dialogs.h"
 #include "ui/EventDialog.h"

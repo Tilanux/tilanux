@@ -5,7 +5,7 @@
 
 #include "Actions.h"
 #include "images/BlankImage.h"
-#include "images/Imagefile.h"
+#include "images/ImageFile.h"
 #include "images/Transfer.h"
 #include "udisks/Model.h"
 #include "udisks/Operations.h"

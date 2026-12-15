@@ -10,7 +10,7 @@ set(SERVICE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../../tilanux-services)
 add_executable(night_light_test NightLightTest.cpp
     ${SERVICE_DIR}/nightlight/NightLight.cpp
     ${SERVICE_DIR}/schedule/ScheduledFeature.cpp
-    ${SERVICE_DIR}/schedule/Scheduleutils.cpp)
+    ${SERVICE_DIR}/schedule/ScheduleUtils.cpp)
 target_include_directories(night_light_test PRIVATE ${SERVICE_DIR} ${SERVICE_DIR}/nightlight
     ${SERVICE_DIR}/schedule ${CMAKE_CURRENT_SOURCE_DIR}/..)
 target_link_libraries(night_light_test PRIVATE Tilanux::DisplayClient Tilanux::Foundation GTest::gtest_main)

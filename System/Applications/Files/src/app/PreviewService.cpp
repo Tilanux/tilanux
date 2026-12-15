@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include "app/PreviewService.h"
-#include "core/Previewkeys.h"
-#include "core/Standardfolders.h"
+#include "core/PreviewKeys.h"
+#include "core/StandardFolders.h"
 #include "preview/PreviewController.h"
 #include "preview/PreviewWindow.h"
 

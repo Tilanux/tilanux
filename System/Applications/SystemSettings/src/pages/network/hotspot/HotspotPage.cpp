@@ -8,7 +8,7 @@
 #include "tilanux/networkmanager/Connections.h"
 #include "tilanux/networkmanager/Handler.h"
 #include "tilanux/networkmanager/Hotspot.h"
-#include "pages/network/common/Textchecks.h"
+#include "pages/network/common/TextChecks.h"
 #include "ui/DialogWindow.h"
 #include "ui/Label.h"
 #include "ui/Layout.h"
@@ -22,7 +22,7 @@
 #include "widgets/ListRow.h"
 #include "widgets/Metrics.h"
 #include "window/Page.h"
-#include "window/Pagelist.h"
+#include "window/PageList.h"
 #include "window/SettingsWindow.h"
 
 using namespace tilanux::ui;

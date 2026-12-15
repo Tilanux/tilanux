@@ -12,7 +12,7 @@
 #else
 #include <private/qgenericunixthemes_p.h>
 #endif
-#include "Hintsettings.h"
+#include "HintSettings.h"
 
 class PlatformTheme : public QObject, public QGenericUnixTheme
 {

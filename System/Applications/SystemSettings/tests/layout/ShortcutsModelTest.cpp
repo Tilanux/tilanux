@@ -5,7 +5,7 @@
 
 #include <optional>
 
-#include "Pagetest.h"
+#include "PageTest.h"
 #include "ServiceThread.h"
 #include "ShortcutsFake.h"
 #include "ui/Window.h"

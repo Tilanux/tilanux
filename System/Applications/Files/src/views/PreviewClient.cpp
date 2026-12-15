@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include "views/PreviewClient.h"
-#include "core/Previewkeys.h"
+#include "core/PreviewKeys.h"
 #include "model/FolderModel.h"
 #include "views/FolderView.h"
 

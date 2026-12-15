@@ -5,7 +5,7 @@
 // See LICENSE and NOTICE at the repository root.
 
 #include "ThemeManager.h"
-#include "Fontconfigwriter.h"
+#include "FontconfigWriter.h"
 #include "GtkSettings.h"
 #include "LoginBackground.h"
 #include "ScheduledFeature.h"

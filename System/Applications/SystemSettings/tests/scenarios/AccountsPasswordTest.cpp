@@ -9,7 +9,7 @@
 
 #include "FakePasswd.h"
 #include "pages/accounts/PasswordChanger.h"
-#include "pages/accounts/Userdialogs.h"
+#include "pages/accounts/UserDialogs.h"
 #include "Scenario.h"
 #include "ui/TextField.h"
 
