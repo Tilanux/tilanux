@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -17,7 +20,8 @@ class Icon;
 class SearchField : public TextField
 {
 public:
-    explicit SearchField(std::string placeholder = {});
+    enum class Style { Standard, Form };
+    explicit SearchField(std::string placeholder = {}, Style style = Style::Standard);
 
     // The pill's colour; the theme's second background unless set.
     void setFill(std::optional<ColorRecipe> fill);

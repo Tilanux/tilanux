@@ -25,7 +25,6 @@ void addSettingsColors(ColorMixer& mixer, const Theme& theme)
     mixer[SettingsColor::SidebarSearch] = withAlpha(ColorId::Text, dark ? 0.10 : 0.065);
 
     mixer[SettingsColor::RowHighlight] = withAlpha(ColorId::Text, dark ? 0.085 : 0.065);
-    mixer[SettingsColor::StandardButtonBackground] = dark ? Color::rgb(0x363636) : kWhite;
     mixer[SettingsColor::KeyCap] = dark ? lighter(ColorId::SecondBackground, 1.6)
                                         : darker(ColorId::SecondBackground, 1.08);
     mixer[SettingsColor::PreferredLanguageTag] = withAlpha(ColorId::Highlight, dark ? 0.2 : 0.12);

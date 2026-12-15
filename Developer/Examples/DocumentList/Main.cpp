@@ -55,11 +55,9 @@ int main(int argc, char** argv)
     const auto open = [&] { chooser.open(); };
     const auto quit = [&] { app.quit(); };
     auto* file = menu.addSubmenu("File");
-    file->addItem("Open…", open, "Ctrl+O");
-    file->addItem("Quit", quit, "Ctrl+Q");
+    file->bindCommand(file->addItem("Open…", open), 'o', ControlModifier);
+    file->bindCommand(file->addItem("Quit", quit), 'q', ControlModifier);
     window.setMainMenu(&menu);
-    window.addShortcut(ControlModifier, key::letter('o'), open);
-    window.addShortcut(ControlModifier, key::letter('q'), quit);
     window.onCloseRequested = quit;
     window.setTitle("Document List");
     auto column = std::make_unique<Column>();

@@ -934,9 +934,48 @@ void Menu::setItemKeyEquivalent(size_t index, std::string key, uint32_t modifier
     if (item.keyEquivalent == key && item.keyModifiers == modifiers)
         return;
     item.shortcut = keyEquivalentText(key, modifiers);
+    item.commandKey = 0;
     item.keyEquivalent = std::move(key);
     item.keyModifiers = modifiers;
     changed();
+}
+
+void Menu::bindCommand(size_t index, char character, uint32_t modifiers)
+{
+    if (index >= m_items.size() || character < 32 || character > 126)
+        return;
+    setItemKeyEquivalent(index, std::string(1, character), modifiers);
+    m_items[index].commandKey = key::letter(character);
+}
+
+bool Menu::dispatchCommand(uint32_t key, uint32_t modifiers)
+{
+    if (!key)
+        return false;
+    const auto matches = [=](const Item& item) {
+        return item.commandKey == key && item.keyModifiers == modifiers;
+    };
+    for (const auto& item : m_items) {
+        if (!item.visible)
+            continue;
+        if (item.enabled && item.submenu && item.submenu->dispatchCommand(key, modifiers))
+            return true;
+        if (!matches(item))
+            continue;
+        // Validation may rebuild the menu. Never retain a row across it.
+        const std::weak_ptr<bool> alive = m_alive;
+        if (auto validate = onAboutToShow)
+            validate();
+        if (alive.expired())
+            return true;
+        const auto row = std::find_if(m_items.begin(), m_items.end(), matches);
+        if (row != m_items.end() && row->visible && row->enabled) {
+            if (auto action = row->action)
+                action();
+        }
+        return true;
+    }
+    return false;
 }
 
 void Menu::setItemIcon(size_t index, std::string icon)

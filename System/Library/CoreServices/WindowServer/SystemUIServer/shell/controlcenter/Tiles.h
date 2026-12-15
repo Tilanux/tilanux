@@ -66,8 +66,6 @@ public:
     static constexpr double kPadding = 10;
     static constexpr double kTextGap = 7;
     static constexpr double kTextEndPadding = 8;
-    static constexpr double kTitleFontSize = 12;
-    static constexpr int kTitleWeight = 600;
     static constexpr double kHeight = kPlateSize + 10 * 2 + 2;
 
     CardItem();

@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "ClockWindow.h"
 #include "HeaderBar.h"
@@ -280,7 +283,6 @@ void ClockWindow::installShortcuts()
             page->newItem();
     });
     window.addShortcut(ControlModifier, key::letter('w'), [this] { m_window->hideApplication(); });
-    window.addShortcut(ControlModifier, key::letter('q'), [] { Application::instance()->quit(); });
 }
 
 void ClockWindow::openAbout()
@@ -307,7 +309,7 @@ void ClockWindow::buildMainMenu()
     application->addItem(tr("Hide Clock"), [this] { m_window->hideApplication(); });
     application->addSeparator();
     const size_t quit = application->addItem(tr("Quit Clock"), [] { Application::instance()->quit(); });
-    application->setItemKeyEquivalent(quit, "q", ctrl);
+    application->bindCommand(quit, 'q', ctrl);
 
     Menu* file = m_mainMenu->addSubmenu(tr("File"));
     const size_t newItem = file->addItem(tr("New"), [this] {

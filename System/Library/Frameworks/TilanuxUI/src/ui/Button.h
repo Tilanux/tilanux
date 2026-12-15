@@ -18,7 +18,8 @@ class Label;
 class Button : public View
 {
 public:
-    explicit Button(std::string text = {});
+    enum class Style { Standard, Form };
+    explicit Button(std::string text = {}, Style style = Style::Standard);
     ~Button() override;
 
     AccessibleRole accessibleRole() const override { return AccessibleRole::Button; }
@@ -45,6 +46,7 @@ protected:
 
 private:
     Label* m_label;
+    Style m_style;
     bool m_hovered = false;
     bool m_pressed = false;
 };

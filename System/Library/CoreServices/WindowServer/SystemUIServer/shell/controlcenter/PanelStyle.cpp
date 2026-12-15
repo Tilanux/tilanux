@@ -26,6 +26,18 @@ bool dark()
     return ui::Theme::current().darkMode;
 }
 
+double headingSize()
+{
+    return ui::Theme::current().fontSize() * (12.0 / 13.0);
+}
+
+ui::Color badgeInk(bool active)
+{
+    if (active)
+        return ui::Theme::current().highlightedText;
+    return dark() ? ui::Color::rgb(0xFFFFFF) : ui::Color::rgb(0x383838);
+}
+
 ui::Color tileColor()
 {
     return dark() ? rgba(1, 1, 1, 0.09) : rgba(1, 1, 1, 0.26);

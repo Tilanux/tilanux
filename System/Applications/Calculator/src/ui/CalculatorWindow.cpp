@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "CalculatorWindow.h"
 
@@ -128,9 +131,6 @@ CalculatorWindow::CalculatorWindow()
     m_root->setFocus();
 
     // The main menu's key equivalents.
-    m_window.addShortcut(ControlModifier, key::letter('q'), [] { Application::instance()->quit(); });
-    m_window.addShortcut(ControlModifier, key::letter('c'), [this] { copy(); });
-    m_window.addShortcut(ControlModifier, key::letter('v'), [this] { pasteClipboard(); });
 
     retranslate();
     m_languageChanged = Application::instance()->languageChanged.connect([this] { retranslate(); });
@@ -290,13 +290,13 @@ void CalculatorWindow::buildMainMenu()
     application->addItem(tr("Hide Calculator"), [this] { m_window.hideApplication(); });
     application->addSeparator();
     const size_t quit = application->addItem(tr("Quit Calculator"), [] { Application::instance()->quit(); });
-    application->setItemKeyEquivalent(quit, "q", ControlModifier);
+    application->bindCommand(quit, 'q', ControlModifier);
 
     Menu* edit = m_mainMenu->addSubmenu(tr("Edit"));
     const size_t copyRow = edit->addItem(tr("Copy"), [this] { copy(); });
-    edit->setItemKeyEquivalent(copyRow, "c", ControlModifier);
+    edit->bindCommand(copyRow, 'c', ControlModifier);
     const size_t pasteRow = edit->addItem(tr("Paste"), [this] { pasteClipboard(); });
-    edit->setItemKeyEquivalent(pasteRow, "v", ControlModifier);
+    edit->bindCommand(pasteRow, 'v', ControlModifier);
     edit->addSeparator();
     const size_t clearRow = edit->addItem(tr("Clear History"), [this] { clearHistory(); });
     edit->onAboutToShow = [this, edit, copyRow, pasteRow, clearRow] {

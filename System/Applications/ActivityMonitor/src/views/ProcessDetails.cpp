@@ -341,9 +341,7 @@ public:
             m_extras.cancel();
             m_openFiles->setValue("—");
             m_unit->setValue("—");
-            m_unit->setToolTip({});
             m_executable->setValue("—");
-            m_executable->setToolTip({});
             m_command->setText({});
         } else if (!m_extras.isPending()) {
             m_extras = tilanux::base::runInThread(
@@ -351,7 +349,6 @@ public:
                 [this](ProcessExtras extras) {
                     m_openFiles->setValue(dash(extras.openFiles >= 0, std::to_string(extras.openFiles)));
                     m_unit->setValue(dash(!extras.unit.empty(), extras.unit));
-                    m_unit->setToolTip(extras.unit);
                 });
         }
         m_resident->setValue(dash(process, process ? Monitor::formatBytes(double(process->rss)) : std::string()));
@@ -366,7 +363,6 @@ public:
         m_nice->setValue(process ? std::to_string(process->nice) : "—");
         if (process) {
             m_executable->setValue(dash(!process->executable.empty(), process->executable));
-            m_executable->setToolTip(process->executable);
             m_command->setText(!process->command.empty() ? process->command
                                                          : dash(!process->executable.empty(), process->executable));
         }

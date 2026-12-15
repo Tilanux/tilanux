@@ -55,6 +55,7 @@ void addToolkitColors(ColorMixer& mixer, const Theme& theme)
     mixer[ColorId::TranslucentWindowBackground] = withAlpha(ColorId::Background, dark ? 0.85 : 0.8);
     mixer[ColorId::TranslucentWindowBackgroundInactive] = withAlpha(ColorId::Background, dark ? 0.92 : 0.9);
 
+    mixer[ColorId::FormButtonBackground] = dark ? Color::rgb(0x363636) : kWhite;
     mixer[ColorId::ButtonBackground] = dark ? ColorRecipe(Color::rgb(0x36363A))
                                             : ColorRecipe(ColorId::SecondBackground);
     mixer[ColorId::ButtonBackgroundHovered] = dark ? ColorRecipe(Color::rgb(0x404045))

@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "ui/ColorProvider.h"
 #include "ui/SearchField.h"
@@ -41,10 +44,14 @@ private:
     bool m_pressed = false;
 };
 
-SearchField::SearchField(std::string placeholder)
+SearchField::SearchField(std::string placeholder, Style style)
     : m_search(addChild<Icon>("search", kGlyphSize))
     , m_clear(addChild<ClearButton>(this))
 {
+    if (style == Style::Form) {
+        setIconMetrics(8, 4, 4);
+        setLayoutHints({.fillWidth = true});
+    }
     setPlaceholder(std::move(placeholder));
     setFrameVisible(false);
     m_clear->setVisible(false);

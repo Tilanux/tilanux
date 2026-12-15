@@ -21,7 +21,7 @@
 #include "widgets/ListRow.h"
 #include "widgets/Metrics.h"
 #include "widgets/Sections.h"
-#include "widgets/StandardButton.h"
+#include "ui/Button.h"
 #include "window/Page.h"
 #include "window/Pagelist.h"
 #include "window/SettingsWindow.h"
@@ -140,7 +140,7 @@ public:
             m_sections.push_back(section);
             m_cards.push_back(section->addChild<Card>(Card::Style::List));
         }
-        m_restoreAll = content()->addChild<StandardButton>(tr("Restore all defaults"));
+        m_restoreAll = content()->addChild<tilanux::ui::Button>(tr("Restore all defaults"), tilanux::ui::Button::Style::Form);
         m_restoreAll->setName("shortcuts:restoreAll");
         m_restoreAll->setLayoutHints({.fillWidth = true});
         m_restoreAll->onClicked = [this] { confirmRestoreAll(); };
@@ -210,7 +210,7 @@ private:
     Footnote* m_intro;
     std::vector<Section*> m_sections;
     std::vector<Card*> m_cards;
-    StandardButton* m_restoreAll;
+    tilanux::ui::Button* m_restoreAll;
     std::unique_ptr<ShortcutEditDialog> m_editor;
     std::unique_ptr<AlertDialog> m_confirm;
     std::shared_ptr<int> m_alive = std::make_shared<int>(0);

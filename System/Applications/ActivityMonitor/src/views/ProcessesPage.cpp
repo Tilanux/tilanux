@@ -342,6 +342,7 @@ ProcessesPage::ProcessesPage(Monitor& monitor, Selection& selection)
     m_search->setName("processSearch");
     m_quit->setName("endProcessButton");
     m_quit->setGlyph("quit", 16);
+    m_quit->setAccessibleName(tr("Quit"));
     m_quit->setToolTip(tr("Quit"));
     m_table->setName("processTable");
     m_list->setName("processList");

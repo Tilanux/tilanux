@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -10,6 +13,7 @@
 #include "ui/View.h"
 
 namespace tilanux::ui {
+class SearchField;
 class Label;
 class ScrollView;
 }
@@ -17,7 +21,6 @@ class ScrollView;
 namespace settings {
 
 struct PageInfo;
-class SearchField;
 class SidebarList;
 
 // The window's left column: its title, a search field, and the pages in
@@ -78,7 +81,7 @@ private:
     std::string m_currentPage;
     std::string m_currentRootPage;
     tilanux::ui::Label* m_title;
-    SearchField* m_search;
+    tilanux::ui::SearchField* m_search;
     tilanux::ui::ScrollView* m_listScroll;
     SidebarList* m_list;
     tilanux::ui::ScrollView* m_resultsScroll;

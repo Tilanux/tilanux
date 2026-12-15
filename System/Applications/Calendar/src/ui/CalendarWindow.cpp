@@ -753,7 +753,6 @@ void CalendarWindow::installShortcuts()
             m_model->undo();
     });
     window->addShortcut(ControlModifier, uint32_t(','), [this] { openSettings(); });
-    window->addShortcut(ControlModifier, key::letter('q'), [] { Application::instance()->quit(); });
     window->addShortcut(NoModifier, key::Escape, [this] {
         TextField* search = m_root->headerBar()->searchField();
         if (search->hasFocus()) {
@@ -779,7 +778,7 @@ void CalendarWindow::buildMainMenu()
     application->addItem(tr("Hide Calendar"), [this] { m_window->hideApplication(); });
     application->addSeparator();
     const size_t quit = application->addItem(tr("Quit Calendar"), [] { Application::instance()->quit(); });
-    application->setItemKeyEquivalent(quit, "q", ControlModifier);
+    application->bindCommand(quit, 'q', ControlModifier);
 
     Menu* file = m_mainMenu->addSubmenu(tr("File"));
     const size_t newEvent = file->addItem(tr("New Event"), [this] { newEventOn(m_currentDate); });

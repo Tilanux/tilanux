@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -52,6 +55,8 @@ public:
 
     SizeF sizeHint() const override { return {m_size, m_size}; }
     RectF visualRect() const override;
+    AccessibleRole accessibleRole() const override { return AccessibleRole::Button; }
+    bool accessibleSelected() const override { return isChecked(); }
     bool acceptsPointer() const override { return true; }
 
     std::function<void()> onClicked;

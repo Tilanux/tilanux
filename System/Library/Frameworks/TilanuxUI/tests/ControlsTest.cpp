@@ -878,3 +878,28 @@ TEST(ControlsTest, AppearanceResolvesTheFullServiceSnapshot)
     EXPECT_FALSE(theme.coloredWindowControls);
     EXPECT_TRUE(theme.reduceTransparency);
 }
+
+TEST(ControlsTest, CommandsFollowValidationAndWindowMenuLifetime)
+{
+    Menu menu;
+    Window window;
+    window.resize({300, 120});
+    window.setContentView(std::make_unique<View>());
+    window.setMainMenu(&menu);
+    window.show();
+    bool enabled = false;
+    int calls = 0;
+    auto* file = menu.addSubmenu("File");
+    const auto index = file->addItem("Open", [&] { ++calls; });
+    file->bindCommand(index, 'o', ControlModifier);
+    file->onAboutToShow = [&] { file->setItemEnabled(index, enabled); };
+    TestInput::setKeyboardFocus(window, true);
+    TestInput::typeKey(window, key::letter('o'), ControlModifier);
+    EXPECT_EQ(calls, 0);
+    enabled = true;
+    TestInput::typeKey(window, key::letter('o'), ControlModifier);
+    EXPECT_EQ(calls, 1);
+    menu.clear();
+    TestInput::typeKey(window, key::letter('o'), ControlModifier);
+    EXPECT_EQ(calls, 1);
+}

@@ -6,6 +6,7 @@
 
 #include "ui/ColorProvider.h"
 #include "ui/Window.h"
+#include "ui/Menu.h"
 
 #include <algorithm>
 #include <atomic>
@@ -1267,7 +1268,11 @@ bool Window::runShortcut(const KeyEvent& event)
             return true;
         }
     }
-    return false;
+    // Transients display the parent's menu but never invoke its commands implicitly.
+    Menu* menu = m_mainMenu;
+    if (!menu && !m_transientParent && !isPopup())
+        menu = Application::instance()->mainMenu();
+    return menu && menu->dispatchCommand(event.key, event.modifiers);
 }
 
 bool Window::isEditingSequence(const KeyEvent& event)

@@ -25,7 +25,7 @@
 #include "widgets/Metrics.h"
 #include "widgets/RowIcon.h"
 #include "widgets/Sections.h"
-#include "widgets/StandardButton.h"
+#include "ui/Button.h"
 #include "window/Page.h"
 #include "window/Pagelist.h"
 #include "window/SettingsWindow.h"
@@ -79,7 +79,7 @@ public:
         m_list->setName("fingerprint:list");
         m_list->setLayoutHints({.fillWidth = true});
 
-        m_add = content()->addChild<StandardButton>(tr("Add Fingerprint…"));
+        m_add = content()->addChild<tilanux::ui::Button>(tr("Add Fingerprint…"), tilanux::ui::Button::Style::Form);
         m_add->setName("fingerprint:add");
         m_add->onClicked = [this] { startEnrollment(); };
 
@@ -224,7 +224,7 @@ private:
     Card* m_empty;
     Label* m_emptyText;
     Card* m_list;
-    StandardButton* m_add;
+    tilanux::ui::Button* m_add;
     Footnote* m_message;
     std::vector<FingerprintRow*> m_rows;
     std::string m_problem;

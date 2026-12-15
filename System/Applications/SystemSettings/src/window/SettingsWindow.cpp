@@ -258,7 +258,7 @@ SettingsWindow::SettingsWindow()
     m_window->addShortcut(AltModifier, key::Right, [this] { goForward(); });
     m_window->addShortcut(NoModifier, kBackKey, [this] { goBack(); });
     m_window->addShortcut(NoModifier, kForwardKey, [this] { goForward(); });
-    m_window->addShortcut(ControlModifier, key::letter('f'), [this] { m_sidebar->focusSearch(); });
+    buildMenu();
     m_window->onStatesChanged = [this] {
         updateBackground();
         m_root->requestLayout();
@@ -409,8 +409,22 @@ void SettingsWindow::showHistoryEntry(int index)
     updateHeader();
 }
 
+void SettingsWindow::buildMenu()
+{
+    m_menu.clear();
+    auto* application = m_menu.addSubmenu(tr("Settings"));
+    application->setRole(MenuRole::Application);
+    const auto quit = application->addItem(tr("Quit Settings"), [] { Application::instance()->quit(); });
+    application->bindCommand(quit, 'q', ControlModifier);
+    auto* edit = m_menu.addSubmenu(tr("Edit"));
+    const auto search = edit->addItem(tr("Search"), [this] { m_sidebar->focusSearch(); });
+    edit->bindCommand(search, 'f', ControlModifier);
+    m_window->setMainMenu(&m_menu);
+}
+
 void SettingsWindow::retranslate()
 {
+    buildMenu();
     m_window->setTitle(tr("Settings"));
     m_sidebar->retranslate();
     if (m_historyIndex >= 0)

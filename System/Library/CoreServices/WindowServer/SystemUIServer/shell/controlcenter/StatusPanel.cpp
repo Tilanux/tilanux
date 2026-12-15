@@ -33,7 +33,6 @@ namespace tilanux::shell {
 
 using namespace status_panel;
 
-static constexpr double kTitleFontSize = 10.0 * 4 / 3;
 static constexpr double kBadgeSize = 26;
 static constexpr double kGlyphSize = 14;
 static constexpr double kRowSpacing = 10;
@@ -42,8 +41,6 @@ static constexpr double kMinimumRowHeight = 30;
 static constexpr double kBadgeInset = (kMinimumRowHeight - kBadgeSize) / 2;
 static constexpr double kFooterGap = 11;
 static constexpr int kDemiBold = 600;
-static constexpr ui::Color kLightArtwork = ui::Color::rgb(0x383838);
-static constexpr ui::Color kWhite = ui::Color::rgb(0xFFFFFF);
 // NetworkManager scans rarely while connected, so an open list asks for more.
 static constexpr std::chrono::milliseconds kScanInterval {15000};
 
@@ -188,9 +185,8 @@ double PanelRow::heightForWidth(double) const
 void PanelRow::layout()
 {
     const ui::Theme &theme = ui::Theme::current();
-    const bool white = theme.darkMode || m_active;
-    m_glyph->setColor(white ? kWhite : kLightArtwork);
-    m_artwork->setTint(white ? kWhite : kLightArtwork);
+    m_glyph->setColor(panel::badgeInk(m_active));
+    m_artwork->setTint(panel::badgeInk(m_active));
     m_lock->setColor(panel::secondaryTextColor());
     m_detail->setColor(panel::secondaryTextColor());
     m_trailing->setColor(panel::secondaryTextColor());
@@ -365,8 +361,8 @@ StatusPanelView::StatusPanelView(std::string title, std::string settingsText, st
     m_clip->setClipsChildren(true);
     m_body = m_clip->addChild<ui::View>();
     m_title = m_clip->addChild<ui::Label>(std::move(title));
-    m_title->setFontSize(kTitleFontSize);
-    m_title->setWeight(kDemiBold);
+    m_title->setFontSize(panel::headingSize());
+    m_title->setWeight(panel::kHeadingWeight);
     m_title->setElide(ui::Label::Elide::Right);
     m_detail = m_clip->addChild<ui::Label>();
     m_detail->setVisible(false);
@@ -538,6 +534,7 @@ void StatusPanelView::setShownBottom(double bottom)
 
 void StatusPanelView::layout()
 {
+    m_title->setFontSize(panel::headingSize());
     const double scale = windowScale(this);
     const double textBaseline = kHorizontalPadding - kContentPadding + m_title->capHeight();
     const double footer = footerTop();

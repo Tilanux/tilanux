@@ -30,8 +30,6 @@ namespace tilanux::shell {
 
 static constexpr std::chrono::milliseconds kChevronFade {150};
 
-static constexpr ui::Color kLightArtwork = ui::Color::rgb(0x383838);
-static constexpr ui::Color kWhite = ui::Color::rgb(0xFFFFFF);
 
 void SvgIcon::setFile(std::string file)
 {
@@ -95,8 +93,8 @@ CardItem::CardItem()
     m_chevron = addChild<DetailChevron>();
     m_chevron->setVisible(false);
     m_title = addChild<ui::Label>();
-    m_title->setFontSize(kTitleFontSize);
-    m_title->setWeight(kTitleWeight);
+    m_title->setFontSize(panel::headingSize());
+    m_title->setWeight(panel::kHeadingWeight);
     m_title->setElide(ui::Label::Elide::Right);
     m_status = addChild<ui::Label>();
     m_status->setElide(ui::Label::Elide::Right);
@@ -178,15 +176,15 @@ void CardItem::updateIcon()
 {
     // A checked tile's plate is the accent, so its artwork takes the
     // accent's readable ink; an unchecked one stays as the panel drew it.
-    const ui::Color ink = m_checked ? ui::Theme::current().highlightedText : kWhite;
     const bool white = panel::dark() || m_checked;
     if (!m_artwork.empty())
         m_svg->setFile(panel::artwork(m_artwork, white));
-    m_glyph->setColor(white ? (m_checked ? ink : kWhite) : kLightArtwork);
+    m_glyph->setColor(panel::badgeInk(m_checked));
 }
 
 void CardItem::layout()
 {
+    m_title->setFontSize(panel::headingSize());
     const ui::Theme &theme = ui::Theme::current();
     updateIcon();
     const double height = geometry().height;

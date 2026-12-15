@@ -95,10 +95,6 @@ MainWindow::MainWindow(Monitor& monitor)
     m_window.setRestoresSize("Main");
     buildContent();
 
-    m_window.addShortcut(ControlModifier, 'f', [this] {
-        m_processes->focusSearch();
-    });
-    m_window.addShortcut(ControlModifier, key::letter('q'), [] { Application::instance()->quit(); });
     m_window.addShortcut(NoModifier, key::Escape, [this] {
         if (m_processes->isEditingSearch() || !m_monitor.processes().search().empty())
             m_processes->clearSearch();
@@ -147,13 +143,13 @@ void MainWindow::buildMainMenu()
     application->addItem(tr("Hide Activity Monitor"), [this] { m_window.hideApplication(); });
     application->addSeparator();
     const size_t quit = application->addItem(tr("Quit Activity Monitor"), [] { Application::instance()->quit(); });
-    application->setItemKeyEquivalent(quit, "q", ControlModifier);
+    application->bindCommand(quit, 'q', ControlModifier);
 
     Menu* edit = m_mainMenu->addSubmenu(tr("Edit"));
     const size_t find = edit->addItem(tr("Find"), [this] {
         m_processes->focusSearch();
     });
-    edit->setItemKeyEquivalent(find, "f", ControlModifier);
+    edit->bindCommand(find, 'f', ControlModifier);
 
     Menu* view = m_mainMenu->addSubmenu(tr("View"));
     fillViewMenu(view);

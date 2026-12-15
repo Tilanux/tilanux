@@ -20,6 +20,7 @@
 #include "ui/Button.h"
 #include "ui/Icon.h"
 #include "ui/Keys.h"
+#include "ui/Menu.h"
 #include "ui/Label.h"
 #include "ui/PopupGlass.h"
 #include "ui/Theme.h"
@@ -188,7 +189,13 @@ int main(int argc, char** argv)
     constexpr auto service = "org.tilanux.SystemInformation";
     constexpr auto path = "/SystemInformation";
     auto* bus = application.sessionBus();
+    Menu menu;
     Window window;
+    auto* appMenu = menu.addSubmenu(tr("System Information"));
+    appMenu->setRole(MenuRole::Application);
+    const auto close = appMenu->addItem(tr("Close"), [&application] { application.quit(); });
+    appMenu->bindCommand(close, 'w', ControlModifier);
+    window.setMainMenu(&menu);
     window.setTitle(tr("About Tilanux"));
     window.setUserResizable(false);
     if (window.backgroundGlassAvailable())

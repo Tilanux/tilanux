@@ -96,7 +96,7 @@ public:
     enum class AccessibleRole { Group, Button, Toggle, Segment, TextInput, Slider, List };
     virtual AccessibleRole accessibleRole() const { return AccessibleRole::Group; }
     virtual bool accessibleSelected() const { return false; }
-    virtual std::string accessibleName() const { return m_accessibleName; }
+    virtual std::string accessibleName() const { return m_accessibleName.empty() ? m_toolTip : m_accessibleName; }
     void setAccessibleName(std::string name) { m_accessibleName = std::move(name); }
 
     void setAppearanceMode(std::optional<bool> dark);

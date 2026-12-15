@@ -25,6 +25,9 @@ inline constexpr double kTileRadius = 10;
 inline constexpr double kTileShadowSigma = 1.5;
 inline constexpr double kTileShadowOffset = 1;
 
+inline constexpr int kHeadingWeight = 600;
+double headingSize();
+ui::Color badgeInk(bool active);
 bool dark();
 ui::Color tileColor();
 ui::Color tileInkColor();

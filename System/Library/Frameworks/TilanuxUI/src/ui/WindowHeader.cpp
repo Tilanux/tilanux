@@ -5,6 +5,7 @@
 // See LICENSE and NOTICE at the repository root.
 
 #include "ui/WindowHeader.h"
+#include "ui/Translation.h"
 
 #include <algorithm>
 #include <cmath>
@@ -70,6 +71,9 @@ WindowHeader::WindowHeader(double height)
     , m_minimize(m_zone->addChild<HeaderButton>("minimize", kButton))
     , m_maximize(m_zone->addChild<MaximizeButton>())
 {
+    m_close->setAccessibleName(tr("Close"));
+    m_minimize->setAccessibleName(tr("Minimize"));
+    m_maximize->setAccessibleName(tr("Maximize"));
     for (HeaderButton* button : {m_close, m_minimize, m_maximize})
         button->setWindowControl(true);
     static_cast<ControlsZone*>(m_zone)->onHoverChanged = [this](bool hovered) {

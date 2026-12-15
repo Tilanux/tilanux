@@ -374,7 +374,6 @@ void DiskWindow::bindShortcuts()
     window.addShortcut(ControlModifier, key::letter('e'), [this] { m_actions->trigger(Action::Eject); });
     window.addShortcut(ControlModifier, key::letter('o'), [this] { m_actions->trigger(Action::AttachImage); });
     window.addShortcut(ControlModifier, key::letter('w'), [this] { requestQuit(); });
-    window.addShortcut(ControlModifier, key::letter('q'), [this] { requestQuit(); });
 }
 
 void DiskWindow::openAbout()
@@ -425,7 +424,7 @@ void DiskWindow::buildMainMenu()
     application->addSeparator();
     const size_t quit = application->addItem(tr("Quit Disk Utility"),
                                              [this] { requestQuit(); });
-    application->setItemKeyEquivalent(quit, "q", ctrl);
+    application->bindCommand(quit, 'q', ctrl);
 
     Menu* file = m_mainMenu->addSubmenu(tr("File"));
     Menu* newImage = file->addSubmenu(tr("New Image"));

@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "PreviewWindow.h"
 #include "Application.h"
@@ -41,7 +44,7 @@ void PreviewWindow::buildMainMenu()
     application->addItem(tr("Hide Preview"), [this] { m_window->hideApplication(); });
     application->addSeparator();
     const size_t quit = application->addItem(tr("Quit Preview"), [this] { m_application.quit(); });
-    application->setItemKeyEquivalent(quit, "q", ctrl);
+    application->bindCommand(quit, 'q', ctrl);
 
     ui::Menu* file = m_mainMenu->addSubmenu(tr("File"));
     const size_t open = file->addItem(tr("Open…"), [this] { openDialog(); });
@@ -205,7 +208,6 @@ void PreviewWindow::bindShortcuts()
     });
     window.addShortcut(ctrl, ui::key::letter('o'), [this] { openDialog(); });
     window.addShortcut(ctrl, ui::key::letter('w'), [this] { close(); });
-    window.addShortcut(ctrl, ui::key::letter('q'), [this] { m_application.quit(); });
     // Ctrl+? whichever way the keyboard makes the question mark.
     window.addShortcut(ctrl | shift, '?', [this] { showShortcuts(); });
     window.addShortcut(ctrl, '?', [this] { showShortcuts(); });

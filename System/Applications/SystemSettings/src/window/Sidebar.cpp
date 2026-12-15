@@ -24,7 +24,7 @@
 #include "widgets/Colors.h"
 #include "widgets/Metrics.h"
 #include "widgets/RowIcon.h"
-#include "widgets/SearchField.h"
+#include "ui/SearchField.h"
 #include "window/Pagelist.h"
 #include "window/SettingsWindow.h"
 
@@ -261,7 +261,7 @@ Sidebar::Sidebar()
     // Never shown: the window buttons take its line, and the header's title
     // follows its baseline.
     m_title->setVisible(false);
-    m_search = addChild<SearchField>();
+    m_search = addChild<tilanux::ui::SearchField>(tr("Search"), tilanux::ui::SearchField::Style::Form);
     m_search->setName("sidebar:search");
     m_search->setFill(SettingsColor::SidebarSearch);
     m_search->setFontSize(13);

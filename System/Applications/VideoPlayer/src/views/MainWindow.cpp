@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "MainWindow.h"
 #include "ControlBar.h"
@@ -905,7 +908,7 @@ void MainWindow::buildMainMenu()
     application->addItem(tr("Hide Video Player"), [this] { m_window.hideApplication(); });
     application->addSeparator();
     const size_t quit = application->addItem(tr("Quit Video Player"), [this] { close(); });
-    application->setItemKeyEquivalent(quit, "q", ctrl);
+    application->bindCommand(quit, 'q', ctrl);
 
     Menu* file = m_mainMenu->addSubmenu(tr("File"));
     const size_t open = file->addItem(tr("Open File…"), [this] { openFiles(false); });
@@ -1140,7 +1143,6 @@ void MainWindow::bindShortcuts()
     bind(ControlModifier, '?', [this] { openShortcuts(); });
     bind(ControlModifier | ShiftModifier, '/', [this] { openShortcuts(); });
     bind(ControlModifier, letter('w'), [this] { close(); });
-    bind(ControlModifier, letter('q'), [this] { close(); });
     bind(ControlModifier, ',', [this] { openPreferences(); });
 }
 

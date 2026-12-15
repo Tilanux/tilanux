@@ -852,7 +852,7 @@ void EditorWindow::buildMainMenu()
     application->addItem(tr("Hide Text Editor"), [this] { m_window->hideApplication(); });
     application->addSeparator();
     const size_t quit = application->addItem(tr("Quit Text Editor"), [this] { quitApplication(); });
-    application->setItemKeyEquivalent(quit, "q", ctrl);
+    application->bindCommand(quit, 'q', ctrl);
 
     Menu *file = m_mainMenu->addSubmenu(tr("File"));
     const size_t newTabRow = file->addItem(tr("New Tab"), [this] { newTab(); });
@@ -1122,7 +1122,6 @@ void EditorWindow::addShortcuts()
     window.addShortcut(ctrl | alt, key::letter('s'), [this] { saveAll(); });
     window.addShortcut(ctrl, key::letter('w'), [this] { closeCurrentTab(); });
     window.addShortcut(ctrl | shift, key::letter('w'), [this] { requestClose(); });
-    window.addShortcut(ctrl, key::letter('q'), [this] { quitApplication(); });
     window.addShortcut(ctrl, key::PageDown, [this] { cycleTab(1); });
     window.addShortcut(ctrl, key::Tab, [this] { cycleTab(1); });
     window.addShortcut(ctrl, key::PageUp, [this] { cycleTab(-1); });

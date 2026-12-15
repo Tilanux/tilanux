@@ -742,7 +742,6 @@ void FolderWindow::close()
 void FolderWindow::addShortcuts()
 {
     ui::Window& window = *m_window;
-    window.addShortcut(ui::ControlModifier, 'w', [this] { closeTab(m_currentTab); });
     window.addShortcut(ui::ControlModifier, 'k', [this] { m_sidebar->connectToServer(); });
     // A disk image's window has no tabs and no search field.
     if (m_kind == Kind::DiskImage)
@@ -757,7 +756,6 @@ void FolderWindow::addShortcuts()
     window.addShortcut(ui::ControlModifier | ui::ShiftModifier, ui::key::Tab, [this] {
         setCurrentTab((m_currentTab + tabCount() - 1) % std::max(1, tabCount()));
     });
-    window.addShortcut(ui::ControlModifier, 'f', [this] { m_pathBar->openSearch(); });
 }
 
 void FolderWindow::openTab(const std::string& url)
@@ -1209,12 +1207,12 @@ void FolderWindow::buildMainMenu()
     file->addSeparator();
     if (browser) {
         const size_t find = file->addItem(tr("Find"), [this] { m_pathBar->openSearch(); });
-        file->setItemKeyEquivalent(find, "f", control);
+        file->bindCommand(find, 'f', control);
         file->addSeparator();
     }
     const size_t closeRow = browser ? file->addItem(tr("Close Tab"), [this] { closeTab(m_currentTab); })
                                     : file->addItem(tr("Close Window"), [this] { close(); });
-    file->setItemKeyEquivalent(closeRow, "w", control);
+    file->bindCommand(closeRow, 'w', control);
     file->onAboutToShow = [prepare, file, properties, trash] {
         prepare();
         // The folder's keys differ between the two shortcut conventions.

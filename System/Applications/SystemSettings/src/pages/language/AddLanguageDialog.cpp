@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "pages/language/AddLanguageDialog.h"
 
@@ -19,7 +22,7 @@
 #include "widgets/EmptyListOverlay.h"
 #include "widgets/ListRow.h"
 #include "widgets/Metrics.h"
-#include "widgets/SearchField.h"
+#include "ui/SearchField.h"
 #include "widgets/Sections.h"
 
 using namespace tilanux;
@@ -83,7 +86,7 @@ AddLanguageDialog::AddLanguageDialog(SettingsWindow& parent, Language& language)
 {
     setFixedHeight(560);
 
-    m_search = content()->addChild<SearchField>();
+    m_search = content()->addChild<tilanux::ui::SearchField>(tr("Search"), tilanux::ui::SearchField::Style::Form);
     m_search->setPlaceholder(tr("Search languages"));
     m_search->setLayoutHints({.fillWidth = true});
     m_search->onTextChanged = [this] {

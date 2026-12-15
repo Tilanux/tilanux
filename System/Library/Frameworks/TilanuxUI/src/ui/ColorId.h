@@ -153,6 +153,7 @@ enum class ColorId : uint16_t {
     ToolTipShadow,
     ToastShadow,
 
+    FormButtonBackground,
     ToolkitEnd,
 
     ApplicationFirst = 1024,

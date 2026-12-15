@@ -22,7 +22,7 @@
 #include "ui/CellLayout.h"
 #include "widgets/Card.h"
 #include "widgets/Metrics.h"
-#include "widgets/StandardButton.h"
+#include "ui/Button.h"
 #include "window/Page.h"
 #include "window/Pagelist.h"
 #include "window/SettingsWindow.h"
@@ -44,7 +44,7 @@ public:
     {
         m_users = content()->addChild<Card>(Card::Style::List);
         m_users->setLayoutHints({.fillWidth = true});
-        StandardButton* add = content()->addChild<StandardButton>(tr("Add user"));
+        tilanux::ui::Button* add = content()->addChild<tilanux::ui::Button>(tr("Add user"), tilanux::ui::Button::Style::Form);
         add->onClicked = [this] {
             m_addUser = std::make_unique<AddUserDialog>(settingsWindow(), m_manager);
             m_addUser->onClosed = [this] { dispose(m_addUser); };

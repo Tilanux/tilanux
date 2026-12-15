@@ -96,10 +96,8 @@ add_library(settings-ui OBJECT
     src/widgets/Metrics.cpp
     src/widgets/Picture.cpp
     src/widgets/RowIcon.cpp
-    src/widgets/SearchField.cpp
     src/widgets/Sections.cpp
     src/widgets/SliderRow.cpp
-    src/widgets/StandardButton.cpp
     src/widgets/TileGrid.cpp
     src/window/Page.cpp
     src/window/Pagelist.cpp

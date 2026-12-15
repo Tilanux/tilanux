@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -79,6 +82,9 @@ public:
     // with ui::KeyModifier flags; shown as the row's shortcut. The program
     // handles the key itself. An empty key for none.
     void setItemKeyEquivalent(size_t index, std::string key, uint32_t modifiers);
+    // Bind a printable key to this row while its menu belongs to the focused window.
+    // The same validation runs for keyboard and visible menu invocation.
+    void bindCommand(size_t index, char key, uint32_t modifiers);
     // The text shown to the right, in place of what setItemKeyEquivalent
     // writes there; the key equivalent itself stays.
     void setItemShortcut(size_t index, std::string text);
@@ -154,6 +160,8 @@ public:
 private:
     class Rows;
     class Surface;
+    friend class Window;
+    bool dispatchCommand(uint32_t key, uint32_t modifiers);
     friend class Rows;
     friend class Surface;
     friend class TestDriver;
@@ -165,6 +173,7 @@ private:
         std::string shortcut;
         std::string keyEquivalent;
         uint32_t keyModifiers = 0;
+        uint32_t commandKey = 0;
         std::string icon;
         std::string glyph;
         std::string fontFamily;

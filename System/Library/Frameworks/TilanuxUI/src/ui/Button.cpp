@@ -20,9 +20,12 @@ namespace tilanux::ui {
 static constexpr double kMinimumWidth = 60;
 static constexpr double kMinimumHeight = 26;
 
-Button::Button(std::string text)
+Button::Button(std::string text, Style style)
     : m_label(addChild<Label>(std::move(text)))
+    , m_style(style)
 {
+    if (style == Style::Form)
+        setLayoutHints({.fillWidth = true});
     m_label->setTextAlignment(Label::TextAlignment::Center);
     m_label->setVerticallyCentered(true);
     // A button colours its icon and label instead of fading them.
@@ -46,6 +49,8 @@ SizeF Button::sizeHint() const
 {
     const Theme& theme = Theme::current();
     const SizeF text = m_label->sizeHint();
+    if (m_style == Style::Form)
+        return {text.width + 4 * theme.mediumSpacing, std::max(28.0, text.height + 2 * theme.smallSpacing)};
     return {std::max(kMinimumWidth, text.width + 2 * theme.largeSpacing),
             std::max(kMinimumHeight, text.height + 2 * theme.smallSpacing)};
 }
@@ -53,7 +58,7 @@ SizeF Button::sizeHint() const
 void Button::layout()
 {
     const Theme& theme = Theme::current();
-    const double padding = theme.largeSpacing;
+    const double padding = m_style == Style::Form ? 2 * theme.mediumSpacing : theme.largeSpacing;
     m_label->setGeometry(localRect().adjusted(padding, 0, -padding, 0));
     m_label->setColor(isEnabled() ? std::nullopt : std::optional<Color>(theme.disabledText));
 }
@@ -68,6 +73,13 @@ void Button::paint(Painter& painter)
 {
     const Theme& theme = Theme::current();
     const bool enabled = isEnabled();
+    if (m_style == Style::Form) {
+        const auto base = color(ColorId::FormButtonBackground);
+        const auto fill = enabled && m_pressed ? (theme.darkMode ? base.lighter(1.1) : base.darker(1.2)) : base;
+        painter.drawRoundedRect(localRect(), {theme.mediumRadius, 0, themeCorners()}, fill,
+                                hasVisibleFocus() ? 2 : 0, color(ColorId::ButtonFocusRing));
+        return;
+    }
     ColorId background = ColorId::ButtonBackground;
     if (enabled && m_pressed)
         background = ColorId::ButtonBackgroundPressed;
@@ -107,8 +119,10 @@ void Button::pointerRelease(const PointerEvent& event)
         return;
     m_pressed = false;
     requestPaint();
-    if (localRect().contains(event.position) && onClicked)
+    if (isEnabled() && localRect().contains(event.position) && onClicked) {
+        setFocus(FocusReason::Mouse);
         onClicked();
+    }
 }
 
 bool Button::keyPress(const KeyEvent& event)

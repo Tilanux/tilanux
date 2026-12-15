@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -17,7 +20,6 @@ enum class SettingsColor : uint16_t {
     SidebarSearch,
 
     RowHighlight,
-    StandardButtonBackground,
     KeyCap,
     PreferredLanguageTag,
     WallpaperPlaceholder,
