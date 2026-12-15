@@ -1,4 +1,9 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Asaad Khan.
+# All rights reserved.
+#
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+
 # Lays out the packages in out/debian/ as one suite of an APT repository and
 # writes its indexes. Each suite keeps its own pool, so a suite can be
 # replaced on the server without touching the others. Further output
@@ -157,8 +162,7 @@ done
 # pool's packages describe with their metainfo files, composed by
 # appstreamcli with their icons rasterized from the Tilanux theme, every
 # component carrying its package name. It is served where apt's appstream
-# integration fetches it, <component>/dep11/, so `apt update` brings the
-# store its own catalog.
+# integration fetches it, <component>/dep11/, so APT updates the catalog.
 dep11_staging="$(mktemp -d)"
 trap 'rm -rf "${dep11_staging:?}"' EXIT
 dep11_root="$dep11_staging/root"
@@ -218,6 +222,14 @@ apt-ftparchive \
   -o APT::FTPArchive::Release::Components=main \
   -o APT::FTPArchive::Release::Acquire-By-Hash=no \
   release "$dists" > "$ROOT/Release.tmp"
+# apt-ftparchive only indexes recognized APT filenames by default.
+if [[ -n "$MANIFEST" ]]; then
+  manifest="$dists/manifest.tsv"
+  digest="$(sha256sum "$manifest" | cut -d' ' -f1)"
+  bytes="$(stat -c%s "$manifest")"
+  grep -qx 'SHA256:' "$ROOT/Release.tmp"
+  sed -i "/^SHA256:/a\ $digest $bytes manifest.tsv" "$ROOT/Release.tmp"
+fi
 mv "$ROOT/Release.tmp" "$dists/Release"
 
 if [[ -n "$KEY" ]]; then

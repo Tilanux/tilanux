@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Asaad Khan.
+# All rights reserved.
+#
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+
 name: Build packages
 
 # Builds the Tilanux desktop packages for AMD64 and publishes the signed
@@ -100,6 +105,17 @@ jobs:
           : > manifest.pub
           if curl -fsSL --max-time 30 "$ARCHIVE_URL/dists/$SUITE/manifest.tsv" -o manifest.pub; then
             snapshot="$(awk -F': ' '/^# snapshot:/ { print $2; exit }' manifest.pub)"
+            curl -fsSL --max-time 30 "$ARCHIVE_URL/dists/$SUITE/InRelease" -o InRelease
+            gpgv --keyring repo/Distribution/Debian/debian/tilanux-archive-keyring/keys/tilanux-archive-keyring.gpg InRelease
+            digest="$(awk '$3=="manifest.tsv" && length($1)==64 {print $1}' InRelease)"
+            if [[ -z "$digest" ]]; then
+              # Earlier archives signed only APT indexes. Require the immutable snapshot copy.
+              [[ "$snapshot" =~ ^packages-[0-9]{14}$ ]]
+              gh release download "$snapshot" --repo "$GITHUB_REPOSITORY" --pattern manifest.tsv --output manifest.snapshot
+              cmp manifest.snapshot manifest.pub
+            else
+              echo "$digest  manifest.pub" | sha256sum -c -
+            fi
             echo "Published manifest: $ARCHIVE_URL (snapshot $snapshot)."
           else
             tag="$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate \
@@ -463,6 +479,7 @@ jobs:
           {
             echo "# snapshot: packages-$BUILD"
             echo "# build: $BUILD"
+            echo "# revision: $GITHUB_SHA"
             cat out/manifest.tsv
           } > out/manifest.headed.tsv
 
@@ -515,6 +532,8 @@ jobs:
             exit 1
           }
           rm -f gpgv.status
+
+          python3 repo/Distribution/Debian/debian/check-index.py "repo-out/dists/$SUITE"
 
           # The signed set must resolve, verified by apt itself.
           docker run --rm \
@@ -684,6 +703,9 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/main'
     name: Deploy the archive
+    outputs:
+      release_digest: ${{ steps.publish.outputs.release_digest }}
+      revision: ${{ steps.publish.outputs.revision }}
     needs: [plan, install, upgrade]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -696,6 +718,7 @@ jobs:
           path: repo-out
 
       - name: Publish to the archive host
+        id: publish
         env:
           TOKEN: ${{ secrets.APT_REPO_TOKEN }}
           BUILD: ${{ needs.plan.outputs.build }}
@@ -708,7 +731,9 @@ jobs:
           git add -A
           git commit -q -m "The signed archive of build $BUILD"
           git push -q --force "https://x-access-token:${TOKEN}@github.com/Tilanux/apt.git" gh-pages
-          echo "Deployed to https://tilanux.github.io/apt (snapshot packages-$BUILD)."
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "release_digest=$(sha256sum "dists/$SUITE/InRelease" | cut -d" " -f1)" >> "$GITHUB_OUTPUT"
+          echo "Pushed packages-$BUILD at $(git rev-parse HEAD) for Pages deployment."
 
   # The versioned snapshot of this build's packages, kept on GitHub
   # Releases; later builds restore their reusable packages from it.
@@ -763,7 +788,7 @@ jobs:
         run: |
           gh release create "packages-$BUILD" \
             --repo "$GITHUB_REPOSITORY" \
-            --title "Package snapshot $BUILD" \
+            --target "$GITHUB_SHA" --title "Package snapshot $BUILD" \
             --notes "The packages and the metadata of build $BUILD, the same set the public archive served that day. Later builds restore their reusable packages from here, by fingerprint." \
             pool.tar.zst* dists.tar.zst manifest.tsv SHA256SUMS
 
@@ -781,19 +806,39 @@ jobs:
         with:
           path: repo
 
-      - name: Wait for the deployment
+      - name: Verify the deployed revision and signed indexes
+        env:
+          EXPECTED: ${{ needs.deploy.outputs.release_digest }}
+          REVISION: ${{ needs.deploy.outputs.revision }}
+          BUILD: ${{ needs.plan.outputs.build }}
         run: |
-          for i in 1 2 3 4 5 6 7 8; do
-            curl -fsSL --max-time 30 "$ARCHIVE_URL/dists/$SUITE/InRelease" -o InRelease && break
-            echo "Not up yet (try $i); waiting."
-            sleep 15
+          url="$ARCHIVE_URL/dists/$SUITE"
+          echo "Waiting for Tilanux/apt@$REVISION (InRelease $EXPECTED)"
+          # A previous deployment also has a valid signature. Match the
+          # exact release, including its manifest and the index APT uses.
+          matches() {
+            local path="$1" digest="$2"
+            curl -fsSL --max-time 20 "$url/$path" -o "${path##*/}" &&
+              echo "$digest  ${path##*/}" | sha256sum -c -
+          }
+          deadline=$((SECONDS + 720))
+          until matches InRelease "$EXPECTED" &&
+                matches manifest.tsv "$(awk '$3=="manifest.tsv" && length($1)==64 {print $1}' InRelease)" &&
+                matches main/binary-amd64/Packages.xz "$(awk '$3=="main/binary-amd64/Packages.xz" && length($1)==64 {print $1}' InRelease)"; do
+            (( SECONDS < deadline )) || { echo "Public suite does not match $REVISION" >&2; exit 1; }
+            sleep 10
           done
-          [[ -s InRelease ]] || { echo "The deployed archive did not answer." >&2; exit 1; }
           gpgv --keyring repo/Distribution/Debian/debian/tilanux-archive-keyring/keys/tilanux-archive-keyring.gpg InRelease
+          grep -Fx "# snapshot: packages-$BUILD" manifest.tsv
+          grep -Fx "# revision: $GITHUB_SHA" manifest.tsv
+          awk -F'\t' '$2=="tilanux-desktop" {print $3}' manifest.tsv > product-version
+          test -s product-version
 
       - name: Install from the public archive
         run: |
           docker run --rm \
+            -v "$PWD/InRelease:/expected-release:ro" \
+            -e PRODUCT_VERSION="$(cat product-version)" \
             -v "$PWD/repo/Distribution/Debian/debian/tilanux-archive-keyring/keys/tilanux-archive-keyring.gpg:/keyring.gpg:ro" \
             -e SUITE \
             -e ARCHIVE_URL \
@@ -803,8 +848,11 @@ jobs:
               apt-get update
               apt-get install -y --no-install-recommends ca-certificates gnupg
               echo "deb [signed-by=/keyring.gpg] $ARCHIVE_URL $SUITE main" > /etc/apt/sources.list.d/tilanux.list
-              apt-get update
-              apt-get install -y --no-install-recommends tilanux-system
+              apt-get update --error-on=any
+              cmp /expected-release /var/lib/apt/lists/*_${SUITE}_InRelease
+              apt-get install -y --no-install-recommends "tilanux-system=$PRODUCT_VERSION"
+              [[ "$(dpkg-query -W -f "\${Version}" tilanux-system)" == "$PRODUCT_VERSION" ]]
+              [[ -z "$(dpkg --audit)" ]]
               dpkg -l | grep tilanux | sed -n "1,40p"
             '
           {
@@ -961,7 +1009,7 @@ jobs:
               done
 
               # The release'"'"'s own packages at the versions the new
-              # manifest names -- the store this release carries, the
+              # manifest names -- the system product, the
               # framework under it, and the release identity itself. The
               # manifest names projects; a project'"'"'s binary is not
               # always its name with a prefix, so the pairs are explicit.

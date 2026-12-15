@@ -95,7 +95,7 @@ while read -r project _ _; do
     changed=yes
     echo "gone $project"
   fi
-done < "$PACKAGING/versions"
+done < "$PREV"
 
 [[ ! -s "$PREV" ]] && changed=yes
 [[ "$built" -gt 0 ]] && changed=yes

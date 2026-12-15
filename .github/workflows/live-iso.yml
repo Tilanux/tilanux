@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Asaad Khan.
+# All rights reserved.
+#
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+
 name: Live ISO (test)
 
 # Assembles a bootable hybrid AMD64 live test ISO using the native
@@ -84,7 +89,7 @@ jobs:
             echo "source_desc=remote archive ($OVERRIDE_URL)" >> "$GITHUB_OUTPUT"
             curl -fsSL --max-time 30 "$OVERRIDE_URL/dists/$SUITE/InRelease" -o InRelease
             curl -fsSL --max-time 30 "$OVERRIDE_URL/dists/$SUITE/manifest.tsv" -o candidate-manifest.tsv
-            gpgv --keyring "$keyring" InRelease
+            release=InRelease
             candidate_sha="$GITHUB_SHA"
           else
             [[ "$PACKAGE_RUN_ID" =~ ^[0-9]+$ ]] || {
@@ -97,7 +102,7 @@ jobs:
               echo "Expected a successful Build packages run." >&2
               exit 1
             }
-            if [[ "$GITHUB_EVENT_NAME" == workflow_run && "$(git rev-parse HEAD)" != "$candidate_sha" ]]; then
+            if [[ "$(git rev-parse HEAD)" != "$candidate_sha" ]]; then
               echo "The checkout does not match the signed candidate source." >&2
               exit 1
             fi
@@ -114,12 +119,17 @@ jobs:
               echo "Downloaded repository artifact from run $PACKAGE_RUN_ID has no manifest.tsv." >&2
               exit 1
             }
-            gpgv --keyring "$keyring" "candidate-repo/dists/$SUITE/InRelease"
+            release="candidate-repo/dists/$SUITE/InRelease"
             cp "candidate-repo/dists/$SUITE/manifest.tsv" candidate-manifest.tsv
             echo "mode=artifact" >> "$GITHUB_OUTPUT"
             echo "url=http://127.0.0.1:18080" >> "$GITHUB_OUTPUT"
             echo "source_desc=GitHub Actions run $PACKAGE_RUN_ID signed repository artifact (commit $candidate_sha)" >> "$GITHUB_OUTPUT"
           fi
+
+          gpgv --keyring "$keyring" "$release"
+          digest="$(awk '$3=="manifest.tsv" && length($1)==64 {print $1}' "$release")"
+          echo "$digest  candidate-manifest.tsv" | sha256sum -c -
+          grep -Fx "# revision: $candidate_sha" candidate-manifest.tsv
 
           # Ensure candidate manifest does not carry removed tilanux-store
           if awk -F'\t' '$1 == "store" || $2 == "tilanux-store" { exit 1 }' candidate-manifest.tsv; then
