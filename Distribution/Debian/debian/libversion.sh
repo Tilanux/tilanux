@@ -167,7 +167,8 @@ lv_packaging_stamp() {
   # stamp at least as new as theirs.
   local project="$1" rows="$2" own deps
   own="$(cd "${LV_MONOREPO:?}" && TZ=UTC0 git log -1 --date=format-local:%Y%m%d%H%M%S --format=%cd \
-      -- "Distribution/Debian/debian/$project" | tail -n 1)"
+      -- "Distribution/Debian/debian/$project" \
+         Distribution/Debian/debian/{build.sh,libversion.sh,toolchain.sh,build-env.txt} | tail -n 1)"
   deps="$( [[ -n "$rows" && -s "$rows" ]] && grep -oE '(tree|\.)[0-9]{14}' "$rows" | grep -oE '[0-9]{14}' || true)"
   printf '%s\n%s\n' "${own:-0}" "$deps" | grep -E '^[0-9]+$' | sort -n | tail -n 1
 }

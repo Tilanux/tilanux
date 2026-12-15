@@ -286,6 +286,23 @@ for project in "${PROJECTS[@]}"; do
     rm -rf "$tree"
     mkdir -p "$tree"
     cp -a "$packaging" "$tree/debian"
+    if [[ "$source" == tilanux-desktop ]]; then
+      # Resolve only the first-party Depends of the system product. The
+      # generated control file also travels in the native source package.
+      while read -r dependency; do
+        required="$(version_of "$dependency")"
+        [[ -n "$required" ]] || { echo "No version for $dependency" >&2; exit 1; }
+        while read -r binary; do
+          BINARY="$binary" REQUIRED="$required" perl -i -pe '
+            $product = /^Package: tilanux-system$/ if /^Package:/;
+            $depends = /^Depends:/ if /^[A-Za-z-]+:/;
+            if ($product && $depends) {
+              s/(?<![\w.-])\Q$ENV{BINARY}\E(?=,|$)/$ENV{BINARY} (= $ENV{REQUIRED})/g;
+            }
+          ' "$tree/debian/control"
+        done < <(lv_packages "$dependency")
+      done < <(lv_dependencies "$project")
+    fi
     # Payload the debian/ directory references outside itself, such as the
     # keyring package's keys/ or the release package's os-release.d/.
     for sibling in "$PACKAGING/debian/$project"/*; do

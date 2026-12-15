@@ -7,7 +7,7 @@ Build-Depends: tilanux-protocols,
                debhelper-compat (= 13),
                pkg-config,
                tilanux-platform-dev,
-               tilanux-framework-dev,
+               tilanux-framework-dev (>= 2.0~),
                libwayland-dev (>= 1.23),
                libwayland-bin,
                wayland-protocols (>= 1.39),
@@ -42,7 +42,7 @@ Conflicts: titanium-compositor
 Replaces: titanium-compositor
 Architecture: any
 Depends: tilanux-ui1,
-         tilanux-framework,
+         tilanux-framework (>= 2.0~),
          ${misc:Depends},
          ${shlibs:Depends}
 Recommends: appmenu-gtk3-module,

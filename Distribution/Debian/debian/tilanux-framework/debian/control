@@ -44,7 +44,7 @@ Package: tilanux-framework-dev
 Architecture: any
 Section: libdevel
 Depends: tilanux-framework (= ${binary:Version}), tilanux-ui-dev, ${misc:Depends}
-Breaks: tilanux-framework (<< 1.1~)
-Replaces: tilanux-framework (<< 1.1~)
+Breaks: tilanux-framework (<< 2.0~)
+Replaces: tilanux-framework (<< 2.0~)
 Description: Development files for native system and document services
  Headers and CMake targets for service clients, files and system information.

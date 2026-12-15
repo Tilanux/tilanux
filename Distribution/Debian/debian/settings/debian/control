@@ -5,7 +5,7 @@ Maintainer: Asaad Khan <developer.asaad@gmail.com>
 Build-Depends: cmake,
                debhelper-compat (= 13),
                tilanux-ui-dev,
-               tilanux-framework-dev,
+               tilanux-framework-dev (>= 2.0~),
                libicu-dev,
                libcrypt-dev,
                libexpat1-dev,
@@ -26,7 +26,7 @@ Architecture: any
 Depends: power-profiles-daemon,
          tilanux-release,
          tilanux-ui1,
-         tilanux-framework,
+         tilanux-framework (>= 2.0~),
          tilanux-wallpapers,
          ${misc:Depends},
          ${shlibs:Depends}

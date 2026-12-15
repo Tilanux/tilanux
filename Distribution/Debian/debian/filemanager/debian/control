@@ -5,7 +5,7 @@ Maintainer: Asaad Khan <developer.asaad@gmail.com>
 Build-Depends: cmake,
                debhelper-compat (= 13),
                tilanux-platform-dev,
-               tilanux-framework-dev,
+               tilanux-framework-dev (>= 2.0~),
                libarchive-dev,
                libicu-dev,
                pkg-config
@@ -18,7 +18,7 @@ Replaces: titanium-filemanager
 Architecture: any
 Depends: tilanux-file-services,
          tilanux-ui1,
-         tilanux-framework,
+         tilanux-framework (>= 2.0~),
          ${misc:Depends},
          ${shlibs:Depends}
 Description: Tilanux File Manager

@@ -26,7 +26,7 @@ Interactive file selection and notification delivery require a user session.
 
 ```cmake
 find_package(TilanuxUI 1 REQUIRED)
-find_package(TilanuxSystem 1 REQUIRED)
+find_package(TilanuxSystem 2 REQUIRED)
 target_link_libraries(document-list PRIVATE Tilanux::UI Tilanux::System)
 ```
 
@@ -53,7 +53,8 @@ control presentation.
 
 ## Compatibility
 
-The initial native ELF libraries carry SONAME major 1. Incompatible changes
+Foundation, LaunchServices, CoreGraphics and TilanuxUI use SONAME major 1.
+SystemServices uses major 2 for the transition from the pre-SDK libraries. Incompatible changes
 to public layouts, symbols or calling conventions require a new SONAME and
 a rebuild of consumers. The package manifest fingerprints dependencies
 transitively. Keep header-only changes and inline functions in that review.

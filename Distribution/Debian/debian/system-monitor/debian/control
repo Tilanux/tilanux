@@ -5,7 +5,7 @@ Maintainer: Asaad Khan <developer.asaad@gmail.com>
 Build-Depends: cmake,
                debhelper-compat (= 13),
                tilanux-ui-dev,
-               tilanux-framework-dev,
+               tilanux-framework-dev (>= 2.0~),
                libicu-dev,
                pkg-config
 Standards-Version: 4.7.2
@@ -15,7 +15,7 @@ Package: tilanux-system-monitor
 Conflicts: titanium-system-monitor
 Replaces: titanium-system-monitor
 Architecture: any
-Depends: tilanux-framework,
+Depends: tilanux-framework (>= 2.0~),
          tilanux-ui1,
          ${misc:Depends},
          ${shlibs:Depends}

@@ -5,7 +5,7 @@ Maintainer: Asaad Khan <developer.asaad@gmail.com>
 Build-Depends: cmake,
                debhelper-compat (= 13),
                tilanux-ui-dev,
-               tilanux-framework-dev,
+               tilanux-framework-dev (>= 2.0~),
                libarchive-dev,
                libbz2-dev,
                libfuse3-dev,
@@ -24,7 +24,7 @@ Homepage: https://github.com/Tilanux/tilanux
 
 Package: tilanux-file-services
 Architecture: any
-Depends: udisks2, eject, fuse3, tilanux-framework, ${misc:Depends}, ${shlibs:Depends}
+Depends: udisks2, eject, fuse3, tilanux-framework (>= 2.0~), ${misc:Depends}, ${shlibs:Depends}
 Breaks: tilanux-filemanager (<< 1.1~)
 Replaces: tilanux-filemanager (<< 1.1~)
 Description: Mount and file operation services for Tilanux
