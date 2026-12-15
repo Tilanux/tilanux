@@ -6,12 +6,14 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <chrono>
 #include <string>
 
 #include "base/DBus.h"
 #include "ui/Application.h"
 #include "ui/Appearance.h"
+#include "ui/FileChooser.h"
 #include "ui/TestDriver.h"
 #include "ui/Window.h"
 
@@ -65,6 +67,50 @@ TEST(HeadlessSessionBusTest, VisibleWindowTracksAppearanceOwnerChanges)
         }
         ASSERT_TRUE(ui::TestDriver::waitFor([&] { return !window.effectiveDarkMode(); }));
     }
+}
+
+TEST(HeadlessSessionBusTest, PortalRequestsAreIndependentAndCancelWithTheirParents)
+{
+    namespace bus = base::dbus;
+    auto* app = ui::Application::instance();
+    auto service = bus::Connection::open(bus::Connection::Bus::Session, &app->loop());
+    ASSERT_TRUE(service);
+    std::vector<std::unique_ptr<bus::Object>> requests;
+    std::vector<size_t> closed;
+    bus::Object portal(service.get(), "/org/freedesktop/portal/desktop", "org.freedesktop.portal.FileChooser");
+    portal.addMethod("OpenFile", [&](const std::string&, const std::string&, const bus::VariantMap& options) {
+        const auto index = requests.size();
+        const auto token = options.at("handle_token").value<std::string>();
+        std::string sender = app->sessionBus()->uniqueName().substr(1);
+        std::replace(sender.begin(), sender.end(), '.', '_');
+        const std::string path = "/org/freedesktop/portal/desktop/request/" + sender + "/" + token;
+        auto request = std::make_unique<bus::Object>(service.get(), path, "org.freedesktop.portal.Request");
+        request->addMethod("Close", [&, index] { closed.push_back(index); });
+        request->addSignal("Response", "ua{sv}");
+        EXPECT_TRUE(request->publish());
+        requests.push_back(std::move(request));
+        return bus::ObjectPath{path};
+    });
+    ASSERT_TRUE(portal.publish());
+    ASSERT_TRUE(service->requestName("org.freedesktop.portal.Desktop"));
+    auto parent = std::make_unique<ui::Window>();
+    ui::FileChooser first(parent.get());
+    ui::FileChooser second;
+    std::vector<std::string> paths;
+    first.onAccepted = [](const auto&, const auto&) { ADD_FAILURE() << "Cancelled request returned a path"; };
+    second.onAccepted = [&](const auto& files, const auto&) { paths = files; };
+    first.open();
+    second.open();
+    ASSERT_TRUE(ui::TestDriver::waitFor([&] { return requests.size() == 2; }));
+    parent.reset();
+    ASSERT_TRUE(ui::TestDriver::waitFor([&] { return closed.size() == 1; }));
+    EXPECT_EQ(closed.front(), 0u);
+    EXPECT_FALSE(first.isOpen());
+    EXPECT_TRUE(second.isOpen());
+    bus::VariantMap response{{"uris", bus::Variant(std::vector<std::string>{"file:///tmp/a%20b"})}};
+    ASSERT_TRUE(requests[1]->emitSignal("Response", uint32_t(0), response));
+    ASSERT_TRUE(ui::TestDriver::waitFor([&] { return !second.isOpen(); }));
+    EXPECT_EQ(paths, std::vector<std::string>{"/tmp/a b"});
 }
 
 int main(int argc, char** argv)

@@ -15,6 +15,7 @@
 
 #include "base/DBus.h"
 #include "base/EventLoop.h"
+#include "base/URL.h"
 #include "ui/Application.h"
 #include "ui/Translation.h"
 #include "ui/Window.h"
@@ -40,8 +41,11 @@ struct FileChooser::Request
     std::string path;
     std::string token;
     bool save = false;
+    bool multiple = false;
     std::string title;
     base::dbus::VariantMap options;
+    std::string owner;
+    base::dbus::NameWatch watch;
     base::dbus::Match response;
     base::dbus::PendingCall call;
 };
@@ -93,33 +97,6 @@ static std::vector<uint8_t> portalPath(const std::string& path)
     std::vector<uint8_t> bytes(path.begin(), path.end());
     bytes.push_back(0);
     return bytes;
-}
-
-// "file:///a%20b" to "/a b"; empty for anything not local.
-static std::string localPath(const std::string& uri)
-{
-    static const std::string scheme = "file://";
-    if (!uri.starts_with(scheme))
-        return {};
-    std::string_view rest = std::string_view(uri).substr(scheme.size());
-    // An authority of "localhost" or none.
-    if (rest.starts_with("localhost/"))
-        rest.remove_prefix(9);
-    if (!rest.starts_with('/'))
-        return {};
-    std::string path;
-    for (size_t i = 0; i < rest.size(); ++i) {
-        const auto hex = [](char c) {
-            return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1;
-        };
-        if (rest[i] == '%' && i + 2 < rest.size() && hex(rest[i + 1]) >= 0 && hex(rest[i + 2]) >= 0) {
-            path += char(hex(rest[i + 1]) * 16 + hex(rest[i + 2]));
-            i += 2;
-        } else {
-            path += rest[i];
-        }
-    }
-    return path;
 }
 
 FileChooser::FileChooser(Window* parent)
@@ -195,8 +172,10 @@ void FileChooser::close()
     if (!m_request)
         return;
     base::dbus::Connection* bus = Application::instance() ? Application::instance()->sessionBus() : nullptr;
-    if (bus && !m_request->path.empty())
-        bus->send(bus->newMethodCall(kPortalService, m_request->path, kRequestInterface, "Close"));
+    if (bus && !m_request->path.empty()) {
+        const auto& owner = m_request->owner;
+        bus->send(bus->newMethodCall(owner.empty() ? kPortalService : owner, m_request->path, kRequestInterface, "Close"));
+    }
     m_request.reset();
 }
 
@@ -206,7 +185,8 @@ void FileChooser::open()
     m_chosenOptions.clear();
     m_alive = std::make_shared<char>();
     base::dbus::Connection* bus = Application::instance() ? Application::instance()->sessionBus() : nullptr;
-    if (!bus || m_orphaned) {
+    if (!bus || m_orphaned || m_currentFolder.find('\0') != std::string::npos
+        || m_currentFile.find('\0') != std::string::npos) {
         // Answered from the loop, as the portal's answer would be.
         base::EventLoop::current()->post([callback = onRejected, alive = std::weak_ptr<char>(m_alive)] {
             if (!alive.expired() && callback)
@@ -263,6 +243,7 @@ void FileChooser::open()
     auto request = std::make_unique<Request>();
     request->token = token;
     request->save = save;
+    request->multiple = m_mode == Mode::OpenFiles;
     request->title = std::move(title);
     request->options = std::move(options);
     Request* current = request.get();
@@ -290,19 +271,37 @@ void FileChooser::call(Request* current, const std::string& parentWindow)
     if (sender.starts_with(':'))
         sender.erase(0, 1);
     std::replace(sender.begin(), sender.end(), '.', '_');
-    const auto listen = [this, bus, current](const std::string& path) {
-        current->path = path;
-        base::dbus::MatchRule rule;
-        rule.sender = kPortalService;
-        rule.path = path;
-        rule.interface = kRequestInterface;
-        rule.member = "Response";
-        current->response = bus->subscribe(rule, [this, current](const base::dbus::Message& message) {
-            if (m_request.get() != current)
+    const std::weak_ptr<char> active = m_alive;
+    const auto reject = [this, active] {
+        // Sending a call can fail inline, before the pending slot is assigned.
+        base::EventLoop::current()->post([this, active] {
+            if (active.expired())
                 return;
+            m_alive.reset();
+            m_request.reset();
+            if (auto rejected = onRejected)
+                rejected();
+        });
+    };
+    current->watch = bus->watchName(kPortalService, [current, active, reject](const std::string& owner) {
+        if (active.expired())
+            return;
+        if (!current->owner.empty() && owner != current->owner)
+            reject();
+        else
+            current->owner = owner;
+    });
+    const auto listen = [this, bus, current, active](const std::string& path) {
+        current->path = path;
+        const base::dbus::Proxy request(bus, kPortalService, path, kRequestInterface);
+        current->response = request.onSignal("Response", [this, active, current](const base::dbus::Message& message) {
+            if (active.expired() || (!current->owner.empty() && message.sender() != current->owner))
+                return;
+            m_alive.reset();
             uint32_t response = 2;
             base::dbus::VariantMap results;
-            message.read(response, results);
+            if (!message.read(response, results))
+                response = 2;
             // The subscription answering goes once the loop is back.
             base::EventLoop::current()->post([finished = std::shared_ptr<Request>(std::move(m_request))] {});
             std::vector<std::string> paths;
@@ -310,9 +309,12 @@ void FileChooser::call(Request* current, const std::string& parentWindow)
             if (response == 0) {
                 if (const auto uris = results.find("uris"); uris != results.end()) {
                     for (const std::string& uri : uris->second.value<std::vector<std::string>>({})) {
-                        const std::string path = localPath(uri);
-                        if (!path.empty())
-                            paths.push_back(path);
+                        auto path = base::url::toLocalFile(uri);
+                        if (!path || path->find('\0') != std::string::npos) {
+                            paths.clear();
+                            break;
+                        }
+                        paths.push_back(std::move(*path));
                     }
                 }
                 if (const auto chosen = results.find("current_filter"); chosen != results.end())
@@ -323,7 +325,7 @@ void FileChooser::call(Request* current, const std::string& parentWindow)
                         m_chosenOptions.emplace_back(id, value);
                 }
             }
-            if (response == 0 && !paths.empty()) {
+            if (response == 0 && !paths.empty() && (paths.size() == 1 || current->multiple)) {
                 if (auto accepted = onAccepted)
                     accepted(paths, filter);
             } else if (auto rejected = onRejected) {
@@ -336,16 +338,14 @@ void FileChooser::call(Request* current, const std::string& parentWindow)
     base::dbus::Message message = bus->newMethodCall(kPortalService, kPortalPath, kFileChooserInterface,
                                                      current->save ? "SaveFile" : "OpenFile");
     message.append(parentWindow, current->title, current->options);
-    current->call = bus->callAsync(message, [this, current, listen](const base::dbus::Reply& reply) {
-        if (m_request.get() != current)
+    current->call = bus->callAsync(message, [active, current, listen, reject](const base::dbus::Reply& reply) {
+        if (active.expired())
             return;
         if (reply.isError() || !reply.value<base::dbus::ObjectPath>()) {
-            // The call answering goes once the loop is back.
-            base::EventLoop::current()->post([finished = std::shared_ptr<Request>(std::move(m_request))] {});
-            if (auto rejected = onRejected)
-                rejected();
+            reject();
             return;
         }
+        current->owner = reply.message().sender();
         // An older portal ignores the token and picks the path itself.
         const std::string path = reply.value<base::dbus::ObjectPath>(0).value_or(base::dbus::ObjectPath{}).path;
         if (!path.empty() && path != current->path)
