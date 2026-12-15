@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: MIT
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -59,8 +62,8 @@ public:
     // buttons follow the scheme rather than the system theme.
     const std::string& colorScheme() const { return m_colorScheme; }
     tilanux::ui::Color terminalBackground() const { return m_terminalBackground; }
-    tilanux::ui::Color chromeForeground() const { return m_chromeForeground; }
-    bool chromeDark() const { return m_chromeDark; }
+    tilanux::ui::Color terminalForeground() const { return m_terminalForeground; }
+    bool terminalDark() const { return m_terminalDark; }
     tilanux::ui::Color schemeColor(int index, tilanux::ui::Color fallback) const;
 
     // Zoom is for this window only; the size in Settings stays the default.
@@ -137,8 +140,8 @@ private:
 
     std::string m_colorScheme;
     tilanux::ui::Color m_terminalBackground;
-    tilanux::ui::Color m_chromeForeground;
-    bool m_chromeDark = true;
+    tilanux::ui::Color m_terminalForeground;
+    bool m_terminalDark = true;
     std::vector<tilanux::ui::Color> m_schemeColors;
 
     // Each dialog is a window of its own, made the first time it is needed.

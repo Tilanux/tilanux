@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "editorwindow.h"
 #include "application.h"
@@ -19,7 +22,9 @@
 #include "ui/file_chooser.h"
 #include "ui/frame_client.h"
 #include "ui/header_button.h"
+#include "ui/icon.h"
 #include "ui/keys.h"
+#include "ui/label.h"
 #include "ui/menu.h"
 #include "ui/painter.h"
 #include "ui/cell_layout.h"
@@ -38,7 +43,7 @@ using namespace tilanux::ui;
 using tilanux::i18n::tr;
 namespace strings = tilanux::base::strings;
 
-static constexpr double headerHeight = 40;
+static constexpr double headerHeight = 34;
 static constexpr const char *tabMimeType = "application/x-tilanux-text-editor-tab";
 
 // The header above the tabs' pages, the current one shown.
@@ -80,6 +85,12 @@ public:
         , newTab(addChild<HeaderButton>("add", 32))
     {
         setName("headerContent");
+        documentIcon = addChild<ThemeIcon>("text-x-generic", 16);
+        identity = addChild<Label>();
+        identity->setName("documentTitle");
+        identity->setElide(Label::Elide::Middle);
+        identity->setFontSize(13);
+        identity->setWeight(600);
         tabBar->setName("tabBar");
         newTab->setName("newTabButton");
         newTab->setToolTip({});
@@ -88,6 +99,18 @@ public:
     EditorWindow *owner;
     WindowTabBar *tabBar;
     HeaderButton *newTab;
+    ThemeIcon *documentIcon;
+    Label *identity;
+
+    void updatePresentation()
+    {
+        const bool tabs = incoming || barPages.size() > 1 || owner->m_application.settings().alwaysShowTabs;
+        tabBar->setVisible(tabs);
+        newTab->setVisible(tabs);
+        identity->setVisible(!tabs);
+        documentIcon->setVisible(!tabs);
+        requestLayout();
+    }
 
 protected:
     // Tabs dragged from another window of this process, and files.
@@ -172,6 +195,18 @@ protected:
     {
         const double width = geometry().width;
         const double height = geometry().height;
+        if (identity->isVisible()) {
+            const double inset = geometry().x;
+            const double available = std::max(0.0, window() ? window()->size().width - 2 * inset : width);
+            const auto size = identity->sizeHint();
+            const double iconSpace = available >= 80 ? 21 : 0;
+            const double w = std::min(size.width, available - iconSpace);
+            const double x = rounding::centeredStart(available, w + iconSpace);
+            documentIcon->setVisible(iconSpace > 0);
+            documentIcon->setGeometry({x, rounding::centeredStart(height, 16), 16, 16});
+            identity->setGeometry({x + iconSpace, rounding::centeredStart(height, size.height), w, size.height});
+            return;
+        }
         // The terminal's inset; past the new tab button, a stretch of title
         // bar stays free to move the window by.
         const double left = Theme::current().smallSpacing;
@@ -224,7 +259,9 @@ public:
     // placed as the header lays out, after the bar has moved.
     void followTrack()
     {
-        requestLayout();
+        updatePresentation();
+        if (!tabBar->isVisible())
+            return;
         Window *window = this->window();
         if (!window)
             return;
@@ -513,7 +550,10 @@ void EditorWindow::moveTab(int from, int to)
 void EditorWindow::updateTitle()
 {
     const EditorPage *page = currentPage();
-    m_window->setTitle(page ? page->title() : tr("Text Editor"));
+    const std::string title = page ? page->title() : tr("Text Editor");
+    m_window->setTitle(title);
+    m_header->identity->setText(page && page->modified() ? title + " — " + tr("Edited") : title);
+    m_header->requestLayout();
 }
 
 int EditorWindow::indexOfPath(const std::string &absolute, const std::string &canonical) const
@@ -902,6 +942,9 @@ void EditorWindow::buildMainMenu()
             editorSettings.commit();
         };
     };
+    const size_t tabs = view->addItem(tr("Always Show Tab Bar"), toggle(&EditorSettings::alwaysShowTabs));
+    const size_t status = view->addItem(tr("Show Status Bar"), toggle(&EditorSettings::showStatusBar));
+    view->addSeparator();
     const size_t wordWrap = view->addItem(tr("Word Wrap"), toggle(&EditorSettings::wordWrap));
     view->setItemKeyEquivalent(wordWrap, "w", alt);
     const size_t lineNumbers = view->addItem(tr("Line Numbers"), toggle(&EditorSettings::lineNumbers));
@@ -918,9 +961,11 @@ void EditorWindow::buildMainMenu()
     view->addSeparator();
     const size_t fullScreen = view->addItem(tr("Enter Full Screen"), [this] { toggleFullScreen(); });
     view->setItemKeyEquivalent(fullScreen, "F11", NoModifier);
-    view->onAboutToShow = [this, view, wordWrap, lineNumbers, currentLine, whitespace, brackets, actualSize,
+    view->onAboutToShow = [this, view, tabs, status, wordWrap, lineNumbers, currentLine, whitespace, brackets, actualSize,
                            fullScreen] {
         const EditorSettings &settings = m_application.settings();
+        view->setItemChecked(tabs, settings.alwaysShowTabs);
+        view->setItemChecked(status, settings.showStatusBar);
         view->setItemChecked(wordWrap, settings.wordWrap);
         view->setItemChecked(lineNumbers, settings.lineNumbers);
         view->setItemChecked(currentLine, settings.highlightCurrentLine);
@@ -1052,6 +1097,7 @@ void EditorWindow::toggleFullScreen()
 
 void EditorWindow::applySettings()
 {
+    m_header->updatePresentation();
     for (EditorPage *page : m_pages)
         page->applySettings();
 }

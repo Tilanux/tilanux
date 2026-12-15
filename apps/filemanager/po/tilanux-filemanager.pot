@@ -1312,3 +1312,11 @@ msgstr ""
 #: data/tilanux-filemanager.desktop
 msgid "Browse and manage your files"
 msgstr ""
+
+#: src/views/folderwindow.cpp
+msgid "Icons"
+msgstr ""
+
+#: src/views/folderwindow.cpp
+msgid "List"
+msgstr ""

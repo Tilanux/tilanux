@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "editorpage.h"
 #include "application.h"
@@ -64,6 +67,7 @@ EditorPage::EditorPage(EditorApplication &application, EditorWindow *window, con
     m_area = addChild<EditorArea>(*this);
     m_editor = m_area->addChild<EditorView>();
     m_statusBar = addChild<StatusBar>(*this);
+    m_statusBar->setVisible(m_application.settings().showStatusBar);
 
     m_editor->setDocument(m_document.get());
     m_editor->setSidePadding(14);
@@ -155,6 +159,7 @@ void EditorPage::applySettings()
     const EditorSettings &settings = m_application.settings();
     if (m_window)
         m_editor->setFont(m_window->editorFont());
+    m_statusBar->setVisible(settings.showStatusBar);
     m_editor->setWordWrap(settings.wordWrap);
     m_editor->setLineNumbers(settings.lineNumbers);
     m_editor->setHighlightCurrentLine(settings.highlightCurrentLine);
@@ -176,6 +181,7 @@ void EditorPage::retranslate()
     m_contextMenu.reset();
     takeChild(m_statusBar).reset();
     m_statusBar = addChild<StatusBar>(*this);
+    m_statusBar->setVisible(m_application.settings().showStatusBar);
     m_infoBar->update();
     if (m_findBar)
         m_findBar->retranslate();
@@ -291,7 +297,7 @@ void EditorPage::setEncodingForReload(const std::string &encoding)
 
 void EditorPage::showEncodingMenu()
 {
-    const PointF position = m_statusBar->mapToWindow({m_statusBar->geometry().width - 40, 14});
+    const PointF position = mapToWindow({geometry().width - 40, geometry().height - 14});
     m_statusBar->openEncodingMenu(position);
 }
 
@@ -396,7 +402,7 @@ void EditorPage::layout()
         m_infoBar->setGeometry({0, 0, width, infoHeight});
         top = infoHeight;
     }
-    const double statusHeight = 28;
+    const double statusHeight = m_statusBar->isVisible() ? 28 : 0;
     m_statusBar->setGeometry({0, height - statusHeight, width, statusHeight});
     m_area->setGeometry({0, top, width, std::max(0.0, height - statusHeight - top)});
 }

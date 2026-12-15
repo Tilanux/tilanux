@@ -694,3 +694,15 @@ msgstr ""
 #: tilanux-text-editor.desktop
 msgid "Text;Editor;Plain;Notes;Code;"
 msgstr ""
+
+#: src/editorwindow.cpp
+msgid "Edited"
+msgstr ""
+
+#: src/editorwindow.cpp
+msgid "Always Show Tab Bar"
+msgstr ""
+
+#: src/editorwindow.cpp
+msgid "Show Status Bar"
+msgstr ""

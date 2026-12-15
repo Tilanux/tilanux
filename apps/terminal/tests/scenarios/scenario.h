@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: MIT
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -37,6 +40,7 @@ public:
         EXPECT_TRUE(m_directory.isValid());
     }
 
+    TerminalSettings& settings() { return m_settings; }
     const std::string& directory() const { return m_directory.path(); }
 
     // /bin/sh in the scenario's directory.

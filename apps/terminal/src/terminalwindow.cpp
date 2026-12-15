@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: MIT
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "terminalwindow.h"
 
@@ -89,6 +92,11 @@ public:
     HeaderButton* newTab;
     View* pages;
     bool tabsShown = false;
+
+    void paint(Painter& painter) override
+    {
+        painter.fillRect({0, 0, geometry().width, barsHeight()}, Theme::current().background);
+    }
 
     double barsHeight() const { return kHeaderHeight + (tabsShown ? kTabBarHeight : 0); }
 
@@ -188,7 +196,11 @@ public:
     {
         setName("header:content");
         title->setName("header:title");
-        title->setFontSize(12);
+        title->setFontSize(13);
+        title->setColor(ColorRecipe([this](const ColorProvider&) {
+            const auto& theme = Theme::current();
+            return window() && !window()->isActive() ? theme.disabledText : theme.text;
+        }));
         title->setWeight(500);
         title->setElide(Label::Elide::Middle);
     }
@@ -296,7 +308,7 @@ protected:
             painter.restore();
         }
         if (m_bellOpacity > 0)
-            painter.fillRect(localRect(), m_owner->chromeForeground().withAlpha(m_bellOpacity));
+            painter.fillRect(localRect(), m_owner->terminalForeground().withAlpha(m_bellOpacity));
     }
 
 private:
@@ -429,20 +441,16 @@ void TerminalWindow::applySettings()
     m_colorScheme = m_settings.colorScheme();
     const term::ColorScheme& scheme = term::colorScheme(m_colorScheme);
     m_terminalBackground = Color::rgb(scheme.background);
-    m_chromeForeground = Color::rgb(scheme.foreground);
+    m_terminalForeground = Color::rgb(scheme.foreground);
     m_schemeColors.clear();
     for (const uint32_t color : scheme.colors)
         m_schemeColors.push_back(Color::rgb(color));
     // Dark when 0.2126 r + 0.7152 g + 0.0722 b < 0.5, channels from 0 to 1.
-    m_chromeDark = (0.2126 * m_terminalBackground.r + 0.7152 * m_terminalBackground.g
+    m_terminalDark = (0.2126 * m_terminalBackground.r + 0.7152 * m_terminalBackground.g
                     + 0.0722 * m_terminalBackground.b) / 255.0 < 0.5;
 
-    m_window->setHeaderDarkMode(m_chromeDark);
     updateBackground();
 
-    m_headerContent->title->setFontFamily(m_settings.fontName());
-    m_content->tabBar->setDarkMode(m_chromeDark);
-    m_content->tabBar->setTextColor(m_chromeForeground);
     for (TerminalPage* page : m_pages)
         page->applySettings();
     updateTitle();
@@ -495,7 +503,6 @@ void TerminalWindow::updateTitle()
     const std::string title = page ? page->title() : std::string();
     m_window->setTitle(title);
     m_headerContent->title->setText(title);
-    m_headerContent->title->setColor(m_window->isActive() ? m_chromeForeground : m_chromeForeground.withAlpha(0.5));
 
     // A tab being dragged out or in keeps the bar up even with one tab, so
     // it can be dragged back.

@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "views/sidebar.h"
 #include "dialogs/serverdialogs.h"
@@ -69,16 +72,15 @@ public:
     double heightForWidth(double) const override
     {
         PlacesModel& places = m_sidebar->places();
-        const double rowHeight = snap(std::max(32.0, style::fontHeight() + 12));
-        const double spacing = snap(3);
-        double y = snap(32);
+        const auto [rowHeight, spacing, headerHeight, sectionHeight] = metrics();
+        double y = headerHeight;
         std::string category = "Favorites";
         for (int i = 0; i < places.count(); ++i) {
             if (places.at(i).category != category) {
                 category = places.at(i).category;
                 // An unnamed section takes no room.
                 if (!category.empty())
-                    y += snap(36);
+                    y += sectionHeight;
             }
             y += rowHeight + spacing;
         }
@@ -141,6 +143,15 @@ protected:
         return std::round(value * scale) / scale;
     }
 
+    struct Metrics {
+        double row, gap, header, section;
+    };
+
+    Metrics metrics() const
+    {
+        return {snap(std::max(26.0, style::fontHeight() + 8)), snap(2), snap(26), snap(30)};
+    }
+
     double sideInset() const { return snap(kSmallSpacing * 1.5); }
 
     void removeRow(const Row& row)
@@ -155,7 +166,7 @@ protected:
     static void styleSection(ui::Label* label)
     {
         label->setFontSize(9 * 4.0 / 3);
-        label->setWeight(700);
+        label->setWeight(600);
         label->setColor(ui::Theme::current().disabledText);
         label->setVerticallyCentered(true);
     }
@@ -167,11 +178,9 @@ protected:
         const ui::Window* window = this->window();
         const bool active = !window || window->isActive();
         const double inset = sideInset();
-        const double rowHeight = snap(std::max(32.0, style::fontHeight() + 12));
-        const double spacing = snap(3);
+        const auto [rowHeight, spacing, headerHeight, sectionHeight] = metrics();
 
         styleSection(m_favorites);
-        const double headerHeight = snap(32);
         m_favorites->setGeometry({inset + kSmallSpacing, 0, std::max(0.0, width - inset - kSmallSpacing), headerHeight});
 
         double y = headerHeight;
@@ -184,7 +193,7 @@ protected:
                 styleSection(row.section);
                 row.section->setText(tr(category.c_str()));
                 row.section->setVisible(true);
-                const double height = snap(36);
+                const double height = sectionHeight;
                 const double left = snap(inset + kSmallSpacing);
                 row.section->setGeometry({left, y, std::max(0.0, width - left - kSmallSpacing), height});
                 y += height;
@@ -194,17 +203,16 @@ protected:
             }
 
             row.rect = {0, y, width, rowHeight};
-            const bool checked = i == m_selected;
-            const ui::Color color = !active ? theme.disabledText : checked ? theme.highlight : theme.text;
+            const ui::Color color = active ? theme.text : theme.disabledText;
             row.icon->setIconName(place.iconName);
-            row.icon->setColor(color);
+            row.icon->setColor(active ? theme.highlight : color);
             const double iconX = snap(inset + kSmallSpacing);
-            const double iconSize = snap(20);
+            const double iconSize = snap(16);
             row.icon->setGeometry({iconX, y + snap((rowHeight - iconSize) / 2), iconSize, iconSize});
 
             row.ejectVisible = (place.isDevice() && place.canEject)
                     || (place.isDevice() && !place.setupNeeded() && !place.path().empty() && place.path() != "/");
-            const double ejectSize = snap(28);
+            const double ejectSize = rowHeight;
             row.ejectRect = {snap(width - inset - kSmallSpacing - ejectSize), y + snap((rowHeight - ejectSize) / 2),
                              ejectSize, ejectSize};
             row.eject->setVisible(row.ejectVisible);
@@ -249,7 +257,7 @@ protected:
             else if (pressed || dropTarget || menu)
                 fill = ui::color(ui::ColorId::ItemPressed);
             else if (checked)
-                fill = style::textAlpha(0.05);
+                fill = style::textAlpha(0.11);
             const double border = dropTarget || rejected || menu ? 2 : 0;
             if (fill.a == 0 && border == 0)
                 continue;
@@ -754,7 +762,7 @@ void SideBar::layout()
 void SideBar::paint(ui::Painter& painter)
 {
     // A step below the folder view's colour in both modes.
-    painter.fillRect(localRect(), style::withAlpha(ui::Theme::current().background, 0.7));
+    painter.fillRect(localRect(), style::withAlpha(ui::Theme::current().background, 0.20));
 
     // The header backdrop's hairline, down the edge: 0.5 px, below 2x a
     // device pixel with its alpha scaled to the same weight.
