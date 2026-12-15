@@ -18,6 +18,7 @@
 #include "ui/ImageView.h"
 #include "ui/Keys.h"
 #include "ui/Label.h"
+#include "ui/ListView.h"
 #include "ui/Painter.h"
 #include "ui/CellLayout.h"
 #include "ui/Theme.h"
@@ -92,9 +93,10 @@ public:
     {
         setName("listHeader");
         for (int i = 0; i < 5; ++i) {
-            m_titles[i] = addChild<ui::Label>();
-            m_titles[i]->setElide(ui::Label::Elide::Right);
-            m_chevrons[i] = addChild<ui::Icon>("chevron-up", 12);
+            auto* header = addChild<ui::ColumnHeader>(std::to_string(i), "", i == 3,
+                                                      ui::ColumnHeader::Style::Resizable);
+            header->onClicked = [this, i] { m_list->sortBy(cells()[i].sortMode); };
+            m_columns[i] = header;
         }
     }
 
@@ -114,19 +116,17 @@ protected:
         bool visible;
         std::string title;
         int sortMode;
-        bool right;
     };
 
     std::vector<Cell> cells() const
     {
         const ListColumns& c = m_list->columns();
         return {
-            {0, c.nameWidth(), true, tr("Name"), 0, false},
-            {c.originX(), c.originWidth, c.showOrigin(), tr("Original Location"), 7, false},
-            {c.dateX(), c.dateWidth, c.showDate(), c.trash ? tr("Date Deleted") : tr("Date Modified"), c.dateSortMode(),
-             false},
-            {c.sizeX(), c.sizeWidth, c.showSize(), tr("Size"), 1, true},
-            {c.typeX(), c.typeWidth, c.showType(), tr("Kind"), 3, false},
+            {0, c.nameWidth(), true, tr("Name"), 0},
+            {c.originX(), c.originWidth, c.showOrigin(), tr("Original Location"), 7},
+            {c.dateX(), c.dateWidth, c.showDate(), c.trash ? tr("Date Deleted") : tr("Date Modified"), c.dateSortMode()},
+            {c.sizeX(), c.sizeWidth, c.showSize(), tr("Size"), 1},
+            {c.typeX(), c.typeWidth, c.showType(), tr("Kind"), 3},
         };
     }
 
@@ -148,7 +148,6 @@ protected:
 
     void layout() override
     {
-        const ui::Theme& theme = ui::Theme::current();
         const ListColumns& c = m_list->columns();
         const int sortMode = m_list->model().sortMode();
         const bool descending = m_list->model().sortDesc();
@@ -156,32 +155,14 @@ protected:
         const auto all = cells();
         for (size_t i = 0; i < all.size(); ++i) {
             const Cell& cell = all[i];
-            ui::Label* title = m_titles[i];
-            ui::Icon* chevron = m_chevrons[i];
-            const bool sorted = sortMode == cell.sortMode;
-            title->setVisible(cell.visible);
-            chevron->setVisible(cell.visible && sorted);
+            auto* header = m_columns[i];
+            header->setVisible(cell.visible);
             if (!cell.visible)
                 continue;
-            title->setText(cell.title);
-            title->setFontSize(std::round(theme.fontPointSize * 0.92 * 100) / 100 * 4 / 3);
-            title->setWeight(sorted ? 600 : 400);
-            const ui::Color color = sorted ? theme.text : theme.disabledText;
-            title->setColor(color);
-            chevron->setIconName(descending ? "chevron-down" : "chevron-up");
-            chevron->setColor(color);
-
-            const double spacing = 4;
-            const double room = cell.width - c.cellPadding * 2;
-            const double chevronWidth = sorted ? 12 + spacing : 0;
-            const ui::SizeF hint = title->sizeHint();
-            const double titleWidth = std::min(hint.width, room - chevronWidth);
-            const double rowWidth = std::min(hint.width + chevronWidth, room);
-            const double rowX = cell.right ? std::max(c.cellPadding, cell.width - c.cellPadding - rowWidth)
-                                           : c.cellPadding;
-            const double x = m_list->leftMargin() + cell.x + rowX;
-            title->setGeometry({x, centeredStart(height, hint.height), std::max(0.0, titleWidth), hint.height});
-            chevron->setGeometry({x + titleWidth + spacing, centeredStart(height, 12), 12, 12});
+            header->setTitle(cell.title);
+            header->setIndicator(sortMode == cell.sortMode, !descending);
+            header->setGeometry({m_list->leftMargin() + cell.x + c.cellPadding, 0,
+                                 std::max(0.0, cell.width - 2 * c.cellPadding), height});
         }
     }
 
@@ -289,8 +270,7 @@ protected:
 
 private:
     FolderListView* m_list;
-    ui::Label* m_titles[5];
-    ui::Icon* m_chevrons[5];
+    ui::ColumnHeader* m_columns[5];
     std::optional<ui::Color> m_background;
     ui::PointF m_hover {-100, -100};
     std::optional<ui::PointF> m_pressed;

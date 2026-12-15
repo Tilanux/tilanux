@@ -25,6 +25,7 @@
 #include "ui/Keys.h"
 #include "ui/Label.h"
 #include "ui/Layout.h"
+#include "ui/ListView.h"
 #include "ui/Menu.h"
 #include "ui/Painter.h"
 #include "ui/SegmentedControl.h"
@@ -902,4 +903,26 @@ TEST(ControlsTest, CommandsFollowValidationAndWindowMenuLifetime)
     menu.clear();
     TestInput::typeKey(window, key::letter('o'), ControlModifier);
     EXPECT_EQ(calls, 1);
+}
+
+TEST(ControlsTest, ListStepsFromModelSelectionAfterReordering)
+{
+    Window window;
+    auto* list = host(window, std::make_unique<ListView>());
+    std::optional<size_t> selected;
+    list->selectedRow = [&] { return selected; };
+    list->onSelect = [&](size_t row) { selected = row; };
+    list->createItem = [] { return std::make_unique<Label>(); };
+    list->setRowCount(20);
+    TestInput::setKeyboardFocus(window, true);
+    list->setFocus();
+    TestInput::typeKey(window, key::Down);
+    EXPECT_EQ(selected, 0u);
+    selected = 15;
+    TestInput::typeKey(window, key::Up);
+    EXPECT_EQ(selected, 14u);
+    list->setRowCount(0);
+    selected.reset();
+    TestInput::typeKey(window, key::Down);
+    EXPECT_FALSE(selected);
 }

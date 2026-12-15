@@ -39,21 +39,6 @@ struct Selection
     bool application = true;
 };
 
-// The process list's rows; Up and Down move the selection, Return opens it
-// and Delete asks to quit it.
-class ProcessListView : public tilanux::ui::ListView
-{
-public:
-    bool acceptsFocus() const override { return true; }
-
-    std::function<void(int step)> onStep;
-    std::function<void()> onOpen;
-    std::function<void()> onQuit;
-
-protected:
-    bool keyPress(const tilanux::ui::KeyEvent& event) override;
-};
-
 class ProcessesPage : public tilanux::ui::View
 {
 public:
@@ -69,7 +54,7 @@ public:
     // After the selection changed elsewhere.
     void selectionChanged();
     // Where the list's scroll bar goes, at the window's edge.
-    ProcessListView* listView() const { return m_list; }
+    tilanux::ui::ListView* listView() const { return m_list; }
 
     std::function<void()> onOpenDetails;
     std::function<void(bool force)> onConfirmEnd;
@@ -79,7 +64,6 @@ protected:
     void layout() override;
 
 private:
-    class ColumnHeader;
     class Row;
 
     void select(size_t row);
@@ -99,9 +83,9 @@ private:
     tilanux::ui::SearchField* m_search;
     tilanux::ui::HeaderButton* m_quit;
     Plate* m_table;
-    std::vector<ColumnHeader*> m_headers;
+    std::vector<tilanux::ui::ColumnHeader*> m_headers;
     View* m_hairline;
-    ProcessListView* m_list;
+    tilanux::ui::ListView* m_list;
     View* m_empty;
     tilanux::ui::Label* m_emptyTitle;
     tilanux::ui::Label* m_emptyText;

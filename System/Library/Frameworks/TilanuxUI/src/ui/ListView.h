@@ -9,12 +9,52 @@
 #include <cstddef>
 #include <functional>
 #include <memory>
+#include <optional>
+#include <string>
 #include <unordered_map>
 #include <vector>
 
 #include "ui/ScrollView.h"
 
 namespace tilanux::ui {
+
+class Icon;
+class Label;
+
+class ColumnHeader : public View
+{
+public:
+    enum class Style { Compact, Resizable };
+    ColumnHeader(std::string column, std::string title, bool numeric, Style style = Style::Compact);
+    const std::string& column() const { return m_column; }
+    void setTitle(std::string title);
+    void setIndicator(bool visible, bool ascending);
+    // Resizable strips arbitrate clicks and divider drags in the parent.
+    bool acceptsPointer() const override { return m_style != Style::Resizable; }
+    bool acceptsFocus() const override { return true; }
+    AccessibleRole accessibleRole() const override { return AccessibleRole::Button; }
+    std::string accessibleName() const override;
+    bool accessibleSelected() const override { return m_sorted; }
+    std::function<void()> onClicked;
+
+protected:
+    void paint(Painter& painter) override;
+    void layout() override;
+    bool keyPress(const KeyEvent& event) override;
+    bool keyRelease(const KeyEvent& event) override;
+    void focusOut() override { m_pressed = false; }
+    void pointerPress(const PointerEvent& event) override;
+    void pointerRelease(const PointerEvent& event) override;
+
+private:
+    std::string m_column;
+    bool m_numeric;
+    Style m_style;
+    Label* m_label;
+    Icon* m_indicator;
+    bool m_sorted = false;
+    bool m_pressed = false;
+};
 
 // A scrolling list of rows of one height. Only the rows in sight have views:
 // they are made by createItem, filled by bindItem, and reused for other rows
@@ -23,6 +63,13 @@ class ListView : public ScrollView
 {
 public:
     AccessibleRole accessibleRole() const override { return AccessibleRole::List; }
+    // The model resolves its stable identity to a row after sorting or filtering.
+    std::function<std::optional<size_t>()> selectedRow;
+    std::function<void(size_t)> onSelect;
+    std::function<void()> onOpen;
+    std::function<void()> onDelete;
+    bool acceptsFocus() const override { return bool(onSelect) || bool(onOpen) || bool(onDelete); }
+
     ListView();
     ~ListView() override;
 
@@ -46,6 +93,7 @@ public:
     void scrollToRow(size_t row);
 
 protected:
+    bool keyPress(const KeyEvent& event) override;
     void positionChanged() override;
 
 private:

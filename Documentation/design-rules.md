@@ -89,9 +89,10 @@ highlight has a radius of 9.
 - The content keeps 16 from the dialog's edges, and blocks stand 16 apart.
 - Footer buttons stand 8 apart. The primary button is at the end; a
   destructive or extra button is at the start.
-- An alert without a title bar is a `ui::ConfirmDialog`: Cancel at the start,
-  the confirming button at the end, the confirming button on top when they
-  stack.
+- Use `ui::AlertDialog` for a decision or a message. Errors have a single
+  dismissal action. Destructive confirmations start with Cancel focused.
+  Return acts on the focused button and Escape cancels.
+- Use `ui::Panel` when an operation can outlive its parent window.
 
 ## Menus and popups
 

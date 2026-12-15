@@ -103,116 +103,11 @@ static std::string cell(const ProcessRecord& p, ProcessColumn key)
     return {};
 }
 
-bool ProcessListView::keyPress(const KeyEvent& event)
-{
-    if (event.modifiers != NoModifier)
-        return ListView::keyPress(event);
-    if (event.key == key::Up || event.key == key::Down) {
-        if (onStep)
-            onStep(event.key == key::Up ? -1 : 1);
-        return true;
-    }
-    // Qt's Keys.onReturnPressed: the keypad's Enter is another key.
-    if (event.key == key::Return) {
-        if (onOpen)
-            onOpen();
-        return true;
-    }
-    if (event.key == key::Delete) {
-        if (onQuit)
-            onQuit();
-        return true;
-    }
-    return ListView::keyPress(event);
-}
-
-// A column's title, which sorts the list by the column.
-class ProcessesPage::ColumnHeader : public View
-{
-public:
-    ColumnHeader(std::string column, std::string title, bool numeric)
-        : m_column(std::move(column))
-        , m_numeric(numeric)
-        , m_label(addLabel(this, std::move(title), 9, 500))
-        , m_indicator(addChild<Icon>("chevron-down", 10))
-    {
-    }
-
-    const std::string& column() const { return m_column; }
-
-    void setIndicator(bool visible, bool ascending)
-    {
-        m_indicator->setVisible(visible);
-        m_indicator->setIconName(ascending ? "chevron-up" : "chevron-down");
-    }
-
-    bool acceptsPointer() const override { return true; }
-    bool acceptsFocus() const override { return true; }
-
-    std::function<void()> onClicked;
-
-protected:
-    void paint(Painter& painter) override
-    {
-        if (hasVisibleFocus())
-            painter.fillRoundedRect(localRect(), 4, Theme::current().highlight.withAlpha(0.18));
-    }
-
-    bool keyPress(const KeyEvent& event) override
-    {
-        if (event.modifiers != NoModifier || event.key != key::Space)
-            return false;
-        m_spacePressed = true;
-        return true;
-    }
-
-    bool keyRelease(const KeyEvent& event) override
-    {
-        if (event.key != key::Space || !m_spacePressed)
-            return false;
-        m_spacePressed = false;
-        if (onClicked)
-            onClicked();
-        return true;
-    }
-
-    void layout() override
-    {
-        const Color color = Theme::current().disabledText;
-        const SizeF size = m_label->sizeHint();
-        const double inset = m_numeric ? 4 : 12;
-        const double width = std::min(size.width, std::max(0.0, geometry().width - inset - 12));
-        const double x = m_numeric ? geometry().width - width - 12 : inset;
-        m_label->setColor(color);
-        m_label->setGeometry({x, rounding::centeredStart(geometry().height, size.height), width, size.height});
-        // Numeric titles stay flush with their values; the indicator sits in the cell's 12 px margin.
-        m_indicator->setColor(color);
-        m_indicator->setGeometry({x + width + 2, rounding::centeredStart(geometry().height, 10), 10, 10});
-    }
-
-    void pointerPress(const PointerEvent& event) override { m_pressed = event.button == MouseButton::Left; }
-
-    void pointerRelease(const PointerEvent& event) override
-    {
-        const bool pressed = m_pressed;
-        m_pressed = false;
-        if (pressed && localRect().contains(event.position) && onClicked)
-            onClicked();
-    }
-
-private:
-    std::string m_column;
-    bool m_numeric;
-    Label* m_label;
-    Icon* m_indicator;
-    bool m_pressed = false;
-    bool m_spacePressed = false;
-};
-
 // One process or application of the list.
 class ProcessesPage::Row : public View
 {
 public:
+    bool accessibleSelected() const override { return m_highlighted; }
     explicit Row(ProcessesPage* page)
         : m_page(page)
         , m_icon(addChild<ThemeIcon>("application-x-executable", 16))
@@ -327,7 +222,7 @@ ProcessesPage::ProcessesPage(Monitor& monitor, Selection& selection)
     , m_quit(addChild<HeaderButton>("", kFieldHeight))
     , m_table(addChild<Plate>(0))
     , m_hairline(m_table->addChild<Hairline>())
-    , m_list(addChild<ProcessListView>())
+    , m_list(addChild<ListView>())
     , m_empty(m_table->addChild<Column>())
 {
     m_header->setButtonsCentered(true);
@@ -382,20 +277,21 @@ ProcessesPage::ProcessesPage(Monitor& monitor, Selection& selection)
                                  && m_selection.application == applicationsMode();
         static_cast<Row*>(item)->bind(row, *process, highlighted);
     };
-    m_list->onStep = [this](int step) {
-        const int count = int(list().count());
-        if (count == 0)
-            return;
-        const int current = list().indexOf(m_selection.pid);
-        const int row = std::clamp(current + step, 0, count - 1);
-        select(size_t(row));
-        m_list->scrollToRow(size_t(row));
+    m_list->selectedRow = [this]() -> std::optional<size_t> {
+        const int row = list().indexOf(m_selection.pid);
+        if (row < 0 || m_selection.application != applicationsMode())
+            return std::nullopt;
+        const auto* record = list().at(size_t(row));
+        if (!record || record->startTicks != m_selection.startTicks)
+            return std::nullopt;
+        return size_t(row);
     };
+    m_list->onSelect = [this](size_t row) { select(row); };
     m_list->onOpen = [this] {
         if (onOpenDetails)
             onOpenDetails();
     };
-    m_list->onQuit = [this] {
+    m_list->onDelete = [this] {
         if (onConfirmEnd)
             onConfirmEnd(false);
     };

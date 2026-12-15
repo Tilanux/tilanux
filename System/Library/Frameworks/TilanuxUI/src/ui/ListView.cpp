@@ -1,12 +1,135 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "ui/ListView.h"
+
+#include "ui/CellLayout.h"
+#include "ui/Icon.h"
+#include "ui/Keys.h"
+#include "ui/Label.h"
+#include "ui/Painter.h"
+#include "ui/Theme.h"
 
 #include <algorithm>
 #include <cmath>
 
 namespace tilanux::ui {
+
+ColumnHeader::ColumnHeader(std::string column, std::string title, bool numeric, Style style)
+    : m_column(std::move(column))
+    , m_numeric(numeric)
+    , m_style(style)
+    , m_label(addChild<Label>(std::move(title)))
+    , m_indicator(addChild<Icon>("chevron-down", style == Style::Compact ? 10 : 12))
+{
+    m_label->setElide(Label::Elide::Right);
+    m_indicator->setVisible(false);
+}
+
+std::string ColumnHeader::accessibleName() const
+{
+    return m_label->text();
+}
+
+void ColumnHeader::setTitle(std::string title)
+{
+    m_label->setText(std::move(title));
+}
+
+void ColumnHeader::setIndicator(bool visible, bool ascending)
+{
+    m_sorted = visible;
+    m_indicator->setVisible(visible);
+    m_indicator->setIconName(ascending ? "chevron-up" : "chevron-down");
+}
+
+void ColumnHeader::paint(Painter& painter)
+{
+    if (hasVisibleFocus())
+        painter.fillRoundedRect(localRect(), 4, Theme::current().highlight.withAlpha(0.18));
+}
+
+bool ColumnHeader::keyPress(const KeyEvent& event)
+{
+    if (event.modifiers != NoModifier || event.key != key::Space)
+        return false;
+    m_pressed = true;
+    return true;
+}
+
+bool ColumnHeader::keyRelease(const KeyEvent& event)
+{
+    if (event.key != key::Space || !std::exchange(m_pressed, false))
+        return false;
+    if (onClicked)
+        onClicked();
+    return true;
+}
+
+void ColumnHeader::pointerPress(const PointerEvent& event)
+{
+    m_pressed = event.button == MouseButton::Left;
+}
+
+void ColumnHeader::pointerRelease(const PointerEvent& event)
+{
+    if (std::exchange(m_pressed, false) && localRect().contains(event.position) && onClicked)
+        onClicked();
+}
+
+void ColumnHeader::layout()
+{
+    const auto& theme = Theme::current();
+    const bool compact = m_style == Style::Compact;
+    const Color ink = !compact && m_sorted ? theme.text : theme.disabledText;
+    m_label->setColor(ink);
+    m_label->setWeight(compact ? 500 : (m_sorted ? 600 : 400));
+    m_label->setFontSize(compact ? 12 : std::round(theme.fontPointSize * 92) / 100 * 4 / 3);
+    const auto size = m_label->sizeHint();
+    const double glyph = compact ? 10 : 12;
+    const double gap = compact ? 2 : 4;
+    const double inset = compact ? (m_numeric ? 4 : 12) : 0;
+    const double end = compact || m_sorted ? glyph + gap : 0;
+    const double width = std::min(size.width, std::max(0.0, geometry().width - inset - end));
+    const double x = m_numeric ? std::max(0.0, geometry().width - width - end) : inset;
+    m_label->setGeometry({x, rounding::centeredStart(geometry().height, size.height), width, size.height});
+    m_indicator->setColor(ink);
+    m_indicator->setGeometry({x + width + gap, rounding::centeredStart(geometry().height, glyph), glyph, glyph});
+}
+
+bool ListView::keyPress(const KeyEvent& event)
+{
+    if (event.modifiers != NoModifier || !m_rowCount)
+        return ScrollView::keyPress(event);
+    if (onSelect && (event.key == key::Up || event.key == key::Down
+                     || event.key == key::Home || event.key == key::End)) {
+        const auto current = selectedRow ? selectedRow() : std::nullopt;
+        size_t row = 0;
+        if (event.key == key::End)
+            row = m_rowCount - 1;
+        else if (current && *current < m_rowCount) {
+            if (event.key == key::Up)
+                row = *current ? *current - 1 : 0;
+            if (event.key == key::Down)
+                row = std::min(*current + 1, m_rowCount - 1);
+        }
+        scrollToRow(row);
+        onSelect(row);
+        return true;
+    }
+    if (event.key == key::Return && onOpen) {
+        onOpen();
+        return true;
+    }
+    if (event.key == key::Delete && onDelete) {
+        onDelete();
+        return true;
+    }
+    return ScrollView::keyPress(event);
+}
 
 // The scrolled content: as tall as all rows, holding only those in sight.
 class ListView::Rows : public View
