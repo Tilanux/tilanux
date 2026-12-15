@@ -44,7 +44,7 @@ static int parseArguments(int argc, char** argv, bool* quit)
             *quit = true;
             return 0;
         }
-        std::fprintf(stderr, "Unknown option '%s'.\n", argument.substr(argument.find_first_not_of('-')).c_str());
+        std::fprintf(stderr, "Unknown option '%s'.\n", argument.c_str());
         *quit = true;
         return 1;
     }
@@ -96,5 +96,5 @@ int main(int argc, char** argv)
     }
 
     window.window().show();
-    return app.run();
+    return app.runSingleWindow(window.window());
 }

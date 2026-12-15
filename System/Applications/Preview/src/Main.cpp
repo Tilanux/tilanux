@@ -93,6 +93,11 @@ int main(int argc, char** argv)
         }
         application.quit();
     });
+    auto launch = app.launchRequested.connect([&application](const auto& paths, const std::string& token) {
+        application.open(paths, token);
+    });
+    auto quit = app.quitRequested.connect([&] { application.quit(); });
+    app.publishInstance();
     application.open(paths, app.takeActivationToken());
     const int result = app.run();
     ::close(signalFd);

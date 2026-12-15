@@ -86,7 +86,7 @@ CalendarWindow::CalendarWindow(CalendarModel* model, bool restoresSize)
     m_subscriptions.push_back(model->importRequested.connect([this](const std::vector<std::string>& files) {
         importFiles(files);
     }));
-    m_subscriptions.push_back(model->activationRequested.connect([this] { activate(); }));
+    m_subscriptions.push_back(model->activationRequested.connect([this](const std::string& token) { activate(token); }));
     m_subscriptions.push_back(model->weekStartChanged.connect([this] { currentDateChanged.emit(); }));
     m_languageChanged = Application::instance()->languageChanged.connect([this] { retranslate(); });
     installShortcuts();
@@ -164,10 +164,10 @@ void CalendarWindow::show()
     focusView();
 }
 
-void CalendarWindow::activate()
+void CalendarWindow::activate(const std::string& token)
 {
     m_window->show();
-    m_window->activate();
+    m_window->activate(token);
 }
 
 void CalendarWindow::setCurrentDate(Date date)

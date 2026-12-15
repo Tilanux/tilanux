@@ -48,12 +48,7 @@ int main(int argc, char** argv)
 
     clockapp::ClockWindow window({.bus = bus});
     auto activate = application.activateRequested.connect([&window](const std::string& token) { window.activate(token); });
-    auto quit = app.quitRequested.connect([&app] { app.quit(); });
     auto repeat = application.repeatTimerRequested.connect([&window](const std::string& id) { window.repeatTimer(id); });
-    auto launch = app.launchRequested.connect([&window](const auto&, const std::string& token) {
-        window.activate(token);
-    });
-    app.publishInstance();
     window.show();
-    return app.run();
+    return app.runSingleWindow(window.window());
 }

@@ -112,6 +112,13 @@ int main(int argc, char **argv)
         return 0;
     }
 
+#ifndef TEXT_EDITOR_LIVE_TEST
+    auto launch = app.launchRequested.connect([&application](const auto& paths, const std::string& token) {
+        application.open(paths, {}, token);
+    });
+    auto quit = app.quitRequested.connect([&application] { application.requestQuit(); });
+    app.publishInstance();
+#endif
     application.start(newWindow && files.empty() ? std::vector<std::string>() : files, workingDirectory, standardInput);
     return app.run();
 }

@@ -100,5 +100,5 @@ int main(int argc, char** argv)
         window.joinWifi(accessPoint);
     else if (!module.empty())
         window.switchToPage(module);
-    return application.run();
+    return application.runSingleWindow(window.window());
 }

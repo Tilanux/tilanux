@@ -50,7 +50,7 @@ public:
     CalendarWindow& operator=(const CalendarWindow&) = delete;
 
     void show();
-    void activate();
+    void activate(const std::string& token = {});
     tilanux::ui::Window* window() const { return m_window.get(); }
     CalendarModel* model() const { return m_model; }
     CalendarRoot* root() const { return m_root; }

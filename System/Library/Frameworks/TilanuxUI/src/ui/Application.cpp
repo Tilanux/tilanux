@@ -229,6 +229,17 @@ void Application::fontsChanged()
         m_text->clearFontCaches();
 }
 
+int Application::runSingleWindow(Window& window)
+{
+    auto launch = launchRequested.connect([&window](const auto&, const std::string& token) {
+        window.show();
+        window.activate(token);
+    });
+    auto close = quitRequested.connect([this] { quit(); });
+    publishInstance();
+    return run();
+}
+
 int Application::run()
 {
     return m_loop->run();

@@ -185,7 +185,7 @@ public:
 
     // From a second start or the D-Bus interface.
     void activateWindow();
-    void open(const std::vector<std::string>& files, const std::string& date);
+    void open(const std::vector<std::string>& files, const std::string& date, const std::string& token = {});
 
     tilanux::base::Signal<> readyChanged;
     tilanux::base::Signal<> revisionChanged;
@@ -196,7 +196,7 @@ public:
     tilanux::base::Signal<> viewChanged;
     tilanux::base::Signal<> sidebarVisibleChanged;
     tilanux::base::Signal<> undoChanged;
-    tilanux::base::Signal<> activationRequested;
+    tilanux::base::Signal<const std::string&> activationRequested;
     tilanux::base::Signal<Date> dateRequested;
     tilanux::base::Signal<std::vector<std::string>> importRequested;
 

@@ -683,15 +683,15 @@ std::string CalendarModel::exportFileName(const std::string& id) const
 
 void CalendarModel::activateWindow()
 {
-    activationRequested.emit();
+    activationRequested.emit({});
 }
 
-void CalendarModel::open(const std::vector<std::string>& files, const std::string& date)
+void CalendarModel::open(const std::vector<std::string>& files, const std::string& date, const std::string& token)
 {
     const Date day = Date::fromIsoString(date);
     if (day.isValid())
         dateRequested.emit(day);
     if (!files.empty())
         importRequested.emit(files);
-    activationRequested.emit();
+    activationRequested.emit(token);
 }

@@ -176,6 +176,9 @@ public:
     base::Signal<> screensChanged;
 
     int run();
+    // Single-window utilities that can quit without a document prompt
+    // publish after acquiring their service name. Closing may only hide them.
+    int runSingleWindow(Window& window);
     void quit(int exitCode = 0);
 
     // Text, dates and numbers follow the session language as it changes:

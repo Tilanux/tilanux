@@ -50,7 +50,8 @@ public:
     void windowActivated(EditorWindow *window);
     std::vector<EditorWindow *> windows() const;
     // Opens files in the window used last, or focuses their tabs where they are open.
-    void openPaths(const std::vector<std::string> &paths, int line = 0, EditorWindow *window = nullptr);
+    void openPaths(const std::vector<std::string> &paths, int line = 0, EditorWindow *window = nullptr,
+                   const std::string& token = {});
     struct OpenDocument
     {
         EditorWindow *window;
@@ -70,7 +71,9 @@ public:
                const std::optional<std::string> &standardInput);
 
     // The D-Bus methods: a later launch's files, resolved against its working directory.
-    void open(const std::vector<std::string> &arguments, const std::string &workingDirectory);
+    void open(const std::vector<std::string> &arguments, const std::string &workingDirectory,
+              const std::string& token = {});
+    void requestQuit();
     void openText(const std::string &text);
     void newWindowFromBus();
     // Registers org.tilanux.TextEditor; false when another process has it.

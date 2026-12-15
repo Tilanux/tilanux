@@ -60,6 +60,11 @@ int main(int argc, char** argv)
     }
 
     MainWindow window(application);
+    auto launch = app.launchRequested.connect([&application](const auto& paths, const std::string& token) {
+        application.open(paths, token);
+    });
+    auto quit = app.quitRequested.connect([&] { window.close(); });
+    app.publishInstance();
     window.show();
     if (!arguments.empty())
         application.open(arguments);

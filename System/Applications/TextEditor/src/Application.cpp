@@ -32,12 +32,12 @@ static constexpr const char *serviceName = "org.tilanux.TextEditor";
 static constexpr const char *servicePath = "/TextEditor";
 
 // Shown as it is, so a maximized window stays maximized.
-static void present(EditorWindow *window)
+static void present(EditorWindow *window, const std::string& token = {})
 {
     if (!window)
         return;
     window->window().show();
-    window->window().activate();
+    window->window().activate(token);
 }
 
 EditorApplication::EditorApplication(EditorSettings &settings)
@@ -163,7 +163,8 @@ std::optional<EditorApplication::OpenDocument> EditorApplication::findOpenDocume
     return std::nullopt;
 }
 
-void EditorApplication::openPaths(const std::vector<std::string> &paths, int line, EditorWindow *preferred)
+void EditorApplication::openPaths(const std::vector<std::string> &paths, int line, EditorWindow *preferred,
+                                  const std::string& token)
 {
     EditorWindow *window = nullptr;
     for (const std::string &path : paths) {
@@ -176,7 +177,7 @@ void EditorApplication::openPaths(const std::vector<std::string> &paths, int lin
         window = target;
     }
     if (window)
-        present(window);
+        present(window, token);
 }
 
 void EditorApplication::openText(const std::string &text)
@@ -188,7 +189,8 @@ void EditorApplication::openText(const std::string &text)
     present(window);
 }
 
-void EditorApplication::open(const std::vector<std::string> &arguments, const std::string &workingDirectory)
+void EditorApplication::open(const std::vector<std::string> &arguments, const std::string &workingDirectory,
+                             const std::string& token)
 {
     std::error_code error;
     const fs::path directory = workingDirectory.empty() ? fs::current_path(error) : fs::path(workingDirectory);
@@ -213,9 +215,9 @@ void EditorApplication::open(const std::vector<std::string> &arguments, const st
         any = true;
     }
     if (!pending.empty())
-        openPaths(pending, line);
+        openPaths(pending, line, nullptr, token);
     if (!any)
-        present(targetWindow());
+        present(targetWindow(), token);
 }
 
 void EditorApplication::newWindowFromBus()
@@ -247,6 +249,18 @@ void EditorApplication::start(const std::vector<std::string> &arguments, const s
         openText(*standardInput);
     if (m_windows.empty())
         newWindow();
+}
+
+void EditorApplication::requestQuit()
+{
+    if (m_quitting)
+        return;
+    if (m_lastActive)
+        m_lastActive->quitApplication();
+    else if (m_order.empty())
+        quit();
+    else
+        m_order.back()->quitApplication();
 }
 
 void EditorApplication::quit()

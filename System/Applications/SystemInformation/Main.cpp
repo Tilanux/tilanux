@@ -38,5 +38,5 @@ int main(int argc, char** argv)
         return existing.call("activate", application.takeActivationToken()).isError() ? 1 : 0;
     }
     showSummary(window);
-    return application.run();
+    return application.runSingleWindow(window);
 }
