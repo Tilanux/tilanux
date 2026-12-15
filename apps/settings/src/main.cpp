@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include <cstdio>
 #include <string>
@@ -7,6 +10,7 @@
 #include "base/dbus.h"
 #include "base/i18n.h"
 #include "ui/application.h"
+#include "window/about_window.h"
 #include "window/options.h"
 #include "window/settingswindow.h"
 
@@ -23,6 +27,7 @@ static void printHelp(const char* program)
            "Options:\n"
            "  -h, --help                     Displays help on commandline options.\n"
            "  -m <module>                    Switch to module\n"
+           "  --about                        Show About Tilanux\n"
            "  --join-wifi <access point>     Join the Wi-Fi network of an access point\n"
            "  --mock-network                 Show sample network data\n"
            "  --mock-battery                 Show sample battery data\n"
@@ -33,6 +38,7 @@ static void printHelp(const char* program)
 int main(int argc, char** argv)
 {
     std::string module;
+    bool about = false;
     // The menu bar's way to an enterprise network: the user name is asked for here.
     std::string accessPoint;
     settings::Options options;
@@ -56,6 +62,8 @@ int main(int argc, char** argv)
         if (argument == "-h" || argument == "--help") {
             printHelp(argv[0]);
             return 0;
+        } else if (argument == "--about") {
+            about = true;
         } else if (value("-m", module) || value("--join-wifi", accessPoint)) {
         } else if (argument == "--mock-network") {
             options.mockNetwork = true;
@@ -74,6 +82,8 @@ int main(int argc, char** argv)
     ui::Application application(argc, argv);
     application.setApplicationId("tilanux-settings");
     i18n::setDomain("tilanux-settings");
+    if (about)
+        return settings::runAboutWindow(application);
 
     // A running instance takes the request, and this process ends.
     base::dbus::Connection* bus = application.sessionBus();
