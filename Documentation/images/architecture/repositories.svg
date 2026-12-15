@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 848" width="640" height="848" role="img" aria-labelledby="t d">
 <title id="t">Tilanux repositories</title>
-<desc id="d">Which repositories build on tilanux-framework and tilanux-toolkit, which build on the toolkit alone, which stand alone, and the packaging repository that builds them all.</desc>
+<desc id="d">Which repositories build on tilanux-framework and TilanuxUI, which build on the toolkit alone, which stand alone, and the packaging repository that builds them all.</desc>
 <style>
 .bg{fill:#f6f7f9}
 .card{fill:#ffffff;stroke:#dfe2e7;stroke-width:1}
@@ -91,9 +91,9 @@ text{fill:#f0f0f3}
 <text x="38" y="451" class="s">clients/ · files/ · pdf/</text>
 <path class="lnb" d="M147.0 379 V403" marker-end="url(#ab)"/>
 <rect class="cf" x="24" y="495" width="592" height="104" rx="10"/>
-<text x="40" y="522" class="m b">tilanux-toolkit</text>
+<text x="40" y="522" class="m b">TilanuxUI</text>
 <rect class="chipb" x="40" y="537" width="275" height="46" rx="8"/>
-<text x="54" y="556" class="m">Tilanux::ToolkitBase</text>
+<text x="54" y="556" class="m">Tilanux::Foundation</text>
 <text x="54" y="574" class="xs">loop, D-Bus, files, settings</text>
 <rect class="chipb" x="325" y="537" width="275" height="46" rx="8"/>
 <text x="339" y="556" class="m">Tilanux::Toolkit</text>

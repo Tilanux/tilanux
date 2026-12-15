@@ -1,13 +1,13 @@
 # Adding a Language
 
-Tilanux is written in US English. The project maintains sixteen catalogs
+Tilanux is written in US English. The project maintains translation catalogs
 itself: `es`, `pt_BR`, `fr`, `de`, `ru`, `ja`, `ko`, `it`, `zh_CN`, `zh_TW`,
 `zh_HK`, `pl`, `cs`, `id`, `vi` and `ms`. A wrong translation in one of them is corrected by a pull request
 against `po/<code>.po`; later updates keep the correction. Any other
-language comes in as a pull request, one per repository, and is welcome
+language comes in as a pull request, one per component, and is welcome
 whether a person or an agent wrote it. The text lives in gettext catalogs:
 
-| Repository | Template |
+| Component | Template |
 |---|---|
 | tilanux-toolkit | `po/tilanux-toolkit.pot` |
 | tilanux-framework | `po/tilanux-framework.pot` |

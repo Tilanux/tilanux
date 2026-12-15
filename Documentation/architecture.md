@@ -16,14 +16,11 @@ A few decisions shape everything below:
   `tilanux-compositor`. Window management, rendering, input, the lock and
   login screens and the whole desktop shell live in that one process. There
   is no X11 session and no support for other compositors.
-- **One toolkit.** Every Tilanux program, from the compositor's shell to the
-  calculator, draws with `tilanux-toolkit`, a C++20 toolkit on Skia. It is
-  written for this one compositor and this one design, which is what keeps it
-  small.
-- **Own protocols, version 1.** What standard Wayland protocols cannot say,
-  private `tilanux_*` protocols say. Their XML lives in the compositor, the
-  toolkit carries an identical copy of the ones it uses, and they are
-  extended within version 1.
+- **Native presentation.** TilanuxUI owns application, window, view,
+  control, text, animation and command dispatch. The embedded shell uses
+  the same framework as Wayland clients.
+- **Shared protocols.** The `tilanux-protocols` package installs the XML
+  in `System/Library/Protocols`. Both sides use those definitions.
 - **No desktop frameworks underneath.** Tilanux uses no KDE Frameworks,
   Plasma, KWin, GNOME or GIO components. It talks to the standard system
   services (systemd, D-Bus, NetworkManager, BlueZ, UPower, PipeWire, polkit,
@@ -37,24 +34,20 @@ Exo, Ash, Ozone, Viz and `views` code, reimplemented for this desktop.
 
 ## Repository layout
 
-One monorepo,
-[github.com/Tilanux/tilanux](https://github.com/Tilanux/tilanux), holds
-every component as a directory: the desktop foundation under `desktop/`,
-the applications under `apps/`, the services, the installer, the assets,
-and the distribution's packaging, ISO configuration, website and
-documentation. Everything installs into `/usr`; [Building Tilanux from
-Source](building.md) builds the components in dependency order from the
-one checkout.
-
-![Which repositories build on tilanux-framework and tilanux-toolkit, and which stand alone](images/architecture/repositories.svg)
+The [component manifest](../Distribution/Debian/versions) associates each source
+package with its directory. Debian control files supply the dependency graph.
+The [build guide](building.md) covers component selection and installation.
 
 | Component | What it is |
 |---|---|
-| `tilanux-toolkit` | The UI toolkit, and the base library that daemons use on its own |
+| `tilanux-foundation` | Event dispatch, D-Bus, processes, preferences and application registration |
+| `tilanux-ui1` | TilanuxUI and CoreGraphics |
 | `tilanux-framework` | Service clients, system information, resource sampling, files and PDF documents |
 | `tilanux-compositor` | Wayland compositor, window manager, renderer, shell, lock and login screen |
 | `tilanux-core` | The session, the app runtime, the services daemon, polkit agent, privacy service, screen recorder |
 | `tilanux-dm` | Display manager |
+| `tilanux-file-services` | Mounts and persistent file operations |
+| `tilanux-system-information` | Hardware and operating system summary |
 | `filemanager` | File manager; its daemon also draws the desktop icons and the file dialogs |
 | `xdg-desktop-portal-tilanux` | Portal backend: settings, file chooser, idle inhibition, screen cast |
 | `qt-plugins` | Platform theme and image formats for third-party Qt 6 applications |
@@ -65,8 +58,8 @@ one checkout.
 | `packaging` | Debian packaging, the APT repository workflow and the live ISO |
 | `tilanux` | Project overview and this documentation |
 
-The repositories carry no packaging of their own; it all lives in
-`packaging`.
+The binary package `tilanux-system` installs the system product. The old
+`tilanux-desktop` package depends on it for upgrades.
 
 ## From power on to the desktop
 
@@ -116,11 +109,12 @@ no display left to run on.
 
 ### Applications
 
-Nothing in the desktop forks applications itself. The dock, the launchpad,
+The dock, the launchpad,
 the file manager, notifications and agents all ask `tilanux-appruntime`
 (`org.tilanux.AppRuntime`), which starts each application as its own child
-in a systemd scope of its own. The runtime therefore knows which application
-every process belongs to, so it can quit it and reopen it after a crash.
+in a systemd scope of its own. The runtime tracks its launches independently of the windows that appear.
+A process handle keeps termination tied to the same kernel process across
+PID reuse. Third-party launches may occur outside the runtime.
 
 ## tilanux-compositor
 
@@ -231,9 +225,9 @@ The menu bar with the application menus, the dock, the launchpad, Control
 Center and its status panels, notifications, the on-screen display, the
 clipboard picker, the screenshot interface, password prompts for networks and
 Bluetooth, not-responding sheets and the wallpaper are all part of the
-compositor, in `src/shell/`. There is no shell process.
+compositor, in `SystemUIServer/shell/`. There is no shell process.
 
-The system menu starts `tilanux-settings --about` for **About Tilanux**.
+The system menu activates `tilanux-system-information` for **About Tilanux**.
 The utility shares hardware discovery with the detailed Settings page.
 **More Info…** opens that page with `tilanux-settings -m about`.
 
@@ -282,7 +276,7 @@ preferences), decodes pictures through `WallpaperCache`, keeps one
 for the menu bar's foreground. The launcher's blur, the lock screen and the
 menu bar read it through it; none decodes the selection on its own.
 
-A motion wallpaper is a video (one AV1 MP4 profile, `src/media/motion_profile.h`)
+A motion wallpaper is a video (one AV1 MP4 profile, `src/media/MotionProfile.h`)
 and a poster of its first frame. The poster is the wallpaper for every
 reader of still pictures, the greeter included, so a static wallpaper and
 the menu bar's judgement never involve video, and a frame is never read
@@ -348,27 +342,26 @@ nothing.
   Xwayland, for the input method, and for the screen recorder, which
   captures on a connection the shell hands it.
 
-The `tilanux_*` protocols are extended inside version 1, in the
-compositor's `protocols/` and in the identical copies the toolkit carries of
-the ones it uses.
+The session bus carries user preferences. A process resolves the saved
+snapshot while the service starts and refreshes it asynchronously on
+ownership and preference changes. WindowServer adapts the resulting
+theme to its decoration renderer. SystemUIServer uses the same theme.
+The appearance service supplies its own in-process snapshot directly.
 
-## tilanux-toolkit
+## Native frameworks
 
-The toolkit is two shared libraries:
-
-- `Tilanux::ToolkitBase` (`libtilanux-toolkit-base`, namespace
-  `tilanux::base`): an epoll event loop with timers and callbacks, a thread
-  pool whose results come back through the loop, signals, D-Bus on sd-bus,
-  XDG paths, atomic file writes and file watching, INI settings, JSON,
-  processes, desktop entries and MIME types, locale data from CLDR and ICU
-  collation. It has no Skia, Wayland or EGL in it; daemons such as the
-  display manager and the portal link only this.
-- `Tilanux::Toolkit` (`libtilanux-toolkit`, namespace `tilanux::ui`): the
-  Wayland platform, GPU rendering, views, text and controls. Skia is fetched
-  at a pinned revision, built as part of the toolkit and linked statically
-  with hidden symbols; only `tilanux::*` symbols are exported.
-
-![Toolkit layers and the three platforms it runs on](images/architecture/toolkit.svg)
+- `Tilanux::Foundation` provides epoll, timers, worker jobs, signals, sd-bus,
+  XDG paths, file monitoring, preferences, JSON, process handles and locale data.
+- `Tilanux::LaunchServices` provides desktop entries, bundle discovery, MIME
+  associations and application launch requests. System menu targets resolve
+  from root-owned metadata in `/usr/share/applications`. A desktop entry or
+  window identifier never authorizes a protected operation.
+- `Tilanux::CoreGraphics` provides geometry, color and image format support.
+  The Skia-dependent drawing and GPU objects share one link unit with
+  `Tilanux::UI`. A private version script limits dynamic exports to the
+  Tilanux namespace.
+- `Tilanux::UI` hosts Wayland applications, embedded surfaces and headless
+  rendering. See the [SDK contract](SDK.md).
 
 ### Layers
 
@@ -454,7 +447,8 @@ applications render text the way Tilanux does.
 
 ### tilanux-framework
 
-The framework builds on `ToolkitBase` and installs four CMake packages.
+SystemConfiguration, DocumentServices and CoreServices build on Foundation.
+The installed interfaces are grouped into four CMake packages.
 
 - `TilanuxClients`: one small library per system service, asked for by name:
   accounts, appearance, audio (native PipeWire with WirePlumber), BlueZ,
@@ -565,11 +559,10 @@ correct one.
 
 ## Building and shipping
 
-Every repository builds with CMake (the computer-use server with Cargo), and
-the toolkit builds its pinned Skia with GN and Ninja.
+Native components build with CMake. Computer Use uses Cargo. TilanuxUI builds
+its pinned Skia with GN and Ninja.
 
-Packages are built by public GitHub Actions workflows in the `packaging`
-repository, on fresh Debian 13 machines, for `amd64` — the initial target
+Packages are built by public GitHub Actions workflows from `Distribution/Debian`, on fresh Debian 13 machines, for `amd64` — the initial target
 architecture. Each package carries a fingerprint of its exact inputs
 (source revision, packaging, toolchain, dependency versions), so a build
 reuses the previously published packages whose inputs did not change and
@@ -585,7 +578,7 @@ user and installs the boot loader.
 
 ## Testing
 
-Each repository has GoogleTest suites, and the architecture is shaped to make
+Native components use GoogleTest suites, and the architecture is shaped to make
 them meaningful:
 
 - **Headless rendering.** Any view tree renders to PNG through Skia's CPU

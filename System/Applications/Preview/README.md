@@ -9,7 +9,7 @@ search, text selection and links.
 
 ## Dependencies
 
-Preview uses tilanux-toolkit and tilanux-framework; GoogleTest for the
+Preview uses TilanuxUI and SystemServices; GoogleTest for the
 tests.
 
 ```sh

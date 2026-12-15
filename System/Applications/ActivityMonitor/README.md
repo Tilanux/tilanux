@@ -20,7 +20,7 @@ attributed to individual processes. GPU fields depend on driver support.
 
 ## Dependencies
 
-Activity Monitor uses Tilanux Toolkit, the System and Resources libraries
+Activity Monitor uses TilanuxUI, the System and Resources libraries
 in Tilanux Framework, ICU and GoogleTest for tests.
 
 ## Open-source references

@@ -1,10 +1,8 @@
 # Settings
 
-System Settings includes the detailed About page and a standalone
-**About Tilanux** window. Launch the window from the system menu or with
-`tilanux-settings --about`. Repeated requests activate the window through
-`org.tilanux.About` on the session bus. **More Info…** opens the detailed
-page, where you can change the device name and review licenses.
+System Information opens from **About Tilanux** in the system menu.
+Its **More Info…** action opens `tilanux-settings -m about` to change
+the device name or review the system details and licenses.
 
 Both views load system information on a worker thread. The reported memory
 is usable memory from the kernel. Device and graphics details depend on
@@ -14,8 +12,8 @@ firmware and driver information.
 
 ## Dependencies
 
-Settings is built on [tilanux-toolkit](https://github.com/Tilanux/tilanux-toolkit)
-and the clients of [tilanux-framework](https://github.com/Tilanux/tilanux-framework);
+Settings is built on TilanuxUI
+and the clients of SystemServices;
 install those first.
 
 Arch/Manjaro Dependencies:

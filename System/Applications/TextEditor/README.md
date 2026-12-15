@@ -8,7 +8,7 @@ open windows without reloading their documents.
 
 ## Dependencies
 
-tilanux-toolkit, ICU and PCRE2; GoogleTest for the tests.
+TilanuxUI, ICU and PCRE2; GoogleTest for the tests.
 
 ```shell
 sudo apt install cmake libicu-dev libpcre2-dev libgtest-dev

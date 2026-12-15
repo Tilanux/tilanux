@@ -1,10 +1,12 @@
-# Tilanux Toolkit
+# TilanuxUI
 
 The UI toolkit of the Tilanux desktop: a Wayland client for
 tilanux-compositor, drawing with Skia on GLES, with retained views, text
 layout, controls and frame-paced animation.
 
 ## Dependencies
+
+Install `tilanux-foundation-dev` and `tilanux-protocols` before configuring.
 
 ### Debian/Ubuntu
 
@@ -36,8 +38,8 @@ cmake ..
 make
 ```
 
-`examples/` has a demo window, `tilanux-toolkit-demo`, and
-`tilanux-toolkit-gallery` with every control.
+`examples/` has a demo window, `tilanux-ui-demo`, and
+`tilanux-ui-gallery` with every control.
 
 ## License
 

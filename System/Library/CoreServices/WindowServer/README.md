@@ -8,7 +8,7 @@ management are designed after Chromium's Exo and Ash.
 
 ## Dependencies
 
-tilanux-toolkit, the tilanux-framework clients and libwayland 1.23 or newer.
+TilanuxUI, the SystemServices clients and libwayland 1.23 or newer.
 At runtime it needs `adwaita-icon-theme` and `xwayland`. Tests also need
 `libgtest-dev`.
 

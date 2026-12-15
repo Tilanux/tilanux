@@ -19,7 +19,11 @@ and its build dependencies.
 
 | Directory | Need | What it is |
 |---|---|---|
-| `System/Library/Frameworks/TilanuxUI` | Required | UI toolkit every component is built on |
+| `System/Library/Protocols` | Required | Wayland protocol XML |
+| `System/Library/Frameworks/Foundation` | Required | Native event loop, IPC and LaunchServices |
+| `System/Library/Frameworks/TilanuxUI` | Required | Native UI and graphics |
+| `System/Library/CoreServices/FileServices` | Required | Volume and file operation services |
+| `System/Applications/SystemInformation` | Required | System information utility |
 | `System/Library/Frameworks/SystemServices` | Required | Service clients, system information, resource sampling, file operations and PDF documents |
 | `System/Library/Services/Session` | Required | Session, system services, polkit agent, screen recorder |
 | `System/Library/CoreServices/WindowServer` | Required | Wayland compositor, window manager, menu bar, dock, launcher, lock screen |
@@ -81,7 +85,7 @@ sudo apt install git cmake ninja-build pkg-config clang python3 gettext curl min
     libpipewire-0.3-dev libspa-0.2-dev \
     libavcodec-dev libavformat-dev libavutil-dev libswscale-dev libva-dev \
     libxcb1-dev libxcb-composite0-dev libxcb-xfixes0-dev libxcb-shape0-dev libxcb-sync-dev \
-    libarchive-dev libfuse3-dev libmtp-dev libsmbclient-dev libssh-dev libzip-dev \
+    liblzfse-dev libbz2-dev liblzma-dev libarchive-dev libfuse3-dev libmtp-dev libsmbclient-dev libssh-dev libzip-dev \
     libcrypt-dev libxcursor-dev libpcre2-dev gtk-update-icon-cache
 ```
 
@@ -177,9 +181,9 @@ installed CMake packages.
 
 ```shell
 cd ~/tilanux
-for dir in System/Library/Frameworks/TilanuxUI System/Library/Frameworks/SystemServices System/Library/Compatibility/Qt System/Library/Resources/Icons System/Library/Services/Session \
-    System/Library/CoreServices/LoginWindow System/Applications/Files System/Applications/Terminal System/Library/CoreServices/DesktopPortals System/Applications/SystemSettings \
-    System/Applications/ActivityMonitor System/Applications/TextEditor System/Applications/VideoPlayer System/Applications/Calendar System/Applications/Calculator \
+for dir in System/Library/Protocols System/Library/Frameworks/Foundation System/Library/Frameworks/TilanuxUI System/Library/Frameworks/SystemServices System/Library/Compatibility/Qt System/Library/Resources/Icons System/Library/Services/Session \
+    System/Library/CoreServices/LoginWindow System/Library/CoreServices/FileServices System/Applications/Files System/Applications/Terminal System/Library/CoreServices/DesktopPortals System/Applications/SystemSettings \
+    System/Applications/SystemInformation System/Applications/ActivityMonitor System/Applications/TextEditor System/Applications/VideoPlayer System/Applications/Calendar System/Applications/Calculator \
     System/Applications/Clock System/Applications/DiskUtility System/Applications/Preview System/Library/CoreServices/WindowServer System/Library/Resources/Wallpapers; do
     name="$(basename "$dir")"
     cmake -S "$dir" -B "build/$name" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release \
@@ -196,6 +200,7 @@ tilanux-computer-use is built with Cargo instead:
 
 ```shell
 cd ~/tilanux/System/Library/Services/ComputerUse
+ln -sfn /usr/share/tilanux/protocols protocols
 cargo build --release
 sudo install target/release/tilanux-computer-use /usr/bin/
 ```
@@ -260,8 +265,8 @@ tilanux-computer-use if you have it:
 ```shell
 cd ~/tilanux
 for repo in */; do [ -d "$repo/.git" ] && git -C "$repo" pull --ff-only; done
-tilanux-toolkit/scripts/fetch-skia.sh
-tilanux-framework/scripts/fetch-pdfium.sh
+System/Library/Frameworks/TilanuxUI/scripts/fetch-skia.sh
+System/Library/Frameworks/SystemServices/scripts/fetch-pdfium.sh
 ```
 
 libghostty-vt needs rebuilding only when terminal's README asks for a newer

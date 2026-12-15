@@ -8,7 +8,7 @@ previews, behind overlay controls that hide while the video plays.
 
 ## Dependencies
 
-Video Player uses tilanux-toolkit, libmpv and ICU.
+Video Player uses TilanuxUI, libmpv and ICU.
 
 ```sh
 sudo apt install cmake pkg-config libmpv-dev libicu-dev libgtest-dev

@@ -11,7 +11,7 @@ runs from a live medium.
 
 ## Dependencies
 
-The installer uses tilanux-toolkit; GoogleTest for the tests. At run time
+The installer uses TilanuxUI; GoogleTest for the tests. At run time
 the service needs util-linux, fdisk, e2fsprogs, dosfstools and squashfs-tools.
 
 ```sh

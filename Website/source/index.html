@@ -34,10 +34,10 @@
     every component a directory of it, the packaging, the signed archive's
     pipeline, the ISO configuration, this website and the documentation
     together. The component manifest
-    (<code>distribution/packaging/versions</code>) maps every component to
+    (<code>Distribution/Debian/versions</code>) maps every component to
     its directory, its version and its build dependencies; the exact
     provenance of the initial import is recorded in the repository's
-    <code>docs/PROVENANCE.md</code>.</p>
+    <code>Documentation/PROVENANCE.md</code>.</p>
   </div>
 
 <section class="section">
@@ -45,12 +45,10 @@
     <h2>The layout</h2>
     <table class="table">
       <tr><th>Directory</th><th>What it is</th></tr>
-      <tr><td><code>desktop/</code></td><td>The foundation: the UI toolkit (Skia), the shared framework (PDFium), the Wayland compositor and shell, the session supervisor, the display manager, the Qt platform integration and the XDG portal.</td></tr>
-      <tr><td><code>apps/</code></td><td>The native applications: Settings, Files, Terminal, System Monitor, Disk Utility, Clock, Text Editor, Video Player, Calendar, Calculator, Preview.</td></tr>
-      <tr><td><code>services/</code></td><td>The computer-use agent server.</td></tr>
-      <tr><td><code>installer/</code></td><td>The native graphical installer.</td></tr>
-      <tr><td><code>assets/</code></td><td>The branding, the icon theme, the wallpapers and the Plymouth boot theme.</td></tr>
-      <tr><td><code>distribution/</code></td><td>The Debian packaging of every component and the signed APT archive's build-and-publication pipeline; the live-build ISO configuration.</td></tr>
+      <tr><td><code>System/Applications</code></td><td>Native applications, including System Information and Activity Monitor.</td></tr>
+      <tr><td><code>System/Library</code></td><td>Foundation, CoreGraphics, TilanuxUI, system clients, WindowServer, SystemUIServer, services, protocols and resources.</td></tr>
+      <tr><td><code>Developer</code></td><td>Build tools and an independent native SDK example.</td></tr>
+      <tr><td><code>Distribution</code></td><td>Debian packages, installer, boot resources and live image.</td></tr>
       <tr><td><a href="https://github.com/Tilanux/apt">Tilanux/apt</a></td><td>The archive's deployment host — the public APT repository this pipeline publishes, an artifact with one writer, not a second source of truth.</td></tr>
     </table>
   </section>
@@ -58,7 +56,7 @@
   <section class="section">
     <h2>How it is built</h2>
     <div class="prose">
-      <p>Every component is a normal CMake project; the packaging builds each into a Debian package,
+      <p>CMake builds native components and Cargo builds Computer Use. Debian packaging builds them
       in dependency order, inside the same Debian 13 environment the release runs on. Expensive dependencies —
       Skia and PDFium — are pinned, fetched from their upstreams and cached by the build, so an unrelated
       application change never rebuilds them. Each package is fingerprinted over its inputs, so unchanged

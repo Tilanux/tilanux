@@ -1,18 +1,17 @@
 # Tilanux Framework
 
 Shared system APIs for Tilanux components and applications, on the
-[tilanux-toolkit](https://github.com/Tilanux/tilanux-toolkit) base
-library:
+Foundation.
 
-- `clients/`: clients of system services (accounts, appearance, audio,
+- `SystemConfiguration/`: clients of system services (accounts, appearance, audio,
   BlueZ, display, NetworkManager, power profiles, time and date, UPower), one
   library each, in the `TilanuxClients` package.
-- `files/`: file listing, MIME types, operations, trash, volumes and
+- `DocumentServices/Files/`: file listing, MIME types, operations, trash, volumes and
   thumbnails, in the `TilanuxFiles` package.
-- `pdf/`: PDF documents (pages, rendering, text, search, links, outline)
+- `DocumentServices/PDF/`: PDF documents (pages, rendering, text, search, links, outline)
   read with [PDFium](https://pdfium.googlesource.com/pdfium/), in the
   `TilanuxPdf` package.
-- `system/` provides two libraries in `TilanuxSystem`. Link `Tilanux::System`
+- `CoreServices/` provides two libraries in `TilanuxSystem`. Link `Tilanux::System`
   for machine and process identity, or `Tilanux::Resources` for resource
   snapshots. The reader keeps the previous sample to calculate rates.
   Use one reader per sampling stream on a worker thread. Check the snapshot
@@ -38,7 +37,7 @@ sudo pacman -S --needed base-devel cmake pkgconf git curl \
     freetype2 harfbuzz lcms2 openjpeg2 libjpeg-turbo zlib highway abseil-cpp
 ```
 
-and [tilanux-toolkit](https://github.com/Tilanux/tilanux-toolkit).
+and TilanuxUI.
 
 ## Build and Install
 

@@ -6,7 +6,7 @@ and ScreenCast.
 ## Dependencies
 
 It is built on the base library of
-[tilanux-toolkit](https://github.com/Tilanux/tilanux-toolkit); install it
+TilanuxUI; install it
 first.
 
 ```sh

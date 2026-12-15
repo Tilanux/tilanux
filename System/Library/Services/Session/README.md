@@ -4,7 +4,7 @@ The Tilanux session, system services and their helpers.
 
 ## Dependencies
 
-tilanux-toolkit, the display client of tilanux-framework, libsystemd, ICU,
+TilanuxUI, the display client of SystemServices, libsystemd, ICU,
 Fontconfig, Wayland development libraries and wayland-protocols (>= 1.39).
 The screen recorder also needs FFmpeg, libva, libdrm, GBM and PipeWire; the
 tests need GoogleTest.

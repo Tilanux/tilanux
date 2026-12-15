@@ -1,47 +1,25 @@
 # Tilanux
 
-An independently maintained desktop Linux distribution on Debian 13
-(trixie), built from the current-generation Cutefish desktop
-architecture: a C++20/Skia UI toolkit and applications over a Wayland
-compositor. Tilanux owns its source, packaging, signed APT repository,
-installer, installation ISO and website in this one repository.
+Tilanux is a Debian 13 (trixie) system for AMD64. Its native C++20
+applications use TilanuxUI on Wayland. WindowServer embeds SystemUIServer
+and runs XWayland on demand. GTK, Qt, Electron and Flatpak applications
+use the existing Linux desktop interfaces.
 
-**Status: first prerelease published (Tilanux 0.1.0).** Stated plainly:
+## Source tree
 
-- Source migration: complete (the monorepo, the identity, the licensing).
-- Build validation: complete (component CI and the package pipeline,
-  green with evidence in `progress.md`).
-- Signed package publication: complete — the signed APT archive serves
-  all 28 packages at https://tilanux.github.io/apt.
-- ISO release: published — [Tilanux 0.1.0](https://github.com/Tilanux/tilanux/releases/tag/v0.1.0),
-  a prerelease, with its checksum on the GitHub Releases page.
-- Graphical testing: the published image boots to a live session under
-  an automated QEMU check; verification on physical hardware is still
-  pending and stated as such everywhere a user might read otherwise.
+| Directory | Contents |
+| --- | --- |
+| [System/Applications](System/Applications) | Files, System Settings, System Information, Activity Monitor, Disk Utility, Terminal, Text Editor, Preview, Video Player, Calculator, Calendar and Clock |
+| [System/Library](System/Library) | Frameworks, graphical and session services, login, file operations, protocols, Qt integration and shared resources |
+| [Distribution](Distribution) | Debian packaging, boot artwork, installer and live image |
+| [Developer](Developer) | Build tools and an independent SDK example |
+| [Documentation](Documentation) | Architecture, engineering practices, development, provenance and licensing |
+| [ThirdParty](ThirdParty) | Pinned external dependencies |
+| [Website](Website) | Website source |
 
-The release, its checksum and every later one appear on the GitHub
-Releases page -- nowhere else. Do not trust mirrors.
-
-## What is here
-
-- `desktop/` — the foundation: the UI toolkit (Skia), the shared
-  framework (PDFium, PackageKit client), the Wayland compositor and
-  shell, the session supervisor, the display manager, the Qt platform
-  integration and the XDG desktop portal.
-- `apps/` — the native applications: Settings, Files, Terminal,
-  Activity Monitor, Disk Utility, Clock, Text Editor, Video Player,
-  Calendar, Calculator, Preview.
-- `services/` — the computer-use agent server.
-- `installer/` — the native graphical installer.
-- `assets/` — branding, the icon theme, wallpapers and the Plymouth
-  boot theme.
-- `distribution/` — the Debian packaging (every package's recipe, the
-  build toolchain, the signed APT repository pipeline) and the
-  live-build ISO configuration.
-- `Website/` — the public website's source.
-- `Documentation/` — architecture, building, provenance, licensing.
-- `third_party/` — documentation of the pinned external sources
-  (Skia, PDFium, libghostty-vt); nothing third-party is committed.
+The [native SDK](Documentation/SDK.md) describes installed CMake targets,
+the ABI boundary and how to build a client. The [architecture](Documentation/architecture.md)
+covers startup, window ownership and service contracts.
 
 ## Heritage and attribution
 
@@ -62,7 +40,7 @@ retains its original copyright and license.
 
 The components build independently with CMake (C++20) against their
 Debian 13 build dependencies; the pinned external sources are fetched by
-their scripts. Local build instructions live in `Documentation/building.md`, and
+their scripts. Component build instructions live in `Documentation/building.md`, and
 the packaging pipeline — which builds every package in a pinned Debian 13
 container, content-addressed and dependency-aware — is documented in
 `Distribution/Debian/README.md`.
@@ -78,8 +56,7 @@ container, content-addressed and dependency-aware — is documented in
 - [The release and its notes](https://github.com/Tilanux/tilanux/releases/tag/v0.1.0)
 
 It is a prerelease: automatically built, verified and boot-tested under
-QEMU, but not yet verified on physical hardware. The distribution's
-state, exactly as it stands, is recorded in `progress.md`.
+QEMU, but not yet verified on physical hardware. Development images are separate GitHub Actions artifacts.
 
 ## License
 

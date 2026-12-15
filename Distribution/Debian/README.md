@@ -1,6 +1,6 @@
 # The Tilanux packaging
 
-Centralized Debian packaging for the Tilanux desktop, one directory of
+Centralized Debian packaging for Tilanux, one directory of
 the monorepo ([Tilanux/tilanux](https://github.com/Tilanux/tilanux));
 the components carry no packaging of their own.
 
@@ -23,6 +23,22 @@ Distribution runs entirely on GitHub infrastructure: Actions build the
 packages, the archive host's Pages serves the public APT repository,
 Releases keep the versioned package snapshots, and the secrets sign
 everything into place. Nothing external is involved.
+
+## System installation and upgrades
+
+`tilanux-system` installs the runtime, system applications, services and
+resources. Existing installations receive it through `tilanux-desktop`.
+The transitional `tilanux-toolkit` package pulls in `tilanux-ui1`, which
+depends on Foundation. The mount and operation daemons move from
+`tilanux-filemanager` to `tilanux-file-services`. Their D-Bus identities,
+configuration paths and executable locations stay unchanged.
+
+Allow new dependencies during upgrades with `apt-get --with-new-pkgs upgrade`.
+After an interrupted upgrade, check `dpkg --audit`, finish pending package
+configuration and resolve dependencies with APT before starting a new
+session. Restart the session to load the new libraries. Developer packages
+are separate from the live system. The [SDK guide](../../Documentation/SDK.md)
+lists runtime and development interfaces.
 
 ## Building
 
@@ -110,7 +126,7 @@ never published or consumed.
 - Address: `https://tilanux.github.io/apt` (GitHub Pages of
   [Tilanux/apt](https://github.com/Tilanux/apt), the archive's
   deployment host — an artifact with one writer, this pipeline).
-  Consumers reference it through the `tilanux-desktop` metapackage's
+  Consumers reference it through the `tilanux-system` metapackage's
   `debian/tilanux.sources`, which `Signed-By` pins to the keyring
   package.
 - Suite: `trixie-nightly` (Debian 13 trixie base), `main` component,

@@ -20,8 +20,7 @@ here, in the code's own terms:
 - **Explicit ownership across asynchronous boundaries.** A callback that
   outlives its owner captures shared ownership of what it needs (a
   record, a guard) -- never a raw pointer to something that may be gone
-  when the answer arrives. Every asynchronous answer in the store checks
-  the guard of the owner that asked for it.
+  when the answer arrives.
 - **Stable identities, not positions.** Anything the UI follows across
   concurrent changes -- an operation, a task, a record -- carries its own
   id, so no bookkeeping underneath can move it.
@@ -30,37 +29,20 @@ here, in the code's own terms:
   callback's dispatch; when that is impossible, the callback holds a weak
   reference and locks it.
 
-The skill is pinned and installed locally for the agent sessions that
-work here (see the session record in `progress.md`); the guidelines it
-summarizes are upstream at isocpp.github.io.
+## Testing
 
-## The testing discipline
+The Components workflow uses CTest and GoogleTest on Debian 13. Run a
+regression test for each corrected defect. Use a private session bus for
+service tests and the native headless platform for application input,
+layout and frame tests. Include the actual service when testing activation,
+authorization or cancellation. A fake backend establishes client behavior
+only.
 
-GoogleTest through CTest, per the `cpp-testing` skill, with this
-repository's own conventions:
-
-- **Every confirmed defect gets a regression test** that fails against
-  the uncorrected code: the 0.1.1 description-markup null crash, the
-  vector-position operation identities, the toolbar's fixed-width
-  overflow.
-- **Tests run the real startup path wherever they can**: the window tests
-  build the whole store on the headless session the toolkit's test
-  driver provides; the operations tests take real answers from the real
-  Flatpak worker; the integration tests (labelled `integration`) talk to
-  the real PackageKit and the real Flathub in the disposable systems of
-  the integration workflow, and skip themselves honestly where a service
-  is not there.
-- **The suites run under AddressSanitizer and UndefinedBehaviorSanitizer**
-  in the integration workflow's sanitizer job (`Developer/Tools/build.sh
-  --sanitize address,undefined`, first-party code only). A finding is
-  investigated and resolved, or documented with technically justified
-  evidence -- never suppressed.
-- **Timing-labelled suites stay out of the gate** (`--label-exclude
-  timing`), as ever; the integration-labelled ones run where their
-  services are.
-- **The graphical tests render real frames** (`TestInput::presentFrame`)
-  and keep them as the run's evidence (`build/<component>/layout-evidence`
-  in CI), because a layout that only computes is not a layout that shows.
+The sanitizer option in `Developer/Tools/build.sh` instruments first-party
+code. Skia and PDFium retain their own build flags. The component gate
+excludes timing and external integration suites. A skipped test supplies no
+evidence for its contract. The signed package workflow checks fresh
+installation, upgrade and the installed SDK before deployment.
 
 ## Review order
 

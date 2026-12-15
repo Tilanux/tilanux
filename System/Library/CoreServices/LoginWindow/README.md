@@ -5,7 +5,7 @@ session the user picks.
 
 ## Dependencies
 
-The base library of [tilanux-toolkit](https://github.com/Tilanux/tilanux-toolkit)
+Foundation
 and PAM; `tilanux-compositor` at runtime. GoogleTest for the tests.
 
 ## Build

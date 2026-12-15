@@ -86,7 +86,7 @@ text{fill:#f0f0f3}
 <text x="516.835" y="201.5" class="c" text-anchor="middle">X11</text>
 <text x="24" y="253" class="cap">LIBRARIES</text>
 <rect class="cf" x="24" y="265" width="189.333" height="58" rx="10"/>
-<text x="38" y="290" class="m b">tilanux-toolkit</text>
+<text x="38" y="290" class="m b">TilanuxUI</text>
 <text x="38" y="309" class="s">Skia-based UI toolkit</text>
 <rect class="cf" x="225.333" y="265" width="189.333" height="58" rx="10"/>
 <text x="239.333" y="290" class="m b">tilanux-framework</text>

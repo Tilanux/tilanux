@@ -14,7 +14,7 @@ notifications while the calendar is closed.
 
 ## Dependencies
 
-Calendar uses the Tilanux toolkit (`tilanux-toolkit`), libical, ICU and
+Calendar uses TilanuxUI, libical, ICU and
 libcurl (for subscribed web calendars).
 
 ```sh

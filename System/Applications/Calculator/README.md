@@ -8,7 +8,7 @@ calculations above the one you are typing.
 
 ## Dependencies
 
-Calculator uses tilanux-toolkit; GoogleTest for the tests.
+Calculator uses TilanuxUI; GoogleTest for the tests.
 
 ```sh
 sudo apt install cmake libgtest-dev

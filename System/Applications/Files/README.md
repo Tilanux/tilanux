@@ -8,8 +8,8 @@ favorites and mounted devices.
 
 ## Dependencies
 
-File Manager is built on [tilanux-toolkit](https://github.com/Tilanux/tilanux-toolkit) and
-the files library of [tilanux-framework](https://github.com/Tilanux/tilanux-framework);
+File Manager is built on TilanuxUI and
+the files library of SystemServices;
 install them first. The mount service needs FUSE, libssh, libsmbclient, libmtp and
 libudev, and zlib, bzip2, liblzma and LZFSE for disk images; archives need libarchive
 and libzip. GoogleTest for the tests.
