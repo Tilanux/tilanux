@@ -7,6 +7,7 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -19,6 +20,8 @@ struct MemoryMetrics
     uint64_t available = 0;
     uint64_t cache = 0;
     double percent = 0;
+    // PSI "some" averaged over ten seconds, in percent.
+    std::optional<double> stallPercent;
     uint64_t swapTotal = 0;
     uint64_t swapUsed = 0;
     double swapPercent = 0;
@@ -95,6 +98,16 @@ struct Metrics
     MemoryMetrics memory;
 
     double cpuPercent = 0;
+    double userPercent = 0;
+    double systemPercent = 0;
+    int threadCount = 0;
+    int64_t bootTime = 0;
+    struct Battery {
+        std::string name;
+        std::string status;
+        std::optional<double> watts;
+    };
+    std::vector<Battery> batteries;
     std::vector<Processor> cores;
     std::string cpuName;
     int processCount = 0;

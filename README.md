@@ -29,7 +29,7 @@ Releases page -- nowhere else. Do not trust mirrors.
   shell, the session supervisor, the display manager, the Qt platform
   integration and the XDG desktop portal.
 - `apps/` — the native applications: Settings, Files, Terminal,
-  System Monitor, Disk Utility, Clock, Text Editor, Video Player,
+  Activity Monitor, Disk Utility, Clock, Text Editor, Video Player,
   Calendar, Calculator, Preview.
 - `services/` — the computer-use agent server.
 - `installer/` — the native graphical installer.

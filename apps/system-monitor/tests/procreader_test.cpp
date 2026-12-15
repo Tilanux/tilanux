@@ -49,7 +49,7 @@ TEST(ProcReaderTest, ProcessNamesAndFields)
     EXPECT_EQ(process.cpuTicks, 25u);
     EXPECT_EQ(process.startTicks, 999u);
     EXPECT_EQ(process.rss, 7u * 4096);
-    EXPECT_EQ(process.memory, process.rss);
+    EXPECT_FALSE(process.pssAvailable);
     EXPECT_EQ(process.threads, 3);
     EXPECT_EQ(process.nice, 5);
     EXPECT_FALSE(process.kernelThread);
@@ -151,7 +151,7 @@ TEST(ProcReaderTest, OfflineProcessors)
     ASSERT_TRUE(writeFile(proc + "/123/stat", processStat(123, "worker", 10, 1000)));
     ProcReader reader(proc, directory.path() + "/sys");
     reader.sample();
-    ASSERT_TRUE(writeFile(proc + "/stat", "cpu 100 0 0 300 0 0 0 0\ncpu0 0 0 0 200 0 0 0 0\n"
+    ASSERT_TRUE(writeFile(proc + "/stat", "cpu 150 0 0 250 0 0 0 0\ncpu0 50 0 0 150 0 0 0 0\n"
                                           "cpu2 100 0 0 100 0 0 0 0\n"));
     ASSERT_TRUE(writeFile(proc + "/123/stat", processStat(123, "worker", 160, 1000)));
     const auto sample = reader.sample();
@@ -160,9 +160,50 @@ TEST(ProcReaderTest, OfflineProcessors)
     EXPECT_DOUBLE_EQ(sample.processes.front().cpu, 150.0);
     ASSERT_EQ(sample.metrics.cores.size(), 2u);
     EXPECT_EQ(sample.metrics.cores[0].number, 0);
-    EXPECT_EQ(sample.metrics.cores[0].usage, 0.0);
+    EXPECT_EQ(sample.metrics.cores[0].usage, 50.0);
+    EXPECT_EQ(sample.metrics.cpuPercent, 75.0);
     EXPECT_EQ(sample.metrics.cores[1].number, 2);
     EXPECT_EQ(sample.metrics.cores[1].usage, 100.0);
+
+    ASSERT_TRUE(writeFile(proc + "/stat", "cpu 250 0 0 350 0 0 0 0\ncpu0 100 0 0 200 0 0 0 0\n"
+                                          "cpu1 50 0 0 50 0 0 0 0\n"));
+    const auto changed = reader.sample();
+    ASSERT_EQ(changed.processes.size(), 1u);
+    EXPECT_FALSE(changed.processes.front().cpuAvailable);
+}
+
+TEST(ProcReaderTest, PressureAndBatteryAvailability)
+{
+    TemporaryDirectory directory;
+    const auto proc = directory.path() + "/proc";
+    const auto sys = directory.path() + "/sys";
+    const auto battery = sys + "/class/power_supply/BAT0/";
+    ASSERT_TRUE(writeFile(proc + "/stat", "cpu 100 0 0 100 0 0 0 0\n"));
+    ASSERT_TRUE(writeFile(proc + "/meminfo", "MemTotal: 1000 kB\n"));
+    ASSERT_TRUE(writeFile(battery + "type", "Battery\n"));
+    ASSERT_TRUE(writeFile(battery + "power_now", "2150000\n"));
+    ASSERT_TRUE(writeFile(proc + "/pressure/memory", "some avg10=1.23 avg60=2.00\nfull avg10=0.01\n"));
+    ProcReader reader(proc, sys);
+    auto metrics = reader.sample().metrics;
+    ASSERT_EQ(metrics.batteries.size(), 1u);
+    EXPECT_EQ(metrics.batteries.front().watts, 2.15);
+    EXPECT_EQ(metrics.memory.stallPercent, 1.23);
+
+    ASSERT_TRUE(writeFile(battery + "power_now", "0\n"));
+    ASSERT_TRUE(writeFile(proc + "/pressure/memory", "some avg10=0.00\n"));
+    metrics = reader.sample().metrics;
+    ASSERT_EQ(metrics.batteries.size(), 1u);
+    EXPECT_EQ(metrics.batteries.front().watts, 0.0);
+    EXPECT_EQ(metrics.memory.stallPercent, 0.0);
+
+    fs::remove(battery + "power_now");
+    ASSERT_TRUE(writeFile(proc + "/pressure/memory", "some avg10=0x\n"));
+    metrics = reader.sample().metrics;
+    ASSERT_EQ(metrics.batteries.size(), 1u);
+    EXPECT_FALSE(metrics.batteries.front().watts);
+    EXPECT_FALSE(metrics.memory.stallPercent);
+    ASSERT_TRUE(writeFile(battery + "present", "0\n"));
+    EXPECT_TRUE(reader.sample().metrics.batteries.empty());
 }
 
 TEST(ProcReaderTest, DeviceAccounting)
@@ -261,12 +302,12 @@ TEST(ProcReaderTest, SampledScopesAndPss)
 
     // Every process of the user is measured; an unreadable one keeps its resident memory.
     EXPECT_TRUE(snapshot.processes[0].pssAvailable);
-    EXPECT_EQ(snapshot.processes[0].memory, 300u * 1024);
+    EXPECT_EQ(snapshot.processes[0].pss, 300u * 1024);
     EXPECT_TRUE(snapshot.processes[1].pssAvailable);
-    EXPECT_EQ(snapshot.processes[1].memory, 50u * 1024);
+    EXPECT_EQ(snapshot.processes[1].pss, 50u * 1024);
     EXPECT_FALSE(snapshot.processes[2].pssAvailable);
     EXPECT_GT(snapshot.processes[2].rss, 0u);
-    EXPECT_EQ(snapshot.processes[2].memory, snapshot.processes[2].rss);
+    EXPECT_EQ(snapshot.processes[2].pss, 0u);
 
     // The launcher adopts the process into its scope after the first read.
     ASSERT_TRUE(writeFile(proc + "/100/cgroup", "0::/user.slice/app.slice/app-tilanux-org.example.Viewer-100.scope\n"));
@@ -284,10 +325,10 @@ TEST(ProcReaderTest, SampledScopesAndPss)
     snapshot = reader.sample();
     ASSERT_EQ(snapshot.processes.size(), 4u);
     EXPECT_EQ(snapshot.processes[0].scopeId, "org.example.Viewer");
-    EXPECT_EQ(snapshot.processes[0].memory, 300u * 1024);
-    EXPECT_EQ(snapshot.processes[1].memory, 50u * 1024);
+    EXPECT_EQ(snapshot.processes[0].pss, 300u * 1024);
+    EXPECT_EQ(snapshot.processes[1].pss, 50u * 1024);
     EXPECT_EQ(snapshot.processes[2].parentPid, 200);
-    EXPECT_EQ(snapshot.processes[2].memory, 20u * 1024);
+    EXPECT_EQ(snapshot.processes[2].pss, 20u * 1024);
 }
 
 TEST(ProcReaderTest, DetailsExtras)

@@ -6,16 +6,17 @@
 
 #include "procreader.h"
 #include "fileutil.h"
+#include "process_info.h"
+#include "system_info.h"
 
 #include "base/i18n.h"
 
 #include <algorithm>
 #include <climits>
+#include <charconv>
 #include <dirent.h>
 #include <pwd.h>
 #include <sys/stat.h>
-#include "process_info.h"
-#include "system_info.h"
 #include <unistd.h>
 
 namespace tilanux::resources {
@@ -44,6 +45,7 @@ static std::string_view field(const std::vector<std::string_view>& fields, size_
 
 ProcReader::ProcReader(std::string procRoot, std::string sysRoot)
     : m_procRoot(std::move(procRoot))
+    , m_sysRoot(sysRoot)
     , m_networks(m_procRoot, sysRoot)
     , m_disks(m_procRoot, sysRoot)
     , m_gpus(m_procRoot, sysRoot)
@@ -53,7 +55,6 @@ ProcReader::ProcReader(std::string procRoot, std::string sysRoot)
     if (pageSize > 0)
         m_pageSize = pageSize;
 
-    m_cpuName = validUtf8(system::processorInfo(m_procRoot).model);
 }
 
 CpuCounters ProcReader::parseCpu(std::string_view line)
@@ -66,6 +67,8 @@ CpuCounters ProcReader::parseCpu(std::string_view line)
     // Guest counters are already included in user and nice time.
     for (size_t i = 1; i < std::min<size_t>(values.size(), 9); ++i)
         result.total += toUnsigned(values[i]);
+    result.user = toUnsigned(values[1]) + toUnsigned(values[2]);
+    result.system = toUnsigned(values[3]) + toUnsigned(field(values, 6)) + toUnsigned(field(values, 7));
     result.idle = toUnsigned(values[4]);
     if (values.size() > 5)
         result.idle += toUnsigned(values[5]);
@@ -134,7 +137,6 @@ bool ProcReader::parseProcess(std::string_view contents, ProcessRecord* process,
     if (!validStart)
         process->startTicks = 0;
     process->rss = uint64_t(std::max<int64_t>(0, toSigned(values[21]))) * pageSize;
-    process->memory = process->rss;
     return validPid && validStart && process->pid > 0;
 }
 
@@ -346,7 +348,33 @@ Snapshot ProcReader::sample()
                             .count();
     const double elapsed = m_hasPreviousSample ? (now - m_previousTime) / 1e9 : 0;
     Metrics& metrics = snapshot.metrics;
+    metrics.bootTime = bootTime(stat);
     metrics.memory = parseMemory(memory);
+    const std::string pressure = readFile(m_procRoot + "/pressure/memory");
+    for (auto line : split(pressure, '\n')) {
+        if (!line.starts_with("some "))
+            continue;
+        for (auto part : splitFields(line)) {
+            if (!part.starts_with("avg10="))
+                continue;
+            double value = 0;
+            const char* end = part.data() + part.size();
+            const auto result = std::from_chars(part.data() + 6, end, value);
+            if (result.ec == std::errc{} && result.ptr == end && value >= 0 && value <= 100)
+                metrics.memory.stallPercent = value;
+        }
+    }
+    const auto supplies = m_sysRoot + "/class/power_supply";
+    for (const auto& name : directoryEntries(supplies)) {
+        const auto path = supplies + '/' + name + '/';
+        if (trimmed(readFile(path + "type")) != "Battery" || trimmed(readFile(path + "present")) == "0")
+            continue;
+        Metrics::Battery battery{name, std::string(trimmed(readFile(path + "status"))), std::nullopt};
+        int64_t microwatts = 0;
+        if (parseNumber(trimmed(readFile(path + "power_now")), &microwatts))
+            battery.watts = double(microwatts) / 1e6;
+        metrics.batteries.push_back(std::move(battery));
+    }
     std::unordered_map<std::string, CpuCounters> cpus;
     for (const std::string_view line : split(stat, '\n')) {
         if (!line.starts_with("cpu"))
@@ -361,13 +389,25 @@ Snapshot ProcReader::sample()
         else
             metrics.cores.push_back({toInt(std::string_view(name).substr(3)), usage});
     }
-    metrics.cpuName = m_cpuName;
+    if (!m_cpuName)
+        m_cpuName = validUtf8(system::processorInfo(m_procRoot).model);
+    metrics.cpuName = *m_cpuName;
 
     const auto counter = [](const std::unordered_map<std::string, CpuCounters>& counters) {
         const auto it = counters.find("cpu");
         return it == counters.end() ? uint64_t(0) : it->second.total;
     };
     const uint64_t totalDelta = counterDelta(counter(cpus), counter(m_previousCpu));
+    const bool sameProcessors = cpus.size() == m_previousCpu.size() && !metrics.cores.empty()
+                                && std::all_of(cpus.begin(), cpus.end(), [this](const auto& cpu) {
+                                       return m_previousCpu.contains(cpu.first);
+                                   });
+    if (totalDelta && m_previousCpu.contains("cpu")) {
+        const auto& current = cpus.at("cpu");
+        const auto& previous = m_previousCpu.at("cpu");
+        metrics.userPercent = 100.0 * counterDelta(current.user, previous.user) / totalDelta;
+        metrics.systemPercent = 100.0 * counterDelta(current.system, previous.system) / totalDelta;
+    }
     std::unordered_map<int, ProcessRecord> processes;
     for (const std::string& directory : directoryEntries(m_procRoot)) {
         int number = 0;
@@ -439,16 +479,19 @@ Snapshot ProcReader::sample()
         }
         if (sameProcess) {
             // The aggregate advances by one tick per online CPU per clock tick.
-            if (totalDelta && cpus.size() == m_previousCpu.size() && !metrics.cores.empty()) {
+            if (totalDelta && sameProcessors && process.cpuTicks >= previous->cpuTicks) {
                 const auto ticks = counterDelta(process.cpuTicks, previous->cpuTicks);
                 process.cpu = 100.0 * metrics.cores.size() * ticks / totalDelta;
                 process.cpuAvailable = true;
             }
-            if (previous->ioAvailable && process.ioAvailable) {
+            if (previous->ioAvailable && process.ioAvailable && elapsed > 0
+                && process.readBytes >= previous->readBytes && process.writeBytes >= previous->writeBytes) {
+                process.ratesAvailable = true;
                 process.readRate = byteRate(process.readBytes, previous->readBytes, elapsed);
                 process.writeRate = byteRate(process.writeBytes, previous->writeBytes, elapsed);
             }
         }
+        metrics.threadCount += process.threads;
         processes[process.pid] = process;
         snapshot.processes.push_back(std::move(process));
     }
@@ -473,8 +516,6 @@ Snapshot ProcReader::sample()
             retained.pssTime = process.pssTime;
             retained.pssAvailable = process.pssAvailable;
         }
-        if (process.pssAvailable)
-            process.memory = process.pss;
     }
 
     m_networks.sample(&metrics, elapsed);

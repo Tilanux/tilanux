@@ -56,6 +56,25 @@ TEST(ProcessListTest, FilteringAndSorting)
     EXPECT_TRUE(list.ascending());
 }
 
+TEST(ProcessListTest, MissingCountersFollowMeasuredZeroInBothDirections)
+{
+    ProcessList list;
+    auto unknown = record(10, "restricted");
+    auto idle = record(20, "idle");
+    auto busy = record(30, "busy");
+    idle.ioAvailable = true;
+    busy.ioAvailable = true;
+    busy.readBytes = 512;
+    list.apply({unknown, idle, busy});
+    list.sortBy("bytesRead");
+    ASSERT_EQ(list.count(), 3u);
+    EXPECT_EQ(list.at(0)->pid, 30);
+    EXPECT_EQ(list.at(2)->pid, 10);
+    list.sortBy("bytesRead");
+    EXPECT_EQ(list.at(0)->pid, 20);
+    EXPECT_EQ(list.at(2)->pid, 10);
+}
+
 TEST(ProcessListTest, SearchFoldsCase)
 {
     ProcessList list;
@@ -158,7 +177,7 @@ TEST_F(MonitorTest, ApplicationGroups)
     for (const ProcessRecord& member : self->members) {
         pids.push_back(member.pid);
         names.push_back(ProcessList::programName(member));
-        memory += double(member.memory);
+        memory += double(member.rss);
     }
     const auto contains = [&names](const std::string& name) {
         return std::find(names.begin(), names.end(), name) != names.end();
@@ -170,7 +189,7 @@ TEST_F(MonitorTest, ApplicationGroups)
     std::vector<int> expected{int(getpid()), helper.pid(), handler.pid()};
     std::sort(expected.begin(), expected.end());
     EXPECT_EQ(pids, expected);
-    EXPECT_EQ(double(self->memory), memory);
+    EXPECT_EQ(double(self->rss), memory);
     EXPECT_GT(memory, 0);
     const ProcessRecord* led = monitor.application(getpid(), self->startTicks);
     ASSERT_NE(led, nullptr);

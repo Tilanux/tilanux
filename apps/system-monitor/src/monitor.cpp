@@ -282,11 +282,11 @@ std::vector<ProcessRecord> Monitor::groupApplications(const std::vector<ProcessR
         group.pssAvailable = true;
         group.readBytes = 0;
         group.writeBytes = 0;
-        group.memory = 0;
         group.readRate = 0;
         group.writeRate = 0;
         group.threads = 0;
-        group.ioAvailable = false;
+        group.ioAvailable = true;
+        group.ratesAvailable = true;
         group.members.clear();
         for (const size_t index : indexes) {
             const ProcessRecord& process = processes[index];
@@ -298,10 +298,10 @@ std::vector<ProcessRecord> Monitor::groupApplications(const std::vector<ProcessR
             group.pssAvailable &= process.pssAvailable;
             group.readBytes += process.readBytes;
             group.writeBytes += process.writeBytes;
-            group.memory += process.memory;
             group.threads += process.threads;
+            group.ioAvailable &= process.ioAvailable;
+            group.ratesAvailable &= process.ratesAvailable;
             if (process.ioAvailable) {
-                group.ioAvailable = true;
                 group.readRate += process.readRate;
                 group.writeRate += process.writeRate;
             }

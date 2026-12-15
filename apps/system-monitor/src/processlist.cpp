@@ -14,6 +14,7 @@
 #include "base/locale.h"
 
 #include <algorithm>
+#include <array>
 #include <unistd.h>
 
 using namespace tilanux::resources;
@@ -52,16 +53,28 @@ void ProcessList::setAllUsers(bool allUsers)
     update();
 }
 
+static constexpr std::array<std::string_view, 12> columnKeys{
+    "name", "cpu", "time", "threads", "user", "pid", "rss", "pss", "read", "write", "bytesRead", "bytesWritten"
+};
+
+std::string_view columnKey(ProcessColumn column)
+{
+    return columnKeys[size_t(column)];
+}
+
 void ProcessList::sortBy(const std::string& column)
 {
-    setSorting(column, m_sortColumn == column ? !m_ascending : column == "name" || column == "pid");
+    setSorting(column, m_sortColumn == column ? !m_ascending : column == "name" || column == "pid" || column == "user");
 }
 
 void ProcessList::setSorting(const std::string& column, bool ascending)
 {
-    if (column != "name" && column != "cpu" && column != "memory" && column != "read" && column != "write"
-        && column != "pid")
+    // The previous Memory column preferred PSS and fell back to RSS.
+    const auto key = column == "memory" ? std::string_view("rss") : std::string_view(column);
+    const auto found = std::find(columnKeys.begin(), columnKeys.end(), key);
+    if (found == columnKeys.end())
         return;
+    m_column = ProcessColumn(found - columnKeys.begin());
     m_ascending = ascending;
     m_sortColumn = column;
     update();
@@ -128,28 +141,29 @@ bool ProcessList::accepts(const ProcessRecord& process) const
 
 bool ProcessList::lessThan(const ProcessRecord& left, const ProcessRecord& right) const
 {
-    if (m_sortColumn == "name") {
-        if (left.displayName == right.displayName)
-            return left.pid < right.pid;
-        return tilanux::base::Locale::system().compare(left.displayName, right.displayName) < 0;
-    }
-    if (m_sortColumn == "pid")
-        return left.pid < right.pid;
-
-    const auto value = [this](const ProcessRecord& process) -> double {
-        if (m_sortColumn == "cpu")
-            return process.cpu;
-        if (m_sortColumn == "memory")
-            return double(process.memory);
-        if (m_sortColumn == "read")
-            return process.readRate;
-        return process.writeRate;
+    const auto compare = [&](const auto& a, const auto& b) {
+        return a == b ? left.pid < right.pid : a < b;
     };
-    const double first = value(left);
-    const double second = value(right);
-    if (first == second)
-        return left.pid < right.pid;
-    return first < second;
+    switch (m_column) {
+    case ProcessColumn::Name:
+    case ProcessColumn::User: {
+        const auto& a = m_column == ProcessColumn::Name ? left.displayName : left.user;
+        const auto& b = m_column == ProcessColumn::Name ? right.displayName : right.user;
+        const auto order = tilanux::base::Locale::system().compare(a, b);
+        return order == 0 ? left.pid < right.pid : order < 0;
+    }
+    case ProcessColumn::Pid: return left.pid < right.pid;
+    case ProcessColumn::Threads: return compare(left.threads, right.threads);
+    case ProcessColumn::Cpu: return compare(left.cpu, right.cpu);
+    case ProcessColumn::CpuTime: return compare(left.cpuTicks, right.cpuTicks);
+    case ProcessColumn::Rss: return compare(left.rss, right.rss);
+    case ProcessColumn::Pss: return compare(left.pss, right.pss);
+    case ProcessColumn::Read: return compare(left.readRate, right.readRate);
+    case ProcessColumn::Write: return compare(left.writeRate, right.writeRate);
+    case ProcessColumn::BytesRead: return compare(left.readBytes, right.readBytes);
+    case ProcessColumn::BytesWritten: return compare(left.writeBytes, right.writeBytes);
+    }
+    return false;
 }
 
 void ProcessList::update()
@@ -159,8 +173,24 @@ void ProcessList::update()
         if (accepts(m_processes[index]))
             m_rows.push_back(index);
     }
-    // Descending order is ascending order turned around, ties included.
+    const auto available = [this](const ProcessRecord& process) {
+        switch (m_column) {
+        case ProcessColumn::Cpu: return process.cpuAvailable;
+        case ProcessColumn::Pss: return process.pssAvailable;
+        case ProcessColumn::Read:
+        case ProcessColumn::Write: return process.ratesAvailable;
+        case ProcessColumn::BytesRead:
+        case ProcessColumn::BytesWritten: return process.ioAvailable;
+        default: return true;
+        }
+    };
     std::stable_sort(m_rows.begin(), m_rows.end(), [this](size_t left, size_t right) {
+        const bool leftKnown = available(m_processes[left]);
+        const bool rightKnown = available(m_processes[right]);
+        if (leftKnown != rightKnown)
+            return leftKnown;
+        if (!leftKnown)
+            return m_processes[left].pid < m_processes[right].pid;
         return m_ascending ? lessThan(m_processes[left], m_processes[right])
                            : lessThan(m_processes[right], m_processes[left]);
     });

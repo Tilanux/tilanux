@@ -6,12 +6,12 @@
 
 #include "fileutil.h"
 
-#include <cerrno>
+#include "base/file.h"
+
 #include <charconv>
 #include <climits>
 #include <cstdlib>
 #include <dirent.h>
-#include <fcntl.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -19,21 +19,7 @@ namespace tilanux::resources {
 
 std::string readFile(const std::string& path)
 {
-    const int fd = open(path.c_str(), O_RDONLY | O_CLOEXEC);
-    if (fd < 0)
-        return {};
-    std::string contents;
-    char buffer[16384];
-    for (;;) {
-        const ssize_t count = read(fd, buffer, sizeof(buffer));
-        if (count < 0 && errno == EINTR)
-            continue;
-        if (count <= 0)
-            break;
-        contents.append(buffer, size_t(count));
-    }
-    close(fd);
-    return contents;
+    return base::file::read(path).value_or(std::string{});
 }
 
 static bool isSpace(char c)

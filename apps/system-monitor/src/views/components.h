@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -62,7 +65,7 @@ public:
     // Drawn below every visible row but the card's last.
     void setSeparatorVisible(bool visible);
 
-    tilanux::ui::SizeF sizeHint() const override { return {0, 44}; }
+    tilanux::ui::SizeF sizeHint() const override { return {0, 26}; }
 
 protected:
     void layout() override;

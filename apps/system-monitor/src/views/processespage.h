@@ -22,6 +22,8 @@ namespace tilanux::resources { struct ProcessRecord; }
 
 namespace tilanux::ui {
 class Icon;
+class Button;
+class WindowHeader;
 class Label;
 class SearchField;
 class SegmentedControl;
@@ -56,6 +58,8 @@ class ProcessesPage : public tilanux::ui::View
 public:
     ProcessesPage(Monitor& monitor, Selection& selection);
 
+    void setResource(int index);
+    std::function<void(int)> onResourceChanged;
     bool applicationsMode() const;
     ProcessList& list() const;
     bool isEditingSearch() const;
@@ -87,7 +91,12 @@ private:
 
     Monitor& m_monitor;
     Selection& m_selection;
-    tilanux::ui::SegmentedControl* m_scope;
+    tilanux::ui::WindowHeader* m_header;
+    tilanux::ui::Label* m_title;
+    tilanux::ui::Label* m_subtitle;
+    tilanux::ui::Button* m_inspect;
+    tilanux::ui::SegmentedControl* m_resources;
+    int m_resource = -1;
     tilanux::ui::SearchField* m_search;
     QuitButton* m_quit;
     Plate* m_table;

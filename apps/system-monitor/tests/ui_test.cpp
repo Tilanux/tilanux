@@ -11,7 +11,7 @@
 #include "processdetails.h"
 #include "processlist.h"
 #include "tilanux/system/procreader.h"
-#include "resourcepage.h"
+#include "resourcedetails.h"
 
 #include "base/event_loop.h"
 #include "base/timer.h"
@@ -183,22 +183,22 @@ TEST(UiTest, ResourcePages)
             for (int page = 0; page <= 5; ++page) {
                 fixture.window.setCurrentPage(page);
                 fixture.layout();
-                if (page == 0)
-                    continue;
-                View* chart = fixture.view("resourceChart");
-                ASSERT_NE(chart, nullptr);
-                EXPECT_GT(chart->geometry().width, 400);
-                EXPECT_EQ(std::lround(windowRect(chart).x), 252);
                 auto* graph = static_cast<HistoryGraph*>(fixture.view("historyGraph"));
-                View* scale = fixture.view("chartScaleLabel");
-                ASSERT_TRUE(graph && scale);
-                EXPECT_GE(windowRect(graph).y - windowRect(scale).bottom(), 9.5);
-                if (page == 1) {
-                    graph->setValues({100, 100, 100});
-                    graph->setTimestamps({0, 30000, 60000});
+                auto* table = fixture.view("processTable");
+                auto* details = fixture.view("resourceDetails");
+                ASSERT_TRUE(graph && table && details);
+                EXPECT_GT(windowRect(table).width, size.width - 24);
+                EXPECT_GE(windowRect(graph).y, windowRect(table).bottom());
+                EXPECT_LE(windowRect(graph).right(), windowRect(details).x);
+                EXPECT_LE(windowRect(details).right(), size.width);
+                if (page == 0 || page == 1)
                     EXPECT_EQ(graph->effectiveMaximum(), 100.0);
-                    EXPECT_EQ(size.width - windowRect(chart).right(), 12);
-                }
+                if (page == 2)
+                    EXPECT_FALSE(graph->isVisible());
+                if (page == 3)
+                    EXPECT_NE(fixture.view("bytesRead"), nullptr);
+                if (page == 1)
+                    EXPECT_NE(fixture.view("pss"), nullptr);
             }
         }
     }
@@ -211,20 +211,18 @@ TEST(UiTest, KeyboardAndSelection)
     MainWindow& window = fixture.window;
     TestInput::setKeyboardFocus(window.window(), true);
     ProcessesPage* page = window.processesPage();
-    auto* scope = static_cast<SegmentedControl*>(fixture.view("processScope"));
+    auto* resources = static_cast<SegmentedControl*>(fixture.view("resources"));
     auto* search = static_cast<TextField*>(fixture.view("processSearch"));
-    ASSERT_TRUE(scope && search);
-    const auto segment = [scope](int index) {
-        return windowRect(scope).topLeft() + PointF{scope->geometry().width * (index + 0.5) / 3, 18};
-    };
-    TestInput::click(window.window(), segment(2));
+    ASSERT_TRUE(resources && search);
+    fixture.monitor.setScope(2);
+    TestInput::click(window.window(), windowRect(resources).topLeft()
+                                      + PointF{resources->geometry().width / 2, resources->geometry().height / 2});
+    EXPECT_EQ(window.currentPage(), 2);
     EXPECT_EQ(fixture.monitor.scope(), 2);
-    TestInput::click(window.window(), segment(1));
-    EXPECT_EQ(fixture.monitor.scope(), 1);
-
-    window.setCurrentPage(2);
+    fixture.monitor.setScope(1);
+    EXPECT_TRUE(showsText(fixture.view("processScope"), "My Processes"));
     TestInput::typeKey(window.window(), 'f', ControlModifier);
-    EXPECT_EQ(window.currentPage(), 0);
+    EXPECT_EQ(window.currentPage(), 2);
     EXPECT_TRUE(search->hasFocus());
     TestInput::typeText(window.window(), std::to_string(getpid()));
     ASSERT_TRUE(runUntil([&] { return fixture.monitor.processes().count() > 0; }));
@@ -232,7 +230,9 @@ TEST(UiTest, KeyboardAndSelection)
     TestInput::click(window.window(), windowRect(page->listView()).topLeft() + PointF{80, 18});
     ASSERT_NE(window.selectedProcess(), nullptr);
     EXPECT_EQ(window.selectedProcess()->pid, getpid());
-    fixture.monitor.sortBy("memory");
+    window.setCurrentPage(1);
+    fixture.monitor.sortBy("rss");
+    EXPECT_EQ(fixture.monitor.processes().search(), std::to_string(getpid()));
     EXPECT_EQ(window.selectedProcess()->pid, getpid());
 
     // Escape while searching clears the search and returns to the list.
@@ -312,8 +312,8 @@ TEST(UiTest, ApplicationView)
     };
     Fixture fixture({1040, 700}, lookup);
     MainWindow& window = fixture.window;
-    auto* scope = static_cast<SegmentedControl*>(fixture.view("processScope"));
-    TestInput::click(window.window(), windowRect(scope).topLeft() + PointF{scope->geometry().width / 6, 18});
+    fixture.monitor.setScope(0);
+    fixture.layout();
     EXPECT_EQ(fixture.monitor.scope(), 0);
     auto* search = static_cast<TextField*>(fixture.view("processSearch"));
     search->setText("Fixture Application");
@@ -365,7 +365,7 @@ TEST(UiTest, LanguageChangeKeepsWhereTheUserWas)
     fixture.layout();
     EXPECT_NE(fixture.view("processSearch"), before);
     EXPECT_EQ(window.currentPage(), 3);
-    ASSERT_NE(fixture.view("resourceChart"), nullptr);
+    ASSERT_NE(fixture.view("historyGraph"), nullptr);
     EXPECT_EQ(static_cast<TextField*>(fixture.view("processSearch"))->text(), "tilanux");
     EXPECT_EQ(fixture.monitor.processes().search(), "tilanux");
 }
@@ -404,7 +404,7 @@ TEST(UiTest, MeasuredAlignment)
     Fixture fixture;
     View* pageTitle = fixture.view("pageTitle");
     ASSERT_TRUE(pageTitle);
-    EXPECT_EQ(std::lround(windowRect(pageTitle).x), 252);
+    EXPECT_LT(windowRect(pageTitle).right(), windowRect(fixture.view("historyGraph")).x);
 
     View* search = fixture.view("processSearch");
     const double searchCenter = center(search).y;
@@ -416,7 +416,7 @@ TEST(UiTest, MeasuredAlignment)
     const RectF action = windowRect(endButton);
     EXPECT_EQ(action.height, search->geometry().height);
     EXPECT_NEAR(action.y + action.height / 2, searchCenter, 0.01);
-    EXPECT_EQ(action.right(), windowRect(table).right());
+    EXPECT_LE(action.right(), windowRect(fixture.view("resources")).x);
     EXPECT_EQ(action.width, action.height);
     View* actionIcon = fixture.view("endProcessIcon");
     ASSERT_NE(actionIcon, nullptr);
@@ -425,36 +425,27 @@ TEST(UiTest, MeasuredAlignment)
     EXPECT_NEAR(center(actionIcon).y, searchCenter, 0.01);
     // The list's scroll bar is at the window's edge, beside the table.
     EXPECT_EQ(windowRect(list).right(), fixture.window.window().size().width);
-    for (const char* name : {"cpuSummary", "memorySummary", "networkSummary", "diskSummary"}) {
-        View* summary = fixture.view(name);
-        ASSERT_NE(summary, nullptr);
-        EXPECT_EQ(std::lround(windowRect(summary).x), 12);
-        EXPECT_EQ(summary->geometry().width, 216);
-        EXPECT_EQ(summary->geometry().height, 96);
-    }
+    EXPECT_EQ(fixture.view("resourceSidebar"), nullptr);
+    EXPECT_LE(windowRect(fixture.view("resources")).right(), windowRect(search).x);
 }
 
-TEST(UiTest, PagesFromTheKeyboard)
+TEST(UiTest, ResourcesFromTheKeyboard)
 {
     Fixture fixture;
     MainWindow& window = fixture.window;
     TestInput::setKeyboardFocus(window.window(), true);
-    // Space on a focused card opens its page; Escape returns to the processes.
-    fixture.view("memorySummary")->setFocus(FocusReason::Keyboard);
+    auto* resources = fixture.view("resources");
+    ASSERT_TRUE(resources);
+    ASSERT_GE(resources->children().size(), 5u);
+    resources->children()[1]->setFocus(FocusReason::Keyboard);
     TestInput::typeKey(window.window(), key::Space);
-    EXPECT_EQ(window.currentPage(), 2);
-    EXPECT_NE(window.resourcePage(), nullptr);
-    TestInput::typeKey(window.window(), key::Escape);
-    EXPECT_EQ(window.currentPage(), 0);
-    EXPECT_EQ(window.resourcePage(), nullptr);
-    // Escape on the process list with nothing searched does nothing.
+    EXPECT_EQ(window.currentPage(), 1);
     window.processesPage()->listView()->setFocus();
     TestInput::typeKey(window.window(), key::Escape);
-    EXPECT_EQ(window.currentPage(), 0);
-    // Ctrl+F from a resource page shows the processes and their search.
+    EXPECT_EQ(window.currentPage(), 1);
     window.setCurrentPage(4);
     TestInput::typeKey(window.window(), 'f', ControlModifier);
-    EXPECT_EQ(window.currentPage(), 0);
+    EXPECT_EQ(window.currentPage(), 4);
     EXPECT_TRUE(fixture.view("processSearch")->hasFocus());
 }
 
@@ -579,31 +570,34 @@ static bool stripInked(const Image& image, int x0, int y0, int x1, int y1)
     return false;
 }
 
-TEST(UiTest, ResourcePageScrollBarHidden)
+TEST(UiTest, DeviceDetailsScrollBarHidden)
 {
     Fixture fixture({840, 500});
     MainWindow& window = fixture.window;
     const double scale = window.window().scale();
-    const int right = int(std::lround(840 * scale));
+    const auto details = windowRect(fixture.view("resourceDetails"));
+    const int right = int(std::lround(details.right() * scale));
+    const int top = int(std::lround((details.y + 10) * scale));
+    const int bottom = int(std::lround((details.bottom() - 10) * scale));
     // Opening a page lays it out without scrolling it, so its bar stays hidden.
     for (int page = 1; page <= 5; ++page) {
         window.setCurrentPage(page);
         const Image image = window.window().grab();
-        EXPECT_FALSE(stripInked(image, right - int(8 * scale), int(60 * scale), right, int(480 * scale))) << page;
+        EXPECT_FALSE(stripInked(image, right - int(8 * scale), top, right, bottom)) << page;
     }
     window.setCurrentPage(1);
     fixture.layout();
     ScrollEvent step;
     step.deltaY = 40;
     step.value120Y = 120;
-    TestInput::scroll(window.window(), {500, 300}, step);
+    TestInput::scroll(window.window(), center(fixture.view("resourceDetails")), step);
     // Once the bar has faded in.
     timespec now;
     clock_gettime(CLOCK_MONOTONIC, &now);
     const uint64_t later = uint64_t(now.tv_sec) * 1000000000 + uint64_t(now.tv_nsec) + 400000000;
     window.window().grab();
     const Image scrolled = window.window().grab(later);
-    EXPECT_TRUE(stripInked(scrolled, right - int(8 * scale), int(60 * scale), right, int(480 * scale)));
+    EXPECT_TRUE(stripInked(scrolled, right - int(8 * scale), top, right, bottom));
 }
 
 TEST(UiTest, QuitErrorShowsToast)
@@ -664,41 +658,34 @@ TEST(UiTest, TabOrder)
     Fixture fixture;
     MainWindow& window = fixture.window;
     TestInput::setKeyboardFocus(window.window(), true);
-    // As Qt's chain: the cards, the scope's three buttons, the search field,
-    // then the six column titles.
+    // Resource segments, search and sortable headers share the tab chain.
     std::vector<std::string> stops;
     for (int i = 0; i < 15; ++i) {
         TestInput::typeKey(window.window(), key::Tab);
         stops.push_back(focusName(window.window().focusView()));
     }
-    const std::vector<std::string> cards{"cpuSummary", "memorySummary", "networkSummary", "diskSummary", "gpuSummary"};
-    const size_t first = fixture.monitor.metrics().gpuAvailable ? 5 : 4;
-    for (size_t i = 0; i < first; ++i)
-        EXPECT_EQ(stops[i], cards[i]) << i;
-    for (size_t i = first; i < first + 3; ++i)
-        EXPECT_EQ(stops[i].substr(0, 13), "processScope/") << i;
-    EXPECT_EQ(stops[first + 3], "processSearch");
-    for (size_t i = first + 4; i < first + 10 && i < stops.size(); ++i)
-        EXPECT_EQ(stops[i].substr(0, 13), "processTable/") << i;
+    EXPECT_GE(std::count_if(stops.begin(), stops.end(), [](const auto& name) {
+        return name.starts_with("resources/");
+    }), 5);
+    for (const char* name : {"processSearch", "name", "cpu", "threads", "pid"})
+        EXPECT_NE(std::find(stops.begin(), stops.end(), name), stops.end()) << name;
 }
 
-TEST(UiTest, OneCardPerGpu)
+TEST(UiTest, PerDeviceGpuDetails)
 {
     GpuSysFixture single;
     single.addCard("card0", "Only Graphics", 25, true);
     {
         Fixture fixture({1040, 700}, {}, single.reader());
         ASSERT_EQ(fixture.monitor.metrics().gpus.size(), 1u);
-        EXPECT_TRUE(showsText(fixture.view("gpuSummary"), "GPU"));
-        EXPECT_EQ(fixture.view("gpuSummary2"), nullptr);
         fixture.window.setCurrentPage(5);
         fixture.layout();
         EXPECT_TRUE(showsText(fixture.view("pageTitle"), "GPU"));
         // The rows a card has no source for stay hidden.
-        EXPECT_TRUE(showsText(fixture.view("resourcePage"), "Power"));
-        EXPECT_TRUE(showsText(fixture.view("resourcePage"), "9.0 W"));
-        EXPECT_FALSE(showsText(fixture.view("resourcePage"), "Video encoder"));
-        EXPECT_FALSE(showsText(fixture.view("resourcePage"), "Memory clock"));
+        EXPECT_TRUE(showsText(fixture.view("resourceDetails"), "Power"));
+        EXPECT_TRUE(showsText(fixture.view("resourceDetails"), "9.0 W"));
+        EXPECT_FALSE(showsText(fixture.view("resourceDetails"), "Video encoder"));
+        EXPECT_FALSE(showsText(fixture.view("resourceDetails"), "Memory clock"));
     }
 
     // Several GPUs are numbered in their order, the boot display's first, and each has a page of its own.
@@ -710,21 +697,15 @@ TEST(UiTest, OneCardPerGpu)
     ASSERT_EQ(fixture.monitor.metrics().gpus.size(), 2u);
     ASSERT_EQ(fixture.monitor.history().gpus.size(), 2u);
     EXPECT_EQ(fixture.monitor.history().gpus[1].id, "card0");
-    View* first = fixture.view("gpuSummary");
-    View* second = fixture.view("gpuSummary2");
-    ASSERT_TRUE(first && second);
-    EXPECT_TRUE(showsText(first, "GPU 1"));
-    EXPECT_TRUE(showsText(first, "40.0%"));
-    EXPECT_TRUE(showsText(second, "GPU 2"));
-    EXPECT_TRUE(showsText(second, "70.0%"));
-
-    TestInput::setKeyboardFocus(window.window(), true);
-    second->setFocus(FocusReason::Keyboard);
-    TestInput::typeKey(window.window(), key::Space);
+    window.setCurrentPage(5);
+    fixture.layout();
+    EXPECT_TRUE(showsText(fixture.view("pageTitle"), "GPU 1"));
+    EXPECT_TRUE(showsText(fixture.view("resourceDetails"), "40.0%"));
+    window.setCurrentPage(6);
     fixture.layout();
     EXPECT_EQ(window.currentPage(), 6);
     EXPECT_TRUE(showsText(fixture.view("pageTitle"), "GPU 2"));
-    View* page = fixture.view("resourcePage");
+    View* page = fixture.view("resourceDetails");
     EXPECT_TRUE(showsText(page, "Discrete Graphics"));
     EXPECT_TRUE(showsText(page, "70.0%"));
     EXPECT_FALSE(showsText(page, "Integrated Graphics"));
@@ -734,7 +715,7 @@ TEST(UiTest, OneCardPerGpu)
     ASSERT_TRUE(view);
     view->popup(&window.window(), {300, 100});
     ASSERT_TRUE(view->isOpen());
-    // Processes, CPU, Memory, Network, Disk, GPU 1, then GPU 2.
+    // CPU, Memory, Energy, Disk, Network, GPU 1, then GPU 2.
     for (int row = 0; row < 7; ++row)
         TestInput::typeKey(*view->window(), key::Down);
     TestInput::typeKey(*view->window(), key::Return);
@@ -742,7 +723,7 @@ TEST(UiTest, OneCardPerGpu)
     view->close();
     fixture.layout();
     EXPECT_TRUE(showsText(fixture.view("pageTitle"), "GPU 2"));
-    EXPECT_TRUE(showsText(fixture.view("resourcePage"), "Discrete Graphics"));
+    EXPECT_TRUE(showsText(fixture.view("resourceDetails"), "Discrete Graphics"));
 }
 
 int main(int argc, char** argv)

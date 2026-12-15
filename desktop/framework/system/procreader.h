@@ -13,6 +13,7 @@
 #include "processrecord.h"
 
 #include <chrono>
+#include <optional>
 #include <cstdint>
 #include <string>
 #include <string_view>
@@ -25,6 +26,8 @@ struct CpuCounters
 {
     uint64_t total = 0;
     uint64_t idle = 0;
+    uint64_t user = 0;
+    uint64_t system = 0;
 };
 
 // What the details of one process read beyond its sample.
@@ -71,6 +74,7 @@ private:
     std::string userName(uint32_t uid);
 
     std::string m_procRoot;
+    std::string m_sysRoot;
     std::chrono::steady_clock::time_point m_clock = std::chrono::steady_clock::now();
     int64_t m_previousTime = 0;
     bool m_hasPreviousSample = false;
@@ -79,7 +83,7 @@ private:
     std::unordered_map<std::string, CpuCounters> m_previousCpu;
     std::unordered_map<int, ProcessRecord> m_previousProcesses;
     std::unordered_map<uint32_t, std::string> m_users;
-    std::string m_cpuName;
+    std::optional<std::string> m_cpuName;
     NetworkReader m_networks;
     DiskReader m_disks;
     GpuReader m_gpus;

@@ -77,7 +77,8 @@ inline ProcessRecord record(int pid, const std::string& name, double cpu = 0)
     process.user = "test-user";
     process.startTicks = 1000;
     process.cpu = cpu;
-    process.memory = uint64_t(pid) * 1024;
+    process.cpuAvailable = true;
+    process.rss = uint64_t(pid) * 1024;
     return process;
 }
 

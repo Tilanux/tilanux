@@ -6,7 +6,10 @@
 
 #include "processespage.h"
 
-#include "colors.h"
+#include "ui/button.h"
+#include "ui/window_header.h"
+#include <unistd.h>
+#include <cstdio>
 #include "components.h"
 #include "monitor.h"
 #include "processlist.h"
@@ -31,35 +34,72 @@ using namespace tilanux::ui;
 using tilanux::i18n::tr;
 using tilanux::i18n::trNoop;
 
-static constexpr double kMargin = 12;
-static constexpr double kTop = 22;
-static constexpr double kSpacing = 16;
-static constexpr double kScopeWidth = 357;
-static constexpr double kRowHeight = 36;
-static constexpr double kFieldHeight = 30;
-static constexpr double kHeaderHeight = 30;
-static constexpr double kCpuWidth = 72;
-static constexpr double kMemoryWidth = 88;
-static constexpr double kIoWidth = 88;
-static constexpr double kPidWidth = 64;
-static constexpr double kNumbersWidth = kCpuWidth + kMemoryWidth + 2 * kIoWidth + kPidWidth;
+static constexpr double kMargin = 8;
+static constexpr double kRowHeight = 24;
+static constexpr double kFieldHeight = 28;
+static constexpr double kHeaderHeight = 25;
+static constexpr double kToolbarHeight = 50;
 
 struct TableColumn
 {
-    const char* key;
+    ProcessColumn key;
     const char* title;
     double width;
 };
 
-// The name column takes what the others leave.
-static constexpr std::array<TableColumn, 6> kColumns{{
-    {"name", trNoop("Name"), 0},
-    {"cpu", trNoop("CPU"), kCpuWidth},
-    {"memory", trNoop("Memory"), kMemoryWidth},
-    {"read", trNoop("Read"), kIoWidth},
-    {"write", trNoop("Write"), kIoWidth},
-    {"pid", trNoop("PID"), kPidWidth},
-}};
+using Key = ProcessColumn;
+using Columns = std::array<TableColumn, 6>;
+
+static const Columns& columns(int resource)
+{
+    static constexpr TableColumn name{Key::Name, trNoop("Process Name"), 0};
+    static constexpr TableColumn pid{Key::Pid, trNoop("PID"), 68};
+    static constexpr TableColumn user{Key::User, trNoop("User"), 112};
+    static constexpr TableColumn threads{Key::Threads, trNoop("Threads"), 80};
+    static constexpr TableColumn cpu{Key::Cpu, trNoop("% CPU"), 78};
+    static constexpr TableColumn time{Key::CpuTime, trNoop("CPU Time"), 100};
+    static constexpr TableColumn rss{Key::Rss, trNoop("RSS"), 98};
+    static constexpr Columns processor{{name, cpu, time, threads, user, pid}};
+    static constexpr Columns memory{{name, rss, {Key::Pss, trNoop("PSS"), 98}, threads, user, pid}};
+    static constexpr Columns disk{{name, {Key::BytesRead, trNoop("Bytes Read"), 104},
+                                  {Key::BytesWritten, trNoop("Bytes Written"), 112},
+                                  {Key::Read, trNoop("Read/s"), 100}, {Key::Write, trNoop("Write/s"), 100}, pid}};
+    static constexpr Columns context{{name, cpu, rss, threads, user, pid}};
+    switch (resource) {
+    case 0: return processor;
+    case 1: return memory;
+    case 3: return disk;
+    default: return context;
+    }
+}
+
+static std::string cell(const ProcessRecord& p, ProcessColumn key)
+{
+    switch (key) {
+    case Key::Cpu: return p.cpuAvailable ? Monitor::formatPercent(p.cpu) : "—";
+    case Key::CpuTime: {
+        static const long ticks = sysconf(_SC_CLK_TCK);
+        if (ticks <= 0)
+            return "—";
+        const auto seconds = p.cpuTicks / ticks;
+        char time[48];
+        std::snprintf(time, sizeof(time), "%llu:%02u:%02u", static_cast<unsigned long long>(seconds / 3600),
+                      unsigned(seconds / 60 % 60), unsigned(seconds % 60));
+        return time;
+    }
+    case Key::Threads: return std::to_string(p.threads);
+    case Key::User: return p.user;
+    case Key::Pid: return std::to_string(p.pid);
+    case Key::Rss: return Monitor::formatBytes(double(p.rss));
+    case Key::Pss: return p.pssAvailable ? Monitor::formatBytes(double(p.pss)) : "—";
+    case Key::Read: return p.ratesAvailable ? Monitor::formatRate(p.readRate) : "—";
+    case Key::Write: return p.ratesAvailable ? Monitor::formatRate(p.writeRate) : "—";
+    case Key::BytesRead: return p.ioAvailable ? Monitor::formatBytes(double(p.readBytes)) : "—";
+    case Key::BytesWritten: return p.ioAvailable ? Monitor::formatBytes(double(p.writeBytes)) : "—";
+    case Key::Name: return p.displayName;
+    }
+    return {};
+}
 
 bool ProcessListView::keyPress(const KeyEvent& event)
 {
@@ -111,7 +151,7 @@ protected:
         const Theme& theme = Theme::current();
         Color fill = theme.secondBackground;
         if (!isEnabled())
-            fill = color(MonitorColor::MutedPlate);
+            fill = theme.text.withAlpha(0.04);
         else if (m_pressed)
             fill = tint(theme.secondBackground, theme.text.withAlpha(0.06));
         else if (m_hovered)
@@ -162,7 +202,7 @@ public:
     ColumnHeader(std::string column, std::string title, bool numeric)
         : m_column(std::move(column))
         , m_numeric(numeric)
-        , m_label(addLabel(this, std::move(title), 8, 500))
+        , m_label(addLabel(this, std::move(title), 9, 500))
         , m_indicator(addChild<Icon>("chevron-down", 10))
     {
     }
@@ -176,12 +216,17 @@ public:
     }
 
     bool acceptsPointer() const override { return true; }
-    // A Tab stop without a focus ring, as FishUI's AbstractButton.
     bool acceptsFocus() const override { return true; }
 
     std::function<void()> onClicked;
 
 protected:
+    void paint(Painter& painter) override
+    {
+        if (hasVisibleFocus())
+            painter.fillRoundedRect(localRect(), 4, Theme::current().highlight.withAlpha(0.18));
+    }
+
     bool keyPress(const KeyEvent& event) override
     {
         if (event.modifiers != NoModifier || event.key != key::Space)
@@ -204,12 +249,13 @@ protected:
     {
         const Color color = Theme::current().disabledText;
         const SizeF size = m_label->sizeHint();
-        const double x = m_numeric ? geometry().width - size.width - 12 : 12;
+        const double width = std::min(size.width, std::max(0.0, geometry().width - 16));
+        const double x = m_numeric ? geometry().width - width - 14 : 12;
         m_label->setColor(color);
-        m_label->setGeometry({x, rounding::centeredStart(geometry().height, size.height), size.width, size.height});
+        m_label->setGeometry({x, rounding::centeredStart(geometry().height, size.height), width, size.height});
         // Numeric titles stay flush with their values; the indicator sits in the cell's 12 px margin.
         m_indicator->setColor(color);
-        m_indicator->setGeometry({x + size.width + 3, rounding::centeredStart(geometry().height, 10), 10, 10});
+        m_indicator->setGeometry({x + width + 2, rounding::centeredStart(geometry().height, 10), 10, 10});
     }
 
     void pointerPress(const PointerEvent& event) override { m_pressed = event.button == MouseButton::Left; }
@@ -237,7 +283,7 @@ class ProcessesPage::Row : public View
 public:
     explicit Row(ProcessesPage* page)
         : m_page(page)
-        , m_icon(addChild<ThemeIcon>("application-x-executable", 22))
+        , m_icon(addChild<ThemeIcon>("application-x-executable", 16))
         , m_name(addLabel(this, {}, 9))
     {
         m_name->setVerticallyCentered(true);
@@ -254,11 +300,9 @@ public:
         m_highlighted = highlighted;
         m_icon->setIconName(process.iconName.empty() ? "application-x-executable" : process.iconName);
         m_name->setText(process.displayName);
-        m_values[0]->setText(Monitor::formatPercent(process.cpu));
-        m_values[1]->setText(Monitor::formatBytes(double(process.memory)));
-        m_values[2]->setText(process.ioAvailable ? Monitor::formatRate(process.readRate) : "—");
-        m_values[3]->setText(process.ioAvailable ? Monitor::formatRate(process.writeRate) : "—");
-        m_values[4]->setText(std::to_string(process.pid));
+        const auto& fields = columns(m_page->m_resource);
+        for (size_t i = 0; i < m_values.size(); ++i)
+            m_values[i]->setText(cell(process, fields[i + 1].key));
         requestLayout();
         requestPaint();
     }
@@ -272,13 +316,12 @@ protected:
         const double height = geometry().height;
         const double nameWidth = m_page->nameWidth();
         m_width = m_page->m_table->geometry().width;
-        m_icon->setGeometry({12, rounding::centeredStart(height, 22), 22, 22});
+        m_icon->setGeometry({12, rounding::centeredStart(height, 16), 16, 16});
         m_name->setColor(m_highlighted ? theme.highlightedText : theme.text);
-        m_name->setGeometry({44, 0, std::max(0.0, nameWidth - 44 - 12), height});
+        m_name->setGeometry({34, 0, std::max(0.0, nameWidth - 34 - 12), height});
         double x = nameWidth;
         for (size_t i = 0; i < m_values.size(); ++i) {
-            const double width = kColumns[i + 1].width;
-            // Rates and PIDs are secondary.
+            const double width = columns(m_page->m_resource)[i + 1].width;
             const Color normal = i >= 2 ? theme.disabledText : theme.text;
             m_values[i]->setColor(m_highlighted ? theme.highlightedText : normal);
             m_values[i]->setGeometry({x, 0, width - 12, height});
@@ -290,15 +333,10 @@ protected:
     {
         const Theme& theme = Theme::current();
         const RectF rect{0, 0, m_width, geometry().height};
-        // Masked to the table's rounded body, as the rows reach its bottom corners.
-        const View* table = m_page->m_table;
-        const PointF tableOrigin = table->mapToWindow({}) - mapToWindow({});
-        painter.clipRoundedRect({tableOrigin.x, tableOrigin.y, table->geometry().width, table->geometry().height},
-                                theme.bigRadius, theme.continuousCorners ? Corners::Continuous : Corners::Circular);
         if (m_highlighted)
             painter.fillRect(rect, theme.highlight);
         else if (m_row % 2)
-            painter.fillRect(rect, theme.text.withAlpha(0.018));
+            painter.fillRect(rect, theme.text.withAlpha(0.04));
     }
 
     void pointerPress(const PointerEvent& event) override
@@ -343,28 +381,43 @@ protected:
 ProcessesPage::ProcessesPage(Monitor& monitor, Selection& selection)
     : m_monitor(monitor)
     , m_selection(selection)
-    , m_scope(addChild<SegmentedControl>(std::vector<std::string>{tr("Applications"), tr("My Processes"), tr("All Processes")}))
-    , m_search(addChild<SearchField>(tr("Search processes")))
+    , m_header(addChild<WindowHeader>(kToolbarHeight))
+    , m_title(addLabel(this, tr("Activity Monitor"), 10, 600))
+    , m_subtitle(addLabel(this, {}, 8))
+    , m_inspect(addChild<Button>(tr("Info")))
+    , m_resources(addChild<SegmentedControl>(std::vector<std::string>{
+          tr("CPU"), tr("Memory"), tr("Energy"), tr("Disk"), tr("Network")}))
+    , m_search(addChild<SearchField>(tr("Search")))
     , m_quit(addChild<QuitButton>())
-    , m_table(addChild<Plate>(Theme::current().bigRadius))
+    , m_table(addChild<Plate>(0))
     , m_hairline(m_table->addChild<Hairline>())
     , m_list(addChild<ProcessListView>())
     , m_empty(m_table->addChild<Column>())
 {
-    m_scope->setName("processScope");
+    m_header->setButtonsCentered(true);
+    m_title->setName("monitorTitle");
+    m_subtitle->setName("processScope");
+    m_resources->setName("resources");
+    m_inspect->setName("inspectProcess");
+    m_inspect->onClicked = [this] {
+        if (onOpenDetails)
+            onOpenDetails();
+    };
     m_search->setName("processSearch");
     m_quit->setName("endProcessButton");
     m_table->setName("processTable");
     m_list->setName("processList");
-    // Qt's ListView takes focus on a click only.
-    m_list->setClickFocusOnly(true);
-    m_scope->setFontSize(points(9));
-    m_scope->setCurrentIndex(m_monitor.scope());
-    m_scope->onCurrentChanged = [this](int index) {
-        m_monitor.setScope(index);
+    m_list->setClickFocusOnly(false);
+    m_resources->setFontSize(12);
+    m_resources->setContentHeight(kFieldHeight - 4);
+    m_resources->onCurrentChanged = [this](int index) {
+        if (onResourceChanged)
+            onResourceChanged(index);
+    };
+    m_subscriptions.push_back(m_monitor.scopeChanged.connect([this] {
         clearSelection();
         reload();
-    };
+    }));
 
     m_search->setFontSize(points(9));
     m_search->setText(m_monitor.processes().search());
@@ -380,12 +433,6 @@ ProcessesPage::ProcessesPage(Monitor& monitor, Selection& selection)
     };
 
     m_table->setClipsChildren(true);
-    for (const TableColumn& column : kColumns) {
-        ColumnHeader* header = m_table->addChild<ColumnHeader>(column.key, tr(column.title), column.width > 0);
-        header->onClicked = [this, key = std::string(column.key)] { m_monitor.sortBy(key); };
-        m_headers.push_back(header);
-    }
-
     m_list->setRowHeight(kRowHeight);
     m_list->createItem = [this] { return std::make_unique<Row>(this); };
     m_list->bindItem = [this](View* item, size_t row) {
@@ -431,13 +478,43 @@ ProcessesPage::ProcessesPage(Monitor& monitor, Selection& selection)
         m_subscriptions.push_back(processes->sortingChanged.connect([this] { updateSorting(); }));
     }
     m_subscriptions.push_back(m_monitor.updated.connect([this] { reload(); }));
+    setResource(0);
+}
+
+void ProcessesPage::setResource(int index)
+{
+    if (index == m_resource)
+        return;
+    if ((index >= 5) != (m_resource >= 5)) {
+        std::vector<std::string> items{tr("CPU"), tr("Memory"), tr("Energy"), tr("Disk"), tr("Network")};
+        if (index >= 5)
+            items.push_back(tr("GPU"));
+        m_resources->setItems(std::move(items));
+    }
+    m_resource = index;
+    m_resources->setCurrentIndex(std::min(index, 5));
+    for (auto* header : m_headers)
+        m_table->takeChild(header);
+    m_headers.clear();
+    const auto& fields = columns(index);
+    bool sorted = false;
+    for (const auto& field : fields) {
+        const std::string key(columnKey(field.key));
+        auto* header = m_table->addChild<ColumnHeader>(key, tr(field.title), field.width > 0);
+        header->setName(key);
+        header->onClicked = [this, key] { m_monitor.sortBy(key); };
+        m_headers.push_back(header);
+        sorted |= key == list().sortColumn();
+    }
+    if (!sorted)
+        m_monitor.sortBy(std::string(columnKey(fields[1].key)));
     updateSorting();
     reload();
 }
 
 bool ProcessesPage::applicationsMode() const
 {
-    return m_scope->currentIndex() == 0;
+    return m_monitor.scope() == 0;
 }
 
 ProcessList& ProcessesPage::list() const
@@ -469,6 +546,7 @@ void ProcessesPage::selectionChanged()
 {
     const ProcessRecord* process = m_selection.application ? m_monitor.application(m_selection.pid, m_selection.startTicks)
                                                            : m_monitor.process(m_selection.pid, m_selection.startTicks);
+    m_inspect->setEnabled(process != nullptr);
     m_quit->setEnabled(process && Monitor::canManage(*process));
     m_list->reload();
 }
@@ -496,9 +574,10 @@ void ProcessesPage::clearSelection()
 
 void ProcessesPage::reload()
 {
+    const char* scopes[] = {trNoop("Applications"), trNoop("My Processes"), trNoop("All Processes")};
+    m_subtitle->setText(tr(scopes[m_monitor.scope()]));
     const size_t count = list().count();
     m_list->setRowCount(count);
-    m_list->reload();
     m_empty->setVisible(count == 0 && m_monitor.ready());
     m_emptyTitle->setText(applicationsMode() ? tr("No applications found") : tr("No processes found"));
     m_emptyText->setText(tr("Try a different name, user, or process ID."));
@@ -515,7 +594,10 @@ void ProcessesPage::updateSorting()
 
 double ProcessesPage::nameWidth() const
 {
-    return std::max(0.0, m_table->geometry().width - kNumbersWidth);
+    double width = m_table->geometry().width;
+    for (const auto& column : columns(m_resource))
+        width -= column.width;
+    return std::max(0.0, width);
 }
 
 void ProcessesPage::layout()
@@ -523,20 +605,25 @@ void ProcessesPage::layout()
     const double width = geometry().width;
     const double height = geometry().height;
     const double right = width - kMargin;
-    m_scope->setTrackColor(color(MonitorColor::MutedPlate));
-    m_scope->setGeometry({kMargin, kTop, kScopeWidth, 36});
-    const double fieldTop = kTop + (36 - kFieldHeight) / 2;
-    m_quit->setGeometry({right - kFieldHeight, fieldTop, kFieldHeight, kFieldHeight});
-    const double searchX = kMargin + kScopeWidth + kSpacing;
-    const double searchWidth = std::max(0.0, right - kFieldHeight - kSpacing - searchX);
-    m_search->setGeometry({searchX, fieldTop, searchWidth, kFieldHeight});
+    m_header->setGeometry({0, 0, width, kToolbarHeight});
+    m_title->setGeometry({82, 7, 144, 19});
+    m_subtitle->setColor(Theme::current().disabledText);
+    m_subtitle->setGeometry({82, 26, 144, 17});
+    const double y = (kToolbarHeight - kFieldHeight) / 2;
+    m_quit->setGeometry({230, y, kFieldHeight, kFieldHeight});
+    m_inspect->setGeometry({264, y, 54, kFieldHeight});
+    const double searchWidth = std::clamp(width * 0.18, 136.0, 248.0);
+    const double searchX = right - searchWidth;
+    m_search->setGeometry({searchX, y, searchWidth, kFieldHeight});
+    const double track = std::clamp(searchX - 342, 0.0, 440.0);
+    m_resources->setGeometry({330 + (searchX - 342 - track) / 2, y, track, kFieldHeight});
 
-    const double tableTop = kTop + 36 + kSpacing;
-    m_table->setGeometry({kMargin, tableTop, width - 2 * kMargin, std::max(0.0, height - tableTop - kMargin)});
+    const double tableTop = kToolbarHeight;
+    m_table->setGeometry({kMargin, tableTop, width - 2 * kMargin, std::max(0.0, height - tableTop)});
     const double tableWidth = m_table->geometry().width;
     double x = 0;
     for (size_t i = 0; i < m_headers.size(); ++i) {
-        const double columnWidth = kColumns[i].width > 0 ? kColumns[i].width : std::max(0.0, tableWidth - kNumbersWidth);
+        const double columnWidth = i ? columns(m_resource)[i].width : nameWidth();
         m_headers[i]->setGeometry({x, 0, columnWidth, kHeaderHeight});
         x += columnWidth;
     }

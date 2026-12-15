@@ -34,14 +34,13 @@ struct ProcessRecord
     uint64_t startTicks = 0;
     uint64_t cpuTicks = 0;
     uint64_t rss = 0;
-    // PSS when it could be read, resident memory otherwise.
-    uint64_t memory = 0;
     uint64_t readBytes = 0;
     uint64_t writeBytes = 0;
     uint64_t pss = 0;
     int64_t pssTime = 0;
     bool pssAvailable = false;
     bool ioAvailable = false;
+    bool ratesAvailable = false;
     bool kernelThread = false;
     bool scopeSettled = false;
     bool cpuAvailable = false;

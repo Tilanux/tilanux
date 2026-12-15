@@ -10,8 +10,13 @@
 #include "base/signal.h"
 
 #include <cstdint>
+#include <string_view>
 #include <string>
 #include <vector>
+
+enum class ProcessColumn { Name, Cpu, CpuTime, Threads, User, Pid, Rss, Pss, Read, Write, BytesRead, BytesWritten };
+
+std::string_view columnKey(ProcessColumn column);
 
 // The processes of one sample in PID order, and the rows shown of them:
 // filtered by owner and search text, sorted by a column.
@@ -57,6 +62,7 @@ private:
     std::vector<size_t> m_rows;
     std::string m_search;
     bool m_allUsers = false;
+    ProcessColumn m_column = ProcessColumn::Cpu;
     std::string m_sortColumn = "cpu";
     bool m_ascending = false;
     uint32_t m_uid;
