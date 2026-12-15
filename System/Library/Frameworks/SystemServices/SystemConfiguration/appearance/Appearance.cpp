@@ -22,28 +22,20 @@ Appearance::Appearance()
     dbus::Connection* bus = m_service.connection();
     if (!bus)
         return;
-    // Read at once, so whoever shows the values has them for its first frame.
-    if (const dbus::Reply reply = m_service.getAll(); !reply.isError()) {
-        m_properties = reply.value<dbus::VariantMap>().value_or(dbus::VariantMap());
-        m_available = true;
-    }
-    for (const char* member : {"darkModeChanged", "darkModeScheduleChanged", "wallpaperChanged",
-                               "userWallpapersChanged", "wallpaperFoldersChanged", "continuousCornersChanged",
-                               "reduceTransparencyChanged", "coloredWindowControlsChanged", "accentColorChanged", "backgroundTypeChanged",
-                               "backgroundColorChanged", "cursorThemeChanged", "cursorSizeChanged",
-                               "iconThemeChanged", "systemFontPointSizeChanged", "systemFontChanged",
-                               "wallpaperMotionChanged", "motionWallpapersChanged", "wallpaperAnimationChanged"}) {
-        m_matches.push_back(m_service.onSignal(member, [this](const dbus::Message&) { reload(); }));
-    }
-    m_matches.push_back(m_service.onSignal("wallpaperRejected", [this](const dbus::Message& message) {
-        const auto path = message.argument<std::string>(0).value_or(std::string());
-        const auto reason = message.argument<std::string>(1).value_or(std::string());
-        wallpaperRejected.emit(path, reason);
-    }));
-    m_matches.push_back(m_service.onSignal("wallpaperFolderImagesChanged", [this](const dbus::Message& message) {
-        wallpaperFolderImagesChanged.emit(message.argument<std::string>().value_or(std::string()));
-    }));
+    m_changes = m_service.onSignal("", [this](const dbus::Message& message) {
+        const auto member = message.member();
+        if (member == "wallpaperRejected") {
+            const auto path = message.argument<std::string>(0).value_or(std::string());
+            const auto reason = message.argument<std::string>(1).value_or(std::string());
+            wallpaperRejected.emit(path, reason);
+        } else if (member == "wallpaperFolderImagesChanged") {
+            wallpaperFolderImagesChanged.emit(message.argument<std::string>().value_or(std::string()));
+        } else if (member.ends_with("Changed")) {
+            reload();
+        }
+    });
     m_watch = bus->watchName(kService, [this](const std::string& owner) {
+        m_reload.reset();
         const bool available = !owner.empty();
         if (available) {
             reload();
@@ -60,10 +52,9 @@ Appearance::~Appearance() = default;
 void Appearance::reload()
 {
     m_reload = m_service.getAllAsync([this](const dbus::Reply& reply) {
-        if (reply.isError())
-            return;
-        m_properties = reply.value<dbus::VariantMap>().value_or(dbus::VariantMap());
-        m_available = true;
+        auto properties = reply.value<dbus::VariantMap>();
+        m_available = properties.has_value();
+        m_properties = std::move(properties).value_or(dbus::VariantMap());
         changed.emit();
     });
 }
@@ -73,13 +64,6 @@ T Appearance::value(const char* name, const T& fallback) const
 {
     const auto it = m_properties.find(name);
     return it == m_properties.end() ? fallback : it->second.value<T>(fallback);
-}
-
-// For a value the service announces no change of.
-void Appearance::store(const char* name, dbus::Variant value)
-{
-    m_properties[name] = std::move(value);
-    changed.emit();
 }
 
 bool Appearance::darkMode() const
@@ -134,9 +118,6 @@ void Appearance::setColoredWindowControls(bool colored)
 
 int Appearance::accentColor() const
 {
-    // 7 is Tilanux Silver, the appearance service's default accent; the
-    // client links only the toolkit's base library, so the constant is
-    // mirrored here rather than taken from the UI toolkit's theme header.
     static constexpr int32_t kDefaultAccent = 0;
     return value<int32_t>("accentColor", kDefaultAccent);
 }
@@ -173,13 +154,11 @@ std::string Appearance::fixedFontFamily() const
     return value<std::string>("systemFixedFont", {});
 }
 
-// The service has no signal for the fixed font, so the stored value stands.
 void Appearance::setFixedFontFamily(const std::string& family)
 {
     if (family.empty())
         return;
     m_service.send("setSystemFixedFont", family);
-    store("systemFixedFont", family);
 }
 
 void Appearance::setFontRendering(bool antialias, const std::string& hintStyle)

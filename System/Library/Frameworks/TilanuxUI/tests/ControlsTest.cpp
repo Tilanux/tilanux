@@ -866,7 +866,7 @@ TEST(ControlsTest, DestroyedChooserDoesNotDeliverQueuedPortalFailure)
 
 TEST(ControlsTest, AppearanceResolvesTheFullServiceSnapshot)
 {
-    const Appearance preferences{true, accent::silver, 13, "Sans", "Mono", "Test",
+    const AppearancePreferences preferences{true, accent::silver, 13, "Sans", "Mono", "Test",
                                  false, false, true};
     const Theme theme = preferences.resolve();
     EXPECT_EQ(theme.highlight, accent::entry(accent::silver).color(true));

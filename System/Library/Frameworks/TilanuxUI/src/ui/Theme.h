@@ -150,7 +150,7 @@ inline constexpr const Entry& entry(int index)
 
 } // namespace accent
 
-struct Appearance
+struct AppearancePreferences
 {
     bool dark = false;
     int accentIndex = accent::defaultIndex;

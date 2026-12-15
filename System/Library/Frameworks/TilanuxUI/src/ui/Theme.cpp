@@ -55,7 +55,7 @@ Theme Theme::dark()
     return theme;
 }
 
-Theme Appearance::resolve() const
+Theme AppearancePreferences::resolve() const
 {
     Theme result = dark ? Theme::dark() : Theme::light();
     if (accentIndex >= 0 && accentIndex < accent::count)

@@ -10,7 +10,7 @@
 
 namespace tilanux::ui {
 
-static void applyAppearance(const Appearance& appearance)
+static void applyAppearance(const AppearancePreferences& appearance)
 {
     const Theme theme = appearance.resolve();
     Theme::setCurrent(theme);
@@ -26,8 +26,10 @@ AppearanceSubscription::AppearanceSubscription(base::dbus::Connection* bus, cons
         return;
     m_changes = m_service.onSignal("", [this](const base::dbus::Message& message) {
         const auto member = message.member();
-        if (member.find("allpaper") == std::string::npos && member.find("ursor") == std::string::npos
-            && member.find("ackground") == std::string::npos)
+        if (member == "darkModeChanged" || member == "systemFontChanged"
+            || member == "systemFontPointSizeChanged" || member == "iconThemeChanged"
+            || member == "continuousCornersChanged" || member == "reduceTransparencyChanged"
+            || member == "coloredWindowControlsChanged" || member == "accentColorChanged")
             refresh();
     });
     m_owner = bus->watchName("org.tilanux.Services", [this](const std::string& owner) {
@@ -45,8 +47,8 @@ void AppearanceSubscription::loadPreferences()
     applyAppearance({settings.boolValue("Appearance/DarkMode", false),
                      int(settings.intValue("Appearance/AccentColor", accent::defaultIndex)),
                      settings.doubleValue("Appearance/FontSize", 9.75),
-                     settings.stringValue("Appearance/Font", ""),
-                     settings.stringValue("Appearance/FixedFont", ""),
+                     settings.stringValue("Appearance/Font", "Inter"),
+                     settings.stringValue("Appearance/FixedFont", "Noto Mono"),
                      settings.stringValue("Appearance/IconTheme", ""),
                      settings.boolValue("Appearance/ContinuousCorners", true),
                      settings.boolValue("Appearance/ColoredWindowControls", true),
@@ -67,7 +69,7 @@ void AppearanceSubscription::refresh()
             if (it != values->end())
                 target = it->second.get<T>().value_or(target);
         };
-        Appearance settings;
+        AppearancePreferences settings;
         read("isDarkMode", settings.dark);
         read("accentColor", settings.accentIndex);
         read("systemFontPointSize", settings.points);

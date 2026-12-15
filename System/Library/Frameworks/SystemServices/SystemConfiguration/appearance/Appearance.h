@@ -112,12 +112,10 @@ private:
     void reload();
     template<typename T>
     T value(const char* name, const T& fallback) const;
-    // Keeps a value the service sends no signal for.
-    void store(const char* name, base::dbus::Variant value);
 
     base::dbus::Proxy m_service;
     base::dbus::NameWatch m_watch;
-    std::vector<base::dbus::Match> m_matches;
+    base::dbus::Match m_changes;
     base::dbus::PendingCall m_reload;
     base::dbus::VariantMap m_properties;
     bool m_available = false;

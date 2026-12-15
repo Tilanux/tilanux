@@ -356,10 +356,12 @@ std::string ThemeManager::systemFixedFont()
 
 void ThemeManager::setSystemFixedFont(const std::string &fontFamily)
 {
+    if (fontFamily.empty() || fontFamily == systemFixedFont())
+        return;
     m_settings.setValue(s_systemFixedFontName, fontFamily);
     m_settings.sync();
-
     updateFontConfig();
+    emitSignal("systemFontChanged");
 }
 
 double ThemeManager::systemFontPointSize()

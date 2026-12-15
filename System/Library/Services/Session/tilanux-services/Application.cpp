@@ -125,7 +125,7 @@ Application::~Application()
 void Application::applyTheme()
 {
     ThemeManager &appearance = *m_themeManager;
-    const ui::Appearance preferences {
+    const ui::AppearancePreferences preferences {
         appearance.isDarkMode(), appearance.accentColor(), appearance.systemFontPointSize(),
         appearance.systemFont(), appearance.systemFixedFont(), appearance.iconTheme(),
         appearance.continuousCorners(), appearance.coloredWindowControls(), appearance.reduceTransparency()
