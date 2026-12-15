@@ -431,9 +431,9 @@ TEST(MenuTest, PopupGlassFollowsTheTheme)
         EXPECT_EQ(glass->rim, 0);
         EXPECT_EQ(glass->tintRed, 0.97);
         EXPECT_EQ(glass->tintAlpha, 0.76);
-        // The rest is the compositor's.
-        EXPECT_EQ(glass->bevel, GlassMaterial().bevel);
-        EXPECT_EQ(glass->ior, GlassMaterial().ior);
+        EXPECT_EQ(glass->bevel, 0);
+        EXPECT_EQ(glass->depth, 0);
+        EXPECT_EQ(glass->ior, 1);
 
         Theme::setCurrent(Theme::dark());
         popup->grab();

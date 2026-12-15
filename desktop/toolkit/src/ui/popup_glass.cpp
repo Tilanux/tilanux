@@ -6,6 +6,8 @@
 
 #include "ui/popup_glass.h"
 
+#include <algorithm>
+
 #include "ui/theme.h"
 
 namespace tilanux::ui {
@@ -18,9 +20,11 @@ GlassMaterial popupGlass(bool darkMode)
 GlassMaterial popupGlass(bool darkMode, SurfaceRole role)
 {
     GlassMaterial glass;
-    // Sequoia frosted translucent surface: controlled Gaussian blur without
-    // refractive lens displacement or chromatic aberration.
     glass.blurSigma = 12;
+    glass.bevel = 0;
+    glass.depth = 0;
+    glass.ior = 1;
+    glass.profile = 1;
     glass.displacement = 0;
     glass.chroma = 0;
     glass.saturation = 1.25;
@@ -36,6 +40,15 @@ GlassMaterial popupGlass(bool darkMode, SurfaceRole role)
         glass.tintAlpha = 0.76;
     }
     switch (role) {
+    case SurfaceRole::MenuBar:
+        glass.tintRed = glass.tintGreen = darkMode ? 0.12 : 0.96;
+        glass.tintBlue = darkMode ? 0.14 : 0.98;
+        glass.tintAlpha = darkMode ? 0.42 : 0.48;
+        break;
+    case SurfaceRole::Sidebar:
+        glass.tintAlpha = darkMode ? 0.77 : 0.72;
+        glass.saturation = 1.1;
+        break;
     case SurfaceRole::Menu:
         break;
     case SurfaceRole::Status:
@@ -57,6 +70,26 @@ GlassMaterial popupGlass(bool darkMode, SurfaceRole role)
         break;
     }
     return glass;
+}
+
+void applySidebarMaterial(Window& window, double width)
+{
+    if (width <= 0 || !window.backgroundGlassAvailable()) {
+        window.setBackgroundBlur({}, 0);
+        window.setBackgroundGlass(std::nullopt);
+        window.setBackgroundColor(ColorId::Background);
+        return;
+    }
+    const auto& theme = Theme::current();
+    auto glass = popupGlass(theme.darkMode, SurfaceRole::Sidebar);
+    if (!window.isActive())
+        glass.tintAlpha = 0.90;
+    PopupGlass::prepare(window);
+    window.setBackgroundGlass(glass);
+    // Extend the two right corners under the opaque content pane.
+    const auto size = window.size();
+    const double radius = theme.windowRadius;
+    window.setBackgroundBlur({0, 0, std::min(size.width, width + radius), size.height}, radius);
 }
 
 bool PopupGlass::update(Window& window)

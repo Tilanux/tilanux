@@ -20,7 +20,7 @@ void addSettingsColors(ColorMixer& mixer, const Theme& theme)
     const bool dark = theme.darkMode;
 
     mixer[SettingsColor::SidebarBackground] =
-        withAlpha(dark ? lighter(ColorId::Background, 1.5) : darker(ColorId::Background, 1.05), 0.7);
+        withAlpha(dark ? lighter(ColorId::Background, 1.5) : darker(ColorId::Background, 1.05), 0.25);
     mixer[SettingsColor::SidebarItemCurrent] = withAlpha(ColorId::Text, dark ? 0.1 : 0.05);
     mixer[SettingsColor::SidebarSearch] = withAlpha(ColorId::Text, dark ? 0.10 : 0.065);
 

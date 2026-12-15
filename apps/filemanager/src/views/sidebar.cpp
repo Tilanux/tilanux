@@ -762,7 +762,7 @@ void SideBar::layout()
 void SideBar::paint(ui::Painter& painter)
 {
     // A step below the folder view's colour in both modes.
-    painter.fillRect(localRect(), style::withAlpha(ui::Theme::current().background, 0.7));
+    painter.fillRect(localRect(), style::withAlpha(ui::Theme::current().background, 0.20));
 
     // The header backdrop's hairline, down the edge: 0.5 px, below 2x a
     // device pixel with its alpha scaled to the same weight.

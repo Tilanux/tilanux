@@ -23,6 +23,7 @@
 #include "base/locale.h"
 #include "core/main_loop.h"
 #include "tilanux/powerprofiles/power_profiles.h"
+#include "shell/shell_data.h"
 #include "shell/shell_window.h"
 #include "shell/menubar/clock_format.h"
 #include "shell/menubar/device_usage.h"
@@ -340,23 +341,7 @@ void MenuBarWindow::updateMaterial()
         m_window->setBackgroundBlur(base::Rect(), 0);
         return;
     }
-    render::GlassParams glass;
-    glass.enabled = true;
-    glass.blurSigma = 12.0f;
-    glass.displacement = 0.0f;
-    glass.chroma = 0.0f;
-    glass.saturation = 1.25f;
-    if (material.lightContents) {
-        glass.tintRed = 0.12f;
-        glass.tintGreen = 0.12f;
-        glass.tintBlue = 0.14f;
-        glass.tintAlpha = 0.42f;
-    } else {
-        glass.tintRed = 0.96f;
-        glass.tintGreen = 0.96f;
-        glass.tintBlue = 0.98f;
-        glass.tintAlpha = 0.48f;
-    }
+    const auto glass = surfaceGlass(material.lightContents, ui::SurfaceRole::MenuBar);
     m_window->setBackgroundBlur(material.bounds, 0, glass);
 }
 

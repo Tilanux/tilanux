@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "window/settingswindow.h"
 
@@ -21,6 +24,7 @@
 #include "ui/label.h"
 #include "ui/navigation_buttons.h"
 #include "ui/painter.h"
+#include "ui/popup_glass.h"
 #include "ui/cell_layout.h"
 #include "ui/sidebar_divider.h"
 #include "ui/theme.h"
@@ -425,18 +429,11 @@ void SettingsWindow::updateHeader()
 void SettingsWindow::updateBackground()
 {
     const Theme& theme = Theme::current();
-    const bool active = m_window->isActive();
-    m_window->setBackgroundColor(
-        color(active ? ColorId::TranslucentWindowBackground : ColorId::TranslucentWindowBackgroundInactive));
     m_root->backdropBase = theme.background;
     if (m_root->backdrop)
         m_root->backdrop->setBaseColor(theme.background);
-    const SizeF size = m_window->size();
     const double left = m_sidebar->geometry().width > 0 ? m_sidebar->geometry().width : m_root->sidebarWidth;
-    const double radius = theme.windowRadius;
-    // Extend past the sidebar divider by the corner radius so the opaque
-    // content pane hides the right rounded corners cleanly.
-    m_window->setBackgroundBlur({0, 0, std::min(size.width, left + radius), size.height}, radius);
+    applySidebarMaterial(*m_window, left);
 }
 
 void SettingsWindow::switchToIndex(int index)

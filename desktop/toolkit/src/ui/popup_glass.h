@@ -12,10 +12,11 @@
 
 namespace tilanux::ui {
 
-enum class SurfaceRole { Menu, Status, Notification, ControlCenter, Dialog, Utility };
+enum class SurfaceRole { MenuBar, Menu, Status, Notification, ControlCenter, Dialog, Utility, Sidebar };
 
 GlassMaterial popupGlass(bool darkMode);
 GlassMaterial popupGlass(bool darkMode, SurfaceRole role);
+void applySidebarMaterial(Window& window, double width);
 
 // A popup's glass, kept in the theme's colours.
 class PopupGlass
