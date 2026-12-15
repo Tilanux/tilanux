@@ -12,6 +12,7 @@ include(GNUInstallDirs)
 include(CTest)
 
 find_package(TilanuxUI REQUIRED)
+find_package(TilanuxSystem REQUIRED)
 find_package(TilanuxFiles REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(ICU REQUIRED IMPORTED_TARGET icu-uc icu-i18n)
@@ -27,7 +28,6 @@ add_library(fm-core STATIC
     src/core/FileItem.cpp
     src/core/Launcher.cpp
     src/core/Lister.cpp
-    src/core/Notifications.cpp
     src/core/Preferences.cpp
     src/core/Previewkeys.cpp
     src/core/Standardfolders.cpp
@@ -86,7 +86,7 @@ add_executable(tilanux-filemanager
     src/app/Main.cpp
     src/app/PreviewService.cpp
 )
-target_link_libraries(tilanux-filemanager PRIVATE fm-ui)
+target_link_libraries(tilanux-filemanager PRIVATE fm-ui Tilanux::System)
 install(TARGETS tilanux-filemanager RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 configure_file(data/org.tilanux.FileManager1.service.in org.tilanux.FileManager1.service @ONLY)
 configure_file(data/org.tilanux.FilePreview.service.in org.tilanux.FilePreview.service @ONLY)

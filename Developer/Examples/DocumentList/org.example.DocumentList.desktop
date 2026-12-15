@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Document List
+Exec=document-list %F
+Icon=folder-documents
+Terminal=false
+Categories=Utility;
+MimeType=text/plain;
+StartupNotify=true

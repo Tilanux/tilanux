@@ -1,12 +1,16 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
-#ifndef TILANUX_SHELL_COMMON_PENDING_CALLS_H_
-#define TILANUX_SHELL_COMMON_PENDING_CALLS_H_
+#ifndef TILANUX_BASE_PENDING_CALLS_H_
+#define TILANUX_BASE_PENDING_CALLS_H_
 
 #include <functional>
 #include <list>
+#include <memory>
 #include <utility>
 
 #include "base/DBus.h"
@@ -18,21 +22,27 @@ namespace tilanux::base {
 class PendingCalls
 {
 public:
-    // `start` must call `finished` last; a call that cannot be sent may answer
-    // inside start().
+    // A failed send can complete inline. The callback may destroy the owner.
     using Start = std::function<base::dbus::PendingCall(std::function<void()> finished)>;
+
+    PendingCalls() = default;
+    PendingCalls(const PendingCalls&) = delete;
+    PendingCalls& operator=(const PendingCalls&) = delete;
 
     void track(const Start &start)
     {
-        const auto call = m_calls.emplace(m_calls.end());
-        base::dbus::PendingCall pending = start([this, call] {
-            if (call->kept)
-                m_calls.erase(call);
-            else
-                call->finished = true;
+        auto calls = m_calls;
+        const auto call = calls->emplace(calls->end());
+        auto pending = start([weak = std::weak_ptr<Calls>(calls), call] {
+            if (auto active = weak.lock()) {
+                if (call->kept)
+                    active->erase(call);
+                else
+                    call->finished = true;
+            }
         });
         if (call->finished) {
-            m_calls.erase(call);
+            calls->erase(call);
             return;
         }
         call->pending = std::move(pending);
@@ -46,9 +56,10 @@ private:
         bool finished = false;
     };
 
-    std::list<Call> m_calls;
+    using Calls = std::list<Call>;
+    std::shared_ptr<Calls> m_calls = std::make_shared<Calls>();
 };
 
 } // namespace tilanux::base
 
-#endif // TILANUX_SHELL_COMMON_PENDING_CALLS_H_
+#endif // TILANUX_BASE_PENDING_CALLS_H_

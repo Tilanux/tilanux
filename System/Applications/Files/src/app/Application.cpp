@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "app/Application.h"
 #include "app/ChooserService.h"
@@ -9,7 +12,6 @@
 #include "core/Launcher.h"
 #include "core/Lister.h"
 #include "core/Mounts.h"
-#include "core/Notifications.h"
 #include "core/Standardfolders.h"
 #include "model/FolderModel.h"
 #include "ops/Operations.h"
@@ -44,6 +46,7 @@ static constexpr const char* kChooserServiceName = "org.tilanux.FileChooser";
 Application::Application(ui::Application& app, bool daemon, bool dbusActivated)
     : m_app(app)
     , m_bus(app.sessionBus())
+    , m_notifications(m_bus)
     , m_daemon(daemon)
     , m_dbusActivated(dbusActivated)
     , m_dialogs(std::make_unique<Dialogs>())
@@ -215,7 +218,7 @@ void Application::openFiles(const std::vector<std::string>& paths)
                 if (status == "mounted")
                     openDiskImageWindow(value);
                 else
-                    notifications::show("tilanux-filemanager", "drive-removable-media", value, 5000);
+                    m_notifications.post(m_app.applicationId(), "drive-removable-media", {}, value, 5000);
             });
             continue;
         }

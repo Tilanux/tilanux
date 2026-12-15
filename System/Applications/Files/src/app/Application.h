@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -7,6 +10,7 @@
 #include "views/FolderWindow.h"
 
 #include "base/DBus.h"
+#include "tilanux/system/Notifications.h"
 #include "base/ThreadPool.h"
 #include "base/Timer.h"
 
@@ -82,6 +86,7 @@ private:
 
     ui::Application& m_app;
     base::dbus::Connection* m_bus;
+    tilanux::system::Notifications m_notifications;
     const bool m_daemon;
     const bool m_dbusActivated;
     std::unique_ptr<Dialogs> m_dialogs;
