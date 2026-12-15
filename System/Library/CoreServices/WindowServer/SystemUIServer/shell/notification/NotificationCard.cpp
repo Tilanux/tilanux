@@ -21,7 +21,7 @@
 #include "ui/ImageView.h"
 #include "ui/Painter.h"
 #include "ui/Theme.h"
-#include "toolkit/CompositorColors.h"
+#include "embedded/CompositorColors.h"
 
 namespace tilanux::shell {
 
@@ -473,7 +473,7 @@ std::vector<ui::RectF> NotificationCard::actionRects() const
 
 ui::Color NotificationCard::secondaryTextColor() const
 {
-    return ui::color(toolkit::CompositorColor::NotificationSecondaryText);
+    return ui::color(embedded::CompositorColor::NotificationSecondaryText);
 }
 
 bool NotificationCard::showsThumbnail() const

@@ -226,7 +226,7 @@ static int capture(const std::string& directory)
             char file[64];
             snprintf(file, sizeof(file), "/gallery-%s-%g.png", name, scale);
             if (!window.grab(kCaptureFrameNs).savePng(directory + file)) {
-                fprintf(stderr, "tilanux-toolkit-gallery: cannot write %s%s\n", directory.c_str(), file);
+                fprintf(stderr, "tilanux-ui-gallery: cannot write %s%s\n", directory.c_str(), file);
                 ++failures;
             }
         }

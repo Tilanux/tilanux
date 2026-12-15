@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com> and Cutefish contributors
+// SPDX-License-Identifier: BSD-3-Clause
+
 // One login, PAM to session end, outside the threaded daemon (greetd's session
 // worker, sddm-helper). stdout carries only replies; the session writes stderr.
 

@@ -123,7 +123,7 @@ static sk_sp<SkRuntimeEffect> effectFor(const std::string& source)
         return found->second;
     SkRuntimeEffect::Result result = SkRuntimeEffect::MakeForShader(SkString(source.c_str()));
     if (!result.effect)
-        fprintf(stderr, "tilanux-toolkit: an underlay's shader: %s\n", result.errorText.c_str());
+        fprintf(stderr, "tilanux-ui: an underlay's shader: %s\n", result.errorText.c_str());
     effects.emplace(source, result.effect);
     return result.effect;
 }
@@ -139,7 +139,7 @@ static sk_sp<SkImageFilter> raisedBy(float power)
             "    return half4(pow(clamp(c.rgb / c.a, 0.0, 1.0), half3(power)) * c.a, c.a);"
             "}"));
         if (!result.effect)
-            fprintf(stderr, "tilanux-toolkit: %s\n", result.errorText.c_str());
+            fprintf(stderr, "tilanux-ui: %s\n", result.errorText.c_str());
         return result.effect;
     }();
     if (!raising)

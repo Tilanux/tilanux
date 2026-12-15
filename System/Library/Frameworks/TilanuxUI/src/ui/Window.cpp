@@ -1779,7 +1779,7 @@ bool Window::layoutIfNeeded()
     if (s_verifiesLayout && pending()) {
         const auto report = [](const auto& self, const View* view) -> void {
             if (view->m_needsLayout) {
-                fprintf(stderr, "tilanux-toolkit: %s still asks for layout after %d passes\n",
+                fprintf(stderr, "tilanux-ui: %s still asks for layout after %d passes\n",
                         viewPath(view).c_str(), kLayoutPasses);
             }
             for (const auto& child : view->children())
@@ -1823,7 +1823,7 @@ void Window::verifyLayout()
             const std::string path = viewPath(view);
             const RectF& before = it->second;
             const RectF& after = view->geometry();
-            fprintf(stderr, "tilanux-toolkit: %s at %g %g %g %g, %g %g %g %g when laid out in full\n",
+            fprintf(stderr, "tilanux-ui: %s at %g %g %g %g, %g %g %g %g when laid out in full\n",
                     path.c_str(), before.x, before.y, before.width, before.height, after.x, after.y, after.width,
                     after.height);
         }

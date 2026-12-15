@@ -26,7 +26,7 @@ class Renderer;
 class Texture;
 } // namespace tilanux::render
 
-namespace tilanux::toolkit {
+namespace tilanux::embedded {
 class PanelTexture;
 }
 
@@ -113,7 +113,7 @@ private:
     base::Timer m_warmTimer;
     base::Timer m_preloadTimer;
     std::unique_ptr<ui::EmbeddedWindow> m_window;
-    std::unique_ptr<toolkit::PanelTexture> m_panelTexture;
+    std::unique_ptr<embedded::PanelTexture> m_panelTexture;
     SwitcherContent *m_content = nullptr;
     decoration::ShadowNode *m_shadow = nullptr;
     scene::Node *m_panel = nullptr;

@@ -14,7 +14,7 @@
 #include "base/Timer.h"
 #include "core/MainLoop.h"
 #include "LoopTestUtil.h"
-#include "toolkit/ToolkitHost.h"
+#include "embedded/SurfaceHost.h"
 #include "ui/Application.h"
 
 namespace tilanux {
@@ -73,9 +73,9 @@ TEST(MainLoopTest, WatchesDescriptors)
 
 TEST(MainLoopTest, RunsTheToolkitApplicationsLoop)
 {
-    EXPECT_EQ(&toolkit::application().loop(), core::mainLoop());
+    EXPECT_EQ(&embedded::application().loop(), core::mainLoop());
     bool ran = false;
-    toolkit::application().loop().post([&] { ran = true; });
+    embedded::application().loop().post([&] { ran = true; });
 
     EXPECT_TRUE(test::runUntil([&] { return ran; }));
 }

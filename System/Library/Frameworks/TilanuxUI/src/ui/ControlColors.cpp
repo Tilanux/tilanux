@@ -4,7 +4,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "ui/ToolkitColors.h"
+#include "ui/ControlColors.h"
 
 #include "ui/Theme.h"
 
@@ -16,7 +16,7 @@ static constexpr Color kTransparent = Color{0, 0, 0, 0};
 // The grey the selection roles deepen towards.
 static constexpr Color kNeutral = Color::rgb(0x333333);
 
-void addToolkitColors(ColorMixer& mixer, const Theme& theme)
+void addControlColors(ColorMixer& mixer, const Theme& theme)
 {
     const bool dark = theme.darkMode;
 

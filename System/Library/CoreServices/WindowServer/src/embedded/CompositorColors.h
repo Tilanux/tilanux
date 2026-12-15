@@ -5,14 +5,14 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#ifndef TILANUX_TOOLKIT_COMPOSITOR_COLORS_H_
-#define TILANUX_TOOLKIT_COMPOSITOR_COLORS_H_
+#ifndef TILANUX_EMBEDDED_COMPOSITOR_COLORS_H_
+#define TILANUX_EMBEDDED_COMPOSITOR_COLORS_H_
 
 #include <cstdint>
 
 #include "ui/ColorProvider.h"
 
-namespace tilanux::toolkit {
+namespace tilanux::embedded {
 
 enum class CompositorColor : uint16_t {
     SwitcherName = uint16_t(ui::ColorId::ApplicationFirst),
@@ -42,6 +42,6 @@ void addCompositorColors(ui::ColorMixer &mixer, const ui::Theme &theme);
 // Added before main by every program that names one of the colours.
 [[maybe_unused]] inline const bool compositorColorsAdded = (ui::ColorProvider::addMixer(addCompositorColors), true);
 
-} // namespace tilanux::toolkit
+} // namespace tilanux::embedded
 
-#endif // TILANUX_TOOLKIT_COMPOSITOR_COLORS_H_
+#endif // TILANUX_EMBEDDED_COMPOSITOR_COLORS_H_

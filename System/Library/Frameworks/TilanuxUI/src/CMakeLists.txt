@@ -231,7 +231,7 @@ add_library(tilanux-ui SHARED
     ui/TextContext.cpp
     ui/TextLines.cpp
     ui/Theme.cpp
-    ui/ToolkitColors.cpp
+    ui/ControlColors.cpp
     ui/ThumbnailCache.cpp
     ui/Toast.cpp
     ui/TrustedConnection.cpp
@@ -271,17 +271,17 @@ add_library(tilanux-ui SHARED
 
 # The glyph icons and the runtime shaders, built in so they need no install
 # location.
-file(GLOB TILANUX_TOOLKIT_ICONS CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/data/icons/*.svg
+file(GLOB TILANUX_UI_ICONS CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/data/icons/*.svg
     ${PROJECT_SOURCE_DIR}/data/shaders/*.sksl)
-set(TILANUX_TOOLKIT_EMBEDDED ${CMAKE_CURRENT_BINARY_DIR}/embedded_files.cpp)
+set(TILANUX_UI_EMBEDDED ${CMAKE_CURRENT_BINARY_DIR}/embedded_files.cpp)
 # A list would be split into separate arguments on the way to the script.
-string(REPLACE ";" "|" TILANUX_TOOLKIT_ICON_LIST "${TILANUX_TOOLKIT_ICONS}")
-add_custom_command(OUTPUT ${TILANUX_TOOLKIT_EMBEDDED}
-    COMMAND ${CMAKE_COMMAND} -DOUTPUT=${TILANUX_TOOLKIT_EMBEDDED}
-            -DFILES=${TILANUX_TOOLKIT_ICON_LIST} -P ${PROJECT_SOURCE_DIR}/cmake/EmbedFiles.cmake
-    DEPENDS ${TILANUX_TOOLKIT_ICONS} ${PROJECT_SOURCE_DIR}/cmake/EmbedFiles.cmake
+string(REPLACE ";" "|" TILANUX_UI_ICON_LIST "${TILANUX_UI_ICONS}")
+add_custom_command(OUTPUT ${TILANUX_UI_EMBEDDED}
+    COMMAND ${CMAKE_COMMAND} -DOUTPUT=${TILANUX_UI_EMBEDDED}
+            -DFILES=${TILANUX_UI_ICON_LIST} -P ${PROJECT_SOURCE_DIR}/cmake/EmbedFiles.cmake
+    DEPENDS ${TILANUX_UI_ICONS} ${PROJECT_SOURCE_DIR}/cmake/EmbedFiles.cmake
     VERBATIM)
-target_sources(tilanux-ui PRIVATE ${TILANUX_TOOLKIT_EMBEDDED})
+target_sources(tilanux-ui PRIVATE ${TILANUX_UI_EMBEDDED})
 
 add_library(Tilanux::UI ALIAS tilanux-ui)
 

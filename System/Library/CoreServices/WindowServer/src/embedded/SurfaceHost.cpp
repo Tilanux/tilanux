@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "toolkit/ToolkitHost.h"
+#include "embedded/SurfaceHost.h"
 
 #include <algorithm>
 #include <cstring>
@@ -16,7 +16,7 @@
 #include "platform/EmbeddedGPU.h"
 #include "platform/EmbeddedWindow.h"
 
-namespace tilanux::toolkit {
+namespace tilanux::embedded {
 
 namespace {
 
@@ -315,4 +315,4 @@ void PanelTexture::releaseRenderResources()
     }
 }
 
-} // namespace tilanux::toolkit
+} // namespace tilanux::embedded

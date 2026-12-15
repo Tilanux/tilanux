@@ -27,7 +27,7 @@
 #include "ui/Painter.h"
 #include "ui/ScrollView.h"
 #include "ui/Theme.h"
-#include "toolkit/CompositorColors.h"
+#include "embedded/CompositorColors.h"
 
 using tilanux::i18n::tr;
 using tilanux::i18n::trn;
@@ -36,7 +36,7 @@ namespace tilanux::shell {
 
 static ui::Color cardColor()
 {
-    return ui::color(toolkit::CompositorColor::NotificationCentreCard);
+    return ui::color(embedded::CompositorColor::NotificationCentreCard);
 }
 
 static ui::Color cardInkColor()
@@ -420,7 +420,7 @@ protected:
 
         ui::Label *empty = m_centre->m_empty;
         empty->setFontSize(13.0 * 4 / 3);
-        empty->setColor(ui::color(toolkit::CompositorColor::NotificationCentreEmptyText));
+        empty->setColor(ui::color(embedded::CompositorColor::NotificationCentreEmptyText));
         const ui::SizeF emptySize = empty->sizeHint();
         empty->setGeometry({list.x + (list.width - emptySize.width) / 2,
                             list.y + (list.height - emptySize.height) / 2, emptySize.width, emptySize.height});

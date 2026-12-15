@@ -33,7 +33,7 @@ namespace tilanux::render {
 class Renderer;
 }
 
-namespace tilanux::toolkit {
+namespace tilanux::embedded {
 class PanelTexture;
 }
 
@@ -169,7 +169,7 @@ private:
     std::unique_ptr<ui::EmbeddedWindow> m_ownedWindow;
     std::unique_ptr<compositor::Surface> m_surface;
     std::unique_ptr<wm::ShellSurface> m_shellSurface;
-    std::unique_ptr<toolkit::PanelTexture> m_texture;
+    std::unique_ptr<embedded::PanelTexture> m_texture;
     std::shared_ptr<PanelBuffer> m_buffer;
     std::optional<Cursor> m_cursor;
     std::unique_ptr<compositor::Surface> m_cursorSurface;

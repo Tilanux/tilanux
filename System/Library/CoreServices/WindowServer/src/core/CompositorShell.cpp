@@ -86,7 +86,7 @@
 #include "scene/WallpaperNode.h"
 #include "shell/wallpaper/Wallpaper.h"
 #include "switcher/SwitcherView.h"
-#include "toolkit/ToolkitHost.h"
+#include "embedded/SurfaceHost.h"
 #include "ui/Event.h"
 #include "wayland/IdleInhibition.h"
 #include "wayland/InputMethodLauncher.h"
@@ -190,7 +190,7 @@ std::vector<std::string> memoryStats(shell::Wallpaper *wallpaper)
                                   large.mipmapped ? " mipmapped" : "", mib(large.bytes),
                                   large.label ? large.label : "(unlabelled)"));
     }
-    const ui::EmbeddedGpu::CacheUsage skia = toolkit::gpuCacheUsage();
+    const ui::EmbeddedGpu::CacheUsage skia = embedded::gpuCacheUsage();
     lines.push_back(formatted("skia: %d resources, %.1f MiB, purgeable %.1f MiB", skia.resources, mib(skia.bytes),
                               mib(skia.purgeableBytes)));
     if (wallpaper) {

@@ -8,6 +8,6 @@
 namespace tilanux::ui {
 
 // The toolkit's recipes, which every provider starts from.
-void addToolkitColors(ColorMixer& mixer, const Theme& theme);
+void addControlColors(ColorMixer& mixer, const Theme& theme);
 
 } // namespace tilanux::ui

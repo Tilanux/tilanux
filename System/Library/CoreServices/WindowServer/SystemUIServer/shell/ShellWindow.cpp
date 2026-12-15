@@ -17,7 +17,7 @@
 #include "shell/ShellHost.h"
 #include "shell/ShellInput.h"
 #include "shell/WindowRenderer.h"
-#include "toolkit/ToolkitHost.h"
+#include "embedded/SurfaceHost.h"
 #include "platform/EmbeddedWindow.h"
 #include "ui/View.h"
 #include "wayland/protocols/XdgPositioner.h"
@@ -100,7 +100,7 @@ ShellWindow::ShellWindow(Shell *shell, ShellWindow *parent, ui::EmbeddedWindow *
     m_window->onCursorShapeChanged = [this](ui::CursorShape) {
         m_shell->input()->cursorShapeChanged(this);
     };
-    m_texture = std::make_unique<toolkit::PanelTexture>(m_window);
+    m_texture = std::make_unique<embedded::PanelTexture>(m_window);
 
     m_surface = m_shell->compositor()->createSurface();
     m_shellSurface = std::make_unique<wm::ShellSurface>(m_shell->windowManager(), m_surface.get());
@@ -181,7 +181,7 @@ ShellWindow::~ShellWindow()
         m_window->onRenderRequested = nullptr;
         m_window->onCursorShapeChanged = nullptr;
     }
-    toolkit::destroyWindow(m_ownedWindow);
+    embedded::destroyWindow(m_ownedWindow);
 }
 
 void ShellWindow::setContentView(std::unique_ptr<ui::View> view)

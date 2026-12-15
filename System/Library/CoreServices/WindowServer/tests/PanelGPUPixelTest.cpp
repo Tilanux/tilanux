@@ -11,7 +11,7 @@
 #include "EGLTestUtil.h"
 #include "FakeBackend.h"
 #include "render/GLTexture.h"
-#include "toolkit/ToolkitHost.h"
+#include "embedded/SurfaceHost.h"
 #include "ui/Bitmap.h"
 #include "platform/EmbeddedWindow.h"
 
@@ -38,7 +38,7 @@ protected:
         ASSERT_NE(surface, EGL_NO_SURFACE);
         target = std::make_unique<EglRenderTarget>(renderer->eglDisplay(), surface, nullptr, native);
 
-        toolkit::application();
+        embedded::application();
         controller = std::make_unique<auth::AuthController>(auth::AuthController::Lock, &backend);
         window = std::make_unique<ui::EmbeddedWindow>();
         auto screen = std::make_unique<auth::AuthScreen>(window.get(), controller.get());
@@ -48,7 +48,7 @@ protected:
         view->focusPassword();
         window->setScale(scale());
         window->setSize({double(kLogical.width()), double(kLogical.height())});
-        panel = std::make_unique<toolkit::PanelTexture>(window.get());
+        panel = std::make_unique<embedded::PanelTexture>(window.get());
     }
 
     void TearDown() override
@@ -126,7 +126,7 @@ protected:
     FakeBackend backend;
     std::unique_ptr<auth::AuthController> controller;
     std::unique_ptr<ui::EmbeddedWindow> window;
-    std::unique_ptr<toolkit::PanelTexture> panel;
+    std::unique_ptr<embedded::PanelTexture> panel;
     auth::AuthScreen *view = nullptr;
 };
 

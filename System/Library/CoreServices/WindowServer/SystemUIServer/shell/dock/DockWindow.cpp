@@ -25,7 +25,7 @@
 #include "shell/dock/DockTooltip.h"
 #include "shell/ShellData.h"
 #include "shell/ShellWindow.h"
-#include "toolkit/CompositorColors.h"
+#include "embedded/CompositorColors.h"
 #include "ui/Application.h"
 #include "platform/EmbeddedWindow.h"
 #include "ui/Event.h"
@@ -163,7 +163,7 @@ protected:
 
     void paint(ui::Painter &painter) override
     {
-        const ui::Color line = ui::color(toolkit::CompositorColor::DockDivider);
+        const ui::Color line = ui::color(embedded::CompositorColor::DockDivider);
         const base::Rect panel = m_dock->panelRect();
         const auto draw = [&](const base::RectF &rect, double opacity) {
             if (rect.isEmpty() || opacity <= 0)

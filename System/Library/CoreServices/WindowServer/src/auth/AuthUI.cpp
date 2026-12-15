@@ -15,7 +15,7 @@
 #include "scene/Node.h"
 #include "session/SessionController.h"
 #include "shell/wallpaper/BarBackdrop.h"
-#include "toolkit/ToolkitHost.h"
+#include "embedded/SurfaceHost.h"
 #include "ui/Application.h"
 #include "platform/EmbeddedWindow.h"
 #include "ui/Theme.h"
@@ -188,7 +188,7 @@ AuthUi::~AuthUi()
     }
     m_status = nullptr;
     m_statusPanel.reset();
-    toolkit::destroyWindow(m_statusWindow);
+    embedded::destroyWindow(m_statusWindow);
 }
 
 void AuthUi::onSessionStateChanged(session::SessionState state)
@@ -232,7 +232,7 @@ void AuthUi::clear()
     }
     m_screen = nullptr;
     m_panel.reset();
-    toolkit::destroyWindow(m_window);
+    embedded::destroyWindow(m_window);
     m_controllerSubscriptions.clear();
     m_controller.reset();
     m_backend.reset();
@@ -282,7 +282,7 @@ void AuthUi::refresh()
         m_controller->prepare();
         m_controllerSubscriptions.push_back(
                 m_controller->stateChanged.connect([this] { m_repeatTimer.stop(); }));
-        toolkit::application();
+        embedded::application();
         if (login) {
             if (!m_greeterLanguage)
                 m_greeterLanguage = currentLanguageEnvironment();
@@ -292,7 +292,7 @@ void AuthUi::refresh()
                 const std::string user = m_controller->userName();
                 secure->setSettingsFile(loginBackgroundFile(user), crossfade);
                 const auto language = loginLanguageEnvironment(user);
-                toolkit::application().setLanguageEnvironment(language ? *language : *m_greeterLanguage);
+                embedded::application().setLanguageEnvironment(language ? *language : *m_greeterLanguage);
             };
             applyUser(false);
             m_controllerSubscriptions.push_back(
@@ -311,7 +311,7 @@ void AuthUi::refresh()
         m_screen = screen.get();
         m_window->setContentView(std::move(screen));
         m_screen->focusPassword();
-        m_panel = std::make_unique<toolkit::PanelTexture>(m_window.get());
+        m_panel = std::make_unique<embedded::PanelTexture>(m_window.get());
         m_window->onRenderRequested = [this] {
             m_dirty = true;
             if (m_session->isBlocked() || m_panel->image().isNull())
@@ -434,13 +434,13 @@ void AuthUi::refreshStatus(const session::SecureOutput &target)
 {
     auto *secure = m_session->secureContainer();
     if (!m_statusWindow) {
-        toolkit::application();
+        embedded::application();
         m_statusWindow = std::make_unique<ui::EmbeddedWindow>();
         m_statusWindow->setBackgroundColor(ui::Color {0, 0, 0, 0});
         auto status = std::make_unique<AuthStatus>(m_session->state() == session::SessionState::Login);
         m_status = status.get();
         m_statusWindow->setContentView(std::move(status));
-        m_statusPanel = std::make_unique<toolkit::PanelTexture>(m_statusWindow.get());
+        m_statusPanel = std::make_unique<embedded::PanelTexture>(m_statusWindow.get());
         m_statusWindow->onRenderRequested = [this] {
             m_statusDirty = true;
             if (m_session->isBlocked() || m_statusPanel->image().isNull())

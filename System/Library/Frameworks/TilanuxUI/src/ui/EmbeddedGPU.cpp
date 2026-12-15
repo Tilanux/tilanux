@@ -50,7 +50,7 @@ std::unique_ptr<EmbeddedGpu> EmbeddedGpu::createForCurrentContext()
     gpu->d->units = std::min(gpu->d->units, 16);
     gpu->d->context = GrDirectContexts::MakeGL(gpu::makeGLInterface());
     if (!gpu->d->context) {
-        fprintf(stderr, "tilanux-toolkit: Skia cannot use the host's GL context\n");
+        fprintf(stderr, "tilanux-ui: Skia cannot use the host's GL context\n");
         return nullptr;
     }
     return gpu;

@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef TILANUX_TOOLKIT_TOOLKIT_HOST_H_
-#define TILANUX_TOOLKIT_TOOLKIT_HOST_H_
+#ifndef TILANUX_EMBEDDED_SURFACE_HOST_H_
+#define TILANUX_EMBEDDED_SURFACE_HOST_H_
 
 #include <cstdint>
 #include <memory>
@@ -22,7 +22,7 @@ class Application;
 class EmbeddedWindow;
 } // namespace tilanux::ui
 
-namespace tilanux::toolkit {
+namespace tilanux::embedded {
 
 // One per process, created on first use and kept for the process's life.
 ui::Application &application();
@@ -93,6 +93,6 @@ private:
     const render::Renderer *m_cpuRenderer = nullptr;
 };
 
-} // namespace tilanux::toolkit
+} // namespace tilanux::embedded
 
-#endif // TILANUX_TOOLKIT_TOOLKIT_HOST_H_
+#endif // TILANUX_EMBEDDED_SURFACE_HOST_H_

@@ -20,8 +20,8 @@
 #include "render/Renderer.h"
 #include "scene/Node.h"
 #include "scene/WindowVisualNode.h"
-#include "toolkit/CompositorColors.h"
-#include "toolkit/ToolkitHost.h"
+#include "embedded/CompositorColors.h"
+#include "embedded/SurfaceHost.h"
 #include "platform/EmbeddedWindow.h"
 #include "ui/IconImage.h"
 #include "ui/Label.h"
@@ -205,7 +205,7 @@ public:
 
     void setDarkMode(bool dark)
     {
-        m_name->setColor(ui::ColorProvider::forMode(dark).get(toolkit::CompositorColor::SwitcherName));
+        m_name->setColor(ui::ColorProvider::forMode(dark).get(embedded::CompositorColor::SwitcherName));
     }
 
 protected:
@@ -280,20 +280,20 @@ SwitcherView::~SwitcherView()
     if (m_shadow)
         m_shadow->parent()->removeChild(m_shadow);
     m_panelTexture.reset();
-    toolkit::destroyWindow(m_window);
+    embedded::destroyWindow(m_window);
 }
 
 void SwitcherView::ensureWindow()
 {
     if (m_window)
         return;
-    toolkit::application();
+    embedded::application();
     m_window = std::make_unique<ui::EmbeddedWindow>();
     auto content = std::make_unique<SwitcherContent>();
     m_content = content.get();
     m_window->setContentView(std::move(content));
     m_window->onRenderRequested = [this] { markDirty(); };
-    m_panelTexture = std::make_unique<toolkit::PanelTexture>(m_window.get());
+    m_panelTexture = std::make_unique<embedded::PanelTexture>(m_window.get());
 }
 
 void SwitcherView::markDirty()

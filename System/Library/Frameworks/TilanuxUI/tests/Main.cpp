@@ -13,7 +13,7 @@
 int main(int argc, char** argv)
 {
     testing::InitGoogleTest(&argc, argv);
-    tilanux::ui::setTextConfigurationFile(TILANUX_TOOLKIT_TEST_FONTS_CONF);
+    tilanux::ui::setTextConfigurationFile(TILANUX_UI_TEST_FONTS_CONF);
     // --verify-layout: every pass is checked against a full one.
     bool verifiesLayout = false;
     for (int i = 1; i < argc; ++i) {

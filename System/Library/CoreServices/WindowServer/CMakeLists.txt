@@ -846,11 +846,11 @@ target_link_libraries(tilanux-backend PUBLIC tilanux-output-scheduler)
 add_library(tilanux-display-runtime STATIC src/display/DisplayRuntime.cpp)
 target_link_libraries(tilanux-display-runtime PUBLIC tilanux-backend tilanux-wayland-shell
     tilanux-wm tilanux-display tilanux-wayland-input tilanux-cursor)
-add_library(tilanux-toolkit-host STATIC
-    src/toolkit/ToolkitHost.cpp src/toolkit/ToolkitHost.h
-    src/toolkit/CompositorColors.cpp src/toolkit/CompositorColors.h)
-target_include_directories(tilanux-toolkit-host PUBLIC src)
-target_link_libraries(tilanux-toolkit-host PUBLIC Tilanux::UI tilanux-render)
+add_library(tilanux-embedded-ui STATIC
+    src/embedded/SurfaceHost.cpp src/embedded/SurfaceHost.h
+    src/embedded/CompositorColors.cpp src/embedded/CompositorColors.h)
+target_include_directories(tilanux-embedded-ui PUBLIC src)
+target_link_libraries(tilanux-embedded-ui PUBLIC Tilanux::UI tilanux-render)
 
 # The motion wallpaper's wire protocol and media profile, shared by the
 # compositor and its decoding helper; nothing here links a media library.
@@ -911,7 +911,7 @@ target_include_directories(tilanux-auth PUBLIC src)
 # The menu bar's items and backdrop rules come from the shell's libraries,
 # defined further down.
 find_package(TilanuxClients REQUIRED COMPONENTS accounts)
-target_link_libraries(tilanux-auth PUBLIC tilanux-session tilanux-toolkit-host
+target_link_libraries(tilanux-auth PUBLIC tilanux-session tilanux-embedded-ui
     tilanux-shell-bar-items tilanux-shell-wallpaper PRIVATE PkgConfig::TitleText Tilanux::AccountsClient)
 target_compile_definitions(tilanux-auth PRIVATE
     TILANUX_AUTH_HELPER="${CMAKE_INSTALL_FULL_LIBEXECDIR}/tilanux-auth-helper")
@@ -921,7 +921,7 @@ add_library(tilanux-switcher STATIC
     src/switcher/SwitcherView.cpp src/switcher/SwitcherView.h)
 target_include_directories(tilanux-switcher PUBLIC src)
 target_link_libraries(tilanux-switcher PUBLIC tilanux-wm tilanux-decoration tilanux-scene
-    tilanux-toolkit-host)
+    tilanux-embedded-ui)
 
 add_library(tilanux-shell STATIC
     SystemUIServer/shell/Shell.cpp SystemUIServer/shell/Shell.h
@@ -934,7 +934,7 @@ add_library(tilanux-shell STATIC
     SystemUIServer/shell/WindowRenderer.cpp SystemUIServer/shell/WindowRenderer.h)
 target_include_directories(tilanux-shell PUBLIC src)
 target_link_libraries(tilanux-shell PUBLIC tilanux-wm tilanux-input tilanux-display
-    tilanux-decoration tilanux-toolkit-host tilanux-shell-common PRIVATE tilanux-wayland-shell)
+    tilanux-decoration tilanux-embedded-ui tilanux-shell-common PRIVATE tilanux-wayland-shell)
 target_compile_definitions(tilanux-shell PRIVATE
     TILANUX_SHELL_DATA_DIR="${CMAKE_INSTALL_FULL_DATADIR}/tilanux-compositor/shell")
 install(DIRECTORY data/shell/ DESTINATION ${CMAKE_INSTALL_DATADIR}/tilanux-compositor/shell)

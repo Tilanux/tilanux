@@ -27,17 +27,26 @@ repositories remain untouched as historical references.
 | `System/Applications/Calculator` | `TitaniumOS/calculator` | `85b26ee6` | Calculator's own catalog entry: first-party AppStream metainfo |
 | `System/Applications/Preview` | `TitaniumOS/preview` | `48e8f649` | Preview's own catalog entry: first-party AppStream metainfo |
 | `System/Library/Services/ComputerUse` | `TitaniumOS/titanium-computer-use` | `8f8a7e58` | Adopt the Titanium identity |
-| `installer` | `TitaniumOS/titanium-installer` | `3af8a969` | Show the shared Titanium wordmark; drop the repeated name from the headings |
+| `Distribution/Installer` | `TitaniumOS/titanium-installer` | `3af8a969` | Show the shared Titanium wordmark; drop the repeated name from the headings |
 | `System/Library/Resources/Icons` | `TitaniumOS/icons` | `1a7c5518` | Adopt the Titanium identity |
 | `System/Library/Resources/Wallpapers` | `TitaniumOS/wallpapers` | `b34cffad` | Adopt the Titanium identity |
 | `Distribution/Boot/Plymouth` | `TitaniumOS/plymouth-theme` | `75967329` | Show the supplied static metallic logo; fix the missing boot wordmark |
 | `Distribution/Debian` | `TitaniumOS/packaging` | `13f2a005` | Store 0.1.2: the description conversion corrected, not fatal |
 | `Distribution/LiveImage` | `TitaniumOS/titanium` (`iso/`) | `cd3cc5a1` | 0.2.1: the App Store startup-crash correction, and the record complete |
-| `website` | `TitaniumOS/titanium` (`Website/`) | `cd3cc5a1` | 0.2.1: the App Store startup-crash correction, and the record complete |
-| `docs` | `TitaniumOS/titanium` (`Documentation/`) | `cd3cc5a1` | 0.2.1: the App Store startup-crash correction, and the record complete |
+| `Website` | `TitaniumOS/titanium` (`website/`) | `cd3cc5a1` | 0.2.1: the App Store startup-crash correction, and the record complete |
+| `Documentation` | `TitaniumOS/titanium` (`docs/`) | `cd3cc5a1` | 0.2.1: the App Store startup-crash correction, and the record complete |
+
+Foundation and LaunchServices derive from the base library in the toolkit
+import. CoreGraphics contains the graphics and codec sources of the same
+import. The application launcher and pending D-Bus calls moved from the
+compositor. FileServices contains the mount and transfer services of the
+file manager import. Shared Wayland XML comes from the compositor and
+retains its wire names and versions. The system information utility derives
+from the Tilanux About window, with hardware formatting in CoreServices.
+The Store appears in the import record only.
 
 Also imported:
-- `tools/` from `TitaniumOS/.github` (`ci/`, 0868d974) —
+- `Developer/Tools/` from `TitaniumOS/.github` (`ci/`, 0868d974) —
   the local build scripts the CI workflows call.
 - `System/Library/Resources/Branding/titanium-wordmark.png` and
   `System/Library/Resources/Branding/titanium-os-release` from the `titanium-release`

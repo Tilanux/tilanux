@@ -604,7 +604,7 @@ std::unique_ptr<Connection> Connection::open(base::EventLoop& loop)
 {
     wl_display* display = wl_display_connect(nullptr);
     if (!display) {
-        fprintf(stderr, "tilanux-toolkit: cannot connect to the Wayland compositor\n");
+        fprintf(stderr, "tilanux-ui: cannot connect to the Wayland compositor\n");
         return nullptr;
     }
     std::unique_ptr<Connection> connection(new Connection(loop, display));
@@ -620,7 +620,7 @@ std::unique_ptr<Connection> Connection::openFd(base::EventLoop& loop, int fd)
     fcntl(fd, F_SETFD, fcntl(fd, F_GETFD) | FD_CLOEXEC);
     wl_display* display = wl_display_connect_to_fd(fd);
     if (!display) {
-        fprintf(stderr, "tilanux-toolkit: cannot connect over the descriptor given\n");
+        fprintf(stderr, "tilanux-ui: cannot connect over the descriptor given\n");
         return nullptr;
     }
     std::unique_ptr<Connection> connection(new Connection(loop, display));
@@ -800,7 +800,7 @@ bool Connection::initialize()
     wl_display_roundtrip(m_display);
 
     if (!m_compositor || !m_wmBase || !m_viewporter || !m_fractionalScaleManager) {
-        fprintf(stderr, "tilanux-toolkit: the compositor lacks a required global\n");
+        fprintf(stderr, "tilanux-ui: the compositor lacks a required global\n");
         return false;
     }
     if (m_seat && m_dataDeviceManager)
@@ -844,7 +844,7 @@ void Connection::handleConnectionLost()
     m_loop.removePrepareHook(m_hook);
     m_hook = 0;
     m_lost = true;
-    fprintf(stderr, "tilanux-toolkit: lost the Wayland connection\n");
+    fprintf(stderr, "tilanux-ui: lost the Wayland connection\n");
     m_loop.quit(1);
 }
 

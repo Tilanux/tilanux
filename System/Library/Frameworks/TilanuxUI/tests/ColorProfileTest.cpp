@@ -348,7 +348,7 @@ TEST_F(ColorProfileTest, ConvertsHeifByIccAndByCodePoints)
 {
     // AV1 files of kColor: Display P3 by an ICC profile and by code points,
     // and sRGB by code points. libheif installs no encoder with its decoders.
-    const std::string directory = TILANUX_TOOLKIT_TEST_DATA_DIR "/heif/";
+    const std::string directory = TILANUX_UI_TEST_DATA_DIR "/heif/";
     const std::string byIcc = directory + "p3-icc.heif";
     const std::string byCodePoints = directory + "p3-nclx.heif";
     const std::string plain = directory + "srgb-nclx.heif";

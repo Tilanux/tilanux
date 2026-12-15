@@ -19,7 +19,7 @@
 #include "shell/ShellHost.h"
 #include "shell/ShellWindow.h"
 #include "shell/WindowRenderer.h"
-#include "toolkit/ToolkitHost.h"
+#include "embedded/SurfaceHost.h"
 #include "ui/Bitmap.h"
 #include "platform/EmbeddedWindow.h"
 #include "ui/FrameClient.h"
@@ -84,7 +84,7 @@ protected:
             ASSERT_TRUE(renderer->beginFrame(target.get()));
             shell.reset();
             // Skia's objects go with the context current.
-            toolkit::PanelTexture(nullptr).releaseRenderResources();
+            embedded::PanelTexture(nullptr).releaseRenderResources();
             renderer->endFrame();
         }
         shell.reset();

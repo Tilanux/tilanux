@@ -16,7 +16,7 @@ function(tilanux_add_test name source)
     add_test(NAME ${name} COMMAND ${name})
 endfunction()
 
-tilanux_add_test(main_loop_test MainLoopTest.cpp tilanux-toolkit-host)
+tilanux_add_test(main_loop_test MainLoopTest.cpp tilanux-embedded-ui)
 tilanux_add_test(core_test CoreTest.cpp)
 target_sources(core_test PRIVATE ${PROJECT_SOURCE_DIR}/src/core/CompositorOptions.cpp)
 target_compile_definitions(core_test PRIVATE

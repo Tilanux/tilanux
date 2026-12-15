@@ -19,7 +19,7 @@
 #include "ui/Painter.h"
 #include "ui/Theme.h"
 #include "ui/Window.h"
-#include "toolkit/CompositorColors.h"
+#include "embedded/CompositorColors.h"
 
 using tilanux::i18n::tr;
 
@@ -30,12 +30,12 @@ static constexpr int kThumbnailPixels = ClipboardPickerView::kIconSize * 2;
 
 static ui::Color surfaceColor()
 {
-    return ui::color(toolkit::CompositorColor::ClipboardSurface);
+    return ui::color(embedded::CompositorColor::ClipboardSurface);
 }
 
 static ui::Color hairlineColor()
 {
-    return ui::color(toolkit::CompositorColor::ClipboardHairline);
+    return ui::color(embedded::CompositorColor::ClipboardHairline);
 }
 
 static ui::SizeF fitted(double width, double height, double boxWidth, double boxHeight)

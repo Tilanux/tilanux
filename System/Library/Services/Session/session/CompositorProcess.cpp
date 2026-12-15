@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com> and Cutefish contributors
+// SPDX-License-Identifier: BSD-3-Clause
+
 #include "CompositorProcess.h"
 
 #include "base/EventLoop.h"

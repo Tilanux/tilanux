@@ -71,7 +71,7 @@ static sk_sp<SkRuntimeEffect> makeEffect(const char* code)
 {
     SkRuntimeEffect::Result result = SkRuntimeEffect::MakeForShader(SkString(code));
     if (!result.effect)
-        fprintf(stderr, "tilanux-toolkit: %s\n", result.errorText.c_str());
+        fprintf(stderr, "tilanux-ui: %s\n", result.errorText.c_str());
     return result.effect;
 }
 

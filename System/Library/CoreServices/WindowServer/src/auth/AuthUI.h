@@ -30,7 +30,7 @@ class Renderer;
 class Texture;
 } // namespace tilanux::render
 
-namespace tilanux::toolkit {
+namespace tilanux::embedded {
 class PanelTexture;
 }
 
@@ -137,7 +137,7 @@ private:
     std::vector<base::Subscription> m_controllerSubscriptions;
     std::optional<std::map<std::string, std::string>> m_greeterLanguage;
     std::unique_ptr<ui::EmbeddedWindow> m_window;
-    std::unique_ptr<toolkit::PanelTexture> m_panel;
+    std::unique_ptr<embedded::PanelTexture> m_panel;
     AuthScreen *m_screen = nullptr;
     input::CursorShape m_viewCursor = input::CursorShape::Default;
     double m_scale = 1;
@@ -153,7 +153,7 @@ private:
     uint64_t m_imageGeneration = 0;
     // Kept from lock to lock, unlike the panel.
     std::unique_ptr<ui::EmbeddedWindow> m_statusWindow;
-    std::unique_ptr<toolkit::PanelTexture> m_statusPanel;
+    std::unique_ptr<embedded::PanelTexture> m_statusPanel;
     AuthStatus *m_status = nullptr;
     scene::Node *m_statusNode = nullptr;
     double m_statusScale = 1;

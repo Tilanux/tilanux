@@ -1,3 +1,9 @@
+// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com> and Cutefish contributors
+// SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
+
 #include "AppRuntime.h"
 #include "Applicationscope.h"
 #include "Chromiumswitches.h"

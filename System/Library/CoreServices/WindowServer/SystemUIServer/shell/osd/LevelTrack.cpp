@@ -10,7 +10,7 @@
 #include "ui/Animation.h"
 #include "ui/Painter.h"
 #include "ui/Theme.h"
-#include "toolkit/CompositorColors.h"
+#include "embedded/CompositorColors.h"
 
 namespace tilanux::shell {
 
@@ -70,17 +70,17 @@ void LevelTrack::paint(ui::Painter &painter)
     const double travel = rect.width - height;
     // The sunken track's edges are a point wide on whole device pixels.
     const double hairline = (m_sunken ? std::max(1.0, std::round(painter.scale())) : 1) / painter.scale();
-    const ui::Color outline = ui::color(m_sunken ? toolkit::CompositorColor::LevelTrackSunkenOutline
-                                                 : toolkit::CompositorColor::LevelTrackOutline);
+    const ui::Color outline = ui::color(m_sunken ? embedded::CompositorColor::LevelTrackSunkenOutline
+                                                 : embedded::CompositorColor::LevelTrackOutline);
     const ui::RoundedShape pill {height / 2, 0, ui::Corners::Circular};
 
     painter.drawRoundedRect(rect, pill,
-                            ui::color(m_sunken ? toolkit::CompositorColor::LevelTrackSunkenBackground
-                                               : toolkit::CompositorColor::LevelTrackBackground),
+                            ui::color(m_sunken ? embedded::CompositorColor::LevelTrackSunkenBackground
+                                               : embedded::CompositorColor::LevelTrackBackground),
                             hairline, outline);
 
     const ui::Color white = ui::Color::rgb(0xFFFFFF);
-    const ui::Color fill = m_sunken ? white : ui::color(toolkit::CompositorColor::LevelTrackFill);
+    const ui::Color fill = m_sunken ? white : ui::color(embedded::CompositorColor::LevelTrackFill);
     const ui::RectF fillRect {0, 0, height + travel * m_drawn, height};
     painter.drawRoundedRect(fillRect, pill, fill, hairline, outline);
 
@@ -88,12 +88,12 @@ void LevelTrack::paint(ui::Painter &painter)
     const ui::RectF knob {fillRect.width - height, 0, height, height};
     const double sigma = (3 * painter.scale() + 1) / 3.3333 / painter.scale();
     painter.drawShadow(knob, height / 2, sigma,
-                       ui::color(m_sunken ? toolkit::CompositorColor::LevelTrackSunkenKnobShadow
-                                          : toolkit::CompositorColor::LevelTrackKnobShadow),
+                       ui::color(m_sunken ? embedded::CompositorColor::LevelTrackSunkenKnobShadow
+                                          : embedded::CompositorColor::LevelTrackKnobShadow),
                        m_sunken ? ui::PointF {0, 0} : ui::PointF {0, 1});
     painter.drawRoundedRect(knob, pill,
-                            m_sunken ? white : ui::color(toolkit::CompositorColor::LevelTrackKnob), hairline,
-                            m_sunken ? ui::color(toolkit::CompositorColor::LevelTrackSunkenKnobOutline) : outline);
+                            m_sunken ? white : ui::color(embedded::CompositorColor::LevelTrackKnob), hairline,
+                            m_sunken ? ui::color(embedded::CompositorColor::LevelTrackSunkenKnobOutline) : outline);
 
     if (!m_icon.empty()) {
         painter.save();

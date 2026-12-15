@@ -8,7 +8,7 @@
 
 #include "render/Renderer.h"
 #include "shell/ShellWindow.h"
-#include "toolkit/ToolkitHost.h"
+#include "embedded/SurfaceHost.h"
 
 namespace tilanux::shell {
 
@@ -60,7 +60,7 @@ void WindowRenderer::produceContent(render::Renderer &renderer)
     m_pass.swap(m_scheduled);
     m_lastPass.clear();
     const uint64_t frameTimeNs = renderer.frameTime >= 0 ? uint64_t(renderer.frameTime * 1e6) : 0;
-    toolkit::PanelBatch batch;
+    embedded::PanelBatch batch;
     while (!m_pass.empty()) {
         // Taken out first: rendering may destroy or hide any window of the pass.
         ShellWindow *window = m_pass.front();

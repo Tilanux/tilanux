@@ -10,7 +10,7 @@
 #include <memory>
 #include <utility>
 
-#include "ui/ToolkitColors.h"
+#include "ui/ControlColors.h"
 
 namespace tilanux::ui {
 
@@ -83,7 +83,7 @@ ColorProvider::ColorProvider(const Theme& theme)
             m_recipes[id] = std::move(recipe);
         }
     };
-    apply(addToolkitColors);
+    apply(addControlColors);
     for (const ColorMixerFunction& function : mixers())
         apply(function);
     m_colors.resize(m_recipes.size());
@@ -93,13 +93,13 @@ ColorProvider::ColorProvider(const Theme& theme)
 Color ColorProvider::get(uint16_t id) const
 {
     if (id >= m_recipes.size() || !m_recipes[id]) {
-        fprintf(stderr, "tilanux-toolkit: no recipe for colour %u\n", unsigned(id));
+        fprintf(stderr, "tilanux-ui: no recipe for colour %u\n", unsigned(id));
         return kPlaceholder;
     }
     if (m_colors[id])
         return *m_colors[id];
     if (m_resolving[id]) {
-        fprintf(stderr, "tilanux-toolkit: colour %u is made from itself\n", unsigned(id));
+        fprintf(stderr, "tilanux-ui: colour %u is made from itself\n", unsigned(id));
         return kPlaceholder;
     }
     m_resolving[id] = true;

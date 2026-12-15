@@ -12,7 +12,7 @@ tilanux::base::EventLoop* g_hostLoop = nullptr;
 int main(int argc, char** argv)
 {
     testing::InitGoogleTest(&argc, argv);
-    tilanux::ui::setTextConfigurationFile(TILANUX_TOOLKIT_TEST_FONTS_CONF);
+    tilanux::ui::setTextConfigurationFile(TILANUX_UI_TEST_FONTS_CONF);
     // As the compositor does: the host's loop exists first and is shared.
     tilanux::base::EventLoop hostLoop;
     g_hostLoop = &hostLoop;

@@ -39,7 +39,7 @@
 
 #include <gtest/gtest.h>
 
-#include "toolkit/ToolkitHost.h"
+#include "embedded/SurfaceHost.h"
 #include "ui/Application.h"
 #include "ui/Bitmap.h"
 #include "platform/EmbeddedWindow.h"
@@ -1425,7 +1425,7 @@ TEST(AuthUiTest, LoginLanguageFollowsThePickedUser)
         ~Guard()
         {
             auth::setLoginBackgroundDirectoryForTesting({});
-            toolkit::application().setLanguageEnvironment(env);
+            embedded::application().setLanguageEnvironment(env);
         }
     } guard {saved};
 

@@ -6,7 +6,7 @@ function(tilanux_add_shell_test name source)
     add_test(NAME ${name} COMMAND ${name})
 endfunction()
 
-tilanux_add_shell_test(shell_common_test ShellCommonTest.cpp tilanux-shell-common tilanux-toolkit-host)
+tilanux_add_shell_test(shell_common_test ShellCommonTest.cpp tilanux-shell-common tilanux-embedded-ui)
 tilanux_add_shell_test(notification_service_test NotificationServiceTest.cpp tilanux-shell-notification)
 tilanux_add_shell_test(menubar_test MenubarTest.cpp tilanux-shell-menubar)
 tilanux_add_shell_test(dock_test DockTest.cpp tilanux-shell-dock)

@@ -171,7 +171,7 @@ static sk_sp<SkShader> makeShader(const RoundedShapeSpec& spec)
     static const sk_sp<SkRuntimeEffect> effect = [] {
         SkRuntimeEffect::Result result = SkRuntimeEffect::MakeForShader(SkString(embeddedText("rounded_shape.sksl").c_str()));
         if (!result.effect)
-            fprintf(stderr, "tilanux-toolkit: %s\n", result.errorText.c_str());
+            fprintf(stderr, "tilanux-ui: %s\n", result.errorText.c_str());
         return result.effect;
     }();
     if (!effect)

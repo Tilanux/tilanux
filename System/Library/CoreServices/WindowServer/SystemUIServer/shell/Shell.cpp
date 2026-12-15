@@ -25,7 +25,7 @@
 #include "shell/ShellHost.h"
 #include "shell/ShellInput.h"
 #include "shell/WindowRenderer.h"
-#include "toolkit/ToolkitHost.h"
+#include "embedded/SurfaceHost.h"
 #include "ui/Application.h"
 #include "ui/Theme.h"
 #include "wm/overview/OverviewController.h"
@@ -39,7 +39,7 @@ Shell::Shell(const ShellEnvironment &environment)
     : m_environment(environment)
 {
     // Before any window: it sets the toolkit up on the main loop.
-    ui::Application &application = toolkit::application();
+    ui::Application &application = embedded::application();
     if (bus())
         application.followSessionLanguage(bus());
     m_languageChanged = application.languageChanged.connect([this] {

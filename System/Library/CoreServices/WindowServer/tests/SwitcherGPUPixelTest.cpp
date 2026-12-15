@@ -16,7 +16,7 @@
 #include "scene/Scene.h"
 #include "ShmTestUtil.h"
 #include "switcher/SwitcherView.h"
-#include "toolkit/ToolkitHost.h"
+#include "embedded/SurfaceHost.h"
 #include "ui/Bitmap.h"
 #include "wm/Window.h"
 #include "wm/WindowManager.h"
@@ -98,7 +98,7 @@ protected:
 
     void TearDown() override
     {
-        toolkit::setGpuRenderingAllowed(true);
+        embedded::setGpuRenderingAllowed(true);
         if (renderer && target) {
             renderer->setOutputContext(context());
             ASSERT_TRUE(renderer->beginFrame(target.get()));
@@ -190,11 +190,11 @@ TEST_P(SwitcherGpuPixels, GpuPanelCompositesAsTheCpuOne)
     view->showWindowCycle(windows, 1, "Tilanux-a");
     marker->setGeometry(view->bounds().adjusted(-20, -20, 20, 20));
 
-    toolkit::setGpuRenderingAllowed(false);
+    embedded::setGpuRenderingAllowed(false);
     const ui::Bitmap cpu = composite();
     view->hideWindowCycle();
     view->showWindowCycle(windows, 1, "Tilanux-a");
-    toolkit::setGpuRenderingAllowed(true);
+    embedded::setGpuRenderingAllowed(true);
     const ui::Bitmap gpu = composite();
     const ui::Bitmap again = composite();
 

@@ -68,7 +68,7 @@
 #include "shell/screenshot/ScreenGrabber.h"
 #include "shell/ShellWindow.h"
 #include "shell/wallpaper/Wallpaper.h"
-#include "toolkit/ToolkitHost.h"
+#include "embedded/SurfaceHost.h"
 #include "ui/Bitmap.h"
 #include "platform/EmbeddedWindow.h"
 #include "ui/View.h"
@@ -111,7 +111,7 @@ std::string kindOf(const std::string &path)
         return "icons";
     if (has("libicu"))
         return "icu";
-    if (has("tilanux-toolkit"))
+    if (has("tilanux-ui"))
         return "toolkit";
     if (has("LLVM") || has("gallium") || has("dri") || has("mesa") || has("libz3")
         || has("drm_amdgpu") || has("libelf") || has("libsensors"))
@@ -832,7 +832,7 @@ int main(int argc, char **argv)
         else if (arg == "--glibc-defaults")
             continue;
         else if (arg == "--cpu-panels")
-            toolkit::setGpuRenderingAllowed(false);
+            embedded::setGpuRenderingAllowed(false);
         else if (arg == "--hold" && i + 1 < argc)
             holdSeconds = std::stoi(argv[++i]);
         else if (arg == "--no-thp")
@@ -978,7 +978,7 @@ int main(int argc, char **argv)
         }
         desktop.run(3000);
         step("idle 3 s");
-        toolkit::purgeGpuResources();
+        embedded::purgeGpuResources();
         // The driver keeps freed buffers about a second for reuse.
         desktop.run(2000);
         step("skia purged");

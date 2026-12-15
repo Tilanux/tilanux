@@ -23,7 +23,7 @@
 #include "shell/common/TextMatch.h"
 #include "ShellTestUtil.h"
 #include "TemporaryDirectory.h"
-#include "toolkit/ToolkitHost.h"
+#include "embedded/SurfaceHost.h"
 #include "ui/Bitmap.h"
 #include "platform/EmbeddedWindow.h"
 
@@ -287,7 +287,7 @@ uint8_t centreAlpha(const ui::EmbeddedWindow::Frame &frame)
 
 TEST(FileThemeIconTest, ReadsItsFileOnThePoolAndDrawsOnceItIsThere)
 {
-    toolkit::application();
+    embedded::application();
     const std::string directory = testing::TempDir() + "file-theme-icon";
     std::filesystem::create_directories(directory);
     const std::string file = directory + "/AppIcon.png";

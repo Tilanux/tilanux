@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com> and Cutefish contributors
+// SPDX-License-Identifier: BSD-3-Clause
+
 #ifndef TILANUX_WAYLAND_PROTOCOLS_DMABUF_SCANOUT_POLICY_H_
 #define TILANUX_WAYLAND_PROTOCOLS_DMABUF_SCANOUT_POLICY_H_
 

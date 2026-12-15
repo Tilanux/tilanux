@@ -8,6 +8,11 @@ below; Documentation/UPSTREAM.md and Documentation/PROVENANCE.md give the deriva
 detail, and each package's debian/copyright is authoritative for what
 that package ships.
 
+The original component boundaries and subsequent ownership changes are
+recorded in Documentation/PROVENANCE.md. Foundation, LaunchServices,
+CoreGraphics, TilanuxUI, WindowServer, SystemUIServer and FileServices
+retain the notices of their source components.
+
 Inherited source
 ----------------
 - Cutefish desktop ecosystem (toolkit, framework, compositor, core

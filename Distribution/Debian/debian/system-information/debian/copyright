@@ -3,58 +3,52 @@ Upstream-Name: Tilanux System Information
 Source: https://github.com/Tilanux/tilanux
 
 Files: *
-Copyright: 2026 Asaad Khan
-License: Tilanux
- Tilanux licensing
- =================
+Copyright: 2026 Asaad Khan <developer.asaad@gmail.com>
+License: LicenseRef-Tilanux-Proprietary
+ Tilanux Proprietary License
+ SPDX-License-Identifier: LicenseRef-Tilanux-Proprietary
  .
- Tilanux is a Linux distribution assembled from works under several
- licenses. This file states which terms apply to which material in this
- repository. It does not relicense anything: every file keeps the license
- its rights require, and nothing here narrows a permission granted by the
- license of inherited or third-party material.
+ Copyright (c) 2026 Asaad Khan <developer.asaad@gmail.com>.
+ All rights reserved.
  .
- 1. Original Tilanux material
+ This license governs the independently authored original work of the
+ Tilanux distribution (the "Software"): the files whose notices name it.
+ It is not an open-source license; it makes the Software's source
+ available for the distribution it belongs to.
  .
-    Copyright (c) 2026 Asaad Khan. All rights reserved.
+ Permission is granted, free of charge, to any person obtaining a copy of
+ this software and its documentation files (the "Software"), to deal in
+ the Software without restriction, including without limitation the
+ rights to use, copy, modify, merge, publish, and distribute copies of
+ the Software, and to permit persons to whom the Software is furnished to
+ do so, subject to the following conditions:
  .
-    Material independently authored for Tilanux, including the
-    modifications and extensions this project has made to inherited files,
-    is governed by the Tilanux Proprietary License
-    (LICENSES/LicenseRef-Tilanux-Proprietary.txt). It is source-available,
-    not open source. Such material is identified by its file header
-    ("Copyright (c) 2026 Asaad Khan. All rights reserved." for original
-    files, "Modifications: Copyright (c) 2026 Asaad Khan. All rights
-    reserved." for modified inherited files) and by the
-    LicenseRef-Tilanux-Proprietary stanzas of each package's
-    debian/copyright.
+ 1. The above copyright notice and this permission notice shall be
+    included in all copies or substantial portions of the Software, and
+    in the documentation of any modification.
  .
-    Where a modification is made to a file under a license that requires
-    modifications to be licensed on the same terms (the GPL-covered icon
-    theme and boot theme, for example), the modification is licensed under
-    that file's license and the reservation above does not apply to it.
+ 2. The Software, and modifications of it, may be distributed only as
+    part of the Tilanux distribution and through its official
+    distribution channels, or for the purpose of obtaining, building,
+    studying, testing and running the Tilanux distribution.
+    Redistribution of the Software as a standalone work, or as part of
+    another product or distribution, requires the copyright holder's
+    prior written permission.
  .
- 2. Inherited material
+ 3. This license does not grant any trademark rights, and nothing in it
+    grants rights to remove or alter the attribution notices of the
+    Software.
  .
-    The Cutefish-derived desktop components (toolkit, framework,
-    compositor, core services, display manager, Qt plugins, portal and most
-    applications), the code following Chromium, and the other derived
-    pieces listed in NOTICE remain the copyright of their authors under
-    their original licenses, whose texts are in LICENSES/ and in the
-    LICENSE files of the components. A reservation of rights over
-    modifications to such a file covers only those modifications; the
-    underlying work stays available under its own license.
+ 4. The copyright holder reserves all rights not expressly granted
+    herein.
  .
- 3. Third-party material
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+ OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+ IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+ CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  .
-    Bundled third-party works (the WhiteSur icon theme, the wallpaper
-    photographs and videos, pinned libraries) and the system libraries
-    Tilanux links against are licensed by their owners under the terms
-    recorded in NOTICE, in System/Library/Resources/Wallpapers/ATTRIBUTIONS.md and in each
-    package's debian/copyright.
- .
- 4. Distributed packages
- .
-    Each binary package states the files it ships, their copyright holders
-    and their licenses in /usr/share/doc/<package>/copyright. Those
-    statements are authoritative for the package.
+ For inquiries regarding licensing beyond the permissions above, contact
+ the copyright holder at developer.asaad@gmail.com.

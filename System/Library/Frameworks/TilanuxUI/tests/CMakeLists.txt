@@ -90,9 +90,9 @@ configure_file(data/fonts.conf.in ${CMAKE_CURRENT_BINARY_DIR}/fonts.conf @ONLY)
 pkg_check_modules(ImageTestEncoders REQUIRED IMPORTED_TARGET libjpeg libpng libwebp libtiff-4 libjxl zlib)
 target_link_libraries(tilanux-ui-tests PRIVATE tilanux-ui GTest::gtest PkgConfig::ImageTestEncoders)
 target_compile_definitions(tilanux-ui-tests
-    PRIVATE TILANUX_TOOLKIT_PROTOCOL_DIR="${TILANUX_PROTOCOLS}"
-    TILANUX_TOOLKIT_TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data"
-    TILANUX_TOOLKIT_TEST_FONTS_CONF="${CMAKE_CURRENT_BINARY_DIR}/fonts.conf")
+    PRIVATE TILANUX_UI_PROTOCOL_DIR="${TILANUX_PROTOCOLS}"
+    TILANUX_UI_TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data"
+    TILANUX_UI_TEST_FONTS_CONF="${CMAKE_CURRENT_BINARY_DIR}/fonts.conf")
 
 gtest_discover_tests(tilanux-ui-tests PROPERTIES FIXTURES_REQUIRED isolation)
 # Read after the discovered tests, which it needs to exist.
@@ -110,7 +110,7 @@ add_executable(tilanux-ui-embedded-tests
 target_link_libraries(tilanux-ui-embedded-tests PRIVATE tilanux-ui GTest::gtest PkgConfig::Xkbcommon
     PkgConfig::Egl PkgConfig::GlesV2)
 target_compile_definitions(tilanux-ui-embedded-tests
-    PRIVATE TILANUX_TOOLKIT_TEST_FONTS_CONF="${CMAKE_CURRENT_BINARY_DIR}/fonts.conf")
+    PRIVATE TILANUX_UI_TEST_FONTS_CONF="${CMAKE_CURRENT_BINARY_DIR}/fonts.conf")
 
 gtest_discover_tests(tilanux-ui-embedded-tests PROPERTIES FIXTURES_REQUIRED isolation)
 

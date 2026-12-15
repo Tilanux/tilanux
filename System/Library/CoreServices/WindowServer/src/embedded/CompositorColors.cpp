@@ -5,11 +5,11 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "toolkit/CompositorColors.h"
+#include "embedded/CompositorColors.h"
 
 #include "ui/Theme.h"
 
-namespace tilanux::toolkit {
+namespace tilanux::embedded {
 
 namespace {
 
@@ -45,4 +45,4 @@ void addCompositorColors(ui::ColorMixer &mixer, const ui::Theme &theme)
     mixer[CompositorColor::NotificationCentreEmptyText] = dark ? kWhite.withAlpha(0.5) : kBlack.withAlpha(0.45);
 }
 
-} // namespace tilanux::toolkit
+} // namespace tilanux::embedded
