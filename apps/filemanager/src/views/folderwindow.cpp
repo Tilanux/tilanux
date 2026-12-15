@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "views/colors.h"
 #include "views/folderwindow.h"
@@ -26,6 +29,7 @@
 #include "ui/menu.h"
 #include "ui/navigation_buttons.h"
 #include "ui/painter.h"
+#include "ui/popup_glass.h"
 #include "ui/shortcut_convention.h"
 #include "ui/sidebar_divider.h"
 #include "ui/cell_layout.h"
@@ -34,6 +38,7 @@
 #include "ui/drag.h"
 #include "ui/window.h"
 #include "ui/window_controls.h"
+#include "ui/segmented_control.h"
 #include "ui/window_header.h"
 #include "ui/window_tab_bar.h"
 
@@ -282,6 +287,13 @@ public:
         forward = navigation->forward();
         forward->setName("forwardButton");
         pathBar = addChild<PathBar>();
+        modes = addChild<ui::SegmentedControl>(std::vector<std::string>{tr("Icons"), tr("List")});
+        modes->setName("viewMode");
+        modes->setFontSize(12);
+        modes->setContentHeight(22);
+        modes->onCurrentChanged = [](int index) {
+            Preferences::instance().setViewMethod(index == 0 ? Preferences::Grid : Preferences::List);
+        };
         searchPlate = addChild<ui::HeaderButtonGroup>();
         search = searchPlate->addButton("search");
         search->setName("searchButton");
@@ -297,6 +309,7 @@ public:
         m_titleOnly = titleOnly;
         navigation->setVisible(!titleOnly);
         pathBar->setVisible(!titleOnly);
+        modes->setVisible(!titleOnly);
         searchPlate->setVisible(!titleOnly);
         title->setVisible(titleOnly);
         requestLayout();
@@ -306,6 +319,7 @@ public:
     ui::HeaderButton* back;
     ui::HeaderButton* forward;
     PathBar* pathBar;
+    ui::SegmentedControl* modes;
     ui::HeaderButtonGroup* searchPlate;
     ui::HeaderButton* search;
     ui::Label* title;
@@ -331,8 +345,24 @@ protected:
         const double searchX = end - (kButtonSize + searchPlateSize.width) / 2;
         searchPlate->setGeometry({searchX, kButtonsTopMargin + (kButtonSize - searchPlateSize.height) / 2,
                                   searchPlateSize.width, searchPlateSize.height});
-        const double pathEnd = searchX - ui::window_controls::kSpacing;
+        double pathEnd = searchX - ui::window_controls::kSpacing;
+        const auto modesSize = modes->sizeHint();
+        const bool showModes = pathEnd - x >= 160 + modesSize.width + ui::window_controls::kSpacing;
+        modes->setVisible(showModes);
+        if (showModes) {
+            modes->setGeometry({pathEnd - modesSize.width, kButtonsTopMargin + (kButtonSize - modesSize.height) / 2,
+                                modesSize.width, modesSize.height});
+            pathEnd -= modesSize.width + ui::window_controls::kSpacing;
+        }
         pathBar->setGeometry({x, kButtonsTopMargin, std::max(0.0, pathEnd - x), kButtonSize});
+    }
+
+    void paint(ui::Painter& painter) override
+    {
+        const double scale = window() ? window()->scale() : 1;
+        const double start = m_titleOnly ? 0 : sidebarWidth;
+        painter.fillRect({start, geometry().height - 1 / scale, std::max(0.0, geometry().width - start), 1 / scale},
+                         ui::color(ui::ColorId::HeaderSeparator));
     }
 
 private:
@@ -658,6 +688,7 @@ void FolderWindow::retranslate()
     m_sidebar->setTitle(tr("Files"));
     m_sidebar->retranslate();
     m_pathBar->retranslate();
+    m_root->row->modes->setItems({tr("Icons"), tr("List")});
     m_root->scopeBar->retranslate();
     m_root->trashBar->retranslate();
     for (const Tab& tab : m_tabs)
@@ -1034,6 +1065,7 @@ void FolderWindow::updateHeader()
     FolderModel& model = page->model();
     m_back->setEnabled(model.canGoBack());
     m_forward->setEnabled(model.canGoForward());
+    m_root->row->modes->setCurrentIndex(Preferences::instance().viewMethod() == Preferences::Grid ? 0 : 1);
 
     // A tab being dragged out or in keeps the bar up even with one tab, so
     // it can be dragged back.
@@ -1050,9 +1082,6 @@ void FolderWindow::updateHeader()
 
 void FolderWindow::updateBackground()
 {
-    const bool active = m_window->isActive();
-    m_window->setBackgroundColor(active ? ui::ColorId::TranslucentWindowBackground
-                                        : ui::ColorId::TranslucentWindowBackgroundInactive);
     updateBlur();
     // Views colour their text by it as they lay out.
     m_window->requestLayout();
@@ -1060,18 +1089,10 @@ void FolderWindow::updateBackground()
 
 void FolderWindow::updateBlur()
 {
-    const ui::SizeF size = m_window->size();
     const double left = m_root->standalone
             ? 0
             : (m_root->sidebar->geometry().width > 0 ? m_root->sidebar->geometry().width : m_root->sidebarWidth);
-    if (left <= 0 || size.width <= 0 || size.height <= 0) {
-        m_window->setBackgroundBlur({}, 0);
-        return;
-    }
-    const double radius = ui::Theme::current().windowRadius;
-    // Extend past the sidebar divider by the corner radius so the opaque
-    // content pane hides the right rounded corners cleanly.
-    m_window->setBackgroundBlur({0, 0, std::min(size.width, left + radius), size.height}, radius);
+    ui::applySidebarMaterial(*m_window, left);
 }
 
 void FolderWindow::showContextMenu(ui::PointF position)

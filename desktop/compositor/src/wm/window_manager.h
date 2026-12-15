@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_WM_WINDOW_MANAGER_H_
 #define TILANUX_WM_WINDOW_MANAGER_H_
@@ -134,6 +137,7 @@ public:
 
     // Keyboard focus without activation, until the window is hidden or destroyed.
     void setKeyboardGrab(Window *window);
+    void releaseKeyboardGrab(Window *owner);
     Window *keyboardGrab() const { return m_keyboardGrab; }
 
     // Ctrl+Shift+V to a terminal, Ctrl+V elsewhere, after held keys are released.

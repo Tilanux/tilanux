@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -45,8 +48,7 @@ protected:
     void paint(tilanux::ui::Painter& painter) override;
 
 private:
-    std::vector<tilanux::ui::PointF> points(const std::vector<double>& values, const tilanux::ui::RectF& area,
-                                             bool filled) const;
+    std::vector<tilanux::ui::PointF> points(const std::vector<double>& values, const tilanux::ui::RectF& area) const;
 
     std::vector<double> m_values;
     std::vector<double> m_secondaryValues;

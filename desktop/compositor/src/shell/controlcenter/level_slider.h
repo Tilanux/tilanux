@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_SHELL_CONTROLCENTER_LEVEL_SLIDER_H_
 #define TILANUX_SHELL_CONTROLCENTER_LEVEL_SLIDER_H_
@@ -38,8 +41,10 @@ public:
     std::function<void(double value)> onMoved;
 
     bool acceptsPointer() const override { return true; }
+    bool acceptsFocus() const override { return true; }
 
 protected:
+    bool keyPress(const ui::KeyEvent &event) override;
     void layout() override;
     void pointerPress(const ui::PointerEvent &event) override;
     void pointerMove(const ui::PointerEvent &event) override;

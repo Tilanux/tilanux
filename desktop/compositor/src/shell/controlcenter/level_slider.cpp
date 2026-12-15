@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "shell/controlcenter/level_slider.h"
 
@@ -10,6 +13,7 @@
 #include "shell/controlcenter/panel_style.h"
 #include "shell/controlcenter/tiles.h"
 #include "shell/osd/level_track.h"
+#include "ui/keys.h"
 #include "ui/label.h"
 #include "ui/painter.h"
 #include "ui/theme.h"
@@ -120,6 +124,32 @@ void LevelSlider::wheel(const ui::ScrollEvent &event)
     setFromFraction(position() + angleNotches(event) * step * 5 / (m_to - m_from));
 }
 
+bool LevelSlider::keyPress(const ui::KeyEvent &event)
+{
+    if (m_to <= m_from)
+        return false;
+    const double step = m_stepSize > 0 ? m_stepSize / (m_to - m_from) : 0.05;
+    switch (event.key) {
+    case ui::key::Home:
+        setFromFraction(0);
+        break;
+    case ui::key::End:
+        setFromFraction(1);
+        break;
+    case ui::key::Left:
+    case ui::key::Down:
+        setFromFraction(position() - step);
+        break;
+    case ui::key::Right:
+    case ui::key::Up:
+        setFromFraction(position() + step);
+        break;
+    default:
+        return false;
+    }
+    return true;
+}
+
 void LevelSlider::dragTo(double x)
 {
     const double travel = geometry().width - geometry().height;
@@ -164,6 +194,8 @@ bool LevelSlider::scroll(const ui::ScrollEvent &event)
 TileSlider::TileSlider(std::string title)
 {
     m_title = addChild<ui::Label>(std::move(title));
+    m_title->setFontSize(12);
+    m_title->setWeight(600);
     m_title->setElide(ui::Label::Elide::Right);
     m_chevron = addChild<DetailChevron>();
     m_chevron->setVisible(false);

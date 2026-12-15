@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "shell/common/task_manager.h"
 
@@ -15,8 +18,8 @@ TaskManager::TaskManager(TaskWindows &windows, Applications &applications, Comma
                          ParentReader parentReader)
     : m_taskWindows(windows)
     , m_applications(applications)
-    , m_commandReader(commandReader ? std::move(commandReader) : CommandReader(processCommand))
-    , m_parentReader(parentReader ? std::move(parentReader) : ParentReader(parentProcess))
+    , m_commandReader(commandReader ? std::move(commandReader) : CommandReader(tilanux::system::processCommand))
+    , m_parentReader(parentReader ? std::move(parentReader) : ParentReader(tilanux::system::parentProcess))
     , m_registryScanned(!applications.isLoading())
 {
     m_subscriptions.push_back(m_taskWindows.windowAdded.connect([this](uint64_t id) { onWindowAdded(id); }));
@@ -60,7 +63,7 @@ DesktopEntryPtr TaskManager::entryForWindow(uint64_t window) const
 DesktopEntryPtr TaskManager::resolveProcess(const std::string &appId, int64_t pid,
                                             const std::string &windowClass) const
 {
-    const ProcessCommand command = m_commandReader(pid);
+    const tilanux::system::ProcessCommand command = m_commandReader(pid);
     return m_applications.resolveWindow(appId, windowClass, command.program, command.name);
 }
 
@@ -179,7 +182,7 @@ void TaskManager::onApplicationsChanged()
 
 void TaskManager::readProcess(Window &window)
 {
-    const ProcessCommand command = m_commandReader(std::max<int64_t>(0, window.pid));
+    const tilanux::system::ProcessCommand command = m_commandReader(std::max<int64_t>(0, window.pid));
     window.program = command.program;
     window.programName = command.name;
 }

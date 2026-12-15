@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "shell/notification/notification_card.h"
 
@@ -8,11 +11,13 @@
 #include <cmath>
 #include <cstdlib>
 
+#include "base/i18n.h"
 #include "base/process.h"
 #include "base/strings.h"
 #include "shell/notification/notification_controls.h"
 #include "shell/notification/notification_motion.h"
 #include "ui/icon.h"
+#include "ui/keys.h"
 #include "ui/image_view.h"
 #include "ui/painter.h"
 #include "ui/theme.h"
@@ -182,17 +187,49 @@ std::vector<ui::Label::Span> styledTextSpans(const std::string &markup, ui::Colo
 class NotificationCard::ActionButton : public ui::View
 {
 public:
-    ActionButton(NotificationCard *card, std::string key, std::string label)
+    explicit ActionButton(NotificationCard *card)
         : m_card(card)
-        , m_key(std::move(key))
     {
-        m_label = addChild<ui::Label>(std::move(label));
+        m_label = addChild<ui::Label>();
+        m_label->setElide(ui::Label::Elide::Right);
+        m_label->setFontSize(12);
         m_label->setWeight(500);
         m_label->setTextAlignment(ui::Label::TextAlignment::Center);
         m_label->setVerticallyCentered(true);
     }
 
     bool acceptsPointer() const override { return true; }
+    bool acceptsFocus() const override { return true; }
+    double preferredWidth() const { return m_label->sizeHint().width + 18; }
+
+    void setChoice(const Notification::Action *choice)
+    {
+        m_pressed = false;
+        m_next = !choice;
+        m_key = choice ? choice->key : std::string{};
+        const std::string label = choice ? choice->label : i18n::tr("More…");
+        setToolTip(label);
+        m_label->setText(label);
+    }
+
+    void activate()
+    {
+        if (m_next) {
+            const size_t next = m_card->m_firstChoice + 2;
+            m_card->showActions(next < m_card->m_choices.size() ? next : 0);
+        } else if (m_card->onActionClicked) {
+            const auto key = m_key;
+            m_card->onActionClicked(key);
+        }
+    }
+
+    bool keyPress(const ui::KeyEvent &event) override
+    {
+        if (event.key != ui::key::Return && event.key != ui::key::Space)
+            return false;
+        activate();
+        return true;
+    }
 
 protected:
     void pointerEnter() override
@@ -217,12 +254,12 @@ protected:
 
     void pointerRelease(const ui::PointerEvent &event) override
     {
-        if (!m_pressed)
+        if (!m_pressed || event.button != ui::MouseButton::Left)
             return;
         m_pressed = false;
         requestPaint();
-        if (localRect().contains(event.position) && m_card->onActionClicked)
-            m_card->onActionClicked(m_key);
+        if (localRect().contains(event.position))
+            activate();
     }
 
     void layout() override
@@ -234,13 +271,14 @@ protected:
     void paint(ui::Painter &painter) override
     {
         const ui::RectF rect = localRect();
-        painter.drawRoundedRect(rect, {rect.height / 2, 0, ui::Corners::Circular},
-                                m_card->controlTint(m_pressed ? 2 : m_hovered ? 1 : 0));
+        painter.drawRoundedRect(rect, {5, 0, ui::Corners::Circular},
+                                m_card->controlTint(m_pressed ? 2 : (m_hovered || hasVisibleFocus()) ? 1 : 0));
     }
 
 private:
     NotificationCard *m_card;
     std::string m_key;
+    bool m_next = false;
     ui::Label *m_label = nullptr;
     bool m_hovered = false;
     bool m_pressed = false;
@@ -260,7 +298,6 @@ NotificationCard::NotificationCard(ui::Window *window)
     m_appName = addChild<ui::Label>();
     m_appName->setWeight(500);
     m_when = addChild<ui::Label>();
-    m_when->setElide(ui::Label::Elide::None);
 
     m_title = addChild<ui::Label>();
     m_title->setWeight(700);
@@ -293,7 +330,9 @@ NotificationCard::NotificationCard(ui::Window *window)
         if (onCloseClicked)
             onCloseClicked();
     };
-    m_close->onWidthChanged = [this] { requestLayout(); };
+    m_close->onWidthChanged = [this] {
+        m_close->setGeometry({2, 2, m_close->currentWidth(), m_close->buttonHeight()});
+    };
     m_close->onArmedChanged = [this] { updateClose(); };
 
     m_progress->onChanged = [this] { requestPaint(); };
@@ -316,8 +355,11 @@ void NotificationCard::setNotification(const Notification &notification)
     else
         m_themeIcon->setIconName(icon.empty() ? kFallbackIcon : icon);
 
+    m_themeIcon->setToolTip(notification.appName);
+    m_fileIcon->setToolTip(notification.appName);
     m_appName->setText(notification.appName);
     m_title->setText(notification.summary);
+    m_title->setToolTip(notification.summary);
     m_title->setVisible(!notification.summary.empty());
     updateBody();
     m_body->setVisible(!notification.body.empty());
@@ -331,23 +373,35 @@ void NotificationCard::setNotification(const Notification &notification)
     const double fraction = std::clamp(notification.value, 0, 100) / 100.0;
     m_progress->setTarget(fraction, previous.value >= 0 && notification.value >= 0 && m_progress->window());
 
-    const std::vector<Notification::Action> actions = notification.actionList();
-    std::vector<std::pair<std::string, std::string>> wanted;
-    for (const Notification::Action &action : actions) {
-        if (int(wanted.size()) == kMaxActions)
-            break;
-        wanted.emplace_back(action.key, action.label);
+    if (notification.actions != previous.actions) {
+        m_choices = notification.actionList();
+        const size_t slots = std::min<size_t>(3, m_choices.size());
+        while (m_actions.size() > slots) {
+            takeChild(m_actions.back());
+            m_actions.pop_back();
+        }
+        while (m_actions.size() < slots)
+            m_actions.push_back(addChild<ActionButton>(this));
+        showActions(0);
+        raiseChild(m_close);
     }
-    for (ActionButton *button : m_actions)
-        takeChild(button);
-    m_actions.clear();
-    for (auto &[key, label] : wanted)
-        m_actions.push_back(addChild<ActionButton>(this, key, label));
-    raiseChild(m_close);
 
     requestLayout();
     requestPaint();
     heightMayHaveChanged();
+}
+
+void NotificationCard::showActions(size_t first)
+{
+    m_firstChoice = first;
+    for (size_t i = 0; i < m_actions.size(); ++i) {
+        auto *button = m_actions[i];
+        const bool next = m_choices.size() > m_actions.size() && i == 2;
+        button->setVisible(next || first + i < m_choices.size());
+        if (button->isVisible())
+            button->setChoice(next ? nullptr : &m_choices[first + i]);
+    }
+    requestLayout();
 }
 
 void NotificationCard::setTimeText(const std::string &text)
@@ -355,6 +409,7 @@ void NotificationCard::setTimeText(const std::string &text)
     if (text == m_timeText)
         return;
     m_timeText = text;
+    heightMayHaveChanged();
     requestLayout();
 }
 
@@ -408,7 +463,8 @@ std::vector<ui::RectF> NotificationCard::actionRects() const
 {
     std::vector<ui::RectF> rects;
     for (const ActionButton *button : m_actions)
-        rects.push_back(button->geometry());
+        if (button->isVisible())
+            rects.push_back(button->geometry());
     return rects;
 }
 
@@ -426,15 +482,25 @@ NotificationCard::Geometry NotificationCard::computeGeometry(double width) const
 {
     const ui::Theme &theme = ui::Theme::current();
     Geometry g;
-    g.closeY = kPadding + (kHeaderHeight - m_close->buttonHeight()) / 2 - 3;
-    g.closeX = width - g.closeY - m_close->currentWidth();
-    g.headerWidth = g.closeX - theme.smallSpacing - kPadding;
-
     const bool thumbnail = showsThumbnail();
-    g.thumbnailX = width - kPadding - kThumbnailSize;
-    g.contentWidth = (thumbnail ? g.thumbnailX - theme.largeSpacing : width - kPadding) - kPadding;
-
-    const double top = kPadding + kHeaderHeight + theme.smallSpacing;
+    g.compact = !m_actions.empty() && !thumbnail && m_timeText.empty() && width >= 300
+                && !m_notification.summary.empty() && !m_notification.appIcon.empty();
+    if (g.compact) {
+        g.iconSize = 36;
+        g.textX += g.iconSize + theme.smallSpacing;
+    }
+    if (m_choices.size() > m_actions.size())
+        g.actionWidth = width * 0.31;
+    else
+        for (const auto *action : m_actions)
+            g.actionWidth = std::max(g.actionWidth, action->preferredWidth());
+    if (!m_actions.empty())
+        g.actionWidth = std::min(width * 0.31, std::max(68.0, g.actionWidth));
+    const double right = width - kPadding - (m_actions.empty() ? 0 : g.actionWidth + theme.smallSpacing);
+    g.headerWidth = right - kPadding;
+    g.thumbnailX = right - kThumbnailSize;
+    g.contentWidth = std::max(0.0, (thumbnail ? g.thumbnailX - theme.smallSpacing : right) - g.textX);
+    const double top = g.compact ? kPadding : kPadding + kHeaderHeight + 2;
     double y = top;
     bool first = true;
     const auto place = [&](double height) {
@@ -455,13 +521,22 @@ NotificationCard::Geometry NotificationCard::computeGeometry(double width) const
         g.progressY = place(kProgressHeight);
     if (!m_moreText.empty())
         g.moreY = place(m_more->sizeHint().height);
-    g.contentBottom = y;
 
     g.thumbnailY = top + 2;
-    const double bottom = std::max(g.contentBottom, thumbnail ? g.thumbnailY + kThumbnailSize : 0.0);
-    if (!m_actions.empty())
-        g.actionsY = bottom + theme.largeSpacing;
-    g.height = bottom + (m_actions.empty() ? 0 : kActionHeight + theme.largeSpacing) + kPadding;
+    double bottom = std::max(y, thumbnail ? g.thumbnailY + kThumbnailSize : kPadding + g.iconSize);
+    if (!m_actions.empty()) {
+        const double controls = double(m_actions.size()) * (kActionHeight + 4) - 4;
+        bottom = std::max(bottom, kPadding + controls);
+        g.actionsY = (bottom + kPadding - controls) / 2;
+    }
+    if (g.compact) {
+        const double offset = (bottom - y) / 2;
+        for (double *position : {&g.titleY, &g.bodyY, &g.progressY, &g.moreY}) {
+            if (*position >= 0)
+                *position += offset;
+        }
+    }
+    g.height = bottom + kPadding;
     return g;
 }
 
@@ -506,6 +581,19 @@ void NotificationCard::hoverChanged()
         onHoveredChanged();
 }
 
+bool NotificationCard::keyPress(const ui::KeyEvent &event)
+{
+    if (event.key == ui::key::Delete) {
+        m_close->activate();
+        return true;
+    }
+    if ((event.key == ui::key::Return || event.key == ui::key::Space) && onClicked) {
+        onClicked();
+        return true;
+    }
+    return false;
+}
+
 void NotificationCard::pointerPress(const ui::PointerEvent &event)
 {
     m_pressed = event.button == ui::MouseButton::Left;
@@ -546,42 +634,40 @@ void NotificationCard::layout()
     const double width = geometry().width;
     const Geometry g = computeGeometry(width);
 
-    m_close->setGeometry({g.closeX, g.closeY, m_close->currentWidth(), m_close->buttonHeight()});
-
-    const double iconY = kPadding + (kHeaderHeight - kIconSize) / 2;
-    m_themeIcon->setGeometry({kPadding, iconY, kIconSize, kIconSize});
-    m_fileIcon->setGeometry({kPadding, iconY, kIconSize, kIconSize});
+    m_close->setGeometry({2, 2, m_close->currentWidth(), m_close->buttonHeight()});
+    m_appName->setVisible(!g.compact);
+    const double iconY = g.compact ? (g.height - g.iconSize) / 2
+                                   : kPadding + (kHeaderHeight - kIconSize) / 2;
+    m_themeIcon->setSize(g.iconSize);
+    m_themeIcon->setGeometry({kPadding, iconY, g.iconSize, g.iconSize});
+    m_fileIcon->setGeometry(m_themeIcon->geometry());
     m_when->setText((m_notification.appName.empty() ? "" : "  ·  ") + m_timeText);
-    const ui::SizeF when = m_when->sizeHint();
+    const ui::SizeF when = m_timeText.empty() ? ui::SizeF{} : m_when->sizeHint();
     const ui::SizeF name = m_appName->sizeHint();
-    const double nameX = kPadding + kIconSize + theme.smallSpacing;
-    const double nameWidth = std::max(0.0, std::min(name.width, g.headerWidth - (nameX - kPadding) - when.width));
+    const double nameX = kPadding + g.iconSize + theme.smallSpacing;
+    const double available = std::max(0.0, g.headerWidth - (nameX - kPadding));
+    const double timeWidth = std::min(when.width, available);
+    const double nameWidth = std::min(name.width, available - timeWidth);
     const double nameY = kPadding + (kHeaderHeight - name.height) / 2;
     m_appName->setGeometry({nameX, nameY, nameWidth, name.height});
     m_when->setVisible(!m_timeText.empty());
     m_when->setGeometry({nameX + nameWidth, nameY + m_appName->baselineOffset() - m_when->baselineOffset(),
-                         when.width, when.height});
+                         timeWidth, when.height});
 
     if (g.titleY >= 0)
-        m_title->setGeometry({kPadding, g.titleY, g.contentWidth, m_title->sizeHint().height});
+        m_title->setGeometry({g.textX, g.titleY, g.contentWidth, m_title->sizeHint().height});
     if (g.bodyY >= 0)
-        m_body->setGeometry({kPadding, g.bodyY, g.contentWidth, g.bodyHeight});
+        m_body->setGeometry({g.textX, g.bodyY, g.contentWidth, g.bodyHeight});
     m_more->setVisible(g.moreY >= 0);
     if (g.moreY >= 0)
-        m_more->setGeometry({kPadding, g.moreY, g.contentWidth, m_more->sizeHint().height});
+        m_more->setGeometry({g.textX, g.moreY, g.contentWidth, m_more->sizeHint().height});
 
     m_thumbnail->setVisible(showsThumbnail());
     m_thumbnail->setGeometry({g.thumbnailX, g.thumbnailY, kThumbnailSize, kThumbnailSize});
 
-    if (!m_actions.empty()) {
-        const double spacing = theme.smallSpacing;
-        const double rowWidth = width - kPadding * 2;
-        const double count = double(m_actions.size());
-        const double buttonWidth = (rowWidth - spacing * (count - 1)) / count;
-        for (size_t i = 0; i < m_actions.size(); ++i) {
-            m_actions[i]->setGeometry({kPadding + double(i) * (buttonWidth + spacing), g.actionsY, buttonWidth,
-                                       kActionHeight});
-        }
+    for (size_t i = 0; i < m_actions.size(); ++i) {
+        m_actions[i]->setGeometry({width - kPadding - g.actionWidth, g.actionsY + double(i) * (kActionHeight + 4),
+                                   g.actionWidth, kActionHeight});
     }
 
     if (g.height != m_lastHeight) {
@@ -600,7 +686,7 @@ void NotificationCard::paint(ui::Painter &painter)
     }
 
     if (g.progressY >= 0) {
-        const ui::RectF track {kPadding, g.progressY + kProgressHeight - 4, g.contentWidth, 4};
+        const ui::RectF track {g.textX, g.progressY + kProgressHeight - 4, g.contentWidth, 4};
         painter.drawSmoothRectangle(track, 2, controlTint(0));
         const double fill = track.width * m_progress->value();
         if (fill > 0)

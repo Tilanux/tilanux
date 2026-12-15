@@ -12,6 +12,18 @@ builds `Tilanux-<version>-amd64.iso` this way, signs nothing here (the
 packages it installs are already signed), writes `SHA256SUMS`, and publishes
 both to GitHub Releases.
 
+## Live test artifacts
+
+Run **Live ISO (test)** with the ID of a successful **Build packages** run
+while its signed `repository` artifact is available. Leave the archive URL
+empty to use that artifact. A push to `main` with `[live-iso]` in the head
+commit message requests the same build after package publication succeeds.
+In this mode the ISO checkout and the package source revision must match.
+
+The workflow checks the installed desktop versions against the candidate
+manifest and uploads the ISO, SHA-256 checksum, installed package list and
+provenance as Actions artifacts. It does not publish an OS release.
+
 ## What the image is
 
 - **The base**: Debian 13 trixie, `main contrib non-free-firmware`, the

@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include <algorithm>
 #include <chrono>
@@ -154,7 +157,7 @@ private:
 
     void connectNetwork(const nm::NetworkItem& item)
     {
-        if (!item.uuid.empty()) {
+        if (item.saved()) {
             if (!m_list.isMock())
                 m_handler.activateConnection(item.connectionPath, item.devicePath, item.specificPath);
         } else if (isEnterprise(item.securityType)) {
@@ -236,7 +239,7 @@ private:
         for (const nm::NetworkItem& item : items) {
             if (displayed(item) != nm::ConnectionStatus::Deactivated)
                 current.push_back(&item);
-            else if (!item.uuid.empty())
+            else if (item.saved())
                 known.push_back(&item);
             else
                 other.push_back(&item);

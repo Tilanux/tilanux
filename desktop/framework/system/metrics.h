@@ -1,11 +1,17 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
+
+namespace tilanux::resources {
 
 struct MemoryMetrics
 {
@@ -14,6 +20,8 @@ struct MemoryMetrics
     uint64_t available = 0;
     uint64_t cache = 0;
     double percent = 0;
+    // PSI "some" averaged over ten seconds, in percent.
+    std::optional<double> stallPercent;
     uint64_t swapTotal = 0;
     uint64_t swapUsed = 0;
     double swapPercent = 0;
@@ -29,6 +37,7 @@ struct NetworkInterface
     uint64_t received = 0;
     uint64_t sent = 0;
     bool physical = false;
+    bool ratesAvailable = false;
 };
 
 struct Disk
@@ -38,6 +47,7 @@ struct Disk
     double read = 0;
     double write = 0;
     uint64_t size = 0;
+    bool ratesAvailable = false;
 };
 
 struct Volume
@@ -90,6 +100,16 @@ struct Metrics
     MemoryMetrics memory;
 
     double cpuPercent = 0;
+    double userPercent = 0;
+    double systemPercent = 0;
+    int threadCount = 0;
+    int64_t bootTime = 0;
+    struct Battery {
+        std::string name;
+        std::string status;
+        std::optional<double> watts;
+    };
+    std::vector<Battery> batteries;
     std::vector<Processor> cores;
     std::string cpuName;
     int processCount = 0;
@@ -98,10 +118,13 @@ struct Metrics
     double upload = 0;
     uint64_t received = 0;
     uint64_t sent = 0;
+    bool networkTotalsAvailable = false;
+    bool networkRatesAvailable = false;
     std::vector<NetworkInterface> interfaces;
 
     double diskRead = 0;
     double diskWrite = 0;
+    bool diskRatesAvailable = false;
     std::vector<Disk> disks;
     std::vector<Volume> volumes;
 
@@ -113,3 +136,5 @@ struct Metrics
     double gpuPercent = 0;
     double gpuTemperature = 0;
 };
+
+} // namespace tilanux::resources

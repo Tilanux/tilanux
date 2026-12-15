@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "views/colors.h"
 #include "views/pathbar.h"
@@ -67,8 +70,10 @@ void Breadcrumbs::setCrumbs(std::vector<Crumb> crumbs)
         view.chevron = addChild<ui::Icon>("chevron-right", 10);
         m_views.push_back(view);
     }
-    for (size_t i = 0; i < m_crumbs.size(); ++i)
+    for (size_t i = 0; i < m_crumbs.size(); ++i) {
+        m_views[i].label->setWeight(i + 1 == m_crumbs.size() ? 600 : 400);
         m_views[i].label->setText(m_crumbs[i].name);
+    }
     requestLayout();
     requestPaint();
 }

@@ -1043,7 +1043,9 @@ void Menu::popupAt(Window* window, PointF topLeft)
         if (y + size.height > bottom - kScreenMargin)
             y = bottom - kScreenMargin - size.height;
         x = std::max(area.x + kScreenMargin, std::min(x, right - kScreenMargin - size.width));
-        y = std::max(area.y + kScreenMargin, y);
+        // An explicit anchor at the work area's top edge attaches to the menu bar.
+        const bool attached = m_availableGeometry && std::round(topLeft.y) == std::round(area.y);
+        y = std::max(attached ? area.y : area.y + kScreenMargin, y);
     }
     PopupPlacement placement;
     placement.anchorRect = {x, y, 1, 1};

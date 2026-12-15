@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "nvmlreader.h"
 
@@ -10,6 +13,8 @@
 #include <cstring>
 #include <dlfcn.h>
 #include <memory>
+
+namespace tilanux::resources {
 
 // The library's C interface, as its documentation declares it.
 using NvmlReturn = int;
@@ -169,3 +174,5 @@ bool NvmlReader::sample(const std::string& pciSlot, Gpu* gpu)
         gpu->power = value / 1000.0;
     return true;
 }
+
+} // namespace tilanux::resources

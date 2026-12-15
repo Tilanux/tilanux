@@ -1,8 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
-#include "pages/about/aboutinfo.h"
+#include "system_info.h"
 
+#include "fileutil.h"
+
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <fstream>
@@ -11,14 +17,9 @@
 #include <sys/sysinfo.h>
 #include <sys/utsname.h>
 
-#include "base/i18n.h"
 #include "base/strings.h"
 
-using tilanux::i18n::format;
-using tilanux::i18n::tr;
-using tilanux::i18n::trNoop;
-
-namespace settings::about {
+namespace tilanux::system {
 
 static std::string unquoted(std::string value)
 {
@@ -185,73 +186,132 @@ std::string kernelVersion()
     return uname(&system) == 0 ? system.release : std::string();
 }
 
-std::string processor()
+ProcessorInfo processorInfo(const std::string& procRoot)
 {
-    std::ifstream file("/proc/cpuinfo");
-    if (!file)
-        return {};
-    std::string model;
-    bool found = false;
-    int count = 0;
+    std::ifstream file(procRoot + "/cpuinfo");
+    ProcessorInfo info;
     std::string line;
     while (std::getline(file, line)) {
-        if (!found && line.starts_with("model name")) {
-            const size_t colon = line.find(':');
-            if (colon != std::string::npos) {
-                // The space after the colon stays, as it always did.
-                const size_t end = line.find(':', colon + 1);
-                model = line.substr(colon + 1, end == std::string::npos ? std::string::npos : end - colon - 1);
-            }
-            found = true;
-        } else if (line.starts_with("processor")) {
-            ++count;
-        }
+        const auto colon = line.find(':');
+        if (colon == std::string::npos)
+            continue;
+        const auto key = base::strings::trimmed(std::string_view(line).substr(0, colon));
+        if (key == "processor")
+            ++info.logicalProcessors;
+        if (info.model.empty() && (key == "model name" || key == "Hardware"))
+            info.model = base::strings::trimmed(std::string_view(line).substr(colon + 1));
     }
-    if (!found)
-        return tr("Unknown");
-    if (count > 0)
-        // TRANSLATORS: a processor model and its number of cores, such as "Intel Core i5 x 8".
-        model = format(tr("{model} x {count}"), {{"model", model}, {"count", std::to_string(count)}});
-    return model;
+    return info;
 }
 
-std::string formatByteSize(double size)
+namespace {
+
+using namespace tilanux::resources;
+
+static bool isCard(std::string_view name)
 {
-    static const char* const units[] = {trNoop("B"), trNoop("KB"), trNoop("MB"), trNoop("GB"), trNoop("TB"),
-                                        trNoop("PB"), trNoop("EB"), trNoop("ZB"), trNoop("YB")};
-    int unit = 0;
-    while (std::abs(size) >= 1024 && unit < 8) {
-        size /= 1024;
-        ++unit;
-    }
-    char number[64];
-    snprintf(number, sizeof(number), "%.0f", size);
-    // TRANSLATORS: a size, such as "16 GB".
-    return format(tr("{value} {unit}"), {{"value", number}, {"unit", tr(units[unit])}});
+    return name.size() > 4 && name.starts_with("card")
+           && std::all_of(name.begin() + 4, name.end(), [](char c) { return c >= '0' && c <= '9'; });
 }
 
-std::string memorySize()
+static std::string lower(std::string_view text)
 {
-    struct sysinfo info;
-    if (sysinfo(&info) != 0)
+    std::string result(text);
+    for (char& c : result) {
+        if (c >= 'A' && c <= 'Z')
+            c = char(c - 'A' + 'a');
+    }
+    return result;
+}
+
+static std::string pciName(std::string_view vendor, std::string_view device)
+{
+    const std::string vendorId = lower(vendor.starts_with("0x") ? vendor.substr(2) : vendor);
+    const std::string deviceId = lower(device.starts_with("0x") ? device.substr(2) : device);
+    if (vendorId.size() != 4 || deviceId.size() != 4)
         return {};
-    return formatByteSize(double(info.totalram) * info.mem_unit);
+
+    for (const char* path : {"/usr/share/misc/pci.ids", "/usr/share/hwdata/pci.ids"}) {
+        const std::string ids = readFile(path);
+        if (ids.empty())
+            continue;
+        bool inVendor = false;
+        for (const std::string_view line : split(ids, '\n')) {
+            if (line.empty() || line.starts_with('#'))
+                continue;
+            if (line[0] != '\t') {
+                if (inVendor)
+                    return {};
+                inVendor = line.starts_with(vendorId + "  ");
+            } else if (inVendor && line.starts_with("\t" + deviceId + "  ")) {
+                return validUtf8(trimmed(line.substr(7)));
+            }
+        }
+        return {};
+    }
+    return {};
 }
 
-static std::string storageText(const std::string& used, const std::string& total)
+} // namespace
+
+std::vector<GraphicsDevice> graphicsDevices(const std::string& sysRoot)
 {
-    // TRANSLATORS: the space used on the system disk and its size, such as "40 GB / 256 GB".
-    return format(tr("{used} / {total}"), {{"used", used}, {"total", total}});
+    using namespace tilanux::resources;
+    std::vector<GraphicsDevice> cards;
+    const std::string drm = sysRoot + "/class/drm";
+    for (const auto& entry : directoryEntries(drm)) {
+        if (!isCard(entry))
+            continue;
+        GraphicsDevice card;
+        card.id = entry;
+        card.device = drm + '/' + entry + "/device";
+        if (!fileExists(card.device))
+            continue;
+        std::string driver;
+        const auto uevent = readFile(card.device + "/uevent");
+        for (const std::string_view line : split(uevent, '\n')) {
+            if (line.starts_with("PCI_SLOT_NAME="))
+                card.pciSlot = std::string(line.substr(14));
+            else if (line.starts_with("DRIVER="))
+                driver = validUtf8(line.substr(7));
+        }
+        card.primary = trimmed(readFile(card.device + "/boot_vga")) == "1";
+        card.driver = validUtf8(fileName(symLinkTarget(card.device + "/driver")));
+        if (card.driver.empty())
+            card.driver = driver;
+        card.name = validUtf8(trimmed(readFile(card.device + "/product_name")));
+        if (card.name.empty())
+            card.name = pciName(trimmed(readFile(card.device + "/vendor")), trimmed(readFile(card.device + "/device")));
+        if (card.name.empty())
+            card.name = card.driver.empty() ? entry : card.driver;
+        cards.push_back(std::move(card));
+    }
+    std::sort(cards.begin(), cards.end(), [](const auto& a, const auto& b) {
+        return a.primary != b.primary ? a.primary : a.id < b.id;
+    });
+    return cards;
 }
 
-std::string internalStorage()
+SystemInfo systemInfo()
 {
+    SystemInfo info;
+    info.model = computerModel();
+    const auto chassis = firmwareString("/sys/class/dmi/id/chassis_type");
+    info.laptop = chassis == "8" || chassis == "9" || chassis == "10" || chassis == "14";
+    info.graphics = graphicsDevices();
+    info.release = tilanuxRelease();
+    info.base = baseSystem();
+    info.architecture = architecture();
+    info.kernel = kernelVersion();
+    info.cpu = processorInfo();
+    struct sysinfo memory;
+    if (sysinfo(&memory) == 0 && memory.mem_unit)
+        info.usableMemoryBytes = uint64_t(memory.totalram) * memory.mem_unit;
     struct statvfs root;
-    if (statvfs("/", &root) != 0)
-        return storageText(formatByteSize(0), formatByteSize(0));
-    const double total = double(root.f_blocks) * root.f_frsize;
-    const double available = double(root.f_bavail) * root.f_frsize;
-    return storageText(formatByteSize(total - available), formatByteSize(total));
+    if (statvfs("/", &root) == 0 && root.f_frsize && root.f_blocks >= root.f_bfree)
+        info.root = StorageInfo{uint64_t(root.f_blocks) * root.f_frsize,
+                                uint64_t(root.f_blocks - root.f_bfree) * root.f_frsize};
+    return info;
 }
 
-} // namespace settings::about
+} // namespace tilanux::system

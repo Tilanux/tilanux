@@ -14,7 +14,8 @@ msgstr ""
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
 #. TRANSLATORS: a browser's helper process, such as "Chromium (Renderer)".
-#: src/monitor.cpp src/processlist.cpp
+#: src/monitor.cpp
+#: src/processlist.cpp
 #, python-brace-format
 msgid "{name} ({helper})"
 msgstr ""
@@ -102,96 +103,91 @@ msgstr ""
 msgid "{seconds} s"
 msgstr ""
 
-#: src/procreader.cpp
+#: src/textutil.cpp
 msgid "Running"
 msgstr ""
 
-#: src/procreader.cpp
+#: src/textutil.cpp
 msgid "Sleeping"
 msgstr ""
 
-#: src/procreader.cpp
+#: src/textutil.cpp
 msgid "Waiting for I/O"
 msgstr ""
 
-#: src/procreader.cpp
+#: src/textutil.cpp
 msgid "Stopped"
 msgstr ""
 
-#: src/procreader.cpp
+#: src/textutil.cpp
 msgid "Zombie"
 msgstr ""
 
-#: src/procreader.cpp
+#: src/textutil.cpp
 msgid "Renderer"
 msgstr ""
 
-#: src/procreader.cpp
+#: src/textutil.cpp
 msgid "Extension"
 msgstr ""
 
-#: src/procreader.cpp src/views/mainwindow.cpp
+#: src/textutil.cpp
+#: src/views/mainwindow.cpp
+#: src/views/processespage.cpp
 msgid "GPU"
 msgstr ""
 
-#: src/procreader.cpp
+#: src/textutil.cpp
 msgid "Zygote"
 msgstr ""
 
-#: src/procreader.cpp src/views/mainwindow.cpp
+#: src/textutil.cpp
+#: src/views/mainwindow.cpp
+#: src/views/processespage.cpp
 msgid "Network"
 msgstr ""
 
-#: src/procreader.cpp
+#: src/textutil.cpp
 msgid "Audio"
 msgstr ""
 
-#: src/procreader.cpp src/views/resourcepage.cpp
+#: src/textutil.cpp
+#: src/views/resourcedetails.cpp
 msgid "Storage"
 msgstr ""
 
-#: src/procreader.cpp
+#: src/textutil.cpp
 msgid "Video Capture"
 msgstr ""
 
-#: src/procreader.cpp
+#: src/textutil.cpp
 msgid "Utility"
 msgstr ""
 
-#: src/procreader.cpp
+#: src/monitor.cpp
 msgid "System information is unavailable."
 msgstr ""
 
-#: src/views/chartcard.cpp
-msgid "Now"
-msgstr ""
-
-#: src/views/mainwindow.cpp src/views/summarycard.cpp
-msgid "Processes"
-msgstr ""
-
-#: src/views/mainwindow.cpp src/views/processdetails.cpp
+#: src/views/mainwindow.cpp
+#: src/views/processdetails.cpp
 #: src/views/processespage.cpp
 msgid "CPU"
 msgstr ""
 
-#: src/views/mainwindow.cpp src/views/processdetails.cpp
+#: src/views/mainwindow.cpp
 #: src/views/processespage.cpp
 msgid "Memory"
 msgstr ""
 
 #: src/views/mainwindow.cpp
+#: src/views/processespage.cpp
 msgid "Disk"
 msgstr ""
 
-#. TRANSLATORS: one of several GPUs in the sidebar, such as "GPU 2".
+#. TRANSLATORS: one of several GPUs in the View menu, such as "GPU 2".
 #: src/views/mainwindow.cpp
 #, python-brace-format
 msgid "GPU {number}"
-msgstr ""
-
-#: src/views/mainwindow.cpp tilanux-system-monitor.desktop
-msgid "System Monitor"
 msgstr ""
 
 #: src/views/mainwindow.cpp
@@ -203,23 +199,12 @@ msgid "Copy Process ID"
 msgstr ""
 
 #: src/views/mainwindow.cpp
+#: src/views/processespage.cpp
 msgid "Quit"
 msgstr ""
 
 #: src/views/mainwindow.cpp
 msgid "Force Quit"
-msgstr ""
-
-#: src/views/mainwindow.cpp
-msgid "About System Monitor"
-msgstr ""
-
-#: src/views/mainwindow.cpp
-msgid "Hide System Monitor"
-msgstr ""
-
-#: src/views/mainwindow.cpp
-msgid "Quit System Monitor"
 msgstr ""
 
 #: src/views/mainwindow.cpp
@@ -288,23 +273,11 @@ msgstr ""
 msgid "The process will be asked to quit. Unsaved work may be lost."
 msgstr ""
 
-#: src/views/mainwindow.cpp src/views/summarycard.cpp
+#: src/views/mainwindow.cpp
 msgid "Collecting data…"
 msgstr ""
 
-#: src/views/mainwindow.cpp
-#, python-brace-format
-msgid "{n} logical processor"
-msgid_plural "{n} logical processors"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/views/mainwindow.cpp
-#, python-brace-format
-msgid "Write {rate}"
-msgstr ""
-
-#: src/views/mainwindow.cpp src/views/resourcepage.cpp
+#: src/views/resourcedetails.cpp
 msgid "Powered off"
 msgstr ""
 
@@ -312,11 +285,12 @@ msgstr ""
 msgid "Command"
 msgstr ""
 
-#: src/views/processdetails.cpp src/views/processespage.cpp
+#: src/views/processdetails.cpp
 msgid "Name"
 msgstr ""
 
-#: src/views/processdetails.cpp src/views/processespage.cpp
+#: src/views/processdetails.cpp
+#: src/views/processespage.cpp
 msgid "PID"
 msgstr ""
 
@@ -333,6 +307,7 @@ msgid "Disk write"
 msgstr ""
 
 #: src/views/processdetails.cpp
+#: src/views/processespage.cpp
 msgid "Threads"
 msgstr ""
 
@@ -405,28 +380,29 @@ msgstr ""
 msgid "Process Details"
 msgstr ""
 
-#: src/views/processespage.cpp src/views/resourcepage.cpp
+#: src/views/mainwindow.cpp
+#: src/views/resourcedetails.cpp
 msgid "Read"
 msgstr ""
 
-#: src/views/processespage.cpp src/views/resourcepage.cpp
+#: src/views/mainwindow.cpp
+#: src/views/resourcedetails.cpp
 msgid "Write"
 msgstr ""
 
+#: src/views/mainwindow.cpp
 #: src/views/processespage.cpp
 msgid "Applications"
 msgstr ""
 
+#: src/views/mainwindow.cpp
 #: src/views/processespage.cpp
 msgid "My Processes"
 msgstr ""
 
+#: src/views/mainwindow.cpp
 #: src/views/processespage.cpp
 msgid "All Processes"
-msgstr ""
-
-#: src/views/processespage.cpp
-msgid "Search processes"
 msgstr ""
 
 #: src/views/processespage.cpp
@@ -441,181 +417,144 @@ msgstr ""
 msgid "Try a different name, user, or process ID."
 msgstr ""
 
-#: src/views/resourcepage.cpp
+#: src/views/resourcedetails.cpp
 msgid "Logical processors"
 msgstr ""
 
-#: src/views/resourcepage.cpp
+#: src/views/mainwindow.cpp
+#: src/views/resourcedetails.cpp
 msgid "In use"
 msgstr ""
 
-#: src/views/resourcepage.cpp
+#: src/views/mainwindow.cpp
+#: src/views/resourcedetails.cpp
 msgid "Available"
 msgstr ""
 
-#: src/views/resourcepage.cpp
+#: src/views/resourcedetails.cpp
 msgid "Cached"
 msgstr ""
 
-#: src/views/resourcepage.cpp
+#: src/views/mainwindow.cpp
+#: src/views/resourcedetails.cpp
 msgid "Total memory"
 msgstr ""
 
-#: src/views/resourcepage.cpp
+#: src/views/resourcedetails.cpp
 msgid "Swap"
 msgstr ""
 
-#: src/views/resourcepage.cpp
+#: src/views/resourcedetails.cpp
 msgid "Download"
 msgstr ""
 
-#: src/views/resourcepage.cpp
+#: src/views/resourcedetails.cpp
 msgid "Upload"
 msgstr ""
 
-#: src/views/resourcepage.cpp
+#: src/views/resourcedetails.cpp
 msgid "Total received"
 msgstr ""
 
-#: src/views/resourcepage.cpp
+#: src/views/resourcedetails.cpp
 msgid "Total sent"
 msgstr ""
 
-#: src/views/resourcepage.cpp
+#: src/views/resourcedetails.cpp
 msgid "Network interfaces"
 msgstr ""
 
-#: src/views/resourcepage.cpp
+#: src/views/resourcedetails.cpp
 msgid "State"
 msgstr ""
 
-#: src/views/resourcepage.cpp
+#: src/views/resourcedetails.cpp
 msgid "Hardware address"
 msgstr ""
 
-#: src/views/resourcepage.cpp
+#: src/views/resourcedetails.cpp
 msgid "Device"
 msgstr ""
 
-#: src/views/resourcepage.cpp
+#: src/views/resourcedetails.cpp
 msgid "Capacity"
 msgstr ""
 
-#: src/views/resourcepage.cpp
+#: src/views/resourcedetails.cpp
 msgid "Used"
 msgstr ""
 
-#: src/views/resourcepage.cpp
+#: src/views/resourcedetails.cpp
 msgid "File system"
 msgstr ""
 
-#: src/views/resourcepage.cpp
+#: src/views/resourcedetails.cpp
 msgid "Driver"
 msgstr ""
 
-#: src/views/resourcepage.cpp
+#: src/views/resourcedetails.cpp
 msgid "Activity"
 msgstr ""
 
-#: src/views/resourcepage.cpp
+#: src/views/resourcedetails.cpp
 msgid "Video encoder"
 msgstr ""
 
-#: src/views/resourcepage.cpp
+#: src/views/resourcedetails.cpp
 msgid "Video decoder"
 msgstr ""
 
-#: src/views/resourcepage.cpp
+#: src/views/resourcedetails.cpp
 msgid "Temperature"
 msgstr ""
 
-#: src/views/resourcepage.cpp
+#: src/views/resourcedetails.cpp
 msgid "Clock speed"
 msgstr ""
 
-#: src/views/resourcepage.cpp
+#: src/views/resourcedetails.cpp
 msgid "Memory clock"
 msgstr ""
 
-#: src/views/resourcepage.cpp
+#: src/views/resourcedetails.cpp
 msgid "Video memory"
 msgstr ""
 
-#: src/views/resourcepage.cpp
+#: src/views/resourcedetails.cpp
 msgid "Power"
 msgstr ""
 
-#: src/views/resourcepage.cpp
-msgid "Processor activity"
-msgstr ""
-
-#: src/views/resourcepage.cpp
-msgid "Memory usage"
-msgstr ""
-
-#: src/views/resourcepage.cpp
-msgid "Network activity"
-msgstr ""
-
-#: src/views/resourcepage.cpp
-msgid "Disk activity"
-msgstr ""
-
-#: src/views/resourcepage.cpp
-msgid "Graphics activity"
-msgstr ""
-
-#: src/views/resourcepage.cpp
-msgid "Graphics temperature"
-msgstr ""
-
-#: src/views/resourcepage.cpp
-#, python-brace-format
-msgid "{used} of {total} in use"
-msgstr ""
-
-#: src/views/resourcepage.cpp
-msgid "Physical network interfaces"
-msgstr ""
-
-#: src/views/resourcepage.cpp
+#: src/views/mainwindow.cpp
 msgid "Physical disks"
 msgstr ""
 
-#: src/views/resourcepage.cpp
-#, python-brace-format
-msgid "{n} second"
-msgid_plural "{n} seconds"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/views/resourcepage.cpp
+#: src/views/resourcedetails.cpp
 #, python-brace-format
 msgid "CPU {number}"
 msgstr ""
 
-#: src/views/resourcepage.cpp
+#: src/views/resourcedetails.cpp
 msgid "Not configured"
 msgstr ""
 
-#: src/views/resourcepage.cpp
+#: src/views/resourcedetails.cpp
 msgid "Connected"
 msgstr ""
 
-#: src/views/resourcepage.cpp
+#: src/views/resourcedetails.cpp
 msgid "Disconnected"
 msgstr ""
 
-#: src/views/resourcepage.cpp
+#: src/views/resourcedetails.cpp
 msgid "Unknown"
 msgstr ""
 
-#: src/views/resourcepage.cpp
+#: src/views/resourcedetails.cpp
 #, python-brace-format
 msgid "{used} of {total}"
 msgstr ""
 
-#: src/views/resourcepage.cpp
+#: src/views/resourcedetails.cpp
 msgid "Active"
 msgstr ""
 
@@ -625,4 +564,132 @@ msgstr ""
 
 #: tilanux-system-monitor.desktop
 msgid "CPU;Memory;Network;Disk;Processes;"
+msgstr ""
+
+#: src/views/mainwindow.cpp
+#: src/views/processespage.cpp
+msgid "Energy"
+msgstr ""
+
+#: src/views/mainwindow.cpp
+#: src/views/processespage.cpp
+#: tilanux-system-monitor.desktop
+msgid "Activity Monitor"
+msgstr ""
+
+#: src/views/mainwindow.cpp
+msgid "About Activity Monitor"
+msgstr ""
+
+#: src/views/mainwindow.cpp
+msgid "Hide Activity Monitor"
+msgstr ""
+
+#: src/views/mainwindow.cpp
+msgid "Quit Activity Monitor"
+msgstr ""
+
+#: src/views/mainwindow.cpp
+msgid "System"
+msgstr ""
+
+#: src/views/mainwindow.cpp
+#: src/views/processespage.cpp
+msgid "User"
+msgstr ""
+
+#: src/views/mainwindow.cpp
+msgid "Idle and I/O wait"
+msgstr ""
+
+#: src/views/mainwindow.cpp
+#, python-brace-format
+msgid "{n} process"
+msgid_plural "{n} processes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/views/mainwindow.cpp
+#, python-brace-format
+msgid "{n} thread"
+msgid_plural "{n} threads"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/views/mainwindow.cpp
+msgid "Stall (10 s)"
+msgstr ""
+
+#: src/views/mainwindow.cpp
+msgid "No battery data"
+msgstr ""
+
+#: src/views/mainwindow.cpp
+msgid "Battery power"
+msgstr ""
+
+#: src/views/mainwindow.cpp
+msgid "Per-process power unavailable"
+msgstr ""
+
+#: src/views/mainwindow.cpp
+msgid "Received"
+msgstr ""
+
+#: src/views/mainwindow.cpp
+msgid "Sent"
+msgstr ""
+
+#: src/views/mainwindow.cpp
+msgid "Per-process traffic unavailable"
+msgstr ""
+
+#: src/views/mainwindow.cpp
+msgid "No GPU data"
+msgstr ""
+
+#: src/views/processdetails.cpp
+#: src/views/processespage.cpp
+msgid "RSS"
+msgstr ""
+
+#: src/views/processdetails.cpp
+#: src/views/processespage.cpp
+msgid "PSS"
+msgstr ""
+
+#: src/views/processespage.cpp
+msgid "Process Name"
+msgstr ""
+
+#: src/views/processespage.cpp
+msgid "% CPU"
+msgstr ""
+
+#: src/views/processespage.cpp
+msgid "CPU Time"
+msgstr ""
+
+#: src/views/processespage.cpp
+msgid "Bytes Read"
+msgstr ""
+
+#: src/views/processespage.cpp
+msgid "Bytes Written"
+msgstr ""
+
+#: src/views/processespage.cpp
+msgid "Read/s"
+msgstr ""
+
+#: src/views/processespage.cpp
+msgid "Write/s"
+msgstr ""
+
+#: src/views/processespage.cpp
+msgid "Info"
+msgstr ""
+
+#: src/views/processespage.cpp
+msgid "Search"
 msgstr ""

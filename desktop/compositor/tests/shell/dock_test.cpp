@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include <filesystem>
 
@@ -136,7 +139,7 @@ protected:
     std::string trashHome;
     test::FakeApplications applications;
     test::FakeTaskWindows windows;
-    shell::TaskManager tasks{windows, applications, [](int64_t) { return shell::ProcessCommand(); }};
+    shell::TaskManager tasks{windows, applications, [](int64_t) { return tilanux::system::ProcessCommand(); }};
     test::DBusTestClient runtimeClient;
     FakeAppRuntime runtime{runtimeClient.connection.get()};
     shell::ApplicationLauncher launcher{dbus::Connection::session(core::mainLoop()),

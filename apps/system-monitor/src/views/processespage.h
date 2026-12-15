@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -15,10 +18,13 @@
 class Monitor;
 class Plate;
 class ProcessList;
-struct ProcessRecord;
+namespace tilanux::resources { struct ProcessRecord; }
 
 namespace tilanux::ui {
 class Icon;
+class Button;
+class HeaderButton;
+class WindowHeader;
 class Label;
 class SearchField;
 class SegmentedControl;
@@ -53,6 +59,8 @@ class ProcessesPage : public tilanux::ui::View
 public:
     ProcessesPage(Monitor& monitor, Selection& selection);
 
+    void setResource(int index);
+    std::function<void(int)> onResourceChanged;
     bool applicationsMode() const;
     ProcessList& list() const;
     bool isEditingSearch() const;
@@ -63,7 +71,6 @@ public:
     // Where the list's scroll bar goes, at the window's edge.
     ProcessListView* listView() const { return m_list; }
 
-    std::function<void()> onSelectionChanged;
     std::function<void()> onOpenDetails;
     std::function<void(bool force)> onConfirmEnd;
     std::function<void(tilanux::ui::PointF position)> onContextMenu;
@@ -72,7 +79,6 @@ protected:
     void layout() override;
 
 private:
-    class QuitButton;
     class ColumnHeader;
     class Row;
 
@@ -84,9 +90,14 @@ private:
 
     Monitor& m_monitor;
     Selection& m_selection;
-    tilanux::ui::SegmentedControl* m_scope;
+    tilanux::ui::WindowHeader* m_header;
+    tilanux::ui::Label* m_title;
+    tilanux::ui::Label* m_subtitle;
+    tilanux::ui::Button* m_inspect;
+    tilanux::ui::SegmentedControl* m_resources;
+    int m_resource = -1;
     tilanux::ui::SearchField* m_search;
-    QuitButton* m_quit;
+    tilanux::ui::HeaderButton* m_quit;
     Plate* m_table;
     std::vector<ColumnHeader*> m_headers;
     View* m_hairline;

@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "icons.h"
 #include "monitor.h"
@@ -29,7 +32,7 @@ static int parseArguments(int argc, char** argv, bool* quit)
     for (int i = 1; i < argc; ++i) {
         const std::string argument = argv[i];
         if (argument == "-h" || argument == "--help" || argument == "-?") {
-            std::printf("Usage: %s [options]\nTilanux System Monitor\n\nOptions:\n"
+            std::printf("Usage: %s [options]\nTilanux Activity Monitor\n\nOptions:\n"
                         "  -h, --help     Displays help on commandline options.\n"
                         "  -v, --version  Displays version information.\n",
                         argv[0]);

@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include <chrono>
 #include <cmath>
@@ -30,6 +33,7 @@
 #include "shell/notification/notifications.h"
 #include "shell/shell.h"
 #include "shell/shell_data.h"
+#include "ui/theme.h"
 #include "shell/shell_window.h"
 #include "shell_test_util.h"
 #include "temporary_directory.h"
@@ -254,7 +258,7 @@ TEST_F(NotificationViewTest, ABannerShowsTopRightOnGlassAndTimesOut)
     EXPECT_TRUE(surface->glass().enabled);
     EXPECT_EQ(18, surface->backgroundBlurRadius());
     EXPECT_EQ(base::Rect(0, 0, 380, window->bounds().height()), surface->backgroundBlurRect());
-    EXPECT_NEAR(0.6, surface->glass().tintAlpha, 1.0 / 256);
+    EXPECT_NEAR(ui::Theme::current().darkMode ? 0.80 : 0.74, surface->glass().tintAlpha, 1.0 / 256);
 
     EXPECT_EQ(std::chrono::milliseconds(7000), banner->timeout());
     EXPECT_TRUE(banner->isTimerRunning());
@@ -357,10 +361,10 @@ TEST_F(NotificationViewTest, ClicksInvokeAndClose)
     const auto rects = banner->card()->actionRects();
     ASSERT_EQ(2u, rects.size());
     EXPECT_DOUBLE_EQ(rects[0].width, rects[1].width);
-    EXPECT_DOUBLE_EQ(12, rects[0].x);
-    EXPECT_DOUBLE_EQ(rects[0].x + rects[0].width + 6, rects[1].x);
-    EXPECT_DOUBLE_EQ(30, rects[0].height);
-    EXPECT_DOUBLE_EQ(banner->height() - 12 - 30, rects[0].y);
+    EXPECT_GT(rects[0].x, banner->card()->geometry().width / 2);
+    EXPECT_DOUBLE_EQ(rects[0].x, rects[1].x);
+    EXPECT_LT(rects[0].bottom(), rects[1].y);
+    EXPECT_LE(rects[1].bottom(), banner->height() - 12);
     const base::Point bannerOrigin = banner->window()->geometry().topLeft();
     client.signalsSeen.clear();
     click(bannerOrigin.x() + rects[1].x + 10, bannerOrigin.y() + rects[1].y + 10);
@@ -381,13 +385,80 @@ TEST_F(NotificationViewTest, ClicksInvokeAndClose)
     frames();
     ASSERT_TRUE(banner->card()->closeButton()->isVisible());
     const ui::RectF closeRect = banner->card()->closeButton()->geometry();
-    EXPECT_DOUBLE_EQ(380 - 7 - 24, closeRect.x);
-    EXPECT_DOUBLE_EQ(7, closeRect.y);
-    EXPECT_DOUBLE_EQ(24, closeRect.width);
+    EXPECT_DOUBLE_EQ(2, closeRect.x);
+    EXPECT_DOUBLE_EQ(2, closeRect.y);
+    EXPECT_DOUBLE_EQ(20, closeRect.width);
     client.signalsSeen.clear();
-    click(at.x() + 380 - 7 - 12, at.y() + 7 + 12);
+    click(at.x() + 12, at.y() + 12);
     EXPECT_TRUE(test::runUntil([&] { return !closedSignals(2).empty(); }));
     EXPECT_EQ(std::vector<uint32_t> {closable}, closedSignals(2));
+}
+
+TEST_F(NotificationViewTest, KeyboardFocusPausesExpiryAndEscapeRestoresTheApplication)
+{
+    notify("Keyboard", "Body", {"ok", "OK"}, 5000);
+    auto *banner = popups().banners().back().get();
+    ASSERT_TRUE(banner->isTimerRunning());
+    popups().focusNext();
+    frames();
+    EXPECT_EQ(manager.keyboardGrab(), banner->window()->wmWindow());
+    EXPECT_FALSE(banner->isTimerRunning());
+    key(KEY_ESC);
+    EXPECT_EQ(manager.keyboardGrab(), nullptr);
+    EXPECT_TRUE(banner->isTimerRunning());
+    popups().focusNext();
+    key(KEY_DELETE);
+    EXPECT_TRUE(test::runUntil([&] { return popups().banners().empty(); }));
+    EXPECT_EQ(manager.keyboardGrab(), nullptr);
+}
+
+TEST_F(NotificationViewTest, CompactBannerKeepsSourceIdentityWhenTheIconIsMissing)
+{
+    notify("Updates", "Install now?", {"install", "Install"});
+    auto *card = popups().banners().back()->card();
+    auto notification = card->notification();
+    notification.appIcon = "system-software-update";
+    card->setNotification(notification);
+    const double compact = card->implicitHeight(380);
+    card->setTimeText("2 min");
+    EXPECT_GT(card->implicitHeight(380), compact);
+    card->setTimeText({});
+    EXPECT_EQ(card->implicitHeight(380), compact);
+    notification.appIcon.clear();
+    card->setNotification(notification);
+    EXPECT_GT(card->implicitHeight(380), compact);
+}
+
+TEST_F(NotificationViewTest, AdditionalActionsKeepTheBannerHeightAndInvokeByKey)
+{
+    const uint32_t id = notify("Actions", "Body", {"one", "default", "two", "Two", "three", "Three",
+                                                 "four", "Four", "five", "A long final action"});
+    auto *banner = popups().banners().back().get();
+    EXPECT_FALSE(banner->notification().hasAction("default"));
+    const int height = banner->height();
+    const auto origin = banner->window()->geometry().topLeft();
+    const auto press = [&](const ui::RectF &rect) {
+        click(origin.x() + rect.x + 10, origin.y() + rect.y + 10);
+    };
+    for (int page = 0; page < 2; ++page) {
+        const auto rects = banner->card()->actionRects();
+        ASSERT_EQ(3u, rects.size());
+        press(rects.back());
+        EXPECT_EQ(height, banner->height());
+    }
+    const auto rects = banner->card()->actionRects();
+    ASSERT_EQ(2u, rects.size());
+    client.signalsSeen.clear();
+    press(rects.front());
+    ASSERT_TRUE(test::runUntil([&] { return !closedSignals(2).empty(); }));
+    bool invoked = false;
+    for (const auto &message : client.signalsSeen) {
+        uint32_t sender = 0;
+        std::string key;
+        if (message.member() == "ActionInvoked" && message.read(sender, key))
+            invoked |= sender == id && key == "five";
+    }
+    EXPECT_TRUE(invoked);
 }
 
 TEST_F(NotificationViewTest, AReplacementRestartsTheCountdownAndGlidesTheProgress)
@@ -416,10 +487,7 @@ TEST_F(NotificationViewTest, TheCentreOpensUnderTheBarAndTakesTheBanners)
     ASSERT_NE(nullptr, window->wmWindow());
     EXPECT_TRUE(window->isPopup());
     EXPECT_EQ(centre().geometry(), window->wmWindow()->bounds());
-    EXPECT_TRUE(window->surface()->glass().enabled);
-    EXPECT_FLOAT_EQ(shell::glassFixed(9.0), window->surface()->glass().blurSigma);
-    EXPECT_FLOAT_EQ(shell::glassFixed(1.2), window->surface()->glass().saturation);
-    EXPECT_EQ(18, window->surface()->backgroundBlurRadius());
+    EXPECT_FALSE(window->surface()->glass().enabled);
 
     frames();
     EXPECT_TRUE(popups().banners().empty());
@@ -513,13 +581,23 @@ TEST_F(NotificationViewTest, ALongGroupGlidesOnlyTheCardsInView)
     click(centreOf(rows[0]->card(), origin).x(), centreOf(rows[0]->card(), origin).y());
     ASSERT_TRUE(centre().isExpanded("org.example.Chat"));
 
-    EXPECT_LT(rows[1]->geometry().y, rows[1]->targetY());
+    // The folded row can already be at its target after pixel snapping.
+    // Its card also slides out from behind the lead and fades in.
+    const auto cardTop = [&rows] { return rows[1]->card()->mapToWindow({0, 0}).y; };
+    const double openingTop = cardTop();
+    EXPECT_LT(rows[2]->geometry().y, rows[2]->targetY());
+    EXPECT_LT(openingTop, rows[1]->mapToWindow({0, 0}).y);
+    EXPECT_LT(rows[1]->contentOpacity(), 1);
     const shell::NotificationCentre::Row *last = rows.back();
     EXPECT_GT(last->targetY(), centre().geometry().height());
     EXPECT_DOUBLE_EQ(last->targetY(), last->geometry().y);
     EXPECT_DOUBLE_EQ(1, last->contentOpacity());
     frames(450);
     EXPECT_DOUBLE_EQ(rows[1]->targetY(), rows[1]->geometry().y);
+    EXPECT_GT(cardTop(), openingTop);
+    EXPECT_DOUBLE_EQ(rows[2]->targetY(), rows[2]->geometry().y);
+    EXPECT_DOUBLE_EQ(cardTop(), rows[1]->mapToWindow({0, 0}).y);
+    EXPECT_DOUBLE_EQ(1, rows[1]->contentOpacity());
 
     const base::Point at = centreOf(rows[1]->card(), origin).toPoint();
     move(at.x(), at.y());

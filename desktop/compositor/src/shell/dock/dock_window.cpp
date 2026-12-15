@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "shell/dock/dock_window.h"
 
@@ -500,7 +503,7 @@ render::GlassParams DockWindow::glass() const
     if (render::opaqueBackdrop()) {
         const ui::Color background = ui::Theme::current().background;
         const double shade = dark ? 1.0 : kOpaqueLightShade;
-        render::GlassParams glass = fishuiGlass();
+        render::GlassParams glass = surfaceGlass(ui::Theme::current().darkMode, ui::SurfaceRole::Utility);
         glass.ignoresOpaqueBackdrop = true;
         glass.blurSigma = glassFixed(kOpaqueBlurSigma);
         glass.displacement = 0;
@@ -517,7 +520,7 @@ render::GlassParams DockWindow::glass() const
     const auto blend = [amount](double clear, double middle, double tinted) {
         return glassBlend(amount, clear, middle, tinted);
     };
-    render::GlassParams glass = fishuiGlass();
+    render::GlassParams glass = surfaceGlass(ui::Theme::current().darkMode, ui::SurfaceRole::Utility);
     // The glass blur kernel is 30 device pixels wide; a larger sigma truncates.
     glass.blurSigma = glassFixed(blend(6.0, 8.5, 9.0));
     glass.displacement = 0;

@@ -1,34 +1,25 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "fileutil.h"
 
-#include <cerrno>
+#include "base/file.h"
+
 #include <charconv>
 #include <climits>
 #include <cstdlib>
 #include <dirent.h>
-#include <fcntl.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
+namespace tilanux::resources {
+
 std::string readFile(const std::string& path)
 {
-    const int fd = open(path.c_str(), O_RDONLY | O_CLOEXEC);
-    if (fd < 0)
-        return {};
-    std::string contents;
-    char buffer[16384];
-    for (;;) {
-        const ssize_t count = read(fd, buffer, sizeof(buffer));
-        if (count < 0 && errno == EINTR)
-            continue;
-        if (count <= 0)
-            break;
-        contents.append(buffer, size_t(count));
-    }
-    close(fd);
-    return contents;
+    return base::file::read(path).value_or(std::string{});
 }
 
 static bool isSpace(char c)
@@ -156,15 +147,14 @@ std::string canonicalPath(const std::string& path)
 std::vector<std::string> directoryEntries(const std::string& path)
 {
     std::vector<std::string> entries;
-    DIR* directory = opendir(path.c_str());
+    DirectoryHandle directory{opendir(path.c_str())};
     if (!directory)
         return entries;
-    while (const dirent* entry = readdir(directory)) {
+    while (const dirent* entry = readdir(directory.get())) {
         const std::string_view name = entry->d_name;
         if (name != "." && name != "..")
             entries.emplace_back(name);
     }
-    closedir(directory);
     return entries;
 }
 
@@ -221,3 +211,5 @@ double byteRate(uint64_t current, uint64_t previous, double elapsed)
 {
     return elapsed > 0 ? counterDelta(current, previous) / elapsed : 0;
 }
+
+} // namespace tilanux::resources

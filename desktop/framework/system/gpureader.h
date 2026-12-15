@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -14,6 +17,8 @@
 #include <unordered_map>
 #include <utility>
 #include <vector>
+
+namespace tilanux::resources {
 
 // One engine of a DRM client's fdinfo: busy time in nanoseconds, or busy
 // and total GPU cycles where the driver counts those instead.
@@ -66,7 +71,6 @@ private:
         std::string powerFile;
         std::vector<std::string> nodes;
         DrmClients clients;
-        bool primary = false;
         bool hasBusy = false;
         bool hasClientBusy = false;
         bool hasTemperature = false;
@@ -88,7 +92,6 @@ private:
     void scan();
     // An NVIDIA card as the library reported it; a suspended card is not read.
     static Gpu nvmlGpu(const Card& card, bool active);
-    static std::string pciName(std::string_view vendor, std::string_view device);
     std::vector<std::pair<std::string, int>> drmDescriptors(const std::string& path) const;
     std::vector<DrmClients> drmClients(const std::vector<ProcessRecord>& processes,
                                        const std::vector<bool>& wanted);
@@ -101,5 +104,7 @@ private:
     std::unordered_map<std::string, int> m_nodeOwners;
     std::unordered_map<int, Descriptors> m_descriptors;
     uint64_t m_samples = 0;
-    bool m_scanned = false;
+    std::vector<std::string> m_devices;
 };
+
+} // namespace tilanux::resources

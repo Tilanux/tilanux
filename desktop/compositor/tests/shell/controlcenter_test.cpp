@@ -297,15 +297,15 @@ protected:
     void expectFooterGaps(const shell::StatusPanelView *view, const shell::PanelRow *lastRow)
     {
         const double rowBottom = lastRow->mapToWindow({0, lastRow->geometry().height}).y;
-        const double badgeBottom = rowBottom - (lastRow->geometry().height - 28) / 2;
+        const double badgeBottom = rowBottom - (lastRow->geometry().height - 26) / 2;
         const double line = view->mapToWindow({0, view->footerLineY()}).y;
         const auto *label = static_cast<const ui::Label *>(view->settingsLink()->children().front().get());
         const double baseline = label->mapToWindow({0, 0}).y + label->baselineOffset();
         const double capTop = baseline - label->capHeight();
         // Within the line's snap to whole pixels and the label's.
-        EXPECT_NEAR(14, line - badgeBottom, 0.5);
-        EXPECT_NEAR(14, capTop - (line + 1), 1);
-        EXPECT_NEAR(14, view->contentHeight() - baseline, 1);
+        EXPECT_NEAR(11, line - badgeBottom, 0.5);
+        EXPECT_NEAR(11, capTop - (line + 1), 1);
+        EXPECT_NEAR(11, view->contentHeight() - baseline, 1);
     }
 };
 
@@ -323,13 +323,13 @@ TEST_F(ControlCenterTest, TheControlCentreHangsBelowTheBarWithThePanelGlass)
     ASSERT_NE(nullptr, window);
     ASSERT_NE(nullptr, window->wmWindow());
     EXPECT_TRUE(window->wmWindow()->isPopup());
-    // 6 from the edge, 6 below the bar.
+    // Inset from the output edge and attached to the menu bar.
     const base::Rect bounds = window->drawnBounds();
-    EXPECT_EQ(base::Rect(1440 - 328 - 6, 38, 328, bounds.height()), bounds);
+    EXPECT_EQ(base::Rect(1440 - 328 - 6, kMenuBar, 328, bounds.height()), bounds);
     EXPECT_GE(bounds.height(), 360);
     EXPECT_TRUE(window->surface()->glass().enabled);
     EXPECT_EQ(base::Rect(0, 0, 328, bounds.height()), window->surface()->backgroundBlurRect());
-    EXPECT_EQ(16, window->surface()->backgroundBlurRadius());
+    EXPECT_EQ(13, window->surface()->backgroundBlurRadius());
 
     key(KEY_ESC);
     test::runFor(std::chrono::milliseconds(20));
@@ -446,7 +446,7 @@ TEST_F(ControlCenterTest, TheWifiBluetoothAndSoundTilesOpenTheirPanelsAsDetailPa
     EXPECT_TRUE(panel->transform().isIdentity());
     const int detailHeight = int(std::lround(panel->shownBottom()));
     EXPECT_NE(mainHeight, detailHeight);
-    EXPECT_EQ(base::Rect(1440 - 300 - 6, 38, 300, detailHeight), window->drawnBounds());
+    EXPECT_EQ(base::Rect(1440 - 300 - 6, kMenuBar, 300, detailHeight), window->drawnBounds());
     EXPECT_EQ(base::Rect(0, 0, 300, detailHeight), window->surface()->backgroundBlurRect());
     ASSERT_EQ(2u, panel->rows().size());
     EXPECT_EQ(300 - 2 * 4, panel->rows()[0]->geometry().width);
@@ -460,7 +460,7 @@ TEST_F(ControlCenterTest, TheWifiBluetoothAndSoundTilesOpenTheirPanelsAsDetailPa
     EXPECT_EQ(nullptr, pager->detailPage());
     EXPECT_TRUE(view->isVisible());
     EXPECT_EQ(1, view->opacity());
-    EXPECT_EQ(base::Rect(1440 - 328 - 6, 38, 328, mainHeight), window->drawnBounds());
+    EXPECT_EQ(base::Rect(1440 - 328 - 6, kMenuBar, 328, mainHeight), window->drawnBounds());
 
     shell::TileSlider *sound = view->soundSlider();
     EXPECT_TRUE(sound->hasDetail());
@@ -563,8 +563,8 @@ TEST_F(ControlCenterTest, TheWifiPanelListsNetworksAndJoinsThem)
     auto *panel = static_cast<shell::NetworkPanel *>(center->statusPanel(Panel::Network));
     const int shown = int(std::lround(panel->shownBottom()));
     EXPECT_EQ(int(panel->contentHeight()), shown);
-    EXPECT_EQ(base::Rect(1440 - 300 - 6, 38, 300, shown), bounds);
-    EXPECT_EQ(base::Rect(1440 - 300 - 6, 38, 300, 960 - kMenuBar - kDock - 12),
+    EXPECT_EQ(base::Rect(1440 - 300 - 6, kMenuBar, 300, shown), bounds);
+    EXPECT_EQ(base::Rect(1440 - 300 - 6, kMenuBar, 300, 960 - kMenuBar - kDock - 12),
               center->panelGeometry(Panel::Network, bar.get(), item(293)));
     EXPECT_EQ(base::Rect(0, 0, 300, shown), window->surface()->backgroundBlurRect());
     EXPECT_FALSE(window->surface()->inputRegion());
@@ -575,10 +575,10 @@ TEST_F(ControlCenterTest, TheWifiPanelListsNetworksAndJoinsThem)
     expectFooterGaps(Panel::Network, panel->rows().back());
     EXPECT_FALSE(panel->rows()[1]->isActive());
     clickView(Panel::Network, panel->rows()[1]);
-    clickView(Panel::Network, panel->rows()[3]);
+    clickView(Panel::Network, panel->rows()[2]);
     EXPECT_EQ((std::vector<std::string> {"Cafe"}), services->activated);
     EXPECT_TRUE(center->isOpen(Panel::Network));
-    clickView(Panel::Network, panel->rows()[2]);
+    clickView(Panel::Network, panel->rows()[3]);
     test::runFor(std::chrono::milliseconds(20));
     EXPECT_FALSE(center->isOpen(Panel::Network));
 

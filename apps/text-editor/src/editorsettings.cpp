@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "editorsettings.h"
 
@@ -17,6 +20,8 @@ EditorSettings::EditorSettings(std::string path)
     fontFamily = settings.stringValue("Editor/fontFamily", fontFamily);
     fontSize = settings.doubleValue("Editor/fontSize", fontSize);
     wordWrap = settings.boolValue("Editor/wordWrap", wordWrap);
+    alwaysShowTabs = settings.boolValue("Editor/alwaysShowTabs", alwaysShowTabs);
+    showStatusBar = settings.boolValue("Editor/showStatusBar", showStatusBar);
     lineNumbers = settings.boolValue("Editor/lineNumbers", lineNumbers);
     highlightCurrentLine = settings.boolValue("Editor/highlightCurrentLine", highlightCurrentLine);
     showWhitespace = settings.boolValue("Editor/showWhitespace", showWhitespace);
@@ -41,6 +46,8 @@ void EditorSettings::commit()
     settings.setValue("Editor/fontFamily", fontFamily);
     settings.setValue("Editor/fontSize", fontSize);
     settings.setValue("Editor/wordWrap", wordWrap);
+    settings.setValue("Editor/alwaysShowTabs", alwaysShowTabs);
+    settings.setValue("Editor/showStatusBar", showStatusBar);
     settings.setValue("Editor/lineNumbers", lineNumbers);
     settings.setValue("Editor/highlightCurrentLine", highlightCurrentLine);
     settings.setValue("Editor/showWhitespace", showWhitespace);

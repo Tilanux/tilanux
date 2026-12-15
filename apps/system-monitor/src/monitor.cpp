@@ -1,11 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
+#include "textutil.h"
 #include "monitor.h"
 
-#include "fileutil.h"
+#include "tilanux/system/fileutil.h"
 #include "preferences.h"
-#include "procreader.h"
+#include "tilanux/system/procreader.h"
 
 #include "base/i18n.h"
 #include "base/locale.h"
@@ -17,6 +21,8 @@
 #include <sys/syscall.h>
 #include <unistd.h>
 #include <unordered_set>
+
+using namespace tilanux::resources;
 
 using namespace std::chrono_literals;
 using tilanux::i18n::format;
@@ -80,15 +86,20 @@ void Monitor::sample()
 
 void Monitor::acceptSample(Snapshot snapshot)
 {
-    if (snapshot.baseline) {
+    if (snapshot.status == Snapshot::Status::Baseline) {
         // Rates need a previous sample; publish from the next one.
         m_baselineTimer.start(250ms);
         return;
     }
 
-    m_error = snapshot.error;
-    if (snapshot.available) {
-        m_ready = true;
+    m_error = snapshot.status == Snapshot::Status::Unavailable ? tr("System information is unavailable.") : "";
+    m_ready = snapshot.status == Snapshot::Status::Ready;
+    if (!m_ready) {
+        m_metrics = {};
+        m_history = {};
+        m_processes.apply({});
+        m_applications.apply({});
+    } else {
         m_metrics = std::move(snapshot.metrics);
         m_metrics.volumes = m_volumes;
         ++m_samples;
@@ -100,26 +111,29 @@ void Monitor::acceptSample(Snapshot snapshot)
         std::erase_if(m_applicationIds, stale);
         m_processes.apply(std::move(snapshot.processes));
         const int64_t timestamp
-            = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - m_historyClock)
+            = std::chrono::duration_cast<std::chrono::milliseconds>(snapshot.sampledAt - m_historyClock)
                   .count();
         m_history.timestamps.push_back(timestamp);
         m_history.cpuPercent.push_back(m_metrics.cpuPercent);
         m_history.memoryPercent.push_back(m_metrics.memory.percent);
-        m_history.download.push_back(m_metrics.download);
-        m_history.upload.push_back(m_metrics.upload);
-        m_history.diskRead.push_back(m_metrics.diskRead);
-        m_history.diskWrite.push_back(m_metrics.diskWrite);
-        // A GPU listed later starts with an idle past.
+        const auto append = [](std::vector<double>& series, bool measured, double value) {
+            if (measured)
+                series.push_back(value);
+            else
+                series.clear();
+        };
+        append(m_history.download, m_metrics.networkRatesAvailable, m_metrics.download);
+        append(m_history.upload, m_metrics.networkRatesAvailable, m_metrics.upload);
+        append(m_history.diskRead, m_metrics.diskRatesAvailable, m_metrics.diskRead);
+        append(m_history.diskWrite, m_metrics.diskRatesAvailable, m_metrics.diskWrite);
         std::vector<GpuHistory> gpus;
         for (const Gpu& gpu : m_metrics.gpus) {
             const auto known = std::find_if(m_history.gpus.begin(), m_history.gpus.end(),
                                             [&gpu](const GpuHistory& history) { return history.id == gpu.id; });
             GpuHistory history = known == m_history.gpus.end() ? GpuHistory() : std::move(*known);
             history.id = gpu.id;
-            history.percent.resize(m_history.timestamps.size() - 1);
-            history.temperature.resize(m_history.timestamps.size() - 1);
-            history.percent.push_back(gpu.busy);
-            history.temperature.push_back(std::max(0.0, gpu.temperature));
+            append(history.percent, gpu.active && gpu.hasBusy, gpu.busy);
+            append(history.temperature, gpu.active && gpu.hasTemperature, gpu.temperature);
             gpus.push_back(std::move(history));
         }
         m_history.gpus = std::move(gpus);
@@ -127,12 +141,16 @@ void Monitor::acceptSample(Snapshot snapshot)
         // Retain the sample before the visible window to interpolate its left edge.
         const int64_t cutoff = timestamp - historyDuration() * 1000;
         while (m_history.timestamps.size() > 2 && m_history.timestamps[1] < cutoff) {
+            const auto trim = [this](std::vector<double>& series) {
+                if (series.size() == m_history.timestamps.size())
+                    series.erase(series.begin());
+            };
             for (auto* series : {&m_history.cpuPercent, &m_history.memoryPercent, &m_history.download,
                                  &m_history.upload, &m_history.diskRead, &m_history.diskWrite})
-                series->erase(series->begin());
+                trim(*series);
             for (GpuHistory& gpu : m_history.gpus) {
-                gpu.percent.erase(gpu.percent.begin());
-                gpu.temperature.erase(gpu.temperature.begin());
+                trim(gpu.percent);
+                trim(gpu.temperature);
             }
             m_history.timestamps.erase(m_history.timestamps.begin());
         }
@@ -177,7 +195,7 @@ void Monitor::identify(ProcessRecord* process)
     if (!process->helperType.empty())
         // TRANSLATORS: a browser's helper process, such as "Chromium (Renderer)".
         process->displayName = format(tr("{name} ({helper})"),
-                                      {{"name", process->displayName}, {"helper", ProcReader::helperName(process->helperType)}});
+                                      {{"name", process->displayName}, {"helper", textutil::helperName(process->helperType)}});
 }
 
 std::vector<ProcessRecord> Monitor::groupApplications(const std::vector<ProcessRecord>& processes)
@@ -269,25 +287,38 @@ std::vector<ProcessRecord> Monitor::groupApplications(const std::vector<ProcessR
         group.displayName = application->second.name.empty() ? main->displayName : application->second.name;
         group.iconName = application->second.icon.empty() ? main->iconName : application->second.icon;
         group.cpu = 0;
-        group.memory = 0;
+        group.cpuAvailable = true;
+        group.cpuTicks = 0;
+        group.rss = 0;
+        group.pss = 0;
+        group.pssAvailable = true;
+        group.readBytes = 0;
+        group.writeBytes = 0;
         group.readRate = 0;
         group.writeRate = 0;
         group.threads = 0;
-        group.ioAvailable = false;
+        group.ioAvailable = true;
+        group.ratesAvailable = true;
         group.members.clear();
         for (const size_t index : indexes) {
             const ProcessRecord& process = processes[index];
             group.cpu += process.cpu;
-            group.memory += process.memory;
+            group.cpuAvailable &= process.cpuAvailable;
+            group.cpuTicks += process.cpuTicks;
+            group.rss += process.rss;
+            group.pss += process.pss;
+            group.pssAvailable &= process.pssAvailable;
+            group.readBytes += process.readBytes;
+            group.writeBytes += process.writeBytes;
             group.threads += process.threads;
+            group.ioAvailable &= process.ioAvailable;
+            group.ratesAvailable &= process.ratesAvailable;
             if (process.ioAvailable) {
-                group.ioAvailable = true;
                 group.readRate += process.readRate;
                 group.writeRate += process.writeRate;
             }
             group.members.push_back(process);
         }
-        group.cpu = std::min(100.0, group.cpu);
         applications.push_back(std::move(group));
     }
 
@@ -397,8 +428,19 @@ std::string Monitor::signalProcess(int pid, uint64_t startTicks, bool force)
         return tr("This process cannot be ended here.");
 
     // A pidfd binds the signal to this process even if its PID is reused.
-    const int descriptor = int(syscall(SYS_pidfd_open, pid, 0));
-    if (descriptor < 0)
+    struct PidFd {
+        explicit PidFd(int pid) : fd(int(syscall(SYS_pidfd_open, pid, 0))) {}
+        ~PidFd()
+        {
+            if (fd >= 0)
+                close(fd);
+        }
+        PidFd(const PidFd&) = delete;
+        PidFd& operator=(const PidFd&) = delete;
+        const int fd;
+    };
+    const PidFd descriptor(pid);
+    if (descriptor.fd < 0)
         return errno == ESRCH ? exitedText() : format(tr("Unable to open the process: {error}"), {{"error", std::strerror(errno)}});
 
     ProcessRecord record;
@@ -406,7 +448,7 @@ std::string Monitor::signalProcess(int pid, uint64_t startTicks, bool force)
     if (!ProcReader::parseProcess(readFile("/proc/" + std::to_string(pid) + "/stat"), &record, 1)
         || record.startTicks != startTicks) {
         error = exitedText();
-    } else if (syscall(SYS_pidfd_send_signal, descriptor, force ? SIGKILL : SIGTERM, nullptr, 0) != 0) {
+    } else if (syscall(SYS_pidfd_send_signal, descriptor.fd, force ? SIGKILL : SIGTERM, nullptr, 0) != 0) {
         const int failure = errno;
         if (failure == ESRCH)
             error = exitedText();
@@ -415,7 +457,6 @@ std::string Monitor::signalProcess(int pid, uint64_t startTicks, bool force)
         else
             error = format(tr("Unable to end the process: {error}"), {{"error", std::strerror(failure)}});
     }
-    close(descriptor);
     return error;
 }
 

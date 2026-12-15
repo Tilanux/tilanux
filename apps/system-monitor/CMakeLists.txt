@@ -12,23 +12,18 @@ include(GNUInstallDirs)
 include(CTest)
 
 find_package(TilanuxToolkit REQUIRED)
+find_package(TilanuxSystem REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(ICU REQUIRED IMPORTED_TARGET icu-uc icu-i18n)
 
 add_library(monitor-backend STATIC
-    src/diskreader.cpp
-    src/fileutil.cpp
-    src/gpureader.cpp
     src/monitor.cpp
-    src/networkreader.cpp
-    src/nvmlreader.cpp
     src/preferences.cpp
     src/processlist.cpp
-    src/procreader.cpp
     src/textutil.cpp
 )
 target_include_directories(monitor-backend PUBLIC src)
-target_link_libraries(monitor-backend PUBLIC Tilanux::ToolkitBase PRIVATE PkgConfig::ICU ${CMAKE_DL_LIBS})
+target_link_libraries(monitor-backend PUBLIC Tilanux::Resources PRIVATE PkgConfig::ICU)
 
 # The glyphs, built in.
 file(GLOB SYSTEM_MONITOR_ICONS CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/icons/*.svg)
@@ -42,16 +37,12 @@ add_custom_command(OUTPUT ${SYSTEM_MONITOR_EMBEDDED}
     VERBATIM)
 
 add_library(monitor-ui STATIC
-    src/views/chartcard.cpp
-    src/views/colors.cpp
     src/views/components.cpp
     src/views/historygraph.cpp
     src/views/mainwindow.cpp
     src/views/processdetails.cpp
     src/views/processespage.cpp
-    src/views/resourcepage.cpp
-    src/views/summarycard.cpp
-    src/views/textmetrics.cpp
+    src/views/resourcedetails.cpp
     ${SYSTEM_MONITOR_EMBEDDED}
 )
 target_include_directories(monitor-ui PUBLIC src src/views)
@@ -66,8 +57,6 @@ install(TARGETS ${PROJECT_NAME} RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 tilanux_add_translations(tilanux-system-monitor SOURCES src DESKTOP_FILES tilanux-system-monitor.desktop)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tilanux-system-monitor.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 
-# The application's AppStream metainfo, so the software catalog
-# (the App Store) describes it.
 install(FILES org.tilanux.system-monitor.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
 
 if(BUILD_TESTING)

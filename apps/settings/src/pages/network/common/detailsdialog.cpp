@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "pages/network/common/detailsdialog.h"
 
@@ -67,7 +70,7 @@ DetailsDialog::DetailsDialog(SettingsWindow& window, NetworkList& list, Kind kin
     , m_list(list)
     , m_kind(kind)
     , m_connectionPath(item.connectionPath)
-    , m_ssid(item.connectionPath.empty() ? item.ssid : std::string())
+    , m_key(item.key)
     , m_handler(std::make_unique<nm::Handler>())
     , m_dialog(std::make_unique<DialogWindow>(&window.window(), item.uniqueName, kWidth))
 {
@@ -157,30 +160,21 @@ void DetailsDialog::show()
     m_dialog->show();
 }
 
-std::optional<nm::NetworkItem> DetailsDialog::find() const
-{
-    // In the list's order, as the first row with that connection or name.
-    for (const nm::NetworkItem& item :
-         m_list.rows(m_kind == Kind::Wireless ? nm::ConnectionType::Wireless : nm::ConnectionType::Wired)) {
-        if (!m_connectionPath.empty() ? item.connectionPath == m_connectionPath : item.ssid == m_ssid)
-            return item;
-    }
-    return std::nullopt;
-}
-
 void DetailsDialog::update()
 {
-    const std::optional<nm::NetworkItem> row = find();
-    if (!row) {
+    const auto row = m_list.find(m_key);
+    if (!row || (!m_connectionPath.empty() && row->connectionPath != m_connectionPath)) {
         if (m_found)
             close();
         return;
     }
+    if (row->saved())
+        m_connectionPath = row->connectionPath;
     m_found = true;
     m_row = *row;
 
     if (m_kind == Kind::Wireless) {
-        setSaved(!m_row.connectionPath.empty());
+        setSaved(m_row.saved());
         m_wifiType->setValue(m_row.wifiType);
         m_security->setValue(m_row.securityTypeString);
         // TRANSLATORS: a percentage, such as "92%".
@@ -194,7 +188,7 @@ void DetailsDialog::update()
     m_mac->setValue(m_row.macAddress);
     m_gateway->setValue(m_row.gateway);
     m_dns->setValue(m_row.nameServer);
-    m_disconnect->setVisible(!m_row.connectionPath.empty()
+    m_disconnect->setVisible(m_row.saved()
                              && m_row.connectionState != nm::ConnectionStatus::Deactivated);
     if (!m_ipSettingsShown)
         m_dialog->setTitle(m_row.uniqueName);

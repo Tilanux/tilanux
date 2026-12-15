@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_SHELL_CONTROLCENTER_CONTROL_CENTER_SERVICES_H_
 #define TILANUX_SHELL_CONTROLCENTER_CONTROL_CENTER_SERVICES_H_
@@ -37,6 +40,8 @@ struct WirelessNetwork {
     std::string connectionPath;
     std::string devicePath;
     std::string specificPath;
+
+    bool saved() const { return !connectionPath.empty(); }
 
     bool operator==(const WirelessNetwork &) const = default;
 };

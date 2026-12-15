@@ -4,6 +4,9 @@
 //
 // Upstream: chromium/src/ash/public/cpp/accelerator_actions.cc
 // Revision: 8abbac30b9cf2fe976422c58c000c94685648b65
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "accelerators/accelerator_actions.h"
 
@@ -14,7 +17,7 @@ namespace tilanux::accelerators {
 
 namespace {
 
-constexpr std::array<std::pair<AcceleratorAction, const char *>, 51> kActionNames = {{
+constexpr std::array<std::pair<AcceleratorAction, const char *>, 52> kActionNames = {{
         {AcceleratorAction::ToggleAppList, "toggle-app-list"},
         {AcceleratorAction::LockScreen, "lock-screen"},
         {AcceleratorAction::CycleForwardMru, "cycle-forward-mru"},
@@ -54,6 +57,7 @@ constexpr std::array<std::pair<AcceleratorAction, const char *>, 51> kActionName
         {AcceleratorAction::StartCaptureMode, "start-capture-mode"},
         {AcceleratorAction::StopScreenRecording, "stop-screen-recording"},
         {AcceleratorAction::ToggleClipboardHistory, "toggle-clipboard-history"},
+        {AcceleratorAction::FocusNotification, "focus-notification"},
         {AcceleratorAction::MediaPlayPause, "media-play-pause"},
         {AcceleratorAction::MediaPause, "media-pause"},
         {AcceleratorAction::MediaPrevious, "media-previous"},

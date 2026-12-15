@@ -1,12 +1,19 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
 #include <cstdint>
+#include <dirent.h>
+#include <memory>
 #include <string>
 #include <string_view>
 #include <vector>
+
+namespace tilanux::resources {
 
 std::string readFile(const std::string& path);
 // Whitespace-separated fields, none empty.
@@ -29,6 +36,12 @@ std::string fileName(std::string_view path);
 std::string completeBaseName(std::string_view path);
 // Follows every link to the file itself; empty when it does not exist.
 std::string canonicalPath(const std::string& path);
+struct DirectoryCloser
+{
+    void operator()(DIR* directory) const noexcept { closedir(directory); }
+};
+using DirectoryHandle = std::unique_ptr<DIR, DirectoryCloser>;
+
 // Directory entries other than . and .., in no particular order.
 std::vector<std::string> directoryEntries(const std::string& path);
 
@@ -38,3 +51,5 @@ std::string validUtf8(std::string_view text);
 
 uint64_t counterDelta(uint64_t current, uint64_t previous);
 double byteRate(uint64_t current, uint64_t previous, double elapsed);
+
+} // namespace tilanux::resources

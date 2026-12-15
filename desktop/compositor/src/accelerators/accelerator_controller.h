@@ -4,6 +4,9 @@
 //
 // Upstream: chromium/src/ash/accelerators/accelerator_controller_impl.h
 // Revision: 8abbac30b9cf2fe976422c58c000c94685648b65
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_ACCELERATORS_ACCELERATOR_CONTROLLER_H_
 #define TILANUX_ACCELERATORS_ACCELERATOR_CONTROLLER_H_
@@ -63,6 +66,8 @@ public:
     // While set, nothing is processed.
     void setPreventProcessingAccelerators(bool prevent);
     bool shouldPreventProcessingAccelerators() const { return m_preventProcessing; }
+
+    std::function<void()> focusNotification;
 
     AcceleratorHistory *history() { return &m_history; }
 

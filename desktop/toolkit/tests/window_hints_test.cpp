@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include <gtest/gtest.h>
 
@@ -7,6 +10,7 @@
 #include "ui/layout.h"
 #include "ui/painter.h"
 #include "ui/path.h"
+#include "ui/popup_glass.h"
 #include "ui/scroll_bar.h"
 #include "ui/status_item.h"
 #include "ui/subsurface.h"
@@ -38,6 +42,34 @@ TEST(SubsurfaceTest, HeadlessWindowsHaveNone)
     EXPECT_EQ(Subsurface::waylandDisplay(), nullptr);
     // A frame of the window still renders.
     EXPECT_GT(window.grab().width(), 0);
+}
+
+TEST(WindowHintsTest, SidebarHasAnOpaqueFallbackAndFollowsActivation)
+{
+    Window window;
+    window.resize({650, 400});
+    window.setContentView(std::make_unique<View>());
+    window.show();
+    applySidebarMaterial(window, 200);
+    EXPECT_EQ(window.grab().pixel(100, 100).a, 255);
+    EXPECT_FALSE(TestInput::backgroundGlass(window));
+    TestInput::setGlassAvailable(true);
+    TestInput::configure(window, 650, 400, {.activated = true});
+    applySidebarMaterial(window, 200);
+    const auto active = TestInput::backgroundGlass(window);
+    EXPECT_EQ(window.grab().pixel(100, 100).a, 0);
+    EXPECT_EQ(active, popupGlass(Theme::current().darkMode, SurfaceRole::Sidebar));
+    TestInput::configure(window, 650, 400, {});
+    applySidebarMaterial(window, 200);
+    const auto inactive = TestInput::backgroundGlass(window);
+    if (active && inactive)
+        EXPECT_GT(inactive->tintAlpha, active->tintAlpha);
+    else
+        ADD_FAILURE() << "Missing sidebar material";
+    applySidebarMaterial(window, 0);
+    EXPECT_FALSE(TestInput::backgroundGlass(window));
+    EXPECT_EQ(window.grab().pixel(100, 100).a, 255);
+    TestInput::setGlassAvailable(false);
 }
 
 TEST(WindowHintsTest, GlassAndShapeAreAcceptedEverywhere)

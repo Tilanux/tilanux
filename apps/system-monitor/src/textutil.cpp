@@ -1,7 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "textutil.h"
+#include "base/i18n.h"
 
 #include <algorithm>
 #include <vector>
@@ -10,6 +14,46 @@
 #include <unicode/utf8.h>
 
 namespace textutil {
+
+using tilanux::i18n::tr;
+
+std::string stateName(const std::string& state)
+{
+    if (state == "R")
+        return tr("Running");
+    if (state == "S" || state == "I")
+        return tr("Sleeping");
+    if (state == "D")
+        return tr("Waiting for I/O");
+    if (state == "T" || state == "t")
+        return tr("Stopped");
+    if (state == "Z")
+        return tr("Zombie");
+    return state;
+}
+
+std::string helperName(const std::string& type)
+{
+    if (type == "renderer")
+        return tr("Renderer");
+    if (type == "extension")
+        return tr("Extension");
+    if (type == "gpu-process")
+        return tr("GPU");
+    if (type == "zygote")
+        return tr("Zygote");
+    if (type == "network.mojom.NetworkService")
+        return tr("Network");
+    if (type == "audio.mojom.AudioService")
+        return tr("Audio");
+    if (type == "storage.mojom.StorageService")
+        return tr("Storage");
+    if (type == "video_capture.mojom.VideoCaptureService")
+        return tr("Video Capture");
+    if (type == "utility" || type.find(".mojom.") != std::string::npos)
+        return tr("Utility");
+    return type;
+}
 
 static std::vector<UChar32> codePoints(std::string_view text)
 {

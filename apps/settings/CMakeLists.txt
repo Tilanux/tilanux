@@ -12,6 +12,7 @@ include(GNUInstallDirs)
 include(CTest)
 
 find_package(TilanuxToolkit REQUIRED)
+find_package(TilanuxSystem REQUIRED)
 
 # Where the pictures are looked up; a scratch build that is never installed
 # can point it at src/ instead.
@@ -35,7 +36,6 @@ endforeach()
 # The pages' models, which include nothing of the toolkit's ui: the logic
 # tests build on them without a window.
 set(SETTINGS_CORE_PAGE_SOURCES
-    about/aboutinfo.cpp
     about/devicename.cpp
     accounts/accountorder.cpp
     accounts/password.cpp
@@ -79,9 +79,10 @@ foreach(source ${SETTINGS_CORE_PAGE_SOURCES})
         list(REMOVE_ITEM SETTINGS_PAGE_SOURCES ${PROJECT_SOURCE_DIR}/src/pages/${source})
     endif()
 endforeach()
-add_library(settings-core STATIC ${SETTINGS_CORE_SOURCES})
+list(REMOVE_ITEM SETTINGS_PAGE_SOURCES ${PROJECT_SOURCE_DIR}/src/pages/about/aboutformat.cpp)
+add_library(settings-core STATIC src/pages/about/aboutformat.cpp ${SETTINGS_CORE_SOURCES})
 target_include_directories(settings-core PUBLIC src)
-target_link_libraries(settings-core PUBLIC Tilanux::ToolkitBase)
+target_link_libraries(settings-core PUBLIC Tilanux::System Tilanux::ToolkitBase)
 
 # Objects rather than an archive: a page is only referenced by its static
 # registration, which a linker would drop from an archive.
@@ -101,6 +102,7 @@ add_library(settings-ui OBJECT
     src/widgets/sliderrow.cpp
     src/widgets/standardbutton.cpp
     src/widgets/tilegrid.cpp
+    src/window/about_window.cpp
     src/window/page.cpp
     src/window/pagelist.cpp
     src/window/settingswindow.cpp

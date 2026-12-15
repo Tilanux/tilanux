@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "shell/menubar/system_tray_view.h"
 
@@ -22,7 +25,6 @@
 namespace tilanux::shell {
 
 static constexpr std::chrono::milliseconds kMenuWait {250};
-static constexpr double kMenuGap = 6;
 static constexpr double kDragThreshold = 10;
 static constexpr char kTrayItemMimeType[] = "application/x-tilanux-tray-item";
 
@@ -374,7 +376,7 @@ void SystemTrayView::showMenu(TrayItemView *item, DBusMenu *menu)
         popup.setAvailableGeometry(m_host.availableGeometry());
     m_menuItem = item;
     item->setContextMenuPressed(true);
-    popup.popupAt(window(), item->mapToWindow({item->leftInset(), item->geometry().height + kMenuGap}));
+    popup.popupAt(window(), item->mapToWindow({item->leftInset(), item->geometry().height}));
 }
 
 void SystemTrayView::menuClosed()

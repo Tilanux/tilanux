@@ -1,11 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "testsupport.h"
 #include "preferences.h"
-#include "procreader.h"
+#include "tilanux/system/procreader.h"
 
 #include <algorithm>
+
+using namespace tilanux::resources;
 
 TEST(ProcessListTest, UpdatesKeepIdentity)
 {
@@ -49,6 +54,25 @@ TEST(ProcessListTest, FilteringAndSorting)
     list.sortBy("name");
     EXPECT_EQ(list.at(0)->displayName, "Browser");
     EXPECT_TRUE(list.ascending());
+}
+
+TEST(ProcessListTest, MissingCountersFollowMeasuredZeroInBothDirections)
+{
+    ProcessList list;
+    auto unknown = record(10, "restricted");
+    auto idle = record(20, "idle");
+    auto busy = record(30, "busy");
+    idle.ioAvailable = true;
+    busy.ioAvailable = true;
+    busy.readBytes = 512;
+    list.apply({unknown, idle, busy});
+    list.sortBy("bytesRead");
+    ASSERT_EQ(list.count(), 3u);
+    EXPECT_EQ(list.at(0)->pid, 30);
+    EXPECT_EQ(list.at(2)->pid, 10);
+    list.sortBy("bytesRead");
+    EXPECT_EQ(list.at(0)->pid, 20);
+    EXPECT_EQ(list.at(2)->pid, 10);
 }
 
 TEST(ProcessListTest, SearchFoldsCase)
@@ -153,7 +177,7 @@ TEST_F(MonitorTest, ApplicationGroups)
     for (const ProcessRecord& member : self->members) {
         pids.push_back(member.pid);
         names.push_back(ProcessList::programName(member));
-        memory += double(member.memory);
+        memory += double(member.rss);
     }
     const auto contains = [&names](const std::string& name) {
         return std::find(names.begin(), names.end(), name) != names.end();
@@ -165,7 +189,7 @@ TEST_F(MonitorTest, ApplicationGroups)
     std::vector<int> expected{int(getpid()), helper.pid(), handler.pid()};
     std::sort(expected.begin(), expected.end());
     EXPECT_EQ(pids, expected);
-    EXPECT_EQ(double(self->memory), memory);
+    EXPECT_EQ(double(self->rss), memory);
     EXPECT_GT(memory, 0);
     const ProcessRecord* led = monitor.application(getpid(), self->startTicks);
     ASSERT_NE(led, nullptr);
@@ -250,13 +274,13 @@ TEST_F(MonitorTest, HistoryPerGpu)
     EXPECT_EQ(history.gpus[0].id, "card1");
     EXPECT_EQ(history.gpus[1].id, "card0");
     for (const GpuHistory& gpu : history.gpus) {
-        EXPECT_EQ(gpu.percent.size(), history.timestamps.size());
-        EXPECT_EQ(gpu.temperature.size(), history.timestamps.size());
+        ASSERT_EQ(gpu.percent.size(), history.timestamps.size());
     }
     EXPECT_EQ(history.gpus[0].percent.back(), 80.0);
+    ASSERT_EQ(history.gpus[0].temperature.size(), history.timestamps.size());
     EXPECT_EQ(history.gpus[0].temperature.back(), 45.0);
     EXPECT_EQ(history.gpus[1].percent.back(), 20.0);
-    EXPECT_EQ(history.gpus[1].temperature.back(), 0.0);
+    EXPECT_TRUE(history.gpus[1].temperature.empty());
 }
 
 TEST_F(MonitorTest, RememberedPreferences)

@@ -1,13 +1,19 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "diskreader.h"
 #include "fileutil.h"
 
 #include <fcntl.h>
+#include <limits>
 #include <sys/stat.h>
 #include <sys/statvfs.h>
 #include <unistd.h>
+
+namespace tilanux::resources {
 
 DiskReader::DiskReader(std::string procRoot, std::string sysRoot)
     : m_procRoot(std::move(procRoot))
@@ -21,6 +27,7 @@ void DiskReader::sample(Metrics* metrics, double elapsed)
     std::vector<Disk> devices;
     double diskRead = 0;
     double diskWrite = 0;
+    bool comparable = true;
     const std::string statistics = readFile(m_procRoot + "/diskstats");
     for (const std::string_view line : split(statistics, '\n')) {
         const auto values = splitFields(line);
@@ -30,13 +37,22 @@ void DiskReader::sample(Metrics* metrics, double elapsed)
         const std::string path = m_sysRoot + "/block/" + name;
         if (!fileExists(path + "/device"))
             continue;
-        const uint64_t readBytes = toUnsigned(values[5]) * 512;
-        const uint64_t writeBytes = toUnsigned(values[9]) * 512;
+        uint64_t readSectors = 0;
+        uint64_t writeSectors = 0;
+        constexpr auto maxSectors = std::numeric_limits<uint64_t>::max() / 512;
+        if (!parseNumber(values[5], &readSectors) || !parseNumber(values[9], &writeSectors)
+            || readSectors > maxSectors || writeSectors > maxSectors)
+            continue;
+        const uint64_t readBytes = readSectors * 512;
+        const uint64_t writeBytes = writeSectors * 512;
         disks[name] = {readBytes, writeBytes};
         const auto previous = m_previous.find(name);
-        const bool known = previous != m_previous.end();
+        const bool known = previous != m_previous.end() && elapsed > 0
+                           && readBytes >= previous->second.first && writeBytes >= previous->second.second;
+        comparable &= known;
         Disk disk;
         disk.name = name;
+        disk.ratesAvailable = known;
         disk.model = validUtf8(trimmed(readFile(path + "/device/model")));
         disk.read = known ? byteRate(readBytes, previous->second.first, elapsed) : 0;
         disk.write = known ? byteRate(writeBytes, previous->second.second, elapsed) : 0;
@@ -45,6 +61,7 @@ void DiskReader::sample(Metrics* metrics, double elapsed)
         diskWrite += disk.write;
         devices.push_back(std::move(disk));
     }
+    metrics->diskRatesAvailable = !devices.empty() && comparable;
     metrics->diskRead = diskRead;
     metrics->diskWrite = diskWrite;
     metrics->disks = std::move(devices);
@@ -148,3 +165,5 @@ std::vector<Volume> DiskReader::volumes(const std::string& mountInfo)
     }
     return volumes;
 }
+
+} // namespace tilanux::resources

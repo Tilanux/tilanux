@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -8,12 +11,11 @@
 
 #include <vector>
 
-class ChartCard;
 class InfoRow;
 class ListCard;
 class Monitor;
 class SectionLabel;
-struct Gpu;
+namespace tilanux::resources { struct Gpu; }
 
 namespace tilanux::ui {
 class Column;
@@ -23,12 +25,11 @@ class Label;
 class ProgressBar;
 } // namespace tilanux::ui
 
-// A resource's chart and details: CPU (1), memory (2), network (3), disks (4)
-// or one GPU (5 and on, in the order of Metrics::gpus).
-class ResourcePage : public tilanux::ui::ScrollView
+// Scrollable device statistics beside the history graph.
+class ResourceDetails : public tilanux::ui::ScrollView
 {
 public:
-    ResourcePage(Monitor& monitor, int page);
+    ResourceDetails(Monitor& monitor, int page);
 
     void setPage(int page);
     int page() const { return m_page; }
@@ -49,23 +50,20 @@ private:
 
     void rebuild();
     // The page's GPU, while it is listed.
-    const Gpu* gpu() const;
+    const tilanux::resources::Gpu* gpu() const;
     void update();
-    void updateChart();
     Section addSection(tilanux::ui::View* parent, size_t rows);
     tilanux::ui::Label* addHeading(const char* text);
 
     Monitor& m_monitor;
     int m_page;
     tilanux::ui::Column* m_content;
-    // As the Qt version's ColumnLayout, inside the scrolled margins.
     tilanux::ui::ColumnLayout* m_layout;
-    ChartCard* m_chart = nullptr;
     tilanux::ui::GridLayout* m_cores = nullptr;
     std::vector<Tile*> m_tiles;
     ListCard* m_card = nullptr;
     std::vector<Section> m_sections;
     std::vector<Section> m_volumes;
-    size_t m_built[3] = {0, 0, 0};
+    size_t m_built[2] = {};
     tilanux::base::Subscription m_updated;
 };

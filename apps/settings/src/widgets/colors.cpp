@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "widgets/colors.h"
 
@@ -17,11 +20,11 @@ void addSettingsColors(ColorMixer& mixer, const Theme& theme)
     const bool dark = theme.darkMode;
 
     mixer[SettingsColor::SidebarBackground] =
-        withAlpha(dark ? lighter(ColorId::Background, 1.5) : darker(ColorId::Background, 1.05), 0.7);
+        withAlpha(dark ? lighter(ColorId::Background, 1.5) : darker(ColorId::Background, 1.05), 0.25);
     mixer[SettingsColor::SidebarItemCurrent] = withAlpha(ColorId::Text, dark ? 0.1 : 0.05);
-    mixer[SettingsColor::SidebarSearch] = dark ? withAlpha(ColorId::Text, 0.08) : ColorRecipe(ColorId::SecondBackground);
+    mixer[SettingsColor::SidebarSearch] = withAlpha(ColorId::Text, dark ? 0.10 : 0.065);
 
-    mixer[SettingsColor::RowHighlight] = withAlpha(ColorId::Text, dark ? 0.05 : 0.15);
+    mixer[SettingsColor::RowHighlight] = withAlpha(ColorId::Text, dark ? 0.085 : 0.065);
     mixer[SettingsColor::StandardButtonBackground] = dark ? Color::rgb(0x363636) : kWhite;
     mixer[SettingsColor::KeyCap] = dark ? lighter(ColorId::SecondBackground, 1.6)
                                         : darker(ColorId::SecondBackground, 1.08);

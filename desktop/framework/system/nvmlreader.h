@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -7,6 +10,8 @@
 #include <memory>
 #include <string>
 #include <unordered_map>
+
+namespace tilanux::resources {
 
 struct Gpu;
 
@@ -58,3 +63,5 @@ private:
     // Null for a card the library does not know.
     std::unordered_map<std::string, void*> m_devices;
 };
+
+} // namespace tilanux::resources

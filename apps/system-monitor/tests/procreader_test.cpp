@@ -1,10 +1,17 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
+#include "textutil.h"
 #include "testsupport.h"
-#include "procreader.h"
+#include "tilanux/system/procreader.h"
+#include "tilanux/system/process_info.h"
 
 #include <algorithm>
+
+using namespace tilanux::resources;
 
 TEST(ProcReaderTest, CpuAccounting)
 {
@@ -42,7 +49,7 @@ TEST(ProcReaderTest, ProcessNamesAndFields)
     EXPECT_EQ(process.cpuTicks, 25u);
     EXPECT_EQ(process.startTicks, 999u);
     EXPECT_EQ(process.rss, 7u * 4096);
-    EXPECT_EQ(process.memory, process.rss);
+    EXPECT_FALSE(process.pssAvailable);
     EXPECT_EQ(process.threads, 3);
     EXPECT_EQ(process.nice, 5);
     EXPECT_FALSE(process.kernelThread);
@@ -56,11 +63,11 @@ TEST(ProcReaderTest, ProcessNamesAndFields)
     EXPECT_EQ(uid, 1001u);
     EXPECT_FALSE(ProcReader::parseUid("Name:\tagent\n", &uid));
 
-    EXPECT_EQ(ProcReader::applicationProgram(commandLine({"/usr/lib/chromium/chromium", "--type=renderer"})),
+    EXPECT_EQ(tilanux::system::parseCommand(commandLine({"/usr/lib/chromium/chromium", "--type=renderer"})).program,
               "/usr/lib/chromium/chromium");
-    EXPECT_EQ(ProcReader::applicationProgram(commandLine({"/usr/bin/python3", "-u", "/usr/bin/fixture-app", "--flag"})),
+    EXPECT_EQ(tilanux::system::parseCommand(commandLine({"/usr/bin/python3", "-u", "/usr/bin/fixture-app", "--flag"})).program,
               "/usr/bin/fixture-app");
-    EXPECT_EQ(ProcReader::applicationProgram(commandLine({"sh", "-c", "fixture-app"})), "");
+    EXPECT_EQ(tilanux::system::parseCommand(commandLine({"sh", "-c", "fixture-app"})).program, "");
 
     const std::string browser = "/usr/lib/chromium/chromium";
     const std::string title = commandLine({"/usr/lib/chromium/chromium --type=renderer --lang=en-US"});
@@ -80,10 +87,10 @@ TEST(ProcReaderTest, ProcessNamesAndFields)
                                                   "--utility-sub-type=network.mojom.NetworkService"})),
               "network.mojom.NetworkService");
     EXPECT_EQ(ProcReader::helperType(commandLine({"/usr/bin/fixture-app", "--verbose", "--type=renderer"})), "");
-    EXPECT_EQ(ProcReader::helperName("gpu-process"), "GPU");
-    EXPECT_EQ(ProcReader::helperName("network.mojom.NetworkService"), "Network");
-    EXPECT_EQ(ProcReader::helperName("unzip.mojom.Unzipper"), "Utility");
-    EXPECT_EQ(ProcReader::helperName("broker"), "broker");
+    EXPECT_EQ(textutil::helperName("gpu-process"), "GPU");
+    EXPECT_EQ(textutil::helperName("network.mojom.NetworkService"), "Network");
+    EXPECT_EQ(textutil::helperName("unzip.mojom.Unzipper"), "Utility");
+    EXPECT_EQ(textutil::helperName("broker"), "broker");
 
     ProcessRecord helper = record(11, "fixture");
     helper.program = "/opt/fixture/fixture-app";
@@ -102,8 +109,7 @@ TEST(ProcReaderTest, SamplingAndPidReuse)
     fs::create_symlink("/usr/bin/fixture-tool (deleted)", proc + "/123/exe");
     ProcReader reader(proc, sys);
     const auto first = reader.sample();
-    ASSERT_TRUE(first.available);
-    EXPECT_TRUE(first.baseline);
+    ASSERT_EQ(first.status, Snapshot::Status::Baseline);
     ASSERT_EQ(first.processes.size(), 1u);
     EXPECT_EQ(first.processes[0].uid, getuid());
     EXPECT_FALSE(first.processes[0].kernelThread);
@@ -113,8 +119,13 @@ TEST(ProcReaderTest, SamplingAndPidReuse)
 
     ASSERT_TRUE(writeFile(proc + "/stat", "cpu 200 0 100 1700 0 0 0 0\ncpu0 200 0 100 1700 0 0 0 0\n"));
     ASSERT_TRUE(writeFile(proc + "/123/stat", processStat(123, "sample", 70, 1000)));
+    ASSERT_TRUE(writeFile(proc + "/123/io", "read_bytes: 0\nwrite_bytes: 0\n"));
     const auto second = reader.sample();
-    EXPECT_FALSE(second.baseline);
+    EXPECT_GE(second.sampledAt, first.sampledAt);
+    ASSERT_EQ(second.processes.size(), 1u);
+    EXPECT_TRUE(second.processes[0].ioAvailable);
+    EXPECT_FALSE(second.processes[0].ratesAvailable);
+    EXPECT_EQ(second.status, Snapshot::Status::Ready);
     EXPECT_EQ(second.metrics.cpuPercent, 15.0);
     EXPECT_EQ(second.processes[0].cpu, 5.0);
 
@@ -123,7 +134,11 @@ TEST(ProcReaderTest, SamplingAndPidReuse)
     fs::create_symlink("/usr/bin/other-tool", proc + "/123/exe");
     ASSERT_TRUE(writeFile(proc + "/stat", "cpu 250 0 125 2125 0 0 0 0\ncpu0 250 0 125 2125 0 0 0 0\n"));
     ASSERT_TRUE(writeFile(proc + "/123/stat", processStat(123, "other-tool", 95, 1000)));
+    ASSERT_TRUE(writeFile(proc + "/123/io", "read_bytes: invalid\nwrite_bytes: 0\n"));
     const auto execed = reader.sample();
+    ASSERT_EQ(execed.processes.size(), 1u);
+    EXPECT_FALSE(execed.processes[0].ioAvailable);
+    EXPECT_FALSE(execed.processes[0].ratesAvailable);
     EXPECT_EQ(execed.processes[0].displayName, "other-tool");
     EXPECT_EQ(execed.processes[0].cpu, 5.0);
 
@@ -141,16 +156,62 @@ TEST(ProcReaderTest, OfflineProcessors)
     ASSERT_TRUE(writeFile(proc + "/meminfo", "MemTotal: 1000 kB\n"));
     ASSERT_TRUE(writeFile(proc + "/stat", "cpu 0 0 0 200 0 0 0 0\ncpu0 0 0 0 100 0 0 0 0\n"
                                           "cpu2 0 0 0 100 0 0 0 0\n"));
+    ASSERT_TRUE(writeFile(proc + "/123/stat", processStat(123, "worker", 10, 1000)));
     ProcReader reader(proc, directory.path() + "/sys");
     reader.sample();
-    ASSERT_TRUE(writeFile(proc + "/stat", "cpu 100 0 0 300 0 0 0 0\ncpu0 0 0 0 200 0 0 0 0\n"
+    ASSERT_TRUE(writeFile(proc + "/stat", "cpu 150 0 0 250 0 0 0 0\ncpu0 50 0 0 150 0 0 0 0\n"
                                           "cpu2 100 0 0 100 0 0 0 0\n"));
+    ASSERT_TRUE(writeFile(proc + "/123/stat", processStat(123, "worker", 160, 1000)));
     const auto sample = reader.sample();
+    ASSERT_EQ(sample.processes.size(), 1u);
+    EXPECT_TRUE(sample.processes.front().cpuAvailable);
+    EXPECT_DOUBLE_EQ(sample.processes.front().cpu, 150.0);
     ASSERT_EQ(sample.metrics.cores.size(), 2u);
     EXPECT_EQ(sample.metrics.cores[0].number, 0);
-    EXPECT_EQ(sample.metrics.cores[0].usage, 0.0);
+    EXPECT_EQ(sample.metrics.cores[0].usage, 50.0);
+    EXPECT_EQ(sample.metrics.cpuPercent, 75.0);
     EXPECT_EQ(sample.metrics.cores[1].number, 2);
     EXPECT_EQ(sample.metrics.cores[1].usage, 100.0);
+
+    ASSERT_TRUE(writeFile(proc + "/stat", "cpu 250 0 0 350 0 0 0 0\ncpu0 100 0 0 200 0 0 0 0\n"
+                                          "cpu1 50 0 0 50 0 0 0 0\n"));
+    const auto changed = reader.sample();
+    ASSERT_EQ(changed.processes.size(), 1u);
+    EXPECT_FALSE(changed.processes.front().cpuAvailable);
+}
+
+TEST(ProcReaderTest, PressureAndBatteryAvailability)
+{
+    TemporaryDirectory directory;
+    const auto proc = directory.path() + "/proc";
+    const auto sys = directory.path() + "/sys";
+    const auto battery = sys + "/class/power_supply/BAT0/";
+    ASSERT_TRUE(writeFile(proc + "/stat", "cpu 100 0 0 100 0 0 0 0\n"));
+    ASSERT_TRUE(writeFile(proc + "/meminfo", "MemTotal: 1000 kB\n"));
+    ASSERT_TRUE(writeFile(battery + "type", "Battery\n"));
+    ASSERT_TRUE(writeFile(battery + "power_now", "2150000\n"));
+    ASSERT_TRUE(writeFile(proc + "/pressure/memory", "some avg10=1.23 avg60=2.00\nfull avg10=0.01\n"));
+    ProcReader reader(proc, sys);
+    auto metrics = reader.sample().metrics;
+    ASSERT_EQ(metrics.batteries.size(), 1u);
+    EXPECT_EQ(metrics.batteries.front().watts, 2.15);
+    EXPECT_EQ(metrics.memory.stallPercent, 1.23);
+
+    ASSERT_TRUE(writeFile(battery + "power_now", "0\n"));
+    ASSERT_TRUE(writeFile(proc + "/pressure/memory", "some avg10=0.00\n"));
+    metrics = reader.sample().metrics;
+    ASSERT_EQ(metrics.batteries.size(), 1u);
+    EXPECT_EQ(metrics.batteries.front().watts, 0.0);
+    EXPECT_EQ(metrics.memory.stallPercent, 0.0);
+
+    fs::remove(battery + "power_now");
+    ASSERT_TRUE(writeFile(proc + "/pressure/memory", "some avg10=0x\n"));
+    metrics = reader.sample().metrics;
+    ASSERT_EQ(metrics.batteries.size(), 1u);
+    EXPECT_FALSE(metrics.batteries.front().watts);
+    EXPECT_FALSE(metrics.memory.stallPercent);
+    ASSERT_TRUE(writeFile(battery + "present", "0\n"));
+    EXPECT_TRUE(reader.sample().metrics.batteries.empty());
 }
 
 TEST(ProcReaderTest, DeviceAccounting)
@@ -169,6 +230,9 @@ TEST(ProcReaderTest, DeviceAccounting)
     ASSERT_TRUE(writeFile(proc + "/diskstats", "8 0 sda 0 0 100 0 0 0 200 0 0 0 0\n8 1 sda1 0 0 100 0 0 0 200 0 0 0 0\n"));
     ProcReader reader(proc, sys);
     const auto first = reader.sample();
+    EXPECT_TRUE(first.metrics.networkTotalsAvailable);
+    EXPECT_FALSE(first.metrics.networkRatesAvailable);
+    EXPECT_FALSE(first.metrics.diskRatesAvailable);
     EXPECT_EQ(first.metrics.received, 1000u);
     EXPECT_EQ(first.metrics.interfaces.size(), 2u);
     EXPECT_EQ(first.metrics.disks.size(), 1u);
@@ -177,10 +241,18 @@ TEST(ProcReaderTest, DeviceAccounting)
     ASSERT_TRUE(writeFile(proc + "/net/dev", "test0: 3000 0 0 0 0 0 0 0 4000 0 0 0 0 0 0 0\n"));
     ASSERT_TRUE(writeFile(proc + "/diskstats", "8 0 sda 0 0 200 0 0 0 400 0 0 0 0\n"));
     const auto second = reader.sample();
+    EXPECT_TRUE(second.metrics.networkRatesAvailable);
+    EXPECT_TRUE(second.metrics.diskRatesAvailable);
     EXPECT_GT(second.metrics.download, 0);
     EXPECT_GT(second.metrics.diskRead, 0);
     ASSERT_TRUE(writeFile(proc + "/net/dev", "test0: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n"));
-    EXPECT_EQ(reader.sample().metrics.download, 0.0);
+    const auto reset = reader.sample();
+    EXPECT_FALSE(reset.metrics.networkRatesAvailable);
+    EXPECT_TRUE(reset.metrics.networkTotalsAvailable);
+    EXPECT_EQ(reset.metrics.received, 0u);
+    const auto idle = reader.sample();
+    EXPECT_TRUE(idle.metrics.networkRatesAvailable);
+    EXPECT_EQ(idle.metrics.download, 0.0);
 }
 
 TEST(ProcReaderTest, UnavailableProc)
@@ -188,8 +260,13 @@ TEST(ProcReaderTest, UnavailableProc)
     TemporaryDirectory directory;
     ProcReader reader(directory.path(), directory.path());
     const auto snapshot = reader.sample();
-    EXPECT_FALSE(snapshot.available);
-    EXPECT_FALSE(snapshot.error.empty());
+    EXPECT_EQ(snapshot.status, Snapshot::Status::Unavailable);
+    ASSERT_TRUE(writeFile(directory.path() + "/stat", "cpu 1 0 0 100 0 0 0 0\n"));
+    ASSERT_TRUE(writeFile(directory.path() + "/meminfo", "MemTotal: unknown\n"));
+    EXPECT_EQ(reader.sample().status, Snapshot::Status::Unavailable);
+    ASSERT_TRUE(writeFile(directory.path() + "/meminfo", "MemTotal: 1024 kB\n"));
+    EXPECT_EQ(reader.sample().status, Snapshot::Status::Baseline);
+    EXPECT_EQ(reader.sample().status, Snapshot::Status::Ready);
 }
 
 TEST(ProcReaderTest, Volumes)
@@ -249,12 +326,12 @@ TEST(ProcReaderTest, SampledScopesAndPss)
 
     // Every process of the user is measured; an unreadable one keeps its resident memory.
     EXPECT_TRUE(snapshot.processes[0].pssAvailable);
-    EXPECT_EQ(snapshot.processes[0].memory, 300u * 1024);
+    EXPECT_EQ(snapshot.processes[0].pss, 300u * 1024);
     EXPECT_TRUE(snapshot.processes[1].pssAvailable);
-    EXPECT_EQ(snapshot.processes[1].memory, 50u * 1024);
+    EXPECT_EQ(snapshot.processes[1].pss, 50u * 1024);
     EXPECT_FALSE(snapshot.processes[2].pssAvailable);
     EXPECT_GT(snapshot.processes[2].rss, 0u);
-    EXPECT_EQ(snapshot.processes[2].memory, snapshot.processes[2].rss);
+    EXPECT_EQ(snapshot.processes[2].pss, 0u);
 
     // The launcher adopts the process into its scope after the first read.
     ASSERT_TRUE(writeFile(proc + "/100/cgroup", "0::/user.slice/app.slice/app-tilanux-org.example.Viewer-100.scope\n"));
@@ -272,10 +349,10 @@ TEST(ProcReaderTest, SampledScopesAndPss)
     snapshot = reader.sample();
     ASSERT_EQ(snapshot.processes.size(), 4u);
     EXPECT_EQ(snapshot.processes[0].scopeId, "org.example.Viewer");
-    EXPECT_EQ(snapshot.processes[0].memory, 300u * 1024);
-    EXPECT_EQ(snapshot.processes[1].memory, 50u * 1024);
+    EXPECT_EQ(snapshot.processes[0].pss, 300u * 1024);
+    EXPECT_EQ(snapshot.processes[1].pss, 50u * 1024);
     EXPECT_EQ(snapshot.processes[2].parentPid, 200);
-    EXPECT_EQ(snapshot.processes[2].memory, 20u * 1024);
+    EXPECT_EQ(snapshot.processes[2].pss, 20u * 1024);
 }
 
 TEST(ProcReaderTest, DetailsExtras)

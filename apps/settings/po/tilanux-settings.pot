@@ -13,65 +13,67 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: src/pages/about/aboutinfo.cpp
+#: src/pages/about/aboutformat.cpp
+#: src/pages/about/aboutpage.cpp
 msgid "Unknown"
 msgstr ""
 
 #. TRANSLATORS: a processor model and its number of cores, such as "Intel Core i5 x 8".
-#: src/pages/about/aboutinfo.cpp
+#: src/pages/about/aboutformat.cpp
 #, python-brace-format
 msgid "{model} x {count}"
 msgstr ""
 
-#: src/pages/about/aboutinfo.cpp
+#: src/pages/about/aboutformat.cpp
 msgid "B"
 msgstr ""
 
-#: src/pages/about/aboutinfo.cpp
+#: src/pages/about/aboutformat.cpp
 msgid "KB"
 msgstr ""
 
-#: src/pages/about/aboutinfo.cpp
+#: src/pages/about/aboutformat.cpp
 msgid "MB"
 msgstr ""
 
-#: src/pages/about/aboutinfo.cpp
+#: src/pages/about/aboutformat.cpp
 msgid "GB"
 msgstr ""
 
-#: src/pages/about/aboutinfo.cpp
+#: src/pages/about/aboutformat.cpp
 msgid "TB"
 msgstr ""
 
-#: src/pages/about/aboutinfo.cpp
+#: src/pages/about/aboutformat.cpp
 msgid "PB"
 msgstr ""
 
-#: src/pages/about/aboutinfo.cpp
+#: src/pages/about/aboutformat.cpp
 msgid "EB"
 msgstr ""
 
-#: src/pages/about/aboutinfo.cpp
+#: src/pages/about/aboutformat.cpp
 msgid "ZB"
 msgstr ""
 
-#: src/pages/about/aboutinfo.cpp
+#: src/pages/about/aboutformat.cpp
 msgid "YB"
 msgstr ""
 
 #. TRANSLATORS: a size, such as "16 GB".
-#: src/pages/about/aboutinfo.cpp
+#: src/pages/about/aboutformat.cpp
 #, python-brace-format
 msgid "{value} {unit}"
 msgstr ""
 
 #. TRANSLATORS: the space used on the system disk and its size, such as "40 GB / 256 GB".
-#: src/pages/about/aboutinfo.cpp
+#: src/pages/about/aboutformat.cpp
 #, python-brace-format
 msgid "{used} / {total}"
 msgstr ""
 
-#: src/pages/about/aboutpage.cpp src/window/pagelist.cpp
+#: src/pages/about/aboutpage.cpp
+#: src/window/pagelist.cpp
 msgid "About"
 msgstr ""
 
@@ -100,6 +102,7 @@ msgid "Kernel version"
 msgstr ""
 
 #: src/pages/about/aboutpage.cpp
+#: src/window/about_window.cpp
 msgid "Processor"
 msgstr ""
 
@@ -544,6 +547,7 @@ msgid "Model number"
 msgstr ""
 
 #: src/pages/bluetooth/bluetoothdialogs.cpp
+#: src/window/about_window.cpp
 msgid "Version"
 msgstr ""
 
@@ -2869,11 +2873,37 @@ msgstr ""
 msgid "license, copyright, source code, open source"
 msgstr ""
 
-#: src/window/settingswindow.cpp src/window/sidebar.cpp
+#: src/window/settingswindow.cpp
+#: src/window/sidebar.cpp
 #: tilanux-settings.desktop
 msgid "Settings"
 msgstr ""
 
 #: src/window/sidebar.cpp
 msgid "No results"
+msgstr ""
+
+#: src/pages/about/aboutpage.cpp
+#: src/window/about_window.cpp
+msgid "Graphics"
+msgstr ""
+
+#: src/pages/shortcuts/shortcutsmodel.cpp
+msgid "Focus the next notification"
+msgstr ""
+
+#: src/window/about_window.cpp
+msgid "More Info…"
+msgstr ""
+
+#: src/window/about_window.cpp
+msgid "Memory"
+msgstr ""
+
+#: src/window/about_window.cpp
+msgid "Storage"
+msgstr ""
+
+#: src/window/about_window.cpp
+msgid "About Tilanux"
 msgstr ""

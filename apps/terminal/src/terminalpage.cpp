@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: MIT
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "terminalpage.h"
 
@@ -114,11 +117,11 @@ void TerminalPage::applySettings()
     m_terminal->setCursorShape(settings.cursorShape());
     m_terminal->setNotifiesBell(settings.visualBell());
     m_terminal->setConfirmMultilinePaste(settings.confirmMultilinePaste());
-    m_terminal->setLinkColor(m_window->chromeForeground());
-    m_scrollBar->setDarkMode(m_window->chromeDark());
+    m_terminal->setLinkColor(m_window->terminalForeground());
+    m_scrollBar->setDarkMode(m_window->terminalDark());
     m_session->setScrollbackLines(settings.scrollbackLines());
     if (m_findBar)
-        m_findBar->setColors(m_window->terminalBackground(), m_window->chromeForeground(), m_window->chromeDark(),
+        m_findBar->setColors(m_window->terminalBackground(), m_window->terminalForeground(), m_window->terminalDark(),
                              m_window->schemeColor(1, accent::red), m_window->schemeColor(4, Theme::current().highlight));
 }
 

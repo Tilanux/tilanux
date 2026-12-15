@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include <algorithm>
 #include <chrono>
@@ -462,7 +465,7 @@ TEST_F(AppMenusTest, TheUserMenuOpensUnderItsPlateAndClosesOnASecondClick)
     const auto bounds = menuBounds();
     ASSERT_TRUE(bounds);
     EXPECT_EQ(7, bounds->x());
-    EXPECT_EQ(38, bounds->y());
+    EXPECT_EQ(32, bounds->y());
     EXPECT_EQ(1u, manager.popupGrabs().size());
 
     click(entryCentre(0).x(), 16);
@@ -513,7 +516,7 @@ TEST_F(AppMenusTest, TheDesktopShowsItsMainMenu)
     const auto bounds = menuBounds();
     ASSERT_TRUE(bounds);
     EXPECT_EQ(int(std::lround(file + 2)), bounds->x());
-    EXPECT_EQ(38, bounds->y());
+    EXPECT_EQ(32, bounds->y());
 
     move(entryCentre(3).x(), 16);
     frame();

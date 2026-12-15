@@ -80,9 +80,7 @@ protected:
         if (window() && window()->backgroundGlassAvailable()) {
             if (m_darkMode != theme.darkMode) {
                 m_darkMode = theme.darkMode;
-                GlassMaterial glass = popupGlass(theme.darkMode);
-                glass.tintAlpha = theme.darkMode ? 0.80 : 0.78;
-                window()->setBackgroundGlass(glass);
+                window()->setBackgroundGlass(popupGlass(theme.darkMode, SurfaceRole::Dialog));
             }
             painter.drawRoundedRect(localRect(), {kRadius, 0, themeCorners()},
                                     Color {0, 0, 0, 0}, 1.0 / painter.scale(), color(ColorId::PopupBorder));
