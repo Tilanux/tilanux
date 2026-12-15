@@ -31,7 +31,13 @@ class Tween;
 class NotificationCard : public ui::View
 {
 public:
+    static constexpr int kOverlap = 9;
     static constexpr double kPadding = 12;
+    static constexpr double kOrigin = kOverlap + kPadding;
+    static ui::RectF surfaceBounds(ui::RectF bounds)
+    {
+        return bounds.adjusted(kOverlap, kOverlap, 0, 0);
+    }
     static constexpr double kHeaderHeight = 20;
     static constexpr double kIconSize = 16;
     static constexpr double kThumbnailSize = 44;
@@ -85,7 +91,9 @@ private:
         bool compact = false;
         double headerWidth = 0;
         double iconSize = kIconSize;
-        double textX = kPadding;
+        double textX = kOrigin;
+        double titleHeight = 0;
+        double iconY = kOrigin;
         double actionWidth = 0;
         double contentWidth = 0;
         double titleY = -1;
@@ -101,6 +109,7 @@ private:
 
     Geometry computeGeometry(double width) const;
     void updateClose();
+    void layoutClose();
     void showActions(size_t first);
     void heightMayHaveChanged();
     void updateBody();

@@ -259,6 +259,7 @@ void Window::releasePresentation()
 
 Window::~Window()
 {
+    destroying.emit();
     presentationHolds().erase(this);
     // A window closed right after a resize still keeps it.
     if (m_saveTimer) {

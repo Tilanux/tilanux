@@ -13,6 +13,7 @@
 #include <string>
 #include <vector>
 
+#include "base/Signal.h"
 #include "ui/ColorMixer.h"
 #include "ui/Event.h"
 #include "ui/Geometry.h"
@@ -187,6 +188,8 @@ public:
     // which the host places and draws, a Window elsewhere.
     static std::unique_ptr<Window> createPopup(Window* parent, const PopupPlacement& placement, bool grab = true);
     virtual ~Window();
+
+    base::Signal<> destroying;
 
     Window(const Window&) = delete;
     Window& operator=(const Window&) = delete;

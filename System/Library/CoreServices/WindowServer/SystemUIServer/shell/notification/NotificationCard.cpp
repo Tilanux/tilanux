@@ -200,7 +200,8 @@ public:
 
     bool acceptsPointer() const override { return true; }
     bool acceptsFocus() const override { return true; }
-    double preferredWidth() const { return m_label->sizeHint().width + 18; }
+    AccessibleRole accessibleRole() const override { return AccessibleRole::Button; }
+    std::string accessibleName() const override { return m_label->text(); }
 
     void setChoice(const Notification::Action *choice)
     {
@@ -301,6 +302,8 @@ NotificationCard::NotificationCard(ui::Window *window)
 
     m_title = addChild<ui::Label>();
     m_title->setWeight(700);
+    m_title->setWrap(true);
+    m_title->setMaximumLineCount(2);
     m_body = addChild<ui::Label>();
     m_body->setWrap(true);
     m_body->setMaximumLineCount(kBodyLines);
@@ -331,7 +334,7 @@ NotificationCard::NotificationCard(ui::Window *window)
             onCloseClicked();
     };
     m_close->onWidthChanged = [this] {
-        m_close->setGeometry({2, 2, m_close->currentWidth(), m_close->buttonHeight()});
+        layoutClose();
     };
     m_close->onArmedChanged = [this] { updateClose(); };
 
@@ -489,18 +492,12 @@ NotificationCard::Geometry NotificationCard::computeGeometry(double width) const
         g.iconSize = 36;
         g.textX += g.iconSize + theme.smallSpacing;
     }
-    if (m_choices.size() > m_actions.size())
-        g.actionWidth = width * 0.31;
-    else
-        for (const auto *action : m_actions)
-            g.actionWidth = std::max(g.actionWidth, action->preferredWidth());
-    if (!m_actions.empty())
-        g.actionWidth = std::min(width * 0.31, std::max(68.0, g.actionWidth));
-    const double right = width - kPadding - (m_actions.empty() ? 0 : g.actionWidth + theme.smallSpacing);
-    g.headerWidth = right - kPadding;
+    const double right = width - kPadding;
+    g.headerWidth = std::max(0.0, right - kOrigin);
+    g.actionWidth = g.headerWidth;
     g.thumbnailX = right - kThumbnailSize;
     g.contentWidth = std::max(0.0, (thumbnail ? g.thumbnailX - theme.smallSpacing : right) - g.textX);
-    const double top = g.compact ? kPadding : kPadding + kHeaderHeight + 2;
+    const double top = g.compact ? kOrigin : kOrigin + kHeaderHeight + 2;
     double y = top;
     bool first = true;
     const auto place = [&](double height) {
@@ -511,8 +508,10 @@ NotificationCard::Geometry NotificationCard::computeGeometry(double width) const
         y += height;
         return at;
     };
-    if (!m_notification.summary.empty())
-        g.titleY = place(m_title->sizeHint().height);
+    if (!m_notification.summary.empty()) {
+        g.titleHeight = m_title->heightForWidth(g.contentWidth);
+        g.titleY = place(g.titleHeight);
+    }
     if (!m_notification.body.empty()) {
         g.bodyHeight = m_body->heightForWidth(g.contentWidth);
         g.bodyY = place(g.bodyHeight);
@@ -523,12 +522,9 @@ NotificationCard::Geometry NotificationCard::computeGeometry(double width) const
         g.moreY = place(m_more->sizeHint().height);
 
     g.thumbnailY = top + 2;
-    double bottom = std::max(y, thumbnail ? g.thumbnailY + kThumbnailSize : kPadding + g.iconSize);
-    if (!m_actions.empty()) {
-        const double controls = double(m_actions.size()) * (kActionHeight + 4) - 4;
-        bottom = std::max(bottom, kPadding + controls);
-        g.actionsY = (bottom + kPadding - controls) / 2;
-    }
+    double bottom = std::max(y, thumbnail ? g.thumbnailY + kThumbnailSize : kOrigin + g.iconSize);
+    g.iconY = g.compact ? (bottom + kOrigin - g.iconSize) / 2
+                        : kOrigin + (kHeaderHeight - kIconSize) / 2;
     if (g.compact) {
         const double offset = (bottom - y) / 2;
         for (double *position : {&g.titleY, &g.bodyY, &g.progressY, &g.moreY}) {
@@ -536,7 +532,11 @@ NotificationCard::Geometry NotificationCard::computeGeometry(double width) const
                 *position += offset;
         }
     }
-    g.height = bottom + kPadding;
+    if (!m_actions.empty()) {
+        g.actionsY = bottom + theme.mediumSpacing;
+        bottom = g.actionsY + double(m_actions.size()) * (kActionHeight + 4) - 4;
+    }
+    g.height = std::ceil(bottom + kPadding);
     return g;
 }
 
@@ -565,6 +565,12 @@ void NotificationCard::heightMayHaveChanged()
 {
     if (onImplicitHeightChanged)
         onImplicitHeightChanged();
+}
+
+void NotificationCard::layoutClose()
+{
+    const double inset = std::max(0.0, kOverlap - m_close->buttonHeight() / 2);
+    m_close->setGeometry({inset, inset, m_close->currentWidth(), m_close->buttonHeight()});
 }
 
 void NotificationCard::updateClose()
@@ -634,28 +640,26 @@ void NotificationCard::layout()
     const double width = geometry().width;
     const Geometry g = computeGeometry(width);
 
-    m_close->setGeometry({2, 2, m_close->currentWidth(), m_close->buttonHeight()});
+    layoutClose();
     m_appName->setVisible(!g.compact);
-    const double iconY = g.compact ? (g.height - g.iconSize) / 2
-                                   : kPadding + (kHeaderHeight - kIconSize) / 2;
     m_themeIcon->setSize(g.iconSize);
-    m_themeIcon->setGeometry({kPadding, iconY, g.iconSize, g.iconSize});
+    m_themeIcon->setGeometry({kOrigin, g.iconY, g.iconSize, g.iconSize});
     m_fileIcon->setGeometry(m_themeIcon->geometry());
     m_when->setText((m_notification.appName.empty() ? "" : "  ·  ") + m_timeText);
     const ui::SizeF when = m_timeText.empty() ? ui::SizeF{} : m_when->sizeHint();
     const ui::SizeF name = m_appName->sizeHint();
-    const double nameX = kPadding + g.iconSize + theme.smallSpacing;
-    const double available = std::max(0.0, g.headerWidth - (nameX - kPadding));
+    const double nameX = kOrigin + g.iconSize + theme.smallSpacing;
+    const double available = std::max(0.0, g.headerWidth - (nameX - kOrigin));
     const double timeWidth = std::min(when.width, available);
     const double nameWidth = std::min(name.width, available - timeWidth);
-    const double nameY = kPadding + (kHeaderHeight - name.height) / 2;
+    const double nameY = kOrigin + (kHeaderHeight - name.height) / 2;
     m_appName->setGeometry({nameX, nameY, nameWidth, name.height});
     m_when->setVisible(!m_timeText.empty());
     m_when->setGeometry({nameX + nameWidth, nameY + m_appName->baselineOffset() - m_when->baselineOffset(),
                          timeWidth, when.height});
 
     if (g.titleY >= 0)
-        m_title->setGeometry({g.textX, g.titleY, g.contentWidth, m_title->sizeHint().height});
+        m_title->setGeometry({g.textX, g.titleY, g.contentWidth, g.titleHeight});
     if (g.bodyY >= 0)
         m_body->setGeometry({g.textX, g.bodyY, g.contentWidth, g.bodyHeight});
     m_more->setVisible(g.moreY >= 0);

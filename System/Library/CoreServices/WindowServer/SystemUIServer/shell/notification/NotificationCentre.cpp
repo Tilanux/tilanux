@@ -104,7 +104,7 @@ public:
 protected:
     void paint(ui::Painter &painter) override
     {
-        painter.drawRoundedRect(localRect(), {NotificationCentre::kRadius, 0, ui::themeCorners()}, cardColor());
+        painter.drawRoundedRect(NotificationCard::surfaceBounds(localRect()), {NotificationCentre::kRadius, 0, ui::themeCorners()}, cardColor());
     }
 };
 

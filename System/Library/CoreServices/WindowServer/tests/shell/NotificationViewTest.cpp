@@ -257,7 +257,8 @@ TEST_F(NotificationViewTest, ABannerShowsTopRightOnGlassAndTimesOut)
     const compositor::Surface *surface = banner->window()->surface();
     EXPECT_TRUE(surface->glass().enabled);
     EXPECT_EQ(18, surface->backgroundBlurRadius());
-    EXPECT_EQ(base::Rect(0, 0, 380, window->bounds().height()), surface->backgroundBlurRect());
+    constexpr int inset = shell::NotificationCard::kOverlap;
+    EXPECT_EQ(base::Rect(inset, inset, 380 - inset, window->bounds().height() - inset), surface->backgroundBlurRect());
     EXPECT_NEAR(ui::Theme::current().darkMode ? 0.80 : 0.74, surface->glass().tintAlpha, 1.0 / 256);
 
     EXPECT_EQ(std::chrono::milliseconds(7000), banner->timeout());
@@ -361,7 +362,8 @@ TEST_F(NotificationViewTest, ClicksInvokeAndClose)
     const auto rects = banner->card()->actionRects();
     ASSERT_EQ(2u, rects.size());
     EXPECT_DOUBLE_EQ(rects[0].width, rects[1].width);
-    EXPECT_GT(rects[0].x, banner->card()->geometry().width / 2);
+    EXPECT_DOUBLE_EQ(rects[0].x, shell::NotificationCard::kOrigin);
+    EXPECT_DOUBLE_EQ(rects[0].right(), banner->card()->geometry().width - shell::NotificationCard::kPadding);
     EXPECT_DOUBLE_EQ(rects[0].x, rects[1].x);
     EXPECT_LT(rects[0].bottom(), rects[1].y);
     EXPECT_LE(rects[1].bottom(), banner->height() - 12);
@@ -385,8 +387,13 @@ TEST_F(NotificationViewTest, ClicksInvokeAndClose)
     frames();
     ASSERT_TRUE(banner->card()->closeButton()->isVisible());
     const ui::RectF closeRect = banner->card()->closeButton()->geometry();
-    EXPECT_DOUBLE_EQ(2, closeRect.x);
-    EXPECT_DOUBLE_EQ(2, closeRect.y);
+    const auto surface = shell::NotificationCard::surfaceBounds(banner->card()->localRect());
+    EXPECT_GE(closeRect.x, 0);
+    EXPECT_GE(closeRect.y, 0);
+    EXPECT_LT(closeRect.x, surface.x);
+    EXPECT_LT(closeRect.y, surface.y);
+    EXPECT_GT(closeRect.right(), surface.x);
+    EXPECT_GT(closeRect.bottom(), surface.y);
     EXPECT_DOUBLE_EQ(20, closeRect.width);
     client.signalsSeen.clear();
     click(at.x() + 12, at.y() + 12);

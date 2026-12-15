@@ -17,6 +17,7 @@
 #include "ui/ColorProvider.h"
 #include "ui/Application.h"
 #include "ui/CheckBox.h"
+#include "ui/FileChooser.h"
 #include "ui/ComboBox.h"
 #include "ui/HeaderButton.h"
 #include "ui/Icon.h"
@@ -848,4 +849,32 @@ TEST(ControlsTest, SidebarDividerDoubleClickRestoresTheDefault)
     TestInput::click(host.window, {190, 100});
     ASSERT_FALSE(host.finished.empty());
     EXPECT_EQ(host.finished.back(), 190);
+}
+
+TEST(ControlsTest, DestroyedChooserDoesNotDeliverQueuedPortalFailure)
+{
+    bool rejected = false;
+    {
+        FileChooser chooser;
+        chooser.onRejected = [&] { rejected = true; };
+        chooser.open();
+    }
+    Application::instance()->loop().dispatch();
+    EXPECT_FALSE(rejected);
+}
+
+TEST(ControlsTest, AppearanceResolvesTheFullServiceSnapshot)
+{
+    const Appearance preferences{true, accent::silver, 13, "Sans", "Mono", "Test",
+                                 false, false, true};
+    const Theme theme = preferences.resolve();
+    EXPECT_EQ(theme.highlight, accent::entry(accent::silver).color(true));
+    EXPECT_EQ(theme.highlightedText, accent::entry(accent::silver).foreground(true));
+    EXPECT_EQ(theme.fontFamily, "Sans");
+    EXPECT_EQ(theme.fixedFontFamily, "Mono");
+    EXPECT_DOUBLE_EQ(theme.fontPointSize, 13);
+    EXPECT_EQ(theme.iconTheme, "Test");
+    EXPECT_FALSE(theme.continuousCorners);
+    EXPECT_FALSE(theme.coloredWindowControls);
+    EXPECT_TRUE(theme.reduceTransparency);
 }

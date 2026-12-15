@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "ui/FileChooser.h"
 
@@ -122,6 +125,13 @@ static std::string localPath(const std::string& uri)
 FileChooser::FileChooser(Window* parent)
     : m_parent(parent)
 {
+    if (parent) {
+        m_parentDestroyed = parent->destroying.connect([this] {
+            m_orphaned = true;
+            m_parent = nullptr;
+            close();
+        });
+    }
 }
 
 FileChooser::~FileChooser()
@@ -181,6 +191,7 @@ bool FileChooser::isOpen() const
 
 void FileChooser::close()
 {
+    m_alive.reset();
     if (!m_request)
         return;
     base::dbus::Connection* bus = Application::instance() ? Application::instance()->sessionBus() : nullptr;
@@ -192,11 +203,13 @@ void FileChooser::close()
 void FileChooser::open()
 {
     close();
+    m_chosenOptions.clear();
+    m_alive = std::make_shared<char>();
     base::dbus::Connection* bus = Application::instance() ? Application::instance()->sessionBus() : nullptr;
-    if (!bus) {
+    if (!bus || m_orphaned) {
         // Answered from the loop, as the portal's answer would be.
-        base::EventLoop::current()->post([callback = onRejected] {
-            if (callback)
+        base::EventLoop::current()->post([callback = onRejected, alive = std::weak_ptr<char>(m_alive)] {
+            if (!alive.expired() && callback)
                 callback();
         });
         return;
@@ -310,7 +323,7 @@ void FileChooser::call(Request* current, const std::string& parentWindow)
                         m_chosenOptions.emplace_back(id, value);
                 }
             }
-            if (response == 0) {
+            if (response == 0 && !paths.empty()) {
                 if (auto accepted = onAccepted)
                     accepted(paths, filter);
             } else if (auto rejected = onRejected) {
@@ -326,7 +339,7 @@ void FileChooser::call(Request* current, const std::string& parentWindow)
     current->call = bus->callAsync(message, [this, current, listen](const base::dbus::Reply& reply) {
         if (m_request.get() != current)
             return;
-        if (reply.isError()) {
+        if (reply.isError() || !reply.value<base::dbus::ObjectPath>()) {
             // The call answering goes once the loop is back.
             base::EventLoop::current()->post([finished = std::shared_ptr<Request>(std::move(m_request))] {});
             if (auto rejected = onRejected)

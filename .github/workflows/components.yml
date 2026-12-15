@@ -38,7 +38,7 @@ permissions:
 
 concurrency:
   group: components-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 
 jobs:
   resolve:
@@ -94,6 +94,21 @@ jobs:
               if grep -qE "^$dir/" <<<"$changed"; then
                 selection="$selection $name"
               fi
+            done
+          fi
+          # The package graph also describes consumers affected by a changed ABI.
+          if [[ "$EVENT" != workflow_dispatch && -n "$selection" ]]; then
+            LV_PACKAGING=Distribution/Debian
+            source "$LV_PACKAGING/debian/libversion.sh"
+            lv_order
+            for project in "${LV_ORDER[@]}"; do
+              [[ -n "$(lv_source_dir "$project")" ]] || continue
+              while read -r dependency; do
+                if [[ " $selection " == *" $dependency "* ]]; then
+                  selection+=" $project"
+                  break
+                fi
+              done < <(lv_dependencies "$project")
             done
           fi
           # Components that share a dependency set build together, once.

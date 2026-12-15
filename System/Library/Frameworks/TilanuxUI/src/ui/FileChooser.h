@@ -1,7 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
+
+#include "base/Signal.h"
 
 #include <functional>
 #include <memory>
@@ -85,6 +90,8 @@ private:
     void call(Request* request, const std::string& parentWindow);
 
     Window* m_parent;
+    base::Subscription m_parentDestroyed;
+    bool m_orphaned = false;
     Mode m_mode = Mode::OpenFile;
     std::string m_title;
     std::string m_acceptLabel;
@@ -96,8 +103,8 @@ private:
     std::string m_currentFile;
     bool m_modal = true;
     std::unique_ptr<Request> m_request;
-    // Gone with the chooser, so a window handle arriving later finds it gone.
-    std::shared_ptr<char> m_alive = std::make_shared<char>();
+    // Only the current request may deliver an exported handle or deferred reply.
+    std::shared_ptr<char> m_alive;
 };
 
 } // namespace tilanux::ui

@@ -174,7 +174,8 @@ void NotificationPopups::Banner::updateTimer()
 void NotificationPopups::Banner::updateGlass()
 {
     const bool dark = ui::Theme::current().darkMode;
-    m_window->setBackgroundBlur(base::Rect(0, 0, kWidth, m_height), int(kRadius),
+    constexpr int inset = NotificationCard::kOverlap;
+    m_window->setBackgroundBlur(base::Rect(inset, inset, kWidth - inset, m_height - inset), int(kRadius),
                                 surfaceGlass(dark, ui::SurfaceRole::Notification));
 }
 
