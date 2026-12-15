@@ -62,7 +62,7 @@ TEST(Foundation, SidebarRepaintsThePreviousAndCurrentLabels)
     sidebar->setCurrent("first", "first");
     window.setContentView(std::move(content));
     window.show();
-    TestInput::setKeyboardFocus(window, true);
+    TestInput::configure(window, 216, 400, {.activated = true});
     const auto before = window.grab();
     const auto one = windowRect(window, "sidebar:first");
     const auto two = windowRect(window, "sidebar:second");
