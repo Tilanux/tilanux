@@ -11,12 +11,15 @@ name: Live ISO (test)
 # temporary build-time endpoint never leaks into the image's APT sources.
 
 on:
+  workflow_run:
+    workflows: ["Build packages"]
+    branches: [main]
+    types: [completed]
   workflow_dispatch:
     inputs:
       package_run_id:
         description: "build.yml run ID carrying the verified signed repository artifact"
         required: true
-        default: "49114385754"
       archive_url:
         description: "Optional HTTPS APT archive URL (overrides package_run_id when set)"
         required: false
@@ -39,6 +42,12 @@ env:
 
 jobs:
   build:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       contains(github.event.workflow_run.head_commit.message, '[live-iso]'))
     name: Build and verify live test ISO (amd64)
     runs-on: ubuntu-24.04
     timeout-minutes: 120
@@ -46,6 +55,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
 
       - name: Branding consistency check
         run: assets/branding/check-branding.sh
@@ -59,7 +71,7 @@ jobs:
         id: candidate
         env:
           GH_TOKEN: ${{ github.token }}
-          PACKAGE_RUN_ID: ${{ inputs.package_run_id }}
+          PACKAGE_RUN_ID: ${{ github.event.workflow_run.id || inputs.package_run_id }}
           OVERRIDE_URL: ${{ inputs.archive_url }}
         run: |
           set -euo pipefail
@@ -73,12 +85,22 @@ jobs:
             curl -fsSL --max-time 30 "$OVERRIDE_URL/dists/$SUITE/InRelease" -o InRelease
             curl -fsSL --max-time 30 "$OVERRIDE_URL/dists/$SUITE/manifest.tsv" -o candidate-manifest.tsv
             gpgv --keyring "$keyring" InRelease
-            candidate_sha="${GITHUB_SHA::8}"
+            candidate_sha="$GITHUB_SHA"
           else
             [[ "$PACKAGE_RUN_ID" =~ ^[0-9]+$ ]] || {
               echo "package_run_id must be a numeric workflow run ID: $PACKAGE_RUN_ID" >&2
               exit 1
             }
+            candidate_sha="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PACKAGE_RUN_ID" \
+              --jq 'select(.path == ".github/workflows/build.yml" and .conclusion == "success") | .head_sha')"
+            [[ "$candidate_sha" =~ ^[0-9a-f]{40}$ ]] || {
+              echo "Expected a successful Build packages run." >&2
+              exit 1
+            }
+            if [[ "$GITHUB_EVENT_NAME" == workflow_run && "$(git rev-parse HEAD)" != "$candidate_sha" ]]; then
+              echo "The checkout does not match the signed candidate source." >&2
+              exit 1
+            fi
             rm -rf candidate-repo
             gh run download "$PACKAGE_RUN_ID" \
               --repo "$GITHUB_REPOSITORY" \
@@ -94,9 +116,6 @@ jobs:
             }
             gpgv --keyring "$keyring" "candidate-repo/dists/$SUITE/InRelease"
             cp "candidate-repo/dists/$SUITE/manifest.tsv" candidate-manifest.tsv
-            candidate_sha="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PACKAGE_RUN_ID" \
-              --jq '.head_sha[0:8]')"
-            [[ -n "$candidate_sha" ]] || candidate_sha="${GITHUB_SHA::8}"
             echo "mode=artifact" >> "$GITHUB_OUTPUT"
             echo "url=http://127.0.0.1:18080" >> "$GITHUB_OUTPUT"
             echo "source_desc=GitHub Actions run $PACKAGE_RUN_ID signed repository artifact (commit $candidate_sha)" >> "$GITHUB_OUTPUT"
@@ -110,7 +129,7 @@ jobs:
             exit 1
           fi
 
-          iso_name="Tilanux-live-test-${candidate_sha}-amd64"
+          iso_name="Tilanux-live-test-${candidate_sha:0:8}-amd64"
           echo "candidate_sha=$candidate_sha" >> "$GITHUB_OUTPUT"
           echo "iso_name=$iso_name" >> "$GITHUB_OUTPUT"
           echo "Candidate ISO name: ${iso_name}.iso"
@@ -193,7 +212,7 @@ jobs:
           CANDIDATE_SHA: ${{ steps.candidate.outputs.candidate_sha }}
           SOURCE_DESC: ${{ steps.candidate.outputs.source_desc }}
           VERSION: ${{ steps.build_iso.outputs.archive_version }}
-          PACKAGE_RUN_ID: ${{ inputs.package_run_id }}
+          PACKAGE_RUN_ID: ${{ github.event.workflow_run.id || inputs.package_run_id }}
         run: |
           set -euo pipefail
           sudo apt-get install -y -q --no-install-recommends p7zip-full squashfs-tools
@@ -353,6 +372,10 @@ jobs:
               ("tilanux-dm", "tilanux-dm"),
               ("xdg-desktop-portal-tilanux", "xdg-desktop-portal-tilanux"),
               ("settings", "tilanux-settings"),
+              ("filemanager", "tilanux-filemanager"),
+              ("system-monitor", "tilanux-system-monitor"),
+              ("terminal", "tilanux-terminal"),
+              ("text-editor", "tilanux-text-editor"),
               ("tilanux-compositor", "tilanux-compositor"),
               ("tilanux-installer", "tilanux-installer"),
               ("tilanux-desktop", "tilanux-desktop"),
@@ -441,7 +464,7 @@ jobs:
             echo "ISO SHA-256:         ${iso_sha256}"
             echo "Release identity:    Tilanux ${VERSION} (Debian 13 trixie)"
             echo "Workflow run ID:     ${GITHUB_RUN_ID}"
-            echo "Workflow commit:     ${GITHUB_SHA}"
+            echo "ISO source commit:   $(git rev-parse HEAD)"
             echo "Package build run:   ${PACKAGE_RUN_ID}"
             echo "Candidate commit:    ${CANDIDATE_SHA}"
             echo "Archive provenance:  ${SOURCE_DESC}"
@@ -470,7 +493,7 @@ jobs:
         with:
           path: iso-artifact/${{ steps.candidate.outputs.iso_name }}.iso
           archive: false
-          retention-days: ${{ inputs.retention_days }}
+          retention-days: ${{ inputs.retention_days || '14' }}
           if-no-files-found: error
 
       - name: Upload SHA256SUMS (no zip)
@@ -478,7 +501,7 @@ jobs:
         with:
           path: iso-artifact/SHA256SUMS
           archive: false
-          retention-days: ${{ inputs.retention_days }}
+          retention-days: ${{ inputs.retention_days || '14' }}
           if-no-files-found: error
 
       - name: Upload installed-package manifest (no zip)
@@ -486,7 +509,7 @@ jobs:
         with:
           path: iso-artifact/${{ steps.candidate.outputs.iso_name }}.packages
           archive: false
-          retention-days: ${{ inputs.retention_days }}
+          retention-days: ${{ inputs.retention_days || '14' }}
           if-no-files-found: error
 
       - name: Upload build provenance (no zip)
@@ -494,5 +517,5 @@ jobs:
         with:
           path: iso-artifact/PROVENANCE.txt
           archive: false
-          retention-days: ${{ inputs.retention_days }}
+          retention-days: ${{ inputs.retention_days || '14' }}
           if-no-files-found: error
