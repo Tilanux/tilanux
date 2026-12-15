@@ -71,7 +71,7 @@ text{fill:#f0f0f3}
 <rect class="chipb" x="295.116" y="117" width="99.9948" height="28" rx="14"/>
 <text x="345.113" y="135.5" class="c" text-anchor="middle">Disk Utility</text>
 <rect class="chipb" x="402.111" y="117" width="132.791" height="28" rx="14"/>
-<text x="468.506" y="135.5" class="c" text-anchor="middle">System Monitor</text>
+<text x="468.506" y="135.5" class="c" text-anchor="middle">Activity Monitor</text>
 <rect class="sys" x="24" y="171" width="592" height="52" rx="10"/>
 <text x="40" y="202" class="b">Other apps</text>
 <rect class="chip" x="144" y="183" width="50.1112" height="28" rx="14"/>

@@ -3,10 +3,6 @@
 How to build the Tilanux desktop from source and install it on an existing
 Linux distribution.
 
-This guide is written for people trying Tilanux early and for AI coding
-agents doing the build for them. Commands are complete and run in order;
-an agent can follow them step by step.
-
 Tilanux is developed and tested on Debian 13 (trixie). Other distributions
 work if they ship the library versions listed under
 [Requirements](#requirements); the package names below are Debian's, and
@@ -24,7 +20,7 @@ and its build dependencies.
 | Directory | Need | What it is |
 |---|---|---|
 | `desktop/toolkit` | Required | UI toolkit every component is built on |
-| `desktop/framework` | Required | Clients of system services, file operations, PDF documents |
+| `desktop/framework` | Required | Service clients, system information, resource sampling, file operations and PDF documents |
 | `desktop/core` | Required | Session, system services, polkit agent, screen recorder |
 | `desktop/compositor` | Required | Wayland compositor, window manager, menu bar, dock, launcher, lock screen |
 | `apps/filemanager` | Required | File manager; also draws the desktop and its icons |
@@ -42,7 +38,7 @@ and its build dependencies.
 | `apps/clock` | Optional | World clock, alarms, stopwatch and timers |
 | `apps/disk-utility` | Optional | Disks, partitions, volumes and disk images |
 | `apps/preview` | Optional | Image and PDF viewer |
-| `apps/system-monitor` | Optional | System monitor |
+| `apps/system-monitor` | Optional | Activity Monitor |
 | `services/computer-use` | Optional | MCP server that lets agents such as Claude Code and Codex see and use the desktop, with your permission |
 
 Without the recommended components the desktop runs, but the Settings and

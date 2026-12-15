@@ -53,3 +53,12 @@ Also imported:
 The upstream derivation of the imported sources themselves — the
 modern Cutefish ecosystem, the licenses and the attribution each
 component carries — is documented in `docs/UPSTREAM.md`.
+
+## Shared system libraries
+
+The system information code in `desktop/framework/system` derives from
+Settings' About page. Process identification originates in the compositor
+shell and System Monitor. The resource readers, including the NVIDIA
+interface, originate in System Monitor. The source notices and upstream
+licenses continue to apply to these files. The standalone About window
+uses the installed icon theme for computer artwork.
