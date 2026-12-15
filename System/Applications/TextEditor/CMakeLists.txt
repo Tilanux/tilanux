@@ -30,7 +30,7 @@ add_library(editor-core STATIC
     src/Unicode.cpp
 )
 target_include_directories(editor-core PUBLIC src)
-target_link_libraries(editor-core PUBLIC Tilanux::Foundation PRIVATE PkgConfig::ICU PkgConfig::PCRE2)
+target_link_libraries(editor-core PUBLIC Tilanux::Foundation PRIVATE Tilanux::LaunchServices PkgConfig::ICU PkgConfig::PCRE2)
 
 add_library(editor-ui STATIC
     src/Application.cpp
