@@ -45,6 +45,7 @@ endforeach()
 pkg_check_modules(SkiaDependencies REQUIRED IMPORTED_TARGET
     freetype2 harfbuzz icu-uc libpng libjpeg zlib expat)
 pkg_check_modules(WaylandProtocols REQUIRED wayland-protocols>=1.39)
+find_path(TILANUX_PROTOCOLS tilanux-shell-v1.xml PATH_SUFFIXES share/tilanux/protocols REQUIRED)
 pkg_get_variable(WAYLAND_PROTOCOLS_DATADIR wayland-protocols pkgdatadir)
 pkg_get_variable(WAYLAND_SCANNER wayland-scanner wayland_scanner)
 

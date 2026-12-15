@@ -7,18 +7,8 @@ Build-Depends: cmake,
                tilanux-ui-dev,
                tilanux-framework-dev,
                libarchive-dev,
-               libbz2-dev,
-               libfuse3-dev,
                libicu-dev,
-               liblzfse-dev,
-               liblzma-dev,
-               libmtp-dev,
-               libsmbclient-dev,
-               libssh-dev,
-               libudev-dev,
-               libzip-dev,
-               pkg-config,
-               zlib1g-dev
+               pkg-config
 Standards-Version: 4.7.2
 Homepage: https://github.com/Tilanux/tilanux
 
@@ -26,9 +16,7 @@ Package: tilanux-filemanager
 Conflicts: titanium-filemanager
 Replaces: titanium-filemanager
 Architecture: any
-Depends: udisks2,
-         eject,
-         fuse3,
+Depends: tilanux-file-services,
          tilanux-toolkit,
          tilanux-framework,
          ${misc:Depends},

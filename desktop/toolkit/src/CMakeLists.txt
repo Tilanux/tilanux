@@ -46,19 +46,18 @@ tilanux_wayland_protocol(tablet-unstable-v2
 # Not in wayland-protocols; the same copy as tilanux-compositor's.
 tilanux_wayland_protocol(virtual-keyboard-unstable-v1
     ${PROJECT_SOURCE_DIR}/protocols/virtual-keyboard-unstable-v1.xml)
-# Copies of tilanux-compositor's protocols; the copies must stay identical.
 tilanux_wayland_protocol(tilanux-window-hints-v1
-    ${PROJECT_SOURCE_DIR}/protocols/tilanux-window-hints-v1.xml)
+    ${TILANUX_PROTOCOLS}/tilanux-window-hints-v1.xml)
 tilanux_wayland_protocol(tilanux-surface-blur-v1
-    ${PROJECT_SOURCE_DIR}/protocols/tilanux-surface-blur-v1.xml)
+    ${TILANUX_PROTOCOLS}/tilanux-surface-blur-v1.xml)
 tilanux_wayland_protocol(tilanux-shell-v1
-    ${PROJECT_SOURCE_DIR}/protocols/tilanux-shell-v1.xml)
+    ${TILANUX_PROTOCOLS}/tilanux-shell-v1.xml)
 tilanux_wayland_protocol(tilanux-main-menu-v1
-    ${PROJECT_SOURCE_DIR}/protocols/tilanux-main-menu-v1.xml)
+    ${TILANUX_PROTOCOLS}/tilanux-main-menu-v1.xml)
 tilanux_wayland_protocol(tilanux-status-item-v1
-    ${PROJECT_SOURCE_DIR}/protocols/tilanux-status-item-v1.xml)
+    ${TILANUX_PROTOCOLS}/tilanux-status-item-v1.xml)
 tilanux_wayland_protocol(tilanux-window-placement-v1
-    ${PROJECT_SOURCE_DIR}/protocols/tilanux-window-placement-v1.xml)
+    ${TILANUX_PROTOCOLS}/tilanux-window-placement-v1.xml)
 
 add_subdirectory(CoreGraphics)
 

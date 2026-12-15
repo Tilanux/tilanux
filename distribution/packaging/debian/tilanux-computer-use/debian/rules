@@ -8,6 +8,7 @@ export CARGO_HOME = $(CURDIR)/debian/cargo-home
 	dh $@
 
 override_dh_auto_build:
+	ln -sfn /usr/share/tilanux/protocols protocols
 	cargo build --release --offline
 
 override_dh_auto_test:
@@ -20,3 +21,4 @@ override_dh_auto_install:
 
 override_dh_auto_clean:
 	rm -rf target debian/cargo-home
+	test ! -L protocols || unlink protocols

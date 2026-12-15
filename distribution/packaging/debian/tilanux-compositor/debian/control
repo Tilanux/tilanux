@@ -2,7 +2,8 @@ Source: tilanux-compositor
 Section: x11
 Priority: optional
 Maintainer: Asaad Khan <developer.asaad@gmail.com>
-Build-Depends: cmake (>= 3.22),
+Build-Depends: tilanux-protocols,
+               cmake (>= 3.22),
                debhelper-compat (= 13),
                pkg-config,
                tilanux-ui-dev,

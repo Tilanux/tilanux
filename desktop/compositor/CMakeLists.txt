@@ -42,6 +42,7 @@ pkg_check_modules(Xkbcommon REQUIRED IMPORTED_TARGET xkbcommon)
 pkg_check_modules(Libinput REQUIRED IMPORTED_TARGET libinput)
 pkg_check_modules(Libudev REQUIRED IMPORTED_TARGET libudev)
 pkg_check_modules(WaylandProtocols REQUIRED wayland-protocols>=1.39)
+find_path(TILANUX_PROTOCOLS tilanux-shell-v1.xml PATH_SUFFIXES share/tilanux/protocols REQUIRED)
 pkg_get_variable(WAYLAND_PROTOCOLS_DATADIR wayland-protocols pkgdatadir)
 pkg_get_variable(WAYLAND_SCANNER wayland-scanner wayland_scanner)
 
@@ -104,13 +105,11 @@ tilanux_wayland_protocol(linux-dmabuf-v1
 tilanux_wayland_protocol(linux-drm-syncobj-v1
     ${WAYLAND_PROTOCOLS_DATADIR}/staging/linux-drm-syncobj/linux-drm-syncobj-v1.xml)
 
-# tilanux-toolkit/protocols keeps the client-side copy; the two copies must stay
-# byte-identical.
 set(TILANUX_PRIVATE_PROTOCOL_DIR ${CMAKE_CURRENT_SOURCE_DIR}/protocols)
 tilanux_wayland_protocol(tilanux-shell-v1
-    ${TILANUX_PRIVATE_PROTOCOL_DIR}/tilanux-shell-v1.xml)
+    ${TILANUX_PROTOCOLS}/tilanux-shell-v1.xml)
 tilanux_wayland_protocol(tilanux-computer-control-v1
-    ${TILANUX_PRIVATE_PROTOCOL_DIR}/tilanux-computer-control-v1.xml)
+    ${TILANUX_PROTOCOLS}/tilanux-computer-control-v1.xml)
 
 tilanux_wayland_protocol(cursor-shape-v1
     ${WAYLAND_PROTOCOLS_DATADIR}/staging/cursor-shape/cursor-shape-v1.xml)
@@ -119,15 +118,15 @@ tilanux_wayland_protocol(cursor-shape-v1
 tilanux_wayland_protocol(tablet-v2
     ${WAYLAND_PROTOCOLS_DATADIR}/unstable/tablet/tablet-unstable-v2.xml)
 tilanux_wayland_protocol(tilanux-window-hints-v1
-    ${CMAKE_CURRENT_SOURCE_DIR}/protocols/tilanux-window-hints-v1.xml)
+    ${TILANUX_PROTOCOLS}/tilanux-window-hints-v1.xml)
 tilanux_wayland_protocol(tilanux-surface-blur-v1
-    ${CMAKE_CURRENT_SOURCE_DIR}/protocols/tilanux-surface-blur-v1.xml)
+    ${TILANUX_PROTOCOLS}/tilanux-surface-blur-v1.xml)
 tilanux_wayland_protocol(tilanux-status-item-v1
-    ${TILANUX_PRIVATE_PROTOCOL_DIR}/tilanux-status-item-v1.xml)
+    ${TILANUX_PROTOCOLS}/tilanux-status-item-v1.xml)
 tilanux_wayland_protocol(tilanux-main-menu-v1
-    ${TILANUX_PRIVATE_PROTOCOL_DIR}/tilanux-main-menu-v1.xml)
+    ${TILANUX_PROTOCOLS}/tilanux-main-menu-v1.xml)
 tilanux_wayland_protocol(tilanux-window-placement-v1
-    ${TILANUX_PRIVATE_PROTOCOL_DIR}/tilanux-window-placement-v1.xml)
+    ${TILANUX_PROTOCOLS}/tilanux-window-placement-v1.xml)
 tilanux_wayland_protocol(ext-data-control-v1
     ${WAYLAND_PROTOCOLS_DATADIR}/staging/ext-data-control/ext-data-control-v1.xml)
 tilanux_wayland_protocol(wlr-data-control-unstable-v1

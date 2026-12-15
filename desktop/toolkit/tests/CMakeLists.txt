@@ -90,7 +90,7 @@ configure_file(data/fonts.conf.in ${CMAKE_CURRENT_BINARY_DIR}/fonts.conf @ONLY)
 pkg_check_modules(ImageTestEncoders REQUIRED IMPORTED_TARGET libjpeg libpng libwebp libtiff-4 libjxl zlib)
 target_link_libraries(tilanux-ui-tests PRIVATE tilanux-ui GTest::gtest PkgConfig::ImageTestEncoders)
 target_compile_definitions(tilanux-ui-tests
-    PRIVATE TILANUX_TOOLKIT_PROTOCOL_DIR="${PROJECT_SOURCE_DIR}/protocols"
+    PRIVATE TILANUX_TOOLKIT_PROTOCOL_DIR="${TILANUX_PROTOCOLS}"
     TILANUX_TOOLKIT_TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data"
     TILANUX_TOOLKIT_TEST_FONTS_CONF="${CMAKE_CURRENT_BINARY_DIR}/fonts.conf")
 
@@ -151,7 +151,7 @@ foreach(name tilanux-window-hints-v1 tilanux-window-placement-v1 tilanux-status-
         tilanux-main-menu-v1 tilanux-surface-blur-v1)
     set(code ${TEST_PROTOCOL_DIR}/${name}-protocol.c)
     set(header ${TEST_PROTOCOL_DIR}/${name}-server-protocol.h)
-    set(xml ${PROJECT_SOURCE_DIR}/protocols/${name}.xml)
+    set(xml ${TILANUX_PROTOCOLS}/${name}.xml)
     add_custom_command(OUTPUT ${code}
         COMMAND ${WAYLAND_SCANNER} private-code ${xml} ${code}
         DEPENDS ${xml} VERBATIM)

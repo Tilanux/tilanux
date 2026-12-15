@@ -4,22 +4,10 @@
 find_package(GTest REQUIRED)
 include(GoogleTest)
 
-add_executable(mountd-tests diskimage_test.cpp mtpmonitor_test.cpp remoteurl_test.cpp)
-target_link_libraries(mountd-tests PRIVATE mountd-core GTest::gtest_main)
-target_compile_definitions(mountd-tests PRIVATE FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data")
-gtest_discover_tests(mountd-tests)
-
-add_executable(fileoperationsdaemon-tests fileoperationsdaemon_test.cpp)
-target_link_libraries(fileoperationsdaemon-tests PRIVATE Tilanux::Foundation PkgConfig::LibArchive GTest::gtest_main)
-target_compile_definitions(fileoperationsdaemon-tests PRIVATE
-    FILEMANAGER_DAEMON="$<TARGET_FILE:tilanux-filemanager-daemon>")
-add_dependencies(fileoperationsdaemon-tests tilanux-filemanager-daemon)
 find_program(DBUS_RUN_SESSION_EXECUTABLE dbus-run-session REQUIRED)
-# A bus without service directories, so the installed daemon cannot be
-# activated before the build tree's owns the name.
-add_test(NAME fileoperationsdaemon
-         COMMAND ${DBUS_RUN_SESSION_EXECUTABLE} --config-file=${CMAKE_CURRENT_SOURCE_DIR}/dbus-session.conf
-                 -- $<TARGET_FILE:fileoperationsdaemon-tests>)
+find_program(FILE_OPERATIONS_DAEMON tilanux-filemanager-daemon
+    PATHS ${CMAKE_INSTALL_FULL_LIBEXECDIR} REQUIRED)
+pkg_check_modules(LibArchive REQUIRED IMPORTED_TARGET libarchive)
 
 add_executable(filemanager-capture capture.cpp)
 target_link_libraries(filemanager-capture PRIVATE fm-ui)
@@ -31,8 +19,7 @@ add_executable(filemanager-tests testmain.cpp chooser_test.cpp foldermodel_test.
 pkg_check_modules(FilemanagerTestSystemd REQUIRED IMPORTED_TARGET libsystemd)
 target_link_libraries(filemanager-tests PRIVATE fm-ui GTest::gtest PkgConfig::FilemanagerTestSystemd PkgConfig::LibArchive)
 target_compile_definitions(filemanager-tests PRIVATE
-    FILEMANAGER_DAEMON="$<TARGET_FILE:tilanux-filemanager-daemon>")
-add_dependencies(filemanager-tests tilanux-filemanager-daemon)
+    FILEMANAGER_DAEMON="${FILE_OPERATIONS_DAEMON}")
 add_test(NAME filemanager
          COMMAND ${DBUS_RUN_SESSION_EXECUTABLE} --config-file=${CMAKE_CURRENT_SOURCE_DIR}/dbus-session.conf
                  -- $<TARGET_FILE:filemanager-tests>)

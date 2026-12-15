@@ -1,0 +1,13 @@
+Source: tilanux-protocols
+Section: devel
+Priority: optional
+Maintainer: Asaad Khan <developer.asaad@gmail.com>
+Build-Depends: cmake, debhelper-compat (= 13)
+Standards-Version: 4.7.2
+Homepage: https://github.com/Tilanux/tilanux
+
+Package: tilanux-protocols
+Architecture: all
+Depends: ${misc:Depends}
+Description: Wayland protocol definitions for Tilanux
+ The shared XML inputs for native clients and the display server.

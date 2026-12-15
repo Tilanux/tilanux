@@ -8,6 +8,7 @@
 # packaging trees.
 #
 # project                       version   source directory
+tilanux-protocols               1.0       System/Library/Protocols
 tilanux-foundation              1.0       System/Library/Frameworks/Foundation
 tilanux-toolkit                1.0       desktop/toolkit
 tilanux-framework              1.1       desktop/framework
@@ -17,7 +18,8 @@ wallpapers                      1.0       assets/wallpapers
 plymouth-theme                  1.1       assets/plymouth
 tilanux-core                   1.0       desktop/core
 tilanux-dm                     1.0       desktop/display-manager
-filemanager                     1.0       apps/filemanager
+file-services                   1.0       System/Library/CoreServices/FileServices
+filemanager                     1.1       apps/filemanager
 tilanux-ghostty-vt             1.0.1     -
 terminal                        1.0       apps/terminal
 xdg-desktop-portal-tilanux     1.0       desktop/portals

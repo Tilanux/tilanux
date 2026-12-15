@@ -2,7 +2,8 @@ Source: tilanux-toolkit
 Section: libs
 Priority: optional
 Maintainer: Asaad Khan <developer.asaad@gmail.com>
-Build-Depends: tilanux-foundation-dev, cmake,
+Build-Depends: tilanux-protocols,
+               tilanux-foundation-dev, cmake,
                debhelper-compat (= 13),
                clang,
                generate-ninja,

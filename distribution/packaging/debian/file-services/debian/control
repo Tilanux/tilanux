@@ -1,0 +1,31 @@
+Source: tilanux-file-services
+Section: devel
+Priority: optional
+Maintainer: Asaad Khan <developer.asaad@gmail.com>
+Build-Depends: cmake,
+               debhelper-compat (= 13),
+               tilanux-ui-dev,
+               tilanux-framework-dev,
+               libarchive-dev,
+               libbz2-dev,
+               libfuse3-dev,
+               libicu-dev,
+               liblzfse-dev,
+               liblzma-dev,
+               libmtp-dev,
+               libsmbclient-dev,
+               libssh-dev,
+               libudev-dev,
+               libzip-dev,
+               pkg-config,
+               zlib1g-dev
+Standards-Version: 4.7.2
+Homepage: https://github.com/Tilanux/tilanux
+
+Package: tilanux-file-services
+Architecture: any
+Depends: udisks2, eject, fuse3, tilanux-framework, ${misc:Depends}, ${shlibs:Depends}
+Breaks: tilanux-filemanager (<< 1.1~)
+Replaces: tilanux-filemanager (<< 1.1~)
+Description: Mount and file operation services for Tilanux
+ D-Bus services for volumes, remote files, archives and transfers.

@@ -2,7 +2,8 @@ Source: tilanux-computer-use
 Section: utils
 Priority: optional
 Maintainer: Asaad Khan <developer.asaad@gmail.com>
-Build-Depends: debhelper-compat (= 13),
+Build-Depends: tilanux-protocols,
+               debhelper-compat (= 13),
                cargo,
                rustc,
                librust-base64-dev (>= 0.22),
