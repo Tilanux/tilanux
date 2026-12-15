@@ -68,6 +68,7 @@
 #include "shell/dock/dock_window.h"
 #include "shell/notresponding/not_responding_sheets.h"
 #include "shell/notification/notification_ui.h"
+#include "shell/notification/notification_popups.h"
 #include "shell/notification/notifications.h"
 #include "shell/launchpad/launchpad.h"
 #include "shell/launchpad/launchpad_window.h"
@@ -848,6 +849,7 @@ void CompositorShell::initShell()
                 usage->applicationsChanged.connect([controlCenter] { controlCenter->deviceUsersChanged(); }));
     }
     bar->addPanels(notifications);
+    m_acceleratorController->focusNotification = [notifications] { notifications->popups().focusNext(); };
     if (!m_options.noDrm) {
         osd->registerService();
         dockService->registerService();

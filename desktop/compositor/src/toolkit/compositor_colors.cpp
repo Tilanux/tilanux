@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "toolkit/compositor_colors.h"
 
@@ -38,9 +41,7 @@ void addCompositorColors(ui::ColorMixer &mixer, const ui::Theme &theme)
     mixer[CompositorColor::ClipboardHairline] = (dark ? kWhite : kBlack).withAlpha(0.1);
 
     mixer[CompositorColor::NotificationSecondaryText] = dark ? kWhite.withAlpha(0.55) : kBlack.withAlpha(0.5);
-    mixer[CompositorColor::NotificationBannerSurface] = dark ? ui::Color::rgb(0x4D4D4D).withAlpha(0.65)
-                                                             : ui::Color::rgb(0xF0F0F0).withAlpha(0.82);
-    mixer[CompositorColor::NotificationCentreCard] = kWhite.withAlpha(dark ? 0.1 : 0.8);
+    mixer[CompositorColor::NotificationCentreCard] = (dark ? ui::Color::rgb(0x29292C) : kWhite).withAlpha(0.94);
     mixer[CompositorColor::NotificationCentreEmptyText] = dark ? kWhite.withAlpha(0.5) : kBlack.withAlpha(0.45);
 }
 

@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "wm/window_manager.h"
 #include "scene/window_visual_node.h"
@@ -1138,6 +1141,12 @@ void WindowManager::activateForPress(Window *window)
         m_keyboardGrab = nullptr;
     m_activation.activate(window);
     if (released)
+        releaseKeyboardGrab();
+}
+
+void WindowManager::releaseKeyboardGrab(Window *owner)
+{
+    if (owner && owner == m_keyboardGrab)
         releaseKeyboardGrab();
 }
 
