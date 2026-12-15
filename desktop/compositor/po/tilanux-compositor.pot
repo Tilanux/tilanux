@@ -148,7 +148,6 @@ msgid "Log out now?"
 msgstr ""
 
 #: src/shell/controlcenter/power_dialog.cpp
-#: src/shell/menubar/app_menus_model.cpp
 msgid "Restart"
 msgstr ""
 
@@ -334,27 +333,7 @@ msgid "Send to Dock"
 msgstr ""
 
 #: src/shell/menubar/app_menus_model.cpp
-msgid "About"
-msgstr ""
-
-#: src/shell/menubar/app_menus_model.cpp
-msgid "Settings"
-msgstr ""
-
-#: src/shell/menubar/app_menus_model.cpp
 msgid "Suspend"
-msgstr ""
-
-#: src/shell/menubar/app_menus_model.cpp
-msgid "Shutdown"
-msgstr ""
-
-#: src/shell/menubar/app_menus_model.cpp
-msgid "Lock screen"
-msgstr ""
-
-#: src/shell/menubar/app_menus_model.cpp
-msgid "Log out"
 msgstr ""
 
 #: src/shell/menubar/app_menus_model.cpp
@@ -761,4 +740,40 @@ msgstr ""
 
 #: data/tilanux-screenshot.desktop
 msgid "screenshot;screen recording;capture;record;"
+msgstr ""
+
+#: src/shell/controlcenter/status_panel.cpp
+msgid "Known Networks"
+msgstr ""
+
+#: src/shell/controlcenter/status_panel.cpp
+msgid "Other Networks"
+msgstr ""
+
+#: src/shell/menubar/app_menus_model.cpp
+msgid "About Tilanux"
+msgstr ""
+
+#: src/shell/menubar/app_menus_model.cpp
+msgid "System Settings…"
+msgstr ""
+
+#: src/shell/menubar/app_menus_model.cpp
+msgid "Restart…"
+msgstr ""
+
+#: src/shell/menubar/app_menus_model.cpp
+msgid "Shut Down…"
+msgstr ""
+
+#: src/shell/menubar/app_menus_model.cpp
+msgid "Lock Screen"
+msgstr ""
+
+#: src/shell/menubar/app_menus_model.cpp
+msgid "Log Out…"
+msgstr ""
+
+#: src/shell/notification/notification_card.cpp
+msgid "More…"
 msgstr ""
