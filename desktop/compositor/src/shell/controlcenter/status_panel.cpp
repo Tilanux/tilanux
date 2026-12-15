@@ -304,12 +304,22 @@ public:
 
     bool acceptsPointer() const override { return true; }
 
+    bool acceptsFocus() const override { return true; }
+
 protected:
+    bool keyPress(const ui::KeyEvent &event) override
+    {
+        if (!onClicked || (event.key != ui::key::Return && event.key != ui::key::Space))
+            return false;
+        onClicked();
+        return true;
+    }
+
     void layout() override { placeLabel(); }
 
     void paint(ui::Painter &painter) override
     {
-        const ui::Color background = rowColor(m_pressed, isHovered());
+        const ui::Color background = rowColor(m_pressed, isHovered() || hasVisibleFocus());
         if (background.a > 0)
             painter.fillRoundedRect(localRect(), kBackgroundRadius, background);
     }

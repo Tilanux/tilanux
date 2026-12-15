@@ -323,7 +323,7 @@ TEST_F(ControlCenterTest, TheControlCentreHangsBelowTheBarWithThePanelGlass)
     ASSERT_NE(nullptr, window);
     ASSERT_NE(nullptr, window->wmWindow());
     EXPECT_TRUE(window->wmWindow()->isPopup());
-    // 6 from the edge, 6 below the bar.
+    // Inset from the output edge and attached to the menu bar.
     const base::Rect bounds = window->drawnBounds();
     EXPECT_EQ(base::Rect(1440 - 328 - 6, kMenuBar, 328, bounds.height()), bounds);
     EXPECT_GE(bounds.height(), 360);

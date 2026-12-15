@@ -48,17 +48,18 @@ TEST(WindowHintsTest, SidebarHasAnOpaqueFallbackAndFollowsActivation)
 {
     Window window;
     window.resize({650, 400});
+    window.setContentView(std::make_unique<View>());
     window.show();
     applySidebarMaterial(window, 200);
-    EXPECT_EQ(window.backgroundColor().a, 255);
+    EXPECT_EQ(window.grab().pixel(100, 100).a, 255);
     EXPECT_FALSE(TestInput::backgroundGlass(window));
     TestInput::setGlassAvailable(true);
-    TestInput::setKeyboardFocus(window, true);
+    TestInput::configure(window, 650, 400, {.activated = true});
     applySidebarMaterial(window, 200);
     const auto active = TestInput::backgroundGlass(window);
-    EXPECT_EQ(window.backgroundColor().a, 0);
+    EXPECT_EQ(window.grab().pixel(100, 100).a, 0);
     EXPECT_EQ(active, popupGlass(Theme::current().darkMode, SurfaceRole::Sidebar));
-    TestInput::setKeyboardFocus(window, false);
+    TestInput::configure(window, 650, 400, {});
     applySidebarMaterial(window, 200);
     const auto inactive = TestInput::backgroundGlass(window);
     if (active && inactive)
@@ -67,7 +68,7 @@ TEST(WindowHintsTest, SidebarHasAnOpaqueFallbackAndFollowsActivation)
         ADD_FAILURE() << "Missing sidebar material";
     applySidebarMaterial(window, 0);
     EXPECT_FALSE(TestInput::backgroundGlass(window));
-    EXPECT_EQ(window.backgroundColor().a, 255);
+    EXPECT_EQ(window.grab().pixel(100, 100).a, 255);
     TestInput::setGlassAvailable(false);
 }
 
