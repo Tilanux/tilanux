@@ -581,13 +581,23 @@ TEST_F(NotificationViewTest, ALongGroupGlidesOnlyTheCardsInView)
     click(centreOf(rows[0]->card(), origin).x(), centreOf(rows[0]->card(), origin).y());
     ASSERT_TRUE(centre().isExpanded("org.example.Chat"));
 
-    EXPECT_LT(rows[1]->geometry().y, rows[1]->targetY());
+    // The folded row can already be at its target after pixel snapping.
+    // Its card also slides out from behind the lead and fades in.
+    const auto cardTop = [&rows] { return rows[1]->card()->mapToWindow({0, 0}).y; };
+    const double openingTop = cardTop();
+    EXPECT_LT(rows[2]->geometry().y, rows[2]->targetY());
+    EXPECT_LT(openingTop, rows[1]->mapToWindow({0, 0}).y);
+    EXPECT_LT(rows[1]->contentOpacity(), 1);
     const shell::NotificationCentre::Row *last = rows.back();
     EXPECT_GT(last->targetY(), centre().geometry().height());
     EXPECT_DOUBLE_EQ(last->targetY(), last->geometry().y);
     EXPECT_DOUBLE_EQ(1, last->contentOpacity());
     frames(450);
     EXPECT_DOUBLE_EQ(rows[1]->targetY(), rows[1]->geometry().y);
+    EXPECT_GT(cardTop(), openingTop);
+    EXPECT_DOUBLE_EQ(rows[2]->targetY(), rows[2]->geometry().y);
+    EXPECT_DOUBLE_EQ(cardTop(), rows[1]->mapToWindow({0, 0}).y);
+    EXPECT_DOUBLE_EQ(1, rows[1]->contentOpacity());
 
     const base::Point at = centreOf(rows[1]->card(), origin).toPoint();
     move(at.x(), at.y());
