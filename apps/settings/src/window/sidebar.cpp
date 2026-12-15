@@ -55,6 +55,15 @@ public:
         m_title = addChild<Label>(tr(page.title.c_str()));
         m_title->setFontSize(metrics::points(kItemPointSize));
         m_title->setVerticallyCentered(true);
+        setTracksHover(true);
+        m_title->setColor(ColorRecipe([this](const ColorProvider&) {
+            const Theme& theme = Theme::current();
+            if (!isEnabled())
+                return theme.disabledText;
+            if (!windowActive(this))
+                return theme.text.withAlpha(0.65);
+            return m_current ? theme.highlightedText : theme.text;
+        }));
     }
 
     const PageInfo& page() const { return m_page; }
@@ -74,41 +83,26 @@ public:
 protected:
     void layout() override
     {
-        const Theme& theme = Theme::current();
         const double height = geometry().height;
         m_icon->setGeometry({metrics::sidebarItemPadding, (height - kIconTile) / 2, kIconTile, kIconTile});
         const double x = metrics::sidebarItemPadding + kIconTile + metrics::s;
         m_title->setGeometry({x, 0, std::max(0.0, geometry().width - x), height});
-        // 8pt text reads lighter than its colour, so the inactive grey leans
-        // towards the text colour.
-        const Color text = theme.text;
-        const Color grey = theme.disabledText;
-        const double weight = 0.35 * text.a / 255.0;
-        const auto tint = [weight](uint8_t from, uint8_t to) {
-            return uint8_t(std::lround(from + (to - from) * weight));
-        };
-        const bool active = windowActive(this);
-        if (m_current && active) {
-            m_title->setColor(theme.highlightedText);
-        } else {
-            m_title->setColor(active ? text
-                                     : Color{tint(grey.r, text.r), tint(grey.g, text.g),
-                                             tint(grey.b, text.b), grey.a});
-        }
     }
 
     void paint(Painter& painter) override
     {
         const Theme& theme = Theme::current();
         if (m_current) {
-            const Color fill = windowActive(this) ? color(ColorId::AccentListSelection)
+            const Color fill = isEnabled() && windowActive(this) ? color(ColorId::AccentListSelection)
                                                    : color(SettingsColor::SidebarItemCurrent);
             painter.drawRoundedRect(localRect(), {theme.mediumRadius, 0, themeCorners()}, fill);
-        } else if (m_pressed) {
+        } else if (isEnabled() && (m_pressed || isHovered())) {
             painter.drawRoundedRect(localRect(), {theme.mediumRadius, 0, themeCorners()},
-                                    color(ColorId::ItemPressed));
+                                    m_pressed ? color(ColorId::ItemPressed) : theme.text.withAlpha(0.05));
         }
     }
+
+    void hoverChanged() override { requestPaint(); }
 
     void pointerPress(const PointerEvent& event) override
     {
@@ -270,6 +264,8 @@ Sidebar::Sidebar()
     m_search = addChild<SearchField>();
     m_search->setName("sidebar:search");
     m_search->setFill(SettingsColor::SidebarSearch);
+    m_search->setFontSize(13);
+    m_search->setIconMetrics(9, 6, 7);
     m_search->onTextChanged = [this] { updateResults(); };
     m_search->onAccepted = [this] {
         if (isSearching() && m_currentResult >= 0)

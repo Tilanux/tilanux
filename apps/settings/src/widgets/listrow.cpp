@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "widgets/colors.h"
 #include "widgets/listrow.h"
@@ -284,7 +287,7 @@ void ListRow::paint(Painter& painter)
     // meet. Corners that meet a neighbouring row, or the row's own unfolded
     // details, are pushed outside the clip.
     if (isHighlighted()) {
-        const double radius = theme.bigRadius;
+        const double radius = theme.mediumRadius;
         const double top = around.first ? 0 : -radius;
         const double bottom = around.last && !m_expanded ? rowHeight : rowHeight + radius;
         painter.save();

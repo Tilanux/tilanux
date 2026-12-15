@@ -1,9 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include <gtest/gtest.h>
 
-#include "pages/about/aboutinfo.h"
+#include "pages/about/aboutformat.h"
 #include "pages/about/devicename.h"
 
 TEST(AboutPage, NamesTheDeviceAsHostnamedDoes)
@@ -24,7 +27,7 @@ TEST(AboutPage, FormatsSizesAsTheQtVersionDid)
 
 TEST(AboutPage, NamesTheComputerModel)
 {
-    using settings::about::computerModel;
+    using tilanux::system::computerModel;
     EXPECT_EQ(computerModel("VENDOR", "Book 13", "AB-1234", ""), "VENDOR Book 13");
     EXPECT_EQ(computerModel("Vendor Inc.", "Vendor Book", "", ""), "Vendor Book");
     EXPECT_EQ(computerModel("Vendor", "To be filled by O.E.M.", "Book 14", ""), "Vendor Book 14");

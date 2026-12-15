@@ -1,6 +1,14 @@
 # Settings
 
-The System Settings application for Tilanux Desktop.
+System Settings includes the detailed About page and a standalone
+**About Tilanux** window. Launch the window from the system menu or with
+`tilanux-settings --about`. Repeated requests activate the window through
+`org.tilanux.About` on the session bus. **More Info…** opens the detailed
+page, where you can change the device name and review licenses.
+
+Both views load system information on a worker thread. The reported memory
+is usable memory from the kernel. Device and graphics details depend on
+firmware and driver information.
 
 <img src="screenshots/settings.png" alt="Settings" width="937">
 
@@ -32,4 +40,5 @@ sudo make install
 
 ## License
 
-BSD-3-Clause; see [LICENSE](LICENSE).
+See [LICENSE](LICENSE) for the upstream BSD terms and the repository
+[LICENSE](../../LICENSE) and [NOTICE](../../NOTICE) for Tilanux contributions.
