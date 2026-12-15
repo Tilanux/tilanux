@@ -34,6 +34,8 @@
 
 namespace tilanux::ui {
 
+static constexpr auto kInstancePath = "/org/tilanux/Application";
+static constexpr auto kInstanceInterface = "org.tilanux.Application";
 static Application* s_instance = nullptr;
 static bool s_wholeScaleRendering = false;
 static bool s_outputScaleComposition = false;
@@ -152,8 +154,7 @@ bool Application::publishInstance(bool showsInDock)
     std::string suffix = m_applicationId;
     std::replace(suffix.begin(), suffix.end(), '-', '_');
     const auto name = "org.tilanux.Application." + suffix;
-    auto object = std::make_unique<base::dbus::Object>(m_sessionBus, "/org/tilanux/Application",
-                                                       "org.tilanux.Application");
+    auto object = std::make_unique<base::dbus::Object>(m_sessionBus, kInstancePath, kInstanceInterface);
     object->addProperty("AppId", [this] { return m_applicationId; });
     object->addProperty("ShowsInDock", [showsInDock] { return showsInDock; });
     object->addMethod("Launch", [this](const std::vector<std::string>& paths, const std::string& token) {
@@ -172,11 +173,22 @@ bool Application::forwardOpen(const std::string& service, const std::string& pat
 {
     if (!m_sessionBus)
         return false;
-    base::dbus::Proxy running(m_sessionBus, service, path, service);
-    running.setTimeout(std::chrono::seconds(3));
-    const auto reply = running.call(method, documents, m_activationToken);
-    if (reply.isError())
-        return false;
+    base::dbus::Proxy instance(m_sessionBus, service, kInstancePath, kInstanceInterface);
+    instance.setTimeout(std::chrono::seconds(3));
+    const auto reply = instance.call("Launch", documents, m_activationToken);
+    if (reply.isError()) {
+        // Older running versions expose only the application-specific endpoint.
+        // A timeout can follow a successful open and must never replay it.
+        const auto& error = reply.error().name;
+        if (error != "org.freedesktop.DBus.Error.UnknownObject"
+            && error != "org.freedesktop.DBus.Error.UnknownInterface"
+            && error != "org.freedesktop.DBus.Error.UnknownMethod")
+            return false;
+        base::dbus::Proxy running(m_sessionBus, service, path, service);
+        running.setTimeout(std::chrono::seconds(3));
+        if (running.call(method, documents, m_activationToken).isError())
+            return false;
+    }
     m_activationToken.clear();
     return true;
 }

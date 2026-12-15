@@ -36,6 +36,35 @@ TEST(HeadlessSessionBusTest, TheApplicationHasTheSessionBus)
     EXPECT_FALSE(id.empty());
 }
 
+TEST(HeadlessSessionBusTest, RegisteredInstanceRoutesLaunchAndQuitUntilIdentityChanges)
+{
+    namespace bus = base::dbus;
+    auto* app = ui::Application::instance();
+    auto client = bus::Connection::open(bus::Connection::Bus::Session, &app->loop());
+    ASSERT_TRUE(client);
+    const auto previous = app->applicationId();
+    app->setApplicationId("tilanux-test");
+    ASSERT_TRUE(app->publishInstance());
+    const std::string service = "org.tilanux.Application.tilanux_test";
+    bus::Proxy proxy(client.get(), service, "/org/tilanux/Application", "org.tilanux.Application");
+    const std::vector<std::string> paths{"/tmp/a b", "/tmp/c"};
+    std::vector<std::string> opened;
+    std::string token;
+    int quits = 0;
+    auto launch = app->launchRequested.connect([&](const auto& files, const std::string& activation) {
+        opened = files;
+        token = activation;
+    });
+    auto quit = app->quitRequested.connect([&] { ++quits; });
+    ASSERT_TRUE(proxy.send("Launch", paths, std::string("activation")));
+    ASSERT_TRUE(proxy.send("Quit"));
+    ASSERT_TRUE(ui::TestDriver::waitFor([&] { return quits == 1; }));
+    EXPECT_EQ(opened, paths);
+    EXPECT_EQ(token, "activation");
+    app->setApplicationId(previous);
+    EXPECT_TRUE(client->requestName(service));
+}
+
 TEST(HeadlessSessionBusTest, VisibleWindowTracksAppearanceOwnerChanges)
 {
     auto* application = ui::Application::instance();
