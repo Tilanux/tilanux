@@ -2,7 +2,7 @@ find_package(GTest REQUIRED)
 include(GoogleTest)
 
 # Linked against the base library alone, which proves it needs no display.
-add_executable(tilanux-toolkit-base-tests
+add_executable(tilanux-foundation-tests
     base/application_bundle_test.cpp
     base/collator_test.cpp
     base/dbus_test.cpp
@@ -30,11 +30,11 @@ add_executable(tilanux-toolkit-base-tests
     base/user_directory_test.cpp
 )
 
-target_link_libraries(tilanux-toolkit-base-tests PRIVATE tilanux-toolkit-base GTest::gtest_main)
+target_link_libraries(tilanux-foundation-tests PRIVATE Tilanux::LaunchServices GTest::gtest_main)
 
-gtest_discover_tests(tilanux-toolkit-base-tests PROPERTIES FIXTURES_REQUIRED isolation)
+gtest_discover_tests(tilanux-foundation-tests PROPERTIES FIXTURES_REQUIRED isolation)
 
-add_executable(tilanux-toolkit-tests
+add_executable(tilanux-ui-tests
     main.cpp
     about_dialog_test.cpp
     animation_test.cpp
@@ -88,18 +88,18 @@ configure_file(data/fonts.conf.in ${CMAKE_CURRENT_BINARY_DIR}/fonts.conf @ONLY)
 
 # The image tests write their files with the codecs' own encoders.
 pkg_check_modules(ImageTestEncoders REQUIRED IMPORTED_TARGET libjpeg libpng libwebp libtiff-4 libjxl zlib)
-target_link_libraries(tilanux-toolkit-tests PRIVATE tilanux-toolkit GTest::gtest PkgConfig::ImageTestEncoders)
-target_compile_definitions(tilanux-toolkit-tests
+target_link_libraries(tilanux-ui-tests PRIVATE tilanux-ui GTest::gtest PkgConfig::ImageTestEncoders)
+target_compile_definitions(tilanux-ui-tests
     PRIVATE TILANUX_TOOLKIT_PROTOCOL_DIR="${PROJECT_SOURCE_DIR}/protocols"
     TILANUX_TOOLKIT_TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data"
     TILANUX_TOOLKIT_TEST_FONTS_CONF="${CMAKE_CURRENT_BINARY_DIR}/fonts.conf")
 
-gtest_discover_tests(tilanux-toolkit-tests PROPERTIES FIXTURES_REQUIRED isolation)
+gtest_discover_tests(tilanux-ui-tests PROPERTIES FIXTURES_REQUIRED isolation)
 # Read after the discovered tests, which it needs to exist.
 set_property(DIRECTORY APPEND PROPERTY TEST_INCLUDE_FILES ${CMAKE_CURRENT_SOURCE_DIR}/serial_tests.cmake)
 
 # One Application per process: the embedded platform gets its own binary.
-add_executable(tilanux-toolkit-embedded-tests
+add_executable(tilanux-ui-embedded-tests
     embedded/main.cpp
     embedded/embedded_window_test.cpp
     embedded/embedded_controls_test.cpp
@@ -107,22 +107,22 @@ add_executable(tilanux-toolkit-embedded-tests
     embedded/embedded_host_test.cpp
 )
 
-target_link_libraries(tilanux-toolkit-embedded-tests PRIVATE tilanux-toolkit GTest::gtest PkgConfig::Xkbcommon
+target_link_libraries(tilanux-ui-embedded-tests PRIVATE tilanux-ui GTest::gtest PkgConfig::Xkbcommon
     PkgConfig::Egl PkgConfig::GlesV2)
-target_compile_definitions(tilanux-toolkit-embedded-tests
+target_compile_definitions(tilanux-ui-embedded-tests
     PRIVATE TILANUX_TOOLKIT_TEST_FONTS_CONF="${CMAKE_CURRENT_BINARY_DIR}/fonts.conf")
 
-gtest_discover_tests(tilanux-toolkit-embedded-tests PROPERTIES FIXTURES_REQUIRED isolation)
+gtest_discover_tests(tilanux-ui-embedded-tests PROPERTIES FIXTURES_REQUIRED isolation)
 
 # The GL interface Skia gets, read with a Skia of the test's own.
-add_executable(tilanux-toolkit-gl-interface-tests gpu/gl_interface_test.cpp)
-target_link_libraries(tilanux-toolkit-gl-interface-tests PRIVATE tilanux-toolkit skia GTest::gtest GTest::gtest_main)
-gtest_discover_tests(tilanux-toolkit-gl-interface-tests PROPERTIES FIXTURES_REQUIRED isolation)
+add_executable(tilanux-ui-gl-interface-tests gpu/gl_interface_test.cpp)
+target_link_libraries(tilanux-ui-gl-interface-tests PRIVATE tilanux-ui skia GTest::gtest GTest::gtest_main)
+gtest_discover_tests(tilanux-ui-gl-interface-tests PROPERTIES FIXTURES_REQUIRED isolation)
 
 # A headless application on the test's session bus, in a process of its own.
-add_executable(tilanux-toolkit-headless-bus-tests headless_bus/headless_bus_test.cpp)
-target_link_libraries(tilanux-toolkit-headless-bus-tests PRIVATE tilanux-toolkit GTest::gtest)
-gtest_discover_tests(tilanux-toolkit-headless-bus-tests PROPERTIES FIXTURES_REQUIRED isolation)
+add_executable(tilanux-ui-headless-bus-tests headless_bus/headless_bus_test.cpp)
+target_link_libraries(tilanux-ui-headless-bus-tests PRIVATE tilanux-ui GTest::gtest)
+gtest_discover_tests(tilanux-ui-headless-bus-tests PROPERTIES FIXTURES_REQUIRED isolation)
 
 # A connection against a minimal compositor in the test, on libwayland-server.
 pkg_check_modules(WaylandServer REQUIRED IMPORTED_TARGET wayland-server)
@@ -161,7 +161,7 @@ foreach(name tilanux-window-hints-v1 tilanux-window-placement-v1 tilanux-status-
     list(APPEND TEST_PROTOCOL_SOURCES ${code} ${header})
 endforeach()
 
-add_executable(tilanux-toolkit-wayland-tests
+add_executable(tilanux-ui-wayland-tests
     wayland/connection_test.cpp
     wayland/data_device_test.cpp
     wayland/main_menu_test.cpp
@@ -172,11 +172,11 @@ add_executable(tilanux-toolkit-wayland-tests
     wayland/window_hints_test.cpp
     ${TEST_PROTOCOL_SOURCES}
 )
-target_include_directories(tilanux-toolkit-wayland-tests PRIVATE ${TEST_PROTOCOL_DIR})
-target_link_libraries(tilanux-toolkit-wayland-tests PRIVATE tilanux-toolkit GTest::gtest_main
+target_include_directories(tilanux-ui-wayland-tests PRIVATE ${TEST_PROTOCOL_DIR})
+target_link_libraries(tilanux-ui-wayland-tests PRIVATE tilanux-ui GTest::gtest_main
     PkgConfig::WaylandServer PkgConfig::WaylandClient PkgConfig::Xkbcommon Threads::Threads)
 
-gtest_discover_tests(tilanux-toolkit-wayland-tests PROPERTIES FIXTURES_REQUIRED isolation)
+gtest_discover_tests(tilanux-ui-wayland-tests PROPERTIES FIXTURES_REQUIRED isolation)
 
 # The last test fails when a test left a process behind or ran outside the
 # launcher; ctest runs it after every other test, also when only some are

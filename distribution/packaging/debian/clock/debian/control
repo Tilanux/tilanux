@@ -4,7 +4,7 @@ Priority: optional
 Maintainer: Asaad Khan <developer.asaad@gmail.com>
 Build-Depends: cmake,
                debhelper-compat (= 13),
-               tilanux-toolkit,
+               tilanux-ui-dev,
                libicu-dev,
                libpipewire-0.3-dev,
                pkg-config

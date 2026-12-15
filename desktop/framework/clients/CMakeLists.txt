@@ -4,7 +4,7 @@
 #   find_package(TilanuxClients REQUIRED COMPONENTS appearance)
 #   target_link_libraries(app PRIVATE Tilanux::AppearanceClient)
 
-find_package(TilanuxToolkit REQUIRED)
+find_package(TilanuxFoundation REQUIRED)
 
 set(TILANUX_FRAMEWORK_CLIENTS "all" CACHE STRING
     "The clients/ directories to build: all, or a list of their names")
@@ -20,7 +20,7 @@ function(tilanux_add_client name)
         EXPORT TilanuxClient${name}Targets
         SOURCES ${arg_SOURCES}
         HEADERS ${arg_HEADERS}
-        PUBLIC_LIBRARIES Tilanux::ToolkitBase ${arg_LIBRARIES}
+        PUBLIC_LIBRARIES Tilanux::Foundation ${arg_LIBRARIES}
     )
     tilanux_framework_export(TilanuxClients TilanuxClient${name}Targets)
 endfunction()

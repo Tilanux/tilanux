@@ -246,7 +246,7 @@ tilanux_add_test(window_visual_test tilanux-decoration)
 tilanux_add_test(window_visual_pixel_test tilanux-decoration tilanux-render)
 set_tests_properties(window_visual_pixel_test PROPERTIES ENVIRONMENT "LIBGL_ALWAYS_SOFTWARE=1;EGL_PLATFORM=surfaceless")
 add_executable(toolkit-resize-client visuals/toolkit_client.cpp)
-target_link_libraries(toolkit-resize-client PRIVATE Tilanux::Toolkit)
+target_link_libraries(toolkit-resize-client PRIVATE Tilanux::UI)
 # The GTK clients activate portal and gvfs services on the session bus.
 tilanux_add_test(window_visual_toolkit_test tilanux-wayland-input tilanux-wayland-shell
     tilanux-decoration tilanux-render PkgConfig::WaylandClient)

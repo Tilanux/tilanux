@@ -4,8 +4,8 @@ Priority: optional
 Maintainer: Asaad Khan <developer.asaad@gmail.com>
 Build-Depends: cmake,
                debhelper-compat (= 13),
-               tilanux-toolkit,
-               tilanux-framework,
+               tilanux-ui-dev,
+               tilanux-framework-dev,
                libicu-dev,
                libcrypt-dev,
                libexpat1-dev,

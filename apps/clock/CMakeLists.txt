@@ -11,7 +11,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 include(GNUInstallDirs)
 include(CTest)
 
-find_package(TilanuxToolkit REQUIRED)
+find_package(TilanuxUI REQUIRED)
 find_package(Threads REQUIRED)
 
 # The glyphs, built in: icons/*.svg and every module's icons/<module>/*.svg,
@@ -35,7 +35,7 @@ add_library(clock-page STATIC
     ${CLOCK_EMBEDDED}
 )
 target_include_directories(clock-page PUBLIC src)
-target_link_libraries(clock-page PUBLIC Tilanux::Toolkit Threads::Threads)
+target_link_libraries(clock-page PUBLIC Tilanux::UI Threads::Threads)
 
 # The modules, each a static library of its own when its directory has a
 # CMakeLists.txt: clock-world, clock-store, clock-alarms, clock-service,

@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
     project(tilanux-idle LANGUAGES C CXX)
-    find_package(TilanuxToolkit REQUIRED)
+    find_package(TilanuxUI REQUIRED)
     include(CTest)
 endif()
 find_package(PkgConfig REQUIRED)
@@ -19,7 +19,7 @@ add_custom_command(OUTPUT ${header} ${code}
 add_library(tilanux-idle-backend STATIC waylandidle.cpp waylandidle.h ${header} ${code})
 set_target_properties(tilanux-idle-backend PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
 target_include_directories(tilanux-idle-backend PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
-target_link_libraries(tilanux-idle-backend PUBLIC Tilanux::ToolkitBase PRIVATE PkgConfig::IdleWayland)
+target_link_libraries(tilanux-idle-backend PUBLIC Tilanux::Foundation PRIVATE PkgConfig::IdleWayland)
 
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR AND BUILD_TESTING)
     find_package(GTest REQUIRED)

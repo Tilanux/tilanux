@@ -8,8 +8,9 @@
 # packaging trees.
 #
 # project                       version   source directory
+tilanux-foundation              1.0       System/Library/Frameworks/Foundation
 tilanux-toolkit                1.0       desktop/toolkit
-tilanux-framework              1.0       desktop/framework
+tilanux-framework              1.1       desktop/framework
 qt-plugins                      1.0       desktop/qt-plugins
 icons                           1.0       assets/icons
 wallpapers                      1.0       assets/wallpapers

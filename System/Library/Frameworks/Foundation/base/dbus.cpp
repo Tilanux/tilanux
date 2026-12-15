@@ -349,7 +349,7 @@ const Variant::Items& Message::arguments() const
 Message& Message::appendAs(const Variant& value)
 {
     if (m_data && VariantAccess::append(m_data->message, value) < 0)
-        fprintf(stderr, "tilanux-toolkit: cannot append a D-Bus value of type %s\n", value.signature().c_str());
+        fprintf(stderr, "tilanux-foundation: cannot append a D-Bus value of type %s\n", value.signature().c_str());
     return *this;
 }
 

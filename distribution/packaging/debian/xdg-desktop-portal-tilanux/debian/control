@@ -4,7 +4,7 @@ Priority: optional
 Maintainer: Asaad Khan <developer.asaad@gmail.com>
 Build-Depends: cmake,
                debhelper-compat (= 13),
-               tilanux-toolkit,
+               tilanux-foundation-dev,
                pkg-config,
                libwayland-bin,
                libwayland-dev,
@@ -21,7 +21,7 @@ Conflicts: xdg-desktop-portal-titanium
 Replaces: xdg-desktop-portal-titanium
 Architecture: any
 Depends: xdg-desktop-portal,
-         tilanux-toolkit,
+         tilanux-foundation,
          ${misc:Depends},
          ${shlibs:Depends}
 Recommends: tilanux-compositor

@@ -2,7 +2,7 @@ Source: tilanux-toolkit
 Section: libs
 Priority: optional
 Maintainer: Asaad Khan <developer.asaad@gmail.com>
-Build-Depends: cmake,
+Build-Depends: tilanux-foundation-dev, cmake,
                debhelper-compat (= 13),
                clang,
                generate-ninja,
@@ -38,7 +38,12 @@ Architecture: any
 Depends: ${misc:Depends},
          ${shlibs:Depends}
 Recommends: libjxl0.11
-Description: Tilanux UI toolkit
- The toolkit every Tilanux application is built with: a Wayland client for
- tilanux-compositor that draws with Skia on GLES, with retained views, text
- layout, controls and frame-paced animation.
+Description: TilanuxUI and CoreGraphics runtime
+ Native Wayland windows, controls, drawing and image codecs.
+
+Package: tilanux-ui-dev
+Architecture: any
+Section: libdevel
+Depends: tilanux-toolkit (= ${binary:Version}), tilanux-foundation-dev, ${misc:Depends}
+Description: TilanuxUI development files
+ C++ headers and CMake targets for native graphical applications.

@@ -32,7 +32,20 @@ while read -r project version directory; do
     < <(awk '/^Package:/ { print $2 }' "$PACKAGING/debian/$project/debian/control" 2>/dev/null)
 done < "$PACKAGING/versions"
 
-for name in "$@"; do
+source "$PACKAGING/debian/libversion.sh"
+LV_PACKAGING="$PACKAGING"
+declare -A selected=()
+collect_dependencies() {
+  local project="$1" dependency
+  [[ -z "${selected[$project]:-}" ]] || return 0
+  selected["$project"]=1
+  while read -r dependency; do
+    collect_dependencies "$dependency"
+  done < <(lv_dependencies "$project")
+}
+for project in "$@"; do collect_dependencies "$project"; done
+
+for name in "${!selected[@]}"; do
   dir="$(awk -v p="$name" '$1 == p { print ($3 == "-") ? "" : $3; exit }' "$PACKAGING/versions")"
   control="$PACKAGING/debian/$name/debian/control"
   [[ -f "$control" ]] || { echo "Error: no packaging for $name" >&2; exit 1; }

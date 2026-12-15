@@ -1,8 +1,4 @@
-# The part of the toolkit that needs neither a display nor Skia, for
-# services and daemons as well as applications.
-set(TILANUX_TOOLKIT_BASE_PUBLIC_HEADERS
-    application_bundle.h
-    application_registry.h
+set(TILANUX_FOUNDATION_PUBLIC_HEADERS
     auto_reset.h
     byte_stream.h
     collator.h
@@ -10,7 +6,6 @@ set(TILANUX_TOOLKIT_BASE_PUBLIC_HEADERS
     dbus.h
     dbus_types.h
     elapsed_timer.h
-    desktop_entry.h
     event_loop.h
     file.h
     file_watcher.h
@@ -22,8 +17,6 @@ set(TILANUX_TOOLKIT_BASE_PUBLIC_HEADERS
     locale.h
     logging.h
     lru_cache.h
-    mime_apps.h
-    mime_database.h
     paths.h
     process.h
     property_list.h
@@ -40,13 +33,10 @@ set(TILANUX_TOOLKIT_BASE_PUBLIC_HEADERS
     weak_ptr.h
 )
 
-add_library(tilanux-toolkit-base SHARED
-    application_bundle.cpp
-    application_registry.cpp
+add_library(tilanux-foundation SHARED
     collator.cpp
     command_line.cpp
     dbus.cpp
-    desktop_entry.cpp
     event_loop.cpp
     file.cpp
     file_watcher.cpp
@@ -57,9 +47,6 @@ add_library(tilanux-toolkit-base SHARED
     local_socket.cpp
     locale.cpp
     logging.cpp
-    mime_apps.cpp
-    mime_database.cpp
-    mime_detection.cpp
     paths.cpp
     process.cpp
     property_list.cpp
@@ -74,35 +61,35 @@ add_library(tilanux-toolkit-base SHARED
     uuid.cpp
 )
 
-add_library(Tilanux::ToolkitBase ALIAS tilanux-toolkit-base)
+add_library(Tilanux::Foundation ALIAS tilanux-foundation)
 
-set_target_properties(tilanux-toolkit-base PROPERTIES
+set_target_properties(tilanux-foundation PROPERTIES
     VERSION ${PROJECT_VERSION}
     SOVERSION ${PROJECT_VERSION_MAJOR}
-    EXPORT_NAME ToolkitBase
+    EXPORT_NAME Foundation
 )
 
-target_include_directories(tilanux-toolkit-base
+target_include_directories(tilanux-foundation
     PUBLIC
-        $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/src>
-        $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/tilanux-toolkit-base>
+        $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}>
+        $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/tilanux-foundation>
 )
 
-target_compile_definitions(tilanux-toolkit-base PRIVATE
+target_compile_definitions(tilanux-foundation PRIVATE
     TILANUX_LOCALE_DIR="${CMAKE_INSTALL_FULL_LOCALEDIR}"
 )
 
-target_link_libraries(tilanux-toolkit-base
+target_link_libraries(tilanux-foundation
     PRIVATE
         PkgConfig::Icu
         PkgConfig::Systemd
         Threads::Threads
 )
 
-install(TARGETS tilanux-toolkit-base EXPORT TilanuxToolkitTargets
+install(TARGETS tilanux-foundation EXPORT TilanuxFoundationTargets
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
 )
 
-install(FILES ${TILANUX_TOOLKIT_BASE_PUBLIC_HEADERS}
-    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/tilanux-toolkit-base/base
+install(FILES ${TILANUX_FOUNDATION_PUBLIC_HEADERS}
+    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/tilanux-foundation/base
 )

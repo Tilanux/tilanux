@@ -11,7 +11,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 include(GNUInstallDirs)
 include(CTest)
 
-find_package(TilanuxToolkit REQUIRED)
+find_package(TilanuxUI REQUIRED)
 
 add_library(disk-utility-core STATIC
     src/actions.cpp
@@ -42,7 +42,7 @@ add_library(disk-utility-core STATIC
     src/udisks/tree.cpp
 )
 target_include_directories(disk-utility-core PUBLIC src)
-target_link_libraries(disk-utility-core PUBLIC Tilanux::ToolkitBase)
+target_link_libraries(disk-utility-core PUBLIC Tilanux::Foundation)
 
 # The glyphs, built in.
 file(GLOB DISK_UTILITY_ICONS CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/icons/*.svg)
@@ -85,7 +85,7 @@ add_library(disk-utility-ui STATIC
     ${DISK_UTILITY_EMBEDDED}
 )
 target_include_directories(disk-utility-ui PUBLIC src)
-target_link_libraries(disk-utility-ui PUBLIC disk-utility-core Tilanux::Toolkit)
+target_link_libraries(disk-utility-ui PUBLIC disk-utility-core Tilanux::UI)
 
 add_executable(${PROJECT_NAME} src/main.cpp)
 target_compile_definitions(${PROJECT_NAME} PRIVATE DISK_UTILITY_VERSION="${PROJECT_VERSION}")

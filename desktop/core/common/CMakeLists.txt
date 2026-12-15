@@ -22,6 +22,6 @@ add_library(tilanux-core-common STATIC
 )
 target_include_directories(tilanux-core-common PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
 target_link_libraries(tilanux-core-common
-    PUBLIC Tilanux::ToolkitBase
+    PUBLIC Tilanux::Foundation
     PRIVATE PkgConfig::ICU PkgConfig::CommonSystemd
 )

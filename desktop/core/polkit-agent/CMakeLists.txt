@@ -1,4 +1,4 @@
-find_package(TilanuxToolkit REQUIRED)
+find_package(TilanuxUI REQUIRED)
 
 add_executable(tilanux-polkit-agent
     main.cpp
@@ -11,7 +11,7 @@ add_executable(tilanux-polkit-agent
 )
 set_target_properties(tilanux-polkit-agent PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
 
-target_link_libraries(tilanux-polkit-agent PRIVATE Tilanux::Toolkit)
+target_link_libraries(tilanux-polkit-agent PRIVATE Tilanux::UI)
 
 install(TARGETS tilanux-polkit-agent
     DESTINATION ${CMAKE_INSTALL_BINDIR}

@@ -20,7 +20,7 @@ add_library(installer-ui STATIC
 target_include_directories(installer-ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_definitions(installer-ui PRIVATE
     INSTALLER_DATA_DIR="${CMAKE_INSTALL_FULL_DATADIR}/tilanux-installer")
-target_link_libraries(installer-ui PUBLIC installer-common Tilanux::Toolkit PRIVATE PkgConfig::InstallerIcu)
+target_link_libraries(installer-ui PUBLIC installer-common Tilanux::UI PRIVATE PkgConfig::InstallerIcu)
 
 add_executable(tilanux-installer main.cpp)
 target_compile_definitions(tilanux-installer PRIVATE INSTALLER_VERSION="${PROJECT_VERSION}")

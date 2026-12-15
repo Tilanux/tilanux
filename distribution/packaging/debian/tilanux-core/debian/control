@@ -4,8 +4,8 @@ Priority: optional
 Maintainer: Asaad Khan <developer.asaad@gmail.com>
 Build-Depends: cmake (>= 3.22),
                debhelper-compat (= 13),
-               tilanux-toolkit,
-               tilanux-framework,
+               tilanux-ui-dev,
+               tilanux-framework-dev,
                pkg-config,
                libwayland-bin,
                libwayland-dev,

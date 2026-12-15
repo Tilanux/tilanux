@@ -60,15 +60,13 @@ tilanux_wayland_protocol(tilanux-status-item-v1
 tilanux_wayland_protocol(tilanux-window-placement-v1
     ${PROJECT_SOURCE_DIR}/protocols/tilanux-window-placement-v1.xml)
 
-add_subdirectory(base)
+add_subdirectory(CoreGraphics)
 
 set(TILANUX_TOOLKIT_PUBLIC_HEADERS
     ui/about_dialog.h
     ui/animated_image.h
     ui/animation.h
     ui/application.h
-    ui/bitmap.h
-    ui/bitmap_painter.h
     ui/canvas_2d.h
     ui/blurred_copy.h
     ui/fast_blur.h
@@ -92,7 +90,6 @@ set(TILANUX_TOOLKIT_PUBLIC_HEADERS
     ui/embedded_window.h
     ui/event.h
     ui/frame_client.h
-    ui/geometry.h
     ui/geometry_conversions.h
     ui/glyph_run.h
     ui/file_chooser.h
@@ -103,7 +100,6 @@ set(TILANUX_TOOLKIT_PUBLIC_HEADERS
     ui/icon.h
     ui/icon_image.h
     ui/image.h
-    ui/image_info.h
     ui/image_view.h
     ui/keys.h
     ui/label.h
@@ -112,10 +108,8 @@ set(TILANUX_TOOLKIT_PUBLIC_HEADERS
     ui/menu.h
     ui/navigation_buttons.h
     ui/painter.h
-    ui/path.h
     ui/popup_glass.h
     ui/progress_bar.h
-    ui/raster_image.h
     ui/cell_layout.h
     ui/round_image_button.h
     ui/scroll_bar.h
@@ -148,10 +142,10 @@ set(TILANUX_TOOLKIT_PUBLIC_HEADERS
     ui/zoomable_image_view.h
 )
 
-add_library(tilanux-toolkit SHARED
-    gpu/egl_context.cpp
-    gpu/gl_interface.cpp
-    gpu/program_cache.cpp
+add_library(tilanux-ui SHARED
+    CoreGraphics/gpu/egl_context.cpp
+    CoreGraphics/gpu/gl_interface.cpp
+    CoreGraphics/gpu/program_cache.cpp
     wayland/connection.cpp
     wayland/data_device.cpp
     wayland/primary_selection.cpp
@@ -171,7 +165,7 @@ add_library(tilanux-toolkit SHARED
     ui/check_box.cpp
     ui/clipboard.cpp
     ui/color_mixer.cpp
-    ui/color_profile.cpp
+    CoreGraphics/ui/color_profile.cpp
     ui/color_provider.cpp
     ui/combo_box.cpp
     ui/row_combo_box.cpp
@@ -183,7 +177,6 @@ add_library(tilanux-toolkit SHARED
     ui/font_fallback.cpp
     ui/font_file.cpp
     ui/frame_client.cpp
-    ui/geometry.cpp
     ui/glyph_run.cpp
     ui/file_chooser.cpp
     ui/file_drop_area.cpp
@@ -195,11 +188,8 @@ add_library(tilanux-toolkit SHARED
     ui/icon_image.cpp
     ui/icon_loader.cpp
     ui/image.cpp
-    ui/gif_decoder.cpp
     ui/image_decoder.cpp
-    ui/jxl_library.cpp
-    ui/image_formats.cpp
-    ui/image_info.cpp
+    CoreGraphics/ui/jxl_library.cpp
     ui/image_view.cpp
     ui/label.cpp
     ui/line_breaks.cpp
@@ -209,10 +199,10 @@ add_library(tilanux-toolkit SHARED
     ui/navigation_buttons.cpp
     ui/multi_effect_blur.cpp
     ui/painter.cpp
-    ui/raster_image.cpp
-    ui/path.cpp
-    ui/bitmap.cpp
-    ui/bitmap_painter.cpp
+    CoreGraphics/ui/raster_image.cpp
+    CoreGraphics/ui/path.cpp
+    CoreGraphics/ui/bitmap.cpp
+    CoreGraphics/ui/bitmap_painter.cpp
     ui/canvas_2d.cpp
     ui/dmabuf_image.cpp
     ui/blurred_copy.cpp
@@ -222,9 +212,9 @@ add_library(tilanux-toolkit SHARED
     ui/progress_bar.cpp
     ui/masked_layer.cpp
     ui/cell_layout.cpp
-    ui/smooth_rectangle.cpp
+    CoreGraphics/ui/smooth_rectangle.cpp
     ui/round_image_button.cpp
-    ui/rounded_path.cpp
+    CoreGraphics/ui/rounded_path.cpp
     ui/rounded_shape.cpp
     ui/scroll_bar.cpp
     ui/scroll_view.cpp
@@ -296,34 +286,35 @@ add_custom_command(OUTPUT ${TILANUX_TOOLKIT_EMBEDDED}
             -DFILES=${TILANUX_TOOLKIT_ICON_LIST} -P ${PROJECT_SOURCE_DIR}/cmake/EmbedFiles.cmake
     DEPENDS ${TILANUX_TOOLKIT_ICONS} ${PROJECT_SOURCE_DIR}/cmake/EmbedFiles.cmake
     VERBATIM)
-target_sources(tilanux-toolkit PRIVATE ${TILANUX_TOOLKIT_EMBEDDED})
+target_sources(tilanux-ui PRIVATE ${TILANUX_TOOLKIT_EMBEDDED})
 
-add_library(Tilanux::Toolkit ALIAS tilanux-toolkit)
+add_library(Tilanux::UI ALIAS tilanux-ui)
 
 # Only the toolkit's own symbols: Skia's inline functions and the
 # generated protocol code stay out of the processes that load it, the
 # compositor's included.
-target_link_options(tilanux-toolkit PRIVATE
-    -Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/tilanux-toolkit.map)
-set_property(TARGET tilanux-toolkit APPEND PROPERTY
-    LINK_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tilanux-toolkit.map)
+target_link_options(tilanux-ui PRIVATE
+    -Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/tilanux-ui.map)
+set_property(TARGET tilanux-ui APPEND PROPERTY
+    LINK_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tilanux-ui.map)
 
-set_target_properties(tilanux-toolkit PROPERTIES
+set_target_properties(tilanux-ui PROPERTIES
     VERSION ${PROJECT_VERSION}
     SOVERSION ${PROJECT_VERSION_MAJOR}
-    EXPORT_NAME Toolkit
+    EXPORT_NAME UI
 )
 
-target_include_directories(tilanux-toolkit
+target_include_directories(tilanux-ui
     PUBLIC
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
-        $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/tilanux-toolkit>
+        $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/tilanux-ui>
     PRIVATE ${TILANUX_PROTOCOL_DIR}
 )
 
-target_link_libraries(tilanux-toolkit
+target_link_libraries(tilanux-ui
     PUBLIC
-        tilanux-toolkit-base
+        Tilanux::LaunchServices
+        Tilanux::CoreGraphics
     PRIVATE
         skia
         PkgConfig::WaylandClient
@@ -336,22 +327,25 @@ target_link_libraries(tilanux-toolkit
         PkgConfig::Icu
         ${CMAKE_DL_LIBS}
 )
-target_include_directories(tilanux-toolkit PRIVATE ${Jxl_INCLUDE_DIRS})
-target_compile_definitions(tilanux-toolkit PRIVATE
+target_include_directories(tilanux-ui PRIVATE ${Jxl_INCLUDE_DIRS})
+target_compile_definitions(tilanux-ui PRIVATE
     TILANUX_JXL_LIBRARY="${TILANUX_jxl_SONAME}"
     TILANUX_JXL_THREADS_LIBRARY="${TILANUX_jxl_threads_SONAME}"
 )
 
-install(TARGETS tilanux-toolkit EXPORT TilanuxToolkitTargets
+install(TARGETS tilanux-ui EXPORT TilanuxUITargets
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
 )
 
+# Skia stays private to one ELF object so GPU resources and caches share a context.
+install(FILES CoreGraphics/ui/path.h CoreGraphics/ui/bitmap.h CoreGraphics/ui/bitmap_painter.h
+    CoreGraphics/ui/raster_image.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/tilanux-ui/ui)
 foreach(header ${TILANUX_TOOLKIT_PUBLIC_HEADERS})
     get_filename_component(directory ${header} DIRECTORY)
-    install(FILES ${header} DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/tilanux-toolkit/${directory})
+    install(FILES ${header} DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/tilanux-ui/${directory})
 endforeach()
 
-install(EXPORT TilanuxToolkitTargets
+install(EXPORT TilanuxUITargets
     NAMESPACE Tilanux::
-    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/TilanuxToolkit
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/TilanuxUI
 )

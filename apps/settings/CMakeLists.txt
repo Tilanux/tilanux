@@ -11,7 +11,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 include(GNUInstallDirs)
 include(CTest)
 
-find_package(TilanuxToolkit REQUIRED)
+find_package(TilanuxUI REQUIRED)
 find_package(TilanuxSystem REQUIRED)
 
 # Where the pictures are looked up; a scratch build that is never installed
@@ -82,7 +82,7 @@ endforeach()
 list(REMOVE_ITEM SETTINGS_PAGE_SOURCES ${PROJECT_SOURCE_DIR}/src/pages/about/aboutformat.cpp)
 add_library(settings-core STATIC src/pages/about/aboutformat.cpp ${SETTINGS_CORE_SOURCES})
 target_include_directories(settings-core PUBLIC src)
-target_link_libraries(settings-core PUBLIC Tilanux::System Tilanux::ToolkitBase)
+target_link_libraries(settings-core PUBLIC Tilanux::System Tilanux::Foundation)
 
 # Objects rather than an archive: a page is only referenced by its static
 # registration, which a linker would drop from an archive.
@@ -111,7 +111,7 @@ add_library(settings-ui OBJECT
 )
 target_include_directories(settings-ui PUBLIC src)
 target_compile_definitions(settings-ui PUBLIC SETTINGS_DATA_DIR="${SETTINGS_DATA_DIR}")
-target_link_libraries(settings-ui PUBLIC settings-core Tilanux::Toolkit)
+target_link_libraries(settings-ui PUBLIC settings-core Tilanux::UI)
 
 # A page's own dependencies: src/pages/<page>/page.cmake finds and links
 # them to settings-core, whose models need them, and through it to settings-ui.

@@ -21,7 +21,7 @@ target_compile_definitions(terminal-emulator PRIVATE
     SHELL_INTEGRATION_DIR="${CMAKE_INSTALL_FULL_DATADIR}/tilanux-terminal/shell-integration")
 target_link_libraries(terminal-emulator
     PUBLIC
-        Tilanux::ToolkitBase
+        Tilanux::Foundation
         PkgConfig::GHOSTTY_VT
     PRIVATE
         PkgConfig::PCRE2
@@ -39,7 +39,7 @@ add_library(terminal-display STATIC
 target_link_libraries(terminal-display
     PUBLIC
         terminal-emulator
-        Tilanux::Toolkit
+        Tilanux::UI
     PRIVATE
         PkgConfig::XKBCOMMON
 )

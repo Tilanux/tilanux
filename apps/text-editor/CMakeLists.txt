@@ -11,7 +11,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 include(GNUInstallDirs)
 include(CTest)
 
-find_package(TilanuxToolkit REQUIRED)
+find_package(TilanuxUI REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(ICU REQUIRED IMPORTED_TARGET icu-uc)
 # PCRE2 runs regular-expression find.
@@ -30,7 +30,7 @@ add_library(editor-core STATIC
     src/unicode.cpp
 )
 target_include_directories(editor-core PUBLIC src)
-target_link_libraries(editor-core PUBLIC Tilanux::ToolkitBase PRIVATE PkgConfig::ICU PkgConfig::PCRE2)
+target_link_libraries(editor-core PUBLIC Tilanux::Foundation PRIVATE PkgConfig::ICU PkgConfig::PCRE2)
 
 add_library(editor-ui STATIC
     src/application.cpp
@@ -46,7 +46,7 @@ add_library(editor-ui STATIC
     src/syntaxtheme.cpp
 )
 target_include_directories(editor-ui PUBLIC src)
-target_link_libraries(editor-ui PUBLIC editor-core Tilanux::Toolkit PRIVATE PkgConfig::ICU)
+target_link_libraries(editor-ui PUBLIC editor-core Tilanux::UI PRIVATE PkgConfig::ICU)
 
 add_executable(${PROJECT_NAME} src/main.cpp)
 target_compile_definitions(${PROJECT_NAME} PRIVATE TEXT_EDITOR_VERSION="${PROJECT_VERSION}")

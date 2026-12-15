@@ -11,7 +11,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 include(GNUInstallDirs)
 include(CTest)
 
-find_package(TilanuxToolkit REQUIRED)
+find_package(TilanuxUI REQUIRED)
 find_package(TilanuxFiles REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(ICU REQUIRED IMPORTED_TARGET icu-uc icu-i18n)
@@ -50,7 +50,7 @@ add_library(mountd-core STATIC
 target_include_directories(mountd-core PUBLIC mountd)
 target_include_directories(mountd-core PUBLIC ${LZFSE_INCLUDE_DIR})
 target_link_libraries(mountd-core PUBLIC
-    Tilanux::ToolkitBase
+    Tilanux::Foundation
     PkgConfig::Fuse3
     PkgConfig::LibSsh
     PkgConfig::SmbClient
@@ -89,7 +89,7 @@ add_library(fileoperations-core STATIC
     daemon/fileoperationsservice.cpp
 )
 target_include_directories(fileoperations-core PUBLIC ${PROJECT_SOURCE_DIR} daemon ${LIBZIP_INCLUDE_DIR})
-target_link_libraries(fileoperations-core PUBLIC Tilanux::ToolkitBase Tilanux::Files ${LIBZIP_LIBRARY}
+target_link_libraries(fileoperations-core PUBLIC Tilanux::Foundation Tilanux::Files ${LIBZIP_LIBRARY}
                       PkgConfig::LibArchive)
 
 add_executable(tilanux-filemanager-daemon daemon/main.cpp)
@@ -127,7 +127,7 @@ add_library(fm-core STATIC
     src/ops/operations.cpp
 )
 target_include_directories(fm-core PUBLIC src)
-target_link_libraries(fm-core PUBLIC Tilanux::Toolkit Tilanux::Files Tilanux::FilesThumbnails)
+target_link_libraries(fm-core PUBLIC Tilanux::UI Tilanux::Files Tilanux::FilesThumbnails)
 
 # The browser window, its views and dialogs.
 add_library(fm-ui STATIC

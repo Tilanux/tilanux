@@ -1,0 +1,20 @@
+Source: tilanux-foundation
+Section: libs
+Priority: optional
+Maintainer: Asaad Khan <developer.asaad@gmail.com>
+Build-Depends: cmake, debhelper-compat (= 13), pkg-config, libsystemd-dev, libicu-dev
+Standards-Version: 4.7.2
+Homepage: https://github.com/Tilanux/tilanux
+
+Package: tilanux-foundation
+Architecture: any
+Depends: ${misc:Depends}, ${shlibs:Depends}
+Description: Tilanux Foundation and LaunchServices runtime
+ Event dispatch, IPC, localization, preferences and application discovery.
+
+Package: tilanux-foundation-dev
+Architecture: any
+Section: libdevel
+Depends: tilanux-foundation (= ${binary:Version}), ${misc:Depends}
+Description: Tilanux Foundation development files
+ C++ headers, CMake targets and translation support for native programs.

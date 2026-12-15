@@ -1,0 +1,5 @@
+tilanux-foundation (1.0-1) UNRELEASED; urgency=medium
+
+  * Separate event processing, IPC and application discovery from presentation.
+
+ -- Asaad Khan <developer.asaad@gmail.com>  Tue, 15 Dec 2026 15:00:00 +0000

@@ -11,7 +11,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 include(GNUInstallDirs)
 include(CTest)
 
-find_package(TilanuxToolkit REQUIRED)
+find_package(TilanuxUI REQUIRED)
 find_package(TilanuxFiles REQUIRED)
 find_package(TilanuxPdf REQUIRED)
 
@@ -28,7 +28,7 @@ add_library(preview-core STATIC
 )
 target_include_directories(preview-core PUBLIC src)
 find_package(Threads REQUIRED)
-target_link_libraries(preview-core PUBLIC Tilanux::Toolkit Tilanux::Pdf Threads::Threads PRIVATE PkgConfig::Png)
+target_link_libraries(preview-core PUBLIC Tilanux::UI Tilanux::Pdf Threads::Threads PRIVATE PkgConfig::Png)
 
 # The glyphs, built in.
 file(GLOB PREVIEW_ICONS CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/icons/*.svg)
@@ -57,7 +57,7 @@ add_library(preview-ui STATIC
     ${PREVIEW_EMBEDDED}
 )
 target_include_directories(preview-ui PUBLIC src src/views)
-target_link_libraries(preview-ui PUBLIC preview-core Tilanux::Toolkit Tilanux::Files)
+target_link_libraries(preview-ui PUBLIC preview-core Tilanux::UI Tilanux::Files)
 
 add_executable(${PROJECT_NAME} src/main.cpp)
 target_compile_definitions(${PROJECT_NAME} PRIVATE PREVIEW_VERSION="${PROJECT_VERSION}")

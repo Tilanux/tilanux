@@ -29,5 +29,5 @@ add_library(tilanux-shell-common STATIC
     wm_task_windows.h
 )
 find_package(TilanuxSystem REQUIRED)
-target_link_libraries(tilanux-shell-common PUBLIC Tilanux::System tilanux-core tilanux-wm Tilanux::ToolkitBase
-    Tilanux::Toolkit PkgConfig::TitleText)
+target_link_libraries(tilanux-shell-common PUBLIC Tilanux::System tilanux-core tilanux-wm Tilanux::LaunchServices
+    Tilanux::UI PkgConfig::TitleText)

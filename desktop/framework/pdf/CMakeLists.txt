@@ -6,7 +6,7 @@
 
 enable_language(C)
 
-find_package(TilanuxToolkit REQUIRED)
+find_package(TilanuxFoundation REQUIRED)
 find_package(PkgConfig REQUIRED)
 
 set(PDFIUM_SOURCE_DIR ${PROJECT_SOURCE_DIR}/third_party/pdfium)
@@ -94,7 +94,7 @@ tilanux_framework_add_library(tilanux-pdf
         system_fonts_p.h
         $<TARGET_OBJECTS:pdfium-objects>
     HEADERS document.h
-    PUBLIC_LIBRARIES Tilanux::ToolkitBase
+    PUBLIC_LIBRARIES Tilanux::Foundation
     PRIVATE_LIBRARIES PkgConfig::PdfiumSystem
 )
 target_include_directories(tilanux-pdf PRIVATE ${PDFIUM_SOURCE_DIR})

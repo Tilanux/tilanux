@@ -30,7 +30,7 @@ if(BUILD_TESTING)
 endif()
 
 find_package(PkgConfig REQUIRED)
-find_package(TilanuxToolkit REQUIRED)
+find_package(TilanuxUI REQUIRED)
 pkg_check_modules(TitleText REQUIRED IMPORTED_TARGET harfbuzz freetype2 fontconfig icu-uc icu-i18n)
 pkg_check_modules(WaylandServer REQUIRED IMPORTED_TARGET wayland-server>=1.23)
 pkg_check_modules(Libseat REQUIRED IMPORTED_TARGET libseat)
@@ -197,7 +197,7 @@ add_library(tilanux-core STATIC
     src/core/process_environment.h
 )
 target_include_directories(tilanux-core PUBLIC src)
-target_link_libraries(tilanux-core PUBLIC Tilanux::ToolkitBase)
+target_link_libraries(tilanux-core PUBLIC Tilanux::Foundation)
 set_target_properties(tilanux-core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_library(tilanux-display STATIC
@@ -234,7 +234,7 @@ add_library(tilanux-display STATIC
     src/display/recommended_scale.h
 )
 target_include_directories(tilanux-display PUBLIC src)
-target_link_libraries(tilanux-display PUBLIC tilanux-core Tilanux::ToolkitBase)
+target_link_libraries(tilanux-display PUBLIC tilanux-core Tilanux::Foundation)
 set_target_properties(tilanux-display PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_library(tilanux-display-ipc STATIC
@@ -320,7 +320,7 @@ add_library(tilanux-scene STATIC
     src/render/video_frame.h
 )
 target_include_directories(tilanux-scene PUBLIC src)
-target_link_libraries(tilanux-scene PUBLIC tilanux-core tilanux-sync Tilanux::ToolkitBase Tilanux::Toolkit)
+target_link_libraries(tilanux-scene PUBLIC tilanux-core tilanux-sync Tilanux::Foundation Tilanux::UI)
 set_target_properties(tilanux-scene PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_library(tilanux-compositor-core STATIC
@@ -357,12 +357,12 @@ add_library(tilanux-compositor-core STATIC
 )
 target_include_directories(tilanux-compositor-core PUBLIC src)
 target_link_libraries(tilanux-compositor-core PUBLIC tilanux-wayland tilanux-scene tilanux-protocols
-    Tilanux::Toolkit)
+    Tilanux::UI)
 set_target_properties(tilanux-compositor-core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_library(tilanux-input-dbus STATIC src/input/dbus_export.cpp src/input/dbus_export.h)
 target_include_directories(tilanux-input-dbus PUBLIC src)
-target_link_libraries(tilanux-input-dbus PUBLIC tilanux-core Tilanux::ToolkitBase)
+target_link_libraries(tilanux-input-dbus PUBLIC tilanux-core Tilanux::Foundation)
 
 add_library(tilanux-mouse-settings STATIC
     src/input/mouse_settings.cpp
@@ -433,7 +433,7 @@ add_library(tilanux-input STATIC
     src/input/input_manager.h
 )
 target_include_directories(tilanux-input PUBLIC src)
-target_link_libraries(tilanux-input PUBLIC tilanux-display tilanux-compositor-core Tilanux::ToolkitBase
+target_link_libraries(tilanux-input PUBLIC tilanux-display tilanux-compositor-core Tilanux::Foundation
     PkgConfig::Xkbcommon)
 set_target_properties(tilanux-input PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
@@ -526,7 +526,7 @@ add_library(tilanux-wm STATIC
 )
 target_include_directories(tilanux-wm PUBLIC src)
 target_link_libraries(tilanux-wm PUBLIC tilanux-input tilanux-compositor-core tilanux-display
-    tilanux-core Tilanux::ToolkitBase)
+    tilanux-core Tilanux::Foundation)
 set_target_properties(tilanux-wm PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_library(tilanux-decoration STATIC
@@ -552,7 +552,7 @@ add_library(tilanux-decoration STATIC
     src/decoration/theme_preferences.h
 )
 target_include_directories(tilanux-decoration PUBLIC src)
-target_link_libraries(tilanux-decoration PUBLIC tilanux-wm tilanux-scene Tilanux::Toolkit
+target_link_libraries(tilanux-decoration PUBLIC tilanux-wm tilanux-scene Tilanux::UI
     PRIVATE PkgConfig::TitleText)
 set_target_properties(tilanux-decoration PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
@@ -616,7 +616,7 @@ add_library(tilanux-session STATIC
     src/session/window_debug_service.h
 )
 target_include_directories(tilanux-session PUBLIC src)
-target_link_libraries(tilanux-session PUBLIC tilanux-compositor-core tilanux-wm Tilanux::Toolkit)
+target_link_libraries(tilanux-session PUBLIC tilanux-compositor-core tilanux-wm Tilanux::UI)
 set_target_properties(tilanux-session PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_library(tilanux-computer-control STATIC
@@ -628,7 +628,7 @@ add_library(tilanux-computer-control STATIC
     src/computer_control/remembered_apps.h
 )
 target_include_directories(tilanux-computer-control PUBLIC src)
-target_link_libraries(tilanux-computer-control PUBLIC tilanux-input tilanux-input-dbus Tilanux::ToolkitBase)
+target_link_libraries(tilanux-computer-control PUBLIC tilanux-input tilanux-input-dbus Tilanux::Foundation)
 set_target_properties(tilanux-computer-control PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_library(tilanux-accelerators STATIC
@@ -851,7 +851,7 @@ add_library(tilanux-toolkit-host STATIC
     src/toolkit/toolkit_host.cpp src/toolkit/toolkit_host.h
     src/toolkit/compositor_colors.cpp src/toolkit/compositor_colors.h)
 target_include_directories(tilanux-toolkit-host PUBLIC src)
-target_link_libraries(tilanux-toolkit-host PUBLIC Tilanux::Toolkit tilanux-render)
+target_link_libraries(tilanux-toolkit-host PUBLIC Tilanux::UI tilanux-render)
 
 # The motion wallpaper's wire protocol and media profile, shared by the
 # compositor and its decoding helper; nothing here links a media library.
@@ -985,10 +985,10 @@ target_link_libraries(tilanux-compositor
 
 pkg_check_modules(WaylandCaptureClient REQUIRED IMPORTED_TARGET wayland-client)
 add_executable(tilanux-screenshot src/tools/screenshot.cpp)
-target_link_libraries(tilanux-screenshot PRIVATE PkgConfig::WaylandCaptureClient Tilanux::ToolkitBase)
+target_link_libraries(tilanux-screenshot PRIVATE PkgConfig::WaylandCaptureClient Tilanux::Foundation)
 
 add_executable(tilanux-displayctl src/tools/displayctl.cpp)
-target_link_libraries(tilanux-displayctl PRIVATE tilanux-display-ipc Tilanux::ToolkitBase)
+target_link_libraries(tilanux-displayctl PRIVATE tilanux-display-ipc Tilanux::Foundation)
 
 option(TILANUX_ENABLE_XWAYLAND "Build the native Xwayland frontend" ON)
 if(TILANUX_ENABLE_XWAYLAND)
@@ -1010,7 +1010,7 @@ if(TILANUX_ENABLE_XWAYLAND)
         ${xwayland-keyboard-grab-unstable-v1_SOURCES})
     target_include_directories(tilanux-xwayland PUBLIC src ${TILANUX_PROTOCOL_DIR})
     target_link_libraries(tilanux-xwayland PUBLIC tilanux-wayland-private-shell tilanux-cursor PkgConfig::Xcb
-        Threads::Threads Tilanux::ToolkitBase)
+        Threads::Threads Tilanux::Foundation)
     target_link_libraries(tilanux-compositor PRIVATE tilanux-xwayland)
     target_compile_definitions(tilanux-compositor PRIVATE TILANUX_ENABLE_XWAYLAND)
     install(FILES ${WAYLAND_PROTOCOLS_DATADIR}/staging/xwayland-shell/xwayland-shell-v1.xml
@@ -1034,7 +1034,7 @@ add_library(tilanux-cursor STATIC src/cursor/theme.cpp src/cursor/cursor.cpp
     src/cursor/output_cursor_router.cpp src/cursor/output_cursor_router.h)
 target_include_directories(tilanux-cursor PUBLIC src)
 target_sources(tilanux-cursor PRIVATE src/cursor/preferences.cpp src/cursor/preferences.h)
-target_link_libraries(tilanux-cursor PUBLIC tilanux-input tilanux-display Tilanux::Toolkit)
+target_link_libraries(tilanux-cursor PUBLIC tilanux-input tilanux-display Tilanux::UI)
 target_link_libraries(tilanux-compositor PRIVATE tilanux-cursor)
 
 include(src/shell/backends.cmake)

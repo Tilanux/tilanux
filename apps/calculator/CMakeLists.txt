@@ -11,7 +11,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 include(GNUInstallDirs)
 include(CTest)
 
-find_package(TilanuxToolkit REQUIRED)
+find_package(TilanuxUI REQUIRED)
 
 add_library(calculator-engine STATIC
     src/calculator.cpp
@@ -40,7 +40,7 @@ add_library(calculator-ui STATIC
     ${CALCULATOR_EMBEDDED}
 )
 target_include_directories(calculator-ui PUBLIC src src/ui)
-target_link_libraries(calculator-ui PUBLIC calculator-engine Tilanux::Toolkit)
+target_link_libraries(calculator-ui PUBLIC calculator-engine Tilanux::UI)
 
 add_executable(${PROJECT_NAME} src/main.cpp)
 target_compile_definitions(${PROJECT_NAME} PRIVATE CALCULATOR_VERSION="${PROJECT_VERSION}")

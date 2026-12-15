@@ -13,7 +13,7 @@ include(GNUInstallDirs)
 option(BUILD_TESTING "Build the test suite" OFF)
 include(CTest)
 
-find_package(TilanuxToolkit REQUIRED)
+find_package(TilanuxFoundation REQUIRED)
 find_library(PAM_LIBRARY pam)
 if(NOT PAM_LIBRARY)
     message(FATAL_ERROR "tilanux-dm needs libpam")
@@ -23,7 +23,7 @@ set(DM_HELPER_PATH ${CMAKE_INSTALL_FULL_LIBEXECDIR}/tilanux-dm-helper)
 set(DM_SESSION_WRAPPER ${CMAKE_INSTALL_FULL_LIBEXECDIR}/tilanux-dm-session)
 
 add_library(tilanux-dm-common STATIC common/wire.cpp)
-target_link_libraries(tilanux-dm-common PUBLIC Tilanux::ToolkitBase)
+target_link_libraries(tilanux-dm-common PUBLIC Tilanux::Foundation)
 
 add_executable(tilanux-dm
     daemon/backgrounds.cpp

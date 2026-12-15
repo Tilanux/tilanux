@@ -4,7 +4,7 @@ Priority: optional
 Maintainer: Asaad Khan <developer.asaad@gmail.com>
 Build-Depends: cmake (>= 3.22),
                debhelper-compat (= 13),
-               tilanux-toolkit,
+               tilanux-foundation-dev,
                libpam0g-dev,
                libsystemd-dev
 Standards-Version: 4.7.2

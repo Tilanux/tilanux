@@ -46,7 +46,7 @@ endforeach()
 
 target_include_directories(tilanux-screenrecorder PRIVATE ${protocol_dir})
 target_link_libraries(tilanux-screenrecorder PRIVATE
-    Tilanux::ToolkitBase
+    Tilanux::Foundation
     PkgConfig::WaylandClient
     PkgConfig::Gbm
     PkgConfig::FFmpeg

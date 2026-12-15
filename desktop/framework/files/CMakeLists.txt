@@ -12,7 +12,7 @@ endif()
 set(CMAKE_AUTOMOC OFF)
 set(CMAKE_AUTORCC OFF)
 
-find_package(TilanuxToolkit REQUIRED)
+find_package(TilanuxUI REQUIRED)
 find_package(PkgConfig REQUIRED)
 find_package(Threads REQUIRED)
 # Unicode case folding for name search and MIME glob matching, as the toolkit
@@ -72,7 +72,7 @@ tilanux_framework_add_library(tilanux-files
         url.cpp
         volume_manager.cpp
     HEADERS ${FILES_PUBLIC_HEADERS}
-    PUBLIC_LIBRARIES Tilanux::ToolkitBase Threads::Threads
+    PUBLIC_LIBRARIES Tilanux::LaunchServices Threads::Threads
     PRIVATE_LIBRARIES PkgConfig::FilesIcu
 )
 target_compile_definitions(tilanux-files PRIVATE _FILE_OFFSET_BITS=64)
@@ -88,7 +88,7 @@ tilanux_framework_add_library(tilanux-files-thumbnails
         thumbnails/thumbnailers.cpp
         thumbnails/thumbnailers_p.h
     HEADERS thumbnails/thumbnail_cache.h
-    PUBLIC_LIBRARIES Tilanux::Files Tilanux::Toolkit
+    PUBLIC_LIBRARIES Tilanux::Files Tilanux::UI
     PRIVATE_LIBRARIES PkgConfig::FilesPng
 )
 

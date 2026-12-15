@@ -5,7 +5,7 @@ Maintainer: Asaad Khan <developer.asaad@gmail.com>
 Build-Depends: cmake,
                debhelper-compat (= 13),
                libicu-dev,
-               tilanux-toolkit,
+               tilanux-ui-dev,
                pkg-config
 Standards-Version: 4.7.2
 Homepage: https://github.com/Tilanux/tilanux

@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(tilanux-toolkit
+project(tilanux-ui
     VERSION 1.0
     DESCRIPTION "Tilanux UI toolkit"
     LANGUAGES C CXX
@@ -49,7 +49,7 @@ pkg_get_variable(WAYLAND_PROTOCOLS_DATADIR wayland-protocols pkgdatadir)
 pkg_get_variable(WAYLAND_SCANNER wayland-scanner wayland_scanner)
 
 include(cmake/Skia.cmake)
-include(cmake/TilanuxTranslations.cmake)
+find_package(TilanuxFoundation REQUIRED)
 
 add_subdirectory(src)
 add_subdirectory(examples)
@@ -67,20 +67,17 @@ if(BUILD_TESTING)
     add_subdirectory(tests)
 endif()
 
-tilanux_add_translations(tilanux-toolkit SOURCES src/base src/ui)
+tilanux_add_translations(tilanux-toolkit SOURCES src/ui)
 
-configure_package_config_file(cmake/TilanuxToolkitConfig.cmake.in
-    ${CMAKE_CURRENT_BINARY_DIR}/TilanuxToolkitConfig.cmake
-    INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/TilanuxToolkit
+configure_package_config_file(cmake/TilanuxUIConfig.cmake.in
+    ${CMAKE_CURRENT_BINARY_DIR}/TilanuxUIConfig.cmake
+    INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/TilanuxUI
 )
-write_basic_package_version_file(${CMAKE_CURRENT_BINARY_DIR}/TilanuxToolkitConfigVersion.cmake
+write_basic_package_version_file(${CMAKE_CURRENT_BINARY_DIR}/TilanuxUIConfigVersion.cmake
     COMPATIBILITY SameMajorVersion
 )
 install(FILES
-    ${CMAKE_CURRENT_BINARY_DIR}/TilanuxToolkitConfig.cmake
-    ${CMAKE_CURRENT_BINARY_DIR}/TilanuxToolkitConfigVersion.cmake
-    cmake/TilanuxTranslations.cmake
-    cmake/TilanuxTranslationsUpdate.cmake
-    cmake/TilanuxTranslationsCheck.cmake
-    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/TilanuxToolkit
+    ${CMAKE_CURRENT_BINARY_DIR}/TilanuxUIConfig.cmake
+    ${CMAKE_CURRENT_BINARY_DIR}/TilanuxUIConfigVersion.cmake
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/TilanuxUI
 )
