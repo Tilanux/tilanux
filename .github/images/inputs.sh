@@ -7,7 +7,7 @@ while read -r name workflow run artifact revision sha; do
   [[ -z $name || $name == '#'* ]] && continue
   # Retain a verified output only while its entire source subtree agrees.
   case "$name" in
-    packages) paths=(System Distribution/Debian Distribution/Boot/Plymouth) ;;
+    packages) paths=(System Distribution/Installer Distribution/Debian Distribution/Boot/Plymouth) ;;
     kernel) paths=(Distribution/Kernel) ;;
     tree) paths=(Distribution/Images/ostree) ;;
     *) exit 1 ;;

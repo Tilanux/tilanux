@@ -57,7 +57,13 @@ for name in ["usr/bin/x-terminal-emulator", "usr/lib/os-release", "usr/lib/ostre
 require(not any((root / "etc/ssh").glob("ssh_host_*_key")), "cloned host key")
 require(set(Path(role + ".include").read_text().split()) <= installed, "missing requested packages")
 forbidden = re.compile(r"^(?:grub|shim-|syslinux|isolinux|live-|linux-image-|linux-headers-|"
-                       r"packagekit|apt$|apt-utils$|dkms$|unattended-upgrades|os-prober|tilanux-installer)")
+                       r"packagekit|apt$|apt-utils$|dkms$|unattended-upgrades|os-prober)")
+require(("tilanux-installer" in installed) == (role == "recovery"), "installer role")
+require(not (root / "etc/xdg/autostart/tilanux-installer.desktop").exists(), "installer autostart")
+if role == "recovery":
+    require("not found" not in inside("ldd", "/usr/bin/tilanux-installer"), "installer linkage")
+    require((root / "usr/bin/nmtui").is_file(), "NetworkManager advanced configuration")
+    require(inside("getent", "passwd", "tilanux-recovery").strip().endswith(":/usr/sbin/nologin"), "service account")
 require(not any(map(forbidden.match, installed)), sorted(filter(forbidden.match, installed)))
 for path in ["usr/bin/apt-get", "usr/bin/apt", "usr/sbin/policy-rc.d", "etc/apt/sources.list",
              "usr/lib/live", "etc/grub.d", "usr/share/grub", "boot/grub", "usr/bin/update-grub",

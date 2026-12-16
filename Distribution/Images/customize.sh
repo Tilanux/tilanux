@@ -14,6 +14,8 @@ case "$role" in
     done
     ;;
   recovery)
+    chroot "$root" useradd --system --user-group --no-create-home --home-dir /run/tilanux-recovery \
+      --shell /usr/sbin/nologin tilanux-recovery
     # No interactive login or implicit maintenance shell.
     chroot "$root" systemctl mask getty@.service serial-getty@.service console-getty.service \
       debug-shell.service rescue.service emergency.service
