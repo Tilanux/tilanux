@@ -1,57 +1,611 @@
 <!-- Copyright (c) 2026 Asaad Khan. All rights reserved. See LICENSE and NOTICE. -->
 # Tilanux lifecycle execution register
 
-Architecture section numbers refer to the approved root specification.
-Follow prompt §§8–12 and 67. Each phase requires its predecessor's exit
-evidence and separate owner authorization. Only Phase 1 is authorized.
+Use the approved architecture (section and matrix references below) and prompt
+§§8–12, 50–56, 60–68. This register records work and evidence. Only the owner
+can authorize advancement. Each phase requires the preceding gate and explicit
+authorization. Within a phase follow the listed dependencies. Reconcile actual
+source and evidence before resuming. Stop after each gate.
 
-States apply to each task under a heading unless overridden. **N** not started,
-**I** in progress, **B** blocked, **V** implemented awaiting verification,
-**C** verified and complete, **E** external verification outstanding.
+**C** verified and complete · **V** implemented awaiting verification ·
+**I** in progress · **B** blocked · **N** not started · **E** external
+verification outstanding. Phase status applies to its tasks unless marked.
+A matrix ID below is an obligation until a result is recorded.
+Phase 1 is complete. Phase 2 awaits explicit owner authorization.
 
-## Phase 1 — Baseline and engineering inventory · G-baseline · I
+## Phase 1 — Baseline and engineering inventory · G-baseline · C
 
-- 1.1 Freeze revision, preserve work and establish development controls (§§1–4, 7, 51–52).
-- 1.2 Reconcile version and consumer graph, mutation, trust and state inventory (§§3–4, 15, 22, 37, 41–46).
-- 1.3 Verify historical CI, exact image and reproducible legacy install fixture (§§42, 47–51).
-- 1.4 Record G0 prerequisites, review evidence against the gate and stop (§§10–12, 51, 57).
+Authorized scope ends at §51 G-baseline. No new engine, kernel, trust,
+storage, boot or UI implementation in this gate.
+
+### 1.1 Source freeze and controls · C (§§1–4, 7–8, 51–52)
+
+- Initial clean single worktree on main at `e8e86a5709300282815a9ba53d6a1563fb55a9a3`,
+  tree `40f834e81ce346cf3caf22c77e1bc9bbde2646ab`, 29,914 tracked files.
+  Local and remote main and platform/native-system agreed. No stash, nested
+  instructions, older root mandate, Kiro tree or lifecycle implementation
+  branch found. Remote phase2/desktop-precision-motion-wallpapers at
+  `e13c43b8` and both supplied desktop bundle heads `41123e7f`, `fd5b7432`
+  are ancestors. No replay needed. Verification branch
+  `verification/live-e8e86a57` at `d10b305d` changes only smoke-test.yml.
+  Preserve its verified artifact handling and distinguish direct kernel testing.
+- Work on `lifecycle/reconstruction`. Control commit `92c23d78`. Explicit
+  owner placement and stop procedure govern §§51–52. Both supplied files
+  compared byte-for-byte. SHA-256 for prompt.md is
+  `9d08637d1053bb0aef6626eb888b49ae0e1c7e7025e835a29969b04d26d8491f`,
+  for the architecture `775e9b05fa4f9e823637c807456980efbd4fb5238ec28c7be921364b6f70702b`.
+- Development boundary checked in Debian build.sh (component-only
+  `HEAD:$dir`, declared vendor paths or project packaging siblings),
+  LiveImage/build.sh (config and package inputs), website.yml (Website
+  subtree), CI artifact allowlists. None selects root control files. Repeat
+  on actual new roots, object closures, packages and release artifacts at G1–G7.
+- Engineering baseline in Documentation/{engineering,design-rules,SDK,COPYRIGHT,
+  LICENSING,PROVENANCE,UPSTREAM}.md, LICENSE, NOTICE, LICENSES and package
+  copyright. Native CMake C++20, Foundation public cxx_std_20, tilanux::base
+  EventLoop, Process, typed D-Bus, logging, RAII, CTest/GoogleTest and private
+  bus/headless tests. Existing Qt imageformat sets 17, ComputerUse uses Cargo.
+  Preserve inherited boundaries, require C++20 for original native work.
+  Retain BSD/MIT/Chromium, APSL, GPL theme, WhiteSur, CC and avatar terms
+  and notices. Check corresponding source and firmware grants per closure.
+
+### 1.2 Package and consumer register · C (after 1.1, §§3–4, 15, 22, 37, 41–47)
+
+Paths are relative to the frozen tree. Project keys resolve through
+`Distribution/Debian/versions` to the exact source directory and through
+`Distribution/Debian/debian/<project>/debian/{control,changelog,rules}`
+to packaging. The following reconciles all 31 projects and 37 declared
+binary names with the signed snapshot. Versions include the upstream version
+and exact Debian build. All outputs in a row share that build. Inputs are
+direct internal Build-Depends/Depends project edges from libversion.sh
+(transitive closure follows these rows). Runtime relationships also include
+generated shlibs, services and recommendations. A-2 covers every retained
+desktop row, P-1 covers every package.
+
+| Project | Snapshot version | Binaries | Direct inputs | Disposition and test |
+|---|---|---|---|---|
+| tilanux-protocols | `1.0~tree20261215205727.e444b5de-1+t83e3d8a0` | tilanux-protocols | — | Keep versioned Wayland XML for UI, WindowServer and ComputerUse. Check client compatibility. |
+| tilanux-foundation | `1.0~tree20261215205727.a557bbfe-1+t4e16ee2e` | tilanux-foundation, tilanux-foundation-dev | — | Keep base, IPC, LaunchServices, paths and independent SDK. Check registry and activation (A-1). |
+| tilanux-toolkit | `2.0~tree20261215205727.f8f87efc-1+t21e5be30` | tilanux-toolkit, tilanux-ui1, tilanux-ui-dev, tilanux-platform-dev | tilanux-protocols, tilanux-foundation | Keep TilanuxUI and independent CoreGraphics rendering/link contract, separate public and private SDK. Check panels, scaling and input. |
+| tilanux-framework | `2.0~tree20261215205727.bc85e744-1+t63235800` | tilanux-framework, tilanux-framework-dev | tilanux-toolkit | Keep SystemServices clients, files, PDF and hardware integration. Retire host PackageKit APIs after migration (U-1, A-1). |
+| qt-plugins | `1.0~tree20261215205727.8eb7b3a1-1+t685eafab` | tilanux-qt-plugins | — | Keep platform theme, scrolling and image integration. Exercise real Qt and GTK clients. |
+| icons | `1.0~tree20261215205727.191c219d-1+ta22cc654` | tilanux-icon-theme | — | Keep licensed icon lookup and dated calendar. Check theme cache and attribution. |
+| wallpapers | `1.0~tree20261215205727.e57bebff-1+t6ad4837c` | tilanux-wallpapers | — | Keep static, motion and avatar resources. Scope recovery subset (R-5, H-2). |
+| plymouth-theme | `1.1~tree20261215205727.b6a1f6a9-1+t181015ca` | tilanux-plymouth-theme | — | Keep logo/text, prompts, animation and handoff. Remove GRUB payload and hooks (B-1, B-7). |
+| tilanux-core | `1.0~tree20261215205727.efba0215-1+t2c9e536d` | tilanux-core | tilanux-toolkit, tilanux-framework | Keep Session, power, policy, notifications, folders, locales and preference owners. Move update authority, replace writable system assumptions (U-1, A-1). |
+| tilanux-compositor | `1.0~tree20261215205727.7ec65dae-1+tb3432b83` | tilanux-compositor | tilanux-protocols, tilanux-toolkit, tilanux-framework | Keep WindowServer, embedded SystemUIServer, Dock, menus, GPU and lock. Remove live exemptions, restrict recovery startup (R-5, H-2). |
+| tilanux-dm | `1.0~tree20261215205727.406ef6ec-1+tb50f780a` | tilanux-dm | tilanux-foundation, tilanux-compositor | Keep LoginWindow PAM/logind, greeter and splash. Separate setup from authenticated login (S-1–2). |
+| file-services | `1.0~tree20261215205727.3ac487b1-1+t7ee7e242` | tilanux-file-services | tilanux-toolkit, tilanux-framework | Keep file operations and mount daemons. Check IPC permissions, documents and volumes (A-1). |
+| filemanager | `1.1~tree20261215205727.7ddd17f0-1+t5e5c2a91` | tilanux-filemanager | tilanux-toolkit, tilanux-framework, file-services | Keep Files, places, desktop, launch and copy. Test read-only system, writable data and associations. |
+| tilanux-ghostty-vt | `1.0.1-1.20261215205727+tdf98992e` | tilanux-ghostty-vt-dev | — | Retain pinned VT static development input. Check actual Terminal linkage. |
+| terminal | `1.0~tree20261215205727.3fccf438-1+t5ae26ddf` | tilanux-terminal | tilanux-toolkit, tilanux-ghostty-vt | Keep normal terminal and alternatives. Restrict recovery authority, isolate developer tools (R-5, A-1). |
+| xdg-desktop-portal-tilanux | `1.0~tree20261215205727.669cc245-1+tb38f5d0c` | xdg-desktop-portal-tilanux | tilanux-foundation | Keep user portal activation, file selection, settings, URI, capture and Flatpak behavior (A-1). |
+| tilanux-release | `0.1.1.20261215205727+teb6b367b` | tilanux-release | — | Retain accurate os-release and brand. Bind to booted product identity independently of Debian version (P-2). |
+| settings | `1.1~tree20261215205727.cc53a4b3-1+t024a6a3c` | tilanux-settings | tilanux-toolkit, tilanux-framework, wallpapers, tilanux-release | Replace Software Update client, add Startup Disk. Verify accounts, network, privacy, input, time, audio and display pages (B-6, U-10). |
+| system-information | `1.0~tree20261215205727.8d3c503a-1+ta7477afd` | tilanux-system-information | tilanux-toolkit, tilanux-framework, settings | Show booted release, architecture, kernel, trust, deployment and rollback, distinct from staged (U-10). |
+| system-monitor | `1.0~tree20261215205727.318b9138-1+te420999c` | tilanux-system-monitor | tilanux-toolkit, tilanux-framework | Keep Activity Monitor and truthful process, CPU, memory, disk and GPU readings under new mounts. |
+| disk-utility | `1.0~tree20261215205727.ee92eace-1+t23eb72a9` | tilanux-disk-utility | tilanux-toolkit | Keep UDisks2 UI and operations. Enforce shared role, source and transaction guards (I-3–6, R-4). |
+| clock | `1.0~tree20261215205727.05e06687-1+t3faae21e` | tilanux-clock | tilanux-toolkit | Keep alarms, time zones, preferences and activation across transitions. |
+| text-editor | `1.0~tree20261215205727.7b573f10-1+t5179dad4` | tilanux-text-editor | tilanux-toolkit | Keep document handoff, encoding, save, panels and preferences. |
+| video-player | `1.0~tree20261215205727.55984b4c-1+t4529b3cd` | tilanux-video-player | tilanux-toolkit | Keep codecs, acceleration, associations, playback controls and settings (H-2). |
+| calendar | `1.0~tree20261215205727.44037812-1+t6a5805e3` | tilanux-calendar | tilanux-toolkit | Preserve calendar data, dates, locale, shortcuts and preferences. |
+| calculator | `1.0~tree20261215205727.b97a563b-1+tf16dad56` | tilanux-calculator | tilanux-toolkit | Preserve calculations, history behavior, keyboard and preferences. |
+| preview | `1.0~tree20261215205727.71502177-1+t48ac26fe` | tilanux-preview | tilanux-toolkit, tilanux-framework | Keep PDFium rendering, documents, image handling, associations and GPU lifetime. |
+| tilanux-computer-use | `1.0~tree20261215205727.fd13d4d5-1+t0938bc32` | tilanux-computer-use | tilanux-protocols, tilanux-compositor | Preserve optional operation and compositor consent/stop/input priority. Exclude from recovery, setup and privileged confirmations. |
+| tilanux-installer | `1.1~tree20261215205727.808e6839-1+te51fff63` | tilanux-installer | tilanux-toolkit, tilanux-release | Replace live lifecycle, move to recovery only. Retain tested native and parsing primitives (I-1–7). |
+| tilanux-archive-keyring | `1.1.20261215205727+tcb038327` | tilanux-archive-keyring | — | Keep signed construction trust and rotation separate from release and EFI trust (P-2). |
+| tilanux-desktop | `1.3.20261215205727+tcb806874` | tilanux-desktop, tilanux-system | tilanux-foundation, tilanux-toolkit, tilanux-framework, qt-plugins, icons, wallpapers, plymouth-theme, tilanux-core, tilanux-dm, file-services, filemanager, terminal, xdg-desktop-portal-tilanux, settings, system-information, system-monitor, disk-utility, clock, text-editor, video-player, calendar, calculator, preview, tilanux-compositor, tilanux-release, tilanux-archive-keyring | Preserve old transition for legacy clients. Split managed compositions, retire host mutators, resolve removable recommendations (P-1, M-2). |
+
+**Build and publication** (§§18, 23–26, 47). Protocols, five development
+packages and both transition binaries are absent from the 29 live binaries.
+Only the installer drops out of those 29 on installation. The system
+metapackage pins internal dependencies at build time. Firefox ESR and
+ComputerUse are explicit ISO additions but removable recommendations.
+Preserve that choice pending a tested classification. No store in the image.
+
+- Debian/debian/{preflight.sh,libversion.sh,fingerprint.sh,build.sh} check
+  metadata, topologically order projects, fingerprint source, packaging,
+  toolchain and dependency versions, reuse or rebuild. Keep control edges
+  distinct from runtime services. Developer/Tools/build.sh constructs a
+  selected closure, installs into /usr, writes locale and time settings and
+  runs headless tests. Confine it, build-released.sh, build-deps.sh and
+  install-packages.sh to build/developer environments. Retain independent
+  consumer compilation, rendering and non-graphical link checks.
+- TilanuxUI/scripts/fetch-skia.sh pins `ea1e651d7a105f5ca327dfd65d28957957279e2e`,
+  SystemServices/scripts/fetch-pdfium.sh pins `99da130a26ad610843d041a509efd8ea68cc05b7`
+  plus build/Dragonbox/fast_float revisions. tilanux-ghostty-vt/{upstream,zig}
+  pins signed VT 1.0.1, dependencies and Zig 0.17.1. Preserve verification,
+  notices and caches. Correct stale titanium paths in ThirdParty/README.md
+  and ignore patterns during closure.
+- .github/workflows/components.yml runs on filtered main pushes, PRs and
+  dispatch. Preserve preflight, branding, CTest and Skia/compiler caches.
+  build.yml on main or manual dispatch plans, restores/builds, assembles
+  with publish.sh and signs the construction archive, checks committed
+  keyring, installs/reinstates, tests SDK and upgrade, deploys to Tilanux/apt,
+  publishes attested snapshot and verifies public bytes. Snapshot has write
+  permissions. Never manually dispatch this publishing path for candidates.
+  Preserve immutable pool and stale rejection in verify (expected InRelease,
+  manifest, Packages.xz, gpgv, snapshot, source revision and product version).
+  Active trixie-nightly source uses Signed-By. Both committed .gpg copies
+  have SHA-256 `124f8f36b44140fa169a9af0fb0d0f469985ae1f6d2eb9a60d6b01652bc8ffa3`.
+  These checks establish construction identity only.
+- live-iso.yml consumes the selected signed build run or remote override on
+  dispatch or a marked successful main build. Replace its live assumptions
+  while retaining revision, installed-version, PAM, branding, source leak,
+  checksums and provenance checks. release.yml dispatch has contents write
+  and publishes legacy ISOs. Keep disabled for candidate use. Replace
+  smoke-test.yml GRUB extraction and direct kernel evidence for new gates.
+  website.yml publishes only Website on matching main changes or dispatch.
+  Reconcile README, Documentation/{architecture,building,engineering,SDK}.md,
+  Distribution/{Debian,LiveImage} docs and Website/{install,download,licensing}
+  only against verified behavior. Keep historical licenses and migration
+  references separate from active dependencies.
+
+**Legacy paths and consumers** (§§19–22, 27–33, 37, 41–46). Source paths
+below use Distribution, System/Library, its CoreServices and Frameworks,
+and System/Applications as roots.
+
+| Current producer → consumer and boundary | Disposition and evidence required |
+|---|---|
+| LiveImage/build.sh → live-build, trixie main/contrib/non-free-firmware, hybrid AMD64 BIOS/EFI, arm64 EFI condition, config/archives, config/bootloaders/{grub-pc,isolinux}, package-lists/bootloader{,-bios}.list.binary, desktop and firmware lists | Retire after dual media validation. Check Syslinux, ISOLINUX, GRUB, os-prober and all live dependencies including generated media and hooks (B-1–7). Preserve architecture-correct conditions without promising ARM hardware. |
+| Generic linux-image-amd64 and 6.12.121+deb13-amd64 (6.12.121-1), initramfs-tools 0.148.4, systemd 257.13-1~deb13u1, Plymouth 24.004.60-5, AMD microcode 3.20250311.1, Intel 3.20260925.1~deb13u1 | Replace generic selection with approved stream and matching modules. Preserve AMD/Intel/NVIDIA graphics and GSP, SOF, Broadcom, Realtek, Atheros, MediaTek, Marvell, TI, Intel wireless, Bluetooth and other firmware in manifest. Check installer-style firmware downloads and redistribution. Preserve Mesa/VA, AV1/GStreamer, PipeWire, input/IME, Xwayland, fonts, power, zram, mobile and removable media support (K-1–2, H-2). |
+| LiveImage/config/hooks/normal 0100 enables DM, 0110 shadows fcitx entries in /usr/local, 0120 restores APT recommends, 0130 edits GRUB, 0140 repairs os-release link, 0200 copies boot theme. includes.chroot supplies fastfetch resources and live/config/0086–0087 | Compose correct unit, IME visibility, identity and resources directly. Remove boot and APT edits, live user, overlay autologin, tilanux-auth and tilanux-dm PAM exceptions and power overrides. Verify normal authentication and sleep (B-7, A-2). |
+| Boot/Plymouth/{tilanux-logo,tilanux-text,grub,defaults} → plymouth-theme/debian/install, postinst sets theme and updates initramfs/GRUB, prerm resets theme, **postrm** updates initramfs/GRUB | Actual removal hook invoking update-grub is postrm. Remove all GRUB payload and calls. Preserve original metallic mark, black background, text fallback, real activity, unlock and LoginWindow/daemon/Daemon.cpp deactivate/retain-splash sequence (B-1, K-2). |
+| LoginWindow/data/tilanux-dm.service → PAM/logind greeter and user VT → Services/Session/session/{Application,ProcessManager,AutostartEntries,Power}.cpp → compositor, polkit agent, AppRuntime, tilanux-services and Files. WindowServer/src/{core/CompositorShell,session/SessionController}.cpp check /run/live/medium for password and lock | Remove both exemptions. Preserve ordinary login, lock, authorized autologin policy, application handoff, logout, power and restart. Do not launch this desktop graph for recovery or setup (S-1–2, A-2). |
+| WindowServer/SystemUIServer/shell/{menubar,controlcenter,secrets,wallpaper} → MenuBarWindow, AppMenusModel, WirelessStatus, Battery, NetworkSecretAgent, NetworkDialogs, PowerActions, SessionServices, WallpaperCache, BarBackdrop, MotionDecoder | Share native menu, NetworkManager, keyboard, power and blur primitives. Decouple restricted commands from normal session bus dependencies and motion playback. Preserve Dock, Launchpad and wallpaper in normal use (R-5, H-2). |
+| Installer/data desktop entries → src/Main.cpp --autostart, Pages, PartitionPage, InstallerWindow, Backend → org.tilanux.Installer. daemon/tilanux-installer.service.in checks live path. InstallerService checks options, sender polkit and rechecks before worker. Policy permits active callers. KeepAwake holds inhibitor | Remove autostart, Try, account step, session reboot dependency, old permission model and path-based eligibility. Reuse UI, translations, validation, typed messages and tested inhibitor patterns. Bind new recovery-only jobs to verified caller, source and immutable confirmed plan (I-4–5). |
+| Installer/common/Partitioning and daemon/{Disks,Layout,Plan,InstallJob} → sysfs exclusion, sfdisk/lsblk, GPT erase or manual partitions, BIOS or ESP, swap and configurable mounts. DiskUtility/src/udisks/{System,Guard,Model,Operations} separately probes mountinfo, swaps, sysfs and /run/live | Keep proven parsing and UDisks2 actions. Replace generic roles, single source exclusion, path tests, broad releaseDisk swapoff/unmount and lazy cleanup with shared topology, identity, locking and managed-volume protection. Exercise real guards and retain meaningful PlanTest, DisksTest, PartitioningTest and SystemTest coverage (I-3–7, R-4). |
+| InstallJob extracts squashfs, chroots, writes fstab, locale, machine ID, copies NetworkManager profiles, creates user and avatar, purges live packages, installs medium packages via trusted=yes, grub-install as debian or i386-pc, os-prober, update-grub and update-initramfs | Retire executor and its live path/test assumptions after migration. Keep diagnostic value and identity validation. Use one authenticated deployment path and separate setup. Confirm no old package source, boot hook or credential copying in new roots (B-7, I-1–2, S-1). |
+| SystemSettings/src/pages/softwareupdate/{SoftwareUpdate,SoftwareUpdatePage} watches PackageKit and calls org.tilanux.Services.SoftwareUpdate → Session/tilanux-services/softwareupdate/SoftwareUpdate.cpp → SystemServices/SystemConfiguration/packagekit/{Updates,Transaction} refreshes, lists and updates packages | Migrate page, tests, session notifications and restart to one system authority. Migrate applicable preferences from services.conf. LastCheck and RestartBoot cannot establish acceptance (U-1–10). |
+| Files/{app/Application,core/Launcher,model/FolderModel} and Session/ApplicationRuntime/{Main,AppRuntime} → tilanux-services/bundlerunner/{BundleRunner,InstallDialog} offers tilanux-reef via packagekit/Installer Resolve, RefreshCache, InstallPackages | Reef absent from the 31-project manifest. Remove host acquisition and preserve legitimate bundle launching. PackageKitClient also builds Catalog and Operation (install, file install, update, remove, simulate), with no other direct in-tree production callers found. Migrate or explicitly retire exposed APIs and tests. Remove packagekit dependency from **both** tilanux-core and tilanux-system and live list. DockModel's tilanux-debinstaller ID is a reference, no matching package or active .deb association found (A-1). |
+
+**State and write ownership** (§§13–17, 34–41). These are migration
+constraints on the current writers. Revalidate concrete schemas against
+each future composition and every supported skipped-release transition.
+Initialize missing state idempotently, preserve ownership, bound cleanup
+to owned resources and block incompatible activation.
+
+| Paths and initializer or writer | Lifetime, compatibility and cleanup check |
+|---|---|
+| /usr, /boot, ESP, modules, firmware, /usr/lib/os-release, /etc/os-release. tilanux-release preinst diverts Debian identity, postrm restores. tilanux-system.triggers activates update-initramfs. | Release-specific, signed after all generation. Preserve matching dpkg status, diversion and diagnostics per deployment. Never regenerate on client or delete reachable versions. Verify package identity after rollback (P-1–2, U-5). |
+| /etc/alternatives, /var/lib/dpkg/{alternatives,triggers}, /etc/ld.so.cache, /usr/share/{applications,mime,icons}, fonts and locales. terminal and tilanux-core postinst/prerm manage x-terminal-emulator and x-session-manager | Generate matching defaults, links and caches at composition. Review debhelper, ldconfig, MIME, desktop, font, icon, glib, initramfs and kernel triggers. Session/locales/LocalesService and tilanux-locales.service.in currently allow localedef writes to /usr/lib/locale and /etc/locale.gen. Resolve generation before read-only activation and exercise language changes (S-1, A-2). |
+| /etc/{fstab,hostname,hosts,localtime,default,locale.gen,machine-id}, /var/lib/dbus/machine-id, host keys, PAM, sudo, polkit, systemd, udev, AppArmor, XDG and modprobe defaults | Separate versioned policy from authorized machine configuration. Fresh identity per install, preserve secrets and machine identity across transitions. Verify merge and security changes. No blanket /etc restore (U-9). |
+| passwd, shadow, group, gshadow, AccountsService users/icons, home IDs, PAM and fprint. Installer currently uses useradd/chpasswd. Settings accounts/PasswordChanger and SystemConfiguration/accounts change credentials | First administrator belongs to setup. Protect stable identities and current credential changes across bootable versions, including group changes, avatars and encrypted unlock. Keep inaccessible to unauthorized recovery (S-2, U-9). |
+| tilanux-dm postinst creates system greeter and /var/lib/tilanux-dm. LoginWindow/daemon/Config.h loads /etc/tilanux-dm.conf, state.conf and backgrounds. Session/privacy unit and udev use /var/lib/tilanux-privacy/*-off | Recreate missing service directories with correct owner, preserve compatible greeter state and privacy controls. /run/tilanux-dm sockets and markers expire each boot. No cloned autologin (A-2). |
+| NetworkManager /etc/NetworkManager/system-connections and /var/lib/NetworkManager, Bluetooth /var/lib/bluetooth, timedate, power, ALSA, modem and device services | Keep protected device pairings, connection profiles, clock and hardware settings under service ownership. Reconcile formats before rollback. Recovery uses independent networking. libcups2t64 present without cups daemon in fixture. Classify queues if added (R-5, U-9, H-2). |
+| /home, XDG config/data/state, ~/.config/tilanux/{compositor.conf,display.json,shell.conf,services.conf,filemanager.conf}, per-app settings, mimeapps.list, xdg-terminals.list, portals, GTK, font and IME settings | Retain user files, preferences, keyrings and associations. Respect single writer and D-Bus setters from Documentation/architecture.md. Verify app-level readback and file metadata. Only regenerate disposable XDG, shader, thumbnail and font caches (A-1–2, U-9). |
+| tilanux-core postinst creates /Applications root:sudo 2775 with sudo default ACL and /Volumes root:root 1777. Session/ApplicationFolders and SystemServices/DocumentServices/Files/ApplicationsFolder authorize staging/publication. FileServices mounts and Disk Utility handle media | Persist bundles, ACLs and ~/Applications. Clean only owned abandoned staging. /Volumes contents and /run/user mounts are runtime resources. Never import mounted data. Check privileged search path isolation (A-1, P-3). |
+| Foundation/LaunchServices/base/{ApplicationBundle,ApplicationRegistry,AppLauncher}, Foundation/base/Paths, AppRuntime, desktop entries, Flatpak system/user installations, exports, ~/.var/app, /usr/local, portable and isolated apps | Preserve XDG, Flatpak exports, shared and user registry discovery, launch and updates. Keep Flathub remotes, Firefox policies and portals working. Restrict local overrides and isolated package databases. No global privileged plugin or binary lookup from writable roots (A-1). |
+| /etc/apt/sources.list.d/tilanux.sources, Debian sources, apt-daily and upgrade scheduling, PackageKit, dpkg database, /var/lib/apt, /var/cache/apt | Legacy and build clients retain APT. Eliminate active managed-host installs, timers, hooks, associations and unattended upgrades. Keep read-only package data exact. No unattended-upgrades package in fixture (U-2, M-2). |
+| /var/log, journal, coredumps, installer logs, /var/cache, /tmp, /run, swaps and future staging | Protected bounded diagnostics, versioned job and boot evidence, reclaim only owned caches and unreachable objects. Volatile sockets, inhibitors, locks and mounts are recreated and released. Never persist cleartext secrets (U-6–10, P-3). |
+
+### 1.3 Historical evidence and reproducible installation · C (after 1.1–2, §§42–44, 47–51)
+
+Verified GitHub run identities, conclusions, job logs and artifact metadata.
+All historical source references below are the frozen main revision except
+the explicitly named smoke branch. No publication job was dispatched.
+
+| Actions evidence | Actual scope |
+|---|---|
+| [Components 49645859663](https://github.com/Tilanux/tilanux/actions/runs/49645859663) | 34 CTest summaries, 2,364 entries, 2,359 passed, 5 skipped, 0 failed. Headless component selection excludes separate timing/external suites. |
+| [Build packages 49645859647](https://github.com/Tilanux/tilanux/actions/runs/49645859647) | Plan, build, signed repository 16934453831, clean install, removal/reinstatement, independent installed SDK and dependency closure, upgrade from packages-20261215191423, deploy, snapshot packages-20261215205854 and public APT checks succeeded. Public Tilanux/apt commit `a9c8715d9180b9c1ecce8b5915306dc30121434a`, InRelease SHA-256 `0e2f54879ea85a14043d08da09b23f79556d5ae9302e3fd7a3a65e51d4039e22`, matching index, manifest, signature and revision observed. This upgrade tests packages, not disk migration. |
+| [Live ISO 49658254201](https://github.com/Tilanux/tilanux/actions/runs/49658254201) | Successful explicit test build from that signed repository. Automatic run 49658205383 skipped. Tilanux-live-test-e8e86a57-amd64.iso 16935837007, 1,691,189,248 bytes, SHA-256 `d1596fabcab046c1e955f15ddf0cd7e349a4cc9fd225732bec920d981b55c3c3`. Checked SHA256SUMS 16936033106, PROVENANCE.txt 16936171532 and .packages 16936697414 against artifact digests, source, build and project versions. |
+| [Smoke 49722849241](https://github.com/Tilanux/tilanux/actions/runs/49722849241) | Verification branch `d10b305d` consumed that image. Live identity, display manager, nonuniform 1280×800 framebuffer and serial poweroff passed via direct kernel. No installer or firmware assurance. |
+| [Legacy install 49763205041](https://github.com/Tilanux/tilanux/actions/runs/49763205041) and [repeat 49764245245](https://github.com/Tilanux/tilanux/actions/runs/49764245245) | New read-only-permission Actions fixture at `d6e84da7` and `c6adc0fd`. Both completed. Compared actual disk inventories. [Second inventory](https://github.com/Tilanux/tilanux/actions/runs/49764245245/artifacts/16980834946) includes exact upstream source and binary versions, dependency edges, layout, EFI listing, fstab and identity. |
+
+Skipped baseline cases and carry-forward checks from test source and logs
+
+- ControlsTest.CalendarIconShowsTheDate needs a dated icon theme. Exercise
+  installed theme at A-2.
+- FilesTest.CopyThatCannotFitFailsBeforeWriting needs a suitable limited
+  runtime filesystem and larger source space. Exercise no-partial-write
+  behavior at A-2 with constrained space.
+- ScreenRecorderEncoderTest.ReplacedBuffersLoseTheirImports needs supported
+  DMA-BUF allocation/conversion. Recheck import lifetime at H-2.
+- SessionTest.CurrentDirBehindAProgramOfAnotherUser requires ssh-agent.
+  Test cross-user Terminal path handling at A-2.
+- SignalTest.RejectForeignProcess needs non-root and visible kthreadd.
+  Check foreign process protection at A-2.
+
+**Reproduction.** Re-run the legacy installation Actions job with the
+frozen inputs. .github/workflows/legacy-fixture.yml triggers on the
+dedicated branch for its own changes and .github/legacy only. Use its
+[retained test inputs](https://github.com/Tilanux/tilanux/actions/runs/49764245245/artifacts/16982551551)
+or original IDs, validating both inner digests. Original artifacts expire
+2026-12-29. The retained copy and second inventory expire 2027-03-16 UTC.
+Recheck retention before migration. If unavailable, recover identical
+verified inputs or independently verify a baseline package reconstruction
+under §44. Never silently substitute latest.
+
+- .github/legacy/fixture.sh uses a temporary optical copy with serial
+  observation and .github/legacy/install.py added. Original squashfs,
+  installer and package pool are the source. QEMU q35, 4 GiB, two CPUs,
+  private OVMF variables, no NIC, a blank 24 GiB virtio target with
+  fixture serial. Guest checks EFI, medium, serial, size and no partitions
+  before calling the shipped system bus installer with a synthetic user
+  and random in-memory password. Original installer and policy unchanged.
+- After guest shutdown the job reads the closed file with sfdisk, mtools and debugfs.
+  Both runs found GPT, 512 MiB ESP, EFI/debian and EFI/BOOT, GRUB and shim,
+  ext4 root, UUID mounts, fixture account, active archive, PackageKit,
+  matching 6.12.121+deb13-amd64 GRUB configuration and Tilanux 0.1.1.
+  Live list SHA-256 `78269b729de05c26c0393561cab7a08a574b517390793e56f1f1e008a3363a02`
+  (964 packages). Installed `ac25e08eb1edff223ad6ac81fff3a426dc7e2d12cd607bb9b760fa31860d4879`
+  (960). Removed live-boot, live-boot-initramfs-tools, live-config,
+  live-config-systemd, live-tools and tilanux-installer. Added grub-efi-amd64
+  2.12-9+deb13u4 and ucf 3.0052. Remaining 28 platform binaries match.
+  Reproduced package state, with fresh identifiers per disk.
+- Second run indexed 960 dependency rows, 510 maintainer script hashes,
+  2,426 script references, 634 trigger lines, 1,984 owned paths and 773
+  service/tmpfiles references. Confirmed generated icon-cache and unit
+  hooks, apt-daily timers, 20packagekit, packagekit-offline-update.service
+  in system-update.target.wants, pk-debconf-helper, kernel GRUB hooks,
+  b43 installer firmware paths and initramfs triggers beyond Tilanux
+  (udev, storage, busybox, kmod). Include systemd-localed's /usr/lib/locale
+  permission alongside Tilanux locales. Classify AccountsService, bluetooth,
+  upower, power-profiles, backlight/rfkill, linger, timesync, pstore,
+  coredump and tmpfiles machine-id link when composing new roots.
+  These are static ownership and reference records. Presence does not
+  imply activation or prove every dynamic write. Trace generated and runtime
+  writes in the actual new compositions at G1, G2 and G4.
+- This fixture verifies the legacy installer service and disk contents.
+  No standalone installed-disk boot, UI interaction, Secure Boot, migration
+  or new lifecycle claim. Keep G6 populated user, prior upgrade and foreign
+  EFI fixtures separate. Prior owner desktop testing is historical evidence
+  only. No physical storage or host boot changes.
+
+### 1.4 Baseline exit and prerequisites · C (after 1.1–3, §§5, 10–12, 51, 57)
+
+Frozen tree, graph, protected components, mutation and state register,
+historical CI and reproducible old installation satisfy G-baseline. Compared all 31 rows with libversion.sh ordering and 65 direct internal
+edges, checked all 37 binary declarations against control files and both
+installed package lists, and matched all 45 §49 IDs to later work. The
+authored changes pass Git whitespace checks. The supplied architecture
+retains its original Markdown line breaks and final blank line by design.
+No unresolved Phase 1 blocker. Stop here. No later gate has run.
+
+G0 needs a controlled trixie package and kernel matrix, isolated test signing,
+OVMF test trust and private variables, disposable GPT disks and corruption
+fixtures, two distinct signed minimal closures, serial/journal and identity
+capture, and resource measurements. No production trust, engine choice, root
+selection, filesystem, capacity, encryption, optional app distribution or
+legacy migration eligibility is inferred from this audit.
+
+## Verification rules for all subsequent phases (§§7–9, 47–50, 55–57)
+
+Gate IDs below refer to every condition of §49. Require source and consumer
+review, observable tests and actual artifacts. Use Actions on trixie. Run
+targeted diagnostics, sanitizers where supported, units, actual services,
+typed IPC and filesystem integration before costly cross-layer verification.
+Cover parser and arithmetic limits, transition legality, authorization,
+retry, retention and shutdown. Use separate disposable disks, isolated
+OVMF variables and test keys. Attach actual devices and media without
+direct kernel boot. Restart from the same disk, ESP and variables after
+fault injection. Assert both expected changes and absence of unintended
+writes, including unchanged active bytes before commit, foreign partitions,
+personal files, credential privacy and continued known-good or recovery
+access. No shipping bypass, mock acceptance or timer-only success.
+
+For each result retain source SHA, artifact and manifest digests, run link,
+scenario, exit status, serial, journal, guest identity, engine state,
+layout/EFI checks, screenshots and actual UI interactions as applicable.
+Use synthetic data, redact secrets and preserve failure evidence. Record
+skips with reason, risk and outstanding check. Diagnose, fix and rerun
+affected gates. Never count a skipped test as success. Measure Actions
+space, time, transfer, compression and retention. Keep development controls
+out of every payload and isolate signing and promotion.
 
 ## Phase 2 — Binding architecture validation · G0 · N
 
-- 2.1 Prove actual trixie dependencies, signed selection, runtime integrity and threat model (§§5–12).
-- 2.2 Demonstrate offline, delta, shared state, independent recovery and interruption matrix in CI, measure capacity and record decision (G0-1–3).
+Requires G-baseline and owner authorization. Prototype only (§§5–6, 9–17,
+19–21, 24–25, 34, 48–51, 56–57).
+
+- **2.1** Pin real trixie tools, sources, flags and kernel configuration.
+  Inspect OSTree signatures, composefs/fs-verity and prepare-root, crypto,
+  stub, ukify, boot counting, shim and discovery. Write threat model for
+  firmware, release/channel, verified tree, local authority, encryption,
+  data and physical control. Establish exact signed manifest location,
+  permitted arguments, identity mapping and boot-attempt state. Test a
+  generic signed UKI on differing disks, ambiguity, clones, removable and
+  encrypted profiles. No machine signing or trust in mutable selectors.
+- **2.2** After 2.1, **G0-1**. Build two genuinely distinct signed minimal
+  deployments with matching kernel, initramfs, microcode, modules, markers
+  and digests. Install A on GPT with ESP, one pool and independent recovery.
+  Boot via OVMF, systemd-boot, UKI and authenticated tree with ordinary
+  UEFI and isolated Secure Boot trust. Stage and boot exact B. Reject
+  untrusted EFI, altered metadata, content, root, init, argument and
+  deployment mismatches. Prove runtime integrity beyond read-only mounts.
+- **2.3** After 2.2, **G0-2**. Import complete closure offline, stage
+  source-bound upstream delta, recover missing objects, compare target
+  and bytes, refuse partial activation. Boot recovery without viable main
+  and reinstall offline. Verify protected /usr, boot-specific dpkg and
+  /etc merge, shared /var, home, applications, UID and changed credentials
+  after compatible migration and rollback.
+- **2.4** After 2.2–3, **G0-3**. Force early, late and hung trials, cut
+  power before and after finalization, ESP and selection writes. Prove
+  bounded retries, reason and actual matching A or explicit recovery.
+  Measure full/import/staged/rollback space, FAT headroom, replacement
+  recovery capacity, delta traffic, restart and watchdog budgets.
+- **Exit** Record decision, dependencies, manifests, failed experiments,
+  boot IDs and digests with CI proof. Start with OSTree/ext4. Require
+  demonstrated need for Btrfs. Evaluate systemd-sysupdate only if the
+  preferred engine fails and against identical criteria. Select one engine,
+  filesystem and maintainable authenticated boot contract or block G1.
 
 ## Phase 3 — Kernel and system construction · G1 · N
 
-- 3.1 Pin and build maintained kernel, ABI, patches and corresponding source (§18, K-1–2).
-- 3.2 Verify distinct roots and isolated SDK, authenticated closure, release identity and provenance (§§23–26, 47, P-1–2).
+Requires G0 (§§6, 8–9, 18–19, 23–26, 45–49).
+
+- **3.1 K-1, K-2** Pin signed supported Debian stable/security kernel
+  source, config diff, reviewed necessary patches with origin, rationale,
+  tests and removal conditions. Track advisories, accelerated security
+  builds, changelog, rebase, ABI and driver review. Produce distinct
+  approved versions, headers, modules and corresponding source even with
+  zero patches. Verify EFI, integrity, crypto, storage, USB, DRM/KMS,
+  DMA-BUF, audio, wireless, power, zram, input, namespaces, AppArmor,
+  virtualization and inventory hardware coverage. Bind firmware and
+  microcode. Block generic metapackage replacement and arbitrary DKMS.
+  Admit only reviewed signed per-release extensions or declare unsupported.
+- **3.2 P-1** Extend versions, build order, trigger paths, cache keys and
+  fingerprints for affected nodes only. Pin signed upstream snapshot,
+  builder, suite, architecture, recommends, keys and exact dependency
+  closure. Prove clean signed construction installs, compatible upgrade,
+  independent SDK and reuse including kernel-only changes.
+- **3.3** After 3.1–2, independently compose installed and minimal recovery
+  roots with mmdebstrap or validated equivalent and separate developer
+  environment. Validate per-package scripts and triggers without service
+  starts, normalize build inputs, users, symlinks, capabilities, xattrs,
+  units, PAM, caches, locale, MIME, fonts, AppArmor and udev. Remove build
+  identity and host-mutating dependencies. Decide Firefox and ComputerUse
+  distribution with actual integration tests. Compare complete manifests
+  and inspect both trees. Distinguish reproducible inputs from byte equality.
+- **3.4 P-2** Bind product ID, architecture, channel, monotonic sequence,
+  source, upstream snapshot, package digests, kernel inputs, ABI, OS commit,
+  boot policy, UKI hashes and signers, environment, transition and schema
+  ranges, recovery and payload compatibility, delta endpoints, sizes,
+  hashes, provenance and notes. Separate signed external transport from
+  stable content identity. Reject inconsistent references. Separate test,
+  archive, EFI and protected release keys.
+- **Exit** Exact approved construction and separate roots, verified archive
+  and SDK, signed metadata examples, licensing and repeatable inputs.
 
 ## Phase 4 — Deployment and UEFI boot infrastructure · G2 · N
 
-- 4.1 Implement one verified deployment contract and per-owner persistent state (§§13–17).
-- 4.2 Boot two complete signed releases, test selection, splash, health, interruption and fallback (§§19–22, B-3–7).
+Requires G1 (§§11–22, 24–25, 45–50).
+
+- **4.1** Implement one native deployment boundary for import, delta, verify,
+  inspect, stage, activate, health, rollback and reference-based prune.
+  Use upstream transactions, system-owned locks and durable reconciliation
+  across pool, FAT, recovery and firmware. Keep formatting installation-only.
+  Implement every state row in 1.2, idempotent service initialization,
+  compatible skipped-version migrations and protected machine/credential
+  authority. Delay irreversible steps until acceptance or block. Exercise
+  read-only policy, merge conflicts, identity and rollback (**U-9**).
+- **4.2 B-3, B-4, B-7** After 4.1, build versioned signed normal and
+  independent recovery UKIs after triggers. Inspect PE architecture, sections,
+  signatures, embedded policy, early drivers, root, microcode, initramfs,
+  splash and module binding. Test controlled enrollment and explicit
+  unsupported/non-secure reporting, no firmware key replacement or auto
+  disable. Reject BIOS/CSM, IA32 and unsupported targets. Inspect files,
+  dependencies, services and PAM for legacy absence in managed root.
+- **4.3 B-5, B-6** Use validated BLS/UKI discovery, Tilanux entries, default,
+  one-shot, previous and recovery with authorized Startup Disk. Preserve
+  shared foreign entries and fallback file. Test removable boot, ignored
+  BootOrder, locked/missing variables, insufficient ESP and safe refusal
+  or proven additional storage. Verify destinations, sync versioned files,
+  publish defaults last, interrupt every write including manager updates.
+  Require reachable target and fallback without firmware flashing.
+- **4.4 U-5, U-6** After 4.2–3, verify black metallic Plymouth handoff,
+  honest activity, prompts, logs and diagnostics. Bless only exact booted
+  candidate, mounts, matching modules, migrations, service and graphical
+  login/setup readiness without requiring login. Bound attempts, distinguish
+  slow and hung startup, persist reasons, actually boot previous or recovery.
+- **Exit** Two complete installed releases boot through firmware, integrity,
+  data preservation, manual choice and automatic fallback demonstrated.
 
 ## Phase 5 — Recovery and installer · G3 · N
 
-- 5.1 Verify all three independent recovery paths and restricted native interface (§§27–29, B-1–2, R-1–5).
-- 5.2 Replace executor, verify guarded installation, complete payload and preserving reinstall (§§30–34, I-1–7).
+Requires G2 (§§13–17, 19–23, 26–34, 45–50).
+
+- **5.1 B-1, B-2, R-1** Boot offline external, smaller network external
+  and independent installed local entry through the same restricted
+  unprivileged runtime. Test absent/corrupt main, missing home, invalid
+  accounts and failed candidate. Provide verified independent kernel,
+  modules, libraries, input, localization, fonts, assistive technology,
+  graphics and network firmware. No desktop session, personal login,
+  discovery, Dock, Launchpad, motion pipeline, Try or unrelated services.
+- **5.2 R-5** Reuse native windows, existing static approved wallpaper
+  with legible blur/tint and embedded persistent top bar. Provide left
+  system/tool menus, Startup Disk, safe power, scoped Terminal, Disk Utility,
+  diagnostics and redacted export to chosen removable storage. Right side
+  has input layout, appropriate battery/clock, Ethernet and Wi-Fi state.
+  Reuse NetworkManager and prompts for scan, signal/security, hidden support,
+  credentials, connect/disconnect, full configuration and retry. Exercise
+  DHCP, DNS, reachability, proxy, captive portal, clock/TLS and absent
+  hardware before and during transfer. No implicit saved credentials.
+  Verify focus return, pointer, keyboard, accessible names, localization,
+  scaling, low/high and multiple displays, light/dark and software rendering
+  with actions and captures throughout §27. Utilities preserve job state.
+- **5.3 I-3, I-4, I-6, I-7, R-4** Build typed role plan and exact preview
+  for blank/explicit whole erase, selected supported GPT/free space, recognized
+  Tilanux-only erase and preserving reinstall. Preserve foreign files and
+  ESP. No implicit resizing. Reject unproved LVM/RAID, encryption and
+  unsupported topology. Bind release, loss consent, GUIDs, generation,
+  udev ancestry, major/minor, serial/WWN, capacity, geometry and partitions.
+  Verify recovery-only caller and admin where required, independent secure
+  unlock and physical consent. Recheck before mutation. Lock against all
+  clients. Reject live source disk, loops, mapped parents, clones, swaps,
+  foreign use, stale plans, unsafe inputs, hot unplug and overflows. Exercise
+  512e/4Kn, NVMe, SATA, USB, private mounts and authorized owned cleanup.
+- **5.4 I-1, I-2, I-5** After 5.1–3, replace executor and pages. Discover,
+  select locale/source and authenticate full inputs before destruction.
+  Reserve measured space including staging and recovery replacement.
+  Confirm exact effects, initialize approved roles, import via shared
+  engine, persist recovery then boot selection. Verify actual tree, identities,
+  entries, setup requirement, absence of legacy and clean unmount. Provide
+  measured progress, durable job reconnect, failure, safe cancellation,
+  inhibitor, deferred power, retry with renewed consent and media removal.
+  Prove zero early target writes and honest partial-format outcomes.
+- **5.5 R-2, R-3, P-3** Install and verify complete compressed offline
+  payload even from network. Show exact retained release, detect lost,
+  incompatible and corrupt recovery. Stage and flush replacements before
+  selection, restore safely or request external media. Test offline reinstall
+  without formatting or losing settings, UID, credentials, encryption, app
+  state or setup. Offer valid rollback first. Verify no local full source
+  erase, scoped consent for resets, shutdown and mount teardown.
+- **Exit** Offline and online install same release, real disk boot without
+  USB, independent local rescue, protected dual boot and interruption matrix.
 
 ## Phase 6 — Setup Assistant and system integration · G4 · N
 
-- 6.1 Verify durable setup, authenticated transition and interruption handling (§§35–36, S-1–2).
-- 6.2 Verify protected applications, session and SDK under new ownership (§§45–46, A-2).
+Requires G3 (§§4, 15–16, 21, 35–36, 41, 45–46).
+
+- **6.1 S-1** From LoginWindow launch unprivileged native Setup Assistant
+  only for protected fresh-install state. Scope IPC for region, language,
+  keyboard, accessibility, optional network, timezone, hostname, local
+  administrator and summary. Reuse account validation, credential
+  confirmation, correct input layout, visibility and optional picture.
+  Prove offline setup and authenticated normal login without defaults.
+- **6.2 S-2** Checkpoint durable identity, UID and account ownership before
+  continuing. Re-prompt for uncommitted secrets. Prove atomic completion
+  after verification. Interrupt every step, including account errors,
+  power loss and display failure. Check reserved/duplicate names, unlock,
+  locales, displays and slow rendering. No repeated setup after ordinary
+  logout, update or preserving reinstall, no unprotected failure path.
+- **6.3 A-2** After 6.1–2, exercise every 1.2 protected row and §46 path.
+  Verify multiuser PAM, sudo, policy prompts, lock, discovery, portal,
+  file permissions, removable mounts, shared controls, document panels,
+  activation, keyboard, localization, accessibility, native settings,
+  appearance propagation, session ordering and power. Inspect journal and
+  actual writes for service failures, package calls or protected mutations.
+  Check rendering, acceleration, resource metrics, motion and standalone
+  SDK including CoreGraphics. Revisit historical skips.
+- **Exit** Durable setup, genuine normal desktop and applications, working
+  third-party discovery, no live exceptions, hardware limits recorded.
 
 ## Phase 7 — System updates and third-party software · G5 · N
 
-- 7.1 Verify system authority, native clients, cumulative transfers, restart, rollback and recovery refresh (§§37–40, U-1–10).
-- 7.2 Verify separate application ownership and remove host mutation (§41, A-1).
+Requires G4 (§§15–17, 21, 24–25, 29, 37–41, 45–50).
+
+- **7.1 U-1, U-7, U-8** One supervised system daemon owns protected trust,
+  metadata, IDs, transitions, locks, schedule and boot outcome. Implement
+  typed status and per-action authorization for checks, policy, channel,
+  download, stage, restart and rollback. Minimize privileged parsing and
+  filesystem/network access. No client-selected URL, file, package or
+  digest. Test multiuser concurrency, idempotence, IPC denial, power,
+  battery and metered timers without desktop.
+- **7.2 U-2, U-3** After 7.1, authenticate monotonic compatible releases,
+  source-specific deltas, missing objects and complete fallback to the
+  same verified commit. Test A to C skipping B with kernel, driver and
+  application changes. Bound redirects, TLS, proxy, clock, retry, resume,
+  decompression, extraction and reservations. Check transfer bytes and
+  absence of host APT/dpkg transactions. Resume only valid checkpoints
+  after network loss, suspend, logout, UI or service crash.
+- **7.3 U-4, U-5, U-6, U-9** Stage in background without active mutation,
+  enforce safe cancellation and deferred critical steps. Persist and
+  reconcile every §38 state. Verify actual controlled restart, finite
+  trials, early/late failure, previous exact boot, authorized manual
+  rollback with warnings and recovery if no previous. Test every §49
+  interruption boundary and old/new state compatibility, passwords,
+  services and data. Pin references, reclaim only unreachable content.
+  Cleanup failure cannot change accepted identity.
+- **7.4 R-3, U-10** After 7.2–3, verify complete official recovery refresh,
+  measured incremental reuse or full cost, automatic policy, offline
+  version and compatibility/revocation gates. Retain working old recovery
+  through any failure. Verify previous boot after manager and payload changes.
+- **7.5 U-4, U-10** Convert Software Update, session notifications and
+  native Update Assistant into clients of 7.1–4. Test shared current,
+  candidate, previous and recovery identities, notes, bytes, controls,
+  real progress, accessibility, restart scheduling and save/quit veto,
+  service loss, retry, acceptance-only success and fallback diagnostics.
+  No surprise restart. Verify System Information and UI reconnection.
+- **7.6 A-1** Remove all 1.2 host mutation paths after consumer migration.
+  Exercise Flatpak trust/remotes, portal and exports, ACL-protected native
+  bundles, SDK compatibility, portable apps, isolated Debian filesystems,
+  independent APT databases and explicit exports. No host root bind,
+  privileged lookup from writable paths or unsigned extensions. Define
+  background service limits. Preserve launchers, user data, associations,
+  removable browser menu and permissions. Independent updater failures
+  must leave OS trust and health unaffected.
+- **Exit** Real cumulative and fallback transfers, staged restart, acceptance,
+  failure rollback, supported recovery and independent apps all verified.
 
 ## Phase 8 — Migration, security and compatibility · G6 · N
 
-- 8.1 Prove migration or safe refusal with tested restoration (§§42–44, M-1–2).
-- 8.2 Close trust, storage, compatibility, data and failure matrices (§§12–16, 34, 48–50).
+Requires G5 (§§11–16, 20–21, 25, 31–34, 40–44, 48–50).
+
+- **8.1 M-1, M-2** Reproduce task 1.3 baseline and prior upgrade from verified
+  sources. Populate normal/admin accounts, changed password, networks,
+  documents, applications, Flatpak, ACLs and foreign EFI. Establish eligible
+  source versions and APT availability. Preserve old boot and channels.
+  Test UEFI new disk/free region and separate new-format reinstall.
+  Require proven layout, verified external backup and interruption safety
+  for any same-disk conversion. Otherwise implement explicit refusal and
+  tested backup, fresh install and restore. No automatic BIOS, MBR, firmware
+  or partition conversion. Test small ESP, absent recovery space, unsupported
+  filesystem/encryption, incomplete backup and wrong release.
+- **8.2 U-9, R-2, I-3** Verify restored hashes, owners, groups, permissions,
+  symlinks, ACLs, xattrs, credentials, settings, application data, bundles,
+  exported app lists and foreign boot by readback. Report incompatible
+  items and manual follow-up. Exclude old system executables, unreviewed
+  services, live policy, dpkg and repositories. No erasure before validation.
+- **8.3 I-4, I-6, I-7, B-3–6** Complete disk, hotplug, sector, multi-disk,
+  firmware and authorization matrix. If supported verify LUKS2 install,
+  independent recovery, no-TPM unlock, wrong keys, layouts, rollback and
+  preserving reinstall. Test any recovery key and TPM policy or withhold
+  claims. Otherwise expose clear unencrypted profile and refuse unsupported
+  encryption. No plaintext, silent fallback, unauthorized access or key loss.
+- **8.4 U-6–8, R-3–4, P-2–3** Verify rotation, expiry, revocation, offline
+  and incorrect clock behavior including old media. Distinguish local
+  rollback from replay. Test forged metadata, sizes, traversal, symlinks,
+  device nodes, downgrade, wrong arch/channel, boot or tree tampering,
+  unauthorized IPC and stale plans. Inject disk pressure, concurrent
+  changes and deterministic power/service failures at acquisition, import,
+  migration, boot writes, bless, recovery refresh and prune. Check all
+  §50 invariants after reboot. Recheck old-client isolation.
+- **Exit** Supported migration or verified refusal and restoration, no lost
+  data, foreign writes or trust regression. All critical cases closed.
 
 ## Phase 9 — Final closure and delivery · G7 · N
 
-- 9.1 Audit removal and documentation (§§22, 45–47, 53, 55).
-- 9.2 Verify exact final artifacts and all gates, report hardware separately (§§26, 48–54, P-1–3, H-1–2).
+Requires G6 (§§22–26, 42–55 and prompt §§64–68).
+
+- **9.1 B-7, P-1, P-3** Audit migrated consumers and delete remaining
+  superseded production code, dependencies, hooks, UI, services, workflows
+  and spike artifacts. Inspect source, dependency closures, generated PAM,
+  units, media, EFI, packages and deployment bytes. No live/legacy paths,
+  host mutators, duplicate authority or control files. Keep necessary
+  migration detection, historical artifacts, attribution and foreign files.
+  Verify clean teardown without live-medium warnings.
+- **9.2** Update all documentation surfaces in 1.2 and §53. Explain actual
+  UEFI/GPT AMD64 requirements, artifact and signature verification, storage,
+  trust, enrollment, encryption, hardware and ARM limits, kernel support,
+  installation, first boot, recovery menu, utilities, diagnostics, external
+  media, retained payload, updates, rollback, applications, isolated APT,
+  SDK and legacy migration. Troubleshoot boot entries, network/TLS/time,
+  space, failed trials, damaged payload, encrypted unlock and disk failure.
+  No unproved claims, unsafe remediation or nonexistent links.
+- **9.3 P-1, P-2** After 9.1–2 produce exact candidate AMD64 UEFI offline
+  and smaller network media, OS objects, complete compressed bundle,
+  incremental artifacts, signed normal and recovery boot files, independent
+  recovery and refresh payload, kernel packages, headers, configuration,
+  source and patches, construction and SDK packages, both package manifests,
+  corresponding source, licenses, checksums, authenticated identity/channel
+  and provenance. Verify immutable bytes first and pointer last in isolated
+  candidate delivery. Exercise stale rejection, anti-replay and retention.
+  No production promotion or public OS release.
+- **9.4** Re-run all applicable §49 gates on exact candidate artifacts.
+  Verify fresh boot, network and offline media as advertised, disk without
+  media, native interactions, service boundaries, failure and fallback,
+  package and independent installed SDK. Audit every binding requirement
+  including cross-phase regressions. Reconcile every failure and skip.
+- **9.5 H-1, H-2** Owner hardware verification depends on 9.3–4. Record
+  firmware profile, real USB install/reinstall, selection, recovery, update,
+  rollback, desktop, GPU/DMA-BUF/AV1, display/scale, audio, storage, wireless,
+  hotplug, suspend and interactive applications. Mark E while external
+  evidence is outstanding. Never infer physical success from CI.
+- **Exit** Clean reviewed candidate with all applicable automated gates
+  passed, owner test artifacts and §54 report including commit and branch,
+  changes, decisions, removed paths, run and download links, digests,
+  measured versions, capacity, sizes, transfer, timings, pass/fail/skip
+  counts, physical status, limits, risks and publication state. Critical
+  defects block closure. Integration and public release require separate
+  authorization.
