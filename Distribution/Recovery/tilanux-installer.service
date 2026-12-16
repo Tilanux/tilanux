@@ -9,7 +9,7 @@ Type=dbus
 BusName=org.tilanux.Installer
 ExecStart=/usr/lib/tilanux/tilanux-installer-service
 PrivateMounts=yes
-TemporaryFileSystem=/run/tilanux/download:mode=0700,nosuid,nodev,noexec,size=60%
+TemporaryFileSystem=/run/tilanux/download:mode=0700,nosuid,nodev,noexec,size=5G
 PrivateTmp=yes
 UMask=0077
 LimitCORE=0

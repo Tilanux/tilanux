@@ -7,6 +7,7 @@
 #include <charconv>
 #include <fcntl.h>
 #include <memory>
+#include <sstream>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -150,7 +151,20 @@ Release acquire(Source source, std::stop_token cancel, const Progress &progress)
         const auto present = fs::exists(path) ? fs::file_size(path) : fs::exists(partial) ? fs::file_size(partial) : 0;
         remaining += item->size - std::min(item->size, present);
     }
-    require(fs::space(downloads).available >= remaining + 16 * MiB, "Insufficient download space. Use offline media.");
+    // tmpfs reports its configured limit even when the machine cannot
+    // supply those pages. Keep room for the desktop and the import.
+    std::istringstream memory(read("/proc/meminfo", 65536));
+    uint64_t available = 0;
+    for (std::string row; std::getline(memory, row);) {
+        if (row.starts_with("MemAvailable:")) {
+            std::istringstream field(row.substr(13));
+            std::string unit;
+            require((field >> available >> unit) && unit == "kB", "Memory accounting unavailable");
+            break;
+        }
+    }
+    require(fs::space(downloads).available >= remaining + 16 * MiB
+            && available >= (remaining + 1024 * MiB + 1023) / 1024, "Insufficient download space. Use offline media.");
     publish(marker, hash);
     uint64_t verified = 0;
     for (const auto &[name, item] : files) {

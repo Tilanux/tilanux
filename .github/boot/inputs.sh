@@ -3,7 +3,7 @@
 # Part of Tilanux. See LICENSE and NOTICE at the repository root.
 set -euo pipefail
 mkdir inputs tree evidence
-revision=1e449dcdd5d8501c33fd5270deba798af8e01e1e
+revision=9b31b25f55dbb8611c0b52844fe4052b3e4cb1c0
 git merge-base --is-ancestor "$revision" HEAD
 git diff --exit-code "$revision" HEAD -- Distribution/{Images,Kernel,Debian,Installer,Boot/Plymouth} System
 fetch() {
@@ -18,8 +18,8 @@ fetch() {
   echo "$digest  $artifact.zip" | sha256sum -c -
   unzip -qn "$artifact.zip" -d "$destination"
 }
-fetch images 49828420968 "$revision" 17015821085 3f4d314f197045d492ac3323e4f34215783f8a24b8873f5f0e6ec88fd0e29d77 inputs
-fetch images 49828420968 "$revision" 17015403220 d75da42cb5321973997cd53076800a1676ba20ad544c658a49e608ddfa50c640 inputs
+fetch images 49876785996 "$revision" 17037631034 6c915590a23b489d4709e793149fe991f13ccb41699141faa1fa5eb97599b0d8 inputs
+fetch images 49876785996 "$revision" 17037441428 9916073edfa647b73f2607cdc0d864e061f8c45ad6b73679b9ea60d4225338da inputs
 read -r role workflow run artifact commit digest < <(grep '^tree ' Distribution/Images/versions)
 fetch "$workflow" "$run" "$commit" "$artifact" "$digest" tree
 (cd tree && sha256sum -c SHA256SUMS)

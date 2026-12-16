@@ -17,7 +17,7 @@ cuts = {'deployment-cut': 'Deployment durable ', 'uki-cut': 'UKI durable tilanux
         'cut': 'Entry durable tilanux-'}
 
 
-def capture(case):
+def monitor_command(command, **parameters):
     with socket.socket(socket.AF_UNIX) as monitor:
         monitor.settimeout(10)
         monitor.connect('monitor')
@@ -33,9 +33,130 @@ def capture(case):
                         raise RuntimeError(reply)
                 raise RuntimeError('missing QMP response')
             request('qmp_capabilities')
-            request('screendump', filename='/work/frame.ppm')
+            request(command, **parameters)
+
+
+def capture(case):
+    monitor_command('screendump', filename='/work/frame.ppm')
     with Image.open('frame.ppm') as image:
         image.save(evidence / (case + '.png'))
+
+
+def key(name):
+    # Press and release are distinct events, including for repeated characters.
+    monitor_command('input-send-event', events=[
+        {'type': 'key', 'data': {'down': down, 'key': {'type': 'qcode', 'data': name}}}
+        for down in (True, False)])
+
+
+def visible(case):
+    # Wait for the compositor to finish a page change before operating on it.
+    until = time.monotonic() + 10
+    previous = None
+    while time.monotonic() < until:
+        capture(case)
+        with Image.open(evidence / (case + '.png')) as frame:
+            pixels = frame.convert('L')
+            if pixels.getextrema()[1] > 150 and pixels.tobytes() == previous:
+                return
+            previous = pixels.tobytes()
+        time.sleep(.2)
+    raise RuntimeError(f'{case} failed to settle')
+
+
+def click(x, y, width, height):
+    monitor_command('input-send-event', events=[
+        dict(type='abs', data=dict(axis='x', value=round(x * 32767 / (width - 1)))),
+        dict(type='abs', data=dict(axis='y', value=round(y * 32767 / (height - 1)))),
+        dict(type='btn', data=dict(button='left', down=True)),
+        dict(type='btn', data=dict(button='left', down=False))])
+
+
+def wireless(vm):
+    import secrets
+    vm.sendline('wireless')
+    vm.expect_exact('G3 radio setup', timeout=45)
+    password = secrets.token_hex(8)
+    # A throwaway simulated AP, with terminal echo disabled in the guest.
+    log_file = vm.logfile_read
+    vm.logfile_read = None
+    try:
+        vm.sendline(password)
+        vm.expect_exact('G3 WPA2 available', timeout=60)
+    finally:
+        vm.logfile_read = log_file
+    visible('wifi-bar')
+    with Image.open(evidence / 'wifi-bar.png') as frame:
+        width, height = frame.size
+        # Wi-Fi is the leftmost indicator in the status area on a VM
+        # without a battery. Detect the glyph independently of clock width.
+        row = frame.convert('L').crop((0, 3, width, 21))
+        ink = [x for x in range(width * 2 // 3, width)
+               if max(row.getpixel((x, y)) for y in range(row.height))
+               - min(row.getpixel((x, y)) for y in range(row.height)) > 65]
+        assert ink
+        click(ink[0] + 7, 12, width, height)
+    visible('wifi-networks')
+    click(width - 158, 122, width, height)
+    visible('wifi-password')
+    for char in password:
+        key(char)
+    key('ret')
+    vm.expect_exact('G3 Wi-Fi DHCP', timeout=70)
+    visible('wifi-connected')
+
+
+def install(vm, case, network, local):
+    def status(wanted):
+        deadline = time.monotonic() + (540 if wanted in (3, 6, 8) else 30)
+        while time.monotonic() < deadline:
+            which = vm.expect([r'G3 status (\[[^\r\n]+\])', 'G2-failed', 'Recovery request Status refused'], timeout=deadline-time.monotonic())
+            if which:
+                raise RuntimeError('guest failure')
+            result = json.loads(vm.match.group(1))
+            if result[1] == wanted:
+                return result
+            if result[1] == 9:
+                raise RuntimeError(result[3])
+        raise RuntimeError('status deadline')
+
+    visible(case + '-home')
+    key('tab')
+    if network:
+        key('tab')
+    key('spc')
+    progress = status(1)
+    capture(case + '-acquire')
+    choices = status(3)
+    assert choices[0] == progress[0]
+    assert len(choices[4]) == 1, choices
+    assert ('Reinstall and keep data' if local else 'Erase entire disk') in choices[4][0]
+    if not local:
+        # The sparse file has no allocated blocks until the user confirms.
+        assert not Path('blank.raw').stat().st_blocks
+        assert 'G3Target' in choices[4][0]
+    visible(case + '-choice')
+    key('tab')
+    key('spc')
+    review = status(4)
+    assert review[0] == progress[0] and len(review[-1]) == 8
+    visible(case + '-review')
+    if not local:
+        assert not Path('blank.raw').stat().st_blocks
+    key('tab')
+    for char in review[-1]:
+        key(char)
+    key('tab')
+    key('spc')
+    status(5)
+    capture(case + '-prepare')
+    status(6)
+    capture(case + '-deploy')
+    result = status(8)
+    assert result[0] == review[0]
+    visible(case + '-complete')
+    vm.sendline('installed')
+    vm.expect_exact('G3 installer verified')
 
 
 def guest(case, label='', action='', secure=True, disk='format=raw,file=target.raw', serial='G2Disposable'):
@@ -47,6 +168,14 @@ def guest(case, label='', action='', secure=True, disk='format=raw,file=target.r
             '-drive', 'if=pflash,format=raw,file=vars.fd',
             '-drive', f'if=none,id=target,{disk}',
             '-device', 'virtio-blk-pci,drive=target,serial=' + serial + (',bootindex=2' if not label else '')]
+    if case == 'external-network':
+        args += ['-device', 'qemu-xhci', '-device', 'usb-tablet']
+    if action == 'install':
+        args += ['-drive', 'if=none,id=blank,format=raw,file=blank.raw',
+                 '-device', 'virtio-blk-pci,drive=blank,serial=G3Target']
+        if serial == 'G3network':
+            args[args.index('5120')] = '9216'
+            args[args.index('none', args.index('-nic'))] = 'user,model=virtio-net-pci'
     if not label:
         args += ['-drive', 'if=virtio,format=raw,file=fixture.ext4',
                  '-drive', 'if=none,id=boot,format=raw,file=fixture.raw,readonly=on',
@@ -69,6 +198,11 @@ def guest(case, label='', action='', secure=True, disk='format=raw,file=target.r
             if action == 'refuse':
                 vm.expect_exact('Tilanux boot refused: ')
                 vm.expect_exact('tilanux-')
+            elif action in ('proof', 'preserved'):
+                commit = Path('A-installed.commit').read_text().strip()
+                vm.expect_exact('G3 installed ' + commit + ' 1 ')
+                vm.expect_exact('G3 healthy' if action == 'proof' else 'G3 preserved ' + commit + '.1')
+                capture(case + '-login')
             elif action == 'reject':
                 vm.expect_exact('G2 guest 65 ' + Path(label + '.commit').read_text().strip())
                 vm.expect(r' 1 ([0-9a-f-]{36})')
@@ -91,6 +225,27 @@ def guest(case, label='', action='', secure=True, disk='format=raw,file=target.r
                 if failure:
                     vm.expect_exact('\n', timeout=5)
                     raise RuntimeError('firmware or root selection failed')
+                if label.endswith('recovery'):
+                    if vm.expect_exact(['G3 controller ready', 'G2-failed'], timeout=130):
+                        raise RuntimeError('recovery controller failed')
+                    if action in ('install', 'reinstall'):
+                        install(vm, case, serial == 'G3network', action == 'reinstall')
+                        vm.expect(pexpect.EOF, timeout=60)
+                        vm.close()
+                        assert vm.exitstatus == 0
+                        return
+                    visible(case + '-home')
+                    monitor_command('send-key', keys=[dict(type='qcode', data='f10')])
+                    for sample in range(20):
+                        time.sleep(.15)
+                        capture(case + '-menu')
+                        with Image.open(evidence / (case + '-menu.png')) as frame:
+                            if frame.convert('L').getextrema()[1] > 100 and sample >= 4:
+                                break
+                    monitor_command('send-key', keys=[dict(type='qcode', data='esc')])
+                    if case == 'external-network':
+                        wireless(vm)
+                    vm.sendline('inspect')
                 if label.endswith('installed'):
                     vm.expect_exact('G2 waiting')
                     capture(case + '-startup')
@@ -141,7 +296,7 @@ def guest(case, label='', action='', secure=True, disk='format=raw,file=target.r
     print('Passed', case, time.monotonic() - start, flush=True)
 
 
-for kind in ('network', 'offline'):
+for kind in ('offline', 'network'):
     medium = kind + '.raw'
     for step, label in [('compose-', ''), ('external-', 'A-recovery')]:
         shutil.copyfile('secure.fd', 'vars.fd')
@@ -149,6 +304,28 @@ for kind in ('network', 'offline'):
     subprocess.run(['sfdisk', '--verify', medium], check=True)
     medium_esp = medium + '@@1048576'
     assert subprocess.check_output(['mtype', '-i', medium_esp, '::EFI/BOOT/BOOTX64.EFI']) == Path('manager.efi').read_bytes()
+    with open('blank.raw', 'wb') as target:
+        target.truncate(64 * 1024**3)
+    shutil.copyfile('secure.fd', 'vars.fd')
+    if kind == 'network':
+        import channel
+        import threading
+        server = channel.serve()
+        sender = threading.Thread(target=server.serve_forever)
+        sender.start()
+    try:
+        guest('install-' + kind, 'A-recovery', 'install', disk='format=raw,file=' + medium, serial='G3' + kind)
+    finally:
+        if kind == 'network':
+            server.shutdown()
+            server.server_close()
+            sender.join()
+    subprocess.run(['sfdisk', '--verify', 'blank.raw'], check=True)
+    machine = dict(disk='format=raw,file=blank.raw', serial='G3Target')
+    guest('installed-' + kind, 'A-installed', 'proof', **machine)
+    guest('reinstall-' + kind, 'A-recovery', 'reinstall', **machine)
+    guest('preserved-' + kind, 'A-installed', 'preserved', **machine)
+    Path('blank.raw').unlink()
     Path(medium).unlink()
 
 shutil.copyfile('secure.fd', 'vars.fd')

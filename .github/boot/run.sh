@@ -11,8 +11,8 @@ python3 - <<'PY'
 from release import verify, Path, identifier
 root = Path('/inputs')
 verify(root, root / 'verification.pem',
-       dict(id=identifier('0.1.1', 7001), architecture='amd64', channel='candidate', sequence=7001,
-            version='0.1.1', revision='1e449dcdd5d8501c33fd5270deba798af8e01e1e'), 'construction', 0)
+       dict(id=identifier('0.1.1', 9001), architecture='amd64', channel='candidate', sequence=9001,
+            version='0.1.1', revision='9b31b25f55dbb8611c0b52844fe4052b3e4cb1c0'), 'construction', 0)
 PY
 for role in installed recovery; do
   mkdir "$role"
@@ -48,6 +48,29 @@ virt-fw-vars -i /usr/share/OVMF/OVMF_VARS_4M.fd -o secure.fd --secure-boot \
   --set-pk "$guid" trust/boot.pem --add-kek "$guid" trust/boot.pem --add-db "$guid" trust/boot.pem
 sbsign --key keys/boot --cert trust/boot.pem --output manager.efi /usr/lib/systemd/boot/efi/systemd-bootx64.efi
 sbverify --cert trust/boot.pem manager.efi
+# CI-only observer inside the authenticated fixture. The recovery init never
+# uses the on-disk /etc, even in these tests.
+install -m755 /ci/installed-proof installed/etc/installed-proof
+mkdir -p installed/etc/systemd/system/multi-user.target.wants
+cat >installed/etc/systemd/system/g3-proof.service <<'UNIT'
+[Unit]
+Description=Disposable installed disk verification
+After=local-fs.target
+[Service]
+ExecStart=/usr/bin/bash /etc/installed-proof
+UNIT
+ln -s ../g3-proof.service installed/etc/systemd/system/multi-user.target.wants/g3-proof.service
+install -m755 /ci/observe recovery/etc/observe
+install -m755 /ci/wireless recovery/etc/wireless
+install -Dm755 /radio/usr/sbin/hostapd recovery/usr/sbin/hostapd
+install -Dm644 /radio/usr/share/doc/hostapd/copyright recovery/usr/share/doc/hostapd/copyright
+mkdir -p recovery/etc/systemd/system/multi-user.target.wants
+install -m644 /ci/observe.service recovery/etc/systemd/system/
+ln -s ../observe.service recovery/etc/systemd/system/multi-user.target.wants/observe.service
+openssl req -x509 -newkey rsa:3072 -noenc -days 2 -subj '/CN=Recovery transport test' \
+  -addext 'subjectAltName=IP:10.0.2.2' -out recovery/usr/lib/tilanux/channel.pem \
+  -keyout keys/server 2>keys/tls-generation
+echo https://10.0.2.2:9443 > recovery/usr/lib/tilanux/channel
 bash /src/Boot/UEFI/compose.sh
 df -h .
 bash /ci/firmware.sh

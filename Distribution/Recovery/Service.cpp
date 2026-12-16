@@ -140,9 +140,9 @@ class Service {
                 update(Stage::Inspect, "Reading disk identities and available space");
                 std::string diagnostics;
                 auto available = inspect(source, candidate ? &*candidate : nullptr, diagnostics);
-                require(!token.stop_requested(), "Cancelled before writing");
                 require(!available.empty(), "No eligible destination. " + diagnostics);
                 std::lock_guard lock(mutex);
+                require(!token.stop_requested(), "Cancelled before writing");
                 release = std::move(candidate);
                 if (release)
                     releaseName = release->id;
@@ -230,6 +230,8 @@ class Service {
         try {
             return static_cast<Service *>(data)->dispatch(request);
         } catch (const std::exception &failure) {
+            std::cerr << "Recovery request " << sd_bus_message_get_member(request)
+                      << " refused: " << failure.what() << '\n';
             return sd_bus_error_set(error, SD_BUS_ERROR_ACCESS_DENIED, failure.what());
         }
     }

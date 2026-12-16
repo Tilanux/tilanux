@@ -293,8 +293,12 @@ void addPlan(std::vector<Plan> &plans, const Disk &disk, Mode mode, const std::s
     std::string description = identity + " " + size + "\n" + disk.topology.string() + "\n" + effect;
     for (const auto &part : disk.parts)
         description += "\nPartition " + std::to_string(part.number) + " " + part.guid + " " + part.format + " " + sizeText(part.range);
-    for (const auto &part : roles)
-        description += "\n" + part.type + " " + part.guid + " " + sizeText(part.range);
+    for (const auto &part : roles) {
+        const char *label = part.type == espType ? "EFI" : part.type == poolType ? "System"
+            : part.type == rescueType ? "Recovery" : "Diagnostics";
+        description += "\n" + std::string(label) + " #" + std::to_string(part.number) + " " + part.guid
+            + " " + sizeText(part.range);
+    }
     plans.push_back({disk, mode, std::move(roles), title + " · " + identity + " " + size,
                      description, line("/proc/sys/kernel/random/uuid").substr(0, 8)});
 }
@@ -522,7 +526,7 @@ void format(const Plan &plan, const Partition &part)
         run({"/usr/sbin/mkfs.fat", "-F", "32", "-s", plan.disk.sector == 4096 ? "1" : "8",
              "-h", std::to_string(part.range.start / plan.disk.sector), volume.pinned()});
     else
-        run({"/usr/sbin/mkfs.ext4", "-q", "-O", "verity", volume.pinned()});
+        run({"/usr/sbin/mkfs.ext4", "-q", "-F", "-O", "verity", volume.pinned()});
     require(!fsync(volume.fd), "Filesystem sync failed");
     samePartition(plan.disk, part, volume);
 }
@@ -621,7 +625,7 @@ void executePlan(const Plan &plan, const Release *release, Source source, const 
     else
         mountRole(mounts, disk, backup, rescue, false);
     mountRole(mounts, disk, system, pool, false);
-    publish(pool / ".tilanux-install", intent);
+    publish(pool / ".tilanux-install", intent, false);
     progress(Stage::Deploy, "Importing the verified system and local recovery");
     const auto identity = target.guid + " " + boot.guid + " " + system.guid + " " + backup.guid;
     installSystem(*release, identity, fresh, plan.mode == Mode::EraseSystem);

@@ -39,6 +39,10 @@ else
 fi
 for volume in "${volumes[@]}"; do
   etc=$(echo "$volume"/ostree/deploy/tilanux/deploy/*.0/etc)
+  if [[ $volume != /sysroot ]]; then
+    touch "$etc/untrusted-settings"
+    continue
+  fi
   mkdir -p "$etc/systemd/system/multi-user.target.wants"
   cp /observe "$etc/"
   cp /observe.service "$etc/systemd/system/"

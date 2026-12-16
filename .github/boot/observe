@@ -6,7 +6,7 @@ trap 'echo G2-failed-$LINENO;' ERR
 trap 'echo G2-failed; journalctl -b --no-pager -n 100; systemctl poweroff' EXIT
 stty -echo
 serial=$(cat /sys/block/vda/serial)
-[[ $serial == G2Disposable || $serial == G3offline || $serial == G3network ]]
+[[ $serial == G2Disposable || $serial == G3offline || $serial == G3network || $serial == G3Target ]]
 lib=/usr/lib/tilanux
 deploy=$lib/tilanux-deploy
 echo "G2 guest $(cat /run/tilanux/{commit,secure} | wc -c) $(cat /run/tilanux/commit) $(cat /run/tilanux/secure) $(cat /proc/sys/kernel/random/boot_id)"
@@ -22,6 +22,54 @@ ostree admin status |tee /run/status
 grep -F "* tilanux $(cat /run/tilanux/commit)." /run/status
 if touch /usr/unauthorized; then exit 1; fi
 if grep -q '^VARIANT_ID=recovery' /usr/lib/os-release; then
+  test ! -e /etc/untrusted-settings
+  test "$(findmnt -n -o FSTYPE /etc)" = tmpfs
+  test "$(findmnt -n -o FSTYPE /var)" = tmpfs
+  journalctl -b -f -u tilanux-recovery -u tilanux-installer --no-pager &
+  journal=$!
+  systemctl start tilanux-recovery tilanux-installer
+  uid=$(id -u tilanux-recovery)
+  deadline=$((SECONDS+90))
+  until runuser -u tilanux-recovery -- busctl --address="unix:path=/run/user/$uid/bus" \
+      status org.tilanux.Recovery >/run/recovery-status 2>/dev/null; do
+    if ((SECONDS >= deadline)); then
+      loginctl list-sessions
+      journalctl -b -u tilanux-recovery -u tilanux-installer --no-pager
+      exit 1
+    fi
+    sleep .5
+  done
+  cat /run/recovery-status
+  ps -U "$uid" -o pid,uid,comm
+  pid=$(systemctl show -p MainPID --value tilanux-recovery)
+  test "$pid" -gt 1
+  test "$(stat -c %u /proc/"$pid")" = "$uid"
+  test "$(readlink /proc/"$pid"/exe)" = /usr/bin/tilanux-installer
+  pgrep -u "$uid" -f '^tilanux-compositor --recovery '
+  if pgrep -f '^(/usr/bin/)?(tilanux-session|tilanux-services|tilanux-motion-decoder|tilanux-filemanager|tilanux-dm)( |$)'; then exit 1; fi
+  if runuser -u tilanux-recovery -- busctl call org.tilanux.Installer /org/tilanux/Installer org.tilanux.Installer Begin u 0; then exit 1; fi
+  if [[ -e /dev/vdb || $serial == G3Target ]]; then
+    if [[ -e /dev/vdb ]]; then
+      test "$(cat /sys/block/vdb/serial)" = G3Target
+    fi
+    # Observe typed replies only. All actual input comes through the VM keyboard.
+    stdbuf -oL busctl --system --json=short monitor org.tilanux.Installer | jq --unbuffered -rc \
+      'select(.payload.type=="sussass") | "G3 status " + (.payload.data | @json)' &
+  fi
+  echo 'G3 controller ready'
+  read -r command
+  if [[ $command == wireless ]]; then source /etc/wireless; fi
+  if [[ "$command" == installed ]]; then
+    test -s /run/tilanux/installation
+    grep ' unmounted$' /run/tilanux/installation
+    test ! -e /run/tilanux/counted
+    trap - EXIT
+    echo 'G3 installer verified'
+    systemctl poweroff
+    exit 0
+  fi
+  test "$command" = inspect
+  kill "$journal"
   test ! -e /dev/vdb
   offline=/sysroot/ostree/tilanux/$(cat /run/tilanux/commit)
   if [[ $serial == G3network ]]; then
