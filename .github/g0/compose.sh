@@ -33,7 +33,7 @@ ln -s usr/lib base/lib
 ln -s var/home base/home
 ln -s var/Applications base/Applications
 cp /bin/busybox base/usr/bin
-for applet in $(busybox --list); do ln -s busybox "base/usr/bin/$applet"; done
+for applet in $(busybox --list); do [[ $applet == busybox ]] || ln -s busybox "base/usr/bin/$applet"; done
 copy_tools() {
   local root=$1 tool lib
   shift
@@ -41,8 +41,12 @@ copy_tools() {
     install -m755 "$tool" "$root/usr/bin/${tool##*/}"
   done
   ldd "$@" | awk '$2=="=>" && $3 ~ /^\// {print $3} $1 ~ /^\// {print $1}' | sort -u > libraries
-  while read -r lib; do cp -L --parents "$lib" "$root"; done < libraries
-  ldconfig -r "$root" -C /usr/etc/ld.so.cache -f /dev/null /usr/local/lib
+  while read -r lib; do
+    case "$lib" in
+      /lib64/*) install -D "$lib" "$root$lib" ;;
+      *) install -D "$lib" "$root/usr/lib/x86_64-linux-gnu/${lib##*/}" ;;
+    esac
+  done < libraries
 }
 copy_tools base /usr/local/bin/ostree /usr/bin/{kmod,curl,openssl,findmnt,fsverity,blkid,setfacl,getfacl,dpkg-query}
 ln -sfn kmod base/usr/bin/modprobe

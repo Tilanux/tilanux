@@ -45,7 +45,7 @@ tar xf ostree_2025.2.orig.tar.xz
 (
   cd libostree-2025.2
   ./configure --prefix=/usr/local --libdir=/usr/local/lib --disable-man --disable-gtk-doc \
-    --disable-introspection --without-soup --without-gpgme --without-selinux \
+    --disable-rofiles-fuse --disable-introspection --without-soup --without-gpgme --without-selinux \
     --with-composefs --with-ed25519-libsodium --with-libmount --with-libsystemd
   make -j4
   make install
