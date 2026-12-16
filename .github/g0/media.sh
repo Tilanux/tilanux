@@ -34,6 +34,15 @@ for id in A B R; do
     --secureboot-private-key=keys/boot --secureboot-certificate=boot.pem --output="transport/$id.efi"
   sbverify --cert boot.pem "transport/$id.efi"
   /usr/lib/systemd/ukify inspect "transport/$id.efi" > "/evidence/$id.sections"
+  for section in linux initrd ucode; do
+    case "$section" in
+      linux) file="${id/R/B}/usr/lib/modules/$kernel/vmlinuz" ;;
+      initrd) file="$id.img" ;;
+      ucode) file=ucode.img ;;
+    esac
+    digest=$(awk -v name=".$section:" '$1==name {getline; getline; print $2}' "/evidence/$id.sections")
+    echo "$digest  $file" | sha256sum -c -
+  done
   grep -F "$cmd" "/evidence/$id.sections"
 done
 

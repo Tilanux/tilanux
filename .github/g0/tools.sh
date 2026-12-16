@@ -25,6 +25,10 @@ install -d -o _apt inputs
   sha256sum *.deb > /evidence/inputs
   for deb in *.deb; do dpkg-deb -x "$deb" /work/kernel; done
 )
+sha256sum -c <<'LOCK'
+0a43cbe83ed5992d309a3a116bcc808d0a44c1e822e828f92164c2584d8e3a95  /evidence/packages
+b6fec36fd6cb51e978daa6f2f29bb5b5b72aa7a8bc4f5ff23616205a174c42be  /evidence/inputs
+LOCK
 for config in kernel/boot/config-*; do
   cp "$config" /evidence/
   grep -E '^CONFIG_(EFI_STUB|FS_VERITY|EROFS_FS|OVERLAY_FS|EXT4_FS|VIRTIO_BLK|CRYPTO_SHA256|MICROCODE)=' "$config"

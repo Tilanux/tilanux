@@ -66,7 +66,7 @@ change_credential() {
 }
 
 seed() {
-    mkdir -p /var/lib/accounts /home/tester /Applications /var/lib/example
+    mkdir -p /var/lib/accounts /var/home/tester /var/Applications /var/lib/example
     chmod 700 /var/lib/accounts
     echo 'tester:x:1100:1100:Test:/home/tester:/bin/sh' >> /etc/passwd
     echo 'tester:x:1100:' >> /etc/group
@@ -75,20 +75,21 @@ seed() {
     echo document > /home/tester/data
     chown -R 1100:1100 /home/tester
     echo bundle > /Applications/Test
-    chown 0:27 /Applications
-    chmod 2775 /Applications
-    setfacl -m d:g:27:rwx /Applications
+    chown 0:27 /var/Applications
+    chmod 2775 /var/Applications
+    setfacl -m d:g:27:rwx /var/Applications
     echo v1 > /var/lib/example/schema
     sha256sum /etc/shadow /home/tester/data /Applications/Test > /var/lib/accounts/digests
     sync
 }
 
 state_check() {
+    stage=state
     grep -q '^tester:x:1100:1100:' /etc/passwd
     test "$(stat -c %u:%g /home/tester/data)" = 1100:1100
     test "$(cat /home/tester/data)" = document
     test "$(cat /Applications/Test)" = bundle
-    test "$(stat -c %u:%g:%a /Applications)" = 0:27:2775
+    test "$(stat -Lc %u:%g:%a /Applications)" = 0:27:2775
     getfacl -n /Applications | grep -q '^default:group:27:rwx'
     test "$(cat /etc/local)" = modified
     test "$(cat /var/lib/example/schema)" = v1
@@ -181,6 +182,12 @@ if [ "$1" = recovery ]; then
     for file in A.full A.efi R.efi BOOTX64.EFI; do check "$file"; done
     echo "G0 recovery $target"
     read -r operation
+    if [ "$operation" = inspect ]; then
+        cd /
+        umount /run/source
+        echo "G0 independent recovery"
+        poweroff -f
+    fi
     if [ "$operation" = reinstall ]; then
         test "$disk" = /dev/vda
         test "$(cat /sys/block/vda/serial)" = G0Disposable

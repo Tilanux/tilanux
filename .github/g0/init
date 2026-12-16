@@ -27,7 +27,11 @@ if [ "$role" = R ]; then
     exec /bin/sh /transaction recovery
 fi
 commit=$(cat /commit)
-test "$(blkid -p -s TYPE -o value "${disk}2")" = ext4
+pool=$(blkid -p -s TYPE -o value "${disk}2")
+if [ "$pool" != ext4 ]; then
+    echo "G0 unsupported pool $pool"
+    exit 1
+fi
 test "$(blkid -p -s PART_ENTRY_NAME -o value "${disk}2")" = Tilanux
 mount -t ext4 "${disk}2" /sysroot
 target=$(readlink -f "/sysroot/ostree/g0-$commit")

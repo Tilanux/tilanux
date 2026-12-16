@@ -4,6 +4,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from shutil import copyfile
 from subprocess import check_output, run
+import os
 import ssl
 import signal
 import time
@@ -239,3 +240,18 @@ esp_write('/EFI/Tilanux/A.efi', Path('untrusted.efi').read_bytes())
 with guest('untrusted', kill=True) as vm:
     vm.expect(r'(?i)security violation')
     assert 'G0 kernel' not in vm.before
+
+fixture('known', True)
+command('truncate', '-s', '64M', 'encrypted.img')
+command('cryptsetup', 'luksFormat', '--type', 'luks2', '--batch-mode', '--key-file=-',
+        'encrypted.img', input=os.urandom(32))
+command('dd', 'if=encrypted.img', 'of=target.raw', 'bs=1M', 'seek=385', 'conv=notrunc')
+with guest('encrypted') as vm:
+    vm.expect_exact('G0 unsupported pool crypto_LUKS')
+    vm.expect_exact('G0 init refused')
+select('r')
+with guest('recovery-independent') as vm:
+    vm.expect_exact('G0 kernel R secure=1')
+    vm.expect_exact('G0 recovery ' + a)
+    vm.sendline('inspect')
+    vm.expect_exact('G0 independent recovery')
