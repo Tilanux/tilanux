@@ -57,6 +57,8 @@ if grep -q '^VARIANT_ID=recovery' /usr/lib/os-release; then
     if [[ -e /dev/vdb ]]; then
       test "$(cat /sys/block/vdb/serial)" = G3Target
     fi
+    # Keep serialized observations free of interleaved journal output.
+    kill "$journal"
     # Observe typed replies only. All actual input comes through the VM keyboard.
     stdbuf -oL busctl --system --json=short monitor org.tilanux.Installer | jq --unbuffered -rc \
       'select(.payload.type=="sussassb") | "G3 status " + (.payload.data | @json)' &

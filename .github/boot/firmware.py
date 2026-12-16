@@ -58,7 +58,10 @@ def visible(case):
         capture(case)
         with Image.open(evidence / (case + '.png')) as frame:
             pixels = frame.convert('L')
-            if pixels.getextrema()[1] > 150 and pixels.tobytes() == previous:
+            # A stationary wallpaper and bar can precede the first client frame.
+            # Require a fully opaque light recovery surface on the guest.
+            bright = sum(pixels.histogram()[247:])
+            if bright > 90000 and pixels.tobytes() == previous:
                 return
             previous = pixels.tobytes()
         time.sleep(.2)
@@ -110,7 +113,7 @@ def install(vm, case, network, local):
     def status(wanted):
         deadline = time.monotonic() + (540 if wanted in (3, 6, 8) else 30)
         while time.monotonic() < deadline:
-            which = vm.expect([r'G3 status (\[[^\r\n]+\])', 'G2-failed', 'Recovery request Status refused'], timeout=deadline-time.monotonic())
+            which = vm.expect([r'G3 status (\[[^\r\n]+\])\r*\n', 'G2-failed', 'Recovery request Status refused'], timeout=deadline-time.monotonic())
             if which:
                 raise RuntimeError('guest failure')
             result = json.loads(vm.match.group(1))
@@ -168,6 +171,7 @@ def install(vm, case, network, local):
     visible(case + '-complete')
     vm.sendline('installed')
     vm.expect_exact('G3 installer verified')
+    print('Verified through native installer', case, flush=True)
 
 
 def guest(case, label='', action='', secure=True, disk='format=raw,file=target.raw', serial='G2Disposable'):
@@ -251,12 +255,7 @@ def guest(case, label='', action='', secure=True, disk='format=raw,file=target.r
                         return
                     visible(case + '-home')
                     monitor_command('send-key', keys=[dict(type='qcode', data='f10')])
-                    for sample in range(20):
-                        time.sleep(.15)
-                        capture(case + '-menu')
-                        with Image.open(evidence / (case + '-menu.png')) as frame:
-                            if frame.convert('L').getextrema()[1] > 100 and sample >= 4:
-                                break
+                    visible(case + '-menu')
                     monitor_command('send-key', keys=[dict(type='qcode', data='esc')])
                     if case == 'external-network':
                         wireless(vm)
