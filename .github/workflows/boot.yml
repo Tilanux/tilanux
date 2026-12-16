@@ -1,0 +1,50 @@
+# Copyright (c) 2026 Asaad Khan. All rights reserved.
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+name: Verified deployment
+on:
+  push:
+    branches: [lifecycle/reconstruction]
+    paths:
+      - Distribution/Deployment/**
+      - Distribution/Boot/UEFI/**
+      - .github/boot/**
+      - .github/workflows/boot.yml
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          sparse-checkout: |
+            .github/boot
+            Distribution/Images
+            Distribution/Boot
+            Distribution/Deployment
+            Distribution/Releases
+            LICENSES
+      - name: Validate exact root and engine provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/boot/inputs.sh
+      - name: Inspect deployment inputs in trixie
+        run: |
+          set -euo pipefail
+          args=(-v "$PWD/Distribution:/src:ro" -v "$PWD/.github/boot:/ci:ro" -v "$PWD/tree:/tree:ro" -w /work)
+          docker run --name builder "${args[@]}" debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 bash /ci/prepare.sh
+          docker commit builder deployment-builder
+          if test -c /dev/kvm; then args+=(--device=/dev/kvm); fi
+          docker run --rm --network=none "${args[@]}" -e GITHUB_SHA -e GITHUB_RUN_ID \
+            -v "$PWD/inputs:/inputs:ro" -v "$PWD/evidence:/evidence" -v "$PWD/LICENSES:/licenses:ro" \
+            deployment-builder bash /ci/run.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: deployment-evidence
+          path: evidence/
+          retention-days: 90

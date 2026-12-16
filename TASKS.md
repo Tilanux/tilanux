@@ -11,7 +11,7 @@ source and evidence before resuming. Stop after each gate.
 **I** in progress · **B** blocked · **N** not started · **E** external
 verification outstanding. Phase status applies to its tasks unless marked.
 A matrix ID below is an obligation until a result is recorded.
-Phases 1–3 are complete. Phase 4 awaits explicit owner authorization.
+Phases 1–3 are complete. Phase 4 authorized after afd28d40. Stop at G2.
 
 ## Phase 1 — Baseline and engineering inventory · G-baseline · C
 
@@ -751,7 +751,7 @@ expire 30 December 2026. Evidence and prerequisite artifacts expire
 - G1 exit met for construction. No deployment activation, physical tests,
   production signing, public release, channel change or merge. Stop at G1.
 
-## Phase 4 — Deployment and UEFI boot infrastructure · G2 · N
+## Phase 4 — Deployment and UEFI boot infrastructure · G2 · I
 
 Requires G1 (§§11–22, 24–25, 45–50).
 
