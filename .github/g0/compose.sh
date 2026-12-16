@@ -48,9 +48,11 @@ copy_tools() {
     esac
   done < libraries
 }
-copy_tools base /usr/local/bin/ostree /usr/bin/{kmod,curl,openssl,findmnt,fsverity,blkid,setfacl,getfacl,dpkg-query}
+g++ -std=c++20 -Wall -Wextra -Wconversion -Werror -O2 /test/Select.cpp -lblkid -o Select
+copy_tools base ./Select /usr/local/bin/ostree /usr/bin/{kmod,curl,openssl,findmnt,fsverity,setfacl,getfacl,dpkg-query} "$(command -v blkid)" /usr/local/lib/ostree/ostree-prepare-root
 ln -sfn kmod base/usr/bin/modprobe
 ln -sfn kmod base/usr/bin/modinfo
+cp /test/transaction base/usr/lib/
 cp public base/usr/lib/ostree/commit.pub
 cp release.pub tls.pem base/usr/lib/
 printf '[composefs]\nenabled=signed\nkeypath=/public\n' > base/usr/lib/ostree/prepare-root.conf

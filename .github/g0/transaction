@@ -1,0 +1,103 @@
+#!/bin/sh
+# Copyright (c) 2026 Asaad Khan. All rights reserved.
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+set -eu
+trap 'echo "G0 transaction failed at $stage"; poweroff -f' EXIT
+stage=discovery
+disk=$(cat /run/device)
+repo=/sysroot/ostree/repo
+state=/sysroot/ostree/deploy/tilanux/var
+mkdir -p /run/esp /run/source /run/local
+
+repository() {
+    ostree --repo="$repo" "$@"
+}
+
+verify() {
+    openssl dgst -sha256 -verify /usr/lib/release.pub -signature "$1.sig" "$1.release"
+    read -r product arch release revision target source < "$1.release"
+    test "$product $arch $release" = "tilanux-g0 amd64 $1"
+}
+
+check() {
+    grep "  $1\$" "$release.release" | sha256sum -c -
+}
+
+import_release() {
+    stage=import
+    repository static-delta apply-offline "$PWD/$1"
+    repository sign --verify --keys-file=/usr/lib/ostree/commit.pub "$target"
+    repository fsck
+    df -k /sysroot
+    stage=deploy
+    ostree admin deploy --sysroot=/sysroot --os=tilanux --retain "$target"
+    ostree admin status --sysroot=/sysroot
+    cd /sysroot/ostree
+    instance=$(ls -d deploy/tilanux/deploy/"$target".*/ | sort -V | tail -1)
+    test -n "$instance"
+    ln -s "${instance%/}" "new-$target"
+    mv -Tf "new-$target" "g0-$target"
+    cd - >/dev/null
+    sync
+    df -k /sysroot
+}
+
+entry() {
+    printf 'title Tilanux %s\nsort-key tilanux\nversion %s\nefi /EFI/Tilanux/%s.efi\n' "$1" "$2" "$1" > /run/esp/loader/pending
+    sync
+    mv /run/esp/loader/pending "/run/esp/loader/entries/tilanux-$3.conf"
+    sync
+}
+
+if [ "$1" = recovery ]; then
+    mount -t ext4 -o ro,noload,nodev,nosuid,noexec "${disk}3" /run/source
+    cd /run/source
+    verify A
+    for file in A.full A.efi R.efi BOOTX64.EFI; do check "$file"; done
+    echo "G0 recovery $target"
+    read -r operation
+    test "$operation" = install
+    test "$disk" = /dev/vdb
+    test "$(cat /sys/block/vda/serial)" = G0Disposable
+    disk=/dev/vda
+    test "$(blkid -p -s PART_ENTRY_NAME -o value /dev/vda2)" = Tilanux
+    mount -t ext4 /dev/vda2 /sysroot
+    test ! -e /sysroot/ostree
+    mount -t ext4 /dev/vda3 /run/local
+    mount -t vfat /dev/vda1 /run/esp
+    stage=initialize
+    ostree admin init-fs /sysroot
+    ostree admin stateroot-init --sysroot=/sysroot tilanux
+    repository config set sysroot.bootloader none
+    repository config set ex-integrity.composefs yes
+    repository config set ex-integrity.fsverity yes
+    import_release A.full
+    stage=recovery
+    cp A.full A.release A.sig A.efi R.efi BOOTX64.EFI /run/local/
+    (cd /run/local && verify A && tail -n+2 A.release | sha256sum -c -)
+    mkdir -p /run/esp/EFI/BOOT /run/esp/EFI/Tilanux /run/esp/loader/entries
+    cp BOOTX64.EFI /run/esp/EFI/BOOT/
+    cp R.efi A.efi /run/esp/EFI/Tilanux/
+    cmp A.efi /run/esp/EFI/Tilanux/A.efi
+    cmp R.efi /run/esp/EFI/Tilanux/R.efi
+    cmp BOOTX64.EFI /run/esp/EFI/BOOT/BOOTX64.EFI
+    echo 'editor no' > /run/esp/loader/loader.conf
+    entry R 0 r
+    entry A 1 a
+    df -k /run/esp /run/local
+    cd /
+    umount /run/esp /run/local /sysroot /run/source
+    echo "G0 installed $target"
+else
+    role=$(cat /run/role)
+    cd /
+    sha256sum -c -s /usr/lib/modules.sha256
+    test "$(modinfo -F vermagic virtio_blk | cut -d' ' -f1)" = "$(uname -r)"
+    dpkg-query --admindir=/usr/share/dpkg -W "linux-image-$(uname -r)"
+    test "$(cat /etc/defaults)" = "$role"
+    findmnt /
+    ostree admin status
+    echo "G0 booted $role $(cat /run/commit)"
+fi
+sync
+poweroff -f

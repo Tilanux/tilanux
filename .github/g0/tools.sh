@@ -56,3 +56,5 @@ for feature in composefs sign-ed25519 ex-fsverity; do grep -w "$feature" /eviden
 find /usr/local -name ostree-prepare-root
 df -h .
 bash /test/compose.sh
+bash /test/media.sh
+python3 -u /test/validate.py
