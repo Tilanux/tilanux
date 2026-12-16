@@ -936,7 +936,7 @@ add_library(tilanux-shell STATIC
     SystemUIServer/shell/ShellWindow.cpp SystemUIServer/shell/ShellWindow.h
     SystemUIServer/shell/WindowRenderer.cpp SystemUIServer/shell/WindowRenderer.h)
 target_include_directories(tilanux-shell PUBLIC src)
-target_link_libraries(tilanux-shell PUBLIC tilanux-wm tilanux-input tilanux-display
+target_link_libraries(tilanux-shell PUBLIC tilanux-wm tilanux-input tilanux-keyboard-settings tilanux-display
     tilanux-decoration tilanux-embedded-ui tilanux-shell-common PRIVATE tilanux-wayland-shell)
 target_compile_definitions(tilanux-shell PRIVATE
     TILANUX_SHELL_DATA_DIR="${CMAKE_INSTALL_FULL_DATADIR}/tilanux-compositor/shell")
