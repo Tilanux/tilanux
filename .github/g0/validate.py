@@ -183,9 +183,11 @@ fixture('known', True)
 copyfile('transport/A.efi', 'unsigned.efi')
 command('sbattach', '--remove', 'unsigned.efi')
 command('sbsign', '--key', 'keys/release', '--cert', 'release.pem', '--output', 'untrusted.efi', 'unsigned.efi')
+command('sbverify', '--cert', 'release.pem', 'untrusted.efi')
+assert run(['sbverify', '--cert', 'boot.pem', 'untrusted.efi']).returncode != 0
 esp_write('/EFI/Tilanux/A.efi', Path('untrusted.efi').read_bytes())
 with guest('untrusted', kill=True) as vm:
-    vm.expect(r'(?i)security violation', timeout=25)
+    vm.expect_exact(r'Error loading \EFI\Tilanux\A.efi: Access denied', timeout=25)
     assert 'G0 kernel' not in vm.before
 
 fixture('known', True)
@@ -244,6 +246,8 @@ with HTTPServer(('127.0.0.1', 9443), partial(SimpleHTTPRequestHandler, directory
                         vm.expect_exact('G0 wrong deployment')
                     else:
                         boot(vm, 'B', mode)
+                        if mode == 'corrupt':
+                            vm.expect_exact("'/usr/share/probe': Input/output error")
                         vm.expect_exact({'hang': 'G0 watchdog armed', 'late': 'G0 rejected incompatible-schema',
                                          'corrupt': 'G0 integrity refusal'}[mode])
             with guest('fallback-' + mode) as vm:
