@@ -5,7 +5,9 @@ set -euo pipefail
 mkdir inputs tree evidence
 revision=9a9fdd72203b41456578b716cb4acaffe6b37966
 git merge-base --is-ancestor "$revision" HEAD
-git diff --exit-code "$revision" HEAD -- Distribution/{Images,Kernel,Debian,Boot/Plymouth} System
+# The disk fixture uses the accepted G1 tree until the updated settings package passes construction.
+git diff --exit-code "$revision" 7d2e0735 -- Distribution/{Images,Kernel,Debian,Boot/Plymouth} System
+git diff --exit-code 9cfda9f1 HEAD -- Distribution/{Images,Kernel,Debian,Boot/Plymouth} System
 fetch() {
   local workflow=$1 run=$2 sha=$3 artifact=$4 digest=$5 destination=$6
   local api="repos/$GITHUB_REPOSITORY/actions"

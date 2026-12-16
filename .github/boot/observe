@@ -52,7 +52,7 @@ else
   case "$action" in
     stage)
       mkdir /run/tilanux/source
-      mount -o ro /dev/vdb /run/tilanux/source
+      mount -o ro LABEL=G2Update /run/tilanux/source
       "$deploy" stage
       umount /run/tilanux/source ;;
     previous)

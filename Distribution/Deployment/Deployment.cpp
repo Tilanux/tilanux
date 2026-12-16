@@ -4,6 +4,10 @@
 #include "Deployment.h"
 #include "Release.h"
 
+#include <array>
+#include <blkid/blkid.h>
+#include <memory>
+#include <sys/sysmacros.h>
 #include <charconv>
 #include <chrono>
 #include <fcntl.h>
@@ -123,9 +127,47 @@ void entry(const std::string &id, uint64_t version)
     std::cout << "Entry durable " << id << std::endl;
 }
 
+Volumes mountedVolumes()
+{
+    struct stat device {};
+    require(!stat(esp.c_str(), &device), "ESP unavailable");
+    std::unique_ptr<blkid_struct_probe, decltype(&blkid_free_probe)> probe(
+        blkid_new_probe_from_filename(("/dev/block/" + std::to_string(major(device.st_dev)) + ":"
+                                       + std::to_string(minor(device.st_dev))).c_str()), blkid_free_probe);
+    const char *uuid = nullptr;
+    require(probe && !blkid_probe_enable_partitions(probe.get(), 1)
+            && !blkid_probe_set_partitions_flags(probe.get(), BLKID_PARTS_ENTRY_DETAILS)
+            && !blkid_do_safeprobe(probe.get())
+            && !blkid_probe_lookup_value(probe.get(), "PART_ENTRY_UUID", &uuid, nullptr) && uuid,
+            "GPT ESP identity");
+    auto disk = discover(uuid);
+    for (const auto &[path, node] : std::array<std::pair<Path, std::string>, 3>{
+             {{esp, disk.esp}, {pool, disk.pool}, {recovery, disk.recovery}}}) {
+        struct stat mounted {}, block {};
+        require(!stat(path.c_str(), &mounted) && !stat(node.c_str(), &block)
+                && S_ISBLK(block.st_mode) && mounted.st_dev == block.st_rdev, "wrong partition role");
+    }
+    return disk;
+}
+
+void registerManager(bool ownedFallback)
+{
+    const auto disk = mountedVolumes();
+    if (access("/sys/firmware/efi/efivars", W_OK) != 0) {
+        require(ownedFallback, "firmware entry unavailable and fallback occupied");
+        std::cerr << "Firmware registration unavailable, removable path requires boot verification\n";
+        return;
+    }
+    run({"/usr/bin/efibootmgr", "--create", "--disk", disk.disk, "--part", std::to_string(disk.partition),
+         "--label", "Tilanux", "--loader", "\\EFI\\Tilanux\\manager.efi"});
+}
+
 void stage(bool fresh)
 {
     const auto current = fresh ? 0 : sequence(state / "accepted");
+    if (!fresh)
+        require(!fs::exists("/sys/firmware/efi/efivars/LoaderEntryDefault-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f"),
+                "restore automatic startup before staging");
     const auto base = fresh ? std::string{} : line("/run/tilanux/commit");
     if (!fresh)
         require(line(state / name(current)) == base && !fs::exists(state / "trial"), "not on accepted deployment");
@@ -144,6 +186,7 @@ void stage(bool fresh)
         release.runtime.check(source / "recovery.runtime");
         release.rescue.check(source / "recovery.efi");
         require(!fs::exists(esp / "loader/loader.conf") && !fs::exists(images), "existing boot policy");
+        mountedVolumes();
         initialize(recovery);
         initialize(pool);
         fs::create_directories(entries);
@@ -157,8 +200,10 @@ void stage(bool fresh)
         entry(rescue, 0);
         publish(state / "recovery", rescue, false);
         const auto fallback = esp / "EFI/BOOT/BOOTX64.EFI";
-        if (!fs::exists(fallback))
+        const bool ownedFallback = !fs::exists(fallback);
+        if (ownedFallback)
             install(source / "manager.efi", fallback, release.manager);
+        registerManager(ownedFallback);
     }
     release.manager.check(images / "manager.efi");
     require(fs::exists(entries / (line(state / "recovery") + ".conf")), "recovery unavailable");
@@ -264,12 +309,18 @@ void execute(Operation op)
         require(!fs::exists(state / "trial") && line(state / name(sequence(state / "accepted"))) == line("/run/tilanux/commit"),
                 "cannot prune during trial or fallback");
         run({"/usr/bin/ostree", "--repo=/sysroot/ostree/repo", "prune", "--refs-only"});
+    } else if (op == Operation::RestoreDefault) {
+        require(!fs::exists(state / "trial"), "trial pending");
+        run({"/usr/bin/bootctl", "set-default", ""});
     } else {
         require(!fs::exists(state / "trial"), "trial pending");
         const auto target = op == Operation::Recovery ? line(state / "recovery") : name(sequence(state / "previous"));
         require(target.starts_with("tilanux-") && target.find('/') == std::string::npos
                 && fs::exists(entries / (target + ".conf")), "unavailable selection");
-        run({"/usr/bin/bootctl", op == Operation::Rollback ? "set-default" : "set-oneshot", target + ".conf"});
+        const bool persistent = op == Operation::Rollback;
+        run({"/usr/bin/bootctl", persistent ? "set-default" : "set-oneshot", target + ".conf"});
+        require(variable(persistent ? "LoaderEntryDefault" : "LoaderEntryOneShot") == target + ".conf",
+                "firmware selection readback");
     }
     if (!fresh)
         require(!umount(esp.c_str()), "ESP unmount");

@@ -4,6 +4,7 @@
 #include "Storage.h"
 
 #include <iostream>
+#include <fcntl.h>
 #include <sys/mount.h>
 #include <sys/reboot.h>
 #include <sys/statvfs.h>
@@ -127,6 +128,11 @@ int main()
         return 0;
     } catch (const std::exception &error) {
         std::cerr << "Tilanux boot refused: " << error.what() << std::endl;
+        const int serial = open("/dev/ttyS0", O_WRONLY | O_NONBLOCK | O_NOCTTY);
+        if (serial >= 0) {
+            dprintf(serial, "Tilanux boot refused: %s\n", error.what());
+            close(serial);
+        }
         sync();
         reboot(RB_AUTOBOOT);
         return 1;

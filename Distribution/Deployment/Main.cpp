@@ -32,6 +32,8 @@ int main(int argc, char **argv)
             execute(Operation::Recovery);
         else if (action == "rollback")
             execute(Operation::Rollback);
+        else if (action == "default")
+            execute(Operation::RestoreDefault);
         else if (action == "prune")
             execute(Operation::Prune);
         else

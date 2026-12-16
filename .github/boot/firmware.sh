@@ -10,11 +10,11 @@ chmod +x bootstrap/bootstrap
 cp recovery/usr/lib/tilanux/{tilanux-deploy,boot.pem,commit.pub,release.pub} bootstrap/usr/lib/tilanux/
 mv A bootstrap/
 /usr/lib/systemd/ukify build --linux="bootstrap/boot/vmlinuz-$abi" --initrd=/inputs/recovery.initramfs \
-  --cmdline="root=/dev/vdb rw init=/bootstrap panic=5 console=ttyS0,115200" \
+  --cmdline="root=LABEL=G2Fixture rw init=/bootstrap panic=5 console=ttyS0,115200" \
   --os-release=@bootstrap/usr/lib/os-release --uname="$abi" --secureboot-private-key=keys/boot \
   --secureboot-certificate=trust/boot.pem --output=fixture.efi
-mkfs.ext4 -qF -d bootstrap fixture.ext4 16G
-mkfs.ext4 -qF -d B update.ext4 10G
+mkfs.ext4 -qF -L G2Fixture -d bootstrap fixture.ext4 16G
+mkfs.ext4 -qF -L G2Update -d B update.ext4 10G
 truncate -s 512M fixture.raw
 mkfs.fat -F32 fixture.raw
 mmd -i fixture.raw ::EFI ::EFI/BOOT

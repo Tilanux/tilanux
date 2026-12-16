@@ -7,6 +7,14 @@ trap 'echo bootstrap failure at $LINENO; sync; /usr/bin/busybox poweroff -f' EXI
 export PATH=/usr/sbin:/usr/bin
 [[ $(cat /sys/block/vda/serial) == G2Disposable ]]
 modprobe efivarfs
+modprobe loop
+modprobe erofs
+modprobe vfat
+mkdir -p /dev/block
+for device in vda1 vda2 vda3; do
+  link=/dev/block/$(cat "/sys/class/block/$device/dev")
+  [[ -e $link ]] || ln -s "/dev/$device" "$link"
+done
 mount -t efivarfs efivarfs /sys/firmware/efi/efivars
 mkdir -p /run/tilanux/{source,esp,recovery} /sysroot
 mount /dev/vda2 /sysroot
