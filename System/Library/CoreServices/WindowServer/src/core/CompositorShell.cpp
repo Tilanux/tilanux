@@ -31,6 +31,7 @@
 #include "backend/session/LibseatSession.h"
 #include "base/DBus.h"
 #include "base/EventLoop.h"
+#include "base/File.h"
 #include "compositor/Surface.h"
 #include "computer_control/Controller.h"
 #include "computer_control/PermissionConsent.h"
@@ -1315,8 +1316,16 @@ bool CompositorShell::initDisplay()
     m_displayRuntime->capturePending = [this](const std::string &output) {
         return m_globals->imageCapture()->hasPending(output);
     };
-    m_displayRuntime->securelyPresented = [this](const std::string &name) {
+    m_displayRuntime->securelyPresented = [this, announced = false](const std::string &name) mutable {
         m_sessionController.notifyOutputPresented(name);
+        // The display node opens before the login scene reaches scanout.
+        // Report the presenting process once, scoped to this greeter session.
+        if (m_options.login && !announced && !name.empty()) {
+            announced = true;
+            const auto path = "/run/user/" + std::to_string(getuid()) + "/tilanux-greeter-presented";
+            if (!base::file::writeAtomically(path, std::to_string(getpid())))
+                CF_WARNING(cfCompositor) << "Cannot report login presentation";
+        }
     };
     m_displayRuntime->secureContentSettled = [this](double frameTime) {
         return m_secureScene.isSettled(frameTime);
