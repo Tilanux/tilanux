@@ -582,6 +582,62 @@ Requires G0 (§§6, 8–9, 18–19, 23–26, 45–49).
 - **Exit** Exact approved construction and separate roots, verified archive
   and SDK, signed metadata examples, licensing and repeatable inputs.
 
+### G1 implementation and evidence
+
+Authorized after 9558fd1e. Rechecked both supplied hashes, one clean
+reconstruction worktree, unchanged main, G0 run SHA and conclusion,
+the ZIP digest, both release signatures, 51 scenarios and 42 matching
+switched roots. No prerequisite defect found. G1 remains construction
+only. G2 owns deployment and boot. G3, G4 and G5 own the new restricted
+session and installer, setup and update services respectively.
+
+- **3.1** 88e94e00 and 8eda7bba. Debian trixie-security linux
+  6.12.121-1, high urgency 6 December upload. Reviewed the stable delta
+  (42 distinct CVE references including virtio balloon shutdown,
+  mac80211, Bluetooth, block and networking fixes), display, NVMe and
+  CPU power changes and Debian's 82-entry quilt list. Same release as
+  G0 B and the legacy installation. No further source patch justified.
+  Keep amd64's driver config and BTF. Require signed modules even
+  outside firmware trust, use Kbuild's ephemeral key, separate build
+  salt and ABI. No third-party DKMS. SystemInfo.cpp already takes the
+  running release from uname. See Documentation/building.md for upgrade
+  review and security maintenance. First run 49779880338 verified the
+  source checksums then stopped on absent gpgv. Install it explicitly.
+- **3.2** d87bc10b removes both live-medium decisions in WindowServer,
+  the two PackageKit dependencies and GRUB assets and invocations from
+  Plymouth packaging. The original locks now use their normal password
+  requirement. No UI redesign. Existing source materials and license
+  notices remain. Legacy clients stay on their original channel. The
+  signed candidate archive excludes the old installer project. The
+  production archive and independent dispatch paths were not invoked.
+  [Components 49781830339](https://github.com/Tilanux/tilanux/actions/runs/49781830339)
+  at 2f5990a7 passed 171/171 selected WindowServer CTest entries,
+  including session_lock_test, auth_controller_test and auth_ui_test.
+  Both compiler warnings also appear at baseline. ClipboardProtocolTest
+  compares two protocol error enum kinds and GCC warns about an inlined
+  vector copy of one pointer in OverviewPixelTest. Reviewed unchanged
+  test paths, no new diagnostics or suppression.
+- **3.2–3** 2f5990a7 and fbfd0e10 build the signed Debian source
+  packages for composefs 1.0.8-3 (backported from the Debian pool,
+  absent from the trixie index) and OSTree 2025.2-1+tilanux1.
+  Original archive hashes match G0. Both maintainer signatures verified
+  under 9A3C07BD06DE2F416E813A5D612EF1613E050F54. Preserve upstream
+  notices and debian/copyright including libcomposefs dual licensing,
+  bundled exceptions and LGPL library terms. Retain source and build
+  information alongside the recipe. OSTree uses composefs and Ed25519,
+  keeps Debian's Flatpak library ABI, GPGME, curl and libsoup, and excludes
+  GRUB and dracut packaging. 49781120935 failed at checkout after the
+  digest test because composefs-info was absent. Installed the matching
+  tools in the builder. [Deployment packages 49782335807](https://github.com/Tilanux/tilanux/actions/runs/49782335807)
+  passed all six composefs tests and 952 OSTree checks with zero errors
+  or failures. 24 upstream skips include root, sudo, FUSE, namespace,
+  xattr, whiteout, SELinux, reflink, user-mode checksum, strace,
+  Coccinelle, GNU parallel and unstable repeat tests. See the job's
+  individual SKIP lines. These properties are not certified by the
+  container suite. Recheck actual mounted deployment semantics in G2.
+  Installed the packages with Flatpak 1.16.6 and asserted engine features.
+  Artifact 16991233199 is pinned in Distribution/Images/versions.
+
 ## Phase 4 — Deployment and UEFI boot infrastructure · G2 · N
 
 Requires G1 (§§11–22, 24–25, 45–50).

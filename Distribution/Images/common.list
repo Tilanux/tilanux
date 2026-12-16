@@ -1,0 +1,31 @@
+# Copyright (c) 2026 Asaad Khan. All rights reserved.
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+# System, hardware discovery and security
+init systemd-sysv systemd-timesyncd systemd-cryptsetup linux-sysctl-defaults
+libpam-systemd libpam-cap libnss-systemd dbus-user-session
+apparmor polkitd udev kmod initramfs-tools busybox zstd
+passwd login locales locales-all keyboard-configuration tzdata
+procps iproute2 iputils-ping ca-certificates curl
+pciutils usbutils efibootmgr fdisk e2fsprogs dosfstools udisks2
+cryptsetup-bin parted xfsprogs btrfs-progs exfatprogs ntfs-3g
+ostree ostree-boot libcomposefs1
+
+# Input, accessibility, diagnostics and the native graphical stack
+tilanux-release tilanux-compositor tilanux-icon-theme tilanux-plymouth-theme
+tilanux-disk-utility tilanux-terminal
+shared-mime-info fontconfig fonts-inter fonts-liberation fonts-noto-core fonts-noto-cjk
+fonts-noto-mono fonts-noto-color-emoji
+at-spi2-core libgl1-mesa-dri libegl-mesa0 libinput10 xkb-data
+upower network-manager iw wireless-regdb wpasupplicant dnsmasq-base
+publicsuffix modemmanager usb-modeswitch ppp
+
+# CPU, GPU, audio, networking and device firmware
+amd64-microcode intel-microcode firmware-linux firmware-sof-signed
+firmware-amd-graphics firmware-intel-graphics firmware-intel-misc firmware-intel-sound
+firmware-nvidia-graphics firmware-nvidia-gsp firmware-nvidia-tesla-535-gsp
+firmware-iwlwifi firmware-realtek firmware-atheros firmware-brcm80211 firmware-mediatek
+firmware-libertas firmware-ti-connectivity firmware-misc-nonfree bluez-firmware
+firmware-ast firmware-ath9k-htc firmware-bnx2 firmware-bnx2x firmware-carl9170
+firmware-cavium firmware-cirrus firmware-ivtv firmware-marvell-prestera
+firmware-myricom firmware-netronome firmware-netxen firmware-qlogic firmware-siano
+firmware-zd1211 atmel-firmware dahdi-firmware-nonfree

@@ -1,0 +1,15 @@
+# Copyright (c) 2026 Asaad Khan. All rights reserved.
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+tilanux-system tilanux-computer-use firefox-esr hunspell-en-us
+xwayland xdg-user-dirs xdg-desktop-portal desktop-file-utils
+libmtp-runtime usbmuxd eject
+sudo pkexec systemd-coredump systemd-zram-generator thermald power-profiles-daemon
+mesa-va-drivers mesa-vulkan-drivers intel-media-va-driver va-driver-all
+gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad
+pipewire-audio alsa-ucm-conf alsa-topology-conf rtkit
+fcitx5 fcitx5-frontend-all fcitx5-config-qt
+qt6-wayland qt6-svg-plugins qtwayland5 librsvg2-common appmenu-gtk3-module
+avahi-daemon libnss-mdns nftables
+bash-completion bind9-dnsutils bind9-host file git htop jq lsof man-db nano
+openssh-client psmisc ripgrep unzip xz-utils zip fastfetch gnupg
+cron logrotate less vim-tiny wget whiptail dmidecode

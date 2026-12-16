@@ -328,3 +328,75 @@ distributions:
 NetworkManager, BlueZ, UPower, power-profiles-daemon, UDisks2, PipeWire with
 WirePlumber, AccountsService, polkit, GNOME Keyring, xdg-desktop-portal and
 Xwayland.
+
+## Managed system construction on the reconstruction branch
+
+The component installation above is for development. The managed candidate
+uses GitHub Actions on trixie amd64. It is a pair of construction roots.
+Neither is installation media or an authorized OS update.
+
+- **Approved kernel** consumes `Distribution/Kernel` and the frozen Debian
+  inputs in `Distribution/Images/snapshot.sh`. APT checks the Debian archive
+  signatures and the pinned InRelease hashes. The kernel job also checks
+  the maintainer's signed source description, both source archives and
+  the reference Debian amd64 config. It applies Debian's quilt series,
+  then the reviewed Tilanux series and config fragment. Preserve the
+  resulting config diff, source, public module certificate and builder
+  inventory with the image and header packages.
+- **Deployment packages** rebuilds the Debian OSTree packages with
+  composefs and libsodium support, alongside libcomposefs built from its
+  signed Debian source. Preserve the upstream notices, source, packaging
+  changes and build records. Flatpak uses the same system library.
+- **Construction archive** verifies the exact historical package snapshot,
+  resolves `Distribution/Debian/versions`, reuses unchanged projects and
+  signs a private candidate suite with an ephemeral test key. Clean install,
+  removal, reinstatement, upgrade and standalone SDK checks use disposable
+  containers. The legacy installer remains outside this suite.
+- **System roots** takes reviewed run, artifact, revision and SHA-256
+  pins from `Distribution/Images/versions`. Review and update the affected
+  rows after successful prerequisite jobs. Git tree identities must still
+  match. Kernel changes alone leave the desktop fingerprints unchanged.
+  Resolve the two package sets against an empty dpkg database. Run
+  mmdebstrap independently with no network or recommends, using only the
+  signed local closure. Keep the build inventories, Debian source checksums,
+  package copyright records and root manifests. Treat generated module
+  certificates, service state and build timestamps as possible sources of
+  byte differences. Reproduction requires the exact archived inputs.
+
+### Kernel maintenance
+
+Follow [Debian security announcements](https://www.debian.org/security/)
+and the [Linux package tracker](https://tracker.debian.org/pkg/linux).
+Review new stable and security uploads and their changelogs before
+advancing the snapshot. For an urgent advisory, prioritize a dedicated
+candidate through the same signing, compatibility and regression gates.
+Review the affected drivers and required firmware, config diff, Debian
+patch changes, exported ABI and header consumer. For any extra patch
+record origin, upstream status, rationale, test and removal condition.
+Drop it when upstream covers it. Update the ABI suffix and package
+revision together. Reject unexpected module loss or signature failures.
+
+The trixie 6.12.121-1 integration uses the Debian driver selection. No
+additional kernel source patch is required. The separate release suffix,
+build salt and mandatory module signatures keep this ABI distinct.
+Kbuild generates a one-build signing key, discarded with the container.
+There is no supported out-of-tree module or DKMS installation path.
+Keep headers in development environments. Release authentication and
+firmware trust require their own keys.
+
+For a historical rebuild after mirror rotation, restore the same signed
+indexes and files from [Debian Snapshot](https://snapshot.debian.org/)
+at the recorded timestamp. Check the committed InRelease digests before
+use. Only frozen, digest-pinned historical indexes can use the APT
+snapshot expiry exception. Refresh the builder digest and signed input
+pins together on a suite update. Recheck the exact closure at composition.
+
+Firefox ESR and ComputerUse are explicit release-owned selections in the
+installed composition. Both need the coordinated system integration,
+including the browser menu policies and the compositor's trusted server
+path. They are absent in recovery. The former ability to remove individual
+Debian packages applies to legacy and development systems only.
+Keep the b43 and IPW kernel modules. External Broadcom firmware downloads
+and Intel IPW2x00 firmware that requires individual license acceptance
+are outside the approved redistributable firmware set. Wireless operation
+on devices requiring those files remains unverified and unsupported.
