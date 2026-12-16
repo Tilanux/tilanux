@@ -1,10 +1,14 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "shell/secrets/SecretPrompts.h"
 
 #include "base/DBus.h"
+#include "shell/Shell.h"
 #include "tilanux/bluez/Manager.h"
 #include "tilanux/networkmanager/Client.h"
 #include "shell/secrets/BluetoothPairingDialog.h"
@@ -75,7 +79,8 @@ void SecretPrompts::start()
         return;
     if (m_systemServices) {
         m_network = networkmanager::Client::instance();
-        m_bluetooth = bluez::Manager::shared();
+        if (!m_shell->recovery())
+            m_bluetooth = bluez::Manager::shared();
     }
 
     m_agent = std::make_unique<NetworkSecretAgent>(m_network, m_session);

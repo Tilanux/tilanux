@@ -680,6 +680,7 @@ void NetworkPanel::setShownForScans(bool shown)
 void NetworkPanel::refresh()
 {
     ControlCenterServices &services = this->services();
+    setTitleDetail(services.networkStatus());
     m_switch->setEnabled(services.wirelessHardwareEnabled());
     m_switch->setChecked(services.wirelessEnabled());
     setShownForScans(isShown());

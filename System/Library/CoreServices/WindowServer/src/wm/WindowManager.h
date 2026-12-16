@@ -138,6 +138,7 @@ public:
     // Keyboard focus without activation, until the window is hidden or destroyed.
     void setKeyboardGrab(Window *window);
     void releaseKeyboardGrab(Window *owner);
+    std::function<void()> focusMenuBar;
     Window *keyboardGrab() const { return m_keyboardGrab; }
 
     // Ctrl+Shift+V to a terminal, Ctrl+V elsewhere, after held keys are released.

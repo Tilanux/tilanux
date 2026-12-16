@@ -21,6 +21,7 @@
 #include "base/DBus.h"
 #include "base/I18n.h"
 #include "base/Locale.h"
+#include "input/KeyboardSettings.h"
 #include "core/MainLoop.h"
 #include "tilanux/powerprofiles/PowerProfiles.h"
 #include "shell/ShellData.h"
@@ -138,7 +139,7 @@ MenuBarWindow::MenuBarWindow(Shell *shell, std::unique_ptr<MenuBar> menuBar)
     };
 
     m_statusItems = m_root->addChild<StatusItemsView>(
-            this, shell->windowManager() ? shell->windowManager()->statusItems() : nullptr);
+            this, !shell->recovery() && shell->windowManager() ? shell->windowManager()->statusItems() : nullptr);
     m_statusItems->setName("status-items");
     m_statusItems->onWidthChanged = [this] { layoutRow(); };
 
@@ -168,7 +169,7 @@ MenuBarWindow::MenuBarWindow(Shell *shell, std::unique_ptr<MenuBar> menuBar)
         StatusIcon *icon = m_root->addChild<StatusIcon>(this);
         icon->setName(name);
         icon->onClicked = [this, icon, panel, control](const ui::PointerEvent &event) {
-            if (event.button == ui::MouseButton::Right && control)
+            if (event.button == ui::MouseButton::Right && control && !m_shell->recovery())
                 toggleControlMenu(icon, *control);
             else
                 togglePanel(panel);
@@ -187,6 +188,20 @@ MenuBarWindow::MenuBarWindow(Shell *shell, std::unique_ptr<MenuBar> menuBar)
     m_clock->onClicked = [this](const ui::PointerEvent &) { togglePanel(Panel::NotificationCenter); };
     m_clock->onPreferredWidthChanged = [this] { layoutRow(); };
 
+    if (auto *keyboard = shell->recoveryKeyboard()) {
+        m_network->setAccessibleName(tr("Wi-Fi"));
+        m_control->setName("keyboard");
+        m_control->setAccessibleName(tr("Keyboard Layout"));
+        m_control->setIconName("input-keyboard-symbolic");
+        const auto showLayout = [this, keyboard] { m_control->setLabel(keyboard->layout()); };
+        m_subscriptions.push_back(keyboard->layoutChanged.connect(showLayout));
+        showLayout();
+        m_control->onClicked = [this](const ui::PointerEvent &) {
+            toggleControlMenu(m_control, std::nullopt);
+        };
+        m_clock->onClicked = {};
+        m_battery->onClicked = {};
+    }
     m_window->setContentView(std::move(root));
 
     m_clockFd = timerfd_create(CLOCK_REALTIME, TFD_CLOEXEC | TFD_NONBLOCK);
@@ -210,7 +225,7 @@ MenuBarWindow::MenuBarWindow(Shell *shell, std::unique_ptr<MenuBar> menuBar)
     }));
 
     m_subscriptions.push_back(m_backdrop->changed.connect([this] { updateLook(); }));
-    if (bus)
+    if (bus && !shell->recovery())
         setDeviceUsage(DeviceUsage::create(&m_shell->tasks()));
     m_subscriptions.push_back(m_shell->outputsChanged.connect([this] { updateGeometry(); }));
     m_subscriptions.push_back(m_window->mappedChanged.connect([this] { updateLook(); }));
@@ -221,7 +236,7 @@ MenuBarWindow::MenuBarWindow(Shell *shell, std::unique_ptr<MenuBar> menuBar)
     updateLook();
     updateClock();
     m_window->show();
-    if (wm::StatusItems *items = m_shell->windowManager() ? m_shell->windowManager()->statusItems() : nullptr) {
+    if (wm::StatusItems *items = !m_shell->recovery() && m_shell->windowManager() ? m_shell->windowManager()->statusItems() : nullptr) {
         items->setBar(m_window->surface(), m_window->shellSurface());
         m_subscriptions.push_back(items->committed.connect([this] { m_window->requestFrame(); }));
         updateStatusItemLimits();
@@ -240,7 +255,7 @@ MenuBarWindow::~MenuBarWindow()
     m_indicatorsChanged.reset();
     m_deviceUsageChanged.reset();
     m_backdrop->follow(nullptr);
-    if (wm::StatusItems *items = m_shell->windowManager() ? m_shell->windowManager()->statusItems() : nullptr)
+    if (wm::StatusItems *items = !m_shell->recovery() && m_shell->windowManager() ? m_shell->windowManager()->statusItems() : nullptr)
         items->setBar(nullptr, nullptr);
     m_window.reset();
     if (m_clockWatch)
@@ -263,7 +278,7 @@ void MenuBarWindow::updateGeometry()
 
 void MenuBarWindow::updateStatusItemLimits()
 {
-    wm::StatusItems *items = m_shell->windowManager() ? m_shell->windowManager()->statusItems() : nullptr;
+    wm::StatusItems *items = !m_shell->recovery() && m_shell->windowManager() ? m_shell->windowManager()->statusItems() : nullptr;
     if (!items || !m_window)
         return;
     const base::Rect geometry = m_window->geometry();
@@ -310,7 +325,7 @@ void MenuBarWindow::updateLook()
         m_appMenus->barChanged();
     m_tray->barChanged();
     m_statusItems->barChanged();
-    if (wm::StatusItems *items = m_shell->windowManager() ? m_shell->windowManager()->statusItems() : nullptr) {
+    if (wm::StatusItems *items = !m_shell->recovery() && m_shell->windowManager() ? m_shell->windowManager()->statusItems() : nullptr) {
         items->setAppearance(light, textColor().argb());
     }
     for (StatusIcon *icon : {m_volume, m_bluetooth, m_network, m_battery, m_control})
@@ -349,8 +364,8 @@ void MenuBarWindow::updateBattery()
 {
     const Battery &battery = m_menuBar->battery();
     const bool powerSaver = m_menuBar->powerProfiles().activeProfile() == "power-saver";
-    m_battery->showBattery(battery, battery.showPercentage(), powerSaver);
-    if (!m_menuBar->isControlShown(MenuBar::Control::Battery))
+    m_battery->showBattery(battery, m_shell->recovery() || battery.showPercentage(), powerSaver);
+    if (!m_shell->recovery() && !m_menuBar->isControlShown(MenuBar::Control::Battery))
         m_battery->setVisible(false);
     layoutRow();
 }
@@ -376,7 +391,9 @@ void MenuBarWindow::updateIndicators()
     m_volume->setIconName(audio.hasSink && !audio.muted ? volumeIcon : "audio-volume-muted-symbolic");
 
     m_network->showNetwork(m_indicators ? m_indicators->network() : MenuBarIndicators::Network());
-    if (!m_menuBar->isControlShown(MenuBar::Control::WiFi))
+    if (m_shell->recovery())
+        m_network->setVisible(true);
+    else if (!m_menuBar->isControlShown(MenuBar::Control::WiFi))
         m_network->setVisible(false);
     m_bluetooth->showBluetooth(m_indicators ? m_indicators->bluetooth() : MenuBarIndicators::Bluetooth());
     if (!m_menuBar->isControlShown(MenuBar::Control::Bluetooth))
@@ -427,9 +444,9 @@ void MenuBarWindow::layoutRow()
     };
     preferred(m_recording, m_recording->preferredWidth());
     preferred(m_agentControl, m_agentControl->preferredWidth());
-    m_statusItems->setVisible(m_statusItems->count() > 0);
+    m_statusItems->setVisible(!m_shell->recovery() && m_statusItems->count() > 0);
     preferred(m_statusItems, m_statusItems->preferredWidth());
-    m_tray->setVisible(m_tray->count() > 0);
+    m_tray->setVisible(!m_shell->recovery() && m_tray->count() > 0);
     preferred(m_tray, m_tray->preferredWidth());
     for (StatusIcon *icon : {m_volume, m_bluetooth, m_network, m_battery, m_control})
         preferred(icon, icon->preferredWidth());
@@ -536,7 +553,7 @@ void MenuBarWindow::closePanels()
         panels->closePanels();
 }
 
-void MenuBarWindow::toggleControlMenu(StatusIcon *icon, MenuBar::Control control)
+void MenuBarWindow::toggleControlMenu(StatusIcon *icon, std::optional<MenuBar::Control> control)
 {
     const bool wasOpen = m_controlMenu && m_controlMenu->isOpen() && m_controlMenuIcon == icon;
     closePopups();
@@ -557,7 +574,14 @@ void MenuBarWindow::toggleControlMenu(StatusIcon *icon, MenuBar::Control control
         menu.setItemChecked(percentage, battery.showPercentage());
         menu.addSeparator();
     }
-    menu.addItem(tr("Remove"), [menuBar = m_menuBar.get(), control] { menuBar->setControlShown(control, false); });
+    if (auto *keyboard = m_shell->recoveryKeyboard()) {
+        for (const char *layout : {"us", "gb", "de", "fr", "es", "it", "br", "in", "jp", "ru", "ara"}) {
+            const size_t index = menu.addItem(layout, [keyboard, layout] { keyboard->setLayout(layout); });
+            menu.setItemChecked(index, keyboard->layout() == layout);
+        }
+    } else if (control) {
+        menu.addItem(tr("Remove"), [menuBar = m_menuBar.get(), control] { menuBar->setControlShown(*control, false); });
+    }
     menu.onClosed = [this] {
         if (StatusIcon *icon = std::exchange(m_controlMenuIcon, nullptr))
             icon->setContextMenuPressed(false);

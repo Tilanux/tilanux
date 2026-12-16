@@ -101,7 +101,7 @@ std::unique_ptr<ControlCenter> ControlCenter::create(Shell *shell, MenuBar &menu
                                                      NotificationSettings *notifications)
 {
     return std::make_unique<ControlCenter>(shell, createSessionServices(shell, menuBar, notifications),
-                                           &menuBar.powerActions());
+                                           shell->recovery() ? nullptr : &menuBar.powerActions());
 }
 
 size_t ControlCenter::index(Panel panel)
@@ -125,7 +125,7 @@ size_t ControlCenter::index(Panel panel)
 
 bool ControlCenter::hasPanel(Panel panel) const
 {
-    return panel != Panel::NotificationCenter;
+    return m_shell->recovery() ? panel == Panel::Network : panel != Panel::NotificationCenter;
 }
 
 bool ControlCenter::isOpen(Panel panel) const

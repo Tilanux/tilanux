@@ -40,7 +40,7 @@ Shell::Shell(const ShellEnvironment &environment)
 {
     // Before any window: it sets the toolkit up on the main loop.
     ui::Application &application = embedded::application();
-    if (bus())
+    if (bus() && !recovery())
         application.followSessionLanguage(bus());
     m_languageChanged = application.languageChanged.connect([this] {
         if (wm::OverviewController *overview = windowManager()->overview())
@@ -140,8 +140,18 @@ ApplicationBadges &Shell::badges()
     return *m_badges;
 }
 
+void Shell::requestRecovery(const std::string &method)
+{
+    if (recovery() && bus())
+        bus()->send(bus()->newMethodCall("org.tilanux.Recovery", "/Recovery", "org.tilanux.Recovery", method));
+}
+
 void Shell::openSettings(const std::vector<std::string> &arguments)
 {
+    if (recovery()) {
+        requestRecovery("Network");
+        return;
+    }
     launcher().launchSystem("tilanux-settings", arguments);
 }
 

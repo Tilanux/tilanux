@@ -429,13 +429,13 @@ void CompositorShell::initKeyboard()
         return m_seat.setKeyboardLayout(name);
     });
 
-    if (!m_options.noDrm && !m_options.login)
+    if (!m_options.noDrm && m_options.desktop())
         m_keyboardSettings.registerService();
 }
 
 void CompositorShell::initComputerControl()
 {
-    if (m_options.login || m_options.noDrm)
+    if (!m_options.desktop() || m_options.noDrm)
         return;
 
     const auto showsSystemDialogs = [this](int64_t pid) {
@@ -477,7 +477,7 @@ void CompositorShell::initAccelerators()
                                                               &m_windowManager,
                                                               &m_decorationTheme);
     m_windowCycle->setView(m_switcherView.get());
-    if (!m_options.login) {
+    if (m_options.desktop()) {
         m_switcherView->preloadAfter(std::chrono::milliseconds(kSwitcherPreloadDelayMs));
     }
     m_acceleratorConfiguration = std::make_unique<accelerators::AcceleratorConfiguration>();
@@ -498,7 +498,7 @@ void CompositorShell::initAccelerators()
             accelerators::usesPositionalShortcuts(*m_seat.xkbTracker()));
 
     // It takes the pointer and the keys from the windows after the accelerators.
-    if (!m_options.login) {
+    if (m_options.desktop()) {
         wm::OverviewController *overview = m_windowManager.overview();
         overview->setNodes(m_overviewNode, m_overviewBarNode);
         overview->setNext(m_inputManager.eventSink());
@@ -516,7 +516,7 @@ void CompositorShell::initAccelerators()
             m_seat.xkbTracker());
     m_acceleratorService->registerService();
 
-    if (!m_options.login) {
+    if (m_options.desktop()) {
         m_hotCorners = std::make_unique<accelerators::HotCornerController>(
                 &m_seat, [this](accelerators::AcceleratorAction action) {
                     return m_acceleratorController->performActionWithoutKey(action);
@@ -614,8 +614,9 @@ bool CompositorShell::init()
     m_authUi.setPointerLocator([this] {
         return m_seat.cursorPosition();
     });
-    m_screenSaver.registerService();
-    if (!m_options.noDrm && !m_options.login)
+    if (!m_options.recovery)
+        m_screenSaver.registerService();
+    if (!m_options.noDrm && m_options.desktop())
         m_sleepLock.start();
     m_seat.setSessionGate(&m_sessionController);
     m_windowManager.setSessionGate(&m_sessionController);
@@ -638,9 +639,10 @@ bool CompositorShell::init()
     initKeyboard();
     // Before Wayland, whose control global and capture filter read it.
     initComputerControl();
-    initAccelerators();
+    if (!m_options.recovery)
+        initAccelerators();
 
-    if (!m_options.login) {
+    if (m_options.desktop()) {
         m_gestureHandler = std::make_unique<wm::WmGestureHandler>(
                 m_windowManager.desks(),
                 [this] {
@@ -655,17 +657,17 @@ bool CompositorShell::init()
         });
         m_inputManager.setGestureFilter(m_gestureHandler.get());
     }
-    if (!m_options.noDrm && !m_options.login)
+    if (!m_options.noDrm && m_options.desktop())
         m_deskPreferences = std::make_unique<wm::DeskPreferences>(m_windowManager.desks());
 
     m_powerButton = std::make_unique<session::PowerButton>(&m_sessionController,
                                                            m_inputManager.eventSink());
     m_inputManager.setEventSink(m_powerButton.get());
     // Elsewhere logind keeps the key and powers the machine off.
-    if (!m_options.noDrm && !m_options.login)
+    if (!m_options.noDrm && m_options.desktop())
         m_powerButton->start();
 
-    if (!m_options.login) {
+    if (m_options.desktop()) {
         m_quitAll = std::make_unique<wm::QuitAll>(&m_windowManager);
         m_applicationsService = std::make_unique<session::ApplicationsService>(
                 m_quitAll.get(), [this](bool ending) {
@@ -774,11 +776,31 @@ void CompositorShell::initShell()
     environment.shortcutText = [this](const std::string &key, uint32_t modifiers, bool activeWindow) {
         return shortcutText(key, modifiers, activeWindow);
     };
+    if (m_options.recovery)
+        environment.recoveryKeyboard = &m_keyboardSettings;
     m_shell = std::make_unique<shell::Shell>(environment);
 
     // First, so the components that share its decode go before it.
     auto *wallpaper = m_shell->addComponent(std::make_unique<shell::Wallpaper>(m_shell.get()));
     m_wallpaper = wallpaper;
+    if (m_options.recovery) {
+        // A still from the verified tree. No session appearance service, motion
+        // decoder, application registry, desktop panels or remote control.
+        auto menu = std::make_unique<shell::MenuBar>(nullptr, base::dbus::Connection::system(mainLoop()),
+                                                     nullptr, preferencesFile("shell"));
+        auto *bar = m_shell->addComponent(
+                std::make_unique<shell::MenuBarWindow>(m_shell.get(), std::move(menu)));
+        bar->setWallpaper(wallpaper);
+        auto menus = std::make_unique<shell::AppMenusView>(m_shell.get(), bar->appMenusHost());
+        m_windowManager.focusMenuBar = [view = menus.get()] { view->open(0, true); };
+        bar->setAppMenus(std::move(menus));
+        auto *network = m_shell->addComponent(shell::ControlCenter::create(m_shell.get(), bar->menuBar(), nullptr));
+        bar->addPanels(network);
+        bar->setIndicators(network);
+        auto *prompts = m_shell->addComponent(shell::SecretPrompts::create(m_shell.get()));
+        prompts->start();
+        return;
+    }
     m_secureScene.setPictureLoader([wallpaper](const std::string &path, const base::Size &deviceSize,
                                                std::function<void(const ui::Bitmap &)> done) {
         return wallpaper->cache().load(path, deviceSize, std::move(done));
@@ -911,7 +933,7 @@ bool CompositorShell::initWayland()
     dependencies.security = m_security.get();
     dependencies.computerControl = m_computerControl.get();
     dependencies.launchInputMethod =
-            !m_options.inputMethodId.empty() || (!m_options.noDrm && !m_options.login);
+            !m_options.inputMethodId.empty() || (!m_options.noDrm && m_options.desktop());
     dependencies.inputMethodOverride = m_options.inputMethodId;
     // Installs the privileged registry filter, which must be in place before the socket exists.
     m_globals = std::make_unique<wayland::ProtocolGlobals>(dependencies);
@@ -927,7 +949,7 @@ bool CompositorShell::initWayland()
     m_idleInhibitionPolicy.setInhibition(m_globals->idleInhibition());
 
     // The counter goes before the service when the shell tears down.
-    if (!m_options.noDrm && !m_options.login) {
+    if (!m_options.noDrm && m_options.desktop()) {
         const auto inhibition = m_globals->idleInhibition()->weakPtr();
         m_screenSaver.setInhibition(
                 [inhibition] {
@@ -942,7 +964,7 @@ bool CompositorShell::initWayland()
 
     auto *imageCapture = m_globals->imageCapture();
     imageCapture->setCaptureAllowed([this] {
-        return m_sessionController.allowsCapture();
+        return !m_options.recovery && m_sessionController.allowsCapture();
     });
     m_seat.addObserver(this);
     m_sessionTeardown.setCaptureAbort([imageCapture] {
@@ -1295,7 +1317,7 @@ bool CompositorShell::initDisplay()
                 return m_secureScene.isWallpaperReady() && m_authUi.isPanelDrawn();
             })
                             : std::function<bool()>([this] { return m_wallpaper && m_wallpaper->isReady(); }));
-    if (!m_options.login && m_displayRuntime->isStartupCoverShowing()) {
+    if (m_options.desktop() && m_displayRuntime->isStartupCoverShowing()) {
         m_dockLayout.setSessionStarting(true);
         m_compositorSubscriptions.push_back(m_compositor.frameStarted.connect([this](double) {
             if (m_displayRuntime && !m_displayRuntime->isStartupCoverShowing())
@@ -1310,6 +1332,8 @@ bool CompositorShell::initDisplay()
 #endif
     m_displayRuntime->backgroundReady = [this] { return !m_wallpaper || m_wallpaper->isReady(); };
     m_displayRuntime->lockRequested = [this] {
+        if (m_options.recovery)
+            return;
         m_sessionController.requestLock();
         m_secureScene.finishTransition();
     };
@@ -1448,6 +1472,7 @@ CompositorShell::~CompositorShell()
     m_motionWallpaperSubscriptions.clear();
     m_motionWallpaperPolicy.setMotion(nullptr);
     m_wallpaper = nullptr;
+    m_windowManager.focusMenuBar = {};
     m_shell.reset();
     m_windowCycle.reset();
     m_inputManager.setGestureFilter(nullptr);

@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "core/CompositorOptions.h"
 
@@ -32,6 +35,7 @@ std::optional<CompositorOptions> CompositorOptions::parse(int argc, char **argv)
                       "Path of the control socket the session passes trusted shell connections "
                       "over.",
                       "path"});
+    parser.addOption({"recovery", "Start the restricted recovery shell."});
     parser.addOption({"login", "Start the internal login screen for greetd session handoff."});
     parser.addOption({"ready-fd", "Session startup notification file descriptor.", "fd"});
     parser.addOption({"clipboard-client",
@@ -127,11 +131,25 @@ std::optional<CompositorOptions> CompositorOptions::parse(int argc, char **argv)
     options.xwaylandReadyFile = parser.value("xwayland-ready-file");
     options.logRules = parser.value("log-rules");
 
+    options.recovery = parser.isSet("recovery");
+    if (options.recovery) {
+        if (options.login || options.demoEnabled() || !options.shellControlSocket.empty()
+            || !options.inputMethodId.empty() || !options.clipboardClients.empty()
+            || !options.captureClients.empty() || !options.computerControlClients.empty()
+            || !options.windowPlacementClients.empty() || parser.isSet("xwayland")) {
+            CF_CRITICAL(base::LogCategory::defaultCategory()) << "Incompatible recovery session options";
+            return std::nullopt;
+        }
+        options.xwayland = false;
+    }
+
     return options;
 }
 
 std::vector<std::string> captureExecutables(const CompositorOptions &options)
 {
+    if (options.recovery)
+        return {};
     std::vector<std::string> executables {TILANUX_PORTAL_BACKEND};
     executables.insert(executables.end(), options.captureClients.begin(), options.captureClients.end());
     return executables;

@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_CORE_COMPOSITOR_OPTIONS_H_
 #define TILANUX_CORE_COMPOSITOR_OPTIONS_H_
@@ -25,6 +28,8 @@ struct CompositorOptions {
     bool wmDemoScript = false;
     std::string shellControlSocket;
     bool login = false;
+    bool recovery = false;
+    bool desktop() const { return !login && !recovery; }
     // -1 when the session passed none.
     int readyFd = -1;
     std::vector<std::string> clipboardClients;

@@ -35,6 +35,7 @@ class DisplayManager;
 
 namespace tilanux::input {
 class Seat;
+class KeyboardSettings;
 }
 
 namespace tilanux::wayland {
@@ -81,6 +82,7 @@ struct ShellEnvironment {
     std::function<std::string()> createActivationToken;
     // Null where there is no keyboard.
     std::function<std::string(const std::string &key, uint32_t modifiers, bool activeWindow)> shortcutText;
+    input::KeyboardSettings *recoveryKeyboard = nullptr;
 };
 
 // Created by CompositorShell outside the greeter.
@@ -112,6 +114,10 @@ public:
         return m_environment.shortcutText ? m_environment.shortcutText(key, modifiers, activeWindow) : std::string();
     }
     display::DisplayManager *displayManager() const;
+
+    bool recovery() const { return m_environment.recoveryKeyboard != nullptr; }
+    input::KeyboardSettings *recoveryKeyboard() const { return m_environment.recoveryKeyboard; }
+    void requestRecovery(const std::string &method);
 
     ShellInput *input() const { return m_input.get(); }
     ShellHost *host() const { return m_host.get(); }

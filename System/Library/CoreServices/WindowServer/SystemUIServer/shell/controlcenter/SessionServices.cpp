@@ -14,6 +14,7 @@
 
 #include "base/DBus.h"
 #include "base/Logging.h"
+#include "base/I18n.h"
 #include "base/ThreadPool.h"
 #include "base/Timer.h"
 #include "tilanux/audio/AudioModel.h"
@@ -62,9 +63,6 @@ public:
         , m_wireless(std::make_unique<WirelessStatus>())
         , m_handler(&m_wireless->handler())
         , m_networks(std::make_unique<nm::NetworkModel>())
-        , m_bluetooth(bluez::Manager::shared())
-        , m_pairedDevices(std::make_unique<bluez::DevicesModel>(m_bluetooth))
-        , m_audio(std::make_unique<audio::AudioModel>(audio::AudioObject::Sink, audio::Backend::shared()))
         , m_appearance(shell->bus(), "org.tilanux.Services", "/org/tilanux/Services/Appearance",
                        "org.tilanux.Services.Appearance")
         , m_privacy(dbus::Connection::system(), kPrivacyService, kPrivacyPath, kPrivacyInterface)
@@ -86,6 +84,11 @@ public:
             settleWireless();
             scheduleChanged();
         }));
+        if (shell->recovery())
+            return;
+        m_bluetooth = bluez::Manager::shared();
+        m_pairedDevices = std::make_unique<bluez::DevicesModel>(m_bluetooth);
+        m_audio = std::make_unique<audio::AudioModel>(audio::AudioObject::Sink, audio::Backend::shared());
         m_subscriptions.push_back(m_handler->vpnFailed.connect(
                 [this](const std::string &name, const std::string &message) { vpnFailed.emit(name, message); }));
         if (m_bluetooth) {
@@ -143,7 +146,34 @@ public:
         m_matches.clear();
     }
 
-    bool wirelessHardwareEnabled() const override { return m_wireless->network().wirelessHwEnabled; }
+    std::string networkStatus() const override
+    {
+        using i18n::tr;
+        if (!m_shell->recovery())
+            return {};
+        if (!m_client || !m_client->ready())
+            return tr("Service unavailable");
+        if (wired())
+            return tr("Ethernet connected");
+        if (!wirelessHardwareEnabled())
+            return tr("No adapter");
+        if (!wirelessName().empty())
+            return tr("Connected");
+        return wirelessEnabled() ? tr("Not connected") : tr("Off");
+    }
+
+    bool wirelessHardwareEnabled() const override
+    {
+        if (!m_wireless->network().wirelessHwEnabled)
+            return false;
+        if (!m_shell->recovery())
+            return true;
+        for (const auto &device : m_client->devices()) {
+            if (m_client->property(device, nm::deviceInterface, "DeviceType").value<uint32_t>() == nm::DeviceWifi)
+                return true;
+        }
+        return false;
+    }
 
     bool wirelessEnabled() const override
     {
@@ -264,6 +294,8 @@ public:
     std::vector<BluetoothDevice> bluetoothDevices() const override
     {
         std::vector<BluetoothDevice> devices;
+        if (!m_pairedDevices)
+            return {};
         for (const auto &object : m_pairedDevices->devices()) {
             BluetoothDevice device;
             device.path = object->path();
@@ -356,7 +388,7 @@ public:
     int brightness() const override { return m_menuBar.brightness().value(); }
     void setBrightness(int value) override { m_menuBar.brightness().setValue(value); }
 
-    std::shared_ptr<audio::AudioObject> sink() const { return m_audio->defaultNode(); }
+    std::shared_ptr<audio::AudioObject> sink() const { return m_audio ? m_audio->defaultNode() : nullptr; }
     bool hasSink() const override { return sink() != nullptr; }
 
     double volume() const override
@@ -385,6 +417,8 @@ public:
 
     std::vector<AudioOutput> outputs() const override
     {
+        if (!m_audio)
+            return {};
         std::vector<AudioOutput> outputs;
         for (const auto &object : m_audio->objects())
             outputs.push_back({object->index(), object->displayName(), object->isDefault()});
@@ -393,6 +427,8 @@ public:
 
     void setDefaultOutput(uint32_t id) override
     {
+        if (!m_audio)
+            return;
         for (const auto &object : m_audio->objects()) {
             if (object->index() == id)
                 object->setDefault(true);

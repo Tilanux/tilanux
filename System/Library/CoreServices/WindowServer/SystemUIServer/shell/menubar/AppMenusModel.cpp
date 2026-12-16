@@ -34,6 +34,13 @@ AppMenusModel::AppMenusModel(Shell *shell, AppMenuRegistrar *registrar, PowerAct
     , m_userMenu(std::make_unique<ui::Menu>())
     , m_applicationRowMenu(std::make_unique<ui::Menu>())
 {
+    if (shell->recovery()) {
+        m_userMenu->onClosed = [this] { menuClosed(); };
+        m_applicationRowMenu->onClosed = [this] { menuClosed(); };
+        m_subscriptions.push_back(ui::Application::instance()->languageChanged.connect([this] { retranslate(); }));
+        retranslate();
+        return;
+    }
     m_applicationMenu = std::make_unique<ApplicationMenu>(shell->bus(), shell->taskWindows(), shell->tasks(),
                                                           registrar);
     buildUserMenu();
@@ -127,6 +134,26 @@ void AppMenusModel::retranslate()
 {
     m_userMenu->close();
     m_userMenu->clear();
+    if (m_shell->recovery()) {
+        m_applicationRowMenu->close();
+        m_applicationRowMenu->clear();
+        m_rows = {{Kind::User, "Tilanux"}, {Kind::Application, tr("Utilities")}};
+        const auto action = [shell = m_shell](const char *method) {
+            return [shell, method] { shell->requestRecovery(method); };
+        };
+        m_userMenu->addItem(tr("Tilanux Recovery"), action("Home"));
+        m_userMenu->addItem(tr("Startup Disk…"), action("StartupDisk"));
+        m_userMenu->addSeparator();
+        m_userMenu->addItem(tr("Restart…"), action("Restart"));
+        m_userMenu->addItem(tr("Shut Down…"), action("ShutDown"));
+        m_applicationRowMenu->addItem(tr("Disk Utility"), action("DiskUtility"));
+        m_applicationRowMenu->addItem(tr("Terminal…"), action("Terminal"));
+        m_applicationRowMenu->addItem(tr("Recovery Log"), action("Diagnostics"));
+        m_applicationRowMenu->addSeparator();
+        m_applicationRowMenu->addItem(tr("Network Settings…"), action("Network"));
+        rowsChanged();
+        return;
+    }
     buildUserMenu();
     m_applicationRowMenu->close();
     m_applicationMenu->retranslate();

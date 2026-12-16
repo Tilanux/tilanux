@@ -24,6 +24,7 @@
 #include "FakeRenderer.h"
 #include "input/InputManager.h"
 #include "input/Seat.h"
+#include "input/KeyboardSettings.h"
 #include "LoopTestUtil.h"
 #include "scene/Node.h"
 #include "scene/Scene.h"
@@ -437,6 +438,40 @@ protected:
 };
 
 } // namespace
+
+TEST_F(AppMenusTest, RecoveryCommandsUseThePrivateBusWithoutADesktop)
+{
+    shell.reset();
+    menuBar.reset();
+    input::KeyboardSettings keyboard(directory.filePath("recovery.conf"));
+    shell::ShellEnvironment environment {&compositor, &manager, &seat};
+    environment.bus = dbus::Connection::session(core::mainLoop());
+    environment.recoveryKeyboard = &keyboard;
+    test::DBusTestClient client;
+    ASSERT_TRUE(client.connection->requestName("org.tilanux.Recovery"));
+    dbus::Object controller(client.connection.get(), "/Recovery", "org.tilanux.Recovery");
+    std::vector<std::string> actions;
+    controller.addMethod("Home", [&] { actions.push_back("home"); });
+    controller.addMethod("DiskUtility", [&] { actions.push_back("disk"); });
+    ASSERT_TRUE(controller.publish());
+    shell = std::make_unique<shell::Shell>(environment);
+    bar = shell->addComponent(std::make_unique<TestBar>(shell.get()));
+    auto menus = std::make_unique<shell::AppMenusView>(shell.get(), bar->host(nullptr));
+    view = menus.get();
+    bar->setAppMenus(std::move(menus));
+    frame();
+    ASSERT_EQ(titles(), (std::vector<std::string> {"Tilanux", "Utilities"}));
+    click(entryCentre(0).x(), 16);
+    ASSERT_EQ(view->currentIndex(), 0);
+    chooseFirstRow();
+    ASSERT_TRUE(test::runUntil([&] { return actions.size() == 1; }));
+    view->open(1, true);
+    frame();
+    chooseFirstRow();
+    ASSERT_TRUE(test::runUntil([&] { return actions.size() == 2; }));
+    EXPECT_EQ(actions, (std::vector<std::string> {"home", "disk"}));
+    shell.reset();
+}
 
 TEST_F(AppMenusTest, TheUserEntryAloneWithNothingFocusedAndNoDesktopMenu)
 {

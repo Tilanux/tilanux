@@ -137,6 +137,13 @@ Wallpaper::Wallpaper(Shell *shell, std::string cacheDirectory, std::string servi
     m_motionFrameChanged = m_motion->frameChanged.connect([this] { showMotionFrame(); });
     m_outputsChanged = m_shell->outputsChanged.connect([this] { updateOutputs(); });
     m_themeChanged = ui::Theme::changed().connect([this] { updateGradient(); });
+    if (shell->recovery()) {
+        updateOutputs();
+        Background still;
+        still.path = "/usr/share/backgrounds/tilanux/recovery.jpg";
+        setBackground(still);
+        return;
+    }
     if (wm::WindowManager *manager = m_shell->windowManager()) {
         for (wm::Window *window : manager->windows())
             observe(window);

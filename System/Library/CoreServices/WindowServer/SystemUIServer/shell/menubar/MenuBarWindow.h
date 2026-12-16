@@ -96,7 +96,7 @@ private:
     void updateBattery();
     void layoutRow();
     void armClock();
-    void toggleControlMenu(StatusIcon *icon, MenuBar::Control control);
+    void toggleControlMenu(StatusIcon *icon, std::optional<MenuBar::Control> control);
     void closeControlMenu();
     MenuBarPanels *panelsFor(MenuBarPanels::Panel panel) const;
     BarItem *itemFor(MenuBarPanels::Panel panel) const;

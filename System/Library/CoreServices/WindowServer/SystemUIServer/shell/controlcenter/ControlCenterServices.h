@@ -100,6 +100,7 @@ class ControlCenterServices
 public:
     virtual ~ControlCenterServices() = default;
 
+    virtual std::string networkStatus() const { return {}; }
     virtual bool wirelessHardwareEnabled() const = 0;
     virtual bool wirelessEnabled() const = 0;
     virtual bool hotspotActive() const = 0;

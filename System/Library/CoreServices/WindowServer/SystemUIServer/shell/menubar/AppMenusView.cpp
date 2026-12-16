@@ -32,7 +32,7 @@ public:
         : BarItem(bar)
         , m_row(row)
     {
-        if (row.kind == AppMenusModel::Kind::User) {
+        if (row.kind == AppMenusModel::Kind::User && row.title.empty()) {
             setInsets(BarContext::kEdgeMargin - (BarContext::kItemGap - BarContext::kHighlightGap) / 2,
                       BarContext::kHighlightGap / 2);
             setGlyphWidth(BarContext::kIconSize);
@@ -136,6 +136,10 @@ AppMenusView::AppMenusView(Shell *shell, MenuBarAppMenusHost host)
             m_model->activationRequested.connect([this](size_t row) { open(int(row), true); }));
     m_subscriptions.push_back(m_model->menuClosed.connect([this] { onMenuClosed(); }));
 
+    if (shell->recovery()) {
+        rebuildEntries();
+        return;
+    }
     if (const passwd *entry = getpwuid(getuid()))
         m_userColor = ui::Color::rgb(accounts::pictureColor(entry->pw_name));
     setUserIcon({});
@@ -196,6 +200,7 @@ void AppMenusView::rebuildEntries()
     for (size_t i = keep; i < rows.size(); ++i) {
         Entry *entry = addChild<Entry>(m_host.bar, rows[i]);
         entry->setName(rows[i].kind == AppMenusModel::Kind::User ? "user" : "entry-" + rows[i].title);
+        entry->setAccessibleName(rows[i].title);
         const int index = int(i);
         entry->onClicked = [this, index](const ui::PointerEvent &event) {
             if (event.button != ui::MouseButton::Left)
