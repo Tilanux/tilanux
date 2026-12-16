@@ -852,6 +852,27 @@ keys, physical devices, publication, installer or setup changes.
   refusal. After the final entry cut, B refused the compatibility
   symlink /etc/default/locale. Confirmed the relative link and canonical
   locale.conf in the pinned locales 2.41-12+deb13u6 postinst.
+- [System roots 49828420968](https://github.com/Tilanux/tilanux/actions/runs/49828420968)
+  at 1e449dcd passed. Rechecked the pinned evidence ZIP, release and
+  both construction signatures, 43 metadata hashes and manifest counts
+  (936 installed, 550 recovery, 4,230 matching modules). 83a1f151
+  checks checkout identity and system account compatibility, and
+  ec4e84fc keeps the earlier manager when changing the registered path.
+  49830348568 and 49831119777 each reached the correct verified
+  deployment but timed out waiting for graphical readiness. 7dbf4bf2
+  added pre-reboot evidence. [49835156508](https://github.com/Tilanux/tilanux/actions/runs/49835156508)
+  showed LoginWindow, the greeter-owned frame record, PID 757 and its
+  DRM descriptors. The health namespace had been isolated before the
+  logind user tmpfs appeared. 54ef37b4 waits before mount isolation and
+  rechecks the live greeter in the private namespace before blessing.
+- [49839209225](https://github.com/Tilanux/tilanux/actions/runs/49839209225)
+  passed first graphical boot, unenrolled UEFI, signature and capacity
+  refusals, recovery of A after the manager write cut and both failed
+  early trials followed by automatic A fallback. The post-entry cut,
+  late trial and normal B boot all stopped on /etc/vconsole.conf.
+  Verified the signed-input systemd 257.13 tmpfiles rule creates that
+  link to default/keyboard. fc0328da transfers only the canonical file
+  and checks the link and modified content on each boot.
 
 ## Phase 5 — Recovery and installer · G3 · N
 
