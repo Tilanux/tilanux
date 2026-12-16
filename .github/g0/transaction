@@ -33,7 +33,9 @@ import_release() {
     df -k /sysroot
     if [ "$release" = B ]; then checkpoint before-deploy; fi
     stage=deploy
-    ostree admin deploy --sysroot=/sysroot --os=tilanux --retain "$target"
+    root=/sysroot
+    if [ -e /run/ostree-booted ]; then root=/; fi
+    ostree admin deploy --sysroot="$root" --os=tilanux --retain "$target"
     ostree admin status --sysroot=/sysroot
     cd /sysroot/ostree
     instance=$(ls -d deploy/tilanux/deploy/"$target".*/ | sort -V | tail -1)
@@ -122,7 +124,16 @@ update() {
     test "$source" = "$(cat /run/commit)"
     fetch B.efi
     check B.efi
+    # Remove a shared object only from an isolated copy of the delta base.
+    # A's repository and running tree must remain usable.
     if [ "$operation" = fallback ]; then
+        cp -a "$repo" /run/base
+        missing=$(repository ls -C "$source" /usr/bin/busybox | awk '{print $(NF-1)}')
+        test "${#missing}" = 64
+        rm "/run/base/objects/${missing%"${missing#??}"}/${missing#??}.file"
+        if ostree --repo=/run/base fsck > /run/base-check 2>&1; then exit 1; fi
+        grep -F "$missing" /run/base-check
+        echo "G0 incomplete source"
         fetch B.full
         check B.full
         payload=B.full
@@ -141,6 +152,22 @@ update() {
     mv /run/esp/EFI/Tilanux/B.new /run/esp/EFI/Tilanux/B.efi
     checkpoint after-uki
     entry B 2 b+2
+    # Corrupt only the candidate or its health dependency on a disposable copy.
+    case "$operation" in
+        early)
+            ln -sfn "$(readlink "/sysroot/ostree/g0-$source")" "/sysroot/ostree/g0-$target" ;;
+        late)
+            mkdir -p /var/lib/candidate
+            echo invalid > /var/lib/candidate/schema ;;
+        corrupt)
+            obj=$(repository ls -C "$target" /usr/share/probe | awk '{print $(NF-1)}')
+            test "${#obj}" = 64
+            backing="$repo/objects/${obj%"${obj#??}"}/${obj#??}.file"
+            fsverity measure "$backing"
+            dd if=/dev/zero of=/sysroot/bad bs=4096 count=8
+            fsverity enable /sysroot/bad
+            mv -f /sysroot/bad "$backing" ;;
+    esac
     checkpoint published
     df -k /run/esp
     umount /run/esp
@@ -209,7 +236,8 @@ else
     dpkg-query --admindir=/usr/share/dpkg -W "linux-image-$(uname -r)"
     test "$(cat /etc/defaults)" = "$role"
     findmnt /
-    ostree admin status
+    ostree admin status | tee /run/status
+    grep -F "* tilanux $(cat /run/commit)." /run/status
     if touch /usr/lib/unapproved; then exit 1; fi
     echo "G0 booted $role $(cat /run/commit)"
     read -r operation
@@ -223,8 +251,38 @@ else
             test "$(cat /var/lib/example/addition)" = compatible
             df -k /sysroot ;;
         A:seed) seed; state_check ;;
-        A:delta|A:fallback) state_check; update ;;
+        A:delta|A:fallback|A:early|A:late|A:hang|A:corrupt) state_check; update ;;
         A:check|B:check) state_check ;;
+        B:late)
+            if ! grep -qx v1 /var/lib/candidate/schema; then
+                echo incompatible-schema > /var/lib/failure
+                sync
+                echo 'G0 rejected incompatible-schema'
+                reboot -f
+            fi
+            exit 1 ;;
+        B:hang)
+            modprobe i6300esb heartbeat=8
+            exec 3>/dev/watchdog
+            echo watchdog-armed > /var/lib/failure
+            sync
+            echo 'G0 watchdog armed'
+            read -r unexpected
+            exit 1 ;;
+        B:corrupt)
+            if cat /usr/share/probe > /dev/null 2>/run/probe.error; then exit 1; fi
+            cat /run/probe.error
+            echo integrity > /var/lib/failure
+            sync
+            echo 'G0 integrity refusal'
+            reboot -f ;;
+        A:failed)
+            mount -t vfat "${disk}1" /run/esp
+            test -s /run/esp/loader/entries/tilanux-b+0-2.conf
+            if [ ! -e /var/lib/failure ]; then echo exhausted > /var/lib/failure; fi
+            echo "G0 fallback $(cat /var/lib/failure)"
+            state_check
+            umount /run/esp ;;
         B:accept)
             state_check
             echo compatible > /var/lib/example/addition

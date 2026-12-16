@@ -55,6 +55,7 @@ def guest(case, *, external=False, secure=True, network=False, kill=False, clone
     suffix = '.secboot' if secure else ''
     args = ['-machine', 'q35,smm=on,accel=kvm:tcg', '-cpu', 'host' if Path('/dev/kvm').exists() else 'max', '-m', '3072', '-smp', '2',
             '-global', 'driver=cfi.pflash01,property=secure,value=on',
+            '-device', 'i6300esb', '-action', 'watchdog=reset',
             '-display', 'none', '-serial', 'stdio', '-monitor', 'none', '-no-reboot', '-nic', 'user,model=virtio-net-pci' if network else 'none',
             '-drive', f'if=pflash,format=raw,readonly=on,file={ovmf}CODE_4M{suffix}.fd',
             '-drive', 'if=pflash,format=raw,file=vars.fd',
@@ -162,6 +163,36 @@ with HTTPServer(('127.0.0.1', 9443), partial(SimpleHTTPRequestHandler, directory
         fixture('known', True)
         stage('full', 'fallback')
         healthy('from-full', 'B')
+        for case, file in [('metadata', 'B.release'), ('payload', 'AB.delta')]:
+            fixture('known', True)
+            path = Path('transport') / file
+            original = path.read_bytes()
+            try:
+                path.write_bytes(original[:-1])
+                with guest('invalid-' + case, network=True) as vm:
+                    boot(vm, 'A', 'delta')
+                    vm.expect_exact('Verification failure' if case == 'metadata' else 'AB.delta: FAILED')
+                    vm.expect_exact('G0 transaction failed at acquire')
+            finally:
+                path.write_bytes(original)
+            healthy('after-invalid-' + case, 'A')
+        for mode, reason in [('early', 'exhausted'), ('late', 'incompatible-schema'),
+                             ('hang', 'watchdog-armed'), ('corrupt', 'integrity')]:
+            fixture('known', True)
+            stage('stage-' + mode, mode)
+            for attempt in (1, 2):
+                with guest(f'{mode}-{attempt}') as vm:
+                    if mode == 'early':
+                        vm.expect_exact('G0 kernel B secure=1')
+                        vm.expect_exact('G0 wrong deployment')
+                    else:
+                        boot(vm, 'B', mode)
+                        vm.expect_exact({'hang': 'G0 watchdog armed', 'late': 'G0 rejected incompatible-schema',
+                                         'corrupt': 'G0 integrity refusal'}[mode])
+            with guest('fallback-' + mode) as vm:
+                boot(vm, 'A', 'failed')
+                vm.expect_exact('G0 fallback ' + reason)
+                vm.expect_exact('G0 finished failed')
         for cut in boundaries:
             fixture('known', True)
             stage('cut-' + cut, cut=cut)
@@ -199,3 +230,12 @@ with guest('local', external=False) as vm:
     vm.expect_exact('G0 reinstalled ' + a)
 select('a')
 healthy('reinstalled', 'A')
+
+fixture('known', True)
+copyfile('transport/A.efi', 'unsigned.efi')
+command('sbattach', '--remove', 'unsigned.efi')
+command('sbsign', '--key', 'keys/release', '--cert', 'release.pem', '--output', 'untrusted.efi', 'unsigned.efi')
+esp_write('/EFI/Tilanux/A.efi', Path('untrusted.efi').read_bytes())
+with guest('untrusted', kill=True) as vm:
+    vm.expect(r'(?i)security violation')
+    assert 'G0 kernel' not in vm.before

@@ -30,6 +30,7 @@ mkdir -p base/{dev,proc,run,sys,sysroot,tmp,var,boot,usr/{etc,bin,lib/ostree,sha
 ln -s usr/bin base/bin
 ln -s usr/bin base/sbin
 ln -s usr/lib base/lib
+ln -s sysroot/ostree base/ostree
 ln -s var/home base/home
 ln -s var/Applications base/Applications
 cp /bin/busybox base/usr/bin
@@ -84,6 +85,7 @@ for id in A B; do
   cp kernel/"$mod"/modules.{builtin,builtin.modinfo,order} "$id/$mod/"
   depmod -b "$id" "$kernel"
   cp "kernel/boot/vmlinuz-$kernel" "$id/$mod/vmlinuz"
+  dd if=/dev/urandom of="$id/usr/share/probe" bs=4096 count=8 status=none
   echo "$id" > "$id/usr/lib/release"
   echo "$id" > "$id/usr/etc/defaults"
   mkdir -p "$id/usr/share/dpkg"
