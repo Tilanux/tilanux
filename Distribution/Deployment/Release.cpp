@@ -36,6 +36,13 @@ uint64_t number(Json parent, const char *name)
     return static_cast<uint64_t>(n);
 }
 
+uint64_t expanded(Json transport, const char *fieldName)
+{
+    const auto bytes = number(transport, fieldName);
+    require(bytes && bytes <= (64ULL << 30) && bytes % 4096 == 0, "invalid deployment footprint");
+    return bytes;
+}
+
 Artifact artifact(Json files, const std::string &name)
 {
     const auto file = field(files, name.c_str());
@@ -128,6 +135,7 @@ Release verify(const Path &source, uint64_t minimum, const std::string &base)
     return {sequence, id, commit, recovery, text(field(root, "kernel"), "abi"),
             artifact(files, "installed.efi"), artifact(files, "recovery.efi"), artifact(files, "manager.efi"),
             artifact(files, delta.empty() ? "system.full" : delta), artifact(files, "recovery.runtime"),
-            metadata, modules, delta, bytes, signature};
+            metadata, modules, delta, bytes, signature,
+            expanded(transport, "installedBytes"), expanded(transport, "recoveryBytes")};
 }
 } // namespace tilanux::deployment

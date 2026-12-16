@@ -68,6 +68,7 @@ class ReleaseTest(unittest.TestCase):
         base, target = "a" * 64, "b" * 64
         self.record["transport"] = dict(commit=target, recoveryCommit="c" * 64, payloadFor=target, recoveryFor=identity()["id"],
                                         efiSigner="e" * 64, state=1, stateMin=1, stateMax=2,
+                                        installedBytes=4 << 30, recoveryBytes=3 << 30,
                                         fromSequence=0, expires=self.record["built"] + 100,
                                         deltas={base: target})
         for i, name in enumerate(("installed.efi", "recovery.efi", "manager.efi", "system.full",
@@ -76,6 +77,7 @@ class ReleaseTest(unittest.TestCase):
         validate(self.record)
         original = self.record
         for change in [dict(payloadFor=base), dict(recoveryFor="other"), dict(deltas={base: base}),
+                       dict(installedBytes=0), dict(recoveryBytes=4097), dict(installedBytes=1 << 37),
                        dict(stateMax=0), dict(fromSequence=identity()["sequence"]), dict(expires=1)]:
             self.record = copy.deepcopy(original)
             self.record["transport"].update(change)

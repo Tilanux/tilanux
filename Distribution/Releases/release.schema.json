@@ -48,10 +48,12 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["commit", "recoveryCommit", "payloadFor", "recoveryFor", "efiSigner", "stateMin", "stateMax", "state",
-                   "fromSequence", "expires", "deltas"],
+                   "fromSequence", "expires", "deltas", "installedBytes", "recoveryBytes"],
       "properties": {
         "commit": {"$ref": "#/$defs/hash"},
         "recoveryCommit": {"$ref": "#/$defs/hash"},
+        "installedBytes": {"$ref": "#/$defs/expanded"},
+        "recoveryBytes": {"$ref": "#/$defs/expanded"},
         "payloadFor": {"$ref": "#/$defs/hash"},
         "recoveryFor": {"type": "string"},
         "efiSigner": {"$ref": "#/$defs/hash"},
@@ -71,6 +73,7 @@
   "then": {"required": ["transport"]},
   "else": {"not": {"required": ["transport"]}},
   "$defs": {
+    "expanded": {"type": "integer", "minimum": 4096, "maximum": 68719476736, "multipleOf": 4096},
     "hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "sequence": {"type": "integer", "minimum": 1, "maximum": 9007199254740991}
   }

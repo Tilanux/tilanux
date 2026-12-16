@@ -28,6 +28,8 @@ struct Release {
     std::string delta;
     std::string manifest;
     std::string signature;
+    uint64_t installedBytes;
+    uint64_t recoveryBytes;
 
     uint64_t offlineBytes() const;
     void checkOffline(const Path &directory) const;

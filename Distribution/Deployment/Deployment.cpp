@@ -2,7 +2,7 @@
 // Part of Tilanux. See LICENSE and NOTICE at the repository root.
 
 #include "Deployment.h"
-#include "Release.h"
+#include "Layout.h"
 
 #include <array>
 #include <blkid/blkid.h>
@@ -281,12 +281,12 @@ void stage(bool fresh)
     release.manager.check(source / "manager.efi");
     if (!fresh && resumeTrial(release))
         return;
-    capacity(pool, 12ULL << 30);
-    capacity(esp, (fresh ? 5 : 2) * std::max(release.system.size, release.rescue.size)
-             + 2 * release.manager.size + (16ULL << 20));
+    const auto required = requiredSpace(release, fresh);
+    capacity(pool, required.pool);
+    capacity(esp, required.esp);
     if (fresh) {
         filesystem(recovery, 0xef53);
-        capacity(recovery, (10ULL << 30) + 2 * release.offlineBytes());
+        capacity(recovery, required.recovery);
         release.runtime.check(source / "recovery.runtime");
         release.rescue.check(source / "recovery.efi");
         require(!fs::exists(esp / "loader/loader.conf") && !fs::exists(images), "existing boot policy");
@@ -300,7 +300,7 @@ void stage(bool fresh)
         const auto rescue = "tilanux-recovery-" + std::to_string(release.sequence);
         deploy(recovery, source / "recovery.runtime", release, false);
         retainOffline(release);
-        capacity(recovery, release.offlineBytes());
+        capacity(recovery, release.offlineBytes() + release.recoveryBytes + (1ULL << 30));
         install(source / "recovery.efi", images / (rescue + ".efi"), release.rescue);
         install(source / "manager.efi", images / "manager.efi", release.manager);
         recordImage(rescue, release.rescue);
@@ -462,7 +462,7 @@ void composeMedium(Medium medium)
         release.payload.check(source / "system.full");
     }
     capacity(esp, release.rescue.size + release.manager.size + (16ULL << 20));
-    capacity(recovery, (5ULL << 30) + (offline ? release.offlineBytes() : 0));
+    capacity(recovery, release.recoveryBytes + (1ULL << 30) + (offline ? release.offlineBytes() : 0));
     initialize(recovery);
     deploy(recovery, source / "recovery.runtime", release, false);
     if (offline)
