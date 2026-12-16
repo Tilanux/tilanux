@@ -49,11 +49,14 @@ for role in installed recovery; do
   fi
   chroot "$root" dpkg-query -W -f='${binary:Package}\t${Version}\t${Architecture}\t${source:Package}\t${source:Version}\t${db:Status-Status}\n' \
     | sort >"/out/$role.packages"
+  mount -t proc -o ro,nosuid,nodev,noexec proc "$root/proc"
+  mount -t sysfs -o ro,nosuid,nodev,noexec sysfs "$root/sys"
   chroot "$root" systemctl list-unit-files --no-pager >"/out/$role.units"
   (cd "$root" && getcap -r usr >"/out/$role.capabilities"
     find var/lib/dpkg/info -type f \( -name '*.pre*' -o -name '*.post*' -o -name '*.triggers' \) \
       -print0 | sort -z | xargs -0 sha256sum >"/out/$role.scripts")
   python3 /src/Images/check.py "$role"
+  umount "$root/sys" "$root/proc"
   mkdir -p "$root/usr/lib/tilanux"
   python3 /src/Releases/release.py identity >"$root/usr/lib/tilanux/release.json"
   cp "$root/usr/lib/tilanux/release.json" "/out/$role.identity"

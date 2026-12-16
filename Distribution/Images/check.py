@@ -113,7 +113,7 @@ if role == "installed":
     require(stat.S_IMODE((root / "Volumes").stat().st_mode) == 0o1777, "mount permissions")
     require((root / "usr/share/flatpak/remotes.d/flathub.flatpakrepo").is_file(), "Flatpak")
     print(inside("flatpak", "--version"))
-    require("Firefox" in inside("firefox-esr", "--version"), "Firefox")
+    require("Firefox" in inside("runuser", "-u", "nobody", "--", "firefox-esr", "--version"), "Firefox")
     prefs = json.loads((root / "etc/firefox/policies/policies.json").read_bytes())["policies"]["Preferences"]
     for suffix in ["enabled", "wayland.enabled"]:
         require(prefs["widget.gtk.global-menu." + suffix]["Value"] is True, suffix)

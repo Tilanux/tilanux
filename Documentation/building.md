@@ -397,6 +397,6 @@ including the browser menu policies and the compositor's trusted server
 path. They are absent in recovery. The former ability to remove individual
 Debian packages applies to legacy and development systems only.
 Keep the b43 and IPW kernel modules. External Broadcom firmware downloads
-and Intel IPW2x00 firmware that requires individual license acceptance
+and Intel IPW2x00 and IVTV firmware that requires individual license acceptance
 are outside the approved redistributable firmware set. Wireless operation
 on devices requiring those files remains unverified and unsupported.
