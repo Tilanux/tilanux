@@ -85,9 +85,10 @@ def wireless(vm):
     vm.logfile_read = None
     try:
         vm.sendline(password)
-        vm.expect_exact('G3 WPA2 available', timeout=60)
+        vm.expect_exact('G3 radio configured', timeout=10)
     finally:
         vm.logfile_read = log_file
+    vm.expect_exact('G3 WPA2 available', timeout=60)
     visible('wifi-bar')
     with Image.open(evidence / 'wifi-bar.png') as frame:
         width, height = frame.size
@@ -129,7 +130,7 @@ def install(vm, case, network, local):
         key('tab')
     key('spc')
     progress = status(1)
-    capture(case + '-acquire')
+    visible(case + '-acquire')
     choices = status(3)
     assert choices[0] == progress[0]
     shared = case == 'shared-esp'
@@ -165,7 +166,7 @@ def install(vm, case, network, local):
     status(5)
     capture(case + '-prepare')
     status(6)
-    capture(case + '-deploy')
+    visible(case + '-deploy')
     result = status(8)
     assert result[0] == review[0]
     visible(case + '-complete')
@@ -183,7 +184,7 @@ def guest(case, label='', action='', secure=True, disk='format=raw,file=target.r
             '-drive', 'if=pflash,format=raw,file=vars.fd',
             '-drive', f'if=none,id=target,{disk}',
             '-device', 'virtio-blk-pci,drive=target,serial=' + serial + (',bootindex=2' if not label else '')]
-    if case == 'external-network':
+    if case == 'wireless':
         args += ['-device', 'qemu-xhci', '-device', 'usb-tablet']
     if action == 'install':
         args += ['-drive', 'if=none,id=blank,format=raw,file=blank.raw',
@@ -254,10 +255,10 @@ def guest(case, label='', action='', secure=True, disk='format=raw,file=target.r
                         assert vm.exitstatus == 0
                         return
                     visible(case + '-home')
-                    monitor_command('send-key', keys=[dict(type='qcode', data='f10')])
+                    key('f10')
                     visible(case + '-menu')
-                    monitor_command('send-key', keys=[dict(type='qcode', data='esc')])
-                    if case == 'external-network':
+                    key('esc')
+                    if case == 'wireless':
                         wireless(vm)
                     vm.sendline('inspect')
                 if label.endswith('installed'):
@@ -353,7 +354,8 @@ start=1537MiB, size=32MiB, type=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7
     image.unlink()
 
 
-for kind in ('offline', 'network'):
+failures = []
+for kind in ('network', 'offline'):
     medium = kind + '.raw'
     for step, label in [('compose-', ''), ('external-', 'A-recovery')]:
         shutil.copyfile('secure.fd', 'vars.fd')
@@ -361,6 +363,13 @@ for kind in ('offline', 'network'):
     subprocess.run(['sfdisk', '--verify', medium], check=True)
     medium_esp = medium + '@@1048576'
     assert subprocess.check_output(['mtype', '-i', medium_esp, '::EFI/BOOT/BOOTX64.EFI']) == Path('manager.efi').read_bytes()
+    if kind == 'network':
+        shutil.copyfile('secure.fd', 'vars.fd')
+        try:
+            guest('wireless', 'A-recovery', disk='format=raw,file=' + medium, serial='G3network')
+        except Exception:
+            failures.append('wireless')
+            traceback.print_exc()
     with open('blank.raw', 'wb') as target:
         target.truncate(64 * 1024**3)
     shutil.copyfile('secure.fd', 'vars.fd')
@@ -388,6 +397,8 @@ for kind in ('offline', 'network'):
         shared_esp()
     Path(medium).unlink()
 
+if failures:
+    raise RuntimeError(f'failed recovery scenarios {failures}')
 shutil.copyfile('secure.fd', 'vars.fd')
 guest('initialize')
 subprocess.run(['sfdisk', '--verify', 'target.raw'], check=True)
@@ -397,7 +408,6 @@ for path in ('EFI/BOOT/BOOTX64.EFI', 'EFI/Tilanux/manager.efi'):
     assert subprocess.check_output(['mtype', '-i', esp, '::' + path]) == Path('manager.efi').read_bytes()
 guest('first', 'A-installed', 'seed')
 shutil.copyfile('vars.fd', 'accepted.fd')
-failures = []
 
 
 def isolated(scenario):

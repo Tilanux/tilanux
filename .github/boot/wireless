@@ -14,8 +14,13 @@ ap=${radios[0]}
 station=${radios[1]}
 nmcli radio wifi on
 nmcli device set "$ap" managed no
-ip addr add 192.0.2.1/24 dev "$ap"
-ip link set "$ap" up
+deadline=$((SECONDS+15))
+until nmcli -g GENERAL.STATE device show "$ap" | grep '^10 '; do
+  if ((SECONDS >= deadline)); then nmcli device; exit 1; fi
+  sleep .25
+done
+ip link set "$ap" down
+iw dev "$ap" set type __ap
 cat >/run/radio.conf <<CONFIG
 interface=$ap
 ssid=Tilanux-Fixture
@@ -29,9 +34,11 @@ echo 'G3 radio setup'
 read -rs passphrase
 printf 'wpa_passphrase=%s\n' "$passphrase" >>/run/radio.conf
 unset passphrase
+echo "G3 radio configured"
 /usr/sbin/hostapd -B /run/radio.conf
 unlink /run/radio.conf
-dnsmasq --port=0 --interface="$ap" --bind-interfaces --dhcp-range=192.0.2.20,192.0.2.30,10m \
+ip addr add 192.0.2.1/24 dev "$ap"
+dnsmasq --user=nobody --group=nogroup --port=0 --interface="$ap" --bind-interfaces --dhcp-range=192.0.2.20,192.0.2.30,10m \
   --dhcp-leasefile=/run/leases --pid-file=/run/dnsmasq.pid
 deadline=$((SECONDS+45))
 until nmcli -t -f SSID,SECURITY device wifi list ifname "$station" --rescan auto | grep '^Tilanux-Fixture:WPA2'; do
