@@ -43,7 +43,7 @@ void transferMachineState(const Path &target)
         require(fs::canonical(source) == source, "machine state unavailable");
         for (const auto &name : {"passwd", "shadow", "group", "gshadow", "machine-id", "subuid", "subgid",
                                  "hostname", "hosts", "localtime", "timezone", "locale.conf", "default/keyboard",
-                                 "NetworkManager/system-connections", "adjtime", "vconsole.conf"}) {
+                                 "NetworkManager/system-connections", "adjtime"}) {
             const auto from = source / name;
             const auto to = destination / name;
             const auto type = fs::symlink_status(from).type();

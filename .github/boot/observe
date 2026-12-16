@@ -65,6 +65,7 @@ else
       echo bundle >/Applications/Test
       echo keep >/etc/local
       echo LANG=C.UTF-8 >/etc/locale.conf
+      echo "# Tilanux fixture" >>/etc/default/keyboard
       echo network >/etc/NetworkManager/system-connections/test
       chmod 600 /etc/NetworkManager/system-connections/test
       sha256sum /etc/machine-id /etc/shadow /home/tester/file /Applications/Test /etc/local /etc/NetworkManager/system-connections/test >/var/lib/tilanux/checks ;;
@@ -74,6 +75,8 @@ else
       sha256sum -c /var/lib/tilanux/checks ;;
   esac
   test "$(readlink /etc/default/locale)" = ../locale.conf
+  test "$(readlink /etc/vconsole.conf)" = default/keyboard
+  grep -Fx "# Tilanux fixture" /etc/vconsole.conf
   grep -Fx LANG=C.UTF-8 /etc/default/locale
   case "$action" in
     stage|early|late|manager-cut|cut|bad-signature|full-esp)
