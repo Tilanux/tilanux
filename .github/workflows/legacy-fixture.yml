@@ -1,0 +1,48 @@
+# Copyright (c) 2026 Asaad Khan. All rights reserved.
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+name: Legacy installation fixture
+
+on:
+  push:
+    branches: [lifecycle/reconstruction]
+    paths:
+      - .github/legacy/**
+      - .github/workflows/legacy-fixture.yml
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  install:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Fetch only the pinned historical test image and package list
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16935837007/zip" > baseline.iso
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16936697414/zip" > evidence/live.packages
+          sha256sum -c <<'CHECK'
+          d1596fabcab046c1e955f15ddf0cd7e349a4cc9fd225732bec920d981b55c3c3  baseline.iso
+          78269b729de05c26c0393561cab7a08a574b517390793e56f1f1e008a3363a02  evidence/live.packages
+          CHECK
+      - name: Exercise the original Debian 13 installer in a disposable guest
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy --no-install-recommends qemu-system-x86 ovmf xorriso python3-pexpect fdisk mtools acl
+          if test -c /dev/kvm; then sudo setfacl -m "u:$USER:rw" /dev/kvm; fi
+          bash .github/legacy/fixture.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: legacy-inventory
+          path: evidence/
+          retention-days: 90
