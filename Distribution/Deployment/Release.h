@@ -23,6 +23,8 @@ struct Release {
     Artifact manager;
     Artifact payload;
     Artifact runtime;
+    Artifact identity;
+    Artifact modules;
     std::string delta;
 };
 

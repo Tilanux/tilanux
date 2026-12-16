@@ -22,6 +22,8 @@ mount -o umask=0077 /dev/vda1 /run/tilanux/esp
 mount /dev/vda3 /run/tilanux/recovery
 mount --bind /A /run/tilanux/source
 echo foreign >/run/tilanux/esp/foreign.txt
+mkdir -p /run/tilanux/esp/EFI/Foreign
+echo preserve >/run/tilanux/esp/EFI/Foreign/boot.efi
 /usr/lib/tilanux/tilanux-deploy initialize
 for volume in /sysroot /run/tilanux/recovery; do
   etc=$(echo "$volume"/ostree/deploy/tilanux/deploy/*.0/etc)

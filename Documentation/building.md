@@ -400,3 +400,52 @@ Keep the b43 and IPW kernel modules. External Broadcom firmware downloads
 and Intel IPW2x00 and IVTV firmware that requires individual license acceptance
 are outside the approved redistributable firmware set. Wireless operation
 on devices requiring those files remains unverified and unsupported.
+
+### Deployment and firmware verification
+
+The **Verified deployment** job uses the approved system roots and engine
+packages. Keep the run, revision, artifact IDs and SHA-256 digests in
+`.github/boot/inputs.sh` and the expected construction identity in
+`.github/boot/run.sh` synchronized. Confirm the signed inventory against
+the entire input set before composing. The release signer, OSTree signer
+and EFI signer are separate per-job test identities. Private material
+stays in the disposable builder. Never enroll these test keys on a PC.
+
+`Distribution/Boot/UEFI` produces signed normal and recovery UKIs and
+separate OSTree commits from the two roots. The full transport is a
+compressed EROFS image of a single commit's object repository. An
+incremental transport uses OSTree's static delta from a particular base.
+Both routes must end at the signed commit. The external release record
+binds the two commits, boot files, construction inputs and transports.
+The installed machine never signs a kernel or regenerates its initramfs.
+
+The candidate targets amd64 UEFI with 64-bit firmware, a FAT32 ESP and
+two distinct ext4 filesystems with verity enabled on the same GPT disk.
+The pool type is `9274d304-d613-471b-a95d-2f3f2573cc85`. The independent
+recovery type is `e7d586d4-e82c-4e29-a8d7-a5262d3f19b0`. This profile
+does not provide disk encryption. No BIOS, CSM or IA32 entry is produced.
+Production Secure Boot would require separately authorized signing and
+enrollment alongside existing firmware trust. An unenrolled machine lacks
+the firmware authenticity guarantee. Do not replace existing keys.
+
+`Distribution/Deployment` verifies the selected commit object before
+upstream signed composefs preparation. The ESP UUID locates the disk.
+The authenticated UKI fixes the command line, role, release and commit.
+A second matching ESP or ambiguous role is an error. The boot menu
+uses systemd-boot type 1 entries and two counted attempts. Hold Space
+at systemd-boot for the menu on firmware supporting keyboard input.
+A saved default overrides normal ordering. Restore automatic selection
+before staging. Inspect the serial record, actual guest identity, OSTree
+status, read-only mounts, trial count and login screen together when
+diagnosing a failed candidate. A registered BootOrder entry alone cannot
+show firmware reachability.
+
+The current compatibility profile permits schema 1 with identical system
+account defaults. Use OSTree's deployment-specific configuration merge
+and initial shared state population. The last booted instance remains
+the source of machine and credential changes until the next instance has
+copied and flushed those paths in early boot. User files, application
+bundles, Flatpak state and service data remain in the shared stateroot.
+The package database and generated distribution defaults belong to the
+selected deployment. A release changing system identities or requiring
+an irreversible state conversion needs separate migration validation.

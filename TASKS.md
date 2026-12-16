@@ -811,7 +811,47 @@ keys, physical devices, publication, installer or setup changes.
 - 9cfda9f1 adds General → Startup Disk with typed system bus methods
   and interactive administrator authorization. Root operations stay in
   the deployment engine. Do not count boots of G1 inputs as verification
-  of this new package. Refresh archive and root pins before final G2.
+  of this new package.
+- 49802813956 reached native selection but refused the unrelated raw
+  FAT fixture. afb89c8e distinguishes unpartitioned volumes from I/O
+  failure. [49804791714](https://github.com/Tilanux/tilanux/actions/runs/49804791714)
+  then completed both full imports, signed deployments, FAT publication
+  and Tilanux Boot0003 registration. On restart OVMF attempted only
+  Boot0002 at PCI slot 3 and found no bootable option. No successful
+  installed boot or health inference from that run.
+- 49802005692 built the service but failed compiling the page with an
+  incomplete ColumnLayout. 50c9ac51 includes CellLayout.h and reuses the
+  G1 archive by digest, signature and fingerprint. [Construction 49805358365](https://github.com/Tilanux/tilanux/actions/runs/49805358365)
+  passed clean install, upgrade and SDK checks. Settings, System
+  Information and desktop packages rebuilt, old installer excluded.
+  0a1741b2 pins archive 17005670165. [System roots 49807651900](https://github.com/Tilanux/tilanux/actions/runs/49807651900)
+  passed for candidate.6001 with the Startup Disk unit in installed.
+  54f04b77 pins 17005028594 and 17005268620, removes the post-provisioning
+  QEMU bootindex override and verifies GPT and both manager copies.
+- 49809762878 checked both manager digests and GPT, yet the firmware
+  failed both entry paths. The 48 GiB disk geometry gave the forced
+  FAT32 ESP too few data clusters. 72b8188c checks mounted cluster count
+  and formats the fixture at its own size. 49812034687 started the
+  manager but early init restarted before discovery. Debian's init
+  would have created /proc after the policy check. e72da1c1 creates
+  it before the first read. [49816957017](https://github.com/Tilanux/tilanux/actions/runs/49816957017)
+  booted the installed system twice via Secure Boot with kernel, modules,
+  composed mounts and trial blessing. The D-Bus denial assertion failed
+  without capturing the error. Black captures and journal order also
+  exposed premature acceptance on an open DRM node. Do not count those
+  boots as graphical readiness.
+- 87448a14 reports a secure frame from WindowServer in the dedicated
+  greeter runtime. [Components 49823242833](https://github.com/Tilanux/tilanux/actions/runs/49823242833)
+  passed 171 WindowServer and 169 Settings tests, with the same two
+  pre-existing compiler diagnostics as G1. [Archive 49823235230](https://github.com/Tilanux/tilanux/actions/runs/49823235230)
+  passed, pinned by 1e449dcd. d92f8f81 collects startup frames and
+  checks the D-Bus error by name, message and unchanged one-shot state.
+  [Disk fixture 49823411527](https://github.com/Tilanux/tilanux/actions/runs/49823411527)
+  used the prior composition for disk tests. Observed metallic logo on
+  black, ordinary UEFI and Secure Boot, bad signature and full ESP
+  refusal. After the final entry cut, B refused the compatibility
+  symlink /etc/default/locale. Confirmed the relative link and canonical
+  locale.conf in the pinned locales 2.41-12+deb13u6 postinst.
 
 ## Phase 5 — Recovery and installer · G3 · N
 

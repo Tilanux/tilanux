@@ -32,11 +32,12 @@ else
   fi
   journalctl -b --no-pager -u tilanux-health -u tilanux-dm -u plymouth-start
   systemctl --failed --no-pager
-  ls -la /run/user/$(id -u tilanux-greeter)/
+  test -s "/run/user/$(id -u tilanux-greeter)/tilanux-greeter-presented"
   (cd /usr/lib/modules && sha256sum -c --quiet "$lib/modules")
   mount /dev/vda1 /mnt
   cat /mnt/loader/entries/*.conf
   grep -qx foreign /mnt/foreign.txt
+  grep -qx preserve /mnt/EFI/Foreign/boot.efi
   umount /mnt
   getfacl -n /var/Applications |grep '^default:group:27:rwx'
   echo "G2 ready $(cat "$lib/sequence")"
@@ -48,6 +49,7 @@ else
       chown tester:tester /home/tester/file
       echo bundle >/Applications/Test
       echo keep >/etc/local
+      echo LANG=C.UTF-8 >/etc/locale.conf
       echo network >/etc/NetworkManager/system-connections/test
       chmod 600 /etc/NetworkManager/system-connections/test
       sha256sum /etc/machine-id /etc/shadow /home/tester/file /Applications/Test /etc/local /etc/NetworkManager/system-connections/test >/var/lib/tilanux/checks ;;
@@ -56,6 +58,8 @@ else
       test "$(stat -c%u /home/tester/file)" = 1100
       sha256sum -c /var/lib/tilanux/checks ;;
   esac
+  test "$(readlink /etc/default/locale)" = ../locale.conf
+  grep -Fx LANG=C.UTF-8 /etc/default/locale
   case "$action" in
     stage|early|late|cut|bad-signature|full-esp)
       mkdir /run/tilanux/source
@@ -98,6 +102,14 @@ else
       "$deploy" previous ;;
     fallback) grep 'attempts exhausted' /sysroot/ostree/tilanux/failure ;;
     recovery) "$deploy" recovery ;;
+    rollback) "$deploy" rollback ;;
+    default) "$deploy" default ;;
+    locked)
+      mount -o remount,ro /sys/firmware/efi/efivars
+      if "$deploy" recovery; then exit 1; fi
+      test ! -e /sys/firmware/efi/efivars/LoaderEntryOneShot-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f
+      echo G2-locked-refused
+      mount -o remount,rw /sys/firmware/efi/efivars ;;
     deny)
       runuser -u tester -- /usr/bin/python3 - <<'PY'
 import dbus

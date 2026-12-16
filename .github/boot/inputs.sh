@@ -3,12 +3,9 @@
 # Part of Tilanux. See LICENSE and NOTICE at the repository root.
 set -euo pipefail
 mkdir inputs tree evidence
-revision=0a1741b23d7dad7c8ba73b937aaa2961aa648c3c
+revision=1e449dcdd5d8501c33fd5270deba798af8e01e1e
 git merge-base --is-ancestor "$revision" HEAD
-# Keep the pre-presentation fixture pinned for disk fault testing while the
-# new WindowServer artifact builds. It cannot certify graphical readiness.
-git diff --exit-code 87448a14 HEAD -- Distribution/{Images,Kernel,Debian,Boot/Plymouth} System
-git diff --exit-code "$revision" e72da1c1 -- Distribution/{Images,Kernel,Debian,Boot/Plymouth} System
+git diff --exit-code "$revision" HEAD -- Distribution/{Images,Kernel,Debian,Boot/Plymouth} System
 fetch() {
   local workflow=$1 run=$2 sha=$3 artifact=$4 digest=$5 destination=$6
   local api="repos/$GITHUB_REPOSITORY/actions"
@@ -21,8 +18,8 @@ fetch() {
   echo "$digest  $artifact.zip" | sha256sum -c -
   unzip -qn "$artifact.zip" -d "$destination"
 }
-fetch images 49807651900 "$revision" 17005028594 b3c47dcb47846a76077a501d2b71ba08f65ffeff1468f7c099557e33304ecde9 inputs
-fetch images 49807651900 "$revision" 17005268620 d8006b4e135a19514bdd1df8e5418bca632add8fa57d8c2e8323a5949eef8d16 inputs
+fetch images 49828420968 "$revision" 17015821085 3f4d314f197045d492ac3323e4f34215783f8a24b8873f5f0e6ec88fd0e29d77 inputs
+fetch images 49828420968 "$revision" 17015403220 d75da42cb5321973997cd53076800a1676ba20ad544c658a49e608ddfa50c640 inputs
 read -r role workflow run artifact commit digest < <(grep '^tree ' Distribution/Images/versions)
 fetch "$workflow" "$run" "$commit" "$artifact" "$digest" tree
 (cd tree && sha256sum -c SHA256SUMS)

@@ -42,7 +42,7 @@ void transferMachineState(const Path &target)
         const Path source = "/sysroot/sysroot/ostree/deploy/tilanux/deploy" / previous / "etc";
         require(fs::canonical(source) == source, "machine state unavailable");
         for (const auto &name : {"passwd", "shadow", "group", "gshadow", "machine-id", "subuid", "subgid",
-                                 "hostname", "hosts", "localtime", "timezone", "default/locale", "default/keyboard",
+                                 "hostname", "hosts", "localtime", "timezone", "locale.conf", "default/keyboard",
                                  "NetworkManager/system-connections", "adjtime", "vconsole.conf"}) {
             const auto from = source / name;
             const auto to = destination / name;
@@ -55,7 +55,7 @@ void transferMachineState(const Path &target)
                 require(type == fs::file_type::regular
                         || (type == fs::file_type::symlink && std::string_view(name) == "localtime")
                         || (type == fs::file_type::directory && std::string_view(name) == "NetworkManager/system-connections"),
-                        "unexpected machine state file type");
+                        "unexpected machine state file type " + from.string());
             }
             require(fs::canonical(from.parent_path()) == from.parent_path()
                     && fs::canonical(to.parent_path()) == to.parent_path(), "unsafe state path");

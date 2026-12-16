@@ -93,10 +93,11 @@ void initialize(const Path &root)
     fs::permissions(root / "ostree/tilanux", fs::perms::owner_all);
 }
 
-void deploy(const Path &root, const Path &bundle, const std::string &commit, bool incremental, bool live)
+void deploy(const Path &root, const Path &bundle, const Release &release, bool live)
 {
     const auto repo = "--repo=" + root.string() + "/ostree/repo";
-    if (incremental) {
+    const auto &commit = root == recovery ? release.recovery : release.commit;
+    if (live && !release.delta.empty()) {
         run({"/usr/bin/ostree", repo, "static-delta", "apply-offline", bundle});
     } else {
         const Path archive = "/run/tilanux/archive";
@@ -118,6 +119,19 @@ void deploy(const Path &root, const Path &bundle, const std::string &commit, boo
     }
     require(fs::canonical(locator) == base / instance && fs::is_regular_file(base / instance / ".ostree.cfs"),
             "invalid retained deployment");
+    const auto deployment = base / instance;
+    const auto lib = deployment / "usr/lib/tilanux";
+    release.identity.check(lib / "release.json");
+    release.modules.check(lib / "modules");
+    require(sequence(lib / "sequence") == release.sequence && line(lib / "abi") == release.abi,
+            "deployment release or kernel mismatch");
+    // Account databases are carried between bootable versions. A release
+    // changing service IDs needs an explicit migration before activation.
+    if (live) {
+        for (const auto &file : {"passwd", "group", "shadow", "gshadow"})
+            require(digest(deployment / "usr/etc" / file) == digest(Path("/usr/etc") / file),
+                    "system account defaults changed");
+    }
     flush(base);
     std::cout << "Deployment durable " << commit << std::endl;
 }
@@ -242,7 +256,7 @@ void stage(bool fresh)
         fs::create_directories(esp / "EFI/BOOT");
         publish(esp / "loader/loader.conf", "editor no\ndefault tilanux-*\ntimeout 0\n", false);
         const auto rescue = "tilanux-recovery-" + std::to_string(release.sequence);
-        deploy(recovery, source / "recovery.runtime", release.recovery, false, false);
+        deploy(recovery, source / "recovery.runtime", release, false);
         install(source / "recovery.efi", images / (rescue + ".efi"), release.rescue);
         install(source / "manager.efi", images / "manager.efi", release.manager);
         recordImage(rescue, release.rescue);
@@ -262,7 +276,7 @@ void stage(bool fresh)
     fs::remove(state / "trial.pending");
     publish(state / "trial", std::to_string(release.sequence));
     publish(state / id, release.commit);
-    deploy(pool, bundle, release.commit, !release.delta.empty(), !fresh);
+    deploy(pool, bundle, release, !fresh);
     recordImage(id, release.system);
     install(source / "installed.efi", images / (id + ".efi"), release.system);
     std::cout << "UKI durable " << id << std::endl;
@@ -274,21 +288,27 @@ bool graphical()
 {
     const auto user = getpwnam("tilanux-greeter");
     require(user, "missing greeter identity");
-    for (const auto &process : fs::directory_iterator("/proc")) {
-        const auto dir = process.path();
-        struct stat info {};
-        if (stat(dir.c_str(), &info) || info.st_uid != user->pw_uid)
+    const Path presented = "/run/user/" + std::to_string(user->pw_uid) + "/tilanux-greeter-presented";
+    struct stat marker {};
+    if (lstat(presented.c_str(), &marker) != 0)
+        return false;
+    require(S_ISREG(marker.st_mode) && marker.st_uid == user->pw_uid && marker.st_size <= 16,
+            "invalid login presentation");
+    const auto pid = line(presented);
+    require(pid.find_first_not_of("0123456789") == std::string::npos, "invalid greeter process");
+    const auto dir = Path("/proc") / pid;
+    struct stat info {};
+    if (stat(dir.c_str(), &info) || info.st_uid != user->pw_uid)
+        return false;
+    std::error_code error;
+    if (fs::read_symlink(dir / "exe", error) != "/usr/bin/tilanux-compositor")
+        return false;
+    for (const auto &fd : fs::directory_iterator(dir / "fd", error)) {
+        if (!fs::read_symlink(fd, error).string().starts_with("/dev/dri/card"))
             continue;
-        std::error_code error;
-        if (fs::read_symlink(dir / "exe", error) != "/usr/bin/tilanux-compositor")
-            continue;
-        for (const auto &fd : fs::directory_iterator(dir / "fd", error)) {
-            if (!fs::read_symlink(fd, error).string().starts_with("/dev/dri/card"))
-                continue;
-            for (const auto &connector : fs::directory_iterator("/sys/class/drm")) {
-                if (fs::exists(connector.path() / "enabled") && line(connector.path() / "enabled") == "enabled")
-                    return true;
-            }
+        for (const auto &connector : fs::directory_iterator("/sys/class/drm")) {
+            if (fs::exists(connector.path() / "enabled") && line(connector.path() / "enabled") == "enabled")
+                return true;
         }
     }
     return false;

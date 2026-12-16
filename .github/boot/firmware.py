@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import time
 import json
+import traceback
 
 evidence = Path('/evidence')
 ovmf = '/usr/share/OVMF/OVMF_'
@@ -55,6 +56,13 @@ def guest(case, label='', action='', secure=True, disk='format=raw,file=target.r
             'qemu-system-x86_64', args, timeout=360, encoding='utf-8', codec_errors='replace', echo=False) as vm:
         vm.logfile_read = log
         try:
+            if action == 'untrusted':
+                vm.expect_exact(rf'Error loading \EFI\Tilanux\{rejected}: Access denied', timeout=30)
+                assert 'G2 guest' not in vm.before
+                vm.kill(9)
+                vm.expect(pexpect.EOF)
+                print('Untrusted UKI denied', flush=True)
+                return
             if action == 'refuse':
                 vm.expect_exact('Tilanux boot refused: ')
                 vm.expect_exact('tilanux-')
@@ -85,6 +93,8 @@ def guest(case, label='', action='', secure=True, disk='format=raw,file=target.r
                     vm.expect_exact(f'G2 ready {sequence}')
                     capture(case + '-login')
                     vm.sendline(action)
+                    if action == 'locked':
+                        vm.expect_exact('G2-locked-refused')
                     if action == 'cut':
                         vm.expect_exact('Entry durable tilanux-')
                         vm.kill(9)
@@ -117,7 +127,10 @@ for path in ('EFI/BOOT/BOOTX64.EFI', 'EFI/Tilanux/manager.efi'):
     assert subprocess.check_output(['mtype', '-i', esp, '::' + path]) == Path('manager.efi').read_bytes()
 guest('first', 'A-installed', 'seed')
 shutil.copyfile('vars.fd', 'accepted.fd')
-for scenario in ('ordinary', 'bad-signature', 'full-esp', 'cut', 'early', 'late'):
+failures = []
+
+
+def isolated(scenario):
     image = scenario + '.qcow2'
     subprocess.run(['qemu-img', 'create', '-f', 'qcow2', '-b', 'target.raw', '-F', 'raw', image], check=True)
     disk = 'format=qcow2,file=' + image
@@ -133,10 +146,44 @@ for scenario in ('ordinary', 'bad-signature', 'full-esp', 'cut', 'early', 'late'
     if scenario == 'cut':
         guest('after-cut', 'B-installed', 'check', disk=disk)
     Path(image).unlink()
+
+for scenario in ('ordinary', 'bad-signature', 'full-esp', 'cut', 'early', 'late'):
+    try:
+        isolated(scenario)
+    except Exception:
+        failures.append(scenario)
+        traceback.print_exc()
+
 shutil.copyfile('accepted.fd', 'vars.fd')
 guest('stage', 'A-installed', 'stage')
 guest('trial', 'B-installed', 'previous')
 guest('previous', 'A-installed', 'check')
-guest('authorization', 'B-installed', 'deny')
+guest('set-default', 'B-installed', 'rollback')
+guest('rollback', 'A-installed', 'default')
+guest('locked', 'B-installed', 'locked')
+try:
+    guest('authorization', 'B-installed', 'deny')
+except Exception:
+    failures.append('authorization')
+    traceback.print_exc()
 guest('accepted', 'B-installed', 'recovery')
 guest('rescue', 'A-recovery')
+
+# After the successful sequence, replace only B on the disposable disk.
+version = json.loads((evidence / 'B/release.json').read_bytes())['identity']['sequence']
+rejected = f'tilanux-{version}.efi'
+shutil.copyfile('B/installed.efi', 'unsigned.efi')
+subprocess.run(['sbattach', '--remove', 'unsigned.efi'], check=True)
+subprocess.run(['sbsign', '--key', 'keys/release', '--cert', 'trust/release.pem',
+                '--output', 'untrusted.efi', 'unsigned.efi'], check=True)
+subprocess.run(['sbverify', '--cert', 'trust/release.pem', 'untrusted.efi'], check=True)
+assert subprocess.run(['sbverify', '--cert', 'trust/boot.pem', 'untrusted.efi']).returncode != 0
+subprocess.run(['mcopy', '-o', '-i', esp, 'untrusted.efi', '::EFI/Tilanux/' + rejected], check=True)
+guest('untrusted', 'B-installed', 'untrusted')
+if failures:
+    raise RuntimeError(f'failed scenarios {failures}')
+for path in evidence.glob('*-login.png'):
+    with Image.open(path) as frame:
+        low, high = frame.convert('L').getextrema()
+        if high - low < 32:
+            raise RuntimeError(f'missing graphical handoff in {path.name}')

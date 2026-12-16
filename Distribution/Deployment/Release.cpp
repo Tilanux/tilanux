@@ -97,6 +97,10 @@ Release verify(const Path &source, uint64_t minimum, const std::string &base)
             && text(transport, "payloadFor") == commit && checksum(commit) && checksum(recovery)
             && recovery != commit && text(transport, "efiSigner") == digest("/usr/lib/tilanux/boot.pem"),
             "incompatible release or boot signer");
+    const auto metadata = artifact(files, "installed.identity");
+    const auto modules = artifact(files, "installed.modules");
+    require(metadata.hash == artifact(files, "recovery.identity").hash
+            && modules.hash == artifact(files, "recovery.modules").hash, "inconsistent release roots");
     std::string delta;
     const auto deltas = field(transport, "deltas");
     if (!base.empty() && json_object_object_get(deltas, base.c_str())) {
@@ -105,6 +109,7 @@ Release verify(const Path &source, uint64_t minimum, const std::string &base)
     }
     return {sequence, id, commit, recovery, text(field(root, "kernel"), "abi"),
             artifact(files, "installed.efi"), artifact(files, "recovery.efi"), artifact(files, "manager.efi"),
-            artifact(files, delta.empty() ? "system.full" : delta), artifact(files, "recovery.runtime"), delta};
+            artifact(files, delta.empty() ? "system.full" : delta), artifact(files, "recovery.runtime"),
+            metadata, modules, delta};
 }
 } // namespace tilanux::deployment
