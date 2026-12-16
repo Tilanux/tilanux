@@ -27,7 +27,7 @@ start=1537MiB, size=30GiB, type=9274d304-d613-471b-a95d-2f3f2573cc85
 start=32257MiB, size=15GiB, type=e7d586d4-e82c-4e29-a8d7-a5262d3f19b0
 LAYOUT
 sfdisk --json target.raw >/evidence/layout.json
-mkfs.fat -F32 --offset=2048 target.raw 1572864
+mkfs.fat -F32 -h 2048 --offset=2048 target.raw 1572864
 mkfs.ext4 -qF -O verity -E offset=$((1537*1048576)) target.raw 30G
 mkfs.ext4 -qF -O verity -E offset=$((32257*1048576)) target.raw 15G
 cp secure.fd vars.fd

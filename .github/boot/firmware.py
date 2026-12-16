@@ -42,7 +42,7 @@ def guest(case, label='', action='', secure=True, disk='format=raw,file=target.r
             '-drive', f'if=pflash,format=raw,readonly=on,file={ovmf}CODE_4M.secboot.fd',
             '-drive', 'if=pflash,format=raw,file=vars.fd',
             '-drive', f'if=none,id=target,{disk}',
-            '-device', 'virtio-blk-pci,drive=target,serial=G2Disposable,bootindex=2']
+            '-device', 'virtio-blk-pci,drive=target,serial=G2Disposable' + (',bootindex=2' if not label else '')]
     if not label:
         args += ['-drive', 'if=virtio,format=raw,file=fixture.ext4',
                  '-drive', 'if=none,id=boot,format=raw,file=fixture.raw,readonly=on',
@@ -64,7 +64,10 @@ def guest(case, label='', action='', secure=True, disk='format=raw,file=target.r
                 vm.expect_exact('G2 initialized')
             else:
                 commit = Path(label + '.commit').read_text().strip()
-                vm.expect_exact(f'G2 guest 65 {commit} {int(secure)} ')
+                failure = vm.expect_exact([f'G2 guest 65 {commit} {int(secure)} ', 'No bootable option', 'Tilanux boot refused: '], timeout=100)
+                if failure:
+                    vm.expect_exact('\n', timeout=5)
+                    raise RuntimeError('firmware or root selection failed')
                 if label.endswith('installed'):
                     vm.expect_exact('G2 waiting')
                     capture(case + '-startup')
@@ -97,7 +100,13 @@ def guest(case, label='', action='', secure=True, disk='format=raw,file=target.r
 
 
 guest('initialize')
+subprocess.run(['sfdisk', '--verify', 'target.raw'], check=True)
+esp = 'target.raw@@1048576'
+subprocess.run(['mdir', '-i', esp, '-s', '::'], check=True)
+for path in ('EFI/BOOT/BOOTX64.EFI', 'EFI/Tilanux/manager.efi'):
+    assert subprocess.check_output(['mtype', '-i', esp, '::' + path]) == Path('manager.efi').read_bytes()
 guest('first', 'A-installed', 'seed')
+guest('authorization', 'A-installed', 'deny')
 shutil.copyfile('vars.fd', 'accepted.fd')
 for scenario in ('ordinary', 'early', 'late', 'cut', 'bad-signature', 'full-esp'):
     image = scenario + '.qcow2'
