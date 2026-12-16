@@ -26,6 +26,6 @@ firmware-nvidia-graphics firmware-nvidia-gsp firmware-nvidia-tesla-535-gsp
 firmware-iwlwifi firmware-realtek firmware-atheros firmware-brcm80211 firmware-mediatek
 firmware-libertas firmware-ti-connectivity firmware-misc-nonfree bluez-firmware
 firmware-ast firmware-ath9k-htc firmware-bnx2 firmware-bnx2x firmware-carl9170
-firmware-cavium firmware-cirrus firmware-ivtv firmware-marvell-prestera
+firmware-cavium firmware-cirrus firmware-marvell-prestera
 firmware-myricom firmware-netronome firmware-netxen firmware-qlogic firmware-siano
 firmware-zd1211 atmel-firmware dahdi-firmware-nonfree
