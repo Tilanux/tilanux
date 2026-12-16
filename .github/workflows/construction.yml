@@ -44,11 +44,11 @@ jobs:
         run: |
           set -euo pipefail
           api="repos/$GITHUB_REPOSITORY/actions"
-          gh api "$api/runs/49780551672" | jq -e '
-            .head_sha=="d87bc10bed2a8d7dc5fb165d10f64933813d7f5a" and .conclusion=="success"
+          gh api "$api/runs/49823235230" | jq -e '
+            .head_sha=="87448a1458a67baac3f3c787a67523c137f0db42" and .conclusion=="success"
             and .event=="push" and .path==".github/workflows/construction.yml"'
-          gh api "$api/artifacts/16992219138/zip" >candidate.zip
-          echo "fb736413b5cf41a7dab569b2280f3ca2cfebbf73ebb09a7e0c97f829e72b14bd  candidate.zip" | sha256sum -c -
+          gh api "$api/artifacts/17014150880/zip" >candidate.zip
+          echo "652f3a8ce65aef6a045f75cf00f368401338077d7cdde09df8c9224f3c6733e2  candidate.zip" | sha256sum -c -
           unzip -q candidate.zip -d baseline/candidate
       - name: Build and sign isolated candidate
         run: |
