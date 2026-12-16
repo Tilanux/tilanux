@@ -11,7 +11,7 @@ source and evidence before resuming. Stop after each gate.
 **I** in progress · **B** blocked · **N** not started · **E** external
 verification outstanding. Phase status applies to its tasks unless marked.
 A matrix ID below is an obligation until a result is recorded.
-Phases 1 and 2 are complete. Phase 3 authorized and in progress.
+Phases 1–3 are complete. Phase 4 awaits explicit owner authorization.
 
 ## Phase 1 — Baseline and engineering inventory · G-baseline · C
 
@@ -545,7 +545,7 @@ hardware, production trust, delivery artifacts, desktop readiness and
 later failure matrices are outstanding at their respective gates. No
 production build, release, channel change or merge. Stop before G1.
 
-## Phase 3 — Kernel and system construction · G1 · I
+## Phase 3 — Kernel and system construction · G1 · C
 
 Requires G0 (§§6, 8–9, 18–19, 23–26, 45–49).
 
@@ -637,6 +637,119 @@ session and installer, setup and update services respectively.
   container suite. Recheck actual mounted deployment semantics in G2.
   Installed the packages with Flatpak 1.16.6 and asserted engine features.
   Artifact 16991233199 is pinned in Distribution/Images/versions.
+
+### G1 construction checks
+
+- [Kernel 49780165034](https://github.com/Tilanux/tilanux/actions/runs/49780165034)
+  at 8eda7bba produced 16995618694 (276,079,808 bytes). Verified
+  Salvatore Bonaccorso's signature and config SHA-256 d96e674f…21083.
+  Both kernel and headers are 6.12.121-1+tilanux1. Only compiler name
+  spelling, local version, signature settings, key fields and salt
+  differ. GCC 14.2.0-19. 86 GiB free before compilation, 65 GiB after
+  packaging. The corresponding source includes the signed .dsc, orig
+  and Debian archives, base and final configs, series and build scripts.
+- [Archive 49780551672](https://github.com/Tilanux/tilanux/actions/runs/49780551672)
+  at d87bc10b produced 16992219138 (156,418,311 bytes). Signed baseline
+  packages-20261215205854 and manifest authenticated, 24 projects reused.
+  Rebuilt Plymouth, core, compositor, LoginWindow, ComputerUse and
+  metapackage. 30 sources, 36 binaries including development and
+  transitional outputs. 18 ComputerUse tests passed. Verified test
+  signature, clean install, Flathub, identity diversion removal and
+  reinstatement, exact upgrade (14 upgraded, zero removals) and separate
+  DocumentList SDK build, render and five library linkage checks.
+  Packaging warns about snapshot ordering against unreleased changelogs,
+  the existing base-files diversion and a nonempty legacy GRUB directory
+  on package upgrade. No attempt to erase foreign files. LaunchpadModel
+  line 529 still ignores symlink failure for desktop shortcuts, outside
+  the lock change. Revisit in A-2. Kernel-only pushes did not trigger
+  native builds. Images check Git trees, Actions provenance and exact
+  digests, including the unchanged package and engine inputs.
+- **3.3** fd83b443 and 57a029b4. Each role resolves against empty dpkg
+  state and the same signed trixie 13.8 and 20261215T000000Z security
+  indexes. Project source and binaries are pinned by the signed archive
+  and its outer artifact. Local closure indexed and test signed before
+  separate network-disabled mmdebstrap 1.5.7-1+deb13u1 essential roots.
+  No recommends, live copy or host APT. Preserve dpkg records, permissions,
+  capabilities, ACLs and notices. Normalize tar order and timestamps.
+  No equality claim for independently regenerated signatures or archives.
+  Keep the existing metapackage source definition for isolated package
+  clients only. Managed roots omit sources, APT, PackageKit, DKMS and
+  legacy boot. Existing unserved PackageKit clients still require G5
+  migration. Firefox ESR and ComputerUse are installed release content
+  to retain coordinated browser menu policies and trusted server path.
+  Check executable, configured association, menu preferences and
+  unprivileged protocol initialization. Interactive portal, consent and
+  browser menu behavior still require G4/G5.
+- 49792774041 stopped at IVTV's individual licensing prompt. No
+  automatic agreement. 515c6b7a excludes it alongside IPW2x00 and
+  externally downloaded b43/legacy firmware. Retain Debian's drivers
+  and redistributable firmware. 49793204895 composed installed but
+  Firefox could not locate itself after proc teardown. f29ed5d7 uses
+  private read-only proc and sysfs and unprivileged checks. First
+  successful [roots 49794228339](https://github.com/Tilanux/tilanux/actions/runs/49794228339)
+  verified 926 installed and 550 recovery packages and six release tests.
+  Compared the installed manifest with the legacy disk and restored
+  INDI camera, bzip2, gettext-base and debconf-i18n support in 9a9fdd72.
+- **3.4** 78fb0dbc and 9a9fdd72. Distribution/Releases defines canonical
+  candidate JSON, exact desired identity, bounded file hashes and sizes,
+  package ABI, role and transport constraints. The internal identity
+  excludes transport digests. External test signature uses a separate
+  ephemeral RSA key after construction checks. Workflow run number and
+  attempt determine the candidate sequence. Never trust a bundled key
+  alone. Pin the artifact using the verified Actions result. No production
+  signer, channel, active deployment or authenticated boot claim. Only
+  construction records signed at G1. The release schema tests use
+  unsigned synthetic transport references. Real matching commits, UKIs,
+  full payload and incremental objects remain gated by G2–G5.
+
+### G1 acceptance · C
+
+[System roots 49795913457](https://github.com/Tilanux/tilanux/actions/runs/49795913457)
+at 9a9fdd72203b41456578b716cb4acaffe6b37966 passed. Candidate
+`tilanux-0.1.1-candidate.4001-amd64`, release.json SHA-256
+`71892e00bcca03c82a58bc3e02757f9f25e730ec08584a25382e605aa548939a`.
+Checked all 49 signed entries in CI and seven release tests including
+invalid signature, identity, ABI, stale sequence, construction versus
+release, artifact and transport mismatch. Verified ZIP digest of
+[evidence 16998479718](https://github.com/Tilanux/tilanux/actions/runs/49795913457/artifacts/16998479718)
+`978daecbc5862815bc95229ed0fd23877e21b5dadc4fa61afaa2e30983eda748`
+and independently rechecked its signed inventory, both test InRelease
+signatures and 43 metadata file hashes. The six large files were checked
+in CI. [Roots 16996594609](https://github.com/Tilanux/tilanux/actions/runs/49795913457/artifacts/16996594609)
+2,941,679,909 bytes, Actions SHA-256
+`487c556a69b6a8b02926fcdfa29757bb34c57ec0ca884a3c5c8d7981741167df`,
+expire 30 December 2026. Evidence and prerequisite artifacts expire
+16 March 2027. Revalidate availability before reuse.
+
+| Result | Installed | Recovery |
+|---|---:|---:|
+| Packages with exact versions and copyright hashes | 936 | 550 |
+| Maintainer script and trigger hashes | 1,060 | 678 |
+| Composition seconds | 115.728 | 87.316 |
+| Root tar.zst bytes | 1,478,471,419 | 1,063,192,253 |
+| Initramfs bytes | 139,496,797 | 139,503,000 |
+
+- 542 common binary names at identical versions. Eight recovery-only
+  tools and dependencies. 944 deployed binaries across both roles.
+  948 package acquisition records include apt, Debian keyring, libapt
+  and sqv only in the build pool. 2,038 source file checksums covering
+  606 source/version pairs plus separately retained kernel and tree
+  source inputs. Installed and recovery manifest SHA-256 respectively
+  `9227d2e5d0542b832ba8e75fce05eee8d5d78d6737e010178d6a91e5a9912962`
+  and `cd5b38b812b89b4da7bfba48f52aadbbd54699016b99f4c7d8d54ffd4fef4424`.
+  NetworkManager owns networking without ifupdown. No installer, normal
+  session or personal login in recovery. Checked PAM, masks and units,
+  locked accounts, identity cleanup, generated caches, desktop settings,
+  executable dependencies, archive contents and ACL/capability readback.
+- Exact image and headers, compiled uninstalled ABI probe and compared
+  4,230 modules per root, signer fields, vermagic and checksums. No
+  modular driver loss. Checked early storage, crypto, EFI, graphics,
+  both CPU microcode archives and Plymouth logo. AMD 3.20250311.1,
+  Intel 3.20260925.1~deb13u1, NVIDIA GSP 550.163.01-2, SOF 2025.01-1.
+  Runner reported 73 GiB free after root packaging. Actual boot and
+  runtime KMS and splash behavior are G2 obligations. H-1/H-2 external.
+- G1 exit met for construction. No deployment activation, physical tests,
+  production signing, public release, channel change or merge. Stop at G1.
 
 ## Phase 4 — Deployment and UEFI boot infrastructure · G2 · N
 
