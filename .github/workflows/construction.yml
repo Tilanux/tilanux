@@ -1,0 +1,62 @@
+# Copyright (c) 2026 Asaad Khan. All rights reserved.
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+name: Construction archive
+on:
+  push:
+    branches: [lifecycle/reconstruction]
+    paths:
+      - System/**
+      - Distribution/Debian/**
+      - Distribution/Boot/Plymouth/**
+      - Distribution/Images/snapshot.sh
+      - Developer/Examples/DocumentList/**
+      - .github/construction/**
+      - .github/workflows/construction.yml
+permissions:
+  contents: read
+jobs:
+  packages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          path: repo
+      - name: Restore the exact signed construction snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir baseline archive
+          cd baseline
+          gh release download packages-20261215205854 --repo "$GITHUB_REPOSITORY" -p pool.tar.zst -p dists.tar.zst
+          sha256sum -c <<'HASHES'
+          accbcac326d69c7bb1d9f39255f22d02b06d2c8863105fc5bf5b8625cb40ad8c  pool.tar.zst
+          7180ecf280a40ec7ae3705f7d144532a5d3699b4842480d463863965db3c546a  dists.tar.zst
+          HASHES
+          tar xf pool.tar.zst
+          tar xf dists.tar.zst
+      - name: Build and sign isolated candidate
+        run: |
+          image=$(sed -n 's/^image: //p' repo/Distribution/Debian/debian/build-env.txt)
+          docker run --rm -e GITHUB_SHA -v "$PWD/repo:/src" -v "$PWD/archive:/archive" \
+            -v "$PWD/baseline:/baseline:ro" -w /src "$image" bash .github/construction/packages.sh
+      - name: Check clean install, upgrade and independent SDK
+        run: |
+          packaging=$PWD/repo/Distribution/Debian/debian
+          image=$(sed -n 's/^image: //p' "$packaging/build-env.txt")
+          for mode in clean upgrade sdk; do
+            docker run --rm -v "$PWD/archive:/archive:ro" -v "$PWD/baseline:/baseline:ro" \
+              -v "$packaging/tilanux-archive-keyring/keys/tilanux-archive-keyring.gpg:/baseline.gpg:ro" \
+              -v "$packaging/tilanux-release/os-release.d/usr/lib/os-release:/expected:ro" \
+              -v "$PWD/repo/Developer/Examples/DocumentList:/example:ro" \
+              -v "$PWD/repo/Distribution/Images/snapshot.sh:/snapshot.sh:ro" \
+              -v "$PWD/repo/.github/construction/check-packages.sh:/check:ro" "$image" bash /check "$mode"
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: construction
+          path: archive/
+          retention-days: 90
+          compression-level: 0

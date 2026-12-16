@@ -31,7 +31,6 @@ Replaces: titanium-core
 Architecture: any
 Depends: accountsservice,
          acl,
-         packagekit,
          polkitd,
          gsettings-desktop-schemas,
          tilanux-ui1,

@@ -10,10 +10,6 @@ if [ "$1" = configure ]; then
 	if command -v update-initramfs >/dev/null 2>&1; then
 		update-initramfs -u
 	fi
-
-	if [ -e /boot/grub/grub.cfg ] && command -v update-grub >/dev/null 2>&1; then
-		update-grub
-	fi
 fi
 
 #DEBHELPER#

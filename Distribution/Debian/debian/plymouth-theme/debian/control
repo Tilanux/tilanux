@@ -14,7 +14,6 @@ Architecture: all
 Depends: plymouth,
          plymouth-label,
          ${misc:Depends}
-Description: Tilanux boot splash and boot menu themes
+Description: Tilanux boot splash themes
  The Plymouth boot splash of Tilanux: the logo on a dark background with a
- password prompt, and a plain text theme for consoles without graphics. Also
- the GRUB theme, which shows the boot menu entries on the same background.
+ password prompt, and a plain text theme for consoles without graphics.

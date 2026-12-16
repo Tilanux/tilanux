@@ -1,4 +1,2 @@
 tilanux-logo /usr/share/plymouth/themes/
 tilanux-text /usr/share/plymouth/themes/
-grub/tilanux /usr/share/grub/themes/
-defaults/tilanux-plymouth-theme.cfg /etc/default/grub.d/
