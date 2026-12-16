@@ -26,6 +26,11 @@ struct Release {
     Artifact identity;
     Artifact modules;
     std::string delta;
+    std::string manifest;
+    std::string signature;
+
+    uint64_t offlineBytes() const;
+    void checkOffline(const Path &directory) const;
 };
 
 Release verify(const Path &source, uint64_t minimum, const std::string &base);

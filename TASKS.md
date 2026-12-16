@@ -11,7 +11,7 @@ source and evidence before resuming. Stop after each gate.
 **I** in progress · **B** blocked · **N** not started · **E** external
 verification outstanding. Phase status applies to its tasks unless marked.
 A matrix ID below is an obligation until a result is recorded.
-Phases 1–4 are complete. Phase 5 awaits explicit owner authorization.
+Phases 1–4 are complete. Phase 5 is authorized and in progress. Stop at G3.
 
 ## Phase 1 — Baseline and engineering inventory · G-baseline · C
 
@@ -960,7 +960,7 @@ Physical H-1/H-2, production trust and public release remain outstanding.
 No merge, promotion, production archive change or client channel switch.
 Stop before G3.
 
-## Phase 5 — Recovery and installer · G3 · N
+## Phase 5 — Recovery and installer · G3 · I
 
 Requires G2 (§§13–17, 19–23, 26–34, 45–50).
 

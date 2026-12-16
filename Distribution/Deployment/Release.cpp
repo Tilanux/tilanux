@@ -65,10 +65,28 @@ void Artifact::check(const Path &path) const
     require(digest(path, size) == hash, "artifact mismatch " + path.string());
 }
 
+uint64_t Release::offlineBytes() const
+{
+    require(delta.empty(), "offline recovery needs the full system");
+    // Each signed artifact is bounded at 64 GiB.
+    return system.size + rescue.size + manager.size + payload.size + runtime.size + manifest.size() + signature.size();
+}
+
+void Release::checkOffline(const Path &directory) const
+{
+    require(delta.empty(), "incomplete recovery source");
+    system.check(directory / "installed.efi");
+    rescue.check(directory / "recovery.efi");
+    manager.check(directory / "manager.efi");
+    runtime.check(directory / "recovery.runtime");
+    payload.check(directory / "system.full");
+}
+
 Release verify(const Path &source, uint64_t minimum, const std::string &base)
 {
     const auto bytes = read(source / "release.json", 1024 * 1024);
-    authenticate(bytes, read(source / "release.sig", 1024));
+    const auto signature = read(source / "release.sig", 1024);
+    authenticate(bytes, signature);
     std::unique_ptr<json_tokener, decltype(&json_tokener_free)> parser(json_tokener_new_ex(12), json_tokener_free);
     require(bool(parser), "release parser");
     json_tokener_set_flags(parser.get(), JSON_TOKENER_STRICT | JSON_TOKENER_VALIDATE_UTF8);
@@ -110,6 +128,6 @@ Release verify(const Path &source, uint64_t minimum, const std::string &base)
     return {sequence, id, commit, recovery, text(field(root, "kernel"), "abi"),
             artifact(files, "installed.efi"), artifact(files, "recovery.efi"), artifact(files, "manager.efi"),
             artifact(files, delta.empty() ? "system.full" : delta), artifact(files, "recovery.runtime"),
-            metadata, modules, delta};
+            metadata, modules, delta, bytes, signature};
 }
 } // namespace tilanux::deployment

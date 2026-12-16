@@ -19,19 +19,19 @@ truncate -s 512M fixture.raw
 mkfs.fat -F32 fixture.raw
 mmd -i fixture.raw ::EFI ::EFI/BOOT
 mcopy -i fixture.raw fixture.efi ::EFI/BOOT/BOOTX64.EFI
-truncate -s 48G target.raw
+truncate -s 58G target.raw
 sfdisk target.raw <<'LAYOUT'
 label: gpt
 start=1MiB, size=1536MiB, type=U
 start=1537MiB, size=30GiB, type=9274d304-d613-471b-a95d-2f3f2573cc85
-start=32257MiB, size=15GiB, type=e7d586d4-e82c-4e29-a8d7-a5262d3f19b0
+start=32257MiB, size=25GiB, type=e7d586d4-e82c-4e29-a8d7-a5262d3f19b0
 LAYOUT
 sfdisk --json target.raw >/evidence/layout.json
 mkfs.fat -F32 -s 8 -h 2048 -C esp.fat 1572864
 fsck.fat -vn esp.fat
 dd if=esp.fat of=target.raw bs=1M seek=1 conv=sparse,notrunc status=none
 mkfs.ext4 -qF -O verity -E offset=$((1537*1048576)) target.raw 30G
-mkfs.ext4 -qF -O verity -E offset=$((32257*1048576)) target.raw 15G
+mkfs.ext4 -qF -O verity -E offset=$((32257*1048576)) target.raw 25G
 cp secure.fd vars.fd
 df -h .
 python3 /ci/firmware.py

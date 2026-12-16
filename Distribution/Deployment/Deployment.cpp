@@ -82,6 +82,43 @@ void install(const Path &from, const Path &to, const Artifact &artifact)
     artifact.check(to);
 }
 
+// The running recovery commit selects its own immutable import set.
+void retainOffline(const Release &release)
+{
+    const auto parent = recovery / "ostree/tilanux";
+    const auto staging = parent / (release.recovery + ".pending");
+    const auto final = parent / release.recovery;
+    require(fs::create_directory(staging), "unfinished offline import");
+    publish(staging / "release.json", release.manifest, false);
+    publish(staging / "release.sig", release.signature, false);
+    install(source / "installed.efi", staging / "installed.efi", release.system);
+    install(source / "recovery.efi", staging / "recovery.efi", release.rescue);
+    install(source / "manager.efi", staging / "manager.efi", release.manager);
+    install(source / "recovery.runtime", staging / "recovery.runtime", release.runtime);
+    install(source / "system.full", staging / "system.full", release.payload);
+    const auto retained = verify(staging, 0, {});
+    require(retained.manifest == release.manifest, "offline release changed");
+    flush(staging);
+    require(!renameat2(AT_FDCWD, staging.c_str(), AT_FDCWD, final.c_str(), RENAME_NOREPLACE),
+            "publish offline release");
+    flush(parent);
+    std::cout << "Offline release durable " << release.id << std::endl;
+}
+
+void inspectOffline()
+{
+    const auto commit = line("/run/tilanux/commit");
+    require(checksum(commit), "invalid recovery commit");
+    const auto directory = state / commit;
+    require(fs::canonical(directory) == directory, "invalid recovery directory");
+    const auto release = verify(directory, 0, {});
+    require(release.recovery == commit && release.sequence == sequence("/usr/lib/tilanux/sequence"),
+            "offline release incompatible with running recovery");
+    release.identity.check("/usr/lib/tilanux/release.json");
+    release.checkOffline(directory);
+    std::cout << "Offline release verified " << release.id << " " << release.commit << std::endl;
+}
+
 void initialize(const Path &root)
 {
     require(!fs::exists(root / "ostree"), "already initialized");
@@ -245,7 +282,7 @@ void stage(bool fresh)
              + 2 * release.manager.size + (16ULL << 20));
     if (fresh) {
         filesystem(recovery, 0xef53);
-        capacity(recovery, 10ULL << 30);
+        capacity(recovery, (10ULL << 30) + 2 * release.offlineBytes());
         release.runtime.check(source / "recovery.runtime");
         release.rescue.check(source / "recovery.efi");
         require(!fs::exists(esp / "loader/loader.conf") && !fs::exists(images), "existing boot policy");
@@ -258,6 +295,8 @@ void stage(bool fresh)
         publish(esp / "loader/loader.conf", "editor no\ndefault tilanux-*\ntimeout 0\n", false);
         const auto rescue = "tilanux-recovery-" + std::to_string(release.sequence);
         deploy(recovery, source / "recovery.runtime", release, false);
+        retainOffline(release);
+        capacity(recovery, release.offlineBytes());
         install(source / "recovery.efi", images / (rescue + ".efi"), release.rescue);
         install(source / "manager.efi", images / "manager.efi", release.manager);
         recordImage(rescue, release.rescue);
@@ -399,6 +438,10 @@ void execute(Operation op)
 {
     Lock lock;
     require(lock.fd >= 0 && flock(lock.fd, LOCK_EX | LOCK_NB) == 0, "deployment busy");
+    if (op == Operation::Offline) {
+        inspectOffline();
+        return;
+    }
     // logind creates a per-user tmpfs during PAM startup. A private
     // namespace created earlier never sees that mount or the frame report.
     if (op == Operation::Health) {

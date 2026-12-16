@@ -24,6 +24,8 @@ int main(int argc, char **argv)
             execute(Operation::Stage);
         else if (action == "health")
             execute(Operation::Health);
+        else if (action == "offline")
+            execute(Operation::Offline);
         else if (action == "inspect")
             execute(Operation::Inspect);
         else if (action == "previous")

@@ -4,6 +4,6 @@
 #pragma once
 
 namespace tilanux::deployment {
-enum class Operation { Initialize, Stage, Health, Inspect, Previous, Recovery, Rollback, RestoreDefault, Prune };
+enum class Operation { Initialize, Stage, Health, Offline, Inspect, Previous, Recovery, Rollback, RestoreDefault, Prune };
 void execute(Operation operation);
 } // namespace tilanux::deployment

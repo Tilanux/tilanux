@@ -21,6 +21,17 @@ ostree admin status |tee /run/status
 grep -F "* tilanux $(cat /run/tilanux/commit)." /run/status
 if touch /usr/unauthorized; then exit 1; fi
 if grep -q '^VARIANT_ID=recovery' /usr/lib/os-release; then
+  test ! -e /dev/vdb
+  offline=/sysroot/ostree/tilanux/$(cat /run/tilanux/commit)
+  "$deploy" offline
+  printf invalid >/run/bad-artifact
+  for file in release.sig recovery.runtime system.full; do
+    mount --bind /run/bad-artifact "$offline/$file"
+    if "$deploy" offline; then exit 1; fi
+    umount "$offline/$file"
+    echo "Rejected damaged $file"
+  done
+  "$deploy" offline
   echo 'G2 independent'
 else
   echo 'G2 waiting'

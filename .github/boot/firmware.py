@@ -115,6 +115,12 @@ def guest(case, label='', action='', secure=True, disk='format=raw,file=target.r
                     if action == 'full-esp':
                         vm.expect_exact('insufficient capacity on /run/tilanux/esp')
                 else:
+                    record = json.loads((evidence / label[0] / 'release.json').read_text())
+                    verified = 'Offline release verified ' + record['identity']['id'] + ' ' + record['transport']['commit']
+                    vm.expect_exact(verified)
+                    for file in ('release.sig', 'recovery.runtime', 'system.full'):
+                        vm.expect_exact('Rejected damaged ' + file)
+                    vm.expect_exact(verified)
                     vm.expect_exact('G2 independent')
                 vm.expect_exact('G2 complete')
             vm.expect(pexpect.EOF, timeout=60)
