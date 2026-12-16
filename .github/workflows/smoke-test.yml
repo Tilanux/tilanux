@@ -1,6 +1,11 @@
+# Copyright (c) 2026 Asaad Khan.
+# All rights reserved.
+#
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+
 name: Smoke test
 
-# A bounded, one-shot boot verification of a released Tilanux ISO on a
+# A bounded, one-shot boot verification of a Tilanux ISO on a
 # GitHub runner: QEMU without KVM (TCG emulation), headless, with the
 # serial console as the evidence channel and framebuffer screenshots as
 # the graphical evidence. Nothing is rebuilt -- the ISO's own kernel,
@@ -39,6 +44,10 @@ name: Smoke test
 on:
   workflow_dispatch:
     inputs:
+      live_run:
+        description: "Successful live-iso.yml run on main, instead of a release"
+        required: false
+        default: ""
       release:
         description: "The release tag to test (default: the newest)"
         required: false
@@ -46,6 +55,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: smoke-test
@@ -53,7 +63,7 @@ concurrency:
 
 jobs:
   smoke:
-    name: Boot the release in QEMU
+    name: Boot the image in QEMU
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     steps:
@@ -64,7 +74,45 @@ jobs:
             qemu-system-x86 p7zip-full squashfs-tools
           qemu-system-x86_64 --version
 
+      - name: Resolve and verify a development image
+        if: inputs.live_run != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.live_run }}
+          RELEASE: ${{ inputs.release }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN" =~ ^[0-9]+$ && -z "$RELEASE" ]]
+          sha="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" --jq \
+            'select(.path==".github/workflows/live-iso.yml" and .conclusion=="success" and .head_branch=="main") | .head_sha')"
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          name="Tilanux-live-test-${sha:0:8}-amd64.iso"
+          mkdir release
+          cd release
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/artifacts" > artifacts.json
+          for file in "$name" SHA256SUMS PROVENANCE.txt; do
+            read -r id digest < <(jq -r --arg file "$file" \
+              '.artifacts[] | select(.name==$file and .expired==false) | [.id,.digest] | @tsv' artifacts.json)
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > download
+            if unzip -Z1 download 2>/dev/null | grep -Fxq "$file"; then
+              unzip -p download "$file" > "$file"
+            else
+              mv download "$file"
+            fi
+            echo "${digest#sha256:}  $file" | sha256sum -c -
+          done
+          [[ "$(sha256sum "$name")" == "$(cat SHA256SUMS)" ]]
+          grep -Fx "# revision: $sha" PROVENANCE.txt
+          grep -E "^ISO source commit: +$sha$" PROVENANCE.txt
+          grep -E "^Workflow run ID: +$RUN$" PROVENANCE.txt
+          version="$(awk '/^Release identity:/ {print $4}' PROVENANCE.txt)"
+          [[ "$version" =~ ^[0-9]+(\.[0-9]+)+$ ]]
+          echo "ISO=release/$name" >> "$GITHUB_ENV"
+          echo "TAG=live-$RUN-$sha" >> "$GITHUB_ENV"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
       - name: Resolve and verify the release
+        if: inputs.live_run == ''
         env:
           GH_TOKEN: ${{ github.token }}
           WANT: ${{ inputs.release }}
