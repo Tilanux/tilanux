@@ -64,7 +64,17 @@ def guest(case, label='', action='', secure=True, disk='format=raw,file=target.r
                 vm.expect_exact('G2 initialized')
             else:
                 commit = Path(label + '.commit').read_text().strip()
-                failure = vm.expect_exact([f'G2 guest 65 {commit} {int(secure)} ', 'No bootable option', 'Tilanux boot refused: '], timeout=100)
+                markers = [f'G2 guest 65 {commit} {int(secure)} ', 'No bootable option', 'Tilanux boot refused: ']
+                if case == 'first':
+                    for index in range(36):
+                        failure = vm.expect_exact(markers + [pexpect.TIMEOUT], timeout=0.3)
+                        if failure != 3:
+                            break
+                        capture(f'frame-{index:02}')
+                    else:
+                        failure = vm.expect_exact(markers, timeout=90)
+                else:
+                    failure = vm.expect_exact(markers, timeout=100)
                 if failure:
                     vm.expect_exact('\n', timeout=5)
                     raise RuntimeError('firmware or root selection failed')
@@ -106,9 +116,8 @@ subprocess.run(['mdir', '-i', esp, '-s', '::'], check=True)
 for path in ('EFI/BOOT/BOOTX64.EFI', 'EFI/Tilanux/manager.efi'):
     assert subprocess.check_output(['mtype', '-i', esp, '::' + path]) == Path('manager.efi').read_bytes()
 guest('first', 'A-installed', 'seed')
-guest('authorization', 'A-installed', 'deny')
 shutil.copyfile('vars.fd', 'accepted.fd')
-for scenario in ('ordinary', 'early', 'late', 'cut', 'bad-signature', 'full-esp'):
+for scenario in ('ordinary', 'bad-signature', 'full-esp', 'cut', 'early', 'late'):
     image = scenario + '.qcow2'
     subprocess.run(['qemu-img', 'create', '-f', 'qcow2', '-b', 'target.raw', '-F', 'raw', image], check=True)
     disk = 'format=qcow2,file=' + image
@@ -128,5 +137,6 @@ shutil.copyfile('accepted.fd', 'vars.fd')
 guest('stage', 'A-installed', 'stage')
 guest('trial', 'B-installed', 'previous')
 guest('previous', 'A-installed', 'check')
+guest('authorization', 'B-installed', 'deny')
 guest('accepted', 'B-installed', 'recovery')
 guest('rescue', 'A-recovery')

@@ -5,7 +5,10 @@ set -euo pipefail
 mkdir inputs tree evidence
 revision=0a1741b23d7dad7c8ba73b937aaa2961aa648c3c
 git merge-base --is-ancestor "$revision" HEAD
-git diff --exit-code "$revision" HEAD -- Distribution/{Images,Kernel,Debian,Boot/Plymouth} System
+# Keep the pre-presentation fixture pinned for disk fault testing while the
+# new WindowServer artifact builds. It cannot certify graphical readiness.
+git diff --exit-code 87448a14 HEAD -- Distribution/{Images,Kernel,Debian,Boot/Plymouth} System
+git diff --exit-code "$revision" e72da1c1 -- Distribution/{Images,Kernel,Debian,Boot/Plymouth} System
 fetch() {
   local workflow=$1 run=$2 sha=$3 artifact=$4 digest=$5 destination=$6
   local api="repos/$GITHUB_REPOSITORY/actions"

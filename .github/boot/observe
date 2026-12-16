@@ -2,7 +2,8 @@
 # Copyright (c) 2026 Asaad Khan. All rights reserved.
 # Part of Tilanux. See LICENSE and NOTICE at the repository root.
 set -euo pipefail
-trap 'echo G2-failed-$LINENO; journalctl -b --no-pager -n 100; systemctl poweroff' EXIT
+trap 'echo G2-failed-$LINENO;' ERR
+trap 'echo G2-failed; journalctl -b --no-pager -n 100; systemctl poweroff' EXIT
 stty -echo
 [[ $(cat /sys/block/vda/serial) == G2Disposable ]]
 lib=/usr/lib/tilanux
@@ -31,6 +32,7 @@ else
   fi
   journalctl -b --no-pager -u tilanux-health -u tilanux-dm -u plymouth-start
   systemctl --failed --no-pager
+  ls -la /run/user/$(id -u tilanux-greeter)/
   (cd /usr/lib/modules && sha256sum -c --quiet "$lib/modules")
   mount /dev/vda1 /mnt
   cat /mnt/loader/entries/*.conf
@@ -97,8 +99,21 @@ else
     fallback) grep 'attempts exhausted' /sysroot/ostree/tilanux/failure ;;
     recovery) "$deploy" recovery ;;
     deny)
-      if runuser -u tester -- busctl call org.tilanux.StartupDisk /org/tilanux/StartupDisk org.tilanux.StartupDisk Recovery 2>/run/denial; then exit 1; fi
-      grep 'Administrator required' /run/denial ;;
+      runuser -u tester -- /usr/bin/python3 - <<'PY'
+import dbus
+bus = dbus.SystemBus()
+name = "org.tilanux.StartupDisk"
+service = bus.get_object(name, "/org/tilanux/StartupDisk", introspect=False)
+try:
+    service.Recovery(dbus_interface=name, timeout=30)
+except dbus.DBusException as error:
+    print("Startup Disk refusal", error.get_dbus_name(), error.get_dbus_message(), flush=True)
+    assert error.get_dbus_name() == "org.freedesktop.DBus.Error.AccessDenied"
+    assert error.get_dbus_message() == "Administrator required"
+else:
+    raise RuntimeError("unauthorized one-shot selection")
+PY
+      test ! -e /sys/firmware/efi/efivars/LoaderEntryOneShot-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f ;;
     seed|check) ;;
     *) exit 1 ;;
   esac
