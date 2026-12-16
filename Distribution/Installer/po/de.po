@@ -31,14 +31,6 @@ msgid "Two partitions are given “{mount}”."
 msgstr "Zwei Partitionen haben den Einhängepunkt „{mount}“."
 
 #: common/Partitioning.cpp
-msgid "Only a disk with a GPT partition table needs a BIOS boot partition."
-msgstr "Nur eine Festplatte mit GPT-Partitionstabelle benötigt eine BIOS-Boot-Partition."
-
-#: common/Partitioning.cpp
-msgid "Only a new partition, or one made for it, can be the BIOS boot partition."
-msgstr "Nur eine neue Partition oder eine eigens dafür angelegte kann die BIOS-Boot-Partition sein."
-
-#: common/Partitioning.cpp
 #, python-brace-format
 msgid "The partition for “{mount}” must be formatted."
 msgstr "Die Partition für „{mount}“ muss formatiert werden."
@@ -77,10 +69,6 @@ msgstr "Wählen Sie eine EFI-Systempartition: Geben Sie einer den Einhängepunkt
 msgid "The EFI system partition needs at least 32 MB."
 msgstr "Die EFI-Systempartition benötigt mindestens 32 MB."
 
-#: common/Partitioning.cpp
-msgid "Add a 1 MB partition used as BIOS boot, for the boot loader."
-msgstr "Fügen Sie für den Bootloader eine 1-MB-Partition vom Typ BIOS-Boot hinzu."
-
 #: src/Backend.cpp
 msgid "The installer service stopped unexpectedly."
 msgstr "Der Installationsdienst wurde unerwartet beendet."
@@ -114,10 +102,6 @@ msgstr "Weiter"
 msgid "Back"
 msgstr "Zurück"
 
-#: src/InstallerWindow.cpp
-msgid "Try Tilanux"
-msgstr "Tilanux ausprobieren"
-
 #. TRANSLATORS: A button: choose the partitions by hand instead of erasing the disk.
 #: src/InstallerWindow.cpp
 msgid "Partition Manually"
@@ -130,11 +114,6 @@ msgstr "Installieren"
 #: src/InstallerWindow.cpp
 msgid "Erase Disk and Install"
 msgstr "Festplatte löschen und installieren"
-
-#. TRANSLATORS: After a successful installation: go on using the live system instead of restarting.
-#: src/InstallerWindow.cpp
-msgid "Keep Trying"
-msgstr "Weiter ausprobieren"
 
 #: src/InstallerWindow.cpp
 msgid "Close"
@@ -159,10 +138,6 @@ msgstr "Das Installationsprogramm und das installierte System verwenden diese Sp
 #: src/Pages.cpp
 msgid "Welcome"
 msgstr "Willkommen"
-
-#: src/Pages.cpp
-msgid "Try Tilanux without changing your computer, or install it now."
-msgstr "Probieren Sie Tilanux aus, ohne Ihren Computer zu verändern, oder installieren Sie es jetzt."
 
 #: src/Pages.cpp
 msgid "Choose a Disk"
@@ -355,11 +330,6 @@ msgstr "{mount} (EFI-System)"
 msgid "Swap"
 msgstr "Swap"
 
-#. TRANSLATORS: What a partition is used for: the boot loader on a computer without UEFI.
-#: src/PartitionPage.cpp
-msgid "BIOS boot"
-msgstr "BIOS-Boot"
-
 #. TRANSLATORS: Marks a partition that exists and will be formatted.
 #: src/PartitionPage.cpp
 msgid "Format"
@@ -457,6 +427,110 @@ msgstr "Neue Partition"
 msgid "Install Tilanux on this computer"
 msgstr "Tilanux auf diesem Computer installieren"
 
-#: data/tilanux-installer.desktop
-msgid "Installer;Install;Setup;Disk;"
-msgstr "Installationsprogramm;Installer;Installieren;Einrichtung;Setup;Festplatte;"
+msgid "Tilanux Recovery"
+msgstr "Tilanux-Wiederherstellung"
+
+msgid "Install or reinstall offline"
+msgstr "Offline installieren oder neu installieren"
+
+msgid "Download and install"
+msgstr "Herunterladen und installieren"
+
+msgid "Startup Disk"
+msgstr "Startvolume"
+
+msgid "Disk Utility"
+msgstr "Festplattendienstprogramm"
+
+msgid "Recovery Log"
+msgstr "Wiederherstellungsprotokoll"
+
+msgid "Language"
+msgstr "Sprache"
+
+msgid "Light appearance"
+msgstr "Helles Erscheinungsbild"
+
+msgid "Dark appearance"
+msgstr "Dunkles Erscheinungsbild"
+
+msgid "Operation complete"
+msgstr "Vorgang abgeschlossen"
+
+msgid "Operation stopped"
+msgstr "Vorgang angehalten"
+
+msgid "Restart…"
+msgstr "Neustart…"
+
+msgid "Return to Recovery"
+msgstr "Zurück zur Wiederherstellung"
+
+msgid "Choose a destination"
+msgstr "Ziel auswählen"
+
+msgid "Confirm the operation"
+msgstr "Vorgang bestätigen"
+
+msgid "Installing Tilanux"
+msgstr "Tilanux wird installiert"
+
+msgid "Checking installation sources"
+msgstr "Installationsquellen werden geprüft"
+
+msgid "Installed administrator"
+msgstr "Administrator des installierten Systems"
+
+msgid "Confirmation"
+msgstr "Bestätigung"
+
+msgid "Confirm and continue"
+msgstr "Bestätigen und fortfahren"
+
+msgid "Cancellation is unavailable while writing. Keep the power connected."
+msgstr "Während des Schreibens ist kein Abbruch möglich. Lassen Sie das Netzteil angeschlossen."
+
+msgid "Recovery needs attention"
+msgstr "Wiederherstellung prüfen"
+
+msgid "Check status"
+msgstr "Status prüfen"
+
+msgid "Use this language in Recovery."
+msgstr "Diese Sprache zur Wiederherstellung verwenden."
+
+msgid "Open Terminal?"
+msgstr "Terminal öffnen?"
+
+msgid "Open Terminal"
+msgstr "Terminal öffnen"
+
+msgid "Export to removable storage…"
+msgstr "Auf Wechseldatenträger exportieren…"
+
+msgid "Return"
+msgstr "Zurück"
+
+msgid "Restart?"
+msgstr "Neu starten?"
+
+msgid "Shut Down?"
+msgstr "Ausschalten?"
+
+msgid "Restart"
+msgstr "Neu starten"
+
+msgid "Shut Down"
+msgstr "Ausschalten"
+
+msgid "Close all utilities first."
+msgstr "Schließen Sie zuerst alle Dienstprogramme."
+
+msgid "Finish or safely cancel the current operation first."
+msgstr "Schließen Sie den aktuellen Vorgang ab oder brechen Sie ihn sicher ab."
+
+msgid "Any unsaved diagnostics will be lost."
+msgstr "Nicht gespeicherte Diagnosedaten gehen verloren."
+
+msgid "This diagnostic shell runs without administrator privileges. It cannot unlock user data or authorize an installation."
+msgstr "Diese Diagnosekonsole hat keine Administratorrechte. Sie kann weder Benutzerdaten entsperren noch eine Installation autorisieren."

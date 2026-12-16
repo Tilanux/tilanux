@@ -761,3 +761,36 @@ msgstr "Captura o graba la pantalla, una ventana o una zona seleccionada"
 #: data/tilanux-screenshot.desktop
 msgid "screenshot;screen recording;capture;record;"
 msgstr "captura de pantalla;grabación de pantalla;capturar;grabar;screenshot;"
+
+msgid "Tilanux Recovery"
+msgstr "Recuperación de Tilanux"
+
+msgid "Disk Utility"
+msgstr "Utilidad de discos"
+
+msgid "Recovery Log"
+msgstr "Registro de recuperación"
+
+msgid "Utilities"
+msgstr "Utilidades"
+
+msgid "Startup Disk…"
+msgstr "Disco de arranque…"
+
+msgid "Network Settings…"
+msgstr "Ajustes de red…"
+
+msgid "Terminal…"
+msgstr "Terminal…"
+
+msgid "Keyboard Layout"
+msgstr "Distribución del teclado"
+
+msgid "No adapter"
+msgstr "Sin adaptador"
+
+msgid "Ethernet connected"
+msgstr "Ethernet conectado"
+
+msgid "Service unavailable"
+msgstr "Servicio no disponible"

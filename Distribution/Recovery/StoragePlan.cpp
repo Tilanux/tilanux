@@ -393,8 +393,10 @@ void managedPlans(std::vector<Plan> &plans, const Disk &disk, bool local, Source
         const auto space = requiredSpace(*release, false);
         require(fs::space(pool).available >= space.pool && fs::space(esp).available >= space.esp,
                 "Insufficient reinstall capacity");
+        const bool administrator = needsAdministrator();
         addPlan(plans, disk, Mode::Preserve, "Reinstall and keep data", roles,
                 "Preserve accounts, setup, settings, apps and data. No formatting. Unencrypted ext4.");
+        plans.back().administrator = administrator;
         if (!local && system->range.bytes >= requiredSpace(*release, true).pool)
             addPlan(plans, disk, Mode::EraseSystem, "Erase Tilanux only", roles,
                     "Erase all Tilanux accounts, applications and data on the system role. Preserve EFI, recovery and other partitions.");
@@ -461,27 +463,7 @@ void partition(const Plan &plan)
         sameDisk(disk, file);
         auto context = table(file, disk, true);
         auto *c = context.get();
-        if (plan.mode == Mode::Whole)
-            require(!fdisk_create_disklabel(c, "gpt"), "GPT creation failed");
-        else
-            require(fdisk_is_label(c, GPT), "Missing shared GPT");
-        for (const auto &part : plan.roles) {
-            if (!part.format.empty())
-                continue;
-            std::unique_ptr<fdisk_partition, decltype(&fdisk_unref_partition)> item(fdisk_new_partition(),
-                                                                                    fdisk_unref_partition);
-            std::unique_ptr<fdisk_parttype, decltype(&fdisk_unref_parttype)> type(
-                fdisk_label_parse_parttype(fdisk_get_label(c, nullptr), part.type.c_str()), fdisk_unref_parttype);
-            size_t index = 0;
-            require(type && item && !fdisk_partition_set_partno(item.get(), part.number - 1)
-                    && !fdisk_partition_set_start(item.get(), part.range.start / disk.sector)
-                    && !fdisk_partition_set_size(item.get(), part.range.bytes / disk.sector)
-                    && !fdisk_partition_size_explicit(item.get(), 1)
-                    && !fdisk_partition_set_type(item.get(), type.get())
-                    && !fdisk_partition_set_uuid(item.get(), part.guid.c_str())
-                    && !fdisk_add_partition(c, item.get(), &index) && index == part.number - 1, "Cannot add role");
-        }
-        require(!fdisk_verify_disklabel(c), "Invalid planned GPT");
+        stageTable(c, plan);
         sameDisk(disk, file);
         require(!fdisk_write_disklabel(c) && !fsync(file.fd) && !fdisk_reread_partition_table(c),
                 "GPT write incomplete. Inspect the disk before retrying.");
@@ -549,7 +531,7 @@ std::vector<Plan> inspect(Source source, const Release *release, std::string &di
 }
 
 void executePlan(const Plan &plan, const Release *release, Source source, const std::string &job,
-                 const Progress &progress)
+                 const Progress &progress, const std::string &user, int credential)
 {
     const Handle lock(work / "deployment.lock", O_RDWR | O_CREAT);
     require(!flock(lock.fd, LOCK_EX | LOCK_NB), "Another deployment is active");
@@ -573,7 +555,8 @@ void executePlan(const Plan &plan, const Release *release, Source source, const 
     std::string diagnostics;
     proposals(current, disk, source, release, running, diagnostics);
     require(std::any_of(current.begin(), current.end(), [&](const Plan &candidate) {
-        if (candidate.mode != plan.mode || candidate.roles.size() != plan.roles.size())
+        if (candidate.mode != plan.mode || candidate.administrator != plan.administrator
+                || candidate.roles.size() != plan.roles.size())
             return false;
         for (size_t i = 0; i < plan.roles.size(); ++i) {
             if (candidate.roles[i].number != plan.roles[i].number || candidate.roles[i].type != plan.roles[i].type
@@ -604,6 +587,16 @@ void executePlan(const Plan &plan, const Release *release, Source source, const 
         return;
     }
     require(release, "Missing verified release");
+    if (plan.mode == Mode::Preserve) {
+        Mounts accounts;
+        mountRole(accounts, disk, system, pool, true);
+        require(!fs::exists(pool / ".tilanux-install"), "Incomplete installation. Inspect the target before retrying.");
+        require(needsAdministrator() == plan.administrator, "Account state changed");
+        if (plan.administrator)
+            authenticateAdministrator(user, credential);
+        accounts.close();
+        require(snapshot(disk.node) == disk, "Disk changed during authentication");
+    }
     const auto intent = job + " " + release->id + " " + boot.guid + " " + system.guid + " " + backup.guid;
     publish(work / "installation", intent);
     const bool fresh = plan.mode == Mode::Whole || plan.mode == Mode::Free;

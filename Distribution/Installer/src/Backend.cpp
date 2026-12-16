@@ -7,6 +7,10 @@
 #include "Backend.h"
 
 #include "base/I18n.h"
+#include "common/Installer.h"
+
+#include <fcntl.h>
+#include <unistd.h>
 
 namespace dbus = tilanux::base::dbus;
 using namespace installer;
@@ -33,7 +37,7 @@ void Backend::refresh()
 {
     m_status = m_proxy.callAsync("Status", [this](const dbus::Reply& reply) {
         uint32_t state = 0;
-        if (reply.isError() || !reply.read(m_job, state, release, message, choices, challenge)
+        if (reply.isError() || !reply.read(m_job, state, release, message, choices, challenge, administrator)
             || state > uint32_t(Stage::Failed)) {
             m_job.clear();
             failed(tr("Cannot read the installation status."));
@@ -59,6 +63,29 @@ template<typename... Args> void Backend::request(const char* method, const Args&
 
 void Backend::begin(Source source) { request("Begin", uint32_t(source)); }
 void Backend::select(uint32_t index) { request("Select", m_job, index); }
-void Backend::confirm(const std::string& consent) { request("Confirm", m_job, consent); }
+void Backend::confirm(const std::string& consent, const std::string& user, const std::string& password)
+{
+    if (!administrator) {
+        request("Confirm", m_job, consent);
+        return;
+    }
+    int descriptors[2];
+    if (!isValidUserName(user) || password.empty() || password.size() > 4096) {
+        failed(tr("Enter an administrator name and password."));
+        return;
+    }
+    if (pipe2(descriptors, O_NONBLOCK | O_CLOEXEC)) {
+        failed(tr("Cannot open the authentication channel."));
+        return;
+    }
+    const auto input = dbus::UnixFd::adopt(descriptors[0]);
+    const auto written = write(descriptors[1], password.data(), password.size());
+    close(descriptors[1]);
+    if (written != static_cast<ssize_t>(password.size())) {
+        failed(tr("Cannot send the administrator credential."));
+        return;
+    }
+    request("Reinstall", m_job, consent, user, input);
+}
 void Backend::cancel() { request("Cancel", m_job); }
 void Backend::power(bool restart) { request("Power", restart); }

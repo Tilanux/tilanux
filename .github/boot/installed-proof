@@ -23,8 +23,12 @@ if test -e /var/lib/tilanux/g3-hashes; then
   echo "G3 preserved $(cat /run/tilanux/instance)"
 else
   awk -F: '$3>=1000 && $3!=65534 {exit 1}' /etc/passwd
-  useradd -m -u 1100 tester
-  openssl rand -hex 32 | openssl passwd -6 -stdin | sed 's/^/tester:/' | chpasswd -e
+  useradd -m -u 1100 -G sudo tester
+  stty -echo
+  echo 'G3 seed administrator'
+  read -rs passphrase
+  printf 'tester:%s\n' "$passphrase" | chpasswd
+  unset passphrase
   echo document >/home/tester/data
   chown tester:tester /home/tester/data
   chmod 600 /home/tester/data

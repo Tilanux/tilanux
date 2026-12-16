@@ -31,14 +31,6 @@ msgid "Two partitions are given “{mount}”."
 msgstr "2 つのパーティションに「{mount}」が指定されています。"
 
 #: common/Partitioning.cpp
-msgid "Only a disk with a GPT partition table needs a BIOS boot partition."
-msgstr "BIOS ブートパーティションが必要なのは、GPT パーティションテーブルのディスクだけです。"
-
-#: common/Partitioning.cpp
-msgid "Only a new partition, or one made for it, can be the BIOS boot partition."
-msgstr "BIOS ブートパーティションにできるのは、新規パーティションか、そのために作成されたパーティションだけです。"
-
-#: common/Partitioning.cpp
 #, python-brace-format
 msgid "The partition for “{mount}” must be formatted."
 msgstr "「{mount}」のパーティションはフォーマットする必要があります。"
@@ -77,10 +69,6 @@ msgstr "EFI システムパーティションを選択してください: いず
 msgid "The EFI system partition needs at least 32 MB."
 msgstr "EFI システムパーティションには 32 MB 以上が必要です。"
 
-#: common/Partitioning.cpp
-msgid "Add a 1 MB partition used as BIOS boot, for the boot loader."
-msgstr "ブートローダ用に、BIOS ブートとして使用する 1 MB のパーティションを追加してください。"
-
 #: src/Backend.cpp
 msgid "The installer service stopped unexpectedly."
 msgstr "インストーラサービスが予期せず停止しました。"
@@ -114,10 +102,6 @@ msgstr "続ける"
 msgid "Back"
 msgstr "戻る"
 
-#: src/InstallerWindow.cpp
-msgid "Try Tilanux"
-msgstr "Tilanux を試す"
-
 #. TRANSLATORS: A button: choose the partitions by hand instead of erasing the disk.
 #: src/InstallerWindow.cpp
 msgid "Partition Manually"
@@ -130,11 +114,6 @@ msgstr "インストール"
 #: src/InstallerWindow.cpp
 msgid "Erase Disk and Install"
 msgstr "ディスクを消去してインストール"
-
-#. TRANSLATORS: After a successful installation: go on using the live system instead of restarting.
-#: src/InstallerWindow.cpp
-msgid "Keep Trying"
-msgstr "試用を続ける"
 
 #: src/InstallerWindow.cpp
 msgid "Close"
@@ -159,10 +138,6 @@ msgstr "インストーラとインストールされるシステムで、この
 #: src/Pages.cpp
 msgid "Welcome"
 msgstr "ようこそ"
-
-#: src/Pages.cpp
-msgid "Try Tilanux without changing your computer, or install it now."
-msgstr "コンピュータを変更せずに Tilanux を試すか、今すぐインストールできます。"
 
 #: src/Pages.cpp
 msgid "Choose a Disk"
@@ -355,11 +330,6 @@ msgstr "{mount}（EFI システム）"
 msgid "Swap"
 msgstr "スワップ"
 
-#. TRANSLATORS: What a partition is used for: the boot loader on a computer without UEFI.
-#: src/PartitionPage.cpp
-msgid "BIOS boot"
-msgstr "BIOS ブート"
-
 #. TRANSLATORS: Marks a partition that exists and will be formatted.
 #: src/PartitionPage.cpp
 msgid "Format"
@@ -456,7 +426,3 @@ msgstr "新規パーティション"
 #: data/tilanux-installer.desktop
 msgid "Install Tilanux on this computer"
 msgstr "このコンピュータに Tilanux をインストールします"
-
-#: data/tilanux-installer.desktop
-msgid "Installer;Install;Setup;Disk;"
-msgstr "Installer;Install;Setup;Disk;インストーラ;インストール;セットアップ;ディスク;"

@@ -54,7 +54,7 @@ if grep -q '^VARIANT_ID=recovery' /usr/lib/os-release; then
     fi
     # Observe typed replies only. All actual input comes through the VM keyboard.
     stdbuf -oL busctl --system --json=short monitor org.tilanux.Installer | jq --unbuffered -rc \
-      'select(.payload.type=="sussass") | "G3 status " + (.payload.data | @json)' &
+      'select(.payload.type=="sussassb") | "G3 status " + (.payload.data | @json)' &
   fi
   echo 'G3 controller ready'
   read -r command

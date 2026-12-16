@@ -18,7 +18,7 @@ public:
     void refresh();
     void begin(installer::Source source);
     void select(uint32_t index);
-    void confirm(const std::string& consent);
+    void confirm(const std::string& consent, const std::string& user, const std::string& password);
     void cancel();
     void power(bool restart);
 
@@ -27,6 +27,7 @@ public:
     std::string message;
     std::vector<std::string> choices;
     std::string challenge;
+    bool administrator = false;
     std::function<void()> changed;
     std::function<void(std::string)> failed;
 

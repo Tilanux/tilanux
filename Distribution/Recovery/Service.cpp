@@ -5,6 +5,8 @@
 
 #include <curl/curl.h>
 #include <iostream>
+#include <cstring>
+#include <fcntl.h>
 #include <mutex>
 #include <poll.h>
 #include <pwd.h>
@@ -119,16 +121,17 @@ class Service {
             message += "\nLast job " + line(work / "installation");
     }
 
-    void start(bool commit)
+    void start(bool commit, std::string user = {}, int credential = -1)
     {
-        worker = std::jthread([this, commit](std::stop_token token) {
+        worker = std::jthread([this, commit, user = std::move(user), credential](std::stop_token token) {
+            struct Channel { int fd; ~Channel() { if (fd >= 0) close(fd); } } channel{credential};
             try {
                 require(!unshare(CLONE_NEWNS) && !mount(nullptr, "/", nullptr, MS_REC | MS_PRIVATE, nullptr),
                         "Private mounts unavailable");
                 const auto progress = [this](Stage next, const std::string &text) { update(next, text); };
                 if (commit) {
                     const auto guard = inhibit();
-                    executePlan(plans.at(selection), release ? &*release : nullptr, source, job, progress);
+                    executePlan(plans.at(selection), release ? &*release : nullptr, source, job, progress, user, channel.fd);
                     update(Stage::Complete, release ? "System and offline recovery verified. Remove external media before restarting."
                                                     : "Operation verified.");
                     return;
@@ -167,8 +170,9 @@ class Service {
             for (const auto &plan : plans)
                 require(sd_bus_message_append(raw, "s", plan.title.c_str()) >= 0, "Plan");
         }
-        require(sd_bus_message_close_container(raw) >= 0 && sd_bus_message_append(raw, "s",
-                stage == Stage::Review ? plans.at(selection).challenge.c_str() : "") >= 0, "Confirmation");
+        require(sd_bus_message_close_container(raw) >= 0 && sd_bus_message_append(raw, "sb",
+                stage == Stage::Review ? plans.at(selection).challenge.c_str() : "",
+                stage == Stage::Review && plans.at(selection).administrator) >= 0, "Confirmation");
         return sd_bus_send(bus.get(), raw, nullptr);
     }
 
@@ -214,11 +218,28 @@ class Service {
                 message = plan.effects + "\nType " + plan.challenge + " to authorize this exact operation.";
             } else {
                 const char *text = nullptr;
-                require(method == "Confirm" && stage == Stage::Review && sd_bus_message_read(request, "s", &text) > 0
+                require(stage == Stage::Review && sd_bus_message_read(request, "s", &text) > 0
                         && text && plans.at(selection).challenge == text, "Invalid confirmation");
+                const char *user = "";
+                int fd = -1;
+                if (plans.at(selection).administrator) {
+                    require(method == "Reinstall" && sd_bus_message_read(request, "sh", &user, &fd) > 0 && user
+                            && strnlen(user, 33) <= 32 && fd >= 0, "Administrator required");
+                } else {
+                    require(method == "Confirm", "Unexpected credential");
+                }
                 stage = Stage::Prepare;
                 message = "Rechecking the authorized plan";
-                start(true);
+                const int copy = fd < 0 ? -1 : fcntl(fd, F_DUPFD_CLOEXEC, 3);
+                try {
+                    require(fd < 0 || copy >= 0, "Credential channel unavailable");
+                    start(true, user, copy);
+                } catch (...) {
+                    if (copy >= 0)
+                        close(copy);
+                    stage = Stage::Review;
+                    throw;
+                }
             }
         }
         notify();
@@ -251,10 +272,11 @@ public:
         reset();
         static const sd_bus_vtable methods[] = {
             SD_BUS_VTABLE_START(0),
-            SD_BUS_METHOD("Status", "", "sussass", call, SD_BUS_VTABLE_UNPRIVILEGED),
+            SD_BUS_METHOD("Status", "", "sussassb", call, SD_BUS_VTABLE_UNPRIVILEGED),
             SD_BUS_METHOD("Begin", "u", "", call, SD_BUS_VTABLE_UNPRIVILEGED),
             SD_BUS_METHOD("Select", "su", "", call, SD_BUS_VTABLE_UNPRIVILEGED),
             SD_BUS_METHOD("Confirm", "ss", "", call, SD_BUS_VTABLE_UNPRIVILEGED),
+            SD_BUS_METHOD("Reinstall", "sssh", "", call, SD_BUS_VTABLE_UNPRIVILEGED),
             SD_BUS_METHOD("Cancel", "s", "", call, SD_BUS_VTABLE_UNPRIVILEGED),
             SD_BUS_METHOD("Power", "b", "", call, SD_BUS_VTABLE_UNPRIVILEGED),
             SD_BUS_SIGNAL("Changed", "", 0),

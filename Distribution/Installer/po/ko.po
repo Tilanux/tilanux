@@ -31,14 +31,6 @@ msgid "Two partitions are given “{mount}”."
 msgstr "두 파티션에 같은 마운트 지점(“{mount}”)이 지정되어 있습니다."
 
 #: common/Partitioning.cpp
-msgid "Only a disk with a GPT partition table needs a BIOS boot partition."
-msgstr "BIOS 부트 파티션은 GPT 파티션 테이블을 사용하는 디스크에만 필요합니다."
-
-#: common/Partitioning.cpp
-msgid "Only a new partition, or one made for it, can be the BIOS boot partition."
-msgstr "새 파티션이나 BIOS 부트용으로 만든 파티션만 BIOS 부트 파티션으로 사용할 수 있습니다."
-
-#: common/Partitioning.cpp
 #, python-brace-format
 msgid "The partition for “{mount}” must be formatted."
 msgstr "“{mount}” 파티션은 포맷해야 합니다."
@@ -77,10 +69,6 @@ msgstr "EFI 시스템 파티션을 선택하십시오. 파티션 하나에 마�
 msgid "The EFI system partition needs at least 32 MB."
 msgstr "EFI 시스템 파티션은 32MB 이상이어야 합니다."
 
-#: common/Partitioning.cpp
-msgid "Add a 1 MB partition used as BIOS boot, for the boot loader."
-msgstr "부트 로더를 위해 BIOS 부트로 사용할 1MB 파티션을 추가하십시오."
-
 #: src/Backend.cpp
 msgid "The installer service stopped unexpectedly."
 msgstr "설치 프로그램 서비스가 예기치 않게 중단되었습니다."
@@ -114,10 +102,6 @@ msgstr "계속"
 msgid "Back"
 msgstr "뒤로"
 
-#: src/InstallerWindow.cpp
-msgid "Try Tilanux"
-msgstr "Tilanux 체험하기"
-
 #. TRANSLATORS: A button: choose the partitions by hand instead of erasing the disk.
 #: src/InstallerWindow.cpp
 msgid "Partition Manually"
@@ -130,11 +114,6 @@ msgstr "설치"
 #: src/InstallerWindow.cpp
 msgid "Erase Disk and Install"
 msgstr "디스크를 지우고 설치"
-
-#. TRANSLATORS: After a successful installation: go on using the live system instead of restarting.
-#: src/InstallerWindow.cpp
-msgid "Keep Trying"
-msgstr "계속 체험하기"
 
 #: src/InstallerWindow.cpp
 msgid "Close"
@@ -159,10 +138,6 @@ msgstr "설치 프로그램과 설치된 시스템에서 이 언어를 사용합
 #: src/Pages.cpp
 msgid "Welcome"
 msgstr "환영합니다"
-
-#: src/Pages.cpp
-msgid "Try Tilanux without changing your computer, or install it now."
-msgstr "컴퓨터를 변경하지 않고 Tilanux를 체험하거나 지금 설치할 수 있습니다."
 
 #: src/Pages.cpp
 msgid "Choose a Disk"
@@ -355,11 +330,6 @@ msgstr "{mount}(EFI 시스템)"
 msgid "Swap"
 msgstr "스왑"
 
-#. TRANSLATORS: What a partition is used for: the boot loader on a computer without UEFI.
-#: src/PartitionPage.cpp
-msgid "BIOS boot"
-msgstr "BIOS 부트"
-
 #. TRANSLATORS: Marks a partition that exists and will be formatted.
 #: src/PartitionPage.cpp
 msgid "Format"
@@ -456,7 +426,3 @@ msgstr "새 파티션"
 #: data/tilanux-installer.desktop
 msgid "Install Tilanux on this computer"
 msgstr "이 컴퓨터에 Tilanux를 설치합니다"
-
-#: data/tilanux-installer.desktop
-msgid "Installer;Install;Setup;Disk;"
-msgstr "설치 프로그램;설치;셋업;디스크;Installer;Install;Setup;Disk;"

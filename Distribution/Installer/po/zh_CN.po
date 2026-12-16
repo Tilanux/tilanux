@@ -31,14 +31,6 @@ msgid "Two partitions are given “{mount}”."
 msgstr "有两个分区都被指定为“{mount}”。"
 
 #: common/Partitioning.cpp
-msgid "Only a disk with a GPT partition table needs a BIOS boot partition."
-msgstr "只有使用 GPT 分区表的磁盘才需要 BIOS 启动分区。"
-
-#: common/Partitioning.cpp
-msgid "Only a new partition, or one made for it, can be the BIOS boot partition."
-msgstr "只有新分区或专为此创建的分区才能作为 BIOS 启动分区。"
-
-#: common/Partitioning.cpp
 #, python-brace-format
 msgid "The partition for “{mount}” must be formatted."
 msgstr "用于“{mount}”的分区必须格式化。"
@@ -77,10 +69,6 @@ msgstr "请选择一个 EFI 系统分区：将其挂载点设为“{mount}”。
 msgid "The EFI system partition needs at least 32 MB."
 msgstr "EFI 系统分区至少需要 32 MB。"
 
-#: common/Partitioning.cpp
-msgid "Add a 1 MB partition used as BIOS boot, for the boot loader."
-msgstr "请添加一个 1 MB 的分区并用作 BIOS 启动分区，供引导加载程序使用。"
-
 #: src/Backend.cpp
 msgid "The installer service stopped unexpectedly."
 msgstr "安装程序服务意外停止。"
@@ -114,10 +102,6 @@ msgstr "继续"
 msgid "Back"
 msgstr "返回"
 
-#: src/InstallerWindow.cpp
-msgid "Try Tilanux"
-msgstr "试用 Tilanux"
-
 #. TRANSLATORS: A button: choose the partitions by hand instead of erasing the disk.
 #: src/InstallerWindow.cpp
 msgid "Partition Manually"
@@ -130,11 +114,6 @@ msgstr "安装"
 #: src/InstallerWindow.cpp
 msgid "Erase Disk and Install"
 msgstr "擦除磁盘并安装"
-
-#. TRANSLATORS: After a successful installation: go on using the live system instead of restarting.
-#: src/InstallerWindow.cpp
-msgid "Keep Trying"
-msgstr "继续试用"
 
 #: src/InstallerWindow.cpp
 msgid "Close"
@@ -159,10 +138,6 @@ msgstr "安装程序和安装后的系统将使用此语言。"
 #: src/Pages.cpp
 msgid "Welcome"
 msgstr "欢迎"
-
-#: src/Pages.cpp
-msgid "Try Tilanux without changing your computer, or install it now."
-msgstr "试用 Tilanux 而不改动你的电脑，或者现在就安装。"
 
 #: src/Pages.cpp
 msgid "Choose a Disk"
@@ -355,11 +330,6 @@ msgstr "{mount}（EFI 系统）"
 msgid "Swap"
 msgstr "交换空间"
 
-#. TRANSLATORS: What a partition is used for: the boot loader on a computer without UEFI.
-#: src/PartitionPage.cpp
-msgid "BIOS boot"
-msgstr "BIOS 启动"
-
 #. TRANSLATORS: Marks a partition that exists and will be formatted.
 #: src/PartitionPage.cpp
 msgid "Format"
@@ -456,7 +426,3 @@ msgstr "新建分区"
 #: data/tilanux-installer.desktop
 msgid "Install Tilanux on this computer"
 msgstr "在这台电脑上安装 Tilanux"
-
-#: data/tilanux-installer.desktop
-msgid "Installer;Install;Setup;Disk;"
-msgstr "Installer;Install;Setup;Disk;安装程序;安装;设置;磁盘;分区;"

@@ -21,11 +21,17 @@ if(BUILD_TESTING)
     add_executable(layout-test tests/LayoutTest.cpp)
     target_link_libraries(layout-test PRIVATE deployment)
     add_test(NAME recovery-layout COMMAND layout-test)
+    add_executable(table-test tests/TableTest.cpp ../Recovery/Table.cpp)
+    target_include_directories(table-test PRIVATE . ../Installer ../Recovery)
+    target_link_libraries(table-test PRIVATE deployment fdisk)
+    add_test(NAME recovery-gpt COMMAND table-test)
 endif()
 
 add_executable(tilanux-installer-service
     ../Recovery/Service.cpp
+    ../Recovery/Administrator.cpp
     ../Recovery/Acquire.cpp
+    ../Recovery/Table.cpp
     ../Recovery/StoragePlan.cpp)
 target_include_directories(tilanux-installer-service PRIVATE . ../Installer)
-target_link_libraries(tilanux-installer-service PRIVATE deployment fdisk systemd curl)
+target_link_libraries(tilanux-installer-service PRIVATE deployment fdisk systemd curl pam)

@@ -10,11 +10,14 @@
 #include "base/Process.h"
 #include "ui/Window.h"
 
+#include <map>
+
 class InstallerWindow
 {
 public:
     explicit InstallerWindow(Backend& backend);
     ~InstallerWindow();
+    bool publishPreferences(tilanux::base::dbus::Connection* bus);
     void activate();
     void diskUtility();
     void terminal();
@@ -35,6 +38,10 @@ private:
     Backend& m_backend;
     tilanux::ui::Window m_window;
     tilanux::base::Subscription m_screens;
+    bool m_dark = false;
+    std::map<std::string, std::string> m_language;
+    std::unique_ptr<tilanux::base::dbus::Object> m_appearance;
+    std::unique_ptr<tilanux::base::dbus::Object> m_locale;
     tilanux::base::Process m_disk;
     tilanux::base::Process m_terminal;
     tilanux::base::Process m_network;

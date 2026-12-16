@@ -15,6 +15,7 @@
 #include "ui/DialogWindow.h"
 #include "ui/ScrollView.h"
 #include "ui/TextField.h"
+#include "ui/Theme.h"
 
 #include <algorithm>
 
@@ -95,6 +96,21 @@ InstallerWindow::~InstallerWindow()
     m_backend.changed = {};
 }
 
+bool InstallerWindow::publishPreferences(base::dbus::Connection* bus)
+{
+    // Only the read-only properties followed by TilanuxUI exist on this
+    // private bus. Recovery preferences expire with the service session.
+    m_appearance = std::make_unique<base::dbus::Object>(bus, "/org/tilanux/Services/Appearance",
+                                                        "org.tilanux.Services.Appearance");
+    m_appearance->addProperty("isDarkMode", [this] { return m_dark; });
+    m_appearance->addSignal("darkModeChanged", "b");
+    m_locale = std::make_unique<base::dbus::Object>(bus, "/org/tilanux/Services/Language",
+                                                   "org.tilanux.Services.Language");
+    m_locale->addProperty("environment", [this] { return m_language; });
+    m_locale->addSignal("languageChanged", "");
+    return m_appearance->publish() && m_locale->publish() && bus->requestName("org.tilanux.Services");
+}
+
 void InstallerWindow::fit()
 {
     const auto screens = Application::instance()->screens();
@@ -123,6 +139,14 @@ void InstallerWindow::render()
         home->action(tr("Disk Utility"), [this] { diskUtility(); });
         home->action(tr("Recovery Log"), [this] { diagnostics(); });
         home->action(tr("Language"), [this] { languages(); });
+        home->action(m_dark ? tr("Light appearance") : tr("Dark appearance"), [this] {
+            m_dark = !m_dark;
+            Theme::setApplicationDarkMode(m_dark);
+            if (!m_appearance->emitSignal("darkModeChanged", m_dark))
+                error(tr("Could not update the appearance."));
+            else
+                render();
+        });
         return;
     }
     if (stage == Stage::Complete || stage == Stage::Failed) {
@@ -140,11 +164,26 @@ void InstallerWindow::render()
         for (uint32_t i = 0; i < m_backend.choices.size(); ++i)
             work->action(m_backend.choices[i], [this, i] { m_backend.select(i); });
     } else if (stage == Stage::Review) {
+        TextField* user = nullptr;
+        TextField* password = nullptr;
+        if (m_backend.administrator) {
+            user = work->addChild<TextField>();
+            user->setAccessibleName(tr("Installed administrator"));
+            user->setPlaceholder(tr("Installed administrator"));
+            password = work->addChild<TextField>();
+            password->setEchoMode(TextField::EchoMode::Password);
+            password->setAccessibleName(tr("Password"));
+            password->setPlaceholder(tr("Password"));
+        }
         auto* consent = work->addChild<TextField>();
         consent->setAccessibleName(tr("Confirmation"));
         consent->setPlaceholder(m_backend.challenge);
-        auto* confirm = work->action(tr("Confirm and continue"), [this, consent] {
-            m_backend.confirm(consent->text());
+        auto* confirm = work->action(tr("Confirm and continue"), [this, consent, user, password] {
+            if (password) {
+                m_backend.confirm(consent->text(), user->text(), password->text());
+            } else {
+                m_backend.confirm(consent->text(), {}, {});
+            }
         });
         confirm->setDestructive(true);
         confirm->setEnabled(false);
@@ -176,8 +215,12 @@ void InstallerWindow::languages()
     auto* list = page(tr("Language"), tr("Use this language in Recovery."));
     for (const auto& language : installerLanguages()) {
         list->action(language.name, [this, locale = language.locale] {
-            Application::instance()->setLanguageEnvironment({{"LANG", locale}, {"LC_MESSAGES", locale}});
-            render();
+            m_language = {{"LANG", locale}, {"LC_MESSAGES", locale}};
+            Application::instance()->setLanguageEnvironment(m_language);
+            if (!m_locale->emitSignal("languageChanged"))
+                error(tr("Could not update the language."));
+            else
+                render();
         });
     }
 }

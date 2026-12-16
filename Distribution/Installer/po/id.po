@@ -31,14 +31,6 @@ msgid "Two partitions are given “{mount}”."
 msgstr "Dua partisi diberi “{mount}”."
 
 #: common/Partitioning.cpp
-msgid "Only a disk with a GPT partition table needs a BIOS boot partition."
-msgstr "Hanya disk dengan tabel partisi GPT yang memerlukan partisi boot BIOS."
-
-#: common/Partitioning.cpp
-msgid "Only a new partition, or one made for it, can be the BIOS boot partition."
-msgstr "Hanya partisi baru, atau partisi yang dibuat untuknya, yang dapat menjadi partisi boot BIOS."
-
-#: common/Partitioning.cpp
 #, python-brace-format
 msgid "The partition for “{mount}” must be formatted."
 msgstr "Partisi untuk “{mount}” harus diformat."
@@ -77,10 +69,6 @@ msgstr "Pilih partisi sistem EFI: beri salah satu partisi titik kait “{mount}�
 msgid "The EFI system partition needs at least 32 MB."
 msgstr "Partisi sistem EFI memerlukan setidaknya 32 MB."
 
-#: common/Partitioning.cpp
-msgid "Add a 1 MB partition used as BIOS boot, for the boot loader."
-msgstr "Tambahkan partisi 1 MB sebagai boot BIOS, untuk boot loader."
-
 #: src/Backend.cpp
 msgid "The installer service stopped unexpectedly."
 msgstr "Layanan penginstal berhenti secara tak terduga."
@@ -114,10 +102,6 @@ msgstr "Lanjutkan"
 msgid "Back"
 msgstr "Kembali"
 
-#: src/InstallerWindow.cpp
-msgid "Try Tilanux"
-msgstr "Coba Tilanux"
-
 #. TRANSLATORS: A button: choose the partitions by hand instead of erasing the disk.
 #: src/InstallerWindow.cpp
 msgid "Partition Manually"
@@ -130,11 +114,6 @@ msgstr "Instal"
 #: src/InstallerWindow.cpp
 msgid "Erase Disk and Install"
 msgstr "Hapus Disk dan Instal"
-
-#. TRANSLATORS: After a successful installation: go on using the live system instead of restarting.
-#: src/InstallerWindow.cpp
-msgid "Keep Trying"
-msgstr "Tetap Mencoba"
 
 #: src/InstallerWindow.cpp
 msgid "Close"
@@ -159,10 +138,6 @@ msgstr "Penginstal dan sistem yang terinstal menggunakan bahasa ini."
 #: src/Pages.cpp
 msgid "Welcome"
 msgstr "Selamat Datang"
-
-#: src/Pages.cpp
-msgid "Try Tilanux without changing your computer, or install it now."
-msgstr "Coba Tilanux tanpa mengubah komputer Anda, atau instal sekarang."
 
 #: src/Pages.cpp
 msgid "Choose a Disk"
@@ -355,11 +330,6 @@ msgstr "{mount} (sistem EFI)"
 msgid "Swap"
 msgstr "Swap"
 
-#. TRANSLATORS: What a partition is used for: the boot loader on a computer without UEFI.
-#: src/PartitionPage.cpp
-msgid "BIOS boot"
-msgstr "Boot BIOS"
-
 #. TRANSLATORS: Marks a partition that exists and will be formatted.
 #: src/PartitionPage.cpp
 msgid "Format"
@@ -456,7 +426,3 @@ msgstr "Partisi Baru"
 #: data/tilanux-installer.desktop
 msgid "Install Tilanux on this computer"
 msgstr "Instal Tilanux di komputer ini"
-
-#: data/tilanux-installer.desktop
-msgid "Installer;Install;Setup;Disk;"
-msgstr "Installer;Install;Setup;Disk;Penginstal;Instal;Pasang;"

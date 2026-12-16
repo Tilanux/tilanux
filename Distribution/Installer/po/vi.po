@@ -31,14 +31,6 @@ msgid "Two partitions are given “{mount}”."
 msgstr "Có hai phân vùng cùng được gán “{mount}”."
 
 #: common/Partitioning.cpp
-msgid "Only a disk with a GPT partition table needs a BIOS boot partition."
-msgstr "Chỉ ổ đĩa dùng bảng phân vùng GPT mới cần phân vùng khởi động BIOS."
-
-#: common/Partitioning.cpp
-msgid "Only a new partition, or one made for it, can be the BIOS boot partition."
-msgstr "Chỉ phân vùng mới, hoặc phân vùng được tạo riêng cho mục đích này, mới có thể làm phân vùng khởi động BIOS."
-
-#: common/Partitioning.cpp
 #, python-brace-format
 msgid "The partition for “{mount}” must be formatted."
 msgstr "Phân vùng cho “{mount}” phải được định dạng."
@@ -77,10 +69,6 @@ msgstr "Hãy chọn một phân vùng hệ thống EFI: gán điểm gắn “{m
 msgid "The EFI system partition needs at least 32 MB."
 msgstr "Phân vùng hệ thống EFI cần ít nhất 32 MB."
 
-#: common/Partitioning.cpp
-msgid "Add a 1 MB partition used as BIOS boot, for the boot loader."
-msgstr "Hãy thêm một phân vùng 1 MB dùng làm phân vùng khởi động BIOS cho trình nạp khởi động."
-
 #: src/Backend.cpp
 msgid "The installer service stopped unexpectedly."
 msgstr "Dịch vụ cài đặt đã dừng đột ngột."
@@ -114,10 +102,6 @@ msgstr "Tiếp tục"
 msgid "Back"
 msgstr "Quay lại"
 
-#: src/InstallerWindow.cpp
-msgid "Try Tilanux"
-msgstr "Dùng thử Tilanux"
-
 #. TRANSLATORS: A button: choose the partitions by hand instead of erasing the disk.
 #: src/InstallerWindow.cpp
 msgid "Partition Manually"
@@ -130,11 +114,6 @@ msgstr "Cài đặt"
 #: src/InstallerWindow.cpp
 msgid "Erase Disk and Install"
 msgstr "Xóa ổ đĩa và cài đặt"
-
-#. TRANSLATORS: After a successful installation: go on using the live system instead of restarting.
-#: src/InstallerWindow.cpp
-msgid "Keep Trying"
-msgstr "Tiếp tục dùng thử"
 
 #: src/InstallerWindow.cpp
 msgid "Close"
@@ -159,10 +138,6 @@ msgstr "Trình cài đặt và hệ thống sau khi cài sẽ dùng ngôn ngữ 
 #: src/Pages.cpp
 msgid "Welcome"
 msgstr "Chào mừng"
-
-#: src/Pages.cpp
-msgid "Try Tilanux without changing your computer, or install it now."
-msgstr "Dùng thử Tilanux mà không thay đổi máy tính, hoặc cài đặt ngay bây giờ."
 
 #: src/Pages.cpp
 msgid "Choose a Disk"
@@ -355,11 +330,6 @@ msgstr "{mount} (hệ thống EFI)"
 msgid "Swap"
 msgstr "Swap"
 
-#. TRANSLATORS: What a partition is used for: the boot loader on a computer without UEFI.
-#: src/PartitionPage.cpp
-msgid "BIOS boot"
-msgstr "Khởi động BIOS"
-
 #. TRANSLATORS: Marks a partition that exists and will be formatted.
 #: src/PartitionPage.cpp
 msgid "Format"
@@ -456,7 +426,3 @@ msgstr "Phân vùng mới"
 #: data/tilanux-installer.desktop
 msgid "Install Tilanux on this computer"
 msgstr "Cài đặt Tilanux trên máy tính này"
-
-#: data/tilanux-installer.desktop
-msgid "Installer;Install;Setup;Disk;"
-msgstr "Trình cài đặt;Cài đặt;Thiết lập;Ổ đĩa;Installer;Install;Setup;Disk;"

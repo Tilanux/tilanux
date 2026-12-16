@@ -25,6 +25,7 @@ for unit in tilanux-recovery tilanux-installer; do
   install -m644 /src/Recovery/"$unit".service "$services/"
   ln -s "../$unit.service" "$services/graphical.target.wants/"
 done
+install -Dm644 /src/Recovery/tilanux-reinstall.pam recovery/etc/pam.d/tilanux-reinstall
 install -Dm644 /src/Recovery/tilanux-recovery.pam recovery/etc/pam.d/tilanux-recovery
 install -Dm644 /src/Recovery/00-tilanux-recovery.rules recovery/etc/polkit-1/rules.d/00-tilanux-recovery.rules
 install -Dm644 /src/Recovery/org.tilanux.Installer.conf recovery/usr/share/dbus-1/system.d/org.tilanux.Installer.conf

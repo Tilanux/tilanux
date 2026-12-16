@@ -89,7 +89,7 @@ int main(int argc, char** argv)
     controller.addMethod("Diagnostics", [&] { window.diagnostics(); });
     controller.addMethod("Restart", [&] { window.power(true); });
     controller.addMethod("ShutDown", [&] { window.power(false); });
-    if (!controller.publish() || !bus->requestName(service))
+    if (!window.publishPreferences(bus) || !controller.publish() || !bus->requestName(service))
         return 1;
     window.activate();
     backend.refresh();

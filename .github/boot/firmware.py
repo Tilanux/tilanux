@@ -3,6 +3,7 @@
 from pathlib import Path
 from PIL import Image
 import pexpect
+import secrets
 import socket
 import shutil
 import subprocess
@@ -73,7 +74,6 @@ def click(x, y, width, height):
 
 
 def wireless(vm):
-    import secrets
     vm.sendline('wireless')
     vm.expect_exact('G3 radio setup', timeout=45)
     password = secrets.token_hex(8)
@@ -139,12 +139,19 @@ def install(vm, case, network, local):
     key('tab')
     key('spc')
     review = status(4)
-    assert review[0] == progress[0] and len(review[-1]) == 8
+    assert review[0] == progress[0] and len(review[-2]) == 8 and review[-1] == local
     visible(case + '-review')
     if not local:
         assert not Path('blank.raw').stat().st_blocks
     key('tab')
-    for char in review[-1]:
+    if local:
+        for char in 'tester':
+            key(char)
+        key('tab')
+        for char in admin_password:
+            key(char)
+        key('tab')
+    for char in review[-2]:
         key(char)
     key('tab')
     key('spc')
@@ -201,6 +208,9 @@ def guest(case, label='', action='', secure=True, disk='format=raw,file=target.r
             elif action in ('proof', 'preserved'):
                 commit = Path('A-installed.commit').read_text().strip()
                 vm.expect_exact('G3 installed ' + commit + ' 1 ')
+                if action == 'proof':
+                    vm.expect_exact('G3 seed administrator')
+                    vm.sendline(admin_password)
                 vm.expect_exact('G3 healthy' if action == 'proof' else 'G3 preserved ' + commit + '.1')
                 capture(case + '-login')
             elif action == 'reject':
@@ -322,6 +332,7 @@ for kind in ('offline', 'network'):
             sender.join()
     subprocess.run(['sfdisk', '--verify', 'blank.raw'], check=True)
     machine = dict(disk='format=raw,file=blank.raw', serial='G3Target')
+    admin_password = secrets.token_hex(12)
     guest('installed-' + kind, 'A-installed', 'proof', **machine)
     guest('reinstall-' + kind, 'A-recovery', 'reinstall', **machine)
     guest('preserved-' + kind, 'A-installed', 'preserved', **machine)

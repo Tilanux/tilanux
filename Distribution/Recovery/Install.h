@@ -9,6 +9,8 @@
 #include <functional>
 #include <stop_token>
 
+struct fdisk_context;
+
 namespace tilanux::recovery {
 using namespace deployment;
 using installer::Stage;
@@ -49,14 +51,19 @@ struct Plan {
     std::string title;
     std::string effects;
     std::string challenge;
+    bool administrator = false;
 };
 
 using Progress = std::function<void(Stage, const std::string &)>;
 inline const Path work = "/run/tilanux";
 inline const Path downloads = work / "download";
+// Only changes the in-memory table. The worker revalidates before writing.
+void stageTable(fdisk_context *context, const Plan &plan);
 Path offlineDirectory();
 Release acquire(Source source, std::stop_token cancel, const Progress &progress);
 std::vector<Plan> inspect(Source source, const Release *release, std::string &diagnostics);
 void executePlan(const Plan &plan, const Release *release, Source source, const std::string &job,
-                 const Progress &progress);
+                 const Progress &progress, const std::string &user, int credential);
+bool needsAdministrator();
+void authenticateAdministrator(const std::string &user, int descriptor);
 } // namespace tilanux::recovery

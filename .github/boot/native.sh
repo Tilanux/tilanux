@@ -3,7 +3,7 @@
 # Part of Tilanux. See LICENSE and NOTICE at the repository root.
 set -euo pipefail
 source /src/Images/snapshot.sh
-apt-get install -yqq --no-install-recommends g++ cmake ninja-build libblkid-dev libfdisk-dev \
+apt-get install -yqq --no-install-recommends g++ cmake ninja-build libblkid-dev libfdisk-dev libpam0g-dev \
     libsystemd-dev libcurl4-openssl-dev libjson-c-dev libssl-dev
 cmake -S /src/Deployment -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug \
     -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all"

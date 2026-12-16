@@ -31,14 +31,6 @@ msgid "Two partitions are given “{mount}”."
 msgstr "Přípojný bod „{mount}“ mají dva oddíly."
 
 #: common/Partitioning.cpp
-msgid "Only a disk with a GPT partition table needs a BIOS boot partition."
-msgstr "Zaváděcí oddíl BIOS potřebuje jen disk s tabulkou oddílů GPT."
-
-#: common/Partitioning.cpp
-msgid "Only a new partition, or one made for it, can be the BIOS boot partition."
-msgstr "Zaváděcím oddílem BIOS může být jen nový oddíl nebo oddíl pro něj vytvořený."
-
-#: common/Partitioning.cpp
 #, python-brace-format
 msgid "The partition for “{mount}” must be formatted."
 msgstr "Oddíl pro „{mount}“ musí být naformátován."
@@ -77,10 +69,6 @@ msgstr "Zvolte systémový oddíl EFI: přidělte jednomu přípojný bod „{mo
 msgid "The EFI system partition needs at least 32 MB."
 msgstr "Systémový oddíl EFI potřebuje alespoň 32 MB."
 
-#: common/Partitioning.cpp
-msgid "Add a 1 MB partition used as BIOS boot, for the boot loader."
-msgstr "Přidejte oddíl o velikosti 1 MB použitý jako zaváděcí oddíl BIOS pro zavaděč."
-
 #: src/Backend.cpp
 msgid "The installer service stopped unexpectedly."
 msgstr "Služba instalátoru se neočekávaně zastavila."
@@ -114,10 +102,6 @@ msgstr "Pokračovat"
 msgid "Back"
 msgstr "Zpět"
 
-#: src/InstallerWindow.cpp
-msgid "Try Tilanux"
-msgstr "Vyzkoušet Tilanux"
-
 #. TRANSLATORS: A button: choose the partitions by hand instead of erasing the disk.
 #: src/InstallerWindow.cpp
 msgid "Partition Manually"
@@ -130,11 +114,6 @@ msgstr "Instalovat"
 #: src/InstallerWindow.cpp
 msgid "Erase Disk and Install"
 msgstr "Smazat disk a instalovat"
-
-#. TRANSLATORS: After a successful installation: go on using the live system instead of restarting.
-#: src/InstallerWindow.cpp
-msgid "Keep Trying"
-msgstr "Zkoušet dál"
 
 #: src/InstallerWindow.cpp
 msgid "Close"
@@ -159,10 +138,6 @@ msgstr "Tento jazyk bude používat instalátor i nainstalovaný systém."
 #: src/Pages.cpp
 msgid "Welcome"
 msgstr "Vítejte"
-
-#: src/Pages.cpp
-msgid "Try Tilanux without changing your computer, or install it now."
-msgstr "Vyzkoušejte Tilanux bez změn v počítači, nebo ho nainstalujte hned."
 
 #: src/Pages.cpp
 msgid "Choose a Disk"
@@ -355,11 +330,6 @@ msgstr "{mount} (systém EFI)"
 msgid "Swap"
 msgstr "Odkládací prostor"
 
-#. TRANSLATORS: What a partition is used for: the boot loader on a computer without UEFI.
-#: src/PartitionPage.cpp
-msgid "BIOS boot"
-msgstr "Zavádění BIOS"
-
 #. TRANSLATORS: Marks a partition that exists and will be formatted.
 #: src/PartitionPage.cpp
 msgid "Format"
@@ -456,7 +426,3 @@ msgstr "Nový oddíl"
 #: data/tilanux-installer.desktop
 msgid "Install Tilanux on this computer"
 msgstr "Nainstalovat Tilanux do tohoto počítače"
-
-#: data/tilanux-installer.desktop
-msgid "Installer;Install;Setup;Disk;"
-msgstr "Instalátor;Instalace;Nastavení;Disk;Installer;Install;Setup;"

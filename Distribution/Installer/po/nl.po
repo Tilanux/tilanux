@@ -30,14 +30,6 @@ msgid "Two partitions are given “{mount}”."
 msgstr "Twee partities hebben “{mount}” gekregen."
 
 #: common/Partitioning.cpp
-msgid "Only a disk with a GPT partition table needs a BIOS boot partition."
-msgstr "Alleen een schijf met een GPT-partitietabel heeft een BIOS-opstartpartitie nodig."
-
-#: common/Partitioning.cpp
-msgid "Only a new partition, or one made for it, can be the BIOS boot partition."
-msgstr "Alleen een nieuwe partitie, of een die ervoor is gemaakt, kan de BIOS-opstartpartitie zijn."
-
-#: common/Partitioning.cpp
 #, python-brace-format
 msgid "The partition for “{mount}” must be formatted."
 msgstr "De partitie voor “{mount}” moet worden geformatteerd."
@@ -76,10 +68,6 @@ msgstr "Kies een EFI-systeempartitie: geef er een het koppelpunt “{mount}”."
 msgid "The EFI system partition needs at least 32 MB."
 msgstr "De EFI-systeempartitie heeft minstens 32 MB nodig."
 
-#: common/Partitioning.cpp
-msgid "Add a 1 MB partition used as BIOS boot, for the boot loader."
-msgstr "Voeg een partitie van 1 MB toe als BIOS-opstartpartitie, voor de bootloader."
-
 #: src/Backend.cpp
 msgid "The installer service stopped unexpectedly."
 msgstr "De installatiedienst is onverwacht gestopt."
@@ -113,10 +101,6 @@ msgstr "Doorgaan"
 msgid "Back"
 msgstr "Terug"
 
-#: src/InstallerWindow.cpp
-msgid "Try Tilanux"
-msgstr "Tilanux proberen"
-
 #. TRANSLATORS: A button: choose the partitions by hand instead of erasing the disk.
 #: src/InstallerWindow.cpp
 msgid "Partition Manually"
@@ -129,11 +113,6 @@ msgstr "Installeren"
 #: src/InstallerWindow.cpp
 msgid "Erase Disk and Install"
 msgstr "Schijf wissen en installeren"
-
-#. TRANSLATORS: After a successful installation: go on using the live system instead of restarting.
-#: src/InstallerWindow.cpp
-msgid "Keep Trying"
-msgstr "Verder proberen"
 
 #: src/InstallerWindow.cpp
 msgid "Close"
@@ -158,10 +137,6 @@ msgstr "Het installatieprogramma en het geïnstalleerde systeem gebruiken deze t
 #: src/Pages.cpp
 msgid "Welcome"
 msgstr "Welkom"
-
-#: src/Pages.cpp
-msgid "Try Tilanux without changing your computer, or install it now."
-msgstr "Probeer Tilanux zonder je computer te wijzigen, of installeer het nu."
 
 #: src/Pages.cpp
 msgid "Choose a Disk"
@@ -354,11 +329,6 @@ msgstr "{mount} (EFI-systeem)"
 msgid "Swap"
 msgstr "Swap"
 
-#. TRANSLATORS: What a partition is used for: the boot loader on a computer without UEFI.
-#: src/PartitionPage.cpp
-msgid "BIOS boot"
-msgstr "BIOS-opstart"
-
 #. TRANSLATORS: Marks a partition that exists and will be formatted.
 #: src/PartitionPage.cpp
 msgid "Format"
@@ -455,7 +425,3 @@ msgstr "Nieuwe partitie"
 #: data/tilanux-installer.desktop
 msgid "Install Tilanux on this computer"
 msgstr "Tilanux op deze computer installeren"
-
-#: data/tilanux-installer.desktop
-msgid "Installer;Install;Setup;Disk;"
-msgstr "Installatieprogramma;Installeren;Instellen;Schijf;Installer;Install;Setup;Disk;"

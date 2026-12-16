@@ -40,7 +40,7 @@ Shell::Shell(const ShellEnvironment &environment)
 {
     // Before any window: it sets the toolkit up on the main loop.
     ui::Application &application = embedded::application();
-    if (bus() && !recovery())
+    if (bus())
         application.followSessionLanguage(bus());
     m_languageChanged = application.languageChanged.connect([this] {
         if (wm::OverviewController *overview = windowManager()->overview())

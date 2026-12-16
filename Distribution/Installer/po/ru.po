@@ -31,14 +31,6 @@ msgid "Two partitions are given “{mount}”."
 msgstr "Точка монтирования «{mount}» назначена двум разделам."
 
 #: common/Partitioning.cpp
-msgid "Only a disk with a GPT partition table needs a BIOS boot partition."
-msgstr "Раздел BIOS boot нужен только на диске с таблицей разделов GPT."
-
-#: common/Partitioning.cpp
-msgid "Only a new partition, or one made for it, can be the BIOS boot partition."
-msgstr "Разделом BIOS boot может быть только новый раздел или раздел, созданный для этого."
-
-#: common/Partitioning.cpp
 #, python-brace-format
 msgid "The partition for “{mount}” must be formatted."
 msgstr "Раздел для «{mount}» необходимо отформатировать."
@@ -77,10 +69,6 @@ msgstr "Выберите системный раздел EFI: назначьте
 msgid "The EFI system partition needs at least 32 MB."
 msgstr "Системному разделу EFI нужно не менее 32 MB."
 
-#: common/Partitioning.cpp
-msgid "Add a 1 MB partition used as BIOS boot, for the boot loader."
-msgstr "Добавьте для загрузчика раздел размером 1 MB с назначением BIOS boot."
-
 #: src/Backend.cpp
 msgid "The installer service stopped unexpectedly."
 msgstr "Служба установщика неожиданно остановилась."
@@ -114,10 +102,6 @@ msgstr "Продолжить"
 msgid "Back"
 msgstr "Назад"
 
-#: src/InstallerWindow.cpp
-msgid "Try Tilanux"
-msgstr "Попробовать Tilanux"
-
 #. TRANSLATORS: A button: choose the partitions by hand instead of erasing the disk.
 #: src/InstallerWindow.cpp
 msgid "Partition Manually"
@@ -130,11 +114,6 @@ msgstr "Установить"
 #: src/InstallerWindow.cpp
 msgid "Erase Disk and Install"
 msgstr "Стереть диск и установить"
-
-#. TRANSLATORS: After a successful installation: go on using the live system instead of restarting.
-#: src/InstallerWindow.cpp
-msgid "Keep Trying"
-msgstr "Продолжить без перезагрузки"
 
 #: src/InstallerWindow.cpp
 msgid "Close"
@@ -159,10 +138,6 @@ msgstr "Этот язык будет использоваться в устан�
 #: src/Pages.cpp
 msgid "Welcome"
 msgstr "Добро пожаловать"
-
-#: src/Pages.cpp
-msgid "Try Tilanux without changing your computer, or install it now."
-msgstr "Попробуйте Tilanux, ничего не меняя на компьютере, или установите систему сейчас."
 
 #: src/Pages.cpp
 msgid "Choose a Disk"
@@ -355,11 +330,6 @@ msgstr "{mount} (системный раздел EFI)"
 msgid "Swap"
 msgstr "Подкачка (swap)"
 
-#. TRANSLATORS: What a partition is used for: the boot loader on a computer without UEFI.
-#: src/PartitionPage.cpp
-msgid "BIOS boot"
-msgstr "BIOS boot"
-
 #. TRANSLATORS: Marks a partition that exists and will be formatted.
 #: src/PartitionPage.cpp
 msgid "Format"
@@ -456,7 +426,3 @@ msgstr "Новый раздел"
 #: data/tilanux-installer.desktop
 msgid "Install Tilanux on this computer"
 msgstr "Установка Tilanux на этот компьютер"
-
-#: data/tilanux-installer.desktop
-msgid "Installer;Install;Setup;Disk;"
-msgstr "Установщик;Установка;Установить;Диск;Installer;Install;"
