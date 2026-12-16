@@ -11,7 +11,7 @@ source and evidence before resuming. Stop after each gate.
 **I** in progress · **B** blocked · **N** not started · **E** external
 verification outstanding. Phase status applies to its tasks unless marked.
 A matrix ID below is an obligation until a result is recorded.
-Phases 1 and 2 are complete. Phase 3 awaits explicit owner authorization.
+Phases 1 and 2 are complete. Phase 3 authorized and in progress.
 
 ## Phase 1 — Baseline and engineering inventory · G-baseline · C
 
@@ -545,7 +545,7 @@ hardware, production trust, delivery artifacts, desktop readiness and
 later failure matrices are outstanding at their respective gates. No
 production build, release, channel change or merge. Stop before G1.
 
-## Phase 3 — Kernel and system construction · G1 · N
+## Phase 3 — Kernel and system construction · G1 · I
 
 Requires G0 (§§6, 8–9, 18–19, 23–26, 45–49).
 
