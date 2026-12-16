@@ -1013,6 +1013,66 @@ Requires G2 (§§13–17, 19–23, 26–34, 45–50).
 - **Exit** Offline and online install same release, real disk boot without
   USB, independent local rescue, protected dual boot and interruption matrix.
 
+### G3 progress and evidence · I
+
+G2 was rechecked against run 49850967844, revision 259450cf, and the
+recorded archive digest. Phase 5 authorization covers G3 only.
+
+- **5.1 I** Builder-only tilanux-media in Distribution/Deployment uses the
+  shared engine and a dedicated ESP and recovery GPT role. Both disposable
+  external images booted via the removable manager with fresh OVMF variables
+  and no installed disk. Network has a 7 GiB recovery partition, offline
+  12 GiB. Both have 512 MiB ESPs. Local recovery booted after hiding the
+  main pool GPT type. That test leaves its bytes intact. All three selected
+  the same signed recovery commit. CI injected an observer into disposable
+  /etc. No shipped UI, physical USB or graphical recovery result yet.
+- **5.2 N** Restricted WindowServer and SystemUIServer, dedicated identity,
+  native utilities, networking, power policy and UI tests remain open.
+- **5.3 I** Boot/UEFI measures both trees without sparse or hard-link
+  discounts. Releases signs the expanded sizes and Deployment checks free
+  space for the import, retained releases, interfaces to firmware and a
+  replacement recovery set. Candidate A measured 4,152,098,816 installed
+  and 2,896,412,672 recovery bytes. CTest recovery-layout passed for 512
+  and 4096 byte sector arithmetic, selected space, shared ESP, overlaps,
+  bounds, low capacity and delta exclusion. No real 4Kn or disk mutation
+  proof from these calculations. Device identity, generation, use checks,
+  privilege policy, consent and service integration remain open.
+- **5.4 N** Legacy installer remains excluded from candidate roots. Its
+  readLayout can fall through to an empty table on probe failure. Never
+  interpret this as authorization to initialize a disk. The VM fixture
+  supplies formatted volumes. Real blank-disk install, download, plan
+  execution, interruption and foreign system protection still need proof.
+- **5.5 I** Initialize now stages signed metadata, manager, both UKIs,
+  compressed system.full and recovery.runtime under the recovery commit.
+  It verifies copied bytes and flushes before publishing the directory
+  and boot entry. The root-only offline operation checks the running
+  commit and identity and reauthenticates the full retained set. Local and
+  offline external boots rejected substituted bad signatures and truncated
+  runtime and system objects, then verified the intact set. Network media
+  correctly lacked that offline set. Network acquisition, preserving
+  reinstall and interrupted recovery replacement remain open. The
+  isolated candidate signatures still expire after one day.
+
+Actions on lifecycle/reconstruction, isolated test keys only
+
+- e4a35a56 run 49859227242 passed, artifact 17031690527. d13d6034
+  run 49859680566 passed, artifact 17032256745.
+- 4120d80b System roots run 49860318488 passed, 936 installed and 550
+  recovery packages, 7 release tests. Evidence 17029886285, 49 signed
+  entries. Independently checked evidence digest, release and archive
+  signatures and available entry hashes. Candidate roots 17029711674.
+- 4120d80b Verified deployment run 49860318376 passed against the pinned
+  G2 construction inputs. Evidence 17030134488 SHA-256
+  `8824e88d714bea89c04437ad1c93d5b7860993a852c71b34bd0547ab67b0bbfd`.
+  Independently checked ZIP digest, release signatures, firmware sections,
+  commit identity and serial records. 38 invocations, 32 distinct switched
+  boot IDs, including all three recovery boots of
+  `aa61c2bc3d6dc40ce5894bf05f6e533df918f13934a31676c310c27433681304`.
+  Network disabled in the guests. Media generated only for disposable
+  tests. No distributable media or production trust.
+
+G3 remains open. No Phase 6 work authorized.
+
 ## Phase 6 — Setup Assistant and system integration · G4 · N
 
 Requires G3 (§§4, 15–16, 21, 35–36, 41, 45–46).
