@@ -6,7 +6,10 @@ set -euo pipefail
 abi=$(cat /inputs/abi)
 boot=/src/Boot/UEFI
 mkdir -p installed/usr/lib/systemd/system/graphical.target.wants
-cp "$boot/tilanux-health.service" installed/usr/lib/systemd/system/
+units=installed/usr/lib/systemd/system
+mkdir -p "$units/sysinit.target.wants"
+cp "$boot"/tilanux-{trial.timer,trial.service,health.service} "$units/"
+ln -s ../tilanux-trial.timer "$units/sysinit.target.wants/"
 ln -s ../tilanux-health.service installed/usr/lib/systemd/system/graphical.target.wants/
 mkdir -p installed/usr/lib/systemd/{journald.conf.d,system.conf.d}
 printf '[Journal]\nSystemMaxUse=256M\nRuntimeMaxUse=64M\n' > installed/usr/lib/systemd/journald.conf.d/tilanux.conf
@@ -46,10 +49,8 @@ for role in installed recovery; do
   done
   # The generator only understands upstream bootlink names. prepare-root
   # and tilanux-root provide the verified root and shared var mounts here.
-  ln -sf /dev/null "$root/etc/systemd/system-generators/ostree-system-generator" 2>/dev/null || {
-    mkdir -p "$root/etc/systemd/system-generators"
-    ln -s /dev/null "$root/etc/systemd/system-generators/ostree-system-generator"
-  }
+  mkdir -p "$root/etc/systemd/system-generators"
+  ln -s /dev/null "$root/etc/systemd/system-generators/ostree-system-generator"
   mv "$root/etc" "$root/usr/etc"
   mkdir "$root/etc"
   mv "$root/boot/vmlinuz-$abi" "$root/usr/lib/modules/$abi/vmlinuz"

@@ -4,7 +4,7 @@
 source /src/Images/snapshot.sh
 apt-get install -yqq --no-install-recommends /tree/*.deb g++ cmake ninja-build libblkid-dev \
   libssl-dev libjson-c-dev systemd-ukify systemd-boot-tools systemd-boot-efi python3-nacl python3-virt-firmware \
-  python3-pexpect python3-jsonschema python3-pil sbsigntool openssl ovmf qemu-system-x86 \
+  python3-pexpect python3-jsonschema python3-pil sbsigntool openssl ovmf qemu-system-x86 qemu-utils \
   mtools dosfstools fdisk e2fsprogs cpio zstd erofs-utils acl attr kmod initramfs-tools-core
 apt-get download systemd-boot=257.13-1~deb13u1
 dpkg-deb -x systemd-boot_*.deb /manager

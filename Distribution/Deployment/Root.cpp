@@ -112,6 +112,8 @@ void selectRoot()
     publish("/run/tilanux/commit", commit);
     publish("/run/tilanux/pool", line(Path("/sys/class/block") / Path(device).filename() / "dev"));
     publish("/run/tilanux/instance", target.filename().string());
+    if (!recovery && fs::exists("/sys/firmware/efi/efivars/LoaderBootCountPath-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f"))
+        publish("/run/tilanux/counted", entry);
     publish("/run/tilanux/secure", std::to_string(secure.back()));
     std::cerr << "Tilanux verified " << entry << " " << commit << " secure=" << int(secure.back()) << '\n';
 }

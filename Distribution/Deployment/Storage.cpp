@@ -183,6 +183,14 @@ Volumes discover(const std::string &uuid)
         std::unique_ptr<blkid_struct_probe, decltype(&blkid_free_probe)> probe(
             blkid_new_probe_from_filename(disk.disk.c_str()), blkid_free_probe);
         require(bool(probe), "cannot probe " + name);
+        // An unpartitioned filesystem (including a removable FAT volume)
+        // has no partition list. Distinguish that from a failed probe.
+        require(!blkid_probe_enable_superblocks(probe.get(), 0)
+                && !blkid_probe_enable_partitions(probe.get(), 1), "partition probing");
+        const int result = blkid_do_fullprobe(probe.get());
+        require(result >= 0, "partition I/O error on " + name);
+        if (result == 1 || !blkid_probe_has_value(probe.get(), "PTTYPE"))
+            continue;
         const auto list = blkid_probe_get_partitions(probe.get());
         require(list != nullptr, "cannot enumerate " + name);
         const auto table = blkid_partlist_get_table(list);

@@ -785,6 +785,34 @@ Requires G1 (§§11–22, 24–25, 45–50).
 - **Exit** Two complete installed releases boot through firmware, integrity,
   data preservation, manual choice and automatic fallback demonstrated.
 
+### G2 implementation and gate evidence · I
+
+Authorized after afd28d40. Rechecked the two supplied files byte for
+byte, clean reconstruction branch, G1 source, Actions conclusion and
+both artifact digests. [Input verification 49798781097](https://github.com/Tilanux/tilanux/actions/runs/49798781097)
+at b0bb1f28 checked the pinned ZIPs and all signed construction bytes,
+inspected both extracted roots and captured service state. No production
+keys, physical devices, publication, installer or setup changes.
+
+- e28f0cbd. Distribution/Deployment C++20 core, Distribution/Releases
+  recovery commit binding. [Build 49800197510](https://github.com/Tilanux/tilanux/actions/runs/49800197510)
+  built both executables with warnings as errors. [Schema and roots 49800197336](https://github.com/Tilanux/tilanux/actions/runs/49800197336)
+  succeeded. No boot claim from these runs.
+- 013c9765. Distribution/Boot/UEFI uses systemd 257.13, Debian initramfs
+  hooks and signed prepare-root. 49800656625 stopped when the sparse
+  checkout omitted tilanux-release. Fixed the path. 7d2e0735 added
+  machine state transfer before login and disposable disk tests.
+  49801353138 verified four signed UKIs including both microcodes,
+  exact initramfs, kernel, splash and policy. OVMF started the signed
+  fixture, but its assumed second drive was the read-only boot medium.
+  d42ae4d7 addresses the fixture by filesystem label and checks actual
+  target block identities against sibling GPT roles. This test-only
+  source mechanism carries no product boot authority.
+- 9cfda9f1 adds General → Startup Disk with typed system bus methods
+  and interactive administrator authorization. Root operations stay in
+  the deployment engine. Do not count boots of G1 inputs as verification
+  of this new package. Refresh archive and root pins before final G2.
+
 ## Phase 5 — Recovery and installer · G3 · N
 
 Requires G2 (§§13–17, 19–23, 26–34, 45–50).

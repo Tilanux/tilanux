@@ -1,0 +1,12 @@
+# Copyright (c) 2026 Asaad Khan. All rights reserved.
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+[Unit]
+Description=Bound Tilanux trial startup
+DefaultDependencies=no
+ConditionPathExists=/run/tilanux/counted
+Conflicts=shutdown.target
+Before=shutdown.target
+
+[Timer]
+OnBootSec=6min
+AccuracySec=1s

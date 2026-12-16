@@ -23,7 +23,12 @@ if grep -q '^VARIANT_ID=recovery' /usr/lib/os-release; then
   echo 'G2 independent'
 else
   echo 'G2 waiting'
-  systemctl start tilanux-health.service
+  if ! systemctl start tilanux-health.service; then
+    journalctl -b -u tilanux-health -u tilanux-dm --no-pager
+    echo G2-health-failed
+    trap - EXIT
+    exit 1
+  fi
   journalctl -b --no-pager -u tilanux-health -u tilanux-dm -u plymouth-start
   systemctl --failed --no-pager
   (cd /usr/lib/modules && sha256sum -c --quiet "$lib/modules")
@@ -31,7 +36,7 @@ else
   cat /mnt/loader/entries/*.conf
   grep -qx foreign /mnt/foreign.txt
   umount /mnt
-  getfacl -n /Applications |grep '^default:group:27:rwx'
+  getfacl -n /var/Applications |grep '^default:group:27:rwx'
   echo "G2 ready $(cat "$lib/sequence")"
   read -r action
   case "$action" in
@@ -50,17 +55,50 @@ else
       sha256sum -c /var/lib/tilanux/checks ;;
   esac
   case "$action" in
-    stage)
+    stage|early|late|cut|bad-signature|full-esp)
       mkdir /run/tilanux/source
       mount -o ro LABEL=G2Update /run/tilanux/source
-      "$deploy" stage
+      if [[ $action == bad-signature ]]; then
+        cp /run/tilanux/source/release.sig /run/corrupt
+        printf broken >>/run/corrupt
+        mount --bind /run/corrupt /run/tilanux/source/release.sig
+        if "$deploy" stage; then exit 1; fi
+        umount /run/tilanux/source/release.sig
+        test ! -e /sysroot/ostree/tilanux/trial
+      elif [[ $action == full-esp ]]; then
+        mount /dev/vda1 /mnt
+        free=$(df -B1M --output=avail /mnt | tail -1)
+        dd if=/dev/zero of=/mnt/pressure bs=1M count=$((free-8)) status=none
+        umount /mnt
+        if "$deploy" stage; then exit 1; fi
+        test ! -e /sysroot/ostree/tilanux/trial
+        mount /dev/vda1 /mnt
+        unlink /mnt/pressure
+        umount /mnt
+      else
+        "$deploy" stage
+        if [[ $action == early || $action == late ]]; then
+          mount -o remount,bind,rw /sysroot /sysroot
+          state=/sysroot/ostree/tilanux
+          digest=$(cat "$state/tilanux-$(cat "$state/trial")")
+          if [[ $action == early ]]; then
+            unlink "/sysroot/ostree/tilanux-$digest"
+          else
+            ln -sf /dev/null "/sysroot/ostree/deploy/tilanux/deploy/$digest.0/etc/systemd/system/accounts-daemon.service"
+          fi
+        fi
+      fi
       umount /run/tilanux/source ;;
     previous)
       openssl rand -hex 24 | openssl passwd -6 -stdin | sed 's/^/tester:/' | chpasswd -e
       if sha256sum -c /var/lib/tilanux/checks; then exit 1; fi
       sha256sum /etc/machine-id /etc/shadow /home/tester/file /Applications/Test /etc/local /etc/NetworkManager/system-connections/test >/var/lib/tilanux/checks
       "$deploy" previous ;;
+    fallback) grep 'attempts exhausted' /sysroot/ostree/tilanux/failure ;;
     recovery) "$deploy" recovery ;;
+    deny)
+      if runuser -u tester -- busctl call org.tilanux.StartupDisk /org/tilanux/StartupDisk org.tilanux.StartupDisk Recovery 2>/run/denial; then exit 1; fi
+      grep 'Administrator required' /run/denial ;;
     seed|check) ;;
     *) exit 1 ;;
   esac

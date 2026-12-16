@@ -4,7 +4,6 @@
 Description=Assess Tilanux deployment after graphical startup
 After=display-manager.service NetworkManager.service accounts-daemon.service systemd-logind.service
 Wants=NetworkManager.service accounts-daemon.service
-FailureAction=reboot
 
 [Service]
 Type=oneshot

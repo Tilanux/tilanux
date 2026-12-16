@@ -4,6 +4,8 @@ from pathlib import Path
 from PIL import Image
 import pexpect
 import socket
+import shutil
+import subprocess
 import time
 import json
 
@@ -16,28 +18,36 @@ def capture(case):
         monitor.settimeout(10)
         monitor.connect('monitor')
         with monitor.makefile('rb') as channel:
-            monitor.sendall(b'screendump /work/frame.ppm\ninfo status\n')
-            while b'VM status:' not in channel.readline():
-                if not vm.isalive():
-                    raise RuntimeError('monitor disconnected')
+            def request(command, **arguments):
+                body = json.dumps({'execute': command, 'arguments': arguments})
+                monitor.sendall(body.encode() + b'\n')
+                for _ in range(64):
+                    reply = json.loads(channel.readline(65536))
+                    if 'return' in reply:
+                        return
+                    if 'error' in reply:
+                        raise RuntimeError(reply)
+                raise RuntimeError('missing QMP response')
+            request('qmp_capabilities')
+            request('screendump', filename='/work/frame.ppm')
     with Image.open('frame.ppm') as image:
         image.save(evidence / (case + '.png'))
 
 
-def guest(case, label='', action='', secure=True):
+def guest(case, label='', action='', secure=True, disk='format=raw,file=target.raw'):
     args = ['-machine', 'q35,smm=on,accel=kvm:tcg', '-cpu', 'host' if Path('/dev/kvm').exists() else 'max',
             '-m', '5120', '-smp', '3', '-global', 'driver=cfi.pflash01,property=secure,value=on',
             '-device', 'i6300esb', '-action', 'watchdog=reset', '-display', 'none', '-vga', 'virtio',
-            '-serial', 'stdio', '-monitor', 'unix:monitor,server,nowait', '-no-reboot', '-nic', 'none',
+            '-serial', 'stdio', '-qmp', 'unix:monitor,server,nowait', '-no-reboot', '-nic', 'none',
             '-drive', f'if=pflash,format=raw,readonly=on,file={ovmf}CODE_4M.secboot.fd',
             '-drive', 'if=pflash,format=raw,file=vars.fd',
-            '-drive', 'if=none,id=target,format=raw,file=target.raw',
+            '-drive', f'if=none,id=target,{disk}',
             '-device', 'virtio-blk-pci,drive=target,serial=G2Disposable,bootindex=2']
     if not label:
         args += ['-drive', 'if=virtio,format=raw,file=fixture.ext4',
                  '-drive', 'if=none,id=boot,format=raw,file=fixture.raw,readonly=on',
                  '-device', 'virtio-blk-pci,drive=boot,bootindex=1']
-    elif action == 'stage':
+    elif action in ('stage', 'early', 'late', 'bad-signature', 'full-esp', 'cut'):
         args += ['-drive', 'if=virtio,format=raw,file=update.ext4,readonly=on']
     start = time.monotonic()
     print('Booting', case, flush=True)
@@ -45,7 +55,12 @@ def guest(case, label='', action='', secure=True):
             'qemu-system-x86_64', args, timeout=360, encoding='utf-8', codec_errors='replace', echo=False) as vm:
         vm.logfile_read = log
         try:
-            if not label:
+            if action == 'refuse':
+                vm.expect_exact('Tilanux boot refused: ')
+                vm.expect_exact('tilanux-')
+            elif action == 'reject':
+                vm.expect_exact('G2-health-failed')
+            elif not label:
                 vm.expect_exact('G2 initialized')
             else:
                 commit = Path(label + '.commit').read_text().strip()
@@ -57,6 +72,15 @@ def guest(case, label='', action='', secure=True):
                     vm.expect_exact(f'G2 ready {sequence}')
                     capture(case + '-login')
                     vm.sendline(action)
+                    if action == 'cut':
+                        vm.expect_exact('Entry durable tilanux-')
+                        vm.kill(9)
+                        vm.expect(pexpect.EOF)
+                        return
+                    if action == 'bad-signature':
+                        vm.expect_exact('release signature rejected')
+                    if action == 'full-esp':
+                        vm.expect_exact('insufficient capacity on /run/tilanux/esp')
                 else:
                     vm.expect_exact('G2 independent')
                 vm.expect_exact('G2 complete')
@@ -74,6 +98,24 @@ def guest(case, label='', action='', secure=True):
 
 guest('initialize')
 guest('first', 'A-installed', 'seed')
+shutil.copyfile('vars.fd', 'accepted.fd')
+for scenario in ('ordinary', 'early', 'late', 'cut', 'bad-signature', 'full-esp'):
+    image = scenario + '.qcow2'
+    subprocess.run(['qemu-img', 'create', '-f', 'qcow2', '-b', 'target.raw', '-F', 'raw', image], check=True)
+    disk = 'format=qcow2,file=' + image
+    shutil.copyfile('accepted.fd' if scenario != 'ordinary' else ovmf + 'VARS_4M.fd', 'vars.fd')
+    if scenario == 'ordinary':
+        guest(scenario, 'A-installed', 'check', False, disk)
+    else:
+        guest(scenario, 'A-installed', scenario, disk=disk)
+    if scenario in ('early', 'late'):
+        for attempt in (1, 2):
+            guest(scenario + str(attempt), 'B-installed', 'refuse' if scenario == 'early' else 'reject', disk=disk)
+        guest(scenario + '-fallback', 'A-installed', 'fallback', disk=disk)
+    if scenario == 'cut':
+        guest('after-cut', 'B-installed', 'check', disk=disk)
+    Path(image).unlink()
+shutil.copyfile('accepted.fd', 'vars.fd')
 guest('stage', 'A-installed', 'stage')
 guest('trial', 'B-installed', 'previous')
 guest('previous', 'A-installed', 'check')

@@ -103,13 +103,17 @@ void deploy(const Path &root, const Path &bundle, const std::string &commit, boo
     }
     run({"/usr/bin/ostree", repo, "sign", "--verify", "--keys-file=/usr/lib/tilanux/commit.pub", commit});
     run({"/usr/bin/ostree", repo, "fsck", "--quiet"});
-    run({"/usr/bin/ostree", "admin", "deploy", live ? "--sysroot=/" : "--sysroot=" + root.string(),
-         "--os=tilanux", "--retain", commit});
     const auto instance = "deploy/tilanux/deploy/" + commit + ".0";
     const auto base = root / "ostree";
-    require(fs::is_directory(base / instance) && fs::is_regular_file(base / instance / ".ostree.cfs"),
-            "missing deployment");
-    fs::create_symlink(instance, base / ("tilanux-" + commit));
+    const auto locator = base / ("tilanux-" + commit);
+    if (!fs::is_symlink(locator)) {
+        run({"/usr/bin/ostree", "admin", "deploy", live ? "--sysroot=/" : "--sysroot=" + root.string(),
+             "--os=tilanux", "--retain", commit});
+        require(fs::is_regular_file(base / instance / ".ostree.cfs"), "missing deployment");
+        fs::create_symlink(instance, locator);
+    }
+    require(fs::canonical(locator) == base / instance && fs::is_regular_file(base / instance / ".ostree.cfs"),
+            "invalid retained deployment");
     flush(base);
     std::cout << "Deployment durable " << commit << std::endl;
 }
@@ -117,6 +121,21 @@ void deploy(const Path &root, const Path &bundle, const std::string &commit, boo
 std::string name(uint64_t version)
 {
     return "tilanux-" + std::to_string(version);
+}
+
+void recordImage(const std::string &id, const Artifact &artifact)
+{
+    publish(state / (id + ".size"), std::to_string(artifact.size));
+    publish(state / (id + ".sha256"), artifact.hash);
+}
+
+void verifyImage(const std::string &id)
+{
+    require(id.starts_with("tilanux-") && id.find_first_not_of("tilanux-recovery0123456789") == std::string::npos,
+            "invalid startup entry");
+    const Artifact image{sequence(state / (id + ".size")), line(state / (id + ".sha256"))};
+    require(image.size <= (1ULL << 30) && checksum(image.hash), "invalid startup record");
+    image.check(images / (id + ".efi"));
 }
 
 void entry(const std::string &id, uint64_t version)
@@ -162,6 +181,29 @@ void registerManager(bool ownedFallback)
          "--label", "Tilanux", "--loader", "\\EFI\\Tilanux\\manager.efi"});
 }
 
+// A trial may have reached the pool but not the final FAT rename. Only
+// republish after reauthenticating the identical release and its closure.
+bool resumeTrial(const Release &release)
+{
+    if (!fs::exists(state / "trial"))
+        return false;
+    const auto id = name(release.sequence);
+    require(sequence(state / "trial") == release.sequence
+            && (!fs::exists(state / id) || line(state / id) == release.commit), "different trial in progress");
+    for (const auto &suffix : {".conf", "+2.conf", "+1-1.conf", "+0-2.conf"}) {
+        if (fs::exists(entries / (id + suffix))) {
+            require(std::string_view(suffix) == "+2.conf", "trial already attempted");
+            verifyImage(id);
+            return true;
+        }
+    }
+    fs::remove(entries / (id + "+2.conf.pending"));
+    fs::remove(images / (id + ".efi.new"));
+    for (const auto &suffix : {"", ".size", ".sha256"})
+        fs::remove(state / (id + suffix + ".pending"));
+    return false;
+}
+
 void stage(bool fresh)
 {
     const auto current = fresh ? 0 : sequence(state / "accepted");
@@ -170,13 +212,15 @@ void stage(bool fresh)
                 "restore automatic startup before staging");
     const auto base = fresh ? std::string{} : line("/run/tilanux/commit");
     if (!fresh)
-        require(line(state / name(current)) == base && !fs::exists(state / "trial"), "not on accepted deployment");
+        require(line(state / name(current)) == base, "not on accepted deployment");
     const auto release = verify(source, fresh ? 0 : sequence(state / "highest"), base);
     const auto id = name(release.sequence);
     const auto bundle = source / (release.delta.empty() ? "system.full" : release.delta);
     release.payload.check(bundle);
     release.system.check(source / "installed.efi");
     release.manager.check(source / "manager.efi");
+    if (!fresh && resumeTrial(release))
+        return;
     capacity(pool, 12ULL << 30);
     capacity(esp, (fresh ? 5 : 2) * std::max(release.system.size, release.rescue.size)
              + 2 * release.manager.size + (16ULL << 20));
@@ -197,6 +241,7 @@ void stage(bool fresh)
         deploy(recovery, source / "recovery.runtime", release.recovery, false, false);
         install(source / "recovery.efi", images / (rescue + ".efi"), release.rescue);
         install(source / "manager.efi", images / "manager.efi", release.manager);
+        recordImage(rescue, release.rescue);
         entry(rescue, 0);
         publish(state / "recovery", rescue, false);
         const auto fallback = esp / "EFI/BOOT/BOOTX64.EFI";
@@ -207,9 +252,14 @@ void stage(bool fresh)
     }
     release.manager.check(images / "manager.efi");
     require(fs::exists(entries / (line(state / "recovery") + ".conf")), "recovery unavailable");
-    publish(state / "trial", std::to_string(release.sequence), false);
-    publish(state / id, release.commit, false);
+    verifyImage(line(state / "recovery"));
+    if (!fresh)
+        verifyImage(name(current));
+    fs::remove(state / "trial.pending");
+    publish(state / "trial", std::to_string(release.sequence));
+    publish(state / id, release.commit);
     deploy(pool, bundle, release.commit, !release.delta.empty(), !fresh);
+    recordImage(id, release.system);
     install(source / "installed.efi", images / (id + ".efi"), release.system);
     std::cout << "UKI durable " << id << std::endl;
     capacity(esp, 16ULL << 20);
@@ -252,6 +302,7 @@ void health()
             && fs::equivalent("/var", pool / "ostree/deploy/tilanux/var")
             && fs::equivalent("/etc", pool / "ostree/deploy/tilanux/deploy" / line("/run/tilanux/instance") / "etc")
             && line("/var/lib/tilanux/schema") == "1", "incompatible boot state");
+    verifyImage(id);
     run({"/usr/bin/ostree", "admin", "status"});
     const auto deadline = std::chrono::steady_clock::now() + std::chrono::minutes(4);
     while (!graphical()) {
@@ -279,6 +330,11 @@ void health()
         }
         flush(state);
     }
+    if (fs::exists("/run/tilanux/counted")) {
+        require(line("/run/tilanux/counted") == id && sequence(state / "accepted") == version,
+                "counted entry still unaccepted");
+        fs::remove("/run/tilanux/counted");
+    }
     std::cout << "Healthy " << id << " " << commit << std::endl;
 }
 } // namespace
@@ -301,11 +357,25 @@ void execute(Operation op)
     filesystem(pool, 0xef53);
     if (fresh || op == Operation::Stage)
         stage(fresh);
-    else if (op == Operation::Health)
-        health();
-    else if (op == Operation::Inspect)
+    else if (op == Operation::Health) {
+        try {
+            health();
+        } catch (const std::exception &error) {
+            if (fs::exists("/run/tilanux/counted")) {
+                publish(state / "failure", line("/run/tilanux/counted") + " " + error.what());
+                run({"/usr/bin/systemctl", "--no-block", "reboot"});
+            }
+            throw;
+        }
+    } else if (op == Operation::Inspect) {
         run({"/usr/bin/ostree", "admin", "status"});
-    else if (op == Operation::Prune) {
+        std::cout << "Booted " << line("/run/tilanux/commit")
+                  << " SecureBoot=" << line("/run/tilanux/secure") << '\n';
+        for (const auto &key : {"accepted", "previous", "trial", "recovery", "failure", "highest"}) {
+            if (fs::exists(state / key))
+                std::cout << key << ' ' << line(state / key) << '\n';
+        }
+    } else if (op == Operation::Prune) {
         require(!fs::exists(state / "trial") && line(state / name(sequence(state / "accepted"))) == line("/run/tilanux/commit"),
                 "cannot prune during trial or fallback");
         run({"/usr/bin/ostree", "--repo=/sysroot/ostree/repo", "prune", "--refs-only"});
@@ -317,6 +387,7 @@ void execute(Operation op)
         const auto target = op == Operation::Recovery ? line(state / "recovery") : name(sequence(state / "previous"));
         require(target.starts_with("tilanux-") && target.find('/') == std::string::npos
                 && fs::exists(entries / (target + ".conf")), "unavailable selection");
+        verifyImage(target);
         const bool persistent = op == Operation::Rollback;
         run({"/usr/bin/bootctl", persistent ? "set-default" : "set-oneshot", target + ".conf"});
         require(variable(persistent ? "LoaderEntryDefault" : "LoaderEntryOneShot") == target + ".conf",
