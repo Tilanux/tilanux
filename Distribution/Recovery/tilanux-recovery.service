@@ -5,6 +5,8 @@ Description=Tilanux Recovery
 ConditionPathExists=/run/tilanux/recovery-session
 After=systemd-logind.service systemd-user-sessions.service plymouth-quit.service
 Conflicts=getty@tty1.service
+StartLimitIntervalSec=60
+StartLimitBurst=3
 
 [Service]
 User=tilanux-recovery
@@ -17,6 +19,9 @@ RuntimeDirectory=tilanux-recovery
 RuntimeDirectoryMode=0700
 TTYPath=/dev/tty1
 StandardInput=tty
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=tilanux-recovery
 TTYReset=yes
 TTYVHangup=yes
 TTYVTDisallocate=yes

@@ -10,6 +10,7 @@ apt-get download systemd-boot=257.13-1~deb13u1
 dpkg-deb -x systemd-boot_*.deb /manager
 ostree --version
 # The peer radio runs only in disposable test guests.
-apt-get download hostapd
+apt-get download hostapd strace
+dpkg-deb -x strace_*.deb /diagnostic
 dpkg-deb -x hostapd_*.deb /radio
 dpkg-deb -f hostapd_*.deb Version Depends

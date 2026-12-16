@@ -1121,6 +1121,46 @@ rechecked. All runs below are isolated candidates on lifecycle/reconstruction.
   `d8bae139a7f6cf73e33790d6298a906e2eb90c5fb10ad1a206dc4cf344717353`.
   Installer sources now participate in input tree equality checks.
 
+- [System roots 49876785996](https://github.com/Tilanux/tilanux/actions/runs/49876785996)
+  passed, 936 installed and 551 recovery packages. Independently verified
+  the digest and available signed entries from 17037631034. c68f8a72
+  pinned roots 17037441428 for the first recovery controller run.
+  [OVMF 49878484600](https://github.com/Tilanux/tilanux/actions/runs/49878484600)
+  stopped at the /etc check after the signed external recovery root switch.
+  Rechecked evidence 17038721988. The untrusted-settings sentinel was
+  absent, but both OSTree's writable /etc bind and the temporary /etc
+  were mounted. d2706ebe unmounts that bind before creating temporary
+  state. The original single-mount test remains in force.
+- **5.2–5 I** d3a99bb9 removes the excluded live daemon, generic partition
+  planner and associated policies. Preserves independent validation,
+  language and time-zone helpers. Uses a recovery-owned PAM stack and
+  private read-only account mounts for preserving reinstalls with personal
+  accounts. Password input uses an anonymous pipe. Adds transient appearance
+  and language properties on the private session bus. New strings have
+  partial Spanish, German and French coverage. No full localization claim.
+  [Components 49880002375](https://github.com/Tilanux/tilanux/actions/runs/49880002375)
+  passed 11 installer and 171 WindowServer tests. The earlier compiler,
+  Node and cache warnings remain. These tests do not demonstrate PAM
+  authentication or an installed disk boot.
+- 49880001404 caught an attributed libc function pointer in TableTest.
+  6db36a77 keeps the fclose operation in a deleter.
+  [Native 49880389493](https://github.com/Tilanux/tilanux/actions/runs/49880389493)
+  passed both ASan/UBSan CTest cases and out-of-recovery refusal. The new
+  case stages a GPT with libfdisk, writes and reopens a disposable file,
+  reuses its EFI role and rejects a displaced shared ESP for 512 and 4096
+  byte sectors. Device and firmware evidence remain independent.
+- [Construction 49880001547](https://github.com/Tilanux/tilanux/actions/runs/49880001547)
+  passed, 37 binaries, clean install, 17 upgrades with no removal and
+  independent SDK. 16448d8a pins 17039417343.
+  [System roots 49885099624](https://github.com/Tilanux/tilanux/actions/runs/49885099624)
+  passed, 7 release tests, 936 installed and 551 recovery packages.
+  Rechecked 49-entry signed inventory, available file hashes and both
+  InRelease signatures in 17038764184. d2706ebe pins the corresponding
+  candidate.10001 roots 17040787272, SHA-256
+  `ae72a96102050d339fc87595d2aa0c31e24444552e23cc5b4314f6509c269ba3`.
+  The G3 VM harness includes CI-only observers and a TLS peer using
+  isolated trust. Disposable guest builds must never be distributed.
+
 G3 remains open. No Phase 6 work authorized.
 
 ## Phase 6 — Setup Assistant and system integration · G4 · N

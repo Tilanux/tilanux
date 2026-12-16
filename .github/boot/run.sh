@@ -61,6 +61,8 @@ ExecStart=/usr/bin/bash /etc/installed-proof
 UNIT
 ln -s ../g3-proof.service installed/etc/systemd/system/multi-user.target.wants/g3-proof.service
 install -m755 /ci/observe recovery/etc/observe
+install -m755 /diagnostic/usr/bin/strace recovery/usr/bin/
+install -Dm644 /diagnostic/usr/share/doc/strace/copyright recovery/usr/share/doc/strace/copyright
 install -m755 /ci/wireless recovery/etc/wireless
 install -Dm755 /radio/usr/sbin/hostapd recovery/usr/sbin/hostapd
 install -Dm644 /radio/usr/share/doc/hostapd/copyright recovery/usr/share/doc/hostapd/copyright

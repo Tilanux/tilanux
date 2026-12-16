@@ -27,14 +27,36 @@ if grep -q '^VARIANT_ID=recovery' /usr/lib/os-release; then
   test "$(findmnt -n -o FSTYPE /var)" = tmpfs
   journalctl -b -f -u tilanux-recovery -u tilanux-installer --no-pager &
   journal=$!
+  ls -ld /run/tilanux /run/tilanux/recovery-session /usr/bin/tilanux-{compositor,installer}
+  runuser -u tilanux-recovery -- test -e /run/tilanux/recovery-session
   systemctl start tilanux-recovery tilanux-installer
   uid=$(id -u tilanux-recovery)
   deadline=$((SECONDS+90))
   until runuser -u tilanux-recovery -- busctl --address="unix:path=/run/user/$uid/bus" \
       status org.tilanux.Recovery >/run/recovery-status 2>/dev/null; do
-    if ((SECONDS >= deadline)); then
+    if ((SECONDS >= deadline)) || systemctl is-failed -q tilanux-recovery; then
       loginctl list-sessions
+      ls -la /run/user/"$uid"/ || echo "User runtime unavailable"
+      journalctl -b _UID="$uid" --no-pager -n 80
+      systemctl status tilanux-recovery --no-pager || echo "Recovery stopped"
       journalctl -b -u tilanux-recovery -u tilanux-installer --no-pager
+      # Trace a failed startup only, before any user input, on this isolated guest.
+      mkdir -p /run/systemd/system/tilanux-recovery.service.d
+      cat >/run/systemd/system/tilanux-recovery.service.d/startup.conf <<'UNIT'
+[Service]
+ExecStart=
+Restart=no
+ExecStart=/usr/bin/strace -f -o /run/tilanux-recovery/trace -e trace=execve,openat,access,exit_group,prctl,dup2,connect /usr/bin/tilanux-installer
+RuntimeDirectoryPreserve=yes
+UNIT
+      systemctl daemon-reload
+      systemctl reset-failed tilanux-recovery
+      systemctl restart tilanux-recovery
+      for attempt in {1..20}; do
+        if ! systemctl is-active -q tilanux-recovery; then break; fi
+        sleep .25
+      done
+      tail -80 /run/tilanux-recovery/trace
       exit 1
     fi
     sleep .5
