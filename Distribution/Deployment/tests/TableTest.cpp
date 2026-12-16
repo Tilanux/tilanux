@@ -15,7 +15,8 @@ constexpr uint64_t MiB = 1ULL << 20;
 
 void verifyGeometry(uint32_t sector)
 {
-    std::unique_ptr<FILE, decltype(&fclose)> image(tmpfile(), fclose);
+    const auto closeFile = [](FILE *file) { fclose(file); };
+    std::unique_ptr<FILE, decltype(closeFile)> image(tmpfile(), closeFile);
     require(image && !ftruncate(fileno(image.get()), 1024 * MiB), "Disposable GPT fixture");
     const auto load = [&] {
         std::unique_ptr<fdisk_context, decltype(&fdisk_unref_context)> c(fdisk_new_context(), fdisk_unref_context);
