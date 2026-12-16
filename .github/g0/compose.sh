@@ -40,7 +40,7 @@ copy_tools() {
   for tool; do
     install -m755 "$tool" "$root/usr/bin/${tool##*/}"
   done
-  ldd "$@" | awk '$2=="=>" && $3 ~ /^\// {print $3} $1 ~ /^\// {print $1}' | sort -u > libraries
+  ldd "$@" | awk '$2=="=>" && $3 ~ /^\// {print $3} $2 ~ /^\(/ && $1 ~ /^\// {print $1}' | sort -u > libraries
   while read -r lib; do
     case "$lib" in
       /lib64/*) install -D "$lib" "$root$lib" ;;
@@ -62,6 +62,7 @@ echo 'root:x:0:0:root:/root:/bin/sh' > base/usr/etc/passwd
 echo 'root:x:0:' > base/usr/etc/group
 echo base > base/usr/etc/local
 echo 'hosts: files dns' > base/usr/etc/nsswitch.conf
+if [[ ! -e kernel/lib ]]; then ln -s usr/lib kernel/lib; fi
 ostree --repo=repo init --mode=bare
 for id in A B; do
   case "$id" in
