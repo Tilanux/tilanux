@@ -40,23 +40,6 @@ if grep -q '^VARIANT_ID=recovery' /usr/lib/os-release; then
       journalctl -b _UID="$uid" --no-pager -n 80
       systemctl status tilanux-recovery --no-pager || echo "Recovery stopped"
       journalctl -b -u tilanux-recovery -u tilanux-installer --no-pager
-      # Trace a failed startup only, before any user input, on this isolated guest.
-      mkdir -p /run/systemd/system/tilanux-recovery.service.d
-      cat >/run/systemd/system/tilanux-recovery.service.d/startup.conf <<'UNIT'
-[Service]
-ExecStart=
-Restart=no
-ExecStart=/usr/bin/strace -f -o /run/tilanux-recovery/trace -e trace=execve,openat,access,exit_group,prctl,dup2,connect /usr/bin/tilanux-installer
-RuntimeDirectoryPreserve=yes
-UNIT
-      systemctl daemon-reload
-      systemctl reset-failed tilanux-recovery
-      systemctl restart tilanux-recovery
-      for attempt in {1..20}; do
-        if ! systemctl is-active -q tilanux-recovery; then break; fi
-        sleep .25
-      done
-      tail -80 /run/tilanux-recovery/trace
       exit 1
     fi
     sleep .5

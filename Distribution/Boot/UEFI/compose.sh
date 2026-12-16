@@ -21,7 +21,8 @@ printf 'tmpfs /Volumes tmpfs mode=1777,nodev,nosuid,size=16M 0 0\n' >>installed/
 install -Dm755 build/tilanux-installer-service recovery/usr/lib/tilanux/tilanux-installer-service
 # No ordinary user audio or desktop session targets in recovery.
 mkdir -p recovery/etc/systemd/user
-for unit in wireplumber.service pipewire.service pipewire.socket pipewire-pulse.service pipewire-pulse.socket; do
+for unit in wireplumber.service pipewire.service pipewire.socket pipewire-pulse.service pipewire-pulse.socket \
+  gnome-keyring-daemon.{service,socket} gcr-ssh-agent.{service,socket} dirmngr.socket gpg-agent{,-browser,-extra,-ssh}.socket; do
   ln -s /dev/null "recovery/etc/systemd/user/$unit"
 done
 services=recovery/usr/lib/systemd/system
