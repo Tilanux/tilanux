@@ -7,6 +7,7 @@
 #include <fcntl.h>
 #include <sys/mount.h>
 #include <sys/reboot.h>
+#include <sys/stat.h>
 #include <sys/statvfs.h>
 #include <unistd.h>
 
@@ -15,6 +16,7 @@ namespace {
 // Check before initramfs-tools parses even the first argument.
 void start()
 {
+    fs::create_directory("/proc");
     require(!mount("proc", "/proc", "proc", MS_NOSUID | MS_NODEV | MS_NOEXEC, nullptr), "proc");
     require(read("/proc/cmdline") == read("/policy"), "UKI command line mismatch");
     require(!umount("/proc"), "proc teardown");
@@ -130,6 +132,10 @@ int main()
         return 0;
     } catch (const std::exception &error) {
         std::cerr << "Tilanux boot refused: " << error.what() << std::endl;
+        if (getpid() == 1) {
+            mkdir("/dev", 0755);
+            mount("devtmpfs", "/dev", "devtmpfs", MS_NOSUID, nullptr);
+        }
         const int serial = open("/dev/ttyS0", O_WRONLY | O_NONBLOCK | O_NOCTTY);
         if (serial >= 0) {
             dprintf(serial, "Tilanux boot refused: %s\n", error.what());
