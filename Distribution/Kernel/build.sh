@@ -7,9 +7,9 @@ version=6.12.121-1
 abi=6.12.121-tilanux1-amd64
 export KBUILD_BUILD_USER=tilanux KBUILD_BUILD_HOST=builder KBUILD_BUILD_VERSION=1
 export DISTRIBUTION_OFFICIAL_BUILD=1 DISTRIBUTOR=Tilanux DISTRIBUTION_VERSION=$version+tilanux1
-apt-get install -yqq --no-install-recommends build-essential bc bison flex libelf-dev libssl-dev   libdw-dev pahole kmod rsync cpio openssl python3 xz-utils zstd libncurses-dev gnupg debian-keyring
+apt-get install -yqq --no-install-recommends build-essential bc bison flex libelf-dev libssl-dev   libdw-dev pahole kmod rsync cpio openssl python3 xz-utils zstd libncurses-dev gnupg gpgv debian-keyring
 dpkg-query -W -f='${binary:Package}\t${Version}\t${source:Package}\t${source:Version}\n' >/out/builder
-mkdir /out/source
+install -d -o _apt /out/source
 cd /out/source
 apt-get source --download-only linux="$version"
 sha256sum -c <<'HASHES'
@@ -21,9 +21,12 @@ gpgv --keyring /usr/share/keyrings/debian-keyring.gpg linux_*.dsc
 dpkg-source -x linux_*.dsc /work/linux
 cp -r /src/Kernel /src/Images/snapshot.sh .
 cd /work
+install -d -o _apt download
+cd download
 apt-get download linux-image-6.12.121+deb13-amd64="$version"
 sha256sum *.deb >/out/reference
-dpkg-deb -x *.deb reference
+dpkg-deb -x *.deb /work/reference
+cd /work
 cp reference/boot/config-* /out/source/base.config
 echo 'd96e674f79ad41f80ecd0762287998757c49ade31643037262913f5fc4912083  /out/source/base.config' | sha256sum -c -
 cd linux
