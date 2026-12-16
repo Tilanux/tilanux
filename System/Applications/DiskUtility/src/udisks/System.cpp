@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "udisks/System.h"
 
@@ -17,7 +20,7 @@ namespace udisks {
 
 bool isSystemMountPoint(const std::string& mountPoint)
 {
-    for (const char* system : {"/", "/boot", "/boot/efi", "/efi", "/usr", "/var", "/home"}) {
+    for (const char* system : {"/", "/sysroot", "/boot", "/boot/efi", "/efi", "/usr", "/var", "/home"}) {
         if (mountPoint == system)
             return true;
     }
@@ -127,7 +130,6 @@ SystemDevices probeSystemDevices(const std::string& mountInfo, const std::string
 {
     SystemDevices system;
     bool rootFound = false;
-    bool liveMedium = false;
 
     // "36 35 98:0 /mnt1 /mnt2 rw,noatime master:1 - ext3 /dev/root rw": the
     // device number is the third field, the source the second after "-".
@@ -140,8 +142,7 @@ SystemDevices probeSystemDevices(const std::string& mountInfo, const std::string
         if (!(fields >> id >> parent >> number >> root >> point))
             continue;
         point = unescape(point);
-        const bool live = point == "/run/live" || point.starts_with("/run/live/");
-        if (!isSystemMountPoint(point) && !live)
+        if (!isSystemMountPoint(point))
             continue;
         std::string field;
         while (fields >> field && field != "-") {
@@ -162,14 +163,10 @@ SystemDevices probeSystemDevices(const std::string& mountInfo, const std::string
             const std::string name = (error ? std::filesystem::path(source) : resolved).filename().string();
             found = addBtrfsDevices(system, sysfs, name) || found;
         }
-        if (point == "/" && found)
+        if ((point == "/" || point == "/sysroot") && found)
             rootFound = true;
-        if (live && device != 0)
-            liveMedium = true;
     }
-    // A live system's root is an overlay in memory over a medium mounted
-    // under /run/live.
-    system.known = rootFound || liveMedium;
+    system.known = rootFound;
 
     std::ifstream swapList(swaps);
     std::string header;

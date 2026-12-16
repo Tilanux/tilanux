@@ -16,15 +16,12 @@ Replaces: titanium-installer
 Architecture: any
 Depends: tilanux-release,
          tilanux-ui1,
-         dosfstools,
-         e2fsprogs,
-         fdisk,
-         squashfs-tools,
-         util-linux,
+         tilanux-terminal,
+         tilanux-disk-utility,
+         network-manager,
          ${misc:Depends},
          ${shlibs:Depends}
-Description: Tilanux installer
- Installs Tilanux from the live system onto a disk. It is meant for the live
- image only: installing the system removes it. The Tilanux wordmark it
- presents comes from the tilanux-release package's shared
- /usr/share/tilanux/wordmark.png.
+Description: Native Tilanux recovery and installation client
+ Provides the unprivileged recovery window and utilities on recovery
+ media and local recovery deployments. Requires the verified recovery
+ session and its privileged installation service.

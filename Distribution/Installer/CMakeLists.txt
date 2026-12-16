@@ -14,19 +14,9 @@ include(CTest)
 find_package(TilanuxUI REQUIRED)
 
 add_subdirectory(common)
-add_subdirectory(daemon)
 add_subdirectory(src)
 
-# The OS wordmark the installer shows is not its own asset: it is the shared
-# packaged /usr/share/tilanux/wordmark.png of tilanux-release, which the
-# package depends on.
-
-tilanux_add_translations(tilanux-installer SOURCES src common
-                          DESKTOP_FILES data/tilanux-installer.desktop data/tilanux-installer-autostart.desktop)
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tilanux-installer.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tilanux-installer-autostart.desktop
-        DESTINATION ${CMAKE_INSTALL_FULL_SYSCONFDIR}/xdg/autostart
-        RENAME tilanux-installer.desktop)
+tilanux_add_translations(tilanux-installer SOURCES src common)
 
 if(BUILD_TESTING)
     add_subdirectory(tests)

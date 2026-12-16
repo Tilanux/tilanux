@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -35,19 +38,9 @@ inline constexpr double kCardInset = 4;
 // From a card's edges to the text and pictures on it.
 inline constexpr double kCardPadding = 20;
 
-// The path of one of the installer's own files, such as
-// "tilanux-installer-autostart.desktop".
-std::string dataPath(const std::string& name);
-void setDataDirectory(std::string directory);
-
 // The Tilanux wordmark, the OS identity every program shares; packaged by
 // tilanux-release at /usr/share/tilanux/wordmark.png.
 std::string wordmarkPath();
-
-// The account pictures the system comes with, by path and in order.
-std::vector<std::string> accountPictures();
-// The path of the one named, as Options::picture names it.
-std::string accountPicturePath(const std::string& name);
 
 tilanux::ui::Label* addLabel(tilanux::ui::View* parent, std::string text, double size = 0, int weight = 400);
 
@@ -124,34 +117,6 @@ private:
     const tilanux::ui::View* m_card = nullptr;
     bool m_selected = false;
     bool m_separator = true;
-    bool m_pressed = false;
-};
-
-// An account picture, cut to a circle. With onClicked it is a button.
-class AccountPicture : public tilanux::ui::View
-{
-public:
-    explicit AccountPicture(const std::string& file = {});
-
-    void setFile(const std::string& file);
-    const std::string& file() const { return m_file; }
-    // A ring of the highlight around it, for the one chosen among several.
-    void setSelected(bool selected);
-
-    bool acceptsPointer() const override { return bool(onClicked); }
-
-    std::function<void()> onClicked;
-
-protected:
-    void paint(tilanux::ui::Painter& painter) override;
-    void hoverChanged() override;
-    void pointerPress(const tilanux::ui::PointerEvent& event) override;
-    void pointerRelease(const tilanux::ui::PointerEvent& event) override;
-
-private:
-    std::string m_file;
-    tilanux::ui::Image m_image;
-    bool m_selected = false;
     bool m_pressed = false;
 };
 

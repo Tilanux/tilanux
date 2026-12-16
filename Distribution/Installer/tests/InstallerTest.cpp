@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "common/Installer.h"
 
@@ -51,57 +54,6 @@ TEST(Installer, timeZones)
     EXPECT_FALSE(isValidTimeZone("../../etc/passwd"));
     EXPECT_FALSE(isValidTimeZone("Europe/../Europe/Berlin"));
     EXPECT_FALSE(isValidTimeZone("Europe/Nowhere"));
-}
-
-TEST(Installer, optionsRoundTrip)
-{
-    const Options options {"/dev/sda", "Reion Wong", "reion", "secret", "reion-pc", "Asia/Singapore"};
-    const std::optional<Options> back = optionsFromMap(toMap(options));
-    ASSERT_TRUE(back);
-    EXPECT_EQ(back->disk, options.disk);
-    EXPECT_EQ(back->fullName, options.fullName);
-    EXPECT_EQ(back->password, options.password);
-    EXPECT_EQ(back->timeZone, options.timeZone);
-
-    tilanux::base::dbus::VariantMap partial = toMap(options);
-    partial.erase("hostName");
-    EXPECT_FALSE(optionsFromMap(partial));
-    partial = toMap(options);
-    partial["disk"] = tilanux::base::dbus::Variant(uint32_t(1));
-    EXPECT_FALSE(optionsFromMap(partial));
-}
-
-TEST(Installer, languageOption)
-{
-    Options options {"/dev/sda", "Reion Wong", "reion", "secret", "reion-pc", "Asia/Singapore"};
-    EXPECT_FALSE(toMap(options).contains("language"));
-    EXPECT_EQ(optionsFromMap(toMap(options))->language, "");
-
-    options.language = "de_DE.UTF-8";
-    tilanux::base::dbus::VariantMap map = toMap(options);
-    EXPECT_EQ(optionsFromMap(map)->language, "de_DE.UTF-8");
-    map["language"] = tilanux::base::dbus::Variant(true);
-    EXPECT_FALSE(optionsFromMap(map));
-}
-
-TEST(Installer, pictureOption)
-{
-    Options options {"/dev/sda", "Reion Wong", "reion", "secret", "reion-pc", "Asia/Singapore"};
-    EXPECT_FALSE(toMap(options).contains("picture"));
-    EXPECT_EQ(optionsFromMap(toMap(options))->picture, "");
-
-    options.picture = "city-night.jpg";
-    tilanux::base::dbus::VariantMap map = toMap(options);
-    EXPECT_EQ(optionsFromMap(map)->picture, "city-night.jpg");
-    map["picture"] = tilanux::base::dbus::Variant(true);
-    EXPECT_FALSE(optionsFromMap(map));
-
-    EXPECT_TRUE(isValidPictureName("city-night.jpg"));
-    EXPECT_FALSE(isValidPictureName(""));
-    EXPECT_FALSE(isValidPictureName(".."));
-    EXPECT_FALSE(isValidPictureName(".hidden.jpg"));
-    EXPECT_FALSE(isValidPictureName("../../etc/shadow"));
-    EXPECT_FALSE(isValidPictureName("a/b.jpg"));
 }
 
 TEST(Installer, locales)

@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "Components.h"
 
@@ -35,7 +38,6 @@ static constexpr double kCalloutSign = 16;
 static constexpr double kCalloutSignGap = 10;
 // How far the cards' fill stands off the window's, of the theme's own step.
 static constexpr double kCardTint = 0.6;
-static constexpr char kAccountPictures[] = "/usr/share/tilanux/avatars";
 static constexpr char kWordmark[] = "/usr/share/tilanux/wordmark.png";
 static constexpr char kWarningSign[] =
         "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" viewBox=\"0 0 24 24\">"
@@ -43,42 +45,9 @@ static constexpr char kWarningSign[] =
         "a2 2 0 0 1-1.73-3l8-13.9ZM12 8.5a1 1 0 0 0-1 1v4.2a1 1 0 0 0 2 0V9.5a1 1 0 0 0-1-1Zm0 7.4"
         "a1.15 1.15 0 1 0 0 2.3 1.15 1.15 0 0 0 0-2.3Z\"/></svg>";
 
-static std::string& dataDirectory()
-{
-    static std::string directory = INSTALLER_DATA_DIR;
-    return directory;
-}
-
-std::string dataPath(const std::string& name)
-{
-    return dataDirectory() + "/" + name;
-}
-
-void setDataDirectory(std::string directory)
-{
-    dataDirectory() = std::move(directory);
-}
-
 std::string wordmarkPath()
 {
     return kWordmark;
-}
-
-std::vector<std::string> accountPictures()
-{
-    std::vector<std::string> pictures;
-    std::error_code error;
-    for (const auto& entry : std::filesystem::directory_iterator(kAccountPictures, error)) {
-        if (entry.is_regular_file(error))
-            pictures.push_back(entry.path().string());
-    }
-    std::sort(pictures.begin(), pictures.end());
-    return pictures;
-}
-
-std::string accountPicturePath(const std::string& name)
-{
-    return std::string(kAccountPictures) + '/' + name;
 }
 
 Label* addLabel(View* parent, std::string text, double size, int weight)
@@ -272,65 +241,6 @@ void ChoiceRow::pointerRelease(const PointerEvent& event)
     // A list binds its rows again from the click, which replaces onClicked.
     if (const std::function<void()> clicked = onClicked; clicked && localRect().contains(event.position))
         clicked();
-}
-
-AccountPicture::AccountPicture(const std::string& file)
-{
-    setTracksHover(true);
-    setFile(file);
-}
-
-void AccountPicture::setFile(const std::string& file)
-{
-    if (file == m_file)
-        return;
-    m_file = file;
-    m_image = file.empty() ? Image() : Image::fromFile(file);
-    requestPaint();
-}
-
-void AccountPicture::setSelected(bool selected)
-{
-    m_selected = selected;
-    requestPaint();
-}
-
-void AccountPicture::paint(Painter& painter)
-{
-    const Theme& theme = Theme::current();
-    const RectF bounds = localRect();
-    const double radius = std::min(bounds.width, bounds.height) / 2;
-    if (m_image.isNull()) {
-        painter.fillEllipse(bounds, theme.text.withAlpha(0.08));
-    } else {
-        painter.save();
-        painter.clipRoundedRect(bounds, radius);
-        painter.drawImage(m_image, bounds);
-        painter.restore();
-    }
-    if (onClicked && (m_pressed || isHovered()))
-        painter.fillEllipse(bounds, Color::rgb(0x000000).withAlpha(m_pressed ? 0.2 : 0.1));
-    if (m_selected)
-        painter.strokeRoundedRect(bounds.adjusted(-3, -3, 3, 3), radius + 3, theme.highlight, painter.borderWidth(2));
-}
-
-void AccountPicture::hoverChanged()
-{
-    requestPaint();
-}
-
-void AccountPicture::pointerPress(const PointerEvent&)
-{
-    m_pressed = true;
-    requestPaint();
-}
-
-void AccountPicture::pointerRelease(const PointerEvent& event)
-{
-    m_pressed = false;
-    requestPaint();
-    if (localRect().contains(event.position) && onClicked)
-        onClicked();
 }
 
 SummaryItem::SummaryItem()

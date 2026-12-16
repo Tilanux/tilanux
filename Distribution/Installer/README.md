@@ -1,41 +1,10 @@
-# Tilanux Installer
+<!-- Copyright (c) 2026 Asaad Khan. All rights reserved. See LICENSE and NOTICE. -->
+# Tilanux Recovery
 
-Installs Tilanux from the live system onto a disk. It opens full screen when
-the live session starts, with the choice to try the system first; "Install
-Tilanux" in the launcher brings it back.
+The recovery client starts WindowServer in restricted mode. Its private
+session bus carries requests to show utilities. Installation state belongs
+to the system service. The installer binary requires a verified recovery
+boot and a dedicated unprivileged service identity.
 
-The installer erases the chosen disk, copies the live image onto it, creates
-the first user and installs the boot loader. The work is done as root by
-`tilanux-installer-service`, a D-Bus activated system service, which only
-runs from a live medium.
-
-## Dependencies
-
-The installer uses TilanuxUI; GoogleTest for the tests. At run time
-the service needs util-linux, fdisk, e2fsprogs, dosfstools and squashfs-tools.
-
-```sh
-sudo apt install cmake pkg-config libgtest-dev
-```
-
-## Build and install
-
-```sh
-mkdir build
-cd build
-cmake -DCMAKE_INSTALL_PREFIX=/usr ..
-make
-sudo make install
-```
-
-## Tests
-
-```sh
-cmake -DBUILD_TESTING=ON ..
-make
-ctest --output-on-failure
-```
-
-## License
-
-BSD-3-Clause; see [LICENSE](LICENSE).
+The candidate remains under development. See the repository task register
+for actual verification and limitations. Do not use on personal disks.

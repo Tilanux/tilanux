@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "Installer.h"
 
@@ -8,7 +11,6 @@
 
 #include <sys/stat.h>
 
-namespace dbus = tilanux::base::dbus;
 namespace strings = tilanux::base::strings;
 
 namespace installer {
@@ -16,65 +18,6 @@ namespace installer {
 static bool isLowerAlnum(char c)
 {
     return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9');
-}
-
-dbus::VariantMap toMap(const Options& options)
-{
-    dbus::VariantMap map {
-            {"disk", dbus::Variant(options.disk)},
-            {"fullName", dbus::Variant(options.fullName)},
-            {"userName", dbus::Variant(options.userName)},
-            {"password", dbus::Variant(options.password)},
-            {"hostName", dbus::Variant(options.hostName)},
-            {"timeZone", dbus::Variant(options.timeZone)},
-    };
-    if (!options.language.empty())
-        map["language"] = dbus::Variant(options.language);
-    if (!options.picture.empty())
-        map["picture"] = dbus::Variant(options.picture);
-    if (!options.partitioning.empty())
-        map["partitioning"] = dbus::Variant(options.partitioning);
-    return map;
-}
-
-std::optional<Options> optionsFromMap(const dbus::VariantMap& map)
-{
-    Options options;
-    for (auto [key, value] : std::initializer_list<std::pair<const char*, std::string*>> {
-                 {"disk", &options.disk},
-                 {"fullName", &options.fullName},
-                 {"userName", &options.userName},
-                 {"password", &options.password},
-                 {"hostName", &options.hostName},
-                 {"timeZone", &options.timeZone},
-         }) {
-        const auto found = map.find(key);
-        if (found == map.end())
-            return std::nullopt;
-        const std::optional<std::string> text = found->second.get<std::string>();
-        if (!text)
-            return std::nullopt;
-        *value = *text;
-    }
-    if (const auto found = map.find("language"); found != map.end()) {
-        const std::optional<std::string> language = found->second.get<std::string>();
-        if (!language)
-            return std::nullopt;
-        options.language = *language;
-    }
-    if (const auto found = map.find("picture"); found != map.end()) {
-        const std::optional<std::string> picture = found->second.get<std::string>();
-        if (!picture)
-            return std::nullopt;
-        options.picture = *picture;
-    }
-    if (const auto found = map.find("partitioning"); found != map.end()) {
-        const std::optional<dbus::VariantMap> partitioning = found->second.get<dbus::VariantMap>();
-        if (!partitioning)
-            return std::nullopt;
-        options.partitioning = *partitioning;
-    }
-    return options;
 }
 
 bool isValidUserName(std::string_view name)

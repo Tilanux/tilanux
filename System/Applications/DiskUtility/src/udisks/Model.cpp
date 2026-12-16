@@ -1,7 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "udisks/Model.h"
+#include "base/Strings.h"
 
 #include <algorithm>
 
@@ -229,6 +233,12 @@ bool Model::holdsSystemItself(const std::string& path) const
     const Object* subject = object(path);
     if (!subject || !subject->block)
         return false;
+    // These roles are still managed while offline or unmounted.
+    if (subject->partition) {
+        const auto type = tilanux::base::strings::toAsciiLower(subject->partition->type);
+        if (type == "9274d304-d613-471b-a95d-2f3f2573cc85" || type == "e7d586d4-e82c-4e29-a8d7-a5262d3f19b0")
+            return true;
+    }
     if (m_system.contains(subject->block->deviceNumber))
         return true;
     for (const Object* part : {subject, contentOf(path)}) {

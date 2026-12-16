@@ -6,6 +6,7 @@ on:
     branches: [lifecycle/reconstruction]
     paths:
       - System/**
+      - Distribution/Installer/**
       - Distribution/Debian/**
       - Distribution/Boot/Plymouth/**
       - Distribution/Images/snapshot.sh

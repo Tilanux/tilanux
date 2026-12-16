@@ -43,6 +43,11 @@ for name in tilanux-computer-use tilanux-system tilanux-core tilanux-dm tilanux-
   dpkg-query -W -f='${db:Status-Status}' "$name" | grep -x installed
 done
 if [[ $mode == clean ]]; then
+  test ! -e /usr/bin/tilanux-installer
+  install_packages tilanux-installer
+  test -x /usr/bin/tilanux-installer
+  test ! -e /etc/xdg/autostart/tilanux-installer.desktop
+  test ! -e /usr/share/applications/tilanux-installer.desktop
   apt-get remove -y tilanux-release
   grep -x ID=debian /usr/lib/os-release
   if dpkg-divert --list | grep os-release; then exit 1; fi

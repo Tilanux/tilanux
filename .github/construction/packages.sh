@@ -26,11 +26,11 @@ done </plan
 if grep -q '^build tilanux-ghostty-vt ' /decisions; then
   export PATH="$("$packaging/tilanux-ghostty-vt/fetch-zig.sh" /opt):$PATH"
 fi
-"$packaging/build.sh" --snapshot --resume /resume --install --skip tilanux-installer --emit-manifest /built
-grep -v '^tilanux-installer[[:space:]]' /plan | diff -u - /built
+"$packaging/build.sh" --snapshot --resume /resume --install --emit-manifest /built
+diff -u /plan /built
 dpkg-query -W -f='${binary:Package}\t${Version}\t${source:Package}\t${source:Version}\n' >/archive/builder
 cp /decisions /archive/
-git rev-parse HEAD:System HEAD:Distribution/Debian HEAD:Distribution/Boot/Plymouth \
+git rev-parse HEAD:System HEAD:Distribution/Installer HEAD:Distribution/Debian HEAD:Distribution/Boot/Plymouth \
   HEAD:Distribution/Images/snapshot.sh > /archive/inputs
 {
   echo "# revision: $GITHUB_SHA"
