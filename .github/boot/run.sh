@@ -3,6 +3,8 @@
 # Part of Tilanux. See LICENSE and NOTICE at the repository root.
 set -euo pipefail
 export LC_ALL=C PYTHONPATH=/src/Releases
+cmake -S /src/Deployment -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+cmake --build build -j 3
 dpkg-query -W > /evidence/builder
 python3 - <<'PY'
 from release import verify, Path, identifier

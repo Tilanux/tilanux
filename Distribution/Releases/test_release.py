@@ -66,7 +66,7 @@ class ReleaseTest(unittest.TestCase):
         # Exercise cross-references with test-only digest values. Never sign this fixture.
         self.record["kind"] = "release"
         base, target = "a" * 64, "b" * 64
-        self.record["transport"] = dict(commit=target, payloadFor=target, recoveryFor=identity()["id"],
+        self.record["transport"] = dict(commit=target, recoveryCommit="c" * 64, payloadFor=target, recoveryFor=identity()["id"],
                                         efiSigner="e" * 64, state=1, stateMin=1, stateMax=2,
                                         fromSequence=0, expires=self.record["built"] + 100,
                                         deltas={base: target})

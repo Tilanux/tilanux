@@ -47,10 +47,11 @@
     "transport": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["commit", "payloadFor", "recoveryFor", "efiSigner", "stateMin", "stateMax", "state",
+      "required": ["commit", "recoveryCommit", "payloadFor", "recoveryFor", "efiSigner", "stateMin", "stateMax", "state",
                    "fromSequence", "expires", "deltas"],
       "properties": {
         "commit": {"$ref": "#/$defs/hash"},
+        "recoveryCommit": {"$ref": "#/$defs/hash"},
         "payloadFor": {"$ref": "#/$defs/hash"},
         "recoveryFor": {"type": "string"},
         "efiSigner": {"$ref": "#/$defs/hash"},

@@ -1,0 +1,277 @@
+// Copyright (c) 2026 Asaad Khan. All rights reserved.
+// Part of Tilanux. See LICENSE and NOTICE at the repository root.
+
+#include "Deployment.h"
+#include "Release.h"
+
+#include <charconv>
+#include <chrono>
+#include <fcntl.h>
+#include <iostream>
+#include <pwd.h>
+#include <sched.h>
+#include <sys/file.h>
+#include <sys/mount.h>
+#include <sys/stat.h>
+#include <sys/statfs.h>
+#include <sys/utsname.h>
+#include <thread>
+#include <unistd.h>
+
+namespace tilanux::deployment {
+namespace {
+const Path source = "/run/tilanux/source";
+const Path pool = "/sysroot";
+const Path esp = "/run/tilanux/esp";
+const Path recovery = "/run/tilanux/recovery";
+const Path state = pool / "ostree/tilanux";
+const Path entries = esp / "loader/entries";
+const Path images = esp / "EFI/Tilanux";
+
+struct Lock {
+    int fd = open("/run/tilanux/deployment.lock", O_CREAT | O_RDWR | O_NOFOLLOW | O_CLOEXEC, 0600);
+    ~Lock() { if (fd >= 0) close(fd); }
+};
+
+uint64_t sequence(const Path &file)
+{
+    const auto value = line(file);
+    uint64_t n = 0;
+    const auto end = value.data() + value.size();
+    const auto result = std::from_chars(value.data(), end, n);
+    require(result.ec == std::errc{} && result.ptr == end && n && n <= 9007199254740991ULL, "bad sequence");
+    return n;
+}
+
+void capacity(const Path &mountpoint, uint64_t bytes)
+{
+    require(fs::space(mountpoint).available >= bytes, "insufficient capacity on " + mountpoint.string());
+}
+
+void filesystem(const Path &path, long type)
+{
+    struct statfs info {};
+    struct stat child {}, parent {};
+    require(fs::canonical(path) == path && statfs(path.c_str(), &info) == 0 && info.f_type == type
+            && !stat(path.c_str(), &child) && !stat(path.parent_path().c_str(), &parent)
+            && child.st_dev != parent.st_dev, "invalid mount " + path.string());
+}
+
+void install(const Path &from, const Path &to, const Artifact &artifact)
+{
+    if (fs::exists(to)) {
+        artifact.check(to);
+        return;
+    }
+    const Path temporary = to.string() + ".new";
+    require(fs::copy_file(from, temporary), "copy " + from.string());
+    flush(temporary);
+    artifact.check(temporary);
+    require(!renameat2(AT_FDCWD, temporary.c_str(), AT_FDCWD, to.c_str(), RENAME_NOREPLACE),
+            "publish " + to.string());
+    flush(to.parent_path());
+    artifact.check(to);
+}
+
+void initialize(const Path &root)
+{
+    require(!fs::exists(root / "ostree"), "already initialized");
+    run({"/usr/bin/ostree", "admin", "init-fs", "--modern", root});
+    run({"/usr/bin/ostree", "admin", "stateroot-init", "--sysroot=" + root.string(), "tilanux"});
+    const auto repo = "--repo=" + root.string() + "/ostree/repo";
+    for (const auto &key : {"ex-integrity.composefs", "ex-integrity.fsverity", "sysroot.bootloader"})
+        run({"/usr/bin/ostree", repo, "config", "set", key, std::string_view(key) == "sysroot.bootloader" ? "none" : "yes"});
+    fs::create_directory(root / "ostree/tilanux");
+    fs::permissions(root / "ostree/tilanux", fs::perms::owner_all);
+}
+
+void deploy(const Path &root, const Path &bundle, const std::string &commit, bool incremental, bool live)
+{
+    const auto repo = "--repo=" + root.string() + "/ostree/repo";
+    if (incremental) {
+        run({"/usr/bin/ostree", repo, "static-delta", "apply-offline", bundle});
+    } else {
+        const Path archive = "/run/tilanux/archive";
+        fs::create_directory(archive);
+        run({"/usr/bin/mount", "-t", "erofs", "-o", "ro,loop,nosuid,nodev,noexec", bundle, archive});
+        run({"/usr/bin/ostree", repo, "pull-local", "--untrusted", archive, commit});
+        run({"/usr/bin/umount", archive});
+    }
+    run({"/usr/bin/ostree", repo, "sign", "--verify", "--keys-file=/usr/lib/tilanux/commit.pub", commit});
+    run({"/usr/bin/ostree", repo, "fsck", "--quiet"});
+    run({"/usr/bin/ostree", "admin", "deploy", live ? "--sysroot=/" : "--sysroot=" + root.string(),
+         "--os=tilanux", "--retain", commit});
+    const auto instance = "deploy/tilanux/deploy/" + commit + ".0";
+    const auto base = root / "ostree";
+    require(fs::is_directory(base / instance) && fs::is_regular_file(base / instance / ".ostree.cfs"),
+            "missing deployment");
+    fs::create_symlink(instance, base / ("tilanux-" + commit));
+    flush(base);
+    std::cout << "Deployment durable " << commit << std::endl;
+}
+
+std::string name(uint64_t version)
+{
+    return "tilanux-" + std::to_string(version);
+}
+
+void entry(const std::string &id, uint64_t version)
+{
+    const auto body = "title Tilanux " + (version ? std::to_string(version) : "Recovery")
+        + "\nsort-key tilanux\nversion " + std::to_string(version) + "\nefi /EFI/Tilanux/" + id + ".efi\n";
+    publish(entries / (id + (version ? "+2.conf" : ".conf")), body, false);
+    std::cout << "Entry durable " << id << std::endl;
+}
+
+void stage(bool fresh)
+{
+    const auto current = fresh ? 0 : sequence(state / "accepted");
+    const auto base = fresh ? std::string{} : line("/run/tilanux/commit");
+    if (!fresh)
+        require(line(state / name(current)) == base && !fs::exists(state / "trial"), "not on accepted deployment");
+    const auto release = verify(source, fresh ? 0 : sequence(state / "highest"), base);
+    const auto id = name(release.sequence);
+    const auto bundle = source / (release.delta.empty() ? "system.full" : release.delta);
+    release.payload.check(bundle);
+    release.system.check(source / "installed.efi");
+    release.manager.check(source / "manager.efi");
+    capacity(pool, 12ULL << 30);
+    capacity(esp, (fresh ? 5 : 2) * std::max(release.system.size, release.rescue.size)
+             + 2 * release.manager.size + (16ULL << 20));
+    if (fresh) {
+        filesystem(recovery, 0xef53);
+        capacity(recovery, 10ULL << 30);
+        release.runtime.check(source / "recovery.runtime");
+        release.rescue.check(source / "recovery.efi");
+        require(!fs::exists(esp / "loader/loader.conf") && !fs::exists(images), "existing boot policy");
+        initialize(recovery);
+        initialize(pool);
+        fs::create_directories(entries);
+        fs::create_directories(images);
+        fs::create_directories(esp / "EFI/BOOT");
+        publish(esp / "loader/loader.conf", "editor no\ndefault tilanux-*\ntimeout 0\n", false);
+        const auto rescue = "tilanux-recovery-" + std::to_string(release.sequence);
+        deploy(recovery, source / "recovery.runtime", release.recovery, false, false);
+        install(source / "recovery.efi", images / (rescue + ".efi"), release.rescue);
+        install(source / "manager.efi", images / "manager.efi", release.manager);
+        entry(rescue, 0);
+        publish(state / "recovery", rescue, false);
+        const auto fallback = esp / "EFI/BOOT/BOOTX64.EFI";
+        if (!fs::exists(fallback))
+            install(source / "manager.efi", fallback, release.manager);
+    }
+    release.manager.check(images / "manager.efi");
+    require(fs::exists(entries / (line(state / "recovery") + ".conf")), "recovery unavailable");
+    publish(state / "trial", std::to_string(release.sequence), false);
+    publish(state / id, release.commit, false);
+    deploy(pool, bundle, release.commit, !release.delta.empty(), !fresh);
+    install(source / "installed.efi", images / (id + ".efi"), release.system);
+    std::cout << "UKI durable " << id << std::endl;
+    capacity(esp, 16ULL << 20);
+    entry(id, release.sequence);
+}
+
+bool graphical()
+{
+    const auto user = getpwnam("tilanux-greeter");
+    require(user, "missing greeter identity");
+    for (const auto &process : fs::directory_iterator("/proc")) {
+        const auto dir = process.path();
+        struct stat info {};
+        if (stat(dir.c_str(), &info) || info.st_uid != user->pw_uid)
+            continue;
+        std::error_code error;
+        if (fs::read_symlink(dir / "exe", error) != "/usr/bin/tilanux-compositor")
+            continue;
+        for (const auto &fd : fs::directory_iterator(dir / "fd", error)) {
+            if (!fs::read_symlink(fd, error).string().starts_with("/dev/dri/card"))
+                continue;
+            for (const auto &connector : fs::directory_iterator("/sys/class/drm")) {
+                if (fs::exists(connector.path() / "enabled") && line(connector.path() / "enabled") == "enabled")
+                    return true;
+            }
+        }
+    }
+    return false;
+}
+
+void health()
+{
+    const auto version = sequence("/usr/lib/tilanux/sequence");
+    const auto id = name(version);
+    const auto commit = line("/run/tilanux/commit");
+    struct utsname kernel {};
+    require(line(state / id) == commit && variable("LoaderEntrySelected") == id + ".conf"
+            && !uname(&kernel) && line("/usr/lib/tilanux/abi") == kernel.release
+            && fs::exists(Path("/usr/lib/modules") / kernel.release / "modules.dep")
+            && fs::equivalent("/var", pool / "ostree/deploy/tilanux/var")
+            && fs::equivalent("/etc", pool / "ostree/deploy/tilanux/deploy" / line("/run/tilanux/instance") / "etc")
+            && line("/var/lib/tilanux/schema") == "1", "incompatible boot state");
+    run({"/usr/bin/ostree", "admin", "status"});
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::minutes(4);
+    while (!graphical()) {
+        require(std::chrono::steady_clock::now() < deadline, "greeter deadline");
+        std::this_thread::sleep_for(std::chrono::milliseconds(500));
+    }
+    for (const auto &unit : {"tilanux-dm", "systemd-logind", "dbus", "NetworkManager", "accounts-daemon"})
+        run({"/usr/bin/systemctl", "is-active", unit});
+    if (fs::exists(state / "trial")) {
+        const auto trial = sequence(state / "trial");
+        if (trial == version) {
+            if (!fs::exists(entries / (id + ".conf")))
+                run({"/usr/lib/systemd/systemd-bless-boot", "--path=" + esp.string(), "good"});
+            flush(entries);
+            require(fs::exists(entries / (id + ".conf")), "trial not blessed");
+            if (fs::exists(state / "accepted") && sequence(state / "accepted") != version)
+                publish(state / "previous", line(state / "accepted"));
+            publish(state / "highest", std::to_string(version));
+            publish(state / "accepted", std::to_string(version));
+            fs::remove(state / "trial");
+        } else if (fs::exists(entries / (name(trial) + "+0-2.conf"))) {
+            publish(state / "failure", name(trial) + " attempts exhausted");
+            fs::remove(state / "trial");
+            std::cout << "Fallback " << line(state / "failure") << std::endl;
+        }
+        flush(state);
+    }
+    std::cout << "Healthy " << id << " " << commit << std::endl;
+}
+} // namespace
+
+void execute(Operation op)
+{
+    Lock lock;
+    require(lock.fd >= 0 && flock(lock.fd, LOCK_EX | LOCK_NB) == 0, "deployment busy");
+    require(!unshare(CLONE_NEWNS) && !mount(nullptr, "/", nullptr, MS_REC | MS_PRIVATE, nullptr), "private mounts");
+    const bool fresh = op == Operation::Initialize;
+    if (!fresh) {
+        const auto disk = discover(variable("LoaderDevicePartUUID"));
+        require(fs::equivalent(disk.pool, "/dev/block/" + line("/run/tilanux/pool")), "pool changed");
+        fs::create_directory(esp);
+        require(!mount(disk.esp.c_str(), esp.c_str(), "vfat", MS_NOSUID | MS_NODEV | MS_NOEXEC,
+                       "umask=0077"), "ESP mount");
+        require(!mount(nullptr, "/sysroot", nullptr, MS_BIND | MS_REMOUNT, nullptr), "sysroot remount");
+    }
+    filesystem(esp, 0x4d44);
+    filesystem(pool, 0xef53);
+    if (fresh || op == Operation::Stage)
+        stage(fresh);
+    else if (op == Operation::Health)
+        health();
+    else if (op == Operation::Inspect)
+        run({"/usr/bin/ostree", "admin", "status"});
+    else if (op == Operation::Prune) {
+        require(!fs::exists(state / "trial") && line(state / name(sequence(state / "accepted"))) == line("/run/tilanux/commit"),
+                "cannot prune during trial or fallback");
+        run({"/usr/bin/ostree", "--repo=/sysroot/ostree/repo", "prune", "--refs-only"});
+    } else {
+        require(!fs::exists(state / "trial"), "trial pending");
+        const auto target = op == Operation::Recovery ? line(state / "recovery") : name(sequence(state / "previous"));
+        require(target.starts_with("tilanux-") && target.find('/') == std::string::npos
+                && fs::exists(entries / (target + ".conf")), "unavailable selection");
+        run({"/usr/bin/bootctl", op == Operation::Rollback ? "set-default" : "set-oneshot", target + ".conf"});
+    }
+    if (!fresh)
+        require(!umount(esp.c_str()), "ESP unmount");
+}
+} // namespace tilanux::deployment

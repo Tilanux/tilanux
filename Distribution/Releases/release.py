@@ -76,6 +76,7 @@ def validate(record):
     transport = record["transport"]
     commit = transport["commit"]
     require(transport["payloadFor"] == commit, "offline endpoint")
+    require(transport["recoveryCommit"] != commit, "recovery commit")
     require(transport["recoveryFor"] == content["id"], "recovery mismatch")
     require(transport["stateMin"] <= transport["state"] <= transport["stateMax"], "state range")
     require(transport["fromSequence"] < content["sequence"], "invalid transition")
