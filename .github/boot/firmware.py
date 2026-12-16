@@ -38,7 +38,7 @@ def capture(case):
         image.save(evidence / (case + '.png'))
 
 
-def guest(case, label='', action='', secure=True, disk='format=raw,file=target.raw'):
+def guest(case, label='', action='', secure=True, disk='format=raw,file=target.raw', serial='G2Disposable'):
     args = ['-machine', 'q35,smm=on,accel=kvm:tcg', '-cpu', 'host' if Path('/dev/kvm').exists() else 'max',
             '-m', '5120', '-smp', '3', '-global', 'driver=cfi.pflash01,property=secure,value=on',
             '-device', 'i6300esb', '-action', 'watchdog=reset', '-display', 'none', '-vga', 'virtio',
@@ -46,7 +46,7 @@ def guest(case, label='', action='', secure=True, disk='format=raw,file=target.r
             '-drive', f'if=pflash,format=raw,readonly=on,file={ovmf}CODE_4M.secboot.fd',
             '-drive', 'if=pflash,format=raw,file=vars.fd',
             '-drive', f'if=none,id=target,{disk}',
-            '-device', 'virtio-blk-pci,drive=target,serial=G2Disposable' + (',bootindex=2' if not label else '')]
+            '-device', 'virtio-blk-pci,drive=target,serial=' + serial + (',bootindex=2' if not label else '')]
     if not label:
         args += ['-drive', 'if=virtio,format=raw,file=fixture.ext4',
                  '-drive', 'if=none,id=boot,format=raw,file=fixture.raw,readonly=on',
@@ -114,6 +114,9 @@ def guest(case, label='', action='', secure=True, disk='format=raw,file=target.r
                         vm.expect_exact('release signature rejected')
                     if action == 'full-esp':
                         vm.expect_exact('insufficient capacity on /run/tilanux/esp')
+                elif serial == 'G3network':
+                    vm.expect_exact('G3 network source required')
+                    vm.expect_exact('G2 independent')
                 else:
                     record = json.loads((evidence / label[0] / 'release.json').read_text())
                     verified = 'Offline release verified ' + record['identity']['id'] + ' ' + record['transport']['commit']
@@ -138,6 +141,17 @@ def guest(case, label='', action='', secure=True, disk='format=raw,file=target.r
     print('Passed', case, time.monotonic() - start, flush=True)
 
 
+for kind in ('network', 'offline'):
+    medium = kind + '.raw'
+    for step, label in [('compose-', ''), ('external-', 'A-recovery')]:
+        shutil.copyfile('secure.fd', 'vars.fd')
+        guest(step + kind, label, disk='format=raw,file=' + medium, serial='G3' + kind)
+    subprocess.run(['sfdisk', '--verify', medium], check=True)
+    medium_esp = medium + '@@1048576'
+    assert subprocess.check_output(['mtype', '-i', medium_esp, '::EFI/BOOT/BOOTX64.EFI']) == Path('manager.efi').read_bytes()
+    Path(medium).unlink()
+
+shutil.copyfile('secure.fd', 'vars.fd')
 guest('initialize')
 subprocess.run(['sfdisk', '--verify', 'target.raw'], check=True)
 esp = 'target.raw@@1048576'
@@ -194,7 +208,14 @@ except Exception:
     traceback.print_exc()
 guest('retention', 'B-installed', 'inspect')
 guest('accepted', 'B-installed', 'recovery')
-guest('rescue', 'A-recovery')
+# Hide the main pool on this disposable image after requesting recovery.
+# Restore its role for the subsequent independent UKI rejection check.
+pool_type = json.loads((evidence / 'layout.json').read_text())['partitiontable']['partitions'][1]['type']
+subprocess.run(['sfdisk', '--part-type', 'target.raw', '2', '0FC63DAF-8483-4772-8E79-3D69D8477DE4'], check=True)
+try:
+    guest('rescue', 'A-recovery')
+finally:
+    subprocess.run(['sfdisk', '--part-type', 'target.raw', '2', pool_type], check=True)
 for path in ('EFI/BOOT/BOOTX64.EFI', 'EFI/Tilanux/manager.efi'):
     assert subprocess.check_output(['mtype', '-i', esp, '::' + path]) == Path('manager.efi').read_bytes()
 assert subprocess.check_output(['mtype', '-i', esp, '::EFI/Foreign/boot.efi']) == b'preserve\n'

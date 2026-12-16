@@ -202,7 +202,7 @@ void entry(const std::string &id, uint64_t version)
     std::cout << "Entry durable " << id << std::endl;
 }
 
-Volumes mountedVolumes()
+Volumes mountedVolumes(bool external = false)
 {
     struct stat device {};
     require(!stat(esp.c_str(), &device), "ESP unavailable");
@@ -216,8 +216,12 @@ Volumes mountedVolumes()
             && !blkid_probe_lookup_value(probe.get(), "PART_ENTRY_UUID", &uuid, nullptr) && uuid,
             "GPT ESP identity");
     auto disk = discover(uuid);
+    if (external)
+        require(disk.pool.empty() && !disk.recovery.empty(), "expected dedicated recovery medium");
     for (const auto &[path, node] : std::array<std::pair<Path, std::string>, 3>{
              {{esp, disk.esp}, {pool, disk.pool}, {recovery, disk.recovery}}}) {
+        if (external && path == pool)
+            continue;
         struct stat mounted {}, block {};
         require(!stat(path.c_str(), &mounted) && !stat(node.c_str(), &block)
                 && S_ISBLK(block.st_mode) && mounted.st_dev == block.st_rdev, "wrong partition role");
@@ -433,6 +437,47 @@ void health()
     std::cout << "Healthy " << id << " " << commit << std::endl;
 }
 } // namespace
+
+void composeMedium(Medium medium)
+{
+    Lock lock;
+    require(lock.fd >= 0 && !flock(lock.fd, LOCK_EX | LOCK_NB), "deployment busy");
+    require(!unshare(CLONE_NEWNS) && !mount(nullptr, "/", nullptr, MS_REC | MS_PRIVATE, nullptr),
+            "private media mounts");
+    filesystem(esp, 0x4d44);
+    filesystem(recovery, 0xef53);
+    mountedVolumes(true);
+    require(fs::is_empty(esp), "expected empty media ESP");
+    for (const auto &item : fs::directory_iterator(recovery))
+        require(item.path().filename() == "lost+found" && !item.is_symlink()
+                && item.is_directory() && fs::is_empty(item.path()), "expected empty recovery volume");
+
+    const auto release = verify(source, 0, {});
+    const bool offline = medium == Medium::Offline;
+    release.rescue.check(source / "recovery.efi");
+    release.runtime.check(source / "recovery.runtime");
+    release.manager.check(source / "manager.efi");
+    if (offline) {
+        release.system.check(source / "installed.efi");
+        release.payload.check(source / "system.full");
+    }
+    capacity(esp, release.rescue.size + release.manager.size + (16ULL << 20));
+    capacity(recovery, (5ULL << 30) + (offline ? release.offlineBytes() : 0));
+    initialize(recovery);
+    deploy(recovery, source / "recovery.runtime", release, false);
+    if (offline)
+        retainOffline(release);
+
+    const auto rescue = "tilanux-recovery-" + std::to_string(release.sequence);
+    fs::create_directories(entries);
+    fs::create_directories(images);
+    fs::create_directories(esp / "EFI/BOOT");
+    publish(esp / "loader/loader.conf", "editor no\ndefault " + rescue + ".conf\ntimeout 0\n", false);
+    install(source / "recovery.efi", images / (rescue + ".efi"), release.rescue);
+    entry(rescue, 0);
+    mountedVolumes(true);
+    install(source / "manager.efi", esp / "EFI/BOOT/BOOTX64.EFI", release.manager);
+}
 
 void execute(Operation op)
 {

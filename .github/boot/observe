@@ -5,7 +5,8 @@ set -euo pipefail
 trap 'echo G2-failed-$LINENO;' ERR
 trap 'echo G2-failed; journalctl -b --no-pager -n 100; systemctl poweroff' EXIT
 stty -echo
-[[ $(cat /sys/block/vda/serial) == G2Disposable ]]
+serial=$(cat /sys/block/vda/serial)
+[[ $serial == G2Disposable || $serial == G3offline || $serial == G3network ]]
 lib=/usr/lib/tilanux
 deploy=$lib/tilanux-deploy
 echo "G2 guest $(cat /run/tilanux/{commit,secure} | wc -c) $(cat /run/tilanux/commit) $(cat /run/tilanux/secure) $(cat /proc/sys/kernel/random/boot_id)"
@@ -23,15 +24,21 @@ if touch /usr/unauthorized; then exit 1; fi
 if grep -q '^VARIANT_ID=recovery' /usr/lib/os-release; then
   test ! -e /dev/vdb
   offline=/sysroot/ostree/tilanux/$(cat /run/tilanux/commit)
-  "$deploy" offline
-  printf invalid >/run/bad-artifact
-  for file in release.sig recovery.runtime system.full; do
-    mount --bind /run/bad-artifact "$offline/$file"
+  if [[ $serial == G3network ]]; then
+    test ! -e "$offline"
     if "$deploy" offline; then exit 1; fi
-    umount "$offline/$file"
-    echo "Rejected damaged $file"
-  done
-  "$deploy" offline
+    echo 'G3 network source required'
+  else
+    "$deploy" offline
+    printf invalid >/run/bad-artifact
+    for file in release.sig recovery.runtime system.full; do
+      mount --bind /run/bad-artifact "$offline/$file"
+      if "$deploy" offline; then exit 1; fi
+      umount "$offline/$file"
+      echo "Rejected damaged $file"
+    done
+    "$deploy" offline
+  fi
   echo 'G2 independent'
 else
   echo 'G2 waiting'

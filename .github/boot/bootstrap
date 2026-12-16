@@ -5,27 +5,39 @@ set -euo pipefail
 exec </dev/ttyS0 >/dev/ttyS0 2>&1
 trap 'echo bootstrap failure at $LINENO; sync; /usr/bin/busybox poweroff -f' EXIT
 export PATH=/usr/sbin:/usr/bin
-[[ $(cat /sys/block/vda/serial) == G2Disposable ]]
+serial=$(cat /sys/block/vda/serial)
+case "$serial" in
+  G2Disposable) devices=(vda1 vda2 vda3) ;;
+  G3offline|G3network) devices=(vda1 vda2) ;;
+  *) exit 1 ;;
+esac
 modprobe efivarfs
 modprobe loop
 modprobe erofs
 modprobe vfat
 mkdir -p /dev/block
-for device in vda1 vda2 vda3; do
+for device in "${devices[@]}"; do
   link=/dev/block/$(cat "/sys/class/block/$device/dev")
   [[ -e $link ]] || ln -s "/dev/$device" "$link"
 done
 mount -t efivarfs efivarfs /sys/firmware/efi/efivars
 mkdir -p /run/tilanux/{source,esp,recovery} /sysroot
-mount /dev/vda2 /sysroot
 mount -o umask=0077 /dev/vda1 /run/tilanux/esp
-mount /dev/vda3 /run/tilanux/recovery
 mount --bind /A /run/tilanux/source
-echo foreign >/run/tilanux/esp/foreign.txt
-mkdir -p /run/tilanux/esp/EFI/Foreign
-echo preserve >/run/tilanux/esp/EFI/Foreign/boot.efi
-/usr/lib/tilanux/tilanux-deploy initialize
-for volume in /sysroot /run/tilanux/recovery; do
+volumes=(/run/tilanux/recovery)
+if [[ $serial == G2Disposable ]]; then
+  mount /dev/vda2 /sysroot
+  mount /dev/vda3 /run/tilanux/recovery
+  volumes+=(/sysroot)
+  echo foreign >/run/tilanux/esp/foreign.txt
+  mkdir -p /run/tilanux/esp/EFI/Foreign
+  echo preserve >/run/tilanux/esp/EFI/Foreign/boot.efi
+  /usr/lib/tilanux/tilanux-deploy initialize
+else
+  mount /dev/vda2 /run/tilanux/recovery
+  /tilanux-media "${serial#G3}"
+fi
+for volume in "${volumes[@]}"; do
   etc=$(echo "$volume"/ostree/deploy/tilanux/deploy/*.0/etc)
   mkdir -p "$etc/systemd/system/multi-user.target.wants"
   cp /observe "$etc/"
@@ -33,7 +45,7 @@ for volume in /sysroot /run/tilanux/recovery; do
   ln -s ../observe.service "$etc/systemd/system/multi-user.target.wants/"
 done
 sync
-umount /sysroot /run/tilanux/{source,esp,recovery}
+umount "${volumes[@]}" /run/tilanux/{source,esp}
 trap - EXIT
 echo "G2 initialized"
 /usr/bin/busybox poweroff -f

@@ -6,4 +6,6 @@
 namespace tilanux::deployment {
 enum class Operation { Initialize, Stage, Health, Offline, Inspect, Previous, Recovery, Rollback, RestoreDefault, Prune };
 void execute(Operation operation);
+enum class Medium { Offline, Network };
+void composeMedium(Medium medium);
 } // namespace tilanux::deployment
