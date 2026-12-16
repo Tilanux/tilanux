@@ -73,6 +73,23 @@ for role in installed recovery; do
   if grep -E '(^|/)(AGENTS.md|TASKS.md|prompt.md|Tilanux-Boot-Installation-Recovery-Update-Architecture.md|signing_key.pem|id_rsa|ssh_host_.*_key|.*[.]deb)$' "/work/$role.paths"; then
     exit 1
   fi
+  # Read back representative ACLs, file capabilities, identity and image bytes.
+  verify="/work/check-$role"
+  mkdir "$verify"
+  paths=(./usr/lib/tilanux/release.json "./boot/initrd.img-$(cat abi)")
+  if [[ $role == installed ]]; then
+    paths+=(./Applications)
+    while read -r file caps; do paths+=("./$file"); done <"/out/$role.capabilities"
+    test -s /out/installed.capabilities
+  fi
+  tar --zstd --acls --xattrs --xattrs-include='*' -xf "/out/$role.tar.zst" -C "$verify" "${paths[@]}"
+  cmp "$verify/usr/lib/tilanux/release.json" "/out/$role.identity"
+  cmp "$verify/boot/initrd.img-$(cat abi)" "/out/$role.initramfs"
+  if [[ $role == installed ]]; then
+    (cd "$verify" && getfacl -cp Applications | grep -Fx default:group:sudo:rwx
+      getcap -r usr | sort >caps
+      sort /out/installed.capabilities | diff -u - caps)
+  fi
   du -sh "/$role"
 done
 df -h .

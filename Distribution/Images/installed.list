@@ -13,3 +13,5 @@ avahi-daemon libnss-mdns nftables
 bash-completion bind9-dnsutils bind9-host file git htop jq lsof man-db nano
 openssh-client psmisc ripgrep unzip xz-utils zip fastfetch gnupg
 cron logrotate less vim-tiny wget whiptail dmidecode
+# Retain the baseline camera driver and terminal and translation tools
+indi-dsi bzip2 gettext-base debconf-i18n

@@ -58,6 +58,10 @@ class ReleaseTest(unittest.TestCase):
             self.record["artifacts"].update(change)
             self.reject()
 
+    def test_kernel_mismatch(self):
+        self.record["kernel"]["abi"] = "6.12.121-tilanux999-amd64"
+        self.reject()
+
     def test_transport_schema(self):
         # Exercise cross-references with test-only digest values. Never sign this fixture.
         self.record["kind"] = "release"

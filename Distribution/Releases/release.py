@@ -52,13 +52,19 @@ def validate(record):
     jsonschema.Draft202012Validator(schema).validate(record)
     content = record["identity"]
     require(content["id"] == identifier(content["version"], content["sequence"]), "release ID")
+    kernel = record["kernel"]
+    upstream, revision = kernel["package"].split("-")
+    suffix = revision.split("+")[1]
+    require(kernel["abi"] == f"{upstream}-{suffix}-amd64", "package ABI")
     files = record["artifacts"]
+    for name in files:
+        require(re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,126}", name), "unsafe filename")
     for name in ("components.tsv", "sources.tsv", "packages.tsv", "indexes", "versions",
                  "final.config", "config.diff", "signing_key.x509", "construction.InRelease",
                  "kernel.builder", "packages.builder", "tree.builder", "builder", "kernel.deb",
                  "headers.deb", "kernel.SHA256SUMS", "tree.SHA256SUMS"):
         require(name in files, name)
-    for suffix in ("packages", "modules", "initramfs", "tar.zst", "licenses"):
+    for suffix in ("packages", "modules", "initramfs", "tar.zst", "licenses", "identity"):
         for role in ROLES:
             require(f"{role}.{suffix}" in files, suffix)
     require(files["installed.modules"] == files["recovery.modules"], "different module sets")
@@ -99,12 +105,17 @@ def verify(directory, public, expected, kind, minimum_sequence):
     require(record["identity"]["sequence"] > minimum_sequence, "stale sequence")
     for name, wanted in record["artifacts"].items():
         require(artifact(directory / name) == wanted, f"artifact mismatch: {name}")
+    for role in ROLES:
+        require((directory / f"{role}.identity").read_bytes() == encode(expected), "root identity")
+        kernel = record["kernel"]
+        name = "tilanux-linux-image-" + kernel["abi"]
+        with (directory / f"{role}.packages").open() as packages:
+            matches = [line.split("\t")[:3] for line in packages if line.startswith("tilanux-linux-image-")]
+        require(matches == [[name, kernel["package"], expected["architecture"]]], "root kernel")
     return record
 
 
 def compose(out):
-    for role in ROLES:
-        require(json.loads((out / f"{role}.identity").read_bytes()) == identity(), role)
     abi = (out / "abi").read_text().strip()
     version = subprocess.check_output(["dpkg-deb", "-f", out / "kernel.deb", "Version"], text=True).strip()
     files = {p.name: artifact(p) for p in out.iterdir() if p.is_file() and p.stat().st_size}
