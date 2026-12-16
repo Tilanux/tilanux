@@ -24,12 +24,32 @@ if grep -q '^VARIANT_ID=recovery' /usr/lib/os-release; then
   echo 'G2 independent'
 else
   echo 'G2 waiting'
+  # Stream evidence before systemd begins shutdown on a rejected trial.
+  journalctl -bf --no-pager -u tilanux-health -u tilanux-dm -u plymouth-start &
+  journal=$!
+  (
+    for attempt in 1 2 3; do
+      sleep 8
+      echo "Presentation sample $attempt"
+      ls -la /run/user/$(id -u tilanux-greeter)/
+      for proc in /proc/[0-9]*; do
+        if [[ $(readlink "$proc/exe") == /usr/bin/tilanux-compositor ]]; then
+          stat -c '%u %g %n' "$proc"
+          ls -l "$proc/fd" | grep /dev/dri
+        fi
+      done
+      grep -H . /sys/class/drm/*/enabled
+    done
+  ) &
+  sampler=$!
   if ! systemctl start tilanux-health.service; then
     journalctl -b -u tilanux-health -u tilanux-dm --no-pager
     echo G2-health-failed
     trap - EXIT
     exit 1
   fi
+  kill "$journal"
+  if kill -0 "$sampler" 2>/dev/null; then kill "$sampler"; fi
   journalctl -b --no-pager -u tilanux-health -u tilanux-dm -u plymouth-start
   systemctl --failed --no-pager
   test -s "/run/user/$(id -u tilanux-greeter)/tilanux-greeter-presented"

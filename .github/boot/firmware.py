@@ -67,7 +67,8 @@ def guest(case, label='', action='', secure=True, disk='format=raw,file=target.r
                 vm.expect_exact('Tilanux boot refused: ')
                 vm.expect_exact('tilanux-')
             elif action == 'reject':
-                vm.expect_exact('G2-health-failed')
+                vm.expect_exact('G2 guest 65 ' + Path(label + '.commit').read_text().strip())
+                vm.expect_exact('inactive')
             elif not label:
                 vm.expect_exact('G2 initialized')
             else:
@@ -90,7 +91,12 @@ def guest(case, label='', action='', secure=True, disk='format=raw,file=target.r
                     vm.expect_exact('G2 waiting')
                     capture(case + '-startup')
                     sequence = json.loads((evidence / label[0] / 'release.json').read_text())['identity']['sequence']
-                    vm.expect_exact(f'G2 ready {sequence}')
+                    for sample in range(4):
+                        if vm.expect_exact([f'G2 ready {sequence}', 'Presentation sample ']) == 0:
+                            break
+                        capture(f'{case}-presentation-{sample}')
+                    else:
+                        raise RuntimeError('greeter did not become ready')
                     capture(case + '-login')
                     vm.sendline(action)
                     if action == 'locked':
