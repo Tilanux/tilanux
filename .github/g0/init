@@ -8,6 +8,7 @@ mount -t devtmpfs devtmpfs /dev
 exec </dev/ttyS0 >/dev/ttyS0 2>&1
 mount -t proc proc /proc
 mount -t sysfs sysfs /sys
+modprobe efivarfs
 mount -t efivarfs efivarfs /sys/firmware/efi/efivars
 mount -t tmpfs tmpfs /run
 mount -t tmpfs tmpfs /tmp
@@ -16,7 +17,7 @@ secure=$(od -An -j4 -N1 -tu1 /sys/firmware/efi/efivars/SecureBoot-* | tr -d ' ')
 echo "G0 kernel $role secure=$secure $(uname -r) $(cat /proc/sys/kernel/random/boot_id)"
 cat /proc/cmdline
 cmp /proc/cmdline /policy
-for driver in virtio_pci virtio_blk virtio_net ext4 vfat nls_cp437 nls_ascii loop erofs overlay; do
+for driver in virtio_pci virtio_blk virtio_net ext4 vfat nls_cp437 nls_ascii nls_utf8 nls_iso8859-1 loop erofs overlay; do
     modprobe "$driver"
 done
 disk=$(Select)

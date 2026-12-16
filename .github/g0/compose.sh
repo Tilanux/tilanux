@@ -49,7 +49,7 @@ copy_tools() {
   done < libraries
 }
 g++ -std=c++20 -Wall -Wextra -Wconversion -Werror -O2 /test/Select.cpp -lblkid -o Select
-copy_tools base ./Select /usr/local/bin/ostree /usr/bin/{kmod,curl,openssl,findmnt,fsverity,setfacl,getfacl,dpkg-query} "$(command -v blkid)" /usr/local/lib/ostree/ostree-prepare-root
+copy_tools base kernel/usr/lib/systemd/systemd-bless-boot ./Select /usr/local/bin/ostree /usr/bin/{kmod,curl,openssl,findmnt,fsverity,setfacl,getfacl,dpkg-query} "$(command -v blkid)" /usr/local/lib/ostree/ostree-prepare-root
 ln -sfn kmod base/usr/bin/modprobe
 ln -sfn kmod base/usr/bin/modinfo
 cp /test/transaction base/usr/lib/
@@ -61,6 +61,7 @@ ln -s ../usr/lib/os-release base/usr/etc/os-release
 echo 'root:x:0:0:root:/root:/bin/sh' > base/usr/etc/passwd
 echo 'root:x:0:' > base/usr/etc/group
 echo base > base/usr/etc/local
+ln -s /var/lib/accounts/shadow base/usr/etc/shadow
 echo 'hosts: files dns' > base/usr/etc/nsswitch.conf
 if [[ ! -e kernel/lib ]]; then ln -s usr/lib kernel/lib; fi
 ostree --repo=repo init --mode=bare
@@ -72,7 +73,7 @@ for id in A B; do
   cp -a base "$id"
   mod=usr/lib/modules/$kernel
   depmod -b kernel "$kernel"
-  for driver in virtio_pci virtio_blk virtio_net ext4 vfat nls_cp437 nls_ascii loop erofs overlay; do
+  for driver in efivarfs i6300esb virtio_pci virtio_blk virtio_net ext4 vfat nls_cp437 nls_ascii nls_utf8 nls_iso8859-1 loop erofs overlay; do
     modprobe -d "$PWD/kernel" -S "$kernel" --show-depends "$driver" > deps
     while read -r op path rest; do
       if [[ $op == insmod ]]; then
@@ -95,11 +96,16 @@ for id in A B; do
   ostree --repo=repo sign --verify --keys-file=public "$id"
   ostree --repo=repo rev-parse "$id" > "$id.commit"
   ostree --repo=repo show "$id" | tee "/evidence/$id.commit"
+done
+# The independent encoders only read the immutable source repository.
+for id in A B; do
   ostree --repo=repo static-delta generate --empty --to="$id" --inline \
-    --min-fallback-size=0 --filename="$PWD/transport/$id.full"
+    --min-fallback-size=0 --filename="$PWD/transport/$id.full" &
+  jobs+=("$!")
 done
 ostree --repo=repo static-delta generate --from=A --to=B --inline \
   --min-fallback-size=0 --filename="$PWD/transport/AB.delta"
+for job in "${jobs[@]}"; do wait "$job"; done
 ostree --repo=repo fsck
 for route in full incremental; do
   ostree --repo="$route" init --mode=bare

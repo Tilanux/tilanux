@@ -29,6 +29,7 @@ import_release() {
     repository sign --verify --keys-file=/usr/lib/ostree/commit.pub "$target"
     repository fsck
     df -k /sysroot
+    if [ "$release" = B ]; then checkpoint before-deploy; fi
     stage=deploy
     ostree admin deploy --sysroot=/sysroot --os=tilanux --retain "$target"
     ostree admin status --sysroot=/sysroot
@@ -38,6 +39,7 @@ import_release() {
     ln -s "${instance%/}" "new-$target"
     mv -Tf "new-$target" "g0-$target"
     cd - >/dev/null
+    if [ "$release" = B ]; then checkpoint after-deploy; fi
     sync
     df -k /sysroot
 }
@@ -45,8 +47,102 @@ import_release() {
 entry() {
     printf 'title Tilanux %s\nsort-key tilanux\nversion %s\nefi /EFI/Tilanux/%s.efi\n' "$1" "$2" "$1" > /run/esp/loader/pending
     sync
+    if [ "$1" = B ]; then checkpoint before-publish; fi
     mv /run/esp/loader/pending "/run/esp/loader/entries/tilanux-$3.conf"
     sync
+}
+
+change_credential() {
+    umask 077
+    openssl rand -hex 32 | openssl passwd -6 -stdin > /run/hash
+    printf 'tester:%s:20000:0:99999:7:::\n' "$(cat /run/hash)" > /var/lib/accounts/new
+    mv /var/lib/accounts/new /var/lib/accounts/shadow
+    rm /run/hash
+    umask 022
+}
+
+seed() {
+    mkdir -p /var/lib/accounts /home/tester /Applications /var/lib/example
+    chmod 700 /var/lib/accounts
+    echo 'tester:x:1100:1100:Test:/home/tester:/bin/sh' >> /etc/passwd
+    echo 'tester:x:1100:' >> /etc/group
+    change_credential
+    echo modified > /etc/local
+    echo document > /home/tester/data
+    chown -R 1100:1100 /home/tester
+    echo bundle > /Applications/Test
+    chown 0:27 /Applications
+    chmod 2775 /Applications
+    setfacl -m d:g:27:rwx /Applications
+    echo v1 > /var/lib/example/schema
+    sha256sum /etc/shadow /home/tester/data /Applications/Test > /var/lib/accounts/digests
+    sync
+}
+
+state_check() {
+    grep -q '^tester:x:1100:1100:' /etc/passwd
+    test "$(stat -c %u:%g /home/tester/data)" = 1100:1100
+    test "$(cat /home/tester/data)" = document
+    test "$(cat /Applications/Test)" = bundle
+    test "$(stat -c %u:%g:%a /Applications)" = 0:27:2775
+    getfacl -n /Applications | grep -q '^default:group:27:rwx'
+    test "$(cat /etc/local)" = modified
+    test "$(cat /var/lib/example/schema)" = v1
+    test "$(stat -Lc %a /etc/shadow)" = 600
+    sha256sum -c /var/lib/accounts/digests
+    echo "G0 persistent state $role"
+}
+
+checkpoint() {
+    sync
+    echo "G0 boundary $1"
+    read -r proceed
+    test "$proceed" = next
+}
+
+fetch() {
+    curl --fail --silent --show-error --max-time 60 --max-filesize 134217728 \
+        --cacert /usr/lib/tls.pem -o "$1" "https://10.0.2.2:9443/$1"
+    stat -c 'G0 received %n %s' "$1"
+}
+
+update() {
+    stage=acquire
+    mount -o remount,bind,rw /sysroot /sysroot
+    mount -t vfat "${disk}1" /run/esp
+    ip link set eth0 up
+    ip addr add 10.0.2.15/24 dev eth0
+    mkdir /run/update
+    cd /run/update
+    fetch B.release
+    fetch B.sig
+    verify B
+    test "$source" = "$(cat /run/commit)"
+    fetch B.efi
+    check B.efi
+    if [ "$operation" = fallback ]; then
+        fetch B.full
+        check B.full
+        payload=B.full
+    else
+        fetch AB.delta
+        check AB.delta
+        payload=AB.delta
+    fi
+    du -sk /run/update
+    import_release "$payload"
+    state_check
+    stage=ESP
+    checkpoint before-uki
+    cp B.efi /run/esp/EFI/Tilanux/B.new
+    cmp B.efi /run/esp/EFI/Tilanux/B.new
+    mv /run/esp/EFI/Tilanux/B.new /run/esp/EFI/Tilanux/B.efi
+    checkpoint after-uki
+    entry B 2 b+2
+    checkpoint published
+    df -k /run/esp
+    umount /run/esp
+    echo "G0 staged $target"
 }
 
 if [ "$1" = recovery ]; then
@@ -97,7 +193,27 @@ else
     test "$(cat /etc/defaults)" = "$role"
     findmnt /
     ostree admin status
+    if touch /usr/lib/unapproved; then exit 1; fi
     echo "G0 booted $role $(cat /run/commit)"
+    read -r operation
+    case "$role:$operation" in
+        A:seed) seed; state_check ;;
+        A:delta|A:fallback) state_check; update ;;
+        A:check|B:check) state_check ;;
+        B:accept)
+            state_check
+            echo compatible > /var/lib/example/addition
+            change_credential
+            if sha256sum -c /var/lib/accounts/digests; then exit 1; fi
+            sha256sum /etc/shadow /home/tester/data /Applications/Test > /var/lib/accounts/digests
+            state_check
+            mount -t vfat "${disk}1" /run/esp
+            systemd-bless-boot --path=/run/esp good
+            test -s /run/esp/loader/entries/tilanux-b.conf
+            umount /run/esp ;;
+        *) exit 1 ;;
+    esac
+    echo "G0 finished $operation"
 fi
 sync
 poweroff -f

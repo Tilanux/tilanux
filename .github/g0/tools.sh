@@ -9,7 +9,7 @@ apt-get update -qq --error-on=any
 apt-get install -yqq --no-install-recommends ca-certificates curl xz-utils meson ninja-build \
   bison build-essential pkg-config libglib2.0-dev liblzma-dev zlib1g-dev libext2fs-dev libmount-dev \
   libsodium-dev libssl-dev libattr1-dev libblkid-dev libcap-dev libsystemd-dev \
-  ostree=2025.2-1 systemd-ukify=257.13-1~deb13u1 systemd-boot-efi=257.13-1~deb13u1 \
+  libsystemd-shared ostree=2025.2-1 systemd-ukify=257.13-1~deb13u1 systemd-boot-efi=257.13-1~deb13u1 \
   python3-nacl python3-virt-firmware python3-pexpect sbsigntool openssl busybox-static kmod \
   ovmf qemu-system-x86 mtools dosfstools fdisk e2fsprogs cpio fsverity acl cryptsetup-bin
 dpkg-query -W -f='${binary:Package}\t${Version}\t${source:Package}\t${source:Version}\n' > /evidence/packages
@@ -20,7 +20,7 @@ ls /usr/share/OVMF /usr/lib/systemd/boot/efi
 install -d -o _apt inputs
 (
   cd inputs
-  apt-get download linux-image-6.12.117+deb13-amd64=6.12.117-1 \
+  apt-get download systemd-boot=257.13-1~deb13u1 linux-image-6.12.117+deb13-amd64=6.12.117-1 \
     linux-image-6.12.121+deb13-amd64=6.12.121-1 amd64-microcode=3.20250311.1
   sha256sum *.deb > /evidence/inputs
   for deb in *.deb; do dpkg-deb -x "$deb" /work/kernel; done
