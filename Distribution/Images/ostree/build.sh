@@ -43,7 +43,7 @@ for source in composefs ostree; do
   chown -R builder:builder /work
   (cd "$source" && runuser -u builder -- dpkg-buildpackage -B -us -uc)
   if [[ $source == composefs ]]; then
-    apt-get install -y ./libcomposefs1_*deb ./libcomposefs-dev_*deb
+    apt-get install -y ./libcomposefs1_*deb ./libcomposefs-dev_*deb ./composefs_*deb
   fi
 done
 cp libcomposefs1_*.deb libostree-1-1_*.deb ostree_*.deb ostree-boot_*.deb /out/
