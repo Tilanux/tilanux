@@ -571,7 +571,8 @@ void executePlan(const Plan &plan, const Release *release, Source source, const 
     if (plan.mode == Mode::Export) {
         mountRole(mounts, disk, plan.roles.at(0), esp, false);
         publish(esp / ("Tilanux-" + job + ".txt"), "Tilanux Recovery\nBuild " + line("/usr/lib/tilanux/sequence")
-                + "\nSecure Boot " + line(work / "secure") + "\nCommit " + line(work / "commit") + "\n", false);
+                + "\nSecure Boot " + line(work / "secure") + "\nCommit " + line(work / "commit") + "\n"
+                + read(work / "diagnostics", 1024), false);
         mounts.close();
         return;
     }

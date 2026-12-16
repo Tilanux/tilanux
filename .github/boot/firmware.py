@@ -129,9 +129,11 @@ def install(vm, case, network, local):
     capture(case + '-acquire')
     choices = status(3)
     assert choices[0] == progress[0]
-    assert len(choices[4]) == 1, choices
-    assert ('Reinstall and keep data' if local else 'Erase entire disk') in choices[4][0]
-    if not local:
+    shared = case == 'shared-esp'
+    assert len(choices[4]) == (2 if shared else 1), choices
+    expected = 'Free space at ' if shared else 'Reinstall and keep data' if local else 'Erase entire disk'
+    assert expected in choices[4][0], choices
+    if not local and not shared:
         # The sparse file has no allocated blocks until the user confirms.
         assert not Path('blank.raw').stat().st_blocks
         assert 'G3Target' in choices[4][0]
@@ -141,7 +143,9 @@ def install(vm, case, network, local):
     review = status(4)
     assert review[0] == progress[0] and len(review[-2]) == 8 and review[-1] == local
     visible(case + '-review')
-    if not local:
+    if shared:
+        assert 'Preserve every listed partition' in review[3] and 'Reuse EFI without formatting' in review[3]
+    if not local and not shared:
         assert not Path('blank.raw').stat().st_blocks
     key('tab')
     if local:
@@ -237,6 +241,7 @@ def guest(case, label='', action='', secure=True, disk='format=raw,file=target.r
                     raise RuntimeError('firmware or root selection failed')
                 if label.endswith('recovery'):
                     if vm.expect_exact(['G3 controller ready', 'G2-failed'], timeout=130):
+                        vm.expect([pexpect.EOF, pexpect.TIMEOUT], timeout=15)
                         raise RuntimeError('recovery controller failed')
                     if action in ('install', 'reinstall'):
                         install(vm, case, serial == 'G3network', action == 'reinstall')
@@ -306,6 +311,49 @@ def guest(case, label='', action='', secure=True, disk='format=raw,file=target.r
     print('Passed', case, time.monotonic() - start, flush=True)
 
 
+def shared_esp():
+    import hashlib
+    # One Windows-style ESP, a sentinel partition and unallocated space.
+    image = Path('blank.raw')
+    with image.open('xb') as file:
+        file.truncate(64 * 1024**3)
+    subprocess.run(['sfdisk', image], check=True, text=True, input="""label: gpt
+start=1MiB, size=1536MiB, type=U
+start=1537MiB, size=32MiB, type=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7
+""")
+    def layout():
+        return json.loads(subprocess.check_output(['sfdisk', '--json', image]))['partitiontable']
+
+    before = layout()
+    with image.open('r+b') as file:
+        file.seek(1537 << 20)
+        file.write(secrets.token_bytes(32 << 20))
+    subprocess.run(['dd', 'if=esp.fat', 'of=blank.raw', 'bs=1M', 'seek=1', 'conv=sparse,notrunc', 'status=none'], check=True)
+    fat = 'blank.raw@@1048576'
+    subprocess.run(['mmd', '-i', fat, '::EFI', '::EFI/BOOT', '::EFI/Foreign'], check=True)
+    foreign = ['::EFI/BOOT/BOOTX64.EFI', '::EFI/Foreign/boot.efi']
+    for path in foreign:
+        subprocess.run(['mcopy', '-i', fat, 'trust/boot.pem', path], check=True)
+
+    def protect():
+        with image.open('rb') as file:
+            file.seek(1537 << 20)
+            digest = hashlib.sha256(file.read(32 << 20)).hexdigest()
+        for path in foreign:
+            assert subprocess.check_output(['mtype', '-i', fat, path]) == Path('trust/boot.pem').read_bytes()
+        return digest
+
+    expected = protect()
+    shutil.copyfile('secure.fd', 'vars.fd')
+    guest('shared-esp', 'A-recovery', 'install', disk='format=raw,file=offline.raw', serial='G3offline')
+    after = layout()
+    assert before['id'] == after['id'] and before['partitions'] == after['partitions'][:2]
+    assert len(after['partitions']) == 4 and expected == protect()
+    (evidence / 'shared.json').write_text(json.dumps(dict(before=before, after=after, preserved=expected)))
+    guest('shared-boot', 'A-installed', 'proof', disk='format=raw,file=blank.raw', serial='G3Target')
+    image.unlink()
+
+
 for kind in ('offline', 'network'):
     medium = kind + '.raw'
     for step, label in [('compose-', ''), ('external-', 'A-recovery')]:
@@ -337,6 +385,8 @@ for kind in ('offline', 'network'):
     guest('reinstall-' + kind, 'A-recovery', 'reinstall', **machine)
     guest('preserved-' + kind, 'A-installed', 'preserved', **machine)
     Path('blank.raw').unlink()
+    if kind == 'offline':
+        shared_esp()
     Path(medium).unlink()
 
 shutil.copyfile('secure.fd', 'vars.fd')

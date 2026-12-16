@@ -11,8 +11,8 @@ python3 - <<'PY'
 from release import verify, Path, identifier
 root = Path('/inputs')
 verify(root, root / 'verification.pem',
-       dict(id=identifier('0.1.1', 9001), architecture='amd64', channel='candidate', sequence=9001,
-            version='0.1.1', revision='9b31b25f55dbb8611c0b52844fe4052b3e4cb1c0'), 'construction', 0)
+       dict(id=identifier('0.1.1', 10001), architecture='amd64', channel='candidate', sequence=10001,
+            version='0.1.1', revision='16448d8a4948492c58a54466ad3f1f9895d72730'), 'construction', 0)
 PY
 for role in installed recovery; do
   mkdir "$role"

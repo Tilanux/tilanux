@@ -4,6 +4,7 @@
 #include "Install.h"
 
 #include <curl/curl.h>
+#include <array>
 #include <iostream>
 #include <cstring>
 #include <fcntl.h>
@@ -83,6 +84,7 @@ class Service {
     std::string job;
     std::string releaseName;
     std::string message;
+    std::string history;
     std::vector<Plan> plans;
     std::optional<Release> release;
     size_t selection = 0;
@@ -96,8 +98,17 @@ class Service {
         notify();
     }
 
-    void notify() const
+    void notify()
     {
+        // Only fixed event names reach the export, never device identifiers,
+        // account information, network names, credentials or raw exceptions.
+        static constexpr std::array events{"Idle", "Checking source", "Inspecting storage", "Destinations ready",
+                                           "Review", "Preflight", "Deployment", "Verification", "Completed", "Stopped"};
+        const std::string event = events.at(static_cast<size_t>(stage));
+        std::clog << "Recovery " << event << std::endl;
+        history += event + "\n";
+        while (history.size() > 1024)
+            history.erase(0, history.find('\n') + 1);
         const uint64_t one = 1;
         if (write(wake, &one, sizeof(one)) < 0 && errno != EAGAIN)
             perror("Installer notification");
@@ -117,8 +128,13 @@ class Service {
         releaseName = "Tilanux Recovery " + line("/usr/lib/tilanux/sequence");
         stage = Stage::Idle;
         message = "Choose an installation source or a utility. Unencrypted UEFI/GPT only.";
-        if (fs::exists(work / "installation"))
-            message += "\nLast job " + line(work / "installation");
+        if (fs::exists(work / "installation")) {
+            const auto last = line(work / "installation");
+            message += last.ends_with(" unmounted") ? "\nLast installation verified and unmounted."
+                                                   : "\nInterrupted installation. Inspect the target before retrying.";
+        }
+        if (!history.empty())
+            message += "\nLast events\n" + history.substr(history.size() > 128 ? history.size() - 128 : 0);
     }
 
     void start(bool commit, std::string user = {}, int credential = -1)
@@ -188,6 +204,8 @@ class Service {
             require(stage == Stage::Idle && sd_bus_message_read(request, "u", &value) > 0
                     && value <= static_cast<uint32_t>(Source::Export), "Finish the current operation first");
             source = static_cast<Source>(value);
+            if (source == Source::Export)
+                publish(work / "diagnostics", history.empty() ? "No completed operations\n" : history);
             job = uuid();
             stage = Stage::Acquire;
             message = "Checking the selected source";

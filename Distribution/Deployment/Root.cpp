@@ -106,6 +106,7 @@ void selectRoot()
     if (recovery) {
         // Never source recovery policy, account data or credentials from a
         // mutable deployment checkout. Each session starts from verified defaults.
+        require(!umount("/sysroot/etc"), "Detach OSTree deployment configuration");
         for (const auto *targetPath : {"/sysroot/etc", "/sysroot/var"}) {
             require(!mount("tmpfs", targetPath, "tmpfs", MS_NODEV | MS_NOSUID, "mode=0755,size=256M"),
                     "temporary recovery state");
