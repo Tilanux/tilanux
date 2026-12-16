@@ -1026,7 +1026,7 @@ recorded archive digest. Phase 5 authorization covers G3 only.
   main pool GPT type. That test leaves its bytes intact. All three selected
   the same signed recovery commit. CI injected an observer into disposable
   /etc. No shipped UI, physical USB or graphical recovery result yet.
-- **5.2 N** Restricted WindowServer and SystemUIServer, dedicated identity,
+- **5.2 I** Restricted WindowServer and SystemUIServer, dedicated identity,
   native utilities, networking, power policy and UI tests remain open.
 - **5.3 I** Boot/UEFI measures both trees without sparse or hard-link
   discounts. Releases signs the expanded sizes and Deployment checks free
@@ -1037,7 +1037,7 @@ recorded archive digest. Phase 5 authorization covers G3 only.
   bounds, low capacity and delta exclusion. No real 4Kn or disk mutation
   proof from these calculations. Device identity, generation, use checks,
   privilege policy, consent and service integration remain open.
-- **5.4 N** Legacy installer remains excluded from candidate roots. Its
+- **5.4 I** Legacy installer remains excluded from candidate roots. Its
   readLayout can fall through to an empty table on probe failure. Never
   interpret this as authorization to initialize a disk. The VM fixture
   supplies formatted volumes. Real blank-disk install, download, plan
@@ -1070,6 +1070,56 @@ Actions on lifecycle/reconstruction, isolated test keys only
   `aa61c2bc3d6dc40ce5894bf05f6e533df918f13934a31676c310c27433681304`.
   Network disabled in the guests. Media generated only for disposable
   tests. No distributable media or production trust.
+
+### G3 native implementation and verification
+
+Resumed at 465356c6 with the recorded G2 and G3 evidence ZIP digests
+rechecked. All runs below are isolated candidates on lifecycle/reconstruction.
+
+- **5.1–2 I** b2c584df adds restricted WindowServer startup with the
+  existing embedded shell, still wallpaper and menu classes, keyboard
+  layouts, NetworkManager popover and password agent. No Xwayland, normal
+  shell registry, overview, Dock, Launchpad, app launcher, motion asset,
+  capture or computer control. 49871005506 exposed missing KeyboardSettings
+  symbols in three test programs. 57d6a881 links the dependency to the
+  shell. [Components 49872616963](https://github.com/Tilanux/tilanux/actions/runs/49872616963)
+  passed 171/171 CTest entries including recovery menu activation over a
+  private bus. Two existing test compiler diagnostics, Node action warnings
+  and a cache save warning. No physical UI evidence from this run.
+- **5.2–4 I** 930a0758 replaces the old pages and desktop/autostart entries
+  with an unprivileged TilanuxUI controller and a typed system bus client.
+  Disk Utility recognizes /sysroot and inactive pool and recovery GPT types.
+  [Components 49872415406](https://github.com/Tilanux/tilanux/actions/runs/49872415406)
+  passed 301 Disk Utility and 11 installer validation tests. Legacy
+  installer tests depended on removed options and UI. The old daemon and
+  partition sources are outside the build and still require removal and
+  replacement coverage. 49871004029 failed with HTTP 404 fetching the
+  prior G1 construction run. c25fd21a switches reuse to verified G2
+  archive 17014150880. Construction 49871292568 passed before adding
+  the new installer package.
+- **5.1–5 I** 675ba19d and 16897965 wire verified temporary recovery
+  defaults, a dedicated locked service user, an approved CC0 Ocean Surf
+  derivative, systemd and D-Bus policy, HTTPS acquisition and private
+  mount workers to the shared deployment engine. New libfdisk and
+  libsystemd build dependencies use signed trixie 2.41.5-0+deb13u1 and
+  257.13-1~deb13u1. Existing libcurl HTTPS transport, candidate-only
+  trust. No new encryption profile. 49875084666 caught a C++ name lookup
+  collision with the file reader. Qualified the POSIX eventfd read.
+  [Native 49875349222](https://github.com/Tilanux/tilanux/actions/runs/49875349222)
+  compiled the service and deployment executables under ASan and UBSan,
+  passed recovery-layout, refused service startup outside recovery.
+  No firmware job on that revision because new composition inputs
+  were not yet pinned. This does not exercise the installer.
+
+- **5.1–4 I** Construction 49872414633 and
+  [49872616308](https://github.com/Tilanux/tilanux/actions/runs/49872616308)
+  succeeded. The latter on 57d6a881 produced 37 binaries with the
+  installer built and tested separately from the installed composition.
+  Clean installation, removal and reinstatement, 17 upgrades without
+  removals and independent SDK checks passed. 9b31b25f pins artifact
+  17037320141, SHA-256
+  `d8bae139a7f6cf73e33790d6298a906e2eb90c5fb10ad1a206dc4cf344717353`.
+  Installer sources now participate in input tree equality checks.
 
 G3 remains open. No Phase 6 work authorized.
 
