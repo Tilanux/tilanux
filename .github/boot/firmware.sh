@@ -1,0 +1,35 @@
+#!/bin/bash
+# Copyright (c) 2026 Asaad Khan. All rights reserved.
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+set -euo pipefail
+abi=$(cat /inputs/abi)
+mkdir bootstrap
+tar --zstd --numeric-owner --acls --xattrs --xattrs-include='*' -xf /inputs/recovery.tar.zst -C bootstrap
+cp /ci/{bootstrap,observe,observe.service} bootstrap/
+chmod +x bootstrap/bootstrap
+cp recovery/usr/lib/tilanux/{tilanux-deploy,boot.pem,commit.pub,release.pub} bootstrap/usr/lib/tilanux/
+mv A bootstrap/
+/usr/lib/systemd/ukify build --linux="bootstrap/boot/vmlinuz-$abi" --initrd=/inputs/recovery.initramfs \
+  --cmdline="root=/dev/vdb rw init=/bootstrap panic=5 console=ttyS0,115200" \
+  --os-release=@bootstrap/usr/lib/os-release --uname="$abi" --secureboot-private-key=keys/boot \
+  --secureboot-certificate=trust/boot.pem --output=fixture.efi
+mkfs.ext4 -qF -d bootstrap fixture.ext4 16G
+mkfs.ext4 -qF -d B update.ext4 10G
+truncate -s 512M fixture.raw
+mkfs.fat -F32 fixture.raw
+mmd -i fixture.raw ::EFI ::EFI/BOOT
+mcopy -i fixture.raw fixture.efi ::EFI/BOOT/BOOTX64.EFI
+truncate -s 48G target.raw
+sfdisk target.raw <<'LAYOUT'
+label: gpt
+start=1MiB, size=1536MiB, type=U
+start=1537MiB, size=30GiB, type=9274d304-d613-471b-a95d-2f3f2573cc85
+start=32257MiB, size=15GiB, type=e7d586d4-e82c-4e29-a8d7-a5262d3f19b0
+LAYOUT
+sfdisk --json target.raw >/evidence/layout.json
+mkfs.fat -F32 --offset=2048 target.raw 1572864
+mkfs.ext4 -qF -O verity -E offset=$((1537*1048576)) target.raw 30G
+mkfs.ext4 -qF -O verity -E offset=$((32257*1048576)) target.raw 15G
+cp secure.fd vars.fd
+df -h .
+python3 /ci/firmware.py

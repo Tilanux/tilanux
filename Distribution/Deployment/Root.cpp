@@ -21,6 +21,52 @@ void start()
     throw std::runtime_error("initramfs-tools unavailable");
 }
 
+// POSIX account tools atomically replace files under /etc. A file bind
+// would break those renames. Switch writers only while both roots are
+// quiescent, with the old instance authoritative until the final sync.
+void transferMachineState(const Path &target)
+{
+    const Path marker = "/sysroot/var/lib/tilanux/writer";
+    const Path destination = "/sysroot/etc";
+    require(fs::canonical(marker.parent_path()) == marker.parent_path()
+            && line(marker.parent_path() / "schema") == "1", "unsupported machine state");
+    if (fs::exists(marker)) {
+        const Path previous = line(marker);
+        if (previous == target.filename())
+            return;
+        require(previous == previous.filename() && checksum(previous.stem().string())
+                && previous.extension() == ".0", "invalid machine state owner");
+        const Path source = "/sysroot/sysroot/ostree/deploy/tilanux/deploy" / previous / "etc";
+        require(fs::canonical(source) == source, "machine state unavailable");
+        for (const auto &name : {"passwd", "shadow", "group", "gshadow", "machine-id", "subuid", "subgid",
+                                 "hostname", "hosts", "localtime", "timezone", "default/locale", "default/keyboard",
+                                 "NetworkManager/system-connections", "adjtime", "vconsole.conf"}) {
+            const auto from = source / name;
+            const auto to = destination / name;
+            const auto type = fs::symlink_status(from).type();
+            if (type == fs::file_type::not_found) {
+                require(std::string_view(name) != "shadow" && std::string_view(name) != "passwd"
+                        && std::string_view(name) != "machine-id" && std::string_view(name) != "group"
+                        && std::string_view(name) != "gshadow", "required account state absent");
+            } else {
+                require(type == fs::file_type::regular
+                        || (type == fs::file_type::symlink && std::string_view(name) == "localtime")
+                        || (type == fs::file_type::directory && std::string_view(name) == "NetworkManager/system-connections"),
+                        "unexpected machine state file type");
+            }
+            require(fs::canonical(from.parent_path()) == from.parent_path()
+                    && fs::canonical(to.parent_path()) == to.parent_path(), "unsafe state path");
+            // The destination is inactive. A cut here repeats from the old writer.
+            fs::remove_all(to);
+            if (type != fs::file_type::not_found)
+                run({"/usr/bin/cp", "-a", from, to});
+        }
+        flush(destination);
+    }
+    fs::remove(marker.string() + ".pending");
+    publish(marker, target.filename());
+}
+
 void selectRoot()
 {
     run({"/usr/bin/udevadm", "settle", "--timeout=45"});
@@ -58,6 +104,8 @@ void selectRoot()
             "stateroot mount");
     require(!mount(nullptr, "/sysroot/var", nullptr, MS_SLAVE, nullptr)
             && !mount(nullptr, "/sysroot/var", nullptr, MS_SHARED, nullptr), "var mount propagation");
+    if (!recovery)
+        transferMachineState(target);
     require(!mount("/sysroot", "/root", nullptr, MS_MOVE, nullptr), "root handoff");
     fs::create_directory("/run/tilanux");
     publish("/run/tilanux/commit", commit);

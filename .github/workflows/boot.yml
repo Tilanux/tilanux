@@ -24,6 +24,7 @@ jobs:
           sparse-checkout: |
             .github/boot
             Distribution/Images
+            Distribution/Debian/debian/tilanux-release
             Distribution/Boot
             Distribution/Deployment
             Distribution/Releases
@@ -32,7 +33,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash .github/boot/inputs.sh
-      - name: Inspect deployment inputs in trixie
+      - name: Build and boot complete releases under OVMF
         run: |
           set -euo pipefail
           args=(-v "$PWD/Distribution:/src:ro" -v "$PWD/.github/boot:/ci:ro" -v "$PWD/tree:/tree:ro" -w /work)

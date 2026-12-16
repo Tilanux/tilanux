@@ -1,0 +1,71 @@
+#!/bin/bash
+# Copyright (c) 2026 Asaad Khan. All rights reserved.
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+set -euo pipefail
+trap 'echo G2-failed-$LINENO; journalctl -b --no-pager -n 100; systemctl poweroff' EXIT
+stty -echo
+[[ $(cat /sys/block/vda/serial) == G2Disposable ]]
+lib=/usr/lib/tilanux
+deploy=$lib/tilanux-deploy
+echo "G2 guest $(cat /run/tilanux/{commit,secure} | wc -c) $(cat /run/tilanux/commit) $(cat /run/tilanux/secure) $(cat /proc/sys/kernel/random/boot_id)"
+cat "$lib/release.json"
+uname -a
+test "$(uname -r)" = "$(cat "$lib/abi")"
+test "$(modinfo -F vermagic virtio_blk | cut -d' ' -f1)" = "$(uname -r)"
+dpkg-query -W "tilanux-linux-image-$(uname -r)"
+findmnt /
+findmnt /var
+findmnt /etc
+ostree admin status |tee /run/status
+grep -F "* tilanux $(cat /run/tilanux/commit)." /run/status
+if touch /usr/unauthorized; then exit 1; fi
+if grep -q '^VARIANT_ID=recovery' /usr/lib/os-release; then
+  echo 'G2 independent'
+else
+  echo 'G2 waiting'
+  systemctl start tilanux-health.service
+  journalctl -b --no-pager -u tilanux-health -u tilanux-dm -u plymouth-start
+  systemctl --failed --no-pager
+  (cd /usr/lib/modules && sha256sum -c --quiet "$lib/modules")
+  mount /dev/vda1 /mnt
+  cat /mnt/loader/entries/*.conf
+  grep -qx foreign /mnt/foreign.txt
+  umount /mnt
+  getfacl -n /Applications |grep '^default:group:27:rwx'
+  echo "G2 ready $(cat "$lib/sequence")"
+  read -r action
+  case "$action" in
+    seed)
+      useradd -m -u 1100 tester
+      echo document >/home/tester/file
+      chown tester:tester /home/tester/file
+      echo bundle >/Applications/Test
+      echo keep >/etc/local
+      echo network >/etc/NetworkManager/system-connections/test
+      chmod 600 /etc/NetworkManager/system-connections/test
+      sha256sum /etc/machine-id /etc/shadow /home/tester/file /Applications/Test /etc/local /etc/NetworkManager/system-connections/test >/var/lib/tilanux/checks ;;
+    *)
+      test "$(id -u tester)" = 1100
+      test "$(stat -c%u /home/tester/file)" = 1100
+      sha256sum -c /var/lib/tilanux/checks ;;
+  esac
+  case "$action" in
+    stage)
+      mkdir /run/tilanux/source
+      mount -o ro /dev/vdb /run/tilanux/source
+      "$deploy" stage
+      umount /run/tilanux/source ;;
+    previous)
+      openssl rand -hex 24 | openssl passwd -6 -stdin | sed 's/^/tester:/' | chpasswd -e
+      if sha256sum -c /var/lib/tilanux/checks; then exit 1; fi
+      sha256sum /etc/machine-id /etc/shadow /home/tester/file /Applications/Test /etc/local /etc/NetworkManager/system-connections/test >/var/lib/tilanux/checks
+      "$deploy" previous ;;
+    recovery) "$deploy" recovery ;;
+    seed|check) ;;
+    *) exit 1 ;;
+  esac
+fi
+sync
+trap - EXIT
+echo 'G2 complete'
+systemctl poweroff

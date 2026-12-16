@@ -49,3 +49,4 @@ sbsign --key keys/boot --cert trust/boot.pem --output manager.efi /usr/lib/syste
 sbverify --cert trust/boot.pem manager.efi
 bash /src/Boot/UEFI/compose.sh
 df -h .
+bash /ci/firmware.sh

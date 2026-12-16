@@ -1,0 +1,29 @@
+#!/bin/bash
+# Copyright (c) 2026 Asaad Khan. All rights reserved.
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+set -euo pipefail
+exec </dev/ttyS0 >/dev/ttyS0 2>&1
+trap 'echo bootstrap failure at $LINENO; sync; /usr/bin/busybox poweroff -f' EXIT
+export PATH=/usr/sbin:/usr/bin
+[[ $(cat /sys/block/vda/serial) == G2Disposable ]]
+modprobe efivarfs
+mount -t efivarfs efivarfs /sys/firmware/efi/efivars
+mkdir -p /run/tilanux/{source,esp,recovery} /sysroot
+mount /dev/vda2 /sysroot
+mount -o umask=0077 /dev/vda1 /run/tilanux/esp
+mount /dev/vda3 /run/tilanux/recovery
+mount --bind /A /run/tilanux/source
+echo foreign >/run/tilanux/esp/foreign.txt
+/usr/lib/tilanux/tilanux-deploy initialize
+for volume in /sysroot /run/tilanux/recovery; do
+  etc=$(echo "$volume"/ostree/deploy/tilanux/deploy/*.0/etc)
+  mkdir -p "$etc/systemd/system/multi-user.target.wants"
+  cp /observe "$etc/"
+  cp /observe.service "$etc/systemd/system/"
+  ln -s ../observe.service "$etc/systemd/system/multi-user.target.wants/"
+done
+sync
+umount /sysroot /run/tilanux/{source,esp,recovery}
+trap - EXIT
+echo "G2 initialized"
+/usr/bin/busybox poweroff -f

@@ -1,0 +1,13 @@
+# Copyright (c) 2026 Asaad Khan. All rights reserved.
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+[Unit]
+Description=Disposable guest evidence recorder
+After=local-fs.target
+
+[Service]
+ExecStart=/usr/bin/bash /etc/observe
+StandardInput=tty
+StandardOutput=tty
+StandardError=tty
+TTYPath=/dev/ttyS0
+TTYReset=yes
