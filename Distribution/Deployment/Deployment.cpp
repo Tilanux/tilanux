@@ -346,11 +346,7 @@ void health()
             && line("/var/lib/tilanux/schema") == "1", "incompatible boot state");
     verifyImage(id);
     run({"/usr/bin/ostree", "admin", "status"});
-    const auto deadline = std::chrono::steady_clock::now() + std::chrono::minutes(4);
-    while (!graphical()) {
-        require(std::chrono::steady_clock::now() < deadline, "greeter deadline");
-        std::this_thread::sleep_for(std::chrono::milliseconds(500));
-    }
+    require(graphical(), "greeter exited before assessment");
     for (const auto &unit : {"tilanux-dm", "systemd-logind", "dbus", "NetworkManager", "accounts-daemon"})
         run({"/usr/bin/systemctl", "is-active", unit});
     if (fs::exists(state / "trial")) {
@@ -395,6 +391,15 @@ void execute(Operation op)
 {
     Lock lock;
     require(lock.fd >= 0 && flock(lock.fd, LOCK_EX | LOCK_NB) == 0, "deployment busy");
+    // logind creates a per-user tmpfs during PAM startup. A private
+    // namespace created earlier never sees that mount or the frame report.
+    if (op == Operation::Health) {
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::minutes(4);
+        while (!graphical()) {
+            require(std::chrono::steady_clock::now() < deadline, "greeter deadline");
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
+        }
+    }
     require(!unshare(CLONE_NEWNS) && !mount(nullptr, "/", nullptr, MS_REC | MS_PRIVATE, nullptr), "private mounts");
     const bool fresh = op == Operation::Initialize;
     if (!fresh) {
