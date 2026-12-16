@@ -1,0 +1,61 @@
+# Copyright (c) 2026 Asaad Khan. All rights reserved.
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+name: System roots
+on:
+  push:
+    branches: [lifecycle/reconstruction]
+    paths:
+      - Distribution/Images/**
+      - '!Distribution/Images/ostree/**'
+      - '!Distribution/Images/snapshot.sh'
+      - Distribution/Releases/**
+      - Distribution/LiveImage/config/includes.chroot/etc/xdg/fastfetch/**
+      - Distribution/LiveImage/config/includes.chroot/usr/share/tilanux/fastfetch/**
+      - .github/images/**
+      - .github/workflows/images.yml
+permissions:
+  actions: read
+  contents: read
+jobs:
+  compose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          sparse-checkout: |
+            .github/images
+            Distribution/Images
+            Distribution/Debian
+            Distribution/Releases
+            Distribution/LiveImage/config/includes.chroot
+      - name: Authenticate pinned inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/images/inputs.sh
+      - name: Compose, inspect and verify
+        run: bash .github/images/run.sh
+      - name: Retain verification evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: construction-evidence
+          path: |
+            output/
+            !output/*.deb
+            !output/*.tar.zst
+            !output/*.initramfs
+          retention-days: 90
+      - name: Retain candidate roots
+        uses: actions/upload-artifact@v7
+        with:
+          name: construction-roots
+          path: |
+            output/*.deb
+            output/*.tar.zst
+            output/*.initramfs
+          compression-level: 0
+          retention-days: 14
+          if-no-files-found: error

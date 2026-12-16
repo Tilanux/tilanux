@@ -1,0 +1,6 @@
+# Copyright (c) 2026 Asaad Khan. All rights reserved.
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+# Role, workflow, run, artifact, revision and SHA-256
+tree tree-packages 49782335807 16991233199 fbfd0e10cea1bbc30e90f5c8deb4eaba566bca4f 53e87ccf052520774d55b0c985e56f5ec2a9f4542317ccce16606e30031270d8
+packages construction 49780551672 16992219138 d87bc10bed2a8d7dc5fb165d10f64933813d7f5a fb736413b5cf41a7dab569b2280f3ca2cfebbf73ebb09a7e0c97f829e72b14bd
+kernel kernel 49780165034 16995618694 8eda7bba5bc6061d06655538d18e795aa38dd069 4c1fbe303bbdad73231d20635efe04337b61ad6202444be12d350f83669481ee
