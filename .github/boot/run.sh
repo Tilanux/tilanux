@@ -24,3 +24,28 @@ for role in installed recovery; do
 done
 find /manager -type f
 df -h .
+umask 077
+mkdir keys trust
+python3 - <<'PY'
+from base64 import b64encode
+from nacl.bindings import crypto_sign_keypair
+from pathlib import Path
+public, secret = crypto_sign_keypair()
+Path('keys/commit').write_bytes(b64encode(secret) + b'\n')
+Path('trust/commit.pub').write_bytes(b64encode(public) + b'\n')
+PY
+for role in boot release; do
+  openssl req -x509 -newkey rsa:3072 -noenc -days 2 -subj "/CN=Tilanux isolated test $role" \
+    -out "trust/$role.pem" -keyout "keys/$role" 2>keys/generation
+done
+openssl x509 -in trust/release.pem -pubkey -noout >trust/release.pub
+umask 022
+chmod 644 trust/*
+cp trust/* /evidence/
+guid=$(cat /proc/sys/kernel/random/uuid)
+virt-fw-vars -i /usr/share/OVMF/OVMF_VARS_4M.fd -o secure.fd --secure-boot \
+  --set-pk "$guid" trust/boot.pem --add-kek "$guid" trust/boot.pem --add-db "$guid" trust/boot.pem
+sbsign --key keys/boot --cert trust/boot.pem --output manager.efi /usr/lib/systemd/boot/efi/systemd-bootx64.efi
+sbverify --cert trust/boot.pem manager.efi
+bash /src/Boot/UEFI/compose.sh
+df -h .
