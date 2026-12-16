@@ -1,0 +1,38 @@
+# Copyright (c) 2026 Asaad Khan. All rights reserved.
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+name: Deployment architecture
+on:
+  push:
+    branches: [lifecycle/reconstruction]
+    paths:
+      - .github/g0/**
+      - .github/workflows/g0.yml
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/g0
+      - name: Validate in trixie with private test trust
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          df -h .
+          devices=()
+          if test -c /dev/kvm; then devices+=(--device=/dev/kvm); fi
+          docker run --rm "${devices[@]}" -e GITHUB_SHA \
+            -v "$PWD/.github/g0:/test:ro" -v "$PWD/evidence:/evidence" \
+            -w /work debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 \
+            bash /test/tools.sh
+          df -h .
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: g0-evidence
+          path: evidence/
+          retention-days: 90

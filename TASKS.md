@@ -11,7 +11,7 @@ source and evidence before resuming. Stop after each gate.
 **I** in progress · **B** blocked · **N** not started · **E** external
 verification outstanding. Phase status applies to its tasks unless marked.
 A matrix ID below is an obligation until a result is recorded.
-Phase 1 is complete. Phase 2 awaits explicit owner authorization.
+Phase 1 is complete. Owner authorized Phase 2 only. G1 remains closed.
 
 ## Phase 1 — Baseline and engineering inventory · G-baseline · C
 
@@ -260,7 +260,7 @@ edges, checked all 37 binary declarations against control files and both
 installed package lists, and matched all 45 §49 IDs to later work. The
 authored changes pass Git whitespace checks. The supplied architecture
 retains its original Markdown line breaks and final blank line by design.
-No unresolved Phase 1 blocker. Stop here. No later gate has run.
+No unresolved Phase 1 blocker at handoff.
 
 G0 needs a controlled trixie package and kernel matrix, isolated test signing,
 OVMF test trust and private variables, disposable GPT disks and corruption
@@ -293,7 +293,7 @@ affected gates. Never count a skipped test as success. Measure Actions
 space, time, transfer, compression and retention. Keep development controls
 out of every payload and isolate signing and promotion.
 
-## Phase 2 — Binding architecture validation · G0 · N
+## Phase 2 — Binding architecture validation · G0 · I
 
 Requires G-baseline and owner authorization. Prototype only (§§5–6, 9–17,
 19–21, 24–25, 34, 48–51, 56–57).
