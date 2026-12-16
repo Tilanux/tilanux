@@ -5,6 +5,9 @@ from pathlib import Path
 from shutil import copyfile
 from subprocess import check_output, run
 import ssl
+import signal
+import time
+import uuid
 import threading
 from functools import partial
 from http.server import HTTPServer, SimpleHTTPRequestHandler
@@ -48,7 +51,7 @@ start=2433MiB, size=632MiB, type=L, name=Recovery
 
 
 @contextmanager
-def guest(case, *, external=False, secure=True, network=False):
+def guest(case, *, external=False, secure=True, network=False, kill=False, clone=False):
     suffix = '.secboot' if secure else ''
     args = ['-machine', 'q35,smm=on,accel=kvm:tcg', '-cpu', 'host' if Path('/dev/kvm').exists() else 'max', '-m', '3072', '-smp', '2',
             '-global', 'driver=cfi.pflash01,property=secure,value=on',
@@ -60,16 +63,27 @@ def guest(case, *, external=False, secure=True, network=False):
     if external:
         args += ['-drive', 'if=none,id=media,format=raw,file=external.raw,readonly=on',
                  '-device', 'virtio-blk-pci,drive=media,bootindex=1']
+    if clone:
+        args += ['-drive', 'if=none,id=clone,format=raw,file=known.target.raw,readonly=on',
+                 '-device', 'virtio-blk-pci,drive=clone,bootindex=3']
     print('G0 scenario', case)
+    start = time.monotonic()
     with (evidence / (case + '.serial')).open('w') as log, pexpect.spawn(
             'qemu-system-x86_64', args, encoding='utf-8', codec_errors='replace',
             timeout=100, echo=False) as vm:
         vm.logfile_read = log
         try:
             yield vm
+            if kill:
+                vm.kill(signal.SIGKILL)
             vm.expect(pexpect.EOF)
             vm.close()
-            assert vm.exitstatus == 0
+            if kill:
+                assert vm.signalstatus == signal.SIGKILL
+            else:
+                assert vm.exitstatus == 0
+            with (evidence / 'times').open('a') as times:
+                print(case, round(time.monotonic() - start, 3), file=times)
         finally:
             log.flush()
             print(Path(log.name).read_text()[-3500:])
@@ -98,6 +112,40 @@ with guest('first') as vm:
     boot(vm, 'A', 'seed')
     vm.expect_exact('G0 finished seed')
 
+def fixture(name, restore=False):
+    for file in ('target.raw', 'vars.fd'):
+        pair = (file, name + '.' + file)
+        command('cp', '--sparse=always', *(pair[::-1] if restore else pair))
+
+
+def healthy(case, role, operation='check', secure=True):
+    with guest(case, secure=secure) as vm:
+        boot(vm, role, operation, secure)
+        vm.expect_exact('G0 finished ' + operation)
+
+
+def esp_write(path, contents):
+    command('mcopy', '-o', '-i', 'target.raw@@1048576', '-', '::' + path, input=contents)
+
+
+def select(role):
+    esp_write('/loader/loader.conf', f'editor no\ndefault tilanux-{role}.conf\n'.encode())
+
+
+def stage(case, operation='delta', cut=None):
+    with guest(case, network=True, kill=cut is not None) as vm:
+        boot(vm, 'A', operation)
+        for phase in boundaries:
+            vm.expect_exact('G0 boundary ' + phase)
+            if phase == cut:
+                return
+            vm.sendline('next')
+        vm.expect_exact('G0 staged ' + b)
+        vm.expect_exact('G0 finished ' + operation)
+
+
+boundaries = ['before-deploy', 'after-deploy', 'before-uki', 'after-uki', 'before-publish', 'published']
+fixture('known')
 tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
 tls.load_cert_chain('tls.pem', 'keys/tls')
 with HTTPServer(('127.0.0.1', 9443), partial(SimpleHTTPRequestHandler, directory='transport')) as server:
@@ -105,17 +153,49 @@ with HTTPServer(('127.0.0.1', 9443), partial(SimpleHTTPRequestHandler, directory
     worker = threading.Thread(target=server.serve_forever)
     worker.start()
     try:
-        with guest('update', network=True) as vm:
-            boot(vm, 'A', 'delta')
-            for phase in ['before-deploy', 'after-deploy', 'before-uki', 'after-uki', 'before-publish', 'published']:
-                vm.expect_exact('G0 boundary ' + phase)
-                vm.sendline('next')
-            vm.expect_exact('G0 staged ' + b)
-            vm.expect_exact('G0 finished delta')
+        stage('update')
+        fixture('staged')
+        healthy('trial', 'B', 'accept')
+        healthy('accepted', 'B')
+        select('a')
+        healthy('rollback', 'A', 'rollback')
+        fixture('known', True)
+        stage('full', 'fallback')
+        healthy('from-full', 'B')
+        for cut in boundaries:
+            fixture('known', True)
+            stage('cut-' + cut, cut=cut)
+            healthy('resume-' + cut, 'B' if cut == 'published' else 'A')
     finally:
         server.shutdown()
         worker.join()
 
-with guest('trial') as vm:
-    boot(vm, 'B', 'accept')
-    vm.expect_exact('G0 finished accept')
+fixture('known', True)
+copyfile(ovmf + 'VARS_4M.fd', 'vars.fd')
+healthy('uefi', 'A', secure=False)
+
+fixture('known', True)
+command('sfdisk', '--part-uuid', 'target.raw', '1', str(uuid.uuid4()))
+healthy('different-esp', 'A')
+
+fixture('known', True)
+with guest('clone', clone=True) as vm:
+    vm.expect_exact('G0 refusal ambiguous ESP')
+    vm.expect_exact('G0 init refused')
+
+fixture('known', True)
+esp_write('/loader/entries/tilanux-a.conf', b'title Override\nsort-key tilanux\nversion 1\n'
+          b'efi /EFI/Tilanux/A.efi\noptions init=/bin/false root=/dev/null ostree=/wrong ostree.prepare-root.composefs=0\n')
+healthy('refuse-options', 'A')
+assert 'init=/bin/false' not in (evidence / 'refuse-options.serial').read_text()
+
+fixture('known', True)
+healthy('break-locator', 'A', 'break')
+select('r')
+with guest('local', external=False) as vm:
+    vm.expect_exact('G0 kernel R secure=1')
+    vm.expect_exact('G0 recovery ' + a)
+    vm.sendline('reinstall')
+    vm.expect_exact('G0 reinstalled ' + a)
+select('a')
+healthy('reinstalled', 'A')

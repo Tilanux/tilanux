@@ -11,8 +11,8 @@ mount -t proc proc /proc
 mount -t sysfs sysfs /sys
 modprobe efivarfs
 mount -t efivarfs efivarfs /sys/firmware/efi/efivars
-mount -t tmpfs tmpfs /run
-mount -t tmpfs tmpfs /tmp
+mount -t tmpfs -o size=512m tmpfs /run
+mount -t tmpfs -o size=256m,mode=0700 tmpfs /tmp
 role=$(cat /role)
 secure=$(dd if=/sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c bs=1 skip=4 count=1 2>/dev/null | od -An -tu1 | tr -d " ")
 echo "G0 kernel $role secure=$secure $(uname -r) $(cat /proc/sys/kernel/random/boot_id)"

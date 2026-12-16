@@ -5,6 +5,7 @@ set -eu
 set -o pipefail
 trap 'echo "G0 transaction failed at $stage"; dmesg | tail -8; poweroff -f' EXIT
 stage=discovery
+export TMPDIR=/tmp
 disk=$(cat /run/device)
 repo=/sysroot/ostree/repo
 state=/sysroot/ostree/deploy/tilanux/var
@@ -153,6 +154,19 @@ if [ "$1" = recovery ]; then
     for file in A.full A.efi R.efi BOOTX64.EFI; do check "$file"; done
     echo "G0 recovery $target"
     read -r operation
+    if [ "$operation" = reinstall ]; then
+        test "$disk" = /dev/vda
+        test "$(cat /sys/block/vda/serial)" = G0Disposable
+        test "$(blkid -p -s TYPE -o value "${disk}2")" = ext4
+        mount -t ext4 "${disk}2" /sysroot
+        test -f "$state/lib/accounts/digests"
+        import_release A.full
+        cd /
+        umount /sysroot
+        umount /run/source
+        echo "G0 reinstalled $target"
+        poweroff -f
+    fi
     test "$operation" = install
     echo "G0 installation source $disk"
     blkid -p /dev/vda2
@@ -185,7 +199,7 @@ if [ "$1" = recovery ]; then
     entry A 1 a
     df -k /run/esp /run/local
     cd /
-    umount /run/esp /run/local /sysroot /run/source
+    for path in /run/esp /run/local /sysroot /run/source; do umount "$path"; done
     echo "G0 installed $target"
 else
     role=$(cat /run/role)
@@ -200,6 +214,14 @@ else
     echo "G0 booted $role $(cat /run/commit)"
     read -r operation
     case "$role:$operation" in
+        A:break)
+            state_check
+            mount -o remount,bind,rw /sysroot /sysroot
+            unlink "/sysroot/ostree/g0-$(cat /run/commit)" ;;
+        A:rollback)
+            state_check
+            test "$(cat /var/lib/example/addition)" = compatible
+            df -k /sysroot ;;
         A:seed) seed; state_check ;;
         A:delta|A:fallback) state_check; update ;;
         A:check|B:check) state_check ;;
