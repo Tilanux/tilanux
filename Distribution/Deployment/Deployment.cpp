@@ -196,7 +196,7 @@ void registerManager(const Volumes &disk, const std::string &file, bool ownedFal
         return;
     }
     run({"/usr/bin/efibootmgr", "--create", "--disk", disk.disk, "--part", std::to_string(disk.partition),
-         "--label", "Tilanux", "--loader", "\\EFI\\Tilanux\\" + file});
+         "--label", file == "manager.efi" ? "Tilanux" : "Tilanux " + file.substr(8, 12), "--loader", "\\EFI\\Tilanux\\" + file});
 }
 
 // A trial may have reached the pool but not the final FAT rename. Only
@@ -217,7 +217,8 @@ bool resumeTrial(const Release &release)
     }
     fs::remove(entries / (id + "+2.conf.pending"));
     fs::remove(images / (id + ".efi.new"));
-    for (const auto &suffix : {"", ".size", ".sha256"})
+    fs::remove(images / ("manager-" + release.manager.hash + ".efi.new"));
+    for (const auto &suffix : {"", ".size", ".sha256", ".manager.size", ".manager.sha256", ".manager-change"})
         fs::remove(state / (id + suffix + ".pending"));
     return false;
 }
@@ -297,6 +298,7 @@ void stage(bool fresh)
         std::cout << "Manager durable " << file << std::endl;
         registerManager(disk, file, false);
         publish(state / (id + ".manager-change"), file);
+        std::cout << "Firmware registered " << file << std::endl;
     }
     capacity(esp, 16ULL << 20);
     entry(id, release.sequence);
@@ -347,8 +349,13 @@ void health()
     verifyImage(id);
     run({"/usr/bin/ostree", "admin", "status"});
     require(graphical(), "greeter exited before assessment");
-    for (const auto &unit : {"tilanux-dm", "systemd-logind", "dbus", "NetworkManager", "accounts-daemon"})
-        run({"/usr/bin/systemctl", "is-active", unit});
+    for (const auto &unit : {"tilanux-dm", "systemd-logind", "dbus", "NetworkManager", "accounts-daemon"}) {
+        try {
+            run({"/usr/bin/systemctl", "is-active", unit});
+        } catch (const std::exception &error) {
+            throw std::runtime_error(std::string("required unit ") + unit + ": " + error.what());
+        }
+    }
     if (fs::exists(state / "trial")) {
         const auto trial = sequence(state / "trial");
         if (trial == version) {
@@ -366,6 +373,7 @@ void health()
                 run({"/usr/lib/systemd/systemd-bless-boot", "--path=" + esp.string(), "good"});
             flush(entries);
             require(fs::exists(entries / (id + ".conf")), "trial not blessed");
+            std::cout << "Entry blessed " << id << std::endl;
             if (fs::exists(state / "accepted") && sequence(state / "accepted") != version)
                 publish(state / "previous", line(state / "accepted"));
             publish(state / "highest", std::to_string(version));
@@ -419,7 +427,11 @@ void execute(Operation op)
             health();
         } catch (const std::exception &error) {
             if (fs::exists("/run/tilanux/counted")) {
-                publish(state / "failure", line("/run/tilanux/counted") + " " + error.what());
+                // Shutdown can stop journald before the failed unit is reported.
+                // Keep one durable record per consumed systemd-boot attempt.
+                const auto id = line("/run/tilanux/counted");
+                const auto slot = fs::exists(entries / (id + "+0-2.conf")) ? ".failure-2" : ".failure-1";
+                publish(state / (id + slot), line("/proc/sys/kernel/random/boot_id") + " " + error.what());
                 run({"/usr/bin/systemctl", "--no-block", "reboot"});
             }
             throw;

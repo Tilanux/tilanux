@@ -12,6 +12,9 @@ import traceback
 
 evidence = Path('/evidence')
 ovmf = '/usr/share/OVMF/OVMF_'
+cuts = {'deployment-cut': 'Deployment durable ', 'uki-cut': 'UKI durable tilanux-',
+        'manager-cut': 'Manager durable manager-', 'registration-cut': 'Firmware registered manager-',
+        'cut': 'Entry durable tilanux-'}
 
 
 def capture(case):
@@ -48,7 +51,7 @@ def guest(case, label='', action='', secure=True, disk='format=raw,file=target.r
         args += ['-drive', 'if=virtio,format=raw,file=fixture.ext4',
                  '-drive', 'if=none,id=boot,format=raw,file=fixture.raw,readonly=on',
                  '-device', 'virtio-blk-pci,drive=boot,bootindex=1']
-    elif action in ('stage', 'early', 'late', 'bad-signature', 'full-esp', 'manager-cut', 'cut'):
+    elif action in ('stage', 'early', 'late', 'bad-signature', 'full-esp', *cuts):
         args += ['-drive', 'if=virtio,format=raw,file=update.ext4,readonly=on']
     start = time.monotonic()
     print('Booting', case, flush=True)
@@ -68,7 +71,8 @@ def guest(case, label='', action='', secure=True, disk='format=raw,file=target.r
                 vm.expect_exact('tilanux-')
             elif action == 'reject':
                 vm.expect_exact('G2 guest 65 ' + Path(label + '.commit').read_text().strip())
-                vm.expect_exact('inactive')
+                vm.expect(r' 1 ([0-9a-f-]{36})')
+                rejected_boot = vm.match.group(1)
             elif not label:
                 vm.expect_exact('G2 initialized')
             else:
@@ -101,8 +105,8 @@ def guest(case, label='', action='', secure=True, disk='format=raw,file=target.r
                     vm.sendline(action)
                     if action == 'locked':
                         vm.expect_exact('G2-locked-refused')
-                    if action in ('manager-cut', 'cut'):
-                        vm.expect_exact('Manager durable manager-' if action == 'manager-cut' else 'Entry durable tilanux-')
+                    if action in cuts:
+                        vm.expect_exact(cuts[action])
                         vm.kill(9)
                         vm.expect(pexpect.EOF)
                         return
@@ -116,6 +120,9 @@ def guest(case, label='', action='', secure=True, disk='format=raw,file=target.r
             vm.expect(pexpect.EOF, timeout=60)
             vm.close()
             assert vm.exitstatus == 0
+            if action == 'reject':
+                assert 'Marked boot as' not in Path(log.name).read_text()
+                return rejected_boot
         except Exception:
             if vm.isalive():
                 capture(case + '-error')
@@ -146,16 +153,21 @@ def isolated(scenario):
     else:
         guest(scenario, 'A-installed', scenario, disk=disk)
     if scenario in ('early', 'late'):
-        for attempt in (1, 2):
-            guest(scenario + str(attempt), 'B-installed', 'refuse' if scenario == 'early' else 'reject', disk=disk)
+        attempts = [guest(scenario + str(n), 'B-installed', 'refuse' if scenario == 'early' else 'reject',
+                          disk=disk) for n in (1, 2)]
         guest(scenario + '-fallback', 'A-installed', 'fallback', disk=disk)
-    if scenario == 'manager-cut':
-        guest('after-manager-cut', 'A-installed', 'check', disk=disk)
+        if scenario == 'late':
+            assert attempts[0] != attempts[1]
+            records = (evidence / 'late-fallback.serial').read_text()
+            for n, boot in enumerate(attempts, 1):
+                assert f'Rejected {n} {boot} required unit accounts-daemon: /usr/bin/systemctl failed, wait status 768' in records
+    if scenario in cuts and scenario != 'cut':
+        guest('after-' + scenario, 'A-installed', 'check', disk=disk)
     if scenario == 'cut':
         guest('after-cut', 'B-installed', 'check', disk=disk)
     Path(image).unlink()
 
-for scenario in ('ordinary', 'bad-signature', 'full-esp', 'manager-cut', 'cut', 'early', 'late'):
+for scenario in ('ordinary', 'bad-signature', 'full-esp', *cuts, 'early', 'late'):
     try:
         isolated(scenario)
     except Exception:
@@ -174,6 +186,7 @@ try:
 except Exception:
     failures.append('authorization')
     traceback.print_exc()
+guest('retention', 'B-installed', 'inspect')
 guest('accepted', 'B-installed', 'recovery')
 guest('rescue', 'A-recovery')
 for path in ('EFI/BOOT/BOOTX64.EFI', 'EFI/Tilanux/manager.efi'):

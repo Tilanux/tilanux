@@ -79,7 +79,7 @@ else
   grep -Fx "# Tilanux fixture" /etc/vconsole.conf
   grep -Fx LANG=C.UTF-8 /etc/default/locale
   case "$action" in
-    stage|early|late|manager-cut|cut|bad-signature|full-esp)
+    stage|early|late|manager-cut|deployment-cut|uki-cut|registration-cut|cut|bad-signature|full-esp)
       mkdir /run/tilanux/source
       mount -o ro LABEL=G2Update /run/tilanux/source
       if [[ $action == bad-signature ]]; then
@@ -118,7 +118,15 @@ else
       if sha256sum -c /var/lib/tilanux/checks; then exit 1; fi
       sha256sum /etc/machine-id /etc/shadow /home/tester/file /Applications/Test /etc/local /etc/NetworkManager/system-connections/test >/var/lib/tilanux/checks
       "$deploy" previous ;;
-    fallback) grep 'attempts exhausted' /sysroot/ostree/tilanux/failure ;;
+    fallback)
+      state=/sysroot/ostree/tilanux
+      grep 'attempts exhausted' "$state/failure"
+      failed=$(cut -d' ' -f1 "$state/failure")
+      for attempt in 1 2; do
+        if [[ -f $state/$failed.failure-$attempt ]]; then
+          echo "Rejected $attempt $(cat "$state/$failed.failure-$attempt")"
+        fi
+      done ;;
     recovery) "$deploy" recovery ;;
     rollback) "$deploy" rollback ;;
     default) "$deploy" default ;;
@@ -144,6 +152,7 @@ else:
     raise RuntimeError("unauthorized one-shot selection")
 PY
       test ! -e /sys/firmware/efi/efivars/LoaderEntryOneShot-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f ;;
+    inspect) "$deploy" inspect; "$deploy" prune ;;
     seed|check) ;;
     *) exit 1 ;;
   esac

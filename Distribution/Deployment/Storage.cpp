@@ -87,6 +87,10 @@ void flush(const Path &path)
 void publish(const Path &path, const std::string &contents, bool replace)
 {
     const Path temporary = path.string() + ".pending";
+    // Replacement is used only for serialized, Tilanux-owned state.
+    // Recover an interrupted write without following a stale symlink.
+    if (replace)
+        fs::remove(temporary);
     File file(temporary, O_WRONLY | O_CREAT | O_EXCL);
     try {
         require(write(file.fd, contents.data(), contents.size()) == static_cast<ssize_t>(contents.size())
