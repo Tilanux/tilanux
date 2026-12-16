@@ -11,7 +11,7 @@ source and evidence before resuming. Stop after each gate.
 **I** in progress · **B** blocked · **N** not started · **E** external
 verification outstanding. Phase status applies to its tasks unless marked.
 A matrix ID below is an obligation until a result is recorded.
-Phases 1–3 are complete. Phase 4 authorized after afd28d40. Stop at G2.
+Phases 1–4 are complete. Phase 5 awaits explicit owner authorization.
 
 ## Phase 1 — Baseline and engineering inventory · G-baseline · C
 
@@ -751,7 +751,7 @@ expire 30 December 2026. Evidence and prerequisite artifacts expire
 - G1 exit met for construction. No deployment activation, physical tests,
   production signing, public release, channel change or merge. Stop at G1.
 
-## Phase 4 — Deployment and UEFI boot infrastructure · G2 · I
+## Phase 4 — Deployment and UEFI boot infrastructure · G2 · C
 
 Requires G1 (§§11–22, 24–25, 45–50).
 
@@ -785,7 +785,7 @@ Requires G1 (§§11–22, 24–25, 45–50).
 - **Exit** Two complete installed releases boot through firmware, integrity,
   data preservation, manual choice and automatic fallback demonstrated.
 
-### G2 implementation and gate evidence · I
+### G2 implementation and gate evidence · C
 
 Authorized after afd28d40. Rechecked the two supplied files byte for
 byte, clean reconstruction branch, G1 source, Actions conclusion and
@@ -873,6 +873,92 @@ keys, physical devices, publication, installer or setup changes.
   Verified the signed-input systemd 257.13 tmpfiles rule creates that
   link to default/keyboard. fc0328da transfers only the canonical file
   and checks the link and modified content on each boot.
+- [49844595550](https://github.com/Tilanux/tilanux/actions/runs/49844595550)
+  booted both releases and independent recovery. Both early attempts
+  failed as intended. The late test raced journal teardown on the
+  second reboot. The observer saw the B identity but missed the unit
+  status. 259450cf records each failed attempt with its actual boot ID
+  and unit before reboot. The fallback guest reads both records and
+  the test reconciles them with the two rejected guests.
+
+### G2 acceptance · C
+
+[Verified deployment 49850967844](https://github.com/Tilanux/tilanux/actions/runs/49850967844)
+at `259450cf56fd99a7951a59f07862d564b3b6e9f5` passed. Rechecked the
+[evidence ZIP 17027930932](https://github.com/Tilanux/tilanux/actions/runs/49850967844/artifacts/17027930932)
+(59,901,056 bytes, expires 16 March 2027 UTC), SHA-256
+`491ea1913529410e7c5385e7ffb332626818e53140778915bbb0ff51da94cb55`,
+ZIP integrity, extracted bytes, revision, both RSA signatures, test
+certificate digest, UKI policies, delta endpoints, boot IDs, journal
+and graphical captures. Test trust only. The archived evidence contains
+public material and verification records. No signing secrets or guest
+disks. These candidates expire independently of artifact retention.
+
+| Candidate | OSTree commit | First guest boot ID |
+|---|---|---|
+| 99701935689 A | `89b2fffff3da4cc34723f794bf9951b5661e65161b0524fdb6c288fed34b8231` | `d62d3e27-e4ee-4903-a4de-4ca2a69e2102` |
+| 99701935690 B (normal trial) | `8c620884715cf057ce9d60b480e013cce78693014e0d8e50f4b447db9a63bd9a` | `c0e93ed8-5dd3-4ea5-b998-f6278be4d5bc` |
+| Independent A recovery | `5dd1ef7001b32f62d52657ef9593ceaafe0271a4a615163b6084d12e293aec38` | `3ecad635-9893-444d-99c2-e556c2ff018b` |
+
+- 34 OVMF invocations with all expected outcomes, no skipped cases.
+  One provisioning fixture, two early refusals and one firmware rejection
+  precede the managed root. Of 30 distinct switched roots, 29 reported
+  SecureBoot=1 and one SecureBoot=0. 23 completed guest checks, five
+  intentional power cuts and two late reboots. No direct kernel launch.
+  q35 KVM, 5 GiB RAM, three CPUs, no NIC, isolated variable store,
+  48 GiB GPT image, 1536 MiB ESP, 30 GiB verity pool and 15 GiB
+  independent recovery. Fixture sizes only. See Documentation/building.md.
+- **4.1** Signed EROFS transport with OSTree pull-local and native static
+  delta. Checked signed commits, fsck, actual active instance and read-only
+  composefs, separate merged /etc and shared /var. Both 936-package roots
+  use the G1 kernel 6.12.121-tilanux1-amd64 and identical module set.
+  A and B vary release identity, defaults, commit and signed boot files.
+  Full OS closures 2,203,930,624 bytes each, recovery 1,514,348,544 each.
+  A→B delta 12,156 bytes for this small change only. Actual changed
+  kernel and cumulative release acquisition remain G5. Schema 1 only.
+  Reject incompatible account defaults. Machine ID, current changed
+  shadow, UID, document, keyboard, locale, administrator change, network
+  profile, native bundle and default ACL survived version switches.
+  OSTree reported 62,843 objects, none unreachable at retained A+B.
+- **4.2** Pinned systemd 257.13-1~deb13u1, OSTree 2025.2-1+tilanux1,
+  erofs-utils 1.8.6-1 and OpenSSL 3.5.10-1~deb13u1. Four signed
+  UKIs, 176,666,040 bytes installed and 176,641,976 recovery. PE
+  sections bind kernel, both early microcodes, initramfs, original
+  splash, version and role to the exact commit. Rejected altered
+  metadata, broken locator and non-db signer. UEFI x64 only. G1
+  package checks and actual ESP inspection exclude legacy boot paths.
+  No physical, BIOS, IA32, shim or encrypted-profile support claim.
+- **4.3** Firmware BootOrder, removable path with fresh variables,
+  changed signed manager at a versioned path, preserved original
+  manager, fallback and foreign EFI bytes, full ESP refusal, locked
+  variable refusal and unauthorized Startup Disk D-Bus denial with no
+  one-shot write. Privileged one-shot A, durable default A, automatic
+  default restoration, B and one-shot recovery all booted. The manager
+  replacement uses a new signature over the same approved upstream
+  version. No inference about future incompatible managers. The native
+  Settings page compiled and passed the component suite. The authorized
+  operations were exercised directly in the guest. Interactive Settings
+  and administrator prompt coverage carries to G4, recovery UI to G3.
+- **4.4** Inspected 1280×800 metallic logo on black and native LoginWindow
+  captures. 27 ready boots with graphical readback, checks of the active
+  greeter, required services, ABI, mounts, package and module hashes.
+  First A 16.49 s, normal B trial 13.96 s and recovery 10.59 s including
+  firmware, assertions and shutdown. Cuts after checkout, UKI, manager
+  and registration returned to A. After entry publication B booted and
+  was blessed. Two early and two late failures exhausted attempts and
+  booted exact A, respectively `ad19a126-9bf5-4c0d-a54b-f5605aae36ed`
+  and `988493fc-206e-4653-8fde-609490cbe5fd`. Both failed late IDs
+  matched persisted accounts-daemon errors. G0 watchdog proof remains
+  separate. Broader device faults, mid-write failures, data migrations
+  and slow physical machines remain G5–G7 checks. No guarantee of
+  gap-free video across firmware mode changes.
+
+G2 exit met for the approved candidate profile. Independent recovery
+boot here establishes its deployment and boot path only. No recovery UI,
+installer, setup or update service implementation in this phase.
+Physical H-1/H-2, production trust and public release remain outstanding.
+No merge, promotion, production archive change or client channel switch.
+Stop before G3.
 
 ## Phase 5 — Recovery and installer · G3 · N
 
