@@ -11,7 +11,7 @@ source and evidence before resuming. Stop after each gate.
 **I** in progress · **B** blocked · **N** not started · **E** external
 verification outstanding. Phase status applies to its tasks unless marked.
 A matrix ID below is an obligation until a result is recorded.
-Phase 1 is complete. Owner authorized Phase 2 only. G1 remains closed.
+Phases 1 and 2 are complete. Phase 3 awaits explicit owner authorization.
 
 ## Phase 1 — Baseline and engineering inventory · G-baseline · C
 
@@ -293,7 +293,7 @@ affected gates. Never count a skipped test as success. Measure Actions
 space, time, transfer, compression and retention. Keep development controls
 out of every payload and isolate signing and promotion.
 
-## Phase 2 — Binding architecture validation · G0 · I
+## Phase 2 — Binding architecture validation · G0 · C
 
 Requires G-baseline and owner authorization. Prototype only (§§5–6, 9–17,
 19–21, 24–25, 34, 48–51, 56–57).
@@ -329,6 +329,221 @@ Requires G-baseline and owner authorization. Prototype only (§§5–6, 9–17,
   demonstrated need for Btrfs. Evaluate systemd-sysupdate only if the
   preferred engine fails and against identical criteria. Select one engine,
   filesystem and maintainable authenticated boot contract or block G1.
+
+### 2.1 Test profile and decision evidence
+
+Authorized by the owner after 5ba876d9. Rechecked main, the supplied file
+hashes, the legacy fixture code, the successful second job and both retained
+artifacts. Only .github/g0 and .github/workflows/g0.yml participate in the
+spike. The workflow runs on path-filtered reconstruction pushes, reads
+contents, uses no production credentials and exports evidence only. No
+product, deployment channel or publishing path consumes it.
+
+- Stock trixie ostree 2025.2-1 reports ex-fsverity and GPGME without
+  composefs or sign-ed25519. Debian rules disable composefs. No assumption
+  that config alone enables this. Inspected upstream 2025.2 configure,
+  src/libotcore, switchroot/ostree-prepare-root.c, repo verity/checkout,
+  sysroot deployment, sign and static delta sources. Use the same unmodified
+  upstream source with composefs, libsodium Ed25519, libmount and systemd.
+  No FUSE hardlink helper, SELinux, in-engine HTTP or GPG required here.
+  Use the Debian pool .dsc SHA-256 values in tools.sh for ostree 2025.2
+  (LGPL-2+ and LGPL-2.1+, retain bundled notices) and composefs 1.0.8
+  (dual GPL-2.0-or-later or Apache-2.0 library). No copied source or
+  patches. Track upstream for both, including experimental signed composefs
+  support. Preserve exact source and license records at G1 before shipping.
+- trixie-slim by digest, signed APT indexes, pinned amd64 6.12.117-1
+  and security 6.12.121-1, AMD microcode 3.20250311.1, systemd-boot,
+  stub and ukify 257.13-1~deb13u1. Test the modular EFI, virtio, loop,
+  ext4, EROFS and overlay drivers and built-in fs-verity and SHA-256.
+  Evidence includes kernel configs, input hashes, actual source and tool
+  versions, module and PE section digests. Minimal VM hardware subset,
+  no claim of microcode application on physical CPUs or full desktop closure.
+- Controlled q35 OVMF with fresh private variables. Disposable test cert
+  only in PK, KEK and db, separate release RSA/SHA-256, OSTree Ed25519
+  and TLS identities generated per job. Only public trust on clients.
+  Firmware checks signed systemd-boot and UKIs. No shim reliance or implied
+  Debian/Microsoft trust. Production requires owner-controlled enrollment
+  of an approved public db cert alongside existing trust where permitted,
+  protected signing, rotation and revocation tests. Unsupported firmware
+  remains outside that profile. No automatic disablement. Ordinary UEFI
+  offers software checks but no hardware anchor. A physical attacker can
+  destroy data or replace unprotected machine state. Neither Secure Boot
+  nor verity provides confidentiality or protects mutable account data.
+  No encryption feature offered at G0. Fail closed on non-ext4 pools.
+- The signed normal UKI supplies a fixed command line, commit and verification
+  key. /proc/cmdline must match byte-for-byte. LoaderDevicePartUUID selects
+  the unique matching virtio GPT ESP in this fixture. Only a sibling pool
+  is eligible. /ostree/g0-<commit> locates a machine-specific deployment
+  instance. Resolve its canonical path under the fixed stateroot, check the
+  commit object SHA-256, then require upstream prepare-root signature and
+  signed composefs digest validation. The link, BLS entry and EFI variables
+  carry no authority to authenticate content. System policy and tools are
+  in the verified tree or UKI, never sourced from writable /etc or /var.
+  No support for hostile firmware, live privileged writers or rollback
+  resistance against a physical disk replacement. Signed older releases
+  may remain bootable for explicit local rollback. Channel sequence,
+  rotation, freshness and machine authorization remain separate gates.
+
+### G0 experiment log
+
+Run IDs below are under [Actions](https://github.com/Tilanux/tilanux/actions).
+Failures block their corresponding check until a corrected run passes.
+
+| Run | Observation and disposition |
+|---|---|
+| 49771242881 | Stock capabilities and both kernel configurations captured. Configure required Bison. Added it and removed the unrecognized grub2 option. |
+| 49771674424 | Default rofiles-fuse build needs FUSE. Omitted this unused helper. |
+| 49771946190 | Rebuilt features and manager signature passed. Resolve blkid through PATH for the builder. |
+| 49772440829 | Filter multi-executable ldd headings from library paths. |
+| 49772696812 | Full and incremental imports and checks passed. Recovery kernel lacked the modular efivarfs driver in its initrd. Included it and the required NLS modules. |
+| 49773353325 | Uppercase firmware GUID vs lowercase libblkid text and an attributes byte in place of SecureBoot. Match GUIDs case-insensitively and extract the byte following the EFI attribute header. |
+| 49773816206 | Secure Boot=1 and recovery signatures confirmed. libglnx glnx_open_anonymous_tmpfile defaults to /var/tmp. Set TMPDIR to bounded tmpfs in the minimal guest. |
+| 49774333725 | A installed and verified mount succeeded. The minimal root lacked the standard /ostree → sysroot/ostree link for ostree admin status. Added it and assert the booted deployment in status. |
+| 49774934669 | Verified A marker, module tree, kernel metadata and protected /usr. mkdir through dangling /home and /Applications failed. Initialize the stateroot directories before using either link. |
+| 49775379530 | 40 scenarios passed through both update paths, blessing, rollback, negative deliveries, bounded failure and all six power cuts. Ordinary OVMF_CODE_4M.fd stopped at the EFI state read before reporting a byte. Use the same Secure Boot capable firmware with fresh unenrolled VARs and require an explicit zero for this test. |
+| 49776306706 | Explicit SecureBoot=0, changed ESP ID, clone refusal, ignored override and offline local redeployment passed. The unauthorized PE was denied with Access denied at image_start. The harness expected a different error string. Match this exact file and denial and check both signing identities. |
+
+### 2.2–4 Firmware, deployment and recovery evidence
+
+**Decision.** OSTree with signed composefs on one ext4 pool with verity
+enabled, a FAT32 ESP and independent ext4 recovery meets the headless G0
+contract. No reason to switch to Btrfs, add snapshots or evaluate another
+engine. The only provisioning done by the host fixture is on regular sparse
+files. Real GPT and filesystems preexist guest install. Firmware uses the
+removable EFI/BOOT/BOOTX64.EFI path on these private disks. No shared-ESP
+write policy, physical USB/optical, arbitrary disks or on-device key enrollment
+is established by this test.
+
+- **G0-1.** .github/g0/{tools.sh,compose.sh,media.sh} produce the minimal
+  commits and UKIs. Both carry the same verified tool closure but different
+  Debian kernels, modules, dpkg kernel records, defaults and release markers.
+  Verified PE .linux against deployment vmlinuz, .initrd, .ucode and
+  command line against inputs and EFI signatures against test trust.
+  The signed external A.release and B.release in transport, alongside .sig,
+  bind identity, source SHA, endpoint commits and file hashes. Recovery
+  retains A.release, signature, full compressed A closure, boot manager,
+  normal and recovery UKIs at its filesystem root. B metadata binds both
+  transports to the same commit. Per-run trust prevents cross-job inputs.
+  No signed transport data is evaluated as shell code.
+- .github/g0/{Select.cpp,init} check loader, BLS role, ESP and exact signed
+  root policy. systemd-stub ignores injected init/root/ostree arguments
+  under Secure Boot. Same signed A boots under another GPT ESP UUID and
+  refuses a duplicate. Neither a UKI signed by a non-db test identity nor
+  a trusted A substituted under the B entry reaches trusted userspace.
+  An actual LUKS2 fixture is refused. R boots without using that pool.
+  Normal startup invokes upstream ostree-prepare-root in signed mode.
+  SHA-256 module tree, running ABI, virtio_blk vermagic, dpkg-query,
+  release, mount, active ostree admin status and denied /usr write all
+  checked after switch_root. A different verity-enabled backing file under
+  B yields EIO on read, not just a write failure.
+- **G0-2.** .github/g0/transaction is a serial-controlled CI test only.
+  Install and reinstall A with no NIC using upstream inline static delta
+  from empty, verify signed commit and fsck, deploy and retain via OSTree.
+  Original disk boots with media detached. Removing its A locator breaks
+  normal discovery. Independent local R verifies the retained payload and
+  redeploys A as .1 without formatting. Document, shared app, UID/GID,
+  default ACL, credential and admin edit survive. The test harness points the
+  loader back to normal. This proves offline deployment and
+  independence, not the G3 installer, authorization or UI.
+- Download signed B metadata, UKI and A→B delta over verified test HTTPS
+  from A. Check actual source before transfer and final signed commit
+  before deployment. A second path detects a missing busybox object via
+  fsck on an isolated base copy, downloads full B and imports it into the
+  intact pool. Independently import full B into an empty repo and compare
+  with incremental. Truncated metadata and payload rejected before deploy,
+  A boots again. A remains running through staging. B receives the local
+  /etc edit and new default. Shared /var holds the protected credential,
+  personal data, /Applications and a compatible additive schema change.
+  A after accepted B still sees the new credential digest and added data
+  with its own old default and packages. Synthetic account hashes only,
+  no proof of PAM/session flows or arbitrary schema compatibility.
+- **G0-3.** UKIs under EFI/Tilanux, loader/entries type 1 with common
+  sort-key and versions 2 (B), 1 (A), 0 (R). Publish the counted entry
+  last after flushed UKI and deployment. Two attempts in tilanux-b+2.conf.
+  Verify real systemd-bless-boot good rename after identity and state checks
+  and a second accepted B boot. On wrong deployment, late incompatible
+  schema, hung guest (i6300esb watchdog) and backing object substitution,
+  two B attempts reach +0-2, then the default boots exact A. Check persistent
+  reason (exhaustion for early failure) and A state. No counter reset by
+  the harness. QEMU exits at shutdown/reset and CI cold-starts the same
+  disk and variables. Snapshots restore independent cases only.
+- .github/g0/validate.py kills QEMU on either side of deployment, UKI
+  write and publication. Each pre-publication case boots A, post-publication
+  boots B. These are flush boundaries. Sector tearing, device loss, hangs
+  on real hardware, write interruption within each operation, manager
+  update and production health integration still require later gates.
+
+### G0 acceptance · C
+
+[Actions 49776953051](https://github.com/Tilanux/tilanux/actions/runs/49776953051),
+attempt 1 at `e87bee423022ab4f8b102e962dd9ae6794d920f6`. Rechecked
+[g0-evidence 16986984901](https://github.com/Tilanux/tilanux/actions/runs/49776953051/artifacts/16986984901)
+(90 days, expires 2027-03-16 UTC), SHA-256
+`0c279e8d44d102ac93248916c7170a8146d3c3ebe2c6405bd8678162c637afbf`.
+Verified ZIP integrity, both manifest signatures with the run's release
+public key, 318 builder package rows and four input hashes. OVMF
+2025.02-8+deb13u1, QEMU 1:10.0.13+ds-0+deb13u1, python3-virt-firmware
+24.11-2, sbsigntool 0.9.4-3.2+deb13u1, libsodium 1.0.18-1+deb13u1.
+shim-signed candidate 1.51~1+deb13u1+16.1-2~deb13u1 not installed.
+Compiler diagnostics for Select.cpp clean with C++20, Wall, Wextra,
+Wconversion and Werror. Upstream parser Yacc compatibility, optional
+gtk-doc and unused functions in disabled feature paths observed. No
+upstream patch. Tracked sources and test evidence contain no signing
+secrets or guest disks. No host disk or boot operations.
+
+51 firmware scenarios met assertions, zero failed or skipped. 50 distinct
+kernel boot IDs (49 Secure Boot, one unenrolled), one rejection before
+kernel execution. Reconciled all 42 switched roots with signed manifests,
+verified mounts, kernel records, OSTree status and write refusal. Assertions
+include intentional error exits and forced cuts. No graphical or journald
+runtime in this minimal test. Refer to serial logs, times, GPT layouts,
+config, sections, signed metadata and modules in the artifact.
+
+| Identity | Observed value |
+|---|---|
+| A commit | `63b42db112ebf68b719c4f7425a6cb4c04eaacfed1dd0cc124a35d0ea817a4c5` |
+| B commit | `8b5ea38f4db33141a1d3cb53429c7b5725b926ce3f367ede33dd96f3fc761301` |
+| First A / trial B | `b4f26263-9852-4579-9cc6-273aa6926c65` / `42c46e15-a56a-428f-be03-27a70fa17d91` |
+| Accepted B / rollback A | `c6a95484-11e0-4606-995d-744e5904b383` / `41b7dabb-0220-4985-bd7b-7f0ff172af58` |
+| Local R / reinstalled A | `ae5d6238-3a24-459a-8cd6-36c4e82d1311` / `d9a57019-2a85-467f-a965-220d1efd44f9` |
+
+**Capacity and retention rules from this test** (§§10, 13–14, 20–21).
+Use actual allocated sizes rounded to the volume allocation unit. Recompute
+on production closures and recheck available bytes before mutation and
+activation. The fixture dimensions below are verified sufficient, not
+desktop minima. No assumption of compression savings or deduplication.
+
+- A.full 27,943,880 bytes. B.full 28,017,888 vs AB.delta 12,582,952.
+  Actual received bytes including B UKI, metadata and signature 63,566,730
+  full vs 48,131,794 incremental, excluding TLS framing. Acquisition used
+  62,088 vs 47,016 KiB. Budget for full fallback, temporary partial data
+  and verified import workspace. Fixture caps 128 MiB per download, 512 MiB
+  /run and 256 MiB temporary filesystem, with 3 GiB guest RAM.
+- 2 GiB pool used 63,992 KiB after A import, 64,360 deployed, 78,016
+  after B import, 90,356 staged and 90,360 after rollback. Retain current,
+  previous accepted and staged until health and cleanup permit. Budget
+  each full unshared expansion plus checkout, verity metadata, import
+  scratch, acquisition, personal data, filesystem overhead and operating
+  reserve. Do not budget just the measured 25,996 KiB staging increase.
+- 384 MiB ESP used 69,568 KiB initially, 104,288 staged. Manager 125,968
+  bytes. UKIs A 35,522,064, B and R 35,548,176 each. Allow four retained
+  UKIs plus largest replacement and two manager copies (177,992,816 bytes
+  at this maximum before FAT rounding, entries, overhead, unrelated files
+  and reserve). 632 MiB recovery used 97,012 KiB. Require simultaneous
+  old and new complete sets plus staging, metadata, overhead and reserve.
+  Protect the last usable recovery. Refuse inadequate space.
+- Runner reported 85 GiB remaining. Elapsed seconds from QEMU launch through
+  guest shutdown include firmware and assertions. Install 6.228, first A
+  2.668, incremental stage 4.722, full stage 5.666, trial 2.709, accepted
+  reboot 2.668, rollback 2.648, local reinstall 3.923. The 8-second
+  watchdog armed in the hung test yielded 10.646 and 10.675 second cycles
+  then A in 2.666. Two attempts for G0. Derive production deadlines from
+  actual slow hardware and service readiness, never bless on elapsed time.
+
+G0-1, G0-2 and G0-3 satisfied within the approved validation scope. Physical
+hardware, production trust, delivery artifacts, desktop readiness and
+later failure matrices are outstanding at their respective gates. No
+production build, release, channel change or merge. Stop before G1.
 
 ## Phase 3 — Kernel and system construction · G1 · N
 
