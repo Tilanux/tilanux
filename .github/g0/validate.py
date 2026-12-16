@@ -53,12 +53,13 @@ start=2433MiB, size=632MiB, type=L, name=Recovery
 
 @contextmanager
 def guest(case, *, external=False, secure=True, network=False, kill=False, clone=False):
-    suffix = '.secboot' if secure else ''
+    # Same capable firmware for both profiles. The ordinary case has its
+    # own never-enrolled variables and must explicitly report SecureBoot=0.
     args = ['-machine', 'q35,smm=on,accel=kvm:tcg', '-cpu', 'host' if Path('/dev/kvm').exists() else 'max', '-m', '3072', '-smp', '2',
             '-global', 'driver=cfi.pflash01,property=secure,value=on',
             '-device', 'i6300esb', '-action', 'watchdog=reset',
             '-display', 'none', '-serial', 'stdio', '-monitor', 'none', '-no-reboot', '-nic', 'user,model=virtio-net-pci' if network else 'none',
-            '-drive', f'if=pflash,format=raw,readonly=on,file={ovmf}CODE_4M{suffix}.fd',
+            '-drive', f'if=pflash,format=raw,readonly=on,file={ovmf}CODE_4M.secboot.fd',
             '-drive', 'if=pflash,format=raw,file=vars.fd',
             '-drive', 'if=none,id=target,format=raw,file=target.raw',
             '-device', 'virtio-blk-pci,drive=target,serial=G0Disposable,bootindex=2']
@@ -148,6 +149,61 @@ def stage(case, operation='delta', cut=None):
 
 boundaries = ['before-deploy', 'after-deploy', 'before-uki', 'after-uki', 'before-publish', 'published']
 fixture('known')
+fixture('known', True)
+copyfile(ovmf + 'VARS_4M.fd', 'vars.fd')
+healthy('uefi', 'A', secure=False)
+
+fixture('known', True)
+command('sfdisk', '--part-uuid', 'target.raw', '1', str(uuid.uuid4()))
+healthy('different-esp', 'A')
+
+fixture('known', True)
+with guest('clone', clone=True) as vm:
+    vm.expect_exact('G0 refusal ambiguous ESP')
+    vm.expect_exact('G0 init refused')
+
+fixture('known', True)
+esp_write('/loader/entries/tilanux-a.conf', b'title Override\nsort-key tilanux\nversion 1\n'
+          b'efi /EFI/Tilanux/A.efi\noptions init=/bin/false root=/dev/null ostree=/wrong ostree.prepare-root.composefs=0\n')
+healthy('refuse-options', 'A')
+assert 'init=/bin/false' not in (evidence / 'refuse-options.serial').read_text()
+
+fixture('known', True)
+healthy('break-locator', 'A', 'break')
+select('r')
+with guest('local', external=False) as vm:
+    vm.expect_exact('G0 kernel R secure=1')
+    vm.expect_exact('G0 recovery ' + a)
+    vm.sendline('reinstall')
+    vm.expect_exact('G0 reinstalled ' + a)
+select('a')
+healthy('reinstalled', 'A')
+
+fixture('known', True)
+copyfile('transport/A.efi', 'unsigned.efi')
+command('sbattach', '--remove', 'unsigned.efi')
+command('sbsign', '--key', 'keys/release', '--cert', 'release.pem', '--output', 'untrusted.efi', 'unsigned.efi')
+esp_write('/EFI/Tilanux/A.efi', Path('untrusted.efi').read_bytes())
+with guest('untrusted', kill=True) as vm:
+    vm.expect(r'(?i)security violation', timeout=25)
+    assert 'G0 kernel' not in vm.before
+
+fixture('known', True)
+command('truncate', '-s', '64M', 'encrypted.img')
+command('cryptsetup', 'luksFormat', '--type', 'luks2', '--batch-mode', '--key-file=-',
+        'encrypted.img', input=os.urandom(32))
+command('dd', 'if=encrypted.img', 'of=target.raw', 'bs=1M', 'seek=385', 'conv=notrunc')
+with guest('encrypted') as vm:
+    vm.expect_exact('G0 unsupported pool crypto_LUKS')
+    vm.expect_exact('G0 init refused')
+select('r')
+with guest('recovery-independent') as vm:
+    vm.expect_exact('G0 kernel R secure=1')
+    vm.expect_exact('G0 recovery ' + a)
+    vm.sendline('inspect')
+    vm.expect_exact('G0 independent recovery')
+
+fixture('known', True)
 tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
 tls.load_cert_chain('tls.pem', 'keys/tls')
 with HTTPServer(('127.0.0.1', 9443), partial(SimpleHTTPRequestHandler, directory='transport')) as server:
@@ -202,56 +258,8 @@ with HTTPServer(('127.0.0.1', 9443), partial(SimpleHTTPRequestHandler, directory
         server.shutdown()
         worker.join()
 
-fixture('known', True)
-copyfile(ovmf + 'VARS_4M.fd', 'vars.fd')
-healthy('uefi', 'A', secure=False)
-
-fixture('known', True)
-command('sfdisk', '--part-uuid', 'target.raw', '1', str(uuid.uuid4()))
-healthy('different-esp', 'A')
-
-fixture('known', True)
-with guest('clone', clone=True) as vm:
-    vm.expect_exact('G0 refusal ambiguous ESP')
+fixture('staged', True)
+esp_write('/EFI/Tilanux/B.efi', Path('transport/A.efi').read_bytes())
+with guest('wrong-uki') as vm:
+    vm.expect_exact('G0 refusal entry and UKI disagree')
     vm.expect_exact('G0 init refused')
-
-fixture('known', True)
-esp_write('/loader/entries/tilanux-a.conf', b'title Override\nsort-key tilanux\nversion 1\n'
-          b'efi /EFI/Tilanux/A.efi\noptions init=/bin/false root=/dev/null ostree=/wrong ostree.prepare-root.composefs=0\n')
-healthy('refuse-options', 'A')
-assert 'init=/bin/false' not in (evidence / 'refuse-options.serial').read_text()
-
-fixture('known', True)
-healthy('break-locator', 'A', 'break')
-select('r')
-with guest('local', external=False) as vm:
-    vm.expect_exact('G0 kernel R secure=1')
-    vm.expect_exact('G0 recovery ' + a)
-    vm.sendline('reinstall')
-    vm.expect_exact('G0 reinstalled ' + a)
-select('a')
-healthy('reinstalled', 'A')
-
-fixture('known', True)
-copyfile('transport/A.efi', 'unsigned.efi')
-command('sbattach', '--remove', 'unsigned.efi')
-command('sbsign', '--key', 'keys/release', '--cert', 'release.pem', '--output', 'untrusted.efi', 'unsigned.efi')
-esp_write('/EFI/Tilanux/A.efi', Path('untrusted.efi').read_bytes())
-with guest('untrusted', kill=True) as vm:
-    vm.expect(r'(?i)security violation')
-    assert 'G0 kernel' not in vm.before
-
-fixture('known', True)
-command('truncate', '-s', '64M', 'encrypted.img')
-command('cryptsetup', 'luksFormat', '--type', 'luks2', '--batch-mode', '--key-file=-',
-        'encrypted.img', input=os.urandom(32))
-command('dd', 'if=encrypted.img', 'of=target.raw', 'bs=1M', 'seek=385', 'conv=notrunc')
-with guest('encrypted') as vm:
-    vm.expect_exact('G0 unsupported pool crypto_LUKS')
-    vm.expect_exact('G0 init refused')
-select('r')
-with guest('recovery-independent') as vm:
-    vm.expect_exact('G0 kernel R secure=1')
-    vm.expect_exact('G0 recovery ' + a)
-    vm.sendline('inspect')
-    vm.expect_exact('G0 independent recovery')

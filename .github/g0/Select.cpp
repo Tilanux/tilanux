@@ -37,6 +37,15 @@ std::string bootDisk()
     const auto loader = loaderVariable("LoaderInfo");
     if (esp.size() != 36 || !loader.starts_with("systemd-boot "))
         throw std::runtime_error("wrong boot path");
+    std::ifstream role("/role");
+    std::string id;
+    role >> id;
+    const auto selected = loaderVariable("LoaderEntrySelected");
+    if (!((id == "R" && (selected == "recovery.conf" || selected == "tilanux-r.conf")) ||
+          (id == "A" && selected == "tilanux-a.conf") ||
+          (id == "B" && selected == "tilanux-b.conf")))
+        throw std::runtime_error("entry and UKI disagree");
+    std::cerr << "G0 selected " << selected << '\n';
     std::cerr << "G0 loader " << loader << " ESP " << esp << '\n';
     std::string match;
     for (const auto& entry : fs::directory_iterator("/sys/block")) {
