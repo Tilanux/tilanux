@@ -274,7 +274,7 @@ public:
             }
             if (fds[1].revents & POLLIN) {
                 uint64_t count = 0;
-                require(read(wake, &count, sizeof(count)) == sizeof(count)
+                require(::read(wake, &count, sizeof(count)) == sizeof(count)
                         && sd_bus_emit_signal(bus.get(), installer::kPath, installer::kService, "Changed", "") >= 0,
                         "Installer notification");
             }
