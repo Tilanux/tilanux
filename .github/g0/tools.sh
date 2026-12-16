@@ -7,7 +7,7 @@ echo "$GITHUB_SHA" > /evidence/revision
 sed -i 's/^Components: main$/Components: main non-free-firmware/' /etc/apt/sources.list.d/debian.sources
 apt-get update -qq --error-on=any
 apt-get install -yqq --no-install-recommends ca-certificates curl xz-utils meson ninja-build \
-  build-essential pkg-config libglib2.0-dev liblzma-dev zlib1g-dev libext2fs-dev libmount-dev \
+  bison build-essential pkg-config libglib2.0-dev liblzma-dev zlib1g-dev libext2fs-dev libmount-dev \
   libsodium-dev libssl-dev libattr1-dev libblkid-dev libcap-dev libsystemd-dev \
   ostree=2025.2-1 systemd-ukify=257.13-1~deb13u1 systemd-boot-efi=257.13-1~deb13u1 \
   python3-nacl python3-virt-firmware python3-pexpect sbsigntool openssl busybox-static kmod \
@@ -17,7 +17,7 @@ apt-cache policy shim-signed | tee /evidence/shim
 ostree --version | tee /evidence/stock
 /usr/lib/systemd/ukify --version
 ls /usr/share/OVMF /usr/lib/systemd/boot/efi
-mkdir inputs
+install -d -o _apt inputs
 (
   cd inputs
   apt-get download linux-image-6.12.117+deb13-amd64=6.12.117-1 \
@@ -45,7 +45,7 @@ tar xf ostree_2025.2.orig.tar.xz
 (
   cd libostree-2025.2
   ./configure --prefix=/usr/local --libdir=/usr/local/lib --disable-man --disable-gtk-doc \
-    --disable-introspection --without-soup --without-gpgme --without-selinux --without-grub2 \
+    --disable-introspection --without-soup --without-gpgme --without-selinux \
     --with-composefs --with-ed25519-libsodium --with-libmount --with-libsystemd
   make -j4
   make install
@@ -55,3 +55,4 @@ ostree --version | tee /evidence/engine
 for feature in composefs sign-ed25519 ex-fsverity; do grep -w "$feature" /evidence/engine; done
 find /usr/local -name ostree-prepare-root
 df -h .
+bash /test/compose.sh
