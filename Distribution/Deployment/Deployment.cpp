@@ -59,6 +59,10 @@ void filesystem(const Path &path, long type)
     require(fs::canonical(path) == path && statfs(path.c_str(), &info) == 0 && info.f_type == type
             && !stat(path.c_str(), &child) && !stat(path.parent_path().c_str(), &parent)
             && child.st_dev != parent.st_dev, "invalid mount " + path.string());
+    // Firmware distinguishes FAT variants by data cluster count. A forced
+    // FAT32 BPB on a smaller volume can mount on Linux yet fail in UEFI.
+    if (type == 0x4d44)
+        require(info.f_blocks >= 65525, "ESP below FAT32 cluster minimum");
 }
 
 void install(const Path &from, const Path &to, const Artifact &artifact)
