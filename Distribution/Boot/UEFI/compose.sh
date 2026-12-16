@@ -18,6 +18,26 @@ mkdir -p installed/var/log/journal
 mv installed/Applications installed/var/
 ln -s var/Applications installed/Applications
 printf 'tmpfs /Volumes tmpfs mode=1777,nodev,nosuid,size=16M 0 0\n' >>installed/etc/fstab
+install -Dm755 build/tilanux-installer-service recovery/usr/lib/tilanux/tilanux-installer-service
+services=recovery/usr/lib/systemd/system
+mkdir -p "$services/graphical.target.wants"
+for unit in tilanux-recovery tilanux-installer; do
+  install -m644 /src/Recovery/"$unit".service "$services/"
+  ln -s "../$unit.service" "$services/graphical.target.wants/"
+done
+install -Dm644 /src/Recovery/tilanux-recovery.pam recovery/etc/pam.d/tilanux-recovery
+install -Dm644 /src/Recovery/00-tilanux-recovery.rules recovery/etc/polkit-1/rules.d/00-tilanux-recovery.rules
+install -Dm644 /src/Recovery/org.tilanux.Installer.conf recovery/usr/share/dbus-1/system.d/org.tilanux.Installer.conf
+# Only the CC0 still from the exact installed wallpaper package is needed.
+mkdir -p recovery/usr/share/backgrounds/tilanux
+python3 - <<'PYTHON'
+from PIL import Image, ImageEnhance, ImageFilter
+with Image.open('installed/usr/share/backgrounds/tilanux/ocean-surf.jpg') as source:
+    still = source.resize((1920, 1080), Image.Resampling.LANCZOS).filter(ImageFilter.GaussianBlur(24))
+    ImageEnhance.Brightness(still).enhance(.72).save('recovery/usr/share/backgrounds/tilanux/recovery.jpg', quality=92)
+PYTHON
+install -Dm644 /licenses/CC0-1.0.txt recovery/usr/share/doc/tilanux-recovery/CC0-1.0.txt
+echo 'Recovery backdrop adapted from Ocean waves drone view of Palm Coast beach, Lance Asper (CC0). https://commons.wikimedia.org/wiki/File:Ocean_waves_drone_view_of_Palm_Coast_beach.jpg' >recovery/usr/share/doc/tilanux-recovery/backdrop
 for role in installed recovery; do
   root=$PWD/$role
   DESTDIR="$root" cmake --install build
@@ -51,6 +71,10 @@ for role in installed recovery; do
   # and tilanux-root provide the verified root and shared var mounts here.
   mkdir -p "$root/etc/systemd/system-generators"
   ln -s /dev/null "$root/etc/systemd/system-generators/ostree-system-generator"
+  if [[ $role == recovery ]]; then
+    mv "$root/var" "$lib/recovery-var"
+    mkdir "$root/var"
+  fi
   mv "$root/etc" "$root/usr/etc"
   mkdir "$root/etc"
   mv "$root/boot/vmlinuz-$abi" "$root/usr/lib/modules/$abi/vmlinuz"

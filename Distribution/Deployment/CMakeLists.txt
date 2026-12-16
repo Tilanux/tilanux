@@ -22,3 +22,10 @@ if(BUILD_TESTING)
     target_link_libraries(layout-test PRIVATE deployment)
     add_test(NAME recovery-layout COMMAND layout-test)
 endif()
+
+add_executable(tilanux-installer-service
+    ../Recovery/Service.cpp
+    ../Recovery/Acquire.cpp
+    ../Recovery/StoragePlan.cpp)
+target_include_directories(tilanux-installer-service PRIVATE . ../Installer)
+target_link_libraries(tilanux-installer-service PRIVATE deployment fdisk systemd curl)

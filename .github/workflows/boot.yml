@@ -6,6 +6,7 @@ on:
     branches: [lifecycle/reconstruction]
     paths:
       - Distribution/Deployment/**
+      - Distribution/Recovery/**
       - Distribution/Boot/UEFI/**
       - .github/boot/**
       - .github/workflows/boot.yml
@@ -13,7 +14,40 @@ permissions:
   contents: read
   actions: read
 jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      composed: ${{ steps.roots.outputs.composed }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          sparse-checkout: |
+            .github/boot
+            Distribution/Images
+            Distribution/Deployment
+            Distribution/Installer/common
+            Distribution/Recovery
+      - name: Check native deployment and recovery boundaries with sanitizers
+        run: |
+          docker run --rm -v "$PWD/Distribution:/src:ro" -v "$PWD/.github/boot:/ci:ro" -w /work \
+            debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 bash /ci/native.sh
+      - name: Check whether these package inputs have a pinned root
+        id: roots
+        run: |
+          revision=$(sed -n 's/^revision=//p' .github/boot/inputs.sh)
+          git merge-base --is-ancestor "$revision" HEAD
+          if git diff --quiet "$revision" HEAD -- Distribution/{Images,Kernel,Debian,Installer,Boot/Plymouth} System; then
+            echo "composed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Native checks only. Firmware gate outstanding until matching system roots are pinned."
+            echo "composed=false" >> "$GITHUB_OUTPUT"
+          fi
   verify:
+    needs: native
+    if: needs.native.outputs.composed == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 100
     steps:
@@ -27,6 +61,8 @@ jobs:
             Distribution/Debian/debian/tilanux-release
             Distribution/Boot
             Distribution/Deployment
+            Distribution/Recovery
+            Distribution/Installer/common
             Distribution/Releases
             LICENSES
       - name: Validate exact root and engine provenance

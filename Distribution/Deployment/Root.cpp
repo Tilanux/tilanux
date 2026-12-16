@@ -38,7 +38,8 @@ void transferMachineState(const Path &target)
         if (previous == target.filename())
             return;
         require(previous == previous.filename() && checksum(previous.stem().string())
-                && previous.extension() == ".0", "invalid machine state owner");
+                && previous.extension().string().size() > 1
+                && previous.extension().string().find_first_not_of("0123456789", 1) == std::string::npos, "invalid machine state owner");
         const Path source = "/sysroot/sysroot/ostree/deploy/tilanux/deploy" / previous / "etc";
         require(fs::canonical(source) == source, "machine state unavailable");
         for (const auto &name : {"passwd", "shadow", "group", "gshadow", "machine-id", "subuid", "subgid",
@@ -102,15 +103,28 @@ void selectRoot()
     struct statvfs info {};
     require(!statvfs("/sysroot", &info) && (info.f_flag & ST_RDONLY)
             && read("/sysroot/usr/lib/tilanux/release.json") == read("/identity"), "wrong verified root");
-    const auto state = "/sysroot/sysroot/ostree/deploy/tilanux/var";
-    require(fs::canonical(state) == state && !mount(state, "/sysroot/var", nullptr, MS_BIND, nullptr),
-            "stateroot mount");
+    if (recovery) {
+        // Never source recovery policy, account data or credentials from a
+        // mutable deployment checkout. Each session starts from verified defaults.
+        for (const auto *targetPath : {"/sysroot/etc", "/sysroot/var"}) {
+            require(!mount("tmpfs", targetPath, "tmpfs", MS_NODEV | MS_NOSUID, "mode=0755,size=256M"),
+                    "temporary recovery state");
+        }
+        run({"/usr/bin/cp", "-a", "/sysroot/usr/etc/.", "/sysroot/etc"});
+        run({"/usr/bin/cp", "-a", "/sysroot/usr/lib/tilanux/recovery-var/.", "/sysroot/var"});
+    } else {
+        const auto state = "/sysroot/sysroot/ostree/deploy/tilanux/var";
+        require(fs::canonical(state) == state && !mount(state, "/sysroot/var", nullptr, MS_BIND, nullptr),
+                "stateroot mount");
+    }
     require(!mount(nullptr, "/sysroot/var", nullptr, MS_SLAVE, nullptr)
             && !mount(nullptr, "/sysroot/var", nullptr, MS_SHARED, nullptr), "var mount propagation");
     if (!recovery)
         transferMachineState(target);
     require(!mount("/sysroot", "/root", nullptr, MS_MOVE, nullptr), "root handoff");
     fs::create_directory("/run/tilanux");
+    if (recovery)
+        publish("/run/tilanux/recovery-session", commit, false);
     publish("/run/tilanux/commit", commit);
     publish("/run/tilanux/pool", line(Path("/sys/class/block") / Path(device).filename() / "dev"));
     publish("/run/tilanux/instance", target.filename().string());

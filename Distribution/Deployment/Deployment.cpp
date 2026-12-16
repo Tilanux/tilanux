@@ -14,6 +14,7 @@
 #include <iostream>
 #include <pwd.h>
 #include <sched.h>
+#include <set>
 #include <strings.h>
 #include <sys/file.h>
 #include <sys/mount.h>
@@ -131,7 +132,7 @@ void initialize(const Path &root)
     fs::permissions(root / "ostree/tilanux", fs::perms::owner_all);
 }
 
-void deploy(const Path &root, const Path &bundle, const Release &release, bool live)
+void deploy(const Path &root, const Path &bundle, const Release &release, bool live, bool reinstall = false)
 {
     const auto repo = "--repo=" + root.string() + "/ostree/repo";
     const auto &commit = root == recovery ? release.recovery : release.commit;
@@ -146,17 +147,34 @@ void deploy(const Path &root, const Path &bundle, const Release &release, bool l
     }
     run({"/usr/bin/ostree", repo, "sign", "--verify", "--keys-file=/usr/lib/tilanux/commit.pub", commit});
     run({"/usr/bin/ostree", repo, "fsck", "--quiet"});
-    const auto instance = "deploy/tilanux/deploy/" + commit + ".0";
     const auto base = root / "ostree";
+    const auto deployments = base / "deploy/tilanux/deploy";
+    std::set<Path> before;
+    if (reinstall) {
+        require(fs::canonical(deployments) == deployments, "Invalid deployment directory");
+        for (const auto &item : fs::directory_iterator(deployments))
+            before.insert(item.path());
+    }
+    Path instance = Path("deploy/tilanux/deploy") / (commit + ".0");
     const auto locator = base / ("tilanux-" + commit);
-    if (!fs::is_symlink(locator)) {
+    if (reinstall || !fs::is_symlink(locator)) {
         run({"/usr/bin/ostree", "admin", "deploy", live ? "--sysroot=/" : "--sysroot=" + root.string(),
              "--os=tilanux", "--retain", commit});
-        require(fs::is_regular_file(base / instance / ".ostree.cfs"), "missing deployment");
-        fs::create_symlink(instance, locator);
+        if (reinstall) {
+            std::optional<Path> created;
+            for (const auto &item : fs::directory_iterator(deployments)) {
+                if (before.contains(item.path()) || item.path().stem() != commit || !item.is_directory())
+                    continue;
+                const auto serial = item.path().extension().string();
+                require(!created && !item.is_symlink() && serial.size() > 1
+                        && serial.find_first_not_of("0123456789", 1) == std::string::npos, "Invalid reinstall instance");
+                created = item.path().lexically_relative(base);
+            }
+            require(created.has_value(), "No new deployment instance");
+            instance = *created;
+        }
     }
-    require(fs::canonical(locator) == base / instance && fs::is_regular_file(base / instance / ".ostree.cfs"),
-            "invalid retained deployment");
+    require(fs::is_regular_file(base / instance / ".ostree.cfs"), "missing deployment");
     const auto deployment = base / instance;
     const auto lib = deployment / "usr/lib/tilanux";
     release.identity.check(lib / "release.json");
@@ -171,6 +189,13 @@ void deploy(const Path &root, const Path &bundle, const Release &release, bool l
                     "system account defaults changed");
     }
     flush(base);
+    if (reinstall || !fs::is_symlink(locator)) {
+        const auto pending = locator.string() + ".pending";
+        fs::create_symlink(instance, pending);
+        fs::rename(pending, locator);
+        flush(base);
+    }
+    require(fs::canonical(locator) == deployment, "invalid retained deployment");
     std::cout << "Deployment durable " << commit << std::endl;
 }
 
@@ -264,7 +289,7 @@ bool resumeTrial(const Release &release)
     return false;
 }
 
-void stage(bool fresh)
+void stage(bool fresh, const std::string &identity = {})
 {
     const auto current = fresh ? 0 : sequence(state / "accepted");
     if (!fresh)
@@ -293,6 +318,8 @@ void stage(bool fresh)
         mountedVolumes();
         initialize(recovery);
         initialize(pool);
+        if (!identity.empty())
+            publish(state / "disk", identity, false);
         fs::create_directories(entries);
         fs::create_directories(images);
         fs::create_directories(esp / "EFI/BOOT");
@@ -437,6 +464,94 @@ void health()
     std::cout << "Healthy " << id << " " << commit << std::endl;
 }
 } // namespace
+
+void selectStartup(bool previous)
+{
+    require(!fs::exists(state / "trial"), "Startup trial pending");
+    const auto target = previous ? name(sequence(state / "previous")) : std::string();
+    if (previous) {
+        verifyImage(target);
+        require(fs::is_regular_file(entries / (target + ".conf")), "Previous startup unavailable");
+    }
+    run({"/usr/bin/bootctl", "--esp-path=" + esp.string(), previous ? "set-oneshot" : "set-default",
+         previous ? target + ".conf" : ""});
+    if (previous)
+        require(variable("LoaderEntryOneShot") == target + ".conf", "Startup selection failed");
+}
+
+void installSystem(const Release &release, const std::string &identity, bool fresh, bool eraseSystem)
+{
+    filesystem(esp, 0x4d44);
+    filesystem(pool, 0xef53);
+    filesystem(recovery, 0xef53);
+    const auto target = mountedVolumes();
+    if (fresh) {
+        stage(true, identity);
+    } else {
+        const auto required = requiredSpace(release, false);
+        capacity(pool, required.pool);
+        capacity(esp, required.esp);
+        const auto id = name(release.sequence);
+        const auto rescue = "tilanux-recovery-" + std::to_string(release.sequence);
+        if (eraseSystem) {
+            initialize(pool);
+            publish(state / "disk", identity, false);
+        } else {
+            require(line(state / "disk") == identity && !fs::exists(state / "trial")
+                    && sequence(state / "highest") <= release.sequence, "Incompatible reinstall");
+            const auto old = name(sequence(state / "accepted"));
+            if (old == id)
+                require(line(state / id) == release.commit, "Release identity conflict");
+        }
+        // Keep the last recovery and its entry intact during replacement.
+        const auto retained = recovery / "ostree/tilanux" / release.recovery;
+        if (!fs::exists(retained)) {
+            capacity(recovery, release.recoveryBytes + release.offlineBytes() + (1ULL << 30));
+            deploy(recovery, source / "recovery.runtime", release, false);
+            retainOffline(release);
+        }
+        require(fs::canonical(retained) == retained && verify(retained, 0, {}).manifest == release.manifest,
+                "Incompatible local recovery");
+        release.checkOffline(retained);
+        install(source / "recovery.efi", images / (rescue + ".efi"), release.rescue);
+        if (!fs::exists(entries / (rescue + ".conf")))
+            entry(rescue, 0);
+        recordImage(rescue, release.rescue);
+        publish(state / "recovery", rescue);
+
+        const auto manager = eraseSystem ? release.manager.hash : line(state / "initial-manager");
+        const auto file = release.manager.hash == manager ? "manager.efi" : "manager-" + release.manager.hash + ".efi";
+        install(source / "manager.efi", images / file, release.manager);
+        if (eraseSystem)
+            publish(state / "initial-manager", manager, false);
+        recordImage(id + ".manager", release.manager);
+        if (file != "manager.efi") {
+            registerManager(target, file, false);
+            publish(state / (id + ".manager-change"), file);
+        }
+        install(source / "installed.efi", images / (id + ".efi"), release.system);
+        deploy(pool, source / "system.full", release, false, !eraseSystem);
+        recordImage(id, release.system);
+        publish(state / id, release.commit);
+        publish(state / "trial", std::to_string(release.sequence));
+        const auto existing = entries / (id + ".conf");
+        if (fs::exists(existing)) {
+            const auto counted = entries / (id + "+2.conf");
+            require(!renameat2(AT_FDCWD, existing.c_str(), AT_FDCWD, counted.c_str(), RENAME_NOREPLACE),
+                    "Cannot publish reinstall trial");
+            flush(entries);
+        } else {
+            entry(id, release.sequence);
+        }
+    }
+    require(verify(source, 0, {}).manifest == release.manifest && line(state / "disk") == identity
+            && sequence(state / "trial") == release.sequence, "Installation state changed");
+    verifyImage(name(release.sequence));
+    verifyImage(line(state / "recovery"));
+    require(fs::exists(entries / (name(release.sequence) + "+2.conf"))
+            && fs::exists(entries / (line(state / "recovery") + ".conf")), "Boot routes unavailable");
+    mountedVolumes();
+}
 
 void composeMedium(Medium medium)
 {
