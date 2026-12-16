@@ -67,3 +67,30 @@ grep -E '^(tilanux-|xdg-desktop-portal-tilanux)' evidence/live.packages | grep -
 grep -E '^(tilanux-|xdg-desktop-portal-tilanux)' evidence/installed.packages | diff -u expected -
 wc -l evidence/*.packages
 sha256sum evidence/*.packages
+echo 'ac25e08eb1edff223ad6ac81fff3a426dc7e2d12cd607bb9b760fa31860d4879  evidence/installed.packages' | sha256sum -c -
+
+# Keep a searchable cross-reference for migration without uploading a disk,
+# account database, key material, or any user files.
+dpkg-query --admindir="$PWD" -W -f='${db:Status-Abbrev}\t${binary:Package}\t${source:Package}\t${source:Version}\t${Pre-Depends}\t${Depends}\t${Recommends}\n' |
+  awk -F '\t' '$1 == "ii "' > evidence/dependencies.tsv
+mkdir metadata
+for tree in /var/lib/dpkg/info /usr/lib/systemd/system /usr/lib/systemd/user /usr/lib/tmpfiles.d /usr/lib/sysusers.d; do
+  debugfs -R "rdump $tree metadata" root.ext4
+  test -d "metadata/${tree##*/}"
+done
+(
+  cd metadata
+  export LC_ALL=C
+  grep -HE '^/(etc|var|home|run|Applications|Volumes|usr/local|usr/lib/(systemd|sysusers.d|tmpfiles.d))(/|$)' info/*.list > ../evidence/owners.txt
+  grep -HEv '^[[:space:]]*(#|$)' info/*.triggers > ../evidence/triggers.txt
+  scripts=(info/*.{preinst,postinst,prerm,postrm})
+  sha256sum "${scripts[@]}" > ../evidence/scripts.sha256
+  grep -HnE '/(etc|var|usr|boot|run|home|Applications|Volumes)\b|update-|adduser|systemctl|dpkg-(trigger|divert)|ldconfig' \
+    "${scripts[@]}" > ../evidence/script-references.txt
+  find system user sysusers.d tmpfiles.d -type f -print0 | sort -z |
+    xargs -0 grep -HE '^(User|Group|Exec(Start|Stop)[^=]*|[A-Za-z]+Directory|ReadWritePaths|ProtectSystem|WantedBy|After|Requires)=|^[a-zA-Z]+[+!-]*[[:space:]]+/' > ../evidence/services.txt
+  if grep -Eh '/(AGENTS|prompt|TASKS|Tilanux-Boot-Installation-Recovery-Update-Architecture)\.md$' info/*.list; then
+    exit 1
+  fi
+)
+wc -l evidence/*

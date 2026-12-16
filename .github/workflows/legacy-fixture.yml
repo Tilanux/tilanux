@@ -28,12 +28,33 @@ jobs:
         run: |
           set -euo pipefail
           mkdir evidence
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16935837007/zip" > baseline.iso
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16936697414/zip" > evidence/live.packages
+          api="repos/$GITHUB_REPOSITORY/actions/artifacts"
+          # The original live run expires before the migration gate.
+          mirror=$(gh api "$api?name=legacy-inputs-e8e86a57" --jq '[.artifacts[] | select(.expired == false)][0].id // empty')
+          if [[ -n "$mirror" ]]; then
+            gh api "$api/$mirror/zip" > inputs.zip
+            unzip -p inputs.zip baseline.iso > baseline.iso
+            unzip -p inputs.zip evidence/live.packages > evidence/live.packages
+          else
+            gh api "$api/16935837007/zip" > baseline.iso
+            gh api "$api/16936697414/zip" > evidence/live.packages
+          fi
           sha256sum -c <<'CHECK'
           d1596fabcab046c1e955f15ddf0cd7e349a4cc9fd225732bec920d981b55c3c3  baseline.iso
           78269b729de05c26c0393561cab7a08a574b517390793e56f1f1e008a3363a02  evidence/live.packages
           CHECK
+          if [[ -z "$mirror" ]]; then echo 'retain=true' >> "$GITHUB_OUTPUT"; fi
+        id: historical
+      - name: Retain the original test inputs for migration verification
+        if: steps.historical.outputs.retain == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: legacy-inputs-e8e86a57
+          path: |
+            baseline.iso
+            evidence/live.packages
+          compression-level: 0
+          retention-days: 90
       - name: Exercise the original Debian 13 installer in a disposable guest
         run: |
           sudo apt-get update -q
