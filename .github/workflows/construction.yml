@@ -13,6 +13,7 @@ on:
       - .github/construction/**
       - .github/workflows/construction.yml
 permissions:
+  actions: read
   contents: read
 jobs:
   packages:
@@ -37,6 +38,18 @@ jobs:
           HASHES
           tar xf pool.tar.zst
           tar xf dists.tar.zst
+      - name: Verify previous candidate for fingerprint reuse
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY/actions"
+          gh api "$api/runs/49780551672" | jq -e '
+            .head_sha=="d87bc10bed2a8d7dc5fb165d10f64933813d7f5a" and .conclusion=="success"
+            and .event=="push" and .path==".github/workflows/construction.yml"'
+          gh api "$api/artifacts/16992219138/zip" >candidate.zip
+          echo "fb736413b5cf41a7dab569b2280f3ca2cfebbf73ebb09a7e0c97f829e72b14bd  candidate.zip" | sha256sum -c -
+          unzip -q candidate.zip -d baseline/candidate
       - name: Build and sign isolated candidate
         run: |
           image=$(sed -n 's/^image: //p' repo/Distribution/Debian/debian/build-env.txt)

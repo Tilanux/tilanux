@@ -5,7 +5,7 @@
 #include "base/I18n.h"
 #include "ui/Button.h"
 #include "ui/Label.h"
-#include "ui/Layout.h"
+#include "ui/CellLayout.h"
 #include "window/Page.h"
 #include "window/PageList.h"
 

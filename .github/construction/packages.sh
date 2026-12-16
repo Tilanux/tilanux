@@ -13,11 +13,14 @@ gpgv --keyring "$PWD/$packaging/tilanux-archive-keyring/keys/tilanux-archive-key
 echo "0e2f54879ea85a14043d08da09b23f79556d5ae9302e3fd7a3a65e51d4039e22  $old/InRelease" | sha256sum -c -
 echo "6798290f84588f8d63bc248cb281269ed673d6724df24b4b986a77ced728a5e2  $old/manifest.tsv" | sha256sum -c -
 grep -Fx '# revision: e8e86a5709300282815a9ba53d6a1563fb55a9a3' "$old/manifest.tsv"
-"$packaging/fingerprint.sh" --prev "$old/manifest.tsv" --out /plan | tee /decisions
+candidate=/baseline/candidate/dists/trixie-candidate
+gpgv --keyring /baseline/candidate/construction.gpg "$candidate/InRelease"
+grep -F " $(sha256sum "$candidate/manifest.tsv" | cut -d' ' -f1) $(stat -c%s "$candidate/manifest.tsv") manifest.tsv" "$candidate/InRelease"
+"$packaging/fingerprint.sh" --prev "$candidate/manifest.tsv" --out /plan | tee /decisions
 mkdir /resume
 while read -r project source version fingerprint; do
   if grep -Fxq "reuse $project $version" /decisions; then
-    cp -r "/baseline/pool/$suite/main/$source" "/resume/$project"
+    cp -r "/baseline/candidate/pool/trixie-candidate/main/$source" "/resume/$project"
   fi
 done </plan
 if grep -q '^build tilanux-ghostty-vt ' /decisions; then
