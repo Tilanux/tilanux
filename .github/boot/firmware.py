@@ -48,7 +48,7 @@ def guest(case, label='', action='', secure=True, disk='format=raw,file=target.r
         args += ['-drive', 'if=virtio,format=raw,file=fixture.ext4',
                  '-drive', 'if=none,id=boot,format=raw,file=fixture.raw,readonly=on',
                  '-device', 'virtio-blk-pci,drive=boot,bootindex=1']
-    elif action in ('stage', 'early', 'late', 'bad-signature', 'full-esp', 'cut'):
+    elif action in ('stage', 'early', 'late', 'bad-signature', 'full-esp', 'manager-cut', 'cut'):
         args += ['-drive', 'if=virtio,format=raw,file=update.ext4,readonly=on']
     start = time.monotonic()
     print('Booting', case, flush=True)
@@ -95,8 +95,8 @@ def guest(case, label='', action='', secure=True, disk='format=raw,file=target.r
                     vm.sendline(action)
                     if action == 'locked':
                         vm.expect_exact('G2-locked-refused')
-                    if action == 'cut':
-                        vm.expect_exact('Entry durable tilanux-')
+                    if action in ('manager-cut', 'cut'):
+                        vm.expect_exact('Manager durable manager-' if action == 'manager-cut' else 'Entry durable tilanux-')
                         vm.kill(9)
                         vm.expect(pexpect.EOF)
                         return
@@ -143,11 +143,13 @@ def isolated(scenario):
         for attempt in (1, 2):
             guest(scenario + str(attempt), 'B-installed', 'refuse' if scenario == 'early' else 'reject', disk=disk)
         guest(scenario + '-fallback', 'A-installed', 'fallback', disk=disk)
+    if scenario == 'manager-cut':
+        guest('after-manager-cut', 'A-installed', 'check', disk=disk)
     if scenario == 'cut':
         guest('after-cut', 'B-installed', 'check', disk=disk)
     Path(image).unlink()
 
-for scenario in ('ordinary', 'bad-signature', 'full-esp', 'cut', 'early', 'late'):
+for scenario in ('ordinary', 'bad-signature', 'full-esp', 'manager-cut', 'cut', 'early', 'late'):
     try:
         isolated(scenario)
     except Exception:
@@ -168,6 +170,9 @@ except Exception:
     traceback.print_exc()
 guest('accepted', 'B-installed', 'recovery')
 guest('rescue', 'A-recovery')
+for path in ('EFI/BOOT/BOOTX64.EFI', 'EFI/Tilanux/manager.efi'):
+    assert subprocess.check_output(['mtype', '-i', esp, '::' + path]) == Path('manager.efi').read_bytes()
+assert subprocess.check_output(['mtype', '-i', esp, '::EFI/Foreign/boot.efi']) == b'preserve\n'
 
 # After the successful sequence, replace only B on the disposable disk.
 version = json.loads((evidence / 'B/release.json').read_bytes())['identity']['sequence']

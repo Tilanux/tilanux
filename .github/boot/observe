@@ -61,7 +61,7 @@ else
   test "$(readlink /etc/default/locale)" = ../locale.conf
   grep -Fx LANG=C.UTF-8 /etc/default/locale
   case "$action" in
-    stage|early|late|cut|bad-signature|full-esp)
+    stage|early|late|manager-cut|cut|bad-signature|full-esp)
       mkdir /run/tilanux/source
       mount -o ro LABEL=G2Update /run/tilanux/source
       if [[ $action == bad-signature ]]; then

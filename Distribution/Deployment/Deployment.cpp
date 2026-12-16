@@ -14,6 +14,7 @@
 #include <iostream>
 #include <pwd.h>
 #include <sched.h>
+#include <strings.h>
 #include <sys/file.h>
 #include <sys/mount.h>
 #include <sys/stat.h>
@@ -187,16 +188,15 @@ Volumes mountedVolumes()
     return disk;
 }
 
-void registerManager(bool ownedFallback)
+void registerManager(const Volumes &disk, const std::string &file, bool ownedFallback)
 {
-    const auto disk = mountedVolumes();
     if (access("/sys/firmware/efi/efivars", W_OK) != 0) {
         require(ownedFallback, "firmware entry unavailable and fallback occupied");
         std::cerr << "Firmware registration unavailable, removable path requires boot verification\n";
         return;
     }
     run({"/usr/bin/efibootmgr", "--create", "--disk", disk.disk, "--part", std::to_string(disk.partition),
-         "--label", "Tilanux", "--loader", "\\EFI\\Tilanux\\manager.efi"});
+         "--label", "Tilanux", "--loader", "\\EFI\\Tilanux\\" + file});
 }
 
 // A trial may have reached the pool but not the final FAT rename. Only
@@ -266,9 +266,16 @@ void stage(bool fresh)
         const bool ownedFallback = !fs::exists(fallback);
         if (ownedFallback)
             install(source / "manager.efi", fallback, release.manager);
-        registerManager(ownedFallback);
+        registerManager(mountedVolumes(), "manager.efi", ownedFallback);
+        publish(state / "initial-manager", release.manager.hash, false);
     }
-    release.manager.check(images / "manager.efi");
+    const auto original = line(state / "initial-manager");
+    const auto previous = name(current) + ".manager";
+    const auto previousManager = fresh ? original : line(state / (previous + ".sha256"));
+    require(checksum(original) && checksum(previousManager), "invalid boot manager state");
+    const auto previousPath = previousManager == original ? "manager.efi" : "manager-" + previousManager + ".efi";
+    const auto previousSize = fresh ? release.manager.size : sequence(state / (previous + ".size"));
+    Artifact{previousSize, previousManager}.check(images / previousPath);
     require(fs::exists(entries / (line(state / "recovery") + ".conf")), "recovery unavailable");
     verifyImage(line(state / "recovery"));
     if (!fresh)
@@ -280,6 +287,17 @@ void stage(bool fresh)
     recordImage(id, release.system);
     install(source / "installed.efi", images / (id + ".efi"), release.system);
     std::cout << "UKI durable " << id << std::endl;
+    recordImage(id + ".manager", release.manager);
+    if (previousManager != release.manager.hash) {
+        // Keep every earlier firmware path intact, including a foreign
+        // removable path. Publish the counted trial only after registration.
+        const auto file = release.manager.hash == original ? "manager.efi" : "manager-" + release.manager.hash + ".efi";
+        const auto disk = discover(variable("LoaderDevicePartUUID"));
+        install(source / "manager.efi", images / file, release.manager);
+        std::cout << "Manager durable " << file << std::endl;
+        registerManager(disk, file, false);
+        publish(state / (id + ".manager-change"), file);
+    }
     capacity(esp, 16ULL << 20);
     entry(id, release.sequence);
 }
@@ -338,6 +356,16 @@ void health()
     if (fs::exists(state / "trial")) {
         const auto trial = sequence(state / "trial");
         if (trial == version) {
+            if (fs::exists(state / (id + ".manager-change"))) {
+                const auto file = line(state / (id + ".manager-change"));
+                const auto expected = "\\EFI\\Tilanux\\" + file;
+                const auto loaded = variable("LoaderImageIdentifier");
+                std::cout << "Manager selected " << loaded << std::endl;
+                require(file.find_first_of("/\\") == std::string::npos
+                        && !strcasecmp(loaded.c_str(), expected.c_str()), "firmware ignored manager change");
+                Artifact{sequence(state / (id + ".manager.size")), line(state / (id + ".manager.sha256"))}
+                    .check(images / file);
+            }
             if (!fs::exists(entries / (id + ".conf")))
                 run({"/usr/lib/systemd/systemd-bless-boot", "--path=" + esp.string(), "good"});
             flush(entries);

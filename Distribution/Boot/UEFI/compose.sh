@@ -139,7 +139,16 @@ for label in A B; do
     ostree --repo=repo static-delta generate --from=A-installed --to=B-installed --inline \
       --min-fallback-size=0 --filename="$out/$(cat A-installed.commit).delta"
   fi
-  cp manager.efi "$out/"
+  if [[ $label == A ]]; then
+    cp manager.efi "$out/"
+  else
+    # Exercise replacement using another signed build of the same approved
+    # systemd version. Never change the firmware trust store on the guest.
+    sbsign --key keys/boot --cert trust/boot.pem --output "$out/manager.efi" \
+      /usr/lib/systemd/boot/efi/systemd-bootx64.efi
+    sbverify --cert trust/boot.pem "$out/manager.efi"
+    if cmp -s manager.efi "$out/manager.efi"; then exit 1; fi
+  fi
   python3 "$boot/manifest.py" "$label"
   openssl dgst -sha256 -sign keys/release -out "$out/release.sig" "$out/release.json"
   mkdir "/evidence/$label"
