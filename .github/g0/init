@@ -2,6 +2,7 @@
 # Copyright (c) 2026 Asaad Khan. All rights reserved.
 # Part of Tilanux. See LICENSE and NOTICE at the repository root.
 set -eu
+set -o pipefail
 export PATH=/usr/bin
 trap 'echo "G0 init refused"; poweroff -f' EXIT
 mount -t devtmpfs devtmpfs /dev
@@ -13,7 +14,7 @@ mount -t efivarfs efivarfs /sys/firmware/efi/efivars
 mount -t tmpfs tmpfs /run
 mount -t tmpfs tmpfs /tmp
 role=$(cat /role)
-secure=$(od -An -j4 -N1 -tu1 /sys/firmware/efi/efivars/SecureBoot-* | tr -d ' ')
+secure=$(dd if=/sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c bs=1 skip=4 count=1 2>/dev/null | od -An -tu1 | tr -d " ")
 echo "G0 kernel $role secure=$secure $(uname -r) $(cat /proc/sys/kernel/random/boot_id)"
 cat /proc/cmdline
 cmp /proc/cmdline /policy

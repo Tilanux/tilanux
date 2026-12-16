@@ -2,7 +2,8 @@
 # Copyright (c) 2026 Asaad Khan. All rights reserved.
 # Part of Tilanux. See LICENSE and NOTICE at the repository root.
 set -eu
-trap 'echo "G0 transaction failed at $stage"; poweroff -f' EXIT
+set -o pipefail
+trap 'echo "G0 transaction failed at $stage"; dmesg | tail -8; poweroff -f' EXIT
 stage=discovery
 disk=$(cat /run/device)
 repo=/sysroot/ostree/repo
@@ -153,6 +154,8 @@ if [ "$1" = recovery ]; then
     echo "G0 recovery $target"
     read -r operation
     test "$operation" = install
+    echo "G0 installation source $disk"
+    blkid -p /dev/vda2
     test "$disk" = /dev/vdb
     test "$(cat /sys/block/vda/serial)" = G0Disposable
     disk=/dev/vda

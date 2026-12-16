@@ -9,6 +9,7 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <strings.h>
 
 namespace {
 namespace fs = std::filesystem;
@@ -51,7 +52,7 @@ std::string bootDisk()
         if (!partitions)
             throw std::runtime_error("unreadable GPT");
         const auto first = blkid_partlist_get_partition_by_partno(partitions, 1);
-        if (!first || !blkid_partition_get_uuid(first) || esp != blkid_partition_get_uuid(first))
+        if (!first || !blkid_partition_get_uuid(first) || strcasecmp(esp.c_str(), blkid_partition_get_uuid(first)) != 0)
             continue;
         if (!match.empty())
             throw std::runtime_error("ambiguous ESP");
