@@ -5,10 +5,10 @@
 
 #include "Actions.h"
 #include "udisks/Describe.h"
-#include "udisks/Errors.h"
-#include "udisks/Holders.h"
-#include "udisks/Model.h"
-#include "udisks/Operations.h"
+#include "tilanux/udisks/Errors.h"
+#include "tilanux/udisks/Holders.h"
+#include "tilanux/udisks/Model.h"
+#include "tilanux/udisks/Operations.h"
 #include "udisks/Properties.h"
 #include "udisks/Smart.h"
 

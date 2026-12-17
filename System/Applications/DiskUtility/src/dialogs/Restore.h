@@ -8,7 +8,7 @@
 
 #include "dialogs/IdentityGuard.h"
 #include "images/Transfer.h"
-#include "udisks/Tree.h"
+#include "tilanux/udisks/Tree.h"
 
 #include "base/Signal.h"
 

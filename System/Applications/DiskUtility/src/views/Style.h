@@ -5,7 +5,7 @@
 
 #include "ui/Geometry.h"
 
-#include "udisks/Tree.h"
+#include "tilanux/udisks/Tree.h"
 
 #include <string>
 

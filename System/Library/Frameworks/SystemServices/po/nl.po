@@ -1473,3 +1473,27 @@ msgstr "Er wordt al een apparaatbewerking uitgevoerd."
 #: files/VolumeManager.cpp
 msgid "The device is no longer available."
 msgstr "Het apparaat is niet meer beschikbaar."
+
+#: SystemConfiguration/udisks/Guard.cpp
+msgid "The disks of the running system could not be found."
+msgstr "De schijven van het actieve systeem zijn niet gevonden."
+
+#: SystemConfiguration/udisks/Guard.cpp
+msgid "The volume holds the running system."
+msgstr "Het volume bevat het actieve systeem."
+
+#: SystemConfiguration/udisks/Guard.cpp
+msgid "The disk holds the running system."
+msgstr "De schijf bevat het actieve systeem."
+
+#: SystemConfiguration/udisks/Operations.cpp
+msgid "Another operation on this disk is in progress."
+msgstr "Er wordt een andere bewerking op deze schijf uitgevoerd."
+
+#: SystemConfiguration/udisks/Operations.cpp
+msgid "The disk is no longer available."
+msgstr "De schijf is niet meer beschikbaar."
+
+#: SystemConfiguration/udisks/Operations.cpp
+msgid "The disk cannot be ejected."
+msgstr "De schijf kan niet worden uitgeworpen."

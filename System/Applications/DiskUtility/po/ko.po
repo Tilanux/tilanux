@@ -1450,34 +1450,6 @@ msgstr "SD 카드"
 msgid "Disk Image"
 msgstr "디스크 이미지"
 
-#: src/udisks/Guard.cpp
-msgid "The device is no longer available."
-msgstr "장치를 더 이상 사용할 수 없습니다."
-
-#: src/udisks/Guard.cpp
-msgid "The disks of the running system could not be found."
-msgstr "실행 중인 시스템의 디스크를 찾을 수 없습니다."
-
-#: src/udisks/Guard.cpp
-msgid "The volume holds the running system."
-msgstr "이 볼륨에 실행 중인 시스템이 있습니다."
-
-#: src/udisks/Guard.cpp
-msgid "The disk holds the running system."
-msgstr "이 디스크에 실행 중인 시스템이 있습니다."
-
-#: src/udisks/Operations.cpp
-msgid "Another operation on this disk is in progress."
-msgstr "이 디스크에서 다른 작업이 진행 중입니다."
-
-#: src/udisks/Operations.cpp
-msgid "The disk is no longer available."
-msgstr "디스크를 더 이상 사용할 수 없습니다."
-
-#: src/udisks/Operations.cpp
-msgid "The disk cannot be ejected."
-msgstr "디스크를 추출할 수 없습니다."
-
 #: src/udisks/Properties.cpp
 #, python-brace-format
 msgid "{n} byte"

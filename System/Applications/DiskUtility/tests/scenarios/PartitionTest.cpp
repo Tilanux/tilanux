@@ -8,7 +8,7 @@
 #include "dialogs/PieChart.h"
 #include "dialogs/VolumeFormat.h"
 #include "udisks/Describe.h"
-#include "udisks/Model.h"
+#include "tilanux/udisks/Model.h"
 #include "views/Context.h"
 
 #include "ui/Keys.h"

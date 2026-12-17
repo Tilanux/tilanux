@@ -1455,34 +1455,6 @@ msgstr ""
 msgid "Disk Image"
 msgstr ""
 
-#: src/udisks/Guard.cpp
-msgid "The device is no longer available."
-msgstr ""
-
-#: src/udisks/Guard.cpp
-msgid "The disks of the running system could not be found."
-msgstr ""
-
-#: src/udisks/Guard.cpp
-msgid "The volume holds the running system."
-msgstr ""
-
-#: src/udisks/Guard.cpp
-msgid "The disk holds the running system."
-msgstr ""
-
-#: src/udisks/Operations.cpp
-msgid "Another operation on this disk is in progress."
-msgstr ""
-
-#: src/udisks/Operations.cpp
-msgid "The disk is no longer available."
-msgstr ""
-
-#: src/udisks/Operations.cpp
-msgid "The disk cannot be ejected."
-msgstr ""
-
 #: src/udisks/Properties.cpp
 #, python-brace-format
 msgid "{n} byte"

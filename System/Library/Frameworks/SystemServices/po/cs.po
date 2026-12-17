@@ -1474,3 +1474,27 @@ msgstr "Již probíhá jiná operace se zařízením."
 #: files/VolumeManager.cpp
 msgid "The device is no longer available."
 msgstr "Zařízení již není dostupné."
+
+#: SystemConfiguration/udisks/Guard.cpp
+msgid "The disks of the running system could not be found."
+msgstr "Disky běžícího systému nelze najít."
+
+#: SystemConfiguration/udisks/Guard.cpp
+msgid "The volume holds the running system."
+msgstr "Na svazku je běžící systém."
+
+#: SystemConfiguration/udisks/Guard.cpp
+msgid "The disk holds the running system."
+msgstr "Na disku je běžící systém."
+
+#: SystemConfiguration/udisks/Operations.cpp
+msgid "Another operation on this disk is in progress."
+msgstr "Na tomto disku probíhá jiná operace."
+
+#: SystemConfiguration/udisks/Operations.cpp
+msgid "The disk is no longer available."
+msgstr "Disk už není k dispozici."
+
+#: SystemConfiguration/udisks/Operations.cpp
+msgid "The disk cannot be ejected."
+msgstr "Disk nelze vysunout."

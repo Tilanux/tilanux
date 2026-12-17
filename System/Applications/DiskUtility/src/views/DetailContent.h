@@ -4,7 +4,7 @@
 #pragma once
 
 #include "udisks/Describe.h"
-#include "udisks/Tree.h"
+#include "tilanux/udisks/Tree.h"
 
 #include <cstdint>
 #include <optional>

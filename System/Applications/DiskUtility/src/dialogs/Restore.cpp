@@ -9,7 +9,7 @@
 #include "dialogs/ChoiceButton.h"
 
 #include "udisks/Describe.h"
-#include "udisks/Model.h"
+#include "tilanux/udisks/Model.h"
 #include "views/Context.h"
 
 #include "base/EventLoop.h"

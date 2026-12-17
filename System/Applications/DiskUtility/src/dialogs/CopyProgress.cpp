@@ -4,7 +4,7 @@
 #include "dialogs/CopyProgress.h"
 #include "dialogs/Cards.h"
 
-#include "udisks/Model.h"
+#include "tilanux/udisks/Model.h"
 #include "views/Context.h"
 
 #include "base/I18n.h"

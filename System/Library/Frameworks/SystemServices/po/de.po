@@ -1474,3 +1474,27 @@ msgstr "Es läuft bereits ein Gerätevorgang."
 #: files/VolumeManager.cpp
 msgid "The device is no longer available."
 msgstr "Das Gerät ist nicht mehr verfügbar."
+
+#: SystemConfiguration/udisks/Guard.cpp
+msgid "The disks of the running system could not be found."
+msgstr "Die Festplatten des laufenden Systems wurden nicht gefunden."
+
+#: SystemConfiguration/udisks/Guard.cpp
+msgid "The volume holds the running system."
+msgstr "Das Volume enthält das laufende System."
+
+#: SystemConfiguration/udisks/Guard.cpp
+msgid "The disk holds the running system."
+msgstr "Die Festplatte enthält das laufende System."
+
+#: SystemConfiguration/udisks/Operations.cpp
+msgid "Another operation on this disk is in progress."
+msgstr "Auf dieser Festplatte läuft gerade ein anderer Vorgang."
+
+#: SystemConfiguration/udisks/Operations.cpp
+msgid "The disk is no longer available."
+msgstr "Die Festplatte ist nicht mehr verfügbar."
+
+#: SystemConfiguration/udisks/Operations.cpp
+msgid "The disk cannot be ejected."
+msgstr "Die Festplatte kann nicht ausgeworfen werden."

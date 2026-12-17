@@ -4,7 +4,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "udisks/System.h"
+#include "tilanux/udisks/System.h"
 
 #include <filesystem>
 #include <fstream>
@@ -20,7 +20,7 @@ namespace udisks {
 
 bool isSystemMountPoint(const std::string& mountPoint)
 {
-    for (const char* system : {"/", "/sysroot", "/boot", "/boot/efi", "/efi", "/usr", "/var", "/home"}) {
+    for (const char* system : {"/", "/var/lib/tilanux-recovery", "/boot", "/boot/efi", "/efi", "/usr", "/var", "/home"}) {
         if (mountPoint == system)
             return true;
     }
@@ -163,7 +163,7 @@ SystemDevices probeSystemDevices(const std::string& mountInfo, const std::string
             const std::string name = (error ? std::filesystem::path(source) : resolved).filename().string();
             found = addBtrfsDevices(system, sysfs, name) || found;
         }
-        if ((point == "/" || point == "/sysroot") && found)
+        if (point == "/" && found)
             rootFound = true;
     }
     system.known = rootFound;

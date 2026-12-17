@@ -9,9 +9,9 @@
 #include "dialogs/NewImage.h"
 #include "dialogs/Restore.h"
 #include "udisks/Describe.h"
-#include "udisks/Tree.h"
+#include "tilanux/udisks/Tree.h"
 #include "views/Context.h"
-#include "udisks/Model.h"
+#include "tilanux/udisks/Model.h"
 
 #include "ui/DialogWindow.h"
 #include "ui/Keys.h"

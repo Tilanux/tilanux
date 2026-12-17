@@ -5,7 +5,7 @@
 
 #include "views/Context.h"
 
-#include "udisks/Model.h"
+#include "tilanux/udisks/Model.h"
 
 #include "base/EventLoop.h"
 #include "base/I18n.h"

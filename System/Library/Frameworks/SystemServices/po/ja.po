@@ -1474,3 +1474,27 @@ msgstr "デバイスの操作がすでに進行中です。"
 #: files/VolumeManager.cpp
 msgid "The device is no longer available."
 msgstr "デバイスはもう利用できません。"
+
+#: SystemConfiguration/udisks/Guard.cpp
+msgid "The disks of the running system could not be found."
+msgstr "実行中のシステムのディスクが見つかりませんでした。"
+
+#: SystemConfiguration/udisks/Guard.cpp
+msgid "The volume holds the running system."
+msgstr "このボリュームには実行中のシステムがあります。"
+
+#: SystemConfiguration/udisks/Guard.cpp
+msgid "The disk holds the running system."
+msgstr "このディスクには実行中のシステムがあります。"
+
+#: SystemConfiguration/udisks/Operations.cpp
+msgid "Another operation on this disk is in progress."
+msgstr "このディスクで別の操作を実行中です。"
+
+#: SystemConfiguration/udisks/Operations.cpp
+msgid "The disk is no longer available."
+msgstr "ディスクはもう利用できません。"
+
+#: SystemConfiguration/udisks/Operations.cpp
+msgid "The disk cannot be ejected."
+msgstr "ディスクを取り出せません。"

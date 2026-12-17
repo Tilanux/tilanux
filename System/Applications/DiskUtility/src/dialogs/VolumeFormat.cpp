@@ -3,7 +3,7 @@
 
 #include "dialogs/VolumeFormat.h"
 
-#include "udisks/Operations.h"
+#include "tilanux/udisks/Operations.h"
 
 #include "base/I18n.h"
 #include "base/Strings.h"

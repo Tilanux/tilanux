@@ -3,8 +3,8 @@
 
 #include "Scenario.h"
 
-#include "udisks/Model.h"
-#include "udisks/Operations.h"
+#include "tilanux/udisks/Model.h"
+#include "tilanux/udisks/Operations.h"
 
 #include "ui/Menu.h"
 

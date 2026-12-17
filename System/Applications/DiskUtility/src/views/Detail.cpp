@@ -6,7 +6,7 @@
 #include "views/DetailCards.h"
 #include "views/Style.h"
 
-#include "udisks/Model.h"
+#include "tilanux/udisks/Model.h"
 
 #include "base/I18n.h"
 #include "base/Timer.h"

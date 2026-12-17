@@ -3,7 +3,7 @@
 
 #include "Scenario.h"
 
-#include "udisks/Model.h"
+#include "tilanux/udisks/Model.h"
 #include "udisks/Smart.h"
 #include "views/DetailContent.h"
 

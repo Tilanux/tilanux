@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "udisks/Tree.h"
-#include "udisks/Model.h"
+#include "tilanux/udisks/Tree.h"
+#include "tilanux/udisks/Model.h"
 
 #include <algorithm>
 #include <optional>

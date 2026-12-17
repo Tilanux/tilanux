@@ -6,7 +6,7 @@
 #include "dialogs/VolumeFormat.h"
 
 #include "udisks/Describe.h"
-#include "udisks/Model.h"
+#include "tilanux/udisks/Model.h"
 
 namespace dialogs {
 

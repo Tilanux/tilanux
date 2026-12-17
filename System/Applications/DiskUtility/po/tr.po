@@ -1454,34 +1454,6 @@ msgstr "SD Kart"
 msgid "Disk Image"
 msgstr "Disk Görüntüsü"
 
-#: src/udisks/Guard.cpp
-msgid "The device is no longer available."
-msgstr "Aygıt artık kullanılamıyor."
-
-#: src/udisks/Guard.cpp
-msgid "The disks of the running system could not be found."
-msgstr "Çalışan sistemin diskleri bulunamadı."
-
-#: src/udisks/Guard.cpp
-msgid "The volume holds the running system."
-msgstr "Birim çalışan sistemi barındırıyor."
-
-#: src/udisks/Guard.cpp
-msgid "The disk holds the running system."
-msgstr "Disk çalışan sistemi barındırıyor."
-
-#: src/udisks/Operations.cpp
-msgid "Another operation on this disk is in progress."
-msgstr "Bu diskte başka bir işlem sürüyor."
-
-#: src/udisks/Operations.cpp
-msgid "The disk is no longer available."
-msgstr "Disk artık kullanılamıyor."
-
-#: src/udisks/Operations.cpp
-msgid "The disk cannot be ejected."
-msgstr "Disk çıkarılamıyor."
-
 #: src/udisks/Properties.cpp
 #, python-brace-format
 msgid "{n} byte"

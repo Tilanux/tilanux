@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "udisks/Operations.h"
-#include "udisks/Guard.h"
-#include "udisks/Model.h"
+#include "tilanux/udisks/Operations.h"
+#include "tilanux/udisks/Guard.h"
+#include "tilanux/udisks/Model.h"
 
 #include "base/EventLoop.h"
-#include "base/I18n.h"
+#include "FrameworkI18n.h"
 
 #include <algorithm>
 #include <cerrno>
@@ -19,7 +19,7 @@
 using tilanux::base::EventLoop;
 using tilanux::base::dbus::ObjectPath;
 using tilanux::base::dbus::UnixFd;
-using tilanux::i18n::tr;
+using tilanux::framework::tr;
 using namespace std::chrono_literals;
 
 namespace udisks {

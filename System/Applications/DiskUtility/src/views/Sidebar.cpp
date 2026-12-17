@@ -10,8 +10,8 @@
 #include "dialogs/IdentityGuard.h"
 
 #include "udisks/Describe.h"
-#include "udisks/Identity.h"
-#include "udisks/Model.h"
+#include "tilanux/udisks/Identity.h"
+#include "tilanux/udisks/Model.h"
 
 #include "base/EventLoop.h"
 #include "base/I18n.h"

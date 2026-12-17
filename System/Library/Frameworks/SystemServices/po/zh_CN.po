@@ -1474,3 +1474,27 @@ msgstr "已有一个设备操作正在进行。"
 #: files/VolumeManager.cpp
 msgid "The device is no longer available."
 msgstr "设备已不可用。"
+
+#: SystemConfiguration/udisks/Guard.cpp
+msgid "The disks of the running system could not be found."
+msgstr "找不到正在运行的系统所在的磁盘。"
+
+#: SystemConfiguration/udisks/Guard.cpp
+msgid "The volume holds the running system."
+msgstr "此宗卷包含正在运行的系统。"
+
+#: SystemConfiguration/udisks/Guard.cpp
+msgid "The disk holds the running system."
+msgstr "此磁盘包含正在运行的系统。"
+
+#: SystemConfiguration/udisks/Operations.cpp
+msgid "Another operation on this disk is in progress."
+msgstr "此磁盘上的另一个操作正在进行。"
+
+#: SystemConfiguration/udisks/Operations.cpp
+msgid "The disk is no longer available."
+msgstr "该磁盘已不可用。"
+
+#: SystemConfiguration/udisks/Operations.cpp
+msgid "The disk cannot be ejected."
+msgstr "无法弹出该磁盘。"

@@ -1450,34 +1450,6 @@ msgstr "SD 卡"
 msgid "Disk Image"
 msgstr "磁碟映像檔"
 
-#: src/udisks/Guard.cpp
-msgid "The device is no longer available."
-msgstr "此裝置已無法使用。"
-
-#: src/udisks/Guard.cpp
-msgid "The disks of the running system could not be found."
-msgstr "找不到執行中系統所在的磁碟。"
-
-#: src/udisks/Guard.cpp
-msgid "The volume holds the running system."
-msgstr "此卷宗包含執行中的系統。"
-
-#: src/udisks/Guard.cpp
-msgid "The disk holds the running system."
-msgstr "此磁碟包含執行中的系統。"
-
-#: src/udisks/Operations.cpp
-msgid "Another operation on this disk is in progress."
-msgstr "此磁碟上的另一個操作正在進行。"
-
-#: src/udisks/Operations.cpp
-msgid "The disk is no longer available."
-msgstr "此磁碟已無法使用。"
-
-#: src/udisks/Operations.cpp
-msgid "The disk cannot be ejected."
-msgstr "無法退出此磁碟。"
-
 #: src/udisks/Properties.cpp
 #, python-brace-format
 msgid "{n} byte"

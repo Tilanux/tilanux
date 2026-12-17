@@ -3,9 +3,9 @@
 
 #pragma once
 
-#include "udisks/Backend.h"
-#include "udisks/Model.h"
-#include "udisks/System.h"
+#include "tilanux/udisks/Backend.h"
+#include "tilanux/udisks/Model.h"
+#include "tilanux/udisks/System.h"
 
 #include <cstdint>
 #include <functional>

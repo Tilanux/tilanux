@@ -2,7 +2,7 @@
 Part of Tilanux. See LICENSE and NOTICE at the repository root. -->
 # Tilanux implementation register
 
-**Phase 1 complete. Stop here.** Phase 2 awaits explicit continuation.
+**Phase 2 authorized and in progress.** Stop before Phase 3.
 The [plan](Tilanux-System-Architecture-and-Lifecycle-Plan.md) §17 sets the order.
 Apply §§14–16 at every relevant gate and [prompt.md](prompt.md) §5 for execution.
 Keep results, commits, skips and blockers with each deliverable.
@@ -101,7 +101,7 @@ base pending Phase 3. Secure Boot was off. The unenrolled v4l2loopback key
 produced a kernel taint. Final installed hooks, trust, upgrades and physical
 coverage remain at their §17 gates.
 
-## Phase 2 — Native structural ownership · Pending · §§2, 6, 16.1
+## Phase 2 — Native structural ownership · In progress · §§2, 6, 16.1
 
 Separate WindowServer and DesktopShell, share capabilities and preserve LoginWindow.
 Prove link, package and service boundaries, desktop behavior and installed SDK.

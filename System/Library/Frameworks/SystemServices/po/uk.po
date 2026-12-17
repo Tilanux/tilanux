@@ -1474,3 +1474,27 @@ msgstr "Операція з пристроєм уже виконується."
 #: files/VolumeManager.cpp
 msgid "The device is no longer available."
 msgstr "Пристрій більше не доступний."
+
+#: SystemConfiguration/udisks/Guard.cpp
+msgid "The disks of the running system could not be found."
+msgstr "Не вдалося знайти диски запущеної системи."
+
+#: SystemConfiguration/udisks/Guard.cpp
+msgid "The volume holds the running system."
+msgstr "Том містить запущену систему."
+
+#: SystemConfiguration/udisks/Guard.cpp
+msgid "The disk holds the running system."
+msgstr "Диск містить запущену систему."
+
+#: SystemConfiguration/udisks/Operations.cpp
+msgid "Another operation on this disk is in progress."
+msgstr "З цим диском уже виконується інша операція."
+
+#: SystemConfiguration/udisks/Operations.cpp
+msgid "The disk is no longer available."
+msgstr "Диск більше не доступний."
+
+#: SystemConfiguration/udisks/Operations.cpp
+msgid "The disk cannot be ejected."
+msgstr "Диск неможливо вийняти."

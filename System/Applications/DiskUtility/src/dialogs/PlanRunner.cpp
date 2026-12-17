@@ -5,8 +5,8 @@
 #include "dialogs/VolumeFormat.h"
 
 #include "udisks/Describe.h"
-#include "udisks/Errors.h"
-#include "udisks/Model.h"
+#include "tilanux/udisks/Errors.h"
+#include "tilanux/udisks/Model.h"
 
 #include "base/DBusTypes.h"
 #include "base/I18n.h"

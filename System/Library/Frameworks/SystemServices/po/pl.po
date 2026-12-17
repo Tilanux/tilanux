@@ -1474,3 +1474,27 @@ msgstr "Operacja na urządzeniu jest już w toku."
 #: files/VolumeManager.cpp
 msgid "The device is no longer available."
 msgstr "Urządzenie nie jest już dostępne."
+
+#: SystemConfiguration/udisks/Guard.cpp
+msgid "The disks of the running system could not be found."
+msgstr "Nie można znaleźć dysków działającego systemu."
+
+#: SystemConfiguration/udisks/Guard.cpp
+msgid "The volume holds the running system."
+msgstr "Na woluminie znajduje się działający system."
+
+#: SystemConfiguration/udisks/Guard.cpp
+msgid "The disk holds the running system."
+msgstr "Na dysku znajduje się działający system."
+
+#: SystemConfiguration/udisks/Operations.cpp
+msgid "Another operation on this disk is in progress."
+msgstr "Na tym dysku trwa inna operacja."
+
+#: SystemConfiguration/udisks/Operations.cpp
+msgid "The disk is no longer available."
+msgstr "Dysk nie jest już dostępny."
+
+#: SystemConfiguration/udisks/Operations.cpp
+msgid "The disk cannot be ejected."
+msgstr "Tego dysku nie można wysunąć."

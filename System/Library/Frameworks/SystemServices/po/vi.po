@@ -1474,3 +1474,27 @@ msgstr "Một thao tác thiết bị đang được thực hiện."
 #: files/VolumeManager.cpp
 msgid "The device is no longer available."
 msgstr "Thiết bị không còn khả dụng."
+
+#: SystemConfiguration/udisks/Guard.cpp
+msgid "The disks of the running system could not be found."
+msgstr "Không tìm thấy các đĩa của hệ thống đang chạy."
+
+#: SystemConfiguration/udisks/Guard.cpp
+msgid "The volume holds the running system."
+msgstr "Ổ đĩa này chứa hệ thống đang chạy."
+
+#: SystemConfiguration/udisks/Guard.cpp
+msgid "The disk holds the running system."
+msgstr "Đĩa này chứa hệ thống đang chạy."
+
+#: SystemConfiguration/udisks/Operations.cpp
+msgid "Another operation on this disk is in progress."
+msgstr "Một thao tác khác trên đĩa này đang diễn ra."
+
+#: SystemConfiguration/udisks/Operations.cpp
+msgid "The disk is no longer available."
+msgstr "Đĩa không còn khả dụng."
+
+#: SystemConfiguration/udisks/Operations.cpp
+msgid "The disk cannot be ejected."
+msgstr "Không thể đẩy đĩa ra."

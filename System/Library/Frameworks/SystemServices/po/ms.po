@@ -1474,3 +1474,27 @@ msgstr "Operasi peranti sedang berjalan."
 #: files/VolumeManager.cpp
 msgid "The device is no longer available."
 msgstr "Peranti tidak lagi tersedia."
+
+#: SystemConfiguration/udisks/Guard.cpp
+msgid "The disks of the running system could not be found."
+msgstr "Cakera sistem yang sedang berjalan tidak dapat ditemui."
+
+#: SystemConfiguration/udisks/Guard.cpp
+msgid "The volume holds the running system."
+msgstr "Volum ini mengandungi sistem yang sedang berjalan."
+
+#: SystemConfiguration/udisks/Guard.cpp
+msgid "The disk holds the running system."
+msgstr "Cakera ini mengandungi sistem yang sedang berjalan."
+
+#: SystemConfiguration/udisks/Operations.cpp
+msgid "Another operation on this disk is in progress."
+msgstr "Satu lagi operasi pada cakera ini sedang berjalan."
+
+#: SystemConfiguration/udisks/Operations.cpp
+msgid "The disk is no longer available."
+msgstr "Cakera tidak lagi tersedia."
+
+#: SystemConfiguration/udisks/Operations.cpp
+msgid "The disk cannot be ejected."
+msgstr "Cakera tidak boleh dilentingkan."

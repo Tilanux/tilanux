@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "udisks/Identity.h"
-#include "udisks/Model.h"
+#include "tilanux/udisks/Identity.h"
+#include "tilanux/udisks/Model.h"
 
 namespace udisks {
 

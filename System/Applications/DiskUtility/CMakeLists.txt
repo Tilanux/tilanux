@@ -15,6 +15,7 @@ include(GNUInstallDirs)
 include(CTest)
 
 find_package(TilanuxUI REQUIRED)
+find_package(TilanuxClients REQUIRED COMPONENTS udisks)
 
 add_library(disk-utility-core STATIC
     src/Actions.cpp
@@ -30,22 +31,12 @@ add_library(disk-utility-core STATIC
     src/images/Progress.cpp
     src/images/Size.cpp
     src/images/Transfer.cpp
-    src/udisks/Bus.cpp
     src/udisks/Describe.cpp
-    src/udisks/Errors.cpp
-    src/udisks/Guard.cpp
-    src/udisks/Holders.cpp
-    src/udisks/Identity.cpp
-    src/udisks/Model.cpp
-    src/udisks/Operations.cpp
-    src/udisks/Parse.cpp
     src/udisks/Properties.cpp
     src/udisks/Smart.cpp
-    src/udisks/System.cpp
-    src/udisks/Tree.cpp
 )
 target_include_directories(disk-utility-core PUBLIC src)
-target_link_libraries(disk-utility-core PUBLIC Tilanux::Foundation)
+target_link_libraries(disk-utility-core PUBLIC Tilanux::UDisksClient)
 
 # The glyphs, built in.
 file(GLOB DISK_UTILITY_ICONS CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/icons/*.svg)

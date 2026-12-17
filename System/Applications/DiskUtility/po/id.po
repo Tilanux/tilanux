@@ -1450,34 +1450,6 @@ msgstr "Kartu SD"
 msgid "Disk Image"
 msgstr "Image Disk"
 
-#: src/udisks/Guard.cpp
-msgid "The device is no longer available."
-msgstr "Perangkat sudah tidak tersedia."
-
-#: src/udisks/Guard.cpp
-msgid "The disks of the running system could not be found."
-msgstr "Disk sistem yang sedang berjalan tidak dapat ditemukan."
-
-#: src/udisks/Guard.cpp
-msgid "The volume holds the running system."
-msgstr "Volume ini berisi sistem yang sedang berjalan."
-
-#: src/udisks/Guard.cpp
-msgid "The disk holds the running system."
-msgstr "Disk ini berisi sistem yang sedang berjalan."
-
-#: src/udisks/Operations.cpp
-msgid "Another operation on this disk is in progress."
-msgstr "Operasi lain pada disk ini sedang berlangsung."
-
-#: src/udisks/Operations.cpp
-msgid "The disk is no longer available."
-msgstr "Disk sudah tidak tersedia."
-
-#: src/udisks/Operations.cpp
-msgid "The disk cannot be ejected."
-msgstr "Disk tidak dapat dikeluarkan."
-
 #: src/udisks/Properties.cpp
 #, python-brace-format
 msgid "{n} byte"

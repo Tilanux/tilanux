@@ -3,8 +3,8 @@
 
 #include "FakeUdisks.h"
 
-#include "udisks/Model.h"
-#include "udisks/Tree.h"
+#include "tilanux/udisks/Model.h"
+#include "tilanux/udisks/Tree.h"
 
 #include <gtest/gtest.h>
 

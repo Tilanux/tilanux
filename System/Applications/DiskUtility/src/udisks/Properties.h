@@ -3,8 +3,8 @@
 
 #pragma once
 
-#include "udisks/Tree.h"
-#include "udisks/Types.h"
+#include "tilanux/udisks/Tree.h"
+#include "tilanux/udisks/Types.h"
 
 #include <cstdint>
 #include <string>

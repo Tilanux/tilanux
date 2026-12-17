@@ -6,8 +6,8 @@
 
 #include "FakeUdisks.h"
 
-#include "udisks/Model.h"
-#include "udisks/System.h"
+#include "tilanux/udisks/Model.h"
+#include "tilanux/udisks/System.h"
 
 #include <gtest/gtest.h>
 
@@ -30,7 +30,7 @@ static Variant mountPoints(const std::vector<std::string>& points)
 
 TEST(SystemTest, SystemMountPoints)
 {
-    for (const char* point : {"/", "/sysroot", "/boot", "/boot/efi", "/efi", "/usr", "/var", "/home"})
+    for (const char* point : {"/", "/var/lib/tilanux-recovery", "/boot", "/boot/efi", "/efi", "/usr", "/var", "/home"})
         EXPECT_TRUE(isSystemMountPoint(point)) << point;
     for (const char* point : {"/media/u/STICK", "/mnt", "/home/u", "/run/media/u/x", ""})
         EXPECT_FALSE(isSystemMountPoint(point)) << point;
@@ -96,17 +96,6 @@ TEST(SystemTest, BootPartitionsOfTheSystemDisk)
     EXPECT_TRUE(isBootPartitionType("bc13c2ff-59e6-4262-a352-b275fd6f7172"));
     EXPECT_TRUE(isBootPartitionType("0xef"));
     EXPECT_FALSE(isBootPartitionType("0fc63daf-8483-4772-8e79-3d69d8477de4"));
-}
-
-TEST(SystemTest, InactiveManagedRolesProtectTheContainingDisk)
-{
-    for (const char* type : {"9274D304-D613-471B-A95D-2F3F2573CC85", "e7d586d4-e82c-4e29-a8d7-a5262d3f19b0"}) {
-        Model model;
-        loadSample(model);
-        model.changeProperties(sample::kData, interface::kPartition, {{"Type", Variant(std::string(type))}});
-        EXPECT_TRUE(model.holdsSystem(sample::kData));
-        EXPECT_TRUE(model.holdsSystem(sample::kSata));
-    }
 }
 
 TEST(SystemTest, ByDeviceNumberAlone)
@@ -218,17 +207,16 @@ TEST_F(ProbeTest, ARootOnNoBlockDevice)
     EXPECT_FALSE(devices.known);
 }
 
-TEST_F(ProbeTest, VerifiedRootAndPhysicalSysroot)
+TEST_F(ProbeTest, IndependentRecoveryMount)
 {
     const std::string mountInfo = write(
         "mountinfo",
-        "22 1 0:30 / / rw - overlay overlay rw\n"
-        "23 22 8:17 / /sysroot ro - ext4 /dev/sdb1 ro\n"
-        "24 22 7:0 / /usr ro - erofs /dev/loop0 ro\n");
+        "22 1 8:17 / / rw - ext4 /dev/sdb1 rw\n"
+        "23 22 8:19 / /var/lib/tilanux-recovery rw - ext4 /dev/sdb3 rw\n");
     const std::string swaps = write("swaps", "Filename Type Size Used Priority\n");
     const SystemDevices devices = probeSystemDevices(mountInfo, swaps, (m_directory / "sys").string());
     EXPECT_TRUE(devices.known);
-    EXPECT_EQ(devices.devices, (std::set<uint64_t>{makedev(8, 17), makedev(7, 0)}));
+    EXPECT_EQ(devices.devices, (std::set<uint64_t>{makedev(8, 17), makedev(8, 19)}));
 }
 
 TEST_F(ProbeTest, APartitionOfARaid)

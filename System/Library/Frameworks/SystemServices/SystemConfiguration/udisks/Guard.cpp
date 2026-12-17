@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "udisks/Guard.h"
-#include "udisks/Model.h"
+#include "tilanux/udisks/Guard.h"
+#include "tilanux/udisks/Model.h"
 
-#include "base/I18n.h"
+#include "FrameworkI18n.h"
 
-using tilanux::i18n::tr;
+using tilanux::framework::tr;
 
 namespace udisks {
 

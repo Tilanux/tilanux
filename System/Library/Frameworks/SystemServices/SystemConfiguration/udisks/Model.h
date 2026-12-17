@@ -3,8 +3,8 @@
 
 #pragma once
 
-#include "udisks/System.h"
-#include "udisks/Types.h"
+#include "tilanux/udisks/System.h"
+#include "tilanux/udisks/Types.h"
 
 #include "base/Signal.h"
 

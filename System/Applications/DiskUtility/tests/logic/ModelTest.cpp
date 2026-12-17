@@ -3,7 +3,7 @@
 
 #include "FakeUdisks.h"
 
-#include "udisks/Model.h"
+#include "tilanux/udisks/Model.h"
 
 #include <gtest/gtest.h>
 

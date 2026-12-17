@@ -1454,34 +1454,6 @@ msgstr "SD-kaart"
 msgid "Disk Image"
 msgstr "Schijfkopie"
 
-#: src/udisks/Guard.cpp
-msgid "The device is no longer available."
-msgstr "Het apparaat is niet meer beschikbaar."
-
-#: src/udisks/Guard.cpp
-msgid "The disks of the running system could not be found."
-msgstr "De schijven van het actieve systeem zijn niet gevonden."
-
-#: src/udisks/Guard.cpp
-msgid "The volume holds the running system."
-msgstr "Het volume bevat het actieve systeem."
-
-#: src/udisks/Guard.cpp
-msgid "The disk holds the running system."
-msgstr "De schijf bevat het actieve systeem."
-
-#: src/udisks/Operations.cpp
-msgid "Another operation on this disk is in progress."
-msgstr "Er wordt een andere bewerking op deze schijf uitgevoerd."
-
-#: src/udisks/Operations.cpp
-msgid "The disk is no longer available."
-msgstr "De schijf is niet meer beschikbaar."
-
-#: src/udisks/Operations.cpp
-msgid "The disk cannot be ejected."
-msgstr "De schijf kan niet worden uitgeworpen."
-
 #: src/udisks/Properties.cpp
 #, python-brace-format
 msgid "{n} byte"

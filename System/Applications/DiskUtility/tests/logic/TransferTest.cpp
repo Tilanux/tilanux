@@ -7,9 +7,9 @@
 #include "images/BlankImage.h"
 #include "images/ImageFile.h"
 #include "images/Transfer.h"
-#include "udisks/Model.h"
-#include "udisks/Operations.h"
-#include "udisks/Tree.h"
+#include "tilanux/udisks/Model.h"
+#include "tilanux/udisks/Operations.h"
+#include "tilanux/udisks/Tree.h"
 
 #include "base/EventLoop.h"
 

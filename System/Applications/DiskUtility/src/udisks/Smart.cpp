@@ -4,7 +4,7 @@
 #include "udisks/Smart.h"
 
 #include "udisks/Describe.h"
-#include "udisks/Model.h"
+#include "tilanux/udisks/Model.h"
 #include "udisks/Properties.h"
 
 #include "base/I18n.h"

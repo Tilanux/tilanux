@@ -1454,34 +1454,6 @@ msgstr "Carte SD"
 msgid "Disk Image"
 msgstr "Image disque"
 
-#: src/udisks/Guard.cpp
-msgid "The device is no longer available."
-msgstr "L'appareil n'est plus disponible."
-
-#: src/udisks/Guard.cpp
-msgid "The disks of the running system could not be found."
-msgstr "Les disques du système en cours d'exécution sont introuvables."
-
-#: src/udisks/Guard.cpp
-msgid "The volume holds the running system."
-msgstr "Le volume contient le système en cours d'exécution."
-
-#: src/udisks/Guard.cpp
-msgid "The disk holds the running system."
-msgstr "Le disque contient le système en cours d'exécution."
-
-#: src/udisks/Operations.cpp
-msgid "Another operation on this disk is in progress."
-msgstr "Une autre opération est en cours sur ce disque."
-
-#: src/udisks/Operations.cpp
-msgid "The disk is no longer available."
-msgstr "Le disque n'est plus disponible."
-
-#: src/udisks/Operations.cpp
-msgid "The disk cannot be ejected."
-msgstr "Le disque ne peut pas être éjecté."
-
 #: src/udisks/Properties.cpp
 #, python-brace-format
 msgid "{n} byte"

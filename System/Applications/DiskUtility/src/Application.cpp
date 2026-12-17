@@ -6,10 +6,10 @@
 
 #include "Application.h"
 
-#include "udisks/Bus.h"
-#include "udisks/Model.h"
-#include "udisks/Operations.h"
-#include "udisks/System.h"
+#include "tilanux/udisks/Bus.h"
+#include "tilanux/udisks/Model.h"
+#include "tilanux/udisks/Operations.h"
+#include "tilanux/udisks/System.h"
 
 #include "base/DBus.h"
 #include "base/EventLoop.h"

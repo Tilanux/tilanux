@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include "udisks/Describe.h"
-#include "udisks/Model.h"
+#include "tilanux/udisks/Model.h"
 
 #include "base/I18n.h"
 #include "base/Locale.h"

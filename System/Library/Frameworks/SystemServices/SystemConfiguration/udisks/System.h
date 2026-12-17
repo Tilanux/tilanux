@@ -11,7 +11,7 @@ namespace udisks {
 
 // The block devices the running system lives on, by device number
 // (makedev(major, minor), as Block.DeviceNumber): the ones mounted at a
-// system mount point or under /run/live (a live system's medium), the swap
+// system mount point, the swap
 // devices in use, every member of a multi-device Btrfs root, and every
 // device under them (a partition under its device mapper or RAID device,
 // the members of the RAID a partition lies on), so an encrypted, LVM or
@@ -19,9 +19,8 @@ namespace udisks {
 struct SystemDevices
 {
     std::set<uint64_t> devices;
-    // The mount table was read and the root's device found, or a live
-    // system's medium. While it is not, every block counts as holding the
-    // system.
+    // The mount table was read and the root's device found. Until then
+    // all blocks count as holding the system.
     bool known = false;
 
     bool contains(uint64_t device) const { return devices.contains(device); }

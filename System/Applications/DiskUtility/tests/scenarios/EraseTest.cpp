@@ -6,8 +6,8 @@
 #include "dialogs/ChoiceButton.h"
 #include "dialogs/VolumeFormat.h"
 #include "udisks/Describe.h"
-#include "udisks/Model.h"
-#include "udisks/Operations.h"
+#include "tilanux/udisks/Model.h"
+#include "tilanux/udisks/Operations.h"
 
 #include "ui/DialogWindow.h"
 #include "ui/HeaderButton.h"

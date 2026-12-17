@@ -6,7 +6,7 @@
 #include "dialogs/ErasePlan.h"
 #include "dialogs/IdentityGuard.h"
 #include "dialogs/VolumeFormat.h"
-#include "udisks/Tree.h"
+#include "tilanux/udisks/Tree.h"
 
 #include "base/Signal.h"
 

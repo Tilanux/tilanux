@@ -1474,3 +1474,27 @@ msgstr "Bir aygıt işlemi zaten sürüyor."
 #: files/VolumeManager.cpp
 msgid "The device is no longer available."
 msgstr "Aygıt artık kullanılamıyor."
+
+#: SystemConfiguration/udisks/Guard.cpp
+msgid "The disks of the running system could not be found."
+msgstr "Çalışan sistemin diskleri bulunamadı."
+
+#: SystemConfiguration/udisks/Guard.cpp
+msgid "The volume holds the running system."
+msgstr "Birim çalışan sistemi barındırıyor."
+
+#: SystemConfiguration/udisks/Guard.cpp
+msgid "The disk holds the running system."
+msgstr "Disk çalışan sistemi barındırıyor."
+
+#: SystemConfiguration/udisks/Operations.cpp
+msgid "Another operation on this disk is in progress."
+msgstr "Bu diskte başka bir işlem sürüyor."
+
+#: SystemConfiguration/udisks/Operations.cpp
+msgid "The disk is no longer available."
+msgstr "Disk artık kullanılamıyor."
+
+#: SystemConfiguration/udisks/Operations.cpp
+msgid "The disk cannot be ejected."
+msgstr "Disk çıkarılamıyor."

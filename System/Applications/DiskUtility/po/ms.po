@@ -1450,34 +1450,6 @@ msgstr "Kad SD"
 msgid "Disk Image"
 msgstr "Imej Cakera"
 
-#: src/udisks/Guard.cpp
-msgid "The device is no longer available."
-msgstr "Peranti tidak lagi tersedia."
-
-#: src/udisks/Guard.cpp
-msgid "The disks of the running system could not be found."
-msgstr "Cakera sistem yang sedang berjalan tidak dapat ditemui."
-
-#: src/udisks/Guard.cpp
-msgid "The volume holds the running system."
-msgstr "Volum ini mengandungi sistem yang sedang berjalan."
-
-#: src/udisks/Guard.cpp
-msgid "The disk holds the running system."
-msgstr "Cakera ini mengandungi sistem yang sedang berjalan."
-
-#: src/udisks/Operations.cpp
-msgid "Another operation on this disk is in progress."
-msgstr "Satu lagi operasi pada cakera ini sedang berjalan."
-
-#: src/udisks/Operations.cpp
-msgid "The disk is no longer available."
-msgstr "Cakera tidak lagi tersedia."
-
-#: src/udisks/Operations.cpp
-msgid "The disk cannot be ejected."
-msgstr "Cakera tidak boleh dilentingkan."
-
 #: src/udisks/Properties.cpp
 #, python-brace-format
 msgid "{n} byte"
