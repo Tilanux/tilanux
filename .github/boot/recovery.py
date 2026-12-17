@@ -94,7 +94,7 @@ class Screen:
                 raise RuntimeError('No masked password feedback')
         press(self.channel, 'ret')
 
-    def utilities(self):
+    def utilities(self, guest):
         self.click('Disk')
         self.locate('partition', 'volumes')
         self.click('dev')
@@ -105,13 +105,17 @@ class Screen:
         self.click('Utilities', self.top)
         self.locate('Terminal', 'menu', self.menu)
         self.click('Terminal', self.menu)
-        self.locate('Restricted', 'terminal')
+        guest.sendline('terminal')
+        guest.expect(r'Restricted shell verified UID ([1-9][0-9]{1,3})[\r\n]')
+        uid = guest.match.group(1)
+        left = max(12, self.width // 2 - 400)
+        top = self.height // 2 - 247
+        self.locate('Restricted', 'terminal', (left, top, left + 350, top + 52))
         for key in 'id -u':
             press(self.channel, {' ': 'spc', '-': 'minus'}.get(key, key))
         press(self.channel, 'ret')
-        terminal = (self.width // 2 - min(self.width // 2 - 28, 384), self.height // 2 - 190,
-                    self.width // 2 + 100, self.height // 2 + 150)
-        self.locate(r'^[1-9][0-9]{1,2}$', 'terminal-uid', terminal)
+        terminal = (left + 16, top + 56, left + 232, top + 154)
+        self.locate(uid, 'terminal-uid', terminal)
         self.click('Done', (self.width // 2 + 210, self.height // 2 - 245, self.width - 8, self.height // 2 - 175))
         self.locate('Disk')
         self.click('Information')
@@ -136,7 +140,7 @@ class Screen:
         self.click('Fixture')
         self.locate('password')
         self.type_password('invalidcredential')
-        self.locate('failed|could|lost', 'join-rejection', timeout=70)
+        self.locate('Authentication', 'authentication-error', timeout=70)
         guest.sendline('rejected')
         guest.expect_exact('Rejection observed')
         self.locate('Scan')
@@ -193,7 +197,7 @@ def verify(guest):
                 assert ui.width <= 800 and ui.height <= 600
             ui.locate('Terminal', 'home')
             if kind == 'optical':
-                ui.utilities()
+                ui.utilities(guest)
                 guest.sendline('offline')
                 ui.click('Network|Connected', ui.top)
                 ui.locate('Offline', 'offline')

@@ -63,10 +63,29 @@ nsenter --target "$pid" --mount -- setpriv --reuid=tilanux-recovery --regid=tila
     --setenv PATH /usr/bin:/usr/sbin --ro-bind /usr /usr --symlink usr/bin /bin --symlink usr/lib /lib \
     --symlink usr/lib64 /lib64 --dev /dev --size 16777216 --tmpfs /tmp --chdir /tmp \
     -- /bin/sh -ec 'test "$(id -u)" -ne 0; test ! -e /run/seatd.sock; test ! -e /run/dbus/system_bus_socket;
-        test ! -e /proc; test ! -e /dev/vda; test ! -e /dev/sr0; test ! -e /etc/shadow; echo "Terminal isolation verified"' || echo 'Terminal namespace check failed'
+        test ! -e /proc; test ! -e /dev/vda; test ! -e /dev/sr0; test ! -e /etc/shadow; echo "Terminal isolation verified"'
 test "$limit" = "$(cat /proc/sys/user/max_user_namespaces)"
 echo "Recovery observer ready"
 read -r -t 180 operation
+if [[ $operation == terminal ]]; then
+    uid=$(id -u tilanux-recovery)
+    deadline=$((SECONDS+20))
+    until shell=$(pgrep -u "$uid" -x sh); do
+        (( SECONDS < deadline ))
+        sleep .2
+    done
+    test "$(stat -c %u "/proc/$shell")" = "$uid"
+    test "$(readlink "/proc/$shell/ns/mnt")" != "$(readlink "/proc/$pid/ns/mnt")"
+    test "$(readlink "/proc/$shell/ns/net")" != "$(readlink "/proc/$pid/ns/net")"
+    grep -E '^CapEff:[[:space:]]+0+$' "/proc/$shell/status"
+    grep -E '^NoNewPrivs:[[:space:]]+1$' "/proc/$shell/status"
+    test -d "/proc/$shell/root/usr/bin"
+    for path in run/dbus/system_bus_socket run/seatd.sock dev/sr0 dev/loop0 etc/shadow home proc; do
+        test ! -e "/proc/$shell/root/$path"
+    done
+    echo "Restricted shell verified UID $uid"
+    read -r -t 120 operation
+fi
 case "$operation" in
     wireless) source /run/fixture/wireless ;;
     wired)

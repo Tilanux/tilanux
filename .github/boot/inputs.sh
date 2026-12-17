@@ -3,7 +3,7 @@
 # Part of Tilanux. See LICENSE and NOTICE at the repository root.
 set -euo pipefail
 mkdir inputs evidence
-revision=87d7936b88eb693f021eb7d0f57077d4d4bcf06a
+revision=f472315fce1ec4e129416b316cd7f5d5934ffe15
 git merge-base --is-ancestor "$revision" HEAD
 git diff --exit-code "$revision" HEAD -- Distribution/{Images,Releases,Debian,Boot/Plymouth,LiveImage/config/includes.chroot} System Recovery LICENSES/CC-BY-SA-4.0.txt
 fetch() {
@@ -18,7 +18,7 @@ fetch() {
   echo "$digest  $artifact.zip" | sha256sum -c -
   unzip -qn "$artifact.zip" -d "$destination"
 }
-fetch images 50120889547 "$revision" 17148104529 e0f9b7757261553b4432e2b9c70c89b76a2913c1d8e82046cdbe67d2b1fcb656 inputs
-fetch images 50120889547 "$revision" 17148126530 880eb641796d22f2cc03218b369ae9410a9a10beb310f1839f7e86c300cc4df5 inputs
-echo "$revision 17001" >evidence/construction
+fetch images 50134206088 "$revision" 17153474412 9b7eaf60f603ed7161362d944e41a8e6fbc35d4403f170643ddc7a33fb4f462f inputs
+fetch images 50134206088 "$revision" 17151584891 bc4073361d753407dc4e642bfbd05ae8a81afd98d1ef119706c930d0267d0892 inputs
+echo "$revision 18001" >evidence/construction
 echo "$GITHUB_SHA" >evidence/revision
