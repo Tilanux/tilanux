@@ -340,3 +340,7 @@ msgstr ""
 #: Recovery/Utilities.cpp
 msgid "Shut Down"
 msgstr ""
+
+#: Recovery/Utilities.cpp
+msgid "Terminal closed"
+msgstr ""

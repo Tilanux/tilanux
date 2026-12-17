@@ -26,6 +26,7 @@
 #include "tilanux/upower/BatteryStatus.h"
 #include "ui/Button.h"
 #include "ui/ImageView.h"
+#include "ui/Icon.h"
 #include "ui/Label.h"
 #include "ui/Painter.h"
 #include "ui/ScrollView.h"
@@ -56,7 +57,17 @@ public:
 class ListButton final : public Button
 {
 public:
-    using Button::Button;
+    ListButton(std::string text, const char *icon) : Button(std::move(text))
+    {
+        if (icon)
+            m_icon = addChild<ThemeIcon>(icon, 24);
+    }
+    void layout() override
+    {
+        Button::layout();
+        if (m_icon)
+            m_icon->setGeometry({Theme::current().largeSpacing, (geometry().height - 24) / 2, 24, 24});
+    }
     void focusIn(FocusReason reason) override
     {
         Button::focusIn(reason);
@@ -65,6 +76,8 @@ public:
                 scroll->ensureVisible(geometry());
         }
     }
+private:
+    ThemeIcon *m_icon = nullptr;
 };
 
 class List final : public View
@@ -82,14 +95,14 @@ public:
     }
     bool keyPress(const KeyEvent &event) override
     {
-        if (event.key != XKB_KEY_Up && event.key != XKB_KEY_Down)
+        if (event.key != XKB_KEY_Up && event.key != XKB_KEY_Down && (!m_popup || event.key != XKB_KEY_Tab))
             return false;
         const auto &items = children();
         auto it = std::find_if(items.begin(), items.end(), [](const auto &item) { return item->hasFocus(); });
         if (it == items.end())
             return false;
         for (size_t i = 0; i < items.size(); ++i) {
-            if (event.key == XKB_KEY_Down) {
+            if (event.key == XKB_KEY_Down || (event.key == XKB_KEY_Tab && !(event.modifiers & ShiftModifier))) {
                 if (++it == items.end())
                     it = items.begin();
             } else {
@@ -113,9 +126,9 @@ public:
         value->setWrapAnywhere(true);
         return value;
     }
-    Button *action(std::string text, std::function<void()> clicked)
+    Button *action(std::string text, std::function<void()> clicked, const char *icon = nullptr)
     {
-        auto *button = addChild<ListButton>(std::move(text));
+        auto *button = addChild<ListButton>(std::move(text), m_popup ? nullptr : icon);
         button->onClicked = std::move(clicked);
         return button;
     }
@@ -188,7 +201,7 @@ public:
         m_scroll = addChild<ScrollView>();
         m_terminal = addChild<term::TerminalView>();
         m_terminal->setAccessibleName(tr("Restricted Terminal"));
-        m_terminal->setColorScheme("Tango");
+        m_terminal->setColorScheme("TokyoNight");
         m_terminal->setTerminalFont("monospace", 11);
         m_menu = addChild<List>(true);
         m_menu->setVisible(false);
@@ -239,7 +252,7 @@ private:
     void schedule() { m_refresh.start(0ms); }
     void show(Page page)
     {
-        m_menu->setVisible(false);
+        dismissMenu();
         if (page == Page::Disks)
             m_health.clear();
         if (page == Page::Restart || page == Page::Shutdown)
@@ -248,10 +261,23 @@ private:
         m_scroll->setScrollPosition({});
         schedule();
     }
+    void dismissMenu()
+    {
+        m_menu->setVisible(false);
+        m_scroll->setEnabled(true);
+        m_terminal->setEnabled(true);
+        m_close->setEnabled(true);
+    }
+    bool acceptsPointer() const override { return true; }
+    void pointerPress(const PointerEvent &) override
+    {
+        if (m_menu->isVisible())
+            back();
+    }
     void back()
     {
         if (m_menu->isVisible()) {
-            m_menu->setVisible(false);
+            dismissMenu();
             (m_application ? m_app : m_tools)->setFocus(FocusReason::Keyboard);
             requestPaint();
         } else if (m_page == Page::Restart || m_page == Page::Shutdown)
@@ -266,9 +292,9 @@ private:
 
     void tools(List &list)
     {
-        list.action(tr("Disk Utility"), [this] { show(Page::Disks); });
-        list.action(tr("Terminal"), [this] { show(Page::Console); });
-        list.action(tr("System Information"), [this] { show(Page::Diagnostics); });
+        list.action(tr("Disk Utility"), [this] { show(Page::Disks); }, "gnome-disks");
+        list.action(tr("Terminal"), [this] { show(Page::Console); }, "utilities-terminal");
+        list.action(tr("System Information"), [this] { show(Page::Diagnostics); }, "dialog-information");
     }
 
     void menu(bool application)
@@ -278,6 +304,9 @@ private:
             return;
         }
         m_application = application;
+        m_scroll->setEnabled(false);
+        m_terminal->setEnabled(false);
+        m_close->setEnabled(false);
         takeChild(m_menu);
         m_menu = addChild<List>(true);
         if (application) {
@@ -354,6 +383,7 @@ private:
 
     void console()
     {
+        m_terminal->setEnabled(true);
         m_session = std::make_unique<term::Session>();
         m_terminal->setSession(m_session.get());
         m_session->setScrollbackLines(2000);
@@ -363,9 +393,14 @@ private:
             "--clearenv", "--setenv", "PATH", "/usr/bin:/usr/sbin", "--setenv", "TERM", "xterm-256color",
             "--setenv", "LANG", "C.UTF-8", "--setenv", "HOME", "/tmp", "--ro-bind", "/usr", "/usr",
             "--symlink", "usr/bin", "/bin", "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib64", "/lib64",
-            "--proc", "/proc", "--dev", "/dev", "--size", "16777216", "--tmpfs", "/tmp",
+            "--dev", "/dev", "--size", "16777216", "--tmpfs", "/tmp",
             "--chdir", "/tmp", "--", "/bin/sh", "-i"});
-        m_finished = m_session->finished.connect([this] { show(Page::Home); });
+        m_finished = m_session->finished.connect([this] {
+            // Keep the PTY's last output visible, including sandbox errors.
+            m_title->setText(tr("Terminal closed"));
+            m_terminal->setEnabled(false);
+            m_close->setFocus(FocusReason::Keyboard);
+        });
         m_session->start();
         if (!m_session->isRunning()) {
             m_error = tr("The restricted terminal could not start.");
@@ -387,27 +422,40 @@ private:
 
     void networkChanged()
     {
-        bool connected = false;
+        std::vector<std::string> active;
         for (const auto &device : m_client->devices()) {
+            const auto type = m_client->deviceType(device);
+            if (type != nm::DeviceWifi && type != nm::DeviceEthernet)
+                continue;
             const auto state = m_client->deviceState(device);
-            connected |= state == nm::DeviceActivated;
+            if (state == nm::DeviceActivated)
+                active.push_back(m_client->activeConnection(device));
             if (device != m_connecting)
                 continue;
-            if (state == nm::DeviceActivated)
-                finishJoin(tr("Connected. Test the Internet connection to check download access."));
-            else if (state == nm::DeviceFailed || state == 60)
+            if (state == nm::DeviceActivated) {
+                m_joined = device;
+                finishJoin("");
+            } else if (state == nm::DeviceFailed || state == 60)
                 finishJoin(state == 60 ? tr("Authentication failed. Check the Wi-Fi password.")
                                        : tr("Could not connect. Check the password and network settings."));
             else if (auto active = m_client->activeConnection(device); !active.empty())
                 m_active = active;
         }
-        m_network->setText(connected ? tr("Connected") : tr("Network"));
+        if (active != m_links) {
+            m_links = std::move(active);
+            m_check.cancel();
+            m_testResult.clear();
+            if (!m_joined.empty() && m_client->deviceState(m_joined) != nm::DeviceActivated)
+                m_joined.clear();
+        }
+        m_network->setText(m_links.empty() ? tr("Network") : tr("Connected"));
         if (m_page == Page::Network || m_page == Page::Diagnostics)
             schedule();
     }
 
     void join(const nm::NetworkItem &item, const std::string &password)
     {
+        m_joined.clear();
         if (item.connectionState == nm::ConnectionStatus::Activated) {
             m_handler.deactivateConnection(item.connectionPath, item.devicePath);
             m_status.clear();
@@ -454,6 +502,10 @@ private:
     {
         if (!m_status.empty())
             list.label(m_status);
+        else if (!m_joined.empty())
+            list.label(tr("Connected. Test the Internet connection to check download access."));
+        if (!m_testResult.empty())
+            list.label(m_testResult);
         bool wired = false, wireless = false, connected = false;
         for (const auto &device : m_client->devices()) {
             const auto type = m_client->deviceType(device);
@@ -474,8 +526,11 @@ private:
             list.label(m_client->ready() ? tr("Offline. No supported network adapter detected.") : tr("Waiting for NetworkManager…"));
         if (connected) {
             list.action(m_check.isPending() ? tr("Testing…") : tr("Test Internet connection"), [this] {
+                m_status.clear();
+                m_joined.clear();
+                m_testResult.clear();
                 m_check = base::ThreadPool::global().run(checkInternet, [this](std::string result) {
-                    m_status = std::move(result);
+                    m_testResult = std::move(result);
                     if (m_page == Page::Network)
                         schedule();
                 });
@@ -536,8 +591,11 @@ private:
             }
         }
         auto *bus = base::dbus::Connection::system();
-        if (!bus)
+        if (!bus) {
+            m_error = tr("Power action refused. Check activity and system policy.");
+            show(Page::Diagnostics);
             return;
+        }
         auto request = bus->newMethodCall("org.freedesktop.login1", "/org/freedesktop/login1",
                                           "org.freedesktop.login1.Manager", restart ? "Reboot" : "PowerOff");
         m_power = bus->callAsync(request.append(false), [this](const base::dbus::Reply &reply) {
@@ -553,9 +611,11 @@ private:
         const bool terminal = m_page == Page::Console;
         m_scroll->setVisible(!terminal);
         m_terminal->setVisible(terminal);
-        m_close->setVisible(m_page != Page::Home);
         const bool powerDialog = m_page == Page::Shutdown || m_page == Page::Restart;
-        if (!terminal && !powerDialog && m_session) {
+        m_close->setVisible(m_page != Page::Home && !powerDialog && m_page != Page::Join);
+        for (auto *item : {m_app, m_tools, m_input, m_network})
+            item->setEnabled(!powerDialog);
+        if (m_page != Page::Console && !powerDialog && m_session) {
             m_finished.reset();
             m_terminal->setSession(nullptr);
             m_session.reset();
@@ -583,7 +643,7 @@ private:
                 if (line.starts_with("PRETTY_NAME=") || line.starts_with("IMAGE_VERSION=") || line.starts_with("BUILD_ID="))
                     list->label(line);
             list->action(tr("Network status"), [this] { show(Page::Network); });
-            list->action(tr("Disk health and volumes"), [this] { show(Page::Disks); });
+            list->action(tr("Disk health and volumes"), [this] { show(Page::Disks); }, "gnome-disks");
             break;
         }
         case Page::Disks:
@@ -664,10 +724,10 @@ private:
         m_charge->setGeometry({x - 60, 3, 58, 30});
         const bool large = m_page == Page::Console;
         const double width = std::min(large ? 800. : 500., bounds.width - 2 * pad);
-        const double height = std::min(large ? 530. : m_page == Page::Home ? 318. : 410.,
+        const double height = std::min(large ? 530. : m_page == Page::Home ? 282. : 410.,
                                        bounds.height - 36 - 2 * pad);
         m_card = {(bounds.width - width) / 2, 36 + (bounds.height - 36 - height) / 2, width, height};
-        m_title->setGeometry({m_card.x + 24, m_card.y + 14, width - 122, 38});
+        m_title->setGeometry({m_card.x + 24, m_card.y + 14, width - (m_close->isVisible() ? 122 : 48), 38});
         m_close->setGeometry({m_card.x + width - 88, m_card.y + 18, 76, 30});
         const RectF content{m_card.x + 16, m_card.y + 56, width - 32, height - 72};
         m_scroll->setGeometry(content);
@@ -709,6 +769,8 @@ private:
     udisks::Model m_disks;
     udisks::BusClient m_bus{m_disks, base::dbus::Connection::system()};
     udisks::Operations m_storage{m_disks, m_bus};
+    std::vector<std::string> m_links;
+    std::string m_testResult, m_joined;
     std::string m_health, m_volume, m_active, m_connecting, m_status, m_error;
     uint64_t m_device = 0;
     nm::Client *m_client = nm::Client::instance();

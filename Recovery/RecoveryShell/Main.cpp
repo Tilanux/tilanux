@@ -182,6 +182,14 @@ public:
         : m_wallpapers(root.addChild(std::make_unique<scene::Node>("backgrounds"))),
           m_panel(static_cast<Panel *>(root.addChild(std::make_unique<Panel>(seat)))) {}
 
+    ~Composition()
+    {
+        m_jobs.clear();
+        auto *parent = m_panel->parent();
+        parent->removeChild(m_panel);
+        parent->removeChild(m_wallpapers);
+    }
+
     void arrange(const display::DisplayManager &manager)
     {
         m_jobs.clear();
@@ -293,7 +301,6 @@ int run()
     devices.stopInput();
     input.setEventSink(nullptr);
     scene.root()->setChangeCallback({});
-    scene.root()->removeChild(surface);
     return result;
 }
 } // namespace

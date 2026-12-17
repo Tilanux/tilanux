@@ -3,18 +3,22 @@
 polkit.addRule(function(action, subject) {
     if (subject.user !== "tilanux-recovery")
         return;
-    if (subject.system_unit !== "tilanux-recovery-shell.service")
+    // NetworkManager 1.52 sends a unix-process subject with UID and start
+    // time, without a pidfd. Polkit 126 cannot supply a unit in that case.
+    var shell = subject.system_unit === "tilanux-recovery-shell.service";
+    if (subject.system_unit && !shell)
         return polkit.Result.NO;
     switch (action.id) {
     case "org.freedesktop.NetworkManager.network-control":
     case "org.freedesktop.NetworkManager.enable-disable-wifi":
     case "org.freedesktop.NetworkManager.wifi.scan":
     case "org.freedesktop.NetworkManager.settings.modify.system":
+        return polkit.Result.YES;
     case "org.freedesktop.udisks2.ata-smart-update":
     case "org.freedesktop.udisks2.nvme-smart-update":
     case "org.freedesktop.login1.power-off":
     case "org.freedesktop.login1.reboot":
-        return polkit.Result.YES;
+        return shell ? polkit.Result.YES : polkit.Result.NO;
     default:
         return polkit.Result.NO;
     }
