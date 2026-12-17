@@ -91,12 +91,14 @@ PREMOUNT
 CONFIG
     cp /ci/installed-check normal/fixture/observe
     cp /packages/* normal/fixture/
-    sed -e 's|=/fixture|=/run/fixture|g' -e 's| /fixture| /run/fixture|g' \
+    # Keep kernel and PID 1 output off the assertion channel, including
+    # shutdown messages emitted while the final line is still draining.
+    sed -e 's|/dev/ttyS0|/dev/ttyS1|' -e 's|=/fixture|=/run/fixture|g' -e 's| /fixture| /run/fixture|g' \
         /ci/observe.service >normal/fixture/observe.service
     echo "$mode" >normal/fixture/mode
     (cd normal && find . -print0 | cpio --null -o -H newc >../installed-observer)
     observe_entry tilanux installed-observer
-    timeout 480 "${guest[@]}" -nic none -serial "file:/evidence/$mode.boot"
+    timeout 480 "${guest[@]}" -nic none -serial "file:/evidence/$mode.kernel" -serial "file:/evidence/$mode.boot"
     grep -a "Installed $mode verified" "/evidence/$mode.boot" || { tail -n 55 "/evidence/$mode.boot"; exit 1; }
     foreign | diff -u /evidence/foreign -
 }
