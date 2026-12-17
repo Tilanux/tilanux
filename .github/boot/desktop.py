@@ -26,14 +26,27 @@ def command(channel, name, **args):
 def capture(channel, stage, previous=None):
     deadline = time.monotonic() + 12
     last = None
+    stable = 0
     while time.monotonic() < deadline:
         command(channel, 'screendump', filename='/work/frame.ppm')
         with Image.open('/work/frame.ppm') as image:
             small = image.convert('L').resize((160, 100))
             if ImageStat.Stat(small).stddev[0] > 5 and last is not None:
                 motion = ImageStat.Stat(ImageChops.difference(small, last)).mean[0]
-                changed = previous is None or ImageStat.Stat(ImageChops.difference(small, previous)).mean[0] > 1
-                if changed and motion < .5:
+                # Login handoff can show wallpaper before the bar and Dock.
+                # Launchpad must change the body, not just a status icon.
+                if previous is None:
+                    changed = True
+                else:
+                    delta = ImageChops.difference(small, previous)
+                    if stage == 'desktop':
+                        bar = ImageStat.Stat(delta.crop((0, 0, 160, 3))).mean[0]
+                        dock = ImageStat.Stat(delta.crop((56, 92, 104, 100))).mean[0]
+                        changed = bar > 12 and dock > 12
+                    else:
+                        changed = ImageStat.Stat(delta.crop((20, 14, 140, 84))).mean[0] > 8
+                stable = stable + 1 if changed and motion < .5 else 0
+                if stable >= 3:
                     image.save('/evidence/' + stage + '.png')
                     return small
             last = small
