@@ -2,7 +2,9 @@
 # Copyright (c) 2026 Asaad Khan. All rights reserved.
 # Part of Tilanux. See LICENSE and NOTICE at the repository root.
 set -euo pipefail
-trap 'echo "Fixture failed at $LINENO"; systemctl --no-block poweroff' ERR
+trap 'echo "Fixture failed at $LINENO"' ERR
+echo "Checking installed system"
+systemctl is-active multi-user.target
 test "$(cat /sys/block/vda/serial)" = TilanuxFixture
 test -d /sys/firmware/efi
 abi=$(cat abi)
@@ -23,6 +25,8 @@ apt-get check
 if [[ ! -f /home/.fixture ]]; then
   sha256sum -c SHA256SUMS
   export DEBIAN_FRONTEND=noninteractive
+  apt-get -y --no-install-recommends --reinstall install ./kernel.deb
+  cmp "/boot/vmlinuz-$abi" /boot/efi/fixture/linux
   apt-get -y --no-install-recommends install ./hello_*.deb ./v4l2loopback-dkms_*.deb
   modprobe v4l2loopback
   test -d /sys/module/v4l2loopback
@@ -46,4 +50,3 @@ else
   echo 'Cold boot verified'
 fi
 sync
-systemctl --no-block poweroff

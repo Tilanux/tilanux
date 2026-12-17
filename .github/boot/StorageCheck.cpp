@@ -69,25 +69,42 @@ void inspect()
     require(bool(record), "Missing association");
     const auto disks = inventory();
     const auto sizes = measurements();
-    const auto parts = resolve(disks, expected, sizes);
-    require(disks.size() == 1, "Unexpected disk count");
-    const auto &disk = disks.front();
-    const auto &[esp, system, data, recovery] = parts;
-    MountedRole root(disk, system, Role::System, "/");
-    MountedRole home(disk, data, Role::Data, "/home");
-    MountedRole boot(disk, esp, Role::Esp, "/boot/efi");
+    const auto layout = resolve(disks, expected, sizes);
+    const auto &disk = layout.disk();
+    require(disks.size() == 2 && disk.serial == "TilanuxFixture", "Unexpected test topology");
+    const auto &spare = disks.front() == disk ? disks.back() : disks.front();
+    require(spare.serial == "TilanuxSpare" && spare.parts.size() == 1, "Unexpected spare");
+    reject("mounted target", [&] { FreshTarget busy(disk, spare); });
+    reject("source target", [&] { FreshTarget source(spare, spare); });
+    auto stale = spare;
+    ++stale.generation;
+    reject("stale device", [&] { FreshTarget old(stale, disk); });
+    {
+        FreshTarget target(spare, disk);
+        reject("concurrent target", [&] { FreshTarget other(spare, disk); });
+        const auto planned = target.plan({97 * MiB, spare.geometry.bytes - 98 * MiB}, sizes,
+                                         {32 * MiB, GiB, 256 * MiB, 256 * MiB});
+        require(planned.front().number == 2 && planned.back().number == 5, "Wrong spare plan");
+    }
+    const auto &esp = layout[Role::Esp];
+    const auto &system = layout[Role::System];
+    const auto &data = layout[Role::Data];
+    const auto &recovery = layout[Role::Recovery];
+    MountedRole root(layout, Role::System, "/");
+    MountedRole home(layout, Role::Data, "/home");
+    MountedRole boot(layout, Role::Esp, "/boot/efi");
     root.verify(std::max(8 * GiB, sizes.expandedSystem) + 2 * GiB);
     home.verify(sizes.onlinePayload + 2 * GiB);
     boot.verify(256 * MiB + sizes.bootStaging + sizes.recoveryPairs);
     reject("insufficient ESP", [&] { boot.verify(esp.range.bytes); });
     reject("insufficient Data", [&] { home.verify(data.range.bytes); });
-    reject("unmounted Recovery", [&] { MountedRole(disk, recovery, Role::Recovery, "/var/lib/tilanux-recovery"); });
-    reject("wrong mount", [&] { MountedRole(disk, data, Role::Data, "/"); });
+    reject("unmounted Recovery", [&] { MountedRole(layout, Role::Recovery, "/var/lib/tilanux-recovery"); });
+    reject("wrong mount", [&] { MountedRole(layout, Role::Data, "/"); });
     reject("duplicate disk", [&] { resolve({disk, disk}, expected, sizes); });
     auto changed = expected;
     changed.volumes[2].filesystem = system.uuid;
     reject("wrong filesystem", [&] { resolve(disks, changed, sizes); });
-    if (disk.parts.size() > parts.size()) {
+    if (disk.parts.size() > roles.size()) {
         const auto &foreign = disk.parts.front();
         changed = expected;
         changed.volumes[0] = {foreign.guid, foreign.uuid};
@@ -96,14 +113,17 @@ void inspect()
     require(!mount(node(disk, recovery.number).c_str(), "/var/lib/tilanux-recovery", "ext4",
                    MS_NODEV | MS_NOSUID | MS_NOEXEC, nullptr), "Mount Recovery");
     {
-        MountedRole mounted(disk, recovery, Role::Recovery, "/var/lib/tilanux-recovery");
+        MountedRole mounted(layout, Role::Recovery, "/var/lib/tilanux-recovery");
         mounted.verify(sizes.recoveryImages + sizes.recoveryStaging + GiB);
     }
     require(!umount("/var/lib/tilanux-recovery"), "Release Recovery");
     require(!mount("/home", "/boot/efi", nullptr, MS_BIND, nullptr), "Inject mount substitution");
     reject("overmounted ESP", [&] { boot.verify(1); });
     require(!umount("/boot/efi"), "Remove test bind");
-    boot.verify(1);
+    const int fd = boot.directory(1);
+    struct stat info {};
+    require(!fstatat(fd, "fixture", &info, AT_SYMLINK_NOFOLLOW) && S_ISDIR(info.st_mode),
+            "Pinned ESP directory mismatch");
     std::cout << "Verified four roles on " << disk.geometry.logical << "/" << disk.geometry.physical << std::endl;
 }
 } // namespace

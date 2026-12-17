@@ -82,7 +82,7 @@ std::array<Partition, 4> stageTable(fdisk_context *c, const Geometry &disk, Exte
     for (const auto role : roles) {
         const auto i = static_cast<size_t>(role);
         partitions[i] = {available[i], role == Role::Esp ? espType : linuxType,
-                         line("/proc/sys/kernel/random/uuid"), layout[role], {}, {}, {}};
+                         line("/proc/sys/kernel/random/uuid"), layout[role], {}, {}, {}, {}};
         const auto &part = partitions[i];
         std::unique_ptr<fdisk_partition, decltype(&fdisk_unref_partition)> item(fdisk_new_partition(),
                                                                                 fdisk_unref_partition);

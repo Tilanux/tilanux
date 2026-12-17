@@ -1,6 +1,7 @@
 #!/bin/bash
 # Copyright (c) 2026 Asaad Khan. All rights reserved.
 # Part of Tilanux. See LICENSE and NOTICE at the repository root.
+set -euo pipefail
 source /src/Images/snapshot.sh
 apt-get install -yqq --no-install-recommends g++ cmake ninja-build libblkid-dev libfdisk-dev \
   systemd-boot-tools systemd-boot-efi python3-jsonschema openssl ovmf qemu-system-x86 \
@@ -8,4 +9,4 @@ apt-get install -yqq --no-install-recommends g++ cmake ninja-build libblkid-dev 
 mkdir /packages
 cd /packages
 apt-get download hello v4l2loopback-dkms
-sha256sum *.deb > SHA256SUMS
+sha256sum -- *.deb > SHA256SUMS

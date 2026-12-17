@@ -31,6 +31,10 @@ for sector in 512 4096; do
   cd "$sector"
   cp ../measurements .
   truncate -s 88G target.raw
+  truncate -s 60G spare.raw
+  printf 'label: gpt\nstart=1MiB,size=96MiB,type=L\n' | sfdisk spare.raw
+  mkfs.ext4 -qF -E offset=1048576 spare.raw 96M
+  sfdisk --dump spare.raw >spare.before
   start=1
   if [[ $sector == 512 ]]; then
     start=97
@@ -75,7 +79,7 @@ FSTAB
     mkfs.ext4 -qF -b 4096 -U "${ids[i]}" -E "offset=$offset" "${source[@]}" target.raw "$((bytes/4096))"
   done
   cp ../entry tilanux-fixture.conf
-  echo "options root=UUID=${ids[1]} rw console=ttyS0,115200 panic=5 systemd.unit=multi-user.target" >>tilanux-fixture.conf
+  echo "options root=UUID=${ids[1]} rw console=ttyS0,115200 panic=5 systemd.unit=observe.service systemd.mask=serial-getty@ttyS0.service systemd.log_target=console systemd.show_status=no" >>tilanux-fixture.conf
   mmd -i esp.fat ::EFI ::EFI/BOOT ::loader ::loader/entries ::fixture
   mcopy -i esp.fat "$manager" ::EFI/BOOT/BOOTX64.EFI
   mcopy -i esp.fat ../loader.conf ::loader/loader.conf
@@ -90,12 +94,16 @@ FSTAB
   if [[ -c /dev/kvm ]]; then cpu=host; fi
   for boot in first second; do
     log="/evidence/$sector-$boot.serial"
+    result=0
     timeout 420 qemu-system-x86_64 -machine q35,accel=kvm:tcg -cpu "$cpu" -m 5120 -smp 3 \
       -no-reboot -display none -nic none -serial "file:$log" \
       -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
       -drive if=pflash,format=raw,file=vars.fd -drive if=none,id=target,format=raw,file=target.raw \
-      -device "virtio-blk-pci,drive=target,serial=TilanuxFixture,logical_block_size=$sector,physical_block_size=4096"
-    tail -40 "$log"
+      -device "virtio-blk-pci,drive=target,bootindex=1,serial=TilanuxFixture,logical_block_size=$sector,physical_block_size=4096" \
+      -drive if=none,id=spare,format=raw,file=spare.raw \
+      -device virtio-blk-pci,drive=spare,serial=TilanuxSpare || result=$?
+    tail -60 "$log"
+    test "$result" = 0
     grep -aF "Verified four roles on $sector/4096" "$log"
     if [[ $boot == first ]]; then grep -aF 'Mutable root verified' "$log"
     else grep -aF 'Cold boot verified' "$log"; fi
@@ -106,5 +114,6 @@ FSTAB
     cmp /evidence/foreign.{before,after}
     cmp /evidence/entry.{before,after}
   fi
+  sfdisk --dump spare.raw | diff -u spare.before -
   cd ..
 done

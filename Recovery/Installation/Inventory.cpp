@@ -14,6 +14,7 @@
 #include <linux/fs.h>
 #include <memory>
 #include <set>
+#include <sys/file.h>
 #include <sys/ioctl.h>
 #include <sys/stat.h>
 #include <sys/sysmacros.h>
@@ -91,7 +92,9 @@ void samePartition(const Disk &disk, const Partition &part, const Handle &file)
 void identify(Partition &part, const Handle &file)
 {
     std::unique_ptr<blkid_struct_probe, decltype(&blkid_free_probe)> probe(blkid_new_probe(), blkid_free_probe);
-    require(probe && !blkid_probe_set_device(probe.get(), file.fd, 0, 0), "Volume probe");
+    require(probe && !blkid_probe_set_device(probe.get(), file.fd, 0, 0)
+            && !blkid_probe_set_superblocks_flags(probe.get(), BLKID_SUBLKS_DEFAULT | BLKID_SUBLKS_VERSION),
+            "Volume probe");
     const auto result = blkid_do_safeprobe(probe.get());
     require(result == 0 || result == 1, "Ambiguous or unreadable filesystem");
     if (result == 1)
@@ -101,6 +104,8 @@ void identify(Partition &part, const Handle &file)
     part.format = value;
     if (!blkid_probe_lookup_value(probe.get(), "UUID", &value, nullptr) && value)
         part.uuid = value;
+    if (!blkid_probe_lookup_value(probe.get(), "VERSION", &value, nullptr) && value)
+        part.version = value;
 }
 
 namespace {
@@ -128,7 +133,8 @@ Disk snapshot(const Path &path)
             && !ioctl(file.fd, BLKPBSZGET, &disk.geometry.physical)
             && (disk.geometry.logical == 512 || disk.geometry.logical == 4096) && disk.geometry.physical >= disk.geometry.logical
             && std::has_single_bit(disk.geometry.physical) && disk.geometry.bytes >= 2 * MiB
-            && disk.geometry.bytes % disk.geometry.logical == 0 && fs::is_empty(sys / "slaves") && fs::is_empty(sys / "holders"),
+            && disk.geometry.bytes % disk.geometry.logical == 0 && !number(sys / "alignment_offset")
+            && fs::is_empty(sys / "slaves") && fs::is_empty(sys / "holders"),
             "Unsupported geometry or storage stack");
     sameDisk(disk, file);
     disk.model = attribute(sys, "device/model");
@@ -162,16 +168,17 @@ Disk snapshot(const Path &path)
         fdisk_partition *entry = nullptr;
         require(!fdisk_get_partition(c, i, &entry) && entry, "Invalid GPT partition");
         std::unique_ptr<fdisk_partition, decltype(&fdisk_unref_partition)> owner(entry, fdisk_unref_partition);
+        const auto sector = disk.geometry.logical;
         const auto start = fdisk_partition_get_start(entry);
         const auto length = fdisk_partition_get_size(entry);
-        require(start && length && start < disk.geometry.bytes / disk.geometry.logical && length <= disk.geometry.bytes / disk.geometry.logical - start,
+        require(start && length && start < disk.geometry.bytes / sector && length <= disk.geometry.bytes / sector - start,
                 "Partition out of range");
         const auto *type = fdisk_partition_get_type(entry);
         require(type, "Missing partition type");
         const auto *attrs = fdisk_partition_get_attrs(entry);
         Partition part{static_cast<unsigned>(i + 1), guid(fdisk_parttype_get_string(type)),
-                       guid(fdisk_partition_get_uuid(entry)), {start * disk.geometry.logical, length * disk.geometry.logical},
-                       attrs ? attrs : "", {}, {}};
+                       guid(fdisk_partition_get_uuid(entry)), {start * sector, length * sector},
+                       attrs ? attrs : "", {}, {}, {}};
         Handle volume(node(disk, part.number), O_RDONLY);
         samePartition(disk, part, volume);
         identify(part, volume);
@@ -208,8 +215,7 @@ std::vector<Disk> inventory()
     return disks;
 }
 
-std::array<Partition, 4> resolve(const std::vector<Disk> &disks, const Association &expected,
-                                 const Footprint &input)
+ResolvedLayout resolve(const std::vector<Disk> &disks, const Association &expected, const Footprint &input)
 {
     const Disk *disk = nullptr;
     require(!expected.disk.empty(), "Missing disk association");
@@ -220,7 +226,9 @@ std::array<Partition, 4> resolve(const std::vector<Disk> &disks, const Associati
         }
     }
     require(disk, "Associated disk missing");
-    std::array<Partition, 4> result{};
+    ResolvedLayout layout;
+    layout.source = *disk;
+    auto &result = layout.selected;
     for (const auto role : roles) {
         const auto index = static_cast<size_t>(role);
         const auto &id = expected.volumes[index];
@@ -233,13 +241,50 @@ std::array<Partition, 4> resolve(const std::vector<Disk> &disks, const Associati
                 require(&candidate == disk && part.guid == id.partition && part.uuid == id.filesystem
                         && !found.number && part.number, "Ambiguous or substituted role");
                 require(part.type == (role == Role::Esp ? espType : linuxType)
-                        && part.format == (role == Role::Esp ? "vfat" : "ext4"), "Wrong role type");
+                        && part.format == (role == Role::Esp ? "vfat" : "ext4")
+                        && (role != Role::Esp || part.version == "FAT32"), "Wrong role type");
                 found = part;
             }
         }
         require(found.number, "Missing associated role");
     }
     validateLayout(disk->geometry, {result[0].range, result[1].range, result[2].range, result[3].range}, input);
+    return layout;
+}
+
+FreshTarget::FreshTarget(const Disk &destination, const Disk &medium)
+    : target(destination), source(medium), origin(source.node, O_RDONLY),
+      device(target.node, O_RDONLY | O_EXCL)
+{
+    require(!flock(device.fd, LOCK_EX | LOCK_NB), "Target already reserved");
+    verify();
+}
+
+void FreshTarget::verify() const
+{
+    sameDisk(source, origin);
+    sameDisk(target, device);
+    require(target.device != source.device && target.topology != source.topology, "Protected source disk");
+    const auto disks = inventory();
+    require(std::find(disks.begin(), disks.end(), target) != disks.end()
+            && std::find(disks.begin(), disks.end(), source) != disks.end(), "Stale disk inventory");
+    require(!number(target.topology / "ro"), "Read-only target");
+    for (const auto &part : target.parts) {
+        require(part.type != "ca7d7ccb-63ed-4c53-861c-1742536059cc"
+                && part.type != "5808c8aa-7e8f-42e0-85d2-e1e90434cfb3"
+                && part.type != "e6d6d379-f507-44c2-a23c-238f2a3df928"
+                && part.type != "a19d880f-05fc-4d3b-a006-743f0f84911e"
+                && !part.format.starts_with("crypto") && !part.format.ends_with("_member")
+                && part.format != "BitLocker", "Unsupported storage stack");
+    }
+}
+
+std::array<Partition, 4> FreshTarget::plan(Extent region, const Footprint &input, Capacity overhead) const
+{
+    verify();
+    auto context = table(device, target);
+    auto result = stageTable(context.get(), target.geometry, region, input, overhead);
+    verify();
     return result;
 }
 } // namespace tilanux::storage

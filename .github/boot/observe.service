@@ -2,13 +2,17 @@
 # Part of Tilanux. See LICENSE and NOTICE at the repository root.
 [Unit]
 Description=Disposable guest evidence recorder
-After=local-fs.target
+Requires=multi-user.target
+After=multi-user.target
+FailureAction=poweroff
+SuccessAction=poweroff
 
 [Service]
+Type=oneshot
 WorkingDirectory=/fixture
 ExecStart=/usr/bin/bash /fixture/observe
-StandardInput=null
+StandardInput=tty-force
 StandardOutput=tty
 StandardError=tty
 TTYPath=/dev/ttyS0
-TTYReset=yes
+TimeoutStartSec=5min

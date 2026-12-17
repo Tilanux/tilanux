@@ -3,6 +3,7 @@
 
 #include "Storage.h"
 
+#include <algorithm>
 #include <cerrno>
 #include <fcntl.h>
 #include <linux/magic.h>
@@ -56,23 +57,29 @@ std::string line(const Path &path)
     return result;
 }
 
-MountedRole::MountedRole(const Disk &source, const Partition &partition, Role role, const Path &mountpoint)
-    : disk(source), part(partition), path(mountpoint), device(disk.node, O_RDONLY),
+MountedRole::MountedRole(const ResolvedLayout &layout, Role role, const Path &mountpoint)
+    : disk(layout.disk()), part(layout[role]), path(mountpoint), device(disk.node, O_RDONLY),
       volume(node(disk, part.number), O_RDONLY), root(path, O_RDONLY | O_DIRECTORY)
 {
-    require(path.is_absolute() && path.lexically_normal() == path && !part.uuid.empty()
-            && part.type == (role == Role::Esp ? espType : linuxType)
-            && part.format == (role == Role::Esp ? "vfat" : "ext4"), "Unexpected volume");
+    require(path.is_absolute() && path.lexically_normal() == path, "Unsafe mount path");
     verify(0);
+}
+
+int MountedRole::directory(uint64_t requiredFree) const
+{
+    verify(requiredFree);
+    return root.fd;
 }
 
 void MountedRole::verify(uint64_t requiredFree) const
 {
+    const auto disks = inventory();
+    require(std::find(disks.begin(), disks.end(), disk) != disks.end(), "Disk topology changed");
     sameDisk(disk, device);
     samePartition(disk, part, volume);
     Partition actual{};
     identify(actual, volume);
-    require(actual.format == part.format && actual.uuid == part.uuid, "Filesystem replaced");
+    require(actual.format == part.format && actual.uuid == part.uuid && actual.version == part.version, "Filesystem replaced");
     const Handle current(path, O_RDONLY | O_DIRECTORY);
     struct stat dir {}, block {};
     struct statfs type {};

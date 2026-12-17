@@ -21,6 +21,7 @@ struct Partition {
     std::string attributes;
     std::string format;
     std::string uuid;
+    std::string version;
     bool operator==(const Partition &) const = default;
 };
 
@@ -49,8 +50,21 @@ struct Association {
 };
 
 std::vector<Disk> inventory();
-std::array<Partition, 4> resolve(const std::vector<Disk> &disks, const Association &expected,
-                                 const Footprint &input);
+// A guard can only select a role from a fully reconciled association.
+class ResolvedLayout {
+public:
+    const Disk &disk() const { return source; }
+    const Partition &operator[](Role role) const { return selected.at(static_cast<size_t>(role)); }
+
+private:
+    ResolvedLayout() = default;
+    Disk source;
+    std::array<Partition, 4> selected{};
+    friend ResolvedLayout resolve(const std::vector<Disk> &, const Association &, const Footprint &);
+};
+
+ResolvedLayout resolve(const std::vector<Disk> &disks, const Association &expected, const Footprint &input);
+
 class Handle {
 public:
     explicit Handle(const Path &path, int flags);
@@ -68,9 +82,9 @@ void identify(Partition &part, const Handle &file);
 
 class MountedRole {
 public:
-    MountedRole(const Disk &disk, const Partition &part, Role role, const Path &mountpoint);
+    MountedRole(const ResolvedLayout &layout, Role role, const Path &mountpoint);
     void verify(uint64_t requiredFree) const;
-    int directory() const { return root.fd; }
+    int directory(uint64_t requiredFree) const;
 
 private:
     Disk disk;
@@ -79,6 +93,21 @@ private:
     Handle device;
     Handle volume;
     Handle root;
+};
+
+// Hold the selected whole disk exclusively while checking a fresh layout.
+// The boot source is a pinned containing disk, never a UI device name.
+class FreshTarget {
+public:
+    FreshTarget(const Disk &target, const Disk &source);
+    std::array<Partition, 4> plan(Extent region, const Footprint &input, Capacity overhead) const;
+
+private:
+    void verify() const;
+    Disk target;
+    Disk source;
+    Handle origin;
+    Handle device;
 };
 
 // Only stages in libfdisk memory. Write authority belongs to the transaction.

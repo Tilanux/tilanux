@@ -22,8 +22,7 @@ tar --zstd --numeric-owner --acls --xattrs --xattrs-include='*' -xf /inputs/inst
 cmp root/usr/lib/tilanux/release.json /inputs/installed.identity
 abi=$(cat /inputs/abi)
 cmp /inputs/installed.initramfs "root/boot/initrd.img-$abi"
-mkdir -p root/etc/systemd/system/multi-user.target.wants root/var/lib/tilanux-recovery root/boot/efi root/fixture
+mkdir -p root/var/lib/tilanux-recovery root/boot/efi root/fixture
 cp /ci/observe storage-check /inputs/kernel.deb /inputs/abi /packages/* root/fixture/
 cp /ci/observe.service root/etc/systemd/system/
-ln -s ../observe.service root/etc/systemd/system/multi-user.target.wants/
 bash /ci/firmware.sh
