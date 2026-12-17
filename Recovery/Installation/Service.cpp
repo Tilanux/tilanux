@@ -136,6 +136,8 @@ class Service {
             status["id"] = uuid();
             start("inspecting", [this, job = status.at("id")](auto, auto) {
                 disks = inspect();
+                if (!disks.diagnostic.empty())
+                    std::clog << "Installation discovery " << disks.diagnostic << std::endl;
                 Json list = Json::array();
                 for (const auto &target : disks.targets)
                     list.push_back(target.description());

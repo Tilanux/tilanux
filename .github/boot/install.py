@@ -16,7 +16,12 @@ def perform(guest, screen):
     retry = mode.endswith('retry')
     clean = 'clean' in mode
     action = '^Install$' if fresh and not retry else '^Reinstall$'
-    screen.locate(action, 'offer', timeout=60)
+    try:
+        screen.locate(action, 'offer', timeout=45)
+    except RuntimeError:
+        screen.click('options')
+        screen.locate('Inspect', 'diagnostic')
+        raise
     screen.click(action)
     screen.locate('Inspect', 'targets')
     screen.click(action)

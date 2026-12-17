@@ -65,8 +65,18 @@ void verifyRoot(const Release &release, const Path &inputs)
                                 "-W", "-f=${binary:Package}\t${Version}\t${Architecture}\t${source:Package}\t"
                                 "${source:Version}\t${db:Status-Status}\n"}, 4 * MiB);
     require(sorted(installed) == sorted(readFile(inputs / "installed.packages", 4 * MiB)), "Package inventory mismatch");
-    const auto shadow = readFile(systemRoot / "etc/shadow");
-    require(shadow.starts_with("root:!") || shadow.starts_with("root:*"), "Root account must remain locked");
+    // Debian account order is not an identity. Read the named local
+    // entry and check the lock through shadow-utils as well.
+    std::istringstream shadow(readFile(systemRoot / "etc/shadow"));
+    unsigned roots = 0;
+    for (std::string row; std::getline(shadow, row);) {
+        if (row.starts_with("root:")) {
+            ++roots;
+            require(row.starts_with("root:!") || row.starts_with("root:*"), "Root account must remain locked");
+        }
+    }
+    require(roots == 1 && run({"/usr/sbin/chroot", systemRoot, "/usr/bin/passwd", "-S", "root"}).starts_with("root L "),
+            "Missing or ambiguous locked root account");
 }
 
 void normalBoot(const Release &release, const Path &inputs, const ResolvedLayout &layout, bool fresh)
@@ -236,11 +246,20 @@ void Plan::commit(std::stop_token token, const Progress &progress)
     const auto record = volume / "metadata/transaction.json";
     Json journal{{"operation", id}, {"policy", name(policy)}, {"before", before}, {"after", next}, {"release", release.id},
                  {"system", release["system.tar.zst"].hash}, {"package", release["recovery.deb"].hash}};
+    bool deploymentMounted = false;
     const auto stage = [&](const std::string &value) {
         checkDisk(selected, inspection);
         checkVolume(disk, parts[3], volume);
         journal["stage"] = value;
         publish(record, journal.dump() + "\n");
+        // fsync can leave ext4 metadata only in the journal. Cold discovery
+        // deliberately uses noload on untrusted volumes. Checkpoint our
+        // owned mount before crossing each independent write boundary.
+        if (external && !deploymentMounted) {
+            recovery.close();
+            recovery.attach(disk, parts[3], volume, false);
+            require(parse(readFile(record, 16384)) == journal, "Journal checkpoint failed");
+        }
         progress(value);
     };
     const auto make = [&](int index) {
@@ -316,6 +335,7 @@ void Plan::commit(std::stop_token token, const Progress &progress)
     targetMounts.bind(home, systemRoot / "home");
     targetMounts.bind(esp, systemRoot / "boot/efi");
     targetMounts.bind(volume, management);
+    deploymentMounted = true;
     MountedRole(layout, Role::Data, systemRoot / "home").verify(0);
     stage("Deploying Recovery");
     deploy(release, layout, systemRoot, remaining / "recovery.deb", progress);
@@ -324,6 +344,7 @@ void Plan::commit(std::stop_token token, const Progress &progress)
     stage("Publishing boot files");
     normalBoot(release, remaining, layout, fresh);
     targetMounts.close();
+    deploymentMounted = false;
     if (!external && clean) {
         fs::remove(transfer / "recovery.deb");
         fs::remove(transfer / "stock.loader");
