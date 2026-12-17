@@ -94,6 +94,17 @@ class Screen:
                 raise RuntimeError('No masked password feedback')
         press(self.channel, 'ret')
 
+    def await_theme(self, dark):
+        deadline = time.monotonic() + 10
+        while time.monotonic() < deadline:
+            image = scanout(self.channel)
+            bar = image.crop((self.width // 2 - 30, 3, self.width // 2 + 30, 30)).convert('L')
+            if (ImageStat.Stat(bar).mean[0] < 120) == dark:
+                image.save(evidence / ('dark.png' if dark else 'light.png'))
+                return
+            time.sleep(.1)
+        raise RuntimeError('No visible contrast change')
+
     def utilities(self, guest):
         self.click('Disk')
         self.locate('partition', 'volumes')
@@ -122,6 +133,18 @@ class Screen:
         self.locate('Linux', 'diagnostics')
         self.click('Input', self.top)
         self.locate('Keyboard', 'input')
+        # Tab from Input through Done and the keyboard rows. The accessibility
+        # controls must scroll into view even on the 800 x 600 output.
+        for _ in range(11):
+            press(self.channel, 'tab')
+        self.locate('larger', 'scrolled')
+        self.click('dark')
+        self.await_theme(dark=True)
+        self.click('dark')
+        self.await_theme(dark=False)
+        press(self.channel, 'esc')
+        self.locate('Terminal')
+        self.click('Input', self.top)
         self.click('^us$')
         self.locate('^us$', 'layout', self.top)
         self.locate('Terminal')
@@ -238,5 +261,7 @@ finally:
     sanitized = serial.replace(secret, '[redacted]')
     print(sanitized[-2400:], flush=True)
     (evidence / f'{kind}.serial').write_text(sanitized)
+    if any(message in serial for message in ('Failed unmounting', 'Failed to unmount', 'Unable to finalize remaining file systems')):
+        raise RuntimeError('Shutdown could not release guest mounts cleanly')
     if serial != sanitized:
         raise RuntimeError('Guest exposed a network credential')

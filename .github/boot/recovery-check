@@ -17,7 +17,7 @@ trap 'fail "$LINENO"' ERR
 test "$(findmnt -nr -o FSTYPE /)" = squashfs
 test "$(findmnt -nr -o FSTYPE /tmp)" = tmpfs
 findmnt -nr -o OPTIONS / | grep -E '(^|,)ro(,|$)'
-findmnt -nr -o OPTIONS /run/tilanux/medium | grep -E '(^|,)ro(,|$)'
+findmnt -nr -o OPTIONS /run/initramfs/tilanux | grep -E '(^|,)ro(,|$)'
 root=$(findmnt -nr -o SOURCE /)
 test "$(blockdev --getro "$root")" = 1
 cat /run/tilanux/source
