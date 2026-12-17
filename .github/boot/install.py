@@ -95,7 +95,9 @@ with (evidence / f'{mode}.serial').open('w') as log:
     with pexpect.spawn(sys.argv[2], sys.argv[3:] + ['-serial', 'stdio', '-qmp', 'unix:monitor,server,nowait'],
                        encoding='utf-8', codec_errors='replace', echo=False, timeout=150) as guest:
         guest.logfile_read = log
-        guest.expect_exact('Installation observer ready')
+        if guest.expect_exact(['Installation observer ready', 'Observer failed on line'], timeout=90):
+            guest.expect(pexpect.TIMEOUT, timeout=3)
+            raise RuntimeError('Installation observer failed')
         with socket.socket(socket.AF_UNIX) as sock:
             sock.settimeout(15)
             sock.connect('monitor')

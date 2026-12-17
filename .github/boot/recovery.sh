@@ -23,6 +23,12 @@ cat >observe/conf/conf.d/zz-observe <<'CONFIG'
 cat >>/scripts/init-premount/ORDER <<'PREMOUNT'
 mkdir -p /run/systemd/system/tilanux-recovery.target.wants
 cp -r /fixture /run/
+if [ -f /fixture/tilanux-installation ]; then
+    mkdir -p /run/fixture/component
+    mount -t tmpfs -o size=16M,mode=0700,nosuid,nodev,exec tmpfs /run/fixture/component
+    cp /fixture/tilanux-installation /run/fixture/component/
+    chmod 0755 /run/fixture/component/tilanux-installation
+fi
 if [ -f /fixture/https.conf ]; then
     mkdir -p /run/systemd/system/tilanux-installation.service.d
     cp /fixture/https.conf /run/systemd/system/tilanux-installation.service.d/
@@ -46,7 +52,7 @@ HTTPS
         cmake --build build --target tilanux-installation -j 3
         cp build/tilanux-installation observe/fixture/
         sha256sum observe/fixture/tilanux-installation >>/evidence/component
-        echo 'BindReadOnlyPaths=/run/fixture/tilanux-installation:/usr/libexec/tilanux-installation' >>observe/fixture/https.conf
+        echo 'BindReadOnlyPaths=/run/fixture/component/tilanux-installation:/usr/libexec/tilanux-installation' >>observe/fixture/https.conf
     fi
 fi
 cat >observe/fixture/observe.service <<'UNIT'

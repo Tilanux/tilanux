@@ -45,6 +45,7 @@ umount "$volume"
 cd /run/fixture
 sha256sum -c SHA256SUMS
 mkdir -p /run/metadata-tools
+mount -t tmpfs -o size=4M,mode=0700,nosuid,nodev,exec tmpfs /run/metadata-tools
 for utility in acl_*deb attr_*deb; do dpkg-deb -x "$utility" /run/metadata-tools; done
 export PATH=/run/metadata-tools/usr/bin:$PATH
 case "$mode" in

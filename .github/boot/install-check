@@ -22,6 +22,7 @@ if setpriv --reuid=tilanux-recovery --regid=tilanux-recovery --clear-groups \
     busctl call org.tilanux.Recovery.Installation /org/tilanux/Recovery/Installation org.tilanux.Recovery.Installation Inspect; then
     exit 1
 fi
+systemctl show -p MainPID tilanux-installation
 echo 'Installation observer ready'
 while read -r operation; do
     case "$operation" in
