@@ -2,7 +2,7 @@
 Part of Tilanux. See LICENSE and NOTICE at the repository root. -->
 # Tilanux implementation register
 
-**Phase 2 authorized and in progress.** Stop before Phase 3.
+**Phase 2 complete. Stop here.** Phase 3 awaits explicit continuation.
 The [plan](Tilanux-System-Architecture-and-Lifecycle-Plan.md) §17 sets the order.
 Apply §§14–16 at every relevant gate and [prompt.md](prompt.md) §5 for execution.
 Keep results, commits, skips and blockers with each deliverable.
@@ -101,7 +101,7 @@ base pending Phase 3. Secure Boot was off. The unenrolled v4l2loopback key
 produced a kernel taint. Final installed hooks, trust, upgrades and physical
 coverage remain at their §17 gates.
 
-## Phase 2 — Native structural ownership · In progress · §§2, 6, 16.1
+## Phase 2 — Native structural ownership · Complete · §§2, 6, 16.1
 
 **Native owners.** `397694fa`, `9235e136`, `0878222b`, `f58f3826`, `80f07c1a`
 separate DesktopShell from WindowServer, share seat startup and embedded
@@ -115,9 +115,28 @@ Limited-space copy and ssh-agent now passed. Dated icon, DMA-BUF recording
 and foreign-process visibility remained skipped. Timing and external suites
 are excluded by the component runner.
 
-**Package and session gate.** `39e2382f` restores pinned Skia and PDFium
-acquisition for a full rebuild. Signed archive, installed SDK, independent
-root inspection and real PAM desktop regression pending.
+**Package and session gate.** `39e2382f` restored pinned Skia and PDFium
+fetches on cache misses. [Full archive](https://github.com/Tilanux/tilanux/actions/runs/50054592422)
+rebuilt 31 projects. Clean install, upgrade (36 upgraded, one added, none
+removed) and standalone SDK render passed. [Client isolation](https://github.com/Tilanux/tilanux/actions/runs/50066223609)
+passed after `b38b2a03`. [Roots](https://github.com/Tilanux/tilanux/actions/runs/50066223646)
+at `1ef64880` have 979 installed and 443 Recovery base packages. Verified
+the candidate signature, two signed indexes and 33 metadata files. Both
+include the shared clients. Recovery excludes DesktopShell, LoginWindow,
+normal session, motion, lock helpers and the old installer.
+
+**Exit.** The [first login run](https://github.com/Tilanux/tilanux/actions/runs/50067942804)
+reached the greeter only. `0cc25b16` verified masked keyboard feedback and
+`15e923b5` required settled desktop and launcher frames. [Final OVMF run](https://github.com/Tilanux/tilanux/actions/runs/50072768007)
+passed four boots on 512e and 4Kn with unchanged foreign ESP. Verified the
+[evidence archive](https://github.com/Tilanux/tilanux/actions/runs/50072768007/artifacts/17125074715)
+digest, session log and six frames. The 512e guest authenticated a disposable
+account through LoginWindow and PAM on VT2 with Recovery unmounted. One
+compositor owned the Dock, menu bar, launcher and notifications. Disk Utility
+displayed real volumes. Lock rejected a bad credential and resumed the same
+session after keyboard authentication. Virtual EGL reported DRI2 warnings.
+Physical graphics, fingerprint hardware and Secure Boot remain unverified.
+No Phase 2 blocker. The independent Recovery runtime belongs to Phase 3.
 
 ## Phase 3 — Independent Recovery · Pending · §§4, 6, 8, 16.1, 16.4
 
