@@ -34,7 +34,10 @@ deadline=$((SECONDS+90))
 until [[ -S $runtime/bus && -S $runtime/tilanux-0 ]] &&
     user_bus list --acquired >/run/names && grep -q '^org.tilanux.MenuBar ' /run/names; do
   if (( SECONDS >= deadline )); then
-    journalctl -b -u tilanux-dm --no-pager -n 30
+    loginctl list-sessions
+    journalctl -b --no-pager -n 50 -u tilanux-dm
+    journalctl -b --no-pager -n 60 _COMM=tilanux-composi
+    journalctl -b --no-pager -n 40 _COMM=tilanux-session
     exit 1
   fi
   sleep .25

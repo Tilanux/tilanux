@@ -41,11 +41,35 @@ def capture(channel, stage, previous=None):
     raise RuntimeError('No stable changed frame for ' + stage)
 
 
+def press(channel, key):
+    command(channel, 'input-send-event', events=[
+        dict(type='key', data=dict(down=down, key=dict(type='qcode', data=key)))
+        for down in (True, False)])
+
+
+def password_field(channel):
+    # Observe masked glyphs in the lower, centred account panel. QMP accepting
+    # the event does not mean the guest keyboard has drained its input queue.
+    command(channel, 'screendump', filename='/work/frame.ppm')
+    with Image.open('/work/frame.ppm') as image:
+        w, h = image.size
+        return image.crop((w // 2 - 116, int(h * .82), w // 2 + 116, int(h * .94))).convert('L')
+
+
 def enter(channel, secret):
-    for key in [*secret, 'ret']:
-        command(channel, 'input-send-event', events=[
-            dict(type='key', data=dict(down=down, key=dict(type='qcode', data=key)))
-            for down in (True, False)])
+    before = password_field(channel)
+    for key in secret:
+        press(channel, key)
+        deadline = time.monotonic() + 4
+        while time.monotonic() < deadline:
+            current = password_field(channel)
+            if sum(ImageChops.difference(before, current).histogram()[35:]) > 8:
+                before = current
+                break
+            time.sleep(.04)
+        else:
+            raise RuntimeError('No masked keyboard feedback from the native field')
+    press(channel, 'ret')
 
 
 def verify(vm):

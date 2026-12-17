@@ -105,6 +105,7 @@ FSTAB
       -drive 'if=none,id=spare,format=raw,file=spare.raw' \
       -device 'virtio-blk-pci,drive=spare,serial=TilanuxSpare')
     if [[ $sector == 512 && $boot == second ]]; then
+      guest+=(-device virtio-keyboard-pci)
       timeout 420 python3 /ci/desktop.py "$log" "${guest[@]}" || result=$?
     else
       timeout 420 "${guest[@]}" -serial "file:$log" || result=$?
