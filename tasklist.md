@@ -152,10 +152,21 @@ linked RecoveryShell and passed 171/171 compositor tests. Recovery itself
 has no CTest suite. `a0aee983` fixed Bubblewrap's user namespace requirement
 and added keyboard, power dialog and SMART controls. Local syntax, isolated
 shell UID, zero effective capabilities, hidden devices/buses/home and 82
-French translations checked. Package and boot verification pending.
+French translations checked. [Archive](https://github.com/Tilanux/tilanux/actions/runs/50094818203)
+at `d2502013` rebuilt only RecoveryShell after the full package rebuild.
 
-**Independent boot.** Verify actual read-only runtime, seat, UI, utilities,
-authorization, Wi-Fi, Ethernet and power without System. Gate open.
+**Independent boot.** `4b248ca3`, `1aeba863`, `bae92b8c`, `77543443` and
+`88925095` introduced the digest-bound Zstandard SquashFS and disposable
+Type 1 boots. Fixed the [El Torito placement](https://github.com/Tilanux/tilanux/actions/runs/50100920694)
+and [optical UUID discovery](https://github.com/Tilanux/tilanux/actions/runs/50107307138).
+The [next boot](https://github.com/Tilanux/tilanux/actions/runs/50111228904)
+reached all three displays and exposed a terminal exit and wireless timeout.
+[Diagnostics](https://github.com/Tilanux/tilanux/actions/runs/50114738322)
+at `8b12c7be` identified a denied proc mount and NetworkManager authorization.
+`96ff3592` omits proc from the restricted PTY and allows only four network
+actions for the service UID when NetworkManager 1.52 submits a Unix process
+without a pidfd. Power and SMART retain the unit guard. [Archive](https://github.com/Tilanux/tilanux/actions/runs/50117666621)
+passed. `87d7936b` pins it. Final independent guest verification pending.
 
 ## Phase 4 — Installation and both reinstall policies · Pending · §§5, 8–10, 12.3–4, 16.3–6
 
