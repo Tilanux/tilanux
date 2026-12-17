@@ -23,11 +23,14 @@ UMask=0077
 NoNewPrivileges=yes
 ProtectSystem=strict
 ProtectHome=yes
-ProtectKernelTunables=yes
+# Bubblewrap needs openat2 and must lower max_user_namespaces inside
+# its private child namespace. Keep the parent unprivileged and the
+# other kernel settings read-only without blocking those operations.
+ReadOnlyPaths=/sys /proc/sys/kernel /proc/sys/net /proc/sys/vm /proc/sys/fs /proc/sys/dev /proc/sysrq-trigger /proc/irq /proc/bus /proc/fs
+InaccessiblePaths=-/proc/kallsyms -/proc/kcore
 ProtectKernelModules=yes
 ProtectKernelLogs=yes
 ProtectControlGroups=yes
 CapabilityBoundingSet=
-RestrictSUIDSGID=yes
 LockPersonality=yes
 LimitCORE=0

@@ -220,14 +220,22 @@ public:
         }));
         m_connections.push_back(m_networks.changed.connect([this] { networkChanged(); }));
         m_connections.push_back(m_client->changed.connect([this] { networkChanged(); }));
-        m_connections.push_back(m_client->activeStateChanged.connect(
-            [this](const std::string &path, uint32_t state, uint32_t reason) {
-                if (m_connecting.empty() || path != m_active || state != nm::ActiveDeactivated)
-                    return;
-                finishJoin(reason == 9 || reason == 10
-                    ? tr("Authentication failed. Check the Wi-Fi password.")
-                    : tr("Connection lost. Check the access point and IP configuration."));
-            }));
+        // NM briefly enters NEED_AUTH even with a correct PSK. Observe
+        // the device reason before its batched properties return to idle.
+        if (auto *bus = m_client->bus()) {
+            m_deviceState = bus->subscribe({nm::service, {}, nm::managerPath, nm::deviceInterface, "StateChanged", {}},
+                [this](const base::dbus::Message &message) {
+                    uint32_t state = 0, previous = 0, reason = 0;
+                    if (m_connecting.empty() || message.path() != m_connecting || !message.read(state, previous, reason))
+                        return;
+                    constexpr uint32_t needAuth = 60, noSecrets = 7, supplicantDisconnect = 8;
+                    if ((state == needAuth && reason == supplicantDisconnect)
+                        || (state == nm::DeviceFailed && reason == noSecrets))
+                        finishJoin(tr("Authentication failed. Check the Wi-Fi password."));
+                    else if (state == nm::DeviceFailed)
+                        finishJoin(tr("Connection lost. Check the access point and IP configuration."));
+                });
+        }
         m_connections.push_back(m_battery.chargePercentChanged.connect([this] { battery(); }));
         m_connections.push_back(m_battery.availableChanged.connect([this] { battery(); }));
         battery();
@@ -410,11 +418,17 @@ private:
         m_terminal->setFocus();
     }
 
+    void beginJoin(const std::string &device)
+    {
+        m_connecting = device;
+        m_timeout.start(50s);
+        m_status = tr("Connecting…");
+    }
+
     void finishJoin(const char *message)
     {
         m_timeout.stop();
         m_connecting.clear();
-        m_active.clear();
         m_status = message;
         if (m_page == Page::Network)
             schedule();
@@ -435,11 +449,7 @@ private:
             if (state == nm::DeviceActivated) {
                 m_joined = device;
                 finishJoin("");
-            } else if (state == nm::DeviceFailed || state == 60)
-                finishJoin(state == 60 ? tr("Authentication failed. Check the Wi-Fi password.")
-                                       : tr("Could not connect. Check the password and network settings."));
-            else if (auto active = m_client->activeConnection(device); !active.empty())
-                m_active = active;
+            }
         }
         if (active != m_links) {
             m_links = std::move(active);
@@ -459,19 +469,17 @@ private:
         if (item.connectionState == nm::ConnectionStatus::Activated) {
             m_handler.deactivateConnection(item.connectionPath, item.devicePath);
             m_status.clear();
-        } else if (item.saved())
+        } else if (item.saved()) {
+            beginJoin(item.devicePath);
             m_handler.activateConnection(item.connectionPath, item.devicePath, item.specificPath);
-        else {
+        } else {
             const auto ap = m_handler.wirelessNetwork(item.specificPath);
             if (!ap || ap->device != item.devicePath || ap->security != item.securityType || ap->name != item.name) {
                 m_status = tr("Access point changed. Scan again.");
                 show(Page::Network);
                 return;
             }
-            m_connecting = item.devicePath;
-            m_active.clear();
-            m_timeout.start(50s);
-            m_status = tr("Connecting…");
+            beginJoin(item.devicePath);
             m_handler.addAndActivateConnection(item.devicePath, item.specificPath, password);
         }
         show(Page::Network);
@@ -771,12 +779,13 @@ private:
     udisks::Operations m_storage{m_disks, m_bus};
     std::vector<std::string> m_links;
     std::string m_testResult, m_joined;
-    std::string m_health, m_volume, m_active, m_connecting, m_status, m_error;
+    std::string m_health, m_volume, m_connecting, m_status, m_error;
     uint64_t m_device = 0;
     nm::Client *m_client = nm::Client::instance();
     nm::NetworkModel m_networks;
     nm::Handler m_handler;
     nm::NetworkItem m_selected;
+    base::dbus::Match m_deviceState;
     base::dbus::PendingCall m_power;
     base::Job m_check;
     base::Timer m_refresh, m_timeout;
