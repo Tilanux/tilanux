@@ -5,6 +5,11 @@
 # Sourced by Debian initramfs-tools after early driver loading.
 case "${1:-}" in prereqs) exit 0 ;; esac
 
+# Use local initramfs ordering without mounting a local System.
+mount_top() { local_top; }
+mount_premount() { local_premount; }
+mount_bottom() { local_bottom; }
+
 recovery_error()
 {
     echo "Recovery refused: $1. Check the selected medium or use another Recovery disk." >/dev/console

@@ -138,7 +138,8 @@ if role == "installed":
     for tool in ("fsck", "fsck.ext4"):
         require(any(Path(path).name == tool for path in initrd.splitlines()), f"initrd missing {tool}")
 else:
-    for tool in ("scripts/tilanux", "usr/lib/tilanux/losetup", "usr/lib/tilanux/blkid",
+    for tool in ("scripts/tilanux", "usr/lib/udev/cdrom_id", "usr/lib/udev/rules.d/60-cdrom_id.rules",
+                 "usr/lib/tilanux/losetup", "usr/lib/tilanux/blkid",
                  "usr/lib/tilanux/timeout", "usr/lib/tilanux/sha256sum", "usr/lib/tilanux/stat"):
         require(tool in initrd.splitlines(), tool)
 for item in ["AuthenticAMD.bin", "GenuineIntel.bin", "tilanux-logo", abi]:

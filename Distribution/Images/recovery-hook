@@ -10,3 +10,7 @@ for tool in /usr/sbin/blkid /usr/sbin/losetup /usr/bin/timeout /usr/bin/sha256su
     copy_exec "$tool" "/usr/lib/tilanux/${tool##*/}"
 done
 copy_exec /usr/bin/udevadm
+# 60-persistent-storage.rules probes sr devices only after cdrom_id
+# establishes the presence of a data track.
+copy_exec /usr/lib/udev/cdrom_id
+copy_file rule /usr/lib/udev/rules.d/60-cdrom_id.rules
