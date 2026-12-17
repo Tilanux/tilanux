@@ -1,4 +1,8 @@
-# Architecture
+# Desktop architecture
+
+For the reconstruction, the [system architecture and lifecycle plan](../Tilanux-System-Architecture-and-Lifecycle-Plan.md)
+governs source ownership and runtime boundaries. This guide describes the
+existing desktop implementation.
 
 How the Tilanux desktop is put together: the processes that run, the
 libraries they share, the Wayland protocols between them, and the path a
@@ -52,10 +56,10 @@ The [build guide](building.md) covers component selection and installation.
 | `xdg-desktop-portal-tilanux` | Portal backend: settings, file chooser, idle inhibition, screen cast |
 | `qt-plugins` | Platform theme and image formats for third-party Qt 6 applications |
 | `tilanux-computer-use` | MCP server that lets agents see and use the desktop, with the user's consent |
-| `tilanux-installer` | Installs the live system onto a disk |
+| `tilanux-installer` | Experimental Recovery client in the reconstruction branch |
 | Applications | `settings`, `terminal`, `text-editor`, `preview`, `video-player`, `calendar`, `calculator`, `clock`, `disk-utility`, `system-monitor` |
 | Data | `icons`, `wallpapers`, `plymouth-theme` |
-| `packaging` | Debian packaging, the APT repository workflow and the live ISO |
+| `packaging` | Debian packaging and the APT repository workflow |
 | `tilanux` | Project overview and this documentation |
 
 The binary package `tilanux-system` installs the system product. The old
@@ -597,11 +601,9 @@ rebuilds only what a change reaches, dependents included. The signed APT
 repository is published to
 [tilanux.github.io/apt](https://tilanux.github.io/apt),
 with versioned package snapshots on GitHub Releases and signed build
-provenance for each snapshot. The live ISO is built with live-build from the
-same repository, and `tilanux-installer` installs it: a toolkit application
-with a D-Bus activated root service, which runs only from a live medium,
-that erases the chosen disk, copies the image onto it, creates the first
-user and installs the boot loader.
+provenance for each snapshot. The legacy live ISO workflow predates the
+reconstruction. Its installer and first-account flow have been superseded.
+See the [implementation register](../tasklist.md) for verified coverage.
 
 ## Testing
 

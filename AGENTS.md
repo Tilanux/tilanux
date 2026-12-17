@@ -1,89 +1,67 @@
-<!-- Copyright (c) 2026 Asaad Khan. All rights reserved. See LICENSE and NOTICE. -->
+<!-- Copyright (c) 2026 Asaad Khan. All rights reserved.
+Part of Tilanux. See LICENSE and NOTICE at the repository root. -->
 # Tilanux engineering
 
-## Start and resume
+## Authority and continuation
 
-At the beginning of each implementation session and after interruption or context
-compaction, locate and read this file, applicable nested instructions and **all**
-of the following files at the repository root. They do not load automatically.
+At the start of work and after interruption or compaction, read in full
+[Tilanux-System-Architecture-and-Lifecycle-Plan.md](Tilanux-System-Architecture-and-Lifecycle-Plan.md)
+(technical authority), [prompt.md](prompt.md) (execution mandate), applicable
+agent instructions, [tasklist.md](tasklist.md) and [TASKS.md](TASKS.md).
+The mandate's historical `Task.md` is tracked here as `TASKS.md`. Keep it
+strictly read-only, including its name. Use its findings and evidence only.
+Its decisions, phase numbers, authorizations and completion states have expired.
 
-- `Tilanux-Boot-Installation-Recovery-Update-Architecture.md`
-- `prompt.md`
-- `TASKS.md`
+Inspect the branch, HEAD, worktrees, index, local changes, source, consumers
+and actual CI evidence. Preserve contributor work. Resume the unfinished
+authorized phase in place. Reconcile conflicting guidance against the plan.
+Material changes to the plan require explicit maintainer approval.
 
-Inspect Git status, branch, HEAD, worktrees, current code, consumers, CI and
-artifacts. Reconcile prior work with evidence. Resume unfinished work without
-resetting the checkout or losing contributor changes. A summary or checkbox
-cannot establish acceptance.
+Follow plan §17 in order, one authorized phase at a time. Check the preceding
+gate. Implement only that phase and necessary prerequisites. Integrate all
+affected targets, resources, services, packages and interfaces. Verify the
+applicable §§16–17 contracts, resolve failures and record evidence in
+`tasklist.md`, the sole active register. Update grouped entries in place.
+Commit coherent work, report per mandate §17 and **stop**. Wait for explicit
+continuation. A blocked gate stays open. Continue it before advancing.
 
-Within environment and safety boundaries, follow current owner instructions,
-then the owner-approved architecture for technical requirements, the mandate
-for execution and verification, compatible agent instructions, validated
-decisions, task order and finally supplementary plans including Kiro. Report
-genuine conflicts. Never rewrite the specification to fit the implementation.
-Keep all four control files out of packages, images, deployments, media,
-website and binary artifacts.
+## Engineering boundaries
 
-Execute only the single explicitly authorized phase. Confirm its prerequisite
-gate, track dependencies, dispositions, actual evidence, limitations and
-blockers in TASKS.md. Fix failures at their source, verify and commit coherent
-milestones. Report per prompt §67 and **stop**. No advance or preliminary work
-without explicit owner authorization. “Continue to the next phase” resumes a
-blocked or interrupted phase first. Carry forward all outstanding checks.
+- Follow plan §2, local CMake conventions and `Documentation/engineering.md`.
+  Preserve the desktop, public SDK and normal PAM lifecycle. Reuse working
+  code, move shared capabilities below consumers and remove superseded paths
+  with their dependencies. Avoid private application imports, parallel
+  implementations, speculative layers and unrelated rewrites.
+- Keep WindowServer independent of composition. DesktopShell and RecoveryShell
+  have separate owners. Recovery must run without the installed system.
+  Prove separation through links, packages, units and boot. SetupAssistant
+  belongs to the installed system. Share one installation engine across
+  policies and one Recovery deployment implementation with APT maintenance.
+- Use native C++20, RAII, explicit lifetimes, typed operations and errors,
+  checked arithmetic and bounded inputs. Keep I/O off UI threads. Coordinate
+  cancellation, callbacks, concurrency, durable state and teardown.
+- Privileged code validates callers, intent, authenticated artifacts, capacity,
+  device and mount identity, ownership and current consent before writes.
+  Protect the running source, foreign partitions and EFI, and the last usable
+  Recovery. Preservation failure must never trigger erasure. Clean reinstall
+  needs separate confirmation. Fail closed on missing mounts or trust errors.
+  Respect encryption and authentication. Keep secrets out of logs and artifacts.
+- Follow LICENSE, NOTICE, per-file and package copyright and plan §14.3.
+  Credit original Tilanux work to Asaad Khan where required. Verify upstream
+  provenance and redistribution rights. Retain attribution, licenses, notices
+  and corresponding source obligations. Use original or licensed assets.
 
-## Engineering
+## Evidence and delivery
 
-- Follow Documentation/engineering.md, component contracts and existing CMake,
-  namespace, naming, header/source, formatting, logging and test conventions.
-  Use English and concise comments on non-obvious invariants. Use C++20 for
-  native code, Foundation, typed D-Bus, SystemServices and TilanuxUI. Preserve
-  WindowServer, embedded SystemUIServer, LoginWindow, applications, SDK,
-  accessibility, branding and acceleration. Keep shell/Python to appropriate
-  construction and verification work.
-- Preserve, reuse, simplify, refactor, rewrite unsuitable code, then remove
-  superseded paths after migrating consumers. One owner per responsibility.
-  Avoid speculative layers, parallel authorities, unrelated redesigns and
-  scope additions. Observe architecture §§7–9 and 55. Prove G0 before any
-  dependent production work.
-- Prefer const values, RAII and unique ownership. Justify shared lifetimes,
-  guard borrowed references and callbacks, avoid cycles. Release every
-  resource on partial failure, cancellation and teardown. Check arithmetic,
-  conversions, bounds, initialization, geometry, parsing and allocation.
-- Keep UI loops responsive. Bound worker lifetimes, queues, I/O, streaming,
-  retries and storage. Handle disconnects, stale results and shutdown.
-  Serialize conflicting operations. Use stable IDs, typed transitions,
-  durable checkpoints and real disk/boot reconciliation. Propagate specific
-  errors, verify completion and report actual progress. Never mask failures.
-- Validate caller, authorization, plan, topology and current state in the
-  privileged service. Use narrow typed operations and explicit argument
-  vectors. Protect credentials, encryption, identities, user data, shared
-  EFI paths, foreign systems and last usable recovery. Confirm destructive
-  scope and revalidate immediately before mutation. Test only on disposable
-  isolated disks. Never change the development host's storage or boot.
-- Separate firmware, release, runtime integrity, channel and local trust.
-  Fail closed. Keep private keys and secrets out of code, logs, clients and
-  untrusted jobs. No authentication shortcuts or unverified activation.
-- Read LICENSE, NOTICE, Documentation/{COPYRIGHT,LICENSING,PROVENANCE}.md
-  and package copyright. Credit original work to Asaad Khan with the correct
-  year and repository notice. Retain upstream authors, SPDX, license texts,
-  modification notices, compatible terms and corresponding source. No agent
-  branding or invented attribution. Prefer maintained upstream tools. Pin
-  and verify provenance, licensing, actual trixie versions and capabilities,
-  dependencies and reproducible acquisition. Justify patches and vendoring.
+Use existing GitHub Actions for required builds and OS integration. Inspect
+triggers, permissions and publication effects first. Use disposable isolated
+disks, firmware variables and test keys. Never modify real host storage or boot
+configuration. Exercise actual success, refusal and interruption paths. Do not
+repeat settled feasibility studies or substitute mocks for integration.
+Record revisions, environment, runs, artifacts, results, skips, hardware limits
+and blockers. Historical passes cannot certify changed code.
 
-## Verification and delivery
-
-Use GitHub Actions for builds, packages, images and system integration.
-Preserve manifest ordering, fingerprints, caches, signing, exact publication
-checks and independent SDK verification. Check triggers and permissions before
-pushing. Isolate test signing and candidates from production. Exercise real
-services, negative cases and recovery from interruption. Use actual OVMF
-media and disk boots with isolated variables for firmware evidence. Separate
-static review, component, package, VM and owner hardware results. Record
-skips and failures honestly. Critical failures block integration.
-
-Work on a dedicated reconstruction branch. Keep main intact. Use configured
-Git identity and concise English commits. Push required candidate changes
-for CI. No destructive cleanup, force pushes, secrets, personal paths, build
-caches or disks in Git. No merge, public OS release, production signing,
-promotion or client channel switch without separate owner authorization.
+Preserve `lifecycle/reconstruction` and history. Keep repository instructions,
+plans and registers out of product payloads. No history rewrite, force push,
+merge into main, publication, promotion or public release without explicit
+authorization. Delivery automation belongs to Phase 9.

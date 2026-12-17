@@ -1,0 +1,112 @@
+<!-- Copyright (c) 2026 Asaad Khan. All rights reserved.
+Part of Tilanux. See LICENSE and NOTICE at the repository root. -->
+# Tilanux implementation register
+
+**Phase 0 complete. Stop here.** Phase 1 awaits explicit continuation.
+The [plan](Tilanux-System-Architecture-and-Lifecycle-Plan.md) §17 sets the order.
+Apply §§14–16 at every relevant gate and [prompt.md](prompt.md) §5 for execution.
+Keep results, commits, skips and blockers with each deliverable.
+
+## Phase 0 — Baseline and authority · Complete · §§1–2, 13–17
+
+**Authority.** Started on `lifecycle/reconstruction` at `ea11d3e3e20649fc78827d554c3696488ed01d7b`,
+equal to its local tracking ref, 74 commits beyond native baseline
+`e8e86a5709300282815a9ba53d6a1563fb55a9a3` (main). One worktree, no staged changes,
+no stash or nested instructions. The incoming changes were the removed
+agent file and old plan, revised mandate and new plan. Commit `1d074427`
+records that plan replacement and the supplied texts unchanged. Reconciled
+[AGENTS.md](AGENTS.md) and the desktop and build guides. The historical
+`Task.md` is [TASKS.md](TASKS.md) here, unchanged Git blob
+`ebbfe50592420d2310759aed1c979b881ec1b0f2`. No former gate carries over.
+
+**Source and package inventory at entry.** [versions](Distribution/Debian/versions)
+maps project to source. Under `Distribution/Debian/debian`, each project's
+`debian/control` declares outputs and relationships. `libversion.sh` orders
+projects and feeds `fingerprint.sh` and `build.sh`. Local trixie 13.8 metadata
+[preflight](Distribution/Debian/debian/preflight.sh) passed with zero notes.
+Resolved 31 projects, 37 binary names and 67 direct internal dependency edges
+including the installer's Terminal and Disk Utility dependencies. These counts
+exclude generated runtime dependencies. Root controls fall outside component
+archives and Website inputs. Recheck exclusion in assembled images.
+
+| Current owner and integration | Reuse and migration boundary |
+| --- | --- |
+| `System/Library/Frameworks` → tilanux-foundation, tilanux-toolkit (tilanux-ui1), tilanux-framework | Preserve LaunchServices, TilanuxUI/src/CoreGraphics, private Skia linkage, SDK and SystemServices/SystemConfiguration clients. Share NetworkManager, accounts, display, DiskUtility/src/udisks and Terminal capabilities below consumers. |
+| `CoreServices/WindowServer` → tilanux-compositor, LoginWindow → tilanux-dm, Services/Session → tilanux-core | Preserve compositor, real PAM helper, lock fixes, FileServices, portals and apps. Separate embedded SystemUIServer (`tilanux-shell`) and remove the `--recovery` switch from `b2c584df`. DesktopShell, RecoveryShell and SetupAssistant are absent. |
+| `Distribution/Installer` → tilanux-installer, `Deployment/CMakeLists.txt` builds Recovery's service against deployment, fdisk, systemd, curl and PAM | Reuse native controls, typed jobs, bounded transfer and GPT checks. Old live daemon already removed. Replace org.tilanux.Installer, logind user session, installed-account PAM, tmpfs payload staging, shared ESP and pool planner. UEFI composition currently injects the service and policies. |
+| `Distribution/Images`, Kernel, Releases, Deployment and Boot/UEFI | Keep mmdebstrap isolation, package inventories, hashes, capacity checks and Plymouth. Replace custom ABI, APT exclusion in check.py, OSTree/composefs, EROFS, UKIs, retained system.full, trial/rollback and dual media. Adapt candidate signature handling to §9. Settings Startup Disk invokes tilanux-deploy. |
+| `tilanux-desktop` → tilanux-system, archive keyring and scoped tilanux.sources | Preserve transitions and ordinary Settings/Session PackageKit clients. No versioned Recovery packages or shared deployment helper yet. Retire LiveImage, 0086/0087, GRUB/ISOLINUX and obsolete CI with their consumers. Images still sources fastfetch assets there. |
+
+**Evidence checked.** Frameworks, Services, LoginWindow and Developer trees
+match the desktop baseline. Its [component log](https://github.com/Tilanux/tilanux/actions/runs/49645859663)
+has 2,359 passes, zero failures and five skips (dated icon, limited space,
+DMA-BUF, ssh-agent and foreign process). Revisit in Phases 2 and 8.
+[Package jobs](https://github.com/Tilanux/tilanux/actions/runs/49645859647)
+passed install, reinstatement, upgrade, installed SDK rendering and public
+archive checks. Reuse components.yml and construction.yml for candidate checks.
+build.yml can publish. Keep release and publication paths out of candidate work.
+
+[Construction](https://github.com/Tilanux/tilanux/actions/runs/49880001547)
+at `d3a99bb9` and [roots](https://github.com/Tilanux/tilanux/actions/runs/49885099624)
+at `16448d8a` passed for the superseded design. The pinned root inputs still
+match entry HEAD. [Deployment at entry](https://github.com/Tilanux/tilanux/actions/runs/49902569688)
+passed both sanitized layout/GPT tests. OVMF job `153794267411` failed on
+serial EOF while waiting for Wi-Fi DHCP. Verified the SHA-256, ZIP integrity
+and revision of [evidence 17050028034](https://github.com/Tilanux/tilanux/actions/runs/49902569688/artifacts/17050028034).
+The virtual radio log reached WPA2 discovery without a DHCP success marker.
+Carry network verification to Phase 3.
+
+**Exit.** Checked §17 phase order, 36 relative links, Git whitespace and the
+incoming SHA-256 values of both governing texts and the historical register.
+Only documentation changed. No Phase 0 blocker. No OS builds, feasibility
+reruns or hardware tests for this gate.
+
+## Phase 1 — Stock platform and storage foundation · Pending · §§3–5, 11–12, 16.2–3
+
+Verify a mutable Debian root, stock kernel, modules, firmware, dpkg/APT and
+Type 1 fixture boot. Prove four-role GPT sizing, identity, mount safety and
+foreign isolation on disposable media without kernel fork or immutable root.
+
+## Phase 2 — Native structural ownership · Pending · §§2, 6, 16.1
+
+Separate WindowServer and DesktopShell, share capabilities and preserve LoginWindow.
+Prove link, package and service boundaries, desktop behavior and installed SDK.
+
+## Phase 3 — Independent Recovery · Pending · §§4, 6, 8, 16.1, 16.4
+
+Boot one stock SquashFS runtime externally and internally without System.
+Verify seatd, RecoveryShell graphics, utilities, authorization, Wi-Fi, Ethernet and power.
+
+## Phase 4 — Installation and both reinstall policies · Pending · §§5, 8–10, 12.3–4, 16.3–6
+
+Verify signed offline and online acquisition and one engine for fresh, default
+preserve and separately confirmed clean reinstall. Exercise failures, staging
+transfer, identity and data outcomes, Recovery deployment, setup state and boots.
+
+## Phase 5 — Installed SetupAssistant · Pending · §§5.6, 7, 16.5–7
+
+Verify offline and connected first start, interruption, preserved login and
+identity reconciliation through real account creation or restoration, PAM and desktop.
+
+## Phase 6 — Installed boot lifecycle and dual boot · Pending · §§11, 16.2, 16.8
+
+Verify dedicated Type 1 EFI ownership, signed loader patch, shim/MOK, kernel hooks,
+Space, one-shot Recovery, foreign BootNext isolation and branded frame handoff.
+
+## Phase 7 — APT and independent Recovery maintenance · Pending · §§12, 15.2, 16.2, 16.9
+
+Exercise real package transitions, drivers and independent versioned images
+through the common deployer. Verify mount guards, active inode, interrupted
+upgrades, boot readiness and safe retirement.
+
+## Phase 8 — Integrated reconstruction and cleanup · Pending · §§13–16, 18
+
+Remove superseded paths throughout source, packages, images, workflows and docs.
+Run all §16 contracts on one exact ISO and matching online release, recording
+digests, provenance, failures and physical coverage.
+
+## Phase 9 — Automated package and distribution lifecycle · Pending · §§13.3, 16.10, 18
+
+Verify upstream monitoring, affected rebuilds, EFI patch and Recovery compatibility,
+signed snapshot coherence and failure gates. Verify served identity and installation
+on explicitly authorized publication.

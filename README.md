@@ -5,13 +5,20 @@ applications use TilanuxUI on Wayland. WindowServer embeds SystemUIServer
 and runs XWayland on demand. GTK, Qt, Electron and Flatpak applications
 use the existing Linux desktop interfaces.
 
+## Lifecycle reconstruction
+
+The [system architecture and lifecycle plan](Tilanux-System-Architecture-and-Lifecycle-Plan.md)
+defines the target system. Follow the [execution mandate](prompt.md) and
+[implementation register](tasklist.md) for phase boundaries and verified results.
+This branch still contains experimental and legacy installation paths.
+
 ## Source tree
 
 | Directory | Contents |
 | --- | --- |
 | [System/Applications](System/Applications) | Files, System Settings, System Information, Activity Monitor, Disk Utility, Terminal, Text Editor, Preview, Video Player, Calculator, Calendar and Clock |
 | [System/Library](System/Library) | Frameworks, graphical and session services, login, file operations, protocols, Qt integration and shared resources |
-| [Distribution](Distribution) | Debian packaging, boot artwork, installer and live image |
+| [Distribution](Distribution) | Debian packaging, boot, image construction, Recovery and legacy live media |
 | [Developer](Developer) | Build tools and an independent SDK example |
 | [Documentation](Documentation) | Architecture, engineering practices, development, provenance and licensing |
 | [ThirdParty](ThirdParty) | Pinned external dependencies |
