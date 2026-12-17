@@ -185,16 +185,25 @@ offline payload remain in Phase 4. No publication or merge.
 
 ## Phase 4 — Installation and both reinstall policies · In progress · §§5, 8–10, 12.3–4, 16.3–6
 
-**Construction and transaction.** `dcece8d0` introduces the GPG-signed
-candidate and image package. [First composition](https://github.com/Tilanux/tilanux/actions/runs/50149495393)
-stopped at the missing Recovery keyring directory. `9fac92ac`, `ccfe8d0c`
-and `c6a72430` integrate confirmed GPT geometry, authenticated acquisition,
-one policy-driven transaction, the initial deployer and native controls.
-[Native CI](https://github.com/Tilanux/tilanux/actions/runs/50152442973)
-built the service with sanitizers and passed both storage tests. Local checks
-passed 14 parser refusals and 118 French messages. The matching package pin,
-candidate, installation and failure fixtures, data outcomes, independent
-boots and remaining security review are outstanding. Keep this gate open.
+**Construction and transaction.** `dcece8d0`, `9fac92ac`, `ccfe8d0c` and
+`c6a72430` integrate confirmed GPT geometry, GPG acquisition, one transaction,
+the versioned image package, initial deployer and native controls. Corrected
+the missing keyring directory, locale and udev contention in `9c697bfd` and
+`6d860d5b`. [Package checks](https://github.com/Tilanux/tilanux/actions/runs/50160381572)
+and [candidate 23001](https://github.com/Tilanux/tilanux/actions/runs/50163921053)
+at `e34f692e` passed. Verified detached signature, two signed indexes and
+40 metadata files locally. System 1,469,513,296 bytes, Recovery package
+1,038,827,712 bytes. Disposable keys and QEMU-only HTTPS channel.
+
+**Gate open.** [Firmware run](https://github.com/Tilanux/tilanux/actions/runs/50166444798)
+at `8017398b` passed native sanitizers, independent Recovery and installed
+regressions, including 14 parser refusals, UTF-8, numeric ownership, ACLs,
+capabilities, xattrs, links and sparse extraction. Verified failure evidence
+ZIPs 17168258886 and 17169840572. The 512e guest extracted System then
+rejected root account ordering. Cold 4Kn discovery missed the interrupted
+journal. `f86c1794` addresses both. Verify actual fresh, preserve, clean,
+failures, staging, identity and independent boots against rebuilt artifacts
+before closing. Component-only runs cannot certify the complete candidate.
 
 ## Phase 5 — Installed SetupAssistant · Pending · §§5.6, 7, 16.5–7
 
