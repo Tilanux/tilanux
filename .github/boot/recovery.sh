@@ -103,6 +103,10 @@ run_guest usb 1024 768 -nic none -device qemu-xhci -drive if=none,id=stick,file=
     -device usb-storage,drive=stick,bootindex=1 || result=1
 run_guest internal 1280 800 -nic user,model=virtio-net-pci -drive if=none,id=local,file=internal.raw,format=raw \
     -device virtio-blk-pci,drive=local,bootindex=1 || result=1
+# A cloned disk has the same UUIDs. Refuse it before attaching either copy.
+run_guest duplicate 800 600 -nic none \
+    -drive if=none,id=local,file=internal.raw,format=raw,readonly=on -device virtio-blk-pci,drive=local,bootindex=1 \
+    -drive if=none,id=clone,file=internal.raw,format=raw,readonly=on -device virtio-blk-pci,drive=clone || result=1
 sha256sum -c /evidence/recovery/media.sha256
 # Corrupt only a disposable copy. Its valid ESP must never lead to a shell.
 cp --sparse=always --reflink=auto internal.raw damaged.raw
@@ -115,5 +119,9 @@ with open('damaged.raw','r+b') as disk, open('/inputs/recovery.squashfs','rb') a
         view[index + 1024] ^= 1
 PY
 run_guest damaged 800 600 -nic none -drive if=none,id=local,file=damaged.raw,format=raw \
+    -device virtio-blk-pci,drive=local,bootindex=1 || result=1
+# Leave the complete ESP while taking the Recovery filesystem away.
+dd if=/dev/zero of=damaged.raw bs=1M seek="$start" count=1 conv=notrunc status=none
+run_guest absent 800 600 -nic none -drive if=none,id=local,file=damaged.raw,format=raw \
     -device virtio-blk-pci,drive=local,bootindex=1 || result=1
 exit "$result"

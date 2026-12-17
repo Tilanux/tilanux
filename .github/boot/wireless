@@ -36,7 +36,7 @@ peer /tmp/hostapd -B /run/radio.conf
 unlink /run/radio.conf
 peer ip addr add 192.0.2.1/24 dev "$ap"
 peer dnsmasq --user=nobody --group=nogroup --port=0 --interface="$ap" --bind-interfaces \
-    --dhcp-range=192.0.2.20,192.0.2.30,10m --dhcp-leasefile=/run/leases --pid-file=/run/dnsmasq.pid
+    --dhcp-range=192.0.2.20,192.0.2.30,10m --dhcp-option=6,198.51.100.53 --dhcp-leasefile=/run/leases --pid-file=/run/dnsmasq.pid
 deadline=$((SECONDS+45))
 until nmcli -t -f SSID,SECURITY device wifi list ifname "$station" --rescan auto | grep '^Tilanux-Fixture:WPA2'; do
     (( SECONDS < deadline ))

@@ -20,6 +20,7 @@ from desktop import command, press
 
 kind = sys.argv[1]
 evidence = Path('/evidence/recovery')
+refusals = {'damaged': 'image digest mismatch', 'duplicate': 'ambiguous source', 'absent': 'source unavailable'}
 secret = ''.join(secrets.choice(string.ascii_lowercase) for _ in range(16))
 
 
@@ -117,7 +118,8 @@ class Screen:
         self.locate('Linux', 'diagnostics')
         self.click('Input', self.top)
         self.locate('Keyboard', 'input')
-        press(self.channel, 'esc')
+        self.click('^us$')
+        self.locate('^us$', 'layout', self.top)
         self.locate('Terminal')
 
     def wifi(self, guest):
@@ -134,7 +136,7 @@ class Screen:
         self.click('Fixture')
         self.locate('password')
         self.type_password('invalidcredential')
-        self.locate('failed|could|timed', 'authentication-error', timeout=75)
+        self.locate('failed|could', 'authentication-error', timeout=70)
         self.locate('Scan')
         self.click('Fixture')
         self.locate('^Join$', 'retry')
@@ -148,6 +150,14 @@ class Screen:
         guest.expect_exact('WPA2 DHCP reconnect')
         guest.expect_exact('Private volatile profile verified')
         self.locate('192[.]0[.]2', 'wifi-reconnected')
+        # The isolated AP provides DHCP but no DNS service or outside route.
+        self.click('Internet')
+        self.locate('Testing', 'active-test')
+        self.click('Recovery', self.top)
+        self.click('Shut', self.menu)
+        self.locate('operation', 'active-warning')
+        press(self.channel, 'ret')
+        self.locate('failed', 'no-uplink', timeout=30)
 
     def finish(self, restart):
         self.click('Recovery', self.top)
@@ -163,8 +173,8 @@ class Screen:
 
 
 def verify(guest):
-    if kind == 'damaged':
-        guest.expect_exact('Recovery refused: image digest mismatch')
+    if kind in refusals:
+        guest.expect_exact('Recovery refused: ' + refusals[kind])
         return
     guest.expect_exact('Recovery verified ' + ('internal' if kind == 'internal' else 'external'))
     guest.expect_exact('Recovery observer ready')
@@ -201,6 +211,7 @@ def verify(guest):
             guest.sendline('complete')
             guest.expect_exact('Independent session verified')
             ui.finish(kind == 'internal')
+    guest.expect_exact('reboot: Restarting system' if kind == 'internal' else 'reboot: Power down', timeout=90)
     guest.expect(pexpect.EOF, timeout=90)
 
 
@@ -211,7 +222,7 @@ try:
         vm.logfile_read = log
         verify(vm)
         vm.close()
-        if kind != 'damaged':
+        if kind not in refusals:
             assert vm.exitstatus == 0
 finally:
     serial = log.getvalue()

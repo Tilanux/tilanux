@@ -60,10 +60,9 @@ test "$outcome" = 1
 nsenter --target "$pid" --mount -- setpriv --reuid=tilanux-recovery --regid=tilanux-recovery --clear-groups \
     --no-new-privs bwrap --die-with-parent --unshare-all --unshare-user --disable-userns --clearenv \
     --setenv PATH /usr/bin:/usr/sbin --ro-bind /usr /usr --symlink usr/bin /bin --symlink usr/lib /lib \
-    --symlink usr/lib64 /lib64 --proc /proc --dev /dev --size 16777216 --tmpfs /tmp --chdir /tmp \
+    --symlink usr/lib64 /lib64 --dev /dev --size 16777216 --tmpfs /tmp --chdir /tmp \
     -- /bin/sh -ec 'test "$(id -u)" -ne 0; test ! -e /run/seatd.sock; test ! -e /run/dbus/system_bus_socket;
-        test ! -e /dev/vda; test ! -e /dev/sr0; test ! -e /etc/shadow; echo "Terminal isolation verified"' \
-    || echo "Terminal namespace check failed"
+        test ! -e /proc; test ! -e /dev/vda; test ! -e /dev/sr0; test ! -e /etc/shadow; echo "Terminal isolation verified"'
 echo "Recovery observer ready"
 read -r -t 180 operation
 case "$operation" in
