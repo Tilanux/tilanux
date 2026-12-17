@@ -33,6 +33,25 @@ guest+=(-device virtio-vga,xres=1280,yres=800
         -drive if=none,format=raw,id=target,file=target.raw,discard=unmap
         -device virtio-blk-pci,drive=target,serial=TilanuxCI,physical_block_size=4096,logical_block_size=$logical)
 external() {
+    if [[ $1 != fresh && $1 != fresh-interrupt ]]; then
+        # OVMF correctly prefers the newly created installed entry. Simulate
+        # selecting the DVD once without replacing the guest's BootOrder.
+        python3 - <<'SELECT'
+from pathlib import Path
+import re
+from virt.firmware.varstore import autodetect
+store = autodetect.open_varstore("vars.fd")
+variables = store.get_varlist()
+optical = [int(name[4:], 16) for name, entry in variables.items()
+           if re.fullmatch(r"Boot[0-9A-Fa-f]{4}", name) and "QEMU DVD-ROM".encode("utf-16-le") in entry.data]
+assert len(optical) == 1, optical
+variables.set_boot_next(optical[0])
+store.write_varstore("once.fd", variables)
+updated = autodetect.open_varstore("once.fd").get_varlist()
+assert updated["BootOrder"].data == variables["BootOrder"].data
+Path("once.fd").replace("vars.fd")
+SELECT
+    fi
     python3 /ci/install.py "$1" "${guest[@]}" -nic none -boot order=d \
         -drive file=recovery.iso,media=cdrom,readonly=on,format=raw
     foreign | diff -u /evidence/foreign -
