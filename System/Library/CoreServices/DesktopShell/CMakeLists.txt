@@ -117,9 +117,9 @@ add_library(tilanux-auth STATIC
     src/auth/GreetdBackend.cpp src/auth/GreetdBackend.h
     src/auth/LoginSessions.cpp src/auth/LoginSessions.h)
 target_include_directories(tilanux-auth PUBLIC src)
-find_package(TilanuxClients REQUIRED COMPONENTS accounts)
+find_package(TilanuxClients REQUIRED COMPONENTS accounts powerprofiles)
 target_link_libraries(tilanux-auth PUBLIC tilanux-session tilanux-embedded-ui
-    tilanux-status-items PRIVATE PkgConfig::TitleText Tilanux::AccountsClient)
+    tilanux-status-items PRIVATE PkgConfig::TitleText Tilanux::AccountsClient Tilanux::PowerProfilesClient)
 target_compile_definitions(tilanux-auth PRIVATE
     TILANUX_AUTH_HELPER="${CMAKE_INSTALL_FULL_LIBEXECDIR}/tilanux-auth-helper")
 
