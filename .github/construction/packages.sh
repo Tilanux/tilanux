@@ -31,7 +31,8 @@ if grep -q '^build tilanux-framework ' /decisions; then
   System/Library/Frameworks/SystemServices/scripts/fetch-pdfium.sh
 fi
 if grep -q '^build tilanux-ghostty-vt ' /decisions; then
-  export PATH="$("$packaging/tilanux-ghostty-vt/fetch-zig.sh" /opt):$PATH"
+  zig_bin=$("$packaging/tilanux-ghostty-vt/fetch-zig.sh" /opt)
+  export PATH="$zig_bin:$PATH"
 fi
 "$packaging/build.sh" --snapshot --resume /resume --install --emit-manifest /built
 diff -u /plan /built
@@ -43,7 +44,8 @@ git rev-parse HEAD:System HEAD:Distribution/Installer HEAD:Distribution/Debian H
   echo "# revision: $GITHUB_SHA"
   cat /built
 } >/manifest
-export GNUPGHOME=$(mktemp -d)
+GNUPGHOME=$(mktemp -d)
+export GNUPGHOME
 gpg --batch --passphrase '' --quick-generate-key 'Tilanux construction test' rsa3072 sign 0
 fingerprint=$(gpg --list-keys --with-colons | awk -F: '$1=="fpr" {print $10}')
 gpg --export "$fingerprint" >/archive/construction.gpg

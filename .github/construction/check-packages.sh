@@ -21,7 +21,7 @@ if [[ $mode == sdk ]]; then
   install_packages tilanux-system-clients
   test ! -e /usr/bin/tilanux-compositor
   test ! -e /usr/bin/tilanux-dm
-  test ! -e /usr/lib/x86_64-linux-gnu/libtilanux-ui.so.2
+  if dpkg-query -W -f='${db:Status-Status}' tilanux-ui1 2>/dev/null | grep -Fx installed; then exit 1; fi
   install_packages cmake g++ make fonts-inter tilanux-framework-dev
   test ! -e /usr/include/tilanux-ui/platform
   cmake -S /example -B /consumer -DCMAKE_BUILD_TYPE=Release
