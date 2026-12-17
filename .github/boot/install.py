@@ -13,35 +13,77 @@ mode = sys.argv[1]
 
 def perform(guest, screen):
     fresh = mode.startswith('fresh')
+    retry = mode.endswith('retry')
     clean = 'clean' in mode
-    action = '^Install$' if fresh else '^Reinstall$'
+    action = '^Install$' if fresh and not retry else '^Reinstall$'
     screen.locate(action, 'offer', timeout=60)
     screen.click(action)
     screen.locate('Inspect', 'targets')
     screen.click(action)
-    screen.locate('Review', 'default')
+    screen.locate('Preserve' if clean else 'Review', 'default')
+    if retry:
+        screen.locate('Interrupted', 'interrupted')
     if not fresh:
         screen.locate('Preserve')
         if clean:
             screen.click('Preserve')
             screen.locate('removes', 'unchecked')
+            screen.locate('Review')
     screen.click('Review')
+    if mode in ('bad-signature', 'clock', 'capacity'):
+        guest.expect_exact('Installation planning stopped:', timeout=120)
+        expected = {'bad-signature': 'gpgv', 'clock': 'HTTPS', 'capacity': 'Insufficient'}
+        guest.expect_exact(expected[mode])
+        screen.locate('Inspect', 'refusal')
+        return
     screen.locate('Cancel', 'plan', timeout=240)
     # Cancel has initial keyboard focus in every approval view.
     press(screen.channel, 'tab')
     press(screen.channel, 'ret')
     guest.expect_exact('Installation acquiring', timeout=30)
-    guest.expect_exact('Checking System archive', timeout=600)
+    if mode in ('truncated', 'hash'):
+        guest.expect_exact('Installation acquiring stopped:', timeout=240)
+        guest.expect_exact('HTTPS' if mode == 'truncated' else 'Invalid digest')
+        screen.locate('Inspect', 'refusal')
+        return
+    step = guest.expect_exact(['Checking System archive', 'Installation acquiring stopped:'], timeout=600)
+    if step:
+        raise RuntimeError('Acquisition failed')
     screen.locate('Cancel', 'verified', timeout=240)
     press(screen.channel, 'tab')
     press(screen.channel, 'ret')
     if clean:
         screen.locate('backup|important', 'destruction')
+        if mode == 'clean-cancel':
+            press(screen.channel, 'ret')
+            screen.locate('Inspect', 'cancelled', timeout=30)
+            return
         press(screen.channel, 'tab')
         press(screen.channel, 'ret')
     guest.expect_exact('Installation writing', timeout=30)
-    guest.expect(r'Installation writing [0-9]+s complete', timeout=700)
+    if mode == 'clean-transfer':
+        guest.expect_exact('Extracting System', timeout=300)
+        guest.sendline('obstruct')
+        guest.expect_exact('Transfer destination obstructed')
+        guest.expect_exact('Installation writing stopped:', timeout=360)
+        guest.expect_exact('Unsafe maintenance directory')
+        screen.locate('incomplete', 'transfer-failed')
+        return
+    if mode in ('fresh-interrupt', 'clean-interrupt'):
+        boundary = 'Extracting System' if fresh else 'Data formatted'
+        guest.expect_exact(boundary, timeout=450)
+        scanout(screen.channel).save(evidence / f'{mode}-interruption.png')
+        command(screen.channel, 'quit')
+        return
+    if guest.expect([r'Installation writing [0-9]+s complete', 'Installation writing stopped:'], timeout=700):
+        raise RuntimeError('Storage transaction failed')
     screen.locate('verified', 'complete', timeout=40)
+
+
+def finish(guest):
+    if mode.endswith('interrupt'):
+        guest.expect(pexpect.EOF)
+        return
     guest.sendline('inspect')
     guest.expect_exact('Inspected device roles')
     guest.sendline('finish')
@@ -62,6 +104,7 @@ with (evidence / f'{mode}.serial').open('w') as log:
                 command(channel, 'qmp_capabilities')
                 try:
                     perform(guest, Screen(channel))
+                    finish(guest)
                 except Exception:
                     if guest.isalive():
                         scanout(channel).save(evidence / f'{mode}-error.png')

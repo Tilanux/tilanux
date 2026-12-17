@@ -50,7 +50,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [platform, recovery, installation]
+        suite: [platform, recovery, installation, interruption]
     needs: native
     if: needs.native.outputs.composed == 'true'
     runs-on: ubuntu-24.04
@@ -93,13 +93,13 @@ jobs:
       - name: Verify the independent Recovery image under OVMF
         if: matrix.suite != 'platform'
         env:
-          MODE: ${{ matrix.suite == 'installation' && 'install' || 'utilities' }}
+          MODE: ${{ matrix.suite }}
         run: |
           set -euo pipefail
           args=(-v "$PWD/Distribution:/src:ro" -v "$PWD/.github/boot:/ci:ro" -w /work)
           if test -c /dev/kvm; then args+=(--device=/dev/kvm); fi
           docker run --rm "${args[@]}" -v "$PWD/inputs:/inputs:ro" -v "$PWD/evidence:/evidence" \
-            platform-builder bash /ci/recovery.sh "$MODE"
+            -e MODE platform-builder bash /ci/recovery.sh "$MODE"
       - uses: actions/upload-artifact@v7
         if: always()
         with:

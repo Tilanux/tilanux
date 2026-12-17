@@ -9,29 +9,34 @@ test ! -e target.raw
 test -c /dev/kvm
 cd /work
 sha256sum recovery.iso >/evidence/recovery/iso.sha256
+logical=512
+if [[ ${MODE:-} == interruption ]]; then logical=4096; fi
 cp /usr/share/OVMF/OVMF_VARS_4M.fd vars.fd
 truncate -s 64G target.raw
-printf 'label: gpt\nstart=1MiB,size=96MiB,type=U\n' | sfdisk target.raw
-mkfs.fat -F32 -s 1 -C foreign.fat 98304
-mmd -i foreign.fat ::EFI ::EFI/Microsoft
-echo 'Foreign ESP fixture' >sentinel
-mcopy -i foreign.fat sentinel ::EFI/Microsoft/sentinel
-dd if=foreign.fat of=target.raw bs=1M seek=1 conv=notrunc,sparse status=none
+if [[ $logical == 512 ]]; then
+    printf 'label: gpt\nstart=1MiB,size=96MiB,type=U\n' | sfdisk target.raw
+    mkfs.fat -F32 -s 1 -C foreign.fat 98304
+    mmd -i foreign.fat ::EFI ::EFI/Microsoft
+    echo 'Foreign ESP fixture' >sentinel
+    mcopy -i foreign.fat sentinel ::EFI/Microsoft/sentinel
+    dd if=foreign.fat of=target.raw bs=1M seek=1 conv=notrunc,sparse status=none
+fi
 foreign() {
+    if [[ $logical == 4096 ]]; then return; fi
     sfdisk --dump target.raw | grep '^target.raw1 '
     dd if=target.raw bs=1M skip=1 count=96 status=none | sha256sum
 }
 foreign >/evidence/foreign
 esp=target.raw@@$((97*1048576))
+if [[ $logical == 4096 ]]; then esp=target.raw@@1048576; fi
 guest+=(-device virtio-vga,xres=1280,yres=800
         -drive if=none,format=raw,id=target,file=target.raw,discard=unmap
-        -device virtio-blk-pci,drive=target,serial=TilanuxInstallFixture,physical_block_size=4096)
+        -device virtio-blk-pci,drive=target,serial=TilanuxInstallFixture,physical_block_size=4096,logical_block_size=$logical)
 external() {
     python3 /ci/install.py "$1" "${guest[@]}" -nic none -boot order=d \
         -drive file=recovery.iso,media=cdrom,readonly=on,format=raw
     foreign | diff -u /evidence/foreign -
-    sfdisk --json target.raw >"/evidence/$1.json"
-    test "$(grep -c '"node"' "/evidence/$1.json")" = 5
+    sfdisk --sector-size "$logical" --json target.raw >"/evidence/$1.json"
 }
 # Add only a separate CI observer initrd. Boot the actual files and
 # generated options on the installed ESP with the optical media absent.
@@ -68,26 +73,63 @@ CONFIG
 }
 online() {
     observe_entry "tilanux-recovery-$token" observer
-    python3 /ci/install.py "$1" "${guest[@]}" -nic user,model=virtio-net-pci
+    echo "$1" >mode
+    local options=()
+    if [[ $1 == clock ]]; then options=(-rtc base=2020-01-01T00:00:00); fi
+    python3 /ci/install.py "$1" "${guest[@]}" -nic user,model=virtio-net-pci "${options[@]}"
     foreign | diff -u /evidence/foreign -
-    sfdisk --json target.raw >"/evidence/$1.json"
+    sfdisk --sector-size "$logical" --json target.raw >"/evidence/$1.json"
 }
-external fresh
-installed fresh
-external preserve
-installed preserve
-python3 - <<'PY' &
-import http.server, ssl
-from functools import partial
-server = http.server.ThreadingHTTPServer(('127.0.0.1',8443), partial(http.server.SimpleHTTPRequestHandler,directory='/work/installation'))
-context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-context.load_cert_chain('/work/observe/fixture/ca.pem', '/work/server.key')
-server.socket = context.wrap_socket(server.socket, server_side=True)
-server.serve_forever()
-PY
+python3 /ci/serve.py &
 server=$!
 trap 'kill "$server"' EXIT
-online clean
+roles() {
+    python3 /ci/roles.py "$1" "$2" "$3" "$logical"
+}
+if [[ $logical == 4096 ]]; then
+    external fresh-interrupt
+    roles fresh-interrupt - -
+    external fresh-retry
+    roles fresh-retry fresh-interrupt -
+    installed fresh
+    online preserve
+    roles preserve fresh-retry system
+    installed preserve
+    # Remove the System superblock and its first block group, leaving
+    # every other role intact. Only the known disposable raw file is used.
+    python3 - <<'DAMAGE'
+import json
+from pathlib import Path
+table = json.loads(Path('/evidence/preserve.roles').read_text())['table']
+part = table['partitions'][1]
+assert table['sectorsize'] == 4096 and part['size'] * 4096 >= 32 * 1024**3
+with Path('target.raw').open('r+b') as disk:
+    disk.seek(part['start'] * 4096)
+    disk.write(bytes(16 * 1024**2))
+DAMAGE
+    external reconcile
+    roles reconcile preserve system
+    installed reconcile
+    external clean-interrupt
+    roles clean-interrupt reconcile system,data
+    external clean-retry
+    roles clean-retry clean-interrupt -
+else
+    external fresh
+    roles fresh - -
+    installed fresh
+    external preserve
+    roles preserve fresh system
+    installed preserve
+    for failure in bad-signature clock truncated hash clean-cancel; do
+        online "$failure"
+        roles "$failure" preserve -
+    done
+    online clean-transfer
+    roles clean-transfer preserve system
+    online clean-retry
+    roles clean-retry clean-transfer data
+fi
 installed clean
 sha256sum -c /evidence/recovery/iso.sha256
 for mode in fresh preserve clean; do

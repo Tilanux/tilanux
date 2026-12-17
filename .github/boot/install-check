@@ -22,6 +22,14 @@ fi
 echo 'Installation observer ready'
 while read -r operation; do
     case "$operation" in
+        obstruct)
+            pid=$(systemctl show -p MainPID --value tilanux-installation)
+            nsenter -t "$pid" --mount -- bash -ec '
+                root=/run/tilanux/installation/system
+                test "$(findmnt -rn -o FSTYPE "$root")" = ext4
+                mkdir -m 755 "$root/.tilanux-installation"
+            '
+            echo 'Transfer destination obstructed' ;;
         inspect)
             lsblk -o NAME,TYPE,FSTYPE,UUID,PARTUUID,START,SIZE
             systemctl status tilanux-installation --no-pager

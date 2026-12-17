@@ -32,7 +32,7 @@ ln -s ../observe.service /run/systemd/system/tilanux-recovery.target.wants/obser
 PREMOUNT
 CONFIG
 cp /ci/recovery-check /ci/wireless /radio/usr/sbin/hostapd observe/fixture/
-if [[ ${1:-} == install ]]; then
+if [[ ${1:-recovery} != recovery ]]; then
     openssl req -x509 -newkey rsa:3072 -nodes -days 1 -keyout server.key -out observe/fixture/ca.pem \
         -subj /CN=10.0.2.2 -addext subjectAltName=IP:10.0.2.2
     cp /ci/install-check observe/fixture/recovery-check
@@ -96,7 +96,7 @@ guest=(qemu-system-x86_64 -machine 'q35,accel=kvm:tcg' -cpu "$cpu" -m 4096 -smp 
        -no-reboot -display none -vga none -device virtio-keyboard-pci -device virtio-tablet-pci
        -drive 'if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd'
        -drive 'if=pflash,format=raw,file=vars.fd')
-if [[ ${1:-} == install ]]; then
+if [[ ${1:-recovery} != recovery ]]; then
     source /ci/installation.sh
     exit 0
 fi
