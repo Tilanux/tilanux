@@ -144,7 +144,8 @@ jobs:
       image: debian:trixie
       # Each test runs in user namespaces of its own, which the runner keeps
       # from unprivileged containers.
-      options: --privileged
+      # Bound the per-user filesystem so the real ENOSPC copy case runs.
+      options: --privileged --tmpfs /run/user:rw,size=512m,mode=755
 
     defaults:
       run:
@@ -158,7 +159,10 @@ jobs:
         env:
           COMPONENTS: ${{ needs.resolve.outputs.components }}
         run: |
-          Developer/Tools/install-packages.sh
+          # Terminal checks the working directory across an ssh-agent process.
+          extra_tools=()
+          if [[ " $COMPONENTS " == *" terminal "* ]]; then extra_tools+=(openssh-client); fi
+          Developer/Tools/install-packages.sh "${extra_tools[@]}"
           # The components' own build dependencies, taken from the same
           # packaging control files the package builds use -- and, with
           # --tests, the executables and plugins their enabled test suites

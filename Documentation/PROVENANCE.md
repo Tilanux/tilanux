@@ -36,6 +36,10 @@ repositories remain untouched as historical references.
 | `Website` | `TitaniumOS/titanium` (`website/`) | `cd3cc5a1` | 0.2.1: the App Store startup-crash correction, and the record complete |
 | `Documentation` | `TitaniumOS/titanium` (`docs/`) | `cd3cc5a1` | 0.2.1: the App Store startup-crash correction, and the record complete |
 
+DesktopShell and the embedded status controls retain the compositor import's
+notices. The UDisks client in SystemServices/SystemConfiguration derives
+from the Disk Utility import. Its presentation remains in Disk Utility.
+
 Foundation and LaunchServices derive from the base library in the toolkit
 import. CoreGraphics contains the graphics and codec sources of the same
 import. The application launcher and pending D-Bus calls moved from the

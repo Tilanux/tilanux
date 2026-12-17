@@ -1,8 +1,8 @@
 # Tilanux
 
 Tilanux is a Debian 13 (trixie) system for AMD64. Its native C++20
-applications use TilanuxUI on Wayland. WindowServer embeds SystemUIServer
-and runs XWayland on demand. GTK, Qt, Electron and Flatpak applications
+applications use TilanuxUI on Wayland. The installed compositor links WindowServer
+with DesktopShell and starts Xwayland on demand. GTK, Qt, Electron and Flatpak applications
 use the existing Linux desktop interfaces.
 
 ## Lifecycle reconstruction

@@ -46,7 +46,8 @@ The [build guide](building.md) covers component selection and installation.
 |---|---|
 | `tilanux-foundation` | Event dispatch, D-Bus, processes, preferences and application registration |
 | `tilanux-ui1` | TilanuxUI and CoreGraphics |
-| `tilanux-framework` | Service clients, system information, resource sampling, files and PDF documents |
+| `tilanux-system-clients` | Shared Foundation-based clients for platform services, including UDisks, NetworkManager, accounts and displays |
+| `tilanux-framework` | Desktop service clients, system information, resource sampling, files and PDF documents |
 | `tilanux-compositor` | Wayland compositor, window manager, renderer, shell, lock and login screen |
 | `tilanux-core` | The session, the app runtime, the services daemon, polkit agent, privacy service, screen recorder |
 | `tilanux-dm` | Display manager |
@@ -240,11 +241,16 @@ interfaces.
 
 ## The shell inside the compositor
 
-The menu bar with the application menus, the dock, the launchpad, Control
-Center and its status panels, notifications, the on-screen display, the
-clipboard picker, the screenshot interface, password prompts for networks and
-Bluetooth, not-responding sheets and the wallpaper are all part of the
-compositor, in `SystemUIServer/shell/`. There is no shell process.
+[DesktopShell](../System/Library/CoreServices/DesktopShell) owns the installed
+composition. Its entry point links the `tilanux-window-server` engine and
+`tilanux-desktop-shell` into the existing `tilanux-compositor` process.
+WindowServer owns the display seat, renderer, input and protocol libraries.
+The greeter and desktop share the embedded status controls and backdrop
+calculations. LoginWindow still owns the PAM conversation and VT handoff.
+
+The desktop composition adds the menu bar, Dock, launcher, Control Center,
+notifications, session overlays, clipboard picker, screenshot controls,
+network and Bluetooth prompts, wallpaper and window management policy.
 
 The system menu activates `tilanux-system-information` for **About Tilanux**.
 The utility shares hardware discovery with the detailed Settings page.
@@ -295,7 +301,7 @@ preferences), decodes pictures through `WallpaperCache`, keeps one
 for the menu bar's foreground. The launcher's blur, the lock screen and the
 menu bar read it through it; none decodes the selection on its own.
 
-A motion wallpaper is a video (one AV1 MP4 profile, `src/media/MotionProfile.h`)
+A motion wallpaper is a video (one AV1 MP4 profile, `DesktopShell/src/media/MotionProfile.h`)
 and a poster of its first frame. The poster is the wallpaper for every
 reader of still pictures, the greeter included, so a static wallpaper and
 the menu bar's judgement never involve video, and a frame is never read
@@ -364,7 +370,7 @@ nothing.
 The session bus carries user preferences. A process resolves the saved
 snapshot while the service starts and refreshes it asynchronously on
 ownership and preference changes. WindowServer adapts the resulting
-theme to its decoration renderer. SystemUIServer uses the same theme.
+theme to its decoration renderer. DesktopShell uses the same theme.
 The appearance service supplies its own in-process snapshot directly.
 
 ## Native frameworks

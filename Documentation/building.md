@@ -26,7 +26,8 @@ and its build dependencies.
 | `System/Applications/SystemInformation` | Required | System information utility |
 | `System/Library/Frameworks/SystemServices` | Required | Service clients, system information, resource sampling, file operations and PDF documents |
 | `System/Library/Services/Session` | Required | Session, system services, polkit agent, screen recorder |
-| `System/Library/CoreServices/WindowServer` | Required | Wayland compositor, window manager, menu bar, dock, launcher, lock screen |
+| `System/Library/CoreServices/WindowServer` | Required | WindowServer graphics, input and Wayland engine |
+| `System/Library/CoreServices/DesktopShell` | Required for installed desktop | Embedded shell, login and lock presentation, built with WindowServer |
 | `System/Applications/Files` | Required | File manager; also draws the desktop and its icons |
 | `System/Library/Resources/Icons` | Required | Default icon theme |
 | `System/Library/Resources/Wallpapers` | Required | Default wallpaper |
@@ -334,6 +335,11 @@ Xwayland.
 This guide covers desktop development. For system construction and acceptance,
 follow the [system architecture and lifecycle plan](../Tilanux-System-Architecture-and-Lifecycle-Plan.md)
 §§3, 9 and 13–17.
+
+For `tilanux-compositor`, the packaging's `siblings` file adds DesktopShell
+to WindowServer. Both directories enter its source archive, version stamp
+and fingerprint. Debhelper configures from WindowServer. The installed
+compositor retains its executable, protocol and package identities.
 
 The reconstruction branch uses read-only GitHub Actions jobs for candidate
 verification. The construction archive workflow checks native packages.

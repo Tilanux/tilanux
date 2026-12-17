@@ -10,7 +10,7 @@ that package ships.
 
 The original component boundaries and subsequent ownership changes are
 recorded in Documentation/PROVENANCE.md. Foundation, LaunchServices,
-CoreGraphics, TilanuxUI, WindowServer, SystemUIServer and FileServices
+CoreGraphics, TilanuxUI, WindowServer, DesktopShell and FileServices
 retain the notices of their source components. The reusable document
 cards derive from Text Editor and Preview. The SVG renderer derives
 from the toolkit icon loader, and the shared notification client from

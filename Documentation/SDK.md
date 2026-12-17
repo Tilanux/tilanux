@@ -14,6 +14,11 @@ separate port.
 | `tilanux-framework-dev` | `TilanuxFiles`, `TilanuxPdf` | `Tilanux::Files`, `Tilanux::FilesThumbnails`, `Tilanux::Pdf` |
 | `tilanux-framework-dev` | `TilanuxClients` | Request individual components such as `appearance` or `bluez` |
 
+`find_package(TilanuxClients 2.1 REQUIRED COMPONENTS udisks)` exports
+`Tilanux::UDisksClient`. Include `<tilanux/udisks/Model.h>` for storage
+inventory. The runtime client lives in `tilanux-system-clients`. Installation
+planning and its authorization remain private to the installation domain.
+
 ## Document List
 
 [Document List](../Developer/Examples/DocumentList) is a standalone CMake
