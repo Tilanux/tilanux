@@ -36,7 +36,7 @@ def perform(guest, screen):
         guest.expect_exact(expected[mode])
         screen.locate('Inspect', 'refusal')
         return
-    screen.locate('Cancel', 'plan', timeout=240)
+    screen.locate('^format$', 'plan', timeout=300)
     # Cancel has initial keyboard focus in every approval view.
     press(screen.channel, 'tab')
     press(screen.channel, 'ret')
@@ -49,7 +49,7 @@ def perform(guest, screen):
     step = guest.expect_exact(['Checking System archive', 'Installation acquiring stopped:'], timeout=600)
     if step:
         raise RuntimeError('Acquisition failed')
-    screen.locate('Cancel', 'verified', timeout=240)
+    screen.locate('^format$', 'verified', timeout=240)
     press(screen.channel, 'tab')
     press(screen.channel, 'ret')
     if clean:
