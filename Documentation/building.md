@@ -333,6 +333,17 @@ Xwayland.
 
 This guide covers desktop development. For system construction and acceptance,
 follow the [system architecture and lifecycle plan](../Tilanux-System-Architecture-and-Lifecycle-Plan.md)
-§§3, 9 and 13–17. The custom kernel, immutable deployments and UKI build
-instructions from revision `ea11d3e3` describe a retired design. Its workflows
-remain in the baseline pending replacement. Their outputs are experimental.
+§§3, 9 and 13–17.
+
+The reconstruction branch uses read-only GitHub Actions jobs for candidate
+verification. The construction archive workflow checks native packages.
+`Distribution/Images/versions` pins its successful run and digest for the
+system roots workflow. Refresh the authenticated Debian snapshot before it
+expires. The installed system uses ordinary signed APT sources.
+
+After verifying the new roots, update the matching revision, run, artifact
+digests and candidate sequence in `.github/boot/inputs.sh`. The boot workflow
+checks the storage library under sanitizers and boots isolated GPT disks only
+when the pinned input trees match. The stock loader, guest observer and
+test packages are fixture inputs. These disks are unsuitable for installation
+or distribution. See the [implementation register](../tasklist.md) for coverage.

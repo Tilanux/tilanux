@@ -2,7 +2,7 @@
 Part of Tilanux. See LICENSE and NOTICE at the repository root. -->
 # Tilanux implementation register
 
-**Phase 1 authorized and in progress.** Stop before Phase 2.
+**Phase 1 complete. Stop here.** Phase 2 awaits explicit continuation.
 The [plan](Tilanux-System-Architecture-and-Lifecycle-Plan.md) §17 sets the order.
 Apply §§14–16 at every relevant gate and [prompt.md](prompt.md) §5 for execution.
 Keep results, commits, skips and blockers with each deliverable.
@@ -61,7 +61,7 @@ incoming SHA-256 values of both governing texts and the historical register.
 Only documentation changed. No Phase 0 blocker. No OS builds, feasibility
 reruns or hardware tests for this gate.
 
-## Phase 1 — Stock platform and storage foundation · In progress · §§3–5, 11–12, 16.2–3
+## Phase 1 — Stock platform and storage foundation · Complete · §§3–5, 11–12, 16.2–3
 
 **Stock system.** `5a302c7f`, `a2d8f386`, `7d19856a` and `798e03fd` replace
 the custom ABI and tree deployment inputs with Debian's signed kernel and
@@ -69,7 +69,12 @@ header metapackages, normal APT, DKMS, drivers and scoped sources. Retained
 the existing native archive, Plymouth and mmdebstrap. Removed the obsolete
 Settings selector, service and policies. [Settings](https://github.com/Tilanux/tilanux/actions/runs/50012915862)
 passed 169/169. [Signed candidate](https://github.com/Tilanux/tilanux/actions/runs/50012915896)
-passed clean install, upgrade and independent SDK checks. Debian preflight passed.
+reused 28 projects and rebuilt three. Clean install, upgrade, installed SDK
+and Debian preflight passed. [Roots](https://github.com/Tilanux/tilanux/actions/runs/50018721414)
+at `519405a9` have 978 installed and 544 Recovery base packages with stock
+`6.12.121+deb13-amd64` (6.12.121-1) and 4,230 matching modules each. Verified
+candidate signature, both signed indexes and 34 metadata hashes locally.
+CI verified all 39 artifacts. The remaining Debian libostree serves Flatpak only.
 
 **Storage and boot.** `25d94889` and `bf7fa66f` move the checked layout,
 libfdisk and device inventory into `Recovery/Installation`. Replaced shared
@@ -78,7 +83,23 @@ access and pinned mount validation. Retired immutable boot, deployment and
 its dependent installer backend. Reuse compatible transfer and job code
 from `ea11d3e3` when implementing §10. The [first fixture](https://github.com/Tilanux/tilanux/actions/runs/50012464528)
 mounted System, Data and ESP but timed out before observer evidence.
-Revised the observer to run after multi-user startup. Full verification pending.
+[Retest](https://github.com/Tilanux/tilanux/actions/runs/50016917524)
+at `be7bb9c0` passed after isolating the observer but exposed missing first-boot
+fsck. `519405a9` supplies ext4 to the Debian hook during construction.
+
+**Exit.** [Final Actions run](https://github.com/Tilanux/tilanux/actions/runs/50020820185)
+at `edbdd764` passed both sanitizer tests and four stock Type 1 QEMU/OVMF boots
+(512e with a foreign ESP and blank 4Kn, two boots each). Checked the
+[evidence ZIP](https://github.com/Tilanux/tilanux/actions/runs/50020820185/artifacts/17100800725)
+digest, distinct boot IDs, fsck, GPT and mount identities, /home persistence,
+kernel reinstall, APT, DKMS and rebuilt initramfs. Wrong, missing, overmounted,
+undersized, stale, source and busy targets were refused. The 96 MiB foreign
+ESP and its GPT entry matched byte and field checks. No Phase 1 blocker.
+
+These are disposable fixtures. Recovery sizing used the measured compressed
+base pending Phase 3. Secure Boot was off. The unenrolled v4l2loopback key
+produced a kernel taint. Final installed hooks, trust, upgrades and physical
+coverage remain at their §17 gates.
 
 ## Phase 2 — Native structural ownership · Pending · §§2, 6, 16.1
 
