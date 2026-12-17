@@ -43,6 +43,10 @@ jobs:
             echo "composed=false" >> "$GITHUB_OUTPUT"
           fi
   verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [platform, recovery]
     needs: native
     if: needs.native.outputs.composed == 'true'
     runs-on: ubuntu-24.04
@@ -64,18 +68,24 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash .github/boot/inputs.sh
-      - name: Boot four-role GPT fixtures under OVMF
+      - name: Prepare disposable OVMF builder
         run: |
           set -euo pipefail
           args=(-v "$PWD/Distribution:/src:ro" -v "$PWD/Recovery/Installation:/installation:ro" -v "$PWD/.github/boot:/ci:ro" -w /work)
           image=$(bash .github/boot/builder.sh)
           docker run --name builder "${args[@]}" "$image" bash /ci/prepare.sh
           docker commit builder platform-builder
+      - name: Boot four-role GPT fixtures under OVMF
+        if: matrix.suite == 'platform'
+        run: |
+          set -euo pipefail
+          args=(-v "$PWD/Distribution:/src:ro" -v "$PWD/Recovery/Installation:/installation:ro" -v "$PWD/.github/boot:/ci:ro" -w /work)
           if test -c /dev/kvm; then args+=(--device=/dev/kvm); fi
           docker run --rm --network=none "${args[@]}" -e GITHUB_SHA -e GITHUB_RUN_ID \
             -v "$PWD/inputs:/inputs:ro" -v "$PWD/evidence:/evidence" -v "$PWD/LICENSES:/licenses:ro" \
             platform-builder bash /ci/run.sh
       - name: Verify the independent Recovery image under OVMF
+        if: matrix.suite == 'recovery'
         run: |
           set -euo pipefail
           args=(-v "$PWD/Distribution:/src:ro" -v "$PWD/.github/boot:/ci:ro" -w /work)
@@ -85,6 +95,6 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: platform-evidence
+          name: ${{ matrix.suite }}-evidence
           path: evidence/
           retention-days: 90

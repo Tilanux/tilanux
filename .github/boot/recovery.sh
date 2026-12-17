@@ -71,8 +71,8 @@ stamp=$(date -u +%Y%m%d%H%M%S00)
 iso_id=$(sed -E 's/(....)(..)(..)(..)(..)(..)(..)/\1-\2-\3-\4-\5-\6-\7/' <<<"$stamp")
 make_esp external.fat "tilanux.kind=external tilanux.uuid=$iso_id"
 xorriso -as mkisofs -R -iso-level 3 -V TILANUX --modification-date="$stamp" \
-  -append_partition 2 0xef external.fat -appended_part_as_gpt \
-  -e --interval:appended_partition_2:all:: -no-emul-boot -o recovery.iso medium
+  -e efi.img -no-emul-boot -efi-boot-part --efi-boot-image \
+  -o recovery.iso -graft-points /=medium /efi.img=external.fat
 xorriso -indev recovery.iso -report_el_torito plain -report_system_area plain > /evidence/recovery/iso
 test "$(blkid -p -s UUID -o value recovery.iso)" = "$iso_id"
 make_esp internal.fat "tilanux.kind=internal tilanux.uuid=$uuid tilanux.part=$part"
