@@ -40,6 +40,14 @@ if [[ ${1:-recovery} != recovery ]]; then
 [Service]
 BindReadOnlyPaths=/run/fixture/ca.pem:/etc/ssl/certs/ca-certificates.crt
 HTTPS
+    if [[ ${COMPONENT_ONLY:-false} == true ]]; then
+        test -s /evidence/component
+        cmake -S /installation -DDISTRIBUTION=/src -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+        cmake --build build --target tilanux-installation -j 3
+        cp build/tilanux-installation observe/fixture/
+        sha256sum observe/fixture/tilanux-installation >>/evidence/component
+        echo 'BindReadOnlyPaths=/run/fixture/tilanux-installation:/usr/libexec/tilanux-installation' >>observe/fixture/https.conf
+    fi
 fi
 cat >observe/fixture/observe.service <<'UNIT'
 [Unit]

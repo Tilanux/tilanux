@@ -19,6 +19,8 @@ jobs:
     timeout-minutes: 15
     outputs:
       composed: ${{ steps.roots.outputs.composed }}
+      suites: ${{ steps.roots.outputs.suites }}
+      component: ${{ steps.roots.outputs.component }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -42,7 +44,14 @@ jobs:
           git merge-base --is-ancestor "$revision" HEAD
           if git diff --quiet "$revision" HEAD -- Distribution/{Images,Releases,RecoveryDeployment,Debian,Boot/Plymouth,LiveImage/config/includes.chroot} System Recovery LICENSES/CC-BY-SA-4.0.txt; then
             echo "composed=true" >> "$GITHUB_OUTPUT"
+            echo 'suites=["platform","recovery","installation","interruption"]' >> "$GITHUB_OUTPUT"
+          elif git diff --quiet "$revision" HEAD -- Distribution/{Images,Releases,Debian,Boot/Plymouth,LiveImage/config/includes.chroot} System Recovery LICENSES/CC-BY-SA-4.0.txt ':(exclude)Recovery/Installation' ':(exclude)Distribution/Releases/native'; then
+            echo "::warning::Testing the changed installer component in isolation. Full image gate outstanding."
+            echo "component=true" >> "$GITHUB_OUTPUT"
+            echo "composed=true" >> "$GITHUB_OUTPUT"
+            echo 'suites=["installation","interruption"]' >> "$GITHUB_OUTPUT"
           else
+            echo 'suites=["platform"]' >> "$GITHUB_OUTPUT"
             echo "::warning::Native checks only. Firmware gate outstanding until matching system roots are pinned."
             echo "composed=false" >> "$GITHUB_OUTPUT"
           fi
@@ -50,7 +59,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [platform, recovery, installation, interruption]
+        suite: ${{ fromJSON(needs.native.outputs.suites) }}
+    env:
+      COMPONENT_ONLY: ${{ needs.native.outputs.component }}
     needs: native
     if: needs.native.outputs.composed == 'true'
     runs-on: ubuntu-24.04
@@ -96,10 +107,10 @@ jobs:
           MODE: ${{ matrix.suite }}
         run: |
           set -euo pipefail
-          args=(-v "$PWD/Distribution:/src:ro" -v "$PWD/.github/boot:/ci:ro" -w /work)
+          args=(-v "$PWD/Distribution:/src:ro" -v "$PWD/Recovery/Installation:/installation:ro" -v "$PWD/.github/boot:/ci:ro" -w /work)
           if test -c /dev/kvm; then args+=(--device=/dev/kvm); fi
           docker run --rm "${args[@]}" -v "$PWD/inputs:/inputs:ro" -v "$PWD/evidence:/evidence" \
-            -e MODE platform-builder bash /ci/recovery.sh "$MODE"
+            -e MODE -e COMPONENT_ONLY platform-builder bash /ci/recovery.sh "$MODE"
       - uses: actions/upload-artifact@v7
         if: always()
         with:

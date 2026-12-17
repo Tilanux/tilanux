@@ -31,7 +31,7 @@ esp=target.raw@@$((97*1048576))
 if [[ $logical == 4096 ]]; then esp=target.raw@@1048576; fi
 guest+=(-device virtio-vga,xres=1280,yres=800
         -drive if=none,format=raw,id=target,file=target.raw,discard=unmap
-        -device virtio-blk-pci,drive=target,serial=TilanuxInstallFixture,physical_block_size=4096,logical_block_size=$logical)
+        -device virtio-blk-pci,drive=target,serial=TilanuxCI,physical_block_size=4096,logical_block_size=$logical)
 external() {
     python3 /ci/install.py "$1" "${guest[@]}" -nic none -boot order=d \
         -drive file=recovery.iso,media=cdrom,readonly=on,format=raw

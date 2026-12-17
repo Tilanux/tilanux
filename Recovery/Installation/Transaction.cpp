@@ -183,9 +183,12 @@ void Plan::commit(std::stop_token token, const Progress &progress)
     const bool clean = policy == Policy::CleanInstallation;
     const auto &dir = external ? offline : staging;
     const auto &f = release.measurements;
-    const Handle lock(disk.node, O_RDONLY);
+    // udev takes a shared flock on the whole disk while probing new
+    // partitions. Keep the lease separate across udevadm settle.
+    const Handle lock(work / ("disk-" + disk.device), O_CREAT | O_RDWR, 0600);
     require(!flock(lock.fd, LOCK_EX | LOCK_NB), "Another storage operation is active");
-    sameDisk(disk, lock);
+    const Handle device(disk.node, O_RDONLY);
+    sameDisk(disk, device);
     if (!selected.fresh())
         checkRoles(selected, inspection.source, f);
     Mounts data;

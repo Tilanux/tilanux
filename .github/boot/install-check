@@ -3,7 +3,10 @@
 # Part of Tilanux. See LICENSE and NOTICE at the repository root.
 set -Eeuo pipefail
 export LC_ALL=C
-test "$(cat /sys/block/vda/serial)" = TilanuxInstallFixture
+trap 'echo "Observer failed on line $LINENO"; journalctl -u tilanux-installation -u tilanux-recovery-shell -n 40 --no-pager' ERR
+cat /sys/block/vda/serial
+systemctl status tilanux-installation --no-pager || true
+test "$(cat /sys/block/vda/serial)" = TilanuxCI
 test "$(findmnt -nr -o FSTYPE /)" = squashfs
 if grep -q '^external ' /run/tilanux/source; then
     test "$(ls /sys/class/net)" = lo

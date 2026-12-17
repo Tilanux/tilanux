@@ -4,7 +4,7 @@
 set -Eeuo pipefail
 export LC_ALL=C
 trap 'echo "Installed check failed at $LINENO"' ERR
-test "$(cat /sys/block/vda/serial)" = TilanuxInstallFixture
+test "$(cat /sys/block/vda/serial)" = TilanuxCI
 test -d /sys/firmware/efi
 test "$(findmnt -rn -o FSTYPE /)" = ext4
 test "$(findmnt -rn -o FSTYPE /boot/efi)" = vfat

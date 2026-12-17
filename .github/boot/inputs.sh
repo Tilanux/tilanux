@@ -5,7 +5,12 @@ set -euo pipefail
 mkdir inputs evidence
 revision=9c697bfd14e673770685ba3ecb7e189eaf8e502d
 git merge-base --is-ancestor "$revision" HEAD
-git diff --exit-code "$revision" HEAD -- Distribution/{Images,Releases,RecoveryDeployment,Debian,Boot/Plymouth,LiveImage/config/includes.chroot} System Recovery LICENSES/CC-BY-SA-4.0.txt
+paths=(Distribution/{Images,Releases,RecoveryDeployment,Debian,Boot/Plymouth,LiveImage/config/includes.chroot} System Recovery LICENSES/CC-BY-SA-4.0.txt)
+if [[ ${COMPONENT_ONLY:-false} == true ]]; then
+    paths+=(':(exclude)Recovery/Installation' ':(exclude)Distribution/RecoveryDeployment' ':(exclude)Distribution/Releases/native')
+    echo "Installer component test on candidate $revision. Full image gate outstanding." >evidence/component
+fi
+git diff --exit-code "$revision" HEAD -- "${paths[@]}"
 fetch() {
   local workflow=$1 run=$2 sha=$3 artifact=$4 digest=$5 destination=$6
   local api="repos/$GITHUB_REPOSITORY/actions"

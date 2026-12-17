@@ -6,10 +6,31 @@
 #include <archive.h>
 #include <archive_entry.h>
 #include <fcntl.h>
+#include <locale.h>
 #include <unordered_map>
 
 namespace tilanux::installation {
 namespace {
+// PAX pathnames and link names are UTF-8. Keep conversion local to the
+// archive worker, including in a minimal Recovery with the C locale.
+class ArchiveLocale {
+public:
+    ArchiveLocale()
+    {
+        require(locale && previous, "UTF-8 archive locale unavailable");
+    }
+    ~ArchiveLocale()
+    {
+        uselocale(previous);
+        freelocale(locale);
+    }
+    ArchiveLocale(const ArchiveLocale &) = delete;
+    ArchiveLocale &operator=(const ArchiveLocale &) = delete;
+private:
+    locale_t locale = newlocale(LC_CTYPE_MASK, "C.UTF-8", nullptr);
+    locale_t previous = locale ? uselocale(locale) : nullptr;
+};
+
 std::string relativeName(const char *raw)
 {
     require(raw && *raw, "Missing archive path");
@@ -45,6 +66,7 @@ void systemArchive(const Release &release, const Path &source, const Path &root,
              "-C", root, "-f", "-"}, MiB, file.fd);
         return;
     }
+    ArchiveLocale locale;
     std::unique_ptr<archive, decltype(&archive_read_free)> archive(archive_read_new(), archive_read_free);
     auto *reader = archive.get();
     require(reader && archive_read_support_filter_zstd(reader) == ARCHIVE_OK
@@ -77,7 +99,10 @@ void systemArchive(const Release &release, const Path &source, const Path &root,
         remaining -= static_cast<uint64_t>(size);
         require(archive_read_data_skip(reader) == ARCHIVE_OK, "Incomplete archive");
     }
-    require(rc == ARCHIVE_EOF && archive_read_close(reader) == ARCHIVE_OK
+    if (rc != ARCHIVE_EOF)
+        throw std::runtime_error("Cannot read System archive header (libarchive " + std::to_string(rc)
+                                 + ", error " + std::to_string(archive_errno(reader)) + ")");
+    require(archive_read_close(reader) == ARCHIVE_OK
             && entries.at(".") == AE_IFDIR && entries.at("var/lib/dpkg/status") == AE_IFREG
             && entries.at("usr/lib/tilanux/release.json") == AE_IFREG, "Incomplete System root");
 }
