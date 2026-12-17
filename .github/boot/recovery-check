@@ -1,0 +1,74 @@
+#!/bin/bash
+# Copyright (c) 2026 Asaad Khan. All rights reserved.
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+set -Eeuo pipefail
+export LC_ALL=C
+umask 077
+stty -echo
+fail() {
+    trap - ERR
+    echo "Recovery observer failed at ${BASH_SOURCE[1]}:$1"
+    systemctl list-units --failed --no-pager
+    journalctl -b -u tilanux-recovery-shell -u seatd -u polkit -u NetworkManager --no-pager -n 65
+    exit 1
+}
+trap 'fail "$LINENO"' ERR
+test "$(findmnt -nr -o FSTYPE /)" = squashfs
+test "$(findmnt -nr -o FSTYPE /tmp)" = tmpfs
+findmnt -nr -o OPTIONS / | grep -E '(^|,)ro(,|$)'
+findmnt -nr -o OPTIONS /run/tilanux/medium | grep -E '(^|,)ro(,|$)'
+root=$(findmnt -nr -o SOURCE /)
+test "$(blockdev --getro "$root")" = 1
+cat /run/tilanux/source
+losetup -l "$root"
+test ! -e /usr/bin/tilanux-compositor
+test ! -e /usr/bin/tilanux-dm
+test -d "/lib/modules/$(uname -r)"
+test -z "$(loginctl list-sessions --no-legend)"
+test -z "$(find /home -mindepth 1 -print -quit)"
+test -S /run/seatd.sock
+test "$(stat -c %G /run/seatd.sock)" = tilanux-recovery
+deadline=$((SECONDS+60))
+until journalctl -b -u tilanux-recovery-shell --no-pager | grep 'RecoveryShell acquired seat'; do
+    (( SECONDS < deadline ))
+    sleep .5
+done
+pid=$(systemctl show -p MainPID --value tilanux-recovery-shell)
+test "$(readlink /proc/"$pid"/exe)" = /usr/libexec/tilanux-recovery-shell
+test "$(stat -c %U /proc/"$pid")" = tilanux-recovery
+grep -E '^CapEff:[[:space:]]+0+$' /proc/"$pid"/status
+grep -E '^NoNewPrivs:[[:space:]]+1$' /proc/"$pid"/status
+tr '\0' '\n' </proc/"$pid"/environ | grep -x LIBSEAT_BACKEND=seatd
+find /proc/"$pid"/fd -lname '/dev/dri/card*' | grep .
+find /proc/"$pid"/fd -lname '/dev/input/event*' | grep .
+cat /sys/class/tty/tty0/active
+cat /proc/uptime
+grep -E 'MemTotal|MemAvailable' /proc/meminfo
+grep -E '^VmRSS' /proc/"$pid"/status
+lsblk -o NAME,TYPE,FSTYPE,RO,MOUNTPOINT
+test -z "$(findmnt -rn /home || true)"
+test -z "$(findmnt -rn /boot || true)"
+test -z "$(findmnt -rn /var/lib/tilanux-recovery || true)"
+# A second, unrelated process of the same UID is outside the authorized unit.
+outcome=0
+setpriv --reuid=tilanux-recovery --regid=tilanux-recovery --clear-groups \
+    /bin/sh -c 'exec pkcheck --action-id org.freedesktop.login1.reboot --process "$$"' || outcome=$?
+test "$outcome" = 1
+echo "Recovery observer ready"
+read -r -t 180 operation
+case "$operation" in
+    wireless) source /run/fixture/wireless ;;
+    wired)
+        ip -4 route | grep '^default'
+        grep '^nameserver' /etc/resolv.conf
+        echo 'Ethernet route verified'
+        ;;
+    offline) test "$(ls /sys/class/net)" = lo ;;
+    *) exit 1 ;;
+esac
+read -r -t 180 operation
+test "$operation" = complete
+test "$(systemctl show -p MainPID --value tilanux-recovery-shell)" = "$pid"
+test -z "$(loginctl list-sessions --no-legend)"
+test -z "$(find /etc/NetworkManager/system-connections -type f -print -quit)"
+echo 'Independent session verified'

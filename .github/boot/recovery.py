@@ -1,0 +1,213 @@
+# Copyright (c) 2026 Asaad Khan. All rights reserved.
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+"""Observe the physical scanout, then drive the real keyboard and tablet."""
+import csv
+import io
+import json
+from pathlib import Path
+import re
+import secrets
+import socket
+import string
+import subprocess
+import sys
+import time
+
+from PIL import Image, ImageChops, ImageStat
+import pexpect
+
+from desktop import command, press
+
+kind = sys.argv[1]
+evidence = Path('/evidence/recovery')
+secret = ''.join(secrets.choice(string.ascii_lowercase) for _ in range(16))
+
+
+def scanout(channel):
+    command(channel, 'screendump', filename='/work/recovery.ppm')
+    with Image.open('/work/recovery.ppm') as image:
+        return image.convert('RGB')
+
+
+def words(image, box):
+    crop = image.crop(box).convert('L')
+    if ImageStat.Stat(crop).mean[0] < 115:
+        crop = crop.point(lambda value: 255 - value)
+    data = io.BytesIO()
+    crop.resize((3 * crop.width, 3 * crop.height)).save(data, 'PNG')
+    result = subprocess.run(['tesseract', 'stdin', 'stdout', '--psm', '11', 'tsv'],
+                            input=data.getvalue(), capture_output=True, check=True, timeout=10)
+    for word in csv.DictReader(io.StringIO(result.stdout.decode()), delimiter='\t', quoting=csv.QUOTE_NONE):
+        if word.get('text'):
+            yield (word['text'], box[0] + (int(word['left']) + int(word['width']) / 2) / 3,
+                   box[1] + (int(word['top']) + int(word['height']) / 2) / 3)
+
+
+class Screen:
+    def __init__(self, channel):
+        self.channel = channel
+        self.width, self.height = scanout(channel).size
+        self.top = (0, 0, self.width, 36)
+        self.menu = (0, 36, 260, 192)
+        self.card = (self.width // 2 - 250, max(38, self.height // 2 - 187),
+                     self.width // 2 + 250, self.height // 2 + 223)
+
+    def locate(self, pattern, stage=None, box=None, timeout=18):
+        deadline = time.monotonic() + timeout
+        while True:
+            image = scanout(self.channel)
+            results = list(words(image, box or self.card))
+            for word, x, y in results:
+                if re.search(pattern, word, re.I):
+                    if stage:
+                        image.save(evidence / f'{kind}-{stage}.png')
+                    return x, y
+            if time.monotonic() > deadline:
+                image.save(evidence / f'{kind}-missing.png')
+                raise RuntimeError(f'Missing {pattern}: ' + ' '.join(w[0] for w in results))
+            time.sleep(.2)
+
+    def click(self, pattern, box=None):
+        x, y = self.locate(pattern, box=box)
+        def axis(name, position, length):
+            return dict(type='abs', data=dict(axis=name, value=round(32767 * position / length)))
+        command(self.channel, 'input-send-event', events=[axis('x', x, self.width), axis('y', y, self.height)])
+        for down in (True, False):
+            command(self.channel, 'input-send-event', events=[dict(type='btn', data=dict(button='left', down=down))])
+
+    def type_password(self, text):
+        box = (self.card[0] + 15, self.card[1] + 79, self.card[2] - 15, self.card[1] + 144)
+        before = scanout(self.channel).crop(box).convert('L')
+        for key in text:
+            press(self.channel, key)
+            deadline = time.monotonic() + 4
+            while time.monotonic() < deadline:
+                after = scanout(self.channel).crop(box).convert('L')
+                if sum(ImageChops.difference(before, after).histogram()[40:]) > 10:
+                    before = after
+                    break
+                time.sleep(.05)
+            else:
+                raise RuntimeError('No masked password feedback')
+        press(self.channel, 'ret')
+
+    def utilities(self):
+        self.click('Disk')
+        self.locate('partition', 'volumes')
+        self.click('dev')
+        self.locate('bytes', 'inspection')
+        press(self.channel, 'esc')
+        self.locate('partition')
+        press(self.channel, 'esc')
+        self.click('Utilities', self.top)
+        self.locate('Terminal', 'menu', self.menu)
+        self.click('Terminal', self.menu)
+        self.locate('Restricted', 'terminal')
+        for key in 'id -u':
+            press(self.channel, {' ': 'spc', '-': 'minus'}.get(key, key))
+        press(self.channel, 'ret')
+        terminal = (self.width // 2 - min(self.width // 2 - 28, 384), self.height // 2 - 190,
+                    self.width // 2 + 100, self.height // 2 + 150)
+        self.locate(r'^[1-9][0-9]{1,2}$', 'terminal-uid', terminal)
+        self.click('Done', (self.width // 2 + 210, self.height // 2 - 245, self.width - 8, self.height // 2 - 175))
+        self.locate('Terminal')
+        self.click('Information')
+        self.locate('Linux', 'diagnostics')
+        self.click('Input', self.top)
+        self.locate('Keyboard', 'input')
+        press(self.channel, 'esc')
+        self.locate('Terminal')
+
+    def wifi(self, guest):
+        guest.sendline('wireless')
+        guest.expect_exact('Ready for radio setup')
+        guest.sendline(secret)
+        guest.expect_exact('WPA2 available')
+        self.click('Network', self.top)
+        self.locate('Fixture', 'scan')
+        self.click('Fixture')
+        self.locate('password', 'join')
+        self.click('Cancel')
+        self.click('Fixture')
+        self.locate('password')
+        self.type_password('invalidcredential')
+        self.locate('failed|password|timed', 'authentication-error', timeout=75)
+        self.click('Fixture')
+        self.locate('password')
+        self.type_password(secret)
+        guest.expect_exact('WPA2 DHCP first')
+        self.locate('192[.]0[.]2', 'wifi-dhcp')
+        self.click('Disconnect')
+        guest.expect_exact('Wi-Fi disconnected')
+        self.click('Fixture')
+        guest.expect_exact('WPA2 DHCP reconnect')
+        guest.expect_exact('Private volatile profile verified')
+        self.locate('192[.]0[.]2', 'wifi-reconnected')
+
+    def finish(self, restart):
+        self.click('Recovery', self.top)
+        self.click('Restart' if restart else 'Shut', self.menu)
+        self.locate('Cancel', 'confirm')
+        # Cancel has initial focus. Return must leave Recovery running.
+        press(self.channel, 'ret')
+        self.locate('Terminal')
+        self.click('Recovery', self.top)
+        self.click('Restart' if restart else 'Shut', self.menu)
+        _, y = self.locate('Cancel')
+        self.click('Restart' if restart else 'Shut', (self.card[0], int(y + 16), self.card[2], int(y + 80)))
+
+
+def verify(guest):
+    if kind == 'damaged':
+        guest.expect_exact('Recovery refused: image digest mismatch')
+        return
+    guest.expect_exact('Recovery verified ' + ('internal' if kind == 'internal' else 'external'))
+    guest.expect_exact('Recovery observer ready')
+    with socket.socket(socket.AF_UNIX) as sock:
+        sock.settimeout(12)
+        sock.connect('monitor')
+        with sock.makefile('rwb', buffering=0) as channel:
+            assert 'QMP' in json.loads(channel.readline(65536))
+            command(channel, 'qmp_capabilities')
+            ui = Screen(channel)
+            print(kind, 'scanout', ui.width, ui.height, flush=True)
+            assert ui.width >= 640 and ui.height >= 480
+            if kind == 'optical':
+                assert ui.width <= 800 and ui.height <= 600
+            ui.locate('Terminal', 'home')
+            if kind == 'optical':
+                ui.utilities()
+                guest.sendline('offline')
+                ui.click('Network', ui.top)
+                ui.locate('Offline', 'offline')
+            elif kind == 'usb':
+                ui.wifi(guest)
+            else:
+                guest.sendline('wired')
+                guest.expect_exact('Ethernet route verified')
+                ui.click('Connected', ui.top)
+                ui.locate('Gateway', 'wired')
+                ui.click('Internet')
+                ui.locate('succeeded', 'download', timeout=30)
+            guest.sendline('complete')
+            guest.expect_exact('Independent session verified')
+            ui.finish(kind == 'internal')
+    guest.expect(pexpect.EOF, timeout=90)
+
+
+log = io.StringIO()
+try:
+    with pexpect.spawn(sys.argv[2], sys.argv[3:] + ['-serial', 'stdio', '-qmp', 'unix:monitor,server,nowait'],
+                       encoding='utf-8', codec_errors='replace', echo=False, timeout=160) as vm:
+        vm.logfile_read = log
+        verify(vm)
+        vm.close()
+        if kind != 'damaged':
+            assert vm.exitstatus == 0
+finally:
+    serial = log.getvalue()
+    sanitized = serial.replace(secret, '[redacted]')
+    print(sanitized[-2400:], flush=True)
+    (evidence / f'{kind}.serial').write_text(sanitized)
+    if serial != sanitized:
+        raise RuntimeError('Guest exposed a network credential')

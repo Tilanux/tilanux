@@ -9,14 +9,7 @@ ctest --test-dir build --output-on-failure
 g++ -std=c++20 -Wall -Wextra -Wconversion -Werror -I/installation /ci/StorageCheck.cpp \
     build/libtilanux-storage.a -lfdisk -lblkid -o storage-check
 dpkg-query -W >/evidence/builder
-python3 - <<'PY'
-from release import verify, Path, identifier
-root = Path('/inputs')
-revision, sequence = Path('/evidence/construction').read_text().split()
-verify(root, root / 'verification.pem',
-       dict(id=identifier('0.1.1', int(sequence)), architecture='amd64', channel='candidate',
-            sequence=int(sequence), version='0.1.1', revision=revision), 'construction', 0)
-PY
+python3 /ci/verify-inputs.py
 mkdir root
 tar --zstd --numeric-owner --acls --xattrs --xattrs-include='*' -xf /inputs/installed.tar.zst -C root
 cmp root/usr/lib/tilanux/release.json /inputs/installed.identity

@@ -112,11 +112,12 @@ def verify(vm):
     vm.expect(pexpect.EOF)
 
 
-with open(sys.argv[1], 'w') as log, pexpect.spawn(
-        sys.argv[2], sys.argv[3:] + ['-serial', 'stdio', '-qmp', 'unix:monitor,server,nowait'],
-        encoding='utf-8', codec_errors='replace', echo=False, timeout=120) as vm:
-    vm.logfile_read = log
-    verify(vm)
-    vm.close()
-    if vm.exitstatus != 0:
-        raise RuntimeError('Guest did not shut down cleanly')
+if __name__ == "__main__":
+    with open(sys.argv[1], 'w') as log, pexpect.spawn(
+            sys.argv[2], sys.argv[3:] + ['-serial', 'stdio', '-qmp', 'unix:monitor,server,nowait'],
+            encoding='utf-8', codec_errors='replace', echo=False, timeout=120) as vm:
+        vm.logfile_read = log
+        verify(vm)
+        vm.close()
+        if vm.exitstatus != 0:
+            raise RuntimeError('Guest did not shut down cleanly')

@@ -13,9 +13,8 @@ pair=$(( $(stat -c%s "root/boot/vmlinuz-$abi") + $(stat -c%s /inputs/installed.i
 rescue=$(( $(stat -c%s "root/boot/vmlinuz-$abi") + $(stat -c%s /inputs/recovery.initramfs) ))
 system=$(du -sB1 root | cut -f1)
 archive=$(stat -c%s /inputs/installed.tar.zst)
-base=$(stat -c%s /inputs/recovery.tar.zst)
-# Reserve two copies of each measured pair and two compressed base roots.
-# Phase 3 will supply the final runtime's measurements.
+base=$(stat -c%s /inputs/recovery.squashfs)
+# Reserve two copies of each measured pair and two compressed Recovery images.
 echo "$((2*pair)) $((2*rescue)) $(stat -c%s "$manager") $pair $system $base $((archive+base)) $((2*base)) $base" \
   | tee measurements /evidence/measurements root/fixture/measurements
 cat >entry <<BLS

@@ -36,7 +36,7 @@ jobs:
         run: |
           revision=$(sed -n 's/^revision=//p' .github/boot/inputs.sh)
           git merge-base --is-ancestor "$revision" HEAD
-          if git diff --quiet "$revision" HEAD -- Distribution/{Images,Releases,Debian,Installer,Boot/Plymouth,LiveImage/config/includes.chroot} System; then
+          if git diff --quiet "$revision" HEAD -- Distribution/{Images,Releases,Debian,Boot/Plymouth,LiveImage/config/includes.chroot} System Recovery LICENSES/CC-BY-SA-4.0.txt; then
             echo "composed=true" >> "$GITHUB_OUTPUT"
           else
             echo "::warning::Native checks only. Firmware gate outstanding until matching system roots are pinned."
@@ -75,6 +75,13 @@ jobs:
           docker run --rm --network=none "${args[@]}" -e GITHUB_SHA -e GITHUB_RUN_ID \
             -v "$PWD/inputs:/inputs:ro" -v "$PWD/evidence:/evidence" -v "$PWD/LICENSES:/licenses:ro" \
             platform-builder bash /ci/run.sh
+      - name: Verify the independent Recovery image under OVMF
+        run: |
+          set -euo pipefail
+          args=(-v "$PWD/Distribution:/src:ro" -v "$PWD/.github/boot:/ci:ro" -w /work)
+          if test -c /dev/kvm; then args+=(--device=/dev/kvm); fi
+          docker run --rm "${args[@]}" -v "$PWD/inputs:/inputs:ro" -v "$PWD/evidence:/evidence" \
+            platform-builder bash /ci/recovery.sh
       - uses: actions/upload-artifact@v7
         if: always()
         with:
