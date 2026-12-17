@@ -140,8 +140,22 @@ No Phase 2 blocker. The independent Recovery runtime belongs to Phase 3.
 
 ## Phase 3 — Independent Recovery · In progress · §§4, 6, 8, 16.1, 16.4
 
-Boot one stock SquashFS runtime externally and internally without System.
-Verify seatd, RecoveryShell graphics, utilities, authorization, Wi-Fi, Ethernet and power.
+**Composition.** `3faed7b8` promoted the native Terminal engine and view.
+[Terminal](https://github.com/Tilanux/tilanux/actions/runs/50079475733)
+passed 105/105. `7f9cdca4` replaced the standalone installer with a separate
+RecoveryShell package, embedded TilanuxUI utilities, seatd and restricted
+service policy. Recover useful Phase 4 controls from `3faed7b8`.
+[Branding](https://github.com/Tilanux/tilanux/actions/runs/50081618052)
+caught the retired consumer. After `669592f7`,
+[components](https://github.com/Tilanux/tilanux/actions/runs/50082531669)
+linked RecoveryShell and passed 171/171 compositor tests. Recovery itself
+has no CTest suite. `a0aee983` fixed Bubblewrap's user namespace requirement
+and added keyboard, power dialog and SMART controls. Local syntax, isolated
+shell UID, zero effective capabilities, hidden devices/buses/home and 82
+French translations checked. Package and boot verification pending.
+
+**Independent boot.** Verify actual read-only runtime, seat, UI, utilities,
+authorization, Wi-Fi, Ethernet and power without System. Gate open.
 
 ## Phase 4 — Installation and both reinstall policies · Pending · §§5, 8–10, 12.3–4, 16.3–6
 
