@@ -35,6 +35,7 @@ Architecture: amd64
 Depends: tilanux-ui1,
          tilanux-system-clients,
          tilanux-icon-theme,
+         tilanux-release,
          network-manager,
          seatd,
          bubblewrap,

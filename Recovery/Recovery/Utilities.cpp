@@ -24,7 +24,7 @@
 #include "tilanux/udisks/Model.h"
 #include "tilanux/upower/BatteryStatus.h"
 #include "ui/Button.h"
-#include "ui/Icon.h"
+#include "ui/ImageView.h"
 #include "ui/Label.h"
 #include "ui/Painter.h"
 #include "ui/ScrollView.h"
@@ -40,7 +40,17 @@ namespace nm = networkmanager;
 
 enum class Page { Home, About, Disks, Volume, Console, Diagnostics, Network, Join, Input, Restart, Shutdown };
 
-// A focusable list keeps labels and actions together when an output is small.
+class Wordmark final : public ImageView
+{
+public:
+    Wordmark() : ImageView("/usr/share/tilanux/wordmark.png")
+    {
+        setFillMode(FillMode::PreserveAspectFit);
+        setAccessibleName("Tilanux");
+    }
+    double heightForWidth(double) const override { return 40; }
+};
+
 class List final : public View
 {
 public:
@@ -482,7 +492,7 @@ private:
         switch (m_page) {
         case Page::Home:
             m_title->setText(tr("Tilanux Recovery"));
-            list->addChild<ThemeIcon>("gnome-disks", 58);
+            list->addChild<Wordmark>();
             tools(*list);
             break;
         case Page::About:

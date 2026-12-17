@@ -26,7 +26,7 @@
 #     predecessor's known placeholder files, and the retired
 #     tilanux-wordmark.png placeholder is gone;
 #   - the consumers are wired to the shared paths: the tilanux-release
-#     install file, the installer's and Settings' wordmark path, the
+#     install file, the Recovery's and Settings' wordmark path, the
 #     Plymouth theme's ImageDir and its script's logo asset;
 #   - every branding file the pipeline produces is tracked by Git --
 #     an ignored or untracked derivative cannot ship.
@@ -185,7 +185,7 @@ if grep -q "^branding.d/usr/share/tilanux/wordmark.png usr/share/tilanux$" "$ins
 else
   fail "tilanux-release's install file no longer ships the shared wordmark"
 fi
-for consumer in "$ROOT/Distribution/Installer/src/Components.cpp" "$ROOT/System/Applications/SystemSettings/src/widgets/Picture.cpp"; do
+for consumer in "$ROOT/Recovery/Recovery/Utilities.cpp" "$ROOT/System/Applications/SystemSettings/src/widgets/Picture.cpp"; do
   if grep -q '"/usr/share/tilanux/wordmark.png"' "$consumer"; then
     note "${consumer#"$ROOT"/} draws the shared wordmark path"
   else
