@@ -157,7 +157,9 @@ class Screen:
         guest.expect_exact('Private volatile profile verified')
         self.locate('192[.]0[.]2', 'wifi-reconnected')
         # The isolated AP provides DHCP but no DNS service or outside route.
-        self.click('Internet')
+        # The status above the button also mentions Internet.
+        left, top, right, bottom = self.card
+        self.click('Internet', (left, top + 115, right, bottom))
         self.locate('Testing', 'active-test')
         self.click('Recovery', self.top)
         self.click('Shut', self.menu)
