@@ -58,12 +58,13 @@ def validate(record):
     for name in files:
         require(re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,126}", name), "unsafe filename")
     for name in ("components.tsv", "sources.tsv", "packages.tsv", "indexes", "versions",
-                 "construction.InRelease", "packages.builder", "builder", "kernel.deb"):
+                 "construction.InRelease", "construction.gpg", "closure.InRelease", "closure.gpg",
+                 "Packages", "packages.builder", "builder", "kernel.deb", "abi"):
         require(name in files, name)
     for suffix in ("packages", "modules", "initramfs", "tar.zst", "licenses", "identity"):
         for role in ROLES:
             require(f"{role}.{suffix}" in files, suffix)
-    require(files["installed.modules"] == files["recovery.modules"], "different module sets")
+    require(files["installed.modules"] == files["recovery.modules"], "different base module sets")
     for suffix in ("packages", "tar.zst"):
         require(files[f"installed.{suffix}"] != files[f"recovery.{suffix}"], "identical roots")
     require(not any(n.endswith((".efi", ".delta", ".full")) for n in files), "premature transport")

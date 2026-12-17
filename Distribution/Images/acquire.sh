@@ -39,7 +39,8 @@ apt-ftparchive -o APT::FTPArchive::Release::Suite=trixie \
   -o APT::FTPArchive::Release::Architectures=amd64 \
   -o APT::FTPArchive::Release::Components=main release dists/trixie >Release
 mv Release dists/trixie/
-export GNUPGHOME=$(mktemp -d)
+GNUPGHOME=$(mktemp -d)
+export GNUPGHOME
 gpg --batch --passphrase '' --quick-generate-key 'Tilanux frozen build inputs' rsa3072 sign 0
 gpg --export >closure.gpg
 gpg --batch --clearsign -o dists/trixie/InRelease dists/trixie/Release

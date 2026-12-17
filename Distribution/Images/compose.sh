@@ -14,6 +14,8 @@ cp /packages/builder /out/packages.builder
 cp /packages/decisions /out/
 cp /packages/dists/trixie-candidate/InRelease /out/construction.InRelease
 cp /packages/construction.gpg /out/
+cp dists/trixie/InRelease /out/closure.InRelease
+cp closure.gpg dists/trixie/main/binary-amd64/Packages /out/
 for role in installed recovery; do
   root=/$role
   mmdebstrap --mode=root --variant=essential --format=directory --architectures=amd64 \
@@ -25,15 +27,20 @@ for role in installed recovery; do
   truncate -s0 "$root/etc/machine-id"
   rm -f "$root/var/lib/dbus/machine-id"
   ln -s /etc/machine-id "$root/var/lib/dbus/machine-id"
-  for dir in etc/apt/sources.list.d var/lib/apt/lists var/cache/apt var/log tmp var/tmp run; do
+  for dir in var/lib/apt/lists var/cache/apt var/log tmp var/tmp run; do
     if [[ -d $root/$dir ]]; then find "$root/$dir" -xdev -mindepth 1 -delete; fi
   done
+  # Replace the local bootstrap archive with the exact installed sources.
+  if [[ -d $root/etc/apt/sources.list.d ]]; then
+    find "$root/etc/apt/sources.list.d" -type f ! -name tilanux.sources -delete
+  fi
   rm -f "$root"/etc/{apt/sources.list,hostname,resolv.conf} "$root"/var/lib/systemd/random-seed
   ln -s /run/NetworkManager/resolv.conf "$root/etc/resolv.conf"
   printf '127.0.0.1 localhost\n::1 localhost ip6-localhost ip6-loopback\n' >"$root/etc/hosts"
   if [[ $role == installed ]]; then
     install -Dm644 /src/Images/debian.sources "$root/etc/apt/sources.list.d/debian.sources"
     install -Dm644 /src/Debian/debian/tilanux-desktop/debian/tilanux.sources "$root/etc/apt/sources.list.d/tilanux.sources"
+    cmp /src/Debian/debian/tilanux-archive-keyring/keys/tilanux-archive-keyring.gpg "$root/usr/share/keyrings/tilanux-archive-keyring.gpg"
     install -Dm644 /branding/config.jsonc "$root/etc/xdg/fastfetch/config.jsonc"
     install -Dm644 /branding/logo.txt "$root/usr/share/tilanux/fastfetch/logo.txt"
   fi
@@ -56,11 +63,11 @@ for role in installed recovery; do
 done
 bash /src/Images/verify-kernel.sh
 for role in installed recovery; do
-  tar --sort=name --numeric-owner --acls --xattrs --xattrs-include='*' \
+  tar --sort=name --numeric-owner --sparse --acls --xattrs --xattrs-include='*' \
     --mtime="@$SOURCE_DATE_EPOCH" --one-file-system --exclude='./dev/*' -C "/$role" -cf - . \
     | zstd -T2 -6 -o "/out/$role.tar.zst"
   tar --zstd -tf "/out/$role.tar.zst" >"/work/$role.paths"
-  if grep -E '(^|/)(AGENTS[.]md|TASKS[.]md|tasklist[.]md|prompt[.]md|Tilanux-System-Architecture-and-Lifecycle-Plan[.]md|signing_key.pem|id_rsa|ssh_host_.*_key|.*[.]deb)$' "/work/$role.paths"; then
+  if grep -E '(^|/)(AGENTS[.]md|TASKS[.]md|tasklist[.]md|prompt[.]md|Tilanux-System-Architecture-and-Lifecycle-Plan[.]md|signing_key[.]pem|mok[.]key|id_rsa|ssh_host_.*_key|.*[.]deb)$' "/work/$role.paths"; then
     exit 1
   fi
   # Read back representative ACLs, file capabilities, identity and image bytes.
@@ -69,7 +76,7 @@ for role in installed recovery; do
   paths=(./usr/lib/tilanux/release.json "./boot/initrd.img-$(cat abi)")
   if [[ $role == installed ]]; then
     paths+=(./Applications)
-    while read -r file caps; do paths+=("./$file"); done <"/out/$role.capabilities"
+    while read -r file _; do paths+=("./$file"); done <"/out/$role.capabilities"
     test -s /out/installed.capabilities
   fi
   tar --zstd --acls --xattrs --xattrs-include='*' -xf "/out/$role.tar.zst" -C "$verify" "${paths[@]}"

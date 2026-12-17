@@ -54,6 +54,10 @@ if role == "installed":
     require({"apt", "dkms", "linux-headers-amd64", "linux-headers-" + abi, "systemd-boot-tools",
              "tilanux-archive-keyring", "debian-archive-keyring", "packagekit"} <= installed, "platform")
     inside("apt-get", "check")
+    require("tilanux-system:" in inside("dpkg-query", "-S", "/etc/apt/sources.list.d/tilanux.sources"),
+            "Package ownership of archive configuration")
+    require(not any((root / "etc/apt/preferences.d").glob("*")), "Unexpected APT pinning")
+    require(not (root / "etc/apt/preferences").exists(), "Unexpected APT preferences")
     for source, expected in [("debian", "/src/Images/debian.sources"),
                              ("tilanux", "/src/Debian/debian/tilanux-desktop/debian/tilanux.sources")]:
         require((root / "etc/apt/sources.list.d" / (source + ".sources")).read_bytes()
@@ -80,7 +84,8 @@ if role == "recovery":
     require(inside("getent", "passwd", "tilanux-recovery").strip().endswith(":/usr/sbin/nologin"), "service account")
 require(not any(map(forbidden.match, installed)), sorted(filter(forbidden.match, installed)))
 for path in ["usr/sbin/policy-rc.d", "etc/apt/sources.list",
-             "usr/lib/live", "etc/grub.d", "usr/share/grub", "boot/grub", "usr/bin/update-grub",
+             "usr/lib/live", "usr/lib/tilanux/tilanux-deploy", "usr/libexec/tilanux-startup-disk",
+             "usr/lib/ostree/ostree-prepare-root", "ostree", "sysroot/ostree", "etc/grub.d", "usr/share/grub", "boot/grub", "usr/bin/update-grub",
              "var/lib/systemd/random-seed", "etc/hostname"]:
     require(not os.path.lexists(root / path), path)
 for path in ["etc/NetworkManager/system-connections", "home"]:
