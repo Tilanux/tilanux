@@ -2,10 +2,10 @@
 # Copyright (c) 2026 Asaad Khan. All rights reserved.
 # Part of Tilanux. See LICENSE and NOTICE at the repository root.
 set -euo pipefail
-mkdir inputs tree evidence
-revision=16448d8a4948492c58a54466ad3f1f9895d72730
+mkdir inputs evidence
+revision=5a302c7fe03266880575da74f82a3e90ba63bfb6
 git merge-base --is-ancestor "$revision" HEAD
-git diff --exit-code "$revision" HEAD -- Distribution/{Images,Kernel,Debian,Installer,Boot/Plymouth} System
+git diff --exit-code "$revision" HEAD -- Distribution/{Images,Releases,Debian,Installer,Boot/Plymouth,LiveImage/config/includes.chroot} System
 fetch() {
   local workflow=$1 run=$2 sha=$3 artifact=$4 digest=$5 destination=$6
   local api="repos/$GITHUB_REPOSITORY/actions"
@@ -18,10 +18,7 @@ fetch() {
   echo "$digest  $artifact.zip" | sha256sum -c -
   unzip -qn "$artifact.zip" -d "$destination"
 }
-fetch images 49885099624 "$revision" 17038764184 bd115c9991f7eabca7b30252686d98006d9e737bdb9ae6320c17812458cd92f0 inputs
-fetch images 49885099624 "$revision" 17040787272 ae72a96102050d339fc87595d2aa0c31e24444552e23cc5b4314f6509c269ba3 inputs
-read -r role workflow run artifact commit digest < <(grep '^tree ' Distribution/Images/versions)
-fetch "$workflow" "$run" "$commit" "$artifact" "$digest" tree
-(cd tree && sha256sum -c SHA256SUMS)
-cmp tree/SHA256SUMS inputs/tree.SHA256SUMS
-echo "$GITHUB_SHA" > evidence/revision
+fetch images 50010920993 "$revision" 17096106722 393feffb71d01f41010c9b4f5462041481208b643e27bb45125f20a5782d28f9 inputs
+fetch images 50010920993 "$revision" 17096452640 99a8e6874a24b86d0fc5b4ea67f52014083e286ca374950b23fee5946b03b464 inputs
+echo "$revision 11001" >evidence/construction
+echo "$GITHUB_SHA" >evidence/revision

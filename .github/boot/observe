@@ -2,235 +2,48 @@
 # Copyright (c) 2026 Asaad Khan. All rights reserved.
 # Part of Tilanux. See LICENSE and NOTICE at the repository root.
 set -euo pipefail
-trap 'echo G2-failed-$LINENO;' ERR
-trap 'echo G2-failed; journalctl -b --no-pager -n 100; systemctl poweroff' EXIT
-stty -echo
-serial=$(cat /sys/block/vda/serial)
-[[ $serial == G2Disposable || $serial == G3offline || $serial == G3network || $serial == G3Target ]]
-lib=/usr/lib/tilanux
-deploy=$lib/tilanux-deploy
-echo "G2 guest $(cat /run/tilanux/{commit,secure} | wc -c) $(cat /run/tilanux/commit) $(cat /run/tilanux/secure) $(cat /proc/sys/kernel/random/boot_id)"
-cat "$lib/release.json"
-uname -a
-test "$(uname -r)" = "$(cat "$lib/abi")"
-test "$(modinfo -F vermagic virtio_blk | cut -d' ' -f1)" = "$(uname -r)"
-dpkg-query -W "tilanux-linux-image-$(uname -r)"
-findmnt /
-findmnt /var
-findmnt /etc
-ostree admin status |tee /run/status
-grep -F "* tilanux $(cat /run/tilanux/commit)." /run/status
-if touch /usr/unauthorized; then exit 1; fi
-if grep -q '^VARIANT_ID=recovery' /usr/lib/os-release; then
-  test ! -e /etc/untrusted-settings
-  test "$(findmnt -n -o FSTYPE /etc)" = tmpfs
-  test "$(findmnt -n -o FSTYPE /var)" = tmpfs
-  journalctl -b -f -u tilanux-recovery -u tilanux-installer --no-pager &
-  journal=$!
-  ls -ld /run/tilanux /run/tilanux/recovery-session /usr/bin/tilanux-{compositor,installer}
-  runuser -u tilanux-recovery -- test -e /run/tilanux/recovery-session
-  systemctl start tilanux-recovery tilanux-installer
-  uid=$(id -u tilanux-recovery)
-  deadline=$((SECONDS+90))
-  until runuser -u tilanux-recovery -- busctl --address="unix:path=/run/user/$uid/bus" \
-      status org.tilanux.Recovery >/run/recovery-status 2>/dev/null; do
-    if ((SECONDS >= deadline)) || systemctl is-failed -q tilanux-recovery; then
-      loginctl list-sessions
-      ls -la /run/user/"$uid"/ || echo "User runtime unavailable"
-      journalctl -b _UID="$uid" --no-pager -n 80
-      systemctl status tilanux-recovery --no-pager || echo "Recovery stopped"
-      journalctl -b -u tilanux-recovery -u tilanux-installer --no-pager
-      exit 1
-    fi
-    sleep .5
-  done
-  cat /run/recovery-status
-  ps -U "$uid" -o pid,uid,comm
-  pid=$(systemctl show -p MainPID --value tilanux-recovery)
-  test "$pid" -gt 1
-  test "$(stat -c %u /proc/"$pid")" = "$uid"
-  test "$(readlink /proc/"$pid"/exe)" = /usr/bin/tilanux-installer
-  pgrep -u "$uid" -f '^tilanux-compositor --recovery '
-  if pgrep -f '^(/usr/bin/)?(tilanux-session|tilanux-services|tilanux-motion-decoder|tilanux-filemanager|tilanux-dm)( |$)'; then exit 1; fi
-  if runuser -u tilanux-recovery -- busctl call org.tilanux.Installer /org/tilanux/Installer org.tilanux.Installer Begin u 0; then exit 1; fi
-  if [[ -e /dev/vdb || $serial == G3Target ]]; then
-    if [[ -e /dev/vdb ]]; then
-      test "$(cat /sys/block/vdb/serial)" = G3Target
-    fi
-    # Keep serialized observations free of interleaved journal output.
-    kill "$journal"
-    # Observe typed replies only. All actual input comes through the VM keyboard.
-    stdbuf -oL busctl --system --json=short monitor org.tilanux.Installer | jq --unbuffered -rc \
-      'select(.payload.type=="sussassb") | "G3 status " + (.payload.data | @json)' &
-  fi
-  echo 'G3 controller ready'
-  read -r command
-  if [[ $command == wireless ]]; then source /etc/wireless; fi
-  if [[ "$command" == installed ]]; then
-    test -s /run/tilanux/installation
-    grep ' unmounted$' /run/tilanux/installation
-    test ! -e /run/tilanux/counted
-    trap - EXIT
-    echo 'G3 installer verified'
-    systemctl poweroff
-    exit 0
-  fi
-  test "$command" = inspect
-  kill "$journal"
-  test ! -e /dev/vdb
-  offline=/sysroot/ostree/tilanux/$(cat /run/tilanux/commit)
-  if [[ $serial == G3network ]]; then
-    test ! -e "$offline"
-    if "$deploy" offline; then exit 1; fi
-    echo 'G3 network source required'
-  else
-    "$deploy" offline
-    printf invalid >/run/bad-artifact
-    for file in release.sig recovery.runtime system.full; do
-      mount --bind /run/bad-artifact "$offline/$file"
-      if "$deploy" offline; then exit 1; fi
-      umount "$offline/$file"
-      echo "Rejected damaged $file"
-    done
-    "$deploy" offline
-  fi
-  echo 'G2 independent'
+trap 'echo "Fixture failed at $LINENO"; systemctl --no-block poweroff' ERR
+test "$(cat /sys/block/vda/serial)" = TilanuxFixture
+test -d /sys/firmware/efi
+abi=$(cat abi)
+test "$(uname -r)" = "$abi"
+cat /proc/sys/kernel/random/boot_id
+lsblk -b -o NAME,SIZE,LOG-SEC,PHY-SEC,FSTYPE,PARTUUID,UUID,MOUNTPOINTS
+./storage-check inspect
+bootctl --esp-path=/boot/efi list --no-pager | grep -F 'tilanux-fixture.conf'
+cmp "/boot/vmlinuz-$abi" /boot/efi/fixture/linux
+cmp "/boot/initrd.img-$abi" /boot/efi/fixture/initrd
+dpkg-query -W linux-image-amd64 "linux-image-$abi" "linux-headers-$abi" dkms apt tilanux-system
+test "$(plymouth-set-default-theme)" = tilanux-logo
+test ! -e /sysroot/ostree
+test ! -e /boot/efi/EFI/Linux
+test ! -d /var/lib/tilanux-recovery/images
+test -z "$(dpkg --audit)"
+apt-get check
+if [[ ! -f /home/.fixture ]]; then
+  sha256sum -c SHA256SUMS
+  export DEBIAN_FRONTEND=noninteractive
+  apt-get -y --no-install-recommends install ./hello_*.deb ./v4l2loopback-dkms_*.deb
+  modprobe v4l2loopback
+  test -d /sys/module/v4l2loopback
+  echo v4l2loopback >> /etc/initramfs-tools/modules
+  update-initramfs -u -k "$abi"
+  lsinitramfs "/boot/initrd.img-$abi" > /run/contents
+  grep v4l2loopback /run/contents
+  grep -m1 tilanux-logo /run/contents
+  ./storage-check inspect
+  # The disposable stock entry has no installed loader maintenance hook.
+  cp "/boot/initrd.img-$abi" /boot/efi/fixture/next
+  mv /boot/efi/fixture/{next,initrd}
+  cat /etc/machine-id >/home/.fixture
+  echo 'Mutable root verified'
 else
-  echo 'G2 waiting'
-  # Stream evidence before systemd begins shutdown on a rejected trial.
-  journalctl -b -f --no-pager -u tilanux-health -u tilanux-dm -u plymouth-start &
-  journal=$!
-  (
-    for attempt in 1 2 3; do
-      sleep 8
-      echo "Presentation sample $attempt"
-      ls -la /run/user/$(id -u tilanux-greeter)/
-      findmnt -T "/run/user/$(id -u tilanux-greeter)"
-      grep -H . /sys/class/drm/*/enabled
-    done
-  ) &
-  sampler=$!
-  if ! systemctl start tilanux-health.service; then
-    journalctl -b -u tilanux-health -u tilanux-dm --no-pager
-    echo G2-health-failed
-    trap - EXIT
-    exit 1
-  fi
-  kill "$journal"
-  if kill -0 "$sampler" 2>/dev/null; then kill "$sampler"; fi
-  journalctl -b --no-pager -u tilanux-health -u tilanux-dm -u plymouth-start
-  systemctl --failed --no-pager
-  test -s "/run/user/$(id -u tilanux-greeter)/tilanux-greeter-presented"
-  (cd /usr/lib/modules && sha256sum -c --quiet "$lib/modules")
-  mount /dev/vda1 /mnt
-  cat /mnt/loader/entries/*.conf
-  grep -qx foreign /mnt/foreign.txt
-  grep -qx preserve /mnt/EFI/Foreign/boot.efi
-  umount /mnt
-  getfacl -n /var/Applications |grep '^default:group:27:rwx'
-  echo "G2 ready $(cat "$lib/sequence")"
-  read -r action
-  case "$action" in
-    seed)
-      useradd -m -u 1100 tester
-      echo document >/home/tester/file
-      chown tester:tester /home/tester/file
-      echo bundle >/Applications/Test
-      echo keep >/etc/local
-      echo LANG=C.UTF-8 >/etc/locale.conf
-      echo "# Tilanux fixture" >>/etc/default/keyboard
-      echo network >/etc/NetworkManager/system-connections/test
-      chmod 600 /etc/NetworkManager/system-connections/test
-      sha256sum /etc/machine-id /etc/shadow /home/tester/file /Applications/Test /etc/local /etc/NetworkManager/system-connections/test >/var/lib/tilanux/checks ;;
-    *)
-      test "$(id -u tester)" = 1100
-      test "$(stat -c%u /home/tester/file)" = 1100
-      sha256sum -c /var/lib/tilanux/checks ;;
-  esac
-  test "$(readlink /etc/default/locale)" = ../locale.conf
-  test "$(readlink /etc/vconsole.conf)" = default/keyboard
-  grep -Fx "# Tilanux fixture" /etc/vconsole.conf
-  grep -Fx LANG=C.UTF-8 /etc/default/locale
-  case "$action" in
-    stage|early|late|manager-cut|deployment-cut|uki-cut|registration-cut|cut|bad-signature|full-esp)
-      mkdir /run/tilanux/source
-      mount -o ro LABEL=G2Update /run/tilanux/source
-      if [[ $action == bad-signature ]]; then
-        cp /run/tilanux/source/release.sig /run/corrupt
-        printf broken >>/run/corrupt
-        mount --bind /run/corrupt /run/tilanux/source/release.sig
-        if "$deploy" stage; then exit 1; fi
-        umount /run/tilanux/source/release.sig
-        test ! -e /sysroot/ostree/tilanux/trial
-      elif [[ $action == full-esp ]]; then
-        mount /dev/vda1 /mnt
-        free=$(df -B1M --output=avail /mnt | tail -1)
-        dd if=/dev/zero of=/mnt/pressure bs=1M count=$((free-8)) status=none
-        umount /mnt
-        if "$deploy" stage; then exit 1; fi
-        test ! -e /sysroot/ostree/tilanux/trial
-        mount /dev/vda1 /mnt
-        unlink /mnt/pressure
-        umount /mnt
-      else
-        "$deploy" stage
-        if [[ $action == early || $action == late ]]; then
-          mount -o remount,bind,rw /sysroot /sysroot
-          state=/sysroot/ostree/tilanux
-          digest=$(cat "$state/tilanux-$(cat "$state/trial")")
-          if [[ $action == early ]]; then
-            unlink "/sysroot/ostree/tilanux-$digest"
-          else
-            ln -sf /dev/null "/sysroot/ostree/deploy/tilanux/deploy/$digest.0/etc/systemd/system/accounts-daemon.service"
-          fi
-        fi
-      fi
-      umount /run/tilanux/source ;;
-    previous)
-      openssl rand -hex 24 | openssl passwd -6 -stdin | sed 's/^/tester:/' | chpasswd -e
-      if sha256sum -c /var/lib/tilanux/checks; then exit 1; fi
-      sha256sum /etc/machine-id /etc/shadow /home/tester/file /Applications/Test /etc/local /etc/NetworkManager/system-connections/test >/var/lib/tilanux/checks
-      "$deploy" previous ;;
-    fallback)
-      state=/sysroot/ostree/tilanux
-      grep 'attempts exhausted' "$state/failure"
-      failed=$(cut -d' ' -f1 "$state/failure")
-      for attempt in 1 2; do
-        if [[ -f $state/$failed.failure-$attempt ]]; then
-          echo "Rejected $attempt $(cat "$state/$failed.failure-$attempt")"
-        fi
-      done ;;
-    recovery) "$deploy" recovery ;;
-    rollback) "$deploy" rollback ;;
-    default) "$deploy" default ;;
-    locked)
-      mount -o remount,ro /sys/firmware/efi/efivars
-      if "$deploy" recovery; then exit 1; fi
-      test ! -e /sys/firmware/efi/efivars/LoaderEntryOneShot-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f
-      echo G2-locked-refused
-      mount -o remount,rw /sys/firmware/efi/efivars ;;
-    deny)
-      runuser -u tester -- /usr/bin/python3 - <<'PY'
-import dbus
-bus = dbus.SystemBus()
-name = "org.tilanux.StartupDisk"
-service = bus.get_object(name, "/org/tilanux/StartupDisk", introspect=False)
-try:
-    service.Recovery(dbus_interface=name, timeout=30)
-except dbus.DBusException as error:
-    print("Startup Disk refusal", error.get_dbus_name(), error.get_dbus_message(), flush=True)
-    assert error.get_dbus_name() == "org.freedesktop.DBus.Error.AccessDenied"
-    assert error.get_dbus_message() == "Administrator required"
-else:
-    raise RuntimeError("unauthorized one-shot selection")
-PY
-      test ! -e /sys/firmware/efi/efivars/LoaderEntryOneShot-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f ;;
-    inspect) "$deploy" inspect; "$deploy" prune ;;
-    seed|check) ;;
-    *) exit 1 ;;
-  esac
+  cmp /home/.fixture /etc/machine-id
+  hello
+  dkms status | grep 'v4l2loopback.*installed'
+  test -d /sys/module/v4l2loopback
+  modinfo -F vermagic v4l2loopback | grep -F "$abi "
+  echo 'Cold boot verified'
 fi
 sync
-trap - EXIT
-echo 'G2 complete'
-systemctl poweroff
+systemctl --no-block poweroff

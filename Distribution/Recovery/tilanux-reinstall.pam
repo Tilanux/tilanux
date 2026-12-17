@@ -1,8 +1,0 @@
-#%PAM-1.0
-# Copyright (c) 2026 Asaad Khan. All rights reserved.
-# Part of Tilanux. See LICENSE and NOTICE at the repository root.
-auth requisite pam_succeed_if.so quiet uid >= 1000 user ingroup sudo
-auth required pam_unix.so
-account required pam_unix.so
-password required pam_deny.so
-session required pam_deny.so

@@ -5,8 +5,9 @@ Description=Disposable guest evidence recorder
 After=local-fs.target
 
 [Service]
-ExecStart=/usr/bin/bash /etc/observe
-StandardInput=tty
+WorkingDirectory=/fixture
+ExecStart=/usr/bin/bash /fixture/observe
+StandardInput=null
 StandardOutput=tty
 StandardError=tty
 TTYPath=/dev/ttyS0
