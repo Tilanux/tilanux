@@ -48,7 +48,17 @@ nouveau
 MODULES
 echo AMD64UCODE_INITRAMFS=early >>"$root/etc/default/amd64-microcode"
 printf 'IUCODE_TOOL_INITRAMFS=early\nIUCODE_TOOL_SCANCPUS=no\n' >>"$root/etc/default/intel-microcode"
+# The construction chroot has no target device for Debian's fsck hook
+# to probe. Subsequent installed updates use the actual root in fstab.
+if [[ $role == installed ]]; then
+  config=$root/etc/initramfs-tools/conf.d/tilanux-build
+  test ! -e "$config"
+  echo FSTYPE=ext4 >"$config"
+fi
 chroot "$root" update-initramfs -u -k "$abi"
+if [[ $role == installed ]]; then
+  unlink "$config"
+fi
 chroot "$root" lsinitramfs "/boot/initrd.img-$abi" >"/out/$role.initrd"
 chroot "$root" dpkg --triggers-only -a
 chroot "$root" dpkg --audit >"/out/$role.audit"

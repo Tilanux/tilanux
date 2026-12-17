@@ -117,6 +117,9 @@ for name in ["tilanux-compositor", "tilanux-terminal", "NetworkManager"]:
     require("not found" not in inside("ldd", exe), name)
 require(b"/run/live/medium" not in (root / "usr/bin/tilanux-compositor").read_bytes(), "lock exemption")
 initrd = (out / (role + ".initrd")).read_text()
+if role == "installed":
+    for tool in ("fsck", "fsck.ext4"):
+        require(any(Path(path).name == tool for path in initrd.splitlines()), f"initrd missing {tool}")
 for item in ["AuthenticAMD.bin", "GenuineIntel.bin", "tilanux-logo", abi]:
     require(item in initrd, f"initrd missing {item}")
 for module in ["nvme", "ahci", "xhci_pci", "usb_storage", "usbhid", "virtio_blk", "virtio_gpu",
