@@ -1,0 +1,342 @@
+# Copyright (c) 2026 Asaad Khan. All rights reserved.
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+msgid ""
+msgstr ""
+"Project-Id-Version: tilanux-recovery\n"
+"Report-Msgid-Bugs-To: https://github.com/tilanux\n"
+"POT-Creation-Date: 2026-12-17 20:40+0530\n"
+"PO-Revision-Date: 2026-12-17 15:10+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: Recovery/Utilities.cpp
+msgid "Could not start the connection test."
+msgstr "Impossible de lancer le test de connexion."
+
+#: Recovery/Utilities.cpp
+msgid "Could not configure HTTPS."
+msgstr "Impossible de configurer HTTPS."
+
+#: Recovery/Utilities.cpp
+msgid "DNS lookup failed. Check the network and DNS settings."
+msgstr "Échec de la résolution DNS. Vérifiez le réseau et les paramètres DNS."
+
+#: Recovery/Utilities.cpp
+msgid "TLS verification failed. Check the firmware clock and network."
+msgstr "Échec de la vérification TLS. Vérifiez l’horloge du micrologiciel et le réseau."
+
+#: Recovery/Utilities.cpp
+msgid "Download failed. Check the route and connection."
+msgstr "Échec du téléchargement. Vérifiez la route et la connexion."
+
+#: Recovery/Utilities.cpp
+msgid "Unexpected response. Captive portals and proxies are unsupported."
+msgstr "Réponse inattendue. Les portails captifs et les mandataires ne sont pas pris en charge."
+
+#: Recovery/Utilities.cpp
+msgid "DNS and HTTPS download succeeded from deb.debian.org."
+msgstr "Résolution DNS et téléchargement HTTPS réussis depuis deb.debian.org."
+
+#: Recovery/Utilities.cpp
+msgid "Recovery"
+msgstr "Récupération"
+
+#: Recovery/Utilities.cpp
+msgid "Utilities"
+msgstr "Utilitaires"
+
+#: Recovery/Utilities.cpp
+msgid "Network"
+msgstr "Réseau"
+
+#: Recovery/Utilities.cpp
+msgid "Input"
+msgstr "Saisie"
+
+#: Recovery/Utilities.cpp
+msgid "Done"
+msgstr "Terminé"
+
+#: Recovery/Utilities.cpp
+msgid "Restricted Terminal"
+msgstr "Terminal restreint"
+
+#: Recovery/Utilities.cpp
+msgid "Connection timed out. Check the password and DHCP server."
+msgstr "Délai de connexion dépassé. Vérifiez le mot de passe et le serveur DHCP."
+
+#: Recovery/Utilities.cpp
+msgid "Authentication failed. Check the Wi-Fi password."
+msgstr "Échec de l’authentification. Vérifiez le mot de passe Wi-Fi."
+
+#: Recovery/Utilities.cpp
+msgid "Connection lost. Check the access point and IP configuration."
+msgstr "Connexion perdue. Vérifiez le point d’accès et la configuration IP."
+
+#: Recovery/Utilities.cpp
+msgid "Disk Utility"
+msgstr "Utilitaire de disque"
+
+#: Recovery/Utilities.cpp
+msgid "Terminal"
+msgstr "Terminal"
+
+#: Recovery/Utilities.cpp
+msgid "System Information"
+msgstr "Informations système"
+
+#: Recovery/Utilities.cpp
+msgid "About Recovery"
+msgstr "À propos de la récupération"
+
+#: Recovery/Utilities.cpp
+msgid "Restart…"
+msgstr "Redémarrer…"
+
+#: Recovery/Utilities.cpp
+msgid "Shut Down…"
+msgstr "Éteindre…"
+
+#: Recovery/Utilities.cpp
+msgid "Waiting for UDisks…"
+msgstr "En attente d’UDisks…"
+
+#: Recovery/Utilities.cpp
+msgid "The selected volume is no longer available."
+msgstr "Le volume sélectionné n’est plus disponible."
+
+#: Recovery/Utilities.cpp
+msgid " bytes"
+msgstr " octets"
+
+#: Recovery/Utilities.cpp
+msgid "Encrypted volume. Contents remain locked."
+msgstr "Volume chiffré. Le contenu reste verrouillé."
+
+#: Recovery/Utilities.cpp
+msgid "SMART failure"
+msgstr "Échec du test SMART"
+
+#: Recovery/Utilities.cpp
+msgid "SMART passed"
+msgstr "Test SMART réussi"
+
+#: Recovery/Utilities.cpp
+msgid "No NVMe critical warnings"
+msgstr "Aucune alerte critique NVMe"
+
+#: Recovery/Utilities.cpp
+msgid "NVMe critical warning"
+msgstr "Alerte critique NVMe"
+
+#: Recovery/Utilities.cpp
+msgid "Health information unavailable"
+msgstr "État de santé indisponible"
+
+#: Recovery/Utilities.cpp
+msgid "Refresh drive health"
+msgstr "Actualiser l’état du disque"
+
+#: Recovery/Utilities.cpp
+msgid "Health data refreshed."
+msgstr "État de santé actualisé."
+
+#: Recovery/Utilities.cpp
+msgid "Could not read drive health."
+msgstr "Impossible de lire l’état du disque."
+
+#: Recovery/Utilities.cpp
+msgid "Select a disk or partition for read-only inspection."
+msgstr "Sélectionnez un disque ou une partition à examiner en lecture seule."
+
+#: Recovery/Utilities.cpp
+msgid "No disks detected."
+msgstr "Aucun disque détecté."
+
+#: Recovery/Utilities.cpp
+msgid "The restricted terminal could not start."
+msgstr "Impossible de démarrer le terminal restreint."
+
+#: Recovery/Utilities.cpp
+msgid "Connected. Test the Internet connection to check download access."
+msgstr "Connexion établie. Testez la connexion Internet pour vérifier l’accès aux téléchargements."
+
+#: Recovery/Utilities.cpp
+msgid "Could not connect. Check the password and network settings."
+msgstr "Connexion impossible. Vérifiez le mot de passe et les paramètres réseau."
+
+#: Recovery/Utilities.cpp
+msgid "Connected"
+msgstr "Connecté"
+
+#: Recovery/Utilities.cpp
+msgid "Access point changed. Scan again."
+msgstr "Le point d’accès a changé. Relancez la recherche."
+
+#: Recovery/Utilities.cpp
+msgid "Connecting…"
+msgstr "Connexion en cours…"
+
+#: Recovery/Utilities.cpp
+msgid "Wi-Fi password"
+msgstr "Mot de passe Wi-Fi"
+
+#: Recovery/Utilities.cpp
+msgid "Enter the Wi-Fi password."
+msgstr "Saisissez le mot de passe Wi-Fi."
+
+#: Recovery/Utilities.cpp
+msgid "Use an 8–63 character password or a 64-digit hexadecimal key."
+msgstr "Utilisez un mot de passe de 8 à 63 caractères ou une clé de 64 chiffres hexadécimaux."
+
+#: Recovery/Utilities.cpp
+msgid "Join"
+msgstr "Se connecter"
+
+#: Recovery/Utilities.cpp
+msgid "Cancel"
+msgstr "Annuler"
+
+#: Recovery/Utilities.cpp
+msgid "Ethernet  "
+msgstr "Ethernet  "
+
+#: Recovery/Utilities.cpp
+msgid "Wi-Fi  "
+msgstr "Wi-Fi  "
+
+#: Recovery/Utilities.cpp
+msgid "Unavailable"
+msgstr "Indisponible"
+
+#: Recovery/Utilities.cpp
+msgid "Disconnected"
+msgstr "Déconnecté"
+
+#: Recovery/Utilities.cpp
+msgid "Offline. No supported network adapter detected."
+msgstr "Hors ligne. Aucun adaptateur réseau compatible détecté."
+
+#: Recovery/Utilities.cpp
+msgid "Waiting for NetworkManager…"
+msgstr "En attente de NetworkManager…"
+
+#: Recovery/Utilities.cpp
+msgid "Testing…"
+msgstr "Test en cours…"
+
+#: Recovery/Utilities.cpp
+msgid "Test Internet connection"
+msgstr "Tester la connexion Internet"
+
+#: Recovery/Utilities.cpp
+msgid "Cancel connection"
+msgstr "Annuler la connexion"
+
+#: Recovery/Utilities.cpp
+msgid "Cancelled"
+msgstr "Annulé"
+
+#: Recovery/Utilities.cpp
+msgid "Disconnect Ethernet"
+msgstr "Déconnecter Ethernet"
+
+#: Recovery/Utilities.cpp
+msgid "Connect Ethernet"
+msgstr "Connecter Ethernet"
+
+#: Recovery/Utilities.cpp
+msgid "Turn Wi-Fi off"
+msgstr "Désactiver le Wi-Fi"
+
+#: Recovery/Utilities.cpp
+msgid "Turn Wi-Fi on"
+msgstr "Activer le Wi-Fi"
+
+#: Recovery/Utilities.cpp
+msgid "Scan for networks"
+msgstr "Rechercher des réseaux"
+
+#: Recovery/Utilities.cpp
+msgid "   Gateway  "
+msgstr "   Passerelle  "
+
+#: Recovery/Utilities.cpp
+msgid "   DNS  "
+msgstr "   DNS  "
+
+#: Recovery/Utilities.cpp
+msgid "Disconnect  "
+msgstr "Déconnecter  "
+
+#: Recovery/Utilities.cpp
+msgid "Enterprise and legacy security are unsupported. Choose another network."
+msgstr "Les réseaux d’entreprise et les anciens protocoles ne sont pas pris en charge. Choisissez un autre réseau."
+
+#: Recovery/Utilities.cpp
+msgid "Power action refused. Check activity and system policy."
+msgstr "Demande refusée. Vérifiez l’activité et les règles du système."
+
+#: Recovery/Utilities.cpp
+msgid "Tilanux Recovery"
+msgstr "Récupération Tilanux"
+
+#: Recovery/Utilities.cpp
+msgid " MiB memory"
+msgstr " Mio de mémoire"
+
+#: Recovery/Utilities.cpp
+msgid "Network status"
+msgstr "État du réseau"
+
+#: Recovery/Utilities.cpp
+msgid "Disk health and volumes"
+msgstr "Santé des disques et volumes"
+
+#: Recovery/Utilities.cpp
+msgid "Join Wi-Fi"
+msgstr "Connexion Wi-Fi"
+
+#: Recovery/Utilities.cpp
+msgid "Input and accessibility"
+msgstr "Saisie et accessibilité"
+
+#: Recovery/Utilities.cpp
+msgid "Keyboard  "
+msgstr "Clavier  "
+
+#: Recovery/Utilities.cpp
+msgid "Toggle dark appearance"
+msgstr "Changer d’apparence"
+
+#: Recovery/Utilities.cpp
+msgid "Toggle larger text"
+msgstr "Changer la taille du texte"
+
+#: Recovery/Utilities.cpp
+msgid "The restricted terminal and its running commands will close."
+msgstr "Le terminal restreint et les commandes en cours vont se fermer."
+
+#: Recovery/Utilities.cpp
+msgid "Restart this computer?"
+msgstr "Redémarrer cet ordinateur ?"
+
+#: Recovery/Utilities.cpp
+msgid "Shut down this computer?"
+msgstr "Éteindre cet ordinateur ?"
+
+#: Recovery/Utilities.cpp
+msgid "The network operation will be cancelled."
+msgstr "L’opération réseau sera annulée."
+
+#: Recovery/Utilities.cpp
+msgid "Restart"
+msgstr "Redémarrer"
+
+#: Recovery/Utilities.cpp
+msgid "Shut Down"
+msgstr "Éteindre"

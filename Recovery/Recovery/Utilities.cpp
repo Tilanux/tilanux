@@ -22,6 +22,7 @@
 #include "tilanux/networkmanager/WifiUtils.h"
 #include "tilanux/udisks/Bus.h"
 #include "tilanux/udisks/Model.h"
+#include "tilanux/udisks/Operations.h"
 #include "tilanux/upower/BatteryStatus.h"
 #include "ui/Button.h"
 #include "ui/ImageView.h"
@@ -30,6 +31,7 @@
 #include "ui/ScrollView.h"
 #include "ui/TextField.h"
 #include "ui/Theme.h"
+#include "ui/Window.h"
 
 namespace tilanux::recovery {
 namespace {
@@ -51,9 +53,57 @@ public:
     double heightForWidth(double) const override { return 40; }
 };
 
+class ListButton final : public Button
+{
+public:
+    using Button::Button;
+    void focusIn(FocusReason reason) override
+    {
+        Button::focusIn(reason);
+        if (reason == FocusReason::Keyboard && parent()) {
+            if (auto *scroll = dynamic_cast<ScrollView *>(parent()->parent()))
+                scroll->ensureVisible(geometry());
+        }
+    }
+};
+
 class List final : public View
 {
 public:
+    explicit List(bool popup = false) : m_popup(popup) {}
+    AccessibleRole accessibleRole() const override { return AccessibleRole::List; }
+    void paint(Painter &painter) override
+    {
+        if (m_popup) {
+            const auto &theme = Theme::current();
+            painter.fillRoundedRect(localRect(), theme.menuRadius, theme.background);
+            painter.strokeRoundedRect(localRect(), theme.menuRadius, theme.border);
+        }
+    }
+    bool keyPress(const KeyEvent &event) override
+    {
+        if (event.key != XKB_KEY_Up && event.key != XKB_KEY_Down)
+            return false;
+        const auto &items = children();
+        auto it = std::find_if(items.begin(), items.end(), [](const auto &item) { return item->hasFocus(); });
+        if (it == items.end())
+            return false;
+        for (size_t i = 0; i < items.size(); ++i) {
+            if (event.key == XKB_KEY_Down) {
+                if (++it == items.end())
+                    it = items.begin();
+            } else {
+                if (it == items.begin())
+                    it = items.end();
+                --it;
+            }
+            if ((*it)->acceptsFocus() && (*it)->isEnabled()) {
+                (*it)->setFocus(FocusReason::Keyboard);
+                break;
+            }
+        }
+        return true;
+    }
     double heightForWidth(double width) const override { return position(width, false); }
     void layout() override { position(geometry().width, true); }
     Label *label(std::string text)
@@ -65,11 +115,12 @@ public:
     }
     Button *action(std::string text, std::function<void()> clicked)
     {
-        auto *button = addChild<Button>(std::move(text));
+        auto *button = addChild<ListButton>(std::move(text));
         button->onClicked = std::move(clicked);
         return button;
     }
 private:
+    bool m_popup;
     double position(double width, bool apply) const
     {
         const double gap = Theme::current().mediumSpacing;
@@ -139,7 +190,7 @@ public:
         m_terminal->setAccessibleName(tr("Restricted Terminal"));
         m_terminal->setColorScheme("Tango");
         m_terminal->setTerminalFont("monospace", 11);
-        m_menu = addChild<List>();
+        m_menu = addChild<List>(true);
         m_menu->setVisible(false);
         m_refresh.setSingleShot(true);
         m_refresh.onTimeout = [this] { build(); };
@@ -189,6 +240,10 @@ private:
     void show(Page page)
     {
         m_menu->setVisible(false);
+        if (page == Page::Disks)
+            m_health.clear();
+        if (page == Page::Restart || page == Page::Shutdown)
+            m_previous = m_page;
         m_page = page;
         m_scroll->setScrollPosition({});
         schedule();
@@ -197,8 +252,11 @@ private:
     {
         if (m_menu->isVisible()) {
             m_menu->setVisible(false);
+            (m_application ? m_app : m_tools)->setFocus(FocusReason::Keyboard);
             requestPaint();
-        } else if (m_page == Page::Volume)
+        } else if (m_page == Page::Restart || m_page == Page::Shutdown)
+            show(m_previous);
+        else if (m_page == Page::Volume)
             show(Page::Disks);
         else if (m_page == Page::Join)
             show(Page::Network);
@@ -221,7 +279,7 @@ private:
         }
         m_application = application;
         takeChild(m_menu);
-        m_menu = addChild<List>();
+        m_menu = addChild<List>(true);
         if (application) {
             m_menu->action(tr("About Recovery"), [this] { show(Page::About); });
             m_menu->action(tr("Restart…"), [this] { show(Page::Restart); });
@@ -262,6 +320,19 @@ private:
                     list.label(drive->nvme->smartCriticalWarning.empty() ? tr("No NVMe critical warnings") : tr("NVMe critical warning"));
                 else
                     list.label(tr("Health information unavailable"));
+                if ((drive->ata && drive->ata->smartEnabled) || drive->nvme) {
+                    list.action(tr("Refresh drive health"), [this, path = b.drive] {
+                        m_storage.smartUpdate(path, [this, path](const udisks::Result &result) {
+                            const auto *current = m_disks.object(m_volume);
+                            if (m_page != Page::Volume || !current || !current->block || current->block->drive != path)
+                                return;
+                            m_health = result.ok() ? tr("Health data refreshed.") : tr("Could not read drive health.");
+                            schedule();
+                        });
+                    });
+                    if (!m_health.empty())
+                        list.label(m_health);
+                }
             }
             return;
         }
@@ -288,7 +359,7 @@ private:
         m_session->setScrollbackLines(2000);
         // A bare executable fails closed if unavailable. No host bus, seat,
         // machine configuration, device nodes, network or other process tree.
-        m_session->setCommand({"bwrap", "--die-with-parent", "--unshare-all", "--disable-userns",
+        m_session->setCommand({"bwrap", "--die-with-parent", "--unshare-all", "--unshare-user", "--disable-userns",
             "--clearenv", "--setenv", "PATH", "/usr/bin:/usr/sbin", "--setenv", "TERM", "xterm-256color",
             "--setenv", "LANG", "C.UTF-8", "--setenv", "HOME", "/tmp", "--ro-bind", "/usr", "/usr",
             "--symlink", "usr/bin", "/bin", "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib64", "/lib64",
@@ -483,7 +554,8 @@ private:
         m_scroll->setVisible(!terminal);
         m_terminal->setVisible(terminal);
         m_close->setVisible(m_page != Page::Home);
-        if (!terminal && m_session) {
+        const bool powerDialog = m_page == Page::Shutdown || m_page == Page::Restart;
+        if (!terminal && !powerDialog && m_session) {
             m_finished.reset();
             m_terminal->setSession(nullptr);
             m_session.reset();
@@ -523,6 +595,8 @@ private:
             m_title->setText(tr("Restricted Terminal"));
             if (!m_session)
                 console();
+            else
+                m_terminal->setFocus();
             break;
         case Page::Network:
             m_title->setText(tr("Network"));
@@ -553,6 +627,8 @@ private:
         case Page::Restart:
         case Page::Shutdown: {
             const bool restart = m_page == Page::Restart;
+            if (m_session && m_session->isRunning())
+                list->label(tr("The restricted terminal and its running commands will close."));
             m_title->setText(restart ? tr("Restart this computer?") : tr("Shut down this computer?"));
             if (!m_connecting.empty() || m_check.isPending())
                 list->label(tr("The network operation will be cancelled."));
@@ -562,6 +638,8 @@ private:
             break;
         }
         }
+        if (window() && !window()->focusView() && !m_menu->isVisible() && !terminal)
+            (m_page == Page::Home ? m_app : m_close)->setFocus();
         requestLayout();
         requestPaint();
     }
@@ -604,8 +682,7 @@ private:
         painter.drawShadow(m_card, theme.windowRadius, 20, Color::rgb(0).withAlpha(0.35), {0, 8});
         painter.fillRoundedRect(m_card, theme.windowRadius, theme.secondBackground);
         painter.strokeRoundedRect(m_card, theme.windowRadius, theme.border);
-        if (m_menu->isVisible())
-            painter.fillRoundedRect(m_menu->geometry(), theme.menuRadius, theme.background);
+
     }
 
     bool keyPress(const KeyEvent &event) override
@@ -618,7 +695,7 @@ private:
     }
 
     input::Seat &m_seat;
-    Page m_page = Page::Home;
+    Page m_page = Page::Home, m_previous = Page::Home;
     bool m_application = false;
     Button *m_app, *m_tools, *m_input, *m_network, *m_close;
     Label *m_title, *m_charge;
@@ -631,7 +708,8 @@ private:
     upower::BatteryStatus m_battery{nullptr};
     udisks::Model m_disks;
     udisks::BusClient m_bus{m_disks, base::dbus::Connection::system()};
-    std::string m_volume, m_active, m_connecting, m_status, m_error;
+    udisks::Operations m_storage{m_disks, m_bus};
+    std::string m_health, m_volume, m_active, m_connecting, m_status, m_error;
     uint64_t m_device = 0;
     nm::Client *m_client = nm::Client::instance();
     nm::NetworkModel m_networks;

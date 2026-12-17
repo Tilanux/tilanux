@@ -10,6 +10,8 @@ polkit.addRule(function(action, subject) {
     case "org.freedesktop.NetworkManager.enable-disable-wifi":
     case "org.freedesktop.NetworkManager.wifi.scan":
     case "org.freedesktop.NetworkManager.settings.modify.system":
+    case "org.freedesktop.udisks2.ata-smart-update":
+    case "org.freedesktop.udisks2.nvme-smart-update":
     case "org.freedesktop.login1.power-off":
     case "org.freedesktop.login1.reboot":
         return polkit.Result.YES;
