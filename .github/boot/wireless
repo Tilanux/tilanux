@@ -44,6 +44,11 @@ until nmcli -t -f SSID,SECURITY device wifi list ifname "$station" --rescan auto
 done
 nmcli general logging level INFO domains WIFI,SUPPLICANT,CORE,DEVICE,IP4,DHCP4
 echo 'WPA2 available'
+read -r -t 120 operation
+test "$operation" = rejected
+iw dev "$station" link | grep 'Not connected'
+journalctl -b -u NetworkManager -u wpa_supplicant -n 20 --no-pager -o cat
+echo 'Rejection observed'
 for step in first reconnect; do
     deadline=$((SECONDS+140))
     until nmcli -g IP4.ADDRESS device show "$station" | grep '^192\.0\.2\.'; do

@@ -83,3 +83,6 @@ test "$(systemctl show -p MainPID --value tilanux-recovery-shell)" = "$pid"
 test -z "$(loginctl list-sessions --no-legend)"
 test -z "$(find /etc/NetworkManager/system-connections -type f -print -quit)"
 echo 'Independent session verified'
+# Keep the console owned until the observer's final assertion is received.
+read -r -t 120 operation
+test "$operation" = acknowledged

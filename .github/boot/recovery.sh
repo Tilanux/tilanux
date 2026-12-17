@@ -24,7 +24,7 @@ cat >>/scripts/init-premount/ORDER <<'PREMOUNT'
 mkdir -p /run/systemd/system/tilanux-recovery.target.wants
 cp -r /fixture /run/
 mkdir -p /run/systemd/system/tilanux-recovery-shell.service.d
-printf '[Service]\nReadWritePaths=/proc/sys/user/max_user_namespaces\n' >/run/systemd/system/tilanux-recovery-shell.service.d/namespace.conf
+printf '[Service]\nRestrictSUIDSGID=no\nProtectKernelTunables=no\nReadOnlyPaths=/sys /proc/sys/kernel /proc/sys/net /proc/sys/vm /proc/sys/fs /proc/sys/dev /proc/sysrq-trigger /proc/irq /proc/bus /proc/fs\n' >/run/systemd/system/tilanux-recovery-shell.service.d/namespace.conf
 cp /fixture/observe.service /run/systemd/system/
 ln -s ../observe.service /run/systemd/system/tilanux-recovery.target.wants/observe.service
 PREMOUNT
