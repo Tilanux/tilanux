@@ -14,6 +14,98 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #: Recovery/Utilities.cpp
+msgid "Revalidating signed payload and target"
+msgstr "Nouvelle vérification des fichiers signés et de la destination"
+
+#: Recovery/Utilities.cpp
+msgid "Writing confirmed GPT and creating Recovery"
+msgstr "Écriture de la table GPT confirmée et création du volume Récupération"
+
+#: Recovery/Utilities.cpp
+msgid "Storage authorized"
+msgstr "Modifications du stockage autorisées"
+
+#: Recovery/Utilities.cpp
+msgid "Replacing System"
+msgstr "Remplacement du système"
+
+#: Recovery/Utilities.cpp
+msgid "Extracting System"
+msgstr "Extraction du système"
+
+#: Recovery/Utilities.cpp
+msgid "System verified"
+msgstr "Système vérifié"
+
+#: Recovery/Utilities.cpp
+msgid "Transferring Recovery package before Data erasure"
+msgstr "Transfert du paquet de récupération avant l’effacement des données"
+
+#: Recovery/Utilities.cpp
+msgid "Data erasure authorized"
+msgstr "Effacement des données autorisé"
+
+#: Recovery/Utilities.cpp
+msgid "Data formatted"
+msgstr "Volume Données formaté"
+
+#: Recovery/Utilities.cpp
+msgid "Configuring System"
+msgstr "Configuration du système"
+
+#: Recovery/Utilities.cpp
+msgid "Deploying Recovery"
+msgstr "Installation de la récupération"
+
+#: Recovery/Utilities.cpp
+msgid "Publishing boot files"
+msgstr "Installation des fichiers de démarrage"
+
+#: Recovery/Utilities.cpp
+msgid "Verifying associations"
+msgstr "Vérification des associations"
+
+#: Recovery/Utilities.cpp
+msgid "complete"
+msgstr "Installation terminée"
+
+#: Recovery/Utilities.cpp
+msgid "Checking authorized package repositories"
+msgstr "Vérification des dépôts de paquets autorisés"
+
+#: Recovery/Utilities.cpp
+msgid "Package indexes unavailable"
+msgstr "Index de paquets indisponibles"
+
+#: Recovery/Utilities.cpp
+msgid "Installing additional package "
+msgstr "Installation du paquet supplémentaire "
+
+#: Recovery/Utilities.cpp
+msgid "Package not available "
+msgstr "Paquet indisponible "
+
+#: Recovery/Utilities.cpp
+msgid "Downloading "
+msgstr "Téléchargement de "
+
+#: Recovery/Utilities.cpp
+msgid "Verifying signed installation files"
+msgstr "Vérification des fichiers d’installation signés"
+
+#: Recovery/Utilities.cpp
+msgid "Checking System archive paths and metadata"
+msgstr "Vérification des chemins et des métadonnées de l’archive système"
+
+#: Recovery/Utilities.cpp
+msgid "Preparing dedicated EFI and Recovery entries"
+msgstr "Préparation des entrées EFI et Récupération"
+
+#: Recovery/Utilities.cpp
+msgid "Installing "
+msgstr "Installation de "
+
+#: Recovery/Utilities.cpp
 msgid "Could not start the connection test."
 msgstr "Impossible de lancer le test de connexion."
 
@@ -286,6 +378,10 @@ msgid "Installation verified. Remove external media before restarting."
 msgstr "Installation vérifiée. Retirez le support externe avant de redémarrer."
 
 #: Recovery/Utilities.cpp
+msgid "These packages still need installation. The complete list is saved in /var/lib/tilanux/previous-packages.json."
+msgstr "Ces paquets restent à installer. La liste complète est enregistrée dans /var/lib/tilanux/previous-packages.json."
+
+#: Recovery/Utilities.cpp
 msgid "Restart"
 msgstr "Redémarrer"
 
@@ -386,6 +482,10 @@ msgid " additional packages will be listed for reinstallation."
 msgstr " paquets supplémentaires seront répertoriés pour réinstallation."
 
 #: Recovery/Utilities.cpp
+msgid "Select optional software to reinstall with APT from trusted repositories."
+msgstr "Sélectionnez les logiciels facultatifs à réinstaller avec APT à partir des dépôts de confiance."
+
+#: Recovery/Utilities.cpp
 msgid "Download and verify"
 msgstr "Télécharger et vérifier"
 
@@ -408,6 +508,10 @@ msgstr "Laissez cet ordinateur branché au secteur."
 #: Recovery/Utilities.cpp
 msgid "Checking installation requirements…"
 msgstr "Vérification des conditions d’installation…"
+
+#: Recovery/Utilities.cpp
+msgid " seconds elapsed"
+msgstr " secondes écoulées"
 
 #: Recovery/Utilities.cpp
 msgid "Power action refused. Check activity and system policy."

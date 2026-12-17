@@ -87,8 +87,14 @@ case "$mode" in
         jq -e '.state=="complete"' "$setup"
         test "$(cat /etc/hostname)" = workstation
         test ! -e /etc/previous-system
-        test ! -e /usr/bin/hello
-        jq -e 'index("hello") and index("v4l2loopback-dkms")' /var/lib/tilanux/previous-packages.json
+        if [[ $(cat /sys/block/vda/queue/logical_block_size) == 4096 ]]; then
+            /usr/bin/hello
+            dpkg-query -W hello
+            jq -e 'index("hello") == null and index("v4l2loopback-dkms") != null' /var/lib/tilanux/previous-packages.json
+        else
+            test ! -e /usr/bin/hello
+            jq -e 'index("hello") and index("v4l2loopback-dkms")' /var/lib/tilanux/previous-packages.json
+        fi
         id -Gn alba | grep -w sudo
         ! id -Gn basim | grep -w sudo || exit 1 ;;
     reconcile)

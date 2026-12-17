@@ -140,6 +140,16 @@ void checkRoles(const Target &target, const Source &source, const Footprint &inp
     auto expected = before;
     if (!retry.is_null()) {
         const auto &after = retry.at("after");
+        require(after.at("disk") == disk.guid && after.at("roles").size() == p.size(), "Foreign interrupted layout");
+        for (size_t i = 0; i < p.size(); ++i) {
+            const auto &role = after.at("roles").at(i);
+            require(role.at("partition") == p[i].guid && role.at("start") == p[i].range.start
+                    && role.at("bytes") == p[i].range.bytes, "Interrupted role changed");
+            if (initial && i < 3)
+                require(before.at("roles").at(i).at("filesystem") == "", "Fresh retry requires newly allocated roles");
+            if (i == 3 || (i == 2 && retry.at("policy") == "PreserveUserData"))
+                require(role.at("filesystem") == p[i].uuid, "Protected role changed");
+        }
         for (size_t i : {0U, 1U, 2U}) {
             if (i == 0 && !initial)
                 continue;
@@ -175,7 +185,22 @@ void checkRoles(const Target &target, const Source &source, const Footprint &inp
         require(parse(readFile(metadata / "transaction.json", 16384)) == retry, "Interrupted transaction changed");
     else
         require(parse(readFile(metadata / associationFile, 8192)) == before, "Recovery association changed");
-    if (!initial) {
+    if (initial) {
+        require(source.external && (!fs::exists(metadata / associationFile) || parse(readFile(metadata / associationFile, 8192)) == retry.at("after")), "Existing installation needs reinstall consent");
+        if (!p[0].uuid.empty()) {
+            mounts.attach(disk, p[0], esp, true);
+            require(!fs::exists(esp / "EFI/Microsoft"), "Foreign EFI partition");
+            if (fs::exists(esp / "EFI"))
+                for (const auto &item : fs::directory_iterator(esp / "EFI"))
+                    require(item.path().filename() == "Tilanux", "Unexpected EFI owner");
+        }
+        if (!p[2].uuid.empty()) {
+            mounts.attach(disk, p[2], home, true);
+            for (const auto &item : fs::directory_iterator(home))
+                require(item.path().filename() == "lost+found" || item.path().filename() == ".tilanux",
+                        "Data is not empty. No fresh retry allowed.");
+        }
+    } else {
         mounts.attach(disk, p[0], esp, true);
         const auto witness = parse(readFile(esp / "EFI/Tilanux" / associationFile, 8192));
         require(witness == before || (!retry.is_null() && witness == retry.at("after")), "Wrong dedicated ESP");
@@ -219,7 +244,7 @@ Plan prepare(const Inspection &inspection, size_t index, Policy policy, std::sto
     const bool fresh = selected.fresh() || (!retry.is_null() && policyFor(retry.at("policy")) == Policy::Fresh);
     require((policy == Policy::Fresh) == fresh && (retry.is_null() || retry.at("policy") == name(policy)),
             "Explicit policy does not match the target or interrupted transaction");
-    Plan plan{inspection, index, policy, selectRelease(source.external, cancel), selected.description(), uuid(), {}};
+    Plan plan{inspection, index, policy, selectRelease(source.external, cancel), selected.description(), uuid(), {}, {}};
     const auto &f = plan.release.measurements;
     const auto &disk = selected.disk;
     auto &p = plan.target().parts;
@@ -234,7 +259,9 @@ Plan prepare(const Inspection &inspection, size_t index, Policy policy, std::sto
     } else {
         checkRoles(selected, source, f);
         if (!retry.is_null())
-            require(retry.at("release") == plan.release.id, "Retry requires the same verified release");
+            require(retry.at("release") == plan.release.id && retry.at("system") == plan.release["system.tar.zst"].hash
+                    && retry.at("package") == plan.release["recovery.deb"].hash,
+                    "Retry requires the same verified release");
         if (!fresh) {
             Mounts mounts;
             mounts.attach(disk, p[0], esp, true);

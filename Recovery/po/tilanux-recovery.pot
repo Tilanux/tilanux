@@ -14,6 +14,98 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #: Recovery/Utilities.cpp
+msgid "Revalidating signed payload and target"
+msgstr ""
+
+#: Recovery/Utilities.cpp
+msgid "Writing confirmed GPT and creating Recovery"
+msgstr ""
+
+#: Recovery/Utilities.cpp
+msgid "Storage authorized"
+msgstr ""
+
+#: Recovery/Utilities.cpp
+msgid "Replacing System"
+msgstr ""
+
+#: Recovery/Utilities.cpp
+msgid "Extracting System"
+msgstr ""
+
+#: Recovery/Utilities.cpp
+msgid "System verified"
+msgstr ""
+
+#: Recovery/Utilities.cpp
+msgid "Transferring Recovery package before Data erasure"
+msgstr ""
+
+#: Recovery/Utilities.cpp
+msgid "Data erasure authorized"
+msgstr ""
+
+#: Recovery/Utilities.cpp
+msgid "Data formatted"
+msgstr ""
+
+#: Recovery/Utilities.cpp
+msgid "Configuring System"
+msgstr ""
+
+#: Recovery/Utilities.cpp
+msgid "Deploying Recovery"
+msgstr ""
+
+#: Recovery/Utilities.cpp
+msgid "Publishing boot files"
+msgstr ""
+
+#: Recovery/Utilities.cpp
+msgid "Verifying associations"
+msgstr ""
+
+#: Recovery/Utilities.cpp
+msgid "complete"
+msgstr ""
+
+#: Recovery/Utilities.cpp
+msgid "Checking authorized package repositories"
+msgstr ""
+
+#: Recovery/Utilities.cpp
+msgid "Package indexes unavailable"
+msgstr ""
+
+#: Recovery/Utilities.cpp
+msgid "Installing additional package "
+msgstr ""
+
+#: Recovery/Utilities.cpp
+msgid "Package not available "
+msgstr ""
+
+#: Recovery/Utilities.cpp
+msgid "Downloading "
+msgstr ""
+
+#: Recovery/Utilities.cpp
+msgid "Verifying signed installation files"
+msgstr ""
+
+#: Recovery/Utilities.cpp
+msgid "Checking System archive paths and metadata"
+msgstr ""
+
+#: Recovery/Utilities.cpp
+msgid "Preparing dedicated EFI and Recovery entries"
+msgstr ""
+
+#: Recovery/Utilities.cpp
+msgid "Installing "
+msgstr ""
+
+#: Recovery/Utilities.cpp
 msgid "Could not start the connection test."
 msgstr ""
 
@@ -286,6 +378,10 @@ msgid "Installation verified. Remove external media before restarting."
 msgstr ""
 
 #: Recovery/Utilities.cpp
+msgid "These packages still need installation. The complete list is saved in /var/lib/tilanux/previous-packages.json."
+msgstr ""
+
+#: Recovery/Utilities.cpp
 msgid "Restart"
 msgstr ""
 
@@ -386,6 +482,10 @@ msgid " additional packages will be listed for reinstallation."
 msgstr ""
 
 #: Recovery/Utilities.cpp
+msgid "Select optional software to reinstall with APT from trusted repositories."
+msgstr ""
+
+#: Recovery/Utilities.cpp
 msgid "Download and verify"
 msgstr ""
 
@@ -407,6 +507,10 @@ msgstr ""
 
 #: Recovery/Utilities.cpp
 msgid "Checking installation requirements…"
+msgstr ""
+
+#: Recovery/Utilities.cpp
+msgid " seconds elapsed"
 msgstr ""
 
 #: Recovery/Utilities.cpp

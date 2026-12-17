@@ -4,6 +4,7 @@
 import csv
 import io
 import json
+import os
 from pathlib import Path
 import re
 import secrets
@@ -37,7 +38,8 @@ def words(image, box):
     data = io.BytesIO()
     crop.resize((3 * crop.width, 3 * crop.height)).save(data, 'PNG')
     result = subprocess.run(['tesseract', 'stdin', 'stdout', '--psm', '11', 'tsv'],
-                            input=data.getvalue(), capture_output=True, check=True, timeout=10)
+                            input=data.getvalue(), capture_output=True, check=True, timeout=30,
+                            env={**os.environ, "OMP_THREAD_LIMIT":"1"})
     for word in csv.DictReader(io.StringIO(result.stdout.decode()), delimiter='\t', quoting=csv.QUOTE_NONE):
         if word.get('text'):
             yield (word['text'], box[0] + (int(word['left']) + int(word['width']) / 2) / 3,
@@ -55,9 +57,13 @@ class Screen:
 
     def locate(self, pattern, stage=None, box=None, timeout=18):
         deadline = time.monotonic() + timeout
+        last = None
         while True:
             image = scanout(self.channel)
-            results = list(words(image, box or self.card))
+            sample = image.crop(box or self.card)
+            if last is None or ImageChops.difference(sample, last).getbbox():
+                results = list(words(image, box or self.card))
+                last = sample
             for word, x, y in results:
                 if re.search(pattern, word, re.I):
                     if stage == 'home' and ImageStat.Stat(image.crop((0, 40, 110, image.height))).stddev[0] < 4:

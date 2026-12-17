@@ -5,6 +5,7 @@
 #include "Installation.h"
 #include "ui/CheckBox.h"
 #include <optional>
+#include <set>
 
 #include <algorithm>
 #include <curl/curl.h>
@@ -45,6 +46,59 @@ using i18n::tr;
 namespace nm = networkmanager;
 
 enum class Page { Home, Installation, About, Disks, Volume, Console, Diagnostics, Network, Join, Input, Restart, Shutdown };
+
+std::string progressText(const std::string &message)
+{
+    // The backend includes real package names and measured byte counts.
+    // Only translate the fixed operation, never data supplied by a disk.
+    if (message == "Revalidating signed payload and target")
+        return tr("Revalidating signed payload and target");
+    if (message == "Writing confirmed GPT and creating Recovery")
+        return tr("Writing confirmed GPT and creating Recovery");
+    if (message == "Storage authorized")
+        return tr("Storage authorized");
+    if (message == "Replacing System")
+        return tr("Replacing System");
+    if (message == "Extracting System")
+        return tr("Extracting System");
+    if (message == "System verified")
+        return tr("System verified");
+    if (message == "Transferring Recovery package before Data erasure")
+        return tr("Transferring Recovery package before Data erasure");
+    if (message == "Data erasure authorized")
+        return tr("Data erasure authorized");
+    if (message == "Data formatted")
+        return tr("Data formatted");
+    if (message == "Configuring System")
+        return tr("Configuring System");
+    if (message == "Deploying Recovery")
+        return tr("Deploying Recovery");
+    if (message == "Publishing boot files")
+        return tr("Publishing boot files");
+    if (message == "Verifying associations")
+        return tr("Verifying associations");
+    if (message == "complete")
+        return tr("complete");
+    if (message == "Checking authorized package repositories")
+        return tr("Checking authorized package repositories");
+    if (message == "Package indexes unavailable")
+        return tr("Package indexes unavailable");
+    if (message.starts_with("Installing additional package "))
+        return tr("Installing additional package ") + message.substr(30);
+    if (message.starts_with("Package not available "))
+        return tr("Package not available ") + message.substr(22);
+    if (message.starts_with("Downloading "))
+        return tr("Downloading ") + message.substr(12);
+    if (message == "Verifying signed installation files")
+        return tr("Verifying signed installation files");
+    if (message == "Checking System archive paths and metadata")
+        return tr("Checking System archive paths and metadata");
+    if (message == "Preparing dedicated EFI and Recovery entries")
+        return tr("Preparing dedicated EFI and Recovery entries");
+    if (message.starts_with("Installing "))
+        return tr("Installing ") + message.substr(11);
+    return message;
+}
 
 class Wordmark final : public ImageView
 {
@@ -623,6 +677,18 @@ private:
             list.label(m_install.failure);
         if (stage == "complete") {
             list.label(tr("Installation verified. Remove external media before restarting."));
+            if (state.contains("remaining") && !state.at("remaining").empty()) {
+                list.label(tr("These packages still need installation. The complete list is saved in /var/lib/tilanux/previous-packages.json."));
+                std::string names;
+                for (const auto &item : state.at("remaining")) {
+                    if (names.size() >= 512) {
+                        names += "…";
+                        break;
+                    }
+                    names += item.get<std::string>() + " ";
+                }
+                list.label(names);
+            }
             list.action(tr("Restart"), [this] { show(Page::Restart); });
             return;
         }
@@ -638,7 +704,7 @@ private:
                     const bool reinstall = item.at("existing") && retry != "Fresh";
                     m_title->setText(reinstall ? tr("Reinstall Tilanux") : tr("Install Tilanux"));
                     if (!retry.empty())
-                        list.label(std::string(tr("Interrupted operation  ")) + retry + " · " + item.value("stage", ""));
+                        list.label(std::string(tr("Interrupted operation  ")) + retry + " · " + progressText(item.value("stage", "")));
                     if (reinstall) {
                         list.label(item.at("installation"));
                         auto *check = list.addChild<CheckBox>(tr("Preserve user data"));
@@ -670,6 +736,7 @@ private:
                         : size(item.at("available")) + " @ " + size(item.at("start"));
                     list.label(drive(item) + " · " + scope);
                     list.action(item.at("existing").get<bool>() ? tr("Reinstall Tilanux") : tr("Install Tilanux"), [this, i] {
+                        m_software.clear();
                         m_selectedTarget = i;
                         m_preserve = true;
                         show(Page::Installation);
@@ -718,8 +785,24 @@ private:
                 if (stage == "review" && !clean && !fresh) {
                     list.label(plan.value("restored", false) ? tr("Validated accounts will be restored.")
                         : tr("Keep existing files and numeric owners. Identity reconciliation will be required."));
-                    if (!plan.at("additions").empty())
-                        list.label(std::to_string(plan.at("additions").size()) + tr(" additional packages will be listed for reinstallation."));
+                    const auto extras = plan.at("additions").get<size_t>();
+                    if (extras) {
+                        list.label(std::to_string(extras) + tr(" additional packages will be listed for reinstallation."));
+                        if (online && !plan.at("offers").empty()) {
+                            list.label(tr("Select optional software to reinstall with APT from trusted repositories."));
+                            for (const auto &item : plan.at("offers")) {
+                                const auto package = item.get<std::string>();
+                                auto *choice = list.addChild<CheckBox>(package);
+                                choice->setChecked(m_software.contains(package));
+                                choice->onToggled = [this, package](bool checked) {
+                                    if (checked)
+                                        m_software.insert(package);
+                                    else
+                                        m_software.erase(package);
+                                };
+                            }
+                        }
+                    }
                 }
             }
             auto *cancel = list.action(tr("Cancel"), [this] { back(); });
@@ -729,12 +812,23 @@ private:
                             [this] { m_install.send("Acquire", m_install.id()); });
             else
                 list.action(clean ? tr("Erase and Install") : fresh ? tr("Install") : tr("Reinstall"), [this, stage] {
-                    m_install.send(stage == "erase" ? "Erase" : "Commit", m_install.id(), m_install.state.value("consent", ""));
+                    const auto consent = m_install.state.value("consent", "");
+                    if (stage == "review" && !m_software.empty()) {
+                        std::string selection;
+                        for (const auto &package : m_software)
+                            selection += package + "\n";
+                        m_install.send("CommitPackages", m_install.id(), consent, selection);
+                    } else
+                        m_install.send(stage == "erase" ? "Erase" : "Commit", m_install.id(), consent);
                 });
             return;
         }
         list.label(critical ? tr("Keep this computer connected to power.") : tr("Checking installation requirements…"));
-        list.label(state.value("detail", ""));
+        const auto message = state.value("detail", "");
+        if (!message.empty())
+            list.label(progressText(message));
+        if (state.contains("seconds"))
+            list.label(std::to_string(state.at("seconds").get<uint64_t>()) + tr(" seconds elapsed"));
         if (!critical)
             list.action(tr("Cancel"), [this] { back(); });
     }
@@ -897,7 +991,7 @@ private:
         m_charge->setGeometry({x - 60, 3, 58, 30});
         const bool large = m_page == Page::Console;
         const double width = std::min(large ? 800. : 500., bounds.width - 2 * pad);
-        const double height = std::min(large ? 530. : m_page == Page::Home ? 282. : 410.,
+        const double height = std::min(large ? 530. : m_page == Page::Home ? 320. : m_page == Page::Installation ? 560. : 410.,
                                        bounds.height - 36 - 2 * pad);
         m_card = {(bounds.width - width) / 2, 36 + (bounds.height - 36 - height) / 2, width, height};
         m_title->setGeometry({m_card.x + 24, m_card.y + 14, width - (m_close->isVisible() ? 122 : 48), 38});
@@ -928,6 +1022,7 @@ private:
     }
 
     Installation m_install;
+    std::set<std::string> m_software;
     bool m_inspected = false, m_preserve = true;
     std::optional<uint32_t> m_selectedTarget;
     input::Seat &m_seat;

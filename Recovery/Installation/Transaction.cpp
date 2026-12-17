@@ -172,7 +172,21 @@ void Plan::acquireFiles(std::stop_token token, const Progress &progress)
         accountState = preserved.summary();
         summary["accounts"] = preserved.users.size();
         summary["restored"] = preserved.complete;
-        summary["additions"] = preserved.additions;
+        summary["additions"] = preserved.additions.size();
+        auto &offers = summary["offers"] = Json::array();
+        if (!external) {
+            for (const auto &package : preserved.additions) {
+                // Old kernels, loaders and the image package are never replayed.
+                // APT also interprets a trailing plus or minus as an operation.
+                if (package.starts_with("linux-") || package.starts_with("grub") || package.starts_with("shim")
+                    || package.starts_with("systemd-boot") || package.starts_with("tilanux-recovery")
+                    || package.ends_with('+') || package.ends_with('-'))
+                    continue;
+                if (offers.size() >= 64)
+                    break;
+                offers.push_back(package);
+            }
+        }
         inspection.verify();
     } catch (...) {
         if (!external)
@@ -180,6 +194,23 @@ void Plan::acquireFiles(std::stop_token token, const Progress &progress)
         throw;
     }
     mounts.close();
+}
+
+void Plan::selectPackages(const std::string &selection)
+{
+    require(policy == Policy::PreserveUserData && !inspection.source.external && selection.size() <= 8192,
+            "Only online preservation can request packages");
+    const auto &available = summary.at("offers");
+    std::istringstream input(selection);
+    std::vector<std::string> approved;
+    for (std::string item; std::getline(input, item);) {
+        require(std::find(available.begin(), available.end(), item) != available.end()
+                && std::find(approved.begin(), approved.end(), item) == approved.end() && approved.size() < 64,
+                "Unsupported or stale package selection");
+        approved.push_back(std::move(item));
+    }
+    require(!approved.empty(), "No previous packages selected");
+    requested = std::move(approved);
 }
 
 void Plan::commit(std::stop_token token, const Progress &progress)
@@ -328,6 +359,10 @@ void Plan::commit(std::stop_token token, const Progress &progress)
             require(item.path().filename() == "lost+found" || item.path().filename() == ".tilanux", "Unexpected home data");
     privateDirectory(home / ".tilanux");
     configure(parts, next, policy, preserved);
+    if (policy == Policy::PreserveUserData) {
+        preserved.reconcile(requested, progress);
+        summary["remaining"] = Json::parse(readFile(systemRoot / "var/lib/tilanux/previous-packages.json", 2 * MiB));
+    }
     const auto management = systemRoot / "var/lib/tilanux-recovery";
     fs::create_directory(management);
     fs::create_directory(systemRoot / "boot/efi");

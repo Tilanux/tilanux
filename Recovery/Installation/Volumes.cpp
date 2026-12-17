@@ -110,7 +110,8 @@ void Mounts::manageSource()
 void Mounts::release(const Path &path)
 {
     require(!paths.empty() && paths.back() == path, "Incorrect unmount order");
-    flush(path);
+    if (fs::is_directory(path))
+        flush(path);
     require(!umount(path.c_str()), "Cannot release " + path.filename().string());
     paths.pop_back();
 }

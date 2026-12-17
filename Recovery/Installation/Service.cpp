@@ -176,9 +176,14 @@ class Service {
                     });
                 } else {
                     const char *consent = nullptr;
-                    require(((method == "Commit" && stage == "review") || (method == "Erase" && stage == "erase"))
+                    require((((method == "Commit" || method == "CommitPackages") && stage == "review") || (method == "Erase" && stage == "erase"))
                             && sd_bus_message_read(request, "s", &consent) > 0 && consent
                             && status.at("consent") == consent && plan && plan->id == id, "Invalid confirmation");
+                    if (method == "CommitPackages") {
+                        const char *items = nullptr;
+                        require(sd_bus_message_read(request, "s", &items) > 0 && items, "Package selection missing");
+                        plan->selectPackages(items);
+                    }
                     if (method == "Commit" && plan->policy == Policy::CleanInstallation) {
                         status["stage"] = "erase";
                         status["consent"] = uuid();
@@ -188,7 +193,8 @@ class Service {
                         start("writing", [this](auto stop, auto progress) {
                             auto guard = inhibit();
                             plan->commit(stop, progress);
-                            return Json{{"stage", "complete"}, {"id", ""}};
+                            return Json{{"stage", "complete"}, {"id", ""},
+                                        {"remaining", plan->summary.value("remaining", Json::array())}};
                         });
                     }
                 }
@@ -227,6 +233,7 @@ public:
             SD_BUS_METHOD("Inspect", "", "", call, SD_BUS_VTABLE_UNPRIVILEGED),
             SD_BUS_METHOD("Plan", "sus", "", call, SD_BUS_VTABLE_UNPRIVILEGED),
             SD_BUS_METHOD("Acquire", "s", "", call, SD_BUS_VTABLE_UNPRIVILEGED),
+            SD_BUS_METHOD("CommitPackages", "sss", "", call, SD_BUS_VTABLE_UNPRIVILEGED),
             SD_BUS_METHOD("Commit", "ss", "", call, SD_BUS_VTABLE_UNPRIVILEGED),
             SD_BUS_METHOD("Erase", "ss", "", call, SD_BUS_VTABLE_UNPRIVILEGED),
             SD_BUS_METHOD("Cancel", "s", "", call, SD_BUS_VTABLE_UNPRIVILEGED),

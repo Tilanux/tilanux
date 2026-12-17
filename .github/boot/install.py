@@ -2,6 +2,7 @@
 # Part of Tilanux. See LICENSE and NOTICE at the repository root.
 """Drive the actual supervised Recovery client, keeping credentials out of evidence."""
 import json
+import os
 import socket
 import sys
 
@@ -23,6 +24,8 @@ def perform(guest, screen):
         screen.locate('Inspect', 'diagnostic')
         raise
     screen.click(action)
+    screen.card = (screen.width // 2 - 250, max(38, screen.height // 2 - 262),
+                   screen.width // 2 + 250, screen.height // 2 + 298)
     screen.locate('Inspect', 'targets')
     screen.click(action)
     screen.locate('Preserve' if clean else 'Review', 'default')
@@ -64,8 +67,17 @@ def perform(guest, screen):
     if mode == 'busy':
         guest.sendline('busy')
         guest.expect_exact('System mounted after plan')
-    press(screen.channel, 'tab')
-    press(screen.channel, 'ret')
+    if mode == 'preserve' and os.environ['MODE'] == 'interruption':
+        screen.locate('hello', 'packages')
+        screen.click('hello')
+        # Move from the selected package to the next package, Cancel,
+        # then the final Reinstall control.
+        for _ in range(3):
+            press(screen.channel, 'down')
+        press(screen.channel, 'ret')
+    else:
+        press(screen.channel, 'tab')
+        press(screen.channel, 'ret')
     if clean:
         screen.locate('backup|important', 'destruction')
         if mode == 'clean-cancel':

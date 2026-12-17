@@ -78,6 +78,8 @@ struct Plan {
     Json summary;
     std::string id;
     std::string accountState;
+    std::vector<std::string> requested;
+    void selectPackages(const std::string &selection);
     Target &target() { return inspection.targets.at(selection); }
     void acquireFiles(std::stop_token, const Progress &);
     void cancel();

@@ -167,6 +167,71 @@ std::string Preservation::summary() const
     return Json{{"complete", complete}, {"users", usersSummary}, {"settings", settings}, {"packages", additions}}.dump();
 }
 
+void Preservation::reconcile(const std::vector<std::string> &requested, const Progress &progress) const
+{
+    if (requested.empty())
+        return;
+    // Only the newly authenticated root supplies APT configuration, keys
+    // and tools. Keep Data, Recovery, EFI and host devices outside it.
+    const auto state = systemRoot / "var/lib/tilanux";
+    const auto dns = systemRoot / "run/NetworkManager";
+    require(fs::create_directory(dns), "Unexpected runtime network state");
+    fs::permissions(dns, fs::perms::owner_all | fs::perms::group_read | fs::perms::group_exec
+                         | fs::perms::others_read | fs::perms::others_exec);
+    const auto resolver = dns / "resolv.conf";
+    const auto policy = systemRoot / "usr/sbin/policy-rc.d";
+    const auto null = systemRoot / "dev/null";
+    require(!fs::exists(policy) && !fs::exists(null), "Unexpected service or device state");
+    publish(policy, "#!/bin/sh\nexit 101\n", 0755);
+    publish(null, "");
+    Mounts mounts;
+    mounts.bind("/dev/null", null);
+    auto remaining = additions;
+    const auto apt = [&](const std::string &action, const std::string &package) {
+        std::vector<std::string> command{"/usr/bin/timeout", "300", "/usr/sbin/chroot", systemRoot,
+                                          "/usr/bin/apt-get", "-q", "-y", "--no-remove", "--no-upgrade",
+                                          "--no-install-recommends", "-o", "Acquire::Retries=1",
+                                          "-o", "Acquire::https::Timeout=20", "-o", "Dpkg::Use-Pty=0", action};
+        if (!package.empty())
+            command.push_back(package);
+        run(std::move(command), 16 * MiB);
+    };
+    bool available = false;
+    try {
+        publish(resolver, readFile("/run/NetworkManager/resolv.conf", 16384), 0644);
+        progress("Checking authorized package repositories");
+        apt("update", {});
+        available = true;
+    } catch (const std::exception &) {
+        progress("Package indexes unavailable");
+    }
+    if (available) {
+        for (const auto &package : requested) {
+            progress("Installing additional package " + package);
+            try {
+                apt("install", package);
+            } catch (const std::exception &) {
+                progress("Package not available " + package);
+            }
+            // An unavailable package can be reported. A broken dpkg
+            // transaction must stop installation before activation.
+            const auto database = "--admindir=" + (systemRoot / "var/lib/dpkg").string();
+            require(run({"/usr/bin/dpkg", database, "--audit"}).empty(), "Additional package configuration failed");
+            const auto installed = run({"/usr/bin/dpkg-query", database, "-W", "-f=${Package} ${Status}\n"}, 4 * MiB);
+            std::istringstream rows(installed);
+            for (std::string row; std::getline(rows, row);)
+                if (row.ends_with(" install ok installed"))
+                    std::erase(remaining, row.substr(0, row.find(' ')));
+        }
+    }
+    mounts.close();
+    fs::remove(null);
+    fs::remove(resolver);
+    fs::remove(dns);
+    fs::remove(policy);
+    publish(state / "previous-packages.json", Json(remaining).dump() + "\n");
+}
+
 void Preservation::restore() const
 {
     for (const auto &user : users) {

@@ -22,6 +22,7 @@ struct Preservation {
     bool complete = false;
     std::string summary() const;
     void restore() const;
+    void reconcile(const std::vector<std::string> &, const Progress &) const;
 };
 Preservation capture(const Plan &, const Path &inputs);
 } // namespace tilanux::installation
