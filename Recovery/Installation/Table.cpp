@@ -39,7 +39,7 @@ void verifyBlank(int fd, uint64_t bytes)
 } // namespace
 
 std::array<Partition, 4> stageTable(fdisk_context *c, const Geometry &disk, Extent region,
-                                    const Footprint &input, Capacity overhead)
+                                    const Footprint &input, Capacity overhead, const std::array<Partition, 4> *expected)
 {
     require(c && (disk.logical == 512 || disk.logical == 4096)
             && fdisk_get_sector_size(c) == disk.logical && fdisk_get_physector_size(c) == disk.physical
@@ -82,7 +82,7 @@ std::array<Partition, 4> stageTable(fdisk_context *c, const Geometry &disk, Exte
     for (const auto role : roles) {
         const auto i = static_cast<size_t>(role);
         partitions[i] = {available[i], role == Role::Esp ? espType : linuxType,
-                         line("/proc/sys/kernel/random/uuid"), layout[role], {}, {}, {}, {}};
+                         expected ? expected->at(i).guid : line("/proc/sys/kernel/random/uuid"), layout[role], {}, {}, {}, {}};
         const auto &part = partitions[i];
         std::unique_ptr<fdisk_partition, decltype(&fdisk_unref_partition)> item(fdisk_new_partition(),
                                                                                 fdisk_unref_partition);
@@ -110,6 +110,7 @@ std::array<Partition, 4> stageTable(fdisk_context *c, const Geometry &disk, Exte
                 && fdisk_partition_get_start(entry) == part.range.start / disk.logical
                 && fdisk_partition_get_size(entry) == part.range.bytes / disk.logical, "GPT differs from confirmation");
     }
+    require(!expected || *expected == partitions, "Recomputed layout differs from consent");
     return partitions;
 }
 } // namespace tilanux::storage

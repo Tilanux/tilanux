@@ -41,6 +41,21 @@ void verifyGeometry(uint32_t sector)
     require(!fdisk_has_label(c.get()), "Unknown disk was initialized");
     require(!ftruncate(fileno(image.get()), 0) && !ftruncate(fileno(image.get()), 80 * GiB), "Clear fixture");
     const auto initial = stageTable(c.get(), disk, region, input, {});
+    c.reset();
+    c = load();
+    auto different = initial;
+    different[1].range.bytes += MiB;
+    bool rejected = false;
+    try {
+        stageTable(c.get(), disk, region, input, {}, &different);
+    } catch (const std::runtime_error &) {
+        rejected = true;
+    }
+    require(rejected, "Changed confirmation accepted");
+    c.reset();
+    c = load();
+    require(stageTable(c.get(), disk, region, input, {}, &initial) == initial,
+            "Cannot commit exact confirmed partition identities");
     require(!fdisk_write_disklabel(c.get()), "Write disposable GPT");
     c.reset();
     c = load();

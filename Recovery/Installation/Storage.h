@@ -67,7 +67,7 @@ ResolvedLayout resolve(const std::vector<Disk> &disks, const Association &expect
 
 class Handle {
 public:
-    explicit Handle(const Path &path, int flags);
+    explicit Handle(const Path &path, int flags, mode_t mode = 0);
     ~Handle();
     Handle(const Handle &) = delete;
     Handle &operator=(const Handle &) = delete;
@@ -110,7 +110,11 @@ private:
     Handle device;
 };
 
+void createRoles(const Disk &disk, Extent region, const Footprint &input, Capacity overhead,
+                 const std::array<Partition, 4> &confirmed);
+
 // Only stages in libfdisk memory. Write authority belongs to the transaction.
 std::array<Partition, 4> stageTable(fdisk_context *context, const Geometry &geometry, Extent region,
-                                    const Footprint &input, Capacity overhead);
+                                    const Footprint &input, Capacity overhead,
+                                    const std::array<Partition, 4> *expected = nullptr);
 } // namespace tilanux::storage

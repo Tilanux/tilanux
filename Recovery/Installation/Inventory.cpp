@@ -110,11 +110,11 @@ void identify(Partition &part, const Handle &file)
 
 namespace {
 using Table = std::unique_ptr<fdisk_context, decltype(&fdisk_unref_context)>;
-Table table(const Handle &file, const Disk &disk)
+Table table(const Handle &file, const Disk &disk, bool writable = false)
 {
     Table context(fdisk_new_context(), fdisk_unref_context);
     require(context && !fdisk_disable_dialogs(context.get(), 1)
-            && !fdisk_assign_device_by_fd(context.get(), file.fd, disk.node.c_str(), 1)
+            && !fdisk_assign_device_by_fd(context.get(), file.fd, disk.node.c_str(), !writable)
             && fdisk_get_sector_size(context.get()) == disk.geometry.logical
             && fdisk_get_nsectors(context.get()) == disk.geometry.bytes / disk.geometry.logical, "Cannot read disk geometry");
     return context;
@@ -200,7 +200,14 @@ std::vector<Disk> inventory()
             continue;
         if (!fs::exists(entry.path() / "queue"))
             continue;
-        auto disk = snapshot(Path("/dev") / name);
+        const auto path = Path("/dev") / name;
+        // A hybrid ISO can have overlapping optical/GPT views. Exclude only
+        // the actual whole device pinned by the read-only source mount.
+        struct stat mounted{}, block{};
+        if (!stat("/run/initramfs/tilanux", &mounted) && !stat(path.c_str(), &block)
+            && S_ISBLK(block.st_mode) && mounted.st_dev == block.st_rdev)
+            continue;
+        auto disk = snapshot(path);
         const auto unique = [&](const std::string &value) {
             require(value.empty() || ids.insert(value).second, "Duplicate disk or volume identity");
         };
@@ -286,5 +293,19 @@ std::array<Partition, 4> FreshTarget::plan(Extent region, const Footprint &input
     auto result = stageTable(context.get(), target.geometry, region, input, overhead);
     verify();
     return result;
+}
+
+void createRoles(const Disk &disk, Extent region, const Footprint &input, Capacity overhead,
+                 const std::array<Partition, 4> &confirmed)
+{
+    Handle file(disk.node, O_RDWR | O_EXCL);
+    sameDisk(disk, file);
+    require(snapshot(disk.node) == disk && !number(disk.topology / "ro"), "Changed or read-only target");
+    auto context = table(file, disk, true);
+    auto *c = context.get();
+    stageTable(c, disk.geometry, region, input, overhead, &confirmed);
+    sameDisk(disk, file);
+    require(!fdisk_write_disklabel(c) && !fsync(file.fd) && !fdisk_reread_partition_table(c),
+            "GPT write incomplete. Inspect the disk before retrying.");
 }
 } // namespace tilanux::storage

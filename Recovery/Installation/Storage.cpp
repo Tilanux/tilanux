@@ -16,9 +16,10 @@
 
 namespace tilanux::storage {
 namespace {
-int openPath(const Path &path, int flags)
+int openPath(const Path &path, int flags, mode_t mode)
 {
     open_how how{};
+    how.mode = mode;
     how.flags = static_cast<unsigned>(flags | O_CLOEXEC | O_NONBLOCK);
     how.resolve = RESOLVE_NO_SYMLINKS;
     const auto fd = syscall(SYS_openat2, AT_FDCWD, path.c_str(), &how, sizeof(how));
@@ -36,7 +37,7 @@ uint64_t mountId(int fd)
 }
 } // namespace
 
-Handle::Handle(const Path &path, int flags) : fd(openPath(path, flags)) {}
+Handle::Handle(const Path &path, int flags, mode_t mode) : fd(openPath(path, flags, mode)) {}
 Handle::~Handle() { close(fd); }
 
 std::string line(const Path &path)
