@@ -68,6 +68,7 @@ add_library(tilanux-motion-protocol STATIC
     src/media/MotionProtocol.cpp
     src/media/MotionProtocol.h)
 target_include_directories(tilanux-motion-protocol PUBLIC src)
+target_link_libraries(tilanux-motion-protocol PUBLIC tilanux-core)
 set_target_properties(tilanux-motion-protocol PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 # The helper that decodes a motion wallpaper in a process of its own, with the

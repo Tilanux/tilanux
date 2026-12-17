@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_AUTH_AUTH_CONTROLLER_H
 #define TILANUX_AUTH_AUTH_CONTROLLER_H
@@ -55,10 +58,6 @@ public:
 
     bool canSelectUser() const { return m_mode == Login; }
 
-    // Lock only: off for a user who has no password, as on the live medium.
-    bool passwordRequired() const { return m_mode == Login || m_passwordRequired; }
-    void setPasswordRequired(bool required) { m_passwordRequired = required; }
-
     // Login only.
     std::vector<std::string> userNames() const;
     std::vector<std::string> userLogins() const { return m_users; }
@@ -85,7 +84,6 @@ public:
     void start();
     // Wipes the password it is given once it holds it as a Secret.
     void authenticate(std::string password);
-    void unlockWithoutPassword();
     void reset();
     // Someone is at the lock screen: the reader, which stops after a while
     // without a finger, is offered again.
@@ -135,7 +133,6 @@ private:
     std::vector<std::string> m_userIconStamps;
     std::vector<LoginSession> m_sessions;
     int m_sessionIndex = -1;
-    bool m_passwordRequired = true;
     // accept() is irreversible, so it is guarded.
     bool m_accepted = false;
     std::vector<base::Subscription> m_backendSubscriptions;

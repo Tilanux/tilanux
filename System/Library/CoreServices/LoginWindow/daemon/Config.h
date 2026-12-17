@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com> and Cutefish contributors
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -17,14 +20,6 @@ struct Config {
     std::string greeterService = "tilanux-dm-greeter";
     std::string sessionService = "tilanux-dm";
     std::vector<std::string> sessionDirectories = {"/usr/local/share/wayland-sessions", "/usr/share/wayland-sessions"};
-    std::string defaultSession = "tilanux-wayland";
-    // Logged in without a password once per boot, to `autologinSession` or the
-    // default; nobody when empty.
-    std::string autologinUser;
-    std::string autologinSession;
-    // The automatic login again whenever its session ends, rather than the
-    // login screen; for the live medium, whose user knows no password.
-    bool autologinRelogin = false;
     std::string statePath = "/var/lib/tilanux-dm/state.conf";
     std::string backgroundDirectory = "/var/lib/tilanux-dm/backgrounds";
     std::string runtimeDirectory = "/run/tilanux-dm";

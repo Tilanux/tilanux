@@ -18,10 +18,6 @@ msgid "User name"
 msgstr ""
 
 #: src/auth/AuthView.cpp
-msgid "Press Enter to unlock"
-msgstr ""
-
-#: src/auth/AuthView.cpp
 msgid "Enter Password"
 msgstr ""
 

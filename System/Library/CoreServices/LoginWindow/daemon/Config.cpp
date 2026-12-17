@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com> and Cutefish contributors
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "Config.h"
 
@@ -31,12 +34,6 @@ Config Config::load(const std::string &path)
     if (settings.contains("Session/Directories"))
         config.sessionDirectories = base::strings::split(settings.stringValue("Session/Directories"), ':',
                                                          base::strings::SplitBehavior::SkipEmptyParts);
-    config.defaultSession = settings.stringValue("Session/Default", config.defaultSession);
-
-    config.autologinUser = settings.stringValue("Autologin/User", config.autologinUser);
-    config.autologinSession = settings.stringValue("Autologin/Session", config.autologinSession);
-    config.autologinRelogin = settings.boolValue("Autologin/Relogin", config.autologinRelogin);
-
     config.runtimeDirectory = settings.stringValue("Daemon/RuntimeDirectory", config.runtimeDirectory);
     config.statePath = settings.stringValue("Daemon/StatePath", config.statePath);
 

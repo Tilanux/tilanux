@@ -17,10 +17,6 @@ msgid "User name"
 msgstr "Gebruikersnaam"
 
 #: src/auth/AuthView.cpp
-msgid "Press Enter to unlock"
-msgstr "Druk op Enter om te ontgrendelen"
-
-#: src/auth/AuthView.cpp
 msgid "Enter Password"
 msgstr "Voer wachtwoord in"
 

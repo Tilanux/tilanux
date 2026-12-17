@@ -17,10 +17,6 @@ msgid "User name"
 msgstr "Uživatelské jméno"
 
 #: src/auth/AuthView.cpp
-msgid "Press Enter to unlock"
-msgstr "Odemkněte stisknutím klávesy Enter"
-
-#: src/auth/AuthView.cpp
 msgid "Enter Password"
 msgstr "Zadejte heslo"
 

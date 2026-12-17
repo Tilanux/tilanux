@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com> and Cutefish contributors
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 // One login, PAM to session end, outside the threaded daemon (greetd's session
 // worker, sddm-helper). stdout carries only replies; the session writes stderr.
@@ -311,15 +314,16 @@ int main()
 
     const std::string service = (*login)["service"].toString();
     const std::string user = (*login)["user"].toString();
-    const bool authenticate = (*login)["authenticate"].toBool();
+    const bool greeter = (*login)["greeter"].toBool();
     const int vt = int((*login)["vt"].toInt());
     if (service.empty() || user.empty() || vt <= 0) {
         fail(false, tr("Incomplete login request"));
         return 1;
     }
 
-    // The login screen's own login has nobody to answer its PAM messages either.
-    g_conversing = authenticate;
+    // The greeter service has no interactive conversation. Both roles
+    // authenticate through their respective system PAM stacks.
+    g_conversing = !greeter;
 
     const pam_conv conversation {converse, nullptr};
     pam_handle_t *pam = nullptr;
@@ -336,12 +340,10 @@ int main()
         return 1;
     };
 
-    if (authenticate) {
-        status = pam_authenticate(pam, 0);
-        if (status != PAM_SUCCESS) {
-            fail(true, text(pam_strerror(pam, status)));
-            return finish(status);
-        }
+    status = pam_authenticate(pam, 0);
+    if (status != PAM_SUCCESS) {
+        fail(true, text(pam_strerror(pam, status)));
+        return finish(status);
     }
 
     status = pam_acct_mgmt(pam, 0);

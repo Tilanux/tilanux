@@ -33,7 +33,6 @@ class HintLabel;
 class PasswordField;
 class RaisedLabel;
 class UserGrid;
-class UnlockPrompt;
 class UserNameField;
 class UserView;
 
@@ -87,7 +86,6 @@ private:
     PasswordField *m_password = nullptr;
     HintLabel *m_fingerprint = nullptr;
     bool m_passwordRevealed = false;
-    UnlockPrompt *m_unlock = nullptr;
     ErrorLabel *m_error = nullptr;
     ChoiceMenu *m_sessions = nullptr;
     UserGrid *m_picker = nullptr;

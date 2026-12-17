@@ -1,10 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com> and Cutefish contributors
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "Daemon.h"
 
 #include <algorithm>
-#include <fcntl.h>
 #include <filesystem>
 #include <pwd.h>
 #include <unistd.h>
@@ -36,10 +38,6 @@ static constexpr int kControlPollMs = 20;
 // How long the login screen outlives the switch to a session: the kernel takes
 // its cursor down with it, and the session's replaces it once its displays settle.
 static constexpr int kGreeterLingerMs = 3000;
-
-// How long an automatic login's session has to stay on screen to be logged in
-// again when it ends; one that cannot start falls back to the login screen.
-static constexpr int kReloginAfterMs = 5000;
 
 static std::optional<uid_t> uidOf(const std::string &user)
 {
@@ -148,62 +146,7 @@ bool Daemon::start()
 
     // A run that ended mid-login may have left it in KD_GRAPHICS with nobody on it.
     restoreTextMode(m_config.sessionVt);
-    if (!autologin())
-        startGreeter();
-    return true;
-}
-
-bool Daemon::autologin()
-{
-    if (m_config.autologinUser.empty())
-        return false;
-
-    // The runtime directory is emptied at boot, so a restarted daemon shows the
-    // login screen instead of logging in again.
-    const std::string marker = m_config.runtimeDirectory + "/autologin";
-    const int fd = open(marker.c_str(), O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0600);
-    if (fd < 0)
-        return false;
-    close(fd);
-    return startAutologin();
-}
-
-bool Daemon::startAutologin()
-{
-    const std::string &id = m_config.autologinSession.empty() ? m_config.defaultSession : m_config.autologinSession;
-    const auto entry = findSession(m_config.sessionDirectories, id);
-    if (!entry) {
-        CF_WARNING(base::LogCategory::defaultCategory()) << "No session" << id << "to log in to automatically";
-        return false;
-    }
-
-    PendingStart start;
-    start.command = {DM_SESSION_WRAPPER};
-    start.command.insert(start.command.end(), entry->exec.begin(), entry->exec.end());
-    start.environment = sessionEnvironment(*entry, m_config.sessionVt);
-    start.autologin = true;
-
-    m_login = std::make_unique<HelperProcess>();
-    auto *login = m_login.get();
-    login->onAuthenticated = [this, id, start = std::move(start)] {
-        m_state.remember(m_login->user(), id);
-        launchSession(start);
-    };
-    login->onFailed = [this, login](bool, const std::string &message) {
-        CF_WARNING(base::LogCategory::defaultCategory()) << "Automatic login:" << message;
-        if (m_login.get() == login) {
-            release(m_login);
-            startGreeter();
-        }
-    };
-    login->onFinished = [this, login] {
-        if (m_login.get() == login) {
-            release(m_login);
-            startGreeter();
-        }
-    };
-
-    login->login(m_config.sessionService, m_config.autologinUser, false, m_config.sessionVt);
+    startGreeter();
     return true;
 }
 
@@ -232,7 +175,7 @@ void Daemon::startGreeter()
     };
     m_greeter->onFinished = [this] { onGreeterFinished(); };
 
-    m_greeter->login(m_config.greeterService, m_config.greeterUser, false, m_config.greeterVt);
+    m_greeter->login(m_config.greeterService, m_config.greeterUser, HelperProcess::Role::Greeter, m_config.greeterVt);
 }
 
 void Daemon::showGreeter()
@@ -429,7 +372,7 @@ void Daemon::createSession(const std::string &username)
             release(m_login);
     };
 
-    login->login(m_config.sessionService, username, true, m_config.sessionVt);
+    login->login(m_config.sessionService, username, HelperProcess::Role::User, m_config.sessionVt);
 }
 
 void Daemon::postAuthMessageResponse(const Json &response)
@@ -511,20 +454,10 @@ void Daemon::launchSession(PendingStart start)
     session->onFailed = [](bool, const std::string &message) {
         CF_WARNING(base::LogCategory::defaultCategory()) << "Session:" << message;
     };
-    const bool relogin = start.autologin && m_config.autologinRelogin;
-    session->onStarted = [this, session, relogin](const std::string &id) {
-        whenControlled(session, m_config.sessionVt, [this, session, id, relogin](bool controlled) {
+    session->onStarted = [this, session](const std::string &id) {
+        whenControlled(session, m_config.sessionVt, [this, session, id](bool controlled) {
             if (m_session.get() != session)
                 return;
-
-            // An automatic login takes the display from the boot splash itself.
-            // A deactivated plymouth never lets its VT go, and once it has quit
-            // with its splash retained the VT stays in KD_GRAPHICS with VT_AUTO,
-            // where the kernel ignores every switch away from it.
-            if (controlled && std::exchange(m_bootSplash, false)) {
-                execute("plymouth", {"quit", "--retain-splash"});
-                restoreTextMode(activeVt());
-            }
 
             // Never switch to a VT nobody took; end the session instead.
             if (!controlled || !activateSession(id)) {
@@ -538,17 +471,6 @@ void Daemon::launchSession(PendingStart start)
                         << ", foreground VT" << activeVt();
                 session->terminate();
                 return;
-            }
-
-            // The timer goes with the session, so one that ends sooner is not logged in again.
-            if (relogin) {
-                base::Timer *settled = session->addTimer();
-                settled->setSingleShot(true);
-                settled->onTimeout = [this, session] {
-                    if (session == m_session.get())
-                        m_relogin = true;
-                };
-                settled->start(std::chrono::milliseconds(kReloginAfterMs));
             }
 
             // The timer goes with the login screen it is for.
@@ -572,7 +494,6 @@ void Daemon::onSessionFinished()
 {
     release(m_session);
     restoreTextMode(m_config.sessionVt);
-    const bool relogin = std::exchange(m_relogin, false);
     if (m_stopping)
         return;
 
@@ -581,9 +502,6 @@ void Daemon::onSessionFinished()
         launchSession(std::move(*pending));
         return;
     }
-
-    if (relogin && startAutologin())
-        return;
 
     // A crash, another desktop's own logout, or a session that failed before
     // it was shown: the login screen comes back.

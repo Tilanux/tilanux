@@ -17,10 +17,6 @@ msgid "User name"
 msgstr "Tên người dùng"
 
 #: src/auth/AuthView.cpp
-msgid "Press Enter to unlock"
-msgstr "Nhấn Enter để mở khóa"
-
-#: src/auth/AuthView.cpp
 msgid "Enter Password"
 msgstr "Nhập mật khẩu"
 

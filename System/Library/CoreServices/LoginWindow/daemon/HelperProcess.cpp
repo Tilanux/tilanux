@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com> and Cutefish contributors
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "HelperProcess.h"
 
@@ -75,7 +78,7 @@ void HelperProcess::disconnect()
     onFinished = nullptr;
 }
 
-void HelperProcess::login(const std::string &service, const std::string &user, bool authenticate, int vt)
+void HelperProcess::login(const std::string &service, const std::string &user, Role role, int vt)
 {
     m_user = user;
     if (!m_process.start(helperPath())) {
@@ -92,7 +95,7 @@ void HelperProcess::login(const std::string &service, const std::string &user, b
     send(Json::object({{"type", "login"},
                        {"service", service},
                        {"user", user},
-                       {"authenticate", authenticate},
+                       {"greeter", role == Role::Greeter},
                        {"vt", vt}}));
 }
 

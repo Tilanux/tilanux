@@ -1262,59 +1262,6 @@ private:
     RaisedLabel *m_label;
 };
 
-class UnlockPrompt final : public ui::View
-{
-public:
-    UnlockPrompt()
-    {
-        m_label = addChild<RaisedLabel>(13, 400, kWhite, kBlack.withAlpha(0.3));
-        m_label->setElidedCentred();
-        retranslate();
-    }
-
-    std::function<void()> onAccepted;
-
-    void retranslate()
-    {
-        m_label->setText(tr("Press Enter to unlock"));
-        requestLayout();
-    }
-
-    void setAvailableWidth(double width)
-    {
-        if (width == m_availableWidth)
-            return;
-        m_availableWidth = width;
-        requestLayout();
-    }
-
-    ui::SizeF sizeHint() const override { return {0, 28}; }
-
-    bool acceptsFocus() const override { return true; }
-
-protected:
-    void layout() override
-    {
-        const ui::SizeF label = m_label->sizeHint();
-        const double width = std::max(geometry().width, std::min(std::ceil(label.width), m_availableWidth));
-        m_label->setGeometry({centeredStart(geometry().width, width), centeredStart(geometry().height, label.height),
-                              width, label.height});
-    }
-
-    bool keyPress(const ui::KeyEvent &event) override
-    {
-        if ((event.key != XKB_KEY_Return && event.key != XKB_KEY_KP_Enter) || event.repeat)
-            return false;
-        if (onAccepted)
-            onAccepted();
-        return true;
-    }
-
-private:
-    RaisedLabel *m_label;
-    double m_availableWidth = 0;
-};
-
 AuthScreen::AuthScreen(ui::Window *window, AuthController *controller)
     : m_window(window)
     , m_controller(controller)
@@ -1353,16 +1300,11 @@ AuthScreen::AuthScreen(ui::Window *window, AuthController *controller)
     m_password->setName("password-field");
     m_password->setLayoutHints(centred(true));
     m_password->setPlaceholder(tr("Enter Password"));
-    m_password->setVisible(m_controller->passwordRequired());
     m_password->onRevealRequested = [this] { revealPassword(); };
     m_fingerprint = m_pod->addChild<HintLabel>(window);
     m_fingerprint->setName("fingerprint-hint");
     m_fingerprint->setLayoutHints(centred(true));
     m_fingerprint->onClicked = [this] { revealPassword(); };
-    m_unlock = m_pod->addChild<UnlockPrompt>();
-    m_unlock->setName("unlock-prompt");
-    m_unlock->setLayoutHints(centred(true));
-    m_unlock->setVisible(!m_controller->passwordRequired());
     m_error = m_pod->addChild<ErrorLabel>(window);
     m_error->setName("error");
     m_error->setLayoutHints(centred(true));
@@ -1400,7 +1342,6 @@ AuthScreen::AuthScreen(ui::Window *window, AuthController *controller)
     m_password->onAccepted = [this](const std::string &password) {
         m_controller->authenticate(password);
     };
-    m_unlock->onAccepted = [this] { m_controller->unlockWithoutPassword(); };
     m_password->onEdited = [this] {
         if (m_controller->failed())
             m_controller->reset();
@@ -1478,7 +1419,6 @@ void AuthScreen::retranslate()
     m_userName->retranslate();
     m_password->setPlaceholder(tr("Enter Password"));
     updateFingerprint();
-    m_unlock->retranslate();
     tick();
 }
 
@@ -1523,10 +1463,6 @@ void AuthScreen::focusPassword()
 {
     if (m_pickerOpen)
         return;
-    if (!m_controller->passwordRequired()) {
-        m_unlock->setFocus();
-        return;
-    }
     m_password->input()->setFocus();
     m_password->update();
 }
@@ -1645,7 +1581,6 @@ void AuthScreen::layout()
                          dateTop + date.height - std::round(kTimeTuck * displayScale), time.width, time.height});
 
     const double podWidth = std::min(width - 48, 224.0);
-    m_unlock->setAvailableWidth(width - 48);
     const double podHeight = m_pod->verticalExtent(podWidth).preferred;
     m_pod->setGeometry({centeredStart(width, podWidth), height - 56 - podHeight, podWidth, podHeight});
 

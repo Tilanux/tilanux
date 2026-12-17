@@ -17,10 +17,6 @@ msgid "User name"
 msgstr "用戶名稱"
 
 #: src/auth/AuthView.cpp
-msgid "Press Enter to unlock"
-msgstr "按 Enter 鍵解鎖"
-
-#: src/auth/AuthView.cpp
 msgid "Enter Password"
 msgstr "輸入密碼"
 

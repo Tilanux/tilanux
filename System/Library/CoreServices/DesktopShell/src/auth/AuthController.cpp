@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "auth/AuthController.h"
 #include "auth/AuthBackend.h"
@@ -285,8 +288,7 @@ std::string AuthController::iconFor(const std::string &userName) const
 void AuthController::start()
 {
     m_started = true;
-    if (passwordRequired())
-        m_backend->start();
+    m_backend->start();
     // Again: a finger may have been enrolled since the panel was prepared.
     prepare();
     startFingerprint();
@@ -294,7 +296,7 @@ void AuthController::start()
 
 void AuthController::prepare()
 {
-    if (m_mode == Lock && passwordRequired())
+    if (m_mode == Lock)
         m_backend->checkFingerprintEnrollment(m_userName);
 }
 
@@ -308,7 +310,7 @@ bool AuthController::fingerprintOffered() const
     // Only the lock screen offers the reader: a login that skips the password
     // cannot unlock the keyring, so it stays password-first until the login
     // flow can wait for a secret after a failed touch.
-    return m_mode == Lock && passwordRequired() && m_backend->fingerprintAvailable(m_userName)
+    return m_mode == Lock && m_backend->fingerprintAvailable(m_userName)
             && m_backend->fingerprintEnrolled();
 }
 
@@ -324,7 +326,7 @@ void AuthController::authenticate(std::string password)
 {
     Secret secret(password);
     wipeString(password);
-    if (!passwordRequired() || m_state == Authenticating || m_state == Succeeded)
+    if (m_state == Authenticating || m_state == Succeeded)
         return;
     // A typed password wins over a finger still being waited for.
     m_backend->stopFingerprint();
@@ -334,18 +336,9 @@ void AuthController::authenticate(std::string password)
     m_backend->authenticate(m_userName, std::move(secret));
 }
 
-void AuthController::unlockWithoutPassword()
-{
-    if (passwordRequired() || m_accepted)
-        return;
-    m_accepted = true;
-    setState(Succeeded);
-    authenticationSucceeded();
-}
-
 void AuthController::reset()
 {
-    if (!passwordRequired() || m_state == Succeeded || m_state == Authenticating)
+    if (m_state == Succeeded || m_state == Authenticating)
         return;
     m_backend->reset();
     setState(Idle);

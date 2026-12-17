@@ -29,18 +29,8 @@ sudo systemctl disable sddm
 sudo systemctl enable tilanux-dm
 ```
 
-To log a user in without a password once per boot, as a live system does,
-add to `/etc/tilanux-dm.conf`:
-
-```ini
-[Autologin]
-User=tilanux
-# Optional; the default session otherwise.
-Session=tilanux-wayland
-# Optional: log the user in again whenever the session ends, unless it ended
-# within five seconds of being shown.
-Relogin=true
-```
+The greeter uses its system PAM service. Interactive sessions require
+normal PAM authentication through the selected login screen.
 
 ## Tests
 

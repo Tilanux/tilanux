@@ -318,7 +318,6 @@ set_tests_properties(panel_gpu_pixel_test PROPERTIES ENVIRONMENT "LIBGL_ALWAYS_S
 tilanux_add_test(switcher_gpu_pixel_test SwitcherGPUPixelTest.cpp tilanux-switcher tilanux-render)
 set_tests_properties(switcher_gpu_pixel_test PROPERTIES ENVIRONMENT "LIBGL_ALWAYS_SOFTWARE=1;EGL_PLATFORM=surfaceless")
 tilanux_add_test(auth_ui_test AuthUITest.cpp tilanux-auth)
-target_compile_definitions(auth_ui_test PRIVATE TILANUX_PO_DIR="${DESKTOP_SHELL_DIR}/po")
 tilanux_add_test(greetd_backend_test GreetdBackendTest.cpp tilanux-auth)
 tilanux_add_test(screen_saver_service_test ScreenSaverServiceTest.cpp tilanux-session)
 tilanux_add_test(applications_service_test ApplicationsServiceTest.cpp tilanux-session)

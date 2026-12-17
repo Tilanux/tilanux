@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_AUTH_UI_H
 #define TILANUX_AUTH_UI_H
@@ -71,9 +74,6 @@ public:
 
     AuthController *controller() const { return m_controller.get(); }
 
-    // Off for a user who has no password; the login screen always asks for one.
-    void setPasswordRequired(bool required) { m_passwordRequired = required; }
-
     // Nothing queues one while the panel is idle.
     bool isRefreshPending() const { return m_refresh.isActive(); }
 
@@ -131,7 +131,6 @@ private:
     std::string m_panelOutput;
     input::CursorShape m_cursorShape = input::CursorShape::Default;
     bool m_started = false;
-    bool m_passwordRequired = true;
     std::unique_ptr<AuthBackend> m_backend;
     std::unique_ptr<AuthController> m_controller;
     std::vector<base::Subscription> m_controllerSubscriptions;

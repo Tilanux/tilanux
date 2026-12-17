@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com> and Cutefish contributors
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -29,7 +32,8 @@ public:
     // The helper executable, for tests; DM_HELPER_PATH otherwise.
     static void setProgram(std::string program);
 
-    void login(const std::string &service, const std::string &user, bool authenticate, int vt);
+    enum class Role { Greeter, User };
+    void login(const std::string &service, const std::string &user, Role role, int vt);
     // A string for a prompt, null for an informational message.
     void answer(const Json &response);
     void start(const std::vector<std::string> &command, const std::vector<std::string> &environment);

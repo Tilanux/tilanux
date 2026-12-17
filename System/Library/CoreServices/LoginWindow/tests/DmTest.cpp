@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com> and Cutefish contributors
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include <gtest/gtest.h>
 
@@ -68,7 +71,7 @@ static int fakeHelper(const char *mode)
     if (!login)
         return 2;
 
-    if ((*login)["authenticate"].toBool()) {
+    if (!(*login)["greeter"].toBool()) {
         const std::string user = (*login)["user"].toString();
         if (user != "alice" && user != "slow")
             return 2;
@@ -304,8 +307,6 @@ TEST_F(DisplayManagerTest, ConfigFallsBackToDefaults)
     EXPECT_EQ(defaults.greeterUser, "tilanux-greeter");
     EXPECT_EQ(defaults.greeterCommand, (std::vector<std::string> {"/usr/bin/tilanux-compositor", "--login"}));
 
-    EXPECT_TRUE(defaults.autologinUser.empty());
-    EXPECT_FALSE(defaults.autologinRelogin);
 
     writeFile(directory.path() + "/dm.conf",
               "[Greeter]\nVt=8\nCommand=/usr/bin/tilanux-compositor --login --no-xwayland\n"
@@ -318,9 +319,6 @@ TEST_F(DisplayManagerTest, ConfigFallsBackToDefaults)
     EXPECT_EQ(config.sessionDirectories, (std::vector<std::string> {"/a", "/b"}));
     EXPECT_EQ(config.runtimeDirectory, "/run/test");
     EXPECT_EQ(config.greeterUser, "tilanux-greeter");
-    EXPECT_EQ(config.autologinUser, "live");
-    EXPECT_EQ(config.autologinSession, "gnome");
-    EXPECT_TRUE(config.autologinRelogin);
 }
 
 static std::string currentUser()
@@ -579,7 +577,7 @@ TEST_F(HelperTest, HelperProtocolRunsALogin)
     helper.onStarted = [&](const std::string &) { ++started; };
     helper.onFinished = [&] { ++finished; };
 
-    helper.login("tilanux-dm", "alice", true, 2);
+    helper.login("tilanux-dm", "alice", dm::HelperProcess::Role::User, 2);
     ASSERT_TRUE(runUntil([&] { return questions.size() == 1; }));
     EXPECT_EQ(questions.front(), "secret");
     helper.answer(Json("right"));
@@ -607,7 +605,7 @@ TEST_F(HelperTest, AHelperIgnoringTerminationIsKilledAtTheDeadline)
     helper.onStarted = [&](const std::string &) { ++started; };
     helper.onFinished = [&] { ++finished; };
 
-    helper.login("tilanux-dm", "alice", true, 2);
+    helper.login("tilanux-dm", "alice", dm::HelperProcess::Role::User, 2);
     ASSERT_TRUE(runUntil([&] { return questions == 1; }));
     helper.answer(Json("right"));
     ASSERT_TRUE(runUntil([&] { return authenticated == 1; }));
@@ -630,7 +628,7 @@ TEST_F(HelperTest, HelperReportsAWrongPassword)
     helper.onFinished = [&] { ++finished; };
     helper.onQuestion = [&](const std::string &, const std::string &) { ++questions; };
 
-    helper.login("tilanux-dm", "alice", true, 2);
+    helper.login("tilanux-dm", "alice", dm::HelperProcess::Role::User, 2);
     ASSERT_TRUE(runUntil([&] { return questions == 1; }));
     helper.answer(Json("wrong"));
     ASSERT_TRUE(runUntil([&] { return finished == 1; }));
@@ -647,7 +645,7 @@ TEST_F(HelperTest, AHelperThatCannotStartFailsAndFinishes)
     int finished = 0;
     helper.onFailed = [&](bool, const std::string &message) { failures.push_back(message); };
     helper.onFinished = [&] { ++finished; };
-    helper.login("tilanux-dm", "alice", true, 2);
+    helper.login("tilanux-dm", "alice", dm::HelperProcess::Role::User, 2);
     EXPECT_TRUE(failures.empty());
     ASSERT_TRUE(runUntil([&] { return finished == 1; }));
     EXPECT_EQ(failures, std::vector<std::string> {"The login helper did not start"});
@@ -679,14 +677,6 @@ protected:
         daemon.reset();
         unsetenv(kFakeHelper);
         unsetenv("DBUS_SYSTEM_BUS_ADDRESS");
-    }
-
-    // A new daemon with `config`, as after a restart in the same boot.
-    void restart()
-    {
-        daemon.reset();
-        daemon = std::make_unique<dm::Daemon>(config);
-        ASSERT_TRUE(daemon->start());
     }
 
     void request(const Json &message) { greeter.write(dm::encodeFrame(message)); }
@@ -766,86 +756,13 @@ TEST_F(DaemonTest, ASessionThatFailsToOpenAnswersNoLaterRequest)
     EXPECT_EQ(response()["type"].toString(), "auth_message");
 }
 
-TEST_F(DaemonTest, AutologinStartsTheSessionOncePerBoot)
+TEST_F(DaemonTest, SessionRequiresACompletedConversation)
 {
-    writeFile(directory.path() + "/tilanux-wayland.desktop", "[Desktop Entry]\nName=Tilanux\nExec=/bin/sh\n");
-    config.autologinUser = "alice";
-    restart();
-    const auto loggedIn = [&] {
-        return base::file::read(config.statePath).value_or("").find("alice=tilanux-wayland") != std::string::npos;
-    };
-    EXPECT_TRUE(runUntil(loggedIn));
-
-    // The daemon came back in the same boot: the login screen, not another login.
-    std::filesystem::remove(config.statePath);
-    restart();
-    runFor(1s);
-    EXPECT_FALSE(loggedIn());
-}
-
-// An automatic login whose session ends by itself.
-class AutologinTest : public DaemonTest
-{
-protected:
-    void startWith(int sessionMs, bool relogin)
-    {
-        writeFile(directory.path() + "/tilanux-wayland.desktop",
-                  "[Desktop Entry]\nName=Tilanux\nExec=/bin/sh --end-after=" + std::to_string(sessionMs) + "\n");
-        config.autologinUser = "alice";
-        config.autologinRelogin = relogin;
-        restart();
-    }
-
-    // Whether the automatic login has logged in since the last call.
-    bool loggedIn()
-    {
-        const bool written = base::file::read(config.statePath).value_or("").find("alice=tilanux-wayland")
-                != std::string::npos;
-        if (written)
-            std::filesystem::remove(config.statePath);
-        return written;
-    }
-};
-
-TEST_F(AutologinTest, WithoutReloginTheLoginScreenFollowsTheSession)
-{
-    startWith(6000, false);
-    ASSERT_TRUE(runUntil([&] { return loggedIn(); }));
-    runFor(7500ms);
-    EXPECT_FALSE(loggedIn());
-
-    ASSERT_TRUE(greeter.connectToPath(config.runtimeDirectory + "/greeter.sock"));
-    logIn("alice");
-}
-
-TEST_F(AutologinTest, WithReloginTheUserIsLoggedInAgainWhenTheSessionEnds)
-{
-    startWith(6000, true);
-    ASSERT_TRUE(runUntil([&] { return loggedIn(); }));
-    EXPECT_TRUE(runUntil([&] { return loggedIn(); }, 9s));
-}
-
-TEST_F(AutologinTest, ASessionThatEndsAtOnceIsNotLoggedInAgain)
-{
-    startWith(300, true);
-    ASSERT_TRUE(runUntil([&] { return loggedIn(); }));
-    runFor(2s);
-    EXPECT_FALSE(loggedIn());
-
-    ASSERT_TRUE(greeter.connectToPath(config.runtimeDirectory + "/greeter.sock"));
-    logIn("alice");
-}
-
-TEST_F(DaemonTest, AutologinToAMissingSessionLeavesTheLoginScreen)
-{
-    config.autologinUser = "alice";
-    config.autologinSession = "missing";
-    restart();
-    runFor(500ms);
+    request(Json::object({{"type", "start_session"}, {"cmd", Json::Array {Json("/bin/sh")}}}));
+    ASSERT_EQ(response()["type"].toString(), "error");
     EXPECT_FALSE(std::filesystem::exists(config.statePath));
-
-    ASSERT_TRUE(greeter.connectToPath(config.runtimeDirectory + "/greeter.sock"));
     logIn("alice");
+    startSession(Json::Array {Json("/bin/sh")});
 }
 
 int main(int argc, char **argv)
