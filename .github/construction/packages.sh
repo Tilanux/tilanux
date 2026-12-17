@@ -23,6 +23,13 @@ while read -r project source version fingerprint; do
     cp -r "/baseline/candidate/pool/trixie-candidate/main/$source" "/resume/$project"
   fi
 done </plan
+# Vendor inputs are only needed on a cache miss, including a toolchain rebuild.
+if grep -q '^build tilanux-toolkit ' /decisions; then
+  System/Library/Frameworks/TilanuxUI/scripts/fetch-skia.sh
+fi
+if grep -q '^build tilanux-framework ' /decisions; then
+  System/Library/Frameworks/SystemServices/scripts/fetch-pdfium.sh
+fi
 if grep -q '^build tilanux-ghostty-vt ' /decisions; then
   export PATH="$("$packaging/tilanux-ghostty-vt/fetch-zig.sh" /opt):$PATH"
 fi
