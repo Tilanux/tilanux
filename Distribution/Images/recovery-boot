@@ -72,7 +72,7 @@ mountroot()
         { [ "$(/usr/lib/tilanux/blkid -p -s PART_ENTRY_UUID -o value "$device")" = "$part" ] &&
         [ "$(/usr/lib/tilanux/blkid -p -s PART_ENTRY_TYPE -o value "$device")" = 0fc63daf-8483-4772-8e79-3d69d8477de4 ]; } ||
             recovery_error "wrong Recovery partition"
-        mount -t ext4 -o ro,noload,nodev,nosuid,noexec "$device" "$path" || recovery_error "ext4 mount failed"
+        mount -t ext4 -o ro,nodev,nosuid,noexec "$device" "$path" || recovery_error "ext4 mount failed"
     else
         mount -t iso9660 -o ro,nodev,nosuid,noexec "$device" "$path" || recovery_error "optical mount failed"
     fi

@@ -7,8 +7,10 @@ cp Distribution/LiveImage/config/includes.chroot/{etc/xdg/fastfetch/config.jsonc
 SOURCE_DATE_EPOCH=$(git show -s --format=%ct)
 export SOURCE_DATE_EPOCH
 (( GITHUB_RUN_ATTEMPT < 1000 ))
+# The candidate channel is available only inside the disposable QEMU network.
+export INSTALLATION_CHANNEL=https://10.0.2.2:8443
 export SEQUENCE=$(( GITHUB_RUN_NUMBER * 1000 + GITHUB_RUN_ATTEMPT ))
-build=(-v "$PWD/Distribution:/src:ro" -w /work -e GITHUB_SHA -e SEQUENCE -e SOURCE_DATE_EPOCH)
+build=(-v "$PWD/Distribution:/src:ro" -w /work -e GITHUB_SHA -e INSTALLATION_CHANNEL -e SEQUENCE -e SOURCE_DATE_EPOCH)
 inputs=(-v "$PWD/work:/work" -v "$PWD/branding:/branding:ro")
 inputs+=(-v "$PWD/inputs/packages:/packages:ro")
 df -h .

@@ -67,7 +67,8 @@ GNUPGHOME=$(mktemp -d)
 export GNUPGHOME
 gpg --batch --passphrase '' --quick-generate-key 'Tilanux installation candidate' rsa3072 sign 0
 gpg --export >/out/installation.gpg
-install -m644 /out/installation.gpg /recovery/usr/share/keyrings/tilanux-installation.gpg
+install -Dm644 /out/installation.gpg /recovery/usr/share/keyrings/tilanux-installation.gpg
+printf '%s\n' "${INSTALLATION_CHANNEL:?}" >/recovery/usr/lib/tilanux/channel
 cp "/installed/boot/vmlinuz-$(cat abi)" /out/stock.kernel
 cp /usr/lib/systemd/boot/efi/systemd-bootx64.efi /out/stock.loader
 bash /src/Images/squash.sh
