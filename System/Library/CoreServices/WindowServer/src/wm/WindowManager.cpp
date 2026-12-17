@@ -1895,11 +1895,6 @@ bool WindowManager::onKey(input::Timestamp, uint32_t evdevCode, bool pressed)
 {
     if (!allowsActivation())
         return false;
-    if (evdevCode == KEY_F10 && focusMenuBar) {
-        if (pressed && !m_keyboardGrab && !m_eventHandler->isDragging())
-            focusMenuBar();
-        return true;
-    }
     if (pressed && !m_keyboardGrab) {
         if (Window *active = m_activation.activeWindow())
             active->ping();

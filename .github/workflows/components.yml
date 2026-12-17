@@ -93,11 +93,15 @@ jobs:
             fi
             changed="$(git diff --name-only "$range" || true)"
             selection=""
+            LV_PACKAGING=Distribution/Debian
+            source "$LV_PACKAGING/debian/libversion.sh"
             for name in $(awk '!/^#/ && NF >= 3 && $3 != "-" { print $1 }' Distribution/Debian/versions); do
-              dir="$(awk -v p="$name" '$1 == p { print $3; exit }' Distribution/Debian/versions)"
-              if grep -qE "^$dir/" <<<"$changed"; then
-                selection="$selection $name"
-              fi
+              while read -r dir; do
+                if grep -qF "$dir/" <<<"$changed"; then
+                  selection="$selection $name"
+                  break
+                fi
+              done < <(lv_source_paths "$name")
             done
           fi
           # The package graph also describes consumers affected by a changed ABI.
@@ -190,6 +194,9 @@ jobs:
         run: |
           export CCACHE_DIR="$PWD/.ccache" CCACHE_MAXSIZE=2G
           Developer/Tools/build.sh $COMPONENTS
+          if [[ -f build/tilanux-compositor/build.ninja ]]; then
+            bash .github/construction/check-ownership.sh
+          fi
           {
             echo "## Component verification"
             echo "Compilation passed for: $COMPONENTS"

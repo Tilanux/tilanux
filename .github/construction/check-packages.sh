@@ -23,7 +23,7 @@ if [[ $mode == sdk ]]; then
   cmake -S /example -B /consumer -DCMAKE_BUILD_TYPE=Release
   cmake --build /consumer --parallel
   /consumer/document-list --verify /example/Main.cpp /example/CMakeLists.txt
-  for lib in foundation launch system resources files; do
+  for lib in foundation launch system resources files udisks-client networkmanager-client accounts-client; do
     ldd "/usr/lib/x86_64-linux-gnu/libtilanux-$lib.so" | tee /dependencies
     if grep -Ei 'tilanux-ui|tilanux-graphics|wayland|libEGL|libGLES|not found' /dependencies; then exit 1; fi
   done
@@ -42,6 +42,9 @@ awk 'NR==FNR {v[$2]=$3;next} ($2 in v) {print; if ($3!=v[$2]) exit 1}' \
 for name in tilanux-computer-use tilanux-system tilanux-core tilanux-dm tilanux-compositor; do
   dpkg-query -W -f='${db:Status-Status}' "$name" | grep -x installed
 done
+dpkg-query -S /usr/bin/tilanux-compositor /usr/libexec/tilanux-auth-helper /usr/libexec/tilanux-motion-decoder
+ldd /usr/bin/tilanux-disk-utility | grep -F libtilanux-udisks-client
+if /usr/bin/tilanux-compositor --help | grep -F -- --recovery; then exit 1; fi
 if [[ $mode == clean ]]; then
   test ! -e /usr/bin/tilanux-installer
   install_packages tilanux-installer

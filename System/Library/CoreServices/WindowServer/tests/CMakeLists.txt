@@ -21,7 +21,8 @@ endfunction()
 
 tilanux_add_test(main_loop_test MainLoopTest.cpp tilanux-embedded-ui)
 tilanux_add_test(core_test CoreTest.cpp)
-target_sources(core_test PRIVATE ${PROJECT_SOURCE_DIR}/src/core/CompositorOptions.cpp)
+target_include_directories(core_test PRIVATE ${DESKTOP_SHELL_DIR}/src)
+target_sources(core_test PRIVATE ${DESKTOP_SHELL_DIR}/src/core/CompositorOptions.cpp)
 target_compile_definitions(core_test PRIVATE
     TILANUX_PORTAL_BACKEND="${CMAKE_INSTALL_FULL_LIBEXECDIR}/xdg-desktop-portal-tilanux"
     TILANUX_SCREEN_RECORDER="${CMAKE_INSTALL_FULL_LIBEXECDIR}/tilanux-screenrecorder"
@@ -300,16 +301,16 @@ tilanux_add_test(idle_notify_protocol_test IdleNotifyProtocolTest.cpp tilanux-wa
 
 tilanux_add_test(auth_controller_test AuthControllerTest.cpp tilanux-auth)
 tilanux_add_test(switcher_view_test SwitcherViewTest.cpp tilanux-switcher)
-tilanux_add_test(shell_test ShellTest.cpp tilanux-shell tilanux-computer-control tilanux-session
+tilanux_add_test(shell_test ShellTest.cpp tilanux-desktop tilanux-computer-control tilanux-session
     tilanux-wayland-input)
-target_sources(shell_test PRIVATE ${PROJECT_SOURCE_DIR}/src/core/ComputerControlEnvironment.cpp)
-tilanux_add_test(shell_gpu_pixel_test ShellGPUPixelTest.cpp tilanux-shell tilanux-render)
+target_sources(shell_test PRIVATE ${DESKTOP_SHELL_DIR}/src/core/ComputerControlEnvironment.cpp)
+tilanux_add_test(shell_gpu_pixel_test ShellGPUPixelTest.cpp tilanux-desktop tilanux-render)
 set_tests_properties(shell_gpu_pixel_test PROPERTIES ENVIRONMENT "LIBGL_ALWAYS_SOFTWARE=1;EGL_PLATFORM=surfaceless")
 add_executable(tilanux-shell-memory-bench manual/ShellMemoryBench.cpp)
 target_include_directories(tilanux-shell-memory-bench PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(tilanux-shell-memory-bench PRIVATE tilanux-shell-osd tilanux-shell-dock-view
-    tilanux-shell-wallpaper tilanux-shell-launchpad-view tilanux-shell-notification-view tilanux-shell-notification
-    tilanux-shell-screenshot
+target_link_libraries(tilanux-shell-memory-bench PRIVATE tilanux-desktop-osd tilanux-desktop-dock-view
+    tilanux-desktop-wallpaper tilanux-desktop-launchpad-view tilanux-desktop-notification-view tilanux-desktop-notification
+    tilanux-desktop-screenshot
     tilanux-decoration tilanux-render tilanux-test-loop)
 tilanux_add_test(panel_gpu_pixel_test PanelGPUPixelTest.cpp tilanux-auth tilanux-render)
 target_include_directories(panel_gpu_pixel_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
@@ -317,7 +318,7 @@ set_tests_properties(panel_gpu_pixel_test PROPERTIES ENVIRONMENT "LIBGL_ALWAYS_S
 tilanux_add_test(switcher_gpu_pixel_test SwitcherGPUPixelTest.cpp tilanux-switcher tilanux-render)
 set_tests_properties(switcher_gpu_pixel_test PROPERTIES ENVIRONMENT "LIBGL_ALWAYS_SOFTWARE=1;EGL_PLATFORM=surfaceless")
 tilanux_add_test(auth_ui_test AuthUITest.cpp tilanux-auth)
-target_compile_definitions(auth_ui_test PRIVATE TILANUX_PO_DIR="${PROJECT_SOURCE_DIR}/po")
+target_compile_definitions(auth_ui_test PRIVATE TILANUX_PO_DIR="${DESKTOP_SHELL_DIR}/po")
 tilanux_add_test(greetd_backend_test GreetdBackendTest.cpp tilanux-auth)
 tilanux_add_test(screen_saver_service_test ScreenSaverServiceTest.cpp tilanux-session)
 tilanux_add_test(applications_service_test ApplicationsServiceTest.cpp tilanux-session)
@@ -359,7 +360,7 @@ if(NOT TILANUX_TEST_TIMEOUT_SCALE EQUAL 1)
     endforeach()
 endif()
 
-add_subdirectory(shell)
+add_subdirectory("${DESKTOP_SHELL_DIR}/tests/shell" shell)
 
 # The last test fails when a test left a process behind or ran outside the
 # launcher; ctest runs it after every other test, also when only some are
@@ -371,7 +372,7 @@ add_test(NAME isolation-check
         --since ${TILANUX_TEST_RECORD}/since --ctest ${CMAKE_CTEST_COMMAND} ${CMAKE_BINARY_DIR})
 set_tests_properties(isolation-start PROPERTIES FIXTURES_SETUP isolation)
 set_tests_properties(isolation-check PROPERTIES FIXTURES_CLEANUP isolation)
-foreach(directory ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/shell)
+foreach(directory ${CMAKE_CURRENT_SOURCE_DIR} ${DESKTOP_SHELL_DIR}/tests/shell)
     get_property(tests DIRECTORY ${directory} PROPERTY TESTS)
     list(REMOVE_ITEM tests isolation-start isolation-check)
     set_property(TEST ${tests} DIRECTORY ${directory} APPEND PROPERTY FIXTURES_REQUIRED isolation)
@@ -380,8 +381,8 @@ endforeach()
 # The motion wallpaper engine: its timeline and policy, its lifecycle with a
 # stand-in decoder, its wire protocol, and the helper's profile check on the
 # curated collection.
-tilanux_add_test(motion_playback_test MotionPlaybackTest.cpp tilanux-shell-wallpaper)
-tilanux_add_test(motion_wallpaper_test MotionWallpaperTest.cpp tilanux-shell-wallpaper)
+tilanux_add_test(motion_playback_test MotionPlaybackTest.cpp tilanux-desktop-wallpaper)
+tilanux_add_test(motion_wallpaper_test MotionWallpaperTest.cpp tilanux-desktop-wallpaper)
 tilanux_add_test(motion_protocol_test MotionProtocolTest.cpp tilanux-motion-protocol)
 target_compile_definitions(motion_protocol_test PRIVATE
     TILANUX_TEST_MOTION_DECODER="$<TARGET_FILE:tilanux-motion-decoder>"
@@ -390,7 +391,7 @@ add_dependencies(motion_protocol_test tilanux-motion-decoder)
 # The helper's allocation answer, caps and plane extraction against GStreamer
 # itself, and the hardware path end to end where a GPU is given.
 tilanux_add_test(motion_pipeline_test MotionPipelineTest.cpp tilanux-motion-pipeline)
-tilanux_add_test(motion_hardware_test MotionHardwareTest.cpp tilanux-shell-wallpaper tilanux-render PkgConfig::Gbm)
+tilanux_add_test(motion_hardware_test MotionHardwareTest.cpp tilanux-desktop-wallpaper tilanux-render PkgConfig::Gbm)
 target_compile_definitions(motion_hardware_test PRIVATE
     TILANUX_TEST_MOTION_DECODER="$<TARGET_FILE:tilanux-motion-decoder>"
     TILANUX_TEST_MOTION_ASSETS="${PROJECT_SOURCE_DIR}/../../Resources/Wallpapers/sources/motion")

@@ -333,8 +333,13 @@ for project in "${PROJECTS[@]}"; do
   upstream="${version%%-*}"
   tree="$OUT/$source-$upstream"
   rm -rf "$tree"
+  mapfile -t owners < <(lv_source_paths "$project")
+  archive=("HEAD:$dir")
+  if (( ${#owners[@]} > 1 )); then
+    archive=("HEAD:${dir%/*}" -- "${owners[@]##*/}")
+  fi
   git -C "$MONOREPO" archive --prefix="$source-$upstream/" \
-    -o "$OUT/${source}_$upstream.orig.tar" "HEAD:$dir"
+    -o "$OUT/${source}_$upstream.orig.tar" "${archive[@]}"
   # Trees the component fetches rather than tracks, such as a pinned
   # library's sources, are taken from the working tree.
   vendor="$PACKAGING/debian/$project/vendor"

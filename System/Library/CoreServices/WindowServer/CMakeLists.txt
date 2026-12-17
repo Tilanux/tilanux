@@ -3,7 +3,7 @@
 
 cmake_minimum_required(VERSION 3.22)
 
-project(tilanux-compositor
+project(TilanuxWindowServer
     VERSION 1.0
     DESCRIPTION "Tilanux Wayland compositor and window manager"
     LANGUAGES C CXX
@@ -28,7 +28,7 @@ if(BUILD_TESTING)
     find_program(TILANUX_DBUS_RUN_SESSION dbus-run-session REQUIRED)
     set(TILANUX_TEST_RECORD ${CMAKE_BINARY_DIR}/Testing/isolation)
     set(CMAKE_TEST_LAUNCHER ${TILANUX_PYTHON} ${PROJECT_SOURCE_DIR}/tests/isolate.py
-        --keep ${PROJECT_SOURCE_DIR} --keep ${CMAKE_BINARY_DIR}
+        --keep ${PROJECT_SOURCE_DIR} --keep ${PROJECT_SOURCE_DIR}/../DesktopShell --keep ${CMAKE_BINARY_DIR}
         --record ${TILANUX_TEST_RECORD}/writes.log -- ${TILANUX_DBUS_RUN_SESSION} --)
 endif()
 
@@ -198,7 +198,7 @@ add_library(tilanux-core STATIC
     src/core/ProcessEnvironment.cpp
     src/core/ProcessEnvironment.h
 )
-target_include_directories(tilanux-core PUBLIC src SystemUIServer)
+target_include_directories(tilanux-core PUBLIC src)
 target_link_libraries(tilanux-core PUBLIC Tilanux::Foundation)
 set_target_properties(tilanux-core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
@@ -598,29 +598,6 @@ target_include_directories(tilanux-wayland-input PUBLIC src)
 target_link_libraries(tilanux-wayland-input PUBLIC tilanux-input tilanux-wayland)
 set_target_properties(tilanux-wayland-input PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-add_library(tilanux-session STATIC
-    src/session/ApplicationsService.cpp
-    src/session/ApplicationsService.h
-    src/session/PowerButton.cpp
-    src/session/PowerButton.h
-    src/session/ScreenSaverService.cpp
-    src/session/ScreenSaverService.h
-    src/session/SecureContainer.cpp
-    src/session/SecureContainer.h
-    src/session/SessionController.cpp
-    src/session/SessionController.h
-    src/session/SessionState.h
-    src/session/SessionTeardown.cpp
-    src/session/SessionTeardown.h
-    src/session/SleepLock.cpp
-    src/session/SleepLock.h
-    src/session/WindowDebugService.cpp
-    src/session/WindowDebugService.h
-)
-target_include_directories(tilanux-session PUBLIC src)
-target_link_libraries(tilanux-session PUBLIC tilanux-compositor-core tilanux-wm Tilanux::UI)
-set_target_properties(tilanux-session PROPERTIES POSITION_INDEPENDENT_CODE ON)
-
 add_library(tilanux-computer-control STATIC
     src/computer_control/Controller.cpp
     src/computer_control/Controller.h
@@ -632,42 +609,6 @@ add_library(tilanux-computer-control STATIC
 target_include_directories(tilanux-computer-control PUBLIC src)
 target_link_libraries(tilanux-computer-control PUBLIC tilanux-input tilanux-input-dbus Tilanux::Foundation)
 set_target_properties(tilanux-computer-control PROPERTIES POSITION_INDEPENDENT_CODE ON)
-
-add_library(tilanux-accelerators STATIC
-    src/accelerators/Accelerator.cpp
-    src/accelerators/Accelerator.h
-    src/accelerators/AcceleratorActions.cpp
-    src/accelerators/AcceleratorActions.h
-    src/accelerators/AcceleratorCommands.cpp
-    src/accelerators/AcceleratorCommands.h
-    src/accelerators/AcceleratorConfiguration.cpp
-    src/accelerators/AcceleratorConfiguration.h
-    src/accelerators/AcceleratorController.cpp
-    src/accelerators/AcceleratorController.h
-    src/accelerators/AcceleratorDelegate.cpp
-    src/accelerators/AcceleratorDelegate.h
-    src/accelerators/AcceleratorFilter.cpp
-    src/accelerators/AcceleratorFilter.h
-    src/accelerators/AcceleratorHistory.cpp
-    src/accelerators/AcceleratorHistory.h
-    src/accelerators/AcceleratorLaunchpadStateMachine.cpp
-    src/accelerators/AcceleratorLaunchpadStateMachine.h
-    src/accelerators/AcceleratorManager.cpp
-    src/accelerators/AcceleratorManager.h
-    src/accelerators/AcceleratorMap.h
-    src/accelerators/AcceleratorService.cpp
-    src/accelerators/AcceleratorService.h
-    src/accelerators/AcceleratorTable.h
-    src/accelerators/HotCornerController.cpp
-    src/accelerators/HotCornerController.h
-    src/accelerators/HotCornerSettings.cpp
-    src/accelerators/HotCornerSettings.h
-    src/accelerators/MenuShortcut.cpp
-    src/accelerators/MenuShortcut.h
-)
-target_include_directories(tilanux-accelerators PUBLIC src)
-target_link_libraries(tilanux-accelerators PUBLIC tilanux-wm tilanux-session tilanux-input-dbus PkgConfig::Xkbcommon)
-set_target_properties(tilanux-accelerators PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_library(tilanux-wayland-shell STATIC
     src/wayland/protocols/DmaBufScanoutPolicy.cpp
@@ -855,93 +796,6 @@ add_library(tilanux-embedded-ui STATIC
 target_include_directories(tilanux-embedded-ui PUBLIC src)
 target_link_libraries(tilanux-embedded-ui PUBLIC Tilanux::UI tilanux-render)
 
-# The motion wallpaper's wire protocol and media profile, shared by the
-# compositor and its decoding helper; nothing here links a media library.
-add_library(tilanux-motion-protocol STATIC
-    src/media/MotionProfile.cpp
-    src/media/MotionProfile.h
-    src/media/MotionProtocol.cpp
-    src/media/MotionProtocol.h)
-target_include_directories(tilanux-motion-protocol PUBLIC src)
-set_target_properties(tilanux-motion-protocol PROPERTIES POSITION_INDEPENDENT_CODE ON)
-
-# The helper that decodes a motion wallpaper in a process of its own, with the
-# system's GStreamer (LGPL-2.1-or-later) and its VA-API plugin.
-pkg_check_modules(MotionGStreamer REQUIRED IMPORTED_TARGET
-    gstreamer-1.0>=1.24 gstreamer-app-1.0 gstreamer-video-1.0>=1.24 gstreamer-allocators-1.0
-    gstreamer-pbutils-1.0)
-add_library(tilanux-motion-pipeline STATIC
-    src/media/MotionPipeline.cpp
-    src/media/MotionPipeline.h)
-target_link_libraries(tilanux-motion-pipeline PUBLIC tilanux-motion-protocol PkgConfig::MotionGStreamer)
-add_executable(tilanux-motion-decoder src/media/MotionDecoderMain.cpp)
-target_link_libraries(tilanux-motion-decoder PRIVATE tilanux-motion-pipeline)
-install(TARGETS tilanux-motion-decoder RUNTIME DESTINATION ${CMAKE_INSTALL_LIBEXECDIR})
-
-find_library(PAM_LIBRARY pam REQUIRED)
-add_executable(tilanux-auth-helper src/auth/AuthHelper.cpp)
-target_link_libraries(tilanux-auth-helper PRIVATE ${PAM_LIBRARY})
-install(TARGETS tilanux-auth-helper RUNTIME DESTINATION ${CMAKE_INSTALL_LIBEXECDIR})
-# Fedora/RHEL use authselect's system-auth rather than Debian's common-*.
-set(_tilanux_pam_default "${CMAKE_CURRENT_SOURCE_DIR}/data/tilanux-auth")
-if(EXISTS "/etc/pam.d/system-auth" AND NOT EXISTS "/etc/pam.d/common-auth")
-    set(_tilanux_pam_default "${CMAKE_CURRENT_SOURCE_DIR}/data/tilanux-auth-fedora")
-endif()
-set(TILANUX_PAM_CONFIG "${_tilanux_pam_default}" CACHE FILEPATH
-    "PAM service file for Tilanux lock-screen authentication")
-install(FILES "${TILANUX_PAM_CONFIG}"
-        DESTINATION ${CMAKE_INSTALL_FULL_SYSCONFDIR}/pam.d RENAME tilanux-auth)
-# The fingerprint half runs beside tilanux-auth; it carries pam_fprintd alone.
-set(_tilanux_pam_fingerprint_default
-    "${CMAKE_CURRENT_SOURCE_DIR}/data/tilanux-auth-fingerprint")
-if(EXISTS "/etc/pam.d/system-auth" AND NOT EXISTS "/etc/pam.d/common-auth")
-    set(_tilanux_pam_fingerprint_default
-        "${CMAKE_CURRENT_SOURCE_DIR}/data/tilanux-auth-fingerprint-fedora")
-endif()
-set(TILANUX_PAM_FINGERPRINT_CONFIG "${_tilanux_pam_fingerprint_default}" CACHE FILEPATH
-    "PAM service file for Tilanux fingerprint unlock")
-install(FILES "${TILANUX_PAM_FINGERPRINT_CONFIG}"
-        DESTINATION ${CMAKE_INSTALL_FULL_SYSCONFDIR}/pam.d RENAME tilanux-auth-fingerprint)
-add_library(tilanux-auth STATIC
-    src/auth/AuthStatus.cpp src/auth/AuthStatus.h
-    src/auth/AuthUI.cpp src/auth/AuthUI.h
-    src/auth/AuthView.cpp src/auth/AuthView.h
-    src/auth/AuthController.cpp src/auth/AuthController.h src/auth/AuthBackend.h
-    src/auth/PamBackend.cpp src/auth/PamBackend.h
-    src/auth/GreetdBackend.cpp src/auth/GreetdBackend.h
-    src/auth/LoginSessions.cpp src/auth/LoginSessions.h)
-target_include_directories(tilanux-auth PUBLIC src)
-# The menu bar's items and backdrop rules come from the shell's libraries,
-# defined further down.
-find_package(TilanuxClients REQUIRED COMPONENTS accounts)
-target_link_libraries(tilanux-auth PUBLIC tilanux-session tilanux-embedded-ui
-    tilanux-shell-bar-items tilanux-shell-wallpaper PRIVATE PkgConfig::TitleText Tilanux::AccountsClient)
-target_compile_definitions(tilanux-auth PRIVATE
-    TILANUX_AUTH_HELPER="${CMAKE_INSTALL_FULL_LIBEXECDIR}/tilanux-auth-helper")
-
-add_library(tilanux-switcher STATIC
-    src/switcher/ApplicationInfo.cpp src/switcher/ApplicationInfo.h
-    src/switcher/SwitcherView.cpp src/switcher/SwitcherView.h)
-target_include_directories(tilanux-switcher PUBLIC src)
-target_link_libraries(tilanux-switcher PUBLIC tilanux-wm tilanux-decoration tilanux-scene
-    tilanux-embedded-ui)
-
-add_library(tilanux-shell STATIC
-    SystemUIServer/shell/Shell.cpp SystemUIServer/shell/Shell.h
-    SystemUIServer/shell/ShellData.cpp SystemUIServer/shell/ShellData.h
-    SystemUIServer/shell/ShellDrag.cpp SystemUIServer/shell/ShellDrag.h
-    SystemUIServer/shell/ShellHost.cpp SystemUIServer/shell/ShellHost.h
-    SystemUIServer/shell/ShellInput.cpp SystemUIServer/shell/ShellInput.h
-    SystemUIServer/shell/ShellTextInput.cpp SystemUIServer/shell/ShellTextInput.h
-    SystemUIServer/shell/ShellWindow.cpp SystemUIServer/shell/ShellWindow.h
-    SystemUIServer/shell/WindowRenderer.cpp SystemUIServer/shell/WindowRenderer.h)
-target_include_directories(tilanux-shell PUBLIC src)
-target_link_libraries(tilanux-shell PUBLIC tilanux-wm tilanux-input tilanux-keyboard-settings tilanux-display
-    tilanux-decoration tilanux-embedded-ui tilanux-shell-common PRIVATE tilanux-wayland-shell)
-target_compile_definitions(tilanux-shell PRIVATE
-    TILANUX_SHELL_DATA_DIR="${CMAKE_INSTALL_FULL_DATADIR}/tilanux-compositor/shell")
-install(DIRECTORY data/shell/ DESTINATION ${CMAKE_INSTALL_DATADIR}/tilanux-compositor/shell)
-
 add_library(tilanux-headless STATIC
     src/backend/headless/HeadlessBackend.cpp
     src/backend/headless/HeadlessBackend.h
@@ -963,31 +817,6 @@ target_link_libraries(tilanux-wayland-globals
            tilanux-input tilanux-input-method-settings tilanux-computer-control
 )
 set_target_properties(tilanux-wayland-globals PROPERTIES POSITION_INDEPENDENT_CODE ON)
-
-add_executable(tilanux-compositor
-    src/Main.cpp
-    src/core/CompositorOptions.cpp
-    src/core/CompositorOptions.h
-    src/core/ComputerControlEnvironment.cpp
-    src/core/ComputerControlEnvironment.h
-    src/core/CompositorShell.cpp
-    src/core/CompositorShell.h
-)
-target_link_libraries(tilanux-compositor PRIVATE tilanux-display-runtime
-    tilanux-auth tilanux-switcher tilanux-shell tilanux-wayland-globals tilanux-headless)
-target_compile_definitions(tilanux-compositor PRIVATE
-    TILANUX_PORTAL_BACKEND="${CMAKE_INSTALL_FULL_LIBEXECDIR}/xdg-desktop-portal-tilanux"
-    TILANUX_SCREEN_RECORDER="${CMAKE_INSTALL_FULL_LIBEXECDIR}/tilanux-screenrecorder")
-target_link_libraries(tilanux-compositor
-    PRIVATE tilanux-wayland tilanux-compositor-core tilanux-backend tilanux-scene
-            tilanux-input tilanux-wayland-input tilanux-wm
-            tilanux-wayland-shell tilanux-decoration tilanux-wayland-dmabuf
-            tilanux-wayland-private-shell tilanux-display-ipc tilanux-input-method-settings
-            tilanux-keyboard-settings tilanux-accelerators)
-
-pkg_check_modules(WaylandCaptureClient REQUIRED IMPORTED_TARGET wayland-client)
-add_executable(tilanux-screenshot src/tools/Screenshot.cpp)
-target_link_libraries(tilanux-screenshot PRIVATE PkgConfig::WaylandCaptureClient Tilanux::Foundation)
 
 add_executable(tilanux-displayctl src/tools/DisplayCtl.cpp)
 target_link_libraries(tilanux-displayctl PRIVATE tilanux-display-ipc Tilanux::Foundation)
@@ -1013,23 +842,17 @@ if(TILANUX_ENABLE_XWAYLAND)
     target_include_directories(tilanux-xwayland PUBLIC src ${TILANUX_PROTOCOL_DIR})
     target_link_libraries(tilanux-xwayland PUBLIC tilanux-wayland-private-shell tilanux-cursor PkgConfig::Xcb
         Threads::Threads Tilanux::Foundation)
-    target_link_libraries(tilanux-compositor PRIVATE tilanux-xwayland)
-    target_compile_definitions(tilanux-compositor PRIVATE TILANUX_ENABLE_XWAYLAND)
     install(FILES ${WAYLAND_PROTOCOLS_DATADIR}/staging/xwayland-shell/xwayland-shell-v1.xml
         DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/tilanux-compositor)
 endif()
 
-install(TARGETS tilanux-compositor tilanux-displayctl tilanux-screenshot RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(TARGETS tilanux-displayctl RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES
     ${TILANUX_PRIVATE_PROTOCOL_DIR}/input-method-unstable-v2.xml
     ${TILANUX_PROTOCOLS}/virtual-keyboard-unstable-v1.xml
     DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/tilanux-compositor)
 install(FILES LICENSE LICENSE.chromium LICENSE.sommelier DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/tilanux-compositor)
 install(FILES ${DISPLAY_CONFIG_XML} DESTINATION ${CMAKE_INSTALL_DATADIR}/dbus-1/interfaces)
-tilanux_add_translations(tilanux-compositor SOURCES SystemUIServer/shell src/auth src/wm/overview
-    DESKTOP_FILES data/tilanux-screenshot.desktop)
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tilanux-screenshot.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
-
 target_link_libraries(tilanux-wayland-input PUBLIC tilanux-protocols)
 
 add_library(tilanux-cursor STATIC src/cursor/Theme.cpp src/cursor/Cursor.cpp
@@ -1037,11 +860,42 @@ add_library(tilanux-cursor STATIC src/cursor/Theme.cpp src/cursor/Cursor.cpp
 target_include_directories(tilanux-cursor PUBLIC src)
 target_sources(tilanux-cursor PRIVATE src/cursor/Preferences.cpp src/cursor/Preferences.h)
 target_link_libraries(tilanux-cursor PUBLIC tilanux-input tilanux-display Tilanux::UI)
-target_link_libraries(tilanux-compositor PRIVATE tilanux-cursor)
 
-include(SystemUIServer/shell/backends.cmake)
-include(SystemUIServer/shell/components.cmake)
+add_library(tilanux-window-server STATIC src/backend/DisplaySeat.cpp src/backend/DisplaySeat.h)
+target_link_libraries(tilanux-window-server PUBLIC
+    tilanux-display-runtime tilanux-backend tilanux-wayland-globals tilanux-wayland-dmabuf
+    tilanux-embedded-ui tilanux-decoration tilanux-display-ipc tilanux-keyboard-settings)
 
-if(BUILD_TESTING)
-    add_subdirectory(tests)
+find_package(TilanuxClients REQUIRED COMPONENTS networkmanager upower)
+add_library(tilanux-status-items STATIC
+    src/embedded/status/BarBackdrop.cpp
+    src/embedded/status/BarBackdrop.h
+    src/embedded/status/BarItem.cpp
+    src/embedded/status/BarItem.h
+    src/embedded/status/Battery.cpp
+    src/embedded/status/Battery.h
+    src/embedded/status/FileThread.cpp
+    src/embedded/status/FileThread.h
+    src/embedded/status/MenuBarPanels.h
+    src/embedded/status/ServiceOwner.h
+    src/embedded/status/ShellData.cpp
+    src/embedded/status/ShellData.h
+    src/embedded/status/StatusIcon.cpp
+    src/embedded/status/StatusIcon.h
+    src/embedded/status/WirelessStatus.cpp
+    src/embedded/status/WirelessStatus.h
+)
+target_link_libraries(tilanux-status-items PUBLIC tilanux-embedded-ui
+    Tilanux::NetworkManagerClient Tilanux::UPowerClient)
+target_compile_definitions(tilanux-status-items PRIVATE
+    TILANUX_SHELL_DATA_DIR="${CMAKE_INSTALL_FULL_DATADIR}/tilanux-compositor/shell")
+
+# An embedding environment consumes the engine targets directly. The installed
+# desktop package is the standalone build of this project.
+if(PROJECT_IS_TOP_LEVEL)
+    get_filename_component(DESKTOP_SHELL_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../DesktopShell" ABSOLUTE)
+    add_subdirectory("${DESKTOP_SHELL_DIR}" DesktopShell)
+    if(BUILD_TESTING)
+        add_subdirectory(tests)
+    endif()
 endif()

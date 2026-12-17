@@ -1,0 +1,763 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: tilanux-compositor\n"
+"Report-Msgid-Bugs-To: https://github.com/tilanux\n"
+"POT-Creation-Date: 2026-11-18 12:59+0800\n"
+"PO-Revision-Date: 2026-11-13 15:22+0800\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/auth/AuthView.cpp
+msgid "User name"
+msgstr "Benutzername"
+
+#: src/auth/AuthView.cpp
+msgid "Press Enter to unlock"
+msgstr "Zum Entsperren die Eingabetaste drücken"
+
+#: src/auth/AuthView.cpp
+msgid "Enter Password"
+msgstr "Passwort eingeben"
+
+#: src/auth/AuthView.cpp
+msgid "Fingerprint or Password"
+msgstr "Fingerabdruck oder Passwort"
+
+#: src/auth/AuthView.cpp
+msgid "Password Required"
+msgstr "Passwort erforderlich"
+
+#: src/auth/GreetdBackend.cpp
+msgid "Sign-in failed"
+msgstr "Anmeldung fehlgeschlagen"
+
+#: src/auth/PamBackend.cpp
+msgid "Authentication timed out"
+msgstr "Zeitüberschreitung bei der Authentifizierung"
+
+#: src/auth/PamBackend.cpp
+msgid "Authentication service unavailable"
+msgstr "Authentifizierungsdienst nicht verfügbar"
+
+#. TRANSLATORS: an image in the clipboard history and the time it was copied, such as "Image, 10:42:07".
+#: src/shell/clipboard/ClipboardHistory.cpp
+#, python-brace-format
+msgid "Image, {time}"
+msgstr "Bild, {time}"
+
+#: src/shell/clipboard/ClipboardHistory.cpp
+#, python-brace-format
+msgid "{n} File"
+msgid_plural "{n} Files"
+msgstr[0] "{n} Datei"
+msgstr[1] "{n} Dateien"
+
+#: src/shell/clipboard/ClipboardPickerView.cpp
+msgid "Clear the clipboard history?"
+msgstr "Verlauf der Zwischenablage löschen?"
+
+#: src/shell/clipboard/ClipboardPickerView.cpp
+#: src/shell/controlcenter/PowerDialog.cpp
+#: src/shell/secrets/BluetoothPairingDialog.cpp
+#: src/shell/secrets/SecretDialog.cpp
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: src/shell/clipboard/ClipboardPickerView.cpp
+#: src/shell/notification/NotificationControls.cpp
+msgid "Clear"
+msgstr "Löschen"
+
+#: src/shell/clipboard/ClipboardPickerView.cpp
+msgid "Search Clipboard"
+msgstr "Zwischenablage durchsuchen"
+
+#: src/shell/clipboard/ClipboardPickerView.cpp
+msgid "Clipboard Is Empty"
+msgstr "Zwischenablage ist leer"
+
+#: src/shell/clipboard/ClipboardPickerView.cpp
+msgid "No Results"
+msgstr "Keine Ergebnisse"
+
+#: src/shell/controlcenter/ControlCenterView.cpp
+#: src/shell/controlcenter/StatusPanel.cpp
+msgid "Wi-Fi"
+msgstr "WLAN"
+
+#: src/shell/controlcenter/ControlCenterView.cpp
+#: src/shell/controlcenter/StatusPanel.cpp
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: src/shell/controlcenter/ControlCenterView.cpp
+msgid "Dark Mode"
+msgstr "Dunkelmodus"
+
+#: src/shell/controlcenter/ControlCenterView.cpp
+msgid "Do Not Disturb"
+msgstr "Nicht stören"
+
+#: src/shell/controlcenter/ControlCenterView.cpp
+msgid "Camera"
+msgstr "Kamera"
+
+#: src/shell/controlcenter/ControlCenterView.cpp
+#: src/shell/screenshot/CaptureToolbar.cpp
+msgid "Microphone"
+msgstr "Mikrofon"
+
+#. TRANSLATORS: the title of the screen brightness slider.
+#: src/shell/controlcenter/ControlCenterView.cpp
+msgid "Display"
+msgstr "Bildschirm"
+
+#: src/shell/controlcenter/ControlCenterView.cpp
+#: src/shell/controlcenter/StatusPanel.cpp
+msgid "Sound"
+msgstr "Ton"
+
+#: src/shell/controlcenter/ControlCenterView.cpp
+msgid "Off"
+msgstr "Aus"
+
+#: src/shell/controlcenter/ControlCenterView.cpp
+msgid "On"
+msgstr "Ein"
+
+#: src/shell/controlcenter/PowerDialog.cpp
+msgid "Every application is asked to quit first, so you can save your work."
+msgstr "Alle Anwendungen werden zuerst zum Beenden aufgefordert, damit Sie Ihre Arbeit speichern können."
+
+#: src/shell/controlcenter/PowerDialog.cpp
+msgid "Restart now?"
+msgstr "Jetzt neu starten?"
+
+#: src/shell/controlcenter/PowerDialog.cpp
+msgid "Shut down now?"
+msgstr "Jetzt ausschalten?"
+
+#: src/shell/controlcenter/PowerDialog.cpp
+msgid "Log out now?"
+msgstr "Jetzt abmelden?"
+
+#: src/shell/controlcenter/PowerDialog.cpp
+#: src/shell/menubar/AppMenusModel.cpp
+msgid "Restart"
+msgstr "Neu starten"
+
+#: src/shell/controlcenter/PowerDialog.cpp
+msgid "Shut Down"
+msgstr "Ausschalten"
+
+#: src/shell/controlcenter/PowerDialog.cpp
+msgid "Log Out"
+msgstr "Abmelden"
+
+#: src/shell/controlcenter/StatusPanel.cpp
+msgid "Wi-Fi Settings"
+msgstr "WLAN-Einstellungen"
+
+#: src/shell/controlcenter/StatusPanel.cpp
+msgid "Hotspot"
+msgstr "Hotspot"
+
+#: src/shell/controlcenter/StatusPanel.cpp
+msgid "Sound Settings"
+msgstr "Toneinstellungen"
+
+#: src/shell/controlcenter/StatusPanel.cpp
+msgid "No output device"
+msgstr "Kein Ausgabegerät"
+
+#. TRANSLATORS: the heading above the list of sound output devices.
+#: src/shell/controlcenter/StatusPanel.cpp
+msgid "Output"
+msgstr "Ausgabe"
+
+#: src/shell/controlcenter/StatusPanel.cpp
+msgid "Bluetooth Settings"
+msgstr "Bluetooth-Einstellungen"
+
+#: src/shell/controlcenter/StatusPanel.cpp
+msgid "Power save"
+msgstr "Energiesparen"
+
+#: src/shell/controlcenter/StatusPanel.cpp
+msgid "Balanced"
+msgstr "Ausgewogen"
+
+#: src/shell/controlcenter/StatusPanel.cpp
+msgid "Performance"
+msgstr "Leistung"
+
+#: src/shell/controlcenter/StatusPanel.cpp
+msgid "Battery"
+msgstr "Batterie"
+
+#: src/shell/controlcenter/StatusPanel.cpp
+msgid "Battery Settings"
+msgstr "Batterieeinstellungen"
+
+#: src/shell/controlcenter/StatusPanel.cpp
+msgid "Power Mode"
+msgstr "Energiemodus"
+
+#: src/shell/controlcenter/StatusPanel.cpp
+msgid "Power Source: Battery"
+msgstr "Stromquelle: Batterie"
+
+#: src/shell/controlcenter/StatusPanel.cpp
+msgid "Power Source: Power Adapter"
+msgstr "Stromquelle: Netzteil"
+
+#: src/shell/controlcenter/Tiles.cpp
+msgid "Not Playing"
+msgstr "Keine Wiedergabe"
+
+#. TRANSLATORS: {name} is an application's name, as in the other "is using" sentences.
+#: src/shell/controlcenter/Tiles.cpp
+#, python-brace-format
+msgid "{name} is using the camera and microphone and recording system audio"
+msgstr "{name} verwendet Kamera und Mikrofon und nimmt Systemaudio auf"
+
+#: src/shell/controlcenter/Tiles.cpp
+#, python-brace-format
+msgid "{name} is using the camera and microphone"
+msgstr "{name} verwendet Kamera und Mikrofon"
+
+#: src/shell/controlcenter/Tiles.cpp
+#, python-brace-format
+msgid "{name} is using the camera and recording system audio"
+msgstr "{name} verwendet die Kamera und nimmt Systemaudio auf"
+
+#: src/shell/controlcenter/Tiles.cpp
+#, python-brace-format
+msgid "{name} is using the microphone and recording system audio"
+msgstr "{name} verwendet das Mikrofon und nimmt Systemaudio auf"
+
+#: src/shell/controlcenter/Tiles.cpp
+#, python-brace-format
+msgid "{name} is using the camera"
+msgstr "{name} verwendet die Kamera"
+
+#: src/shell/controlcenter/Tiles.cpp
+#, python-brace-format
+msgid "{name} is using the microphone"
+msgstr "{name} verwendet das Mikrofon"
+
+#: src/shell/controlcenter/Tiles.cpp
+#, python-brace-format
+msgid "{name} is recording system audio"
+msgstr "{name} nimmt Systemaudio auf"
+
+#: src/shell/dock/DockModel.cpp
+msgid "Apps"
+msgstr "Apps"
+
+#: src/shell/dock/DockWindow.cpp
+msgid "Trash"
+msgstr "Papierkorb"
+
+#: src/shell/dock/DockWindow.cpp src/shell/launchpad/LaunchpadView.cpp
+msgid "Remove from Dock"
+msgstr "Aus dem Dock entfernen"
+
+#: src/shell/dock/DockWindow.cpp
+msgid "Keep in Dock"
+msgstr "Im Dock behalten"
+
+#: src/shell/dock/DockWindow.cpp src/shell/launchpad/LaunchpadView.cpp
+msgid "Open"
+msgstr "Öffnen"
+
+#: src/shell/dock/DockWindow.cpp src/shell/menubar/AppMenusModel.cpp
+msgid "Quit"
+msgstr "Beenden"
+
+#: src/shell/dock/DockWindow.cpp
+msgid "Restore"
+msgstr "Wiederherstellen"
+
+#: src/shell/dock/DockWindow.cpp src/shell/screenshot/CaptureToolbar.cpp
+msgid "Close"
+msgstr "Schließen"
+
+#: src/shell/dock/DockWindow.cpp
+msgid "Empty Trash"
+msgstr "Papierkorb leeren"
+
+#: src/shell/dock/DockWindow.cpp src/shell/menubar/MenuBarWindow.cpp
+msgid "Remove"
+msgstr "Entfernen"
+
+#: src/shell/launchpad/LaunchpadSearchField.cpp
+msgid "Search"
+msgstr "Suchen"
+
+#: src/shell/launchpad/LaunchpadView.cpp
+msgid "New Folder"
+msgstr "Neuer Ordner"
+
+#: src/shell/launchpad/LaunchpadView.cpp
+msgid "Not found"
+msgstr "Nicht gefunden"
+
+#: src/shell/launchpad/LaunchpadView.cpp
+msgid "Rename"
+msgstr "Umbenennen"
+
+#: src/shell/launchpad/LaunchpadView.cpp
+msgid "Ungroup"
+msgstr "Gruppierung aufheben"
+
+#: src/shell/launchpad/LaunchpadView.cpp
+msgid "Move to Folder"
+msgstr "In Ordner verschieben"
+
+#: src/shell/launchpad/LaunchpadView.cpp
+msgid "Remove from Folder"
+msgstr "Aus Ordner entfernen"
+
+#: src/shell/launchpad/LaunchpadView.cpp
+msgid "Send to Desktop"
+msgstr "Auf den Schreibtisch legen"
+
+#: src/shell/launchpad/LaunchpadView.cpp
+msgid "Send to Dock"
+msgstr "Ins Dock legen"
+
+#: src/shell/menubar/AppMenusModel.cpp
+msgid "About"
+msgstr "Über"
+
+#: src/shell/menubar/AppMenusModel.cpp
+msgid "Settings"
+msgstr "Einstellungen"
+
+#: src/shell/menubar/AppMenusModel.cpp
+msgid "Suspend"
+msgstr "Ruhezustand"
+
+#: src/shell/menubar/AppMenusModel.cpp
+msgid "Shutdown"
+msgstr "Ausschalten"
+
+#: src/shell/menubar/AppMenusModel.cpp
+msgid "Lock screen"
+msgstr "Bildschirm sperren"
+
+#: src/shell/menubar/AppMenusModel.cpp
+msgid "Log out"
+msgstr "Abmelden"
+
+#: src/shell/menubar/AppMenusModel.cpp
+#, python-brace-format
+msgid "Hide {name}"
+msgstr "{name} ausblenden"
+
+#: src/shell/menubar/AppMenusModel.cpp
+msgid "Hide Others"
+msgstr "Andere ausblenden"
+
+#: src/shell/menubar/ApplicationMenu.cpp
+#: src/shell/screenshot/CaptureToolbar.cpp
+msgid "Desktop"
+msgstr "Schreibtisch"
+
+#: src/shell/menubar/MenuBarWindow.cpp
+msgid "Show Percentage"
+msgstr "Prozentsatz anzeigen"
+
+#. TRANSLATORS: {reason} is a sentence of its own, such as "The VPN service stopped."
+#: src/shell/menubar/VpnNotifier.cpp
+#, python-brace-format
+msgid "“{name}” could not connect. {reason}"
+msgstr "„{name}“ konnte keine Verbindung herstellen. {reason}"
+
+#: src/shell/menubar/VpnNotifier.cpp
+msgid "VPN connection failed"
+msgstr "VPN-Verbindung fehlgeschlagen"
+
+#: src/shell/notification/NotificationCentre.cpp
+#, python-brace-format
+msgid "{n} more notification"
+msgid_plural "{n} more notifications"
+msgstr[0] "{n} weitere Mitteilung"
+msgstr[1] "{n} weitere Mitteilungen"
+
+#: src/shell/notification/NotificationCentre.cpp
+msgid "Show Less"
+msgstr "Weniger anzeigen"
+
+#: src/shell/notification/NotificationCentre.cpp
+msgid "Notification Center"
+msgstr "Mitteilungszentrale"
+
+#: src/shell/notification/NotificationCentre.cpp
+msgid "No Notifications"
+msgstr "Keine Mitteilungen"
+
+#: src/shell/notification/NotificationModels.cpp
+msgid "Now"
+msgstr "Jetzt"
+
+#: src/shell/notification/NotificationModels.cpp
+#, python-brace-format
+msgid "{n} minute ago"
+msgid_plural "{n} minutes ago"
+msgstr[0] "vor {n} Minute"
+msgstr[1] "vor {n} Minuten"
+
+#: src/shell/notification/NotificationModels.cpp
+#, python-brace-format
+msgid "{n} hour ago"
+msgid_plural "{n} hours ago"
+msgstr[0] "vor {n} Stunde"
+msgstr[1] "vor {n} Stunden"
+
+#: src/shell/notification/NotificationModels.cpp
+#, python-brace-format
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] "vor {n} Tag"
+msgstr[1] "vor {n} Tagen"
+
+#: src/shell/notresponding/NotRespondingSheets.cpp
+#, python-brace-format
+msgid "“{name}” is not responding"
+msgstr "„{name}“ reagiert nicht"
+
+#: src/shell/notresponding/NotRespondingSheets.cpp
+msgid "You can wait for it to respond, or force quit it. Anything it has not saved will be lost."
+msgstr "Sie können warten, bis die Anwendung wieder reagiert, oder sie sofort beenden. Alles, was nicht gespeichert wurde, geht verloren."
+
+#: src/shell/notresponding/NotRespondingSheets.cpp
+msgid "Force Quit"
+msgstr "Sofort beenden"
+
+#: src/shell/notresponding/NotRespondingSheets.cpp
+msgid "Wait"
+msgstr "Warten"
+
+#: src/shell/screenshot/CaptureNotifier.cpp
+msgid "Screen Recording"
+msgstr "Bildschirmaufnahme"
+
+#: src/shell/screenshot/CaptureNotifier.cpp data/tilanux-screenshot.desktop
+msgid "Screenshot"
+msgstr "Bildschirmfoto"
+
+#: src/shell/screenshot/CaptureNotifier.cpp
+msgid "Copied to the clipboard"
+msgstr "In die Zwischenablage kopiert"
+
+#: src/shell/screenshot/CaptureNotifier.cpp
+msgid "Taken from the command line"
+msgstr "Über die Befehlszeile aufgenommen"
+
+#: src/shell/screenshot/CaptureNotifier.cpp
+msgid "Show in Folder"
+msgstr "Im Ordner anzeigen"
+
+#: src/shell/screenshot/CaptureToolbar.cpp
+msgid "Capture Entire Screen"
+msgstr "Gesamten Bildschirm aufnehmen"
+
+#: src/shell/screenshot/CaptureToolbar.cpp
+msgid "Capture Selected Window"
+msgstr "Ausgewähltes Fenster aufnehmen"
+
+#: src/shell/screenshot/CaptureToolbar.cpp
+msgid "Capture Selected Portion"
+msgstr "Ausgewählten Bereich aufnehmen"
+
+#: src/shell/screenshot/CaptureToolbar.cpp
+msgid "Record Entire Screen"
+msgstr "Gesamten Bildschirm aufzeichnen"
+
+#: src/shell/screenshot/CaptureToolbar.cpp
+msgid "Record Selected Window"
+msgstr "Ausgewähltes Fenster aufzeichnen"
+
+#: src/shell/screenshot/CaptureToolbar.cpp
+msgid "Record Selected Portion"
+msgstr "Ausgewählten Bereich aufzeichnen"
+
+#: src/shell/screenshot/CaptureToolbar.cpp
+msgid "Options"
+msgstr "Optionen"
+
+#: src/shell/screenshot/CaptureToolbar.cpp
+msgid "Capture"
+msgstr "Aufnehmen"
+
+#: src/shell/screenshot/CaptureToolbar.cpp
+msgid "Record"
+msgstr "Aufzeichnen"
+
+#: src/shell/screenshot/CaptureToolbar.cpp
+msgid "Save to"
+msgstr "Speichern in"
+
+#: src/shell/screenshot/CaptureToolbar.cpp
+msgid "Videos"
+msgstr "Videos"
+
+#: src/shell/screenshot/CaptureToolbar.cpp
+msgid "Screenshots"
+msgstr "Bildschirmfotos"
+
+#: src/shell/screenshot/CaptureToolbar.cpp
+msgid "Documents"
+msgstr "Dokumente"
+
+#: src/shell/screenshot/CaptureToolbar.cpp
+msgid "Clipboard"
+msgstr "Zwischenablage"
+
+#: src/shell/screenshot/CaptureToolbar.cpp
+msgid "Other Location…"
+msgstr "Anderer Ort …"
+
+#: src/shell/screenshot/CaptureToolbar.cpp
+msgid "Timer"
+msgstr "Timer"
+
+#: src/shell/screenshot/CaptureToolbar.cpp
+msgctxt "timer"
+msgid "None"
+msgstr "Keiner"
+
+#: src/shell/screenshot/CaptureToolbar.cpp
+#, python-brace-format
+msgid "{n} Second"
+msgid_plural "{n} Seconds"
+msgstr[0] "{n} Sekunde"
+msgstr[1] "{n} Sekunden"
+
+#: src/shell/screenshot/CaptureToolbar.cpp
+msgctxt "microphone"
+msgid "None"
+msgstr "Keines"
+
+#: src/shell/screenshot/CaptureToolbar.cpp
+msgid "Show Mouse Pointer"
+msgstr "Mauszeiger anzeigen"
+
+#: src/shell/screenshot/CaptureToolbar.cpp
+msgid "Remember Last Selection"
+msgstr "Letzte Auswahl merken"
+
+#: src/shell/screenshot/ScreenCapture.cpp
+msgid "Screen Recording Failed"
+msgstr "Bildschirmaufnahme fehlgeschlagen"
+
+#: src/shell/screenshot/ScreenCapture.cpp
+msgid "Choose a Folder"
+msgstr "Ordner wählen"
+
+#: src/shell/screenshot/ScreenCapture.cpp
+msgid "Screenshot Failed"
+msgstr "Bildschirmfoto fehlgeschlagen"
+
+#: src/shell/screenshot/ScreenCapture.cpp
+msgid "The screen could not be captured."
+msgstr "Der Bildschirm konnte nicht aufgenommen werden."
+
+#: src/shell/screenshot/ScreenCapture.cpp
+msgid "The screenshot could not be copied."
+msgstr "Das Bildschirmfoto konnte nicht kopiert werden."
+
+#: src/shell/screenshot/ScreenCapture.cpp
+msgid "The screenshot could not be saved."
+msgstr "Das Bildschirmfoto konnte nicht gespeichert werden."
+
+#: src/shell/screenshot/ScreenCapture.cpp
+#, python-brace-format
+msgid "{folder} cannot be written to."
+msgstr "In {folder} kann nicht geschrieben werden."
+
+#: src/shell/screenshot/ScreenRecording.cpp
+msgid "The screen recorder could not be started."
+msgstr "Die Bildschirmaufnahme konnte nicht gestartet werden."
+
+#: src/shell/screenshot/ScreenRecording.cpp
+msgid "The screen recorder crashed."
+msgstr "Die Bildschirmaufnahme ist abgestürzt."
+
+#: src/shell/screenshot/ScreenRecording.cpp
+msgid "The screen recorder failed."
+msgstr "Die Bildschirmaufnahme ist fehlgeschlagen."
+
+#: src/shell/secrets/BluetoothPairingDialog.cpp
+#, python-brace-format
+msgid "Confirm that “{name}” shows this code."
+msgstr "Bestätigen Sie, dass „{name}“ diesen Code anzeigt."
+
+#: src/shell/secrets/BluetoothPairingDialog.cpp
+#, python-brace-format
+msgid "Enter the PIN for “{name}”."
+msgstr "Geben Sie die PIN für „{name}“ ein."
+
+#: src/shell/secrets/BluetoothPairingDialog.cpp
+#, python-brace-format
+msgid "Enter the passkey shown on “{name}”."
+msgstr "Geben Sie den auf „{name}“ angezeigten Code ein."
+
+#: src/shell/secrets/BluetoothPairingDialog.cpp
+#, python-brace-format
+msgid "Type this code on “{name}”, then press Enter on it."
+msgstr "Geben Sie diesen Code auf „{name}“ ein und drücken Sie dort die Eingabetaste."
+
+#: src/shell/secrets/BluetoothPairingDialog.cpp
+#, python-brace-format
+msgid "Allow “{name}” to use this Bluetooth service?"
+msgstr "Darf „{name}“ diesen Bluetooth-Dienst verwenden?"
+
+#: src/shell/secrets/BluetoothPairingDialog.cpp
+#, python-brace-format
+msgid "Allow “{name}” to pair with this computer?"
+msgstr "Darf „{name}“ mit diesem Computer gekoppelt werden?"
+
+#: src/shell/secrets/BluetoothPairingDialog.cpp
+msgid "Bluetooth Pairing Request"
+msgstr "Bluetooth-Kopplungsanfrage"
+
+#: src/shell/secrets/BluetoothPairingDialog.cpp
+#, python-brace-format
+msgid "{n} digit entered"
+msgid_plural "{n} digits entered"
+msgstr[0] "{n} Ziffer eingegeben"
+msgstr[1] "{n} Ziffern eingegeben"
+
+#: src/shell/secrets/BluetoothPairingDialog.cpp
+msgid "Passkey"
+msgstr "Code"
+
+#: src/shell/secrets/BluetoothPairingDialog.cpp
+#: src/shell/secrets/VpnSecretFields.cpp
+msgid "PIN"
+msgstr "PIN"
+
+#: src/shell/secrets/BluetoothPairingDialog.cpp
+msgid "Decline"
+msgstr "Ablehnen"
+
+#: src/shell/secrets/BluetoothPairingDialog.cpp
+msgid "Confirm"
+msgstr "Bestätigen"
+
+#: src/shell/secrets/BluetoothPairingDialog.cpp
+msgid "Pair"
+msgstr "Koppeln"
+
+#: src/shell/secrets/BluetoothPairingDialog.cpp
+msgid "Allow"
+msgstr "Erlauben"
+
+#: src/shell/secrets/NetworkDialogs.cpp
+msgid "Private Key Password Required"
+msgstr "Passwort für privaten Schlüssel erforderlich"
+
+#: src/shell/secrets/NetworkDialogs.cpp
+msgid "Wi-Fi Password Required"
+msgstr "WLAN-Passwort erforderlich"
+
+#: src/shell/secrets/NetworkDialogs.cpp
+msgid "Network Authentication Required"
+msgstr "Netzwerkauthentifizierung erforderlich"
+
+#: src/shell/secrets/NetworkDialogs.cpp
+#, python-brace-format
+msgid "The password for “{name}” was not accepted. Try again."
+msgstr "Das Passwort für „{name}“ wurde nicht akzeptiert. Versuchen Sie es erneut."
+
+#: src/shell/secrets/NetworkDialogs.cpp
+#, python-brace-format
+msgid "Enter the WEP key for “{name}”."
+msgstr "Geben Sie den WEP-Schlüssel für „{name}“ ein."
+
+#. TRANSLATORS: {identity} is the user name the network signs in with.
+#: src/shell/secrets/NetworkDialogs.cpp
+#, python-brace-format
+msgid "Enter the password of {identity} for “{name}”."
+msgstr "Geben Sie das Passwort von {identity} für „{name}“ ein."
+
+#: src/shell/secrets/NetworkDialogs.cpp
+#, python-brace-format
+msgid "Enter the password for “{name}”."
+msgstr "Geben Sie das Passwort für „{name}“ ein."
+
+#: src/shell/secrets/NetworkDialogs.cpp
+msgid "Show password"
+msgstr "Passwort anzeigen"
+
+#: src/shell/secrets/NetworkDialogs.cpp
+msgid "WEP key"
+msgstr "WEP-Schlüssel"
+
+#: src/shell/secrets/NetworkDialogs.cpp
+#: src/shell/secrets/VpnSecretFields.cpp
+msgid "Password"
+msgstr "Passwort"
+
+#: src/shell/secrets/NetworkDialogs.cpp
+msgid "Connect"
+msgstr "Verbinden"
+
+#: src/shell/secrets/NetworkDialogs.cpp
+#, python-brace-format
+msgid "Signing in to “{name}” failed. Try again."
+msgstr "Die Anmeldung bei „{name}“ ist fehlgeschlagen. Versuchen Sie es erneut."
+
+#: src/shell/secrets/NetworkDialogs.cpp
+msgid "VPN Password Required"
+msgstr "VPN-Passwort erforderlich"
+
+#: src/shell/secrets/VpnSecretFields.cpp
+msgid "Private key password"
+msgstr "Passwort des privaten Schlüssels"
+
+#: src/shell/secrets/VpnSecretFields.cpp
+msgid "Proxy password"
+msgstr "Proxy-Passwort"
+
+#: src/shell/secrets/VpnSecretFields.cpp
+msgid "Certificate password"
+msgstr "Zertifikatspasswort"
+
+#: src/shell/secrets/VpnSecretFields.cpp
+msgid "Pre-shared key"
+msgstr "Pre-Shared Key"
+
+#: src/shell/secrets/VpnSecretFields.cpp
+msgid "Machine certificate password"
+msgstr "Passwort des Gerätezertifikats"
+
+#: src/shell/secrets/VpnSecretFields.cpp
+msgid "Group password"
+msgstr "Gruppenpasswort"
+
+#: src/shell/secrets/VpnSecretFields.cpp
+msgid "One-time password"
+msgstr "Einmalpasswort"
+
+#. TRANSLATORS: the name of a desk that has none of its own, such as "Desk 2".
+#: src/wm/overview/OverviewController.cpp
+#, python-brace-format
+msgid "Desk {number}"
+msgstr "Arbeitsfläche {number}"
+
+#: data/tilanux-screenshot.desktop
+msgid "Capture or record the screen, a window or a selected portion"
+msgstr "Bildschirm, ein Fenster oder einen ausgewählten Bereich aufnehmen oder aufzeichnen"
+
+#: data/tilanux-screenshot.desktop
+msgid "screenshot;screen recording;capture;record;"
+msgstr "Bildschirmfoto;Screenshot;Bildschirmaufnahme;aufnehmen;aufzeichnen;"

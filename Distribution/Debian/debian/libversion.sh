@@ -64,6 +64,22 @@ lv_source_dir() {
   awk -v p="$1" '$1 == p { print ($3 == "-") ? "" : $3; exit }' "$LV_PACKAGING/versions"
 }
 
+# Components linked into one executable can have sibling source owners.
+# Export and fingerprint exactly the same trees, without other CoreServices.
+lv_source_paths() {
+  local dir siblings sibling
+  dir="$(lv_source_dir "$1")"
+  [[ -n "$dir" ]] || return 0
+  printf '%s\n' "$dir"
+  siblings="$LV_PACKAGING/debian/$1/siblings"
+  if [[ -f "$siblings" ]]; then
+    while read -r sibling; do
+      [[ "$sibling" =~ ^[A-Za-z0-9_-]+$ ]] || return 1
+      printf '%s/%s\n' "${dir%/*}" "$sibling"
+    done < "$siblings"
+  fi
+}
+
 lv_packages() {
   # The binary package names of a project, from its control file.
   awk '/^Package:/ { print $2 }' "$LV_PACKAGING/debian/$1/debian/control"
@@ -132,10 +148,10 @@ lv_source_hash() {
   # (READMEs, markdown, docs/ directories, .gitignore) -- a documentation
   # change is not a build input and rebuilds nothing. Symlinks hash by
   # their target path, the way the archive carries them.
-  local project="$1" dir
-  dir="$(lv_source_dir "$project")"
-  [[ -n "$dir" ]] || return 1
-  (cd "${LV_MONOREPO:?LV_MONOREPO is not set}" && git ls-files -z -- "$dir" \
+  local -a paths
+  mapfile -t paths < <(lv_source_paths "$1")
+  (( ${#paths[@]} )) || return 1
+  (cd "${LV_MONOREPO:?LV_MONOREPO is not set}" && git ls-files -z -- "${paths[@]}" \
     | LC_ALL=C sort -z \
     | while IFS= read -r -d '' file; do
         case "$file" in
@@ -155,12 +171,12 @@ lv_source_stamp() {
   # must move only when the inputs do: the pathspec exclusions are the
   # hash's documentation exclusions, so a documentation-only change
   # leaves the stamp, and with it the version, exactly as it was.
-  local dir
-  dir="$(lv_source_dir "$1")"
-  [[ -n "$dir" ]] || return 1
+  local -a paths
+  mapfile -t paths < <(lv_source_paths "$1")
+  (( ${#paths[@]} )) || return 1
   (cd "${LV_MONOREPO:?}" && TZ=UTC0 git log -1 --date=format-local:%Y%m%d%H%M%S \
       --format=%cd \
-      -- "$dir" \
+      -- "${paths[@]}" \
       ':(exclude,glob)**/*.md' ':(exclude,glob)**/*README*' \
       ':(exclude,glob)**/docs/**' ':(exclude,glob)**/.gitignore') | tail -n 1
 }
