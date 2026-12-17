@@ -65,7 +65,8 @@ mountroot()
     done
     [ -b "$device" ] || recovery_error "no matching device"
     mkdir -m 0700 /run/tilanux || recovery_error "source directory"
-    path=/run/tilanux/medium
+    # systemd keeps mounts below /run/initramfs for the lifetime of root.
+    path=/run/initramfs/tilanux
     mkdir "$path" || recovery_error "source mount point"
     if [ "$kind" = internal ]; then
         { [ "$(/usr/lib/tilanux/blkid -p -s PART_ENTRY_UUID -o value "$device")" = "$part" ] &&
