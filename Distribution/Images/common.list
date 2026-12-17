@@ -11,7 +11,7 @@ cryptsetup-bin parted xfsprogs btrfs-progs exfatprogs ntfs-3g
 linux-image-amd64
 
 # Input, accessibility, diagnostics and the native graphical stack
-tilanux-release tilanux-compositor tilanux-icon-theme tilanux-plymouth-theme
+tilanux-release tilanux-system-clients tilanux-icon-theme tilanux-plymouth-theme
 tilanux-disk-utility tilanux-terminal
 shared-mime-info fontconfig fonts-inter fonts-liberation fonts-noto-core fonts-noto-cjk
 fonts-noto-mono fonts-noto-color-emoji

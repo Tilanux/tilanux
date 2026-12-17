@@ -76,10 +76,14 @@ require(not any((root / "etc/ssh").glob("ssh_host_*_key")), "cloned host key")
 require(set(Path(role + ".include").read_text().split()) <= installed, "missing requested packages")
 forbidden = re.compile(r"^(?:grub|shim-|syslinux|isolinux|live-|tilanux-linux-|ostree|libcomposefs|"
                        r"systemd-boot$|systemd-boot-efi|systemd-ukify|os-prober)")
-require(("tilanux-installer" in installed) == (role == "recovery"), "installer role")
+require("tilanux-installer" not in installed, "obsolete installer")
 require(not (root / "etc/xdg/autostart/tilanux-installer.desktop").exists(), "installer autostart")
 if role == "recovery":
-    require("not found" not in inside("ldd", "/usr/bin/tilanux-installer"), "installer linkage")
+    for entry in ("usr/bin/tilanux-compositor", "usr/bin/tilanux-dm", "usr/libexec/tilanux-motion-decoder",
+                  "usr/libexec/tilanux-auth-helper", "etc/pam.d/tilanux-auth", "etc/pam.d/tilanux-dm",
+                  "usr/lib/systemd/system/tilanux-dm.service", "usr/lib/systemd/system/tilanux-recovery.service",
+                  "usr/share/tilanux-compositor/shell", "usr/bin/tilanux-installer"):
+        require(not os.path.lexists(root / entry), entry)
     require((root / "usr/bin/nmtui").is_file(), "NetworkManager advanced configuration")
     require(inside("getent", "passwd", "tilanux-recovery").strip().endswith(":/usr/sbin/nologin"), "service account")
 require(not any(map(forbidden.match, installed)), sorted(filter(forbidden.match, installed)))
@@ -100,7 +104,7 @@ for line in (root / "etc/passwd").read_text().splitlines():
     require(uid < 1000 or uid == 65534, "personal account")
 for line in (root / "etc/shadow").read_text().splitlines():
     require(line.split(":")[1].startswith(("!", "*")), "unlocked account")
-for pam in ["tilanux-auth"] + (["tilanux-dm"] if role == "installed" else []):
+for pam in (["tilanux-auth", "tilanux-dm"] if role == "installed" else []):
     stack = (root / "etc/pam.d" / pam).read_text()
     require("common-auth" in stack and "pam_permit" not in stack and "live" not in stack, pam)
 require("enabled" == inside("systemctl", "is-enabled", "NetworkManager.service").strip(), "network")
@@ -112,10 +116,15 @@ for path in ["etc/ld.so.cache", "usr/share/mime/mime.cache", "usr/share/icons/Ti
              f"boot/vmlinuz-{abi}", f"boot/initrd.img-{abi}", "etc/apparmor.d",
              "usr/lib/udev/rules.d", "usr/lib/firmware/amdgpu", "usr/lib/firmware/intel"]:
     require((root / path).stat().st_size > 0, path)
-for name in ["tilanux-compositor", "tilanux-terminal", "NetworkManager"]:
+require("tilanux-system-clients" in installed, "missing common clients")
+for name in ["tilanux-disk-utility", "tilanux-terminal", "NetworkManager"]:
     exe = ("/usr/sbin/" if name == "NetworkManager" else "/usr/bin/") + name
     require("not found" not in inside("ldd", exe), name)
-require(b"/run/live/medium" not in (root / "usr/bin/tilanux-compositor").read_bytes(), "lock exemption")
+require("libtilanux-udisks-client.so.2" in inside("ldd", "/usr/bin/tilanux-disk-utility"), "storage client")
+if role == "installed":
+    require("not found" not in inside("ldd", "/usr/bin/tilanux-compositor"), "desktop linkage")
+    require(b"/run/live/medium" not in (root / "usr/bin/tilanux-compositor").read_bytes(), "lock exemption")
+    require("--recovery" not in inside("tilanux-compositor", "--help"), "restricted desktop switch")
 initrd = (out / (role + ".initrd")).read_text()
 if role == "installed":
     for tool in ("fsck", "fsck.ext4"):
@@ -128,7 +137,7 @@ for module in ["nvme", "ahci", "xhci_pci", "usb_storage", "usbhid", "virtio_blk"
     require(resolved == "(builtin)" or f"/{abi}/" in resolved and Path(resolved).name in initrd, module)
 require(not re.search(r"(?:^|/)(?:live|grub|private\.key|signing_key\.pem)(?:/|$)", initrd, re.M),
         "legacy or private initrd content")
-ordinary = {"tilanux-system", "tilanux-core", "tilanux-dm", "tilanux-computer-use",
+ordinary = {"tilanux-compositor", "tilanux-framework", "tilanux-system", "tilanux-core", "tilanux-dm", "tilanux-computer-use",
             "firefox-esr", "tilanux-filemanager", "tilanux-wallpapers", "flatpak"}
 if role == "installed":
     require(ordinary <= installed, ordinary - installed)

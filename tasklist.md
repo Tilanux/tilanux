@@ -103,8 +103,21 @@ coverage remain at their §17 gates.
 
 ## Phase 2 — Native structural ownership · In progress · §§2, 6, 16.1
 
-Separate WindowServer and DesktopShell, share capabilities and preserve LoginWindow.
-Prove link, package and service boundaries, desktop behavior and installed SDK.
+**Native owners.** `397694fa`, `9235e136`, `0878222b`, `f58f3826`, `80f07c1a`
+separate DesktopShell from WindowServer, share seat startup and embedded
+status controls, move UDisks below Disk Utility and retain the existing
+network, account and display clients. Removed the restricted compositor
+mode, live autologin and passwordless lock. After fixing the motion and
+power-profile links, [targeted CI](https://github.com/Tilanux/tilanux/actions/runs/50054790050)
+verified both libraries and their dependency graph. [Desktop CI](https://github.com/Tilanux/tilanux/actions/runs/50055462263)
+at `ad9553a9` passed 2,333 CTest entries across 33 summaries, zero failures.
+Limited-space copy and ssh-agent now passed. Dated icon, DMA-BUF recording
+and foreign-process visibility remained skipped. Timing and external suites
+are excluded by the component runner.
+
+**Package and session gate.** `39e2382f` restores pinned Skia and PDFium
+acquisition for a full rebuild. Signed archive, installed SDK, independent
+root inspection and real PAM desktop regression pending.
 
 ## Phase 3 — Independent Recovery · Pending · §§4, 6, 8, 16.1, 16.4
 
