@@ -1,3 +1,11 @@
+tilanux-framework (2.1-1) UNRELEASED; urgency=medium
+
+  * Export the shared UDisks client and split the runtime clients used
+    outside the desktop from document, media and desktop services.
+  * Keep ABI major 2 and the existing installed CMake interfaces.
+
+ -- Asaad Khan <developer.asaad@gmail.com>  Thu, 17 Dec 2026 17:55:00 +0530
+
 tilanux-framework (2.0-1) UNRELEASED; urgency=medium
 
   * Rebuild system clients and document libraries with ABI major 2.

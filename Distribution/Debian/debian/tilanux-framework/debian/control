@@ -27,7 +27,8 @@ Package: tilanux-framework
 Conflicts: titanium-framework
 Replaces: titanium-framework
 Architecture: any
-Depends: tilanux-ui1,
+Depends: tilanux-system-clients (= ${binary:Version}),
+         tilanux-ui1,
          bluez,
          gnome-keyring,
          libpam-gnome-keyring,
@@ -39,6 +40,16 @@ Depends: tilanux-ui1,
          ${misc:Depends},
          ${shlibs:Depends}
 Description: Tilanux Framework
+
+Package: tilanux-system-clients
+Section: libs
+Architecture: any
+Breaks: tilanux-framework (<< 2.1~)
+Replaces: tilanux-framework (<< 2.1~)
+Depends: ${misc:Depends}, ${shlibs:Depends}
+Description: Shared native clients for platform services
+ Foundation-based D-Bus clients for storage, displays, network, accounts,
+ power, time and appearance, with the system framework message catalog.
 
 Package: tilanux-framework-dev
 Architecture: any

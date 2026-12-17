@@ -4,7 +4,7 @@ Priority: optional
 Maintainer: Asaad Khan <developer.asaad@gmail.com>
 Build-Depends: cmake,
                debhelper-compat (= 13),
-               tilanux-framework-dev (>= 2.0~),
+               tilanux-framework-dev (>= 2.1~),
                tilanux-ui-dev
 Standards-Version: 4.7.2
 Homepage: https://github.com/Tilanux/tilanux
@@ -13,7 +13,7 @@ Package: tilanux-disk-utility
 Conflicts: titanium-disk-utility
 Replaces: titanium-disk-utility
 Architecture: any
-Depends: tilanux-framework (>= 2.0~),
+Depends: tilanux-system-clients (>= 2.1~),
          tilanux-ui1,
          btrfs-progs,
          dosfstools,

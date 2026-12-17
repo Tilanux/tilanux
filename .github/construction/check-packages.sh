@@ -18,6 +18,10 @@ fi
 echo 'deb [signed-by=/archive/construction.gpg] file:/archive trixie-candidate main' >"$source_file"
 apt-get update -qq --error-on=any
 if [[ $mode == sdk ]]; then
+  install_packages tilanux-system-clients
+  test ! -e /usr/bin/tilanux-compositor
+  test ! -e /usr/bin/tilanux-dm
+  test ! -e /usr/lib/x86_64-linux-gnu/libtilanux-ui.so.2
   install_packages cmake g++ make fonts-inter tilanux-framework-dev
   test ! -e /usr/include/tilanux-ui/platform
   cmake -S /example -B /consumer -DCMAKE_BUILD_TYPE=Release
@@ -44,7 +48,9 @@ for name in tilanux-computer-use tilanux-system tilanux-core tilanux-dm tilanux-
 done
 dpkg-query -S /usr/bin/tilanux-compositor /usr/libexec/tilanux-auth-helper /usr/libexec/tilanux-motion-decoder
 ldd /usr/bin/tilanux-disk-utility | grep -F libtilanux-udisks-client
-if /usr/bin/tilanux-compositor --help | grep -F -- --recovery; then exit 1; fi
+tilanux-compositor --help > /help
+grep -F -- --login /help
+if grep -F -- --recovery /help; then exit 1; fi
 if [[ $mode == clean ]]; then
   test ! -e /usr/bin/tilanux-installer
   install_packages tilanux-installer

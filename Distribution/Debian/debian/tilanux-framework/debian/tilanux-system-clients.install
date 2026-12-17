@@ -1,0 +1,8 @@
+usr/lib/*/libtilanux-accounts-client.so.*
+usr/lib/*/libtilanux-appearance-client.so.*
+usr/lib/*/libtilanux-display-client.so.*
+usr/lib/*/libtilanux-networkmanager-client.so.*
+usr/lib/*/libtilanux-timedate-client.so.*
+usr/lib/*/libtilanux-udisks-client.so.*
+usr/lib/*/libtilanux-upower-client.so.*
+usr/share/locale

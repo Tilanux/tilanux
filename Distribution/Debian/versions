@@ -11,7 +11,7 @@
 tilanux-protocols               1.0       System/Library/Protocols
 tilanux-foundation              1.0       System/Library/Frameworks/Foundation
 tilanux-toolkit                2.0       System/Library/Frameworks/TilanuxUI
-tilanux-framework              2.0       System/Library/Frameworks/SystemServices
+tilanux-framework              2.1       System/Library/Frameworks/SystemServices
 qt-plugins                      1.0       System/Library/Compatibility/Qt
 icons                           1.0       System/Library/Resources/Icons
 wallpapers                      1.0       System/Library/Resources/Wallpapers

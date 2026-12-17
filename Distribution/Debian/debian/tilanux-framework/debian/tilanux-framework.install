@@ -1,2 +1,10 @@
-usr/lib/*/*.so.*
-usr/share/locale
+usr/lib/*/libtilanux-audio-client.so.*
+usr/lib/*/libtilanux-bluez-client.so.*
+usr/lib/*/libtilanux-fprint-client.so.*
+usr/lib/*/libtilanux-packagekit-client.so.*
+usr/lib/*/libtilanux-powerprofiles-client.so.*
+usr/lib/*/libtilanux-files.so.*
+usr/lib/*/libtilanux-files-thumbnails.so.*
+usr/lib/*/libtilanux-pdf.so.*
+usr/lib/*/libtilanux-resources.so.*
+usr/lib/*/libtilanux-system.so.*
