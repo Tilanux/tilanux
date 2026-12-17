@@ -1,0 +1,12 @@
+#!/bin/sh
+# Copyright (c) 2026 Asaad Khan. All rights reserved.
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+set -e
+case "${1:-}" in prereqs) exit 0 ;; esac
+# shellcheck source=/dev/null
+. /usr/share/initramfs-tools/hook-functions
+# Use util-linux probing and loop flags, independent of the busybox build.
+for tool in /usr/sbin/blkid /usr/sbin/losetup /usr/bin/timeout /usr/bin/sha256sum /usr/bin/stat; do
+    copy_exec "$tool" "/usr/lib/tilanux/${tool##*/}"
+done
+copy_exec /usr/bin/udevadm

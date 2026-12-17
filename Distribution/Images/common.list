@@ -12,7 +12,6 @@ linux-image-amd64
 
 # Input, accessibility, diagnostics and the native graphical stack
 tilanux-release tilanux-system-clients tilanux-icon-theme tilanux-plymouth-theme
-tilanux-disk-utility tilanux-terminal
 shared-mime-info fontconfig fonts-inter fonts-liberation fonts-noto-core fonts-noto-cjk
 fonts-noto-mono fonts-noto-color-emoji
 at-spi2-core libgl1-mesa-dri libegl-mesa0 libinput10 xkb-data

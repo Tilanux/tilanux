@@ -62,31 +62,27 @@ for role in installed recovery; do
   cp "$root/boot/initrd.img-$(cat abi)" "/out/$role.initramfs"
 done
 bash /src/Images/verify-kernel.sh
-for role in installed recovery; do
-  tar --sort=name --numeric-owner --sparse --acls --xattrs --xattrs-include='*' \
-    --mtime="@$SOURCE_DATE_EPOCH" --one-file-system --exclude='./dev/*' -C "/$role" -cf - . \
-    | zstd -T2 -6 -o "/out/$role.tar.zst"
-  tar --zstd -tf "/out/$role.tar.zst" >"/work/$role.paths"
-  if grep -E '(^|/)(AGENTS[.]md|TASKS[.]md|tasklist[.]md|prompt[.]md|Tilanux-System-Architecture-and-Lifecycle-Plan[.]md|signing_key[.]pem|mok[.]key|id_rsa|ssh_host_.*_key|.*[.]deb)$' "/work/$role.paths"; then
-    exit 1
-  fi
-  # Read back representative ACLs, file capabilities, identity and image bytes.
-  verify="/work/check-$role"
-  mkdir "$verify"
-  paths=(./usr/lib/tilanux/release.json "./boot/initrd.img-$(cat abi)")
-  if [[ $role == installed ]]; then
-    paths+=(./Applications)
-    while read -r file _; do paths+=("./$file"); done <"/out/$role.capabilities"
-    test -s /out/installed.capabilities
-  fi
-  tar --zstd --acls --xattrs --xattrs-include='*' -xf "/out/$role.tar.zst" -C "$verify" "${paths[@]}"
-  cmp "$verify/usr/lib/tilanux/release.json" "/out/$role.identity"
-  cmp "$verify/boot/initrd.img-$(cat abi)" "/out/$role.initramfs"
-  if [[ $role == installed ]]; then
-    (cd "$verify" && getfacl -cp Applications | grep -Fx default:group:sudo:rwx
-      getcap -r usr | sort >caps
-      sort /out/installed.capabilities | diff -u - caps)
-  fi
-  du -sh "/$role"
-done
+bash /src/Images/squash.sh
+role=installed
+tar --sort=name --numeric-owner --sparse --acls --xattrs --xattrs-include='*' \
+  --mtime="@$SOURCE_DATE_EPOCH" --one-file-system --exclude='./dev/*' -C "/$role" -cf - . \
+  | zstd -T2 -6 -o "/out/$role.tar.zst"
+tar --zstd -tf "/out/$role.tar.zst" >"/work/$role.paths"
+if grep -E '(^|/)(AGENTS[.]md|TASKS[.]md|tasklist[.]md|prompt[.]md|Tilanux-System-Architecture-and-Lifecycle-Plan[.]md|signing_key[.]pem|mok[.]key|id_rsa|ssh_host_.*_key|.*[.]deb)$' "/work/$role.paths"; then
+  exit 1
+fi
+# Read back representative ACLs, file capabilities, identity and image bytes.
+verify="/work/check-$role"
+mkdir "$verify"
+paths=(./usr/lib/tilanux/release.json "./boot/initrd.img-$(cat abi)")
+paths+=(./Applications)
+while read -r file _; do paths+=("./$file"); done <"/out/$role.capabilities"
+test -s /out/installed.capabilities
+tar --zstd --acls --xattrs --xattrs-include='*' -xf "/out/$role.tar.zst" -C "$verify" "${paths[@]}"
+cmp "$verify/usr/lib/tilanux/release.json" "/out/$role.identity"
+cmp "$verify/boot/initrd.img-$(cat abi)" "/out/$role.initramfs"
+(cd "$verify" && getfacl -cp Applications | grep -Fx default:group:sudo:rwx
+  getcap -r usr | sort >caps
+  sort /out/installed.capabilities | diff -u - caps)
+du -sh "/$role"
 df -h .

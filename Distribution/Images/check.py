@@ -70,7 +70,7 @@ else:
     require(not any((root / "etc/apt/sources.list.d").glob("*")), "recovery repository")
 for path in ("bin", "sbin", "lib", "lib64"):
     require(os.readlink(root / path) == "usr/" + path, path)
-for name in ["usr/bin/x-terminal-emulator", "usr/lib/os-release"]:
+for name in ["usr/lib/os-release"] + (["usr/bin/x-terminal-emulator"] if role == "installed" else []):
     require(inside("readlink", "-e", "/" + name).startswith("/usr/"), name)
 require(not any((root / "etc/ssh").glob("ssh_host_*_key")), "cloned host key")
 require(set(Path(role + ".include").read_text().split()) <= installed, "missing requested packages")
@@ -84,7 +84,14 @@ if role == "recovery":
                   "usr/lib/systemd/system/tilanux-dm.service", "usr/lib/systemd/system/tilanux-recovery.service",
                   "usr/share/tilanux-compositor/shell", "usr/bin/tilanux-installer"):
         require(not os.path.lexists(root / entry), entry)
-    require((root / "usr/bin/nmtui").is_file(), "NetworkManager advanced configuration")
+    require({"seatd", "tilanux-recovery-shell", "bubblewrap", "wpasupplicant"} <= installed, "Recovery dependencies")
+    require(not {"tilanux-terminal", "tilanux-disk-utility", "sudo", "pkexec"}.intersection(installed), "unrestricted programs")
+    require(inside("systemctl", "get-default").strip() == "tilanux-recovery.target", "Recovery target")
+    require((root / "usr/share/tilanux/recovery/default.jpg").stat().st_size, "Recovery background")
+    linked = inside("ldd", "/usr/libexec/tilanux-recovery-shell")
+    require(not re.search(r"libgst|libpam|libtilanux-motion|not found", linked), linked)
+    for library in ("libseat", "libtilanux-ui", "libtilanux-udisks-client", "libtilanux-networkmanager-client"):
+        require(library in linked, library)
     require(inside("getent", "passwd", "tilanux-recovery").strip().endswith(":/usr/sbin/nologin"), "service account")
 require(not any(map(forbidden.match, installed)), sorted(filter(forbidden.match, installed)))
 for path in ["usr/sbin/policy-rc.d", "etc/apt/sources.list",
@@ -117,11 +124,12 @@ for path in ["etc/ld.so.cache", "usr/share/mime/mime.cache", "usr/share/icons/Ti
              "usr/lib/udev/rules.d", "usr/lib/firmware/amdgpu", "usr/lib/firmware/intel"]:
     require((root / path).stat().st_size > 0, path)
 require("tilanux-system-clients" in installed, "missing common clients")
-for name in ["tilanux-disk-utility", "tilanux-terminal", "NetworkManager"]:
+for name in ["NetworkManager"] + (["tilanux-disk-utility", "tilanux-terminal"] if role == "installed" else []):
     exe = ("/usr/sbin/" if name == "NetworkManager" else "/usr/bin/") + name
     require("not found" not in inside("ldd", exe), name)
-require("libtilanux-udisks-client.so.2" in inside("ldd", "/usr/bin/tilanux-disk-utility"), "storage client")
 if role == "installed":
+    require("tilanux-recovery-shell" not in installed, "Recovery composition on installed system")
+    require("libtilanux-udisks-client.so.2" in inside("ldd", "/usr/bin/tilanux-disk-utility"), "storage client")
     require("not found" not in inside("ldd", "/usr/bin/tilanux-compositor"), "desktop linkage")
     require(b"/run/live/medium" not in (root / "usr/bin/tilanux-compositor").read_bytes(), "lock exemption")
     require("--recovery" not in inside("tilanux-compositor", "--help"), "restricted desktop switch")
@@ -129,9 +137,14 @@ initrd = (out / (role + ".initrd")).read_text()
 if role == "installed":
     for tool in ("fsck", "fsck.ext4"):
         require(any(Path(path).name == tool for path in initrd.splitlines()), f"initrd missing {tool}")
+else:
+    for tool in ("scripts/tilanux", "usr/lib/tilanux/losetup", "usr/lib/tilanux/blkid",
+                 "usr/lib/tilanux/timeout", "usr/lib/tilanux/sha256sum", "usr/lib/tilanux/stat"):
+        require(tool in initrd.splitlines(), tool)
 for item in ["AuthenticAMD.bin", "GenuineIntel.bin", "tilanux-logo", abi]:
     require(item in initrd, f"initrd missing {item}")
-for module in ["nvme", "ahci", "xhci_pci", "usb_storage", "usbhid", "virtio_blk", "virtio_gpu",
+extra_modules = ["isofs", "sr_mod", "uas", "virtio_scsi"] if role == "recovery" else []
+for module in extra_modules + ["nvme", "ahci", "xhci_pci", "usb_storage", "usbhid", "virtio_blk", "virtio_gpu",
                "dm_crypt", "ext4", "squashfs", "loop", "vfat", "efivarfs", "i915", "xe", "amdgpu", "nouveau"]:
     resolved = inside("modinfo", "-k", abi, "-F", "filename", module).strip()
     require(resolved == "(builtin)" or f"/{abi}/" in resolved and Path(resolved).name in initrd, module)

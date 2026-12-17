@@ -61,12 +61,14 @@ def validate(record):
                  "construction.InRelease", "construction.gpg", "closure.InRelease", "closure.gpg",
                  "Packages", "packages.builder", "builder", "kernel.deb", "abi"):
         require(name in files, name)
-    for suffix in ("packages", "modules", "initramfs", "tar.zst", "licenses", "identity"):
+    for suffix in ("packages", "modules", "initramfs", "licenses", "identity"):
         for role in ROLES:
             require(f"{role}.{suffix}" in files, suffix)
     require(files["installed.modules"] == files["recovery.modules"], "different base module sets")
-    for suffix in ("packages", "tar.zst"):
-        require(files[f"installed.{suffix}"] != files[f"recovery.{suffix}"], "identical roots")
+    require(files["installed.packages"] != files["recovery.packages"], "identical roots")
+    require({"installed.tar.zst", "recovery.squashfs", "recovery.binding", "recovery.compression"} <= files.keys(),
+            "incomplete runtime")
+    require("recovery.tar.zst" not in files, "alternate runtime")
     require(not any(n.endswith((".efi", ".delta", ".full")) for n in files), "premature transport")
 
 

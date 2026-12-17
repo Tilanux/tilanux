@@ -1,0 +1,87 @@
+#!/bin/sh
+# shellcheck shell=dash
+# Copyright (c) 2026 Asaad Khan. All rights reserved.
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+# Sourced by Debian initramfs-tools after early driver loading.
+case "${1:-}" in prereqs) exit 0 ;; esac
+
+recovery_error()
+{
+    echo "Recovery refused: $1. Check the selected medium or use another Recovery disk." >/dev/console
+    if command -v plymouth >/dev/null 2>&1; then
+        plymouth quit || :
+    fi
+    export panic=15
+    panic "Recovery refused: $1"
+}
+
+mountroot()
+{
+    : "${rootmnt:?}"
+    local cmdline opt kind uuid part token device candidate path file loop digest bytes abi expected seen
+    read -r expected abi bytes digest </recovery.identity || recovery_error "missing image identity"
+    [ "$(uname -r)" = "$abi" ] || recovery_error "kernel version mismatch"
+    kind='' uuid='' part='' token=''
+    set -f
+    read -r cmdline </proc/cmdline
+    for opt in $cmdline; do
+        case "$opt" in
+            tilanux.kind=*) [ -z "$kind" ] || recovery_error "duplicate source"; kind=${opt#*=} ;;
+            tilanux.uuid=*) [ -z "$uuid" ] || recovery_error "duplicate filesystem"; uuid=${opt#*=} ;;
+            tilanux.part=*) [ -z "$part" ] || recovery_error "duplicate partition"; part=${opt#*=} ;;
+            tilanux.release=*) [ -z "$token" ] || recovery_error "duplicate version"; token=${opt#*=} ;;
+        esac
+    done
+    set +f
+    [ "$token" = "$expected" ] || recovery_error "wrong release"
+    case "$uuid" in ''|*[!0-9a-fA-F-]*) recovery_error "invalid filesystem ID" ;; esac
+    case "$kind" in
+        external) [ -z "$part" ] || recovery_error "unexpected partition" ;;
+        internal) case "$part" in ''|*[!0-9a-f-]*) recovery_error "invalid partition ID" ;; esac ;;
+        *) recovery_error "unknown source kind" ;;
+    esac
+
+    udevadm wait --timeout=25 "/dev/disk/by-uuid/$uuid" || recovery_error "source unavailable"
+    udevadm settle --timeout=15 || recovery_error "incomplete device inventory"
+    device=
+    for path in /sys/class/block/*; do
+        case "$kind" in
+            external) [ ! -f "$path/partition" ] || continue ;;
+            internal) [ -f "$path/partition" ] || continue ;;
+        esac
+        candidate=/dev/${path##*/}
+        [ -b "$candidate" ] || continue
+        seen=$(/usr/lib/tilanux/timeout 5 /usr/lib/tilanux/blkid -p -s UUID -o value "$candidate" 2>/dev/null) || {
+            case "$?" in 2) continue ;; *) recovery_error "unsafe device inventory" ;; esac
+        }
+        [ "$seen" = "$uuid" ] || continue
+        [ -z "$device" ] || recovery_error "ambiguous source"
+        device=$candidate
+    done
+    [ -b "$device" ] || recovery_error "no matching device"
+    mkdir -m 0700 /run/tilanux || recovery_error "source directory"
+    path=/run/tilanux/medium
+    mkdir "$path" || recovery_error "source mount point"
+    if [ "$kind" = internal ]; then
+        { [ "$(/usr/lib/tilanux/blkid -p -s PART_ENTRY_UUID -o value "$device")" = "$part" ] &&
+        [ "$(/usr/lib/tilanux/blkid -p -s PART_ENTRY_TYPE -o value "$device")" = 0fc63daf-8483-4772-8e79-3d69d8477de4 ]; } ||
+            recovery_error "wrong Recovery partition"
+        mount -t ext4 -o ro,noload,nodev,nosuid,noexec "$device" "$path" || recovery_error "ext4 mount failed"
+    else
+        mount -t iso9660 -o ro,nodev,nosuid,noexec "$device" "$path" || recovery_error "optical mount failed"
+    fi
+    file=$path/images/$token/recovery.squashfs
+    { [ ! -L "$path/images" ] && [ ! -L "$path/images/$token" ] && [ ! -L "$file" ] &&
+        [ -f "$file" ] && [ "$(/usr/lib/tilanux/stat -c %s "$file")" = "$bytes" ]; } ||
+        recovery_error "invalid runtime image"
+    # Verify through the already bound read-only loop, never reopen a path
+    # between checking the file and using it as the root.
+    loop=$(/usr/lib/tilanux/losetup --read-only --find --show "$file") || recovery_error "loop attachment"
+    seen=$(/usr/lib/tilanux/timeout 300 /usr/lib/tilanux/sha256sum "$loop") || recovery_error "cannot read image"
+    [ "${seen%% *}" = "$digest" ] || recovery_error "image digest mismatch"
+    mount -t squashfs -o ro,nodev,nosuid "$loop" "$rootmnt" || recovery_error "SquashFS mount failed"
+    { [ -d "$rootmnt/usr/lib/modules/$abi" ] && [ "$(cat "$rootmnt/usr/lib/tilanux/recovery-version")" = "$token" ]; } ||
+        recovery_error "incompatible runtime"
+    echo "$kind $uuid $part $token $device $loop" >/run/tilanux/source || recovery_error "source record"
+    echo "Recovery verified $kind $token $device $loop" >/dev/console
+}

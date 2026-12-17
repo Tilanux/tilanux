@@ -1,5 +1,6 @@
 # Copyright (c) 2026 Asaad Khan. All rights reserved.
 # Part of Tilanux. See LICENSE and NOTICE at the repository root.
+tilanux-terminal tilanux-disk-utility
 tilanux-system tilanux-computer-use firefox-esr hunspell-en-us
 xwayland xdg-user-dirs xdg-desktop-portal desktop-file-utils
 libmtp-runtime usbmuxd eject

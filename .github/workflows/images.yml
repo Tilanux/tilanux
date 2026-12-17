@@ -46,6 +46,7 @@ jobs:
             output/
             !output/*.deb
             !output/*.tar.zst
+            !output/*.squashfs
             !output/*.initramfs
           retention-days: 90
       - name: Retain candidate roots
@@ -55,6 +56,7 @@ jobs:
           path: |
             output/*.deb
             output/*.tar.zst
+            output/*.squashfs
             output/*.initramfs
           compression-level: 0
           retention-days: 14
