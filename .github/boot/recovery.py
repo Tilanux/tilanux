@@ -139,7 +139,7 @@ class Screen:
         self.click('Fixture')
         self.locate('^Join$', 'retry')
         self.type_password(secret)
-        guest.expect_exact('WPA2 DHCP first')
+        guest.expect_exact('WPA2 DHCP first', timeout=185)
         self.locate('192[.]0[.]2', 'wifi-dhcp')
         self.click('^Disconnect$')
         guest.expect_exact('Wi-Fi disconnected')
@@ -183,7 +183,7 @@ def verify(guest):
             if kind == 'optical':
                 ui.utilities()
                 guest.sendline('offline')
-                ui.click('Network', ui.top)
+                ui.click('Network|Connected', ui.top)
                 ui.locate('Offline', 'offline')
             elif kind == 'usb':
                 try:

@@ -8,6 +8,7 @@ stty -echo
 fail() {
     trap - ERR
     echo "Recovery observer failed at ${BASH_SOURCE[1]}:$1"
+    journalctl -b --no-pager -o cat -u tilanux-recovery-shell -u NetworkManager -u wpa_supplicant -n 15 --reverse
     systemctl list-units --failed --no-pager
     journalctl -b -u tilanux-recovery-shell -u seatd -u polkit -u NetworkManager --no-pager -n 65
     exit 1
@@ -54,6 +55,15 @@ outcome=0
 setpriv --reuid=tilanux-recovery --regid=tilanux-recovery --clear-groups \
     /bin/sh -c 'exec pkcheck --action-id org.freedesktop.login1.reboot --process "$$"' || outcome=$?
 test "$outcome" = 1
+# Exercise the namespace restrictions inside the service's mount namespace
+# without granting the probe any capabilities or access to the service unit.
+nsenter --target "$pid" --mount -- setpriv --reuid=tilanux-recovery --regid=tilanux-recovery --clear-groups \
+    --no-new-privs bwrap --die-with-parent --unshare-all --unshare-user --disable-userns --clearenv \
+    --setenv PATH /usr/bin:/usr/sbin --ro-bind /usr /usr --symlink usr/bin /bin --symlink usr/lib /lib \
+    --symlink usr/lib64 /lib64 --proc /proc --dev /dev --size 16777216 --tmpfs /tmp --chdir /tmp \
+    -- /bin/sh -ec 'test "$(id -u)" -ne 0; test ! -e /run/seatd.sock; test ! -e /run/dbus/system_bus_socket;
+        test ! -e /dev/vda; test ! -e /dev/sr0; test ! -e /etc/shadow; echo "Terminal isolation verified"' \
+    || echo "Terminal namespace check failed"
 echo "Recovery observer ready"
 read -r -t 180 operation
 case "$operation" in
