@@ -45,6 +45,9 @@ observe_entry() {
     mcopy -i "$esp" -o "$archive" ::observer
     mtype -i "$esp" "::loader/entries/$name.conf" | tr -d '\r' >original
     sed -e '/^initrd .*observer/d' -e '/^options/i initrd /observer' -e '/^options/s/$/ console=tty0 console=ttyS0,115200/' original >entry
+    if [[ $name == tilanux ]]; then
+        sed -i '/^options/s/ quiet splash / /; /^options/s/$/ systemd.unit=observe.service systemd.mask=serial-getty@ttyS0.service systemd.log_target=console systemd.show_status=no/' entry
+    fi
     mcopy -i "$esp" -o entry "::loader/entries/$name.conf"
     printf "default %s.conf\ntimeout 0\neditor no\n" "$name" >loader.conf
     mcopy -i "$esp" -o loader.conf ::loader/loader.conf
@@ -54,16 +57,15 @@ installed() {
     mkdir -p normal/conf/conf.d normal/fixture
     cat >normal/conf/conf.d/zz-observe <<'CONFIG'
 cat >>/scripts/init-premount/ORDER <<'PREMOUNT'
-mkdir -p /run/systemd/system/multi-user.target.wants
+mkdir -p /run/systemd/system
 cp -r /fixture /run/
 cp /fixture/observe.service /run/systemd/system/
-ln -s ../observe.service /run/systemd/system/multi-user.target.wants/observe.service
 PREMOUNT
 CONFIG
     cp /ci/installed-check normal/fixture/observe
     cp /packages/* normal/fixture/
     sed -e 's|=/fixture|=/run/fixture|g' -e 's| /fixture| /run/fixture|g' \
-        -e '/^Requires=/d' -e 's/After=multi-user.target/After=local-fs.target/' /ci/observe.service >normal/fixture/observe.service
+        /ci/observe.service >normal/fixture/observe.service
     echo "$mode" >normal/fixture/mode
     (cd normal && find . -print0 | cpio --null -o -H newc >../installed-observer)
     observe_entry tilanux installed-observer
