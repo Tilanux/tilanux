@@ -51,11 +51,14 @@ journalctl -b -u NetworkManager -u wpa_supplicant -n 20 --no-pager -o cat
 echo 'Rejection observed'
 for step in first reconnect; do
     deadline=$((SECONDS+140))
-    until nmcli -g IP4.ADDRESS device show "$station" | grep '^192\.0\.2\.'; do
+    # NM can retain IP4.ADDRESS in its cache after DHCP teardown.
+    # Require a new activation, association and address on the kernel device.
+    until nmcli -g GENERAL.STATE device show "$station" | grep '^100 ' &&
+          iw dev "$station" link | grep 'SSID: Tilanux-Fixture' &&
+          ip -4 -o address show dev "$station" | grep 'inet 192[.]0[.]2[.]'; do
         (( SECONDS < deadline ))
         sleep .5
     done
-    iw dev "$station" link | grep 'SSID: Tilanux-Fixture'
     ip route | grep "default via 192.0.2.1 dev $station"
     ping -c1 -W3 192.0.2.1
     echo "WPA2 DHCP $step"
