@@ -2,7 +2,7 @@
 Part of Tilanux. See LICENSE and NOTICE at the repository root. -->
 # Tilanux implementation register
 
-**Phase 3 in progress.** Authorized through independent Recovery verification.
+**Phase 3 complete. Stop here.** Phase 4 awaits explicit continuation.
 The [plan](Tilanux-System-Architecture-and-Lifecycle-Plan.md) §17 sets the order.
 Apply §§14–16 at every relevant gate and [prompt.md](prompt.md) §5 for execution.
 Keep results, commits, skips and blockers with each deliverable.
@@ -138,35 +138,50 @@ session after keyboard authentication. Virtual EGL reported DRI2 warnings.
 Physical graphics, fingerprint hardware and Secure Boot remain unverified.
 No Phase 2 blocker. The independent Recovery runtime belongs to Phase 3.
 
-## Phase 3 — Independent Recovery · In progress · §§4, 6, 8, 16.1, 16.4
+## Phase 3 — Independent Recovery · Complete · §§4, 6, 8, 16.1, 16.4
 
-**Composition.** `3faed7b8` promoted the native Terminal engine and view.
-[Terminal](https://github.com/Tilanux/tilanux/actions/runs/50079475733)
-passed 105/105. `7f9cdca4` replaced the standalone installer with a separate
-RecoveryShell package, embedded TilanuxUI utilities, seatd and restricted
-service policy. Recover useful Phase 4 controls from `3faed7b8`.
-[Branding](https://github.com/Tilanux/tilanux/actions/runs/50081618052)
-caught the retired consumer. After `669592f7`,
-[components](https://github.com/Tilanux/tilanux/actions/runs/50082531669)
-linked RecoveryShell and passed 171/171 compositor tests. Recovery itself
-has no CTest suite. `a0aee983` fixed Bubblewrap's user namespace requirement
-and added keyboard, power dialog and SMART controls. Local syntax, isolated
-shell UID, zero effective capabilities, hidden devices/buses/home and 82
-French translations checked. [Archive](https://github.com/Tilanux/tilanux/actions/runs/50094818203)
-at `d2502013` rebuilt only RecoveryShell after the full package rebuild.
+**Composition.** `3faed7b8` moved the Terminal engine and view into Frameworks.
+[Terminal](https://github.com/Tilanux/tilanux/actions/runs/50079475733) passed 105/105.
+`7f9cdca4`, `669592f7` and `a0aee983` replaced the standalone installer with
+RecoveryShell on shared WindowServer, TilanuxUI and system clients. Reuse
+eligible Phase 4 controls from `3faed7b8`. [Components](https://github.com/Tilanux/tilanux/actions/runs/50082531669)
+linked RecoveryShell and passed 171/171 compositor tests. Recovery is tested
+in guests. [Diagnostics](https://github.com/Tilanux/tilanux/actions/runs/50114738322)
+identified a denied proc mount and NetworkManager authorization. `96ff3592`
+and `84657199` confine the PTY without proc, support Bubblewrap's openat2
+and private namespace limit and handle real authentication failures. Four
+network actions allow the service UID when NM 1.52 supplies no pidfd.
+Power and SMART retain the unit check. Verified 83 French messages.
 
-**Independent boot.** `4b248ca3`, `1aeba863`, `bae92b8c`, `77543443` and
-`88925095` introduced the digest-bound Zstandard SquashFS and disposable
-Type 1 boots. Fixed the [El Torito placement](https://github.com/Tilanux/tilanux/actions/runs/50100920694)
-and [optical UUID discovery](https://github.com/Tilanux/tilanux/actions/runs/50107307138).
-The [next boot](https://github.com/Tilanux/tilanux/actions/runs/50111228904)
-reached all three displays and exposed a terminal exit and wireless timeout.
-[Diagnostics](https://github.com/Tilanux/tilanux/actions/runs/50114738322)
-at `8b12c7be` identified a denied proc mount and NetworkManager authorization.
-`96ff3592` omits proc from the restricted PTY and allows only four network
-actions for the service UID when NetworkManager 1.52 submits a Unix process
-without a pidfd. Power and SMART retain the unit guard. [Archive](https://github.com/Tilanux/tilanux/actions/runs/50117666621)
-passed. `87d7936b` pins it. Final independent guest verification pending.
+**Runtime.** `4b248ca3`, `bae92b8c`, `77543443` and `379e17a7` bind the
+initramfs to the Zstandard level 15 SquashFS, fix optical boot and keep its
+backing mount under /run/initramfs through shutdown. [Signed archive](https://github.com/Tilanux/tilanux/actions/runs/50131346578)
+passed clean install, upgrade and SDK. [Candidate 19001](https://github.com/Tilanux/tilanux/actions/runs/50140816647)
+has 445 Recovery packages, stock 6.12.121+deb13-amd64, 4,230 modules,
+139,266,252-byte initramfs and 886,272,000-byte image (SHA-256
+`f3db6e52bf6596a172dd97c3fef272998a98e890c8c7f98486fde2e22c07cda4`).
+Verified both signed indexes, candidate signature and 35 metadata files
+locally. CI checked all artifacts.
+
+**Exit.** [Final OVMF run](https://github.com/Tilanux/tilanux/actions/runs/50142479485)
+at `c234adab` passed all three jobs. Verified [Recovery](https://github.com/Tilanux/tilanux/actions/runs/50142479485/artifacts/17158187963)
+and [platform](https://github.com/Tilanux/tilanux/actions/runs/50142479485/artifacts/17156254807)
+ZIP digests, serial logs and graphical evidence. One image booted without
+System on optical, USB and internal GPT at 800×600, 1024×768 and 1280×800.
+Seatd on VT1, no login, observer at 11.23–13.32 s, 237,724–241,652 KiB
+shell RSS. Checked 34 captured frames via guest tests, keyboard scrolling,
+contrast, input, disk inspection, diagnostics, isolated terminal UID 989,
+authorization denial, offline state, WPA2 wrong key, DHCP, reconnect,
+private profile, lack of uplink, wired DNS/HTTPS, active-operation warning,
+cancel, shutdown and restart. Absent, cloned and corrupted sources refused.
+Media hashes unchanged. All filesystems unmounted. Debian systemd counts
+one intentionally pinned root loop at shutdown. Four installed boots,
+authenticated desktop, storage sanitizers and foreign EFI checks passed.
+
+No Phase 3 blocker. Disposable stock Type 1 fixtures, llvmpipe and virtual
+radios only. Physical Wi-Fi, graphics, SMART, multi-monitor and assistive
+hardware remain unverified. Secure Boot was off. Installation and its
+offline payload remain in Phase 4. No publication or merge.
 
 ## Phase 4 — Installation and both reinstall policies · Pending · §§5, 8–10, 12.3–4, 16.3–6
 
