@@ -15,3 +15,4 @@ openssh-client psmisc ripgrep unzip xz-utils zip fastfetch gnupg
 cron logrotate less vim-tiny wget whiptail dmidecode
 # Retain the baseline camera driver and terminal and translation tools
 indi-dsi bzip2 gettext-base debconf-i18n
+apt debian-archive-keyring packagekit linux-headers-amd64 dkms systemd-boot-tools

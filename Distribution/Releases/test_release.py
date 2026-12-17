@@ -59,29 +59,8 @@ class ReleaseTest(unittest.TestCase):
             self.reject()
 
     def test_kernel_mismatch(self):
-        self.record["kernel"]["abi"] = "6.12.121-tilanux999-amd64"
+        self.record["kernel"]["abi"] = "0.0.0+deb13-amd64"
         self.reject()
-
-    def test_transport_schema(self):
-        # Exercise cross-references with test-only digest values. Never sign this fixture.
-        self.record["kind"] = "release"
-        base, target = "a" * 64, "b" * 64
-        self.record["transport"] = dict(commit=target, recoveryCommit="c" * 64, payloadFor=target, recoveryFor=identity()["id"],
-                                        efiSigner="e" * 64, state=1, stateMin=1, stateMax=2,
-                                        installedBytes=4 << 30, recoveryBytes=3 << 30,
-                                        fromSequence=0, expires=self.record["built"] + 100,
-                                        deltas={base: target})
-        for i, name in enumerate(("installed.efi", "recovery.efi", "manager.efi", "system.full",
-                                  "recovery.runtime", base + ".delta")):
-            self.record["artifacts"][name] = {"size": 1, "sha256": str(i) * 64}
-        validate(self.record)
-        original = self.record
-        for change in [dict(payloadFor=base), dict(recoveryFor="other"), dict(deltas={base: base}),
-                       dict(installedBytes=0), dict(recoveryBytes=4097), dict(installedBytes=1 << 37),
-                       dict(stateMax=0), dict(fromSequence=identity()["sequence"]), dict(expires=1)]:
-            self.record = copy.deepcopy(original)
-            self.record["transport"].update(change)
-            self.reject()
 
 
 if __name__ == "__main__":

@@ -17,8 +17,7 @@ with open("dists/trixie/main/binary-amd64/Packages", "rb") as index, open("packa
         revision = revision.strip("()") or version
         print(name, version, package["Architecture"], package["SHA256"], package["Size"],
               source, revision, sep="\t", file=out)
-        if source not in {"tilanux-linux", "composefs", "ostree"}:
-            required.add((source, revision))
+        required.add((source, revision))
 
 records = {}
 indexes = [Path("/packages/dists/trixie-candidate/main/source/Sources")]

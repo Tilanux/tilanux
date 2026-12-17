@@ -37,8 +37,8 @@ usb_storage
 usbhid
 dm_crypt
 ext4
-erofs
-overlay
+squashfs
+loop
 efivarfs
 vfat
 i915
@@ -48,7 +48,7 @@ nouveau
 MODULES
 echo AMD64UCODE_INITRAMFS=early >>"$root/etc/default/amd64-microcode"
 printf 'IUCODE_TOOL_INITRAMFS=early\nIUCODE_TOOL_SCANCPUS=no\n' >>"$root/etc/default/intel-microcode"
-chroot "$root" mkinitramfs -o "/boot/initrd.img-$abi" "$abi"
+chroot "$root" update-initramfs -u -k "$abi"
 chroot "$root" lsinitramfs "/boot/initrd.img-$abi" >"/out/$role.initrd"
 chroot "$root" dpkg --triggers-only -a
 chroot "$root" dpkg --audit >"/out/$role.audit"

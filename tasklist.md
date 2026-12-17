@@ -2,7 +2,7 @@
 Part of Tilanux. See LICENSE and NOTICE at the repository root. -->
 # Tilanux implementation register
 
-**Phase 0 complete. Stop here.** Phase 1 awaits explicit continuation.
+**Phase 1 authorized and in progress.** Stop before Phase 2.
 The [plan](Tilanux-System-Architecture-and-Lifecycle-Plan.md) §17 sets the order.
 Apply §§14–16 at every relevant gate and [prompt.md](prompt.md) §5 for execution.
 Keep results, commits, skips and blockers with each deliverable.
@@ -61,7 +61,7 @@ incoming SHA-256 values of both governing texts and the historical register.
 Only documentation changed. No Phase 0 blocker. No OS builds, feasibility
 reruns or hardware tests for this gate.
 
-## Phase 1 — Stock platform and storage foundation · Pending · §§3–5, 11–12, 16.2–3
+## Phase 1 — Stock platform and storage foundation · In progress · §§3–5, 11–12, 16.2–3
 
 Verify a mutable Debian root, stock kernel, modules, firmware, dpkg/APT and
 Type 1 fixture boot. Prove four-role GPT sizing, identity, mount safety and

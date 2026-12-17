@@ -8,7 +8,7 @@ passwd login locales locales-all keyboard-configuration tzdata
 procps iproute2 iputils-ping ca-certificates curl
 pciutils usbutils efibootmgr fdisk e2fsprogs dosfstools udisks2
 cryptsetup-bin parted xfsprogs btrfs-progs exfatprogs ntfs-3g
-ostree ostree-boot libcomposefs1
+linux-image-amd64
 
 # Input, accessibility, diagnostics and the native graphical stack
 tilanux-release tilanux-compositor tilanux-icon-theme tilanux-plymouth-theme

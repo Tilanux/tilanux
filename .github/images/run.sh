@@ -9,9 +9,10 @@ export SOURCE_DATE_EPOCH=$(git show -s --format=%ct)
 export SEQUENCE=$(( GITHUB_RUN_NUMBER * 1000 + GITHUB_RUN_ATTEMPT ))
 build=(-v "$PWD/Distribution:/src:ro" -w /work -e GITHUB_SHA -e SEQUENCE -e SOURCE_DATE_EPOCH)
 inputs=(-v "$PWD/work:/work" -v "$PWD/branding:/branding:ro")
-for name in packages kernel tree; do inputs+=(-v "$PWD/inputs/$name:/$name:ro"); done
+inputs+=(-v "$PWD/inputs/packages:/packages:ro")
 df -h .
-docker run --name trixie "${build[@]}" debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 bash /src/Images/prepare.sh
+image=$(bash .github/boot/builder.sh)
+docker run --name trixie "${build[@]}" "$image" bash /src/Images/prepare.sh
 docker commit trixie tilanux-builder
 docker run --rm "${build[@]}" "${inputs[@]}" tilanux-builder bash /src/Images/acquire.sh
 # mmdebstrap needs private mounts for /proc and /dev. No physical devices,

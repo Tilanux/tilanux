@@ -53,16 +53,12 @@ def validate(record):
     content = record["identity"]
     require(content["id"] == identifier(content["version"], content["sequence"]), "release ID")
     kernel = record["kernel"]
-    upstream, revision = kernel["package"].split("-")
-    suffix = revision.split("+")[1]
-    require(kernel["abi"] == f"{upstream}-{suffix}-amd64", "package ABI")
+    require(kernel["abi"].split("+")[0] == kernel["package"].split("-")[0], "package ABI")
     files = record["artifacts"]
     for name in files:
         require(re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,126}", name), "unsafe filename")
     for name in ("components.tsv", "sources.tsv", "packages.tsv", "indexes", "versions",
-                 "final.config", "config.diff", "signing_key.x509", "construction.InRelease",
-                 "kernel.builder", "packages.builder", "tree.builder", "builder", "kernel.deb",
-                 "headers.deb", "kernel.SHA256SUMS", "tree.SHA256SUMS"):
+                 "construction.InRelease", "packages.builder", "builder", "kernel.deb"):
         require(name in files, name)
     for suffix in ("packages", "modules", "initramfs", "tar.zst", "licenses", "identity"):
         for role in ROLES:
@@ -70,24 +66,7 @@ def validate(record):
     require(files["installed.modules"] == files["recovery.modules"], "different module sets")
     for suffix in ("packages", "tar.zst"):
         require(files[f"installed.{suffix}"] != files[f"recovery.{suffix}"], "identical roots")
-    if record["kind"] == "construction":
-        require(not any(n.endswith((".efi", ".delta", ".full")) for n in files), "premature transport")
-        return
-    transport = record["transport"]
-    commit = transport["commit"]
-    require(transport["payloadFor"] == commit, "offline endpoint")
-    require(transport["recoveryCommit"] != commit, "recovery commit")
-    require(transport["recoveryFor"] == content["id"], "recovery mismatch")
-    require(transport["stateMin"] <= transport["state"] <= transport["stateMax"], "state range")
-    require(transport["fromSequence"] < content["sequence"], "invalid transition")
-    require(transport["expires"] > record["built"], "expiry")
-    for name in ("installed.efi", "recovery.efi", "manager.efi", "system.full", "recovery.runtime"):
-        require(name in files, name)
-    require(files["installed.efi"] != files["recovery.efi"], "boot roles")
-    for base, target in transport["deltas"].items():
-        require(base != commit and target == commit and f"{base}.delta" in files, "wrong delta")
-    require({n for n in files if n.endswith(".delta")} ==
-            {base + ".delta" for base in transport["deltas"]}, "unbound delta")
+    require(not any(n.endswith((".efi", ".delta", ".full")) for n in files), "premature transport")
 
 
 def verify(directory, public, expected, kind, minimum_sequence):
@@ -109,9 +88,9 @@ def verify(directory, public, expected, kind, minimum_sequence):
     for role in ROLES:
         require((directory / f"{role}.identity").read_bytes() == encode(expected), "root identity")
         kernel = record["kernel"]
-        name = "tilanux-linux-image-" + kernel["abi"]
+        name = "linux-image-" + kernel["abi"]
         with (directory / f"{role}.packages").open() as packages:
-            matches = [line.split("\t")[:3] for line in packages if line.startswith("tilanux-linux-image-")]
+            matches = [line.split("\t")[:3] for line in packages if re.match(r"linux-image-[0-9]", line)]
         require(matches == [[name, kernel["package"], expected["architecture"]]], "root kernel")
     return record
 
@@ -121,7 +100,7 @@ def compose(out):
     version = subprocess.check_output(["dpkg-deb", "-f", out / "kernel.deb", "Version"], text=True).strip()
     files = {p.name: artifact(p) for p in out.iterdir() if p.is_file() and p.stat().st_size}
     record = dict(schema=1, kind="construction", identity=identity(), built=int(os.environ["SOURCE_DATE_EPOCH"]),
-                  environment="trixie-amd64-uefi-gpt", boot="systemd-boot-uki-composefs",
+                  environment="trixie-amd64-uefi-gpt", boot="systemd-boot-type1",
                   kernel={"abi": abi, "package": version}, artifacts=files,
                   notes="Construction candidate for package and root verification only.")
     validate(record)

@@ -17,18 +17,22 @@ apt-get -qq update --error-on=any
 sha256sum -c /indexes
 cp /indexes indexes
 mkdir -p pool/partial dists/trixie/main/binary-amd64
-cp /kernel/tilanux-linux-image-*.deb /tree/*.deb pool/
-abi=$(dpkg-deb -f pool/tilanux-linux-image-*.deb Package)
-echo "${abi#tilanux-linux-image-}" >abi
 touch empty
 for role in installed recovery; do
   awk '!/^#/ {for(i=1;i<=NF;i++) print $i}' /src/Images/{common,"$role"}.list | sort -u >"$role.include"
-  mapfile -t wanted < <(grep -vxE 'ostree|ostree-boot|libcomposefs1' "$role.include")
+  mapfile -t wanted <"$role.include"
   apt-get -y --no-install-recommends --download-only \
     -o Dir::State::status=/work/empty -o Dir::Cache::archives=/work/pool \
-    install '?essential' "${wanted[@]}" /work/pool/tilanux-linux-image-*.deb /tree/*.deb
-  echo "$abi" >>"$role.include"
+    install '?essential' "${wanted[@]}"
 done
+# Resolve the actual signed binary dependency instead of encoding a Debian ABI.
+images=(pool/linux-image-[0-9]*-amd64_*.deb)
+test "${#images[@]}" = 1
+image=$(dpkg-deb -f "${images[0]}" Package)
+version=$(dpkg-deb -f "${images[0]}" Version)
+dpkg-deb -f pool/linux-image-amd64_*.deb Depends | grep -Fx "$image (= $version)"
+dpkg-deb -f "${images[0]}" Source | grep -E '^linux-signed-amd64( |$)'
+echo "${image#linux-image-}" >abi
 apt-ftparchive packages pool >dists/trixie/main/binary-amd64/Packages
 apt-ftparchive -o APT::FTPArchive::Release::Suite=trixie \
   -o APT::FTPArchive::Release::Codename=trixie \

@@ -32,7 +32,7 @@ def rows(name):
 
 
 abi = (out / "abi").read_text().strip()
-kernel = "tilanux-linux-image-" + abi
+kernel = "linux-image-" + abi
 planned = {name: (ver, arch, src, rev) for name, ver, arch, _, _, src, rev in rows("packages.tsv")}
 components = {row[1]: row[2] for row in rows("components.tsv") if not row[0].startswith("#")}
 installed = set()
@@ -49,15 +49,29 @@ with (out / (role + ".licenses")).open("w") as licenses:
         with copyright_file.open("rb") as stream:
             print(name, hashlib.file_digest(stream, "sha256").hexdigest(), file=licenses)
 require(kernel in installed, "kernel missing")
-require(not any(name.endswith("-dev") for name in installed), "development dependency")
+require("linux-image-amd64" in installed, "missing kernel metapackage")
+if role == "installed":
+    require({"apt", "dkms", "linux-headers-amd64", "linux-headers-" + abi, "systemd-boot-tools",
+             "tilanux-archive-keyring", "debian-archive-keyring", "packagekit"} <= installed, "platform")
+    inside("apt-get", "check")
+    for source, expected in [("debian", "/src/Images/debian.sources"),
+                             ("tilanux", "/src/Debian/debian/tilanux-desktop/debian/tilanux.sources")]:
+        require((root / "etc/apt/sources.list.d" / (source + ".sources")).read_bytes()
+                == Path(expected).read_bytes(), source)
+        require((root / f"usr/share/keyrings/{source}-archive-keyring.gpg").stat().st_size, source)
+    require({p.name for p in (root / "etc/apt/sources.list.d").iterdir()}
+            == {"debian.sources", "tilanux.sources"}, "unexpected repository")
+else:
+    require(not {"apt", "dkms", "linux-headers-amd64", "packagekit"}.intersection(installed), "recovery tools")
+    require(not any((root / "etc/apt/sources.list.d").glob("*")), "recovery repository")
 for path in ("bin", "sbin", "lib", "lib64"):
     require(os.readlink(root / path) == "usr/" + path, path)
-for name in ["usr/bin/x-terminal-emulator", "usr/lib/os-release", "usr/lib/ostree/ostree-prepare-root"]:
+for name in ["usr/bin/x-terminal-emulator", "usr/lib/os-release"]:
     require(inside("readlink", "-e", "/" + name).startswith("/usr/"), name)
 require(not any((root / "etc/ssh").glob("ssh_host_*_key")), "cloned host key")
 require(set(Path(role + ".include").read_text().split()) <= installed, "missing requested packages")
-forbidden = re.compile(r"^(?:grub|shim-|syslinux|isolinux|live-|linux-image-|linux-headers-|"
-                       r"packagekit|apt$|apt-utils$|dkms$|unattended-upgrades|os-prober)")
+forbidden = re.compile(r"^(?:grub|shim-|syslinux|isolinux|live-|tilanux-linux-|ostree|libcomposefs|"
+                       r"systemd-boot$|systemd-boot-efi|systemd-ukify|os-prober)")
 require(("tilanux-installer" in installed) == (role == "recovery"), "installer role")
 require(not (root / "etc/xdg/autostart/tilanux-installer.desktop").exists(), "installer autostart")
 if role == "recovery":
@@ -65,11 +79,11 @@ if role == "recovery":
     require((root / "usr/bin/nmtui").is_file(), "NetworkManager advanced configuration")
     require(inside("getent", "passwd", "tilanux-recovery").strip().endswith(":/usr/sbin/nologin"), "service account")
 require(not any(map(forbidden.match, installed)), sorted(filter(forbidden.match, installed)))
-for path in ["usr/bin/apt-get", "usr/bin/apt", "usr/sbin/policy-rc.d", "etc/apt/sources.list",
+for path in ["usr/sbin/policy-rc.d", "etc/apt/sources.list",
              "usr/lib/live", "etc/grub.d", "usr/share/grub", "boot/grub", "usr/bin/update-grub",
              "var/lib/systemd/random-seed", "etc/hostname"]:
     require(not os.path.lexists(root / path), path)
-for path in ["etc/apt/sources.list.d", "etc/NetworkManager/system-connections", "home"]:
+for path in ["etc/NetworkManager/system-connections", "home"]:
     require(not any((root / path).glob("*")), path)
 require((root / "etc/machine-id").stat().st_size == 0, "cloned identity")
 require(os.readlink(root / "etc/os-release") == "../usr/lib/os-release", "os-release link")
@@ -89,21 +103,19 @@ require("Inter" in inside("fc-match", "Inter"), "font fallback")
 require("en_US.utf8" in inside("locale", "-a"), "missing locales")
 require("tilanux-logo" == inside("plymouth-set-default-theme").strip(), "theme")
 for path in ["etc/ld.so.cache", "usr/share/mime/mime.cache", "usr/share/icons/Tilanux/index.theme",
-             "usr/lib/ostree/ostree-prepare-root", f"usr/lib/modules/{abi}/modules.dep",
+             f"usr/lib/modules/{abi}/modules.dep",
              f"boot/vmlinuz-{abi}", f"boot/initrd.img-{abi}", "etc/apparmor.d",
              "usr/lib/udev/rules.d", "usr/lib/firmware/amdgpu", "usr/lib/firmware/intel"]:
     require((root / path).stat().st_size > 0, path)
-for name in ["tilanux-compositor", "tilanux-terminal", "ostree", "NetworkManager"]:
+for name in ["tilanux-compositor", "tilanux-terminal", "NetworkManager"]:
     exe = ("/usr/sbin/" if name == "NetworkManager" else "/usr/bin/") + name
     require("not found" not in inside("ldd", exe), name)
 require(b"/run/live/medium" not in (root / "usr/bin/tilanux-compositor").read_bytes(), "lock exemption")
-features = inside("ostree", "--version")
-require("composefs" in features and "sign-ed25519" in features, features)
 initrd = (out / (role + ".initrd")).read_text()
 for item in ["AuthenticAMD.bin", "GenuineIntel.bin", "tilanux-logo", abi]:
     require(item in initrd, f"initrd missing {item}")
 for module in ["nvme", "ahci", "xhci_pci", "usb_storage", "usbhid", "virtio_blk", "virtio_gpu",
-               "dm_crypt", "ext4", "erofs", "overlay", "vfat", "efivarfs", "i915", "xe", "amdgpu", "nouveau"]:
+               "dm_crypt", "ext4", "squashfs", "loop", "vfat", "efivarfs", "i915", "xe", "amdgpu", "nouveau"]:
     resolved = inside("modinfo", "-k", abi, "-F", "filename", module).strip()
     require(resolved == "(builtin)" or f"/{abi}/" in resolved and Path(resolved).name in initrd, module)
 require(not re.search(r"(?:^|/)(?:live|grub|private\.key|signing_key\.pem)(?:/|$)", initrd, re.M),

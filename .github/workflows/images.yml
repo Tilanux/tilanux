@@ -6,7 +6,6 @@ on:
     branches: [lifecycle/reconstruction]
     paths:
       - Distribution/Images/**
-      - '!Distribution/Images/ostree/**'
       - '!Distribution/Images/snapshot.sh'
       - Distribution/Releases/**
       - Distribution/LiveImage/config/includes.chroot/etc/xdg/fastfetch/**
@@ -27,6 +26,7 @@ jobs:
           fetch-depth: 0
           sparse-checkout: |
             .github/images
+            .github/boot
             Distribution/Images
             Distribution/Debian
             Distribution/Releases

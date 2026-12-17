@@ -9,23 +9,11 @@ test "$(ls /sys/class/net)" = lo
 cd /work
 cp packages.tsv sources.tsv components.tsv indexes builder abi /out/
 cp /src/Images/versions /out/
-cp /kernel/SHA256SUMS /out/kernel.SHA256SUMS
-cp /tree/SHA256SUMS /out/tree.SHA256SUMS
-cp /kernel/tilanux-linux-image-*.deb /out/kernel.deb
-cp /kernel/tilanux-linux-headers-*.deb /out/headers.deb
-cp /kernel/{config.diff,reference} /out/
-cp /kernel/builder /out/kernel.builder
-cp /tree/builder /out/tree.builder
+cp pool/linux-image-[0-9]*-amd64_*.deb /out/kernel.deb
 cp /packages/builder /out/packages.builder
 cp /packages/decisions /out/
 cp /packages/dists/trixie-candidate/InRelease /out/construction.InRelease
 cp /packages/construction.gpg /out/
-cp /tree/features /out/
-cp /kernel/source/final.config /out/
-cp /kernel/signing_key.x509 /out/
-cp dists/trixie/InRelease /out/closure.InRelease
-cp closure.gpg /out/
-cp dists/trixie/main/binary-amd64/Packages /out/
 for role in installed recovery; do
   root=/$role
   mmdebstrap --mode=root --variant=essential --format=directory --architectures=amd64 \
@@ -44,6 +32,8 @@ for role in installed recovery; do
   ln -s /run/NetworkManager/resolv.conf "$root/etc/resolv.conf"
   printf '127.0.0.1 localhost\n::1 localhost ip6-localhost ip6-loopback\n' >"$root/etc/hosts"
   if [[ $role == installed ]]; then
+    install -Dm644 /src/Images/debian.sources "$root/etc/apt/sources.list.d/debian.sources"
+    install -Dm644 /src/Debian/debian/tilanux-desktop/debian/tilanux.sources "$root/etc/apt/sources.list.d/tilanux.sources"
     install -Dm644 /branding/config.jsonc "$root/etc/xdg/fastfetch/config.jsonc"
     install -Dm644 /branding/logo.txt "$root/usr/share/tilanux/fastfetch/logo.txt"
   fi
@@ -70,7 +60,7 @@ for role in installed recovery; do
     --mtime="@$SOURCE_DATE_EPOCH" --one-file-system --exclude='./dev/*' -C "/$role" -cf - . \
     | zstd -T2 -6 -o "/out/$role.tar.zst"
   tar --zstd -tf "/out/$role.tar.zst" >"/work/$role.paths"
-  if grep -E '(^|/)(AGENTS.md|TASKS.md|prompt.md|Tilanux-Boot-Installation-Recovery-Update-Architecture.md|signing_key.pem|id_rsa|ssh_host_.*_key|.*[.]deb)$' "/work/$role.paths"; then
+  if grep -E '(^|/)(AGENTS[.]md|TASKS[.]md|tasklist[.]md|prompt[.]md|Tilanux-System-Architecture-and-Lifecycle-Plan[.]md|signing_key.pem|id_rsa|ssh_host_.*_key|.*[.]deb)$' "/work/$role.paths"; then
     exit 1
   fi
   # Read back representative ACLs, file capabilities, identity and image bytes.

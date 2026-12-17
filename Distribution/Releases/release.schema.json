@@ -3,78 +3,126 @@
   "$comment": "Copyright (c) 2026 Asaad Khan. All rights reserved. Part of Tilanux. See LICENSE and NOTICE.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema", "kind", "identity", "built", "environment", "boot", "kernel", "artifacts", "notes"],
+  "required": [
+    "schema",
+    "kind",
+    "identity",
+    "built",
+    "environment",
+    "boot",
+    "kernel",
+    "artifacts",
+    "notes"
+  ],
   "properties": {
-    "schema": {"const": 1},
-    "kind": {"enum": ["construction", "release"]},
+    "schema": {
+      "const": 1
+    },
+    "kind": {
+      "const": "construction"
+    },
     "identity": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "version", "sequence", "revision", "architecture", "channel"],
+      "required": [
+        "id",
+        "version",
+        "sequence",
+        "revision",
+        "architecture",
+        "channel"
+      ],
       "properties": {
-        "id": {"type": "string", "maxLength": 128},
-        "version": {"type": "string", "pattern": "^[0-9]+[.][0-9]+[.][0-9]+$"},
-        "sequence": {"$ref": "#/$defs/sequence"},
-        "revision": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
-        "architecture": {"const": "amd64"},
-        "channel": {"const": "candidate"}
-      }
-    },
-    "environment": {"const": "trixie-amd64-uefi-gpt"},
-    "boot": {"const": "systemd-boot-uki-composefs"},
-    "built": {"$ref": "#/$defs/sequence"},
-    "kernel": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["abi", "package"],
-      "properties": {
-        "abi": {"type": "string", "pattern": "^[0-9.]+-tilanux[0-9]+-amd64$"},
-        "package": {"type": "string", "pattern": "^[0-9.]+-[0-9]+[+]tilanux[0-9]+$"}
-      }
-    },
-    "notes": {"type": "string", "minLength": 1, "maxLength": 8192},
-    "artifacts": {
-      "type": "object", "maxProperties": 256,
-      "propertyNames": {"pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,126}$"},
-      "additionalProperties": {
-        "type": "object", "required": ["sha256", "size"], "additionalProperties": false,
-        "properties": {
-          "sha256": {"$ref": "#/$defs/hash"},
-          "size": {"type": "integer", "minimum": 1, "maximum": 68719476736}
+        "id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+[.][0-9]+[.][0-9]+$"
+        },
+        "sequence": {
+          "$ref": "#/$defs/sequence"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "architecture": {
+          "const": "amd64"
+        },
+        "channel": {
+          "const": "candidate"
         }
       }
     },
-    "transport": {
+    "environment": {
+      "const": "trixie-amd64-uefi-gpt"
+    },
+    "boot": {
+      "const": "systemd-boot-type1"
+    },
+    "built": {
+      "$ref": "#/$defs/sequence"
+    },
+    "kernel": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["commit", "recoveryCommit", "payloadFor", "recoveryFor", "efiSigner", "stateMin", "stateMax", "state",
-                   "fromSequence", "expires", "deltas", "installedBytes", "recoveryBytes"],
+      "required": [
+        "abi",
+        "package"
+      ],
       "properties": {
-        "commit": {"$ref": "#/$defs/hash"},
-        "recoveryCommit": {"$ref": "#/$defs/hash"},
-        "installedBytes": {"$ref": "#/$defs/expanded"},
-        "recoveryBytes": {"$ref": "#/$defs/expanded"},
-        "payloadFor": {"$ref": "#/$defs/hash"},
-        "recoveryFor": {"type": "string"},
-        "efiSigner": {"$ref": "#/$defs/hash"},
-        "stateMin": {"$ref": "#/$defs/sequence"},
-        "stateMax": {"$ref": "#/$defs/sequence"},
-        "state": {"$ref": "#/$defs/sequence"},
-        "fromSequence": {"type": "integer", "minimum": 0},
-        "expires": {"$ref": "#/$defs/sequence"},
-        "deltas": {
-          "type": "object", "propertyNames": {"$ref": "#/$defs/hash"},
-          "additionalProperties": {"$ref": "#/$defs/hash"}
+        "abi": {
+          "type": "string",
+          "pattern": "^[0-9.]+[+]deb13-amd64$"
+        },
+        "package": {
+          "type": "string",
+          "pattern": "^[0-9.]+-[0-9]+([+]deb13u[0-9]+)?$"
+        }
+      }
+    },
+    "notes": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8192
+    },
+    "artifacts": {
+      "type": "object",
+      "maxProperties": 256,
+      "propertyNames": {
+        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,126}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "sha256",
+          "size"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "sha256": {
+            "$ref": "#/$defs/hash"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 68719476736
+          }
         }
       }
     }
   },
-  "if": {"properties": {"kind": {"const": "release"}}},
-  "then": {"required": ["transport"]},
-  "else": {"not": {"required": ["transport"]}},
   "$defs": {
-    "expanded": {"type": "integer", "minimum": 4096, "maximum": 68719476736, "multipleOf": 4096},
-    "hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-    "sequence": {"type": "integer", "minimum": 1, "maximum": 9007199254740991}
+    "hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    }
   }
 }
