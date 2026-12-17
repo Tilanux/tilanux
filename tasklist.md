@@ -63,9 +63,22 @@ reruns or hardware tests for this gate.
 
 ## Phase 1 — Stock platform and storage foundation · In progress · §§3–5, 11–12, 16.2–3
 
-Verify a mutable Debian root, stock kernel, modules, firmware, dpkg/APT and
-Type 1 fixture boot. Prove four-role GPT sizing, identity, mount safety and
-foreign isolation on disposable media without kernel fork or immutable root.
+**Stock system.** `5a302c7f`, `a2d8f386`, `7d19856a` and `798e03fd` replace
+the custom ABI and tree deployment inputs with Debian's signed kernel and
+header metapackages, normal APT, DKMS, drivers and scoped sources. Retained
+the existing native archive, Plymouth and mmdebstrap. Removed the obsolete
+Settings selector, service and policies. [Settings](https://github.com/Tilanux/tilanux/actions/runs/50012915862)
+passed 169/169. [Signed candidate](https://github.com/Tilanux/tilanux/actions/runs/50012915896)
+passed clean install, upgrade and independent SDK checks. Debian preflight passed.
+
+**Storage and boot.** `25d94889` and `bf7fa66f` move the checked layout,
+libfdisk and device inventory into `Recovery/Installation`. Replaced shared
+EFI and pool selection with measured four-role planning, exclusive target
+access and pinned mount validation. Retired immutable boot, deployment and
+its dependent installer backend. Reuse compatible transfer and job code
+from `ea11d3e3` when implementing §10. The [first fixture](https://github.com/Tilanux/tilanux/actions/runs/50012464528)
+mounted System, Data and ESP but timed out before observer evidence.
+Revised the observer to run after multi-user startup. Full verification pending.
 
 ## Phase 2 — Native structural ownership · Pending · §§2, 6, 16.1
 

@@ -67,6 +67,19 @@ void verifyGeometry(uint32_t sector)
                 && fdisk_partition_get_size(raw) == part.range.bytes / sector
                 && fdisk_partition_get_start(raw) == part.range.start / sector, "GPT changed");
     }
+    for (size_t i = 1; i < 5; ++i)
+        require(!fdisk_delete_partition(c.get(), i), "Restore free extent");
+    require(!fdisk_write_disklabel(c.get()), "Persist original supported GPT");
+    // A recoverable backup GPT does not authorize automatic repair of the primary.
+    c.reset();
+    require(pwrite(fileno(image.get()), "X", 1, sector) == 1, "Damage primary GPT signature");
+    c = load();
+    blocked({start, disk.bytes - MiB - start});
+    c.reset();
+    require(pwrite(fileno(image.get()), "X", 1, static_cast<off_t>(disk.bytes - sector)) == 1,
+            "Damage backup GPT signature");
+    c = load();
+    blocked(region);
 }
 } // namespace
 

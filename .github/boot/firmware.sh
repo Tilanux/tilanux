@@ -4,7 +4,9 @@
 set -euo pipefail
 # Only regular files in the isolated builder. These are temporary stock Type 1
 # fixtures, never installation media or an installed loader deployment.
-test -f /.dockerenv && test "$PWD" = /work && test ! -e target.raw
+test -f /.dockerenv
+test "$PWD" = /work
+test ! -e target.raw
 abi=$(cat /inputs/abi)
 manager=/usr/lib/systemd/boot/efi/systemd-bootx64.efi
 pair=$(( $(stat -c%s "root/boot/vmlinuz-$abi") + $(stat -c%s /inputs/installed.initramfs) ))
