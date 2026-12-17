@@ -148,13 +148,3 @@ install(FILES
 if(BUILD_TESTING)
     add_subdirectory(tests)
 endif()
-
-if("startupdisk" IN_LIST SETTINGS_BUILT_PAGES)
-    add_executable(tilanux-startup-disk src/startupdisk/Service.cpp)
-    target_link_libraries(tilanux-startup-disk PRIVATE Tilanux::Foundation)
-    install(TARGETS tilanux-startup-disk DESTINATION libexec)
-    install(FILES src/startupdisk/org.tilanux.StartupDisk.service DESTINATION share/dbus-1/system-services)
-    install(FILES src/startupdisk/org.tilanux.StartupDisk.conf DESTINATION share/dbus-1/system.d)
-    install(FILES src/startupdisk/org.tilanux.startupdisk.policy DESTINATION share/polkit-1/actions)
-    install(FILES src/startupdisk/tilanux-startup-disk.service DESTINATION lib/systemd/system)
-endif()
