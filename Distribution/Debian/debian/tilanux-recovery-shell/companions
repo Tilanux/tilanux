@@ -2,3 +2,5 @@ System/Library/CoreServices/WindowServer
 System/Library/Frameworks/Terminal
 System/Library/Resources/Wallpapers/sources/default.jpg
 LICENSES/CC-BY-SA-4.0.txt
+Distribution/Releases/native
+Distribution/RecoveryDeployment

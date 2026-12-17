@@ -26,6 +26,11 @@ Build-Depends: tilanux-protocols,
                libicu-dev,
                tilanux-ghostty-vt-dev,
                libpcre2-dev,
+               libssl-dev,
+               libblkid-dev,
+               libfdisk-dev,
+               nlohmann-json3-dev,
+               libarchive-dev,
                libcurl4-openssl-dev
 Standards-Version: 4.7.2
 Homepage: https://github.com/Tilanux/tilanux
@@ -42,6 +47,11 @@ Depends: tilanux-ui1,
          udisks2,
          upower,
          polkitd,
+         gpgv,
+         e2fsprogs,
+         dosfstools,
+         efibootmgr,
+         zstd,
          ${misc:Depends},
          ${shlibs:Depends}
 Description: Native Tilanux Recovery composition

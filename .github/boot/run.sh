@@ -3,7 +3,7 @@
 # Part of Tilanux. See LICENSE and NOTICE at the repository root.
 set -euo pipefail
 export LC_ALL=C PYTHONPATH=/src/Releases
-cmake -S /installation -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake -S /installation -DDISTRIBUTION=/src -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j 3
 ctest --test-dir build --output-on-failure
 g++ -std=c++20 -Wall -Wextra -Wconversion -Werror -I/installation /ci/StorageCheck.cpp \

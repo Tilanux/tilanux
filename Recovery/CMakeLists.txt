@@ -14,6 +14,7 @@ set(TILANUX_ENABLE_XWAYLAND OFF)
 set(BUILD_TESTING OFF)
 add_subdirectory(../System/Library/CoreServices/WindowServer WindowServer EXCLUDE_FROM_ALL)
 add_subdirectory(../System/Library/Frameworks/Terminal Terminal)
+add_subdirectory(Installation)
 add_executable(tilanux-recovery-shell RecoveryShell/Main.cpp Recovery/Utilities.cpp)
 target_include_directories(tilanux-recovery-shell PRIVATE .)
 target_link_libraries(tilanux-recovery-shell PRIVATE tilanux-window-server tilanux-status-items

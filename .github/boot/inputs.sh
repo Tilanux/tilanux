@@ -5,7 +5,7 @@ set -euo pipefail
 mkdir inputs evidence
 revision=379e17a753813229581c125aa9740936f81f9775
 git merge-base --is-ancestor "$revision" HEAD
-git diff --exit-code "$revision" HEAD -- Distribution/{Images,Releases,Debian,Boot/Plymouth,LiveImage/config/includes.chroot} System Recovery LICENSES/CC-BY-SA-4.0.txt
+git diff --exit-code "$revision" HEAD -- Distribution/{Images,Releases,RecoveryDeployment,Debian,Boot/Plymouth,LiveImage/config/includes.chroot} System Recovery LICENSES/CC-BY-SA-4.0.txt
 fetch() {
   local workflow=$1 run=$2 sha=$3 artifact=$4 digest=$5 destination=$6
   local api="repos/$GITHUB_REPOSITORY/actions"

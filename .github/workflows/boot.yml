@@ -6,6 +6,8 @@ on:
     branches: [lifecycle/reconstruction]
     paths:
       - Recovery/Installation/**
+      - Distribution/Releases/native/**
+      - Distribution/RecoveryDeployment/**
       - .github/boot/**
       - .github/workflows/boot.yml
 permissions:
@@ -25,6 +27,8 @@ jobs:
           sparse-checkout: |
             .github/boot
             Distribution/Images
+            Distribution/Releases/native
+            Distribution/RecoveryDeployment
             Recovery/Installation
       - name: Check storage and GPT boundaries with sanitizers
         run: |
@@ -36,7 +40,7 @@ jobs:
         run: |
           revision=$(sed -n 's/^revision=//p' .github/boot/inputs.sh)
           git merge-base --is-ancestor "$revision" HEAD
-          if git diff --quiet "$revision" HEAD -- Distribution/{Images,Releases,Debian,Boot/Plymouth,LiveImage/config/includes.chroot} System Recovery LICENSES/CC-BY-SA-4.0.txt; then
+          if git diff --quiet "$revision" HEAD -- Distribution/{Images,Releases,RecoveryDeployment,Debian,Boot/Plymouth,LiveImage/config/includes.chroot} System Recovery LICENSES/CC-BY-SA-4.0.txt; then
             echo "composed=true" >> "$GITHUB_OUTPUT"
           else
             echo "::warning::Native checks only. Firmware gate outstanding until matching system roots are pinned."
@@ -59,6 +63,8 @@ jobs:
           sparse-checkout: |
             .github/boot
             Distribution/Images
+            Distribution/Releases/native
+            Distribution/RecoveryDeployment
             Distribution/Debian/debian/tilanux-release
             Distribution/Boot
             Recovery/Installation

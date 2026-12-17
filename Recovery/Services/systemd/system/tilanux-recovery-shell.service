@@ -3,8 +3,8 @@
 Description=Tilanux Recovery Shell
 ConditionPathExists=/run/tilanux/source
 Requires=dbus.service seatd.service
-Wants=systemd-logind.service polkit.service plymouth-quit.service
-After=systemd-udev-trigger.service dbus.service seatd.service systemd-logind.service polkit.service plymouth-quit.service
+Wants=systemd-logind.service polkit.service plymouth-quit.service tilanux-installation.service
+After=systemd-udev-trigger.service dbus.service seatd.service systemd-logind.service polkit.service plymouth-quit.service tilanux-installation.service
 Conflicts=getty@tty1.service
 StartLimitIntervalSec=90
 StartLimitBurst=6

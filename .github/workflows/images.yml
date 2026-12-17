@@ -8,6 +8,7 @@ on:
       - Distribution/Images/**
       - '!Distribution/Images/snapshot.sh'
       - Distribution/Releases/**
+      - "!Distribution/Releases/native/**"
       - Distribution/LiveImage/config/includes.chroot/etc/xdg/fastfetch/**
       - Distribution/LiveImage/config/includes.chroot/usr/share/tilanux/fastfetch/**
       - .github/images/**

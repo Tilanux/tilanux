@@ -7,6 +7,8 @@ on:
     paths:
       - System/**
       - Recovery/**
+      - Distribution/Releases/native/**
+      - Distribution/RecoveryDeployment/**
       - LICENSES/CC-BY-SA-4.0.txt
       - Distribution/Debian/**
       - Distribution/Boot/Plymouth/**
