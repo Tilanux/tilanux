@@ -21,6 +21,11 @@ Files: Recovery/* Distribution/Releases/native/* Distribution/RecoveryDeployment
 Copyright: 2026 Asaad Khan <developer.asaad@gmail.com>
 License: LicenseRef-Tilanux-Proprietary
 
+Files: Recovery/Recovery/Installation.h
+Copyright: 2026 Reion Wong <reionwong@gmail.com>
+           2026 Asaad Khan <developer.asaad@gmail.com>
+License: BSD-3-Clause
+
 Files: System/Library/Resources/Wallpapers/sources/default.jpg
 Copyright: Frank Schulenburg
 License: CC-BY-SA-4.0

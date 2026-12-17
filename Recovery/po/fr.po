@@ -158,16 +158,16 @@ msgid "No disks detected."
 msgstr "Aucun disque détecté."
 
 #: Recovery/Utilities.cpp
+msgid "Terminal closed"
+msgstr "Terminal fermé"
+
+#: Recovery/Utilities.cpp
 msgid "The restricted terminal could not start."
 msgstr "Impossible de démarrer le terminal restreint."
 
 #: Recovery/Utilities.cpp
-msgid "Connected. Test the Internet connection to check download access."
-msgstr "Connexion établie. Testez la connexion Internet pour vérifier l’accès aux téléchargements."
-
-#: Recovery/Utilities.cpp
-msgid "Could not connect. Check the password and network settings."
-msgstr "Connexion impossible. Vérifiez le mot de passe et les paramètres réseau."
+msgid "Connecting…"
+msgstr "Connexion en cours…"
 
 #: Recovery/Utilities.cpp
 msgid "Connected"
@@ -176,10 +176,6 @@ msgstr "Connecté"
 #: Recovery/Utilities.cpp
 msgid "Access point changed. Scan again."
 msgstr "Le point d’accès a changé. Relancez la recherche."
-
-#: Recovery/Utilities.cpp
-msgid "Connecting…"
-msgstr "Connexion en cours…"
 
 #: Recovery/Utilities.cpp
 msgid "Wi-Fi password"
@@ -200,6 +196,10 @@ msgstr "Se connecter"
 #: Recovery/Utilities.cpp
 msgid "Cancel"
 msgstr "Annuler"
+
+#: Recovery/Utilities.cpp
+msgid "Connected. Test the Internet connection to check download access."
+msgstr "Connexion établie. Testez la connexion Internet pour vérifier l’accès aux téléchargements."
 
 #: Recovery/Utilities.cpp
 msgid "Ethernet  "
@@ -278,12 +278,148 @@ msgid "Enterprise and legacy security are unsupported. Choose another network."
 msgstr "Les réseaux d’entreprise et les anciens protocoles ne sont pas pris en charge. Choisissez un autre réseau."
 
 #: Recovery/Utilities.cpp
+msgid "Installation"
+msgstr "Installation"
+
+#: Recovery/Utilities.cpp
+msgid "Installation verified. Remove external media before restarting."
+msgstr "Installation vérifiée. Retirez le support externe avant de redémarrer."
+
+#: Recovery/Utilities.cpp
+msgid "Restart"
+msgstr "Redémarrer"
+
+#: Recovery/Utilities.cpp
+msgid "Installation may be incomplete. Inspect the recorded stage before retrying."
+msgstr "L’installation est peut-être incomplète. Vérifiez la dernière étape enregistrée avant de réessayer."
+
+#: Recovery/Utilities.cpp
+msgid "Reinstall Tilanux"
+msgstr "Réinstaller Tilanux"
+
+#: Recovery/Utilities.cpp
+msgid "Install Tilanux"
+msgstr "Installer Tilanux"
+
+#: Recovery/Utilities.cpp
+msgid "Interrupted operation  "
+msgstr "Opération interrompue  "
+
+#: Recovery/Utilities.cpp
+msgid "Preserve user data"
+msgstr "Conserver les données utilisateur"
+
+#: Recovery/Utilities.cpp
+msgid "Keep personal files and supported accounts and preferences. System software is replaced. Some applications and drivers may need reinstallation."
+msgstr "Conserver les fichiers personnels, les comptes et les préférences pris en charge. Les logiciels système seront remplacés. Certaines applications et certains pilotes devront peut-être être réinstallés."
+
+#: Recovery/Utilities.cpp
+msgid "Clean installation removes all accounts, personal files, applications and settings on this Tilanux installation."
+msgstr "Une installation propre supprime tous les comptes, fichiers personnels, applications et réglages de cette installation de Tilanux."
+
+#: Recovery/Utilities.cpp
+msgid "Select the recorded policy to retry. Erased data cannot be restored."
+msgstr "Sélectionnez le mode enregistré pour réessayer. Les données effacées ne peuvent pas être restaurées."
+
+#: Recovery/Utilities.cpp
+msgid "Create dedicated EFI, System, Data and Recovery volumes in the selected free space."
+msgstr "Créer les volumes EFI, Système, Données et Récupération dans l’espace libre sélectionné."
+
+#: Recovery/Utilities.cpp
+msgid "Review plan"
+msgstr "Vérifier le plan"
+
+#: Recovery/Utilities.cpp
+msgid "No verified installation or eligible free space found."
+msgstr "Aucune installation vérifiée ni espace libre compatible."
+
+#: Recovery/Utilities.cpp
+msgid "Inspect disks"
+msgstr "Examiner les disques"
+
+#: Recovery/Utilities.cpp
+msgid "Erase and Install"
+msgstr "Effacer et installer"
+
+#: Recovery/Utilities.cpp
+msgid "Back up important files. System and Data will be formatted. Their contents will not be retained. Setup will start again."
+msgstr "Sauvegardez vos fichiers importants. Les volumes Système et Données seront formatés. Leur contenu sera perdu. La configuration reprendra depuis le début."
+
+#: Recovery/Utilities.cpp
+msgid "The dedicated EFI and Recovery volumes are reused. Other operating systems remain untouched."
+msgstr "Les volumes EFI et Récupération dédiés seront réutilisés. Les autres systèmes demeureront intacts."
+
+#: Recovery/Utilities.cpp
+msgid " online staging on Data"
+msgstr " de téléchargement sur Données"
+
+#: Recovery/Utilities.cpp
+msgid " offline media"
+msgstr " sur support hors ligne"
+
+#: Recovery/Utilities.cpp
+msgid " format"
+msgstr " à formater"
+
+#: Recovery/Utilities.cpp
+msgid " reuse"
+msgstr " à réutiliser"
+
+#: Recovery/Utilities.cpp
+msgid "Available EFI, Data and Recovery space  "
+msgstr "Espace disponible sur EFI, Données et Récupération  "
+
+#: Recovery/Utilities.cpp
+msgid "All existing accounts, applications, settings and personal files will be removed."
+msgstr "Tous les comptes, applications, réglages et fichiers personnels existants seront supprimés."
+
+#: Recovery/Utilities.cpp
+msgid "Validated accounts will be restored."
+msgstr "Les comptes validés seront restaurés."
+
+#: Recovery/Utilities.cpp
+msgid "Keep existing files and numeric owners. Identity reconciliation will be required."
+msgstr "Conserver les fichiers existants et leurs propriétaires numériques. Il faudra réconcilier les identités."
+
+#: Recovery/Utilities.cpp
+msgid " additional packages will be listed for reinstallation."
+msgstr " paquets supplémentaires seront répertoriés pour réinstallation."
+
+#: Recovery/Utilities.cpp
+msgid "Download and verify"
+msgstr "Télécharger et vérifier"
+
+#: Recovery/Utilities.cpp
+msgid "Verify offline files"
+msgstr "Vérifier les fichiers hors ligne"
+
+#: Recovery/Utilities.cpp
+msgid "Install"
+msgstr "Installer"
+
+#: Recovery/Utilities.cpp
+msgid "Reinstall"
+msgstr "Réinstaller"
+
+#: Recovery/Utilities.cpp
+msgid "Keep this computer connected to power."
+msgstr "Laissez cet ordinateur branché au secteur."
+
+#: Recovery/Utilities.cpp
+msgid "Checking installation requirements…"
+msgstr "Vérification des conditions d’installation…"
+
+#: Recovery/Utilities.cpp
 msgid "Power action refused. Check activity and system policy."
 msgstr "Demande refusée. Vérifiez l’activité et les règles du système."
 
 #: Recovery/Utilities.cpp
 msgid "Tilanux Recovery"
 msgstr "Récupération Tilanux"
+
+#: Recovery/Utilities.cpp
+msgid "Installation options"
+msgstr "Options d’installation"
 
 #: Recovery/Utilities.cpp
 msgid " MiB memory"
@@ -334,13 +470,20 @@ msgid "The network operation will be cancelled."
 msgstr "L’opération réseau sera annulée."
 
 #: Recovery/Utilities.cpp
-msgid "Restart"
-msgstr "Redémarrer"
+msgid "Finish or cancel installation before restarting or shutting down."
+msgstr "Terminez ou annulez l’installation avant de redémarrer ou d’éteindre."
 
 #: Recovery/Utilities.cpp
 msgid "Shut Down"
 msgstr "Éteindre"
 
-#: Recovery/Utilities.cpp
-msgid "Terminal closed"
-msgstr "Terminal fermé"
+#: Recovery/Installation.h
+msgid "Installation service unavailable. Inspect the disk again before retrying."
+msgstr "Service d’installation indisponible. Examinez de nouveau le disque avant de réessayer."
+
+#: Recovery/Installation.h
+msgid "Cannot read installation status."
+msgstr "Impossible de lire l’état de l’installation."
+
+#~ msgid "Could not connect. Check the password and network settings."
+#~ msgstr "Connexion impossible. Vérifiez le mot de passe et les paramètres réseau."

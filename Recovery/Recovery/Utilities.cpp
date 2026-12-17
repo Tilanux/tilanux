@@ -2,6 +2,9 @@
 // Part of Tilanux. See LICENSE and NOTICE at the repository root.
 
 #include "Utilities.h"
+#include "Installation.h"
+#include "ui/CheckBox.h"
+#include <optional>
 
 #include <algorithm>
 #include <curl/curl.h>
@@ -41,7 +44,7 @@ using namespace ui;
 using i18n::tr;
 namespace nm = networkmanager;
 
-enum class Page { Home, About, Disks, Volume, Console, Diagnostics, Network, Join, Input, Restart, Shutdown };
+enum class Page { Home, Installation, About, Disks, Volume, Console, Diagnostics, Network, Join, Input, Restart, Shutdown };
 
 class Wordmark final : public ImageView
 {
@@ -238,6 +241,14 @@ public:
         }
         m_connections.push_back(m_battery.chargePercentChanged.connect([this] { battery(); }));
         m_connections.push_back(m_battery.availableChanged.connect([this] { battery(); }));
+        m_install.connect(base::dbus::Connection::system(), [this] {
+            if (!m_inspected && m_install.stage() == "idle" && m_install.failure.empty()) {
+                m_inspected = true;
+                m_install.send("Inspect");
+            }
+            if (m_page == Page::Installation || m_page == Page::Home)
+                schedule();
+        });
         battery();
         networkChanged();
         build();
@@ -290,7 +301,16 @@ private:
             requestPaint();
         } else if (m_page == Page::Restart || m_page == Page::Shutdown)
             show(m_previous);
-        else if (m_page == Page::Volume)
+        else if (m_page == Page::Installation) {
+            if (m_install.active()) {
+                if (m_install.stage() != "writing" && m_install.stage() != "cancelling")
+                    m_install.send("Cancel", m_install.id());
+                m_selectedTarget.reset();
+                return;
+            }
+            m_selectedTarget.reset();
+            show(Page::Home);
+        } else if (m_page == Page::Volume)
             show(Page::Disks);
         else if (m_page == Page::Join)
             show(Page::Network);
@@ -589,6 +609,136 @@ private:
         }
     }
 
+    void installationPage(List &list)
+    {
+        const auto &state = m_install.state;
+        const auto stage = m_install.stage();
+        m_title->setText(tr("Installation"));
+        const auto size = [](uint64_t bytes) { return std::to_string(bytes >> 20) + " MiB"; };
+        const auto drive = [&](const auto &item) {
+            return item.value("model", "") + " " + item.value("drive", "") + " " + item.value("identifier", "")
+                + " · " + size(item.at("bytes"));
+        };
+        if (!m_install.failure.empty())
+            list.label(m_install.failure);
+        if (stage == "complete") {
+            list.label(tr("Installation verified. Remove external media before restarting."));
+            list.action(tr("Restart"), [this] { show(Page::Restart); });
+            return;
+        }
+        if (stage == "failed" || stage == "idle" || stage == "targets") {
+            if (state.value("incomplete", false))
+                list.label(tr("Installation may be incomplete. Inspect the recorded stage before retrying."));
+            if (stage == "targets") {
+                const auto &targets = state.at("targets");
+                if (m_selectedTarget && *m_selectedTarget < targets.size()) {
+                    const auto &item = targets.at(*m_selectedTarget);
+                    list.label(drive(item));
+                    const auto retry = item.value("retry", "");
+                    const bool reinstall = item.at("existing") && retry != "Fresh";
+                    m_title->setText(reinstall ? tr("Reinstall Tilanux") : tr("Install Tilanux"));
+                    if (!retry.empty())
+                        list.label(std::string(tr("Interrupted operation  ")) + retry + " · " + item.value("stage", ""));
+                    if (reinstall) {
+                        list.label(item.at("installation"));
+                        auto *check = list.addChild<CheckBox>(tr("Preserve user data"));
+                        check->setChecked(m_preserve);
+                        check->onToggled = [this](bool enabled) {
+                            m_preserve = enabled;
+                            schedule();
+                        };
+                        if (m_preserve)
+                            list.label(tr("Keep personal files and supported accounts and preferences. System software is replaced. Some applications and drivers may need reinstallation."));
+                        else
+                            list.label(tr("Clean installation removes all accounts, personal files, applications and settings on this Tilanux installation."));
+                        if (!retry.empty() && retry != (m_preserve ? "PreserveUserData" : "CleanInstallation")) {
+                            list.label(tr("Select the recorded policy to retry. Erased data cannot be restored."));
+                            return;
+                        }
+                    } else {
+                        list.label(tr("Create dedicated EFI, System, Data and Recovery volumes in the selected free space."));
+                    }
+                    list.action(tr("Review plan"), [this, reinstall] {
+                        m_install.send("Plan", m_install.id(), *m_selectedTarget,
+                            std::string(!reinstall ? "Fresh" : m_preserve ? "PreserveUserData" : "CleanInstallation"));
+                    });
+                    return;
+                }
+                for (uint32_t i = 0; i < targets.size(); ++i) {
+                    const auto &item = targets.at(i);
+                    const auto scope = item.at("existing").get<bool>() ? item.value("installation", "")
+                        : size(item.at("available")) + " @ " + size(item.at("start"));
+                    list.label(drive(item) + " · " + scope);
+                    list.action(item.at("existing").get<bool>() ? tr("Reinstall Tilanux") : tr("Install Tilanux"), [this, i] {
+                        m_selectedTarget = i;
+                        m_preserve = true;
+                        show(Page::Installation);
+                    });
+                }
+                if (targets.empty())
+                    list.label(tr("No verified installation or eligible free space found."));
+            }
+            if (!state.value("detail", "").empty())
+                list.label(state.value("detail", ""));
+            list.action(tr("Inspect disks"), [this] {
+                m_selectedTarget.reset();
+                m_install.send("Inspect");
+            });
+            return;
+        }
+        const bool critical = stage == "writing" || stage == "cancelling";
+        if (stage == "planned" || stage == "review" || stage == "erase") {
+            const auto &plan = state.at("plan");
+            const auto &roles = plan.at("roles");
+            const bool clean = plan.at("policy") == "CleanInstallation";
+            const bool fresh = plan.at("policy") == "Fresh";
+            const bool online = plan.at("online").get<bool>();
+            m_title->setText(clean ? tr("Erase and Install") : fresh ? tr("Install Tilanux") : tr("Reinstall Tilanux"));
+            list.label(drive(plan) + " " + plan.value("installation", ""));
+            if (stage == "erase") {
+                list.label(tr("Back up important files. System and Data will be formatted. Their contents will not be retained. Setup will start again."));
+                list.label("System  " + roles[1].value("id", "") + "\nData  " + roles[2].value("id", ""));
+                list.label(tr("The dedicated EFI and Recovery volumes are reused. Other operating systems remain untouched."));
+            } else {
+                list.label(plan.value("release", "") + " · " + size(plan.at("payload"))
+                           + (online ? tr(" online staging on Data") : tr(" offline media")));
+                std::string layout;
+                const char *labels[] = {"EFI", "System", "Data", "Recovery"};
+                for (size_t i = 0; i < 4; ++i) {
+                    const auto &role = roles[i];
+                    layout += std::string(labels[i]) + " " + size(role.at("bytes")) + " @ " + size(role.at("start"))
+                        + (fresh || i == 1 || (clean && i == 2) ? tr(" format") : tr(" reuse")) + "\n";
+                }
+                list.label(layout);
+                if (plan.contains("free"))
+                    list.label(std::string(tr("Available EFI, Data and Recovery space  ")) + size(plan["free"][0])
+                               + " · " + size(plan["free"][1]) + " · " + size(plan["free"][2]));
+                if (clean)
+                    list.label(tr("All existing accounts, applications, settings and personal files will be removed."));
+                if (stage == "review" && !clean && !fresh) {
+                    list.label(plan.value("restored", false) ? tr("Validated accounts will be restored.")
+                        : tr("Keep existing files and numeric owners. Identity reconciliation will be required."));
+                    if (!plan.at("additions").empty())
+                        list.label(std::to_string(plan.at("additions").size()) + tr(" additional packages will be listed for reinstallation."));
+                }
+            }
+            auto *cancel = list.action(tr("Cancel"), [this] { back(); });
+            cancel->setFocus(FocusReason::Keyboard);
+            if (stage == "planned")
+                list.action(online ? tr("Download and verify") : tr("Verify offline files"),
+                            [this] { m_install.send("Acquire", m_install.id()); });
+            else
+                list.action(clean ? tr("Erase and Install") : fresh ? tr("Install") : tr("Reinstall"), [this, stage] {
+                    m_install.send(stage == "erase" ? "Erase" : "Commit", m_install.id(), m_install.state.value("consent", ""));
+                });
+            return;
+        }
+        list.label(critical ? tr("Keep this computer connected to power.") : tr("Checking installation requirements…"));
+        list.label(state.value("detail", ""));
+        if (!critical)
+            list.action(tr("Cancel"), [this] { back(); });
+    }
+
     void power(bool restart)
     {
         if (!m_connecting.empty() || m_check.isPending()) {
@@ -620,9 +770,10 @@ private:
         m_scroll->setVisible(!terminal);
         m_terminal->setVisible(terminal);
         const bool powerDialog = m_page == Page::Shutdown || m_page == Page::Restart;
-        m_close->setVisible(m_page != Page::Home && !powerDialog && m_page != Page::Join);
+        const bool installing = m_page == Page::Installation && m_install.active();
+        m_close->setVisible(!installing && m_page != Page::Home && !powerDialog && m_page != Page::Join);
         for (auto *item : {m_app, m_tools, m_input, m_network})
-            item->setEnabled(!powerDialog);
+            item->setEnabled(!powerDialog && !installing);
         if (m_page != Page::Console && !powerDialog && m_session) {
             m_finished.reset();
             m_terminal->setSession(nullptr);
@@ -633,7 +784,18 @@ private:
         case Page::Home:
             m_title->setText(tr("Tilanux Recovery"));
             list->addChild<Wordmark>();
+            {
+                const auto &state = m_install.state;
+                const bool ready = state.contains("targets") && !state.at("targets").empty();
+                const bool reinstall = ready && std::any_of(state.at("targets").begin(), state.at("targets").end(),
+                    [](const auto &item) { return item.value("existing", false); });
+                list->action(reinstall ? tr("Reinstall Tilanux") : ready ? tr("Install Tilanux") : tr("Installation options"),
+                             [this] { show(Page::Installation); }, "drive-harddisk");
+            }
             tools(*list);
+            break;
+        case Page::Installation:
+            installationPage(*list);
             break;
         case Page::About:
         case Page::Diagnostics: {
@@ -701,7 +863,10 @@ private:
             if (!m_connecting.empty() || m_check.isPending())
                 list->label(tr("The network operation will be cancelled."));
             auto *cancel = list->action(tr("Cancel"), [this] { back(); });
-            list->action(restart ? tr("Restart") : tr("Shut Down"), [this, restart] { power(restart); });
+            if (m_install.active())
+                list->label(tr("Finish or cancel installation before restarting or shutting down."));
+            else
+                list->action(restart ? tr("Restart") : tr("Shut Down"), [this, restart] { power(restart); });
             cancel->setFocus(FocusReason::Keyboard);
             break;
         }
@@ -762,6 +927,9 @@ private:
         return false;
     }
 
+    Installation m_install;
+    bool m_inspected = false, m_preserve = true;
+    std::optional<uint32_t> m_selectedTarget;
     input::Seat &m_seat;
     Page m_page = Page::Home, m_previous = Page::Home;
     bool m_application = false;
