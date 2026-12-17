@@ -25,7 +25,6 @@ whether a person or an agent wrote it. The text lives in gettext catalogs:
 | preview | `po/tilanux-preview.pot` |
 | clock | `po/tilanux-clock.pot` |
 | disk-utility | `po/tilanux-disk-utility.pot` |
-| tilanux-installer | `po/tilanux-installer.pot` |
 
 A language is `po/<code>.po` next to the template: `ja.po`, `de.po`, or
 with a territory where it matters, `zh_CN.po`, `zh_TW.po`, `pt_BR.po`. The

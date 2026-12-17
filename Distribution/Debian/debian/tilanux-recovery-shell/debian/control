@@ -1,0 +1,48 @@
+Source: tilanux-recovery-shell
+Section: admin
+Priority: optional
+Maintainer: Asaad Khan <developer.asaad@gmail.com>
+Build-Depends: tilanux-protocols,
+               cmake (>= 3.22),
+               debhelper-compat (= 13),
+               pkg-config,
+               tilanux-platform-dev,
+               tilanux-framework-dev (>= 2.0~),
+               libwayland-dev (>= 1.23),
+               libwayland-bin,
+               wayland-protocols (>= 1.39),
+               libseat-dev,
+               libdrm-dev,
+               libgbm-dev,
+               libegl-dev,
+               libgles-dev,
+               libxkbcommon-dev,
+               libinput-dev,
+               libudev-dev,
+               libsystemd-dev,
+               libharfbuzz-dev,
+               libfreetype-dev,
+               libfontconfig-dev,
+               libicu-dev,
+               tilanux-ghostty-vt-dev,
+               libpcre2-dev,
+               libcurl4-openssl-dev
+Standards-Version: 4.7.2
+Homepage: https://github.com/Tilanux/tilanux
+
+Package: tilanux-recovery-shell
+Architecture: amd64
+Depends: tilanux-ui1,
+         tilanux-system-clients,
+         tilanux-icon-theme,
+         network-manager,
+         seatd,
+         bubblewrap,
+         udisks2,
+         upower,
+         polkitd,
+         ${misc:Depends},
+         ${shlibs:Depends}
+Description: Native Tilanux Recovery composition
+ Independent WindowServer composition, diagnostic utilities and service
+ policy for the read-only Tilanux Recovery image.

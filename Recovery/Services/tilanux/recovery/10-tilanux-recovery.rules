@@ -1,0 +1,19 @@
+// Copyright (c) 2026 Asaad Khan. All rights reserved.
+// Part of Tilanux. See LICENSE and NOTICE at the repository root.
+polkit.addRule(function(action, subject) {
+    if (subject.user !== "tilanux-recovery")
+        return;
+    if (subject.system_unit !== "tilanux-recovery-shell.service")
+        return polkit.Result.NO;
+    switch (action.id) {
+    case "org.freedesktop.NetworkManager.network-control":
+    case "org.freedesktop.NetworkManager.enable-disable-wifi":
+    case "org.freedesktop.NetworkManager.wifi.scan":
+    case "org.freedesktop.NetworkManager.settings.modify.system":
+    case "org.freedesktop.login1.power-off":
+    case "org.freedesktop.login1.reboot":
+        return polkit.Result.YES;
+    default:
+        return polkit.Result.NO;
+    }
+});

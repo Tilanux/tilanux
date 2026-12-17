@@ -82,7 +82,7 @@ lv_source_paths() {
   local companion
   if [[ -f "$LV_PACKAGING/debian/$1/companions" ]]; then
     while read -r companion; do
-      [[ "$companion" =~ ^[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)+$ ]] || return 1
+      [[ "$companion" =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_][A-Za-z0-9_.-]*)+$ ]] || return 1
       printf '%s\n' "$companion"
     done < "$LV_PACKAGING/debian/$1/companions"
   fi

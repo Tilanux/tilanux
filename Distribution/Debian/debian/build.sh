@@ -33,7 +33,7 @@
 #                                              # projects DIR holds at their
 #                                              # current version, installing
 #                                              # them instead of rebuilding
-#   debian/build.sh --skip tilanux-installer     # every package but this one
+#   debian/build.sh --skip tilanux-recovery-shell     # every package but this one
 #
 # --resume works with debian/fingerprint.sh: CI restores the reusable
 # projects of the last published repository into DIR, one subdirectory per

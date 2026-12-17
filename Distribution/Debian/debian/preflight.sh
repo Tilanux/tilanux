@@ -201,9 +201,9 @@ preflight_project() {
   # The manifest's source directory exists.
   if [[ "$directory" != "-" ]]; then
     local paths path
-    paths="$(lv_source_paths "$project")" || { fail "invalid sibling source name"; return; }
+    paths="$(lv_source_paths "$project")" || { fail "invalid source path"; return; }
     while read -r path; do
-      [[ -d "$PACKAGING/../../$path" ]] || fail "missing source directory $path"
+      [[ -e "$PACKAGING/../../$path" ]] || fail "missing source path $path"
     done <<<"$paths"
   fi
 }

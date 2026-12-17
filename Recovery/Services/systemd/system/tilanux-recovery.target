@@ -1,0 +1,7 @@
+# Copyright (c) 2026 Asaad Khan. All rights reserved.
+[Unit]
+Description=Tilanux Recovery
+Requires=basic.target tilanux-recovery-shell.service
+After=basic.target
+Wants=NetworkManager.service systemd-timesyncd.service upower.service udisks2.service
+AllowIsolate=yes

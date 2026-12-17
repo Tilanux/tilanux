@@ -19,6 +19,7 @@
 #include "session/SessionController.h"
 #include "embedded/status/BarBackdrop.h"
 #include "embedded/SurfaceHost.h"
+#include "embedded/Keyboard.h"
 #include "ui/Application.h"
 #include "platform/EmbeddedWindow.h"
 #include "ui/Theme.h"
@@ -123,19 +124,6 @@ input::CursorShape sessionCursor(ui::CursorShape shape)
     }
 }
 
-uint32_t toolkitModifiers(const input::XkbTracker *xkb)
-{
-    uint32_t modifiers = ui::NoModifier;
-    if (xkb->modifierActive(XKB_MOD_NAME_SHIFT))
-        modifiers |= ui::ShiftModifier;
-    if (xkb->modifierActive(XKB_MOD_NAME_CTRL))
-        modifiers |= ui::ControlModifier;
-    if (xkb->modifierActive(XKB_MOD_NAME_ALT))
-        modifiers |= ui::AltModifier;
-    if (xkb->modifierActive(XKB_MOD_NAME_LOGO))
-        modifiers |= ui::SuperModifier;
-    return modifiers;
-}
 } // namespace
 
 AuthUi::AuthUi(session::SessionController *session, const input::XkbTracker *xkb,
@@ -556,18 +544,7 @@ bool AuthUi::sendKey(uint32_t code, bool pressed, bool repeat)
     if (!m_session->isBlocked() || m_resetPending || !m_window || !m_xkb
         || !m_node->isEffectivelyVisible())
         return false;
-    ui::KeyEvent event;
-    event.key = m_xkb->keysym(code);
-    event.keycode = code;
-    event.modifiers = toolkitModifiers(m_xkb);
-    event.repeat = repeat;
-    const char32_t unicode = xkb_keysym_to_utf32(event.key);
-    if (unicode >= 0x20 && unicode != 0x7f) {
-        char text[8] = {};
-        if (xkb_keysym_to_utf8(event.key, text, sizeof(text)) > 0)
-            event.text = text;
-    }
-    m_window->key(event, pressed);
+    m_window->key(embedded::keyEvent(m_xkb, code, repeat), pressed);
     return true;
 }
 
@@ -616,7 +593,7 @@ bool AuthUi::onPointerButton(input::Timestamp, const base::PointF &position, uin
     const base::PointF local = position - base::PointF(m_node->absolutePosition());
     m_window->updateLayout();
     m_window->pointerMove({local.x(), local.y()});
-    m_window->pointerButton(ui::MouseButton::Left, pressed, m_xkb ? toolkitModifiers(m_xkb) : 0);
+    m_window->pointerButton(ui::MouseButton::Left, pressed, m_xkb ? embedded::toolkitModifiers(m_xkb) : 0);
     return true;
 }
 } // namespace tilanux::auth

@@ -1,0 +1,641 @@
+// Copyright (c) 2026 Asaad Khan. All rights reserved.
+// Part of Tilanux. See LICENSE and NOTICE at the repository root.
+
+#include "Utilities.h"
+
+#include <algorithm>
+#include <curl/curl.h>
+#include <fstream>
+#include <sys/sysinfo.h>
+#include <sys/utsname.h>
+#include <xkbcommon/xkbcommon-keysyms.h>
+
+#include "Session.h"
+#include "TerminalView.h"
+#include "base/I18n.h"
+#include "base/ThreadPool.h"
+#include "input/Seat.h"
+#include "tilanux/networkmanager/Client.h"
+#include "tilanux/networkmanager/Handler.h"
+#include "tilanux/networkmanager/NetworkModel.h"
+#include "tilanux/networkmanager/Variants.h"
+#include "tilanux/networkmanager/WifiUtils.h"
+#include "tilanux/udisks/Bus.h"
+#include "tilanux/udisks/Model.h"
+#include "tilanux/upower/BatteryStatus.h"
+#include "ui/Button.h"
+#include "ui/Icon.h"
+#include "ui/Label.h"
+#include "ui/Painter.h"
+#include "ui/ScrollView.h"
+#include "ui/TextField.h"
+#include "ui/Theme.h"
+
+namespace tilanux::recovery {
+namespace {
+using namespace std::chrono_literals;
+using namespace ui;
+using i18n::tr;
+namespace nm = networkmanager;
+
+enum class Page { Home, About, Disks, Volume, Console, Diagnostics, Network, Join, Input, Restart, Shutdown };
+
+// A focusable list keeps labels and actions together when an output is small.
+class List final : public View
+{
+public:
+    double heightForWidth(double width) const override { return position(width, false); }
+    void layout() override { position(geometry().width, true); }
+    Label *label(std::string text)
+    {
+        auto *value = addChild<Label>(std::move(text));
+        value->setWrap(true);
+        value->setWrapAnywhere(true);
+        return value;
+    }
+    Button *action(std::string text, std::function<void()> clicked)
+    {
+        auto *button = addChild<Button>(std::move(text));
+        button->onClicked = std::move(clicked);
+        return button;
+    }
+private:
+    double position(double width, bool apply) const
+    {
+        const double gap = Theme::current().mediumSpacing;
+        double y = gap;
+        for (auto &child : children()) {
+            const double h = std::max(child->acceptsFocus() ? 36. : 20., child->heightForWidth(width - 2 * gap));
+            if (apply)
+                child->setGeometry({gap, y, width - 2 * gap, h});
+            y += h + gap;
+        }
+        return y;
+    }
+};
+
+std::string checkInternet()
+{
+    std::unique_ptr<CURL, decltype(&curl_easy_cleanup)> curl(curl_easy_init(), curl_easy_cleanup);
+    if (!curl)
+        return tr("Could not start the connection test.");
+    std::string body;
+    auto receive = +[](char *data, size_t size, size_t count, void *context) -> size_t {
+        auto &result = *static_cast<std::string *>(context);
+        if (size != 1 || count > 1024 * 1024 - result.size())
+            return 0;
+        result.append(data, count);
+        return count;
+    };
+    auto *handle = curl.get();
+    if (curl_easy_setopt(handle, CURLOPT_URL, "https://deb.debian.org/debian/dists/trixie/InRelease")
+        || curl_easy_setopt(handle, CURLOPT_TIMEOUT, 15L)
+        || curl_easy_setopt(handle, CURLOPT_NOSIGNAL, 1L)
+        || curl_easy_setopt(handle, CURLOPT_WRITEFUNCTION, receive)
+        || curl_easy_setopt(handle, CURLOPT_WRITEDATA, &body)
+        || curl_easy_setopt(handle, CURLOPT_MAXFILESIZE, 1024L * 1024L))
+        return tr("Could not configure HTTPS.");
+    const auto result = curl_easy_perform(handle);
+    long status = 0;
+    if (result == CURLE_COULDNT_RESOLVE_HOST)
+        return tr("DNS lookup failed. Check the network and DNS settings.");
+    if (result == CURLE_PEER_FAILED_VERIFICATION || result == CURLE_SSL_CONNECT_ERROR)
+        return tr("TLS verification failed. Check the firmware clock and network.");
+    if (result != CURLE_OK)
+        return tr("Download failed. Check the route and connection.");
+    if (curl_easy_getinfo(handle, CURLINFO_RESPONSE_CODE, &status) || status != 200
+        || !body.starts_with("-----BEGIN PGP SIGNED MESSAGE-----"))
+        return tr("Unexpected response. Captive portals and proxies are unsupported.");
+    return tr("DNS and HTTPS download succeeded from deb.debian.org.");
+}
+
+class Utilities final : public View
+{
+public:
+    explicit Utilities(input::Seat &seat) : m_seat(seat)
+    {
+        m_app = bar(tr("Recovery"), [this] { menu(true); });
+        m_tools = bar(tr("Utilities"), [this] { menu(false); });
+        m_network = bar(tr("Network"), [this] { show(Page::Network); });
+        m_input = bar(tr("Input"), [this] { show(Page::Input); });
+        m_charge = addChild<Label>();
+        m_title = addChild<Label>();
+        m_title->setWeight(650);
+        m_title->setFontSize(21);
+        m_close = addChild<Button>(tr("Done"), Button::Style::Inline);
+        m_close->onClicked = [this] { back(); };
+        m_scroll = addChild<ScrollView>();
+        m_terminal = addChild<term::TerminalView>();
+        m_terminal->setAccessibleName(tr("Restricted Terminal"));
+        m_terminal->setColorScheme("Tango");
+        m_terminal->setTerminalFont("monospace", 11);
+        m_menu = addChild<List>();
+        m_menu->setVisible(false);
+        m_refresh.setSingleShot(true);
+        m_refresh.onTimeout = [this] { build(); };
+        m_timeout.setSingleShot(true);
+        m_timeout.onTimeout = [this] {
+            if (!m_connecting.empty()) {
+                m_handler.deactivateConnection({}, m_connecting);
+                finishJoin(tr("Connection timed out. Check the password and DHCP server."));
+            }
+        };
+        m_connections.push_back(m_disks.changed.connect([this] {
+            if (m_page == Page::Disks || m_page == Page::Volume)
+                schedule();
+        }));
+        m_connections.push_back(m_networks.changed.connect([this] { networkChanged(); }));
+        m_connections.push_back(m_client->changed.connect([this] { networkChanged(); }));
+        m_connections.push_back(m_client->activeStateChanged.connect(
+            [this](const std::string &path, uint32_t state, uint32_t reason) {
+                if (m_connecting.empty() || path != m_active || state != nm::ActiveDeactivated)
+                    return;
+                finishJoin(reason == 9 || reason == 10
+                    ? tr("Authentication failed. Check the Wi-Fi password.")
+                    : tr("Connection lost. Check the access point and IP configuration."));
+            }));
+        m_connections.push_back(m_battery.chargePercentChanged.connect([this] { battery(); }));
+        m_connections.push_back(m_battery.availableChanged.connect([this] { battery(); }));
+        battery();
+        networkChanged();
+        build();
+    }
+
+    ~Utilities() override { m_terminal->setSession(nullptr); }
+
+private:
+    Button *bar(const char *text, std::function<void()> action)
+    {
+        auto *button = addChild<Button>(text, Button::Style::Inline);
+        button->onClicked = std::move(action);
+        return button;
+    }
+    void battery()
+    {
+        m_charge->setText(m_battery.isAvailable() ? std::to_string(m_battery.chargePercent()) + "%" : "");
+        requestLayout();
+    }
+    void schedule() { m_refresh.start(0ms); }
+    void show(Page page)
+    {
+        m_menu->setVisible(false);
+        m_page = page;
+        m_scroll->setScrollPosition({});
+        schedule();
+    }
+    void back()
+    {
+        if (m_menu->isVisible()) {
+            m_menu->setVisible(false);
+            requestPaint();
+        } else if (m_page == Page::Volume)
+            show(Page::Disks);
+        else if (m_page == Page::Join)
+            show(Page::Network);
+        else
+            show(Page::Home);
+    }
+
+    void tools(List &list)
+    {
+        list.action(tr("Disk Utility"), [this] { show(Page::Disks); });
+        list.action(tr("Terminal"), [this] { show(Page::Console); });
+        list.action(tr("System Information"), [this] { show(Page::Diagnostics); });
+    }
+
+    void menu(bool application)
+    {
+        if (m_menu->isVisible() && m_application == application) {
+            back();
+            return;
+        }
+        m_application = application;
+        takeChild(m_menu);
+        m_menu = addChild<List>();
+        if (application) {
+            m_menu->action(tr("About Recovery"), [this] { show(Page::About); });
+            m_menu->action(tr("Restart…"), [this] { show(Page::Restart); });
+            m_menu->action(tr("Shut Down…"), [this] { show(Page::Shutdown); });
+        } else
+            tools(*m_menu);
+        m_menu->children().front()->setFocus(FocusReason::Keyboard);
+        requestLayout();
+        requestPaint();
+    }
+
+    void volumes(List &list)
+    {
+        if (!m_disks.isReady()) {
+            list.label(tr("Waiting for UDisks…"));
+            return;
+        }
+        if (m_page == Page::Volume) {
+            const auto *item = m_disks.object(m_volume);
+            if (!item || !item->block || item->block->deviceNumber != m_device) {
+                list.label(tr("The selected volume is no longer available."));
+                return;
+            }
+            const auto &b = *item->block;
+            list.label(b.device + "   " + std::to_string(b.size) + tr(" bytes"));
+            list.label(b.idType + "   " + b.idLabel + "   " + b.idUuid);
+            if (item->partition)
+                list.label("PARTUUID   " + item->partition->uuid);
+            if (item->partitionTable)
+                list.label(item->partitionTable->type);
+            if (item->encrypted)
+                list.label(tr("Encrypted volume. Contents remain locked."));
+            if (const auto *drive = m_disks.object(b.drive); drive && drive->drive) {
+                list.label(drive->drive->vendor + " " + drive->drive->model + "  " + drive->drive->connectionBus);
+                if (drive->ata && drive->ata->smartUpdated)
+                    list.label(drive->ata->smartFailing ? tr("SMART failure") : tr("SMART passed"));
+                else if (drive->nvme && drive->nvme->smartUpdated)
+                    list.label(drive->nvme->smartCriticalWarning.empty() ? tr("No NVMe critical warnings") : tr("NVMe critical warning"));
+                else
+                    list.label(tr("Health information unavailable"));
+            }
+            return;
+        }
+        list.label(tr("Select a disk or partition for read-only inspection."));
+        for (const auto &[path, item] : m_disks.objects()) {
+            if (!item.block || !item.block->size)
+                continue;
+            const auto &b = *item.block;
+            list.action(b.device + "    " + b.idType + "    " + std::to_string(b.size >> 20) + " MiB",
+                [this, path, device = b.deviceNumber] {
+                    m_volume = path;
+                    m_device = device;
+                    show(Page::Volume);
+                });
+        }
+        if (list.children().size() == 1)
+            list.label(tr("No disks detected."));
+    }
+
+    void console()
+    {
+        m_session = std::make_unique<term::Session>();
+        m_terminal->setSession(m_session.get());
+        m_session->setScrollbackLines(2000);
+        // A bare executable fails closed if unavailable. No host bus, seat,
+        // machine configuration, device nodes, network or other process tree.
+        m_session->setCommand({"bwrap", "--die-with-parent", "--unshare-all", "--disable-userns",
+            "--clearenv", "--setenv", "PATH", "/usr/bin:/usr/sbin", "--setenv", "TERM", "xterm-256color",
+            "--setenv", "LANG", "C.UTF-8", "--setenv", "HOME", "/tmp", "--ro-bind", "/usr", "/usr",
+            "--symlink", "usr/bin", "/bin", "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib64", "/lib64",
+            "--proc", "/proc", "--dev", "/dev", "--size", "16777216", "--tmpfs", "/tmp",
+            "--chdir", "/tmp", "--", "/bin/sh", "-i"});
+        m_finished = m_session->finished.connect([this] { show(Page::Home); });
+        m_session->start();
+        if (!m_session->isRunning()) {
+            m_error = tr("The restricted terminal could not start.");
+            show(Page::Diagnostics);
+            return;
+        }
+        m_terminal->setFocus();
+    }
+
+    void finishJoin(const char *message)
+    {
+        m_timeout.stop();
+        m_connecting.clear();
+        m_active.clear();
+        m_status = message;
+        if (m_page == Page::Network)
+            schedule();
+    }
+
+    void networkChanged()
+    {
+        bool connected = false;
+        for (const auto &device : m_client->devices()) {
+            const auto state = m_client->deviceState(device);
+            connected |= state == nm::DeviceActivated;
+            if (device != m_connecting)
+                continue;
+            if (state == nm::DeviceActivated)
+                finishJoin(tr("Connected. Test the Internet connection to check download access."));
+            else if (state == nm::DeviceFailed || state == 60)
+                finishJoin(state == 60 ? tr("Authentication failed. Check the Wi-Fi password.")
+                                       : tr("Could not connect. Check the password and network settings."));
+            else if (auto active = m_client->activeConnection(device); !active.empty())
+                m_active = active;
+        }
+        m_network->setText(connected ? tr("Connected") : tr("Network"));
+        if (m_page == Page::Network || m_page == Page::Diagnostics)
+            schedule();
+    }
+
+    void join(const nm::NetworkItem &item, const std::string &password)
+    {
+        if (item.connectionState == nm::ConnectionStatus::Activated) {
+            m_handler.deactivateConnection(item.connectionPath, item.devicePath);
+            m_status.clear();
+        } else if (item.saved())
+            m_handler.activateConnection(item.connectionPath, item.devicePath, item.specificPath);
+        else {
+            const auto ap = m_handler.wirelessNetwork(item.specificPath);
+            if (!ap || ap->device != item.devicePath || ap->security != item.securityType || ap->name != item.name) {
+                m_status = tr("Access point changed. Scan again.");
+                show(Page::Network);
+                return;
+            }
+            m_connecting = item.devicePath;
+            m_active.clear();
+            m_timeout.start(50s);
+            m_status = tr("Connecting…");
+            m_handler.addAndActivateConnection(item.devicePath, item.specificPath, password);
+        }
+        show(Page::Network);
+    }
+
+    void wireless(List &list)
+    {
+        list.label(m_selected.uniqueName);
+        auto *password = list.addChild<TextField>();
+        password->setEchoMode(TextField::EchoMode::Password);
+        password->setMaximumLength(64);
+        password->setAccessibleName(tr("Wi-Fi password"));
+        auto *error = list.label(tr("Enter the Wi-Fi password."));
+        password->onAccepted = [this, password, error] {
+            if (!nm::wifi::pskValid(password->text())) {
+                error->setText(tr("Use an 8–63 character password or a 64-digit hexadecimal key."));
+                return;
+            }
+            join(m_selected, password->text());
+            password->setText({});
+        };
+        list.action(tr("Join"), password->onAccepted);
+        list.action(tr("Cancel"), [this] { back(); });
+        password->setFocus();
+    }
+
+    void connectivity(List &list)
+    {
+        if (!m_status.empty())
+            list.label(m_status);
+        bool wired = false, wireless = false, connected = false;
+        for (const auto &device : m_client->devices()) {
+            const auto type = m_client->deviceType(device);
+            if (type != nm::DeviceWifi && type != nm::DeviceEthernet)
+                continue;
+            const bool ethernet = type == nm::DeviceEthernet;
+            const auto state = m_client->deviceState(device);
+            wired |= ethernet;
+            wireless |= !ethernet;
+            connected |= state == nm::DeviceActivated;
+            auto name = nm::variants::toString(m_client->property(device, nm::deviceInterface, "Interface"));
+            list.label((ethernet ? tr("Ethernet  ") : tr("Wi-Fi  ")) + name + "  " +
+                (state == nm::DeviceActivated ? tr("Connected") : state == nm::DeviceUnavailable
+                    ? tr("Unavailable") : state >= nm::DevicePrepare && state < nm::DeviceActivated
+                    ? tr("Connecting…") : tr("Disconnected")));
+        }
+        if (!wired && !wireless)
+            list.label(m_client->ready() ? tr("Offline. No supported network adapter detected.") : tr("Waiting for NetworkManager…"));
+        if (connected) {
+            list.action(m_check.isPending() ? tr("Testing…") : tr("Test Internet connection"), [this] {
+                m_check = base::ThreadPool::global().run(checkInternet, [this](std::string result) {
+                    m_status = std::move(result);
+                    if (m_page == Page::Network)
+                        schedule();
+                });
+                schedule();
+            })->setEnabled(!m_check.isPending());
+        }
+        if (!m_connecting.empty()) {
+            list.action(tr("Cancel connection"), [this] {
+                m_handler.deactivateConnection({}, m_connecting);
+                finishJoin(tr("Cancelled"));
+            });
+            return;
+        }
+        if (wired) {
+            bool enabled = false;
+            for (const auto &i : m_networks.items())
+                enabled |= i.type == nm::ConnectionType::Wired && i.connectionState == nm::ConnectionStatus::Activated;
+            list.action(enabled ? tr("Disconnect Ethernet") : tr("Connect Ethernet"),
+                        [this, enabled] { m_handler.enableWired(!enabled); });
+        }
+        if (wireless) {
+            const bool enabled = nm::variants::toBool(m_client->manager("WirelessEnabled"));
+            list.action(enabled ? tr("Turn Wi-Fi off") : tr("Turn Wi-Fi on"),
+                        [this, enabled] { m_handler.enableWireless(!enabled); });
+            if (enabled)
+                list.action(tr("Scan for networks"), [this] { m_handler.requestScan(); });
+        }
+        for (const auto &i : m_networks.items()) {
+            if (i.connectionState == nm::ConnectionStatus::Activated)
+                list.label(i.uniqueName + "   " + i.ipV4Address + "   " + i.ipV6Address +
+                           tr("   Gateway  ") + i.gateway + tr("   DNS  ") + i.nameServer);
+            if (i.type != nm::ConnectionType::Wireless)
+                continue;
+            const bool active = i.connectionState == nm::ConnectionStatus::Activated;
+            list.action((active ? std::string(tr("Disconnect  ")) : "") + i.uniqueName + "    " +
+                        i.securityTypeString + "    " + std::to_string(i.signal) + "%", [this, i, active] {
+                if (active || i.saved() || i.securityType == nm::SecurityType::None || i.securityType == nm::SecurityType::Owe)
+                    join(i, {});
+                else if (i.securityType == nm::SecurityType::WpaPsk || i.securityType == nm::SecurityType::Wpa2Psk
+                         || i.securityType == nm::SecurityType::Sae) {
+                    m_selected = i;
+                    show(Page::Join);
+                } else {
+                    m_status = tr("Enterprise and legacy security are unsupported. Choose another network.");
+                    schedule();
+                }
+            });
+        }
+    }
+
+    void power(bool restart)
+    {
+        if (!m_connecting.empty() || m_check.isPending()) {
+            m_check.cancel();
+            if (!m_connecting.empty()) {
+                m_handler.deactivateConnection({}, m_connecting);
+                finishJoin(tr("Cancelled"));
+            }
+        }
+        auto *bus = base::dbus::Connection::system();
+        if (!bus)
+            return;
+        auto request = bus->newMethodCall("org.freedesktop.login1", "/org/freedesktop/login1",
+                                          "org.freedesktop.login1.Manager", restart ? "Reboot" : "PowerOff");
+        m_power = bus->callAsync(request.append(false), [this](const base::dbus::Reply &reply) {
+            if (reply.isError()) {
+                m_error = tr("Power action refused. Check activity and system policy.");
+                show(Page::Diagnostics);
+            }
+        });
+    }
+
+    void build()
+    {
+        const bool terminal = m_page == Page::Console;
+        m_scroll->setVisible(!terminal);
+        m_terminal->setVisible(terminal);
+        m_close->setVisible(m_page != Page::Home);
+        if (!terminal && m_session) {
+            m_finished.reset();
+            m_terminal->setSession(nullptr);
+            m_session.reset();
+        }
+        auto *list = m_scroll->setContent<List>();
+        switch (m_page) {
+        case Page::Home:
+            m_title->setText(tr("Tilanux Recovery"));
+            list->addChild<ThemeIcon>("gnome-disks", 58);
+            tools(*list);
+            break;
+        case Page::About:
+        case Page::Diagnostics: {
+            m_title->setText(m_page == Page::About ? tr("About Recovery") : tr("System Information"));
+            if (!m_error.empty())
+                list->label(m_error);
+            struct utsname kernel{};
+            if (uname(&kernel) == 0)
+                list->label(std::string(kernel.sysname) + "  " + kernel.release + "  " + kernel.machine);
+            struct sysinfo info{};
+            if (sysinfo(&info) == 0)
+                list->label(std::to_string((uint64_t(info.totalram) * info.mem_unit) >> 20) + tr(" MiB memory"));
+            std::ifstream release("/usr/lib/os-release");
+            for (std::string line; std::getline(release, line);)
+                if (line.starts_with("PRETTY_NAME=") || line.starts_with("IMAGE_VERSION=") || line.starts_with("BUILD_ID="))
+                    list->label(line);
+            list->action(tr("Network status"), [this] { show(Page::Network); });
+            list->action(tr("Disk health and volumes"), [this] { show(Page::Disks); });
+            break;
+        }
+        case Page::Disks:
+        case Page::Volume:
+            m_title->setText(tr("Disk Utility"));
+            volumes(*list);
+            break;
+        case Page::Console:
+            m_title->setText(tr("Restricted Terminal"));
+            if (!m_session)
+                console();
+            break;
+        case Page::Network:
+            m_title->setText(tr("Network"));
+            connectivity(*list);
+            break;
+        case Page::Join:
+            m_title->setText(tr("Join Wi-Fi"));
+            wireless(*list);
+            break;
+        case Page::Input:
+            m_title->setText(tr("Input and accessibility"));
+            for (const auto &layout : {"us", "gb", "de", "fr", "es", "it", "in", "jp"})
+                list->action(std::string(tr("Keyboard  ")) + layout, [this, layout] {
+                    if (m_seat.setKeyboardLayout(layout))
+                        m_input->setText(layout);
+                    show(Page::Home);
+                });
+            list->action(tr("Toggle dark appearance"), [] {
+                Theme::setApplicationDarkMode(!Theme::current().darkMode);
+            });
+            list->action(tr("Toggle larger text"), [this] {
+                auto theme = Theme::current();
+                theme.fontPointSize = theme.fontPointSize < 12 ? 13 : 9.75;
+                Theme::setCurrent(theme);
+                requestLayout();
+            });
+            break;
+        case Page::Restart:
+        case Page::Shutdown: {
+            const bool restart = m_page == Page::Restart;
+            m_title->setText(restart ? tr("Restart this computer?") : tr("Shut down this computer?"));
+            if (!m_connecting.empty() || m_check.isPending())
+                list->label(tr("The network operation will be cancelled."));
+            auto *cancel = list->action(tr("Cancel"), [this] { back(); });
+            list->action(restart ? tr("Restart") : tr("Shut Down"), [this, restart] { power(restart); });
+            cancel->setFocus(FocusReason::Keyboard);
+            break;
+        }
+        }
+        requestLayout();
+        requestPaint();
+    }
+
+    void layout() override
+    {
+        const auto bounds = localRect();
+        const auto &theme = Theme::current();
+        const double pad = theme.largeSpacing;
+        double x = pad;
+        for (auto *item : {m_app, m_tools}) {
+            double width = item->sizeHint().width + pad;
+            item->setGeometry({x, 3, width, 30});
+            x += width;
+        }
+        x = bounds.width - pad;
+        for (auto *item : {m_network, m_input}) {
+            double width = item->sizeHint().width + pad;
+            x -= width;
+            item->setGeometry({x, 3, width, 30});
+        }
+        m_charge->setGeometry({x - 60, 3, 58, 30});
+        const bool large = m_page == Page::Console;
+        const double width = std::min(large ? 800. : 500., bounds.width - 2 * pad);
+        const double height = std::min(large ? 530. : m_page == Page::Home ? 318. : 410.,
+                                       bounds.height - 36 - 2 * pad);
+        m_card = {(bounds.width - width) / 2, 36 + (bounds.height - 36 - height) / 2, width, height};
+        m_title->setGeometry({m_card.x + 24, m_card.y + 14, width - 122, 38});
+        m_close->setGeometry({m_card.x + width - 88, m_card.y + 18, 76, 30});
+        const RectF content{m_card.x + 16, m_card.y + 56, width - 32, height - 72};
+        m_scroll->setGeometry(content);
+        m_terminal->setGeometry(content);
+        m_menu->setGeometry({m_application ? pad : m_tools->geometry().x, 38, 225, m_menu->heightForWidth(225)});
+    }
+
+    void paint(Painter &painter) override
+    {
+        const auto &theme = Theme::current();
+        painter.fillRect({0, 0, geometry().width, 36}, theme.background.withAlpha(0.96));
+        painter.drawShadow(m_card, theme.windowRadius, 20, Color::rgb(0).withAlpha(0.35), {0, 8});
+        painter.fillRoundedRect(m_card, theme.windowRadius, theme.secondBackground);
+        painter.strokeRoundedRect(m_card, theme.windowRadius, theme.border);
+        if (m_menu->isVisible())
+            painter.fillRoundedRect(m_menu->geometry(), theme.menuRadius, theme.background);
+    }
+
+    bool keyPress(const KeyEvent &event) override
+    {
+        if (event.key == XKB_KEY_Escape) {
+            back();
+            return true;
+        }
+        return false;
+    }
+
+    input::Seat &m_seat;
+    Page m_page = Page::Home;
+    bool m_application = false;
+    Button *m_app, *m_tools, *m_input, *m_network, *m_close;
+    Label *m_title, *m_charge;
+    List *m_menu;
+    ScrollView *m_scroll;
+    term::TerminalView *m_terminal;
+    RectF m_card;
+    std::unique_ptr<term::Session> m_session;
+    base::Subscription m_finished;
+    upower::BatteryStatus m_battery{nullptr};
+    udisks::Model m_disks;
+    udisks::BusClient m_bus{m_disks, base::dbus::Connection::system()};
+    std::string m_volume, m_active, m_connecting, m_status, m_error;
+    uint64_t m_device = 0;
+    nm::Client *m_client = nm::Client::instance();
+    nm::NetworkModel m_networks;
+    nm::Handler m_handler;
+    nm::NetworkItem m_selected;
+    base::dbus::PendingCall m_power;
+    base::Job m_check;
+    base::Timer m_refresh, m_timeout;
+    std::vector<base::Subscription> m_connections;
+};
+} // namespace
+
+std::unique_ptr<ui::View> utilities(input::Seat &seat)
+{
+    return std::make_unique<Utilities>(seat);
+}
+} // namespace tilanux::recovery

@@ -6,7 +6,8 @@ on:
     branches: [lifecycle/reconstruction]
     paths:
       - System/**
-      - Distribution/Installer/**
+      - Recovery/**
+      - LICENSES/CC-BY-SA-4.0.txt
       - Distribution/Debian/**
       - Distribution/Boot/Plymouth/**
       - Distribution/Images/snapshot.sh

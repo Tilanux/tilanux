@@ -1,0 +1,33 @@
+# Copyright (c) 2026 Asaad Khan. All rights reserved.
+[Unit]
+Description=Tilanux Recovery Shell
+ConditionPathExists=/run/tilanux/source
+Requires=dbus.service seatd.service
+Wants=systemd-logind.service polkit.service plymouth-quit.service
+After=systemd-udev-trigger.service dbus.service seatd.service systemd-logind.service polkit.service plymouth-quit.service
+Conflicts=getty@tty1.service
+StartLimitIntervalSec=90
+StartLimitBurst=6
+
+[Service]
+User=tilanux-recovery
+SupplementaryGroups=render
+RuntimeDirectory=tilanux-recovery
+RuntimeDirectoryMode=0700
+WorkingDirectory=/run/tilanux-recovery
+Environment=HOME=/run/tilanux-recovery XDG_RUNTIME_DIR=/run/tilanux-recovery LIBSEAT_BACKEND=seatd
+ExecStart=/usr/libexec/tilanux-recovery-shell
+Restart=on-failure
+RestartSec=2
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+CapabilityBoundingSet=
+RestrictSUIDSGID=yes
+LockPersonality=yes
+LimitCORE=0

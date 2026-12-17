@@ -57,7 +57,7 @@ The [build guide](building.md) covers component selection and installation.
 | `xdg-desktop-portal-tilanux` | Portal backend: settings, file chooser, idle inhibition, screen cast |
 | `qt-plugins` | Platform theme and image formats for third-party Qt 6 applications |
 | `tilanux-computer-use` | MCP server that lets agents see and use the desktop, with the user's consent |
-| `tilanux-installer` | Experimental Recovery client in the reconstruction branch |
+| `tilanux-recovery-shell` | Recovery-only WindowServer composition and utilities |
 | Applications | `settings`, `terminal`, `text-editor`, `preview`, `video-player`, `calendar`, `calculator`, `clock`, `disk-utility`, `system-monitor` |
 | Data | `icons`, `wallpapers`, `plymouth-theme` |
 | `packaging` | Debian packaging and the APT repository workflow |

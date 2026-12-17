@@ -38,7 +38,7 @@ fi
 diff -u /plan /built
 dpkg-query -W -f='${binary:Package}\t${Version}\t${source:Package}\t${source:Version}\n' >/archive/builder
 cp /decisions /archive/
-git rev-parse HEAD:System HEAD:Distribution/Installer HEAD:Distribution/Debian HEAD:Distribution/Boot/Plymouth \
+git rev-parse HEAD:System HEAD:Recovery HEAD:LICENSES/CC-BY-SA-4.0.txt HEAD:Distribution/Debian HEAD:Distribution/Boot/Plymouth \
   HEAD:Distribution/Images/snapshot.sh > /archive/inputs
 {
   echo "# revision: $GITHUB_SHA"
