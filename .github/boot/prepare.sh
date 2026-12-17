@@ -8,7 +8,7 @@ apt-get install -yqq --no-install-recommends g++ cmake ninja-build libblkid-dev 
   mtools dosfstools fdisk e2fsprogs zstd acl attr kmod cpio xorriso squashfs-tools tesseract-ocr tesseract-ocr-eng python3-pil python3-pexpect
 mkdir /packages
 cd /packages
-apt-get download hello v4l2loopback-dkms
+apt-get download hello v4l2loopback-dkms acl attr
 sha256sum -- *.deb > SHA256SUMS
 # The isolated access point is never packaged into Recovery.
 mkdir /radio

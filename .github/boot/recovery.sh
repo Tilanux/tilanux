@@ -23,11 +23,24 @@ cat >observe/conf/conf.d/zz-observe <<'CONFIG'
 cat >>/scripts/init-premount/ORDER <<'PREMOUNT'
 mkdir -p /run/systemd/system/tilanux-recovery.target.wants
 cp -r /fixture /run/
+if [ -f /fixture/https.conf ]; then
+    mkdir -p /run/systemd/system/tilanux-installation.service.d
+    cp /fixture/https.conf /run/systemd/system/tilanux-installation.service.d/
+fi
 cp /fixture/observe.service /run/systemd/system/
 ln -s ../observe.service /run/systemd/system/tilanux-recovery.target.wants/observe.service
 PREMOUNT
 CONFIG
 cp /ci/recovery-check /ci/wireless /radio/usr/sbin/hostapd observe/fixture/
+if [[ ${1:-} == install ]]; then
+    openssl req -x509 -newkey rsa:3072 -nodes -days 1 -keyout server.key -out observe/fixture/ca.pem \
+        -subj /CN=10.0.2.2 -addext subjectAltName=IP:10.0.2.2
+    cp /ci/install-check observe/fixture/recovery-check
+    cat >observe/fixture/https.conf <<'HTTPS'
+[Service]
+BindReadOnlyPaths=/run/fixture/ca.pem:/etc/ssl/certs/ca-certificates.crt
+HTTPS
+fi
 cat >observe/fixture/observe.service <<'UNIT'
 [Unit]
 Description=Disposable Recovery observer
@@ -70,11 +83,23 @@ BLS
 stamp=$(date -u +%Y%m%d%H%M%S00)
 iso_id=$(sed -E 's/(....)(..)(..)(..)(..)(..)(..)/\1-\2-\3-\4-\5-\6-\7/' <<<"$stamp")
 make_esp external.fat "tilanux.kind=external tilanux.uuid=$iso_id"
+mkdir installation
+cp /inputs/{release.json,release.sig,system.tar.zst,recovery.deb,stock.loader,installed.packages,sources.tsv,packages.tsv,components.tsv,indexes,versions,construction.InRelease,construction.gpg,closure.InRelease,closure.gpg} installation/
 xorriso -as mkisofs -R -iso-level 3 -V TILANUX --modification-date="$stamp" \
   -e efi.img -no-emul-boot -efi-boot-part --efi-boot-image \
-  -o recovery.iso -graft-points /=medium /efi.img=external.fat
+  -o recovery.iso -graft-points /=medium /efi.img=external.fat /installation=installation
 xorriso -indev recovery.iso -report_el_torito plain -report_system_area plain > /evidence/recovery/iso
 test "$(blkid -p -s UUID -o value recovery.iso)" = "$iso_id"
+cpu=max
+if [[ -c /dev/kvm ]]; then cpu=host; fi
+guest=(qemu-system-x86_64 -machine 'q35,accel=kvm:tcg' -cpu "$cpu" -m 4096 -smp 3
+       -no-reboot -display none -vga none -device virtio-keyboard-pci -device virtio-tablet-pci
+       -drive 'if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd'
+       -drive 'if=pflash,format=raw,file=vars.fd')
+if [[ ${1:-} == install ]]; then
+    source /ci/installation.sh
+    exit 0
+fi
 make_esp internal.fat "tilanux.kind=internal tilanux.uuid=$uuid tilanux.part=$part"
 start=$((efi_mib+1))
 size=$((bytes/1048576+512))
@@ -85,12 +110,6 @@ sfdisk --dump internal.raw > /evidence/recovery/internal.gpt
 dd if=internal.fat of=internal.raw bs=1M seek=1 conv=notrunc,sparse status=none
 mkfs.ext4 -qF -d medium -U "$uuid" -b 4096 -E "offset=$((start*1048576))" internal.raw "$((size*256))"
 sha256sum recovery.iso internal.raw > /evidence/recovery/media.sha256
-cpu=max
-if [[ -c /dev/kvm ]]; then cpu=host; fi
-guest=(qemu-system-x86_64 -machine 'q35,accel=kvm:tcg' -cpu "$cpu" -m 4096 -smp 3
-       -no-reboot -display none -vga none -device virtio-keyboard-pci -device virtio-tablet-pci
-       -drive 'if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd'
-       -drive 'if=pflash,format=raw,file=vars.fd')
 run_guest() {
     local kind=$1 width=$2 height=$3
     shift 3

@@ -17,6 +17,7 @@ fetch() {
   gh api "$api/artifacts/$artifact/zip" > "$artifact.zip"
   echo "$digest  $artifact.zip" | sha256sum -c -
   unzip -qn "$artifact.zip" -d "$destination"
+  unlink "$artifact.zip"
 }
 fetch images 50140816647 "$revision" 17156534633 ab70585ff320d024dffd9d48e12f059c709dd975564567885894a9738ef8d892 inputs
 fetch images 50140816647 "$revision" 17157985689 51380f547d84e17839e89fe31fc8e885196350a737a45008b4b0184cdca5430d inputs

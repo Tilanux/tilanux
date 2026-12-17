@@ -247,21 +247,22 @@ def verify(guest):
     guest.expect(pexpect.EOF, timeout=90)
 
 
-log = io.StringIO()
-try:
-    with pexpect.spawn(sys.argv[2], sys.argv[3:] + ['-serial', 'stdio', '-qmp', 'unix:monitor,server,nowait'],
-                       encoding='utf-8', codec_errors='replace', echo=False, timeout=160) as vm:
-        vm.logfile_read = log
-        verify(vm)
-        vm.close()
-        if kind not in refusals:
-            assert vm.exitstatus == 0
-finally:
-    serial = log.getvalue()
-    sanitized = serial.replace(secret, '[redacted]')
-    print(sanitized[-2400:], flush=True)
-    (evidence / f'{kind}.serial').write_text(sanitized)
-    if any(message in serial for message in ('Failed unmounting', 'Failed to unmount', 'Unable to finalize remaining file systems')):
-        raise RuntimeError('Shutdown could not release guest mounts cleanly')
-    if serial != sanitized:
-        raise RuntimeError('Guest exposed a network credential')
+if __name__ == '__main__':
+    log = io.StringIO()
+    try:
+        with pexpect.spawn(sys.argv[2], sys.argv[3:] + ['-serial', 'stdio', '-qmp', 'unix:monitor,server,nowait'],
+                           encoding='utf-8', codec_errors='replace', echo=False, timeout=160) as vm:
+            vm.logfile_read = log
+            verify(vm)
+            vm.close()
+            if kind not in refusals:
+                assert vm.exitstatus == 0
+    finally:
+        serial = log.getvalue()
+        sanitized = serial.replace(secret, '[redacted]')
+        print(sanitized[-2400:], flush=True)
+        (evidence / f'{kind}.serial').write_text(sanitized)
+        if any(message in serial for message in ('Failed unmounting', 'Failed to unmount', 'Unable to finalize remaining file systems')):
+            raise RuntimeError('Shutdown could not release guest mounts cleanly')
+        if serial != sanitized:
+            raise RuntimeError('Guest exposed a network credential')

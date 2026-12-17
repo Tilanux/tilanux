@@ -1,0 +1,39 @@
+#!/bin/bash
+# Copyright (c) 2026 Asaad Khan. All rights reserved.
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+set -Eeuo pipefail
+export LC_ALL=C
+test "$(cat /sys/block/vda/serial)" = TilanuxInstallFixture
+test "$(findmnt -nr -o FSTYPE /)" = squashfs
+if grep -q '^external ' /run/tilanux/source; then
+    test "$(ls /sys/class/net)" = lo
+    test -s /run/initramfs/tilanux/installation/system.tar.zst
+else
+    test ! -e /run/initramfs/tilanux/installation
+    nm-online -q -t 60
+    ip route
+fi
+journalctl -f -u tilanux-installation -u tilanux-recovery-shell -n 35 --no-pager -o cat &
+test "$(systemctl is-active tilanux-installation)" = active
+if setpriv --reuid=tilanux-recovery --regid=tilanux-recovery --clear-groups \
+    busctl call org.tilanux.Recovery.Installation /org/tilanux/Recovery/Installation org.tilanux.Recovery.Installation Inspect; then
+    exit 1
+fi
+echo 'Installation observer ready'
+while read -r operation; do
+    case "$operation" in
+        inspect)
+            lsblk -o NAME,TYPE,FSTYPE,UUID,PARTUUID,START,SIZE
+            systemctl status tilanux-installation --no-pager
+            efibootmgr -v
+            echo 'Inspected device roles' ;;
+        finish)
+            test -z "$(findmnt -rn /home || true)"
+            test -z "$(findmnt -rn /boot/efi || true)"
+            findmnt -nr -o OPTIONS /run/initramfs/tilanux | grep -E '(^|,)ro(,|$)'
+            echo 'Installation mounts released'
+            systemctl poweroff
+            exit ;;
+        *) exit 1 ;;
+    esac
+done

@@ -10,6 +10,10 @@ g++ -std=c++20 -Wall -Wextra -Wconversion -Werror -I/installation /ci/StorageChe
     build/libtilanux-storage.a -lfdisk -lblkid -o storage-check
 dpkg-query -W >/evidence/builder
 python3 /ci/verify-inputs.py
+g++ -std=c++20 -Wall -Wextra -Wconversion -Werror -I/installation -I/src/Releases/native /ci/ReleaseCheck.cpp \
+  build/libtilanux-install-engine.a build/libtilanux-storage.a -lfdisk -lblkid -larchive -lcurl -lcrypto -o check-release
+python3 /ci/archive-fixtures.py
+./check-release /inputs unsafe
 mkdir root
 tar --zstd --numeric-owner --acls --xattrs --xattrs-include='*' -xf /inputs/system.tar.zst -C root
 cmp root/usr/lib/tilanux/release.json /inputs/installed.identity

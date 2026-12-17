@@ -1,0 +1,116 @@
+#!/bin/bash
+# Copyright (c) 2026 Asaad Khan. All rights reserved.
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+set -Eeuo pipefail
+export LC_ALL=C
+trap 'echo "Installed check failed at $LINENO"' ERR
+test "$(cat /sys/block/vda/serial)" = TilanuxInstallFixture
+test -d /sys/firmware/efi
+test "$(findmnt -rn -o FSTYPE /)" = ext4
+test "$(findmnt -rn -o FSTYPE /boot/efi)" = vfat
+test "$(findmnt -rn -o FSTYPE /home)" = ext4
+test "$(stat -c %u:%a /home/.tilanux)" = 0:700
+test ! -e /home/.tilanux/acquisition
+test ! -e /.tilanux-installation
+test ! -e /var/lib/tilanux-recovery/images
+test -z "$(dpkg --audit)"
+apt-get check
+mode=$(cat /run/fixture/mode)
+setup=/var/lib/tilanux/setup.json
+volume=/var/lib/tilanux-recovery
+mount "$volume"
+association=$volume/metadata/installation-association.json
+cmp "$association" /home/.tilanux/installation-association.json
+cmp "$association" /boot/efi/EFI/Tilanux/installation-association.json
+jq -e '.stage=="complete"' "$volume/metadata/transaction.json"
+jq -e --arg id "$(jq -r .installation "$association")" '.installation==$id' "$setup"
+for pair in '0 /boot/efi' '1 /' '2 /home' '3 /var/lib/tilanux-recovery'; do
+    read -r role dest <<<"$pair"
+    device=$(findmnt -rn -o SOURCE "$dest")
+    test "$(blkid -p -s UUID -o value "$device")" = "$(jq -r ".roles[$role].filesystem" "$association")"
+    test "$(blkid -p -s PART_ENTRY_UUID -o value "$device")" = "$(jq -r ".roles[$role].partition" "$association")"
+done
+token=$(jq -r .id /usr/lib/tilanux/release.json)
+runtime=$volume/images/$token/recovery.squashfs
+owned=$volume/packages/$token/recovery.squashfs
+test "$runtime" -ef "$owned"
+test "$(stat -c %h "$runtime")" = 2
+dpkg-query -S "$owned" | grep -F "tilanux-recovery-image-$token:"
+test -z "$(find "$volume" -name system.tar.zst -print -quit)"
+echo "Identity $(jq -r .installation "$association") $(cat /etc/machine-id) $(stat -c %i "$runtime")"
+cat "$setup"
+lsblk -o NAME,SIZE,TYPE,UUID,PARTUUID,MOUNTPOINT
+echo "Volumes $(jq -r '.roles | map(.filesystem) | join(" ")' "$association")"
+umount "$volume"
+cd /run/fixture
+sha256sum -c SHA256SUMS
+mkdir -p /run/metadata-tools
+for utility in acl_*deb attr_*deb; do dpkg-deb -x "$utility" /run/metadata-tools; done
+export PATH=/run/metadata-tools/usr/bin:$PATH
+case "$mode" in
+    fresh|clean)
+        jq -e '.state=="required"' "$setup"
+        ! getent passwd alba || exit 1
+        ! getent passwd basim || exit 1
+        test ! -e /home/alba && test ! -e /home/basim
+        test ! -e /etc/previous-system
+        test ! -e /usr/bin/hello
+        test ! -e /var/lib/tilanux/previous-packages.json
+        if [[ $mode == fresh ]]; then
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get -y --no-install-recommends install ./hello_*.deb ./v4l2loopback-dkms_*.deb
+            dkms status | grep 'v4l2loopback.*installed'
+            for user in alba basim; do
+                useradd -U -m -s /bin/bash "$user"
+                echo "$user:$(cat /proc/sys/kernel/random/uuid)" | chpasswd
+                runuser -u "$user" -- bash -ec '
+                    cd "$HOME"
+                    umask 077
+                    mkdir -p .local/bin .config
+                    echo personal >document
+                    echo configuration >.config/settings
+                    cp /usr/bin/hello .local/bin/
+                    ln document link
+                    ln -s document alias
+                '
+            done
+            setfacl -m u:basim:r-- /home/alba/.config/settings
+            setfattr -n user.tilanux -v retained /home/basim/document
+            usermod -aG sudo alba
+            echo workstation >/etc/hostname
+            touch /etc/previous-system
+            jq -cS '.state="complete"' "$setup" > /run/setup
+            install -m600 /run/setup "$setup"
+        fi ;;
+    preserve)
+        jq -e '.state=="complete"' "$setup"
+        test "$(cat /etc/hostname)" = workstation
+        test ! -e /etc/previous-system
+        test ! -e /usr/bin/hello
+        jq -e 'index("hello") and index("v4l2loopback-dkms")' /var/lib/tilanux/previous-packages.json
+        id -Gn alba | grep -w sudo
+        ! id -Gn basim | grep -w sudo || exit 1 ;;
+    reconcile)
+        jq -e '.state=="reconcile"' "$setup"
+        ! getent passwd alba || exit 1
+        ! getent passwd basim || exit 1 ;;
+    *) exit 1 ;;
+esac
+if [[ $mode != clean ]]; then
+    getfacl -cn /home/alba/.config/settings | grep -E '^user:[0-9]+:r--'
+    test "$(getfattr --only-values -n user.tilanux /home/basim/document)" = retained
+    for user in alba basim; do
+        cd "/home/$user"
+        test document -ef link
+        test -L alias
+        test "$(stat -c %a document)" = 600
+        sha256sum document .config/settings .local/bin/hello
+        stat -c 'Owner %u:%g mode %a' document .config/settings .local/bin/hello
+        if [[ $mode != reconcile ]]; then
+            test "$(stat -c %u .)" = "$(id -u "$user")"
+            passwd -S "$user" | grep "^$user P "
+        fi
+    done
+fi
+sync
+echo "Installed $mode verified"
