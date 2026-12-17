@@ -60,8 +60,8 @@ class Screen:
             for word, x, y in results:
                 if re.search(pattern, word, re.I):
                     if stage == 'home' and ImageStat.Stat(image.crop((0, 40, 110, image.height))).stddev[0] < 4:
-                    break
-                if stage:
+                        break
+                    if stage:
                         image.save(evidence / f'{kind}-{stage}.png')
                     return x, y
             if time.monotonic() > deadline:
@@ -135,6 +135,7 @@ class Screen:
         self.locate('password')
         self.type_password('invalidcredential')
         self.locate('failed|could|timed', 'authentication-error', timeout=75)
+        self.locate('Scan')
         self.click('Fixture')
         self.locate('^Join$', 'retry')
         self.type_password(secret)
@@ -185,7 +186,11 @@ def verify(guest):
                 ui.click('Network', ui.top)
                 ui.locate('Offline', 'offline')
             elif kind == 'usb':
-                ui.wifi(guest)
+                try:
+                    ui.wifi(guest)
+                except Exception:
+                    scanout(channel).save(evidence / 'usb-failure.png')
+                    raise
             else:
                 guest.sendline('wired')
                 guest.expect_exact('Ethernet route verified')
