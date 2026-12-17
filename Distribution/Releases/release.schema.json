@@ -12,11 +12,12 @@
     "boot",
     "kernel",
     "artifacts",
-    "notes"
+    "notes",
+    "installation"
   ],
   "properties": {
     "schema": {
-      "const": 1
+      "const": 2
     },
     "kind": {
       "const": "construction"
@@ -112,6 +113,40 @@
           }
         }
       }
+    },
+    "installation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "layout",
+        "runtime",
+        "expanded",
+        "workspace",
+        "image",
+        "version"
+      ],
+      "properties": {
+        "layout": {
+          "const": 1
+        },
+        "runtime": {
+          "const": 1
+        },
+        "expanded": {
+          "$ref": "#/$defs/bytes"
+        },
+        "workspace": {
+          "$ref": "#/$defs/bytes"
+        },
+        "image": {
+          "type": "string",
+          "pattern": "^tilanux-recovery-image-[a-z0-9.-]+$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        }
+      }
     }
   },
   "$defs": {
@@ -123,6 +158,11 @@
       "type": "integer",
       "minimum": 1,
       "maximum": 9007199254740991
+    },
+    "bytes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 68719476736
     }
   }
 }

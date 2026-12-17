@@ -12,7 +12,7 @@ manager=/usr/lib/systemd/boot/efi/systemd-bootx64.efi
 pair=$(( $(stat -c%s "root/boot/vmlinuz-$abi") + $(stat -c%s /inputs/installed.initramfs) ))
 rescue=$(( $(stat -c%s "root/boot/vmlinuz-$abi") + $(stat -c%s /inputs/recovery.initramfs) ))
 system=$(du -sB1 root | cut -f1)
-archive=$(stat -c%s /inputs/installed.tar.zst)
+archive=$(stat -c%s /inputs/system.tar.zst)
 base=$(stat -c%s /inputs/recovery.squashfs)
 # Reserve two copies of each measured pair and two compressed Recovery images.
 echo "$((2*pair)) $((2*rescue)) $(stat -c%s "$manager") $pair $system $base $((archive+base)) $((2*base)) $base" \

@@ -52,6 +52,9 @@ def validate(record):
     jsonschema.Draft202012Validator(schema).validate(record)
     content = record["identity"]
     require(content["id"] == identifier(content["version"], content["sequence"]), "release ID")
+    deploy = record["installation"]
+    require(deploy["image"] == "tilanux-recovery-image-" + content["id"]
+            and deploy["version"] == str(content["sequence"]), "Recovery package")
     kernel = record["kernel"]
     require(kernel["abi"].split("+")[0] == kernel["package"].split("-")[0], "package ABI")
     files = record["artifacts"]
@@ -66,7 +69,7 @@ def validate(record):
             require(f"{role}.{suffix}" in files, suffix)
     require(files["installed.modules"] == files["recovery.modules"], "different base module sets")
     require(files["installed.packages"] != files["recovery.packages"], "identical roots")
-    require({"installed.tar.zst", "recovery.squashfs", "recovery.binding", "recovery.compression"} <= files.keys(),
+    require({"system.tar.zst", "recovery.deb", "stock.loader", "stock.kernel", "installation.gpg", "recovery.squashfs", "recovery.binding", "recovery.compression"} <= files.keys(),
             "incomplete runtime")
     require("recovery.tar.zst" not in files, "alternate runtime")
     require(not any(n.endswith((".efi", ".delta", ".full")) for n in files), "premature transport")
@@ -79,8 +82,7 @@ def verify(directory, public, expected, kind, minimum_sequence):
         info = path.lstat()
         require(stat.S_ISREG(info.st_mode) and 0 < info.st_size <= limit, path)
     raw = manifest.read_bytes()
-    subprocess.run(["openssl", "dgst", "-sha256", "-verify", public, "-signature", signature],
-                   input=raw, check=True, timeout=10)
+    subprocess.run(["gpgv", "--keyring", public, signature, "-"], input=raw, check=True, timeout=10)
     record = json.loads(raw)
     require(encode(record) == raw, "noncanonical metadata")
     validate(record)
@@ -102,10 +104,15 @@ def compose(out):
     abi = (out / "abi").read_text().strip()
     version = subprocess.check_output(["dpkg-deb", "-f", out / "kernel.deb", "Version"], text=True).strip()
     files = {p.name: artifact(p) for p in out.iterdir() if p.is_file() and p.stat().st_size}
-    record = dict(schema=1, kind="construction", identity=identity(), built=int(os.environ["SOURCE_DATE_EPOCH"]),
+    content = identity()
+    expanded = int((out / "expanded").read_text())
+    installation = dict(layout=1, runtime=1, expanded=expanded,
+                        workspace=files["recovery.deb"]["size"] + 2 * 1024**3,
+                        image="tilanux-recovery-image-" + content["id"], version=str(content["sequence"]))
+    record = dict(schema=2, installation=installation, kind="construction", identity=identity(), built=int(os.environ["SOURCE_DATE_EPOCH"]),
                   environment="trixie-amd64-uefi-gpt", boot="systemd-boot-type1",
                   kernel={"abi": abi, "package": version}, artifacts=files,
-                  notes="Construction candidate for package and root verification only.")
+                  notes="Isolated installation candidate with disposable signing and stock Type 1 boot.")
     validate(record)
     (out / "release.json").write_bytes(encode(record))
 

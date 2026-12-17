@@ -62,12 +62,22 @@ for role in installed recovery; do
   cp "$root/boot/initrd.img-$(cat abi)" "/out/$role.initramfs"
 done
 bash /src/Images/verify-kernel.sh
+# Disposable candidate signer. The secret key never leaves this isolated container.
+GNUPGHOME=$(mktemp -d)
+export GNUPGHOME
+gpg --batch --passphrase '' --quick-generate-key 'Tilanux installation candidate' rsa3072 sign 0
+gpg --export >/out/installation.gpg
+install -m644 /out/installation.gpg /recovery/usr/share/keyrings/tilanux-installation.gpg
+cp "/installed/boot/vmlinuz-$(cat abi)" /out/stock.kernel
+cp /usr/lib/systemd/boot/efi/systemd-bootx64.efi /out/stock.loader
 bash /src/Images/squash.sh
+bash /src/Images/recovery-package.sh
+du -sx -B1 /installed | cut -f1 >/out/expanded
 role=installed
-tar --sort=name --numeric-owner --sparse --acls --xattrs --xattrs-include='*' \
-  --mtime="@$SOURCE_DATE_EPOCH" --one-file-system --exclude='./dev/*' -C "/$role" -cf - . \
-  | zstd -T2 -6 -o "/out/$role.tar.zst"
-tar --zstd -tf "/out/$role.tar.zst" >"/work/$role.paths"
+tar --format=posix --pax-option=delete=atime,delete=ctime --sort=name --numeric-owner --sparse --acls --xattrs --xattrs-include='*' \
+  --mtime="@$SOURCE_DATE_EPOCH" --one-file-system --exclude='./dev/*' --exclude='./sys/*' --exclude='./proc/*' --exclude='./run/*' --exclude='./home/*' -C "/$role" -cf - . \
+  | zstd -T2 -15 -o "/out/system.tar.zst"
+tar --zstd -tf "/out/system.tar.zst" >"/work/$role.paths"
 if grep -E '(^|/)(AGENTS[.]md|TASKS[.]md|tasklist[.]md|prompt[.]md|Tilanux-System-Architecture-and-Lifecycle-Plan[.]md|signing_key[.]pem|mok[.]key|id_rsa|ssh_host_.*_key|.*[.]deb)$' "/work/$role.paths"; then
   exit 1
 fi
@@ -78,7 +88,7 @@ paths=(./usr/lib/tilanux/release.json "./boot/initrd.img-$(cat abi)")
 paths+=(./Applications)
 while read -r file _; do paths+=("./$file"); done <"/out/$role.capabilities"
 test -s /out/installed.capabilities
-tar --zstd --acls --xattrs --xattrs-include='*' -xf "/out/$role.tar.zst" -C "$verify" "${paths[@]}"
+tar --zstd --acls --xattrs --xattrs-include='*' -xf "/out/system.tar.zst" -C "$verify" "${paths[@]}"
 cmp "$verify/usr/lib/tilanux/release.json" "/out/$role.identity"
 cmp "$verify/boot/initrd.img-$(cat abi)" "/out/$role.initramfs"
 (cd "$verify" && getfacl -cp Applications | grep -Fx default:group:sudo:rwx
@@ -86,3 +96,6 @@ cmp "$verify/boot/initrd.img-$(cat abi)" "/out/$role.initramfs"
   sort /out/installed.capabilities | diff -u - caps)
 du -sh "/$role"
 df -h .
+python3 /src/Releases/release.py compose
+gpg --batch --detach-sign --output /out/release.sig /out/release.json
+gpgv --keyring /out/installation.gpg /out/release.sig /out/release.json

@@ -2,7 +2,7 @@
 Part of Tilanux. See LICENSE and NOTICE at the repository root. -->
 # Tilanux implementation register
 
-**Phase 3 complete. Stop here.** Phase 4 awaits explicit continuation.
+**Phase 4 in progress.** Stop after this gate.
 The [plan](Tilanux-System-Architecture-and-Lifecycle-Plan.md) §17 sets the order.
 Apply §§14–16 at every relevant gate and [prompt.md](prompt.md) §5 for execution.
 Keep results, commits, skips and blockers with each deliverable.
@@ -183,7 +183,7 @@ radios only. Physical Wi-Fi, graphics, SMART, multi-monitor and assistive
 hardware remain unverified. Secure Boot was off. Installation and its
 offline payload remain in Phase 4. No publication or merge.
 
-## Phase 4 — Installation and both reinstall policies · Pending · §§5, 8–10, 12.3–4, 16.3–6
+## Phase 4 — Installation and both reinstall policies · In progress · §§5, 8–10, 12.3–4, 16.3–6
 
 Verify signed offline and online acquisition and one engine for fresh, default
 preserve and separately confirmed clean reinstall. Exercise failures, staging

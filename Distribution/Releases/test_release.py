@@ -17,7 +17,7 @@ from release import identity, validate, verify
 class ReleaseTest(unittest.TestCase):
     def setUp(self):
         self.record = json.loads(Path("/out/release.json").read_bytes())
-        self.key = Path("/public.pem")
+        self.key = Path("/installation.gpg")
 
     def reject(self):
         with self.assertRaises((jsonschema.ValidationError, ValueError)):

@@ -20,17 +20,9 @@ docker run --rm "${build[@]}" "${inputs[@]}" tilanux-builder bash /src/Images/ac
 # credentials, network or host boot files are made available.
 docker run --rm --network=none --cap-add SYS_ADMIN --security-opt apparmor=unconfined \
   "${build[@]}" "${inputs[@]}" -v "$PWD/output:/out" tilanux-builder bash /src/Images/compose.sh
-docker run --rm --network=none "${build[@]}" -v "$PWD/output:/out" tilanux-builder bash -euc '
-  python3 /src/Releases/release.py compose
-  umask 077
-  openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out /key.pem
-  openssl pkey -in /key.pem -pubout -out /out/verification.pem
-  openssl dgst -sha256 -sign /key.pem -out /out/release.sig /out/release.json
-  chmod 644 /out/verification.pem /out/release.sig
-'
 docker run --rm --network=none "${build[@]}" -v "$PWD/output:/out:ro" \
-  -v "$PWD/output/verification.pem:/public.pem:ro" tilanux-builder bash -euc '
-  python3 /src/Releases/release.py verify /public.pem
+  -v "$PWD/output/installation.gpg:/installation.gpg:ro" tilanux-builder bash -euc '
+  python3 /src/Releases/release.py verify /installation.gpg
   python3 /src/Releases/test_release.py
 '
 df -h .

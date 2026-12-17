@@ -11,7 +11,7 @@ g++ -std=c++20 -Wall -Wextra -Wconversion -Werror -I/installation /ci/StorageChe
 dpkg-query -W >/evidence/builder
 python3 /ci/verify-inputs.py
 mkdir root
-tar --zstd --numeric-owner --acls --xattrs --xattrs-include='*' -xf /inputs/installed.tar.zst -C root
+tar --zstd --numeric-owner --acls --xattrs --xattrs-include='*' -xf /inputs/system.tar.zst -C root
 cmp root/usr/lib/tilanux/release.json /inputs/installed.identity
 abi=$(cat /inputs/abi)
 cmp /inputs/installed.initramfs "root/boot/initrd.img-$abi"

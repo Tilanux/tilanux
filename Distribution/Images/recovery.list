@@ -3,4 +3,4 @@
 # Independent storage diagnostics and authenticated transfer
 tilanux-recovery-shell seatd bubblewrap
 mtools gdisk smartmontools nvme-cli ethtool
-less file jq lsof psmisc xz-utils
+gpgv less file jq lsof psmisc xz-utils

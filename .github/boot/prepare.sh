@@ -4,7 +4,7 @@
 set -euo pipefail
 source /src/Images/snapshot.sh
 apt-get install -yqq --no-install-recommends g++ cmake ninja-build libblkid-dev libfdisk-dev \
-  systemd-boot-tools systemd-boot-efi python3-jsonschema openssl ovmf qemu-system-x86 \
+  systemd-boot-tools systemd-boot-efi python3-jsonschema gpgv openssl ovmf qemu-system-x86 \
   mtools dosfstools fdisk e2fsprogs zstd acl attr kmod cpio xorriso squashfs-tools tesseract-ocr tesseract-ocr-eng python3-pil python3-pexpect
 mkdir /packages
 cd /packages

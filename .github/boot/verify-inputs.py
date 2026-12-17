@@ -3,6 +3,6 @@
 from release import verify, Path, identifier
 root = Path('/inputs')
 revision, sequence = Path('/evidence/construction').read_text().split()
-verify(root, root / 'verification.pem',
+verify(root, root / 'installation.gpg',
        dict(id=identifier('0.1.1', int(sequence)), architecture='amd64', channel='candidate',
             sequence=int(sequence), version='0.1.1', revision=revision), 'construction', 0)
