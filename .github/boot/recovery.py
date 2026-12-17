@@ -59,7 +59,9 @@ class Screen:
             results = list(words(image, box or self.card))
             for word, x, y in results:
                 if re.search(pattern, word, re.I):
-                    if stage:
+                    if stage == 'home' and ImageStat.Stat(image.crop((0, 40, 110, image.height))).stddev[0] < 4:
+                    break
+                if stage:
                         image.save(evidence / f'{kind}-{stage}.png')
                     return x, y
             if time.monotonic() > deadline:
@@ -110,7 +112,7 @@ class Screen:
                     self.width // 2 + 100, self.height // 2 + 150)
         self.locate(r'^[1-9][0-9]{1,2}$', 'terminal-uid', terminal)
         self.click('Done', (self.width // 2 + 210, self.height // 2 - 245, self.width - 8, self.height // 2 - 175))
-        self.locate('Terminal')
+        self.locate('Disk')
         self.click('Information')
         self.locate('Linux', 'diagnostics')
         self.click('Input', self.top)
@@ -128,17 +130,19 @@ class Screen:
         self.click('Fixture')
         self.locate('password', 'join')
         self.click('Cancel')
+        self.locate('Scan', 'join-cancelled')
         self.click('Fixture')
         self.locate('password')
         self.type_password('invalidcredential')
         self.locate('failed|could|timed', 'authentication-error', timeout=75)
         self.click('Fixture')
-        self.locate('password')
+        self.locate('^Join$', 'retry')
         self.type_password(secret)
         guest.expect_exact('WPA2 DHCP first')
         self.locate('192[.]0[.]2', 'wifi-dhcp')
         self.click('^Disconnect$')
         guest.expect_exact('Wi-Fi disconnected')
+        self.locate('^Disconnected$', 'disconnected')
         self.click('Fixture')
         guest.expect_exact('WPA2 DHCP reconnect')
         guest.expect_exact('Private volatile profile verified')
