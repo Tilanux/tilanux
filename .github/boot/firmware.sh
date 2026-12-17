@@ -106,6 +106,7 @@ FSTAB
       -device virtio-blk-pci,drive=spare,serial=TilanuxSpare || result=$?
     tail -60 "$log"
     test "$result" = 0
+    grep -aF "fsck.ext4 -a" "$log"
     grep -aF "Verified four roles on $sector/4096" "$log"
     if [[ $boot == first ]]; then grep -aF 'Mutable root verified' "$log"
     else grep -aF 'Cold boot verified' "$log"; fi
