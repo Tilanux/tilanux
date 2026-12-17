@@ -156,8 +156,8 @@ bool Pty::start(const Options& options)
         for (int signal = 1; signal < NSIG; ++signal)
             ::signal(signal, SIG_DFL);
 
-        if (!directory.empty() && ::chdir(directory.c_str()) != 0)
-            static_cast<void>(::chdir("/"));
+        if (!directory.empty() && ::chdir(directory.c_str()) != 0 && ::chdir("/") != 0)
+            ::_exit(126);
         ::execve(program.c_str(), argv.data(), envp.data());
         ::_exit(127);
     }

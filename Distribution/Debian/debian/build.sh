@@ -335,7 +335,9 @@ for project in "${PROJECTS[@]}"; do
   rm -rf "$tree"
   mapfile -t owners < <(lv_source_paths "$project")
   archive=("HEAD:$dir")
-  if (( ${#owners[@]} > 1 )); then
+  if [[ -f "$PACKAGING/debian/$project/companions" ]]; then
+    archive=(HEAD -- "${owners[@]}")
+  elif (( ${#owners[@]} > 1 )); then
     archive=("HEAD:${dir%/*}" -- "${owners[@]##*/}")
   fi
   git -C "$MONOREPO" archive --prefix="$source-$upstream/" \

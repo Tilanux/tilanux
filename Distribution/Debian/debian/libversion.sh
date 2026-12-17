@@ -78,6 +78,14 @@ lv_source_paths() {
       printf '%s/%s\n' "${dir%/*}" "$sibling"
     done < "$siblings"
   fi
+  # Shared framework sources can live outside the application's parent.
+  local companion
+  if [[ -f "$LV_PACKAGING/debian/$1/companions" ]]; then
+    while read -r companion; do
+      [[ "$companion" =~ ^[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)+$ ]] || return 1
+      printf '%s\n' "$companion"
+    done < "$LV_PACKAGING/debian/$1/companions"
+  fi
 }
 
 lv_packages() {

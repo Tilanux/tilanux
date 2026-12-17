@@ -14,7 +14,7 @@ include(CTest)
 find_package(TilanuxUI REQUIRED)
 find_package(PkgConfig REQUIRED)
 
-add_subdirectory(lib)
+add_subdirectory(../../Library/Frameworks/Terminal terminal-display)
 
 add_executable(${PROJECT_NAME}
     src/FindBar.cpp

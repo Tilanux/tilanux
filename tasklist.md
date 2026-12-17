@@ -2,7 +2,7 @@
 Part of Tilanux. See LICENSE and NOTICE at the repository root. -->
 # Tilanux implementation register
 
-**Phase 2 complete. Stop here.** Phase 3 awaits explicit continuation.
+**Phase 3 in progress.** Authorized through independent Recovery verification.
 The [plan](Tilanux-System-Architecture-and-Lifecycle-Plan.md) §17 sets the order.
 Apply §§14–16 at every relevant gate and [prompt.md](prompt.md) §5 for execution.
 Keep results, commits, skips and blockers with each deliverable.
@@ -138,7 +138,7 @@ session after keyboard authentication. Virtual EGL reported DRI2 warnings.
 Physical graphics, fingerprint hardware and Secure Boot remain unverified.
 No Phase 2 blocker. The independent Recovery runtime belongs to Phase 3.
 
-## Phase 3 — Independent Recovery · Pending · §§4, 6, 8, 16.1, 16.4
+## Phase 3 — Independent Recovery · In progress · §§4, 6, 8, 16.1, 16.4
 
 Boot one stock SquashFS runtime externally and internally without System.
 Verify seatd, RecoveryShell graphics, utilities, authorization, Wi-Fi, Ethernet and power.
