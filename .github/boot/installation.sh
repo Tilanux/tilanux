@@ -42,10 +42,17 @@ import re
 from virt.firmware.varstore import autodetect
 store = autodetect.open_varstore("vars.fd")
 variables = store.get_varlist()
-optical = [int(name[4:], 16) for name, entry in variables.items()
+# OVMF prunes its automatic optical option while the DVD is absent.
+# Reuse the path seen on the first successful boot in an unused test slot.
+original = autodetect.open_varstore("optical.fd").get_varlist()
+optical = [entry for name, entry in original.items()
            if re.fullmatch(r"Boot[0-9A-Fa-f]{4}", name) and "QEMU DVD-ROM".encode("utf-16-le") in entry.data]
-assert len(optical) == 1, optical
-variables.set_boot_next(optical[0])
+assert len(optical) == 1, sorted(original.keys())
+index = next(n for n in range(0xF100, 0xFFFE) if f'Boot{n:04X}' not in variables)
+entry = variables.create(f'Boot{index:04X}')
+entry.attr = optical[0].attr
+entry.data = optical[0].data
+variables.set_boot_next(index)
 store.write_varstore("once.fd", variables)
 updated = autodetect.open_varstore("once.fd").get_varlist()
 assert updated["BootOrder"].data == variables["BootOrder"].data
@@ -54,6 +61,7 @@ SELECT
     fi
     python3 /ci/install.py "$1" "${guest[@]}" -nic none -boot order=d \
         -drive file=recovery.iso,media=cdrom,readonly=on,format=raw
+    if [[ $1 == fresh || $1 == fresh-interrupt ]]; then cp vars.fd optical.fd; fi
     foreign | diff -u /evidence/foreign -
     sfdisk --sector-size "$logical" --json target.raw >"/evidence/$1.json"
 }
