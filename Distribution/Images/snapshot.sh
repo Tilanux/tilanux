@@ -16,11 +16,11 @@ echo 'Acquire::Retries "3";' >/etc/apt/apt.conf.d/80retry
 apt-get -qq update --error-on=any
 echo "$base  /var/lib/apt/lists/deb.debian.org_debian_dists_trixie_InRelease" | sha256sum -c -
 apt-get -yqq --no-install-recommends install ca-certificates
-# Frozen security archive only. Pin the signed release itself before use.
+# Refresh the pinned snapshot before expiry. Keep normal APT freshness checks.
 cat >/etc/apt/sources.list <<SOURCES
 deb [signed-by=$key] https://deb.debian.org/debian trixie main contrib non-free-firmware
-deb [signed-by=$key check-valid-until=no] https://snapshot.debian.org/archive/debian-security/$snapshot/ trixie-security main contrib non-free-firmware
-deb-src [signed-by=$key check-valid-until=no] https://snapshot.debian.org/archive/debian-security/$snapshot/ trixie-security main
+deb [signed-by=$key] https://snapshot.debian.org/archive/debian-security/$snapshot/ trixie-security main contrib non-free-firmware
+deb-src [signed-by=$key] https://snapshot.debian.org/archive/debian-security/$snapshot/ trixie-security main
 SOURCES
 apt-get -qq update --error-on=any
 cd /var/lib/apt/lists
