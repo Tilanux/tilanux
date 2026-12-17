@@ -23,6 +23,6 @@ cmp root/usr/lib/tilanux/release.json /inputs/installed.identity
 abi=$(cat /inputs/abi)
 cmp /inputs/installed.initramfs "root/boot/initrd.img-$abi"
 mkdir -p root/var/lib/tilanux-recovery root/boot/efi root/fixture
-cp /ci/observe storage-check /inputs/kernel.deb /inputs/abi /packages/* root/fixture/
+cp /ci/observe /ci/desktop-check storage-check /inputs/kernel.deb /inputs/abi /packages/* root/fixture/
 cp /ci/observe.service root/etc/systemd/system/
 bash /ci/firmware.sh

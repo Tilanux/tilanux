@@ -1,0 +1,85 @@
+# Copyright (c) 2026 Asaad Khan. All rights reserved.
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+"""Drive the disposable guest through normal keyboard input and inspect scanout."""
+import json
+import secrets
+import socket
+import string
+import sys
+import time
+
+import pexpect
+from PIL import Image, ImageChops, ImageStat
+
+
+def command(channel, name, **args):
+    channel.write(json.dumps(dict(execute=name, arguments=args)).encode() + b'\n')
+    for _ in range(64):
+        reply = json.loads(channel.readline(65536))
+        if 'error' in reply:
+            raise RuntimeError(reply['error']['class'])
+        if 'return' in reply:
+            return
+    raise RuntimeError('No QMP reply')
+
+
+def capture(channel, stage, previous=None):
+    deadline = time.monotonic() + 12
+    last = None
+    while time.monotonic() < deadline:
+        command(channel, 'screendump', filename='/work/frame.ppm')
+        with Image.open('/work/frame.ppm') as image:
+            small = image.convert('L').resize((160, 100))
+            if ImageStat.Stat(small).stddev[0] > 5 and last is not None:
+                motion = ImageStat.Stat(ImageChops.difference(small, last)).mean[0]
+                changed = previous is None or ImageStat.Stat(ImageChops.difference(small, previous)).mean[0] > 1
+                if changed and motion < .5:
+                    image.save('/evidence/' + stage + '.png')
+                    return small
+            last = small
+        time.sleep(.2)
+    raise RuntimeError('No stable changed frame for ' + stage)
+
+
+def enter(channel, secret):
+    for key in [*secret, 'ret']:
+        command(channel, 'input-send-event', events=[
+            dict(type='key', data=dict(down=down, key=dict(type='qcode', data=key)))
+            for down in (True, False)])
+
+
+def verify(vm):
+    secret = ''.join(secrets.choice(string.ascii_lowercase) for _ in range(20))
+    vm.expect_exact('Guest account ready')
+    vm.sendline(secret)
+    vm.expect_exact('LoginWindow presented')
+    with socket.socket(socket.AF_UNIX) as sock:
+        sock.settimeout(10)
+        sock.connect('monitor')
+        with sock.makefile('rwb', buffering=0) as channel:
+            assert 'QMP' in json.loads(channel.readline(65536))
+            command(channel, 'qmp_capabilities')
+            previous = capture(channel, 'login')
+            enter(channel, secret)
+            for stage in ('desktop', 'launcher', 'utility', 'locked', 'unlocked'):
+                if stage == 'locked':
+                    vm.expect_exact('Session securely locked')
+                else:
+                    vm.expect_exact('Display ' + stage)
+                previous = capture(channel, stage, previous)
+                if stage == 'locked':
+                    enter(channel, secret)
+                else:
+                    vm.sendline('captured')
+    vm.expect_exact('Authenticated desktop verified')
+    vm.expect(pexpect.EOF)
+
+
+with open(sys.argv[1], 'w') as log, pexpect.spawn(
+        sys.argv[2], sys.argv[3:] + ['-serial', 'stdio', '-qmp', 'unix:monitor,server,nowait'],
+        encoding='utf-8', codec_errors='replace', echo=False, timeout=120) as vm:
+    vm.logfile_read = log
+    verify(vm)
+    vm.close()
+    if vm.exitstatus != 0:
+        raise RuntimeError('Guest did not shut down cleanly')

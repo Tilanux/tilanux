@@ -97,13 +97,18 @@ FSTAB
   for boot in first second; do
     log="/evidence/$sector-$boot.serial"
     result=0
-    timeout 420 qemu-system-x86_64 -machine q35,accel=kvm:tcg -cpu "$cpu" -m 5120 -smp 3 \
-      -no-reboot -display none -nic none -serial "file:$log" \
-      -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
-      -drive if=pflash,format=raw,file=vars.fd -drive if=none,id=target,format=raw,file=target.raw \
+    guest=(qemu-system-x86_64 -machine 'q35,accel=kvm:tcg' -cpu "$cpu" -m 5120 -smp 3 \
+      -no-reboot -display none -nic none -vga virtio \
+      -drive 'if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd' \
+      -drive 'if=pflash,format=raw,file=vars.fd' -drive 'if=none,id=target,format=raw,file=target.raw' \
       -device "virtio-blk-pci,drive=target,bootindex=1,serial=TilanuxFixture,logical_block_size=$sector,physical_block_size=4096" \
-      -drive if=none,id=spare,format=raw,file=spare.raw \
-      -device virtio-blk-pci,drive=spare,serial=TilanuxSpare || result=$?
+      -drive 'if=none,id=spare,format=raw,file=spare.raw' \
+      -device 'virtio-blk-pci,drive=spare,serial=TilanuxSpare')
+    if [[ $sector == 512 && $boot == second ]]; then
+      timeout 420 python3 /ci/desktop.py "$log" "${guest[@]}" || result=$?
+    else
+      timeout 420 "${guest[@]}" -serial "file:$log" || result=$?
+    fi
     tail -60 "$log"
     test "$result" = 0
     grep -aF "fsck.ext4 -a" "$log"

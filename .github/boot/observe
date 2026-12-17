@@ -48,5 +48,8 @@ else
   test -d /sys/module/v4l2loopback
   modinfo -F vermagic v4l2loopback | grep -F "$abi "
   echo 'Cold boot verified'
+  if [[ $(cat /sys/block/vda/queue/logical_block_size) == 512 ]]; then
+    bash ./desktop-check
+  fi
 fi
 sync

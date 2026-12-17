@@ -3,7 +3,7 @@
 # Part of Tilanux. See LICENSE and NOTICE at the repository root.
 set -euo pipefail
 mkdir inputs evidence
-revision=519405a928f8a6c021d3578fe06be7f67758918d
+revision=1ef6488004123b0ae88779ee16b8484e36632dc4
 git merge-base --is-ancestor "$revision" HEAD
 git diff --exit-code "$revision" HEAD -- Distribution/{Images,Releases,Debian,Installer,Boot/Plymouth,LiveImage/config/includes.chroot} System
 fetch() {
@@ -18,7 +18,7 @@ fetch() {
   echo "$digest  $artifact.zip" | sha256sum -c -
   unzip -qn "$artifact.zip" -d "$destination"
 }
-fetch images 50018721414 "$revision" 17100181072 2abf03902fc3153414dd838b9c741463fd84a30ccbd8b7f64a93b9cd4fe3ba80 inputs
-fetch images 50018721414 "$revision" 17099232523 e652f6d52098897751c7659fd87d6a6e98026884753937b5645cb39c19cf5a85 inputs
-echo "$revision 13001" >evidence/construction
+fetch images 50066223646 "$revision" 17122477770 6ea958a9609c4538c3d3fbef93d22a1fe2dcdf7fffb88588a8b071a109a1c9f8 inputs
+fetch images 50066223646 "$revision" 17124111190 12011b1b7d8c944b3bdf7456dc70520e6c0433dd590c0882119c5c00f2b26b4b inputs
+echo "$revision 14001" >evidence/construction
 echo "$GITHUB_SHA" >evidence/revision

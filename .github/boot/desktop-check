@@ -1,0 +1,97 @@
+#!/bin/bash
+# Copyright (c) 2026 Asaad Khan. All rights reserved.
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+# Only invoked inside the second boot of the disposable 512e guest.
+set -euo pipefail
+test "$(cat /sys/block/vda/serial)" = TilanuxFixture
+test -f /home/.fixture
+test ! -e /etc/tilanux-dm.conf
+if mountpoint -q /var/lib/tilanux-recovery; then exit 1; fi
+trap 'echo "Desktop check failed at $LINENO"; journalctl -b -u tilanux-dm --no-pager -n 30' ERR
+
+# No test user or credential in construction artifacts. Provision after mounting Data.
+stty -echo
+useradd -m -s /bin/bash desktopcheck
+echo 'Guest account ready'
+read -r -s -t 30 secret
+printf 'desktopcheck:%s\n' "$secret" | chpasswd
+unset secret
+uid=$(id -u desktopcheck)
+runtime=/run/user/$uid
+greeter=/run/user/$(id -u tilanux-greeter)/tilanux-greeter-presented
+systemctl start tilanux-dm
+deadline=$((SECONDS+90))
+until [[ -s $greeter ]]; do
+  (( SECONDS < deadline )) || exit 1
+  sleep .25
+done
+test "$(readlink "/proc/$(cat "$greeter")/exe")" = /usr/bin/tilanux-compositor
+echo 'LoginWindow presented'
+user_bus() {
+  runuser -u desktopcheck -- env XDG_RUNTIME_DIR="$runtime" busctl --user --no-pager "$@"
+}
+deadline=$((SECONDS+90))
+until [[ -S $runtime/bus && -S $runtime/tilanux-0 ]] &&
+    user_bus list --acquired >/run/names && grep -q '^org.tilanux.MenuBar ' /run/names; do
+  if (( SECONDS >= deadline )); then
+    journalctl -b -u tilanux-dm --no-pager -n 30
+    exit 1
+  fi
+  sleep .25
+done
+session=$(loginctl show-user desktopcheck -p Display --value)
+test -n "$session"
+loginctl show-session "$session" -p Name -p Active -p Type -p VTNr -p Service
+test "$(loginctl show-session "$session" -p Active --value)" = yes
+test "$(loginctl show-session "$session" -p Service --value)" = tilanux-dm
+test "$(loginctl show-session "$session" -p Type --value)" = wayland
+test "$(loginctl show-session "$session" -p VTNr --value)" = 2
+deadline=$((SECONDS+40))
+for name in Session Services Dock Launchpad Notification MenuBar FileManager; do
+  until user_bus list --acquired >/run/names && grep -q "^org\.tilanux\.$name " /run/names; do
+    if (( SECONDS >= deadline )); then cat /run/names; exit 1; fi
+    sleep .25
+  done
+done
+grep '^org.tilanux\.' /run/names
+test "$(awk '/^org.tilanux.(Dock|MenuBar|Launchpad|Notification) / {print $2}' /run/names | sort -u | wc -l)" = 1
+desktop=$(awk '$1=="org.tilanux.MenuBar" {print $2}' /run/names)
+test "$(readlink "/proc/$desktop/exe")" = /usr/bin/tilanux-compositor
+frame() {
+  echo "Display $1"
+  read -r -t 20 reply
+  test "$reply" = captured
+}
+frame desktop
+user_bus call org.tilanux.Launchpad /Launchpad org.tilanux.Launchpad show
+frame launcher
+user_bus call org.tilanux.Launchpad /Launchpad org.tilanux.Launchpad hide
+runuser -u desktopcheck -- env XDG_RUNTIME_DIR="$runtime" WAYLAND_DISPLAY=tilanux-0 \
+    DBUS_SESSION_BUS_ADDRESS="unix:path=$runtime/bus" tilanux-disk-utility &
+deadline=$((SECONDS+30))
+until user_bus list --acquired >/run/names && grep -q '^org.tilanux.DiskUtility ' /run/names &&
+      user_bus call org.tilanux.WindowDebug1 /org/tilanux/WindowDebug1 org.tilanux.WindowDebug1 ListWindows | grep -qi 'disk'; do
+  (( SECONDS < deadline )) || exit 1
+  sleep .25
+done
+systemctl is-active udisks2.service
+frame utility
+saver() {
+  user_bus call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver "$1"
+}
+saver Lock
+test "$(saver GetActive)" = 'b true'
+# Exercise a rejected password through the real lock helper before UI unlock.
+test -x /usr/libexec/tilanux-auth-helper
+if printf '%s' invalid | runuser -u desktopcheck -- /usr/libexec/tilanux-auth-helper; then exit 1; fi
+test "$(saver GetActive)" = 'b true'
+echo 'Session securely locked'
+deadline=$((SECONDS+40))
+until [[ $(saver GetActive) == 'b false' ]]; do
+  (( SECONDS < deadline )) || exit 1
+  sleep .25
+done
+test "$(loginctl show-session "$session" -p Active --value)" = yes
+test "$(readlink "/proc/$desktop/exe")" = /usr/bin/tilanux-compositor
+frame unlocked
+echo 'Authenticated desktop verified'
