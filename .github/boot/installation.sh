@@ -121,7 +121,9 @@ else
     external preserve
     roles preserve fresh system
     installed preserve
-    for failure in bad-signature clock truncated hash clean-cancel; do
+    external busy
+    roles busy preserve -
+    for failure in bad-signature clock capacity truncated hash clean-cancel; do
         online "$failure"
         roles "$failure" preserve -
     done

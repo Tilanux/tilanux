@@ -29,12 +29,18 @@ def perform(guest, screen):
             screen.click('Preserve')
             screen.locate('removes', 'unchecked')
             screen.locate('Review')
+    if mode == 'capacity':
+        guest.sendline('occupy')
+        guest.expect_exact('Staging capacity occupied')
     screen.click('Review')
     if mode in ('bad-signature', 'clock', 'capacity'):
         guest.expect_exact('Installation planning stopped:', timeout=120)
         expected = {'bad-signature': 'gpgv', 'clock': 'HTTPS', 'capacity': 'Insufficient'}
         guest.expect_exact(expected[mode])
         screen.locate('Inspect', 'refusal')
+        if mode == 'capacity':
+            guest.sendline('restore')
+            guest.expect_exact('Staging capacity restored')
         return
     screen.locate('^format$', 'plan', timeout=300)
     # Cancel has initial keyboard focus in every approval view.
@@ -50,6 +56,9 @@ def perform(guest, screen):
     if step:
         raise RuntimeError('Acquisition failed')
     screen.locate('^format$', 'verified', timeout=240)
+    if mode == 'busy':
+        guest.sendline('busy')
+        guest.expect_exact('System mounted after plan')
     press(screen.channel, 'tab')
     press(screen.channel, 'ret')
     if clean:
@@ -60,6 +69,12 @@ def perform(guest, screen):
             return
         press(screen.channel, 'tab')
         press(screen.channel, 'ret')
+    if mode == 'busy':
+        guest.expect_exact('Installation writing stopped:', timeout=30)
+        guest.expect_exact('Device or resource busy')
+        guest.sendline('release')
+        guest.expect_exact('System released')
+        return
     guest.expect_exact('Installation writing', timeout=30)
     if mode == 'clean-transfer':
         guest.expect_exact('Extracting System', timeout=300)

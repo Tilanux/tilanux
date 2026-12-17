@@ -24,8 +24,35 @@ if setpriv --reuid=tilanux-recovery --regid=tilanux-recovery --clear-groups \
 fi
 systemctl show -p MainPID tilanux-installation
 echo 'Installation observer ready'
+hold=/run/fixture/held
+mkdir "$hold"
 while read -r operation; do
     case "$operation" in
+        occupy)
+            # The 512e test disk has the small foreign ESP followed by
+            # the four installation roles. Check both disk and Data.
+            test "$(cat /sys/block/vda/queue/logical_block_size)" = 512
+            mount /dev/vda4 "$hold"
+            test "$(blkid -p -s UUID -o value /dev/vda4)" = "$(jq -r '.roles[2].filesystem' "$hold/.tilanux/installation-association.json")"
+            test ! -e "$hold/.tilanux/fixture-allocation"
+            free=$(stat -f -c '%a' "$hold")
+            block=$(stat -f -c '%S' "$hold")
+            fallocate -l "$((free * block - 1024 * 1024 * 1024))" "$hold/.tilanux/fixture-allocation"
+            umount "$hold"
+            echo 'Staging capacity occupied' ;;
+        restore)
+            mount /dev/vda4 "$hold"
+            unlink "$hold/.tilanux/fixture-allocation"
+            umount "$hold"
+            echo 'Staging capacity restored' ;;
+        busy)
+            test "$(cat /sys/block/vda/queue/logical_block_size)" = 512
+            mount -o ro,noload /dev/vda3 "$hold"
+            test -s "$hold/var/lib/tilanux/setup.json"
+            echo 'System mounted after plan' ;;
+        release)
+            umount "$hold"
+            echo 'System released' ;;
         obstruct)
             pid=$(systemctl show -p MainPID --value tilanux-installation)
             nsenter -t "$pid" --mount -- bash -ec '

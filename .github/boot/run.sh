@@ -13,7 +13,37 @@ python3 /ci/verify-inputs.py
 g++ -std=c++20 -Wall -Wextra -Wconversion -Werror -I/installation -I/src/Releases/native /ci/ReleaseCheck.cpp \
   build/libtilanux-install-engine.a build/libtilanux-storage.a -lfdisk -lblkid -larchive -lcurl -lcrypto -o check-release
 python3 /ci/archive-fixtures.py
+mkdir -p metadata/{extracted/lost+found,tree/{usr/lib/tilanux,var/lib/dpkg}}
+(
+  cd metadata/tree
+  echo fixture >usr/lib/tilanux/release.json
+  echo status >var/lib/dpkg/status
+  echo sample >'résumé'
+  chown 1821:1822 'résumé'
+  chmod 0640 'résumé'
+  setfacl -m u:1823:r 'résumé'
+  setfattr -n user.tilanux -v sample 'résumé'
+  ln 'résumé' hardlink
+  ln -s 'résumé' symbolic
+  truncate -s 32M sparse
+  cp /usr/bin/true capability
+  setcap cap_net_raw=ep capability
+  tar --format=posix --pax-option=delete=atime,delete=ctime --sort=name --numeric-owner --sparse \
+    --acls --xattrs --xattrs-include='*' -cf - . | zstd -15 -o ../system.tar.zst
+)
 ./check-release /inputs unsafe
+(
+  cd metadata/extracted
+  test "$(stat -c %u:%g:%a résumé)" = 1821:1822:640
+  test résumé -ef hardlink
+  test "$(readlink symbolic)" = résumé
+  test "$(stat -c %s sparse)" = 33554432
+  test "$(stat -c %b sparse)" = 0
+  test "$(getfattr --only-values -n user.tilanux résumé)" = sample
+  getfacl -cn résumé | grep -Fx user:1823:r--
+  getcap capability | grep -F cap_net_raw=ep
+  echo 'Checked numeric owner, mode, links, sparse file, ACL, xattr, capability and UTF-8 filename'
+)
 mkdir root
 tar --zstd --numeric-owner --acls --xattrs --xattrs-include='*' -xf /inputs/system.tar.zst -C root
 cmp root/usr/lib/tilanux/release.json /inputs/installed.identity

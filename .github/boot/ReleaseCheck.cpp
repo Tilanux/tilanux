@@ -3,6 +3,7 @@
 
 #include "Transaction.h"
 
+#include <fcntl.h>
 #include <iostream>
 
 using namespace tilanux::installation;
@@ -54,6 +55,15 @@ int main(int argc, char **argv)
     for (const auto &item : fs::directory_iterator(test))
         reject(item.path().filename(), [&] { systemArchive(release, item.path(), {}, {}); });
     systemArchive(release, inputs, {}, {});
+    // Round-trip the metadata fixture through the same checked reader
+    // and pinned descriptor extraction used by the Recovery service.
+    const auto metadata = fs::absolute("metadata");
+    const auto archive = metadata / "system.tar.zst";
+    const Handle rawArchive(archive, O_RDONLY);
+    const auto bytes = fs::file_size(archive);
+    release.files["system.tar.zst"] = {bytes, digest(rawArchive.fd, bytes)};
+    systemArchive(release, metadata, {}, {});
+    systemArchive(release, metadata, metadata / "extracted", {});
     const auto required = requiredSpace(release.measurements);
     std::cout << "Verified System archive, required partition bytes " << required.esp << " "
               << required.system << " " << required.data << " " << required.recovery << '\n';
