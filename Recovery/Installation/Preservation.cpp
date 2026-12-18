@@ -144,7 +144,7 @@ Preservation capture(const Plan &plan, const Path &inputs)
     catch (const std::exception &) { out.additions.clear(); }
     for (const auto &[key, pattern] : std::map<std::string, std::string>{
             {"hostname", "[a-zA-Z0-9][a-zA-Z0-9.-]{0,62}\n?"},
-            {"default/locale", "LANG=\"?[a-zA-Z_0-9.-]+\"?\n?"},
+            {"locale.conf", "LANG=\"?[a-zA-Z_0-9.-]+\"?\n?"},
             {"default/keyboard", "(XKB(MODEL|LAYOUT|VARIANT|OPTIONS)=\"[a-zA-Z0-9_.,:-]*\"\n){1,4}"},
             {"timezone", "[A-Za-z0-9_+-]+(/[A-Za-z0-9_+-]+){0,2}\n?"}}) {
         try {

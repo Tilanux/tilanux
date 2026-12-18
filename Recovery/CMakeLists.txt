@@ -22,4 +22,4 @@ install(TARGETS tilanux-recovery-shell RUNTIME DESTINATION ${CMAKE_INSTALL_LIBEX
 install(FILES ../System/Library/Resources/Wallpapers/sources/default.jpg
     DESTINATION ${CMAKE_INSTALL_DATADIR}/tilanux/recovery)
 install(DIRECTORY Services/ DESTINATION lib)
-tilanux_add_translations(tilanux-recovery SOURCES Recovery RecoveryShell)
+tilanux_add_translations(tilanux-recovery SOURCES Recovery RecoveryShell ../System/Library/CoreServices/WindowServer/src/embedded/status/NetworkPanel.cpp)

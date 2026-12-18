@@ -52,6 +52,7 @@ target_link_libraries(tilanux-dm-helper PRIVATE tilanux-dm-common ${PAM_LIBRARY}
 install(TARGETS tilanux-dm DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(TARGETS tilanux-dm-helper DESTINATION ${CMAKE_INSTALL_LIBEXECDIR})
 install(PROGRAMS data/tilanux-dm-session DESTINATION ${CMAKE_INSTALL_LIBEXECDIR})
+install(FILES data/10-tilanux-setup.rules DESTINATION ${CMAKE_INSTALL_DATADIR}/polkit-1/rules.d)
 install(FILES data/tilanux-dm.service DESTINATION /usr/lib/systemd/system)
 install(FILES data/tilanux-dm.pam DESTINATION ${CMAKE_INSTALL_FULL_SYSCONFDIR}/pam.d
         RENAME tilanux-dm)

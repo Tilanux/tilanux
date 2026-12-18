@@ -8,6 +8,8 @@ After=plymouth-quit.service plymouth-start.service
 OnFailure=plymouth-quit.service
 
 [Service]
+ExecStartPre=/usr/libexec/tilanux-first-start
+TimeoutStartSec=infinity
 ExecStart=/usr/bin/tilanux-dm
 # The daemon ends the login screen and the session itself.
 KillMode=mixed

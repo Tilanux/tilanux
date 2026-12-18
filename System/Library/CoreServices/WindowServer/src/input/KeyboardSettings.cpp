@@ -6,6 +6,7 @@
 #include "core/Logging.h"
 
 #include <algorithm>
+#include <fstream>
 #include <limits>
 
 #include "core/Preferences.h"
@@ -21,10 +22,25 @@ static constexpr auto group = "Keyboard/";
 static constexpr auto pcConvention = "pc";
 static constexpr auto commandConvention = "command";
 
-// What xkbcommon compiles for empty rule names.
-static std::string defaultLayout()
+// Use the machine layout at the greeter and until a user chooses their own.
+static std::string machineLayout()
 {
+    std::ifstream file("/etc/default/keyboard");
+    for (std::string line; std::getline(file, line);) {
+        constexpr std::string_view prefix = "XKBLAYOUT=\"";
+        if (line.starts_with(prefix) && line.ends_with('"')) {
+            const auto name = line.substr(prefix.size(), line.size() - prefix.size() - 1);
+            if (!name.empty() && name.size() <= 8 && name.find_first_not_of("abcdefghijklmnopqrstuvwxyz") == name.npos)
+                return name;
+        }
+    }
     return "us";
+}
+
+static const std::string &defaultLayout()
+{
+    static const auto layout = machineLayout();
+    return layout;
 }
 
 static int storedMilliseconds(const base::Settings &settings, const std::string &key,
@@ -105,7 +121,7 @@ void KeyboardSettings::notify(const base::Signal<> &signal, const char *member)
 void KeyboardSettings::setLayoutApplier(LayoutApplier applier)
 {
     m_applier = std::move(applier);
-    if (m_layout.empty() || !m_applier || m_applier(m_layout))
+    if (!m_applier || (m_layout.empty() && defaultLayout() == "us") || m_applier(layout()))
         return;
     CF_WARNING(cfInput).printf("Cannot use the saved keyboard layout \"%s\"", m_layout.c_str());
     m_layout.clear();
@@ -166,7 +182,7 @@ bool KeyboardSettings::setLayout(const std::string &name)
 {
     if (name == m_layout)
         return true;
-    if (!m_applier || !m_applier(name))
+    if (!m_applier || !m_applier(name.empty() ? defaultLayout() : name))
         return false;
     m_layout = name;
     save("layout", name.empty() ? std::nullopt : std::optional(name));

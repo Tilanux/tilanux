@@ -84,7 +84,10 @@ TEST(KeyboardSettings, LayoutIsSavedOnlyWhenItApplies)
         const std::string fallback = settings.layout();
         EXPECT_FALSE(settings.setLayout("de"));
         settings.setLayoutApplier(applier);
-        EXPECT_TRUE(applied.empty());
+        if (fallback == "us")
+            EXPECT_TRUE(applied.empty());
+        else
+            EXPECT_EQ(applied, std::vector<std::string> {fallback});
 
         int changes = 0;
         auto changesCounter = settings.layoutChanged.connect([&changes] { ++changes; });

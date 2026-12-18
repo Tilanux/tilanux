@@ -898,6 +898,7 @@ target_compile_definitions(tilanux-status-items PRIVATE
 if(PROJECT_IS_TOP_LEVEL)
     get_filename_component(DESKTOP_SHELL_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../DesktopShell" ABSOLUTE)
     add_subdirectory("${DESKTOP_SHELL_DIR}" DesktopShell)
+    add_subdirectory(../SetupAssistant SetupAssistant)
     if(BUILD_TESTING)
         add_subdirectory(tests)
     endif()

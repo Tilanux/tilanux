@@ -10,6 +10,10 @@ case "$1" in
             adduser --system --group --home /var/lib/tilanux-greeter \
                 --gecos "Tilanux login screen" --quiet tilanux-greeter
         fi
+        if ! getent passwd tilanux-setup >/dev/null; then
+            adduser --system --group --home /run/tilanux-setup --no-create-home \
+                --shell /usr/sbin/nologin --gecos "Tilanux Setup" --quiet tilanux-setup
+        fi
         mkdir -p /var/lib/tilanux-dm
     ;;
 
