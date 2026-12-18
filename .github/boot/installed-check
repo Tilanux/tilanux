@@ -13,6 +13,9 @@ test "$(stat -c %u:%a /home/.tilanux)" = 0:700
 test ! -e /home/.tilanux/acquisition
 test ! -e /.tilanux-installation
 test ! -e /var/lib/tilanux-recovery/images
+test "$(stat -c %a /etc/hostname /etc/fstab | sort -u)" = 644
+test "$(stat -c %a /etc/machine-id)" = 444
+test "$(stat -c %a /var/lib/tilanux/setup.json)" = 600
 test -z "$(dpkg --audit)"
 apt-get check
 mode=$(cat /run/fixture/mode)

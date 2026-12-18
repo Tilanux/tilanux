@@ -29,9 +29,13 @@ void store(const Path &path, mode_t mode, auto writer)
 {
     const auto temporary = path.parent_path() / (".new-" + uuid());
     // Exclusive creation in a previously checked, root-only directory.
-    const Handle file(temporary, O_CREAT | O_EXCL | O_WRONLY, mode);
+    const Handle file(temporary, O_CREAT | O_EXCL | O_WRONLY, 0600);
     try {
         writer(file.fd);
+        // The service umask must protect new files. Install the requested
+        // final mode on the pinned inode before atomic publication.
+        if (mode != 0600)
+            require(!fchmod(file.fd, mode), "Cannot set installed file permissions");
         require(!fsync(file.fd) && !rename(temporary.c_str(), path.c_str()), "Cannot publish durable file");
         flush(path.parent_path());
     } catch (...) {
