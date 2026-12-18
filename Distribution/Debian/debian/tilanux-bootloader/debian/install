@@ -1,4 +1,4 @@
-signed/*.efi signed/tilanux.der signed/SHA256SUMS usr/lib/tilanux/boot
+signed/*.efi signed/tilanux.der signed/debian.pem signed/SHA256SUMS usr/lib/tilanux/boot
 signed/notices usr/share/doc/tilanux-bootloader
 debian/tilanux.pem usr/lib/tilanux/boot
 Distribution/Boot/UEFI/org.tilanux.boot.policy usr/share/polkit-1/actions

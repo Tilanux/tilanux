@@ -52,6 +52,10 @@ void verifyRoot(const Release &release, const Path &inputs)
             && fs::is_directory(systemRoot / "usr/lib/modules" / release.abi)
             && readFile(systemRoot / "etc/machine-id").empty() && fs::is_empty(systemRoot / "home"),
             "Unclean or incompatible System");
+    release["installed.efi"].check(systemRoot / bootSource / "systemd-bootx64.efi");
+    release["shim.efi"].check(systemRoot / bootSource / "shimx64.efi");
+    release["mokmanager.efi"].check(systemRoot / bootSource / "mmx64.efi");
+    release["tilanux.der"].check(systemRoot / bootSource / "tilanux.der");
     release["stock.kernel"].check(systemRoot / "boot" / ("vmlinuz-" + release.abi));
     release["installed.initramfs"].check(systemRoot / "boot" / ("initrd.img-" + release.abi));
     auto sorted = [](const std::string &text) {

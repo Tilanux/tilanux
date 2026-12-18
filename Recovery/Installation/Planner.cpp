@@ -2,6 +2,7 @@
 // Part of Tilanux. See LICENSE and NOTICE at the repository root.
 
 #include "Transaction.h"
+#include "Boot.h"
 
 #include <algorithm>
 #include <fcntl.h>
@@ -257,6 +258,7 @@ Plan prepare(const Inspection &inspection, size_t index, Policy policy, std::sto
     require((policy == Policy::Fresh) == fresh && (retry.is_null() || retry.at("policy") == name(policy)),
             "Explicit policy does not match the target or interrupted transaction");
     Plan plan{inspection, index, policy, selectRelease(source.external, cancel), selected.description(), uuid(), {}, {}};
+    plan.release["tilanux.der"].check(Path("/") / bootSource / "tilanux.der");
     const auto &f = plan.release.measurements;
     const auto &disk = selected.disk;
     auto &p = plan.target().parts;

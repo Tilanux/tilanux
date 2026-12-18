@@ -25,7 +25,8 @@ done
 cp "$work/usr/lib/shim/shimx64.efi.signed" ../shimx64.efi
 cp "$work/usr/lib/shim/mmx64.efi.signed" ../mmx64.efi
 sbverify --list ../shimx64.efi | grep 'Microsoft UEFI CA'
-sbverify --list ../mmx64.efi | grep 'Debian Secure Boot CA'
+openssl x509 -inform DER -in "$work/usr/share/shim/debian-uefi-ca.der" -out ../debian.pem
+sbverify --cert ../debian.pem ../mmx64.efi
 tar -xf systemd_257.13.orig.tar.gz -C "$work"
 tar -xf systemd_257.13-1~deb13u1.debian.tar.xz -C "$work/systemd-257.13"
 cd "$work/systemd-257.13"
@@ -43,4 +44,4 @@ openssl x509 -in "$certificate" -outform DER -out tilanux.der
 sbsign --key "$key" --cert "$certificate" --output systemd-bootx64.efi "$work/systemd-257.13/build/src/boot/systemd-bootx64.efi"
 sbverify --cert "$certificate" systemd-bootx64.efi
 objdump -s -j .sbat systemd-bootx64.efi
-sha256sum *.efi tilanux.der >SHA256SUMS
+sha256sum *.efi tilanux.der debian.pem >SHA256SUMS

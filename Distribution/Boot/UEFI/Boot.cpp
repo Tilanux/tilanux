@@ -134,8 +134,7 @@ void installKernel(const Path &root, const ResolvedLayout &layout, const std::st
     require(fs::is_regular_file(root / "usr/lib/modules" / abi / "modules.dep"), "Missing kernel modules");
     const auto image = measure(kernel, 128 * MiB);
     const auto ramdisk = measure(initrd, GiB);
-    require(run({"/usr/bin/sbverify", "--list", kernel}).find("Debian Secure Boot") != std::string::npos,
-            "Expected signed Debian kernel");
+    run({"/usr/bin/sbverify", "--cert", root / bootSource / "debian.pem", kernel});
     const auto config = root / "etc/kernel";
     if (root != "/") {
         publish(config / "install.conf", "layout=bls\n", 0644);
@@ -208,11 +207,12 @@ void installLoader(const Path &root, const ResolvedLayout &layout)
     verifyTrust();
     const auto sums = readFile(source / "SHA256SUMS", 1024);
     std::map<std::string, Artifact> verified;
-    for (const auto name : {"systemd-bootx64.efi", "mmx64.efi", "shimx64.efi", "tilanux.der"}) {
+    for (const auto name : {"systemd-bootx64.efi", "mmx64.efi", "shimx64.efi", "tilanux.der", "debian.pem"}) {
         const auto artifact = measure(source / name, 2 * MiB);
         require(sums.find(artifact.hash + "  " + name + "\n") != sums.npos, "Invalid EFI package");
         verified.emplace(name, artifact);
     }
+    run({"/usr/bin/sbverify", "--cert", source / "debian.pem", source / "mmx64.efi"});
     const auto pem = source / "tilanux.pem";
     run({"/usr/bin/sbverify", "--cert", pem, source / "systemd-bootx64.efi"});
     boot.verify(256 * MiB + 12 * MiB);

@@ -264,8 +264,19 @@ Boot remain unverified. No Phase 5 blocker, publication or merge.
 
 ## Phase 6 — Installed boot lifecycle and dual boot · In progress · §§11, 16.2, 16.8
 
-Verify dedicated Type 1 EFI ownership, signed loader patch, shim/MOK, kernel hooks,
-Space, one-shot Recovery, foreign BootNext isolation and branded frame handoff.
+**Boot ownership and trust.** `78fd9ded`, `3c36a323`, `bb4e864c`, `eaa021a0`
+and `225c0ddc` integrate the EFI-only patch on Debian systemd 257.13,
+shim 16.1, MokManager, explicit kernel-install staging, guarded package
+hooks and Settings → session → one-shot Recovery. Retired the GRUB theme
+and defaults. The initial builds exposed missing libefivar headers and
+C linkage. [Sanitizers](https://github.com/Tilanux/tilanux/actions/runs/50305494275)
+and both local CTests passed after correction. Local Trixie QEMU 10.0.13
+with OVMF 2025.02 and disposable signing verified Space, duplicate and
+stale option filtering, BootNext consumption, unchanged menu-time BootOrder
+and independent firmware launch of synthetic Microsoft paths on the same
+and separate disks. Unenrolled loader rejected with Security Violation.
+Package, installed trust, maintenance, graphics and full VM gates remain
+open. No physical Windows, BitLocker, TPM or GPU claim.
 
 ## Phase 7 — APT and independent Recovery maintenance · Pending · §§12, 15.2, 16.2, 16.9
 
