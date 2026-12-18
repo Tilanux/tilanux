@@ -1,0 +1,2 @@
+signed/*.efi signed/tilanux.der signed/SHA256SUMS usr/lib/tilanux/boot
+signed/notices usr/share/doc/tilanux-bootloader

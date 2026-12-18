@@ -12,6 +12,7 @@ on:
       - LICENSES/CC-BY-SA-4.0.txt
       - Distribution/Debian/**
       - Distribution/Boot/Plymouth/**
+      - Distribution/Boot/UEFI/**
       - Distribution/Images/snapshot.sh
       - Developer/Examples/DocumentList/**
       - .github/construction/**
@@ -48,11 +49,11 @@ jobs:
         run: |
           set -euo pipefail
           api="repos/$GITHUB_REPOSITORY/actions"
-          gh api "$api/runs/50246894550" | jq -e '
-            .head_sha=="d6460187ddbba0105b4a8852566c85b580a4a496" and .conclusion=="success"
+          gh api "$api/runs/50261346599" | jq -e '
+            .head_sha=="a01e3e35d23901c78c30800cc191625e1e9cb2aa" and .conclusion=="success"
             and .event=="push" and .path==".github/workflows/construction.yml"'
-          gh api "$api/artifacts/17205376126/zip" >candidate.zip
-          echo "dd6dcd7d83b58ad5bcb80d89526148c08fac833a74530a9522e99e929f6c3dc5  candidate.zip" | sha256sum -c -
+          gh api "$api/artifacts/17211821897/zip" >candidate.zip
+          echo "6fa6a600c4ab2f2e7542989bbf2d6bdcff882890980b91f994c96233a7e7ef18  candidate.zip" | sha256sum -c -
           unzip -q candidate.zip -d baseline/candidate
       - name: Build and sign isolated candidate
         run: |

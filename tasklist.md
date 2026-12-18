@@ -2,7 +2,7 @@
 Part of Tilanux. See LICENSE and NOTICE at the repository root. -->
 # Tilanux implementation register
 
-**Phase 5 complete. Stop here.** Phase 6 awaits explicit continuation.
+**Phase 6 in progress.** Stop at its verified gate.
 The [plan](Tilanux-System-Architecture-and-Lifecycle-Plan.md) §17 sets the order.
 Apply §§14–16 at every relevant gate and [prompt.md](prompt.md) §5 for execution.
 Keep results, commits, skips and blockers with each deliverable.
@@ -262,7 +262,7 @@ Disposable stock Type 1, test keys, virtual graphics and Ethernet only
 for setup. Recovery exercised virtual Wi-Fi. Physical hardware and Secure
 Boot remain unverified. No Phase 5 blocker, publication or merge.
 
-## Phase 6 — Installed boot lifecycle and dual boot · Pending · §§11, 16.2, 16.8
+## Phase 6 — Installed boot lifecycle and dual boot · In progress · §§11, 16.2, 16.8
 
 Verify dedicated Type 1 EFI ownership, signed loader patch, shim/MOK, kernel hooks,
 Space, one-shot Recovery, foreign BootNext isolation and branded frame handoff.

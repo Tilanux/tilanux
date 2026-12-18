@@ -24,6 +24,16 @@ while read -r project source version fingerprint; do
   fi
 done </plan
 # Vendor inputs are only needed on a cache miss, including a toolchain rebuild.
+if grep -q '^build tilanux-bootloader ' /decisions; then
+  apt-get install -yqq --no-install-recommends meson ninja-build python3-pyelftools python3-pefile \
+    python3-jinja2 libcap-dev libmount-dev libblkid-dev gperf pkg-config sbsigntool openssl
+  signer=$(mktemp -d)
+  openssl req -newkey rsa:3072 -nodes -x509 -days 90 -subj "/CN=Tilanux disposable EFI candidate/" \
+    -keyout "$signer/key" -out "$signer/cert"
+  efi=Distribution/Boot/UEFI
+  bash "$efi/systemd-boot/build.sh" "$efi/signed" "$signer/cert" "$signer/key"
+  unlink "$signer/key"
+fi
 if grep -q '^build tilanux-toolkit ' /decisions; then
   System/Library/Frameworks/TilanuxUI/scripts/fetch-skia.sh
 fi
@@ -38,7 +48,7 @@ fi
 diff -u /plan /built
 dpkg-query -W -f='${binary:Package}\t${Version}\t${source:Package}\t${source:Version}\n' >/archive/builder
 cp /decisions /archive/
-git rev-parse HEAD:System HEAD:Recovery HEAD:LICENSES/CC-BY-SA-4.0.txt HEAD:Distribution/Debian HEAD:Distribution/Boot/Plymouth HEAD:Distribution/Releases/native HEAD:Distribution/RecoveryDeployment \
+git rev-parse HEAD:System HEAD:Recovery HEAD:LICENSES/CC-BY-SA-4.0.txt HEAD:Distribution/Debian HEAD:Distribution/Boot HEAD:Distribution/Releases/native HEAD:Distribution/RecoveryDeployment \
   HEAD:Distribution/Images/snapshot.sh > /archive/inputs
 {
   echo "# revision: $GITHUB_SHA"

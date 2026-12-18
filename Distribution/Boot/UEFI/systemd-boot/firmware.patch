@@ -1,0 +1,242 @@
+From: Asaad Khan <developer.asaad@gmail.com>
+Subject: boot: offer verified registered Windows options via BootNext only in the menu
+SPDX-License-Identifier: LGPL-2.1-or-later
+
+--- a/src/boot/boot.c
++++ b/src/boot/boot.c
+@@ -46,6 +46,7 @@
+
+ typedef enum LoaderType {
+         LOADER_UNDEFINED,
++        LOADER_FIRMWARE,
+         LOADER_AUTO,
+         LOADER_EFI,
+         LOADER_LINUX,         /* Boot loader spec type #1 entries */
+@@ -64,6 +65,7 @@
+         char16_t *machine_id;
+         EFI_HANDLE *device;
+         LoaderType type;
++        uint16_t boot_number;
+         char16_t *loader;
+         char16_t *devicetree;
+         char16_t *options;
+@@ -690,6 +692,7 @@
+         int64_t console_mode_initial = ST->ConOut->Mode->Mode, console_mode_efivar_saved = config->console_mode_efivar;
+         size_t default_efivar_saved = config->idx_default_efivar;
+
++        status = xstrdup16(u"For other or unverified disks, use the firmware boot menu.");
+         enum {
+                 ACTION_CONTINUE,        /* Continue with loop over user input */
+                 ACTION_FIRMWARE_SETUP,  /* Ask for confirmation and reboot into firmware setup */
+@@ -966,6 +969,10 @@
+
+                 case KEYPRESS(0, 0, 'd'):
+                 case KEYPRESS(0, 0, 'D'):
++                        if (config->entries[idx_highlight]->type == LOADER_FIRMWARE) {
++                                status = xstrdup16(u"Firmware options are one-shot only.");
++                                break;
++                        }
+                         if (config->idx_default_efivar != idx_highlight) {
+                                 free(config->entry_default_efivar);
+                                 config->entry_default_efivar = xstrdup16(config->entries[idx_highlight]->id);
+@@ -1997,6 +2004,165 @@
+         return entry;
+ }
+
++#define WINDOWS_PATH u"\\EFI\\Microsoft\\Boot\\bootmgfw.efi"
++
++/* Support a single GPT HD() + File() path, short form or prefixed by the
++ * exact hardware path. Optional load data belongs to the firmware. */
++static EFI_HANDLE windows_device(uint16_t number, EFI_HANDLE local) {
++        _cleanup_free_ char16_t *name = xasprintf("Boot%04X", number);
++        uint16_t option[2048];
++        size_t size = sizeof(option);
++        if (RT->GetVariable(name, MAKE_GUID_PTR(EFI_GLOBAL_VARIABLE), NULL, &size, option) != EFI_SUCCESS ||
++            size < 8 || option[0] != 1 || option[1] != 0) /* active, boot category, not hidden */
++                return NULL;
++
++        size_t start = 3;
++        while (start < size / 2 && option[start] != 0)
++                start++;
++        if (start == size / 2 || option[2] > size - 2 * (start + 1))
++                return NULL;
++
++        const uint8_t *path = (const uint8_t*) (option + start + 1);
++        size_t prefix = 0;
++        while (option[2] - prefix >= sizeof(EFI_DEVICE_PATH)) {
++                const EFI_DEVICE_PATH *node = (const EFI_DEVICE_PATH*) (path + prefix);
++                if (node->Type == MEDIA_DEVICE_PATH)
++                        break;
++                if (!IN_SET(node->Type, HARDWARE_DEVICE_PATH, ACPI_DEVICE_PATH, MESSAGING_DEVICE_PATH) ||
++                    node->Length < sizeof(EFI_DEVICE_PATH) || node->Length > option[2] - prefix)
++                        return NULL;
++                prefix += node->Length;
++        }
++
++        const size_t file_len = sizeof(FILEPATH_DEVICE_PATH) + sizeof(WINDOWS_PATH);
++        if (option[2] - prefix != sizeof(HARDDRIVE_DEVICE_PATH) + file_len + sizeof(EFI_DEVICE_PATH))
++                return NULL;
++        const HARDDRIVE_DEVICE_PATH *hd = (const HARDDRIVE_DEVICE_PATH*) (path + prefix);
++        const FILEPATH_DEVICE_PATH *file = (const FILEPATH_DEVICE_PATH*) (hd + 1);
++        const EFI_DEVICE_PATH *end = (const EFI_DEVICE_PATH*) ((const uint8_t*) file + file_len);
++        char16_t loader[ELEMENTSOF(WINDOWS_PATH)];
++        memcpy(loader, (const uint8_t*) file + sizeof(*file), sizeof(loader));
++        if (hd->Header.Type != MEDIA_DEVICE_PATH || hd->Header.SubType != MEDIA_HARDDRIVE_DP ||
++            hd->Header.Length != sizeof(*hd) || hd->MBRType != MBR_TYPE_EFI_PARTITION_TABLE_HEADER ||
++            hd->SignatureType != SIGNATURE_TYPE_GUID || !hd->PartitionNumber || !hd->PartitionSize ||
++            file->Header.Type != MEDIA_DEVICE_PATH || file->Header.SubType != MEDIA_FILEPATH_DP ||
++            file->Header.Length != file_len || loader[ELEMENTSOF(loader)-1] || !strcaseeq16(loader, WINDOWS_PATH) ||
++            !device_path_is_end(end) || end->Length != sizeof(*end))
++                return NULL;
++
++        /* Only firmware-identified ESPs. Reject ambiguous short paths including clones of our ESP. */
++        EFI_HANDLE handles[64], found = NULL;
++        size = sizeof(handles);
++        if (BS->LocateHandle(ByProtocol, MAKE_GUID_PTR(ESP), NULL, &size, handles) != EFI_SUCCESS)
++                return NULL;
++        for (size_t i = 0; i < size / sizeof(EFI_HANDLE); i++) {
++                EFI_DEVICE_PATH *dp;
++                if (BS->HandleProtocol(handles[i], MAKE_GUID_PTR(EFI_DEVICE_PATH_PROTOCOL), (void**) &dp) != EFI_SUCCESS)
++                        continue;
++
++                size_t bytes = 0;
++                while (!device_path_is_end(dp) && dp->Type != MEDIA_DEVICE_PATH &&
++                       dp->Length >= sizeof(*dp) && dp->Length <= sizeof(option) - bytes) {
++                        if (prefix && (bytes + dp->Length > prefix || memcmp(dp, path + bytes, dp->Length)))
++                                break;
++                        bytes += dp->Length;
++                        dp = device_path_next_node(dp);
++                }
++                if ((prefix && bytes != prefix) || dp->Length != sizeof(*hd) || memcmp(dp, hd, sizeof(*hd)) ||
++                    !device_path_is_end(device_path_next_node(dp)))
++                        continue;
++                if (found || handles[i] == local)
++                        return NULL;
++                found = handles[i];
++        }
++        return found;
++}
++
++static bool windows_application(EFI_HANDLE device) {
++        _cleanup_(file_closep) EFI_FILE *root = NULL, *file = NULL;
++        _cleanup_free_ PeSectionHeader *sections = NULL;
++        size_t n;
++        if (open_volume(device, &root) != EFI_SUCCESS ||
++            root->Open(root, &file, (char16_t*) WINDOWS_PATH, EFI_FILE_MODE_READ, 0) != EFI_SUCCESS ||
++            pe_section_table_from_file(file, &sections, &n) != EFI_SUCCESS)
++                return false;
++        /* Exclude a misplaced copy of the boot manager itself. */
++        for (size_t i = 0; i < n; i++)
++                if (memcmp(sections[i].Name, ".sdmagic", 8) == 0)
++                        return false;
++
++        /* The upstream section reader validates the machine. Require EFI_APPLICATION too. */
++        uint32_t pe;
++        uint16_t subsystem;
++        size_t len = sizeof(pe);
++        if (file->SetPosition(file, 0x3c) != EFI_SUCCESS ||
++            file->Read(file, &len, &pe) != EFI_SUCCESS || len != sizeof(pe))
++                return false;
++        len = sizeof(subsystem);
++        return file->SetPosition(file, (uint64_t) pe + 24 + 68) == EFI_SUCCESS &&
++               file->Read(file, &len, &subsystem) == EFI_SUCCESS && len == sizeof(subsystem) && subsystem == 10;
++}
++
++static size_t firmware_order(uint16_t *order, size_t size) {
++        if (RT->GetVariable((char16_t*) u"BootOrder", MAKE_GUID_PTR(EFI_GLOBAL_VARIABLE), NULL, &size, order)
++            != EFI_SUCCESS || size % sizeof(uint16_t))
++                return 0;
++        return size / sizeof(uint16_t);
++}
++
++static void add_firmware_entries(Config *config, EFI_HANDLE local) {
++        uint16_t order[128];
++        size_t n = firmware_order(order, sizeof(order)), first = config->n_entries;
++        for (size_t i = 0; i < n && config->n_entries < IDX_MAX && config->n_entries - first < 8; i++) {
++                EFI_HANDLE device = windows_device(order[i], local);
++                if (!device)
++                        continue;
++                bool duplicate = false;
++                for (size_t j = first; j < config->n_entries; j++)
++                        duplicate |= config->entries[j]->device == device;
++                if (duplicate || !windows_application(device))
++                        continue;
++
++                BootEntry *entry = xnew(BootEntry, 1);
++                *entry = (BootEntry) {
++                        .type = LOADER_FIRMWARE,
++                        .device = device,
++                        .boot_number = order[i],
++                        .id = xasprintf("firmware-%04x", order[i]),
++                        .title = xstrdup16(u"Windows Boot Manager"),
++                        .title_show = xasprintf("Windows Boot Manager (Boot%04X)", order[i]),
++                        .key = 'w',
++                        .tries_left = -1,
++                        .tries_done = -1,
++                };
++                config_add_entry(config, entry);
++        }
++}
++
++static EFI_STATUS boot_firmware_entry(const BootEntry *entry, EFI_HANDLE local) {
++        uint16_t order[128], next;
++        size_t n = firmware_order(order, sizeof(order)), size = sizeof(next);
++        for (size_t i = 0; i < n; i++) {
++                if (order[i] != entry->boot_number)
++                        continue;
++                if (windows_device(order[i], local) != entry->device || !windows_application(entry->device))
++                        break;
++                if (RT->GetVariable((char16_t*) u"BootNext", MAKE_GUID_PTR(EFI_GLOBAL_VARIABLE), NULL, &size, &next)
++                    != EFI_NOT_FOUND)
++                        return EFI_ACCESS_DENIED;
++                EFI_STATUS err = efivar_set_raw(MAKE_GUID_PTR(EFI_GLOBAL_VARIABLE), u"BootNext",
++                                                order + i, sizeof(next), EFI_VARIABLE_NON_VOLATILE);
++                if (err != EFI_SUCCESS)
++                        return err;
++                size = sizeof(next);
++                if (RT->GetVariable((char16_t*) u"BootNext", MAKE_GUID_PTR(EFI_GLOBAL_VARIABLE), NULL, &size, &next)
++                    != EFI_SUCCESS || size != sizeof(next) || next != order[i])
++                        return EFI_DEVICE_ERROR;
++                return reboot_system();
++        }
++        return EFI_NOT_FOUND;
++}
++
+ static void config_add_entry_osx(Config *config) {
+         EFI_STATUS err;
+         size_t n_handles = 0;
+@@ -2889,7 +3055,7 @@
+         _cleanup_(config_free) Config config = {};
+         EFI_STATUS err;
+         uint64_t init_usec;
+-        bool menu = false;
++        bool menu = false, discovered = false;
+
+         init_usec = time_usec();
+
+@@ -2942,6 +3108,11 @@
+
+                 entry = config.entries[config.idx_default];
+                 if (menu) {
++                        /* Never probe foreign media on the default path or use it as a default. */
++                        if (!discovered) {
++                                add_firmware_entries(&config, loaded_image->DeviceHandle);
++                                discovered = true;
++                        }
+                         efivar_set_time_usec(MAKE_GUID_PTR(LOADER), u"LoaderTimeMenuUSec", 0);
+                         if (!menu_run(&config, &entry, loaded_image_path))
+                                 return EFI_SUCCESS;
+@@ -2955,6 +3126,13 @@
+                         continue;
+                 }
+
++                if (entry->type == LOADER_FIRMWARE) {
++                        err = boot_firmware_entry(entry, loaded_image->DeviceHandle);
++                        log_error_status(err, "One-shot boot failed. Use the firmware boot menu: %m");
++                        config.timeout_sec = 0;
++                        continue;
++                }
++
+                 /* Run special entry like "reboot" now. Those that have a loader
+                  * will be handled by image_start() instead. */
+                 if (entry->call && !entry->loader) {

@@ -1,0 +1,5 @@
+tilanux-bootloader (257.13-1) UNRELEASED; urgency=medium
+
+  * Build systemd-boot with registered cross-ESP firmware entries.
+
+ -- Asaad Khan <developer.asaad@gmail.com>  Fri, 18 Dec 2026 12:00:00 +0000

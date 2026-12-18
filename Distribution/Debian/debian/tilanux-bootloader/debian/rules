@@ -1,0 +1,9 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+override_dh_auto_test:
+	cd signed && sha256sum --check SHA256SUMS
+	openssl x509 -inform DER -in signed/tilanux.der -out debian/loader.pem
+	sbverify --cert debian/loader.pem signed/systemd-bootx64.efi

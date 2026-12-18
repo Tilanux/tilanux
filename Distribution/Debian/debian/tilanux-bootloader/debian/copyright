@@ -1,0 +1,24 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Source: https://github.com/Tilanux/tilanux
+Comment: The source archive includes upstream systemd 257.13 and Debian
+ packaging under signed/source, exact hashes in systemd-boot/debian.sha256,
+ the EFI-only patch and build recipe. See the accompanying notices directory
+ for full per-file terms, Debian shim 16.1 and signing notices.
+
+Files: *
+Copyright: 2026 Asaad Khan
+License: LicenseRef-Tilanux-Proprietary
+ See LICENSES/LicenseRef-Tilanux-Proprietary.txt in the Tilanux repository.
+ Third-party code and modifications licensed below retain their own terms.
+
+Files: systemd-boot/firmware.patch signed/systemd-bootx64.efi
+Copyright: 2008-2015 Kay Sievers, Lennart Poettering and systemd contributors
+           2026 Asaad Khan (firmware selection changes)
+License: LGPL-2.1+
+ See notices/systemd and notices/LICENSE.LGPL2.1.
+
+Files: signed/shimx64.efi signed/mmx64.efi
+Copyright: 2012-2021 Red Hat, Inc
+           2009-2016 Intel Corporation and shim contributors
+License: BSD-2-Clause
+ See notices/shim-unsigned for the complete terms and embedded licenses.
