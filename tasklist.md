@@ -187,23 +187,25 @@ offline payload remain in Phase 4. No publication or merge.
 
 **Construction and transaction.** `dcece8d0`, `9fac92ac`, `ccfe8d0c` and
 `c6a72430` integrate confirmed GPT geometry, GPG acquisition, one transaction,
-the versioned image package, initial deployer and native controls. Corrected
-the missing keyring directory, locale and udev contention in `9c697bfd` and
-`6d860d5b`. [Package checks](https://github.com/Tilanux/tilanux/actions/runs/50160381572)
-and [candidate 23001](https://github.com/Tilanux/tilanux/actions/runs/50163921053)
-at `e34f692e` passed. Verified detached signature, two signed indexes and
-40 metadata files locally. System 1,469,513,296 bytes, Recovery package
-1,038,827,712 bytes. Disposable keys and QEMU-only HTTPS channel.
+the versioned image package, initial deployer and native controls.
+`6d860d5b`, `f86c1794` and `1ce1ff40` address PAX UTF-8, udev contention,
+named root verification, journal checkpoints, retry identities and explicit
+APT selection. [Package checks](https://github.com/Tilanux/tilanux/actions/runs/50173354640)
+and [candidate 25001](https://github.com/Tilanux/tilanux/actions/runs/50176081934)
+at `a53d72e0` passed. Verified release signature, two signed indexes and
+40 metadata files locally. System 1,469,513,400 bytes, Recovery package
+1,038,848,192 bytes. Disposable keys, stock Type 1 and QEMU-only HTTPS.
+144 French messages passed catalog checks.
 
-**Gate open.** [Firmware run](https://github.com/Tilanux/tilanux/actions/runs/50166444798)
-at `8017398b` passed native sanitizers, independent Recovery and installed
-regressions, including 14 parser refusals, UTF-8, numeric ownership, ACLs,
-capabilities, xattrs, links and sparse extraction. Verified failure evidence
-ZIPs 17168258886 and 17169840572. The 512e guest extracted System then
-rejected root account ordering. Cold 4Kn discovery missed the interrupted
-journal. `f86c1794` addresses both. Verify actual fresh, preserve, clean,
-failures, staging, identity and independent boots against rebuilt artifacts
-before closing. Component-only runs cannot certify the complete candidate.
+**Gate open.** [Firmware run](https://github.com/Tilanux/tilanux/actions/runs/50179446825)
+at `500aac41` passed native, independent Recovery and installed regressions.
+Verified ZIPs 17175515479 and 17173824311. Fresh and offline preserving
+installation booted on 512e with unchanged foreign EFI. Busy mount,
+bad signature, clock/TLS, space, truncation, digest and cancelled erase
+kept role IDs. Cold 4Kn retry after interrupted extraction reached the
+installed system. Package selection and the timing of the transfer fault
+need retesting in `f8aa1fd0`. Verify both clean paths, degraded identity,
+interruption and complete guest results before closing.
 
 ## Phase 5 — Installed SetupAssistant · Pending · §§5.6, 7, 16.5–7
 
