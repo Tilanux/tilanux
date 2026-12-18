@@ -8,6 +8,7 @@ abi=$(cat /work/abi)
 role=$(basename "$root")
 case "$role" in
   installed)
+    chroot "$root" systemctl disable seatd.service
     chroot "$root" systemctl enable tilanux-dm.service
     for name in org.fcitx.Fcitx5 kbd-layout-viewer5 org.fcitx.fcitx5-migrator; do
       sed -i '/^\[Desktop Entry\]$/a NoDisplay=true' "$root/usr/share/applications/$name.desktop"

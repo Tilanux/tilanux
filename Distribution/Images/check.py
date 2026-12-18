@@ -54,6 +54,11 @@ if role == "installed":
     require({"apt", "dkms", "linux-headers-amd64", "linux-headers-" + abi, "systemd-boot-tools",
              "tilanux-archive-keyring", "debian-archive-keyring", "packagekit"} <= installed, "platform")
     inside("apt-get", "check")
+    require("seatd" in installed and "seatd.service" not in inside("systemctl", "list-unit-files", "--state=enabled"), "private setup seat")
+    require(inside("getent", "passwd", "tilanux-setup").strip().endswith(":/usr/sbin/nologin"), "setup identity")
+    require(not (root / "var/lib/tilanux/setup.json").exists(), "preconfigured setup state")
+    for name in ("tilanux-first-start", "tilanux-setup-assistant"):
+        require("not found" not in inside("ldd", "/usr/libexec/" + name), name)
     require("tilanux-system:" in inside("dpkg-query", "-S", "/etc/apt/sources.list.d/tilanux.sources"),
             "Package ownership of archive configuration")
     require(not any((root / "etc/apt/preferences.d").glob("*")), "Unexpected APT pinning")
@@ -79,7 +84,7 @@ forbidden = re.compile(r"^(?:grub|shim-|syslinux|isolinux|live-|tilanux-linux-|o
 require("tilanux-installer" not in installed, "obsolete installer")
 require(not (root / "etc/xdg/autostart/tilanux-installer.desktop").exists(), "installer autostart")
 if role == "recovery":
-    for entry in ("usr/bin/tilanux-compositor", "usr/bin/tilanux-dm", "usr/libexec/tilanux-motion-decoder",
+    for entry in ("usr/libexec/tilanux-setup-assistant", "usr/libexec/tilanux-first-start", "usr/bin/tilanux-compositor", "usr/bin/tilanux-dm", "usr/libexec/tilanux-motion-decoder",
                   "usr/libexec/tilanux-auth-helper", "etc/pam.d/tilanux-auth", "etc/pam.d/tilanux-dm",
                   "usr/lib/systemd/system/tilanux-dm.service", "usr/lib/systemd/system/tilanux-recovery.service",
                   "usr/share/tilanux-compositor/shell", "usr/bin/tilanux-installer"):

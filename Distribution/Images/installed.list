@@ -4,7 +4,7 @@ tilanux-terminal tilanux-disk-utility
 tilanux-system tilanux-computer-use firefox-esr hunspell-en-us
 xwayland xdg-user-dirs xdg-desktop-portal desktop-file-utils
 libmtp-runtime usbmuxd eject
-sudo pkexec systemd-coredump systemd-zram-generator thermald power-profiles-daemon
+sudo seatd pkexec systemd-coredump systemd-zram-generator thermald power-profiles-daemon
 mesa-va-drivers mesa-vulkan-drivers intel-media-va-driver va-driver-all
 gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad
 pipewire-audio alsa-ucm-conf alsa-topology-conf rtkit
