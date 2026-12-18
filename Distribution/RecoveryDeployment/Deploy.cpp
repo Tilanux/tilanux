@@ -25,14 +25,6 @@ void directory(const Path &path)
     flush(path.parent_path());
 }
 
-void ensure(const Artifact &artifact, const Path &source, const Path &path)
-{
-    if (fs::exists(path))
-        artifact.check(path);
-    else
-        artifact.copy(source, path);
-}
-
 void linkRuntime(const Path &package, const Path &image, const Artifact &artifact)
 {
     const auto owned = package / "recovery.squashfs";
@@ -58,6 +50,26 @@ void linkRuntime(const Path &package, const Path &image, const Artifact &artifac
     artifact.check(boot);
 }
 } // namespace
+
+void ensureBootFile(const MountedRole &boot, const Artifact &artifact, const Path &source, const Path &path)
+{
+    // A retry must not free or replace the FAT chain an active entry
+    // already references. Versioned inputs are immutable once published.
+    boot.verify(256 * MiB);
+    if (fs::exists(path))
+        artifact.check(path);
+    else
+        artifact.copy(source, path);
+    require(!syncfs(boot.directory(256 * MiB)), "Boot file sync failed");
+}
+
+void publishEntry(const MountedRole &boot, const Path &path, const std::string &contents)
+{
+    boot.verify(256 * MiB);
+    if (!fs::exists(path) || readFile(path) != contents)
+        publish(path, contents);
+    require(!syncfs(boot.directory(256 * MiB)) && readFile(path) == contents, "Boot entry sync failed");
+}
 
 void deploy(const Release &release, const ResolvedLayout &layout, const Path &root, const Path &package,
             const Progress &progress)
@@ -119,12 +131,12 @@ void deploy(const Release &release, const ResolvedLayout &layout, const Path &ro
     for (const auto &path : {esp / "EFI", efi, esp / "loader", entries, efi / release.id})
         directory(path);
     const auto path = efi / release.id;
-    ensure(release["stock.kernel"], payload / "stock.kernel", path / "recovery-linux");
-    ensure(release["recovery.initramfs"], payload / "recovery.initramfs", path / "recovery-initrd");
+    ensureBootFile(boot, release["stock.kernel"], payload / "stock.kernel", path / "recovery-linux");
+    ensureBootFile(boot, release["recovery.initramfs"], payload / "recovery.initramfs", path / "recovery-initrd");
     const std::string prefix = "/EFI/Tilanux/" + release.id + "/";
     const auto &part = layout[Role::Recovery];
     boot.verify(256 * MiB);
-    publish(entries / ("tilanux-recovery-" + release.id + ".conf"),
+    publishEntry(boot, entries / ("tilanux-recovery-" + release.id + ".conf"),
             "title Tilanux Recovery\nlinux " + prefix + "recovery-linux\ninitrd " + prefix
             + "recovery-initrd\noptions boot=tilanux ro noresume panic=15 systemd.gpt_auto=0 tilanux.release="
             + release.id + " tilanux.kind=internal tilanux.part=" + part.guid + " tilanux.uuid=" + part.uuid + "\n");

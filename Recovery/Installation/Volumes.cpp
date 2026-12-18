@@ -85,7 +85,10 @@ void Mounts::attach(const Disk &disk, const Partition &part, const Path &path, b
     verifyVolume(disk, part, volume);
     privateDirectory(path);
     const auto options = part.type == espType ? "umask=0077" : ro ? "noload" : nullptr;
-    const auto flags = (executable ? MS_NODEV | MS_NOSUID : restricted) | (ro ? MS_RDONLY : 0);
+    // FAT has no journal. Commit its metadata synchronously even when
+    // writing via the management bind mount inside the target.
+    const auto durability = !ro && part.type == espType ? MS_SYNCHRONOUS | MS_DIRSYNC : 0;
+    const auto flags = (executable ? MS_NODEV | MS_NOSUID : restricted) | (ro ? MS_RDONLY : 0) | durability;
     require(!mount(pinned(volume).c_str(), path.c_str(), part.format.c_str(), flags, options),
             "Cannot mount " + path.filename().string());
     paths.push_back(path);

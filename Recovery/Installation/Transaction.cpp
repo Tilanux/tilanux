@@ -88,16 +88,15 @@ void normalBoot(const Release &release, const Path &inputs, const ResolvedLayout
     const auto version = efi / release.id;
     const auto kernel = systemRoot / "boot" / ("vmlinuz-" + release.abi);
     const auto initramfs = systemRoot / "boot" / ("initrd.img-" + release.abi);
-    release["stock.kernel"].copy(kernel, version / "linux");
-    release["installed.initramfs"].copy(initramfs, version / "initrd");
-    release["stock.loader"].copy(inputs / "stock.loader", efi / "loader.efi");
+    ensureBootFile(boot, release["stock.kernel"], kernel, version / "linux");
+    ensureBootFile(boot, release["installed.initramfs"], initramfs, version / "initrd");
+    ensureBootFile(boot, release["stock.loader"], inputs / "stock.loader", efi / "loader.efi");
     const auto prefix = "/EFI/Tilanux/" + release.id + "/";
     const auto entry = "title Tilanux\nlinux " + prefix + "linux\ninitrd " + prefix
         + "initrd\noptions root=UUID=" + layout[Role::System].uuid + " ro quiet splash\n";
     boot.verify(256 * MiB);
-    publish(volume / "loader/entries/tilanux.conf", entry);
-    publish(volume / "loader/loader.conf", "default tilanux.conf\ntimeout 0\neditor no\nauto-entries no\n");
-    require(readFile(volume / "loader/entries/tilanux.conf") == entry, "Failed to publish System entry");
+    publishEntry(boot, volume / "loader/entries/tilanux.conf", entry);
+    publishEntry(boot, volume / "loader/loader.conf", "default tilanux.conf\ntimeout 0\neditor no\nauto-entries no\n");
     const auto &part = layout[Role::Esp];
     auto installed = [&] {
         const auto entries = run({"/usr/bin/efibootmgr", "-v"});
