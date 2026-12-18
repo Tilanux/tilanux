@@ -75,7 +75,22 @@ def keyboard_test(screen):
 def configure(screen, test, retry=False):
     channel = screen.channel
     screen.locate('Kingdom', 'region')
-    screen.click('Kingdom')
+    if not retry:
+        press(channel, 'down')
+        press(channel, 'ret')
+    # The check mark moves to the left of English (United Kingdom).
+    # Wait for that edit before activating the newly rebuilt footer.
+    deadline = time.monotonic() + 10
+    while True:
+        frame = scanout(channel)
+        icon = frame.crop((549, 295, 561, 311)).convert('L')
+        low, high = icon.getextrema()
+        if high - low > 90:
+            frame.save(evidence / f'{mode}-language.png')
+            break
+        if time.monotonic() > deadline:
+            raise RuntimeError('Keyboard region selection was not applied')
+        time.sleep(.08)
     screen.click_at(screen.card[2] - 123, screen.card[3] - 38)
     screen.locate('keyboard', 'keyboard')
     keyboard_test(screen)
