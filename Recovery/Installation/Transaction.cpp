@@ -3,6 +3,7 @@
 
 #include "Transaction.h"
 #include "Deploy.h"
+#include "Boot.h"
 #include "Preservation.h"
 
 #include <algorithm>
@@ -77,42 +78,6 @@ void verifyRoot(const Release &release, const Path &inputs)
     }
     require(roots == 1 && run({"/usr/sbin/chroot", systemRoot, "/usr/bin/passwd", "-S", "root"}).starts_with("root L "),
             "Missing or ambiguous locked root account");
-}
-
-void normalBoot(const Release &release, const Path &inputs, const ResolvedLayout &layout, bool fresh)
-{
-    const auto volume = systemRoot / "boot/efi";
-    MountedRole boot(layout, Role::Esp, volume);
-    boot.verify(256 * MiB);
-    const auto efi = volume / "EFI/Tilanux";
-    const auto version = efi / release.id;
-    const auto kernel = systemRoot / "boot" / ("vmlinuz-" + release.abi);
-    const auto initramfs = systemRoot / "boot" / ("initrd.img-" + release.abi);
-    ensureBootFile(boot, release["stock.kernel"], kernel, version / "linux");
-    ensureBootFile(boot, release["installed.initramfs"], initramfs, version / "initrd");
-    ensureBootFile(boot, release["stock.loader"], inputs / "stock.loader", efi / "loader.efi");
-    const auto prefix = "/EFI/Tilanux/" + release.id + "/";
-    const auto entry = "title Tilanux\nlinux " + prefix + "linux\ninitrd " + prefix
-        + "initrd\noptions root=UUID=" + layout[Role::System].uuid + " ro quiet splash\n";
-    boot.verify(256 * MiB);
-    publishEntry(boot, volume / "loader/entries/tilanux.conf", entry);
-    publishEntry(boot, volume / "loader/loader.conf", "default tilanux.conf\ntimeout 0\neditor no\nauto-entries no\n");
-    const auto &part = layout[Role::Esp];
-    auto installed = [&] {
-        const auto entries = run({"/usr/bin/efibootmgr", "-v"});
-        std::istringstream lines(entries);
-        for (std::string row; std::getline(lines, row);)
-            if (row.starts_with("Boot") && row.find(part.guid) != row.npos
-                && row.find("\\EFI\\Tilanux\\loader.efi") != row.npos)
-                return true;
-        return false;
-    };
-    if (!installed()) {
-        require(fresh, "Existing Tilanux firmware entry missing");
-        run({"/usr/bin/efibootmgr", "--create", "--disk", layout.disk().node, "--part", std::to_string(part.number),
-             "--label", "Tilanux", "--loader", "\\EFI\\Tilanux\\loader.efi"});
-        require(installed(), "Firmware did not retain the Tilanux boot entry");
-    }
 }
 
 void configure(const Parts &parts, const Json &next, Policy policy, const Preservation &preserved)
@@ -216,6 +181,7 @@ void Plan::selectPackages(const std::string &selection)
 
 void Plan::commit(std::stop_token token, const Progress &progress)
 {
+    verifyTrust();
     inspection.verify();
     auto &selected = target();
     auto &disk = selected.disk;
@@ -313,7 +279,7 @@ void Plan::commit(std::stop_token token, const Progress &progress)
     }
     Mounts boot;
     boot.attach(disk, parts[0], esp, false);
-    checkVolume(disk, parts[0], esp, f.normalPairs / 2 + f.recoveryPairs / 2 + 256 * MiB);
+    checkVolume(disk, parts[0], esp, f.normalPairs / 2 + f.recoveryPairs / 2 + f.loaderAndTrust + 256 * MiB);
     stage("Replacing System");
     make(1);
     Mounts system;
@@ -331,16 +297,14 @@ void Plan::commit(std::stop_token token, const Progress &progress)
             checkVolume(disk, parts[1], systemRoot, f.systemWorkspace);
             privateDirectory(transfer);
             stage("Transferring Recovery package before Data erasure");
-            for (auto file : {"recovery.deb", "stock.loader"})
-                release[file].copy(dir / file, transfer / file);
+            release["recovery.deb"].copy(dir / "recovery.deb", transfer / "recovery.deb");
             flush(transfer);
             flush(systemRoot);
             checkVolume(disk, parts[1], systemRoot);
         } else {
             require(runningSource() == inspection.source, "External Recovery changed");
         }
-        for (auto file : {"recovery.deb", "stock.loader"})
-            release[file].check(remaining / file);
+        release["recovery.deb"].check(remaining / "recovery.deb");
         checkVolume(disk, parts[2], home);
         if (!external)
             discard(staging);
@@ -386,11 +350,15 @@ void Plan::commit(std::stop_token token, const Progress &progress)
     run({"/usr/sbin/chroot", systemRoot, "/usr/bin/apt-get", "check"});
     targetMounts.release(management);
     stage("Publishing boot files");
-    normalBoot(release, remaining, layout, fresh);
+    installKernel(systemRoot, layout, release.abi);
+    installLoader(systemRoot, layout);
+    MountedRole(layout, Role::Esp, systemRoot / "boot/efi").verify(256 * MiB);
+    registerLoader(layout, fresh);
+    publish(systemRoot / registration, next.dump() + "\n");
+    publish(systemRoot / "var/lib/tilanux/recovery.json", readFile(volume / "metadata/prepared.json"));
     targetMounts.close();
     if (!external && clean) {
         fs::remove(transfer / "recovery.deb");
-        fs::remove(transfer / "stock.loader");
         fs::remove(transfer);
     } else if (!external)
         discard(staging);

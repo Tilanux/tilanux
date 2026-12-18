@@ -63,5 +63,6 @@ struct Layout {
 Capacity requiredSpace(const Footprint &input);
 Layout allocateRoles(Geometry disk, Extent region, const std::vector<Extent> &existing,
                      const Footprint &input, Capacity filesystemOverhead);
+void validateVolumes(Geometry disk, const Layout &layout, Capacity minimum);
 void validateLayout(Geometry disk, const Layout &layout, const Footprint &input);
 } // namespace tilanux::storage

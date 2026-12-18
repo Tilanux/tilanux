@@ -1,9 +1,10 @@
 #!/usr/bin/make -f
 
 %:
-	dh $@
+	dh $@ --sourcedirectory=Distribution/Boot/UEFI
 
-override_dh_auto_test:
+override_dh_auto_build:
+	dh_auto_build --sourcedirectory=Distribution/Boot/UEFI
 	cd signed && sha256sum --check SHA256SUMS
-	openssl x509 -inform DER -in signed/tilanux.der -out debian/loader.pem
-	sbverify --cert debian/loader.pem signed/systemd-bootx64.efi
+	openssl x509 -inform DER -in signed/tilanux.der -out debian/tilanux.pem
+	sbverify --cert debian/tilanux.pem signed/systemd-bootx64.efi

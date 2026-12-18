@@ -2,6 +2,7 @@
 // Part of Tilanux. See LICENSE and NOTICE at the repository root.
 
 #include "Transaction.h"
+#include "Boot.h"
 
 #include <curl/curl.h>
 #include <array>
@@ -91,7 +92,7 @@ class Service {
         status["stage"] = stage;
         status["detail"] = "";
         notify();
-        worker = std::jthread([this, stage, operation](std::stop_token stop) {
+        worker = std::jthread([this, stage, operation = std::move(operation)](std::stop_token stop) mutable {
             const auto begin = std::chrono::steady_clock::now();
             const auto progress = [&](const std::string &value) {
                 const auto elapsed = std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now() - begin);
@@ -135,6 +136,12 @@ class Service {
             peer = caller;
             status["id"] = uuid();
             start("inspecting", [this, job = status.at("id")](auto, auto) {
+                if (enrollmentRequired()) {
+                    const auto cert = Path("/") / bootSource / "tilanux.der";
+                    const Handle key(cert, O_RDONLY);
+                    return Json{{"id", job}, {"stage", "targets"}, {"targets", Json::array()},
+                                {"enroll", digest(key.fd, fs::file_size(cert))}};
+                }
                 disks = inspect();
                 if (!disks.diagnostic.empty())
                     std::clog << "Installation discovery " << disks.diagnostic << std::endl;
@@ -147,7 +154,7 @@ class Service {
             const char *id = nullptr;
             require(sd_bus_message_read(request, "s", &id) > 0 && id && *id && status.at("id") == id, "Stale plan");
             if (method == "Cancel") {
-                require(stage != "writing" && stage != "cancelling", "Critical writes in progress");
+                require(stage != "writing" && stage != "enrolling" && stage != "cancelling", "Critical writes in progress");
                 if (stage == "planning" || stage == "acquiring" || stage == "inspecting")
                     worker.request_stop();
                 else
@@ -159,7 +166,17 @@ class Service {
                     });
             } else {
                 require(caller == peer, "Recovery controller changed. Cancel and inspect again.");
-                if (method == "Plan") {
+                if (method == "Enroll") {
+                    const char *pin = nullptr;
+                    require(stage == "targets" && status.contains("enroll")
+                            && sd_bus_message_read(request, "s", &pin) > 0 && pin && strlen(pin) <= 16,
+                            "Invalid enrollment request");
+                    start("enrolling", [code = std::string(pin)](auto, auto) mutable {
+                        requestEnrollment(std::move(code));
+                        return Json{{"stage", "pending"}, {"id", ""}};
+                    });
+                } else if (method == "Plan") {
+                    require(!status.contains("enroll"), "Secure Boot enrollment required");
                     uint32_t index = 0;
                     const char *policy = nullptr;
                     require(stage == "targets" && sd_bus_message_read(request, "us", &index, &policy) > 0
@@ -231,6 +248,7 @@ public:
             SD_BUS_VTABLE_START(0),
             SD_BUS_METHOD("Status", "", "s", call, SD_BUS_VTABLE_UNPRIVILEGED),
             SD_BUS_METHOD("Inspect", "", "", call, SD_BUS_VTABLE_UNPRIVILEGED),
+            SD_BUS_METHOD("Enroll", "ss", "", call, SD_BUS_VTABLE_UNPRIVILEGED | SD_BUS_VTABLE_SENSITIVE),
             SD_BUS_METHOD("Plan", "sus", "", call, SD_BUS_VTABLE_UNPRIVILEGED),
             SD_BUS_METHOD("Acquire", "s", "", call, SD_BUS_VTABLE_UNPRIVILEGED),
             SD_BUS_METHOD("CommitPackages", "sss", "", call, SD_BUS_VTABLE_UNPRIVILEGED),

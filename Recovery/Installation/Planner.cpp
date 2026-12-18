@@ -200,7 +200,7 @@ void checkRoles(const Target &target, const Source &source, const Footprint &inp
             require(!fs::exists(esp / "EFI/Microsoft"), "Foreign EFI partition");
             if (fs::exists(esp / "EFI"))
                 for (const auto &item : fs::directory_iterator(esp / "EFI"))
-                    require(item.path().filename() == "Tilanux", "Unexpected EFI owner");
+                    require(item.path().filename() == "Tilanux" || item.path().filename() == "BOOT", "Unexpected EFI owner");
         }
         if (!p[2].uuid.empty()) {
             mounts.attach(disk, p[2], home, true);
@@ -212,7 +212,7 @@ void checkRoles(const Target &target, const Source &source, const Footprint &inp
         mounts.attach(disk, p[0], esp, true);
         const auto witness = parse(readFile(esp / "EFI/Tilanux" / associationFile, 8192));
         require(witness == before || (!retry.is_null() && witness == retry.at("after")), "Wrong dedicated ESP");
-        require(!fs::exists(esp / "EFI/Microsoft") && fs::exists(esp / "EFI/Tilanux/loader.efi"),
+        require(!fs::exists(esp / "EFI/Microsoft") && fs::exists(esp / "EFI/Tilanux/shimx64.efi"),
                 "Foreign or incomplete EFI partition");
         mounts.attach(disk, p[2], home, true);
         if (target.dataFormatted()) {
@@ -282,7 +282,7 @@ Plan prepare(const Inspection &inspection, size_t index, Policy policy, std::sto
                 mounts.attach(disk, p[3], rescue, true);
             const auto volume = source.external ? rescue : medium;
             plan.summary["free"] = {fs::space(esp).available, fs::space(home).available, fs::space(volume).available};
-            checkVolume(disk, p[0], esp, f.normalPairs / 2 + f.recoveryPairs / 2 + 256 * MiB);
+            checkVolume(disk, p[0], esp, f.normalPairs / 2 + f.recoveryPairs / 2 + f.loaderAndTrust + 256 * MiB);
             checkVolume(disk, p[3], volume, plan.release["recovery.deb"].size + GiB);
             if (!source.external)
                 checkVolume(disk, p[2], home, f.onlinePayload + 2 * GiB);

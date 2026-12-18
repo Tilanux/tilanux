@@ -2,13 +2,13 @@ Source: tilanux-bootloader
 Section: admin
 Priority: optional
 Maintainer: Asaad Khan <developer.asaad@gmail.com>
-Build-Depends: debhelper-compat (= 13), openssl, sbsigntool
+Build-Depends: debhelper-compat (= 13), openssl, sbsigntool, cmake, libfdisk-dev, libblkid-dev, libssl-dev, nlohmann-json3-dev
 Standards-Version: 4.7.2
 Homepage: https://github.com/Tilanux/tilanux
 
 Package: tilanux-bootloader
 Architecture: amd64
-Depends: systemd-boot-tools, sbsigntool, mokutil, ${misc:Depends}
+Depends: systemd-boot-tools, sbsigntool, mokutil, initramfs-tools, ${shlibs:Depends}, ${misc:Depends}
 Conflicts: systemd-boot
 Description: Signed Tilanux systemd-boot for the dedicated Tilanux ESP
  Provides the EFI application with firmware-mediated OS selection,

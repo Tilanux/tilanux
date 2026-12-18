@@ -1,2 +1,7 @@
 signed/*.efi signed/tilanux.der signed/SHA256SUMS usr/lib/tilanux/boot
 signed/notices usr/share/doc/tilanux-bootloader
+debian/tilanux.pem usr/lib/tilanux/boot
+Distribution/Boot/UEFI/org.tilanux.boot.policy usr/share/polkit-1/actions
+Distribution/Boot/UEFI/hooks/add/zz-tilanux etc/kernel/postinst.d
+Distribution/Boot/UEFI/hooks/add/zz-tilanux etc/initramfs/post-update.d
+Distribution/Boot/UEFI/hooks/remove/zz-tilanux etc/kernel/prerm.d

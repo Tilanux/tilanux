@@ -85,8 +85,12 @@ Capacity requiredSpace(const Footprint &input)
 
 void validateLayout(Geometry disk, const Layout &layout, const Footprint &input)
 {
+    validateVolumes(disk, layout, requiredSpace(input));
+}
+
+void validateVolumes(Geometry disk, const Layout &layout, Capacity minimum)
+{
     const auto unit = alignment(disk);
-    const auto minimum = requiredSpace(input);
     require(layout.esp.bytes >= minimum.esp && layout.system.bytes >= minimum.system
             && layout.data.bytes >= minimum.data && layout.recovery.bytes >= minimum.recovery,
             "Undersized volume");

@@ -2,6 +2,7 @@
 // Part of Tilanux. See LICENSE and NOTICE at the repository root.
 
 #include "Deploy.h"
+#include "Boot.h"
 
 #include <fcntl.h>
 #include <sys/stat.h>
@@ -61,14 +62,6 @@ void ensureBootFile(const MountedRole &boot, const Artifact &artifact, const Pat
     else
         artifact.copy(source, path);
     require(!syncfs(boot.directory(256 * MiB)), "Boot file sync failed");
-}
-
-void publishEntry(const MountedRole &boot, const Path &path, const std::string &contents)
-{
-    boot.verify(256 * MiB);
-    if (!fs::exists(path) || readFile(path) != contents)
-        publish(path, contents);
-    require(!syncfs(boot.directory(256 * MiB)) && readFile(path) == contents, "Boot entry sync failed");
 }
 
 void deploy(const Release &release, const ResolvedLayout &layout, const Path &root, const Path &package,
@@ -133,13 +126,8 @@ void deploy(const Release &release, const ResolvedLayout &layout, const Path &ro
     const auto path = efi / release.id;
     ensureBootFile(boot, release["stock.kernel"], payload / "stock.kernel", path / "recovery-linux");
     ensureBootFile(boot, release["recovery.initramfs"], payload / "recovery.initramfs", path / "recovery-initrd");
-    const std::string prefix = "/EFI/Tilanux/" + release.id + "/";
-    const auto &part = layout[Role::Recovery];
-    boot.verify(256 * MiB);
     publishEntry(boot, entries / ("tilanux-recovery-" + release.id + ".conf"),
-            "title Tilanux Recovery\nlinux " + prefix + "recovery-linux\ninitrd " + prefix
-            + "recovery-initrd\noptions boot=tilanux ro noresume panic=15 systemd.gpt_auto=0 tilanux.release="
-            + release.id + " tilanux.kind=internal tilanux.part=" + part.guid + " tilanux.uuid=" + part.uuid + "\n");
+                 recoveryEntry(release.id, layout[Role::Recovery]));
     recovery.verify(GiB);
     publish(volume / "metadata/prepared.json", manifest.dump() + "\n");
 }

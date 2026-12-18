@@ -60,9 +60,10 @@ private:
     ResolvedLayout() = default;
     Disk source;
     std::array<Partition, 4> selected{};
-    friend ResolvedLayout resolve(const std::vector<Disk> &, const Association &, const Footprint &);
+    friend ResolvedLayout resolveInstalled(const std::vector<Disk> &, const Association &);
 };
 
+ResolvedLayout resolveInstalled(const std::vector<Disk> &, const Association &);
 ResolvedLayout resolve(const std::vector<Disk> &disks, const Association &expected, const Footprint &input);
 
 class Handle {

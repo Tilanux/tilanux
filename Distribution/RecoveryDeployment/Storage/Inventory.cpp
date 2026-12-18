@@ -224,6 +224,14 @@ std::vector<Disk> inventory()
 
 ResolvedLayout resolve(const std::vector<Disk> &disks, const Association &expected, const Footprint &input)
 {
+    const auto layout = resolveInstalled(disks, expected);
+    validateLayout(layout.disk().geometry, {layout[Role::Esp].range, layout[Role::System].range,
+                   layout[Role::Data].range, layout[Role::Recovery].range}, input);
+    return layout;
+}
+
+ResolvedLayout resolveInstalled(const std::vector<Disk> &disks, const Association &expected)
+{
     const Disk *disk = nullptr;
     require(!expected.disk.empty(), "Missing disk association");
     for (const auto &candidate : disks) {
@@ -255,7 +263,8 @@ ResolvedLayout resolve(const std::vector<Disk> &disks, const Association &expect
         }
         require(found.number, "Missing associated role");
     }
-    validateLayout(disk->geometry, {result[0].range, result[1].range, result[2].range, result[3].range}, input);
+    validateVolumes(disk->geometry, {result[0].range, result[1].range, result[2].range, result[3].range},
+                    {GiB, 32 * GiB, 8 * GiB, 4 * GiB});
     return layout;
 }
 

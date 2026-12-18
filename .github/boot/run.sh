@@ -6,12 +6,12 @@ export LC_ALL=C PYTHONPATH=/src/Releases
 cmake -S /installation -DDISTRIBUTION=/src -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j 3
 ctest --test-dir build --output-on-failure
-g++ -std=c++20 -Wall -Wextra -Wconversion -Werror -I/installation /ci/StorageCheck.cpp \
-    build/libtilanux-storage.a -lfdisk -lblkid -o storage-check
+g++ -std=c++20 -Wall -Wextra -Wconversion -Werror -I/installation -I/src/RecoveryDeployment/Storage /ci/StorageCheck.cpp \
+    build/storage/libtilanux-storage.a -lfdisk -lblkid -o storage-check
 dpkg-query -W >/evidence/builder
 python3 /ci/verify-inputs.py
-g++ -std=c++20 -Wall -Wextra -Wconversion -Werror -I/installation -I/src/Releases/native /ci/ReleaseCheck.cpp \
-  build/libtilanux-install-engine.a build/libtilanux-storage.a -lfdisk -lblkid -larchive -lcurl -lcrypto -o check-release
+g++ -std=c++20 -Wall -Wextra -Wconversion -Werror -I/installation -I/src/RecoveryDeployment/Storage -I/src/Releases/native /ci/ReleaseCheck.cpp \
+  build/libtilanux-install-engine.a build/storage/libtilanux-storage.a -lfdisk -lblkid -larchive -lcurl -lcrypto -lefiboot -o check-release
 python3 /ci/archive-fixtures.py
 mkdir -p metadata/{extracted/lost+found,tree/{usr/lib/tilanux,var/lib/dpkg}}
 (

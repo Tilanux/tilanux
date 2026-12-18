@@ -11,7 +11,7 @@
 
 namespace tilanux::installation {
 namespace {
-constexpr std::array inputs{"system.tar.zst", "recovery.deb", "stock.loader", "installed.packages",
+constexpr std::array inputs{"system.tar.zst", "recovery.deb", "installed.packages",
                             "sources.tsv", "packages.tsv", "components.tsv", "indexes", "versions",
                             "construction.InRelease", "construction.gpg", "closure.InRelease", "closure.gpg"};
 constexpr auto keyring = "/usr/share/keyrings/tilanux-installation.gpg";
@@ -150,7 +150,8 @@ Release Release::decode(const std::string &raw, const Json &running, bool extern
     const auto packageBytes = release["recovery.deb"].size;
     require(packageBytes > image + rescue && number(deploy.at("workspace")) >= packageBytes,
             "Incomplete Recovery package or transfer space");
-    release.measurements = {2 * normal, 2 * rescue, release["stock.loader"].size * 2 + 8 * MiB,
+    release.measurements = {2 * normal, 2 * rescue, 2 * (release["shim.efi"].size + release["mokmanager.efi"].size
+                            + release["installed.efi"].size) + 8 * MiB,
                             std::max(normal, rescue), number(deploy.at("expanded")), number(deploy.at("workspace")),
                             total, 2 * image, packageBytes + 2 * rescue + 16 * MiB};
     return release;

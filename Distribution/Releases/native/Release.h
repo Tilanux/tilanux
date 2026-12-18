@@ -20,7 +20,7 @@ Json parse(const std::string &raw);
 void flush(const Path &path);
 void publish(const Path &, const std::string &, mode_t mode = 0600);
 void privateDirectory(const Path &path);
-std::string run(std::vector<std::string> args, size_t limit = MiB, int input = -1);
+std::string run(std::vector<std::string> args, size_t limit = MiB, int input = -1, int expected = 0);
 std::string digest(int fd, uint64_t bytes, std::stop_token cancel = {});
 
 struct Artifact {

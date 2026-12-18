@@ -1,0 +1,245 @@
+// Copyright (c) 2026 Asaad Khan. All rights reserved.
+// Part of Tilanux. See LICENSE and NOTICE at the repository root.
+
+#include "Boot.h"
+#include "Deploy.h"
+
+#include <fcntl.h>
+#include <regex>
+#include <sys/utsname.h>
+#include <unistd.h>
+
+namespace tilanux::installation {
+namespace {
+Artifact measure(const Path &path, uint64_t limit)
+{
+    const Handle file(path, O_RDONLY);
+    const auto size = fs::file_size(path);
+    require(size && size <= limit, "Unsupported boot file size");
+    return {size, digest(file.fd, size)};
+}
+
+void bootDirectory(const Path &path)
+{
+    fs::create_directory(path);
+    const Handle dir(path, O_RDONLY | O_DIRECTORY);
+    flush(path.parent_path());
+}
+
+bool kernelVersion(const std::string &abi)
+{
+    return abi.size() <= 80 && std::regex_match(abi, std::regex("[0-9]+([.][0-9]+)+[+]deb13-amd64"));
+}
+
+Path entryName(const Path &esp, const std::string &abi)
+{
+    require(kernelVersion(abi), "Unsupported Debian kernel ABI");
+    return esp / "loader/entries" / ("tilanux-" + abi + ".conf");
+}
+
+void kernelInstall(const Path &root, const Path &stage, const std::string &abi, bool add)
+{
+    // Debian has already run initramfs-tools, DKMS and depmod. Use the stock
+    // Type 1 plugin alone, with an explicit boot root on the pinned mount.
+    const auto esp = root / "boot/efi";
+    std::vector<std::string> args{"/usr/bin/env", "-i", "PATH=/usr/sbin:/usr/bin", "LC_ALL=C",
+        "BOOT_MNT=" + esp.string(), "BOOT_ROOT=" + stage.string(),
+        "KERNEL_INSTALL_CONF_ROOT=" + (root / "etc/kernel").string(),
+        "KERNEL_INSTALL_PLUGINS=/usr/lib/kernel/install.d/90-loaderentry.install",
+        "/usr/bin/kernel-install", "--entry-token=literal:tilanux", add ? "add" : "remove", abi};
+    if (add) {
+        args.push_back(root / "boot" / ("vmlinuz-" + abi));
+        args.push_back(root / "boot" / ("initrd.img-" + abi));
+    }
+    run(args);
+}
+
+std::string options(const ResolvedLayout &layout)
+{
+    return "root=UUID=" + layout[Role::System].uuid + " ro " + quietBoot;
+}
+
+void validateEntry(const std::string &entry, const std::string &abi, const std::string &prefix,
+                   const ResolvedLayout &layout)
+{
+    require(entry.find("\nversion    " + abi + "\n") != entry.npos
+            && entry.find("\noptions    " + options(layout) + "\n") != entry.npos
+            && entry.ends_with("\nlinux      " + prefix + "linux\ninitrd     " + prefix + "initrd.img-" + abi + "\n"),
+            "Unexpected kernel-install output");
+}
+
+void retire(const Path &root, const MountedRole &boot, const Path &stage, const std::string &abi)
+{
+    // A stage is private to a single pair. Do not pass a shared entries
+    // directory to the stock remove plugin, which matches version prefixes.
+    boot.verify(0);
+    const auto files = stage / "tilanux" / abi;
+    for (const auto &file : fs::directory_iterator(files))
+        require(file.path().filename() == "linux" || file.path().filename() == "initrd.img-" + abi,
+                "Unexpected file in kernel directory");
+    for (const auto &file : fs::directory_iterator(stage / "loader/entries"))
+        require(file.path() == entryName(stage, abi), "Unexpected staged boot entry");
+    kernelInstall(root, stage, abi, false);
+    for (const auto &path : {stage / "loader/entries", stage / "loader", stage / "tilanux", stage})
+        fs::remove(path);
+    require(!syncfs(boot.directory(0)), "Kernel removal sync failed");
+}
+
+void reconcile(const Path &root, const MountedRole &boot, const std::string &abi, bool reinstall)
+{
+    const auto esp = root / "boot/efi";
+    for (const auto &item : fs::directory_iterator(esp / "kernels")) {
+        if (!std::regex_match(item.path().filename().string(), std::regex("[0-9a-f]{64}")))
+            continue;
+        const auto entries = item.path() / "loader/entries";
+        if (!fs::is_directory(entries))
+            continue;
+        for (const auto &file : fs::directory_iterator(entries)) {
+            const auto name = file.path().filename().string();
+            if (!name.starts_with("tilanux-") || !name.ends_with(".conf") || name.size() < 14)
+                continue;
+            const auto version = name.substr(8, name.size() - 13);
+            if (!kernelVersion(version))
+                continue;
+            const auto current = entryName(esp, version);
+            const auto staged = readFile(file.path(), 8192);
+            if (staged.find("\nlinux      /kernels/" + item.path().filename().string()
+                            + "/tilanux/" + version + "/linux\n") == staged.npos)
+                continue;
+            if (fs::exists(current) && readFile(current, 8192) == staged) {
+                if (!reinstall || version == abi)
+                    continue;
+                boot.verify(0);
+                fs::remove(current);
+                flush(current.parent_path());
+            }
+            retire(root, boot, item.path(), version);
+            break;
+        }
+    }
+}
+} // namespace
+
+void publishEntry(const MountedRole &boot, const Path &path, const std::string &contents)
+{
+    boot.verify(256 * MiB);
+    if (!fs::exists(path) || readFile(path) != contents)
+        publish(path, contents);
+    require(!syncfs(boot.directory(256 * MiB)) && readFile(path) == contents, "Boot entry sync failed");
+}
+
+void installKernel(const Path &root, const ResolvedLayout &layout, const std::string &abi)
+{
+    const auto esp = root / "boot/efi";
+    MountedRole boot(layout, Role::Esp, esp);
+    const auto entry = entryName(esp, abi);
+    const auto kernel = root / "boot" / ("vmlinuz-" + abi);
+    const auto initrd = root / "boot" / ("initrd.img-" + abi);
+    require(fs::is_regular_file(root / "usr/lib/modules" / abi / "modules.dep"), "Missing kernel modules");
+    const auto image = measure(kernel, 128 * MiB);
+    const auto ramdisk = measure(initrd, GiB);
+    require(run({"/usr/bin/sbverify", "--list", kernel}).find("Debian Secure Boot") != std::string::npos,
+            "Expected signed Debian kernel");
+    const auto config = root / "etc/kernel";
+    if (root != "/") {
+        publish(config / "install.conf", "layout=bls\n", 0644);
+        publish(config / "cmdline", options(layout) + "\n", 0644);
+        publish(config / "entry-token", "tilanux\n", 0644);
+    }
+    require(readFile(config / "cmdline", 4096) == options(layout) + "\n", "Unexpected installed kernel options");
+    boot.verify(256 * MiB);
+    bootDirectory(esp / "kernels");
+    // The combined digest identifies both files. Never truncate a referenced
+    // initrd, including during same-ABI regeneration by initramfs-tools.
+    const std::string key = image.hash.substr(0, 32) + ramdisk.hash.substr(0, 32);
+    const auto stage = esp / "kernels" / key;
+    const auto files = stage / "tilanux" / abi;
+    const auto staged = entryName(stage, abi);
+    const auto prefix = "/kernels/" + key + "/tilanux/" + abi + "/";
+    const bool referenced = fs::exists(entry) && readFile(entry, 8192).find(prefix) != std::string::npos;
+    if (!referenced) {
+        boot.verify(256 * MiB + image.size + ramdisk.size + MiB);
+        bootDirectory(stage);
+        kernelInstall(root, stage, abi, true);
+        require(!syncfs(boot.directory(256 * MiB)), "Kernel staging sync failed");
+    }
+    image.check(files / "linux");
+    ramdisk.check(files / ("initrd.img-" + abi));
+    const auto bls = readFile(staged, 8192);
+    validateEntry(bls, abi, prefix, layout);
+    publishEntry(boot, entry, bls);
+    publishEntry(boot, esp / "loader/loader.conf",
+                 "default tilanux-[0-9]*.conf\ntimeout 0\neditor no\nauto-entries no\nconsole-mode keep\n");
+    reconcile(root, boot, abi, root != "/");
+}
+
+void removeKernel(const Path &root, const ResolvedLayout &layout, const std::string &abi)
+{
+    const auto esp = root / "boot/efi";
+    MountedRole boot(layout, Role::Esp, esp);
+    const auto entry = entryName(esp, abi);
+    struct utsname info{};
+    require(!uname(&info) && abi != info.release, "Cannot remove the running kernel");
+    const auto running = std::string(info.release);
+    require(fs::exists(entryName(esp, running)) && fs::exists(root / "boot" / ("vmlinuz-" + running)),
+            "Cannot remove the last bootable kernel");
+    if (fs::exists(entry)) {
+        const auto text = readFile(entry, 8192);
+        const auto index = text.find("\nlinux      /kernels/");
+        require(index != text.npos, "Unknown kernel entry");
+        const auto key = text.substr(index + std::string_view("\nlinux      /kernels/").size(), 64);
+        require(std::regex_match(key, std::regex("[0-9a-f]{64}"))
+                && readFile(entryName(esp / "kernels" / key, abi), 8192) == text, "Unowned kernel entry");
+        boot.verify(0);
+        fs::remove(entry);
+        flush(entry.parent_path());
+    }
+    reconcile(root, boot, abi, false);
+}
+
+void installLoader(const Path &root, const ResolvedLayout &layout)
+{
+    const auto esp = root / "boot/efi";
+    MountedRole boot(layout, Role::Esp, esp);
+    const auto source = root / bootSource;
+    const auto cert = source / "tilanux.der";
+    require(readFile(cert, 16384) == readFile(Path("/") / bootSource / "tilanux.der", 16384),
+            "Recovery and installed EFI certificates differ");
+    verifyTrust();
+    const auto sums = readFile(source / "SHA256SUMS", 1024);
+    std::map<std::string, Artifact> verified;
+    for (const auto name : {"systemd-bootx64.efi", "mmx64.efi", "shimx64.efi", "tilanux.der"}) {
+        const auto artifact = measure(source / name, 2 * MiB);
+        require(sums.find(artifact.hash + "  " + name + "\n") != sums.npos, "Invalid EFI package");
+        verified.emplace(name, artifact);
+    }
+    const auto pem = source / "tilanux.pem";
+    run({"/usr/bin/sbverify", "--cert", pem, source / "systemd-bootx64.efi"});
+    boot.verify(256 * MiB + 12 * MiB);
+    for (const auto &dir : {esp / "EFI/Tilanux", esp / "EFI/BOOT"}) {
+        bootDirectory(dir);
+        // Debian shim's compiled-in second-stage filename. The PE is
+        // exclusively the signed systemd-boot built by this package.
+        for (const auto &[from, to] : std::array<std::pair<std::string, std::string>, 3>{{
+                {"systemd-bootx64.efi", "grubx64.efi"}, {"mmx64.efi", "mmx64.efi"},
+                {"shimx64.efi", dir.filename() == "BOOT" ? "BOOTX64.EFI" : "shimx64.efi"}}}) {
+            const auto dest = dir / to;
+            const auto &file = verified.at(from);
+            boot.verify(256 * MiB + file.size);
+            if (!fs::exists(dest) || measure(dest, 2 * MiB).hash != file.hash)
+                file.copy(source / from, dest);
+            file.check(dest);
+            require(!syncfs(boot.directory(256 * MiB)), "Loader sync failed");
+        }
+    }
+}
+
+std::string recoveryEntry(const std::string &id, const Partition &part)
+{
+    const auto prefix = "/EFI/Tilanux/" + id + "/";
+    return "title Tilanux Recovery\nlinux " + prefix + "recovery-linux\ninitrd " + prefix
+        + "recovery-initrd\noptions boot=tilanux ro noresume panic=15 systemd.gpt_auto=0 " + quietBoot
+        + " tilanux.release=" + id + " tilanux.kind=internal tilanux.part=" + part.guid
+        + " tilanux.uuid=" + part.uuid + "\n";
+}
+} // namespace tilanux::installation

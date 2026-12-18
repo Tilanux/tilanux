@@ -206,7 +206,7 @@ private:
             show(m_previous);
         else if (m_page == Page::Installation) {
             if (m_install.active()) {
-                if (m_install.stage() != "writing" && m_install.stage() != "cancelling")
+                if (m_install.stage() != "writing" && m_install.stage() != "enrolling" && m_install.stage() != "cancelling")
                     m_install.send("Cancel", m_install.id());
                 m_selectedTarget.reset();
                 return;
@@ -353,6 +353,28 @@ private:
         };
         if (!m_install.failure.empty())
             list.label(m_install.failure);
+        if (stage == "pending" || (stage == "targets" && state.contains("enroll"))) {
+            m_title->setText(tr("Secure Boot"));
+            if (stage == "pending") {
+                list.label(tr("Restart from external Recovery. In MokManager choose Enroll MOK, verify the Tilanux key and enter your code. Boot external Recovery again to review the installation."));
+                list.action(tr("Restart"), [this] { show(Page::Restart); });
+                return;
+            }
+            list.label(tr("Secure Boot requires the Tilanux signing certificate. Enrolling it trusts code signed with this key. No disks will be changed."));
+            list.label("SHA-256  " + state.at("enroll").get<std::string>());
+            list.label(tr("Choose a one-time code of 8 to 16 digits for MokManager."));
+            auto *code = list.addChild<TextField>();
+            code->setEchoMode(TextField::EchoMode::Password);
+            code->setAccessibleName(tr("One-time code"));
+            code->setMaximumLength(16);
+            list.action(tr("Cancel"), [this] { back(); });
+            list.action(tr("Request enrollment"), [this, code] {
+                m_install.send("Enroll", m_install.id(), code->text());
+                code->setText({});
+            });
+            code->setFocus();
+            return;
+        }
         if (stage == "complete") {
             list.label(tr("Installation verified. Remove external media before restarting."));
             if (state.contains("remaining") && !state.at("remaining").empty()) {
@@ -437,7 +459,7 @@ private:
             });
             return;
         }
-        const bool critical = stage == "writing" || stage == "cancelling";
+        const bool critical = stage == "writing" || stage == "enrolling" || stage == "cancelling";
         if (stage == "planned" || stage == "review" || stage == "erase") {
             const auto &plan = state.at("plan");
             const auto &roles = plan.at("roles");
@@ -463,6 +485,8 @@ private:
                         + (fresh || i == 1 || (clean && !erased && i == 2) ? tr(" format") : tr(" reuse")) + "\n";
                 }
                 list.label(layout);
+                list.label(fresh ? tr("Tilanux will become the first firmware boot option.")
+                                 : tr("Restart into Tilanux once. Firmware priority will be preserved."));
                 if (plan.contains("free"))
                     list.label(std::string(tr("Available EFI, Data and Recovery space  ")) + size(plan["free"][0])
                                + " · " + size(plan["free"][1]) + " · " + size(plan["free"][2]));

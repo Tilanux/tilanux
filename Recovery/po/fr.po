@@ -607,3 +607,27 @@ msgstr "Impossible de lire l’état de l’installation."
 
 #~ msgid "Could not connect. Check the password and network settings."
 #~ msgstr "Connexion impossible. Vérifiez le mot de passe et les paramètres réseau."
+
+msgid "Secure Boot"
+msgstr "Démarrage sécurisé"
+
+msgid "Restart from external Recovery. In MokManager choose Enroll MOK, verify the Tilanux key and enter your code. Boot external Recovery again to review the installation."
+msgstr "Redémarrez depuis le support de récupération. Dans MokManager, choisissez Enroll MOK, vérifiez la clé Tilanux et saisissez votre code. Redémarrez sur le support pour revoir l’installation."
+
+msgid "Secure Boot requires the Tilanux signing certificate. Enrolling it trusts code signed with this key. No disks will be changed."
+msgstr "Le démarrage sécurisé exige le certificat de signature Tilanux. Son inscription autorise le code signé avec cette clé. Aucun disque ne sera modifié."
+
+msgid "Choose a one-time code of 8 to 16 digits for MokManager."
+msgstr "Choisissez un code à usage unique de 8 à 16 chiffres pour MokManager."
+
+msgid "One-time code"
+msgstr "Code à usage unique"
+
+msgid "Request enrollment"
+msgstr "Demander l’inscription"
+
+msgid "Tilanux will become the first firmware boot option."
+msgstr "Tilanux deviendra la première option de démarrage du micrologiciel."
+
+msgid "Restart into Tilanux once. Firmware priority will be preserved."
+msgstr "Redémarrer une fois sur Tilanux. L’ordre de démarrage sera conservé."

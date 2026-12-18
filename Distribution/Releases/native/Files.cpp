@@ -92,7 +92,7 @@ Json parse(const std::string &raw)
     return value;
 }
 
-std::string run(std::vector<std::string> args, size_t limit, int input)
+std::string run(std::vector<std::string> args, size_t limit, int input, int expected)
 {
     require(!args.empty() && args.front().starts_with('/'), "Invalid executable");
     std::vector<char *> argv;
@@ -127,7 +127,7 @@ std::string run(std::vector<std::string> args, size_t limit, int input)
     if (pid > 0) {
         do { result = waitpid(pid, &status, 0); } while (result < 0 && errno == EINTR);
     }
-    require(result > 0 && n == 0 && output.size() <= limit && WIFEXITED(status) && !WEXITSTATUS(status),
+    require(result > 0 && n == 0 && output.size() <= limit && WIFEXITED(status) && WEXITSTATUS(status) == expected,
             args.front() + " failed (status " + std::to_string(status) + ")");
     return output;
 }

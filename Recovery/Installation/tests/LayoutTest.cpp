@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Asaad Khan. All rights reserved.
 // Part of Tilanux. See LICENSE and NOTICE at the repository root.
 
-#include "../Layout.h"
+#include "Layout.h"
 
 #include <limits>
 #include <stdexcept>

@@ -3,7 +3,7 @@
 # Part of Tilanux. See LICENSE and NOTICE at the repository root.
 set -euo pipefail
 source /src/Images/snapshot.sh
-apt-get install -yqq --no-install-recommends g++ cmake ninja-build libblkid-dev libfdisk-dev nlohmann-json3-dev libssl-dev libarchive-dev libsystemd-dev libcurl4-openssl-dev \
+apt-get install -yqq --no-install-recommends g++ cmake ninja-build libblkid-dev libfdisk-dev libefiboot-dev nlohmann-json3-dev libssl-dev libarchive-dev libsystemd-dev libcurl4-openssl-dev \
   systemd-boot-tools python3-virt-firmware systemd-boot-efi python3-jsonschema gpgv openssl ovmf qemu-system-x86 \
   mtools dosfstools fdisk e2fsprogs zstd acl attr libcap2-bin kmod cpio xorriso squashfs-tools tesseract-ocr tesseract-ocr-eng python3-pil python3-pexpect
 mkdir /packages

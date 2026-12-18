@@ -31,6 +31,7 @@ jobs:
             Distribution/Images
             Distribution/Releases/native
             Distribution/RecoveryDeployment
+            Distribution/Boot/UEFI
             Recovery/Installation
       - name: Check storage and GPT boundaries with sanitizers
         run: |

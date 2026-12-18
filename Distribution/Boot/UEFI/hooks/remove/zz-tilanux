@@ -1,0 +1,8 @@
+#!/bin/sh
+# Copyright (c) 2026 Asaad Khan. All rights reserved.
+set -eu
+# Package construction and conventional desktop installations have no
+# managed layout. A missing association on a configured system must fail.
+if [ -e /var/lib/tilanux/setup.json ] || [ -e /var/lib/tilanux/installation-association.json ]; then
+    exec /usr/libexec/tilanux-boot remove "$1"
+fi
