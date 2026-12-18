@@ -166,6 +166,8 @@ void Plan::acquireFiles(std::stop_token token, const Progress &progress)
     if (!external || policy == Policy::PreserveUserData)
         mounts.attach(selected.disk, selected.parts[2], home, external);
     try {
+        if (!external && selected.dataFormatted())
+            privateDirectory(home / ".tilanux");
         acquire(release, dir, token, progress);
         const auto preserved = capture(*this, dir);
         accountState = preserved.summary();
@@ -340,12 +342,19 @@ void Plan::commit(std::stop_token token, const Progress &progress)
         for (auto file : {"recovery.deb", "stock.loader"})
             release[file].check(remaining / file);
         checkVolume(disk, parts[2], home);
+        if (!external)
+            discard(staging);
         data.close();
-        stage("Data erasure authorized");
-        require(clean && journal.at("policy") == "CleanInstallation", "Clean confirmation missing");
-        if (parts[2].uuid != nextParts[2].uuid)
+        require(journal.at("policy") == "CleanInstallation", "Clean confirmation missing");
+        if (!selected.dataFormatted()) {
+            require(parts[2].uuid != nextParts[2].uuid, "Missing new Data identity");
+            stage("Data erasure authorized");
             make(2);
-        stage("Data formatted");
+            stage("Data formatted");
+        } else {
+            require(parts[2].uuid == nextParts[2].uuid, "Reformatted Data changed");
+            stage("Reusing reformatted Data");
+        }
         data.attach(disk, parts[2], home, false);
     }
 

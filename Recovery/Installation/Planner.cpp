@@ -40,11 +40,19 @@ Json association(const Disk &disk, const Parts &parts, const std::string &instal
             {"roles", volumes}};
 }
 
+bool Target::dataFormatted() const
+{
+    return !interrupted.is_null() && interrupted.at("policy") == "CleanInstallation"
+        && !parts[2].uuid.empty()
+        && interrupted.at("before").at("roles")[2].at("filesystem") != parts[2].uuid
+        && interrupted.at("after").at("roles")[2].at("filesystem") == parts[2].uuid;
+}
+
 Json Target::description() const
 {
     return {{"drive", disk.node.string()}, {"model", disk.model}, {"identifier", disk.wwn.empty() ? disk.serial : disk.wwn},
             {"bytes", disk.geometry.bytes}, {"start", gap.start}, {"available", gap.bytes},
-            {"existing", !fresh()}, {"installation", fresh() ? "" : association.at("installation").get<std::string>()},
+            {"existing", !fresh()}, {"dataFormatted", dataFormatted()}, {"installation", fresh() ? "" : association.at("installation").get<std::string>()},
             {"retry", interrupted.is_null() ? "" : interrupted.at("policy").get<std::string>()},
             {"stage", interrupted.is_null() ? "" : interrupted.at("stage").get<std::string>()}};
 }
@@ -207,7 +215,11 @@ void checkRoles(const Target &target, const Source &source, const Footprint &inp
         require(!fs::exists(esp / "EFI/Microsoft") && fs::exists(esp / "EFI/Tilanux/loader.efi"),
                 "Foreign or incomplete EFI partition");
         mounts.attach(disk, p[2], home, true);
-        if (retry.is_null() || before.at("roles")[2].at("filesystem") == p[2].uuid) {
+        if (target.dataFormatted()) {
+            for (const auto &item : fs::directory_iterator(home))
+                require(item.path().filename() == "lost+found" || item.path().filename() == ".tilanux",
+                        "Unexpected files on the reformatted Data volume");
+        } else {
             maintenance(home / ".tilanux");
             const auto data = parse(readFile(home / ".tilanux" / associationFile, 8192));
             require(data == before || (!retry.is_null() && data == retry.at("after")), "Data association mismatch");

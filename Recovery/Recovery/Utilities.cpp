@@ -67,6 +67,8 @@ std::string progressText(const std::string &message)
         return tr("Transferring Recovery package before Data erasure");
     if (message == "Data erasure authorized")
         return tr("Data erasure authorized");
+    if (message == "Reusing reformatted Data")
+        return tr("Reusing reformatted Data");
     if (message == "Data formatted")
         return tr("Data formatted");
     if (message == "Configuring System")
@@ -180,7 +182,6 @@ public:
     {
         auto *value = addChild<Label>(std::move(text));
         value->setWrap(true);
-        value->setWrapAnywhere(true);
         return value;
     }
     Button *action(std::string text, std::function<void()> clicked, const char *icon = nullptr)
@@ -703,24 +704,30 @@ private:
                     const auto retry = item.value("retry", "");
                     const bool reinstall = item.at("existing") && retry != "Fresh";
                     m_title->setText(reinstall ? tr("Reinstall Tilanux") : tr("Install Tilanux"));
-                    if (!retry.empty())
-                        list.label(std::string(tr("Interrupted operation  ")) + retry + " · " + progressText(item.value("stage", "")));
+                    if (!retry.empty()) {
+                        const auto policy = retry == "CleanInstallation" ? tr("Clean installation")
+                            : retry == "Fresh" ? tr("Install Tilanux") : tr("Preserve user data");
+                        list.label(std::string(tr("Interrupted operation  ")) + policy + " · " + progressText(item.value("stage", "")));
+                    }
                     if (reinstall) {
                         list.label(item.at("installation"));
                         auto *check = list.addChild<CheckBox>(tr("Preserve user data"));
                         check->setChecked(m_preserve);
+                        check->setEnabled(!item.at("dataFormatted").get<bool>());
                         check->onToggled = [this](bool enabled) {
                             m_preserve = enabled;
                             schedule();
                         };
-                        if (m_preserve)
-                            list.label(tr("Keep personal files and supported accounts and preferences. System software is replaced. Some applications and drivers may need reinstallation."));
-                        else
-                            list.label(tr("Clean installation removes all accounts, personal files, applications and settings on this Tilanux installation."));
                         if (!retry.empty() && retry != (m_preserve ? "PreserveUserData" : "CleanInstallation")) {
                             list.label(tr("Select the recorded policy to retry. Erased data cannot be restored."));
                             return;
                         }
+                        if (item.at("dataFormatted").get<bool>())
+                            list.label(tr("Data has already been formatted. The previous accounts and files cannot be restored. Retry will reuse the new Data volume."));
+                        else if (m_preserve)
+                            list.label(tr("Keep personal files and supported accounts and preferences. System software is replaced. Some applications and drivers may need reinstallation."));
+                        else
+                            list.label(tr("Clean installation removes all accounts, personal files, applications and settings on this Tilanux installation."));
                     } else {
                         list.label(tr("Create dedicated EFI, System, Data and Recovery volumes in the selected free space."));
                     }
@@ -738,7 +745,7 @@ private:
                     list.action(item.at("existing").get<bool>() ? tr("Reinstall Tilanux") : tr("Install Tilanux"), [this, i] {
                         m_software.clear();
                         m_selectedTarget = i;
-                        m_preserve = true;
+                        m_preserve = !m_install.state.at("targets").at(i).at("dataFormatted").get<bool>();
                         show(Page::Installation);
                     });
                 }
@@ -757,13 +764,15 @@ private:
         if (stage == "planned" || stage == "review" || stage == "erase") {
             const auto &plan = state.at("plan");
             const auto &roles = plan.at("roles");
+            const bool erased = plan.at("dataFormatted").get<bool>();
             const bool clean = plan.at("policy") == "CleanInstallation";
             const bool fresh = plan.at("policy") == "Fresh";
             const bool online = plan.at("online").get<bool>();
             m_title->setText(clean ? tr("Erase and Install") : fresh ? tr("Install Tilanux") : tr("Reinstall Tilanux"));
             list.label(drive(plan) + " " + plan.value("installation", ""));
             if (stage == "erase") {
-                list.label(tr("Back up important files. System and Data will be formatted. Their contents will not be retained. Setup will start again."));
+                list.label(erased ? tr("Data was already formatted. Back up important files. System will be formatted again. Setup will start again.")
+                                  : tr("Back up important files. System and Data will be formatted. Their contents will not be retained. Setup will start again."));
                 list.label("System  " + roles[1].value("id", "") + "\nData  " + roles[2].value("id", ""));
                 list.label(tr("The dedicated EFI and Recovery volumes are reused. Other operating systems remain untouched."));
             } else {
@@ -774,13 +783,15 @@ private:
                 for (size_t i = 0; i < 4; ++i) {
                     const auto &role = roles[i];
                     layout += std::string(labels[i]) + " " + size(role.at("bytes")) + " @ " + size(role.at("start"))
-                        + (fresh || i == 1 || (clean && i == 2) ? tr(" format") : tr(" reuse")) + "\n";
+                        + (fresh || i == 1 || (clean && !erased && i == 2) ? tr(" format") : tr(" reuse")) + "\n";
                 }
                 list.label(layout);
                 if (plan.contains("free"))
                     list.label(std::string(tr("Available EFI, Data and Recovery space  ")) + size(plan["free"][0])
                                + " · " + size(plan["free"][1]) + " · " + size(plan["free"][2]));
-                if (clean)
+                if (erased)
+                    list.label(tr("Data has already been formatted. The previous accounts and files cannot be restored. Retry will reuse the new Data volume."));
+                else if (clean)
                     list.label(tr("All existing accounts, applications, settings and personal files will be removed."));
                 if (stage == "review" && !clean && !fresh) {
                     list.label(plan.value("restored", false) ? tr("Validated accounts will be restored.")

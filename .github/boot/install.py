@@ -15,7 +15,8 @@ mode = sys.argv[1]
 
 def perform(guest, screen):
     fresh = mode.startswith('fresh')
-    retry = mode.endswith('retry') or mode in ('clean-config-interrupt', 'clean-boot-interrupt')
+    erased = mode in ('clean-config-interrupt', 'clean-boot-interrupt', 'clean-retry')
+    retry = erased or mode in ('fresh-retry', 'clean-online-interrupt')
     clean = 'clean' in mode
     action = '^Install$' if fresh and not retry else '^Reinstall$'
     try:
@@ -29,10 +30,12 @@ def perform(guest, screen):
                    screen.width // 2 + 250, screen.height // 2 + 298)
     screen.locate('Inspect', 'targets')
     screen.click(action)
-    screen.locate('Preserve' if clean else 'Review', 'default')
+    screen.locate('Preserve' if clean and not erased else 'Review', 'default')
     if retry:
         screen.locate('Interrupted', 'interrupted')
-    if not fresh:
+    if erased:
+        screen.locate('formatted', 'irreversible')
+    elif not fresh:
         screen.locate('Preserve')
         if clean:
             screen.click('Preserve')
@@ -126,9 +129,11 @@ def perform(guest, screen):
         guest.expect_exact('Unsafe maintenance directory')
         screen.locate('incomplete', 'transfer-failed')
         return
+    if erased:
+        guest.expect_exact('Reusing reformatted Data', timeout=360)
     if mode.endswith('interrupt'):
         boundary = {'fresh-interrupt': 'Extracting System', 'clean-interrupt': 'Data formatted',
-                    'clean-config-interrupt': 'Configuring System',
+                    'clean-online-interrupt': 'Data formatted', 'clean-config-interrupt': 'Configuring System',
                     'clean-boot-interrupt': 'Publishing boot files'}[mode]
         guest.expect_exact(boundary, timeout=450)
         command(screen.channel, 'stop')
@@ -145,6 +150,8 @@ def perform(guest, screen):
 
 
 def finish(guest):
+    if erased:
+        guest.expect_exact('Reusing reformatted Data', timeout=360)
     if mode.endswith('interrupt'):
         guest.expect(pexpect.EOF)
         return

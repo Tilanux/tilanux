@@ -46,6 +46,10 @@ msgid "Data erasure authorized"
 msgstr "Effacement des données autorisé"
 
 #: Recovery/Utilities.cpp
+msgid "Reusing reformatted Data"
+msgstr "Réutilisation du volume Données reformaté"
+
+#: Recovery/Utilities.cpp
 msgid "Data formatted"
 msgstr "Volume Données formaté"
 
@@ -398,12 +402,24 @@ msgid "Install Tilanux"
 msgstr "Installer Tilanux"
 
 #: Recovery/Utilities.cpp
-msgid "Interrupted operation  "
-msgstr "Opération interrompue  "
+msgid "Clean installation"
+msgstr "Installation propre"
 
 #: Recovery/Utilities.cpp
 msgid "Preserve user data"
 msgstr "Conserver les données utilisateur"
+
+#: Recovery/Utilities.cpp
+msgid "Interrupted operation  "
+msgstr "Opération interrompue  "
+
+#: Recovery/Utilities.cpp
+msgid "Select the recorded policy to retry. Erased data cannot be restored."
+msgstr "Sélectionnez le mode enregistré pour réessayer. Les données effacées ne peuvent pas être restaurées."
+
+#: Recovery/Utilities.cpp
+msgid "Data has already been formatted. The previous accounts and files cannot be restored. Retry will reuse the new Data volume."
+msgstr "Le volume Données a déjà été formaté. Les anciens comptes et fichiers sont irrécupérables. La nouvelle tentative réutilisera le nouveau volume Données."
 
 #: Recovery/Utilities.cpp
 msgid "Keep personal files and supported accounts and preferences. System software is replaced. Some applications and drivers may need reinstallation."
@@ -412,10 +428,6 @@ msgstr "Conserver les fichiers personnels, les comptes et les préférences pris
 #: Recovery/Utilities.cpp
 msgid "Clean installation removes all accounts, personal files, applications and settings on this Tilanux installation."
 msgstr "Une installation propre supprime tous les comptes, fichiers personnels, applications et réglages de cette installation de Tilanux."
-
-#: Recovery/Utilities.cpp
-msgid "Select the recorded policy to retry. Erased data cannot be restored."
-msgstr "Sélectionnez le mode enregistré pour réessayer. Les données effacées ne peuvent pas être restaurées."
 
 #: Recovery/Utilities.cpp
 msgid "Create dedicated EFI, System, Data and Recovery volumes in the selected free space."
@@ -436,6 +448,10 @@ msgstr "Examiner les disques"
 #: Recovery/Utilities.cpp
 msgid "Erase and Install"
 msgstr "Effacer et installer"
+
+#: Recovery/Utilities.cpp
+msgid "Data was already formatted. Back up important files. System will be formatted again. Setup will start again."
+msgstr "Le volume Données a déjà été formaté. Sauvegardez les fichiers importants. Le volume Système sera reformaté et la configuration reprendra depuis le début."
 
 #: Recovery/Utilities.cpp
 msgid "Back up important files. System and Data will be formatted. Their contents will not be retained. Setup will start again."

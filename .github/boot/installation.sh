@@ -171,8 +171,10 @@ else
     done
     online clean-transfer
     roles clean-transfer preserve system
+    online clean-online-interrupt
+    roles clean-online-interrupt clean-transfer data
     online clean-retry
-    roles clean-retry clean-transfer data
+    roles clean-retry clean-online-interrupt -
 fi
 installed clean
 sha256sum -c /evidence/recovery/iso.sha256

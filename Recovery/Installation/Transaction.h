@@ -31,6 +31,7 @@ struct Target {
     Json association;
     Json interrupted;
     bool fresh() const { return gap.bytes > 0; }
+    bool dataFormatted() const;
     Json description() const;
 };
 

@@ -46,6 +46,10 @@ msgid "Data erasure authorized"
 msgstr ""
 
 #: Recovery/Utilities.cpp
+msgid "Reusing reformatted Data"
+msgstr ""
+
+#: Recovery/Utilities.cpp
 msgid "Data formatted"
 msgstr ""
 
@@ -398,11 +402,23 @@ msgid "Install Tilanux"
 msgstr ""
 
 #: Recovery/Utilities.cpp
-msgid "Interrupted operation  "
+msgid "Clean installation"
 msgstr ""
 
 #: Recovery/Utilities.cpp
 msgid "Preserve user data"
+msgstr ""
+
+#: Recovery/Utilities.cpp
+msgid "Interrupted operation  "
+msgstr ""
+
+#: Recovery/Utilities.cpp
+msgid "Select the recorded policy to retry. Erased data cannot be restored."
+msgstr ""
+
+#: Recovery/Utilities.cpp
+msgid "Data has already been formatted. The previous accounts and files cannot be restored. Retry will reuse the new Data volume."
 msgstr ""
 
 #: Recovery/Utilities.cpp
@@ -411,10 +427,6 @@ msgstr ""
 
 #: Recovery/Utilities.cpp
 msgid "Clean installation removes all accounts, personal files, applications and settings on this Tilanux installation."
-msgstr ""
-
-#: Recovery/Utilities.cpp
-msgid "Select the recorded policy to retry. Erased data cannot be restored."
 msgstr ""
 
 #: Recovery/Utilities.cpp
@@ -435,6 +447,10 @@ msgstr ""
 
 #: Recovery/Utilities.cpp
 msgid "Erase and Install"
+msgstr ""
+
+#: Recovery/Utilities.cpp
+msgid "Data was already formatted. Back up important files. System will be formatted again. Setup will start again."
 msgstr ""
 
 #: Recovery/Utilities.cpp
