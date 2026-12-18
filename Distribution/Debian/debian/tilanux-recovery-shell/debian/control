@@ -30,6 +30,7 @@ Build-Depends: tilanux-protocols,
                libblkid-dev,
                libfdisk-dev,
                libefiboot-dev,
+               libefivar-dev,
                nlohmann-json3-dev,
                libarchive-dev,
                libcurl4-openssl-dev

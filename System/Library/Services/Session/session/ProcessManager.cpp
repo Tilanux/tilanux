@@ -300,6 +300,24 @@ void ProcessManager::endAfterApplications(Ending ending, std::function<bool()> t
             std::chrono::milliseconds(INT_MAX));
 }
 
+void ProcessManager::restartIntoRecovery(std::function<bool()> reboot)
+{
+    endAfterApplications(Ending::Restart, [this, reboot = std::move(reboot)] {
+        m_recovery.onFinished = [this, reboot](int code, bool crashed) {
+            if (!crashed && code == 0 && reboot())
+                return;
+            m_ending = false;
+            if (!crashed && code == 1)
+                CF_WARNING(sessionLog()) << "Recovery selection failed" << m_recovery.standardError();
+            notifyEndingStopped(Ending::Restart, !crashed && !code ? "pending" : "recovery", {});
+        };
+        if (m_recovery.start("/usr/bin/pkexec", {"--disable-internal-agent", "/usr/libexec/tilanux-boot", "recovery"}))
+            return true;
+        notifyEndingStopped(Ending::Restart, "recovery", {});
+        return false;
+    });
+}
+
 void ProcessManager::notifyEndingStopped(Ending ending, const std::string &outcome,
                                          const std::string &applicationId)
 {
@@ -332,7 +350,11 @@ void ProcessManager::notifyEndingStopped(Ending ending, const std::string &outco
     }
     const bool cancelled = outcome == "cancelled";
     std::string body;
-    if (name.empty())
+    if (outcome == "pending")
+        body = tr("Restart was refused. Recovery is selected for the next startup.");
+    else if (outcome == "recovery")
+        body = tr("Recovery was not selected. Check administrator authorization, the EFI partition and Recovery media.");
+    else if (name.empty())
         body = cancelled ? tr("An application cancelled it.") : tr("An application did not quit.");
     else
         body = format(cancelled ? tr("{name} cancelled it.") : tr("{name} did not quit."), {{"name", name}});

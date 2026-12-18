@@ -1,9 +1,9 @@
 # Tilanux Plymouth Theme
 
-The boot splash of Tilanux: the static metallic Tilanux logo, centered
-on a pure black screen, above the indeterminate loading indicator near
-the bottom. Also the GRUB theme of the boot menu, and the installed
-system's silent-boot GRUB defaults.
+Plymouth displays the static metallic Tilanux logo on black with an
+activity indicator. The installed system and independent Recovery each
+carry this theme in their own initramfs. Type 1 entries request quiet
+graphical startup. Hold Space during systemd-boot startup for the menu.
 
 ## Design
 
@@ -39,11 +39,6 @@ The theme is the Plymouth script plugin (`tilanux-logo.script`):
   an encrypted boot, in the Tilanux palette.
 - `tilanux-text` — the fallback for consoles without graphics, with
   the same identity.
-- `grub/tilanux` — the boot menu's nine-patch frames and colors, on
-  the same black background.
-- `defaults/tilanux-plymouth-theme.cfg` — the installed system's
-  `/etc/default/grub.d` fragment: a hidden one-second boot menu and no
-  blinking console cursor, with recovery access preserved.
 
 The sweep's easing curve is baked as a lookup table, since the script
 language has no bezier solver. The bar scales with the display height;

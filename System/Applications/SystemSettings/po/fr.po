@@ -2876,3 +2876,24 @@ msgstr "Paramètres"
 #: src/window/Sidebar.cpp
 msgid "No results"
 msgstr "Aucun résultat"
+
+msgid "Startup Disk"
+msgstr "Disque de démarrage"
+
+msgid "boot, recovery, restart"
+msgstr "démarrage, récupération, redémarrer"
+
+msgid "Start Recovery once to reinstall Tilanux or use disk and network utilities. Your usual startup choice will remain unchanged."
+msgstr "Démarrez en mode de récupération pour réinstaller Tilanux ou utiliser les utilitaires de disque et de réseau. Votre choix de démarrage habituel restera inchangé."
+
+msgid "Restart into Recovery"
+msgstr "Redémarrer en mode de récupération"
+
+msgid "Restart into Recovery?"
+msgstr "Redémarrer en mode de récupération ?"
+
+msgid "Save your work first. Applications will close before you authorize the next startup."
+msgstr "Enregistrez votre travail. Les applications se fermeront avant l’autorisation du prochain démarrage."
+
+msgid "The session could not request a restart."
+msgstr "La session n’a pas pu demander de redémarrage."

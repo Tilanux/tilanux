@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 
 #include "window/PageList.h"
 
@@ -103,6 +104,10 @@ static std::vector<PageInfo> makePages()
          .icon = "defaultapps.svg", .iconColor = Color::rgb(0x418CFF),
          .keywords = trNoop("web browser, email client, terminal"),
          .parentId = "general"});
+    add({.id = "startupdisk", .name = "startupdisk", .title = trNoop("Startup Disk"),
+         .icon = "drive-harddisk", .iconColor = Color::rgb(0x999999),
+         .keywords = trNoop("boot, recovery, restart"), .parentId = "general",
+         .initiallyAvailable = false});
     add({.id = "softwareupdate", .name = "softwareupdate", .title = trNoop("Software Update"),
          .icon = "softwareupdate.svg", .iconColor = Color::rgb(0x999999),
          .keywords = trNoop("updates, upgrade, packages, security, install, restart"),

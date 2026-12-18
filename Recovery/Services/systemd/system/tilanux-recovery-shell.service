@@ -3,9 +3,11 @@
 Description=Tilanux Recovery Shell
 ConditionPathExists=/run/tilanux/source
 Requires=dbus.service seatd.service
-Wants=systemd-logind.service polkit.service plymouth-quit.service tilanux-installation.service
-After=systemd-udev-trigger.service dbus.service seatd.service systemd-logind.service polkit.service plymouth-quit.service tilanux-installation.service
-Conflicts=getty@tty1.service
+Wants=systemd-logind.service polkit.service tilanux-installation.service
+After=systemd-udev-trigger.service dbus.service seatd.service systemd-logind.service polkit.service tilanux-installation.service
+After=plymouth-start.service plymouth-quit.service
+Conflicts=getty@tty1.service plymouth-quit.service
+OnFailure=plymouth-quit.service
 StartLimitIntervalSec=90
 StartLimitBurst=6
 
@@ -16,6 +18,7 @@ RuntimeDirectory=tilanux-recovery
 RuntimeDirectoryMode=0700
 WorkingDirectory=/run/tilanux-recovery
 Environment=HOME=/run/tilanux-recovery XDG_RUNTIME_DIR=/run/tilanux-recovery LIBSEAT_BACKEND=seatd
+ExecStartPre=-+/usr/bin/plymouth quit --retain-splash
 ExecStart=/usr/libexec/tilanux-recovery-shell
 Restart=on-failure
 RestartSec=2

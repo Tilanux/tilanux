@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 
 #ifndef PROCESSMANAGER_H
 #define PROCESSMANAGER_H
@@ -37,6 +38,7 @@ public:
 
     void start();
     void logout();
+    void restartIntoRecovery(std::function<bool()> reboot);
 
     // Asks every application to quit, as Quit asks one, and runs `then` once
     // all have. One that cancels or stops responding keeps the session going,
@@ -89,6 +91,7 @@ private:
     bool m_compositorReady = false;
     bool m_desktopStarted = false;
     bool m_loggingOut = false;
+    tilanux::base::Process m_recovery;
     bool m_ending = false;
     std::string m_waylandSocket;
     std::string m_controlSocket;

@@ -309,3 +309,9 @@ msgstr "Tilanux (Wayland)"
 #: session/tilanux-wayland.desktop
 msgid "Tilanux desktop session"
 msgstr "Session de bureau Tilanux"
+
+msgid "Restart was refused. Recovery is selected for the next startup."
+msgstr "Redémarrage refusé. Le mode de récupération est sélectionné pour le prochain démarrage."
+
+msgid "Recovery was not selected. Check administrator authorization, the EFI partition and Recovery media."
+msgstr "Le mode de récupération n’a pas été sélectionné. Vérifiez les droits d’administration, la partition EFI et le support de récupération."

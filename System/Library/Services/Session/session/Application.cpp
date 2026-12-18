@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 
 #include "Application.h"
 
@@ -163,6 +164,14 @@ void Application::exportSession()
     m_sessionObject = std::make_unique<dbus::Object>(bus, "/Session", "org.tilanux.Session");
     m_sessionObject->addMethod("logout", [this] { logout(); });
     m_sessionObject->addMethod("reboot", [this] { reboot(); });
+    m_sessionObject->addMethod("rebootRecovery", [this] {
+        m_processManager->restartIntoRecovery([this] {
+            if (!Power::reboot())
+                return false;
+            m_loop.quit(0);
+            return true;
+        });
+    });
     m_sessionObject->addMethod("powerOff", [this] { powerOff(); });
     m_sessionObject->addMethod("suspend", [this] { return suspend(); }, {{}, {"result"}});
     m_sessionObject->addMethod("startDesktopProcess", [this] { startDesktopProcess(); });
