@@ -7,7 +7,7 @@ on:
     paths:
       - Recovery/Installation/**
       - Distribution/Releases/native/**
-      - Distribution/RecoveryDeployment/**
+      - Distribution/RecoveryDeployment/**\n      - Distribution/Boot/UEFI/**
       - .github/boot/**
       - .github/workflows/boot.yml
 permissions:
@@ -45,7 +45,7 @@ jobs:
           git merge-base --is-ancestor "$revision" HEAD
           if git diff --quiet "$revision" HEAD -- Distribution/{Images,Releases,RecoveryDeployment,Debian,Boot,LiveImage/config/includes.chroot} System Recovery LICENSES/CC-BY-SA-4.0.txt; then
             echo "composed=true" >> "$GITHUB_OUTPUT"
-            echo 'suites=["platform","recovery","installation","interruption"]' >> "$GITHUB_OUTPUT"
+            echo 'suites=["platform","recovery","installation","interruption","secure"]' >> "$GITHUB_OUTPUT"
           elif git diff --quiet "$revision" HEAD -- Distribution/{Images,Releases,Debian,Boot,LiveImage/config/includes.chroot} System Recovery LICENSES/CC-BY-SA-4.0.txt ':(exclude)Recovery/Installation' ':(exclude)Distribution/Releases/native'; then
             echo "::warning::Testing the changed installer component in isolation. Full image gate outstanding."
             echo "component=true" >> "$GITHUB_OUTPUT"

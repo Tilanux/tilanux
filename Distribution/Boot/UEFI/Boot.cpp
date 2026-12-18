@@ -74,13 +74,15 @@ void retire(const Path &root, const MountedRole &boot, const Path &stage, const 
     // directory to the stock remove plugin, which matches version prefixes.
     boot.verify(0);
     const auto files = stage / "tilanux" / abi;
-    for (const auto &file : fs::directory_iterator(files))
-        require(file.path().filename() == "linux" || file.path().filename() == "initrd.img-" + abi,
+    if (fs::exists(files))
+        for (const auto &file : fs::directory_iterator(files))
+            require(file.path().filename() == "linux" || file.path().filename() == "initrd.img-" + abi,
                 "Unexpected file in kernel directory");
-    for (const auto &file : fs::directory_iterator(stage / "loader/entries"))
-        require(file.path() == entryName(stage, abi), "Unexpected staged boot entry");
+    if (fs::exists(stage / "loader/entries"))
+        for (const auto &file : fs::directory_iterator(stage / "loader/entries"))
+            require(file.path() == entryName(stage, abi), "Unexpected staged boot entry");
     kernelInstall(root, stage, abi, false);
-    for (const auto &path : {stage / "loader/entries", stage / "loader", stage / "tilanux", stage})
+    for (const auto &path : {stage / "loader/entries", stage / "loader", stage / "tilanux", stage / "owner", stage})
         fs::remove(path);
     require(!syncfs(boot.directory(0)), "Kernel removal sync failed");
 }
@@ -89,33 +91,27 @@ void reconcile(const Path &root, const MountedRole &boot, const std::string &abi
 {
     const auto esp = root / "boot/efi";
     for (const auto &item : fs::directory_iterator(esp / "kernels")) {
-        if (!std::regex_match(item.path().filename().string(), std::regex("[0-9a-f]{64}")))
+        const auto key = item.path().filename().string();
+        if (!std::regex_match(key, std::regex("[0-9a-f-]{36}-[0-9a-f]{64}")) || !fs::exists(item.path() / "owner"))
             continue;
-        const auto entries = item.path() / "loader/entries";
-        if (!fs::is_directory(entries))
-            continue;
-        for (const auto &file : fs::directory_iterator(entries)) {
-            const auto name = file.path().filename().string();
-            if (!name.starts_with("tilanux-") || !name.ends_with(".conf") || name.size() < 14)
+        const auto owner = parse(readFile(item.path() / "owner", 1024));
+        const std::string version = owner.at("abi");
+        require(kernelVersion(version) && owner.at("key") == key, "Kernel stage ownership changed");
+        const auto current = entryName(esp, version);
+        const auto prefix = "/kernels/" + key + "/";
+        if (fs::exists(current) && readFile(current, 8192).find(prefix) != std::string::npos) {
+            if (!reinstall || version == abi)
                 continue;
-            const auto version = name.substr(8, name.size() - 13);
-            if (!kernelVersion(version))
-                continue;
-            const auto current = entryName(esp, version);
-            const auto staged = readFile(file.path(), 8192);
-            if (staged.find("\nlinux      /kernels/" + item.path().filename().string()
-                            + "/tilanux/" + version + "/linux\n") == staged.npos)
-                continue;
-            if (fs::exists(current) && readFile(current, 8192) == staged) {
-                if (!reinstall || version == abi)
-                    continue;
-                boot.verify(0);
-                fs::remove(current);
-                flush(current.parent_path());
-            }
-            retire(root, boot, item.path(), version);
-            break;
+            require(readFile(current, 8192) == readFile(entryName(item.path(), version), 8192),
+                    "Unexpected retained kernel entry");
+            boot.verify(0);
+            fs::remove(current);
+            flush(current.parent_path());
         }
+        for (const auto &file : fs::directory_iterator(esp / "loader/entries"))
+            if (file.path().extension() == ".conf")
+                require(readFile(file.path(), 65536).find(prefix) == std::string::npos, "Kernel pair still referenced");
+        retire(root, boot, item.path(), version);
     }
 }
 } // namespace
@@ -149,9 +145,11 @@ void installKernel(const Path &root, const ResolvedLayout &layout, const std::st
     require(readFile(config / "cmdline", 4096) == options(layout) + "\n", "Unexpected installed kernel options");
     boot.verify(256 * MiB);
     bootDirectory(esp / "kernels");
+    reconcile(root, boot, abi, false);
+    // Reinstallation can have identical files but a new root UUID.
     // The combined digest identifies both files. Never truncate a referenced
     // initrd, including during same-ABI regeneration by initramfs-tools.
-    const std::string key = image.hash.substr(0, 32) + ramdisk.hash.substr(0, 32);
+    const auto key = layout[Role::System].uuid + "-" + image.hash.substr(0, 32) + ramdisk.hash.substr(0, 32);
     const auto stage = esp / "kernels" / key;
     const auto files = stage / "tilanux" / abi;
     const auto staged = entryName(stage, abi);
@@ -160,6 +158,8 @@ void installKernel(const Path &root, const ResolvedLayout &layout, const std::st
     if (!referenced) {
         boot.verify(256 * MiB + image.size + ramdisk.size + MiB);
         bootDirectory(stage);
+        require(fs::is_empty(stage), "Unknown files in kernel stage");
+        publish(stage / "owner", Json{{"abi", abi}, {"key", key}}.dump() + "\n");
         kernelInstall(root, stage, abi, true);
         require(!syncfs(boot.directory(256 * MiB)), "Kernel staging sync failed");
     }
@@ -187,8 +187,8 @@ void removeKernel(const Path &root, const ResolvedLayout &layout, const std::str
         const auto text = readFile(entry, 8192);
         const auto index = text.find("\nlinux      /kernels/");
         require(index != text.npos, "Unknown kernel entry");
-        const auto key = text.substr(index + std::string_view("\nlinux      /kernels/").size(), 64);
-        require(std::regex_match(key, std::regex("[0-9a-f]{64}"))
+        const auto key = text.substr(index + std::string_view("\nlinux      /kernels/").size(), 101);
+        require(std::regex_match(key, std::regex("[0-9a-f-]{36}-[0-9a-f]{64}"))
                 && readFile(entryName(esp / "kernels" / key, abi), 8192) == text, "Unowned kernel entry");
         boot.verify(0);
         fs::remove(entry);
