@@ -861,12 +861,15 @@ target_include_directories(tilanux-cursor PUBLIC src)
 target_sources(tilanux-cursor PRIVATE src/cursor/Preferences.cpp src/cursor/Preferences.h)
 target_link_libraries(tilanux-cursor PUBLIC tilanux-input tilanux-display Tilanux::UI)
 
-add_library(tilanux-window-server STATIC src/backend/DisplaySeat.cpp src/backend/DisplaySeat.h)
+add_library(tilanux-window-server STATIC src/embedded/Console.cpp src/backend/DisplaySeat.cpp src/backend/DisplaySeat.h)
 target_link_libraries(tilanux-window-server PUBLIC
     tilanux-display-runtime tilanux-backend tilanux-wayland-globals tilanux-wayland-dmabuf
     tilanux-embedded-ui tilanux-decoration tilanux-display-ipc tilanux-keyboard-settings)
 
 find_package(TilanuxClients REQUIRED COMPONENTS networkmanager upower)
+find_package(CURL REQUIRED)
+add_library(tilanux-network-panel STATIC src/embedded/status/NetworkPanel.cpp)
+target_link_libraries(tilanux-network-panel PUBLIC tilanux-embedded-ui Tilanux::NetworkManagerClient PRIVATE CURL::libcurl)
 add_library(tilanux-status-items STATIC
     src/embedded/status/BarBackdrop.cpp
     src/embedded/status/BarBackdrop.h

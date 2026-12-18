@@ -17,6 +17,11 @@ Comment: Files that follow Chromium's code keep its notice (LICENSE.chromium);
  the Xwayland window manager and selection bridge adapt sommelier
  (LICENSE.sommelier).
 
+Files: WindowServer/src/embedded/Console.*
+       WindowServer/src/embedded/status/NetworkPanel.*
+Copyright: 2026 Asaad Khan <developer.asaad@gmail.com>
+License: LicenseRef-Tilanux-Proprietary
+
 Files: DesktopShell/src/media/*
        WindowServer/src/render/VideoFrame.cpp
        WindowServer/src/render/VideoFrame.h

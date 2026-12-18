@@ -2,7 +2,7 @@
 Part of Tilanux. See LICENSE and NOTICE at the repository root. -->
 # Tilanux implementation register
 
-**Phase 4 complete. Stop here.** Phase 5 awaits explicit continuation.
+**Phase 5 in progress.** Phase 6 awaits explicit continuation.
 The [plan](Tilanux-System-Architecture-and-Lifecycle-Plan.md) §17 sets the order.
 Apply §§14–16 at every relevant gate and [prompt.md](prompt.md) §5 for execution.
 Keep results, commits, skips and blockers with each deliverable.
@@ -223,7 +223,7 @@ media only. Secure Boot off. Physical devices, production publication,
 SetupAssistant and installed boot and APT maintenance remain at their
 respective gates. No Phase 4 blocker or merge.
 
-## Phase 5 — Installed SetupAssistant · Pending · §§5.6, 7, 16.5–7
+## Phase 5 — Installed SetupAssistant · In progress · §§5.6, 7, 16.5–7
 
 Verify offline and connected first start, interruption, preserved login and
 identity reconciliation through real account creation or restoration, PAM and desktop.

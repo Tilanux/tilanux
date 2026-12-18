@@ -8,7 +8,7 @@
 #include <set>
 
 #include <algorithm>
-#include <curl/curl.h>
+#include "embedded/status/NetworkPanel.h"
 #include <fstream>
 #include <sys/sysinfo.h>
 #include <sys/utsname.h>
@@ -19,11 +19,6 @@
 #include "base/I18n.h"
 #include "base/ThreadPool.h"
 #include "input/Seat.h"
-#include "tilanux/networkmanager/Client.h"
-#include "tilanux/networkmanager/Handler.h"
-#include "tilanux/networkmanager/NetworkModel.h"
-#include "tilanux/networkmanager/Variants.h"
-#include "tilanux/networkmanager/WifiUtils.h"
 #include "tilanux/udisks/Bus.h"
 #include "tilanux/udisks/Model.h"
 #include "tilanux/udisks/Operations.h"
@@ -43,7 +38,7 @@ namespace {
 using namespace std::chrono_literals;
 using namespace ui;
 using i18n::tr;
-namespace nm = networkmanager;
+using embedded::List;
 
 enum class Page { Home, Installation, About, Disks, Volume, Console, Diagnostics, Network, Join, Input, Restart, Shutdown };
 
@@ -113,134 +108,6 @@ public:
     double heightForWidth(double) const override { return 40; }
 };
 
-class ListButton final : public Button
-{
-public:
-    ListButton(std::string text, const char *icon) : Button(std::move(text))
-    {
-        if (icon)
-            m_icon = addChild<ThemeIcon>(icon, 24);
-    }
-    void layout() override
-    {
-        Button::layout();
-        if (m_icon)
-            m_icon->setGeometry({Theme::current().largeSpacing, (geometry().height - 24) / 2, 24, 24});
-    }
-    void focusIn(FocusReason reason) override
-    {
-        Button::focusIn(reason);
-        if (reason == FocusReason::Keyboard && parent()) {
-            if (auto *scroll = dynamic_cast<ScrollView *>(parent()->parent()))
-                scroll->ensureVisible(geometry());
-        }
-    }
-private:
-    ThemeIcon *m_icon = nullptr;
-};
-
-class List final : public View
-{
-public:
-    explicit List(bool popup = false) : m_popup(popup) {}
-    AccessibleRole accessibleRole() const override { return AccessibleRole::List; }
-    void paint(Painter &painter) override
-    {
-        if (m_popup) {
-            const auto &theme = Theme::current();
-            painter.fillRoundedRect(localRect(), theme.menuRadius, theme.background);
-            painter.strokeRoundedRect(localRect(), theme.menuRadius, theme.border);
-        }
-    }
-    bool keyPress(const KeyEvent &event) override
-    {
-        if (event.key != XKB_KEY_Up && event.key != XKB_KEY_Down && (!m_popup || event.key != XKB_KEY_Tab))
-            return false;
-        const auto &items = children();
-        auto it = std::find_if(items.begin(), items.end(), [](const auto &item) { return item->hasFocus(); });
-        if (it == items.end())
-            return false;
-        for (size_t i = 0; i < items.size(); ++i) {
-            if (event.key == XKB_KEY_Down || (event.key == XKB_KEY_Tab && !(event.modifiers & ShiftModifier))) {
-                if (++it == items.end())
-                    it = items.begin();
-            } else {
-                if (it == items.begin())
-                    it = items.end();
-                --it;
-            }
-            if ((*it)->acceptsFocus() && (*it)->isEnabled()) {
-                (*it)->setFocus(FocusReason::Keyboard);
-                break;
-            }
-        }
-        return true;
-    }
-    double heightForWidth(double width) const override { return position(width, false); }
-    void layout() override { position(geometry().width, true); }
-    Label *label(std::string text)
-    {
-        auto *value = addChild<Label>(std::move(text));
-        value->setWrap(true);
-        return value;
-    }
-    Button *action(std::string text, std::function<void()> clicked, const char *icon = nullptr)
-    {
-        auto *button = addChild<ListButton>(std::move(text), m_popup ? nullptr : icon);
-        button->onClicked = std::move(clicked);
-        return button;
-    }
-private:
-    bool m_popup;
-    double position(double width, bool apply) const
-    {
-        const double gap = Theme::current().mediumSpacing;
-        double y = gap;
-        for (auto &child : children()) {
-            const double h = std::max(child->acceptsFocus() ? 36. : 20., child->heightForWidth(width - 2 * gap));
-            if (apply)
-                child->setGeometry({gap, y, width - 2 * gap, h});
-            y += h + gap;
-        }
-        return y;
-    }
-};
-
-std::string checkInternet()
-{
-    std::unique_ptr<CURL, decltype(&curl_easy_cleanup)> curl(curl_easy_init(), curl_easy_cleanup);
-    if (!curl)
-        return tr("Could not start the connection test.");
-    std::string body;
-    auto receive = +[](char *data, size_t size, size_t count, void *context) -> size_t {
-        auto &result = *static_cast<std::string *>(context);
-        if (size != 1 || count > 1024 * 1024 - result.size())
-            return 0;
-        result.append(data, count);
-        return count;
-    };
-    auto *handle = curl.get();
-    if (curl_easy_setopt(handle, CURLOPT_URL, "https://deb.debian.org/debian/dists/trixie/InRelease")
-        || curl_easy_setopt(handle, CURLOPT_TIMEOUT, 15L)
-        || curl_easy_setopt(handle, CURLOPT_NOSIGNAL, 1L)
-        || curl_easy_setopt(handle, CURLOPT_WRITEFUNCTION, receive)
-        || curl_easy_setopt(handle, CURLOPT_WRITEDATA, &body)
-        || curl_easy_setopt(handle, CURLOPT_MAXFILESIZE, 1024L * 1024L))
-        return tr("Could not configure HTTPS.");
-    const auto result = curl_easy_perform(handle);
-    long status = 0;
-    if (result == CURLE_COULDNT_RESOLVE_HOST)
-        return tr("DNS lookup failed. Check the network and DNS settings.");
-    if (result == CURLE_PEER_FAILED_VERIFICATION || result == CURLE_SSL_CONNECT_ERROR)
-        return tr("TLS verification failed. Check the firmware clock and network.");
-    if (result != CURLE_OK)
-        return tr("Download failed. Check the route and connection.");
-    if (curl_easy_getinfo(handle, CURLINFO_RESPONSE_CODE, &status) || status != 200
-        || !body.starts_with("-----BEGIN PGP SIGNED MESSAGE-----"))
-        return tr("Unexpected response. Captive portals and proxies are unsupported.");
-    return tr("DNS and HTTPS download succeeded from deb.debian.org.");
-}
-
 class Utilities final : public View
 {
 public:
@@ -265,35 +132,10 @@ public:
         m_menu->setVisible(false);
         m_refresh.setSingleShot(true);
         m_refresh.onTimeout = [this] { build(); };
-        m_timeout.setSingleShot(true);
-        m_timeout.onTimeout = [this] {
-            if (!m_connecting.empty()) {
-                m_handler.deactivateConnection({}, m_connecting);
-                finishJoin(tr("Connection timed out. Check the password and DHCP server."));
-            }
-        };
         m_connections.push_back(m_disks.changed.connect([this] {
             if (m_page == Page::Disks || m_page == Page::Volume)
                 schedule();
         }));
-        m_connections.push_back(m_networks.changed.connect([this] { networkChanged(); }));
-        m_connections.push_back(m_client->changed.connect([this] { networkChanged(); }));
-        // NM briefly enters NEED_AUTH even with a correct PSK. Observe
-        // the device reason before its batched properties return to idle.
-        if (auto *bus = m_client->bus()) {
-            m_deviceState = bus->subscribe({nm::service, {}, nm::managerPath, nm::deviceInterface, "StateChanged", {}},
-                [this](const base::dbus::Message &message) {
-                    uint32_t state = 0, previous = 0, reason = 0;
-                    if (m_connecting.empty() || message.path() != m_connecting || !message.read(state, previous, reason))
-                        return;
-                    constexpr uint32_t needAuth = 60, noSecrets = 7, supplicantDisconnect = 8;
-                    if ((state == needAuth && reason == supplicantDisconnect)
-                        || (state == nm::DeviceFailed && reason == noSecrets))
-                        finishJoin(tr("Authentication failed. Check the Wi-Fi password."));
-                    else if (state == nm::DeviceFailed)
-                        finishJoin(tr("Connection lost. Check the access point and IP configuration."));
-                });
-        }
         m_connections.push_back(m_battery.chargePercentChanged.connect([this] { battery(); }));
         m_connections.push_back(m_battery.availableChanged.connect([this] { battery(); }));
         m_install.connect(base::dbus::Connection::system(), [this] {
@@ -305,7 +147,13 @@ public:
                 schedule();
         });
         battery();
-        networkChanged();
+        m_panel.changed = [this] {
+            m_network->setText(m_panel.connected() ? tr("Connected") : tr("Network"));
+            if (m_page == Page::Network || m_page == Page::Diagnostics)
+                schedule();
+        };
+        m_panel.joinPage = [this](bool join) { show(join ? Page::Join : Page::Network); };
+        m_panel.refresh();
         build();
     }
 
@@ -493,177 +341,6 @@ private:
         m_terminal->setFocus();
     }
 
-    void beginJoin(const std::string &device)
-    {
-        m_connecting = device;
-        m_timeout.start(50s);
-        m_status = tr("Connecting…");
-    }
-
-    void finishJoin(const char *message)
-    {
-        m_timeout.stop();
-        m_connecting.clear();
-        m_status = message;
-        if (m_page == Page::Network)
-            schedule();
-    }
-
-    void networkChanged()
-    {
-        std::vector<std::string> active;
-        for (const auto &device : m_client->devices()) {
-            const auto type = m_client->deviceType(device);
-            if (type != nm::DeviceWifi && type != nm::DeviceEthernet)
-                continue;
-            const auto state = m_client->deviceState(device);
-            if (state == nm::DeviceActivated)
-                active.push_back(m_client->activeConnection(device));
-            if (device != m_connecting)
-                continue;
-            if (state == nm::DeviceActivated) {
-                m_joined = device;
-                finishJoin("");
-            }
-        }
-        if (active != m_links) {
-            m_links = std::move(active);
-            m_check.cancel();
-            m_testResult.clear();
-            if (!m_joined.empty() && m_client->deviceState(m_joined) != nm::DeviceActivated)
-                m_joined.clear();
-        }
-        m_network->setText(m_links.empty() ? tr("Network") : tr("Connected"));
-        if (m_page == Page::Network || m_page == Page::Diagnostics)
-            schedule();
-    }
-
-    void join(const nm::NetworkItem &item, const std::string &password)
-    {
-        m_joined.clear();
-        if (item.connectionState == nm::ConnectionStatus::Activated) {
-            m_handler.deactivateConnection(item.connectionPath, item.devicePath);
-            m_status.clear();
-        } else if (item.saved()) {
-            beginJoin(item.devicePath);
-            m_handler.activateConnection(item.connectionPath, item.devicePath, item.specificPath);
-        } else {
-            const auto ap = m_handler.wirelessNetwork(item.specificPath);
-            if (!ap || ap->device != item.devicePath || ap->security != item.securityType || ap->name != item.name) {
-                m_status = tr("Access point changed. Scan again.");
-                show(Page::Network);
-                return;
-            }
-            beginJoin(item.devicePath);
-            m_handler.addAndActivateConnection(item.devicePath, item.specificPath, password);
-        }
-        show(Page::Network);
-    }
-
-    void wireless(List &list)
-    {
-        list.label(m_selected.uniqueName);
-        auto *password = list.addChild<TextField>();
-        password->setEchoMode(TextField::EchoMode::Password);
-        password->setMaximumLength(64);
-        password->setAccessibleName(tr("Wi-Fi password"));
-        auto *error = list.label(tr("Enter the Wi-Fi password."));
-        password->onAccepted = [this, password, error] {
-            if (!nm::wifi::pskValid(password->text())) {
-                error->setText(tr("Use an 8–63 character password or a 64-digit hexadecimal key."));
-                return;
-            }
-            join(m_selected, password->text());
-            password->setText({});
-        };
-        list.action(tr("Join"), password->onAccepted);
-        list.action(tr("Cancel"), [this] { back(); });
-        password->setFocus();
-    }
-
-    void connectivity(List &list)
-    {
-        if (!m_status.empty())
-            list.label(m_status);
-        else if (!m_joined.empty())
-            list.label(tr("Connected. Test the Internet connection to check download access."));
-        if (!m_testResult.empty())
-            list.label(m_testResult);
-        bool wired = false, wireless = false, connected = false;
-        for (const auto &device : m_client->devices()) {
-            const auto type = m_client->deviceType(device);
-            if (type != nm::DeviceWifi && type != nm::DeviceEthernet)
-                continue;
-            const bool ethernet = type == nm::DeviceEthernet;
-            const auto state = m_client->deviceState(device);
-            wired |= ethernet;
-            wireless |= !ethernet;
-            connected |= state == nm::DeviceActivated;
-            auto name = nm::variants::toString(m_client->property(device, nm::deviceInterface, "Interface"));
-            list.label((ethernet ? tr("Ethernet  ") : tr("Wi-Fi  ")) + name + "  " +
-                (state == nm::DeviceActivated ? tr("Connected") : state == nm::DeviceUnavailable
-                    ? tr("Unavailable") : state >= nm::DevicePrepare && state < nm::DeviceActivated
-                    ? tr("Connecting…") : tr("Disconnected")));
-        }
-        if (!wired && !wireless)
-            list.label(m_client->ready() ? tr("Offline. No supported network adapter detected.") : tr("Waiting for NetworkManager…"));
-        if (connected) {
-            list.action(m_check.isPending() ? tr("Testing…") : tr("Test Internet connection"), [this] {
-                m_status.clear();
-                m_joined.clear();
-                m_testResult.clear();
-                m_check = base::ThreadPool::global().run(checkInternet, [this](std::string result) {
-                    m_testResult = std::move(result);
-                    if (m_page == Page::Network)
-                        schedule();
-                });
-                schedule();
-            })->setEnabled(!m_check.isPending());
-        }
-        if (!m_connecting.empty()) {
-            list.action(tr("Cancel connection"), [this] {
-                m_handler.deactivateConnection({}, m_connecting);
-                finishJoin(tr("Cancelled"));
-            });
-            return;
-        }
-        if (wired) {
-            bool enabled = false;
-            for (const auto &i : m_networks.items())
-                enabled |= i.type == nm::ConnectionType::Wired && i.connectionState == nm::ConnectionStatus::Activated;
-            list.action(enabled ? tr("Disconnect Ethernet") : tr("Connect Ethernet"),
-                        [this, enabled] { m_handler.enableWired(!enabled); });
-        }
-        if (wireless) {
-            const bool enabled = nm::variants::toBool(m_client->manager("WirelessEnabled"));
-            list.action(enabled ? tr("Turn Wi-Fi off") : tr("Turn Wi-Fi on"),
-                        [this, enabled] { m_handler.enableWireless(!enabled); });
-            if (enabled)
-                list.action(tr("Scan for networks"), [this] { m_handler.requestScan(); });
-        }
-        for (const auto &i : m_networks.items()) {
-            if (i.connectionState == nm::ConnectionStatus::Activated)
-                list.label(i.uniqueName + "   " + i.ipV4Address + "   " + i.ipV6Address +
-                           tr("   Gateway  ") + i.gateway + tr("   DNS  ") + i.nameServer);
-            if (i.type != nm::ConnectionType::Wireless)
-                continue;
-            const bool active = i.connectionState == nm::ConnectionStatus::Activated;
-            list.action((active ? std::string(tr("Disconnect  ")) : "") + i.uniqueName + "    " +
-                        i.securityTypeString + "    " + std::to_string(i.signal) + "%", [this, i, active] {
-                if (active || i.saved() || i.securityType == nm::SecurityType::None || i.securityType == nm::SecurityType::Owe)
-                    join(i, {});
-                else if (i.securityType == nm::SecurityType::WpaPsk || i.securityType == nm::SecurityType::Wpa2Psk
-                         || i.securityType == nm::SecurityType::Sae) {
-                    m_selected = i;
-                    show(Page::Join);
-                } else {
-                    m_status = tr("Enterprise and legacy security are unsupported. Choose another network.");
-                    schedule();
-                }
-            });
-        }
-    }
-
     void installationPage(List &list)
     {
         const auto &state = m_install.state;
@@ -846,13 +523,7 @@ private:
 
     void power(bool restart)
     {
-        if (!m_connecting.empty() || m_check.isPending()) {
-            m_check.cancel();
-            if (!m_connecting.empty()) {
-                m_handler.deactivateConnection({}, m_connecting);
-                finishJoin(tr("Cancelled"));
-            }
-        }
+        m_panel.cancel();
         auto *bus = base::dbus::Connection::system();
         if (!bus) {
             m_error = tr("Power action refused. Check activity and system policy.");
@@ -935,11 +606,11 @@ private:
             break;
         case Page::Network:
             m_title->setText(tr("Network"));
-            connectivity(*list);
+            m_panel.connectivity(*list);
             break;
         case Page::Join:
             m_title->setText(tr("Join Wi-Fi"));
-            wireless(*list);
+            m_panel.wireless(*list);
             break;
         case Page::Input:
             m_title->setText(tr("Input and accessibility"));
@@ -965,7 +636,7 @@ private:
             if (m_session && m_session->isRunning())
                 list->label(tr("The restricted terminal and its running commands will close."));
             m_title->setText(restart ? tr("Restart this computer?") : tr("Shut down this computer?"));
-            if (!m_connecting.empty() || m_check.isPending())
+            if (m_panel.busy())
                 list->label(tr("The network operation will be cancelled."));
             auto *cancel = list->action(tr("Cancel"), [this] { back(); });
             if (m_install.active())
@@ -1051,18 +722,11 @@ private:
     udisks::Model m_disks;
     udisks::BusClient m_bus{m_disks, base::dbus::Connection::system()};
     udisks::Operations m_storage{m_disks, m_bus};
-    std::vector<std::string> m_links;
-    std::string m_testResult, m_joined;
-    std::string m_health, m_volume, m_connecting, m_status, m_error;
+    std::string m_health, m_volume, m_error;
     uint64_t m_device = 0;
-    nm::Client *m_client = nm::Client::instance();
-    nm::NetworkModel m_networks;
-    nm::Handler m_handler;
-    nm::NetworkItem m_selected;
-    base::dbus::Match m_deviceState;
     base::dbus::PendingCall m_power;
-    base::Job m_check;
-    base::Timer m_refresh, m_timeout;
+    embedded::NetworkPanel m_panel;
+    base::Timer m_refresh;
     std::vector<base::Subscription> m_connections;
 };
 } // namespace
