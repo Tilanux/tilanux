@@ -95,6 +95,9 @@ greeter=/run/user/$(id -u tilanux-greeter)/tilanux-greeter-presented
 wait_command() {
     read -r -t 120 answer
     if [[ $answer == inspect ]]; then
+        journalctl -b -u NetworkManager --no-pager -n 16
+        nmcli device status
+        nmcli connection show
         systemctl status tilanux-dm --no-pager || :
         journalctl -b -u tilanux-dm --no-pager -n 45
         echo 'Diagnostics complete'

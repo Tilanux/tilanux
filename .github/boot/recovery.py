@@ -77,7 +77,9 @@ class Screen:
             time.sleep(.2)
 
     def click(self, pattern, box=None):
-        x, y = self.locate(pattern, box=box)
+        self.click_at(*self.locate(pattern, box=box))
+
+    def click_at(self, x, y):
         def axis(name, position, length):
             return dict(type='abs', data=dict(axis=name, value=round(32767 * position / length)))
         command(self.channel, 'input-send-event', events=[axis('x', x, self.width), axis('y', y, self.height)])

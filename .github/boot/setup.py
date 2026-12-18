@@ -76,7 +76,7 @@ def configure(screen, test, retry=False):
     channel = screen.channel
     screen.locate('Kingdom', 'region')
     screen.click('Kingdom')
-    screen.click('Continue')
+    screen.click_at(screen.card[2] - 123, screen.card[3] - 38)
     screen.locate('keyboard', 'keyboard')
     keyboard_test(screen)
     press(channel, 'ret')
@@ -84,11 +84,13 @@ def configure(screen, test, retry=False):
         screen.locate('^Connected$', 'connected', timeout=45)
         screen.click('^Disconnect$')
         screen.locate('^Disconnected$', 'disconnected')
+        # Confirm the observed control after device and profile changes.
+        screen.locate('^Connect$', 'available')
         screen.click('^Connect$')
         screen.locate('^Connected$', 'reconnected', timeout=45)
         press(channel, 'ret')
     else:
-        screen.locate('Skip', 'offline')
+        screen.locate('offline', 'offline')
         press(channel, 'ret')
     screen.locate('synchronize', 'clock')
     replace(channel, 11 if retry else 7, 'workstation')
@@ -154,7 +156,7 @@ def setup(guest, screen):
     press(channel, 'ret')
     screen.locate('complete', 'complete', timeout=60)
     guest.sendline('login')
-    screen.click('login')
+    press(channel, 'ret')
 
 
 def run(guest, channel):
