@@ -101,7 +101,10 @@ def configure(screen, test, retry=False):
         screen.locate('^Disconnected$', 'disconnected')
         # Confirm the observed control after device and profile changes.
         screen.locate('^Connect$', 'available')
-        screen.click('^Connect$')
+        # Skip is focused. Tab wraps to the first action in the list.
+        key(channel, 'tab')
+        scanout(channel).save(evidence / 'ethernet-focus.png')
+        press(channel, 'ret')
         screen.locate('^Connected$', 'reconnected', timeout=45)
         press(channel, 'ret')
     else:

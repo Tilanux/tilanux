@@ -95,6 +95,7 @@ greeter=/run/user/$(id -u tilanux-greeter)/tilanux-greeter-presented
 wait_command() {
     read -r -t 120 answer
     if [[ $answer == inspect ]]; then
+        if [[ -f /run/activation ]]; then cat /run/activation; fi
         journalctl -b -u NetworkManager --no-pager -n 16
         nmcli device status
         nmcli connection show
@@ -124,6 +125,13 @@ if [[ $mode != preserve ]]; then
     test ! -e "$greeter"
     test ! -d "/run/user/$(id -u tilanux-setup)"
     test -S /run/seatd.sock
+    if [[ $mode == fresh && $(cat /sys/block/vda/queue/logical_block_size) == 4096 ]]; then
+        # Monitor only Ethernet activation and NetworkManager errors. The
+        # guest has no radio. No agent, settings or credential messages.
+        stdbuf -oL dbus-monitor --system \
+            "type='method_call',interface='org.freedesktop.NetworkManager',member='ActivateConnection'" \
+            "type='error',sender='org.freedesktop.NetworkManager'" >/run/activation &
+    fi
     echo 'Restricted seat verified'
     if [[ $mode == faults ]]; then
         wait_command writable
@@ -171,6 +179,7 @@ test "$(readlink -f /etc/localtime)" = /usr/share/zoneinfo/Europe/London
 systemctl is-active systemd-timesyncd
 if [[ $mode == fresh && $(cat /sys/block/vda/queue/logical_block_size) == 4096 ]]; then
     ip -4 route show default | grep '^default'
+    grep 'member=ActivateConnection' /run/activation
 fi
 runtime=/run/user/$uid
 test ! -S "$runtime/tilanux-0"
