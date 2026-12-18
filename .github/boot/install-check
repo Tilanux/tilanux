@@ -45,6 +45,13 @@ while read -r operation; do
             unlink "$hold/.tilanux/fixture-allocation"
             umount "$hold"
             echo 'Staging capacity restored' ;;
+        changed)
+            udevadm wait --timeout=20 /dev/sda
+            test "$(blockdev --getsize64 /dev/sda)" = 67108864
+            echo 'Late disk detected' ;;
+        inhibitor)
+            systemd-inhibit --list --no-pager | grep -F 'Tilanux Recovery'
+            echo 'Critical operation inhibited' ;;
         busy)
             test "$(cat /sys/block/vda/queue/logical_block_size)" = 512
             mount -o ro,noload /dev/vda3 "$hold"

@@ -59,7 +59,12 @@ assert updated["BootOrder"].data == variables["BootOrder"].data
 Path("once.fd").replace("vars.fd")
 SELECT
     fi
-    python3 /ci/install.py "$1" "${guest[@]}" -nic none -boot order=d \
+    local options=()
+    if [[ $1 == changed ]]; then
+        truncate -s 64M late.raw
+        options=(-device qemu-xhci -drive if=none,id=late,format=raw,file=late.raw)
+    fi
+    python3 /ci/install.py "$1" "${guest[@]}" "${options[@]}" -nic none -boot order=d \
         -drive file=recovery.iso,media=cdrom,readonly=on,format=raw
     if [[ $1 == fresh || $1 == fresh-interrupt ]]; then cp vars.fd optical.fd; fi
     foreign | diff -u /evidence/foreign -
@@ -143,8 +148,12 @@ DAMAGE
     installed reconcile
     external clean-interrupt
     roles clean-interrupt reconcile system,data
+    external clean-config-interrupt
+    roles clean-config-interrupt clean-interrupt -
+    external clean-boot-interrupt
+    roles clean-boot-interrupt clean-config-interrupt -
     external clean-retry
-    roles clean-retry clean-interrupt -
+    roles clean-retry clean-boot-interrupt -
 else
     external fresh
     roles fresh - -
@@ -154,6 +163,8 @@ else
     installed preserve
     external busy
     roles busy preserve -
+    external changed
+    roles changed preserve -
     for failure in bad-signature clock capacity truncated hash clean-cancel; do
         online "$failure"
         roles "$failure" preserve -

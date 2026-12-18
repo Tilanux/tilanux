@@ -15,7 +15,7 @@ mode = sys.argv[1]
 
 def perform(guest, screen):
     fresh = mode.startswith('fresh')
-    retry = mode.endswith('retry')
+    retry = mode.endswith('retry') or mode in ('clean-config-interrupt', 'clean-boot-interrupt')
     clean = 'clean' in mode
     action = '^Install$' if fresh and not retry else '^Reinstall$'
     try:
@@ -65,6 +65,10 @@ def perform(guest, screen):
     if step:
         raise RuntimeError('Acquisition failed')
     screen.locate('^format$', 'verified', timeout=240)
+    if mode == 'changed':
+        command(screen.channel, 'device_add', driver='usb-storage', drive='late', id='hotplug')
+        guest.sendline('changed')
+        guest.expect_exact('Late disk detected')
     if mode == 'busy':
         guest.sendline('busy')
         guest.expect_exact('System mounted after plan')
@@ -102,6 +106,10 @@ def perform(guest, screen):
             return
         press(screen.channel, 'tab')
         press(screen.channel, 'ret')
+    if mode == 'changed':
+        guest.expect_exact('Installation writing stopped:', timeout=30)
+        guest.expect_exact('Storage topology or source changed')
+        return
     if mode == 'busy':
         guest.expect_exact('Installation writing stopped:', timeout=30)
         guest.expect_exact('Device or resource busy')
@@ -117,12 +125,19 @@ def perform(guest, screen):
         guest.expect_exact('Unsafe maintenance directory')
         screen.locate('incomplete', 'transfer-failed')
         return
-    if mode in ('fresh-interrupt', 'clean-interrupt'):
-        boundary = 'Extracting System' if fresh else 'Data formatted'
+    if mode.endswith('interrupt'):
+        boundary = {'fresh-interrupt': 'Extracting System', 'clean-interrupt': 'Data formatted',
+                    'clean-config-interrupt': 'Configuring System',
+                    'clean-boot-interrupt': 'Publishing boot files'}[mode]
         guest.expect_exact(boundary, timeout=450)
+        command(screen.channel, 'stop')
         scanout(screen.channel).save(evidence / f'{mode}-interruption.png')
         command(screen.channel, 'quit')
         return
+    if fresh:
+        guest.expect_exact('Extracting System', timeout=360)
+        guest.sendline('inhibitor')
+        guest.expect_exact('Critical operation inhibited', timeout=15)
     if guest.expect([r'Installation writing [0-9]+s complete', 'Installation writing stopped:'], timeout=700):
         raise RuntimeError('Storage transaction failed')
     screen.locate('verified', 'complete', timeout=40)
