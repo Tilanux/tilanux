@@ -2,7 +2,7 @@
 Part of Tilanux. See LICENSE and NOTICE at the repository root. -->
 # Tilanux implementation register
 
-**Phase 5 in progress.** Phase 6 awaits explicit continuation.
+**Phase 5 complete. Stop here.** Phase 6 awaits explicit continuation.
 The [plan](Tilanux-System-Architecture-and-Lifecycle-Plan.md) §17 sets the order.
 Apply §§14–16 at every relevant gate and [prompt.md](prompt.md) §5 for execution.
 Keep results, commits, skips and blockers with each deliverable.
@@ -223,17 +223,44 @@ media only. Secure Boot off. Physical devices, production publication,
 SetupAssistant and installed boot and APT maintenance remain at their
 respective gates. No Phase 4 blocker or merge.
 
-## Phase 5 — Installed SetupAssistant · In progress · §§5.6, 7, 16.5–7
+## Phase 5 — Installed SetupAssistant · Complete · §§5.6, 7, 16.5–7
 
-**Installed startup.** `7a86dc33` shares the seat, embedded display and network
-panel. `a01e3e35` gates LoginWindow on protected setup state, mounted
-roles and the permanent local account. Package metadata preflight passed
-with zero notes. Verified 87 French messages. [Storage checks](https://github.com/Tilanux/tilanux/actions/runs/50261346740)
-passed. Package, component and assembled image checks remain open.
+**Installed startup.** §6.2, §7. `7a86dc33` shares embedded seat, display and
+network controls. `a01e3e35` gates LoginWindow on protected setup state
+and verified mounts. Setup runs as a locked service identity, applies
+machine and native user settings and releases its seat before normal PAM.
+Metadata preflight passed with zero notes. Verified 87 French messages.
+[Components](https://github.com/Tilanux/tilanux/actions/runs/50261347695)
+passed 171 compositor and two DM tests. Recovery has no CTest suite.
+[Archive](https://github.com/Tilanux/tilanux/actions/runs/50261346599)
+passed clean install, upgrade (36 upgraded, one added, none removed) and SDK.
+[Candidate 30001](https://github.com/Tilanux/tilanux/actions/runs/50264750033)
+at `37b95e19` has 980 installed and 447 Recovery packages. Verified the
+candidate signature, both signed indexes and 40 evidence files locally.
+CI checked all 46 artifacts.
 
-**Lifecycle gate.** `58d8eb05` replaces the fixture completion marker with
-real SetupAssistant and PAM input. Verify offline and connected first start,
-interruption, preserved login and identity reconciliation on the signed roots.
+**Exit.** `58d8eb05` replaced the fixture completion marker with native
+setup and real account input. After correcting input timing, focus and
+reconciliation row detection, [all jobs passed](https://github.com/Tilanux/tilanux/actions/runs/50277229742).
+Some captures still showed earlier VT frames. `85487143` required settled
+greeter, menu bar and Dock images. [Final OVMF run](https://github.com/Tilanux/tilanux/actions/runs/50280692443)
+passed all five jobs. Verified ZIP digests and revisions for 17220601586,
+17219768905, 17220716914 and 17219323216. Storage sanitizers, conventional
+login, lock, independent Recovery and foreign ESP checks passed. Across
+512e and 4Kn, checked 21 installation sessions, eight installed boots and
+seven authenticated VT2 desktops. Verified offline setup, Ethernet DHCP
+reconnection, UK locale and keyboard, London time zone, timesyncd,
+hostname, dark appearance, sudo membership, locked root and account
+management. Missing Data, read-only state, duplicate names, an existing
+home and weak password were refused. A power cut resumed the same locked
+account and home. Preserved accounts skipped setup. With System destroyed,
+reconciliation assigned UID/GID 1002 and left both prior homes and their
+content, ownership and access controls intact. Clean reinstall required
+fresh setup.
+
+Disposable stock Type 1, test keys, virtual graphics and Ethernet only
+for setup. Recovery exercised virtual Wi-Fi. Physical hardware and Secure
+Boot remain unverified. No Phase 5 blocker, publication or merge.
 
 ## Phase 6 — Installed boot lifecycle and dual boot · Pending · §§11, 16.2, 16.8
 
