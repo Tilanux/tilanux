@@ -2,7 +2,7 @@
 Part of Tilanux. See LICENSE and NOTICE at the repository root. -->
 # Tilanux implementation register
 
-**Phase 4 in progress.** Stop after this gate.
+**Phase 4 complete. Stop here.** Phase 5 awaits explicit continuation.
 The [plan](Tilanux-System-Architecture-and-Lifecycle-Plan.md) §17 sets the order.
 Apply §§14–16 at every relevant gate and [prompt.md](prompt.md) §5 for execution.
 Keep results, commits, skips and blockers with each deliverable.
@@ -183,29 +183,45 @@ radios only. Physical Wi-Fi, graphics, SMART, multi-monitor and assistive
 hardware remain unverified. Secure Boot was off. Installation and its
 offline payload remain in Phase 4. No publication or merge.
 
-## Phase 4 — Installation and both reinstall policies · In progress · §§5, 8–10, 12.3–4, 16.3–6
+## Phase 4 — Installation and both reinstall policies · Complete · §§5, 8–10, 12.3–4, 16.3–6
 
-**Construction and transaction.** `dcece8d0`, `9fac92ac`, `ccfe8d0c` and
-`c6a72430` integrate confirmed GPT geometry, GPG acquisition, one transaction,
-the versioned image package, initial deployer and native controls.
-`6d860d5b`, `f86c1794` and `1ce1ff40` address PAX UTF-8, udev contention,
-named root verification, journal checkpoints, retry identities and explicit
-APT selection. [Package checks](https://github.com/Tilanux/tilanux/actions/runs/50173354640)
-and [candidate 25001](https://github.com/Tilanux/tilanux/actions/runs/50176081934)
-at `a53d72e0` passed. Verified release signature, two signed indexes and
-40 metadata files locally. System 1,469,513,400 bytes, Recovery package
-1,038,848,192 bytes. Disposable keys, stock Type 1 and QEMU-only HTTPS.
-144 French messages passed catalog checks.
+**Engine and inputs.** `dcece8d0`, `9fac92ac`, `ccfe8d0c`, `c6a72430`
+and `1ce1ff40` reuse the native storage, Recovery controls and transfer code
+in one peer-bound transaction. Added signed acquisition, versioned dpkg
+deployment, default preservation, separate clean consent and explicit APT
+selection. Fixed UTF-8 and udev handling, root lock lookup, resolver permissions,
+EFI replacement and ext4 checkpoints in `6d860d5b`, `f86c1794`, `6b8aa93b`,
+`80c770da` and `d20eb74c`. After [interruption tests](https://github.com/Tilanux/tilanux/actions/runs/50243713420),
+`d6460187` corrected the post-format retry screen and staging cleanup.
+148 translated messages. [Package checks](https://github.com/Tilanux/tilanux/actions/runs/50246894550)
+passed clean install, upgrade and SDK. [Candidate 29001](https://github.com/Tilanux/tilanux/actions/runs/50248781603)
+at `efc1d3c6` has 979 installed and 447 Recovery packages. Verified release
+signature, both signed indexes and 40 evidence files locally. CI checked
+all 46, including system.tar.zst (1,469,516,167 bytes, SHA-256
+`11a2254d35e92d55709f857b5920c52005ffdb3fd5496497bd57ed4e0bff0ddf`)
+and the 1,038,848,192-byte Recovery package.
 
-**Gate open.** [Firmware run](https://github.com/Tilanux/tilanux/actions/runs/50179446825)
-at `500aac41` passed native, independent Recovery and installed regressions.
-Verified ZIPs 17175515479 and 17173824311. Fresh and offline preserving
-installation booted on 512e with unchanged foreign EFI. Busy mount,
-bad signature, clock/TLS, space, truncation, digest and cancelled erase
-kept role IDs. Cold 4Kn retry after interrupted extraction reached the
-installed system. Package selection and the timing of the transfer fault
-need retesting in `f8aa1fd0`. Verify both clean paths, degraded identity,
-interruption and complete guest results before closing.
+**Exit.** [Final OVMF run](https://github.com/Tilanux/tilanux/actions/runs/50251792868)
+at `b355a698` passed all five jobs with the packaged service. Verified ZIPs
+17207330697, 17206749323, 17207208905 and 17207124217 against their
+digests and revisions. Storage sanitizers, 14 parser refusals, extraction
+metadata, four platform boots and independent Recovery regressions passed.
+21 installation sessions and seven installed boots across 512e with a
+96 MiB foreign ESP and blank 4Kn exercised fresh, offline and online
+preserve and clean, plus destroyed-root reconciliation. Checked two users,
+hashes, UID/GID, ACLs, xattrs, links, APT hello selection, unselected DKMS
+reporting, new machine IDs, dpkg ownership, active hard link and setup
+states. Bad trust, interrupted transfer, space, busy mount, hotplug and
+cancel kept existing role identities. A transfer fault left Data intact.
+Power cuts during extraction, after Data format, configuration and EFI
+publication required explicit retry. Verified no repeated Data format,
+no staging residue, unchanged foreign ESP/GPT and source media. FAT
+reported unclean shutdown after forced cuts. Retries and boots passed.
+
+Disposable test keys, HTTPS origin, stock Type 1 entries and instrumented
+media only. Secure Boot off. Physical devices, production publication,
+SetupAssistant and installed boot and APT maintenance remain at their
+respective gates. No Phase 4 blocker or merge.
 
 ## Phase 5 — Installed SetupAssistant · Pending · §§5.6, 7, 16.5–7
 
