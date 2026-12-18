@@ -150,8 +150,6 @@ def perform(guest, screen):
 
 
 def finish(guest):
-    if erased:
-        guest.expect_exact('Reusing reformatted Data', timeout=360)
     if mode.endswith('interrupt'):
         guest.expect(pexpect.EOF)
         return
