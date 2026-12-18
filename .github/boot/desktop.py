@@ -23,7 +23,7 @@ def command(channel, name, **args):
     raise RuntimeError('No QMP reply')
 
 
-def capture(channel, stage, previous=None):
+def capture(channel, stage, previous=None, *, visible=None):
     deadline = time.monotonic() + 12
     last = None
     stable = 0
@@ -35,11 +35,13 @@ def capture(channel, stage, previous=None):
                 motion = ImageStat.Stat(ImageChops.difference(small, last)).mean[0]
                 # Login handoff can show wallpaper before the bar and Dock.
                 # Launchpad must change the body, not just a status icon.
-                if previous is None:
+                if visible is not None and not visible(image):
+                    changed = False
+                elif previous is None:
                     changed = True
                 else:
                     delta = ImageChops.difference(small, previous)
-                    if stage == 'desktop':
+                    if stage == 'desktop' or stage.endswith('-desktop'):
                         bar = ImageStat.Stat(delta.crop((0, 0, 160, 3))).mean[0]
                         dock = ImageStat.Stat(delta.crop((56, 92, 104, 100))).mean[0]
                         changed = bar > 12 and dock > 12

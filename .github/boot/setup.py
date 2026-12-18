@@ -183,10 +183,20 @@ def run(guest, channel):
     if mode == 'faults':
         return
     guest.expect_exact('LoginWindow presented')
-    capture(channel, mode + '-login')
+    # During VT handoff the previous framebuffer can remain stable even
+    # after a new compositor reports readiness over the session bus.
+    def wallpaper(image):
+        area = ImageStat.Stat(image.crop((800, 70, 1240, 500)).convert('L'))
+        return area.mean[0] > 40 and area.stddev[0] > 20
+
+    def desktop(image):
+        dock = ImageStat.Stat(image.crop((440, 736, 816, 790)).convert('L'))
+        return wallpaper(image) and dock.stddev[0] > 55
+
+    greeter = capture(channel, mode + '-login', visible=wallpaper)
     enter(channel, secret)
     guest.expect_exact('Authenticated setup desktop')
-    capture(channel, mode + '-desktop')
+    capture(channel, mode + '-desktop', greeter, visible=desktop)
     guest.sendline('captured')
     guest.expect_exact('Installed ' + mode + ' verified', timeout=240)
 
