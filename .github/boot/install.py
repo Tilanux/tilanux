@@ -66,7 +66,8 @@ def perform(guest, screen):
         raise RuntimeError('Acquisition failed')
     screen.locate('^format$', 'verified', timeout=240)
     if mode == 'changed':
-        command(screen.channel, 'device_add', driver='usb-storage', drive='late', id='hotplug')
+        command(screen.channel, 'device_add', driver='virtio-blk-pci', drive='late', bus='lateport',
+                id='hotplug', serial='LateDisk')
         guest.sendline('changed')
         guest.expect_exact('Late disk detected')
     if mode == 'busy':

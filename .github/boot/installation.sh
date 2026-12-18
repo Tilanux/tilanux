@@ -62,7 +62,7 @@ SELECT
     local options=()
     if [[ $1 == changed ]]; then
         truncate -s 64M late.raw
-        options=(-device qemu-xhci -drive if=none,id=late,format=raw,file=late.raw)
+        options=(-device pcie-root-port,id=lateport,chassis=12 -drive if=none,id=late,format=raw,file=late.raw)
     fi
     python3 /ci/install.py "$1" "${guest[@]}" "${options[@]}" -nic none -boot order=d \
         -drive file=recovery.iso,media=cdrom,readonly=on,format=raw

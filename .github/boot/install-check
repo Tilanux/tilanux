@@ -46,8 +46,9 @@ while read -r operation; do
             umount "$hold"
             echo 'Staging capacity restored' ;;
         changed)
-            udevadm wait --timeout=20 /dev/sda
-            test "$(blockdev --getsize64 /dev/sda)" = 67108864
+            udevadm wait --timeout=20 /dev/vdb
+            test "$(cat /sys/block/vdb/serial)" = LateDisk
+            test "$(blockdev --getsize64 /dev/vdb)" = 67108864
             echo 'Late disk detected' ;;
         inhibitor)
             systemd-inhibit --list --no-pager | grep -F 'Tilanux Recovery'
