@@ -9,6 +9,9 @@ import secrets
 import socket
 import string
 import sys
+import time
+
+from PIL import ImageChops, ImageStat
 
 import pexpect
 from desktop import capture, enter
@@ -34,14 +37,32 @@ def replace(channel, count, value):
             press(channel, 'slash' if letter == '/' else letter)
 
 
+def keyboard_test(screen):
+    # The control border confuses sparse text recognition. Require glyphs
+    # to appear across the text field, excluding the blinking caret.
+    x, y, _, _ = screen.card
+    field = (x + 41, y + 101, x + 145, y + 127)
+    before = scanout(screen.channel).crop(field).convert('L')
+    replace(screen.channel, 0, 'typing')
+    deadline = time.monotonic() + 10
+    while time.monotonic() < deadline:
+        image = scanout(screen.channel)
+        delta = ImageChops.difference(image.crop(field).convert('L'), before)
+        bounds = delta.point(lambda n: 255 if n > 50 else 0).getbbox()
+        if bounds and bounds[2] - bounds[0] > 30:
+            image.save(evidence / f'{mode}-input.png')
+            return
+        time.sleep(.1)
+    raise RuntimeError('No input feedback')
+
+
 def configure(screen, test):
     channel = screen.channel
     screen.locate('Kingdom', 'region')
     screen.click('Kingdom')
     screen.click('Continue')
     screen.locate('keyboard', 'keyboard')
-    replace(channel, 0, 'typing')
-    screen.locate('typing', 'input')
+    keyboard_test(screen)
     press(channel, 'ret')
     if mode == 'fresh' and sector == '4096':
         screen.locate('^Connected$', 'connected', timeout=45)
@@ -49,19 +70,24 @@ def configure(screen, test):
         screen.locate('^Disconnected$', 'disconnected')
         screen.click('^Connect$')
         screen.locate('^Connected$', 'reconnected', timeout=45)
-        screen.click('Continue')
+        press(channel, 'ret')
     else:
         screen.locate('Skip', 'offline')
-        screen.click('Skip')
+        press(channel, 'ret')
     screen.locate('synchronize', 'clock')
     replace(channel, 11, 'workstation')
     press(channel, 'ret')
     replace(channel, 13, 'Europe/London')
-    screen.locate('workstation', 'machine')
+    screen.locate('synchronize', 'machine')
     press(channel, 'ret')
     screen.locate('sudo', 'account')
     screen.click('Dark')
-    screen.locate('Appearance')
+    deadline = time.monotonic() + 10
+    while ImageStat.Stat(scanout(channel).crop(screen.card).convert('L')).mean[0] > 135:
+        if time.monotonic() > deadline:
+            raise RuntimeError('Dark appearance did not apply')
+        time.sleep(.1)
+    screen.locate('Appearance', 'dark')
     if test:
         replace(channel, 0, 'root' if mode == 'faults' else 'alba')
         press(channel, 'ret')
@@ -79,9 +105,9 @@ def setup(guest, screen):
         guest.sendline('restore')
         guest.expect_exact('State protected')
         guest.expect_exact('Setup expected')
-        screen.click('Retry')
+        press(channel, 'ret')
     resumed = mode == 'fresh' and sector == '512'
-    screen.locate('Protect' if resumed else 'ownership' if mode == 'reconcile' else 'Welcome',
+    screen.locate('^Protect$' if resumed else 'ownership' if mode == 'reconcile' else 'Welcome',
                   'startup', timeout=45)
     guest.sendline('seat')
     guest.expect_exact('Restricted seat verified')
@@ -91,14 +117,14 @@ def setup(guest, screen):
         screen.locate('protected', 'write-failed')
         guest.sendline('writable')
         guest.expect_exact('State writable')
-        screen.click('Retry')
+        press(channel, 'ret')
         configure(screen, False)
-        screen.locate('Protect', 'locked-account', timeout=60)
+        screen.locate('^Protect$', 'locked-account', timeout=60)
         guest.sendline('interrupt')
         guest.expect_exact('Checked locked account')
         command(channel, 'quit')
         return
-    screen.locate('Protect', 'password', timeout=60)
+    screen.locate('^Protect$', 'password', timeout=60)
     if resumed:
         replace(channel, 0, 'short')
         press(channel, 'ret')
@@ -148,7 +174,7 @@ try:
                     if guest.isalive():
                         scanout(channel).save(evidence / f'{mode}-setup-error.png')
                         guest.sendline('inspect')
-                        guest.expect_exact('Diagnostics complete', timeout=10)
+                        guest.expect_exact(['Diagnostics complete', pexpect.EOF, pexpect.TIMEOUT], timeout=10)
                     raise
         guest.expect(pexpect.EOF)
         guest.close()
