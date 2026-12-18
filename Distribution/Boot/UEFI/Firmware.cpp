@@ -6,7 +6,9 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
+extern "C" {
 #include <efivar/efiboot.h>
+}
 
 namespace tilanux::installation {
 namespace {
