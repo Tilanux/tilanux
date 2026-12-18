@@ -3,7 +3,8 @@
 # Part of Tilanux. See LICENSE and NOTICE at the repository root.
 set -Eeuo pipefail
 export LC_ALL=C
-trap 'echo "Installed check failed at $LINENO"' ERR
+stty -echo
+trap 'echo "Installed check failed at $LINENO"; journalctl -b -u tilanux-dm --no-pager -n 45' ERR
 test "$(cat /sys/block/vda/serial)" = TilanuxCI
 test -d /sys/firmware/efi
 test "$(findmnt -rn -o FSTYPE /)" = ext4
@@ -52,40 +53,21 @@ mount -t tmpfs -o size=4M,mode=0700,nosuid,nodev,exec tmpfs /run/metadata-tools
 for utility in acl_*deb attr_*deb; do dpkg-deb -x "$utility" /run/metadata-tools; done
 export PATH=/run/metadata-tools/usr/bin:$PATH
 case "$mode" in
-    fresh|clean)
-        jq -e '.state=="required"' "$setup"
-        ! getent passwd alba || exit 1
-        ! getent passwd basim || exit 1
-        test ! -e /home/alba && test ! -e /home/basim
+    fresh|clean|faults)
+        if [[ $mode == fresh && $(cat /sys/block/vda/queue/logical_block_size) == 512 ]]; then
+            jq -e '.state=="in-progress" and .ready and .user=="alba"' "$setup"
+            test "$(stat -c %i /home/alba)" = "$(jq -r .inode "$setup")"
+            test -e /home/alba/.resume
+            passwd -S alba | grep "^alba L "
+        else
+            jq -e '.state=="required"' "$setup"
+            ! getent passwd alba || exit 1
+            ! getent passwd basim || exit 1
+            test ! -e /home/alba && test ! -e /home/basim
+        fi
         test ! -e /etc/previous-system
         test ! -e /usr/bin/hello
-        test ! -e /var/lib/tilanux/previous-packages.json
-        if [[ $mode == fresh ]]; then
-            export DEBIAN_FRONTEND=noninteractive
-            apt-get -y --no-install-recommends install ./hello_*.deb ./v4l2loopback-dkms_*.deb
-            dkms status | grep 'v4l2loopback.*installed'
-            for user in alba basim; do
-                useradd -U -m -s /bin/bash "$user"
-                echo "$user:$(cat /proc/sys/kernel/random/uuid)" | chpasswd
-                runuser -u "$user" -- bash -ec '
-                    cd "$HOME"
-                    umask 077
-                    mkdir -p .local/bin .config
-                    echo personal >document
-                    echo configuration >.config/settings
-                    cp /usr/bin/hello .local/bin/
-                    ln document link
-                    ln -s document alias
-                '
-            done
-            setfacl -m u:basim:r-- /home/alba/.config/settings
-            setfattr -n user.tilanux -v retained /home/basim/document
-            usermod -aG sudo alba
-            echo workstation >/etc/hostname
-            touch /etc/previous-system
-            jq -cS '.state="complete"' "$setup" > /run/setup
-            install -m600 /run/setup "$setup"
-        fi ;;
+        test ! -e /var/lib/tilanux/previous-packages.json ;;
     preserve)
         jq -e '.state=="complete"' "$setup"
         test "$(cat /etc/hostname)" = workstation
@@ -106,6 +88,132 @@ case "$mode" in
         ! getent passwd basim || exit 1 ;;
     *) exit 1 ;;
 esac
+account=alba
+if [[ $mode == clean ]]; then account=clara; fi
+if [[ $mode == reconcile ]]; then account=dara; fi
+greeter=/run/user/$(id -u tilanux-greeter)/tilanux-greeter-presented
+wait_command() {
+    read -r -t 120 answer
+    if [[ $answer == inspect ]]; then
+        systemctl status tilanux-dm --no-pager || :
+        journalctl -b -u tilanux-dm --no-pager -n 45
+        echo 'Diagnostics complete'
+        exit 1
+    fi
+    test "$answer" = "$1"
+}
+if [[ $mode == faults ]]; then
+    umount /home
+    systemctl start --no-block tilanux-dm
+    echo 'Data unmounted'
+    wait_command restore
+    test -z "$(ls -A /home)"
+    test ! -e "$greeter"
+    mount /home
+    mount --bind /var/lib/tilanux /var/lib/tilanux
+    mount -o remount,bind,ro /var/lib/tilanux
+    echo 'State protected'
+fi
+if [[ $mode != preserve ]]; then
+    echo 'Setup expected'
+    wait_command seat
+    ps -U tilanux-setup -o user:16,uid,comm | grep tilanux-setup
+    test ! -e "$greeter"
+    test ! -d "/run/user/$(id -u tilanux-setup)"
+    test -S /run/seatd.sock
+    echo 'Restricted seat verified'
+    if [[ $mode == faults ]]; then
+        wait_command writable
+        jq -e '.state=="required"' "$setup"
+        ! getent passwd alba || exit 1
+        test ! -e /home/alba
+        umount /var/lib/tilanux
+        echo 'State writable'
+        wait_command interrupt
+        jq -e '.state=="in-progress" and .ready and .user=="alba"' "$setup"
+        passwd -S alba | grep "^alba L "
+        test "$(getent passwd alba | cut -d: -f7)" = /usr/sbin/nologin
+        touch /home/alba/.resume
+        sync
+        echo 'Checked locked account'
+        wait_command unreachable
+    fi
+    wait_command login
+fi
+deadline=$((SECONDS+90))
+until [[ -s $greeter ]]; do
+    ((SECONDS < deadline)) || exit 1
+    sleep .25
+done
+test ! -S /run/seatd.sock
+test -z "$(ps -U tilanux-setup -o pid= || :)"
+test "$(stat -c %u:%a "$setup")" = 0:600
+jq -e '.state=="complete" and length==3' "$setup"
+test "$(grep -c "^$account:" /etc/passwd)" = 1
+passwd -S root | grep '^root L '
+passwd -S "$account" | grep "^$account P "
+id "$account"
+id -Gn "$account" | grep -w sudo
+uid=$(id -u "$account")
+test "$uid" = "$(id -g "$account")"
+test "$(stat -c %u:%g:%a "/home/$account")" = "$uid:$uid:700"
+if [[ $mode == reconcile ]]; then
+    test "$uid" -gt 1001
+    if runuser -u "$account" -- test -r /home/alba/document; then exit 1; fi
+fi
+test "$(hostname)" = workstation
+grep -Fx 'LANG=en_GB.UTF-8' /etc/default/locale
+grep -Fx 'XKBLAYOUT="gb"' /etc/default/keyboard
+test "$(readlink -f /etc/localtime)" = /usr/share/zoneinfo/Europe/London
+systemctl is-active systemd-timesyncd
+if [[ $mode == fresh && $(cat /sys/block/vda/queue/logical_block_size) == 4096 ]]; then
+    ip -4 route show default | grep '^default'
+fi
+runtime=/run/user/$uid
+test ! -S "$runtime/tilanux-0"
+echo 'LoginWindow presented'
+user_bus() {
+    runuser -u "$account" -- env XDG_RUNTIME_DIR="$runtime" busctl --user --no-pager "$@"
+}
+deadline=$((SECONDS+90))
+until [[ -S $runtime/bus && -S $runtime/tilanux-0 ]] &&
+        user_bus list --acquired >/run/names && grep -q '^org.tilanux.MenuBar ' /run/names &&
+        grep -q '^org.tilanux.Services ' /run/names; do
+    ((SECONDS < deadline)) || exit 1
+    sleep .25
+done
+session=$(loginctl show-user "$account" -p Display --value)
+loginctl show-session "$session" -p Name -p Active -p Type -p VTNr -p Service
+test "$(loginctl show-session "$session" -p Active --value)" = yes
+test "$(loginctl show-session "$session" -p Service --value)" = tilanux-dm
+test "$(loginctl show-session "$session" -p Type --value)" = wayland
+test "$(loginctl show-session "$session" -p VTNr --value)" = 2
+user_bus get-property org.tilanux.Services /org/tilanux/Services/Appearance org.tilanux.Services.Appearance isDarkMode | grep -x 'b true'
+user_bus get-property org.tilanux.Keyboard1 /org/tilanux/Keyboard1 org.tilanux.Keyboard1 layout | grep -x 's "gb"'
+echo 'Authenticated setup desktop'
+wait_command captured
+if [[ $mode == fresh ]]; then
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get -y --no-install-recommends install ./hello_*.deb ./v4l2loopback-dkms_*.deb
+    dkms status | grep 'v4l2loopback.*installed'
+    useradd -U -m -s /bin/bash basim
+    echo "basim:$(cat /proc/sys/kernel/random/uuid)" | chpasswd
+    for user in alba basim; do
+        runuser -u "$user" -- bash -ec '
+            cd "$HOME"
+            umask 077
+            mkdir -p .local/bin .config
+            echo personal >document
+            echo configuration >.config/settings
+            cp /usr/bin/hello .local/bin/
+            ln document link
+            ln -s document alias
+        '
+    done
+    setfacl -m u:basim:r-- /home/alba/.config/settings
+    setfattr -n user.tilanux -v retained /home/basim/document
+    touch /etc/previous-system
+fi
 if [[ $mode != clean ]]; then
     getfacl -cn /home/alba/.config/settings | grep -E '^user:[0-9]+:r--'
     test "$(getfattr --only-values -n user.tilanux /home/basim/document)" = retained

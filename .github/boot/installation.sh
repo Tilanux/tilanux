@@ -78,12 +78,15 @@ observe_entry() {
     mtype -i "$esp" "::loader/entries/$name.conf" | tr -d '\r' >original
     sed -e '/^initrd .*observer/d' -e '/^options/i initrd /observer' -e '/^options/s/$/ console=tty0 console=ttyS0,115200/' original >entry
     if [[ $name == tilanux ]]; then
-        sed -i '/^options/s/ quiet splash / /; /^options/s/$/ systemd.unit=observe.service systemd.mask=serial-getty@ttyS0.service systemd.log_target=console systemd.show_status=no/' entry
+        sed -i '/^options/s/ systemd.unit=observe.service//g; /^options/s/ quiet splash / /; /^options/s/$/ systemd.mask=serial-getty@ttyS0.service systemd.log_target=console systemd.show_status=no/' entry
+        if [[ $mode == faults ]]; then sed -i '/^options/s/$/ systemd.unit=observe.service/' entry; fi
     fi
     mcopy -i "$esp" -o entry "::loader/entries/$name.conf"
     printf "default %s.conf\ntimeout 0\neditor no\n" "$name" >loader.conf
     mcopy -i "$esp" -o loader.conf ::loader/loader.conf
 }
+# Retain the fresh credential only in memory between the two boots.
+credential=$(python3 -c 'import secrets,string;print("".join(secrets.choice(string.ascii_lowercase) for _ in range(18)))')
 installed() {
     local mode=$1
     mkdir -p normal/conf/conf.d normal/fixture
@@ -92,6 +95,8 @@ cat >>/scripts/init-premount/ORDER <<'PREMOUNT'
 mkdir -p /run/systemd/system
 cp -r /fixture /run/
 cp /fixture/observe.service /run/systemd/system/
+mkdir -p /run/systemd/system/graphical.target.wants
+ln -s ../observe.service /run/systemd/system/graphical.target.wants/observe.service
 PREMOUNT
 CONFIG
     cp /ci/installed-check normal/fixture/observe
@@ -103,7 +108,14 @@ CONFIG
     echo "$mode" >normal/fixture/mode
     (cd normal && find . -print0 | cpio --null -o -H newc >../installed-observer)
     observe_entry tilanux installed-observer
-    timeout 480 "${guest[@]}" -nic none -serial "file:/evidence/$mode.kernel" -serial "file:/evidence/$mode.boot"
+    local network=none
+    if [[ $logical == 4096 && $mode == fresh ]]; then network=user,model=virtio-net-pci; fi
+    SETUP_CREDENTIAL=$credential timeout 480 python3 /ci/setup.py "$mode" "$logical" "${guest[@]}" -nic "$network" -serial "file:/evidence/$mode.kernel"
+    if [[ $mode == faults ]]; then
+        grep -a "Checked locked account" /evidence/faults.boot
+        foreign | diff -u /evidence/foreign -
+        return
+    fi
     grep -a "Installed $mode verified" "/evidence/$mode.boot" || { tail -n 55 "/evidence/$mode.boot"; exit 1; }
     foreign | diff -u /evidence/foreign -
 }
@@ -157,6 +169,7 @@ DAMAGE
 else
     external fresh
     roles fresh - -
+    installed faults
     installed fresh
     external preserve
     roles preserve fresh system
