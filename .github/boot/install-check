@@ -58,6 +58,13 @@ while read -r operation; do
             nsenter -t "$pid" --mount -- bash -ec '
                 root=/run/tilanux/installation/system
                 test "$(findmnt -rn -o FSTYPE "$root")" = ext4
+                # Let the empty-volume prerequisite pass, then obstruct the
+                # transfer destination while the actual extractor is running.
+                deadline=$((SECONDS+60))
+                until test -f "$root/etc/passwd"; do
+                    (( SECONDS < deadline ))
+                    sleep .1
+                done
                 mkdir -m 755 "$root/.tilanux-installation"
             '
             echo 'Transfer destination obstructed' ;;

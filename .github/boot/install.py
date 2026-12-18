@@ -5,6 +5,7 @@ import json
 import os
 import socket
 import sys
+import time
 
 import pexpect
 from recovery import Screen, command, press, scanout, evidence
@@ -68,8 +69,23 @@ def perform(guest, screen):
         guest.sendline('busy')
         guest.expect_exact('System mounted after plan')
     if mode == 'preserve' and os.environ['MODE'] == 'interruption':
-        screen.locate('hello', 'packages')
-        screen.click('hello')
+        _, row = screen.locate('hello', 'packages')
+        # Start on Cancel. Move to the first of the two choices and use
+        # Space to select it. Check the actual painted indicator.
+        for key in ('up', 'up', 'spc'):
+            press(screen.channel, key)
+        deadline = time.monotonic() + 15
+        while True:
+            frame = scanout(screen.channel)
+            x = screen.card[0] + 36
+            y = int(row)
+            indicator = frame.crop((x - 6, y - 6, x + 6, y + 6))
+            if sum(blue > red + 40 for red, _, blue in indicator.getdata()) > 35:
+                frame.save(evidence / f'{mode}-selected.png')
+                break
+            if time.monotonic() >= deadline:
+                raise RuntimeError('Package selection did not change')
+            time.sleep(.15)
         # Move from the selected package to the next package, Cancel,
         # then the final Reinstall control.
         for _ in range(3):
