@@ -276,7 +276,6 @@ void Plan::commit(std::stop_token token, const Progress &progress)
     const auto record = volume / "metadata/transaction.json";
     Json journal{{"operation", id}, {"policy", name(policy)}, {"before", before}, {"after", next}, {"release", release.id},
                  {"system", release["system.tar.zst"].hash}, {"package", release["recovery.deb"].hash}};
-    bool deploymentMounted = false;
     const auto stage = [&](const std::string &value) {
         checkDisk(selected, inspection);
         checkVolume(disk, parts[3], volume);
@@ -285,11 +284,13 @@ void Plan::commit(std::stop_token token, const Progress &progress)
         // fsync can leave ext4 metadata only in the journal. Cold discovery
         // deliberately uses noload on untrusted volumes. Checkpoint our
         // owned mount before crossing each independent write boundary.
-        if (external && !deploymentMounted) {
-            recovery.close();
+        recovery.close();
+        if (external)
             recovery.attach(disk, parts[3], volume, false);
-            require(parse(readFile(record, 16384)) == journal, "Journal checkpoint failed");
-        }
+        else if (value != "complete")
+            recovery.manageSource();
+        checkVolume(disk, parts[3], volume);
+        require(parse(readFile(record, 16384)) == journal, "Journal checkpoint failed");
         progress(value);
     };
     const auto make = [&](int index) {
@@ -368,17 +369,16 @@ void Plan::commit(std::stop_token token, const Progress &progress)
     Mounts targetMounts;
     targetMounts.bind(home, systemRoot / "home");
     targetMounts.bind(esp, systemRoot / "boot/efi");
-    targetMounts.bind(volume, management);
-    deploymentMounted = true;
     MountedRole(layout, Role::Data, systemRoot / "home").verify(0);
     stage("Deploying Recovery");
+    targetMounts.bind(volume, management);
     deploy(release, layout, systemRoot, remaining / "recovery.deb", progress);
     require(run({"/usr/bin/dpkg", "--root=" + systemRoot.string(), "--audit"}).empty(), "Package audit failed");
     run({"/usr/sbin/chroot", systemRoot, "/usr/bin/apt-get", "check"});
+    targetMounts.release(management);
     stage("Publishing boot files");
     normalBoot(release, remaining, layout, fresh);
     targetMounts.close();
-    deploymentMounted = false;
     if (!external && clean) {
         fs::remove(transfer / "recovery.deb");
         fs::remove(transfer / "stock.loader");
