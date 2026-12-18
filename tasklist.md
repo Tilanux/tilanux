@@ -225,8 +225,15 @@ respective gates. No Phase 4 blocker or merge.
 
 ## Phase 5 — Installed SetupAssistant · In progress · §§5.6, 7, 16.5–7
 
-Verify offline and connected first start, interruption, preserved login and
-identity reconciliation through real account creation or restoration, PAM and desktop.
+**Installed startup.** `7a86dc33` shares the seat, embedded display and network
+panel. `a01e3e35` gates LoginWindow on protected setup state, mounted
+roles and the permanent local account. Package metadata preflight passed
+with zero notes. Verified 87 French messages. [Storage checks](https://github.com/Tilanux/tilanux/actions/runs/50261346740)
+passed. Package, component and assembled image checks remain open.
+
+**Lifecycle gate.** `58d8eb05` replaces the fixture completion marker with
+real SetupAssistant and PAM input. Verify offline and connected first start,
+interruption, preserved login and identity reconciliation on the signed roots.
 
 ## Phase 6 — Installed boot lifecycle and dual boot · Pending · §§11, 16.2, 16.8
 
