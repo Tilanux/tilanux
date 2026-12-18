@@ -23,18 +23,34 @@ if mode in ('clean', 'reconcile'):
     secret = ''.join(secrets.choice(string.ascii_lowercase) for _ in range(18))
 
 
+def key(channel, letter):
+    # The virtio input queue is bounded. Observe a rendered edit (or focus
+    # change) before advancing. A blinking caret alone has width one.
+    def panel():
+        return scanout(channel).crop((395, 205, 885, 580)).convert('L')
+    before = panel()
+    if letter.isupper():
+        events = [dict(type='key', data=dict(down=down, key=dict(type='qcode', data=code)))
+                  for down, code in [(True, 'shift'), (True, letter.lower()),
+                                     (False, letter.lower()), (False, 'shift')]]
+        command(channel, 'input-send-event', events=events)
+    else:
+        press(channel, 'slash' if letter == '/' else letter)
+    deadline = time.monotonic() + 6
+    while time.monotonic() < deadline:
+        delta = ImageChops.difference(panel(), before)
+        bounds = delta.point(lambda n: 255 if n > 28 else 0).getbbox()
+        if bounds and bounds[2] - bounds[0] > 2:
+            return
+        time.sleep(.04)
+    raise RuntimeError('No response from the focused field')
+
+
 def replace(channel, count, value):
-    press(channel, 'end')
     for _ in range(count):
-        press(channel, 'backspace')
+        key(channel, 'backspace')
     for letter in value:
-        if letter.isupper():
-            events = [dict(type='key', data=dict(down=down, key=dict(type='qcode', data=key)))
-                      for down, key in [(True, 'shift'), (True, letter.lower()),
-                                        (False, letter.lower()), (False, 'shift')]]
-            command(channel, 'input-send-event', events=events)
-        else:
-            press(channel, 'slash' if letter == '/' else letter)
+        key(channel, letter)
 
 
 def keyboard_test(screen):
@@ -56,7 +72,7 @@ def keyboard_test(screen):
     raise RuntimeError('No input feedback')
 
 
-def configure(screen, test):
+def configure(screen, test, retry=False):
     channel = screen.channel
     screen.locate('Kingdom', 'region')
     screen.click('Kingdom')
@@ -75,13 +91,14 @@ def configure(screen, test):
         screen.locate('Skip', 'offline')
         press(channel, 'ret')
     screen.locate('synchronize', 'clock')
-    replace(channel, 11, 'workstation')
-    press(channel, 'ret')
-    replace(channel, 13, 'Europe/London')
+    replace(channel, 11 if retry else 7, 'workstation')
+    key(channel, 'ret')
+    replace(channel, 13 if retry else 3, 'Europe/London')
     screen.locate('synchronize', 'machine')
     press(channel, 'ret')
     screen.locate('sudo', 'account')
-    screen.click('Dark')
+    if not retry:
+        screen.click('Dark')
     deadline = time.monotonic() + 10
     while ImageStat.Stat(scanout(channel).crop(screen.card).convert('L')).mean[0] > 135:
         if time.monotonic() > deadline:
@@ -92,7 +109,7 @@ def configure(screen, test):
         replace(channel, 0, 'root' if mode == 'faults' else 'alba')
         press(channel, 'ret')
         screen.locate('already', 'conflict')
-    replace(channel, 4, dict(clean='clara', reconcile='dara').get(mode, 'alba'))
+    replace(channel, 4 if test or retry else 0, dict(clean='clara', reconcile='dara').get(mode, 'alba'))
     press(channel, 'ret')
 
 
@@ -118,7 +135,7 @@ def setup(guest, screen):
         guest.sendline('writable')
         guest.expect_exact('State writable')
         press(channel, 'ret')
-        configure(screen, False)
+        configure(screen, False, retry=True)
         screen.locate('^Protect$', 'locked-account', timeout=60)
         guest.sendline('interrupt')
         guest.expect_exact('Checked locked account')
@@ -127,13 +144,14 @@ def setup(guest, screen):
     screen.locate('^Protect$', 'password', timeout=60)
     if resumed:
         replace(channel, 0, 'short')
-        press(channel, 'ret')
+        key(channel, 'ret')
         replace(channel, 0, 'short')
         press(channel, 'ret')
         screen.locate('rejected', 'weak-password')
-    for _ in range(2):
-        replace(channel, 0, secret)
-        press(channel, 'ret')
+    replace(channel, 0, secret)
+    key(channel, 'ret')
+    replace(channel, 0, secret)
+    press(channel, 'ret')
     screen.locate('complete', 'complete', timeout=60)
     guest.sendline('login')
     screen.click('login')
