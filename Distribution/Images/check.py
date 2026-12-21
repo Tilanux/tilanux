@@ -54,8 +54,11 @@ if role == "installed":
     require({"apt", "dkms", "linux-headers-amd64", "linux-headers-" + abi, "systemd-boot-tools", "tilanux-bootloader",
              "tilanux-archive-keyring", "debian-archive-keyring", "packagekit"} <= installed, "platform")
     inside("apt-get", "check")
+    require(inside("dpkg-query", "-W", "-f=${Provides}", "tilanux-bootloader") == "tilanux-recovery-deploy (= 1)",
+            "Recovery deployment interface")
+    require(not any(name.startswith("tilanux-recovery") for name in installed), "Recovery selected before storage validation")
     for path in ("/usr/libexec/tilanux-boot", "/usr/lib/tilanux/boot/systemd-bootx64.efi",
-                 "/etc/kernel/postinst.d/zz-tilanux", "/etc/initramfs/post-update.d/zz-tilanux"):
+                 "/etc/apt/apt.conf.d/01tilanux-recovery", "/etc/kernel/postinst.d/zz-tilanux", "/etc/initramfs/post-update.d/zz-tilanux"):
         require("tilanux-bootloader:" in inside("dpkg-query", "-S", path), path)
     require(not (root / "usr/lib/systemd/system/systemd-boot-update.service").exists(), "stock loader updater")
     require("seatd" in installed and "seatd.service" not in inside("systemctl", "list-unit-files", "--state=enabled"), "private setup seat")

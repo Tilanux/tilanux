@@ -34,6 +34,7 @@ echo "$token $abi $(stat -c%s "$image") $(sha256sum "$image" | cut -d' ' -f1)" >
 touch -d "@$SOURCE_DATE_EPOCH" recovery.identity
 initrd=/out/recovery.initramfs
 truncate -s %4 "$initrd"
+stat -c %s "$initrd" >/out/recovery.initrd-size
 echo recovery.identity | cpio -o --reproducible -H newc >>"$initrd"
 cp recovery.identity /out/recovery.binding
 stat -c '%n %s' "$image" "$initrd"

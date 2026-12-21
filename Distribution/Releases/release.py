@@ -69,7 +69,7 @@ def validate(record):
             require(f"{role}.{suffix}" in files, suffix)
     require(files["installed.modules"] == files["recovery.modules"], "different base module sets")
     require(files["installed.packages"] != files["recovery.packages"], "identical roots")
-    require({"system.tar.zst", "recovery.deb", "tilanux.der", "stock.kernel", "installation.gpg", "recovery.squashfs", "recovery.binding", "recovery.compression"} <= files.keys(),
+    require({"system.tar.zst", "recovery.deb", "coordinator.deb", "tilanux.der", "stock.kernel", "installation.gpg", "recovery.squashfs", "recovery.binding", "recovery.compression"} <= files.keys(),
             "incomplete runtime")
     require("recovery.tar.zst" not in files, "alternate runtime")
     require({n for n in files if n.endswith(".efi")} ==
@@ -110,7 +110,7 @@ def compose(out):
     content = identity()
     expanded = int((out / "expanded").read_text())
     installation = dict(layout=1, runtime=1, expanded=expanded,
-                        workspace=files["recovery.deb"]["size"] + 2 * 1024**3,
+                        workspace=files["recovery.deb"]["size"] + files["coordinator.deb"]["size"] + 2 * 1024**3,
                         image="tilanux-recovery-image-" + content["id"], version=str(content["sequence"]))
     record = dict(schema=2, installation=installation, kind="construction", identity=identity(), built=int(os.environ["SOURCE_DATE_EPOCH"]),
                   environment="trixie-amd64-uefi-gpt", boot="systemd-boot-type1",
