@@ -110,9 +110,9 @@ check_maintenance() {
 for phase in unpack configure efi predecessor; do
     check_maintenance "$phase"
 done
-python3 /ci/oneshot.py predecessor "${guest[@]}" -nic none
+python3 /ci/oneshot.py predecessor "${guest[@]}" -nic user,model=virtio-net-pci
 check_maintenance activate
-python3 /ci/oneshot.py replacement "${guest[@]}" -nic none
+python3 /ci/oneshot.py replacement "${guest[@]}" -nic user,model=virtio-net-pci
 check_maintenance retire
 # A real offline reinstall replaces the dpkg database. Keep the previous
 # runtime independently bootable until the media's own version boots.
