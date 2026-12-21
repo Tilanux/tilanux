@@ -18,5 +18,5 @@ void installLoader(const Path &root, const ResolvedLayout &layout);
 void installKernel(const Path &root, const ResolvedLayout &layout, const std::string &abi);
 void removeKernel(const Path &root, const ResolvedLayout &layout, const std::string &abi);
 void registerLoader(const ResolvedLayout &layout, bool fresh);
-std::string recoveryEntry(const std::string &id, const Partition &part);
+std::string recoveryEntry(const std::string &id, const Partition &part, bool candidate = false);
 } // namespace tilanux::installation

@@ -64,7 +64,10 @@ void Image::checkBoot(const Path &volume, const Path &esp, const Partition &part
     const auto files = esp / "EFI/Tilanux" / id;
     kernel.check(files / "recovery-linux");
     initramfs.check(files / "recovery-initrd");
-    require(readFile(entry(esp), 8192) == recoveryEntry(id, part), "Invalid Recovery boot entry");
+    const auto text = readFile(entry(esp), 8192);
+    require(text == recoveryEntry(id, part) || (text == recoveryEntry(id, part, true)
+            && (fs::exists(volume / "metadata/pending.json") || fs::exists(volume / "metadata/previous.json"))),
+            "Invalid Recovery boot entry");
 }
 
 void Image::checkPackage(const Path &root, bool configured) const
@@ -73,7 +76,7 @@ void Image::checkPackage(const Path &root, bool configured) const
     const auto status = run({"/usr/bin/dpkg-query", database, "-W", "-f=${db:Status-Status} ${Version} ${Architecture}", package});
     const auto tail = " " + version + " amd64";
     require(status == "installed" + tail || (!configured && (status == "unpacked" + tail
-            || status == "half-configured" + tail)), "Recovery package version or state mismatch");
+            || status == "half-configured" + tail)), "Recovery package version or state mismatch: " + status);
     const auto list = run({"/usr/bin/dpkg-query", database, "-L", package});
     const auto path = root / managementPath / "packages" / id;
     for (auto name : {"recovery.squashfs", "stock.kernel", "recovery.initramfs", "recovery.binding", "image-manifest.json"}) {

@@ -128,6 +128,11 @@ void checkRetention(const Path &volume, const Path &esp, const Partition &part, 
     }
     const Image current(parse(readFile(selected, 8192)));
     const auto prior = metadata / "previous.json";
+    if (fs::exists(metadata / "retiring.json")) {
+        require(id == current.id, "Finish the interrupted retirement before installing another Recovery");
+        current.checkBoot(volume, esp, part);
+        return;
+    }
     if (fs::exists(prior)) {
         const Image previous(parse(readFile(prior, 8192)));
         require(current.id == id || current.id == previous.id,
@@ -174,7 +179,10 @@ void prepareImage(const Image &image, const ResolvedLayout &layout, const Path &
     ensureBootFile(boot, image.kernel, payload / "stock.kernel", path / "recovery-linux", intent);
     ensureBootFile(boot, image.initramfs, payload / "recovery.initramfs", path / "recovery-initrd", intent);
     require(!fs::exists(intent), "Recovery boot staging incomplete");
-    publishEntry(boot, image.entry(esp), recoveryEntry(image.id, layout[Role::Recovery]));
+    const auto selected = volume / "metadata/prepared.json";
+    const bool candidate = fs::exists(volume / "metadata/previous.json") ||
+        (fs::exists(selected) && parse(readFile(selected, 8192)) != image.metadata);
+    publishEntry(boot, image.entry(esp), recoveryEntry(image.id, layout[Role::Recovery], candidate));
 }
 
 void activateImage(const Image &image, const ResolvedLayout &layout, const Path &root)

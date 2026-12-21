@@ -5,6 +5,7 @@
 #include "Boot.h"
 
 #include <fcntl.h>
+#include <iostream>
 #include <poll.h>
 #include <sys/file.h>
 #include <sys/mount.h>
@@ -136,7 +137,9 @@ void checkDirectories(const Image &image)
     }
 }
 
-void allowRetirement(const Image &current, const Image &prior, const ResolvedLayout &layout)
+enum class Retirement { Package, Residual };
+
+void allowRetirement(const Image &current, const Image &prior, const ResolvedLayout &layout, Retirement mode)
 {
     require(prior.id != current.id && parse(readFile(previous, 8192)) == prior.metadata && !fs::exists(pending)
             && parse(readFile(Path("/") / selectionPath, 8192)) == current.metadata,
@@ -144,18 +147,27 @@ void allowRetirement(const Image &current, const Image &prior, const ResolvedLay
     current.checkPackage("/", true);
     current.checkBoot(volume, esp, layout[Role::Recovery]);
     current.requireReady(volume, layout[Role::Recovery]);
-    require(run({"/usr/bin/dpkg-query", "-W", "-f=${Status} ${Version}", "tilanux-recovery"})
-            == "install ok installed " + current.version, "Incomplete Recovery coordinator");
+    require(fs::equivalent(volume / "images" / current.id / "recovery.squashfs",
+                           volume / "packages" / current.id / "recovery.squashfs"), "Active image is detached");
+    const auto coordinator = run({"/usr/bin/dpkg-query", "-W", "-f=${db:Status-Status} ${Version} ${Architecture}",
+                                  "tilanux-recovery"});
+    const auto version = " " + current.version + " amd64";
+    // Residuals are reconciled by the coordinator's own postinst. dpkg
+    // cannot mark that package installed until the script has returned.
+    require(coordinator == "installed" + version || (mode == Retirement::Residual
+            && (coordinator == "half-configured" + version || coordinator == "unpacked" + version)),
+            "Incomplete Recovery coordinator: " + coordinator);
+    const auto backing = volume / "images" / prior.id / "recovery.squashfs";
     require(!fs::exists(variables / "LoaderEntryOneShot-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f")
             && !fs::exists(variables / "LoaderEntryDefault-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f")
-            && run({"/usr/sbin/losetup", "-j", volume / "images" / prior.id / "recovery.squashfs"}).empty(),
+            && (!fs::exists(backing) || run({"/usr/sbin/losetup", "-j", backing}).empty()),
             "Previous Recovery may still be referenced");
     for (const auto &file : fs::directory_iterator(esp / "loader/entries"))
         if (file.path() != prior.entry(esp) && file.path().extension() == ".conf")
             require(readFile(file.path(), 16384).find(prior.id) == std::string::npos, "Referenced Recovery entry");
 }
 
-void retire(const Image &prior, const ResolvedLayout &layout, bool residual)
+void retire(const Image &current, const Image &prior, const ResolvedLayout &layout, Retirement mode)
 {
     const MountedRole recovery(layout, Role::Recovery, volume), boot(layout, Role::Esp, esp);
     const auto payload = volume / "packages" / prior.id;
@@ -165,7 +177,7 @@ void retire(const Image &prior, const ResolvedLayout &layout, bool residual)
     const auto removing = metadata / "retiring.json";
     if (!fs::exists(removing)) {
         prior.checkBoot(volume, esp, part);
-        if (residual) {
+        if (mode == Retirement::Residual) {
             require(!fs::exists("/var/lib/dpkg/info/" + prior.package + ".list")
                     && parse(readFile(payload / "image-manifest.json", 8192)) == prior.metadata
                     && fs::equivalent(payload / "recovery.squashfs", runtime / "recovery.squashfs")
@@ -179,6 +191,9 @@ void retire(const Image &prior, const ResolvedLayout &layout, bool residual)
     }
     require(parse(readFile(removing, 8192)) == prior.metadata, "Unexpected Recovery retirement");
     boot.verify(0);
+    // The former entry remains usable until the ready candidate's final
+    // menu title has been published and read back.
+    publishEntry(boot, current.entry(esp), recoveryEntry(current.id, part));
     if (fs::exists(prior.entry(esp))) {
         require(readFile(prior.entry(esp), 8192) == recoveryEntry(prior.id, part), "Unowned Recovery entry");
         fs::remove(prior.entry(esp));
@@ -189,7 +204,7 @@ void retire(const Image &prior, const ResolvedLayout &layout, bool residual)
     fs::remove(files);
     require(!syncfs(boot.directory(0)), "Cannot flush Recovery retirement");
     recovery.verify(0);
-    if (residual) {
+    if (mode == Retirement::Residual) {
         for (auto file : {"stock.kernel", "recovery.initramfs", "recovery.binding", "recovery.squashfs", "image-manifest.json"})
             fs::remove(payload / file);
         fs::remove(payload);
@@ -222,12 +237,12 @@ void packageAction(const std::string &action, const Image &image, const Resolved
     require(mountNumber(esp / "EFI/Tilanux") == mountNumber(esp)
             && mountNumber(esp / "loader/entries") == mountNumber(esp), "Nested EFI mount");
     if (action == "remove" || action == "removed") {
-        allowRetirement(current, image, layout);
+        allowRetirement(current, image, layout, Retirement::Package);
         if (action == "remove") {
             image.checkPackage("/", false);
             image.checkBoot(volume, esp, part);
         } else {
-            retire(image, layout, false);
+            retire(current, image, layout, Retirement::Package);
         }
         return;
     }
@@ -251,16 +266,23 @@ void packageAction(const std::string &action, const Image &image, const Resolved
         publish(pending, image.metadata.dump() + "\n");
     } else if (action == "prepare") {
         prepareImage(image, layout, "/");
-        if (image.id == current.id)
-            activateImage(image, layout, "/");
+        if (image.id == current.id) {
+            // A repeat unpack only restored the package-owned link. The
+            // current selection and its independent boot evidence stay put.
+            require(fs::remove(pending), "Cannot close same-version Recovery staging");
+            flush(metadata);
+        }
     } else {
         activateImage(image, layout, "/");
-        if (fs::exists(previous) && fs::exists(volume / "images" / image.id / "ready.json")) {
+        if (fs::exists(previous)) {
             const Image prior(parse(readFile(previous, 8192)));
-            if (!fs::exists("/var/lib/dpkg/info/" + prior.package + ".list")) {
+            if (fs::exists("/var/lib/dpkg/info/" + prior.package + ".list")) {
+                std::cout << "After booting the new Recovery, retire the previous image with apt remove "
+                          << prior.package << '\n';
+            } else if (fs::exists(volume / "images" / image.id / "ready.json")) {
                 checkDirectories(prior);
-                allowRetirement(image, prior, layout);
-                retire(prior, layout, true);
+                allowRetirement(image, prior, layout, Retirement::Residual);
+                retire(image, prior, layout, Retirement::Residual);
             }
         }
     }
