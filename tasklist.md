@@ -320,8 +320,24 @@ linked both consumers and passed two sanitizer tests. Firmware skipped.
 passed clean installation, conventional upgrade from the signed desktop
 baseline (36 upgraded, one added, zero removed, account and home file
 retained, no managed layout) and installed SDK. `63dbce7d` adds the exact
-coordinator and image package closure. Matching roots, real APT replacement,
-failure, boot readiness, retirement and reinstall verification remain open.
+coordinator and image package closure.
+
+**Deployment verification.** `61ca133e` and `f66bab89` exercised a signed
+APT archive over isolated HTTPS. [Reinstall](https://github.com/Tilanux/tilanux/actions/runs/50895828700)
+exposed a premature installed-state check during postinst. `fe1ffb19`
+keeps the current selection intact. [Archive 17482655259](https://github.com/Tilanux/tilanux/actions/runs/50900017469)
+passed. Checked signed metadata and all 39 binaries and 32 sources.
+[Candidate 38001](https://github.com/Tilanux/tilanux/actions/runs/50904033707)
+at `366ef37b` uses Debian 6.12.122-1, 983 installed and 449 Recovery
+packages. Verified three signatures and 45 hashes locally, 55 in CI.
+`d05a97dc` and `8c868487` exercised mount refusals, duplicate and corrupt
+inputs, same-inode reinstall and power cuts in unpack, configure and EFI
+copy. [Retained boot and activation](https://github.com/Tilanux/tilanux/actions/runs/50910233078)
+passed. [Autoremove and prerm](https://github.com/Tilanux/tilanux/actions/runs/50914447813)
+retained both required images at `55ce436b`. After correcting the evidence
+path in `04008f3d`, [inspection](https://github.com/Tilanux/tilanux/actions/runs/50917880073)
+failed closed on a busy mount. `b7647956` isolates the read-only probe.
+Retirement and final verification remain open.
 
 ## Phase 8 — Integrated reconstruction and cleanup · Pending · §§13–16, 18
 
