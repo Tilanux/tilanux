@@ -275,14 +275,26 @@ Space, duplicate and stale options, BootNext on same and separate disks,
 unchanged menu-time order, rejection before enrollment and physical-key
 prompts through the virtual keyboard.
 
-**Construction.** [Archive](https://github.com/Tilanux/tilanux/actions/runs/50307368003)
-at `5abbdbd1` passed clean install, upgrade and SDK. Verified ZIP 17232862180,
-signed index, 39 binaries, 32 source packages, EFI signatures and exact
-systemd 257.13-1~deb13u1 patch replay. `21ffde5a` binds the signed external
-bootstrap and installed loader. [Initial composition](https://github.com/Tilanux/tilanux/actions/runs/50744798204)
-caught Plymouth reading the wrong theme. `d6e1a308` keeps Debian's zero
-delay and the selected Tilanux theme. Matching image and full OVMF gates
-remain open. No physical Windows, BitLocker, TPM or GPU claim.
+**Firmware and display.** Verified [archive 17232862180](https://github.com/Tilanux/tilanux/actions/runs/50307368003)
+and the systemd 257.13-1~deb13u1 patch replay. `21ffde5a`, `d6e1a308`
+and `d8e511ed` split the workflow filters, bound separate signed external
+and installed loaders and retained Debian's zero-delay Plymouth setting.
+[Candidate 33001](https://github.com/Tilanux/tilanux/actions/runs/50748585048)
+verified firmware-mediated selection after `7a941126` supplied a
+firmware-trusted synthetic target. Captures exposed the previous VT
+after splash. `6fc9f224` and `c4cf03ca` wait for real presentation.
+[Component tests](https://github.com/Tilanux/tilanux/actions/runs/50750226387)
+passed 173/173. [Candidate 34001](https://github.com/Tilanux/tilanux/actions/runs/50796623312)
+confirmed the centered 279×41 logo on 1280×800 and graphical handoff.
+
+**Maintenance.** [Untouched cold retry](https://github.com/Tilanux/tilanux/actions/runs/50801263435)
+exposed a zero-byte FAT ownership record. `35d92a91` reserves the exact
+stage on verified System before touching FAT. [Candidate 35001](https://github.com/Tilanux/tilanux/actions/runs/50810991246)
+at `7f4f35a7` rejected an unowned empty marker and retained the running
+entry and both file hashes through reservation and initramfs copy cuts.
+The previous signed kernel booted and was later removed. `50559a55`
+normalizes EFI GUID case after one-shot selection failed. Final matched
+OVMF evidence pending. No physical Windows, BitLocker, TPM or GPU claim.
 
 ## Phase 7 — APT and independent Recovery maintenance · Pending · §§12, 15.2, 16.2, 16.9
 
