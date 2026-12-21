@@ -2,7 +2,7 @@
 Part of Tilanux. See LICENSE and NOTICE at the repository root. -->
 # Tilanux implementation register
 
-**Phase 6 complete. Stop here.** Phase 7 awaits explicit continuation.
+**Phase 7 in progress.** Stop before Phase 8.
 The [plan](Tilanux-System-Architecture-and-Lifecycle-Plan.md) §17 sets the order.
 Apply §§14–16 at every relevant gate and [prompt.md](prompt.md) §5 for execution.
 Keep results, commits, skips and blockers with each deliverable.
@@ -308,7 +308,7 @@ Microsoft paths only. Physical firmware, Windows, TPM, BitLocker and GPU
 handoff remain unverified. Type 1 does not authenticate the entire root
 or separate initramfs. No Phase 6 blocker, release or merge.
 
-## Phase 7 — APT and independent Recovery maintenance · Pending · §§12, 15.2, 16.2, 16.9
+## Phase 7 — APT and independent Recovery maintenance · In progress · §§12, 15.2, 16.2, 16.9
 
 Exercise real package transitions, drivers and independent versioned images
 through the common deployer. Verify mount guards, active inode, interrupted

@@ -13,6 +13,11 @@ if [[ $mode == upgrade ]]; then
   apt-get update -qq --error-on=any
   install_packages tilanux-system tilanux-computer-use
   test -s /etc/apt/sources.list.d/tilanux.sources
+  useradd --create-home --groups sudo legacy
+  install -m 600 -o legacy -g legacy /etc/debian_version /home/legacy/retained
+  sha256sum /home/legacy/retained > /before
+  getent passwd legacy >/legacy
+  id legacy >>/legacy
   mv /etc/apt/sources.list.d/tilanux.sources /tmp/
 fi
 echo 'deb [signed-by=/archive/construction.gpg] file:/archive trixie-candidate main' >"$source_file"
@@ -35,6 +40,16 @@ if [[ $mode == sdk ]]; then
 fi
 if [[ $mode == upgrade ]]; then
   apt-get -y --no-remove --with-new-pkgs --no-install-recommends upgrade
+  sha256sum -c /before
+  { getent passwd legacy; id legacy; } | diff -u /legacy -
+  test "$(stat -c %U:%a /home/legacy/retained)" = legacy:600
+  test -z "$(apt-mark showhold)"
+  test -z "$(dpkg --audit)"
+  test ! -e /var/lib/tilanux/setup.json
+  test ! -e /var/lib/tilanux-recovery
+  test ! -e /boot/efi/EFI/Tilanux
+  dpkg-query -W -f='${binary:Package}\n' > /baseline-upgraded
+  if grep -E '^tilanux-(recovery|bootloader)' /baseline-upgraded; then exit 1; fi
 else
   install_packages tilanux-system tilanux-computer-use
 fi

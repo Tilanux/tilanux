@@ -6,9 +6,9 @@ set -euo pipefail
 export LC_ALL=C DEBIAN_FRONTEND=noninteractive
 test "$(dpkg --print-architecture)" = amd64
 test -f /.dockerenv
-snapshot=20261215T000000Z
+snapshot=20261221T000000Z
 base=bfacad4ca61899ce20d4a0d439f29339f66541561b67506364efb88e27dee870
-security=9186a1306695eeed077108632f68f67712c0b06d639e42675940721f88b06290
+security=4cadb80e7b6dd2e5c1127f447a85a041d635cd10c859163b4f1b7707b02c7f9b
 key=/usr/share/keyrings/debian-archive-keyring.gpg
 mv /etc/apt/sources.list.d/debian.sources /tmp/
 echo "deb [signed-by=$key] http://deb.debian.org/debian trixie main" >/etc/apt/sources.list
