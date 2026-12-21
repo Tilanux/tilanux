@@ -225,7 +225,10 @@ if [[ $phase == activate ]]; then
     apt-mark auto "$prior"
     packages -s autoremove >/run/auto
     if grep -F "Remv $prior " /run/auto; then exit 1; fi
-    packages --no-remove autoremove
+    packages autoremove
+    for package in "$prior" "$candidate"; do
+        test "$(dpkg-query -W -f='${db:Status-Status}' "$package")" = installed
+    done
     refuse dpkg --remove "$candidate"
     # Reach prerm even when dpkg's dependency check would stop earlier.
     # No force option is used in any successful installation or removal.
