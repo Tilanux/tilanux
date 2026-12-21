@@ -17,7 +17,9 @@ complete() {
     test "$ack" = captured
 }
 phase=$(cat /run/fixture/phase)
-if [[ $phase == cut && -f /root/kernel-cut ]]; then phase=retry; fi
+if [[ $phase == cut && -f /root/kernel-cut ]]; then
+    if [[ -f /root/copy-cut ]]; then phase=retry; else phase=copying; fi
+fi
 boot=/usr/libexec/tilanux-boot
 esp=/boot/efi
 efi=$esp/EFI/Tilanux
@@ -85,6 +87,15 @@ if [[ $phase == update ]]; then
     refuse "$boot" add "$abi"
     unlink "$esp/full"
     sha256sum -c /run/protected
+    # An empty FAT record on its own cannot prove an interrupted operation.
+    test ! -e /var/lib/tilanux/kernel-stage.json
+    unknown="$esp/kernels/$(findmnt -no UUID /)-$(printf '%064d' 0)"
+    mkdir "$unknown"
+    touch "$unknown/owner"
+    refuse "$boot" add "$abi"
+    test -f "$unknown/owner" && test ! -s "$unknown/owner"
+    unlink "$unknown/owner"
+    rmdir "$unknown"
     # An unenrolled local DKMS certificate cannot authorize modules.
     dkms status
     refuse modprobe v4l2loopback
@@ -106,33 +117,48 @@ if [[ $phase == update ]]; then
     sync
     bootctl --esp-path="$esp" set-oneshot "tilanux-$old.conf"
     complete 'Updated boot closure verified'
-elif [[ $phase == cut ]]; then
-    check_pair "$abi"
-    echo 'Preparing interrupted boot write'
-    # Force a different member even on an otherwise reproducible build.
-    echo nvme_tcp >>/etc/initramfs-tools/modules
-    touch /root/kernel-cut
-    sync
-    (deadline=$((SECONDS+200))
-     while ! find "$esp/kernels" -maxdepth 1 -mindepth 1 -type d | wc -l | grep -qx 3; do
-        ((SECONDS < deadline)) || exit 1
-        sleep .02
-     done
-     echo 'Kernel pair staging started') &
-    update-initramfs -u -k "$abi"
-    wait
-    echo 'Unexpected uninterrupted update'
-    exit 1
 else
-    test "$phase" = retry
-    journalctl -b --no-pager -u systemd-fsck@dev-vda2.service -n 30
-    for state in /var/lib/tilanux/{setup,installation-association}.json "$esp"/kernels/*/owner; do
-        stat -c '%n %s bytes' "$state"
-        jq -ec 'keys' "$state" || echo "Incomplete metadata at $state"
-    done
-    find "$esp/kernels" -maxdepth 3 -printf '%P %s bytes\n'
-    check_pair "$old"
+    if [[ $phase == cut ]]; then
+        check_pair "$abi"
+        sha256sum "$entries/tilanux-$abi.conf" > /root/active.sha256
+        awk '$1=="linux" || ($1=="initrd" && $2 ~ /^\/kernels\//) { print "/boot/efi" $2 }' \
+            "$entries/tilanux-$abi.conf" | xargs -r sha256sum >>/root/active.sha256
+        test "$(wc -l </root/active.sha256)" = 3
+        echo nvme_tcp >>/etc/initramfs-tools/modules
+        touch /root/kernel-cut
+    else
+        # No test write to the disk between the cut and this boot.
+        sha256sum -c /root/active.sha256
+        check_pair "$old"
+        find "$esp/kernels" -type f -printf '%P %s bytes\n'
+        if [[ $phase == copying ]]; then touch /root/copy-cut; fi
+    fi
+    if [[ $phase != retry ]]; then
+        sync
+        (
+            deadline=$((SECONDS+200))
+            while ((SECONDS < deadline)); do
+                if [[ $phase == cut ]]; then
+                    if [[ $(find "$esp/kernels" -mindepth 1 -maxdepth 1 -type d | wc -l) == 3 ]]; then
+                        echo 'Kernel pair staging started'
+                        exit 0
+                    fi
+                elif [[ $(find "$esp/kernels" -name "initrd.img-$abi" -type f | wc -l) == 2 ]]; then
+                    echo 'Copying replacement initramfs'
+                    exit 0
+                fi
+                sleep .02
+            done
+            exit 1
+        ) &
+    fi
     update-initramfs -u -k "$abi"
+    if [[ $phase != retry ]]; then
+        wait
+        echo 'Unexpected uninterrupted update'
+        exit 1
+    fi
+    test ! -e /var/lib/tilanux/kernel-stage.json
     check_pair "$abi"
     test "$(find "$esp/kernels" -maxdepth 1 -mindepth 1 -type d | wc -l)" = 2
     apt-get -y remove "linux-image-$old"

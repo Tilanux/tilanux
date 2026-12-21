@@ -10,16 +10,16 @@ with (evidence / (phase + '.serial')).open('w') as log:
     with pexpect.spawn(sys.argv[2], sys.argv[3:] + ['-serial', 'stdio', '-qmp', 'unix:monitor,server,nowait'],
                        encoding='utf-8', codec_errors='replace', echo=False, timeout=500) as guest, monitor() as channel:
         guest.logfile_read = log
-        marker = {'cut': 'Kernel pair staging started', 'update': 'Updated boot closure verified',
+        marker = {'copying': 'Copying replacement initramfs', 'cut': 'Kernel pair staging started', 'update': 'Updated boot closure verified',
                   'previous': 'Previous signed kernel booted', 'retry': 'One-shot Recovery selected'}[phase]
         if guest.expect_exact([marker, 'Maintenance failed at ', 'Unexpected uninterrupted update']):
             guest.expect([pexpect.EOF, pexpect.TIMEOUT], timeout=10)
             log.flush()
             print((evidence / (phase + '.serial')).read_text()[-2600:], flush=True)
             raise RuntimeError(f'{phase} failed during maintenance')
-        if phase == 'cut':
+        if phase in ('cut', 'copying'):
             command(channel, 'stop')
-            scanout(channel).save(evidence / 'interrupted.png')
+            scanout(channel).save(evidence / f'{phase}-interrupted.png')
             command(channel, 'quit')
         else:
             guest.sendline('captured')
