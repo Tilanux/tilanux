@@ -21,5 +21,7 @@ with (evidence / (phase + '.serial')).open('w') as log:
             command(channel, 'stop')
             scanout(channel).save(evidence / 'interrupted.png')
             command(channel, 'quit')
+        else:
+            guest.sendline('captured')
         guest.expect(pexpect.EOF)
         print(phase, marker)

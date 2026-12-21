@@ -282,4 +282,6 @@ if [[ $suite == secure && $mode == preserve ]]; then
     read -r -t 110 answer || exit 1
     journalctl -b -u tilanux-dm -u polkit --no-pager -n 40
     exit 1
+else
+    wait_command verified
 fi

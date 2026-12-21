@@ -7,6 +7,15 @@ export LC_ALL=C DEBIAN_FRONTEND=noninteractive
 trap 'echo "Maintenance failed at $LINENO"; journalctl -b -p err -n 20 --no-pager' ERR
 test "$(cat /sys/block/vda/serial)" = TilanuxCI
 test -e /run/fixture/phase
+# Do not let SuccessAction power down the VM while its last UART
+# characters are still buffered. Power cuts have no acknowledgement.
+stty -echo
+complete() {
+    sync
+    echo "$1"
+    read -r -t 30 ack
+    test "$ack" = captured
+}
 phase=$(cat /run/fixture/phase)
 if [[ $phase == cut && -f /root/kernel-cut ]]; then phase=retry; fi
 boot=/usr/libexec/tilanux-boot
@@ -48,7 +57,7 @@ if [[ $phase == previous ]]; then
     check_pair "$old"
     check_pair "$(cat abi)"
     test ! -e /sys/firmware/efi/efivars/LoaderEntryOneShot-*
-    echo 'Previous signed kernel booted'
+    complete 'Previous signed kernel booted'
     exit 0
 fi
 test "$abi" = "$(cat abi)"
@@ -96,7 +105,7 @@ if [[ $phase == update ]]; then
     test -z "$(dpkg --audit)"
     sync
     bootctl --esp-path="$esp" set-oneshot "tilanux-$old.conf"
-    echo 'Updated boot closure verified'
+    complete 'Updated boot closure verified'
 elif [[ $phase == cut ]]; then
     check_pair "$abi"
     echo 'Preparing interrupted boot write'
@@ -134,6 +143,6 @@ else
     "$boot" recovery
     test -e /sys/firmware/efi/efivars/LoaderEntryOneShot-*
     test ! -e /sys/firmware/efi/efivars/LoaderEntryDefault-*
-    echo 'One-shot Recovery selected'
+    complete 'One-shot Recovery selected'
 fi
 sync

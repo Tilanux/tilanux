@@ -210,6 +210,8 @@ def run(guest, channel):
         screen.locate('^Password')
         replace(channel, 0, secret)
         press(channel, 'ret')
+    else:
+        guest.sendline('verified')
 
 
 serial = io.StringIO()
