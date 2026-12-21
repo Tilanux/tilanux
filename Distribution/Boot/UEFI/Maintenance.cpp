@@ -80,7 +80,12 @@ void selectRecovery(const ResolvedLayout &layout, const std::string &record)
     const auto once = variables / "LoaderEntryOneShot-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f";
     require(!fs::exists(once) && !fs::exists(variables / ("BootNext" + globalVendor)),
             "A one-shot restart is already pending");
-    const auto selected = readFile(variables / "LoaderDevicePartUUID-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f", 128);
+    auto selected = readFile(variables / "LoaderDevicePartUUID-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f", 128);
+    // systemd-boot exports uppercase GUIDs. Inventory canonicalizes GPT
+    // identifiers to lowercase. Keep the full UTF-16LE shape and terminator.
+    for (size_t i = 4; i < selected.size(); i += 2)
+        if (selected[i] >= 'A' && selected[i] <= 'F')
+            selected[i] = static_cast<char>(selected[i] - 'A' + 'a');
     auto encoded = [](const std::string &value) {
         std::string result;
         for (char c : value) {
