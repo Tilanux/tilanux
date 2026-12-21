@@ -3,7 +3,7 @@
 # Part of Tilanux. See LICENSE and NOTICE at the repository root.
 set -Eeuo pipefail
 export LC_ALL=C
-trap 'echo "Observer failed on line $LINENO"; journalctl -u tilanux-installation -u tilanux-recovery-shell -n 40 --no-pager' ERR
+trap 'echo "Observer failed on line $LINENO"; journalctl -u tilanux-installation -u tilanux-recovery-ready -u tilanux-recovery-shell -n 40 --no-pager' ERR
 cat /sys/block/vda/serial
 if [[ $(cat /run/fixture/suite) == secure ]]; then
     mokutil --sb-state | grep -F 'SecureBoot enabled'
@@ -22,6 +22,10 @@ if grep -q '^external ' /run/tilanux/source; then
     test -s /run/initramfs/tilanux/installation/system.tar.zst
 else
     test ! -e /run/initramfs/tilanux/installation
+    token=$(cat /usr/lib/tilanux/recovery-version)
+    jq -e --arg boot "$(cat /proc/sys/kernel/random/boot_id)" --arg token "$token" \
+        '.boot==$boot and .image.release==$token' "/run/initramfs/tilanux/images/$token/ready.json"
+    findmnt -nro OPTIONS /run/initramfs/tilanux | grep -w ro
     nm-online -q -t 60
     ip route
 fi

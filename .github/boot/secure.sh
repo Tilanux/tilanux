@@ -87,3 +87,39 @@ foreign | diff -u /evidence/foreign -
 python3 /ci/oneshot.py settings "${guest[@]}" -nic none
 foreign | diff -u /evidence/foreign -
 sha256sum -c /evidence/recovery/iso.sha256
+
+# The same Secure Boot guest now consumes actual versioned Recovery packages.
+echo apt >mode
+bash /ci/recovery-archive.sh
+cp /ci/recovery-maintenance normal/fixture/observe
+cp /evidence/{maintenance.gpg,image-1.binding,image-2.binding} observe/fixture/ca.pem normal/fixture/
+cp /inputs/recovery.binding normal/fixture/
+cp /inputs/coordinator.deb normal/fixture/
+check_maintenance() {
+    local phase=$1
+    # Reboot from exactly the disk interrupted by the preceding cut.
+    if [[ $phase == unpack || $phase == activate || $phase == retire || $phase == residual ]]; then
+        echo "$phase" >normal/fixture/phase
+        (cd normal && find . -print0 | cpio --null -o -H newc >../installed-observer)
+        observe_entry tilanux installed-observer
+    fi
+    timeout 570 python3 /ci/maintenance.py "$phase" "${guest[@]}" -nic user,model=virtio-net-pci \
+        -serial "file:/evidence/$phase.kernel"
+    foreign | diff -u /evidence/foreign -
+}
+for phase in unpack configure efi predecessor; do
+    check_maintenance "$phase"
+done
+python3 /ci/oneshot.py predecessor "${guest[@]}" -nic none
+check_maintenance activate
+python3 /ci/oneshot.py replacement "${guest[@]}" -nic none
+check_maintenance retire
+# A real offline reinstall replaces the dpkg database. Keep the previous
+# runtime independently bootable until the media's own version boots.
+external clean
+roles clean fresh system,data
+installed clean
+cp /ci/recovery-maintenance normal/fixture/observe
+python3 /ci/oneshot.py reinstated "${guest[@]}" -nic none
+check_maintenance residual
+sha256sum -c /evidence/recovery/iso.sha256

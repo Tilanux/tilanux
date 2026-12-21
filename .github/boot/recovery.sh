@@ -58,7 +58,7 @@ fi
 cat >observe/fixture/observe.service <<'UNIT'
 [Unit]
 Description=Disposable Recovery observer
-After=tilanux-recovery-shell.service NetworkManager.service
+After=tilanux-recovery-shell.service NetworkManager.service tilanux-recovery-ready.service
 [Service]
 ExecStart=/bin/bash /run/fixture/recovery-check
 StandardInput=tty
@@ -104,7 +104,7 @@ stamp=$(date -u +%Y%m%d%H%M%S00)
 iso_id=$(sed -E 's/(....)(..)(..)(..)(..)(..)(..)/\1-\2-\3-\4-\5-\6-\7/' <<<"$stamp")
 make_esp external.fat "tilanux.kind=external tilanux.uuid=$iso_id"
 mkdir installation
-cp /inputs/{release.json,release.sig,system.tar.zst,recovery.deb,installed.packages,sources.tsv,packages.tsv,components.tsv,indexes,versions,construction.InRelease,construction.gpg,closure.InRelease,closure.gpg} installation/
+cp /inputs/{release.json,release.sig,system.tar.zst,recovery.deb,coordinator.deb,installed.packages,sources.tsv,packages.tsv,components.tsv,indexes,versions,construction.InRelease,construction.gpg,closure.InRelease,closure.gpg} installation/
 xorriso -as mkisofs -R -iso-level 3 -V TILANUX --modification-date="$stamp" \
   -e efi.img -no-emul-boot -efi-boot-part --efi-boot-image \
   -o recovery.iso -graft-points /=medium /efi.img=external.fat /installation=installation

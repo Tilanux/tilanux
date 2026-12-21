@@ -12,7 +12,8 @@ from startup import monitor
 
 origin = sys.argv[1]
 before = autodetect.open_varstore('vars.fd').get_varlist()
-token = Path('/inputs/recovery.binding').read_text().split()[0]
+binding = evidence / 'image-1.binding' if origin == 'replacement' else Path('/inputs/recovery.binding')
+token = binding.read_text().split()[0]
 entry = f'tilanux-recovery-{token}.conf'
 assert before['LoaderEntryOneShot'].data.decode('utf-16-le').rstrip('\0') == entry
 assert 'LoaderEntryDefault' not in before and 'BootNext' not in before

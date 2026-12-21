@@ -60,6 +60,17 @@ runtime=$volume/images/$token/recovery.squashfs
 owned=$volume/packages/$token/recovery.squashfs
 test "$runtime" -ef "$owned"
 test "$(stat -c %h "$runtime")" = 2
+dpkg-query -W -f='${Status} ${Version}\n' tilanux-recovery | grep -Fx "install ok installed $(jq -r .sequence /usr/lib/tilanux/release.json)"
+cmp "$volume/images/$token/image-manifest.json" "$volume/packages/$token/image-manifest.json"
+cmp "$volume/metadata/prepared.json" /var/lib/tilanux/recovery.json
+if [[ $mode == clean && $suite == secure ]]; then
+    prior=$(jq -r .release "$volume/metadata/previous.json")
+    test "$prior" != "$token"
+    test -f "$volume/images/$prior/recovery.squashfs"
+    test -e "/boot/efi/loader/entries/tilanux-recovery-$prior.conf"
+    test ! -e "/var/lib/dpkg/info/tilanux-recovery-image-$prior.list"
+    test ! -e "$volume/images/$token/ready.json"
+fi
 dpkg-query -S "$owned" | grep -F "tilanux-recovery-image-$token:"
 test -z "$(find "$volume" -name system.tar.zst -print -quit)"
 echo "Identity $(jq -r .installation "$association") $(cat /etc/machine-id) $(stat -c %i "$runtime")"
@@ -271,6 +282,9 @@ if [[ $mode != clean ]]; then
     done
 fi
 sync
+if [[ $mode == clean && $suite == secure ]]; then
+    /usr/libexec/tilanux-boot recovery
+fi
 echo "Installed $mode verified"
 stty -echo
 if [[ $suite == secure && $mode == preserve ]]; then

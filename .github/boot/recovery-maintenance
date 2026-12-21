@@ -1,0 +1,269 @@
+#!/bin/bash
+# Copyright (c) 2026 Asaad Khan. All rights reserved.
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+# Executed only on the disposable QEMU disk after genuine installation.
+set -Eeuo pipefail
+export LC_ALL=C DEBIAN_FRONTEND=noninteractive
+stty -echo
+trap 'echo "Maintenance failed at $LINENO"; dpkg --audit; findmnt /var/lib/tilanux-recovery || :; journalctl -b -p err -n 20 --no-pager' ERR
+test "$(cat /sys/block/vda/serial)" = TilanuxCI
+mokutil --sb-state | grep -F 'SecureBoot enabled'
+cd /run/fixture
+read -r first abi _ first_hash <recovery.binding
+read -r next kernel _ next_hash <image-1.binding
+read -r third _ <image-2.binding
+test "$abi" = "$(uname -r)" && test "$kernel" = "$abi"
+test "$first_hash" != "$next_hash"
+phase=$(cat phase)
+if [[ $phase == unpack && -e /root/recovery-phase ]]; then phase=$(cat /root/recovery-phase); fi
+volume=/var/lib/tilanux-recovery
+esp=/boot/efi
+entries=$esp/loader/entries
+boot=/usr/libexec/tilanux-boot
+efi=$esp/EFI/Tilanux
+state=/var/lib/tilanux/recovery.json
+prior=tilanux-recovery-image-$first
+candidate=tilanux-recovery-image-$next
+cache=/var/tmp/recovery-fixture
+finish() {
+    sync
+    echo "$1"
+    read -r -t 30 ack
+    test "$ack" = captured
+    exit 0
+}
+refuse() {
+    if "$@"; then echo "Unexpected maintenance success" >&2; return 1; fi
+}
+released() {
+    flock -w 15 /run/tilanux-recovery.lock true
+    ! mountpoint -q "$volume" || return 1
+    test -z "$(ls -A "$volume")"
+}
+verify_image() {
+    local token=$1 hash=$2 image=$volume/images/$1 package=$volume/packages/$1
+    cmp "$package/image-manifest.json" "$image/image-manifest.json"
+    dpkg-query -S "$package/recovery.squashfs" | grep -F "tilanux-recovery-image-$token:"
+    test "$image/recovery.squashfs" -ef "$package/recovery.squashfs"
+    test "$(stat -c %h "$image/recovery.squashfs")" = 2
+    echo "$hash  $image/recovery.squashfs" | sha256sum -c -
+    cmp "$efi/$token/recovery-linux" "$package/stock.kernel"
+    cmp "$efi/$token/recovery-initrd" "$package/recovery.initramfs"
+    grep -F "tilanux.release=$token " "$entries/tilanux-recovery-$token.conf"
+    sbverify --cert /usr/lib/tilanux/boot/debian.pem "$package/stock.kernel"
+}
+ready() {
+    jq -e --arg token "$1" --arg boot "$(cat /proc/sys/kernel/random/boot_id)" \
+        '.image.release==$token and .boot!=$boot and (.boot|length)==36' "$volume/images/$1/ready.json"
+}
+apt_options=(-o Dir::Etc::sourcelist=/run/recovery.sources -o Dir::Etc::sourceparts=- -o Acquire::https::CaInfo=/run/fixture/ca.pem
+             -o Acquire::Retries=0 -o Acquire::Languages=none)
+packages() {
+    apt-get "${apt_options[@]}" -y --no-install-recommends "$@"
+}
+index() {
+    nm-online -q -t 50
+    cat >/run/recovery.sources <<SOURCES
+Types: deb
+URIs: https://10.0.2.2:8443/archive
+Suites: trixie-candidate
+Components: main
+Signed-By: /run/fixture/maintenance.gpg
+SOURCES
+    if [[ $phase == unpack ]]; then
+        sed -i 's@/run/fixture/maintenance.gpg@/usr/share/keyrings/tilanux-archive-keyring.gpg@' /run/recovery.sources
+        refuse packages update --error-on=any
+        sed -i 's@/usr/share/keyrings/tilanux-archive-keyring.gpg@/run/fixture/maintenance.gpg@' /run/recovery.sources
+    fi
+    packages update --error-on=any
+    apt-cache "${apt_options[@]}" policy tilanux-recovery "$candidate"
+}
+interrupt() {
+    local needle=$1 writer=$2 message=$3
+    local deadline=$((SECONDS+260))
+    while ((SECONDS < deadline)); do
+        if [[ $phase == efi && ! -f "$efi/$next/recovery-linux" ]]; then sleep .01; continue; fi
+        if compgen -G "$needle" >/dev/null && pkill -STOP -x "$writer"; then
+            if [[ $phase == unpack ]]; then
+                mountpoint -q "$volume"
+                refuse umount "$volume"
+                echo 'Recovery mount pinned during unpack'
+            fi
+            echo "$message"
+            return
+        fi
+        sleep .01
+    done
+    exit 1
+}
+echo "Recovery maintenance $phase"
+released
+if [[ $phase == unpack ]]; then
+    index
+    mkdir -m 755 "$cache"
+    chown _apt "$cache"
+    (cd "$cache" && packages download "$candidate" "tilanux-recovery-image-$third")
+    chown root "$cache"
+    mount "$volume"
+    verify_image "$first" "$first_hash"
+    ready "$first"
+    stat -c %i "$volume/images/$first/recovery.squashfs" >/root/initial-inode
+    sha256sum "$entries/tilanux-recovery-$first.conf" "$efi/$first"/recovery-* >/root/prior.sha256
+    sha256sum "$esp/loader/loader.conf" "$efi"/*.efi > /root/normal.sha256
+    umount "$volume"
+    packages --reinstall install "$prior"
+    released
+    mount "$volume"
+    verify_image "$first" "$first_hash"
+    test "$(stat -c %i "$volume/images/$first/recovery.squashfs")" = "$(cat /root/initial-inode)"
+    umount "$volume"
+    deb=$(echo "$cache/$candidate"_*.deb)
+    umount "$esp"
+    refuse dpkg --unpack "$deb"
+    test -z "$(ls -A "$esp")"
+    mount -o ro /dev/vda1 "$esp"
+    refuse dpkg --unpack "$deb"
+    umount "$esp"
+    mount "$esp"
+    mount --bind /home "$volume"
+    refuse dpkg --unpack "$deb"
+    test ! -e /home/packages
+    umount "$volume"
+    mount -o ro "$volume"
+    refuse dpkg --unpack "$deb"
+    umount "$volume"
+    mount "$volume"
+    free=$(df -B1 --output=avail "$volume" | tail -1)
+    fallocate -l "$((free-1500*1048576))" "$volume/full"
+    umount "$volume"
+    refuse dpkg --unpack "$deb"
+    released
+    mount "$volume"
+    test ! -e "$volume/packages/$next"
+    unlink "$volume/full"
+    umount "$volume"
+    free=$(df -B1 --output=avail "$esp" | tail -1)
+    dd if=/dev/zero of="$esp/full" bs=1M count=$((free/1048576-320)) status=none
+    refuse dpkg --unpack "$deb"
+    unlink "$esp/full"
+    released
+    mount "$volume"
+    test ! -e "$volume/packages/$next"
+    umount "$volume"
+    sha256sum -c /root/prior.sha256
+    echo configure >/root/recovery-phase
+    sync
+    interrupt "$volume/packages/$next/recovery.squashfs.dpkg-new" dpkg 'Recovery unpack started' &
+    packages --with-new-pkgs --no-remove upgrade
+    echo 'Unexpected uninterrupted update'
+    exit 1
+fi
+if [[ $phase != residual ]]; then sha256sum -c /root/normal.sha256; fi
+if [[ $phase != residual ]]; then sha256sum -c /root/prior.sha256; fi
+if [[ $phase == configure ]]; then
+    dpkg --audit
+    dpkg --unpack "$cache/$candidate"_*.deb
+    released
+    mount "$volume"
+    printf X | dd of="$volume/packages/$next/recovery.squashfs" bs=1 seek=0 conv=notrunc status=none
+    umount "$volume"
+    refuse dpkg --configure "$candidate"
+    released
+    test ! -e "$entries/tilanux-recovery-$next.conf"
+    sha256sum -c /root/prior.sha256
+    dpkg --unpack "$cache/$candidate"_*.deb
+    released
+    echo efi >/root/recovery-phase
+    sync
+    interrupt "$volume/images/$next/recovery.squashfs" tilanux-boot 'Recovery configure started' &
+    dpkg --configure "$candidate"
+    echo 'Unexpected uninterrupted update'
+    exit 1
+elif [[ $phase == efi ]]; then
+    echo predecessor >/root/recovery-phase
+    sync
+    interrupt "$efi/$next/.new-*" tilanux-boot 'Recovery initramfs copy started' &
+    dpkg --configure -a
+    echo 'Unexpected uninterrupted update'
+    exit 1
+elif [[ $phase == predecessor ]]; then
+    test ! -e "$entries/tilanux-recovery-$next.conf"
+    mount "$volume"
+    cat "$volume/metadata/recovery-write.json"
+    verify_image "$first" "$first_hash"
+    test ! -e "$volume/images/$next/ready.json"
+    umount "$volume"
+    "$boot" recovery
+    finish 'Retained Recovery selected'
+fi
+index
+if [[ $phase == activate ]]; then
+    test "$(jq -r .release "$state")" = "$first"
+    dpkg --configure -a
+    released
+    packages --no-remove --with-new-pkgs upgrade
+    released
+    test "$(jq -r .release "$state")" = "$next"
+    mount "$volume"
+    verify_image "$first" "$first_hash"
+    verify_image "$next" "$next_hash"
+    test ! -e "$volume/images/$next/ready.json"
+    test ! -e "$volume/metadata/recovery-write.json"
+    test -z "$(find "$efi/$next" -name '.new-*')"
+    test "$(jq -r .release "$volume/metadata/previous.json")" = "$first"
+    umount "$volume"
+    apt-mark auto "$prior"
+    packages -s autoremove >/run/auto
+    if grep -F "Remv $prior " /run/auto; then exit 1; fi
+    refuse dpkg --remove "$candidate"
+    # Reach prerm even when dpkg's dependency check would stop earlier.
+    # No force option is used in any successful installation or removal.
+    refuse dpkg --force-depends --remove "$candidate" > /run/active-refusal 2>&1
+    grep -F 'Cannot remove active or required Recovery' /run/active-refusal
+    released
+    refuse dpkg --remove "$prior"
+    released
+    refuse dpkg --unpack "$cache/tilanux-recovery-image-$third"_*.deb
+    released
+    mount "$volume"
+    test ! -e "$volume/packages/$third"
+    test "$(find "$volume/images" -mindepth 1 -maxdepth 1 | wc -l)" = 2
+    umount "$volume"
+    sha256sum -c /root/prior.sha256
+    bootctl --esp-path="$esp" list --no-pager
+    "$boot" recovery
+    finish 'Replacement Recovery selected'
+fi
+mount "$volume"
+if [[ $phase == retire ]]; then
+    ready "$next"
+    umount "$volume"
+    packages remove "$prior"
+    kept=$next
+    retired=$first
+    hash=$next_hash
+else
+    test "$phase" = residual
+    ready "$first"
+    umount "$volume"
+    dpkg --configure --pending
+    dpkg --install /run/fixture/coordinator.deb
+    kept=$first
+    retired=$next
+    hash=$first_hash
+fi
+released
+mount "$volume"
+verify_image "$kept" "$hash"
+test ! -e "$volume/metadata/previous.json"
+test ! -e "$volume/images/$retired"
+test ! -e "$volume/packages/$retired"
+test ! -e "$efi/$retired"
+test ! -e "$entries/tilanux-recovery-$retired.conf"
+test "$(find "$volume/images" -maxdepth 1 -mindepth 1 | wc -l)" = 1
+test "$(find "$volume/packages" -maxdepth 1 -mindepth 1 | wc -l)" = 1
+umount "$volume"
+test -z "$(dpkg --audit)"
+apt-get check
+if [[ $phase == retire ]]; then finish 'Previous package retired'; fi
+finish 'Residual Recovery retired'
