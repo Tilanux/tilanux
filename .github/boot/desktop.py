@@ -71,13 +71,13 @@ def password_field(channel):
         return image.crop((w // 2 - 116, int(h * .82), w // 2 + 116, int(h * .94))).convert('L')
 
 
-def enter(channel, secret):
-    before = password_field(channel)
+def enter(channel, secret, field=password_field):
+    before = field(channel)
     for key in secret:
         press(channel, key)
         deadline = time.monotonic() + 4
         while time.monotonic() < deadline:
-            current = password_field(channel)
+            current = field(channel)
             if sum(ImageChops.difference(before, current).histogram()[35:]) > 8:
                 before = current
                 break

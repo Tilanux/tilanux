@@ -207,9 +207,16 @@ def run(guest, channel):
         press(channel, 'ret')
         screen.card = (398, 190, 882, 610)
         screen.locate('^Authentication$', 'authorize', timeout=45)
-        screen.locate('^Password')
-        replace(channel, 0, secret)
-        press(channel, 'ret')
+        screen.locate('^Recovery$')
+        _, user_y = screen.locate('^alba$')
+        # The placeholder is low contrast and overlaps the blinking caret.
+        # Check the actual focus ring and require masked feedback on each key.
+        y = round(user_y) + 37
+        cx = screen.width // 2
+        ring = scanout(channel).crop((cx - 116, y - 16, cx + 116, y + 16))
+        assert sum(b > r + 70 for r, _, b in ring.getdata()) > 350
+        field = (cx - 107, y - 10, cx + 107, y + 10)
+        enter(channel, secret, lambda ch: scanout(ch).crop(field).convert('L'))
     else:
         guest.sendline('verified')
 
