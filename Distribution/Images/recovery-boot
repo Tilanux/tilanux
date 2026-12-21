@@ -89,5 +89,5 @@ mountroot()
     { [ -d "$rootmnt/usr/lib/modules/$abi" ] && [ "$(cat "$rootmnt/usr/lib/tilanux/recovery-version")" = "$token" ]; } ||
         recovery_error "incompatible runtime"
     echo "$kind $uuid $part $token $device $loop" >/run/tilanux/source || recovery_error "source record"
-    echo "Recovery verified $kind $token $device $loop" >/dev/console
+    echo "Recovery verified $kind $token $device $loop" >/dev/kmsg
 }

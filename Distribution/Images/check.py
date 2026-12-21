@@ -51,9 +51,13 @@ with (out / (role + ".licenses")).open("w") as licenses:
 require(kernel in installed, "kernel missing")
 require("linux-image-amd64" in installed, "missing kernel metapackage")
 if role == "installed":
-    require({"apt", "dkms", "linux-headers-amd64", "linux-headers-" + abi, "systemd-boot-tools",
+    require({"apt", "dkms", "linux-headers-amd64", "linux-headers-" + abi, "systemd-boot-tools", "tilanux-bootloader",
              "tilanux-archive-keyring", "debian-archive-keyring", "packagekit"} <= installed, "platform")
     inside("apt-get", "check")
+    for path in ("/usr/libexec/tilanux-boot", "/usr/lib/tilanux/boot/systemd-bootx64.efi",
+                 "/etc/kernel/postinst.d/zz-tilanux", "/etc/initramfs/post-update.d/zz-tilanux"):
+        require("tilanux-bootloader:" in inside("dpkg-query", "-S", path), path)
+    require(not (root / "usr/lib/systemd/system/systemd-boot-update.service").exists(), "stock loader updater")
     require("seatd" in installed and "seatd.service" not in inside("systemctl", "list-unit-files", "--state=enabled"), "private setup seat")
     require(inside("getent", "passwd", "tilanux-setup").strip().endswith(":/usr/sbin/nologin"), "setup identity")
     require(not (root / "var/lib/tilanux/setup.json").exists(), "preconfigured setup state")

@@ -70,7 +70,23 @@ gpg --export >/out/installation.gpg
 install -Dm644 /out/installation.gpg /recovery/usr/share/keyrings/tilanux-installation.gpg
 printf '%s\n' "${INSTALLATION_CHANNEL:?}" >/recovery/usr/lib/tilanux/channel
 cp "/installed/boot/vmlinuz-$(cat abi)" /out/stock.kernel
-cp /usr/lib/systemd/boot/efi/systemd-bootx64.efi /out/stock.loader
+boot=/installed/usr/lib/tilanux/boot
+(cd "$boot" && sha256sum -c SHA256SUMS)
+cp "$boot/shimx64.efi" /out/shim.efi
+cp "$boot/mmx64.efi" /out/mokmanager.efi
+cp "$boot/systemd-bootx64.efi" /out/installed.efi
+cp "$boot/tilanux.der" /out/tilanux.der
+cp /usr/lib/systemd/boot/efi/systemd-bootx64.efi.signed /out/external.efi
+echo "762e8f8ab92bd9336a54ebe0f52ca28585e12eb31dd3137953526dbc770b5582  /out/external.efi" | sha256sum -c -
+for image in external.efi mokmanager.efi stock.kernel; do
+  sbverify --cert "$boot/debian.pem" "/out/$image"
+done
+sbverify --cert "$boot/tilanux.pem" /out/installed.efi
+if sbverify --cert "$boot/tilanux.pem" /out/external.efi; then exit 1; fi
+install -Dm644 /out/tilanux.der /recovery/usr/lib/tilanux/boot/tilanux.der
+cp pool/tilanux-bootloader_*.deb /out/loader.deb
+cp pool/tilanux-plymouth-theme_*.deb /out/theme.deb
+cp pool/systemd-boot-tools_*.deb /out/tools.deb
 bash /src/Images/squash.sh
 bash /src/Images/recovery-package.sh
 du -sx -B1 /installed | cut -f1 >/out/expanded

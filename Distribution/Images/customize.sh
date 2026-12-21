@@ -50,6 +50,7 @@ esac
 chroot "$root" systemctl enable NetworkManager.service
 chroot "$root" depmod -a "$abi"
 chroot "$root" plymouth-set-default-theme tilanux-logo
+sed -i '/^ShowDelay=/d; /^\[Daemon\]/a ShowDelay=0' "$root/etc/plymouth/plymouthd.conf"
 cat >>"$root/etc/initramfs-tools/modules" <<'MODULES'
 virtio_blk
 virtio_gpu

@@ -69,10 +69,13 @@ def validate(record):
             require(f"{role}.{suffix}" in files, suffix)
     require(files["installed.modules"] == files["recovery.modules"], "different base module sets")
     require(files["installed.packages"] != files["recovery.packages"], "identical roots")
-    require({"system.tar.zst", "recovery.deb", "stock.loader", "stock.kernel", "installation.gpg", "recovery.squashfs", "recovery.binding", "recovery.compression"} <= files.keys(),
+    require({"system.tar.zst", "recovery.deb", "tilanux.der", "stock.kernel", "installation.gpg", "recovery.squashfs", "recovery.binding", "recovery.compression"} <= files.keys(),
             "incomplete runtime")
     require("recovery.tar.zst" not in files, "alternate runtime")
-    require(not any(n.endswith((".efi", ".delta", ".full")) for n in files), "premature transport")
+    require({n for n in files if n.endswith(".efi")} ==
+            {"shim.efi", "mokmanager.efi", "external.efi", "installed.efi"}, "EFI closure")
+    require(files["installed.efi"] != files["external.efi"], "stock installed loader")
+    require(not any(n.endswith((".delta", ".full")) for n in files), "unexpected transport")
 
 
 def verify(directory, public, expected, kind, minimum_sequence):
