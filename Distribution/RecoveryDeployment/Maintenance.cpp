@@ -7,11 +7,12 @@
 #include <fcntl.h>
 #include <iostream>
 #include <poll.h>
+#include <sched.h>
 #include <sys/file.h>
 #include <sys/mount.h>
 #include <sys/pidfd.h>
 #include <sys/stat.h>
-#include <sys/statvfs.h>
+#include <sys/wait.h>
 #include <unistd.h>
 
 namespace tilanux::installation {
@@ -65,16 +66,32 @@ void holdMount(const ResolvedLayout &layout, const std::string &association)
     samePartition(layout.disk(), part, device);
     const auto path = "/proc/self/fd/" + std::to_string(device.fd);
     constexpr auto flags = MS_NODEV | MS_NOEXEC | MS_NOSUID;
-    require(!mount(path.c_str(), volume.c_str(), "ext4", flags | MS_RDONLY, "noload"), "Cannot inspect Recovery");
-    try {
-        struct stat dev{}, dir{};
-        require(!fstat(device.fd, &dev) && !stat(volume.c_str(), &dir) && dir.st_dev == dev.st_rdev && dir.st_ino == 2
-                && readFile(metadata / "installation-association.json", 8192) == association, "Wrong Recovery volume");
-    } catch (...) {
-        umount(volume.c_str());
-        throw;
+    // Do not expose the noload probe to dpkg or to readers of its mount
+    // point. Only the verified writable mount belongs in their namespace.
+    const pid_t inspector = fork();
+    require(inspector >= 0, "Cannot start Recovery inspection");
+    if (!inspector) {
+        try {
+            require(!unshare(CLONE_NEWNS) && !mount(nullptr, "/", nullptr, MS_REC | MS_PRIVATE, nullptr),
+                    "Cannot isolate Recovery inspection");
+            require(!mount(path.c_str(), volume.c_str(), "ext4", flags | MS_RDONLY, "noload"), "Cannot inspect Recovery");
+            struct stat dev{}, dir{};
+            require(!fstat(device.fd, &dev) && !stat(volume.c_str(), &dir) && dir.st_dev == dev.st_rdev
+                    && dir.st_ino == 2 && readFile(metadata / "installation-association.json", 8192) == association,
+                    "Wrong Recovery volume");
+            require(!umount(volume.c_str()), "Recovery inspection still in use");
+            _exit(0);
+        } catch (const std::exception &error) {
+            std::cerr << "Recovery inspection: " << error.what() << '\n';
+            _exit(1);
+        }
     }
-    require(!umount(volume.c_str()), "Recovery inspection still in use");
+    int status = 0;
+    pid_t result;
+    do { result = waitpid(inspector, &status, 0); } while (result < 0 && errno == EINTR);
+    require(result == inspector && WIFEXITED(status) && WEXITSTATUS(status) == 0, "Cannot verify Recovery association");
+    require(mountNumber(volume) == mountNumber(volume.parent_path()) && fs::is_empty(volume),
+            "Recovery mount point changed during inspection");
     samePartition(layout.disk(), part, device);
     require(!mount(path.c_str(), volume.c_str(), "ext4", flags, nullptr), "Cannot mount Recovery for dpkg");
     try {
