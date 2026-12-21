@@ -127,6 +127,7 @@ require("enabled" == inside("systemctl", "is-enabled", "NetworkManager.service")
 require("Inter" in inside("fc-match", "Inter"), "font fallback")
 require("en_US.utf8" in inside("locale", "-a"), "missing locales")
 require("tilanux-logo" == inside("plymouth-set-default-theme").strip(), "theme")
+require("ShowDelay=0" in (root / "usr/share/plymouth/plymouthd.defaults").read_text().splitlines(), "splash delay")
 for path in ["etc/ld.so.cache", "usr/share/mime/mime.cache", "usr/share/icons/Tilanux/index.theme",
              f"usr/lib/modules/{abi}/modules.dep",
              f"boot/vmlinuz-{abi}", f"boot/initrd.img-{abi}", "etc/apparmor.d",
