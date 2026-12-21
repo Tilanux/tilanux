@@ -198,13 +198,13 @@ class Screen:
         press(self.channel, 'ret')
         self.locate('failed', 'no-uplink', timeout=30)
 
-    def finish(self, restart):
+    def finish(self, restart, return_page='Network'):
         self.click('Recovery', self.top)
         self.click('Restart' if restart else 'Shut', self.menu)
         self.locate('Cancel', 'confirm')
         # Cancel has initial focus. Return must leave Recovery running.
         press(self.channel, 'ret')
-        self.locate('Network', 'cancelled')
+        self.locate(return_page, 'cancelled')
         self.click('Recovery', self.top)
         self.click('Restart' if restart else 'Shut', self.menu)
         _, y = self.locate('Cancel')

@@ -30,7 +30,7 @@ with (evidence / f'{origin}-oneshot.serial').open('w') as log:
         screen = Screen(channel)
         screen.locate('^Reinstall$', 'home', timeout=45)
         scanout(channel).save(evidence / f'{origin}-oneshot.png')
-        screen.finish(False)
+        screen.finish(False, return_page='^Reinstall$')
         guest.expect(pexpect.EOF)
         guest.close()
         assert guest.exitstatus == 0
