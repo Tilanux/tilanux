@@ -43,12 +43,16 @@ xorriso -as mkisofs -R -V MAINTENANCE -o maintenance.iso maintenance-packages
 sed -i 's/^TimeoutStartSec=.*/TimeoutStartSec=9min/' normal/fixture/observe.service
 prior=tilanux-6.12.117+deb13-amd64
 for phase in update previous cut retry; do
-    echo "$phase" >normal/fixture/phase
-    (cd normal && find . -print0 | cpio --null -o -H newc >../installed-observer)
-    if [[ $phase == previous ]]; then
-        observe_entry "$prior" installed-observer
-    else
-        observe_entry tilanux installed-observer
+    # Boot straight from the interrupted disk. Writing a new observer with
+    # mtools before the guest has checked the FAT can reuse dirty clusters.
+    if [[ $phase != retry ]]; then
+        echo "$phase" >normal/fixture/phase
+        (cd normal && find . -print0 | cpio --null -o -H newc >../installed-observer)
+        if [[ $phase == previous ]]; then
+            observe_entry "$prior" installed-observer
+        else
+            observe_entry tilanux installed-observer
+        fi
     fi
     timeout 570 python3 /ci/maintenance.py "$phase" "${guest[@]}" -nic none -serial "file:/evidence/$phase.kernel" \
         -drive file=maintenance.iso,media=cdrom,readonly=on,format=raw

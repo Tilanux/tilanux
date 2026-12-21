@@ -8,6 +8,7 @@ trap 'echo "Maintenance failed at $LINENO"; journalctl -b -p err -n 20 --no-page
 test "$(cat /sys/block/vda/serial)" = TilanuxCI
 test -e /run/fixture/phase
 phase=$(cat /run/fixture/phase)
+if [[ $phase == cut && -f /root/kernel-cut ]]; then phase=retry; fi
 boot=/usr/libexec/tilanux-boot
 esp=/boot/efi
 efi=$esp/EFI/Tilanux
@@ -101,6 +102,8 @@ elif [[ $phase == cut ]]; then
     echo 'Preparing interrupted boot write'
     # Force a different member even on an otherwise reproducible build.
     echo nvme_tcp >>/etc/initramfs-tools/modules
+    touch /root/kernel-cut
+    sync
     (deadline=$((SECONDS+200))
      while ! find "$esp/kernels" -maxdepth 1 -mindepth 1 -type d | wc -l | grep -qx 3; do
         ((SECONDS < deadline)) || exit 1
@@ -113,6 +116,13 @@ elif [[ $phase == cut ]]; then
     exit 1
 else
     test "$phase" = retry
+    journalctl -b --no-pager -u systemd-fsck@dev-vda2.service -n 30
+    for state in /var/lib/tilanux/{setup,installation-association}.json "$esp"/kernels/*/owner; do
+        stat -c '%n %s bytes' "$state"
+        jq -ec 'keys' "$state" || echo "Incomplete metadata at $state"
+    done
+    find "$esp/kernels" -maxdepth 3 -printf '%P %s bytes\n'
+    check_pair "$old"
     update-initramfs -u -k "$abi"
     check_pair "$abi"
     test "$(find "$esp/kernels" -maxdepth 1 -mindepth 1 -type d | wc -l)" = 2
