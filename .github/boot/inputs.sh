@@ -3,11 +3,11 @@
 # Part of Tilanux. See LICENSE and NOTICE at the repository root.
 set -euo pipefail
 mkdir inputs evidence
-revision=366ef37b11e3b303ec285cb4e24264bd2001b58c
+revision=cb9ae6f81ff9b1231627dfc93ea32f4315cafb88
 git merge-base --is-ancestor "$revision" HEAD
 paths=(Distribution/{Images,Releases,RecoveryDeployment,Debian,Boot,LiveImage/config/includes.chroot} System Recovery LICENSES/CC-BY-SA-4.0.txt)
 if [[ ${COMPONENT_ONLY:-false} == true ]]; then
-    paths+=(':(exclude)Recovery/Installation' ':(exclude)Distribution/RecoveryDeployment' ':(exclude)Distribution/Releases/native')
+    paths+=(':(exclude)Recovery/Installation' ':(exclude)Distribution/Releases/native')
     echo "Installer component test on candidate $revision. Full image gate outstanding." >evidence/component
 fi
 git diff --exit-code "$revision" HEAD -- "${paths[@]}"
@@ -24,7 +24,7 @@ fetch() {
   unzip -qn "$artifact.zip" -d "$destination"
   unlink "$artifact.zip"
 }
-fetch images 50904033707 "$revision" 17483891183 0af3a55222320cdc9b44ad6f62dd169e6695f642941a324625d245a6641f2dcc inputs
-fetch images 50904033707 "$revision" 17484015352 8c6c5cfa72a6a2c6e8b5a54586524acb289b0c136c0bff3faa7f911ff9bd0d7d inputs
-echo "$revision 38001" >evidence/construction
+fetch images 50925236058 "$revision" 17492042085 cdc971df092ea64a1d4e45ba423f712a20ecaf44eaa97f7ba8590c3d68f2be79 inputs
+fetch images 50925236058 "$revision" 17492246772 4f04f9011e10ccb086d64cb434829b4b063352b5eebaabe1c4ab3b028307f57e inputs
+echo "$revision 39001" >evidence/construction
 echo "$GITHUB_SHA" >evidence/revision
