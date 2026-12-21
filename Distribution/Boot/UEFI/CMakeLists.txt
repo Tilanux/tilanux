@@ -11,6 +11,6 @@ set(releases "${CMAKE_CURRENT_SOURCE_DIR}/../../Releases/native")
 add_subdirectory("${deployment}/Storage" storage)
 add_executable(tilanux-boot Maintenance.cpp Boot.cpp Trust.cpp ${releases}/Files.cpp
     ${deployment}/Image.cpp ${deployment}/Deploy.cpp ${deployment}/Maintenance.cpp)
-target_include_directories(tilanux-boot PRIVATE ${deployment} ${releases})
+target_include_directories(tilanux-boot PRIVATE . ${deployment} ${releases})
 target_link_libraries(tilanux-boot PRIVATE tilanux-storage crypto)
 install(TARGETS tilanux-boot RUNTIME DESTINATION libexec)

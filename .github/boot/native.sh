@@ -8,3 +8,5 @@ cmake -S /installation -DDISTRIBUTION=/src -B build -G Ninja -DCMAKE_BUILD_TYPE=
     -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all"
 cmake --build build -j 3
 ctest --test-dir build --output-on-failure
+cmake -S /src/Boot/UEFI -B installed -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build installed -j 3
