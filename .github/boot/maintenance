@@ -17,7 +17,13 @@ old=6.12.117+deb13-amd64
 rescue=$(echo "$entries"/tilanux-recovery-*.conf)
 test -e "$rescue"
 mokutil --sb-state | grep -F 'SecureBoot enabled'
-mokutil --ignore-keyring --test-key /usr/lib/tilanux/boot/tilanux.der | grep -F 'is already enrolled'
+# Trixie mokutil returns one for an existing key (including blocked keys).
+cert=/usr/lib/tilanux/boot/tilanux.der
+status=0
+enrollment=$(mokutil --ignore-keyring --test-key "$cert") || status=$?
+echo "$enrollment"
+test "$status" = 1
+test "$enrollment" = "$cert is already enrolled"
 grep -F '[integrity]' /sys/kernel/security/lockdown
 test ! -e /usr/lib/systemd/system/systemd-boot-update.service
 cmp /usr/lib/tilanux/boot/systemd-bootx64.efi "$efi/grubx64.efi"

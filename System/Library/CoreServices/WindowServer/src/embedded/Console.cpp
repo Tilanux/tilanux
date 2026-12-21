@@ -179,7 +179,7 @@ private:
 class Composition
 {
 public:
-    Composition(input::Seat &seat, scene::Node &root, const char *wallpaper, ContentFactory content, void (*presented)())
+    Composition(input::Seat &seat, scene::Node &root, const char *wallpaper, ContentFactory content)
         : m_wallpapers(root.addChild(std::make_unique<scene::Node>("backgrounds"))),
           m_panel(static_cast<Panel *>(root.addChild(std::make_unique<Panel>(seat, content)))),
           m_wallpaper(wallpaper) {}

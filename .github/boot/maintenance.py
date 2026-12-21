@@ -13,6 +13,9 @@ with (evidence / (phase + '.serial')).open('w') as log:
         marker = {'cut': 'Kernel pair staging started', 'update': 'Updated boot closure verified',
                   'previous': 'Previous signed kernel booted', 'retry': 'One-shot Recovery selected'}[phase]
         if guest.expect_exact([marker, 'Maintenance failed at ', 'Unexpected uninterrupted update']):
+            guest.expect([pexpect.EOF, pexpect.TIMEOUT], timeout=10)
+            log.flush()
+            print((evidence / (phase + '.serial')).read_text()[-2600:], flush=True)
             raise RuntimeError(f'{phase} failed during maintenance')
         if phase == 'cut':
             command(channel, 'stop')
