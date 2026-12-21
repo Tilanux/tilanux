@@ -2,7 +2,7 @@
 Part of Tilanux. See LICENSE and NOTICE at the repository root. -->
 # Tilanux implementation register
 
-**Phase 6 in progress.** Stop at its verified gate.
+**Phase 6 complete. Stop here.** Phase 7 awaits explicit continuation.
 The [plan](Tilanux-System-Architecture-and-Lifecycle-Plan.md) §17 sets the order.
 Apply §§14–16 at every relevant gate and [prompt.md](prompt.md) §5 for execution.
 Keep results, commits, skips and blockers with each deliverable.
@@ -262,39 +262,51 @@ Disposable stock Type 1, test keys, virtual graphics and Ethernet only
 for setup. Recovery exercised virtual Wi-Fi. Physical hardware and Secure
 Boot remain unverified. No Phase 5 blocker, publication or merge.
 
-## Phase 6 — Installed boot lifecycle and dual boot · In progress · §§11, 16.2, 16.8
+## Phase 6 — Installed boot lifecycle and dual boot · Complete · §§11, 16.2, 16.8
 
-**Boot ownership and trust.** `78fd9ded`, `3c36a323`, `bb4e864c`, `eaa021a0`,
-`225c0ddc` and `5abbdbd1` integrate EFI-only systemd-boot changes, Debian
-shim 16.1, MokManager, signed kernel-install staging, guarded hooks and
-Settings → session → one-shot Recovery. Removed GRUB branding. Corrected
-missing headers and EFI C linkage. [Components](https://github.com/Tilanux/tilanux/actions/runs/50305773959)
-passed 200 with one DMA-BUF skip. [Sanitizers](https://github.com/Tilanux/tilanux/actions/runs/50307367829)
-passed both storage tests, OVMF skipped. Local OVMF with test trust checked
-Space, duplicate and stale options, BootNext on same and separate disks,
-unchanged menu-time order, rejection before enrollment and physical-key
-prompts through the virtual keyboard.
+**Ownership and presentation.** `78fd9ded`, `3c36a323`, `bb4e864c` and
+`5abbdbd1` integrate the EFI-only systemd-boot patch, Debian shim 16.1,
+MokManager, dedicated Type 1 kernel-install hooks and Settings restart.
+Retired GRUB branding.
+`21ffde5a` through `d8e511ed` separate signed external and installed
+loaders and fix the workflow filters. [Components](https://github.com/Tilanux/tilanux/actions/runs/50305773959)
+passed 200 with one DMA-BUF skip. After a visible console flash,
+`6fc9f224` and `c4cf03ca` defer Plymouth quit until actual presentation.
+[Compositor and DM](https://github.com/Tilanux/tilanux/actions/runs/50750226387)
+passed 173/173. Recovery runs in guests.
 
-**Firmware and display.** Verified [archive 17232862180](https://github.com/Tilanux/tilanux/actions/runs/50307368003)
-and the systemd 257.13-1~deb13u1 patch replay. `21ffde5a`, `d6e1a308`
-and `d8e511ed` split the workflow filters, bound separate signed external
-and installed loaders and retained Debian's zero-delay Plymouth setting.
-[Candidate 33001](https://github.com/Tilanux/tilanux/actions/runs/50748585048)
-verified firmware-mediated selection after `7a941126` supplied a
-firmware-trusted synthetic target. Captures exposed the previous VT
-after splash. `6fc9f224` and `c4cf03ca` wait for real presentation.
-[Component tests](https://github.com/Tilanux/tilanux/actions/runs/50750226387)
-passed 173/173. [Candidate 34001](https://github.com/Tilanux/tilanux/actions/runs/50796623312)
-confirmed the centered 279×41 logo on 1280×800 and graphical handoff.
+**Maintenance and construction.** [Power loss](https://github.com/Tilanux/tilanux/actions/runs/50801263435)
+left a zero-byte FAT owner. `35d92a91` records the exact reservation on
+verified System. `50559a55` reconciles uppercase EFI GUIDs with inventory.
+[Archive 17444905945](https://github.com/Tilanux/tilanux/actions/runs/50813356456)
+passed clean install, upgrade and SDK. Checked signed indexes, 39 binaries,
+32 source packages, systemd 257.13-1~deb13u1 patch replay and signatures.
+[Candidate 36001](https://github.com/Tilanux/tilanux/actions/runs/50816855538)
+at `7b81cf68` contains 983 installed and 449 Recovery packages. Verified
+44 hashes and three signatures locally. CI verified all 53 artifacts.
 
-**Maintenance.** [Untouched cold retry](https://github.com/Tilanux/tilanux/actions/runs/50801263435)
-exposed a zero-byte FAT ownership record. `35d92a91` reserves the exact
-stage on verified System before touching FAT. [Candidate 35001](https://github.com/Tilanux/tilanux/actions/runs/50810991246)
-at `7f4f35a7` rejected an unowned empty marker and retained the running
-entry and both file hashes through reservation and initramfs copy cuts.
-The previous signed kernel booted and was later removed. `50559a55`
-normalizes EFI GUID case after one-shot selection failed. Final matched
-OVMF evidence pending. No physical Windows, BitLocker, TPM or GPU claim.
+**Exit.** `46f6d45c` pins the matching roots. `8983ed6b` and `b6052e0f`
+check the actual return page and masked authorization field. [All six jobs](https://github.com/Tilanux/tilanux/actions/runs/50825202860)
+passed at `b6052e0f9eefd9d7aae67430bdb34b99b6825e89` with no skipped
+suite. Verified ZIP digests and revisions for platform 17448736707,
+Recovery 17449116904, installation 17449544348, interruption 17448718968
+and [Secure Boot 17448268090](https://github.com/Tilanux/tilanux/actions/runs/50825202860/artifacts/17448268090).
+QEMU 10.0.13 and OVMF 2025.02 exercised both firmware security states,
+512e and 4Kn, fresh and both reinstall policies, lock and PAM. Captures
+show the centered 279×41 mark on 1280×800, SetupAssistant, LoginWindow
+and Recovery. Space revealed the hidden menu. Same-disk and separate-disk
+BootNext launches preserved boot order and foreign bytes. Maintenance and
+authorized Settings each booted unmodified internal Recovery once.
+
+Verified signed external bootstrap, virtual keyboard MOK confirmation,
+patched loader and signed Debian kernels. Rejected the unenrolled loader,
+altered kernel, unenrolled DKMS module, invalid entry, unowned marker and
+wrong, absent and full ESP. Reinstalled 6.12.121, theme, loader and tools,
+booted and removed 6.12.117. Both reservation and initramfs copy cuts
+preserved active hashes through retry. Disposable trust and synthetic
+Microsoft paths only. Physical firmware, Windows, TPM, BitLocker and GPU
+handoff remain unverified. Type 1 does not authenticate the entire root
+or separate initramfs. No Phase 6 blocker, release or merge.
 
 ## Phase 7 — APT and independent Recovery maintenance · Pending · §§12, 15.2, 16.2, 16.9
 
