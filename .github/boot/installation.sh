@@ -25,7 +25,7 @@ if [[ $logical == 512 ]]; then
     mcopy -i foreign.fat sentinel ::EFI/Microsoft/sentinel
     if [[ $MODE == secure ]]; then
         mmd -i foreign.fat ::EFI/Microsoft/Boot
-        mcopy -i foreign.fat /inputs/mokmanager.efi ::EFI/Microsoft/Boot/bootmgfw.efi
+        mcopy -i foreign.fat /inputs/shim.efi ::EFI/Microsoft/Boot/bootmgfw.efi
     fi
     dd if=foreign.fat of=target.raw bs=1M seek=1 conv=notrunc,sparse status=none
 fi

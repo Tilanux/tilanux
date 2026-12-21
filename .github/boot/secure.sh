@@ -23,7 +23,7 @@ roles fresh - -
 installed fresh
 
 # The full independent firmware selection test never executes Windows.
-# Both synthetic Microsoft paths contain the Debian-signed MokManager.
+# Both synthetic paths use the Microsoft-signed Debian shim for direct firmware trust.
 truncate -s 112M other.raw
 printf 'label: gpt\nstart=1MiB,size=96MiB,type=U\n' | sfdisk other.raw
 dd if=foreign.fat of=other.raw bs=1M seek=1 conv=notrunc,sparse status=none
