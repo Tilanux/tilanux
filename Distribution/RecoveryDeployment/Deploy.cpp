@@ -35,7 +35,11 @@ void linkRuntime(const Path &package, const Path &image, const Artifact &artifac
         // the inode under the active loop. Relink the identical dpkg file.
         artifact.check(boot);
         if (!fs::equivalent(boot, owned)) {
-            const auto pending = package / (".link-" + uuid());
+            const auto pending = package / ".runtime-link";
+            if (fs::exists(pending)) {
+                require(fs::equivalent(pending, boot), "Unknown Recovery link");
+                fs::remove(pending);
+            }
             fs::create_hard_link(boot, pending);
             fs::rename(pending, owned);
             flush(package);
@@ -50,12 +54,9 @@ void linkRuntime(const Path &package, const Path &image, const Artifact &artifac
             && info.st_nlink == 2 && fs::equivalent(boot, owned), "Invalid runtime ownership or inode");
     artifact.check(boot);
 }
-} // namespace
 
 void ensureBootFile(const MountedRole &boot, const Artifact &artifact, const Path &source, const Path &path)
 {
-    // A retry must not free or replace the FAT chain an active entry
-    // already references. Versioned inputs are immutable once published.
     boot.verify(256 * MiB);
     if (fs::exists(path))
         artifact.check(path);
@@ -64,71 +65,139 @@ void ensureBootFile(const MountedRole &boot, const Artifact &artifact, const Pat
     require(!syncfs(boot.directory(256 * MiB)), "Boot file sync failed");
 }
 
+void checkSlots(const Path &volume, const std::string &id, const std::string &active)
+{
+    for (const auto name : {"images", "packages"}) {
+        const auto directory = volume / name;
+        if (!fs::exists(directory))
+            continue;
+        const Handle parent(directory, O_RDONLY | O_DIRECTORY);
+        for (const auto &item : fs::directory_iterator(directory)) {
+            const auto token = item.path().filename();
+            require(item.is_directory() && !item.is_symlink() && (token == id || token == active),
+                    "Boot and retire the previous Recovery before installing another image");
+        }
+    }
+}
+} // namespace
+
+void checkRetention(const Path &volume, const Path &esp, const Partition &part, const std::string &id)
+{
+    const auto metadata = volume / "metadata";
+    const auto selected = metadata / "prepared.json";
+    if (fs::exists(metadata / "pending.json"))
+        require(parse(readFile(metadata / "pending.json", 8192)).at("release") == id, "Another Recovery is pending");
+    if (!fs::exists(selected)) {
+        checkSlots(volume, id, {});
+        return;
+    }
+    const Image current(parse(readFile(selected, 8192)));
+    const auto prior = metadata / "previous.json";
+    if (fs::exists(prior)) {
+        const Image previous(parse(readFile(prior, 8192)));
+        require(current.id == id || current.id == previous.id,
+                "Complete pending Recovery maintenance before replacing System");
+        previous.checkBoot(volume, esp, part);
+        checkSlots(volume, id, previous.id);
+    } else {
+        checkSlots(volume, id, current.id);
+    }
+    if (current.id != id)
+        current.checkBoot(volume, esp, part);
+    else
+        current.checkRuntime(volume);
+}
+
+void prepareImage(const Image &image, const ResolvedLayout &layout, const Path &root)
+{
+    const auto volume = root / managementPath;
+    const auto esp = root / "boot/efi";
+    MountedRole recovery(layout, Role::Recovery, volume), boot(layout, Role::Esp, esp);
+    recovery.verify(GiB);
+    image.checkPackage(root, false);
+    const auto runtime = volume / "images" / image.id;
+    const auto payload = volume / "packages" / image.id;
+    directory(runtime.parent_path());
+    directory(runtime);
+    recovery.verify(GiB);
+    linkRuntime(payload, runtime, image.runtime);
+    const auto manifest = runtime / "image-manifest.json";
+    if (fs::exists(manifest))
+        require(parse(readFile(manifest, 8192)) == image.metadata, "Cannot change a published Recovery version");
+    else
+        publish(manifest, image.metadata.dump() + "\n");
+    const auto pending = volume / "metadata/pending.json";
+    if (fs::exists(pending))
+        require(parse(readFile(pending, 8192)) == image.metadata, "A different Recovery update is pending");
+    publish(pending, image.metadata.dump() + "\n");
+    require(!syncfs(recovery.directory(GiB)), "Recovery staging sync failed");
+    const auto path = esp / "EFI/Tilanux" / image.id;
+    boot.verify(256 * MiB);
+    for (const auto &dir : {esp / "EFI", esp / "EFI/Tilanux", esp / "loader", esp / "loader/entries", path})
+        directory(dir);
+    ensureBootFile(boot, image.kernel, payload / "stock.kernel", path / "recovery-linux");
+    ensureBootFile(boot, image.initramfs, payload / "recovery.initramfs", path / "recovery-initrd");
+    publishEntry(boot, image.entry(esp), recoveryEntry(image.id, layout[Role::Recovery]));
+}
+
+void activateImage(const Image &image, const ResolvedLayout &layout, const Path &root)
+{
+    const auto volume = root / managementPath;
+    const auto esp = root / "boot/efi";
+    MountedRole recovery(layout, Role::Recovery, volume), boot(layout, Role::Esp, esp);
+    const auto metadata = volume / "metadata";
+    const auto current = metadata / "prepared.json";
+    const auto pending = metadata / "pending.json";
+    image.checkPackage(root, true);
+    image.checkBoot(volume, esp, layout[Role::Recovery]);
+    require(fs::equivalent(volume / "packages" / image.id / "recovery.squashfs",
+                           volume / "images" / image.id / "recovery.squashfs"), "Unlinked Recovery image");
+    const auto raw = image.metadata.dump() + "\n";
+    if (fs::exists(pending))
+        require(readFile(pending, 8192) == raw, "Wrong staged Recovery");
+    else
+        require(readFile(current, 8192) == raw, "Recovery has not been staged");
+    recovery.verify(GiB);
+    boot.verify(256 * MiB);
+    if (fs::exists(current) && readFile(current, 8192) != raw) {
+        const Image old(parse(readFile(current, 8192)));
+        require(old.id != image.id, "Conflicting Recovery release");
+        old.checkBoot(volume, esp, layout[Role::Recovery]);
+        publish(metadata / "previous.json", old.metadata.dump() + "\n");
+    }
+    publish(current, raw);
+    publish(root / selectionPath, raw);
+    fs::remove(pending);
+    flush(metadata);
+    require(!syncfs(recovery.directory(GiB)), "Recovery activation sync failed");
+}
+
 void deploy(const Release &release, const ResolvedLayout &layout, const Path &root, const Path &package,
             const Progress &progress)
 {
-    const auto volume = root / "var/lib/tilanux-recovery";
+    const auto volume = root / managementPath;
     const auto esp = root / "boot/efi";
     MountedRole recovery(layout, Role::Recovery, volume), boot(layout, Role::Esp, esp);
-    recovery.verify(release["recovery.deb"].size + GiB);
-    boot.verify(256 * MiB);
-    const auto images = volume / "images";
-    directory(images);
-    size_t retained = 0;
-    for (const auto &item : fs::directory_iterator(images)) {
-        require(item.is_directory() && !item.is_symlink(), "Invalid retained image");
-        if (item.path().filename() != release.id)
-            ++retained;
-    }
-    require(retained <= 1, "Previous Recovery still requires readiness verification");
-    const auto payload = volume / "packages" / release.id;
-    directory(payload.parent_path());
-    directory(payload);
-    const auto image = images / release.id;
-    directory(image);
-    const auto &runtime = release["recovery.squashfs"];
-    if (fs::exists(image / "recovery.squashfs"))
-        runtime.check(image / "recovery.squashfs");
+    const auto artifacts = parse(release.manifest).at("artifacts");
+    const Image image(Json{{"schema", 1}, {"release", release.id}, {"abi", release.abi}, {"package", release.package},
+                           {"version", release.version}, {"runtime", artifacts.at("recovery.squashfs")},
+                           {"kernel", artifacts.at("stock.kernel")}, {"initramfs", artifacts.at("recovery.initramfs")}});
+    checkRetention(volume, esp, layout[Role::Recovery], image.id);
+    const auto coordinator = package.parent_path() / "coordinator.deb";
     release["recovery.deb"].check(package);
+    release["coordinator.deb"].check(coordinator);
     progress("Installing " + release.package);
     const auto lease = root / "run/tilanux-deploy";
-    publish(lease, device(volume) + device(esp));
-    recovery.verify(release["recovery.deb"].size + GiB);
+    publish(lease, device(volume) + device(esp) + image.metadata.dump() + "\n");
+    recovery.verify(image.unpackBytes() + GiB);
     boot.verify(256 * MiB);
-    run({"/usr/bin/dpkg", "--root=" + root.string(), "--install", package});
+    run({"/usr/bin/dpkg", "--root=" + root.string(), "--install", package, coordinator});
     require(fs::remove(lease), "Cannot close deploy lease");
-    const std::string database = "--admindir=" + (root / "var/lib/dpkg").string();
-    require(run({"/usr/bin/dpkg-query", database, "-W", "-f=" "${Status} ${Version} ${Architecture}", release.package})
-            == "install ok installed " + release.version + " amd64", "Image package did not configure");
-    const auto files = run({"/usr/bin/dpkg-query", database, "-L", release.package});
-    recovery.verify(GiB);
-    for (auto name : {"recovery.squashfs", "stock.kernel", "recovery.initramfs", "recovery.binding"}) {
-        const auto path = payload / name;
-        require(files.find("\n/" + path.lexically_relative(root).string() + "\n") != std::string::npos,
-                "Missing package file ownership");
-        release[name].check(path);
-        flush(path);
-    }
-    require(line(payload / "recovery.binding") == release.id + " " + release.abi + " "
-            + std::to_string(runtime.size) + " " + runtime.hash, "Recovery ABI or binding mismatch");
-    linkRuntime(payload, image, runtime);
-    const auto signedFiles = parse(release.manifest).at("artifacts");
-    const Json manifest{{"release", release.id}, {"abi", release.abi}, {"package", release.package},
-                        {"runtime", signedFiles.at("recovery.squashfs")}, {"kernel", signedFiles.at("stock.kernel")},
-                        {"initramfs", signedFiles.at("recovery.initramfs")}};
-    publish(image / "image-manifest.json", manifest.dump() + "\n");
+    require(run({"/usr/bin/dpkg-query", "--admindir=" + (root / "var/lib/dpkg").string(), "-W",
+                 "-f=${Status} ${Version}", "tilanux-recovery"}) == "install ok installed " + image.version,
+            "Recovery coordinator did not configure");
     progress("Preparing dedicated EFI and Recovery entries");
-    boot.verify(256 * MiB);
-    const auto efi = esp / "EFI/Tilanux";
-    const auto entries = esp / "loader/entries";
-    for (const auto &path : {esp / "EFI", efi, esp / "loader", entries, efi / release.id})
-        directory(path);
-    const auto path = efi / release.id;
-    ensureBootFile(boot, release["stock.kernel"], payload / "stock.kernel", path / "recovery-linux");
-    ensureBootFile(boot, release["recovery.initramfs"], payload / "recovery.initramfs", path / "recovery-initrd");
-    publishEntry(boot, entries / ("tilanux-recovery-" + release.id + ".conf"),
-                 recoveryEntry(release.id, layout[Role::Recovery]));
-    recovery.verify(GiB);
-    publish(volume / "metadata/prepared.json", manifest.dump() + "\n");
+    prepareImage(image, layout, root);
+    activateImage(image, layout, root);
 }
 } // namespace tilanux::installation

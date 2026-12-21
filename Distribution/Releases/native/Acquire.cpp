@@ -11,7 +11,7 @@
 
 namespace tilanux::installation {
 namespace {
-constexpr std::array inputs{"system.tar.zst", "recovery.deb", "installed.packages",
+constexpr std::array inputs{"system.tar.zst", "recovery.deb", "coordinator.deb", "installed.packages",
                             "sources.tsv", "packages.tsv", "components.tsv", "indexes", "versions",
                             "construction.InRelease", "construction.gpg", "closure.InRelease", "closure.gpg"};
 constexpr auto keyring = "/usr/share/keyrings/tilanux-installation.gpg";
@@ -148,7 +148,7 @@ Release Release::decode(const std::string &raw, const Json &running, bool extern
     const auto rescue = release["stock.kernel"].size + release["recovery.initramfs"].size;
     const auto image = release["recovery.squashfs"].size;
     const auto packageBytes = release["recovery.deb"].size;
-    require(packageBytes > image + rescue && number(deploy.at("workspace")) >= packageBytes,
+    require(packageBytes > image + rescue && number(deploy.at("workspace")) >= packageBytes + release["coordinator.deb"].size,
             "Incomplete Recovery package or transfer space");
     release.measurements = {2 * normal, 2 * rescue, 2 * (release["shim.efi"].size + release["mokmanager.efi"].size
                             + release["installed.efi"].size) + 8 * MiB,
@@ -221,6 +221,12 @@ void acquire(const Release &release, const Path &dir, std::stop_token cancel, co
     for (const auto &[field, expected] : std::map<std::string, std::string>{
             {"Package", release.package}, {"Version", release.version}, {"Architecture", "amd64"}})
         require(run({"/usr/bin/dpkg-deb", "-f", deb, field}) == expected + "\n", "Wrong Recovery image package");
+    const auto coordinator = dir / "coordinator.deb";
+    require(run({"/usr/bin/dpkg-deb", "-f", coordinator, "Package"}) == "tilanux-recovery\n"
+            && run({"/usr/bin/dpkg-deb", "-f", coordinator, "Version"}) == release.version + "\n"
+            && run({"/usr/bin/dpkg-deb", "-f", coordinator, "Architecture"}) == "amd64\n"
+            && run({"/usr/bin/dpkg-deb", "-f", coordinator, "Depends"}) == release.package + " (= "
+                + release.version + "), tilanux-recovery-deploy (= 1)\n", "Incompatible Recovery coordinator");
     progress("Checking System archive paths and metadata");
     systemArchive(release, dir, {}, cancel);
 }

@@ -1,0 +1,14 @@
+# Copyright (c) 2026 Asaad Khan. All rights reserved.
+[Unit]
+Description=Record successful startup of the selected local Recovery image
+ConditionKernelCommandLine=tilanux.kind=internal
+ConditionPathExists=/run/initramfs/tilanux/metadata/prepared.json
+Requires=tilanux-recovery-shell.service tilanux-installation.service NetworkManager.service udisks2.service seatd.service polkit.service
+After=tilanux-recovery-shell.service tilanux-installation.service NetworkManager.service udisks2.service seatd.service polkit.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/tilanux-installation --ready
+PrivateMounts=yes
+UMask=0077
+LimitCORE=0

@@ -234,12 +234,14 @@ void Plan::commit(std::stop_token token, const Progress &progress)
         checkDisk(selected, inspection, 3);
     }
     const auto volume = external ? rescue : medium;
+    const Handle sourceLock(medium, O_RDONLY | O_DIRECTORY);
+    require(!flock(sourceLock.fd, LOCK_EX | LOCK_NB), "Recovery readiness check is still active");
     Mounts recovery;
     if (external)
         recovery.attach(disk, parts[3], volume, false);
     else
         recovery.manageSource();
-    checkVolume(disk, parts[3], volume, release["recovery.deb"].size + GiB);
+    checkVolume(disk, parts[3], volume, release["recovery.deb"].size + 2 * MiB + GiB);
     privateDirectory(volume / "metadata");
     const auto installation = !prior.is_null() ? prior.at("after").at("installation").get<std::string>()
         : fresh || clean ? uuid() : selected.association.at("installation").get<std::string>();
@@ -284,6 +286,7 @@ void Plan::commit(std::stop_token token, const Progress &progress)
     Mounts boot;
     boot.attach(disk, parts[0], esp, false);
     checkVolume(disk, parts[0], esp, f.normalPairs / 2 + f.recoveryPairs / 2 + f.loaderAndTrust + 256 * MiB);
+    checkRetention(volume, esp, parts[3], release.id);
     stage("Replacing System");
     make(1);
     Mounts system;
@@ -301,14 +304,16 @@ void Plan::commit(std::stop_token token, const Progress &progress)
             checkVolume(disk, parts[1], systemRoot, f.systemWorkspace);
             privateDirectory(transfer);
             stage("Transferring Recovery package before Data erasure");
-            release["recovery.deb"].copy(dir / "recovery.deb", transfer / "recovery.deb");
+            for (auto name : {"recovery.deb", "coordinator.deb"})
+                release[name].copy(dir / name, transfer / name);
             flush(transfer);
             flush(systemRoot);
             checkVolume(disk, parts[1], systemRoot);
         } else {
             require(runningSource() == inspection.source, "External Recovery changed");
         }
-        release["recovery.deb"].check(remaining / "recovery.deb");
+        for (auto name : {"recovery.deb", "coordinator.deb"})
+            release[name].check(remaining / name);
         checkVolume(disk, parts[2], home);
         if (!external)
             discard(staging);
@@ -359,10 +364,10 @@ void Plan::commit(std::stop_token token, const Progress &progress)
     MountedRole(layout, Role::Esp, systemRoot / "boot/efi").verify(256 * MiB);
     registerLoader(layout, fresh);
     publish(systemRoot / registration, next.dump() + "\n");
-    publish(systemRoot / "var/lib/tilanux/recovery.json", readFile(volume / "metadata/prepared.json"));
     targetMounts.close();
     if (!external && clean) {
         fs::remove(transfer / "recovery.deb");
+        fs::remove(transfer / "coordinator.deb");
         fs::remove(transfer);
     } else if (!external)
         discard(staging);

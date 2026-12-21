@@ -314,7 +314,7 @@ void installLoader(const Path &root, const ResolvedLayout &layout)
 std::string recoveryEntry(const std::string &id, const Partition &part)
 {
     const auto prefix = "/EFI/Tilanux/" + id + "/";
-    return "title Tilanux Recovery\nlinux " + prefix + "recovery-linux\ninitrd " + prefix
+    return "title Tilanux Recovery\nversion " + id + "\nlinux " + prefix + "recovery-linux\ninitrd " + prefix
         + "recovery-initrd\noptions boot=tilanux ro noresume panic=15 systemd.gpt_auto=0 " + quietBoot
         + " tilanux.release=" + id + " tilanux.kind=internal tilanux.part=" + part.guid
         + " tilanux.uuid=" + part.uuid + "\n";

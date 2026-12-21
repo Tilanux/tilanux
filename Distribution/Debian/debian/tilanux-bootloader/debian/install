@@ -5,3 +5,4 @@ Distribution/Boot/UEFI/org.tilanux.boot.policy usr/share/polkit-1/actions
 Distribution/Boot/UEFI/hooks/add/zz-tilanux etc/kernel/postinst.d
 Distribution/Boot/UEFI/hooks/add/zz-tilanux etc/initramfs/post-update.d
 Distribution/Boot/UEFI/hooks/remove/zz-tilanux etc/kernel/prerm.d
+Distribution/Boot/UEFI/01tilanux-recovery etc/apt/apt.conf.d

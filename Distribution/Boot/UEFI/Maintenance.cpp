@@ -2,10 +2,11 @@
 // Part of Tilanux. See LICENSE and NOTICE at the repository root.
 
 #include "Boot.h"
+#include "Deploy.h"
 
 #include <fcntl.h>
 #include <iostream>
-#include <regex>
+#include <optional>
 #include <sched.h>
 #include <sys/file.h>
 #include <sys/mount.h>
@@ -58,24 +59,10 @@ void selectRecovery(const ResolvedLayout &layout, const std::string &record)
     require(!fstat(device.fd, &volume) && !stat(rescue.c_str(), &mounted) && mounted.st_dev == volume.st_rdev
             && mounted.st_ino == 2 && readFile(rescue / "metadata/installation-association.json", 8192) == record,
             "Recovery association changed");
-    const auto manifest = parse(readFile(state / "recovery.json", 8192));
-    const std::string id = manifest.at("release");
-    require(id.size() <= 128 && std::regex_match(id, std::regex("tilanux-[a-z0-9.-]+-amd64")),
-            "Unexpected Recovery release");
-    const auto image = rescue / "images" / id;
-    require(parse(readFile(image / "image-manifest.json", 8192)) == manifest, "Recovery metadata changed");
-    const auto files = esp / "EFI/Tilanux" / id;
-    const auto check = [&](const char *name, const Path &file) {
-        const auto &metadata = manifest.at(name);
-        Artifact artifact{metadata.at("size"), metadata.at("sha256")};
-        require(artifact.size && artifact.size < 8 * GiB, "Invalid Recovery file size");
-        artifact.check(file);
-    };
-    check("runtime", image / "recovery.squashfs");
-    check("kernel", files / "recovery-linux");
-    check("initramfs", files / "recovery-initrd");
-    const auto entry = "tilanux-recovery-" + id + ".conf";
-    require(readFile(esp / "loader/entries" / entry, 8192) == recoveryEntry(id, part), "Invalid Recovery boot entry");
+    const Image image(parse(readFile(Path("/") / selectionPath, 8192)));
+    require(parse(readFile(rescue / "metadata/prepared.json", 8192)) == image.metadata, "Wrong active Recovery");
+    image.checkBoot(rescue, esp, part);
+    const auto entry = image.entry(esp).filename().string();
     require(!umount(rescue.c_str()), "Cannot release Recovery volume");
     const auto once = variables / "LoaderEntryOneShot-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f";
     require(!fs::exists(once) && !fs::exists(variables / ("BootNext" + globalVendor)),
@@ -105,13 +92,44 @@ void maintain(int argc, char **argv)
     require(!getuid() && !geteuid() && argc >= 2, "Administrator authorization required");
     const std::string action = argv[1];
     require(!getenv("PKEXEC_UID") || (action == "recovery" && argc == 2), "Invalid interactive request");
-    require(!unshare(CLONE_NEWNS) && !mount(nullptr, "/", nullptr, MS_REC | MS_PRIVATE, nullptr),
-            "Cannot isolate boot mounts");
+    std::optional<Image> image;
+    if (argc == 4 && action == "package") {
+        require(strlen(argv[3]) < 8192, "Invalid Recovery manifest");
+        image.emplace(parse(std::string(argv[3]) + "\n"));
+        const auto package = getenv("DPKG_MAINTSCRIPT_PACKAGE");
+        const auto script = getenv("DPKG_MAINTSCRIPT_NAME");
+        const std::string step = argv[2];
+        require(package && script && (step == "activate" ? std::string(package) == "tilanux-recovery"
+                : package == image->package) && std::string(script) == (step == "unpack" ? "preinst"
+                : step == "remove" ? "prerm" : step == "removed" ? "postrm" : "postinst"),
+                "Invalid Recovery maintainer script");
+        // Initial installation owns the mount namespace and the verified
+        // release outside dpkg's target chroot. No /proc or host devices there.
+        const Path lease = "/run/tilanux-deploy";
+        if (fs::exists(lease)) {
+            struct stat file{}, system{}, recovery{}, boot{};
+            require(!fs::exists("/proc/self") && !stat(lease.c_str(), &file) && !file.st_uid
+                    && (file.st_mode & 07777) == 0600 && !stat("/", &system)
+                    && !stat(rescue.c_str(), &recovery) && !stat(esp.c_str(), &boot)
+                    && system.st_dev != recovery.st_dev && system.st_dev != boot.st_dev
+                    && recovery.st_dev != boot.st_dev && recovery.st_ino == 2 && boot.st_ino == 1
+                    && (step == "unpack" || step == "prepare" || step == "activate")
+                    && readFile(lease, 8192) == std::to_string(recovery.st_dev) + "\n"
+                        + std::to_string(boot.st_dev) + "\n" + image->metadata.dump() + "\n",
+                    "Invalid installation lease");
+            return;
+        }
+    } else {
+        require(!unshare(CLONE_NEWNS) && !mount(nullptr, "/", nullptr, MS_REC | MS_PRIVATE, nullptr),
+                "Cannot isolate boot mounts");
+    }
     const Handle lock("/run/tilanux-boot.lock", O_RDWR | O_CREAT, 0600);
     require(!flock(lock.fd, LOCK_EX | LOCK_NB), "Boot maintenance already running");
     const auto record = readFile(owner, 8192);
     const auto layout = installed(record);
-    if (action == "recovery" && argc == 2)
+    if (image)
+        packageAction(argv[2], *image, layout, record);
+    else if (action == "recovery" && argc == 2)
         selectRecovery(layout, record);
     else if (action == "loader" && argc == 2)
         installLoader("/", layout);

@@ -3,6 +3,9 @@
 
 #include "Transaction.h"
 #include "Boot.h"
+#include "Deploy.h"
+#include <sys/file.h>
+#include <sys/utsname.h>
 
 #include <curl/curl.h>
 #include <array>
@@ -281,16 +284,65 @@ public:
         }
     }
 };
+
+// systemd starts this operation only after the shell has presented its
+// utilities and signalled READY, with the independent services running.
+void recordStartup(const Source &source)
+{
+    require(!source.external, "External media cannot certify installed Recovery");
+    const Image image(parse(readFile(medium / "metadata/prepared.json", 8192)));
+    if (source.token != image.id)
+        return; // The user selected the retained predecessor.
+    struct utsname kernel{};
+    require(!uname(&kernel) && kernel.release == image.abi
+            && parse(readFile("/usr/lib/tilanux/release.json")).at("id") == image.id
+            && fs::is_regular_file(Path("/usr/lib/modules") / image.abi / "modules.dep"), "Recovery version mismatch");
+    const auto record = parse(readFile(medium / "metadata" / associationFile, 8192));
+    const auto disks = inventory();
+    const Disk *disk = nullptr;
+    const Partition *role = nullptr;
+    for (const auto &candidate : disks) {
+        for (const auto &part : candidate.parts) {
+            if (part.guid != source.partition && part.uuid != source.filesystem)
+                continue;
+            require(!disk && record.at("disk") == candidate.guid && part.guid == source.partition
+                    && part.uuid == source.filesystem && part.type == linuxType && part.format == "ext4"
+                    && source.device == node(candidate, part.number), "Ambiguous Recovery source");
+            disk = &candidate;
+            role = &part;
+        }
+    }
+    require(disk && role, "Missing Recovery device");
+    image.checkRuntime(medium);
+    const Handle lock(medium, O_RDONLY | O_DIRECTORY);
+    require(!flock(lock.fd, LOCK_EX | LOCK_NB) && runningSource() == source, "Recovery is in use");
+    require(run({"/usr/bin/systemctl", "is-active", "tilanux-recovery-shell", "tilanux-installation",
+                 "NetworkManager", "udisks2", "seatd", "polkit"}) == "active\nactive\nactive\nactive\nactive\nactive\n",
+            "Recovery services are not ready");
+    Mounts mounts;
+    mounts.manageSource();
+    checkVolume(*disk, *role, medium);
+    require(parse(readFile(medium / "metadata/prepared.json", 8192)) == image.metadata, "Selection changed");
+    image.recordReady(medium, *role);
+    mounts.close();
+    require(runningSource() == source, "Recovery source did not return to read-only");
+    std::cout << "Recovery ready " << image.id << '\n';
+}
 } // namespace
 } // namespace tilanux::installation
 
-int main()
+int main(int argc, char **argv)
 {
     using namespace tilanux::installation;
     try {
         require(!geteuid() && line("/sys/firmware/efi/fw_platform_size") == "64", "Requires 64-bit UEFI");
         umask(0077);
-        runningSource();
+        const auto source = runningSource();
+        if (argc == 2 && std::string_view(argv[1]) == "--ready") {
+            recordStartup(source);
+            return 0;
+        }
+        require(argc == 1, "Unknown Recovery command");
         require(curl_global_init(CURL_GLOBAL_DEFAULT) == CURLE_OK, "TLS unavailable");
         Service{}.run();
         curl_global_cleanup();

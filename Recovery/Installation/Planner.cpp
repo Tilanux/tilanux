@@ -3,6 +3,7 @@
 
 #include "Transaction.h"
 #include "Boot.h"
+#include "Deploy.h"
 
 #include <algorithm>
 #include <fcntl.h>
@@ -285,7 +286,8 @@ Plan prepare(const Inspection &inspection, size_t index, Policy policy, std::sto
             const auto volume = source.external ? rescue : medium;
             plan.summary["free"] = {fs::space(esp).available, fs::space(home).available, fs::space(volume).available};
             checkVolume(disk, p[0], esp, f.normalPairs / 2 + f.recoveryPairs / 2 + f.loaderAndTrust + 256 * MiB);
-            checkVolume(disk, p[3], volume, plan.release["recovery.deb"].size + GiB);
+            checkVolume(disk, p[3], volume, plan.release["recovery.deb"].size + 2 * MiB + GiB);
+            checkRetention(volume, esp, p[3], plan.release.id);
             if (!source.external)
                 checkVolume(disk, p[2], home, f.onlinePayload + 2 * GiB);
             mounts.close();

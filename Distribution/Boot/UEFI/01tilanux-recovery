@@ -1,0 +1,3 @@
+// Keep the bootable predecessor until an administrator retires it after
+// successful Recovery startup. The image prerm also protects direct dpkg.
+APT::NeverAutoRemove { "^tilanux-recovery-image-.*$"; };

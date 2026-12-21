@@ -22,7 +22,7 @@ if(BUILD_TESTING)
 endif()
 
 add_library(tilanux-install-engine STATIC ${boot}/Firmware.cpp ${boot}/Boot.cpp ${boot}/Trust.cpp Planner.cpp Volumes.cpp Preservation.cpp Transaction.cpp
-    ${releases}/Files.cpp ${releases}/Archive.cpp ${releases}/Acquire.cpp ${deployment}/Deploy.cpp)
+    ${releases}/Files.cpp ${releases}/Archive.cpp ${releases}/Acquire.cpp ${deployment}/Deploy.cpp ${deployment}/Image.cpp)
 target_include_directories(tilanux-install-engine PUBLIC ${boot} ${releases} ${deployment})
 target_link_libraries(tilanux-install-engine PUBLIC tilanux-storage archive curl crypto efiboot)
 add_executable(tilanux-installation Service.cpp)
