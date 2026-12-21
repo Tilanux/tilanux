@@ -179,7 +179,7 @@ private:
 class Composition
 {
 public:
-    Composition(input::Seat &seat, scene::Node &root, const char *wallpaper, ContentFactory content)
+    Composition(input::Seat &seat, scene::Node &root, const char *wallpaper, ContentFactory content, void (*presented)())
         : m_wallpapers(root.addChild(std::make_unique<scene::Node>("backgrounds"))),
           m_panel(static_cast<Panel *>(root.addChild(std::make_unique<Panel>(seat, content)))),
           m_wallpaper(wallpaper) {}
@@ -231,7 +231,7 @@ private:
     std::vector<base::Job> m_jobs;
 };
 
-int run(const char *name, const char *wallpaper, ContentFactory content)
+int run(const char *name, const char *wallpaper, ContentFactory content, void (*presented)())
 {
     backend::DisplaySeat devices;
     if (!devices.open({}))
@@ -278,6 +278,7 @@ int run(const char *name, const char *wallpaper, ContentFactory content)
     bool updating = false;
     display::DisplayRuntime runtime(manager, drm, models, globals, primary, server.get(), compositor, input,
                                     wm, scene, cursor, &router, updating);
+    runtime.firstPresented = presented;
     display::CallbackNativeDisplayDelegate delegate(*manager.hardware(),
         [&runtime](const auto &config, auto mode) { return runtime.configure(config, mode); },
         [&runtime](const auto &ids, auto state) { return runtime.setPower(ids, state); });
@@ -306,7 +307,7 @@ int run(const char *name, const char *wallpaper, ContentFactory content)
 }
 } // namespace
 
-int console(const char *domain, const char *name, const char *wallpaper, ContentFactory content)
+int console(const char *domain, const char *name, const char *wallpaper, ContentFactory content, void (*presented)())
 {
     if (geteuid() == 0)
         return 1;
@@ -324,7 +325,7 @@ int console(const char *domain, const char *name, const char *wallpaper, Content
     i18n::setDomain(domain);
     core::MainLoop loop;
     const auto watch = loop.loop().watch(fd.get(), EPOLLIN, [&](uint32_t) { loop.loop().quit(); });
-    const int result = run(name, wallpaper, content);
+    const int result = run(name, wallpaper, content, presented);
     loop.loop().unwatch(watch);
     return result;
 }

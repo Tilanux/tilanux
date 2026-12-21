@@ -63,14 +63,20 @@ void run()
     ScopedFd directory(open(runtime, O_NOFOLLOW | O_DIRECTORY | O_CLOEXEC));
     require(directory.isValid() && !fchown(directory.get(), uid, gid) && !fchmod(directory.get(), 0700), Result::State);
 
-    if (!access("/run/plymouth/pid", F_OK)) {
+    auto splashCommand = [](bool deactivate) {
         Child splash;
         if (splash.child()) {
-            execl("/usr/bin/plymouth", "plymouth", "quit", "--retain-splash", nullptr);
+            if (deactivate)
+                execl("/usr/bin/plymouth", "plymouth", "deactivate", nullptr);
+            else
+                execl("/usr/bin/plymouth", "plymouth", "quit", "--retain-splash", nullptr);
             _exit(1);
         }
         require(splash.wait(), Result::State);
-    }
+    };
+    bool retained = !access("/run/plymouth/pid", F_OK);
+    if (retained)
+        splashCommand(true);
     int notify[2];
     require(!pipe2(notify, O_CLOEXEC), Result::State);
     ScopedFd ready(notify[0]), writer(notify[1]);
@@ -104,6 +110,14 @@ void run()
         Request request{};
         if (recv(controller.get(), &request, sizeof request, MSG_TRUNC) != sizeof request)
             throw Result::Disconnected;
+        // One-way notification on the same ordered packet socket as setup.
+        if (request.operation == Operation::Presented) {
+            request.clear();
+            if (retained)
+                splashCommand(false);
+            retained = false;
+            continue;
+        }
         Reply reply{};
         try {
             reply = process(request);

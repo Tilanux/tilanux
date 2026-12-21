@@ -399,5 +399,11 @@ int main()
     if (getsockopt(STDIN_FILENO, SOL_SOCKET, SO_PEERCRED, &peer, &size) || peer.uid || !getuid())
         return 1;
     return embedded::console("tilanux-setup", "SetupAssistant", "/usr/share/backgrounds/tilanux/default.jpg",
-        [](input::Seat &seat) -> std::unique_ptr<ui::View> { return std::make_unique<setup::Assistant>(seat); });
+        [](input::Seat &seat) -> std::unique_ptr<ui::View> { return std::make_unique<setup::Assistant>(seat); },
+        [] {
+            setup::Request event{};
+            event.operation = setup::Operation::Presented;
+            if (send(STDIN_FILENO, &event, sizeof event, MSG_NOSIGNAL | MSG_DONTWAIT) != sizeof event)
+                core::mainLoop()->quit(1);
+        });
 }

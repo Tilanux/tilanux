@@ -10,5 +10,5 @@ namespace tilanux::input { class Seat; }
 namespace tilanux::embedded {
 using ContentFactory = std::unique_ptr<ui::View> (*)(input::Seat &);
 // A single embedded surface on the active seat, without a client socket.
-int console(const char *domain, const char *name, const char *wallpaper, ContentFactory content);
+int console(const char *domain, const char *name, const char *wallpaper, ContentFactory content, void (*presented)());
 }

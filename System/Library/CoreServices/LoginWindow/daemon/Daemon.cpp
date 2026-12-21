@@ -8,7 +8,10 @@
 
 #include <algorithm>
 #include <filesystem>
+#include <fcntl.h>
+#include <sys/stat.h>
 #include <pwd.h>
+#include <string_view>
 #include <unistd.h>
 
 #include "base/EventLoop.h"
@@ -150,6 +153,13 @@ bool Daemon::start()
     return true;
 }
 
+void Daemon::finishSplash()
+{
+    m_presentation.reset();
+    if (std::exchange(m_bootSplash, false))
+        base::Process::startDetached("plymouth", {"quit", "--retain-splash"});
+}
+
 void Daemon::startGreeter()
 {
     if (m_greeter || m_stopping)
@@ -165,10 +175,37 @@ void Daemon::startGreeter()
         m_greeter->start(m_config.greeterCommand, greeterEnvironment(m_config.greeterVt, m_server.path()));
     };
     m_greeter->onStarted = [this](const std::string &) {
-        if (std::exchange(m_bootSplash, false))
-            base::Process::startDetached("plymouth", {"quit", "--retain-splash"});
-
         showGreeter();
+        if (!m_bootSplash)
+            return;
+
+        const auto user = uidOf(m_config.greeterUser);
+        if (!user || m_config.greeterCommand != Config{}.greeterCommand) {
+            finishSplash();
+            return;
+        }
+
+        // The native compositor publishes its PID only after secure scanout.
+        // Subscribe before checking so a fast first presentation is not lost.
+        const auto path = "/run/user/" + std::to_string(*user) + "/tilanux-greeter-presented";
+        auto presented = [this, path, owner = *user, pid = std::to_string(m_greeter->sessionPid())] {
+            const int fd = open(path.c_str(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK);
+            if (fd < 0)
+                return;
+            struct stat info{};
+            char data[32];
+            const bool ready = fstat(fd, &info) == 0 && S_ISREG(info.st_mode) && info.st_uid == owner
+                    && read(fd, data, sizeof data) == static_cast<ssize_t>(pid.size())
+                    && std::string_view(data, pid.size()) == pid;
+            close(fd);
+            if (ready)
+                finishSplash();
+        };
+        m_presentation = base::FileWatch::file(path, presented);
+        if (m_presentation.isActive())
+            presented();
+        else
+            finishSplash();
     };
     m_greeter->onFailed = [](bool, const std::string &message) {
         CF_WARNING(base::LogCategory::defaultCategory()) << "Login screen:" << message;
@@ -228,6 +265,7 @@ void Daemon::returnToGreeter()
 
 void Daemon::onGreeterFinished()
 {
+    finishSplash();
     release(m_greeter);
     restoreTextMode(m_config.greeterVt);
     if (m_stopping)

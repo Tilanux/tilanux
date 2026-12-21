@@ -17,7 +17,7 @@ add_subdirectory(Installation)
 add_executable(tilanux-recovery-shell RecoveryShell/Main.cpp Recovery/Utilities.cpp)
 target_include_directories(tilanux-recovery-shell PRIVATE .)
 target_link_libraries(tilanux-recovery-shell PRIVATE tilanux-window-server tilanux-status-items
-    terminal-display Tilanux::UDisksClient tilanux-network-panel)
+    terminal-display Tilanux::UDisksClient tilanux-network-panel systemd)
 install(TARGETS tilanux-recovery-shell RUNTIME DESTINATION ${CMAKE_INSTALL_LIBEXECDIR})
 install(FILES ../System/Library/Resources/Wallpapers/sources/default.jpg
     DESTINATION ${CMAKE_INSTALL_DATADIR}/tilanux/recovery)

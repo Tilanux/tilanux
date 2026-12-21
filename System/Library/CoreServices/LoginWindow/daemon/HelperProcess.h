@@ -48,6 +48,7 @@ public:
 
     std::string user() const { return m_user; }
     bool isAuthenticated() const { return m_authenticated; }
+    int64_t sessionPid() const { return m_sessionPid; }
     bool hasStarted() const { return m_sessionPid > 0; }
     std::string sessionId() const { return m_sessionId; }
 

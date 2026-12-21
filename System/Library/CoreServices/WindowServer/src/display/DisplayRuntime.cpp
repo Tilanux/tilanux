@@ -3,6 +3,8 @@
 // found in the LICENSE file.
 
 #include "display/DisplayRuntime.h"
+
+#include <utility>
 #include "backend/drm/DRMBackend.h"
 #include "backend/drm/DRMModeFallbackPlanner.h"
 #include "backend/drm/DRMOutput.h"
@@ -680,6 +682,8 @@ void DisplayRuntime::bindFrames()
                 [this, tokens, model, output](uint32_t, uint64_t generation) {
                     if (!tokens->erase(generation))
                         return;
+                    if (firstPresented)
+                        std::exchange(firstPresented, {})();
                     if (securelyPresented && output->lastPresentedFrameWasSecure())
                         securelyPresented(model->displayId);
                 }));

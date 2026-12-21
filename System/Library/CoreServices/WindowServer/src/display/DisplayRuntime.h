@@ -90,6 +90,8 @@ public:
     }
 
     std::function<void()> lockRequested;
+    // Release a retained boot framebuffer only after a compositor frame reaches scanout.
+    std::function<void()> firstPresented;
     // A rotation's transition waits for it as for the desktop window.
     std::function<bool()> backgroundReady;
     std::function<bool(const std::string &)> capturePending;

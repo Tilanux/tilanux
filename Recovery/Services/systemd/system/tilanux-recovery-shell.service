@@ -12,13 +12,15 @@ StartLimitIntervalSec=90
 StartLimitBurst=6
 
 [Service]
+Type=notify
 User=tilanux-recovery
 SupplementaryGroups=render
 RuntimeDirectory=tilanux-recovery
 RuntimeDirectoryMode=0700
 WorkingDirectory=/run/tilanux-recovery
 Environment=HOME=/run/tilanux-recovery XDG_RUNTIME_DIR=/run/tilanux-recovery LIBSEAT_BACKEND=seatd
-ExecStartPre=-+/usr/bin/plymouth quit --retain-splash
+ExecStartPre=-+/usr/bin/plymouth deactivate
+ExecStartPost=-+/usr/bin/plymouth quit --retain-splash
 ExecStart=/usr/libexec/tilanux-recovery-shell
 Restart=on-failure
 RestartSec=2

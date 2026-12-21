@@ -14,6 +14,7 @@
 
 #include "base/DBus.h"
 #include "base/Timer.h"
+#include "base/FileWatcher.h"
 
 #include "Backgrounds.h"
 #include "Config.h"
@@ -52,6 +53,7 @@ private:
         std::vector<std::string> environment;
     };
 
+    void finishSplash();
     void startGreeter();
     void showGreeter();
     void stopGreeter();
@@ -95,6 +97,7 @@ private:
     bool m_greeterSpent = false;
     bool m_restartGreeter = false;
     bool m_bootSplash = false;
+    tilanux::base::FileWatch m_presentation;
     bool m_stopping = false;
     std::shared_ptr<bool> m_alive = std::make_shared<bool>(true);
 };
