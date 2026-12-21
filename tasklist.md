@@ -310,9 +310,18 @@ or separate initramfs. No Phase 6 blocker, release or merge.
 
 ## Phase 7 — APT and independent Recovery maintenance · In progress · §§12, 15.2, 16.2, 16.9
 
-Exercise real package transitions, drivers and independent versioned images
-through the common deployer. Verify mount guards, active inode, interrupted
-upgrades, boot readiness and safe retirement.
+**Package ownership.** `bbc707a6` refreshed signed Trixie security inputs.
+`a77b1957`, `54a9d8e2`, `c8e1bc9b` and `08b7a674` share the deployer between
+installation and dpkg, pin mounts through package operations and retain
+the previous runtime for independent boot verification. Fixed the virtual
+dependency check and missing installed include path. [Native](https://github.com/Tilanux/tilanux/actions/runs/50886691694)
+linked both consumers and passed two sanitizer tests. Firmware skipped.
+[Archive 17477210643](https://github.com/Tilanux/tilanux/actions/runs/50886691905)
+passed clean installation, conventional upgrade from the signed desktop
+baseline (36 upgraded, one added, zero removed, account and home file
+retained, no managed layout) and installed SDK. `63dbce7d` adds the exact
+coordinator and image package closure. Matching roots, real APT replacement,
+failure, boot readiness, retirement and reinstall verification remain open.
 
 ## Phase 8 — Integrated reconstruction and cleanup · Pending · §§13–16, 18
 
