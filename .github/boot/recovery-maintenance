@@ -158,16 +158,25 @@ if [[ $phase == unpack ]]; then
     echo 'Unexpected uninterrupted update'
     exit 1
 fi
-if [[ $phase != residual ]]; then sha256sum -c /root/normal.sha256; fi
-if [[ $phase != residual ]]; then sha256sum -c /root/prior.sha256; fi
+if [[ $phase != residual ]]; then
+    sha256sum -c /root/normal.sha256 /root/prior.sha256
+fi
 if [[ $phase == configure ]]; then
     dpkg --audit
     dpkg --unpack "$cache/$candidate"_*.deb
     released
     mount "$volume"
+    ln "$volume/packages/$next/stock.kernel" "$volume/duplicate-kernel"
+    umount "$volume"
+    refuse dpkg --configure "$candidate" > /run/duplicate 2>&1
+    grep -F 'Invalid Recovery package ownership' /run/duplicate
+    released
+    mount "$volume"
+    unlink "$volume/duplicate-kernel"
     printf X | dd of="$volume/packages/$next/recovery.squashfs" bs=1 seek=0 conv=notrunc status=none
     umount "$volume"
-    refuse dpkg --configure "$candidate"
+    refuse dpkg --configure "$candidate" > /run/corrupt 2>&1
+    grep -F 'Invalid digest for recovery.squashfs' /run/corrupt
     released
     test ! -e "$entries/tilanux-recovery-$next.conf"
     sha256sum -c /root/prior.sha256
@@ -212,9 +221,11 @@ if [[ $phase == activate ]]; then
     test -z "$(find "$efi/$next" -name '.new-*')"
     test "$(jq -r .release "$volume/metadata/previous.json")" = "$first"
     umount "$volume"
+    grep -Fx 'title Tilanux Recovery (candidate)' "$entries/tilanux-recovery-$next.conf"
     apt-mark auto "$prior"
     packages -s autoremove >/run/auto
     if grep -F "Remv $prior " /run/auto; then exit 1; fi
+    packages --no-remove autoremove
     refuse dpkg --remove "$candidate"
     # Reach prerm even when dpkg's dependency check would stop earlier.
     # No force option is used in any successful installation or removal.
@@ -237,6 +248,15 @@ fi
 mount "$volume"
 if [[ $phase == retire ]]; then
     ready "$next"
+    proof=$volume/images/$next/ready.json
+    cp "$proof" /run/good-ready
+    jq -cS '.inode=0' /run/good-ready >"$proof"
+    umount "$volume"
+    refuse dpkg --remove "$prior" >/run/stale 2>&1
+    grep -F 'Missing independent Recovery boot evidence' /run/stale
+    released
+    mount "$volume"
+    cp /run/good-ready "$proof"
     umount "$volume"
     packages remove "$prior"
     kept=$next
@@ -255,6 +275,7 @@ fi
 released
 mount "$volume"
 verify_image "$kept" "$hash"
+grep -Fx 'title Tilanux Recovery' "$entries/tilanux-recovery-$kept.conf"
 test ! -e "$volume/metadata/previous.json"
 test ! -e "$volume/images/$retired"
 test ! -e "$volume/packages/$retired"
