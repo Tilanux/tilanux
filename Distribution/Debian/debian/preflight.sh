@@ -141,6 +141,12 @@ preflight_project() {
         if [[ -n "${FIRST_PARTY[$name]:-}" ]]; then continue; fi
         if [[ -n "${HISTORICAL[$name]:-}" ]]; then continue; fi
         case "$name" in
+          # The versioned deployment ABI is consumed by the image packages
+          # built after root composition. Its sole provider owns tilanux-boot.
+          tilanux-recovery-deploy)
+            if [[ "$field" == Provides && "$package" == tilanux-bootloader && "$value" == "$name (= 1)" ]]; then
+              continue
+            fi ;;
           *-dbgsym) continue ;;
         esac
         # Debian provides it -- binary package or virtual (Debian's
