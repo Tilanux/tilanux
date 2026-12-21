@@ -264,19 +264,25 @@ Boot remain unverified. No Phase 5 blocker, publication or merge.
 
 ## Phase 6 — Installed boot lifecycle and dual boot · In progress · §§11, 16.2, 16.8
 
-**Boot ownership and trust.** `78fd9ded`, `3c36a323`, `bb4e864c`, `eaa021a0`
-and `225c0ddc` integrate the EFI-only patch on Debian systemd 257.13,
-shim 16.1, MokManager, explicit kernel-install staging, guarded package
-hooks and Settings → session → one-shot Recovery. Retired the GRUB theme
-and defaults. The initial builds exposed missing libefivar headers and
-C linkage. [Sanitizers](https://github.com/Tilanux/tilanux/actions/runs/50305494275)
-and both local CTests passed after correction. Local Trixie QEMU 10.0.13
-with OVMF 2025.02 and disposable signing verified Space, duplicate and
-stale option filtering, BootNext consumption, unchanged menu-time BootOrder
-and independent firmware launch of synthetic Microsoft paths on the same
-and separate disks. Unenrolled loader rejected with Security Violation.
-Package, installed trust, maintenance, graphics and full VM gates remain
-open. No physical Windows, BitLocker, TPM or GPU claim.
+**Boot ownership and trust.** `78fd9ded`, `3c36a323`, `bb4e864c`, `eaa021a0`,
+`225c0ddc` and `5abbdbd1` integrate EFI-only systemd-boot changes, Debian
+shim 16.1, MokManager, signed kernel-install staging, guarded hooks and
+Settings → session → one-shot Recovery. Removed GRUB branding. Corrected
+missing headers and EFI C linkage. [Components](https://github.com/Tilanux/tilanux/actions/runs/50305773959)
+passed 200 with one DMA-BUF skip. [Sanitizers](https://github.com/Tilanux/tilanux/actions/runs/50307367829)
+passed both storage tests, OVMF skipped. Local OVMF with test trust checked
+Space, duplicate and stale options, BootNext on same and separate disks,
+unchanged menu-time order, rejection before enrollment and physical-key
+prompts through the virtual keyboard.
+
+**Construction.** [Archive](https://github.com/Tilanux/tilanux/actions/runs/50307368003)
+at `5abbdbd1` passed clean install, upgrade and SDK. Verified ZIP 17232862180,
+signed index, 39 binaries, 32 source packages, EFI signatures and exact
+systemd 257.13-1~deb13u1 patch replay. `21ffde5a` binds the signed external
+bootstrap and installed loader. [Initial composition](https://github.com/Tilanux/tilanux/actions/runs/50744798204)
+caught Plymouth reading the wrong theme. `d6e1a308` keeps Debian's zero
+delay and the selected Tilanux theme. Matching image and full OVMF gates
+remain open. No physical Windows, BitLocker, TPM or GPU claim.
 
 ## Phase 7 — APT and independent Recovery maintenance · Pending · §§12, 15.2, 16.2, 16.9
 

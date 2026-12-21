@@ -5,6 +5,15 @@ set -Eeuo pipefail
 export LC_ALL=C
 trap 'echo "Observer failed on line $LINENO"; journalctl -u tilanux-installation -u tilanux-recovery-shell -n 40 --no-pager' ERR
 cat /sys/block/vda/serial
+if [[ $(cat /run/fixture/suite) == secure ]]; then
+    mokutil --sb-state | grep -F 'SecureBoot enabled'
+    grep -F '[integrity]' /sys/kernel/security/lockdown
+else
+    mokutil --sb-state | grep -F 'SecureBoot disabled'
+fi
+if grep -q '^internal ' /run/tilanux/source; then
+    test ! -e /sys/firmware/efi/efivars/LoaderEntryOneShot-*
+fi
 systemctl status tilanux-installation --no-pager || true
 test "$(cat /sys/block/vda/serial)" = TilanuxCI
 test "$(findmnt -nr -o FSTYPE /)" = squashfs

@@ -1,0 +1,22 @@
+# Copyright (c) 2026 Asaad Khan. All rights reserved.
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+import sys
+import pexpect
+from recovery import command, evidence, scanout
+from startup import monitor
+
+phase = sys.argv[1]
+with (evidence / (phase + '.serial')).open('w') as log:
+    with pexpect.spawn(sys.argv[2], sys.argv[3:] + ['-serial', 'stdio', '-qmp', 'unix:monitor,server,nowait'],
+                       encoding='utf-8', codec_errors='replace', echo=False, timeout=500) as guest, monitor() as channel:
+        guest.logfile_read = log
+        marker = {'cut': 'Kernel pair staging started', 'update': 'Updated boot closure verified',
+                  'previous': 'Previous signed kernel booted', 'retry': 'One-shot Recovery selected'}[phase]
+        if guest.expect_exact([marker, 'Maintenance failed at ', 'Unexpected uninterrupted update']):
+            raise RuntimeError(f'{phase} failed during maintenance')
+        if phase == 'cut':
+            command(channel, 'stop')
+            scanout(channel).save(evidence / 'interrupted.png')
+            command(channel, 'quit')
+        guest.expect(pexpect.EOF)
+        print(phase, marker)

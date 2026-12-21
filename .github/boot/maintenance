@@ -1,0 +1,123 @@
+#!/bin/bash
+# Copyright (c) 2026 Asaad Khan. All rights reserved.
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+# Only invoked by the separate CI observer on the disposable installed VM.
+set -Eeuo pipefail
+export LC_ALL=C DEBIAN_FRONTEND=noninteractive
+trap 'echo "Maintenance failed at $LINENO"; journalctl -b -p err -n 20 --no-pager' ERR
+test "$(cat /sys/block/vda/serial)" = TilanuxCI
+test -e /run/fixture/phase
+phase=$(cat /run/fixture/phase)
+boot=/usr/libexec/tilanux-boot
+esp=/boot/efi
+efi=$esp/EFI/Tilanux
+entries=$esp/loader/entries
+abi=$(uname -r)
+old=6.12.117+deb13-amd64
+rescue=$(echo "$entries"/tilanux-recovery-*.conf)
+test -e "$rescue"
+mokutil --sb-state | grep -F 'SecureBoot enabled'
+mokutil --ignore-keyring --test-key /usr/lib/tilanux/boot/tilanux.der | grep -F 'is already enrolled'
+grep -F '[integrity]' /sys/kernel/security/lockdown
+test ! -e /usr/lib/systemd/system/systemd-boot-update.service
+cmp /usr/lib/tilanux/boot/systemd-bootx64.efi "$efi/grubx64.efi"
+test "$(plymouth-set-default-theme)" = tilanux-logo
+dpkg-query -S /usr/lib/tilanux/boot/systemd-bootx64.efi /usr/bin/bootctl /usr/lib/kernel/install.d/90-loaderentry.install
+bootctl --esp-path="$esp" list --no-pager
+bootctl --esp-path="$esp" status --no-pager
+check_pair() {
+    local entry="$entries/tilanux-$1.conf"
+    grep -F "root=UUID=$(findmnt -no UUID /) ro quiet splash" "$entry"
+    cmp "/boot/vmlinuz-$1" "$esp$(awk '$1=="linux"{print $2}' "$entry")"
+    cmp "/boot/initrd.img-$1" "$esp$(awk '$1=="initrd"{print $2;exit}' "$entry")"
+    test -s "/usr/lib/modules/$1/modules.dep"
+}
+refuse() {
+    if "$@"; then echo 'Unexpected boot maintenance success'; exit 1; fi
+}
+cd /run/fixture
+if [[ $phase == previous ]]; then
+    test "$abi" = "$old"
+    check_pair "$old"
+    check_pair "$(cat abi)"
+    test ! -e /sys/firmware/efi/efivars/LoaderEntryOneShot-*
+    echo 'Previous signed kernel booted'
+    exit 0
+fi
+test "$abi" = "$(cat abi)"
+sha256sum "$rescue" "$efi"/*/recovery-* "$efi"/*.efi "$esp"/EFI/BOOT/*.EFI > /run/protected
+if [[ $phase == update ]]; then
+    mkdir /run/packages
+    mount -o ro,nodev,nosuid,noexec /dev/sr0 /run/packages
+    cd /run/packages
+    sha256sum -c SHA256SUMS
+    check_pair "$abi"
+    refuse "$boot" remove "$abi"
+    refuse runuser -u alba -- "$boot" recovery
+    umount "$esp"
+    refuse "$boot" loader
+    refuse "$boot" add "$abi"
+    test -z "$(ls -A "$esp")"
+    mount -o ro /dev/vda1 "$esp"
+    refuse "$boot" loader
+    refuse "$boot" add "$abi"
+    umount "$esp"
+    mount "$esp"
+    avail=$(df -B1 --output=avail "$esp" | tail -1)
+    dd if=/dev/zero of="$esp/full" bs=1M count=$((avail/1048576-230)) status=none
+    refuse "$boot" loader
+    refuse "$boot" add "$abi"
+    unlink "$esp/full"
+    sha256sum -c /run/protected
+    # An unenrolled local DKMS certificate cannot authorize modules.
+    dkms status
+    refuse modprobe v4l2loopback
+    test ! -d /sys/module/v4l2loopback
+    cp "$rescue" /run/good
+    echo 'options invalid' >>"$rescue"
+    refuse "$boot" recovery
+    test ! -e /sys/firmware/efi/efivars/LoaderEntryOneShot-*
+    cp /run/good "$rescue"
+    apt-get -y --no-install-recommends install ./linux-image-6.12.117+deb13-amd64*.deb
+    check_pair "$old"
+    apt-get -y --no-install-recommends --reinstall install ./kernel.deb ./theme.deb ./loader.deb ./tools.deb
+    check_pair "$abi"
+    check_pair "$old"
+    lsinitramfs "/boot/initrd.img-$abi" > /run/contents
+    grep 'tilanux-logo/logo.png' /run/contents
+    sha256sum -c /run/protected
+    test -z "$(dpkg --audit)"
+    sync
+    bootctl --esp-path="$esp" set-oneshot "tilanux-$old.conf"
+    echo 'Updated boot closure verified'
+elif [[ $phase == cut ]]; then
+    check_pair "$abi"
+    echo 'Preparing interrupted boot write'
+    # Force a different member even on an otherwise reproducible build.
+    echo nvme_tcp >>/etc/initramfs-tools/modules
+    (deadline=$((SECONDS+200))
+     while ! find "$esp/kernels" -maxdepth 1 -mindepth 1 -type d | wc -l | grep -qx 3; do
+        ((SECONDS < deadline)) || exit 1
+        sleep .02
+     done
+     echo 'Kernel pair staging started') &
+    update-initramfs -u -k "$abi"
+    wait
+    echo 'Unexpected uninterrupted update'
+    exit 1
+else
+    test "$phase" = retry
+    update-initramfs -u -k "$abi"
+    check_pair "$abi"
+    test "$(find "$esp/kernels" -maxdepth 1 -mindepth 1 -type d | wc -l)" = 2
+    apt-get -y remove "linux-image-$old"
+    test ! -e "$entries/tilanux-$old.conf"
+    check_pair "$abi"
+    sha256sum -c /run/protected
+    test "$(find "$esp/kernels" -maxdepth 1 -mindepth 1 -type d | wc -l)" = 1
+    "$boot" recovery
+    test -e /sys/firmware/efi/efivars/LoaderEntryOneShot-*
+    test ! -e /sys/firmware/efi/efivars/LoaderEntryDefault-*
+    echo 'One-shot Recovery selected'
+fi
+sync

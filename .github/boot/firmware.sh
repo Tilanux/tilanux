@@ -2,27 +2,27 @@
 # Copyright (c) 2026 Asaad Khan. All rights reserved.
 # Part of Tilanux. See LICENSE and NOTICE at the repository root.
 set -euo pipefail
-# Only regular files in the isolated builder. These are temporary stock Type 1
-# fixtures, never installation media or an installed loader deployment.
+# Only regular files in the isolated builder. These preformatted disks
+# exercise the platform and storage regressions separately from installation.
 test -f /.dockerenv
 test "$PWD" = /work
 test ! -e target.raw
 abi=$(cat /inputs/abi)
-manager=/usr/lib/systemd/boot/efi/systemd-bootx64.efi
+manager=/inputs/installed.efi
 pair=$(( $(stat -c%s "root/boot/vmlinuz-$abi") + $(stat -c%s /inputs/installed.initramfs) ))
 rescue=$(( $(stat -c%s "root/boot/vmlinuz-$abi") + $(stat -c%s /inputs/recovery.initramfs) ))
 system=$(du -sB1 root | cut -f1)
 archive=$(stat -c%s /inputs/system.tar.zst)
 base=$(stat -c%s /inputs/recovery.squashfs)
 # Reserve two copies of each measured pair and two compressed Recovery images.
-echo "$((2*pair)) $((2*rescue)) $(stat -c%s "$manager") $pair $system $base $((archive+base)) $((2*base)) $base" \
+echo "$((2*pair)) $((2*rescue)) $(( $(stat -c%s "$manager") + $(stat -c%s /inputs/shim.efi) + $(stat -c%s /inputs/mokmanager.efi) )) $pair $system $base $((archive+base)) $((2*base)) $base" \
   | tee measurements /evidence/measurements root/fixture/measurements
 cat >entry <<BLS
 title Tilanux storage fixture
 linux /fixture/linux
 initrd /fixture/initrd
 BLS
-echo 'default tilanux-fixture.conf' >loader.conf
+printf 'default tilanux-fixture.conf\nauto-entries no\neditor no\n' >loader.conf
 
 foreign_hash() {
   dd if=target.raw bs=1M skip=1 count=96 status=none | sha256sum
@@ -82,7 +82,9 @@ FSTAB
   cp ../entry tilanux-fixture.conf
   echo "options root=UUID=${ids[1]} rw console=ttyS0,115200 panic=5 systemd.unit=observe.service systemd.mask=serial-getty@ttyS0.service systemd.log_target=console systemd.show_status=no" >>tilanux-fixture.conf
   mmd -i esp.fat ::EFI ::EFI/BOOT ::loader ::loader/entries ::fixture
-  mcopy -i esp.fat "$manager" ::EFI/BOOT/BOOTX64.EFI
+  mcopy -i esp.fat /inputs/shim.efi ::EFI/BOOT/BOOTX64.EFI
+  mcopy -i esp.fat /inputs/mokmanager.efi ::EFI/BOOT/mmx64.efi
+  mcopy -i esp.fat "$manager" ::EFI/BOOT/grubx64.efi
   mcopy -i esp.fat ../loader.conf ::loader/loader.conf
   mcopy -i esp.fat tilanux-fixture.conf ::loader/entries/
   mcopy -i esp.fat "../root/boot/vmlinuz-$abi" ::fixture/linux

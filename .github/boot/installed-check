@@ -20,6 +20,27 @@ test "$(stat -c %a /var/lib/tilanux/setup.json)" = 600
 test -z "$(dpkg --audit)"
 apt-get check
 mode=$(cat /run/fixture/mode)
+suite=$(cat /run/fixture/suite)
+if [[ $suite == secure ]]; then
+    mokutil --sb-state | grep 'SecureBoot enabled'
+    test ! -e /sys/firmware/efi/efivars/LoaderEntryOneShot-*
+else
+    mokutil --sb-state | grep -F 'SecureBoot disabled'
+fi
+test -e /sys/firmware/efi/efivars/LoaderDevicePartUUID-*
+efibootmgr -v
+test -e /sys/firmware/efi/efivars/LoaderEntrySelected-*
+test -e /sys/firmware/efi/efivars/LoaderInfo-*
+bootctl --esp-path=/boot/efi status --no-pager
+test ! -e /usr/lib/systemd/system/systemd-boot-update.service
+cmp /usr/lib/tilanux/boot/systemd-bootx64.efi /boot/efi/EFI/Tilanux/grubx64.efi
+cmp /usr/lib/tilanux/boot/shimx64.efi /boot/efi/EFI/Tilanux/shimx64.efi
+cmp /usr/lib/tilanux/boot/shimx64.efi /boot/efi/EFI/BOOT/BOOTX64.EFI
+cmp /usr/lib/tilanux/boot/systemd-bootx64.efi /boot/efi/EFI/BOOT/grubx64.efi
+sbverify --cert /usr/lib/tilanux/boot/tilanux.pem /boot/efi/EFI/Tilanux/grubx64.efi
+sbverify --cert /usr/lib/tilanux/boot/debian.pem "/boot/vmlinuz-$(uname -r)"
+grep -w splash /proc/cmdline
+journalctl -u plymouth-start -u plymouth-quit --no-pager -b
 setup=/var/lib/tilanux/setup.json
 volume=/var/lib/tilanux-recovery
 mount "$volume"
@@ -54,7 +75,7 @@ for utility in acl_*deb attr_*deb; do dpkg-deb -x "$utility" /run/metadata-tools
 export PATH=/run/metadata-tools/usr/bin:$PATH
 case "$mode" in
     fresh|clean|faults)
-        if [[ $mode == fresh && $(cat /sys/block/vda/queue/logical_block_size) == 512 ]]; then
+        if [[ $mode == fresh && $suite != secure && $(cat /sys/block/vda/queue/logical_block_size) == 512 ]]; then
             jq -e '.state=="in-progress" and .ready and .user=="alba"' "$setup"
             test "$(stat -c %i /home/alba)" = "$(jq -r .inode "$setup")"
             test -e /home/alba/.resume
@@ -69,19 +90,26 @@ case "$mode" in
         test ! -e /usr/bin/hello
         test ! -e /var/lib/tilanux/previous-packages.json ;;
     preserve)
-        jq -e '.state=="complete"' "$setup"
-        test "$(cat /etc/hostname)" = workstation
-        test ! -e /etc/previous-system
-        if [[ $(cat /sys/block/vda/queue/logical_block_size) == 4096 ]]; then
-            /usr/bin/hello
-            dpkg-query -W hello
-            jq -e 'index("hello") == null and index("v4l2loopback-dkms") != null' /var/lib/tilanux/previous-packages.json
+        if [[ $suite == secure ]]; then
+            jq -e '.state=="complete"' "$setup"
+            test -e /home/alba/document
+            test -e /etc/previous-system
+            id -Gn alba | grep -w sudo
         else
-            test ! -e /usr/bin/hello
-            jq -e 'index("hello") and index("v4l2loopback-dkms")' /var/lib/tilanux/previous-packages.json
-        fi
-        id -Gn alba | grep -w sudo
-        ! id -Gn basim | grep -w sudo || exit 1 ;;
+            jq -e '.state=="complete"' "$setup"
+            test "$(cat /etc/hostname)" = workstation
+            test ! -e /etc/previous-system
+            if [[ $(cat /sys/block/vda/queue/logical_block_size) == 4096 ]]; then
+                /usr/bin/hello
+                dpkg-query -W hello
+                jq -e 'index("hello") == null and index("v4l2loopback-dkms") != null' /var/lib/tilanux/previous-packages.json
+            else
+                test ! -e /usr/bin/hello
+                jq -e 'index("hello") and index("v4l2loopback-dkms")' /var/lib/tilanux/previous-packages.json
+            fi
+            id -Gn alba | grep -w sudo
+            ! id -Gn basim | grep -w sudo || exit 1
+        fi ;;
     reconcile)
         jq -e '.state=="reconcile"' "$setup"
         ! getent passwd alba || exit 1
@@ -245,3 +273,13 @@ fi
 sync
 echo "Installed $mode verified"
 stty -echo
+if [[ $suite == secure && $mode == preserve ]]; then
+    test ! -e /sys/firmware/efi/efivars/LoaderEntryOneShot-*
+    runuser -u "$account" -- env XDG_RUNTIME_DIR="$runtime" WAYLAND_DISPLAY=tilanux-0 \
+        DBUS_SESSION_BUS_ADDRESS="unix:path=$runtime/bus" tilanux-settings -m startupdisk &
+    # Allow the session to shut down through logind. A unit exit would
+    # instead exercise the observer's SuccessAction=poweroff.
+    read -r -t 110 answer || exit 1
+    journalctl -b -u tilanux-dm -u polkit --no-pager -n 40
+    exit 1
+fi

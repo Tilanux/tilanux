@@ -15,7 +15,6 @@ echo "$digest  /inputs/recovery.squashfs" | sha256sum -c -
 unsquashfs -s /inputs/recovery.squashfs | tee /evidence/recovery/root
 dpkg-deb -x /inputs/kernel.deb stock
 kernel="stock/boot/vmlinuz-$abi"
-boot=/usr/lib/systemd/boot/efi/systemd-bootx64.efi
 # Instrument only the CI guest. The appended member installs a read-only
 # observer and its peer AP under /run. No test hooks in the real initramfs.
 mkdir -p observe/conf/conf.d observe/fixture
@@ -42,6 +41,7 @@ if [[ ${1:-recovery} != recovery ]]; then
     openssl req -x509 -newkey rsa:3072 -nodes -days 1 -keyout server.key -out observe/fixture/ca.pem \
         -subj /CN=10.0.2.2 -addext subjectAltName=IP:10.0.2.2
     cp /ci/install-check observe/fixture/recovery-check
+    echo "$MODE" >observe/fixture/suite
     cat >observe/fixture/https.conf <<'HTTPS'
 [Service]
 BindReadOnlyPaths=/run/fixture/ca.pem:/etc/ssl/certs/ca-certificates.crt
@@ -73,20 +73,26 @@ uuid=$(cat /proc/sys/kernel/random/uuid)
 part=$(cat /proc/sys/kernel/random/uuid)
 efi_mib=$(( 96 + ($(stat -c%s "$kernel") + $(stat -c%s /inputs/recovery.initramfs)) / 1048576 ))
 make_esp() {
-    local name=$1 options=$2
+    local name=$1 options=$2 boot=/inputs/external.efi
+    if [[ $name == internal.fat ]]; then boot=/inputs/installed.efi; fi
     mkfs.fat -C -F32 -s 1 "$name" "$((efi_mib*1024))"
     mmd -i "$name" ::EFI ::EFI/BOOT ::loader ::loader/entries ::recovery
-    mcopy -i "$name" "$boot" ::EFI/BOOT/BOOTX64.EFI
+    mcopy -i "$name" /inputs/shim.efi ::EFI/BOOT/BOOTX64.EFI
+    mcopy -i "$name" /inputs/mokmanager.efi ::EFI/BOOT/mmx64.efi
+    # Debian shim uses this second-stage filename for both signed loaders.
+    mcopy -i "$name" "$boot" ::EFI/BOOT/grubx64.efi
     mcopy -i "$name" "$kernel" ::recovery/linux
     mcopy -i "$name" /inputs/recovery.initramfs ::recovery/initrd
     mcopy -i "$name" observer ::recovery/observer
-    echo 'default tilanux-recovery.conf' >loader.conf
+    printf 'default tilanux-recovery.conf\nauto-entries no\neditor no\n' >loader.conf
+    local console="console=tty0 console=ttyS0,115200"
+    if [[ $MODE != recovery ]]; then console="quiet splash vt.global_cursor_default=0 systemd.show_status=auto"; fi
     cat >tilanux-recovery.conf <<BLS
 title Tilanux Recovery
 linux /recovery/linux
 initrd /recovery/initrd
 initrd /recovery/observer
-options boot=tilanux ro noresume panic=15 systemd.gpt_auto=0 console=tty0 console=ttyS0,115200 tilanux.release=$token $options
+options boot=tilanux ro noresume panic=15 systemd.gpt_auto=0 $console tilanux.release=$token $options
 BLS
     mcopy -i "$name" loader.conf ::loader/
     mcopy -i "$name" tilanux-recovery.conf ::loader/entries/
@@ -98,7 +104,7 @@ stamp=$(date -u +%Y%m%d%H%M%S00)
 iso_id=$(sed -E 's/(....)(..)(..)(..)(..)(..)(..)/\1-\2-\3-\4-\5-\6-\7/' <<<"$stamp")
 make_esp external.fat "tilanux.kind=external tilanux.uuid=$iso_id"
 mkdir installation
-cp /inputs/{release.json,release.sig,system.tar.zst,recovery.deb,stock.loader,installed.packages,sources.tsv,packages.tsv,components.tsv,indexes,versions,construction.InRelease,construction.gpg,closure.InRelease,closure.gpg} installation/
+cp /inputs/{release.json,release.sig,system.tar.zst,recovery.deb,installed.packages,sources.tsv,packages.tsv,components.tsv,indexes,versions,construction.InRelease,construction.gpg,closure.InRelease,closure.gpg} installation/
 xorriso -as mkisofs -R -iso-level 3 -V TILANUX --modification-date="$stamp" \
   -e efi.img -no-emul-boot -efi-boot-part --efi-boot-image \
   -o recovery.iso -graft-points /=medium /efi.img=external.fat /installation=installation
@@ -106,9 +112,9 @@ xorriso -indev recovery.iso -report_el_torito plain -report_system_area plain > 
 test "$(blkid -p -s UUID -o value recovery.iso)" = "$iso_id"
 cpu=max
 if [[ -c /dev/kvm ]]; then cpu=host; fi
-guest=(qemu-system-x86_64 -machine 'q35,accel=kvm:tcg' -cpu "$cpu" -m 4096 -smp 3
+guest=(qemu-system-x86_64 -machine 'q35,accel=kvm:tcg,smm=on' -global driver=cfi.pflash01,property=secure,value=on -cpu "$cpu" -m 4096 -smp 3
        -no-reboot -display none -vga none -device virtio-keyboard-pci -device virtio-tablet-pci
-       -drive 'if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd'
+       -drive 'if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.secboot.fd'
        -drive 'if=pflash,format=raw,file=vars.fd')
 if [[ ${1:-recovery} != recovery ]]; then
     source /ci/installation.sh

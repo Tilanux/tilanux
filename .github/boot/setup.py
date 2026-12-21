@@ -2,11 +2,10 @@
 # Part of Tilanux. See LICENSE and NOTICE at the repository root.
 """Drive installed setup and LoginWindow with real keyboard and pointer input."""
 import io
-import json
 import os
 from pathlib import Path
 import secrets
-import socket
+from startup import monitor, startup
 import string
 import sys
 import time
@@ -143,7 +142,7 @@ def setup(guest, screen):
         guest.expect_exact('State protected')
         guest.expect_exact('Setup expected')
         press(channel, 'ret')
-    resumed = mode == 'fresh' and sector == '512'
+    resumed = mode == 'fresh' and sector == '512' and os.environ['MODE'] != 'secure'
     screen.locate('^Protect$' if resumed else 'ownership' if mode == 'reconcile' else 'Welcome',
                   'startup', timeout=45)
     guest.sendline('seat')
@@ -199,6 +198,18 @@ def run(guest, channel):
     capture(channel, mode + '-desktop', greeter, visible=desktop)
     guest.sendline('captured')
     guest.expect_exact('Installed ' + mode + ' verified', timeout=240)
+    if os.environ['MODE'] == 'secure' and mode == 'preserve':
+        screen = Screen(channel)
+        screen.card = (335, 90, 1170, 695)
+        x, y = screen.locate('^Restart$', 'startup-disk', timeout=45)
+        screen.click_at(x, y)
+        screen.locate('^Cancel$', 'restart-confirm')
+        press(channel, 'ret')
+        screen.card = (398, 190, 882, 610)
+        screen.locate('^Authentication$', 'authorize', timeout=45)
+        screen.locate('^Password')
+        replace(channel, 0, secret)
+        press(channel, 'ret')
 
 
 serial = io.StringIO()
@@ -206,24 +217,17 @@ try:
     with pexpect.spawn(sys.argv[3], sys.argv[4:] + ['-serial', 'stdio', '-qmp', 'unix:monitor,server,nowait'],
                        encoding='utf-8', codec_errors='replace', echo=False, timeout=110) as guest:
         guest.logfile_read = serial
-        if mode != 'preserve':
-            guest.expect_exact('Data unmounted' if mode == 'faults' else 'Setup expected')
-        else:
-            guest.expect_exact('Volumes ')
-        with socket.socket(socket.AF_UNIX) as sock:
-            sock.settimeout(15)
-            sock.connect('monitor')
-            with sock.makefile('rwb', buffering=0) as channel:
-                assert 'QMP' in json.loads(channel.readline(65536))
-                command(channel, 'qmp_capabilities')
-                try:
-                    run(guest, channel)
-                except Exception:
-                    if guest.isalive():
-                        scanout(channel).save(evidence / f'{mode}-setup-error.png')
-                        guest.sendline('inspect')
-                        guest.expect_exact(['Diagnostics complete', pexpect.EOF, pexpect.TIMEOUT], timeout=10)
-                    raise
+        with monitor() as channel:
+            try:
+                ready = 'Data unmounted' if mode == 'faults' else 'Volumes ' if mode == 'preserve' else 'Setup expected'
+                startup(guest, channel, mode + '-installed', ready, require_logo=mode in ('fresh', 'preserve'))
+                run(guest, channel)
+            except Exception:
+                if guest.isalive():
+                    scanout(channel).save(evidence / f'{mode}-setup-error.png')
+                    guest.sendline('inspect')
+                    guest.expect_exact(['Diagnostics complete', pexpect.EOF, pexpect.TIMEOUT], timeout=10)
+                raise
         guest.expect(pexpect.EOF)
         guest.close()
         assert guest.exitstatus == 0

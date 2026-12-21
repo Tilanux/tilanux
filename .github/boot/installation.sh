@@ -11,7 +11,11 @@ cd /work
 sha256sum recovery.iso >/evidence/recovery/iso.sha256
 logical=512
 if [[ ${MODE:-} == interruption ]]; then logical=4096; fi
-cp /usr/share/OVMF/OVMF_VARS_4M.fd vars.fd
+if [[ $MODE == secure ]]; then
+    cp /usr/share/OVMF/OVMF_VARS_4M.ms.fd vars.fd
+else
+    cp /usr/share/OVMF/OVMF_VARS_4M.fd vars.fd
+fi
 truncate -s 64G target.raw
 if [[ $logical == 512 ]]; then
     printf 'label: gpt\nstart=1MiB,size=96MiB,type=U\n' | sfdisk target.raw
@@ -19,6 +23,10 @@ if [[ $logical == 512 ]]; then
     mmd -i foreign.fat ::EFI ::EFI/Microsoft
     echo 'Foreign ESP fixture' >sentinel
     mcopy -i foreign.fat sentinel ::EFI/Microsoft/sentinel
+    if [[ $MODE == secure ]]; then
+        mmd -i foreign.fat ::EFI/Microsoft/Boot
+        mcopy -i foreign.fat /inputs/mokmanager.efi ::EFI/Microsoft/Boot/bootmgfw.efi
+    fi
     dd if=foreign.fat of=target.raw bs=1M seek=1 conv=notrunc,sparse status=none
 fi
 foreign() {
@@ -74,16 +82,20 @@ SELECT
 # generated options on the installed ESP with the optical media absent.
 observe_entry() {
     local name=$1 archive=$2
-    mcopy -i "$esp" -o "$archive" ::observer
-    mtype -i "$esp" "::loader/entries/$name.conf" | tr -d '\r' >original
-    sed -e '/^initrd .*observer/d' -e '/^options/i initrd /observer' -e '/^options/s/$/ console=tty0 console=ttyS0,115200/' original >entry
     if [[ $name == tilanux ]]; then
-        sed -i '/^options/s/ systemd.unit=observe.service//g; /^options/s/ quiet splash / /; /^options/s/$/ systemd.mask=serial-getty@ttyS0.service systemd.log_target=console systemd.show_status=no/' entry
-        if [[ $mode == faults ]]; then sed -i '/^options/s/$/ systemd.unit=observe.service/' entry; fi
+        name=tilanux-$abi
+        grep -Fx 'default tilanux-[0-9]*.conf' <(mtype -i "$esp" ::loader/loader.conf | tr -d '\r')
+    fi
+    mcopy -i "$esp" -o "$archive" "::observer-$name"
+    mtype -i "$esp" "::loader/entries/$name.conf" | tr -d '\r' >original
+    sed -e '/^initrd .*observer-/d' -e "/^initrd /a initrd /observer-$name" original >entry
+    grep -Fx "initrd /observer-$name" entry
+    grep -w 'splash' entry
+    if [[ $name == tilanux-$abi ]]; then
+        sed -i '/^options/s/ systemd.unit=observe.service//g' entry
+        if [[ ${mode:-} == faults ]]; then sed -i '/^options/s/$/ systemd.unit=observe.service/' entry; fi
     fi
     mcopy -i "$esp" -o entry "::loader/entries/$name.conf"
-    printf "default %s.conf\ntimeout 0\neditor no\n" "$name" >loader.conf
-    mcopy -i "$esp" -o loader.conf ::loader/loader.conf
 }
 # Retain the fresh credential only in memory between the two boots.
 credential=$(python3 -c 'import secrets,string;print("".join(secrets.choice(string.ascii_lowercase) for _ in range(18)))')
@@ -100,6 +112,7 @@ ln -s ../observe.service /run/systemd/system/graphical.target.wants/observe.serv
 PREMOUNT
 CONFIG
     cp /ci/installed-check normal/fixture/observe
+    echo "$MODE" >normal/fixture/suite
     cp /packages/* normal/fixture/
     # Keep kernel and PID 1 output off the assertion channel, including
     # shutdown messages emitted while the final line is still draining.
@@ -121,10 +134,13 @@ CONFIG
 }
 online() {
     observe_entry "tilanux-recovery-$token" observer
+    # Exercise the actual hidden-menu Space path for each explicit manual boot.
+    export SELECT_RECOVERY=1
     echo "$1" >mode
     local options=()
     if [[ $1 == clock ]]; then options=(-rtc base=2020-01-01T00:00:00); fi
     python3 /ci/install.py "$1" "${guest[@]}" -nic user,model=virtio-net-pci "${options[@]}"
+    unset SELECT_RECOVERY
     foreign | diff -u /evidence/foreign -
     sfdisk --sector-size "$logical" --json target.raw >"/evidence/$1.json"
 }
@@ -134,7 +150,10 @@ trap 'kill "$server"' EXIT
 roles() {
     python3 /ci/roles.py "$1" "$2" "$3" "$logical"
 }
-if [[ $logical == 4096 ]]; then
+if [[ $MODE == secure ]]; then
+    source /ci/secure.sh
+    exit 0
+elif [[ $logical == 4096 ]]; then
     external fresh-interrupt
     roles fresh-interrupt - -
     external fresh-retry

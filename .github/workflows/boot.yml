@@ -1,13 +1,14 @@
 # Copyright (c) 2026 Asaad Khan. All rights reserved.
 # Part of Tilanux. See LICENSE and NOTICE at the repository root.
-name: Stock platform and storage
+name: Platform and UEFI verification
 on:
   push:
     branches: [lifecycle/reconstruction]
     paths:
       - Recovery/Installation/**
       - Distribution/Releases/native/**
-      - Distribution/RecoveryDeployment/**\n      - Distribution/Boot/UEFI/**
+      - Distribution/RecoveryDeployment/**
+      - Distribution/Boot/UEFI/**
       - .github/boot/**
       - .github/workflows/boot.yml
 permissions:
@@ -57,6 +58,7 @@ jobs:
             echo "composed=false" >> "$GITHUB_OUTPUT"
           fi
   verify:
+    name: OVMF (${{ matrix.suite }})
     strategy:
       fail-fast: false
       matrix:

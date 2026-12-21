@@ -1,9 +1,8 @@
 # Copyright (c) 2026 Asaad Khan. All rights reserved.
 # Part of Tilanux. See LICENSE and NOTICE at the repository root.
 """Drive the actual supervised Recovery client, keeping credentials out of evidence."""
-import json
 import os
-import socket
+from startup import monitor, startup, choose_recovery
 import sys
 import time
 
@@ -164,23 +163,21 @@ with (evidence / f'{mode}.serial').open('w') as log:
     with pexpect.spawn(sys.argv[2], sys.argv[3:] + ['-serial', 'stdio', '-qmp', 'unix:monitor,server,nowait'],
                        encoding='utf-8', codec_errors='replace', echo=False, timeout=150) as guest:
         guest.logfile_read = log
-        if guest.expect_exact(['Installation observer ready', 'Observer failed on line'], timeout=90):
-            guest.expect(pexpect.TIMEOUT, timeout=3)
-            raise RuntimeError('Installation observer failed')
-        with socket.socket(socket.AF_UNIX) as sock:
-            sock.settimeout(15)
-            sock.connect('monitor')
-            with sock.makefile('rwb', buffering=0) as channel:
-                assert 'QMP' in json.loads(channel.readline(65536))
-                command(channel, 'qmp_capabilities')
-                try:
-                    perform(guest, Screen(channel))
-                    finish(guest)
-                except Exception:
-                    if guest.isalive():
-                        scanout(channel).save(evidence / f'{mode}-error.png')
-                        guest.sendline('inspect')
-                        guest.expect_exact('Inspected device roles', timeout=15)
-                    raise
+        with monitor() as channel:
+            try:
+                if os.environ.get('SELECT_RECOVERY'):
+                    choose_recovery(guest, channel, mode)
+                if mode in ('fresh', 'preserve'):
+                    startup(guest, channel, mode, 'Installation observer ready', require_logo=True)
+                else:
+                    guest.expect_exact('Installation observer ready', timeout=90)
+                perform(guest, Screen(channel))
+                finish(guest)
+            except Exception:
+                if guest.isalive():
+                    scanout(channel).save(evidence / f'{mode}-error.png')
+                    guest.sendline('inspect')
+                    guest.expect_exact(['Inspected device roles', pexpect.TIMEOUT, pexpect.EOF], timeout=15)
+                raise
         guest.close()
         assert guest.exitstatus == 0
