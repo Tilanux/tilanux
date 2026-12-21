@@ -56,6 +56,10 @@ void holdMount(const ResolvedLayout &layout, const std::string &association)
     require(mountNumber(volume) == mountNumber(volume.parent_path()) && fs::is_empty(volume),
             "Recovery management path occupied. Unmount Recovery before retrying.");
     const auto &part = layout[Role::Recovery];
+    {
+        const Handle unused(node(layout.disk(), part.number), O_RDONLY | O_EXCL);
+        samePartition(layout.disk(), part, unused);
+    }
     const Handle device(node(layout.disk(), part.number), O_RDONLY);
     samePartition(layout.disk(), part, device);
     const auto path = "/proc/self/fd/" + std::to_string(device.fd);
@@ -122,11 +126,12 @@ void checkDirectories(const Image &image)
     if (!fs::exists(payload))
         return;
     for (const auto &item : fs::directory_iterator(payload)) {
-        const auto name = item.path().filename();
+        auto name = item.path().filename();
+        if (name.extension() == ".dpkg-new" || name.extension() == ".dpkg-tmp")
+            name = name.stem();
         require(!item.is_symlink() && item.is_regular_file()
                 && (name == "stock.kernel" || name == "recovery.initramfs" || name == "recovery.binding"
-                    || name == "image-manifest.json" || name == "recovery.squashfs"
-                    || name.string().ends_with(".dpkg-new") || name.string().ends_with(".dpkg-tmp")),
+                    || name == "image-manifest.json" || name == "recovery.squashfs"),
                 "Unexpected file in Recovery package directory");
     }
 }
@@ -214,6 +219,8 @@ void packageAction(const std::string &action, const Image &image, const Resolved
     checkDirectories(image);
     const Image current(parse(readFile(active, 8192)));
     const auto &part = layout[Role::Recovery];
+    require(mountNumber(esp / "EFI/Tilanux") == mountNumber(esp)
+            && mountNumber(esp / "loader/entries") == mountNumber(esp), "Nested EFI mount");
     if (action == "remove" || action == "removed") {
         allowRetirement(current, image, layout);
         if (action == "remove") {

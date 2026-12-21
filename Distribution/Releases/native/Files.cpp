@@ -25,9 +25,9 @@ void writeBytes(int fd, const char *data, size_t count)
     }
 }
 
-void store(const Path &path, mode_t mode, auto writer)
+void store(const Path &path, mode_t mode, auto writer, const std::string &reservation = {})
 {
-    const auto temporary = path.parent_path() / (".new-" + uuid());
+    const auto temporary = path.parent_path() / (".new-" + (reservation.empty() ? uuid() : reservation));
     // Exclusive creation in a previously checked, root-only directory.
     const Handle file(temporary, O_CREAT | O_EXCL | O_WRONLY, 0600);
     try {
@@ -163,7 +163,7 @@ void Artifact::check(const Path &path, std::stop_token cancel) const
     require(digest(file.fd, size, cancel) == hash, "Invalid digest for " + path.filename().string());
 }
 
-void Artifact::copy(const Path &source, const Path &target) const
+void Artifact::copy(const Path &source, const Path &target, const std::string &reservation) const
 {
     const Handle file(source, O_RDONLY);
     store(target, 0600, [&](int fd) {
@@ -174,7 +174,7 @@ void Artifact::copy(const Path &source, const Path &target) const
             writeBytes(fd, buffer.data(), static_cast<size_t>(n));
             i += static_cast<uint64_t>(n);
         }
-    });
+    }, reservation);
     check(target);
 }
 } // namespace tilanux::installation

@@ -55,14 +55,49 @@ void linkRuntime(const Path &package, const Path &image, const Artifact &artifac
     artifact.check(boot);
 }
 
-void ensureBootFile(const MountedRole &boot, const Artifact &artifact, const Path &source, const Path &path)
+void ensureBootFile(const MountedRole &boot, const Artifact &artifact, const Path &source, const Path &path,
+                    const Path &intent)
 {
     boot.verify(256 * MiB);
-    if (fs::exists(path))
+    // FAT cannot journal an interrupted copy. Persist the exact private
+    // temporary name on ext4 before allocating the first cluster.
+    std::string reservation;
+    if (fs::exists(intent)) {
+        const auto write = parse(readFile(intent, 1024));
+        if (write.at("sha256") == artifact.hash) {
+            reservation = write.at("temporary");
+            require(reservation.size() == 36 && reservation.find_first_not_of("0123456789abcdef-") == std::string::npos
+                    && write.at("file") == path.filename().string() && write.at("release") == path.parent_path().filename().string(),
+                    "Invalid pending Recovery boot artifact");
+            const auto temporary = path.parent_path() / (".new-" + reservation);
+            if (fs::exists(temporary)) {
+                const Handle partial(temporary, O_RDONLY);
+                struct stat st{};
+                require(!fstat(partial.fd, &st) && S_ISREG(st.st_mode) && st.st_nlink == 1
+                        && st.st_size >= 0 && uint64_t(st.st_size) <= artifact.size, "Invalid partial boot artifact");
+                fs::remove(temporary);
+                flush(path.parent_path());
+            }
+        }
+    }
+    if (fs::exists(path)) {
         artifact.check(path);
-    else
-        artifact.copy(source, path);
+    } else {
+        if (reservation.empty()) {
+            require(!fs::exists(intent), "Another Recovery file is incomplete");
+            reservation = uuid();
+            const Json write{{"file", path.filename().string()}, {"release", path.parent_path().filename().string()},
+                             {"sha256", artifact.hash}, {"temporary", reservation}};
+            publish(intent, write.dump() + "\n");
+        }
+        boot.verify(256 * MiB + artifact.size);
+        artifact.copy(source, path, reservation);
+    }
     require(!syncfs(boot.directory(256 * MiB)), "Boot file sync failed");
+    if (!reservation.empty()) {
+        fs::remove(intent);
+        flush(intent.parent_path());
+    }
 }
 
 void checkSlots(const Path &volume, const std::string &id, const std::string &active)
@@ -135,8 +170,10 @@ void prepareImage(const Image &image, const ResolvedLayout &layout, const Path &
     boot.verify(256 * MiB);
     for (const auto &dir : {esp / "EFI", esp / "EFI/Tilanux", esp / "loader", esp / "loader/entries", path})
         directory(dir);
-    ensureBootFile(boot, image.kernel, payload / "stock.kernel", path / "recovery-linux");
-    ensureBootFile(boot, image.initramfs, payload / "recovery.initramfs", path / "recovery-initrd");
+    const auto intent = volume / "metadata/recovery-write.json";
+    ensureBootFile(boot, image.kernel, payload / "stock.kernel", path / "recovery-linux", intent);
+    ensureBootFile(boot, image.initramfs, payload / "recovery.initramfs", path / "recovery-initrd", intent);
+    require(!fs::exists(intent), "Recovery boot staging incomplete");
     publishEntry(boot, image.entry(esp), recoveryEntry(image.id, layout[Role::Recovery]));
 }
 

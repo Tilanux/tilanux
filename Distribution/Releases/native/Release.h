@@ -27,7 +27,7 @@ struct Artifact {
     uint64_t size;
     std::string hash;
     void check(const Path &, std::stop_token cancel = {}) const;
-    void copy(const Path &source, const Path &target) const;
+    void copy(const Path &source, const Path &target, const std::string &reservation = {}) const;
 };
 
 struct Release {
