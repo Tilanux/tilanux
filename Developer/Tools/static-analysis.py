@@ -281,7 +281,8 @@ def run_cppcheck(units, out, component, jobs, log):
     template = separator.join(["{file}", "{line}", "{severity}", "{id}", "{message}"])
     raw = out / "cppcheck-raw.txt"
     command = [shutil.which("cppcheck"), f"--project={database}", "--enable=warning,performance,portability",
-               "--std=c++20", "--inline-suppr", "--quiet", "--suppress=missingIncludeSystem",
+               "--std=c++20", "--check-level=exhaustive", "--inline-suppr", "--quiet",
+               "--suppress=missingIncludeSystem",
                f"-j{jobs}", f"--template={template}", f"--output-file={raw}",
                f"--cppcheck-build-dir={out / 'cppcheck-build'}"]
     (out / "cppcheck-build").mkdir(exist_ok=True)
@@ -291,7 +292,8 @@ def run_cppcheck(units, out, component, jobs, log):
     if raw.exists():
         for line in raw.read_text(errors="replace").splitlines():
             fields = line.split(separator)
-            if len(fields) != 5 or not fields[1].isdigit():
+            # Information rows describe the analysis (its limits), not the code.
+            if len(fields) != 5 or not fields[1].isdigit() or fields[2] == "information":
                 continue
             path = component.relative(fields[0], out)
             if path is None:

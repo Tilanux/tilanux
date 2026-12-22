@@ -346,7 +346,7 @@ jobs:
             -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_TESTING=ON \
             -DTILANUX_LIBFUZZER=ON -DCMAKE_C_FLAGS="$flags" -DCMAKE_CXX_FLAGS="$flags"
           mapfile -t targets < <(ninja -C "build/fuzz/$COMPONENT" -t targets all \
-            | awk -F': ' '$2 == "phony" && $1 ~ /(^|\/)[A-Za-z0-9_]+_fuzzer$/ { n = split($1, p, "/"); print p[n] }' | sort -u)
+            | awk -F': ' '$2 == "phony" { n = split($1, p, "/"); if (p[n] ~ /^[A-Za-z0-9_]+_fuzzer$/ && p[n] !~ /^cmake_/) print p[n] }' | sort -u)
           (( ${#targets[@]} > 0 )) || { echo "::error::$COMPONENT defines no *_fuzzer target"; exit 1; }
           cmake --build "build/fuzz/$COMPONENT" --parallel "$(nproc)" --target "${targets[@]}"
           printf '%s\n' "${targets[@]}" > "build/fuzz/$COMPONENT/fuzz-targets"
