@@ -76,6 +76,11 @@ GCC_WARNINGS = COMPILER_WARNINGS + [
     "-Wnull-dereference", "-Wduplicated-cond", "-Wduplicated-branches", "-Wlogical-op",
     "-Wformat=2",
 ]
+# Each analyzer process may use this much address space; a unit that needs
+# more fails on its own instead of exhausting the machine, and the number
+# of parallel analyses follows from the memory available.
+UNIT_MEMORY = 4 << 30
+RESERVED_MEMORY = 2 << 30
 CLANG_TIDY_TIMEOUT = 1200
 GCC_TIMEOUT = 1800
 CPPCHECK_TIMEOUT = 4 * 3600
@@ -162,8 +167,25 @@ def run_parallel(units, jobs, analyze):
     return results
 
 
+def parallel_jobs(requested):
+    """The parallel analyses the CPUs and the available memory allow."""
+    available = None
+    try:
+        with open("/proc/meminfo") as file:
+            for line in file:
+                if line.startswith("MemAvailable:"):
+                    available = int(line.split()[1]) * 1024
+    except OSError:
+        pass
+    if available is None:
+        return requested
+    return max(1, min(requested, (available - RESERVED_MEMORY) // UNIT_MEMORY))
+
+
 def execute(command, directory, timeout):
     started = time.monotonic()
+    if shutil.which("prlimit"):
+        command = ["prlimit", f"--as={UNIT_MEMORY}", "--"] + command
     try:
         completed = subprocess.run(command, cwd=directory, stdout=subprocess.PIPE,
                                    stderr=subprocess.STDOUT, text=True, errors="replace",
@@ -303,6 +325,8 @@ def command_run(options):
     out = Path(options.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
     units = load_units(build, component)
+    options.jobs = parallel_jobs(options.jobs)
+    print(f"{len(units)} units, {options.jobs} parallel analyses")
     if not units:
         print(f"No first-party units of {options.source} in {build}/compile_commands.json", file=sys.stderr)
         return 1
