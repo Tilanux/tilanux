@@ -1,3 +1,18 @@
+SUPERSEDED IN PART
+------------------
+The approved mandate "Tilanux - Source Reorganization and Installer
+Integration" and the specification in .kiro/specs/installer-shell-integration/
+take precedence over this file wherever they conflict. The following
+behaviors are withdrawn and must not be restored from this file:
+  - The installer reopening as an ordinary desktop window, or jumping to
+    destination selection after the desktop relaunches it.
+  - The installer quitting after a successful Try Tilanux handoff.
+  - The installation-menu Utilities dropdown and its duplicate Disk Utility
+    action.
+  - A visible Quit Installer action that duplicates Try Tilanux.
+The safety, licensing, installation and engineering rules here that do not
+conflict with the mandate or the specification remain in force.
+
 TILANUX  /  INSTALLER AND LIVE SHELL
 Engineering rules
 
