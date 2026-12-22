@@ -2,12 +2,12 @@ Tilanux installer and live shell
 Read implementation.txt, design.txt and rules.txt in full before resuming.
 
 Current progress
-  Current phase             Phase 2 in progress
-  Last verified phase       Phase 1
-  Implementation checkpoint 0873dd46, Components run 51046533334 passed.
-  Remaining work            Correct recovery dialog contrast and recheck captures.
-  Unresolved blockers       None known.
-  Next authorized action    Implement and verify Phase 2 only.
+  Current phase             Phase 2 complete
+  Last verified phase       Phase 2
+  Implementation checkpoint 04744dd3, Components run 51049637669
+  Remaining work            None for the Phase 2 headless gate.
+  Unresolved blockers       No Phase 2 blockers. Hardware and ISO checks outstanding.
+  Next authorized action    Wait for authorization before Phase 3.
 
 Phase 1 — Shell composition and lifetime | VERIFIED
   Shared services and optional desktop views separated. Files connects before
@@ -15,8 +15,13 @@ Phase 1 — Shell composition and lifetime | VERIFIED
   timing and integration labels. Inspected seven headless compositor captures
   at 1x, 1.5x and 2x, including direct desktop startup. No ISO boot in this phase.
 
-Phase 2 — Live startup, menu bar and desktop handoff | IN PROGRESS
-  Verify first frame, native menus, utilities, recovery and in-session handoff.
+Phase 2 — Live startup, menu bar and desktop handoff | VERIFIED
+  Live-only shell, native menus, recovery and trusted Files handoff. Seven
+  components built, 1,379 CTest passes, 3 skips, standard label exclusions.
+  Separate Wayland client test passed in one headless compositor. Inspected
+  first frame, utility focus, failure, recovery, desktop and relaunch captures
+  across runs 51046533334 and 51049637669. No boot or hardware test.
+  Storage exclusion and lifecycle reconciliation remain in Phases 4 and 5.
 
 Phase 3 — Installer window, navigation, language and utilities | PENDING
   Verify adaptive native pages, focus, safe navigation and translated state.
