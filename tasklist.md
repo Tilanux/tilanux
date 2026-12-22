@@ -2,7 +2,7 @@
 Part of Tilanux. See LICENSE and NOTICE at the repository root. -->
 # Tilanux implementation register
 
-**Phase 7 in progress.** Stop before Phase 8.
+**Phase 7 complete. Stop here.** Phase 8 awaits explicit continuation.
 The [plan](Tilanux-System-Architecture-and-Lifecycle-Plan.md) §17 sets the order.
 Apply §§14–16 at every relevant gate and [prompt.md](prompt.md) §5 for execution.
 Keep results, commits, skips and blockers with each deliverable.
@@ -308,36 +308,44 @@ Microsoft paths only. Physical firmware, Windows, TPM, BitLocker and GPU
 handoff remain unverified. Type 1 does not authenticate the entire root
 or separate initramfs. No Phase 6 blocker, release or merge.
 
-## Phase 7 — APT and independent Recovery maintenance · In progress · §§12, 15.2, 16.2, 16.9
+## Phase 7 — APT and independent Recovery maintenance · Complete · §§12, 15.2, 16.2, 16.9
 
-**Package ownership.** `bbc707a6` refreshed signed Trixie security inputs.
-`a77b1957`, `54a9d8e2`, `c8e1bc9b` and `08b7a674` share the deployer between
-installation and dpkg, pin mounts through package operations and retain
-the previous runtime for independent boot verification. Fixed the virtual
-dependency check and missing installed include path. [Native](https://github.com/Tilanux/tilanux/actions/runs/50886691694)
-linked both consumers and passed two sanitizer tests. Firmware skipped.
-[Archive 17477210643](https://github.com/Tilanux/tilanux/actions/runs/50886691905)
-passed clean installation, conventional upgrade from the signed desktop
-baseline (36 upgraded, one added, zero removed, account and home file
-retained, no managed layout) and installed SDK. `63dbce7d` adds the exact
-coordinator and image package closure.
+**Ownership and activation.** `bbc707a6`, `a77b1957`, `54a9d8e2`,
+`c8e1bc9b`, `08b7a674` and `63dbce7d` integrate the coordinator, versioned
+images and shared deployment helper with dpkg. The bootloader package
+provides the helper. Recovery records readiness after native presentation
+and service checks. [Reinstall](https://github.com/Tilanux/tilanux/actions/runs/50895828700)
+exposed a premature installed-state check. `fe1ffb19` preserves selection
+and inode during repeated configuration. After a [busy inspection mount](https://github.com/Tilanux/tilanux/actions/runs/50917880073),
+`b7647956` isolates the read-only probe. The writable lease pins both
+mounts through dpkg exit.
 
-**Deployment verification.** `61ca133e` and `f66bab89` exercised a signed
-APT archive over isolated HTTPS. [Reinstall](https://github.com/Tilanux/tilanux/actions/runs/50895828700)
-exposed a premature installed-state check during postinst. `fe1ffb19`
-keeps the current selection intact. [Archive 17482655259](https://github.com/Tilanux/tilanux/actions/runs/50900017469)
-passed. Checked signed metadata and all 39 binaries and 32 sources.
-[Candidate 38001](https://github.com/Tilanux/tilanux/actions/runs/50904033707)
-at `366ef37b` uses Debian 6.12.122-1, 983 installed and 449 Recovery
-packages. Verified three signatures and 45 hashes locally, 55 in CI.
-`d05a97dc` and `8c868487` exercised mount refusals, duplicate and corrupt
-inputs, same-inode reinstall and power cuts in unpack, configure and EFI
-copy. [Retained boot and activation](https://github.com/Tilanux/tilanux/actions/runs/50910233078)
-passed. [Autoremove and prerm](https://github.com/Tilanux/tilanux/actions/runs/50914447813)
-retained both required images at `55ce436b`. After correcting the evidence
-path in `04008f3d`, [inspection](https://github.com/Tilanux/tilanux/actions/runs/50917880073)
-failed closed on a busy mount. `b7647956` isolates the read-only probe.
-Retirement and final verification remain open.
+**Construction.** [Archive 17490907778](https://github.com/Tilanux/tilanux/actions/runs/50921761713)
+passed clean install, installed SDK and conventional upgrade from the
+signed desktop baseline. 36 upgraded, one added, zero removed. Retained
+account and home file without adopting the new layout. Verified signed
+indexes, 39 binaries and 32 sources. [Candidate 39001](https://github.com/Tilanux/tilanux/actions/runs/50925236058)
+at `cb9ae6f8` uses Debian 6.12.122-1, 983 installed and 449 Recovery
+packages. Verified three signatures and 45 hashes locally, all 55 in CI.
+Recovery package 1,039,114,432 bytes, SquashFS 887,562,240 bytes.
+
+**Exit.** `3661bdb1` requires matching deployment sources. [All six jobs](https://github.com/Tilanux/tilanux/actions/runs/50927319574)
+passed without skips at `3661bdb190312119bac1c344cc43885f37e6fdd2`.
+Checked ZIP digests and revisions for platform 17493545142, Recovery
+17493341765, installation 17493281450, interruption 17493926003 and
+[Secure Boot 17494310604](https://github.com/Tilanux/tilanux/actions/runs/50927319574/artifacts/17494310604).
+Both sanitizer tests passed. QEMU 10.0.13 and OVMF 2025.02 exercised
+512e and 4Kn, stock kernels, initramfs, DKMS, PAM, foreign EFI isolation
+and both reinstall policies. A signed APT upgrade over HTTPS preserved
+the active inode. 39001 booted after cuts in unpack, configuration and
+EFI copy. Verified dpkg retry, 39002 activation, autoremove and direct removal guards.
+Rejected wrong, missing, read-only and full mounts, duplicate and corrupt
+payloads, a third image and stale readiness. APT retired 39001 only
+after 39002 recorded readiness. Offline clean reinstall retained 39002 outside the new
+dpkg database until 39001 booted and verified cleanup succeeded.
+
+Disposable keys and virtual firmware only. Physical hardware and production
+signing remain unverified. No Phase 7 blocker, public release or merge.
 
 ## Phase 8 — Integrated reconstruction and cleanup · Pending · §§13–16, 18
 
