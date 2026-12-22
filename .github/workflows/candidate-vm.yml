@@ -38,7 +38,7 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo apt-get install -y --no-install-recommends qemu-system-x86 ovmf python3-pil tesseract-ocr fdisk
-          test "$(stat -c %G /dev/kvm)" = kvm
+          sudo usermod -aG kvm "$USER"
       - name: Verify candidate origin and digest
         env:
           GH_TOKEN: ${{ github.token }}
@@ -61,7 +61,7 @@ jobs:
       - name: Test offline candidate
         env:
           SCENARIO: ${{ inputs.scenario }}
-        run: sudo -u "$USER" -g kvm /usr/bin/python3 Distribution/LiveImage/tests/boot.py ${{ matrix.firmware }} "$SCENARIO"
+        run: sg kvm -c '/usr/bin/python3 Distribution/LiveImage/tests/boot.py ${{ matrix.firmware }} "$SCENARIO"'
       - uses: actions/upload-artifact@v7
         if: always()
         with:
