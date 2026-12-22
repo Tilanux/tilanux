@@ -17,13 +17,13 @@
 #include "base/I18n.h"
 #include "ui/Application.h"
 #include "ui/Keys.h"
+#include "platform/TestDriver.h"
 #include "platform/TestInput.h"
 #include "ui/CheckBox.h"
 #include "ui/ComboBox.h"
 #include "ui/DialogWindow.h"
 #include "ui/Label.h"
 #include "ui/Theme.h"
-#include "ui/TestDriver.h"
 
 #include <algorithm>
 #include <cmath>
