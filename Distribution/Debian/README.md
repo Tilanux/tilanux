@@ -16,13 +16,9 @@ the components carry no packaging of their own.
   build fingerprint; `debian/fingerprint.sh` is its CI entry point, and
   `debian/build-env.txt` pins the build container.
 
-The live ISO is assembled and released from the same repository
-(`Distribution/LiveImage`), consuming the archive this packaging builds.
-
-Distribution runs entirely on GitHub infrastructure: Actions build the
-packages, the archive host's Pages serves the public APT repository,
-Releases keep the versioned package snapshots, and the secrets sign
-everything into place. Nothing external is involved.
+The [image builder](../Images) consumes a verified snapshot of these
+packages for the installed system and independent Recovery. Candidate
+builds use isolated signing keys and remain separate from the public archive.
 
 ## System installation and upgrades
 
@@ -37,7 +33,7 @@ Allow new dependencies during upgrades with `apt-get --with-new-pkgs upgrade`.
 After an interrupted upgrade, check `dpkg --audit`, finish pending package
 configuration and resolve dependencies with APT before starting a new
 session. Restart the session to load the new libraries. Developer packages
-are separate from the live system. The [SDK guide](../../Documentation/SDK.md)
+are separate from the installed runtime. The [SDK guide](../../Documentation/SDK.md)
 lists runtime and development interfaces.
 
 ## Building

@@ -3,3 +3,5 @@ debian/tilanux-nouveau-atomic.conf etc/modprobe.d
 debian/tilanux.sources etc/apt/sources.list.d
 debian/tilanux-mimeapps.list etc/xdg
 debian/flathub.flatpakrepo usr/share/flatpak/remotes.d
+debian/fastfetch/config.jsonc etc/xdg/fastfetch
+debian/fastfetch/logo.txt usr/share/tilanux/fastfetch

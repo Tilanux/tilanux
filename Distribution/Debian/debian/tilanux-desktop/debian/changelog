@@ -1,6 +1,7 @@
 tilanux-desktop (1.3) UNRELEASED; urgency=medium
 
   * Install the system product through tilanux-system.
+  * Own the Fastfetch configuration and logo in tilanux-system.
 
  -- Asaad Khan <developer.asaad@gmail.com>  Tue, 15 Dec 2026 15:30:00 +0000
 
