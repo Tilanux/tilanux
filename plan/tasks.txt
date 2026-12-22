@@ -2,18 +2,18 @@ Tilanux installer and live shell
 Read implementation.txt, design.txt and rules.txt in full before resuming.
 
 Current progress
-  Current phase             Phase 1
-  Last verified phase       None
-  Implementation checkpoint SystemUIServer composition, desktop command guards
-                            and separate Files connection and icon activation.
-  Remaining work            Run component suites, inspect compositor captures
-                            and resolve any regressions.
-  Unresolved blockers       None confirmed
-  Next authorized action    Verify Phase 1 on the Components workflow.
+  Current phase             Phase 1 complete
+  Last verified phase       Phase 1
+  Implementation checkpoint 99422562, Components run 51037243616
+  Remaining work            None for Phase 1. Live startup remains unchanged.
+  Unresolved blockers       None for Phase 1
+  Next authorized action    Wait for authorization before Phase 2.
 
-Phase 1 — Shell composition and lifetime | IN PROGRESS
-  Separate shared services from optional views. Verify both lifetimes and
-  normal desktop work areas, input, menus, capture, clipboard and services.
+Phase 1 — Shell composition and lifetime | VERIFIED
+  Shared services and optional desktop views separated. Files connects before
+  activating icons. 171 WindowServer and 2 Files CTest targets passed, excluding
+  timing and integration labels. Inspected seven headless compositor captures
+  at 1x, 1.5x and 2x, including direct desktop startup. No ISO boot in this phase.
 
 Phase 2 — Live startup, menu bar and desktop handoff | PENDING
   Verify first frame, native menus, utilities, recovery and in-session handoff.
