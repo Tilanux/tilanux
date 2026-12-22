@@ -14,6 +14,7 @@
 #include <unistd.h>
 
 #include "core/MainLoop.h"
+#include "platform/EmbeddedWindow.h"
 #include "tilanux/accounts/AccountPicture.h"
 #include "tilanux/accounts/UserAccount.h"
 #include "shell/Shell.h"
@@ -330,6 +331,12 @@ void AppMenusView::openOverflow()
 
 void AppMenusView::open(int index, bool keyboard)
 {
+    ui::Window *window = this->window();
+    if (!window)
+        return;
+    // Keyboard activation can precede the first frame of a rebuilt menu bar.
+    if (auto *embedded = dynamic_cast<ui::EmbeddedWindow *>(window))
+        embedded->updateLayout();
     if (index < 0 || size_t(index) >= m_entries.size())
         return;
     Entry *entry = m_entries[size_t(index)];
@@ -337,9 +344,6 @@ void AppMenusView::open(int index, bool keyboard)
         entry = m_overflow;
     if (m_overflow)
         m_overflow->setChecked(entry == m_overflow);
-    ui::Window *window = this->window();
-    if (!window)
-        return;
     ui::Menu *menu = m_model->menuAt(size_t(index));
     if (!menu)
         return;

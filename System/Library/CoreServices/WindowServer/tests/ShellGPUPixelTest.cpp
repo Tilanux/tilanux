@@ -43,6 +43,8 @@
 #include "shell/composition/ShellComposition.h"
 #include "shell/menubar/MenuBarWindow.h"
 #include "shell/menubar/AppMenusView.h"
+#include "shell/menubar/BarItem.h"
+#include "ui/Menu.h"
 #include "shell/screenshot/ScreenGrabber.h"
 #include "shell/ShellData.h"
 #include "shell/wallpaper/Wallpaper.h"
@@ -496,6 +498,14 @@ TEST_P(DisplayChanges, RemovingPrimaryDismissesMenusAndTransfersReservation)
     auto &menus = composition->menus();
     menus.open(2, true);
     capture("dual-output");
+    ASSERT_TRUE(menus.openMenu() && menus.openMenu()->window());
+    auto *popup = shell->host()->windowFor(static_cast<ui::EmbeddedWindow *>(menus.openMenu()->window()));
+    ASSERT_TRUE(popup && popup->wmWindow());
+    const auto *heading = menus.entry(2);
+    ASSERT_TRUE(heading);
+    const auto anchor = heading->mapToWindow({heading->leftInset(), heading->geometry().height});
+    EXPECT_EQ(popup->wmWindow()->bounds().x(), base::roundToInt(anchor.x));
+    EXPECT_EQ(popup->wmWindow()->bounds().y(), height);
     ASSERT_FALSE(manager.popupGrabs().empty());
     b.currentMode = b.modes.back();
     ASSERT_TRUE(displays.installHardware({"instance", "seat0", 2, {b}}));
