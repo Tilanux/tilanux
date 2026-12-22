@@ -22,7 +22,9 @@
 #     an invented per-component repository;
 #   - the changelog parses, its Source matches the control's, and its
 #     version's upstream part matches the manifest's;
-#   - the manifest's source directory exists.
+#   - the manifest's source directories exist, are distinct and do not
+#     nest, and a package built from several names the first, its CMake
+#     root, as debhelper's --sourcedirectory.
 # And across projects: the dependency graph resolves with no cycles
 # (the version library's own order computation).
 #
@@ -198,10 +200,30 @@ preflight_project() {
       || fail "changelog is at $upstream, the manifest says $version"
   fi
 
-  # The manifest's source directory exists.
+  # The manifest's source directories exist, each listed once and none
+  # inside another; a package built from several names the first, its
+  # CMake root, as debhelper's source directory, because its source tree
+  # keeps their repository-relative paths.
   if [[ "$directory" != "-" ]]; then
-    [[ -d "$PACKAGING/../../$directory" ]] \
-      || fail "the manifest's source directory $directory does not exist"
+    local dirs=() dir other
+    IFS=, read -ra dirs <<<"$directory"
+    for dir in "${dirs[@]}"; do
+      [[ -n "$dir" && "$dir" != /* && "$dir" != */ ]] \
+        || { fail "the manifest lists an invalid source directory '$dir'"; continue; }
+      [[ -d "$PACKAGING/../../$dir" ]] \
+        || fail "the manifest's source directory $dir does not exist"
+      for other in "${dirs[@]}"; do
+        [[ "$other" == "$dir" ]] && continue
+        [[ "$other" == "$dir"/* ]] && fail "the manifest's source directory $other lies inside $dir"
+      done
+    done
+    if (( $(printf '%s\n' "${dirs[@]}" | sort | uniq -d | wc -l) > 0 )); then
+      fail "the manifest lists a source directory twice: $directory"
+    fi
+    if (( ${#dirs[@]} > 1 )); then
+      grep -qE -- "--sourcedirectory=${dirs[0]}( |$)" "$PACKAGING/debian/$project/debian/rules" 2>/dev/null \
+        || fail "debian/rules builds from several directories but does not name ${dirs[0]} as --sourcedirectory"
+    fi
   fi
 }
 

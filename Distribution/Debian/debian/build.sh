@@ -119,9 +119,12 @@ _lv_visit_closure() {
 for project in "${PROJECTS[@]}"; do _lv_visit_closure "$project"; done
 for project in "${CLOSURE[@]}"; do
   if [[ "$(lv_kind "$project")" == tree ]]; then
-    dir="${DIRECTORIES[$project]}"
-    [[ "$dir" != "-" && -d "$MONOREPO/$dir" ]] \
-      || { echo "Error: $MONOREPO/$dir is not the source of $project" >&2; exit 1; }
+    [[ "${DIRECTORIES[$project]}" != "-" ]] \
+      || { echo "Error: $project has no source directory" >&2; exit 1; }
+    while read -r dir; do
+      [[ -d "$MONOREPO/$dir" ]] \
+        || { echo "Error: $MONOREPO/$dir is not the source of $project" >&2; exit 1; }
+    done < <(lv_source_dirs "$project")
   fi
 done
 MANIFEST="$(mktemp)"
@@ -234,7 +237,8 @@ resume() {
 
 for project in "${PROJECTS[@]}"; do
   dir="${DIRECTORIES[$project]}"
-  src="$MONOREPO/$dir"
+  # The CMake source root, the first of the manifest's directories.
+  src="$MONOREPO/${dir%%,*}"
   packaging="$PACKAGING/debian/$project/debian"
   changelog="$packaging/changelog"
 
@@ -329,12 +333,15 @@ for project in "${PROJECTS[@]}"; do
   # The snapshot's upstream part: the orig tarball, the source tree and the
   # .changes all carry it, so dch finds the tree under the name it expects
   # and dpkg-source the tarball it hashes. The tree is the component's
-  # tracked contents -- exactly what its fingerprint covers.
+  # tracked contents -- exactly what its fingerprint covers. A component
+  # built from several directories keeps their repository-relative paths,
+  # and its debian/rules names the CMake root among them (the preflight
+  # checks that it does).
   upstream="${version%%-*}"
   tree="$OUT/$source-$upstream"
   rm -rf "$tree"
-  git -C "$MONOREPO" archive --prefix="$source-$upstream/" \
-    -o "$OUT/${source}_$upstream.orig.tar" "HEAD:$dir"
+  lv_source_archive "$project" "$source-$upstream/" "$OUT/${source}_$upstream.orig.tar"
+  root="$(lv_tree_root "$project")"
   # Trees the component fetches rather than tracks, such as a pinned
   # library's sources, are taken from the working tree.
   vendor="$PACKAGING/debian/$project/vendor"
@@ -353,7 +360,7 @@ for project in "${PROJECTS[@]}"; do
       fi
     done < "$vendor"
     tar -rf "$OUT/${source}_$upstream.orig.tar" -C "$src" "${excludes[@]}" \
-      --owner=0 --group=0 --numeric-owner --transform="s|^|$source-$upstream/|" "${paths[@]}"
+      --owner=0 --group=0 --numeric-owner --transform="s|^|$source-$upstream/${root:+$root/}|" "${paths[@]}"
   fi
   xz -T0 -f "$OUT/${source}_$upstream.orig.tar"
   tar -xf "$OUT/${source}_$upstream.orig.tar.xz" -C "$OUT"

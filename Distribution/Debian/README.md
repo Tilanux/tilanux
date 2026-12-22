@@ -5,7 +5,8 @@ the monorepo ([Tilanux/tilanux](https://github.com/Tilanux/tilanux));
 the components carry no packaging of their own.
 
 - `versions` is the component manifest: each project's upstream version
-  and the monorepo directory its source builds from.
+  and the monorepo directories its source builds from (`dir[,dir...]`,
+  the first being the CMake source root).
 - `debian/<project>/debian/` is the `debian/` directory of that
   project's Debian source package.
 - `debian/build.sh` builds every package, in dependency order, from the
@@ -66,6 +67,14 @@ untracked trees of the component that go into that tarball as well, such
 as the Skia sources `System/Library/Frameworks/TilanuxUI`'s `scripts/fetch-skia.sh` fetches;
 a line starting with `!` leaves a path out. Source and binary packages
 land in `out/debian/`.
+
+A package whose CMake project compiles sources from several directories
+lists them all in `versions`, comma-separated, the CMake source root
+first. Its tarball then keeps the directories' repository-relative paths,
+the vendor trees land under the root's path, its `debian/rules` passes
+`--sourcedirectory=<root>` to debhelper (the preflight checks it), and
+its fingerprint and stamp cover every listed directory.
+`tests/manifest-directories.sh` exercises both forms.
 
 tilanux-ghostty-vt, libghostty-vt as a static library that only the
 terminal's build uses, has no source directory: it is built from the

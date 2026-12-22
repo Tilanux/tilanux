@@ -73,6 +73,9 @@ jobs:
               # Git-tracked files, so trust every directory here.
               git config --global --add safe.directory "*"
               Distribution/Debian/debian/preflight.sh
+              # The manifest directory lists the preflight, the fingerprints
+              # and the source archives rely on.
+              Distribution/Debian/tests/manifest-directories.sh
               System/Library/Resources/Branding/check-branding.sh
             '
 
@@ -91,17 +94,14 @@ jobs:
             if ! git rev-parse --verify --quiet "$BEFORE" >/dev/null 2>&1; then
               range="HEAD~1..HEAD"
             fi
-            changed="$(git diff --name-only "$range" || true)"
-            selection=""
-            for name in $(awk '!/^#/ && NF >= 3 && $3 != "-" { print $1 }' Distribution/Debian/versions); do
-              dir="$(awk -v p="$name" '$1 == p { print $3; exit }' Distribution/Debian/versions)"
-              if grep -qE "^$dir/" <<<"$changed"; then
-                selection="$selection $name"
-              fi
-            done
+            # A component is changed when a path under any of its manifest
+            # directories is.
+            LV_PACKAGING=Distribution/Debian
+            source "$LV_PACKAGING/debian/libversion.sh"
+            selection="$(git diff --name-only "$range" | lv_changed_projects | tr '\n' ' ')"
           fi
           # The package graph also describes consumers affected by a changed ABI.
-          if [[ "$EVENT" != workflow_dispatch && -n "$selection" ]]; then
+          if [[ "$EVENT" != workflow_dispatch && -n "${selection// /}" ]]; then
             LV_PACKAGING=Distribution/Debian
             source "$LV_PACKAGING/debian/libversion.sh"
             lv_order

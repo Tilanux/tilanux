@@ -7,7 +7,12 @@
 # pipeline's fingerprints and dependency order derive from it with the
 # packaging trees.
 #
-# project                       version   source directory
+# A project built from several directories lists them comma-separated,
+# with no spaces: the first is its CMake source root, which compiles the
+# others into the same build. The package's source tree then keeps their
+# repository-relative paths, and the fingerprint covers all of them.
+#
+# project                       version   source directories
 tilanux-protocols               1.0       System/Library/Protocols
 tilanux-foundation              1.0       System/Library/Frameworks/Foundation
 tilanux-toolkit                2.0       System/Library/Frameworks/TilanuxUI

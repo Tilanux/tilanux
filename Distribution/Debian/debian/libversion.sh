@@ -29,7 +29,8 @@
 #                   kinds), the packaging's last change and the dependencies'
 #                   stamps; a released package carries it in its revision;
 #   fingerprint   = sha256 over the component's tracked source-directory
-#                   contents (its documentation is not a build input, so
+#                   contents, every directory the manifest lists for it
+#                   (its documentation is not a build input, so
 #                   documentation changes rebuild nothing), its packaging
 #                   tree, its pins, the toolchain and the fingerprints of
 #                   its Tilanux dependencies.
@@ -59,9 +60,58 @@ lv_versions() {
   done < "$LV_PACKAGING/versions"
 }
 
+lv_source_dirs() {
+  # The monorepo directories a project's source builds from, one per line,
+  # or nothing. The manifest lists them as dir[,dir...]: the first is the
+  # CMake source root, the others are compiled into the same build (a
+  # package whose sources span several branches of the tree).
+  awk -v p="$1" '$1 == p { if ($3 != "-") { n = split($3, dirs, ","); for (i = 1; i <= n; i++) print dirs[i] } exit }' \
+    "$LV_PACKAGING/versions"
+}
 lv_source_dir() {
-  # The monorepo directory a project's source builds from, or empty.
-  awk -v p="$1" '$1 == p { print ($3 == "-") ? "" : $3; exit }' "$LV_PACKAGING/versions"
+  # The CMake source root of a project (its first source directory), or
+  # empty.
+  awk -v p="$1" '$1 == p { if ($3 != "-") { split($3, dirs, ","); print dirs[1] } exit }' "$LV_PACKAGING/versions"
+}
+lv_tree_root() {
+  # Where the CMake source root sits inside the source package's tree: the
+  # tree itself for a single directory, whose archive carries its contents
+  # at the top; the root's repository-relative path for several, whose
+  # archive keeps repository-relative paths so the directories keep their
+  # relative positions.
+  local dirs=()
+  mapfile -t dirs < <(lv_source_dirs "$1")
+  (( ${#dirs[@]} > 1 )) && echo "${dirs[0]}"
+  return 0
+}
+lv_source_archive() {
+  # Writes the tracked contents of a project's source directories at HEAD
+  # to the tar file $3, under the prefix $2, laid out as lv_tree_root says.
+  local project="$1" prefix="$2" out="$3" dirs=()
+  mapfile -t dirs < <(lv_source_dirs "$project")
+  (( ${#dirs[@]} > 0 )) || { echo "Error: $project has no source directory" >&2; return 1; }
+  if (( ${#dirs[@]} == 1 )); then
+    git -C "${LV_MONOREPO:?}" archive --prefix="$prefix" -o "$out" "HEAD:${dirs[0]}"
+  else
+    git -C "${LV_MONOREPO:?}" archive --prefix="$prefix" -o "$out" HEAD -- "${dirs[@]}"
+  fi
+}
+lv_changed_projects() {
+  # The projects whose source directories contain any of the
+  # repository-relative paths on standard input, each once, in manifest
+  # order.
+  local paths=() project dir path
+  mapfile -t paths
+  while read -r project _ _; do
+    while read -r dir; do
+      for path in "${paths[@]}"; do
+        if [[ "$path" == "$dir"/* ]]; then
+          echo "$project"
+          continue 3
+        fi
+      done
+    done < <(lv_source_dirs "$project")
+  done < <(lv_versions)
 }
 
 lv_packages() {
@@ -127,15 +177,15 @@ lv_tree_hash() {
 }
 
 lv_source_hash() {
-  # The content hash of a project's tracked source directory: the files
-  # Git tracks under it, minus the documentation no build consumes
+  # The content hash of a project's tracked source directories: the files
+  # Git tracks under them, minus the documentation no build consumes
   # (READMEs, markdown, docs/ directories, .gitignore) -- a documentation
   # change is not a build input and rebuilds nothing. Symlinks hash by
   # their target path, the way the archive carries them.
-  local project="$1" dir
-  dir="$(lv_source_dir "$project")"
-  [[ -n "$dir" ]] || return 1
-  (cd "${LV_MONOREPO:?LV_MONOREPO is not set}" && git ls-files -z -- "$dir" \
+  local project="$1" dirs=()
+  mapfile -t dirs < <(lv_source_dirs "$project")
+  (( ${#dirs[@]} > 0 )) || return 1
+  (cd "${LV_MONOREPO:?LV_MONOREPO is not set}" && git ls-files -z -- "${dirs[@]}" \
     | LC_ALL=C sort -z \
     | while IFS= read -r -d '' file; do
         case "$file" in
@@ -155,12 +205,12 @@ lv_source_stamp() {
   # must move only when the inputs do: the pathspec exclusions are the
   # hash's documentation exclusions, so a documentation-only change
   # leaves the stamp, and with it the version, exactly as it was.
-  local dir
-  dir="$(lv_source_dir "$1")"
-  [[ -n "$dir" ]] || return 1
+  local dirs=()
+  mapfile -t dirs < <(lv_source_dirs "$1")
+  (( ${#dirs[@]} > 0 )) || return 1
   (cd "${LV_MONOREPO:?}" && TZ=UTC0 git log -1 --date=format-local:%Y%m%d%H%M%S \
       --format=%cd \
-      -- "$dir" \
+      -- "${dirs[@]}" \
       ':(exclude,glob)**/*.md' ':(exclude,glob)**/*README*' \
       ':(exclude,glob)**/docs/**' ':(exclude,glob)**/.gitignore') | tail -n 1
 }

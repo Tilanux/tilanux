@@ -115,11 +115,13 @@ source "$PACKAGING/debian/libversion.sh"
 LV_PACKAGING="$PACKAGING"
 LV_MONOREPO="$ROOT"
 
+# Each component's CMake source root: the first of its manifest
+# directories, which compiles the others into the same build.
 declare -A DIRS=()
 while read -r project version directory; do
   [[ -z "$project" || "$project" == \#* ]] && continue
   [[ "$directory" == "-" ]] && continue
-  DIRS[$project]="$directory"
+  DIRS[$project]="${directory%%,*}"
 done < "$PACKAGING/versions"
 
 for name in "$@"; do
