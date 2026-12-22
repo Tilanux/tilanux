@@ -61,8 +61,10 @@ int main(int argc, char** argv)
     if (bus && std::filesystem::exists("/run/live/medium")) {
         base::dbus::Proxy shell(bus, "org.tilanux.LiveShell", "/LiveShell", "org.tilanux.LiveShell");
         desktop = shell.onSignal("TryRequested", [&window](const auto&) { window.tryDesktop(); });
+        window.openLive(false);
         startup = shell.callAsync("desktopActive", [&window](const base::dbus::Reply& reply) {
-            window.openLive(reply.value<bool>().value_or(false));
+            if (reply.value<bool>().value_or(false))
+                window.openLive(true);
             window.window().show();
         });
     }

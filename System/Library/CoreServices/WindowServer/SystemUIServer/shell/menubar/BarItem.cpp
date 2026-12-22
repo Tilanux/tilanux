@@ -334,6 +334,12 @@ const std::string &BarLabel::text() const
     return m_label->text();
 }
 
+void BarLabel::elideRight()
+{
+    m_label->setElide(ui::Label::Elide::Right);
+    m_shadowText->setElide(ui::Label::Elide::Right);
+}
+
 void BarLabel::setWeight(int weight)
 {
     if (weight == m_weight)

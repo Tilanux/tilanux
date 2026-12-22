@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "display/DisplayRuntime.h"
 #include "backend/drm/DRMBackend.h"
@@ -52,9 +55,6 @@ tilanux::render::OutputRenderContext renderContext(const tilanux::compositor::Ou
 
 // How long the outgoing frame may wait for the shell to redraw.
 constexpr std::chrono::milliseconds kScreenTransitionTimeout(1000);
-
-// How long the startup cover waits for the desktop's wallpaper.
-constexpr std::chrono::milliseconds kStartupCoverTimeout(5000);
 
 } // namespace
 
@@ -528,8 +528,9 @@ void DisplayRuntime::captureOutgoingFrames()
 
 void DisplayRuntime::setStartupCover(scene::ScreenTransitionNode *cover,
                                      std::vector<scene::Node *> layers,
-                                     std::function<bool()> ready)
+                                     std::function<bool()> ready, std::chrono::milliseconds timeout)
 {
+    startupTimeout = timeout;
     startupCover = cover;
     startupCoverLayers = std::move(layers);
     startupCoverReady = std::move(ready);
@@ -595,8 +596,8 @@ void DisplayRuntime::startStartupCover()
                     layer->render(renderer);
             },
             startupCoverReady ? startupCoverReady : std::function<bool()>(std::move(desktopsCover)),
-            int(kStartupCoverTimeout.count()));
-    startupCoverDeadline.start(kStartupCoverTimeout);
+            int(startupTimeout.count()));
+    startupCoverDeadline.start(startupTimeout);
 }
 
 void DisplayRuntime::bindFrames()

@@ -258,6 +258,7 @@ void CompositorShell::ComputerControlPolicy::onSessionStateChanged(session::Sess
 
 CompositorShell::CompositorShell(const CompositorOptions &options)
     : m_options(options)
+    , m_live(std::filesystem::exists("/run/live/medium"))
     , m_surfaceContainer(
               m_scene.root()->addChild(std::make_unique<scene::Node>("surfaces")))
     , m_inputMethodContainer(m_scene.root()->addChild(
@@ -299,7 +300,7 @@ CompositorShell::CompositorShell(const CompositorOptions &options)
     , m_compositorInstanceId(base::Uuid::generate().toString())
 {
     // The live medium is mounted there; its user was logged in without typing a password.
-    m_authUi.setPasswordRequired(!std::filesystem::exists("/run/live/medium"));
+    m_authUi.setPasswordRequired(!m_live);
 
     // Before any output is up, so the preselected account's wallpaper is decoded first.
     if (m_options.login && !auth::lastLoginUser().empty())
@@ -766,7 +767,7 @@ void CompositorShell::initShell()
     };
     m_shell = std::make_unique<shell::Shell>(environment);
 
-    const auto presentation = std::filesystem::exists("/run/live/medium")
+    const auto presentation = m_live
             ? shell::Presentation::InstallationShell : shell::Presentation::DesktopShell;
     auto *composition = m_shell->addComponent(std::make_unique<shell::ShellComposition>(
             *m_shell, screenCaptureServices(), presentation, !m_options.noDrm));
@@ -1230,7 +1231,8 @@ bool CompositorShell::initDisplay()
             m_options.login ? std::function<bool()>([this] {
                 return m_secureScene.isWallpaperReady() && m_authUi.isPanelDrawn();
             })
-                            : std::function<bool()>([this] { return m_composition && m_composition->readyForStartup(); }));
+                            : std::function<bool()>([this] { return m_composition && m_composition->readyForStartup(); }),
+            std::chrono::seconds(m_live && !m_options.login ? 30 : 5));
     if (!m_options.login && m_displayRuntime->isStartupCoverShowing()) {
         m_dockLayout.setSessionStarting(true);
         m_compositorSubscriptions.push_back(m_compositor.frameStarted.connect([this](double) {

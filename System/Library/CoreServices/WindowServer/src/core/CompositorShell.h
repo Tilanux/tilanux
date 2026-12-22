@@ -221,6 +221,7 @@ private:
     };
 
     const CompositorOptions m_options;
+    const bool m_live;
 
     // Declared first so they outlive everything holding GL resources.
     std::unique_ptr<backend::LibseatSession> m_session;

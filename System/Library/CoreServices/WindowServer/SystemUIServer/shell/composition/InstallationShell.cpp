@@ -30,6 +30,11 @@ bool ShellComposition::readyForStartup() const
         return false;
     if (m_desktop || (m_recovery && m_recovery->wmWindow()))
         return true;
+    return installerVisible();
+}
+
+bool ShellComposition::installerVisible() const
+{
     auto &windows = m_shell.taskWindows();
     for (auto id : windows.windows()) {
         const auto *window = windows.window(id);
@@ -41,7 +46,7 @@ bool ShellComposition::readyForStartup() const
 
 void ShellComposition::checkInstaller()
 {
-    if (!m_desktop && !m_preparing && readyForStartup() && m_installerPid) {
+    if (!m_desktop && !m_preparing && installerVisible()) {
         m_deadline.stop();
         if (m_recovery)
             m_recovery->hide();
@@ -77,10 +82,10 @@ void ShellComposition::startInstallation()
     m_deadline.onTimeout = [this] {
         if (m_preparing)
             finishRequest(false);
-        else if (!readyForStartup())
+        else if (!m_desktop && !installerVisible())
             showRecovery(false);
     };
-    m_deadline.start(5s);
+    m_deadline.start(15s);
     m_installerWatch = bus->watchName(kInstaller, [this, bus](const std::string &owner) {
         const bool lost = !m_installer.empty() && owner.empty();
         m_installer = owner;
@@ -171,7 +176,8 @@ void ShellComposition::finishRequest(bool success)
     if (m_request) {
         m_request->reply(success);
         m_request.reset();
-    } else if (!success) {
+    }
+    if (!success && !installerVisible()) {
         showRecovery(true);
     }
 }
@@ -198,6 +204,7 @@ void ShellComposition::showRecovery(bool handoff)
     alert->cancel()->onClicked = [this] { requestDesktop(); };
     const int width = int(alert->preferredWidth());
     const int height = int(alert->heightForWidth(width)) + 1;
+    auto *retry = alert->confirm();
     m_recovery->setContentView(std::move(alert));
     if (auto *output = m_shell.output({})) {
         auto center = m_shell.workArea(*output).center();
@@ -205,6 +212,7 @@ void ShellComposition::showRecovery(bool handoff)
     }
     m_recovery->show();
     m_recovery->activate();
+    retry->setFocus();
 }
 
 } // namespace tilanux::shell

@@ -98,10 +98,11 @@ protected:
     }
 };
 
-MenuBarWindow::MenuBarWindow(Shell *shell, std::unique_ptr<MenuBar> menuBar)
+MenuBarWindow::MenuBarWindow(Shell *shell, std::unique_ptr<MenuBar> menuBar, bool installation)
     : m_shell(shell)
     , m_menuBar(std::move(menuBar))
     , m_backdrop(std::make_unique<MenuBarBackdrop>())
+    , m_installation(installation)
 {
     base::dbus::Connection *bus = m_shell->bus();
     m_vpnNotifier = std::make_unique<VpnNotifier>(bus);
@@ -137,60 +138,31 @@ MenuBarWindow::MenuBarWindow(Shell *shell, std::unique_ptr<MenuBar> menuBar)
             onStopAgentControl();
     };
 
-    m_statusItems = m_root->addChild<StatusItemsView>(
-            this, shell->windowManager() ? shell->windowManager()->statusItems() : nullptr);
-    m_statusItems->setName("status-items");
-    m_statusItems->onWidthChanged = [this] { layoutRow(); };
-
-    SystemTrayView::Host trayHost;
-    trayHost.closePanels = [this] {
-        closePanels();
-        closeControlMenu();
-    };
-    trayHost.closeAppMenus = [this] {
-        if (m_appMenus)
-            m_appMenus->closeMenu();
-    };
-    trayHost.closePopups = [this] { closePopups(); };
-    trayHost.availableGeometry = [this] { return availableGeometry(); };
-    trayHost.origin = [this] {
-        const base::Point origin = m_window->geometry().topLeft();
-        return ui::PointF {double(origin.x()), double(origin.y())};
-    };
-    trayHost.shortcutText = [shell](const std::string &key, uint32_t modifiers) {
-        return shell->shortcutText(key, modifiers, false);
-    };
-    m_tray = m_root->addChild<SystemTrayView>(this, &m_menuBar->systemTray(), std::move(trayHost));
-    m_tray->setName("tray");
-    m_tray->onCountChanged = [this] { layoutRow(); };
-
-    const auto statusIcon = [this](const char *name, Panel panel, std::optional<MenuBar::Control> control) {
-        StatusIcon *icon = m_root->addChild<StatusIcon>(this);
-        icon->setName(name);
-        icon->onClicked = [this, icon, panel, control](const ui::PointerEvent &event) {
-            if (!m_installation && event.button == ui::MouseButton::Right && control)
-                toggleControlMenu(icon, *control);
-            else
-                togglePanel(panel);
+    if (m_installation) {
+        m_input = m_root->addChild<StatusIcon>(this);
+        m_input->setName("input-source");
+        m_input->setIconWidth(0);
+        m_input->setVisible(false);
+        m_input->onClicked = [this](const ui::PointerEvent &) {
+            closePopups();
+            m_shell->openSettings({"-m", "keyboard"});
         };
-        icon->onPreferredWidthChanged = [this] { layoutRow(); };
-        return icon;
-    };
-    m_input = m_root->addChild<StatusIcon>(this);
-    m_input->setName("input-source");
-    m_input->setVisible(false);
-    m_input->onClicked = [this](const ui::PointerEvent &) {
-        closePopups();
-        m_shell->openSettings({"-m", "keyboard"});
-    };
-    m_volume = statusIcon("volume", Panel::Volume, MenuBar::Control::Sound);
-    m_bluetooth = statusIcon("bluetooth", Panel::Bluetooth, MenuBar::Control::Bluetooth);
+    } else {
+        addDesktopItems();
+    }
     m_network = statusIcon("network", Panel::Network, MenuBar::Control::WiFi);
     m_battery = statusIcon("battery", Panel::Battery, MenuBar::Control::Battery);
     m_battery->setIconWidth(BarContext::kIconSize + 6);
     m_control = statusIcon("control", Panel::ControlCenter, std::nullopt);
-    m_control->setIconName("control");
+    if (m_installation) {
+        m_network->setIconWidth(17);
+        m_control->setIconWidth(0);
+    } else {
+        m_control->setIconName("control");
+    }
     m_clock = m_root->addChild<ClockItem>(this);
+    if (m_installation)
+        m_clock->setInsets(BarContext::kHighlightGap / 2, 9);
     m_clock->onClicked = [this](const ui::PointerEvent &) { togglePanel(Panel::NotificationCenter); };
     m_clock->onPreferredWidthChanged = [this] { layoutRow(); };
 
@@ -228,6 +200,8 @@ MenuBarWindow::MenuBarWindow(Shell *shell, std::unique_ptr<MenuBar> menuBar)
     updateLook();
     updateClock();
     m_window->show();
+    if (m_installation)
+        return;
     if (wm::StatusItems *items = m_shell->windowManager() ? m_shell->windowManager()->statusItems() : nullptr) {
         items->setBar(m_window->surface(), m_window->shellSurface());
         m_subscriptions.push_back(items->committed.connect([this] { m_window->requestFrame(); }));
@@ -258,27 +232,85 @@ MenuBarWindow::~MenuBarWindow()
 
 void MenuBarWindow::setInputSource(const std::string &source)
 {
+    if (!m_input)
+        return;
     m_input->setLabel(source);
     m_input->setVisible(m_installation && !source.empty());
     layoutRow();
 }
 
-void MenuBarWindow::setInstallation(bool enabled)
+StatusIcon *MenuBarWindow::statusIcon(const char *name, Panel panel, std::optional<MenuBar::Control> control)
 {
-    if (enabled == m_installation)
+    StatusIcon *icon = m_root->addChild<StatusIcon>(this);
+    icon->setName(name);
+    icon->onClicked = [this, icon, panel, control](const ui::PointerEvent &event) {
+        if (!m_installation && event.button == ui::MouseButton::Right && control)
+            toggleControlMenu(icon, *control);
+        else
+            togglePanel(panel);
+    };
+    icon->onPreferredWidthChanged = [this] { layoutRow(); };
+    return icon;
+}
+
+void MenuBarWindow::addDesktopItems()
+{
+    auto *shell = m_shell;
+    m_statusItems = m_root->addChild<StatusItemsView>(
+            this, shell->windowManager() ? shell->windowManager()->statusItems() : nullptr);
+    m_statusItems->setName("status-items");
+    m_statusItems->onWidthChanged = [this] { layoutRow(); };
+
+    SystemTrayView::Host trayHost;
+    trayHost.closePanels = [this] {
+        closePanels();
+        closeControlMenu();
+    };
+    trayHost.closeAppMenus = [this] {
+        if (m_appMenus)
+            m_appMenus->closeMenu();
+    };
+    trayHost.closePopups = [this] { closePopups(); };
+    trayHost.availableGeometry = [this] { return availableGeometry(); };
+    trayHost.origin = [this] {
+        const base::Point origin = m_window->geometry().topLeft();
+        return ui::PointF {double(origin.x()), double(origin.y())};
+    };
+    trayHost.shortcutText = [shell](const std::string &key, uint32_t modifiers) {
+        return shell->shortcutText(key, modifiers, false);
+    };
+    m_tray = m_root->addChild<SystemTrayView>(this, &m_menuBar->systemTray(), std::move(trayHost));
+    m_tray->setName("tray");
+    m_tray->onCountChanged = [this] { layoutRow(); };
+
+    m_volume = statusIcon("volume", Panel::Volume, MenuBar::Control::Sound);
+    m_bluetooth = statusIcon("bluetooth", Panel::Bluetooth, MenuBar::Control::Bluetooth);
+}
+
+void MenuBarWindow::activateDesktop()
+{
+    if (!m_installation)
         return;
     closePopups();
-    m_installation = enabled;
-    if (!enabled)
-        m_input->setVisible(false);
-    m_network->setIconWidth(enabled ? 17 : BarContext::kIconSize);
-    m_control->setIconName(enabled ? "" : "control");
-    m_control->setIconWidth(enabled ? 0 : BarContext::kIconSize);
-    m_clock->setInsets(BarContext::kHighlightGap / 2, enabled ? 9 : 7);
+    m_installation = false;
+    m_root->takeChild(std::exchange(m_input, nullptr));
+    addDesktopItems();
+    for (auto *item : {m_network, m_battery, m_control})
+        m_root->raiseChild(item);
+    m_root->raiseChild(m_clock);
+    m_network->setIconWidth(BarContext::kIconSize);
+    m_control->setIconWidth(BarContext::kIconSize);
+    m_control->setIconName("control");
+    m_clock->setInsets(BarContext::kHighlightGap / 2,
+                       BarContext::kEdgeMargin - (BarContext::kItemGap - BarContext::kHighlightGap) / 2);
     updateGeometry();
     updateBattery();
     updateIndicators();
     updateLook();
+    if (auto *items = m_shell->windowManager() ? m_shell->windowManager()->statusItems() : nullptr) {
+        items->setBar(m_window->surface(), m_window->shellSurface());
+        m_subscriptions.push_back(items->committed.connect([this] { m_window->requestFrame(); }));
+    }
 }
 
 void MenuBarWindow::updateGeometry()
@@ -342,13 +374,16 @@ void MenuBarWindow::updateLook()
     updateMaterial();
     if (m_appMenus)
         m_appMenus->barChanged();
-    m_tray->barChanged();
-    m_statusItems->barChanged();
+    if (m_tray) {
+        m_tray->barChanged();
+        m_statusItems->barChanged();
+    }
     if (wm::StatusItems *items = m_shell->windowManager() ? m_shell->windowManager()->statusItems() : nullptr) {
         items->setAppearance(light, textColor().argb());
     }
     for (StatusIcon *icon : {m_input, m_volume, m_bluetooth, m_network, m_battery, m_control})
-        icon->updateLook();
+        if (icon)
+            icon->updateLook();
     m_clock->updateLook();
     m_recording->updateLook();
     m_agentControl->updateLook();
@@ -400,25 +435,27 @@ void MenuBarWindow::setIndicators(MenuBarIndicators *indicators)
 
 void MenuBarWindow::updateIndicators()
 {
-    const MenuBarIndicators::Audio audio = m_indicators ? m_indicators->audio() : MenuBarIndicators::Audio();
-    m_volume->setVisible(!m_installation && audio.hasSink && m_menuBar->isControlShown(MenuBar::Control::Sound));
-    const double level = audio.hasSink ? audio.volume * 100.0 : -1;
-    const char *volumeIcon = level <= 0 ? "audio-volume-muted-symbolic"
-            : level <= 25              ? "audio-volume-low-symbolic"
-            : level <= 75              ? "audio-volume-medium-symbolic"
-                                       : "audio-volume-high-symbolic";
-    m_volume->setIconName(audio.hasSink && !audio.muted ? volumeIcon : "audio-volume-muted-symbolic");
-
+    if (!m_installation) {
+        const MenuBarIndicators::Audio audio = m_indicators ? m_indicators->audio() : MenuBarIndicators::Audio();
+        m_volume->setVisible(audio.hasSink && m_menuBar->isControlShown(MenuBar::Control::Sound));
+        const double level = audio.hasSink ? audio.volume * 100.0 : -1;
+        const char *volumeIcon = level <= 0 ? "audio-volume-muted-symbolic"
+                : level <= 25              ? "audio-volume-low-symbolic"
+                : level <= 75              ? "audio-volume-medium-symbolic"
+                                           : "audio-volume-high-symbolic";
+        m_volume->setIconName(audio.hasSink && !audio.muted ? volumeIcon : "audio-volume-muted-symbolic");
+    }
     auto network = m_indicators ? m_indicators->network() : MenuBarIndicators::Network();
     if (m_installation)
         network.wired = false;
     m_network->showNetwork(network);
     if (!m_installation && !m_menuBar->isControlShown(MenuBar::Control::WiFi))
         m_network->setVisible(false);
-    m_bluetooth->showBluetooth(m_indicators ? m_indicators->bluetooth() : MenuBarIndicators::Bluetooth());
-    if (m_installation || !m_menuBar->isControlShown(MenuBar::Control::Bluetooth))
-        m_bluetooth->setVisible(false);
-
+    if (!m_installation) {
+        m_bluetooth->showBluetooth(m_indicators ? m_indicators->bluetooth() : MenuBarIndicators::Bluetooth());
+        if (!m_menuBar->isControlShown(MenuBar::Control::Bluetooth))
+            m_bluetooth->setVisible(false);
+    }
     layoutRow();
 }
 
@@ -466,12 +503,15 @@ void MenuBarWindow::layoutRow()
     m_control->setVisible(!m_installation || (usage && (usage->camera() || usage->microphone() || usage->systemAudio())));
     preferred(m_recording, m_recording->preferredWidth());
     preferred(m_agentControl, m_agentControl->preferredWidth());
-    m_statusItems->setVisible(!m_installation && m_statusItems->count() > 0);
-    preferred(m_statusItems, m_statusItems->preferredWidth());
-    m_tray->setVisible(!m_installation && m_tray->count() > 0);
-    preferred(m_tray, m_tray->preferredWidth());
+    if (!m_installation) {
+        m_statusItems->setVisible(m_statusItems->count() > 0);
+        preferred(m_statusItems, m_statusItems->preferredWidth());
+        m_tray->setVisible(m_tray->count() > 0);
+        preferred(m_tray, m_tray->preferredWidth());
+    }
     for (StatusIcon *icon : {m_input, m_volume, m_bluetooth, m_network, m_battery, m_control})
-        preferred(icon, icon->preferredWidth());
+        if (icon)
+            preferred(icon, icon->preferredWidth());
     preferred(m_clock, m_clock->preferredWidth());
     m_root->requestLayout();
 }
@@ -549,7 +589,8 @@ void MenuBarWindow::updateChecked()
     for (Panel panel : {Panel::ControlCenter, Panel::Network, Panel::Bluetooth, Panel::Volume, Panel::Battery,
                         Panel::NotificationCenter}) {
         MenuBarPanels *panels = panelsFor(panel);
-        itemFor(panel)->setChecked(panels && panels->isOpen(panel));
+        if (auto *item = itemFor(panel))
+            item->setChecked(panels && panels->isOpen(panel));
     }
 }
 
@@ -557,6 +598,8 @@ void MenuBarWindow::togglePanel(Panel panel)
 {
     MenuBarPanels *panels = panelsFor(panel);
     if (!panels)
+        return;
+    if (!itemFor(panel))
         return;
     const bool wasOpen = panels->isOpen(panel);
     closePopups();
@@ -620,7 +663,8 @@ void MenuBarWindow::closePopups()
     closeControlMenu();
     if (m_appMenus)
         m_appMenus->closeMenu();
-    m_tray->closeMenu();
+    if (m_tray)
+        m_tray->closeMenu();
 }
 
 MenuBarAppMenusHost MenuBarWindow::appMenusHost()
@@ -632,7 +676,7 @@ MenuBarAppMenusHost MenuBarWindow::appMenusHost()
         closePanels();
         closeControlMenu();
     };
-    host.closeTrayMenu = [this] { m_tray->closeMenu(); };
+    host.closeTrayMenu = [this] { if (m_tray) m_tray->closeMenu(); };
     host.availableGeometry = [this] { return availableGeometry(); };
     return host;
 }

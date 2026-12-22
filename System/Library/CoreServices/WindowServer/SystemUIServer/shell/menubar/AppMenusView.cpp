@@ -7,6 +7,7 @@
 
 #include "shell/menubar/AppMenusView.h"
 
+#include <algorithm>
 #include <optional>
 
 #include <pwd.h>
@@ -48,6 +49,8 @@ public:
         } else {
             setInsets(BarContext::kHighlightGap / 2, BarContext::kHighlightGap / 2);
             m_label = addChild<BarLabel>();
+            if (bar->installation())
+                m_label->elideRight();
             if (row.kind == AppMenusModel::Kind::User) {
                 setInsets(10, 6);
                 m_label->setText("Tilanux");
@@ -99,8 +102,12 @@ protected:
             m_disc->setGeometry(centred({BarContext::kIconSize, BarContext::kIconSize}));
             m_avatar->setGeometry(centred({BarContext::kIconSize, BarContext::kIconSize}));
         }
-        if (m_label)
-            m_label->setGeometry(centred(m_label->sizeHint()));
+        if (m_label) {
+            auto size = m_label->sizeHint();
+            if (bar()->installation())
+                size.width = std::min(size.width, std::max(0.0, geometry().width - 16));
+            m_label->setGeometry(centred(size));
+        }
     }
 
 private:
@@ -165,6 +172,7 @@ AppMenusView::~AppMenusView()
     if (m_openMenu)
         m_openMenu->close();
     m_openMenu = nullptr;
+    m_overflowMenu.reset();
     m_model.reset();
 }
 
@@ -184,6 +192,8 @@ void AppMenusView::barChanged()
 {
     for (Entry *entry : m_entries)
         entry->updateLook();
+    if (m_overflow)
+        m_overflow->updateLook();
     requestLayout();
 }
 
@@ -191,6 +201,19 @@ void AppMenusView::rebuildEntries()
 {
     const std::vector<AppMenusModel::Row> &rows = m_model->rows();
 
+    if (m_overflowMenu && m_overflowMenu->isOpen())
+        close();
+    if (m_host.bar->installation() && !m_overflow) {
+        m_overflowMenu = std::make_unique<ui::Menu>();
+        m_overflowMenu->onClosed = [this] { onMenuClosed(); };
+        m_overflow = addChild<Entry>(m_host.bar, AppMenusModel::Row {AppMenusModel::Kind::Menu, "…"});
+        m_overflow->setName("menu-overflow");
+        m_overflow->onClicked = [this](const ui::PointerEvent &) { openOverflow(); };
+        m_overflow->onEntered = [this] {
+            if (m_openMenu && m_openMenu != m_overflowMenu.get())
+                openOverflow();
+        };
+    }
     size_t keep = 0;
     while (!m_host.bar->installation() && keep < m_entries.size() && keep < rows.size() && m_entries[keep]->row() == rows[keep]
            && rows[keep].kind == AppMenusModel::Kind::User && m_entries[keep]->hasAvatar())
@@ -244,11 +267,65 @@ void AppMenusView::layout()
 {
     double x = 0;
     const double height = geometry().height;
-    for (Entry *entry : m_entries) {
-        const double width = entry->preferredWidth();
+    double needed = 0;
+    for (auto *entry : m_entries)
+        needed += entry->preferredWidth();
+    const double available = geometry().width;
+    bool overflow = false;
+    std::vector<bool> folded(m_entries.size());
+    if (m_host.bar->installation() && m_overflow && needed > available) {
+        for (size_t i = m_entries.size(); i-- > 0 && needed > available;) {
+            if (m_entries[i]->row().kind != AppMenusModel::Kind::Menu)
+                continue;
+            if (!overflow)
+                needed += m_overflow->preferredWidth();
+            overflow = true;
+            folded[i] = true;
+            needed -= m_entries[i]->preferredWidth();
+        }
+    }
+    if (m_overflow)
+        m_overflow->setVisible(overflow);
+    for (size_t i = 0; i < m_entries.size(); ++i) {
+        Entry *entry = m_entries[i];
+        entry->setVisible(!folded[i]);
+        if (folded[i])
+            continue;
+        double width = entry->preferredWidth();
+        if (m_host.bar->installation() && entry->row().kind == AppMenusModel::Kind::Application)
+            width = std::max(0.0, width - std::max(0.0, needed - available));
         entry->setGeometry({x, 0, width, height});
         x += width;
     }
+    if (overflow)
+        m_overflow->setGeometry({x, 0, m_overflow->preferredWidth(), height});
+}
+
+void AppMenusView::openOverflow()
+{
+    const bool showing = m_overflowMenu->isOpen();
+    close();
+    if (showing)
+        return;
+    m_overflowMenu->clear();
+    for (size_t i = 0; i < m_entries.size(); ++i) {
+        if (!m_entries[i]->isVisible()) {
+            m_overflowMenu->addItem(m_entries[i]->row().title, [this, i] {
+                if (m_model->hasMenu(i))
+                    open(int(i), true);
+                else
+                    m_model->trigger(i);
+            });
+        }
+    }
+    m_openMenu = m_overflowMenu.get();
+    m_currentIndex = int(m_entries.size());
+    m_overflow->setChecked(true);
+    if (m_host.availableGeometry)
+        m_openMenu->setAvailableGeometry(m_host.availableGeometry());
+    m_openMenu->popupFor(m_overflow, 0);
+    if (!m_openMenu->isOpen())
+        close();
 }
 
 void AppMenusView::open(int index, bool keyboard)
@@ -256,6 +333,10 @@ void AppMenusView::open(int index, bool keyboard)
     if (index < 0 || size_t(index) >= m_entries.size())
         return;
     Entry *entry = m_entries[size_t(index)];
+    if (!entry->isVisible() && m_overflow)
+        entry = m_overflow;
+    if (m_overflow)
+        m_overflow->setChecked(entry == m_overflow);
     ui::Window *window = this->window();
     if (!window)
         return;
@@ -298,6 +379,8 @@ void AppMenusView::close()
 {
     ui::Menu *menu = m_openMenu;
     m_currentIndex = -1;
+    if (m_overflow)
+        m_overflow->setChecked(false);
     m_openMenu = nullptr;
     for (Entry *entry : m_entries)
         entry->setChecked(false);

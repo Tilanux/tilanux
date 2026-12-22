@@ -59,12 +59,15 @@ private:
     class Entry;
 
     void rebuildEntries();
+    void openOverflow();
     void onMenuClosed();
 
     MenuBarAppMenusHost m_host;
     std::unique_ptr<AppMenusModel> m_model;
     std::unique_ptr<accounts::UserAccount> m_account;
     std::vector<Entry *> m_entries;
+    Entry *m_overflow = nullptr;
+    std::unique_ptr<ui::Menu> m_overflowMenu;
     std::string m_userIcon;
     ui::Color m_userColor;
     int m_currentIndex = -1;

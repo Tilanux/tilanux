@@ -49,6 +49,7 @@ private:
     void finishRequest(bool success);
     void showRecovery(bool handoff);
     void checkInstaller();
+    bool installerVisible() const;
 
     Shell &m_shell;
     const bool m_publish;

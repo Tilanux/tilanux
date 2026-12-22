@@ -52,10 +52,9 @@ ShellComposition::ShellComposition(Shell &shell, ScreenCaptureServices capture,
     auto menu = std::make_unique<MenuBar>(
             shell.bus(), shell.bus() ? base::dbus::Connection::system(core::mainLoop()) : nullptr,
             &shell.tasks(), preferencesFile("shell"));
-    m_bar = std::make_unique<MenuBarWindow>(&shell, std::move(menu));
+    m_bar = std::make_unique<MenuBarWindow>(&shell, std::move(menu), presentation == Presentation::InstallationShell);
     auto *bar = m_bar.get();
     bar->setWallpaper(m_wallpaper.get());
-    bar->setInstallation(presentation == Presentation::InstallationShell);
     auto menus = std::make_unique<AppMenusView>(&shell, bar->appMenusHost());
     m_menus = menus.get();
     bar->setAppMenus(std::move(menus));
@@ -108,7 +107,7 @@ DesktopShell &ShellComposition::activateDesktop()
 {
     if (!m_desktop) {
         if (m_bar->installation()) {
-            m_bar->setInstallation(false);
+            m_bar->activateDesktop();
             m_menus->model().setInstallation({});
         }
         m_desktop = std::make_unique<DesktopShell>(m_shell, *m_wallpaper, *m_bar, *m_notifications, m_publish);

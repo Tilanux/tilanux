@@ -217,7 +217,8 @@ void InstallerWindow::languageChosen()
 
 void InstallerWindow::activate()
 {
-    m_window.show();
+    if (m_window.isHidden())
+        m_window.show();
     m_window.activate();
 }
 

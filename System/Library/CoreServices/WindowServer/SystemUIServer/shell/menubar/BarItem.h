@@ -143,6 +143,7 @@ public:
     void setText(std::string text);
     const std::string &text() const;
     void setWeight(int weight);
+    void elideRight();
     void setFontFeatures(const std::vector<std::pair<std::string, int>> &features);
     void setDropShadow(bool shadow);
     void setTextColor(ui::Color color);

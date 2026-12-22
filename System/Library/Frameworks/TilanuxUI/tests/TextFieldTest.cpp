@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include <gtest/gtest.h>
 
@@ -143,6 +146,29 @@ TEST(TextFieldTest, CopiesAndPastes)
     f.key(key::End);
     f.key(key::letter('v'), ControlModifier);
     EXPECT_EQ(f.field->text(), "twoone a b ");
+}
+
+TEST(TextFieldTest, EditCommandEligibilityTracksSelectionAndPrivacy)
+{
+    Fixture f;
+    Clipboard::setText("example");
+    TestInput::typeText(f.window, "sample");
+    EXPECT_TRUE(f.field->canUndo());
+    EXPECT_FALSE(f.field->canRedo());
+    f.field->undo();
+    EXPECT_TRUE(f.field->canRedo());
+    f.field->redo();
+    EXPECT_FALSE(f.field->canCopy());
+    f.field->selectAll();
+    EXPECT_TRUE(f.field->canCopy());
+    f.field->setEchoMode(TextField::EchoMode::Password);
+    f.field->selectAll();
+    EXPECT_FALSE(f.field->canCopy());
+    EXPECT_FALSE(f.field->canUndo());
+    EXPECT_FALSE(f.field->canRedo());
+    EXPECT_TRUE(f.field->canPaste());
+    f.field->setClipboardEnabled(false);
+    EXPECT_FALSE(f.field->canPaste());
 }
 
 TEST(TextFieldTest, PasswordsStayOffTheClipboard)

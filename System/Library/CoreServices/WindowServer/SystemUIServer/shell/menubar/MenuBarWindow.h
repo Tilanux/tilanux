@@ -45,10 +45,10 @@ public:
     static constexpr int kHeight = 24;
     static constexpr int kInstallationHeight = 26;
     bool installation() const override { return m_installation; }
-    void setInstallation(bool enabled);
+    void activateDesktop();
     void setInputSource(const std::string &source);
 
-    MenuBarWindow(Shell *shell, std::unique_ptr<MenuBar> menuBar);
+    MenuBarWindow(Shell *shell, std::unique_ptr<MenuBar> menuBar, bool installation = false);
     ~MenuBarWindow() override;
 
     MenuBar &menuBar() { return *m_menuBar; }
@@ -94,6 +94,8 @@ public:
 private:
     class Root;
 
+    void addDesktopItems();
+    StatusIcon *statusIcon(const char *name, MenuBarPanels::Panel panel, std::optional<MenuBar::Control> control);
     void updateGeometry();
     void updateLook();
     void updateIndicators();

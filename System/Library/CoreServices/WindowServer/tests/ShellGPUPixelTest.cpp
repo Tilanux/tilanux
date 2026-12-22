@@ -12,6 +12,7 @@
 #include <unistd.h>
 
 #include "base/Process.h"
+#include "backend/headless/HeadlessBackend.h"
 #include "input/InputManager.h"
 #include "compositor/Output.h"
 #include "shell/common/TaskWindows.h"
@@ -367,6 +368,10 @@ TEST_P(CompositionPixels, DesktopViewsAreOptionalAndAddedOnlyOnce)
     auto *bar = &composition->bar();
     ASSERT_TRUE(test::runUntil([&] { return composition->wallpaper().isJudged(); }, std::chrono::seconds(15)));
     EXPECT_EQ(composition->desktop(), nullptr);
+    EXPECT_EQ(bar->tray(), nullptr);
+    EXPECT_EQ(bar->statusItems(), nullptr);
+    EXPECT_EQ(bar->volumeIcon(), nullptr);
+    EXPECT_EQ(bar->bluetoothIcon(), nullptr);
     EXPECT_EQ(count(wm::WindowRole::Panel), 1);
     EXPECT_EQ(count(wm::WindowRole::Dock), 0);
     EXPECT_EQ(count(wm::WindowRole::Launchpad), 0);
@@ -402,6 +407,8 @@ TEST_P(CompositionPixels, DesktopViewsAreOptionalAndAddedOnlyOnce)
         return dock && !dock->geometry.isEmpty() && shell->workArea(*shell->output({})).bottom() < bounds.bottom();
     }));
     EXPECT_FALSE(bar->installation());
+    EXPECT_NE(bar->tray(), nullptr);
+    EXPECT_NE(bar->statusItems(), nullptr);
     EXPECT_EQ(shell->workArea(*shell->output({})).y(), shell::MenuBarWindow::kHeight);
     capture("desktop");
 }
@@ -410,6 +417,7 @@ TEST_P(CompositionPixels, DesktopViewsAreOptionalAndAddedOnlyOnce)
 class LiveClients : public CompositionPixels
 {
 protected:
+    backend::HeadlessBackend clock {&compositor, 1};
     input::InputManager inputManager {&seat};
     wayland::Server server;
     wayland::ExecutableSecurityDelegate security {{}, {}, {}, false};
@@ -424,6 +432,7 @@ protected:
             GTEST_SKIP() << "Requires the isolated live component test container";
         ASSERT_TRUE(std::filesystem::exists("/run/live/medium"));
         CompositionPixels::SetUp();
+        inputManager.setBounds(bounds.size());
         ASSERT_TRUE(server.addSocket());
         ASSERT_TRUE(server.start());
         ASSERT_TRUE(globals.initialize());
@@ -431,6 +440,8 @@ protected:
         output.refreshMilliHz = 60000;
         global = wayland::createOutputGlobal(server.display(), &output);
         ASSERT_TRUE(global);
+        clock.startClock();
+        ASSERT_EQ(setenv("EGL_PLATFORM", "wayland", 1), 0);
         ASSERT_EQ(setenv("WAYLAND_DISPLAY", server.socketName().c_str(), 1), 0);
     }
 
@@ -438,12 +449,27 @@ protected:
     {
         if (global) {
             wl_display_destroy_clients(server.display());
-            globals.shutdown();
             wayland::removeOutputGlobal(global);
+            globals.shutdown();
+            setenv("EGL_PLATFORM", "surfaceless", 1);
             unsetenv("WAYLAND_DISPLAY");
         }
         if (shell)
             CompositionPixels::TearDown();
+    }
+
+    bool recovered()
+    {
+        const auto ids = shell->taskWindows().windows();
+        return ids.size() == 1 && shell->taskWindows().window(ids.front())->skipTaskbar;
+    }
+
+    size_t desktopCount() const
+    {
+        const auto &windows = manager.windows();
+        return size_t(std::count_if(windows.begin(), windows.end(), [](const wm::Window *window) {
+            return window->role() == wm::WindowRole::Desktop;
+        }));
     }
 
     bool active(const base::Process &process)
@@ -484,12 +510,16 @@ TEST_P(LiveClients, InstallerUtilitiesAndHandoff)
     menus.close();
     ASSERT_TRUE(utility.start("tilanux-terminal"));
     ASSERT_TRUE(test::runUntil([&] { return active(utility); }, 15s));
+    ASSERT_TRUE(test::runUntil([&] {
+        const auto &rows = menus.model().rows();
+        return rows.size() > 1 && rows[1].title == "Terminal";
+    }));
     capture("terminal");
     utility.terminate();
     ASSERT_TRUE(test::runUntil([&] { return active(installer) && !utility.isRunning(); }));
     installer.terminate();
     ASSERT_TRUE(test::runUntil([&] { return !installer.isRunning() && composition->readyForStartup()
-                                         && shell->taskWindows().windows().empty(); }));
+                                         && recovered(); }));
     capture("recovery");
     ASSERT_TRUE(installer.start("tilanux-installer"));
     ASSERT_TRUE(test::runUntil([&] { return active(installer) && composition->readyForStartup(); }, 15s));
@@ -502,7 +532,7 @@ TEST_P(LiveClients, InstallerUtilitiesAndHandoff)
     ASSERT_FALSE(composition->desktop());
     capture("handoff-failed");
     installer.terminate();
-    ASSERT_TRUE(test::runUntil([&] { return !installer.isRunning() && shell->taskWindows().windows().empty(); }));
+    ASSERT_TRUE(test::runUntil([&] { return !installer.isRunning() && recovered(); }));
     startFiles(files);
     ASSERT_TRUE(installer.start("tilanux-installer"));
     ASSERT_TRUE(test::runUntil([&] { return active(installer) && composition->readyForStartup(); }, 15s));
@@ -510,10 +540,19 @@ TEST_P(LiveClients, InstallerUtilitiesAndHandoff)
     ASSERT_TRUE(test::runUntil([&] { return composition->desktop() && !installer.isRunning(); }, 15s));
     ASSERT_EQ(count(wm::WindowRole::Panel), 1);
     ASSERT_EQ(count(wm::WindowRole::Dock), 1);
+    EXPECT_EQ(desktopCount(), 1u);
     capture("handoff");
+    files.terminate();
+    ASSERT_TRUE(test::runUntil([&] { return !files.isRunning() && desktopCount() == 0; }));
+    startFiles(files);
+    ASSERT_TRUE(test::runUntil([&] { return desktopCount() == 1; }, 15s));
     ASSERT_TRUE(installer.start("tilanux-installer"));
     ASSERT_TRUE(test::runUntil([&] { return active(installer); }, 15s));
     capture("desktop-relaunch");
+    base::Process duplicate;
+    ASSERT_TRUE(duplicate.start("tilanux-installer"));
+    ASSERT_TRUE(test::runUntil([&] { return !duplicate.isRunning() && active(installer); }));
+    EXPECT_EQ(desktopCount(), 1u);
     EXPECT_EQ(count(wm::WindowRole::Dock), 1);
 }
 

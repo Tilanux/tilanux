@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -120,7 +123,8 @@ public:
     // Called before the first layout is published: each output's starting frame
     // stays in `cover` until `ready` holds, then fades out.
     void setStartupCover(scene::ScreenTransitionNode *cover, std::vector<scene::Node *> layers,
-                         std::function<bool()> ready = {});
+                         std::function<bool()> ready = {},
+                         std::chrono::milliseconds timeout = std::chrono::seconds(5));
 
     // It fades out a still copy, so nothing should move under it meanwhile.
     bool isStartupCoverShowing() const;
@@ -181,6 +185,7 @@ private:
     scene::ScreenTransitionNode *startupCover = nullptr;
     std::vector<scene::Node *> startupCoverLayers;
     std::function<bool()> startupCoverReady;
+    std::chrono::milliseconds startupTimeout {};
     bool startupCoverPending = false;
     base::Timer startupCoverDeadline {core::mainLoop()};
 };
