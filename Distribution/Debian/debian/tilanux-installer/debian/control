@@ -5,6 +5,7 @@ Maintainer: Asaad Khan <developer.asaad@gmail.com>
 Build-Depends: cmake,
                debhelper-compat (= 13),
                libicu-dev,
+               librapidcheck-dev <!nocheck>,
                tilanux-ui-dev,
                pkg-config
 Standards-Version: 4.7.2
