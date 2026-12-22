@@ -48,7 +48,7 @@ class Seat:
 
     def type_text(self, text):
         for char in text:
-            self.key({" ": "spc", "-": "minus", "/": "slash", ">": "shift-dot"}.get(char, char))
+            self.key({" ": "spc", "-": "minus", "/": "slash", ">": "shift-dot", "|": "shift-backslash", "$": "shift-4", "?": "shift-slash"}.get(char, char))
 
     def click(self, x, y):
         width, height = self.screen.size
@@ -143,13 +143,19 @@ def handoff(seat):
     seat.key("ret")
     seat.type_text("cat /tmp/original")
     seat.key("ret")
-    seat.type_text("sudo journalctl -k -g segfault --no-pager")
+    seat.type_text("sudo journalctl --no-pager -o cat -n 14 -t tilanux-compositor")
     seat.key("ret")
+    seat.type_text("pidof tilanux-compositor | cmp /tmp/original")
+    seat.key("ret")
+    seat.type_text("echo continuity$?")
+    seat.key("ret")
+    seat.wait("identity", "continuity")
     seat.type_text("tilanux-installer")
     seat.key("ret")
     seat.wait("relaunch", "Choose a Disk")
     seat.key("ctrl-q")
     seat.wait("returned-terminal", "Terminal", bar=True)
+    seat.wait("continuity", "continuity0")
 
 
 def live(seat, manual, password):
