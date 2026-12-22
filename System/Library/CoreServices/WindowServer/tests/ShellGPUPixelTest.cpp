@@ -412,6 +412,12 @@ TEST_P(CompositionPixels, DesktopViewsAreOptionalAndAddedOnlyOnce)
     menus.open(0);
     capture("power");
     menus.close();
+    menus.model().setBusy(true);
+    menus.open(0, true);
+    capture("power-busy");
+    menus.close();
+    menus.model().setBusy(false);
+    EXPECT_TRUE(manager.popupGrabs().empty());
     ui::Theme::setCurrent(ui::Theme::dark());
     menus.open(2, true);
     capture("utilities-dark");
@@ -436,6 +442,80 @@ TEST_P(CompositionPixels, DesktopViewsAreOptionalAndAddedOnlyOnce)
     EXPECT_EQ(shell->workArea(*shell->output({})).y(), shell::MenuBarWindow::kHeight);
     capture("desktop");
 }
+
+class DisplayChanges : public CompositionPixels
+{
+protected:
+    display::DisplayManager displays;
+
+    void SetUp() override
+    {
+        bounds = {0, 0, 1920, 1080};
+        CompositionPixels::SetUp();
+        manager.setDisplayManager(&displays);
+    }
+
+    void TearDown() override
+    {
+        CompositionPixels::TearDown();
+        manager.setDisplayManager(nullptr);
+    }
+};
+
+TEST_P(DisplayChanges, RemovingPrimaryDismissesMenusAndTransfersReservation)
+{
+    const auto screen = [](const char *name) {
+        display::DisplaySnapshot result;
+        result.sessionId = display::DisplayId(name);
+        result.persistentKey = "edid-" + std::string(name);
+        result.portKey = "port-" + std::string(name);
+        result.connectorName = name;
+        result.devicePath = "/dev/dri/card0";
+        result.physicalSizeMm = {300, 340};
+        result.modes = {{{960, 1080}, 60000, 148500, 1060, 1130, 0, "mode", true}};
+        result.currentMode = result.modes.front();
+        return result;
+    };
+    auto a = screen("a");
+    auto b = screen("b");
+    b.modes.push_back({bounds.size(), 60000, 148500, 2020, 1130, 0, "wide", false});
+    const base::Rect left(0, 0, 960, 1080), right(960, 0, 960, 1080);
+    const auto logical = [](const display::DisplaySnapshot &screen, base::Rect rect, bool primary) {
+        return display::LogicalDisplay {screen.sessionId, {screen.sessionId}, screen.connectorName,
+                                        rect, rect, {}, display::DisplayRotation::Normal, primary};
+    };
+    ASSERT_TRUE(displays.installHardware({"instance", "seat0", 1, {a, b}}));
+    ASSERT_TRUE(displays.installApplied({"instance", 1, 1, {}, {logical(a, left, true), logical(b, right, false)},
+                                        {{b.sessionId, a.sessionId, display::LayoutEdge::Right, 0}}}));
+    auto *composition = compose(shell::Presentation::InstallationShell);
+    ASSERT_TRUE(test::runUntil([&] { return composition->wallpaper().isJudged(); }, std::chrono::seconds(15)));
+    ASSERT_EQ(shell->outputs().size(), 2u);
+    const int height = shell::MenuBarWindow::kInstallationHeight;
+    EXPECT_EQ(shell->workArea(*shell->output("a")), left.adjusted(0, height, 0, 0));
+    EXPECT_EQ(shell->workArea(*shell->output("b")), right);
+    auto &menus = composition->menus();
+    menus.open(2, true);
+    capture("dual-output");
+    ASSERT_FALSE(manager.popupGrabs().empty());
+    b.currentMode = b.modes.back();
+    ASSERT_TRUE(displays.installHardware({"instance", "seat0", 2, {b}}));
+    ASSERT_TRUE(displays.installApplied({"instance", 2, 2, {}, {logical(b, bounds, true)}, {}}));
+    capture("after-unplug");
+    EXPECT_TRUE(manager.popupGrabs().empty());
+    EXPECT_EQ(menus.currentIndex(), -1);
+    ASSERT_EQ(shell->outputs().size(), 1u);
+    EXPECT_EQ(shell->outputs().front().name, "b");
+    EXPECT_EQ(shell->workArea(shell->outputs().front()), bounds.adjusted(0, height, 0, 0));
+    EXPECT_EQ(count(wm::WindowRole::Panel), 1);
+    EXPECT_EQ(count(wm::WindowRole::Dock), 0);
+    menus.open(3, true);
+    capture("after-unplug-windows");
+    EXPECT_EQ(menus.currentIndex(), 3);
+    menus.close();
+    EXPECT_TRUE(manager.popupGrabs().empty());
+}
+
+INSTANTIATE_TEST_SUITE_P(Standard, DisplayChanges, testing::Values(1.0));
 
 // Run in the disposable component container with the native clients installed.
 class LiveClients : public CompositionPixels
@@ -552,6 +632,19 @@ TEST_P(LiveClients, InstallerUtilitiesAndHandoff)
     menus.open(2, true);
     capture("edit");
     menus.close();
+    if (const auto *prompt = std::getenv("TILANUX_TEST_AUTH_DIALOG")) {
+        ASSERT_TRUE(utility.start(prompt));
+        auto &tasks = shell->taskWindows();
+        ASSERT_TRUE(test::runUntil([&] {
+            const auto *focused = tasks.window(tasks.activeWindow());
+            return focused && focused->pid == utility.pid() && focused->skipTaskbar;
+        }, 15s));
+        capture("authorization");
+        inputManager.onKey(std::chrono::steady_clock::now(), KEY_ESC, true);
+        inputManager.onKey(std::chrono::steady_clock::now(), KEY_ESC, false);
+        ASSERT_TRUE(test::runUntil([&] { return active(installer) && !utility.isRunning(); }));
+        EXPECT_EQ(tasks.windows().size(), 1u);
+    }
     ASSERT_TRUE(utility.start("tilanux-terminal"));
     ASSERT_TRUE(test::runUntil([&] { return active(utility); }, 15s));
     ASSERT_TRUE(test::runUntil([&] {

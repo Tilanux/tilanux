@@ -17,3 +17,8 @@ install(TARGETS tilanux-polkit-agent
     DESTINATION ${CMAKE_INSTALL_BINDIR}
     COMPONENT Runtime
 )
+
+if(BUILD_TESTING)
+    add_executable(authorization-dialog-test-client tests/DialogClient.cpp Dialog.cpp)
+    target_link_libraries(authorization-dialog-test-client PRIVATE Tilanux::UI)
+endif()
