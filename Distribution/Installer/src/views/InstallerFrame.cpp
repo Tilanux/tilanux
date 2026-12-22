@@ -141,14 +141,19 @@ void InstallerFrame::layout()
     double x = right;
     double y = inside.height - kWindowMargin;
     double height = kButtonHeight;
-    for (DialogButton* button : {primary, back, other}) {
-        if (button->isVisible())
-            height = std::max(height, button->sizeHint().height);
-    }
+    double preferredWidth = 0;
     for (DialogButton* button : {primary, back, other}) {
         if (!button->isVisible())
             continue;
-        const double width = std::max(112.0, button->sizeHint().width);
+        const auto size = button->sizeHint();
+        height = std::max(height, size.height);
+        preferredWidth += (preferredWidth > 0 ? 12 : 0) + std::max(112.0, size.width);
+    }
+    const double minimum = preferredWidth <= inside.width - 2 * kWindowMargin ? 112 : 96;
+    for (DialogButton* button : {primary, back, other}) {
+        if (!button->isVisible())
+            continue;
+        const double width = std::max(minimum, button->sizeHint().width);
         if (x - width < kWindowMargin && x < right) {
             x = right;
             y -= height + 12;
