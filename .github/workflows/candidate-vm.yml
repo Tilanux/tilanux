@@ -8,6 +8,10 @@ on:
       iso_run:
         description: Successful Live ISO (test) run on main
         required: true
+      scenario:
+        type: choice
+        options: [installation, handoff]
+        default: installation
       firmware:
         type: choice
         options: [both, uefi, bios]
@@ -54,8 +58,10 @@ jobs:
           sha256sum -c SHA256SUMS
           grep -Fx "Candidate commit:    $sha" PROVENANCE.txt
           mv "$name" live.iso
-      - name: Test offline installation and disk boot
-        run: /usr/bin/python3 Distribution/LiveImage/tests/boot.py ${{ matrix.firmware }}
+      - name: Test offline candidate
+        env:
+          SCENARIO: ${{ inputs.scenario }}
+        run: /usr/bin/python3 Distribution/LiveImage/tests/boot.py ${{ matrix.firmware }} "$SCENARIO"
       - uses: actions/upload-artifact@v7
         if: always()
         with:

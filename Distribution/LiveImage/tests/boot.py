@@ -48,7 +48,7 @@ class Seat:
 
     def type_text(self, text):
         for char in text:
-            self.key("spc" if char == " " else char)
+            self.key({" ": "spc", "-": "minus"}.get(char, char))
 
     def click(self, x, y):
         width, height = self.screen.size
@@ -100,6 +100,36 @@ def prepare(disk, manual):
             shutil.copyfileobj(volume, image)
 
 
+def handoff(seat):
+    seat.wait("language", "Choose Your Language", 240)
+    seat.key("ret")
+    seat.wait("utilities", "Try Tilanux")
+    seat.key("down")
+    seat.key("down")
+    seat.key("ret")
+    seat.wait("disk-utility", "Partition")
+    seat.key("ctrl-q")
+    seat.wait("return", "Try Tilanux")
+    seat.click(250, 12)
+    seat.wait("utilities-menu", "Terminal")
+    seat.click(275, 40)
+    seat.wait("terminal", "tilanux@")
+    # Simulate unexpected frontend loss before any disk operation.
+    seat.type_text("killall tilanux-installer")
+    seat.key("ret")
+    seat.wait("recovery", "Installer is unavailable")
+    seat.key("ret")
+    seat.wait("retry", "Choose Your Language")
+    seat.key("ret")
+    seat.wait("chooser", "Try Tilanux")
+    seat.key("down")
+    seat.key("ret")
+    seat.wait("retained-terminal", "tilanux@")
+    seat.type_text("tilanux-installer")
+    seat.key("ret")
+    seat.wait("relaunch", "Choose a Disk")
+
+
 def live(seat, manual, password):
     seat.wait("language", "Choose Your Language", 240)
     seat.key("ret")
@@ -133,7 +163,7 @@ def live(seat, manual, password):
     seat.wait("progress", "Installing Tilanux")
     seat.wait("success", "Restart Now", 900)
     seat.center_click(-320, 250)
-    seat.wait("desktop", "Files", 60)
+    seat.wait("desktop", "Desktop", 60)
 
 
 def check_disk(disk, manual):
@@ -182,7 +212,7 @@ def check_disk(disk, manual):
     print("Checked installed identity, locale, zone, picture, GRUB and live isolation")
 
 
-def boot(firmware, iso):
+def boot(firmware, iso, scenario):
     disk = Path("disk.raw")
     manual = firmware == "bios"
     prepare(disk, manual)
@@ -205,13 +235,16 @@ def boot(firmware, iso):
                     with listener.accept()[0] as channel:
                         channel.settimeout(20)
                         seat = Seat(channel)
+                        if scenario == "handoff":
+                            handoff(seat)
+                            return
                         if devices:
                             live(seat, manual, password)
                         else:
                             seat.wait("login", "river", 180)
                             seat.type_text(password)
                             seat.key("ret")
-                            seat.wait("installed", "Files", 90)
+                            seat.wait("installed", "Desktop", 90)
                 finally:
                     vm.terminate()
                     vm.wait(timeout=20)
@@ -223,4 +256,4 @@ if __name__ == "__main__":
     EVIDENCE.mkdir()
     medium = Path("live.iso").resolve(strict=True)
     with tempfile.TemporaryDirectory(dir=".") as work, contextlib.chdir(work):
-        boot(sys.argv[1], medium)
+        boot(sys.argv[1], medium, sys.argv[2])
