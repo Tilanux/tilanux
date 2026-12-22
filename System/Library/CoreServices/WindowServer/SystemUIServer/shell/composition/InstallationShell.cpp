@@ -15,6 +15,7 @@
 #include "platform/EmbeddedWindow.h"
 #include "ui/ColorProvider.h"
 #include "ui/DialogWindow.h"
+#include "ui/Keys.h"
 #include "ui/Label.h"
 #include "wm/Window.h"
 
@@ -194,11 +195,29 @@ void ShellComposition::finishRequest(bool success)
     }
 }
 
+void ShellComposition::retryInstaller()
+{
+    // Unmapping the focused dialog can synchronously deliver focus and
+    // pointer events. Finish dispatching the button event first.
+    core::mainLoop()->post([self = m_weak.getWeakPtr()] {
+        if (!self || self->m_desktop || self->m_preparing || !self->m_recovery->isShown())
+            return;
+        self->m_recovery->hide();
+        self->m_deadline.start(10s);
+        self->m_shell.launcher().launchSystem("tilanux-installer", {}, [self](bool started) {
+            if (self && !started && !self->desktop() && !self->installerWindow())
+                self->showRecovery(false);
+        });
+    });
+}
+
 void ShellComposition::showRecovery(bool handoff)
 {
     if (!m_recovery) {
         m_recovery = std::make_unique<ShellWindow>(&m_shell, wm::WindowRole::Normal);
         m_recovery->setDialog(true);
+        for (const auto key : {ui::key::Return, ui::key::KeypadEnter})
+            m_recovery->window()->addShortcut(ui::NoModifier, key, [this] { retryInstaller(); });
         m_recovery->window()->setBackgroundColor(ui::ColorId::AlertBackground);
     }
     auto alert = std::make_unique<ui::AlertView>();
@@ -206,14 +225,7 @@ void ShellComposition::showRecovery(bool handoff)
     alert->setText(tr("Try opening Installer again or start the live desktop."));
     alert->confirm()->setText(tr("Retry"));
     alert->cancel()->setText(tr("Try Tilanux"));
-    alert->confirm()->onClicked = [this] {
-        m_recovery->hide();
-        m_deadline.start(10s);
-        m_shell.launcher().launchSystem("tilanux-installer", {}, [self = m_weak.getWeakPtr()](bool started) {
-            if (self && !started && !self->desktop())
-                self->showRecovery(false);
-        });
-    };
+    alert->confirm()->onClicked = [this] { retryInstaller(); };
     alert->cancel()->onClicked = [this] { requestDesktop(); };
     const int width = int(alert->preferredWidth());
     const int height = int(alert->heightForWidth(width)) + 1;

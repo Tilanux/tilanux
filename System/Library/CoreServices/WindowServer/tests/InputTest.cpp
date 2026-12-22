@@ -6,6 +6,9 @@
 // keyboard_unittest.cc and seat_unittest.cc, against fake delegates.
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
+
 #include <algorithm>
 #include <functional>
 #include <gtest/gtest.h>
@@ -824,6 +827,31 @@ TEST_F(InputTest, KeyEventsReachTheFocusedSurfaceBeforeTheModifiersTheyChange)
     EXPECT_EQ(std::vector<std::string>({"key", "modifiers"}), raw->calls);
     ASSERT_FALSE(raw->modifiers.empty());
     EXPECT_EQ(0u, raw->modifiers.back().depressed);
+}
+
+TEST_F(InputTest, DialogReleaseMayTransferFocusInsideTheKeyboardDelegate)
+{
+    auto dialog = compositor.createSurface();
+    auto owner = compositor.createSurface();
+    map(dialog.get(), base::Point(0, 0), base::Size(100, 100));
+    map(owner.get(), base::Point(200, 0), base::Size(100, 100));
+    auto delegate = std::make_unique<FakeKeyboardDelegate>();
+    auto* raw = delegate.get();
+    Keyboard keyboard(std::move(delegate), &seat);
+    seat.setFocusedSurface(dialog.get());
+    raw->onKey = [&](uint32_t code, bool pressed) {
+        if (code == KEY_SPACE && !pressed)
+            seat.setFocusedSurface(owner.get());
+    };
+    seat.onKey(at(1), KEY_SPACE, true);
+    seat.onKey(at(2), KEY_SPACE, false);
+    EXPECT_EQ(owner.get(), keyboard.focusedSurface());
+    EXPECT_TRUE(raw->enterKeys.empty());
+    seat.onKey(at(3), KEY_SPACE, true);
+    seat.onKey(at(4), KEY_SPACE, false);
+    ASSERT_EQ(4u, raw->keys.size());
+    EXPECT_TRUE(raw->keys[2].pressed);
+    EXPECT_FALSE(raw->keys[3].pressed);
 }
 
 TEST_F(InputTest, ARepeatedPressForAHeldKeyIsNotForwarded)

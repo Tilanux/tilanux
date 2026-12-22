@@ -718,8 +718,26 @@ TEST_P(LiveClients, InstallerUtilitiesAndHandoff)
     ui::Theme::setCurrent(ui::Theme::dark());
     capture("recovery-dark");
     ui::Theme::setCurrent(ui::Theme::light());
-    ASSERT_TRUE(installer.start("tilanux-installer"));
-    ASSERT_TRUE(test::runUntil([&] { return active(installer) && composition->readyForStartup(); }, 15s));
+    {
+        // The component container has no session runtime. Let the real Retry
+        // command start the same supervised client through its normal bus API.
+        base::dbus::Object runtime(bus, "/AppRuntime", "org.tilanux.AppRuntime");
+        runtime.addMethod("launchCommand", [&](const std::string &id, const std::vector<std::string> &command,
+                                               const std::string &, const std::string &) -> uint32_t {
+            EXPECT_EQ(id, "tilanux-installer");
+            EXPECT_EQ(command, std::vector<std::string>{"/usr/bin/tilanux-installer"});
+            if (command.size() != 1 || command.front() != "/usr/bin/tilanux-installer"
+                || !installer.start(command.front()))
+                return 0;
+            return uint32_t(installer.pid());
+        });
+        ASSERT_TRUE(runtime.publish());
+        ASSERT_TRUE(bus->requestName("org.tilanux.AppRuntime"));
+        inputManager.onKey(std::chrono::steady_clock::now(), KEY_SPACE, true);
+        inputManager.onKey(std::chrono::steady_clock::now(), KEY_SPACE, false);
+        ASSERT_TRUE(test::runUntil([&] { return active(installer) && composition->readyForStartup(); }, 15s));
+        bus->releaseName("org.tilanux.AppRuntime");
+    }
     capture("reopened");
     const auto attempt = [&] {
         return bus->emitSignal("/LiveShell", "org.tilanux.LiveShell", "TryRequested");

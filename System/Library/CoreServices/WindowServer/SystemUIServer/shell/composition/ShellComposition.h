@@ -52,6 +52,7 @@ private:
     void startInstallation();
     void finishRequest(bool success);
     void showRecovery(bool handoff);
+    void retryInstaller();
     void checkInstaller();
     wm::Window *installerWindow() const;
     bool m_starting = true;

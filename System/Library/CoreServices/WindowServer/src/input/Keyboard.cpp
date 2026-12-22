@@ -5,6 +5,9 @@
 // Upstream: chromium/src/components/exo/keyboard.cc
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
 
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
+
 #include "input/Keyboard.h"
 
 #include <chrono>
@@ -123,10 +126,9 @@ void Keyboard::onKey(Timestamp timestamp, uint32_t evdevCode, bool pressed)
             return;
         // A second press without an intervening release is not forwarded; the
         // client is responsible for its own repeat.
-        if (m_pressedKeys.find(evdevCode) != m_pressedKeys.end())
+        if (!m_pressedKeys.emplace(evdevCode, KeyState {evdevCode}).second)
             return;
         m_delegate->onKeyboardKey(timestamp, evdevCode, true);
-        m_pressedKeys.emplace(evdevCode, KeyState {evdevCode});
     } else {
         if (m_borrowedKeys.erase(evdevCode))
             return;
@@ -134,9 +136,11 @@ void Keyboard::onKey(Timestamp timestamp, uint32_t evdevCode, bool pressed)
         // Only release what this surface was told about.
         if (it == m_pressedKeys.end())
             return;
-        // The code delivered on press, so a client tracking physical state stays consistent.
-        m_delegate->onKeyboardKey(timestamp, it->second.code, false);
+        // An embedded dialog may move focus during dispatch. setFocus replaces
+        // the pressed-key map, so finish updating it before calling the delegate.
+        const uint32_t code = it->second.code;
         m_pressedKeys.erase(it);
+        m_delegate->onKeyboardKey(timestamp, code, false);
     }
 }
 
