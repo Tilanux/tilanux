@@ -140,14 +140,16 @@ void InstallerService::getLayout(dbus::MethodCall& call)
 // lock. Check the service after reserving the disk, including after polkit.
 static bool storageIdle(dbus::Connection* bus, const std::string& disk)
 {
-    using Objects = std::map<dbus::ObjectPath, std::map<std::string, dbus::VariantMap>>;
     dbus::Proxy manager(bus, "org.freedesktop.UDisks2", "/org/freedesktop/UDisks2",
                         "org.freedesktop.DBus.ObjectManager");
     manager.setTimeout(std::chrono::seconds(5));
-    const auto objects = manager.call("GetManagedObjects").value<Objects>();
-    if (!objects)
-        return false;
-    for (const auto& [path, interfaces] : *objects) {
+    const auto objects = manager.call("GetManagedObjects").value<InstallerService::StorageObjects>();
+    return objects && InstallerService::jobsAllowInstallation(*objects, disk);
+}
+
+bool InstallerService::jobsAllowInstallation(const StorageObjects& objects, const std::string& disk)
+{
+    for (const auto& [path, interfaces] : objects) {
         const auto job = interfaces.find("org.freedesktop.UDisks2.Job");
         if (job == interfaces.end())
             continue;
@@ -158,8 +160,8 @@ static bool storageIdle(dbus::Connection* bus, const std::string& disk)
         if (paths.empty())
             return false;
         for (const auto& target : paths) {
-            const auto object = objects->find(target);
-            if (object == objects->end())
+            const auto object = objects.find(target);
+            if (object == objects.end())
                 return false;
             const auto block = object->second.find("org.freedesktop.UDisks2.Block");
             if (block == object->second.end())

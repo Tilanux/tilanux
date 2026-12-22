@@ -5,6 +5,7 @@
 // See LICENSE and NOTICE at the repository root.
 
 #include "Disks.h"
+#include "InstallerService.h"
 
 #include "base/File.h"
 
@@ -17,6 +18,23 @@ static void write(const fs::path& path, const std::string& contents)
 {
     fs::create_directories(path.parent_path());
     ASSERT_TRUE(tilanux::base::file::writeAtomically(path, contents));
+}
+
+TEST(Disks, utilityJobsThatOutliveTheirClient)
+{
+    namespace dbus = tilanux::base::dbus;
+    InstallerService::StorageObjects objects;
+    const dbus::ObjectPath target{"/block_devices/sda1"};
+    EXPECT_TRUE(InstallerService::jobsAllowInstallation(objects, "/dev/sda"));
+    objects[{"/jobs/1"}]["org.freedesktop.UDisks2.Job"]["Objects"] =
+            dbus::Variant(std::vector<dbus::ObjectPath>{target});
+    EXPECT_FALSE(InstallerService::jobsAllowInstallation(objects, "/dev/sda"));
+    const std::string node = "/dev/sda1";
+    std::vector<uint8_t> bytes(node.begin(), node.end());
+    bytes.push_back(0);
+    objects[target]["org.freedesktop.UDisks2.Block"]["Device"] = dbus::Variant(bytes);
+    EXPECT_FALSE(InstallerService::jobsAllowInstallation(objects, "/dev/sda"));
+    EXPECT_TRUE(InstallerService::jobsAllowInstallation(objects, "/dev/sdb"));
 }
 
 TEST(Disks, partitionMustMatchKernelBeforeFormatting)

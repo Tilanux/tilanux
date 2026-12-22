@@ -23,7 +23,7 @@ using tilanux::i18n::format;
 using tilanux::i18n::tr;
 
 static constexpr double kTallRowsShown = 3.5;
-static constexpr double kDiskRowHeight = 72;
+static constexpr double kDiskRowHeight = 64;
 // As many disks stand side by side; more are a list.
 static constexpr size_t kMostTiles = 4;
 static constexpr double kTileWidth = 160;

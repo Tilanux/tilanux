@@ -14,6 +14,7 @@
 #include "base/Timer.h"
 
 #include <functional>
+#include <map>
 #include <memory>
 #include <string>
 #include <thread>
@@ -38,6 +39,10 @@ public:
     bool exportTo(tilanux::base::dbus::Connection* bus);
 
     std::vector<Disk> disks() const;
+
+    using StorageObjects = std::map<tilanux::base::dbus::ObjectPath,
+                                    std::map<std::string, tilanux::base::dbus::VariantMap>>;
+    static bool jobsAllowInstallation(const StorageObjects& objects, const std::string& disk);
 
     // Nothing called for a while and nothing being installed.
     std::function<void()> onIdle;

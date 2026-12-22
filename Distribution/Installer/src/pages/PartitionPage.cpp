@@ -30,7 +30,10 @@ namespace strings = tilanux::base::strings;
 static constexpr double kPartitionContentWidth = 720;
 static constexpr double kBarHeight = 24;
 static constexpr double kBarRadius = 6;
-static constexpr double kRowHeight = 40;
+static double rowHeight(double width)
+{
+    return width < kPartitionContentWidth ? 34 : 40;
+}
 static constexpr int kRowsShown = 5;
 static constexpr double kHeaderHeight = 18;
 static constexpr double kGap = 12;
@@ -526,7 +529,6 @@ PartitionPage::PartitionPage(bool uefi)
     m_card->setChildClipRadius(kCardRadius);
     m_list = m_card->addChild<ChoiceList>();
     m_list->setCornerRadius(kCardRadius);
-    m_list->setRowHeight(kRowHeight);
     m_list->setMargins({0, kCardInset, 0, kCardInset});
     m_columns = partitionColumns();
     m_list->selectedRow = [this]() -> std::optional<size_t> {
@@ -829,7 +831,7 @@ double PartitionPage::minimumContentWidth() const
 
 double PartitionPage::contentHeight(double width) const
 {
-    return kBarHeight + kGap + kHeaderHeight + kRowsShown * kRowHeight + 2 * kCardInset + kGap + kActionHeight + kGap
+    return kBarHeight + kGap + kHeaderHeight + kRowsShown * rowHeight(width) + 2 * kCardInset + kGap + kActionHeight + kGap
             + m_message->heightForWidth(width);
 }
 
@@ -855,7 +857,8 @@ void PartitionPage::layoutContent()
         header->setVisible(!m_loading);
     }
     y += kHeaderHeight;
-    const double listHeight = kRowsShown * kRowHeight + 2 * kCardInset;
+    m_list->setRowHeight(rowHeight(width));
+    const double listHeight = kRowsShown * rowHeight(width) + 2 * kCardInset;
     m_card->setGeometry({0, y, width, listHeight});
     m_list->setGeometry(m_card->localRect());
     m_busy->setVisible(m_loading);

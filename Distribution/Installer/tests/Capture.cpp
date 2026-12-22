@@ -141,6 +141,12 @@ int main(int argc, char** argv)
         checkFit(name, window.window().contentView());
     };
 
+    const auto checkViewport = [](const Page& page, const std::string& name) {
+        const auto* host = page.parent();
+        if (host && host->parent() && host->geometry().height > host->parent()->geometry().height + 0.5)
+            report(name, "storage content extends below the viewport");
+    };
+
     window.openLive(false);
     auto& frame = dynamic_cast<InstallerFrame&>(*window.window().contentView());
     save("0-language");
@@ -202,6 +208,7 @@ int main(int argc, char** argv)
                                  {"/dev/sdc", "Flash", installer::kMinimumDiskSize, false, "large"}}, small);
     window.window().resize({500, 530});
     save("2-disk-narrow");
+    checkViewport(*window.diskPage(), "2-disk-narrow");
     window.window().resize(size);
     window.diskPage()->setLoading();
     window.diskPage()->setDisks({{"/dev/sda", "Flash", installer::kMinimumDiskSize, false, "replacement"}});
@@ -310,6 +317,7 @@ int main(int argc, char** argv)
     const auto advanced = window.window().size();
     window.window().resize({704, 580});
     save("3-partition-compact");
+    checkViewport(*partitions, "3-partition-compact");
     window.window().resize(advanced);
     partitions->setPlanForCapture(*replay);
     for (size_t i = 0; i < partitions->entries().size(); ++i) {
