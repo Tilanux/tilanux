@@ -12,6 +12,10 @@
 #include "base/Timer.h"
 #include "base/WeakPtr.h"
 
+namespace tilanux::wm {
+class Window;
+}
+
 namespace tilanux::shell {
 
 class AppMenusView;
@@ -49,7 +53,8 @@ private:
     void finishRequest(bool success);
     void showRecovery(bool handoff);
     void checkInstaller();
-    bool installerVisible() const;
+    wm::Window *installerWindow() const;
+    bool m_starting = true;
 
     Shell &m_shell;
     const bool m_publish;

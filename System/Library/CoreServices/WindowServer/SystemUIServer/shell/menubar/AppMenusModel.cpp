@@ -116,7 +116,7 @@ void AppMenusModel::setInstallation(std::function<void()> tryDesktop)
     switched();
     m_popups.clear();
     retranslate();
-    updateRows();
+    updateShown();
 }
 
 void AppMenusModel::setBusy(bool busy)
@@ -248,6 +248,8 @@ void AppMenusModel::retranslate()
     buildUserMenu();
     m_applicationRowMenu->close();
     m_applicationMenu->retranslate();
+    if (m_tryDesktop)
+        updateRows();
 }
 
 void AppMenusModel::fillApplicationMenu()

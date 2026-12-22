@@ -438,22 +438,47 @@ std::string Wallpaper::sampleKey(const std::string &path, const base::Size &size
     return path + '\n' + std::to_string(size.width()) + 'x' + std::to_string(size.height());
 }
 
+// A separable binomial blur on a quarter-size cover crop. The compositor
+// can keep the original poster for handoff without another full-size copy.
+static ui::Bitmap soften(const ui::Bitmap &image, const base::Rect &bounds)
+{
+    const auto small = image.scaled(std::max(1, bounds.width() / 4), std::max(1, bounds.height() / 4));
+    if (small.isNull())
+        return {};
+    const auto pass = [](const ui::Bitmap &source, bool vertical) {
+        constexpr unsigned weights[] = {1, 8, 28, 56, 70, 56, 28, 8, 1};
+        ui::Bitmap result(source.size(), ui::Bitmap::Format::Argb32Premultiplied);
+        if (result.isNull())
+            return result;
+        for (int y = 0; y < result.height(); ++y) {
+            for (int x = 0; x < result.width(); ++x) {
+                unsigned red = 0, green = 0, blue = 0;
+                for (int offset = -4; offset <= 4; ++offset) {
+                    const int sx = vertical ? x : std::clamp(x + offset, 0, source.width() - 1);
+                    const int sy = vertical ? std::clamp(y + offset, 0, source.height() - 1) : y;
+                    const auto pixel = source.pixel(sx, sy);
+                    const auto weight = weights[offset + 4];
+                    red += weight * ((pixel >> 16) & 255);
+                    green += weight * ((pixel >> 8) & 255);
+                    blue += weight * (pixel & 255);
+                }
+                const auto channel = [vertical](unsigned value) {
+                    return vertical ? value * 7 / 2048 : value / 256;
+                };
+                result.setPixel(x, y, 0xff000000u | (channel(red) << 16) | (channel(green) << 8) | channel(blue));
+            }
+        }
+        return result;
+    };
+    return pass(pass(small, false), true);
+}
+
 void Wallpaper::decoded(Screen &screen, const ui::Bitmap &image)
 {
     if (m_static && !image.isNull()) {
-        // Average the cover crop in logical blocks. The compositor samples
-        // this small texture bilinearly, with no full-screen readback.
         const auto bounds = screen.output.bounds;
         screen.filtering = base::ThreadPool::global().run([image, bounds] {
-            auto soft = image.scaled(std::max(1, bounds.width() / 14), std::max(1, bounds.height() / 14));
-            for (int y = 0; y < soft.height(); ++y) {
-                for (int x = 0; x < soft.width(); ++x) {
-                    auto pixel = soft.pixel(x, y);
-                    soft.setPixel(x, y, 0xff000000u | (((pixel & 0xfefefeu) >> 1)
-                                      + ((pixel & 0xfcfcfcu) >> 2) + ((pixel & 0xf8f8f8u) >> 3)));
-                }
-            }
-            return soft;
+            return soften(image, bounds);
         }, [this, &screen, image](const ui::Bitmap &soft) {
             screen.original = image;
             screen.pendingImage = soft.isNull() ? image : soft;

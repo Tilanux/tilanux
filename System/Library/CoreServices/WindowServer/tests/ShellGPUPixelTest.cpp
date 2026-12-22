@@ -14,7 +14,9 @@
 #include "base/Process.h"
 #include "backend/headless/HeadlessBackend.h"
 #include "input/InputManager.h"
+#include "input/KeyboardSettings.h"
 #include "compositor/Output.h"
+#include "display/DisplayManager.h"
 #include "shell/common/TaskWindows.h"
 #include "wayland/PrivilegedClient.h"
 #include "wayland/ProtocolGlobals.h"
@@ -329,6 +331,8 @@ protected:
         services.selection = seat.selection();
         auto *composition = shell->addComponent(std::make_unique<shell::ShellComposition>(
                 *shell, std::move(services), presentation, true));
+        if (presentation == shell::Presentation::InstallationShell)
+            composition->bar().setInputSource(input::KeyboardSettings().layout());
         shell::Wallpaper::Background background;
         background.path = TILANUX_SOURCE_DIR "/../../Resources/Wallpapers/sources/default.jpg";
         composition->wallpaper().setBackground(background);
@@ -345,6 +349,20 @@ protected:
 
     void capture(const std::string &name)
     {
+        // Exercise the true first frame. For later snapshots, advance the
+        // compositor clock through the open and close animation first.
+        if (name != "first-frame") {
+            for (int pass = 0; pass < 2; ++pass) {
+                test::processPendingEvents();
+                renderer->setOutputContext({"out", bounds, native, scale(), 0, ++frameCount});
+                renderer->frameTime = 1000.0 * double(frameCount);
+                compositor.frameStarted(renderer->frameTime);
+                ASSERT_TRUE(renderer->beginFrame(target.get()));
+                compositor.updateTextures(*renderer);
+                scene.render(*renderer);
+                renderer->cancelFrame();
+            }
+        }
         test::processPendingEvents();
         renderer->setOutputContext({"out", bounds, native, scale(), 0, ++frameCount});
         renderer->frameTime = 1000.0 * double(frameCount);
@@ -423,6 +441,7 @@ protected:
     wayland::ExecutableSecurityDelegate security {{}, {}, {}, false};
     wayland::ProtocolGlobals globals {{&server, &compositor, &seat, &inputManager, &manager,
                                        nullptr, surfaces, &security}};
+    display::DisplayManager displays;
     compositor::Output output;
     wl_global *global = nullptr;
 
@@ -431,6 +450,21 @@ protected:
         if (!std::getenv("TILANUX_TEST_LIVE_CLIENTS"))
             GTEST_SKIP() << "Requires the isolated live component test container";
         ASSERT_TRUE(std::filesystem::exists("/run/live/medium"));
+        display::DisplaySnapshot physical;
+        physical.sessionId = display::DisplayId("a");
+        physical.persistentKey = "edid-a";
+        physical.portKey = "port-a";
+        physical.connectorName = "a";
+        physical.devicePath = "/dev/dri/card0";
+        physical.physicalSizeMm = {600, 340};
+        physical.modes = {{bounds.size(), 60000, 148500, bounds.width() + 100, bounds.height() + 50, 0, "mode", true}};
+        physical.currentMode = physical.modes.front();
+        ASSERT_TRUE(displays.installHardware({"instance", "seat0", 1, {physical}}));
+        output.name = "out";
+        const display::LogicalDisplay logical {physical.sessionId, {physical.sessionId}, output.name,
+                                               bounds, bounds, output.scale, display::DisplayRotation::Normal, true};
+        ASSERT_TRUE(displays.installApplied({"instance", 1, 1, {}, {logical}, {}}));
+        manager.setDisplayManager(&displays);
         CompositionPixels::SetUp();
         inputManager.setBounds(bounds.size());
         ASSERT_TRUE(server.addSocket());
@@ -456,6 +490,7 @@ protected:
         }
         if (shell)
             CompositionPixels::TearDown();
+        manager.setDisplayManager(nullptr);
     }
 
     bool recovered()
@@ -505,6 +540,9 @@ TEST_P(LiveClients, InstallerUtilitiesAndHandoff)
     capture("first-frame");
     auto &menus = composition->menus();
     ASSERT_TRUE(test::runUntil([&] { return menus.model().count() >= 5; }));
+    EXPECT_EQ(menus.model().rows()[1].title, "Tilanux Installer");
+    menus.open(1, true);
+    capture("installer-menu");
     menus.open(2, true);
     capture("edit");
     menus.close();
@@ -515,8 +553,23 @@ TEST_P(LiveClients, InstallerUtilitiesAndHandoff)
         return rows.size() > 1 && rows[1].title == "Terminal";
     }));
     capture("terminal");
+    const auto &rows = menus.model().rows();
+    const auto window = std::find_if(rows.begin(), rows.end(), [](const auto &row) {
+        return row.kind == shell::AppMenusModel::Kind::Windows;
+    });
+    ASSERT_NE(window, rows.end());
+    menus.open(int(window - rows.begin()), true);
+    capture("terminal-windows");
+    menus.close();
     utility.terminate();
     ASSERT_TRUE(test::runUntil([&] { return active(installer) && !utility.isRunning(); }));
+    if (std::filesystem::exists("/usr/bin/tilanux-disk-utility")) {
+        ASSERT_TRUE(utility.start("tilanux-disk-utility"));
+        ASSERT_TRUE(test::runUntil([&] { return active(utility); }, 15s));
+        capture("disk-utility");
+        utility.terminate();
+        ASSERT_TRUE(test::runUntil([&] { return active(installer) && !utility.isRunning(); }));
+    }
     installer.terminate();
     ASSERT_TRUE(test::runUntil([&] { return !installer.isRunning() && composition->readyForStartup()
                                          && recovered(); }));

@@ -7,6 +7,7 @@
 
 #include "base/I18n.h"
 #include "core/MainLoop.h"
+#include "scene/WindowAnimation.h"
 #include "shell/ShellWindow.h"
 #include "shell/menubar/AppMenusView.h"
 #include "shell/common/TaskWindows.h"
@@ -30,27 +31,36 @@ bool ShellComposition::readyForStartup() const
         return false;
     if (m_desktop || (m_recovery && m_recovery->wmWindow()))
         return true;
-    return installerVisible();
+    return installerWindow() != nullptr;
 }
 
-bool ShellComposition::installerVisible() const
+wm::Window *ShellComposition::installerWindow() const
 {
     auto &windows = m_shell.taskWindows();
     for (auto id : windows.windows()) {
         const auto *window = windows.window(id);
         if (window && m_installerPid && window->pid == m_installerPid && !window->minimized && !window->hidden)
-            return true;
+            return m_shell.windowManager()->windowById(id);
     }
-    return false;
+    return nullptr;
 }
 
 void ShellComposition::checkInstaller()
 {
-    if (!m_desktop && !m_preparing && installerVisible()) {
-        m_deadline.stop();
-        if (m_recovery)
-            m_recovery->hide();
+    if (m_desktop || m_preparing || (!m_starting && (!m_recovery || !m_recovery->isShown())))
+        return;
+    auto *window = installerWindow();
+    if (!window)
+        return;
+    // The startup cover already fades in the whole scene. A second fade
+    // would snapshot a transparent window into its incoming frame.
+    if (std::exchange(m_starting, false)) {
+        if (auto *animation = dynamic_cast<scene::WindowAnimation *>(window->node()))
+            animation->skip(scene::WindowAnimation::Type::Open);
     }
+    m_deadline.stop();
+    if (m_recovery)
+        m_recovery->hide();
 }
 
 void ShellComposition::startInstallation()
@@ -82,7 +92,7 @@ void ShellComposition::startInstallation()
     m_deadline.onTimeout = [this] {
         if (m_preparing)
             finishRequest(false);
-        else if (!m_desktop && !installerVisible())
+        else if (!m_desktop && !installerWindow())
             showRecovery(false);
     };
     m_deadline.start(15s);
@@ -177,7 +187,7 @@ void ShellComposition::finishRequest(bool success)
         m_request->reply(success);
         m_request.reset();
     }
-    if (!success && !installerVisible()) {
+    if (!success && !installerWindow()) {
         showRecovery(true);
     }
 }
