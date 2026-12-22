@@ -237,14 +237,13 @@ int main(int argc, char** argv)
     }
     captureConfirmation("3-return");
     window.accountPage()->focusFirstField();
-    ui::TestInput::typeText(window.window(), "Test User");
+    ui::TestInput::typeText(window.window(), "Reion Wong");
     ui::TestInput::typeKey(window.window(), ui::key::Tab);
     ui::TestInput::typeKey(window.window(), 'a', ui::ControlModifier);
     ui::TestInput::typeText(window.window(), "root");
     save("3-account-reserved");
-    window.accountPage()->focusFirstField();
-    // Use the real form to enable review, with synthetic input only.
-    for (const auto* value : {"Reion Wong", "reion", "reion-pc", "sample", "sample"}) {
+    // Correct the reserved name in place and continue through the real form.
+    for (const auto* value : {"reion", "reion-pc", "sample", "sample"}) {
         ui::TestInput::typeKey(window.window(), 'a', ui::ControlModifier);
         ui::TestInput::typeText(window.window(), value);
         ui::TestInput::typeKey(window.window(), ui::key::Tab);
