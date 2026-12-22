@@ -1,0 +1,261 @@
+TILANUX  /  INSTALLER AND LIVE SHELL
+Visual and interaction specification
+
+Direction
+---------
+The first live frame presents the Tilanux wallpaper, a system menu bar and
+a centered native window. Keep the workspace quiet enough to make the next
+action obvious. Use the focused composition of Sonoma and Sequoia utilities
+and the form hierarchy of desktop setup assistants as references. Design
+original Tilanux surfaces with the installed system's font, accent, artwork,
+icons, control metrics, popup behavior and shadows. No Apple assets, traced
+artwork, copied product strings or pixel-identical window designs.
+
+Visual references for composition and interaction
+  Utilities and selection
+  https://www.donemax.com/images/article/factory-reset-macos-sonoma-13.png
+  https://images.wondershare.com/recoverit/article/tahoe-update-15.jpg
+  System menus
+  https://cdn.cleanmymac.com/blog_articles/July2024/open%20Terminal%20from%20recovery%20mode1.png
+  Destination
+  https://eclecticlight.co/wp-content/uploads/2025/01/xternaldisk3.jpg
+  https://photos5.appleinsider.com/gallery/61263-126521-888-Pick-the-right-disk-xl.jpg
+  Installation progress
+  https://assets.st-note.com/img/1732678684-3J5pg68yNZKTW2C4EsOjGBqP.jpg
+These links are optional visual aids. Shipping and builds must work offline.
+
+01  Screen composition
+----------------------
+SystemUIServer owns the real display-edge menu bar and wallpaper. Installer
+owns a separate normal application surface. Use the default Tilanux wallpaper
+as a static frame, aspect-fill without stretching. Use compositor blur with
+a gentle contrast adjustment. Retain recognizable color and depth. Recompute
+on output, appearance or wallpaper changes only. Avoid readback, continuous
+motion decoding and repeated full-size copies. On limited rendering backends
+use a static dimmed background and legible opaque menu surface. Never change
+persistent appearance preferences. No Dock, launcher, desktop icons or
+unrelated popups in this presentation. Preserve essential alerts, network
+secrets, permission dialogs and active recording/privacy indicators.
+
+02  System menu bar  |  normative
+---------------------------------
+Use the existing system menu implementation. One top bar per output according
+to normal output policy. Reserve its height exactly once. No extra in-window
+menu strip. Keep it visible while focus moves among installer and utilities.
+
+Default left cluster, in order
+  Monochrome Tilanux mark   Tilanux Installer   Edit   Utilities   Window
+Insert File before Edit only for meaningful file commands. Append Help only
+when working help is available. Use the actual active application's display
+name and native application menus on focus changes. Keep Utilities and the
+window return path accessible. Merge equivalent menus once. Never duplicate
+the active application's own menu headings. With no application focused,
+use a shell-owned Tilanux Utilities menu and a route to reopen Installer.
+
+Default right cluster, in order
+  Input source   Wi-Fi   Battery   Clock
+Use real native symbols and system formatting. Show input switching when
+available, battery only for hardware reporting one, and Wi-Fi states based
+on actual device and radio status. Preserve mandatory privacy indicators.
+Exclude unrelated tray items, launcher, media controls, desktop search and
+the full desktop Control Center button. Reuse the relevant native panels.
+
+Geometry in logical pixels at default scale
+  Height 26. Horizontal content inset 12. Menu text 13 at regular weight 400.
+  Active application name 600. Menu labels 8 padding each side. Status glyphs
+  16 to 18, optical centers aligned on the 13 px centerline. Visible glyph
+  gaps 10 to 12. Use shared native tokens for equivalent metrics. Keep a
+  common text baseline. Give every heading a full-height edge-reaching hit
+  target including the topmost pixel. Extend corner targets to the edge.
+  Place the first and last visible marks 12 from their respective edges.
+  Align geometry once at output scale. Do not round consecutive offsets
+  independently. Scale text and height for accessibility when necessary.
+
+Material and interaction
+  Wallpaper-derived translucent material, adaptive foreground contrast,
+  restrained native active selection, no heavy shadow or visible hard rule.
+  Fully legible against bright and dark wallpapers. Use native opaque
+  material when transparency is reduced. Do not dim the entire bar because
+  Installer lost focus. Highlight only the open menu and normal hover state.
+  Open below the owning heading, align to its leading edge, clamp within
+  that output. Right-side panels align to their trailing edge. Follow
+  existing native item height, checkmark gutter, separators, shortcuts,
+  disabled colors and submenu behavior. Ellipses indicate further input.
+  Click opens, movement across headings while open switches, outside press
+  dismisses without activating a command beneath, Escape restores focus.
+  Support native keyboard menu focus, arrows, Enter and Escape. Reposition
+  or dismiss safely on output removal. Do not leave an invisible input grab.
+  Under width pressure, collapse optional headings into native overflow
+  before shortening the app name. Never overlap clusters. Keep utilities,
+  open-window access, power and critical status reachable at minimum width.
+  Use real text measurement, translated strings and directional layout.
+
+Menus and commands
+  Tilanux mark
+    About Tilanux
+    ---
+    Try Tilanux
+    ---
+    Restart...
+    Shut Down...
+  Open the existing About surface. Use session confirmations for power.
+  No live-user logout, screen lock, recent items or desktop settings here.
+
+  Tilanux Installer
+    About Tilanux Installer
+    ---
+    Return to Utilities
+    ---
+    Quit Installer                         Ctrl+Q
+  Return takes the user to the utility chooser. Disable it there. Before
+  leaving a configured workflow, confirm loss of meaningful edits. Quit
+  before installation in the initial shell offers Try Tilanux or Cancel.
+  After desktop activation, Quit closes only the app. Never strand the user.
+  Close Window (Ctrl+W) follows the state-specific close behavior below.
+
+  Edit
+    Undo Ctrl+Z, Redo Ctrl+Shift+Z
+    ---
+    Cut Ctrl+X, Copy Ctrl+C, Paste Ctrl+V, Select All Ctrl+A
+  Route through the focused control. Use the native mappings where platform
+  bindings differ. Disable unsupported commands. Preserve password field
+  restrictions. Refresh eligibility when focus or selection changes.
+
+  Utilities
+    Terminal
+    Disk Utility
+  Launch or activate the installed native application through existing
+  launch services. No duplicate process solely to bring a window forward.
+  Respect current permissions. Closing a utility restores the prior window
+  and focus. Revalidate storage after Disk Utility can have modified it.
+
+  Window
+    Bring All to Front
+    ---
+    Current list of visible/reachable application windows
+  Check the active window. Selecting another raises and focuses it. Include
+  Installer, Terminal and Disk Utility as applicable. Respect modal parents.
+  No orphaned minimized window without a reachable restore command.
+
+  Status panels
+    Wi-Fi supports radio toggle, scan, SSIDs, connection state, secured
+    network prompts, disconnect and useful errors. Offline install remains
+    available. Battery shows charge, charging state and low-power warning.
+    Input source uses existing layout controls and remains available during
+    account creation. Clock follows current locale and actual system time.
+
+Command availability
+  While submitting, authorizing, writing or awaiting authoritative completion,
+  disable Quit, Close, Back, Return, Try, ordinary restart/shutdown and any
+  conflicting storage action. Apply the same rule to shortcuts, menu actions,
+  title controls and session requests. Keep menu geometry stable. About,
+  status panels, focus switching and Terminal remain available under normal
+  permissions. Protect against conflicting Disk Utility operations even in
+  an already-open window. Do not offer an unsafe write action when ownership
+  is uncertain. Re-enable appropriate actions on confirmed completion.
+
+03  Installer frame and navigation
+----------------------------------
+Use 820 x 580 as a standard starting size and up to 960 x 650 for advanced
+storage. These are logical design targets, not fixed minimums. Fit the work
+area including top bar and shadows. Center on the active output initially.
+Preserve manual positioning where possible. Clamp on hotplug. Keep actions
+visible and scroll overflowing content. Reflow fields and tables before
+hiding useful information. Never shrink all text to make a translation fit.
+
+Use native corners and compositor shadow. Initial language and Utilities
+windows have restrained chrome, no traffic lights, duplicate title or heavy
+separator. Provide safe empty-area dragging. During configuration show a
+compact integrated title with Install Tilanux and one native close control
+that returns to Utilities before submission. No minimize or maximize in the
+initial shell. Progress has no close, minimize, maximize or navigation.
+Native utilities retain their own frames and remain reachable. Desktop
+launch respects desktop conventions and keeps the full desktop visible.
+
+Window padding 28 to 32. Footer spacing 20 to 24. Main heading 24 to 28.
+Body 13 to 14. Supporting text 12 to 13. Use native control heights. Preferred
+artwork sizes 96 to 128 for presentation, 56 to 72 for configuration, 48 to
+56 for utility rows. Use a stable footer with secondary commands on leading
+side and Back then primary on trailing side. Measure localized labels. Avoid
+redundant cards, numbered steppers, subtitles repeating headings and large
+empty gaps. Keep one obvious primary action. Honor existing destructive style.
+Directional page transitions 180 to 240 ms, short travel, stable footer,
+immediate reduced-motion path. Only the active page accepts input. Never let
+the same keypress submit the next page or initiate a destructive operation.
+
+04  Screens
+-----------
+Language
+  Language artwork, heading, native scrollable list of language names in
+  their own scripts, visible selection, Continue. Keep current session locale
+  as initial selection. Reflect changes immediately throughout the live UI.
+
+Tilanux Utilities
+  Heading and three selectable rows in this order. Show original icon,
+  concise title and one line of supporting text that wraps when necessary.
+    Install Tilanux    Install Tilanux on this computer.
+    Try Tilanux        Explore the live desktop without installing.
+    Disk Utility       Inspect and manage storage devices.
+  Back returns to language. Continue activates selection. Arrows change
+  selection, Enter or double-click activates exactly once. No extra welcome
+  step. Disk Utility opens independently and returns to the chooser.
+
+Destination
+  Clear heading, device artwork, model, capacity, internal/removable cue and
+  device path where needed. Use tiles for small inventories, a native list
+  for larger inventories or constrained width. Distinguish identical models.
+  Show eligibility reasons, search-in-progress, no devices, unavailable
+  devices and enumeration failures. Keep Partition Manually visible. State
+  explicitly that automatic installation erases the selected disk. Continue
+  advances to account creation and never writes to disk.
+
+Manual partitioning
+  Wide content region. Disk identity above proportional partition map.
+  Synchronize map and table selection. Include partition, capacity, filesystem,
+  use/mount point and format state. Label free space and pending changes.
+  Use text and symbols in addition to color. Provide Add, Delete, Edit and
+  New Partition Table controls, native dialogs and contextual validation.
+  Make destructive consequences explicit. Editing changes only the proposal.
+
+Account
+  Circular selectable portrait with native picker and fallback icon.
+  Align Full name, Account name, Computer name, Password, Verify password.
+  Maintain automatic suggestions until individually edited. Mask both secrets.
+  Place errors near their fields. Focus the first field on entry. Keep the
+  active keyboard layout accessible. Preserve existing account validation.
+
+Time zone
+  Search by city or country, native results, UTC offsets, selected location
+  and empty state. Keep selection visible when navigating back. Retain the
+  existing searchable interface without introducing a map dependency.
+
+Review
+  Disk model, device path, capacity, mode, account, computer name, language,
+  time zone and exact planned consequences. Never show passwords. Distinguish
+  entire disk erase, replacement table, named affected partitions and plans
+  without deletion/formatting. Avoid promises about preserving all files.
+  Automatic action reads Erase Disk and Install. Manual action reads Install
+  with destructive styling when appropriate. Require deliberate activation.
+
+Progress
+  Tilanux artwork, Installing Tilanux, destination, thin native progress bar,
+  real stage and concise power guidance. Prepare, copy, configure, bootloader
+  and finish map to actual backend signals. No fake time estimates, slides,
+  terminal output, close controls or ornamental animation.
+
+Result
+  Success only after confirmed completion. Show removal guidance, Restart Now
+  and Keep Trying. Failure shows an actionable reason, safe log location,
+  appropriate retry, and a route to Utilities or the desktop when safe.
+  If target state changed, require fresh storage review before another attempt.
+
+05  Visual acceptance
+---------------------
+Inspect actual captures of every screen and modal in light and dark, at
+standard, fractional and high scale. Include long translations, non-Latin
+scripts, narrow displays, no battery, unavailable Wi-Fi and multiple outputs.
+Inspect the whole shell separately from app-only captures. Check first frame,
+open menus, keyboard focus, active-app switching, disabled commands, privilege
+prompts, utility stacking and transition to desktop. Look for seams, double
+shadows, clipped focus rings, wrong contrast, inconsistent baselines and
+stale pixels. Fix the owning component and recapture before acceptance.

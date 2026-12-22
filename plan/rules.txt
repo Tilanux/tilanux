@@ -1,0 +1,88 @@
+TILANUX  /  INSTALLER AND LIVE SHELL
+Engineering rules
+
+Scope and authority
+-------------------
+Read plan/implementation.txt, plan/design.txt and this file together before
+editing code and after resuming work. implementation.txt defines ownership,
+behavior, phase order and acceptance. design.txt defines the visual and
+interaction contract. This file governs engineering and delivery. Use the
+current source for API and build details. Resolve genuine conflicts explicitly.
+Keep product decisions out of generated task lists. Track at most one entry
+per phase if a progress list is needed. Do not generate duplicate mandates.
+
+Work from current main. Inspect status, history and applicable repository
+instructions first. Preserve other contributors' changes. Follow existing
+review and publication permissions. Keep phase changes independently
+buildable, focused and reversible. Never reset unrelated work or force-push.
+Implement one phase at a time. At each phase boundary report evidence,
+remaining risks and the next phase, then wait for authorization to continue.
+
+Invariants
+----------
+One live ISO, one live user session, one WindowServer and one installer
+executable. Preserve GRUB, Plymouth, supported BIOS and UEFI paths, kernel,
+APT, live login and installed login behavior. Keep the existing installation
+engine, partition policy, offline installation, language, account and time
+zone setup, Try Tilanux and Keep Trying. Do not add a second login, compositor,
+setup process or boot environment. Scope temporary presentation to live boot.
+An installed system stays in its normal desktop configuration.
+
+C++ and ownership
+-----------------
+Use the component's existing C++ standard (C++20 for Installer), toolchain,
+formatting, namespace conventions and native TilanuxUI. Keep UI work on its
+owning event loop. Use the existing D-Bus, application launcher, settings,
+translation, rendering, menu, animation and test infrastructure.
+Use RAII for file descriptors, subscriptions, timers, pending calls, graphics
+resources and inhibitors. Prefer values and unique ownership. Raw pointers
+are observers with bounded lifetimes. Document exceptional ownership. Avoid
+cyclic captures. Disconnect callbacks before removing their targets. Release
+GPU resources on the correct context. Check sizes, indices, conversions,
+integer overflow and lifetime across asynchronous replies. Handle failures
+at their source and return actionable errors without leaking private data.
+
+Isolate policy at composition boundaries. Keep storage planning independent
+of painting. Reuse working implementations. Extract a shared component only
+when its responsibility is clear. Replace obsolete paths in the same change
+that moves callers. Avoid parallel implementations, empty forwarding layers,
+generic plugin systems, scattered mode checks, timers for synchronization,
+polling for windows, busy waits, exception swallowing and hidden global state.
+Keep comments short and focused on non-obvious constraints. Update affected
+CMake sources, translations, data installation and package dependencies.
+Do not introduce a second toolkit or change global desktop metrics for one app.
+
+Trust and data integrity
+------------------------
+Honor existing privilege boundaries, authorization prompts and trusted desktop
+connections. UI visibility never grants privileges. Keep privileged storage
+operations in the existing service. Validate caller, current live state and
+allowed action at the receiving boundary. Never give arbitrary applications
+a generic shell-control interface. Retain daemon validation even when the
+same condition is visible in the UI. Never interpret a missing manual plan
+as permission to erase a disk. Confirm the actual operation and device.
+
+Keep passwords masked, minimize copies and lifetime, and exclude credentials
+from logs, command lines, captures, dumps, telemetry and persisted settings.
+Use synthetic values for tests. Never test writes on a host disk or real user
+data. Use disposable virtual disks with known identities. Do not weaken power,
+locking, authorization or disk protections for convenience. A graphical
+restriction cannot prevent an administrator from issuing independent commands.
+State this limitation accurately when reporting test coverage.
+
+Attribution and delivery
+------------------------
+Use original Tilanux artwork and authorized resources. Preserve existing SPDX
+identifiers, upstream authors, license texts, modification notices and source
+attribution when moving or splitting files. Credit original Tilanux work to
+Asaad Khan following LICENSE, NOTICE and repository conventions. Do not claim
+ownership of third-party work. Verify redistribution rights before adding
+dependencies or assets. Reference screenshots are visual research only.
+
+Run focused checks as changes land. Inspect real rendered output. Never
+replace an assertion with a weaker one to obtain a pass. Distinguish built,
+tested, visually inspected and unverified results. Report exact commit,
+affected paths, tests, skips and limitations. Keep build artifacts and
+screenshots out of production source unless they are intentional fixtures.
+Use test artifact workflows for delivery. No unrequested public release,
+tag, archive publication or change to release automation.

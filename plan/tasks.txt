@@ -1,0 +1,34 @@
+Tilanux installer and live shell
+Read implementation.txt, design.txt and rules.txt in full before resuming.
+
+Current progress
+  Current phase             Phase 1
+  Last verified phase       None
+  Implementation checkpoint Main baseline e8e86a57, planning only
+  Remaining work            Compose both shells, separate Files surfaces and
+                            verify the desktop gate.
+  Unresolved blockers       None confirmed
+  Next authorized action    Verify remote plan contents, then trace shell ownership.
+
+Phase 1 — Shell composition and lifetime | IN PROGRESS
+  Separate shared services from optional views. Verify both lifetimes and
+  normal desktop work areas, input, menus, capture, clipboard and services.
+
+Phase 2 — Live startup, menu bar and desktop handoff | PENDING
+  Verify first frame, native menus, utilities, recovery and in-session handoff.
+
+Phase 3 — Installer window, navigation, language and utilities | PENDING
+  Verify adaptive native pages, focus, safe navigation and translated state.
+
+Phase 4 — Destination and manual storage | PENDING
+  Verify eligibility, device identity, retained plans and write exclusion.
+
+Phase 5 — Account, regional settings and installation lifecycle | PENDING
+  Verify review, authorization, submission, recovery and both completion paths.
+
+Phase 6 — Visual and functional acceptance | PENDING
+  Inspect application and shell captures across configurations and run regressions.
+
+Phase 7 — Packages, live ISO and end-to-end delivery | PENDING
+  Verify signed candidate, BIOS and UEFI boots, both install modes, protected
+  data and installed isolation. Deliver artifacts, provenance and evidence.

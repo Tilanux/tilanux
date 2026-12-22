@@ -1,0 +1,250 @@
+TILANUX  /  INSTALLER AND LIVE SHELL
+Implementation mandate
+
+Deliver one native installation experience on the existing live ISO. Boot
+through GRUB and Plymouth into the same live account and session. Present a
+focused installation shell first. Try Tilanux activates the full desktop in
+place. Both surfaces use the same native installer, services and compositor.
+Configure the account and regional settings before installation. The next
+installed boot goes directly to the normal login and desktop flow.
+
+Read plan/rules.txt and plan/design.txt with this file. Work from main.
+Source observations below refer to e8e86a5709300282815a9ba53d6a1563fb55a9a3.
+Inspect current callers before changing a boundary. Preserve subsequent work.
+Each numbered phase is one delivery unit. Verify behavior in that phase and
+leave a buildable checkpoint. Finish with the package and ISO delivery phase.
+
+01  Shell composition and lifetime
+----------------------------------
+Start at System/Library/CoreServices/WindowServer/src/core/CompositorShell.cpp
+and SystemUIServer/shell under the same WindowServer directory. Trace Shell,
+ShellHost, ShellWindow, components.cmake, menu registration, window management,
+accelerators, output work areas, scene wallpaper and trusted surface setup.
+
+CompositorShell currently builds concrete desktop components together and
+connects callbacks between them. Shell::addComponent retains ownership until
+reverse-order teardown. Move decisions about graphical composition into
+SystemUIServer. Retain the existing embedded Shell and its rendering, input,
+application activation, shared menu, wallpaper and service integration.
+Group desktop-specific presentation in DesktopShell and live installation
+presentation in InstallationShell under shell/composition where appropriate.
+Use explicit ownership and ordered startup/teardown. Keep a single component
+instance for each shared role. Avoid a generalized runtime plugin framework.
+
+Resolve the concrete coupling before making desktop views optional.
+  * Dock and Launchpad callbacks and keyboard accelerators must only target
+    live objects. Desktop shortcuts cannot expose inactive desktop components.
+  * Screen capture must accept absent Dock geometry. Remove unused reserved
+    space, edge triggers and hit regions while Dock presentation is absent.
+  * Keep notification settings available to Control Center. Separate popup
+    policy from notification service availability. Preserve secret prompts,
+    authorization, device-use indicators, recording controls and critical OSD.
+  * Keep clipboard transfer functional without the history picker. Maintain
+    native application menus, modal ownership and correct stacking.
+  * Retain required service registrations and stable D-Bus ownership. Avoid
+    dangling observers or duplicate exports on desktop activation.
+
+Inspect System/Library/Services/Session/session/ProcessManager.cpp,
+ShellProcess.cpp and ShellConnection.cpp alongside System/Applications/Files/
+src/app and src/desktop. Files runs resident with a trusted desktop socket.
+Separate desktop icon surface activation from resident file and chooser
+services. Preserve the trusted connection and restart behavior. Do not
+suspend the entire Files process to suppress its desktop surface.
+
+Gate: normal installed desktop remains fully functional. Verify startup and
+teardown, work area, Dock, Launchpad, file choosers, menu ownership, capture,
+clipboard, notification delivery, focus and keyboard shortcuts.
+
+02  Live startup, menu bar and desktop handoff
+---------------------------------------------
+Trace Distribution/LiveImage/config/includes.chroot/usr/lib/live/config,
+session startup and autostart, Installer/src/Main.cpp and the installer
+desktop entries. Live boot currently uses /run/live/medium and
+tilanux-installer --autostart. Keep existing live detection and single-instance
+activation through org.tilanux.InstallerWindow. Decide the initial shell
+presentation before the first visible frame. Autostart launches the app,
+not the decision about which desktop components to construct.
+
+Use existing trusted session and shell communication paths. Trace ownership
+and access before choosing the exact method. Keep the request narrow,
+idempotent and live-only. Session coordination retains the user's desktop
+choice through application or component restarts within that live session.
+SystemUIServer owns presentation readiness. Installer requests desktop
+activation and waits for confirmation. Do not infer readiness from a delay,
+a process name or a window title. Avoid changing user authentication.
+
+Compose the static wallpaper, real menu bar, status panels and utility
+commands as specified in design.txt sections 01 and 02. Reuse MenuBarWindow,
+AppMenusView, wallpaper and existing network and power components. Ensure
+focus moves to native utilities and authorization dialogs. Keep a usable
+menu path to Installer if the application exits unexpectedly. If launch
+fails, show a clear error with retry and a working desktop fallback.
+
+On Try Tilanux or Keep Trying, prepare desktop-specific components, enable
+the Files desktop, establish work areas, enable shortcuts and normal menu
+configuration, restore wallpaper policy and transfer focus. Commit the
+visual change together on readiness. Close the initial installer only after
+handoff succeeds. On failure retain a usable installation surface and allow
+retry. Repeated requests must not duplicate components. No logout, compositor
+restart, global GPU reset, desktop flash or second login. Retain network,
+locale, clipboard and open utility windows. Do not write temporary settings
+into installed defaults.
+
+Once on the full live desktop, launching Installer opens the same app as a
+normal window. Keep existing applications and desktop visible. Activate an
+existing installer instance if present. A desktop launch can enter destination
+selection using the current language, with Back access to language and
+utilities. Try Tilanux there closes the installer. Installed startup always
+uses the ordinary desktop, regardless of installer package availability.
+
+Gate: capture first visible frames, both active shell presentations, menus,
+utility focus, installer exit/relaunch and successful and failed handoff.
+Verify the same session and WindowServer survive and only one bar, Dock and
+desktop exist per normal output policy after handoff.
+
+03  Installer window, navigation, language and utilities
+--------------------------------------------------------
+Within Distribution/Installer/src retain Main, Backend and InstallerWindow
+as application entry, transport and navigation owners. Refactor Pages.* and
+Components.* by responsibility into pages/ and views/. Give each substantial
+page its own implementation. Keep small private helpers with their owner.
+Use native reusable controls. Change TilanuxUI only for a demonstrated
+general-purpose deficiency. Preserve translations and CMake installation.
+
+Replace fixed 880 x 560 constraints and unconditional always-on-top with
+adaptive sizing and ordinary activation. Use design.txt sections 03 and 04.
+The root owns the page host and measured footer. Pages own their meaningful
+content. Separate presentation, form, selection, storage and status layouts
+without introducing a second navigation framework. Preserve the existing
+step controller. Replace Welcome with Utilities. Do not add a duplicate intro.
+
+Flow
+  Language -> Utilities -> Destination -> Account -> Time Zone -> Review
+  -> Progress -> Result. Manual partitioning branches from Destination and
+  rejoins at Account. Back from Account returns to the correct branch.
+  Utilities also offers Try Tilanux and Disk Utility. Terminal is in the bar.
+
+Retain session-wide language updates via the existing language service.
+Keep selection, field edits, query, draft partitioning, scroll and progress
+valid across retranslation. Prevent stale callbacks to replaced views.
+Scope focus, shortcuts and pointer events to the active page. Handle rapid
+navigation, double activation and animation interruption without skipping
+steps. Validate selected objects before dereferencing or building a summary.
+
+Gate: test keyboard-only flow, launch modes, account state through language
+changes, safe closing and utility focus return. Inspect translated captures.
+
+04  Destination and manual storage
+---------------------------------
+Trace DiskPage, PartitionPage, common/Installer.*, common/Partitioning.*,
+daemon/Disks.*, Layout.*, Plan.* and InstallerService::checkOptions.
+Keep automatic and manual capabilities and current BIOS/UEFI policy.
+Use design.txt destination and storage layouts. Split the map, editor and
+table presentation only where they have independent responsibilities.
+
+Correct eligibility by installation mode. At the inspected baseline the UI
+uses kMinimumRootSize (12 GB) while automatic installation requires
+kMinimumDiskSize (16 GB). Use shared definitions, not copied literals.
+Disable automatic Continue for ineligible devices while allowing valid
+manual choices. Preserve the single eligible internal disk selection rule,
+removable handling and duplicate-model disambiguation. Never silently
+substitute a different disk for an explicitly selected device that vanished.
+
+Refresh disk information when returning, after external disk changes and
+before committing. Associate each asynchronous response with the requested
+device and current operation. Ignore obsolete replies. A device path alone
+is insufficient evidence after replacement. Use available stable identity
+and layout data. If identity or layout is uncertain, require fresh selection
+and review. Keep service-side validation authoritative.
+
+PartitionPage::setLayout currently rebuilds the plan. Preserve manual edits
+when navigating back by retaining a draft and validating it against the
+fresh layout using existing plan serialization and validation where suitable.
+Invalidate incompatible drafts visibly. Preserve new table confirmation,
+free-space operations, add/edit/delete, mount points, filesystem choices,
+formatting, existing partitions, table constraints and boot requirements.
+Map, rows, editor and summary share one proposed PartitionPlan. No pending
+edit writes to disk. Never submit an empty manual map as automatic erase.
+
+Coordinate Disk Utility with active installation. Trace the actual write
+paths and existing storage ownership facilities. Resolve already-running
+conflicting operations before submission. Enforce exclusion at the owning
+operation boundary, including already-open Disk Utility windows. If exclusive
+access cannot be established, fail safely before writes with an actionable
+message. Preserve inspection and unrelated devices where safe. Revalidate
+after utility edits. Keep independent Terminal permissions unchanged.
+
+Gate: cover absent, undersized, threshold, removable, duplicate, removed and
+replaced disks, external changes, invalid plans, Back navigation, formatting
+warnings and conflicts. Verify unchanged test volumes by their contents.
+
+05  Account, regional settings and installation lifecycle
+---------------------------------------------------------
+Keep all five account fields, picture selection, hostname and username
+suggestions, intentional overrides, reserved-name checks, password validation
+and current privilege policy. Preserve city/country search, localized names,
+UTC offsets and actual zone identifier. Build review from the same validated
+choices used for submission. Exclude password from review data. Show all
+consequences specified by design.txt. Revalidate target and plan on submit.
+
+Trace Backend.cpp, common/Installer.h, InstallerService.cpp, InstallJob.cpp
+and KeepAwake.cpp. Preserve the existing D-Bus API where sufficient. The
+privileged service owns authorization, validation and execution. Preserve
+partitioning, mounts, live SquashFS extraction, account and locale setup,
+live-only package removal, GRUB installation, initramfs, logs and final sync.
+Keep the existing offline path. No added network prerequisite.
+
+Guard submission before dispatch. Coordinate shell commands with actual job
+state from submission through authorization, running, failure and completion.
+Check what state can be recovered after app restart. If the current interface
+cannot report an active job reliably, add only the narrowly required read-only
+state query or signal in the existing service. Never infer success or safe
+retry solely from UI exit, a lost bus name or a progress fraction. Reconcile
+state on reconnect. Preserve display and sleep inhibitors and release them
+on terminal paths. Do not replay an installation request automatically.
+
+On success use the existing session reboot path or Keep Trying. On failure
+preserve useful safe inputs and route retry to the earliest invalid step.
+A changed disk requires fresh review. Handle failed reboot requests visibly.
+Gate: exercise authorization denial, progress events, service interruption,
+repeated submissions, conflicting commands, completion and both exit paths.
+
+06  Visual and functional acceptance
+------------------------------------
+Extend Distribution/Installer/tests/Capture.cpp and WindowTest.cpp. Retain
+existing language, timezone, disk, plan, keep-awake and validation tests.
+Replace coordinate assumptions with meaningful geometry and interaction
+checks as layouts change. Verify captures are produced and actually inspected.
+Test all screens and dialogs, loading/error/empty states, translations and
+keyboard traversal. Include 1024x768, 1366x768, 1920x1080 and representative
+high-DPI output with 1x, 1.5x and 2x coverage where feasible. Test light
+and dark, resizing and hotplug. Apply design.txt acceptance criteria.
+
+Use real compositor captures for wallpaper, first frame, menus, stacking,
+active-app title, utility windows, modal alerts and desktop transition.
+Headless installer images alone cannot establish shell correctness.
+Check for leaked resources, callbacks, duplicated handlers, invisible work
+areas and stale overlays. Remove superseded code, unused resources and stale
+build entries. Preserve upstream notices. Record failures and rerun fixes.
+
+07  Packages, live ISO and end-to-end delivery
+---------------------------------------------
+Use existing component, package and live-iso GitHub Actions paths. Inspect
+workflow publication triggers before dispatch. Use a verified signed test
+repository artifact from the candidate commit. Confirm installed versions
+in the image correspond to the changed packages. Retain current boot payload,
+GRUB theme, Plymouth, live configuration and archive verification checks.
+
+Boot the candidate ISO in disposable VMs under supported UEFI and BIOS paths.
+Test offline automatic install and manual install with a known unrelated
+test volume. Verify the actual installed GRUB boot after detaching media.
+Check login, picture, hostname, language, timezone, normal desktop and power
+policy. Confirm live-only login exceptions, installer autostart, desktop
+shortcuts and transient shell choices do not leak. Exercise Try Tilanux,
+desktop relaunch, Keep Trying, utility focus and error recovery against the
+candidate. Check protected data before and after manual installation.
+
+Deliver the candidate commit, ISO artifact link, size, SHA-256, package
+manifest, provenance, relevant run links and representative visual evidence.
+Distinguish VM results from physical hardware testing. If infrastructure
+blocks a required check, record the exact gap and leave that gate open.
