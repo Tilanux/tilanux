@@ -75,9 +75,14 @@ class Seat:
         while time.monotonic() < deadline:
             self.capture()
             if self.screen.getbbox():
-                if bar:
+                if name == "login":
+                    # Isolate the white account name from the photographic wallpaper.
+                    x, y = self.screen.width // 2, self.screen.height
+                    label = self.screen.crop((x - 40, y - 150, x + 40, y - 123)).convert("L")
+                    label.point(lambda value: 0 if value > 210 else 255).resize((320, 108)).save("screen.ppm")
+                elif bar:
                     self.screen.crop((0, 0, 360, 26)).resize((1080, 78)).save("screen.ppm")
-                text = subprocess.check_output(["tesseract", "screen.ppm", "stdout", "--psm", "7" if bar else "11"],
+                text = subprocess.check_output(["tesseract", "screen.ppm", "stdout", "--psm", "7" if bar or name == "login" else "11"],
                                                stderr=subprocess.DEVNULL, text=True)
                 if phrase.lower() in text.lower() and (not exclude or exclude.lower() not in text.lower()):
                     self.screen.save(EVIDENCE / (name + ".png"))
@@ -122,12 +127,12 @@ def handoff(seat):
     seat.wait("recovery", "Installer is unavailable")
     # Native DialogButton activates on Space release.
     seat.key("spc")
-    seat.wait("resuming", "Terminal", exclude="Installer is unavailable")
     seat.wait("retry", "Choose Your Language")
     seat.key("ret")
     seat.wait("chooser", "Try Tilanux")
     seat.key("down")
     seat.key("ret")
+    seat.wait("handoff", "tilanux-installer", exclude="Try Tilanux")
     seat.click(355, 207)
     seat.wait("retained-terminal", "Terminal", bar=True)
     seat.type_text("tilanux-installer")
@@ -250,7 +255,7 @@ def boot(firmware, iso, scenario):
                         if devices:
                             live(seat, manual, password)
                         else:
-                            seat.wait("login", "river", 180)
+                            seat.wait("login", "river test", 180)
                             seat.type_text(password)
                             seat.key("ret")
                             seat.wait("installed", "Desktop", 90, bar=True)
