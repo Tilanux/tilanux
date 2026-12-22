@@ -2,12 +2,12 @@ Tilanux installer and live shell
 Read implementation.txt, design.txt and rules.txt in full before resuming.
 
 Current progress
-  Current phase             Phase 6 complete
+  Current phase             Phase 7 in progress
   Last verified phase       Phase 6
-  Implementation checkpoint 3142745b, Components run 51088360771
-  Remaining work            None for Phase 6 component acceptance.
-  Unresolved blockers       None. Full live installation and reboot are Phase 7.
-  Next authorized action    Wait for authorization before Phase 7.
+  Implementation checkpoint 49ff7048, packages 51094642320, ISO 51105645481
+  Remaining work            VM boot, installation and installed-system checks.
+  Unresolved blockers       Local TCG stalled at display manager. Verify with KVM.
+  Next authorized action    Boot verified ISO with disposable disks offline.
 
 Phase 1 — Shell composition and lifetime | VERIFIED
   Shared services and optional desktop views separated. Files connects before
@@ -57,6 +57,9 @@ Phase 6 — Visual and functional acceptance | VERIFIED
   Headless outputs, synthetic disks and authorization dialog without PAM.
   No physical radios or battery. Candidate VM checks remain in Phase 7.
 
-Phase 7 — Packages, live ISO and end-to-end delivery | PENDING
-  Verify signed candidate, BIOS and UEFI boots, both install modes, protected
-  data and installed isolation. Deliver artifacts, provenance and evidence.
+Phase 7 — Packages, live ISO and end-to-end delivery | IN PROGRESS
+  Signed test repository, install and upgrade checks passed. Verified signature,
+  manifest, indexes and 37 binaries. Test ISO validated against candidate versions.
+  SHA-256 c985678e02ca2daa2fb4c952418b63784416c562fd4bd375db1f26a981c60fe8
+  Pending UEFI automatic and BIOS manual installs, protected volume comparison,
+  live interactions, media-free boots, login, configuration and desktop isolation.

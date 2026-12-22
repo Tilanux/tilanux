@@ -1,0 +1,66 @@
+# Copyright (c) 2026 Asaad Khan. All rights reserved.
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+
+name: Candidate VM
+on:
+  workflow_dispatch:
+    inputs:
+      iso_run:
+        description: Successful Live ISO (test) run on main
+        required: true
+      firmware:
+        type: choice
+        options: [both, uefi, bios]
+        default: both
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  boot:
+    strategy:
+      fail-fast: false
+      matrix:
+        firmware: ${{ fromJSON(inputs.firmware == 'both' && '["uefi","bios"]' || format('["{0}"]', inputs.firmware)) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: Distribution/LiveImage/tests
+      - name: Prepare disposable VM
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 ovmf python3-pil tesseract-ocr fdisk acl
+          sudo setfacl -m u:"$USER":rw /dev/kvm
+      - name: Verify candidate origin and digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.iso_run }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          api="repos/$GITHUB_REPOSITORY/actions"
+          sha=$(gh api "$api/runs/$RUN_ID" --jq 'select(.path == ".github/workflows/live-iso.yml" and .head_branch == "main" and .conclusion == "success") | .head_sha')
+          [[ "$sha" =~ ^[a-f0-9]{40}$ ]]
+          name="Tilanux-live-test-${sha:0:8}-amd64.iso"
+          gh api "$api/runs/$RUN_ID/artifacts" > artifacts.json
+          for asset in "$name" SHA256SUMS PROVENANCE.txt; do
+            id=$(jq -er --arg n "$asset" '.artifacts[] | select(.name == $n) | .id' artifacts.json)
+            gh api "$api/artifacts/$id/zip" > "$asset"
+          done
+          sha256sum -c SHA256SUMS
+          grep -Fx "Candidate commit:    $sha" PROVENANCE.txt
+          mv "$name" live.iso
+      - name: Test offline live startup
+        run: /usr/bin/python3 Distribution/LiveImage/tests/boot.py ${{ matrix.firmware }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ${{ matrix.firmware }}-evidence
+          path: |
+            evidence/
+            SHA256SUMS
+            PROVENANCE.txt
