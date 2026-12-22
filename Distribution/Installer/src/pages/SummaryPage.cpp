@@ -21,7 +21,6 @@ namespace strings = tilanux::base::strings;
 static constexpr double kSummaryGap = 12;
 SummaryPage::SummaryPage()
 {
-    setThemeIcon("system-software-install");
     setTitle(tr("Ready to Install"));
     setSubtitle(tr("Check your choices. Go back to change any of them."));
     m_card = content()->addChild<Card>();
@@ -64,6 +63,9 @@ void SummaryPage::setSummary(const installer::Options& options, const DiskInfo& 
             changes.push_back(tr("Installing will replace the partition table and erase all partitions."));
         else if (!m_erases)
             changes.push_back(tr("No existing partition is erased."));
+        else
+            changes.push_back(format(tr("Installing will delete or format {partitions}."),
+                                     {{"partitions", strings::join(plan->erasedPartitions(), ", ")}}));
         for (const auto& existing : plan->layout().partitions) {
             if (!plan->hasNewTable() && std::find(plan->deleted().begin(), plan->deleted().end(), existing.number)
                                               != plan->deleted().end())
@@ -76,7 +78,7 @@ void SummaryPage::setSummary(const installer::Options& options, const DiskInfo& 
                                           : part.path;
             if (part.format)
                 row += " · " + std::string(tr("Format")) + " " + part.fsType;
-            if (!part.mountPoint.empty())
+            if (!part.mountPoint.empty() && part.mountPoint != part.fsType)
                 row += " → " + part.mountPoint;
             changes.push_back(std::move(row));
         }

@@ -446,7 +446,7 @@ msgstr "파티션을 읽을 수 없습니다: {error}"
 msgid "Installing will replace the partition table and erase all partitions."
 msgstr "설치 시 파티션 테이블이 교체되고 모든 파티션이 삭제됩니다."
 
-#: src/pages/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
 #, python-brace-format
 msgid "Installing will delete or format {partitions}."
 msgstr "설치 시 {partitions}을(를) 삭제하거나 포맷합니다."

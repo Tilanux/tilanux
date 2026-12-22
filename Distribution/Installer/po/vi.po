@@ -446,7 +446,7 @@ msgstr "Không thể đọc các phân vùng: {error}"
 msgid "Installing will replace the partition table and erase all partitions."
 msgstr "Cài đặt sẽ thay bảng phân vùng và xóa mọi phân vùng."
 
-#: src/pages/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
 #, python-brace-format
 msgid "Installing will delete or format {partitions}."
 msgstr "Cài đặt sẽ xóa hoặc định dạng {partitions}."

@@ -446,7 +446,7 @@ msgstr "無法讀取分區：{error}"
 msgid "Installing will replace the partition table and erase all partitions."
 msgstr "安裝將取代分割表並刪除所有分割區。"
 
-#: src/pages/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
 #, python-brace-format
 msgid "Installing will delete or format {partitions}."
 msgstr "安裝將刪除或格式化 {partitions}。"

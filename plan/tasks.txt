@@ -4,8 +4,8 @@ Read implementation.txt, design.txt and rules.txt in full before resuming.
 Current progress
   Current phase             Phase 5 in progress
   Last verified phase       Phase 4
-  Implementation checkpoint 44236476, Components run 51077190484
-  Remaining work            Exercise recovery, review and both completion paths.
+  Implementation checkpoint b50e26fd, Components run 51078460540
+  Remaining work            Recapture manual reviews after fitting translated warnings.
   Unresolved blockers       No known blockers. Hardware and ISO checks outstanding.
   Next authorized action    Verify Phase 5 components and translated captures.
 

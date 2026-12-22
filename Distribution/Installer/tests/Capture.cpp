@@ -255,7 +255,9 @@ int main(int argc, char** argv)
     window.timeZonePage()->setQuery({});
 
     installer::Options options {"/dev/nvme0n1", "Reion Wong", "reion", {}, "reion-pc", "Asia/Singapore"};
-    options.language = window.languagePage()->selectedLanguage().locale;
+    const auto* language = std::getenv("LANGUAGE");
+    options.language = language ? installerLanguages()[installerLanguageFor(language)].locale
+                                : window.languagePage()->selectedLanguage().locale;
     window.accountPage()->fillProfile(options);
     const TimeZone singapore {"Asia/Singapore", "Singapore", "Singapore", "UTC+08:00"};
     window.summaryPage()->setSummary(options, *window.diskPage()->selectedDisk(), singapore, nullptr);
@@ -350,12 +352,17 @@ int main(int argc, char** argv)
     window.summaryPage()->setSummary(longOptions, longDisk, longZone, &partitions->plan());
     window.showStep(InstallerWindow::Step::Summary);
     save("5-summary-long-manual");
+    checkViewport(*window.summaryPage(), "5-summary-long-manual");
 
     window.summaryPage()->setSummary(options, destination, singapore, &formatted);
+    window.showStep(InstallerWindow::Step::Summary);
     save("5-summary-format");
+    checkViewport(*window.summaryPage(), "5-summary-format");
     auto replacement = installer::PartitionPlan::eraseDisk(layout, true);
     window.summaryPage()->setSummary(options, destination, singapore, &replacement);
+    window.showStep(InstallerWindow::Step::Summary);
     save("5-summary-replace");
+    checkViewport(*window.summaryPage(), "5-summary-replace");
 
     window.progressPage()->setDestination(destination.path);
     window.progressPage()->setProgress(installer::kStageCopy, 0.42);
@@ -363,6 +370,10 @@ int main(int argc, char** argv)
     save("6-progress");
     window.progressPage()->setProgress({}, 0);
     save("6-authorization");
+    window.window().resize({536, 400});
+    window.progressPage()->setProgress(installer::kStageConfigure, 0.70);
+    save("6-compact");
+    window.window().resize(size);
 
     backend.onFinished(true, {});
     window.showStep(InstallerWindow::Step::Result);

@@ -446,7 +446,7 @@ msgstr ""
 msgid "Installing will replace the partition table and erase all partitions."
 msgstr ""
 
-#: src/pages/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
 #, python-brace-format
 msgid "Installing will delete or format {partitions}."
 msgstr ""

@@ -445,7 +445,7 @@ msgstr "De partities kunnen niet worden gelezen: {error}"
 msgid "Installing will replace the partition table and erase all partitions."
 msgstr "De installatie vervangt de partitietabel en wist alle partities."
 
-#: src/pages/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
 #, python-brace-format
 msgid "Installing will delete or format {partitions}."
 msgstr "De installatie verwijdert of formatteert {partitions}."
