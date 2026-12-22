@@ -270,6 +270,35 @@ TEST(InstallerWindow, workAreaChangesKeepNavigationReachable)
     }
 }
 
+TEST(InstallerWindow, releasingWindowDisconnectsBackendAndClosesModal)
+{
+    int argc = 1;
+    char name[] = "installer-tests";
+    char* argv[] = {name, nullptr};
+    ui::Application app(argc, argv, ui::Application::Platform::Headless);
+    Backend backend(nullptr);
+    const auto initial = app.windows().size();
+    for (int cycle = 0; cycle < 3; ++cycle) {
+        {
+            InstallerWindow window(backend);
+            window.openLive(false);
+            window.window().show();
+            window.requestQuit();
+            auto* alert = app.windows().back();
+            ASSERT_EQ(alert->transientParent(), &window.window());
+            const auto count = app.windows().size();
+            window.requestQuit();
+            EXPECT_EQ(app.windows().size(), count);
+            EXPECT_EQ(app.windows().back(), alert);
+        }
+        EXPECT_EQ(app.windows().size(), initial);
+        EXPECT_FALSE(backend.onProgress);
+        EXPECT_FALSE(backend.onFinished);
+        EXPECT_FALSE(backend.onStorageChanged);
+        app.setLanguageEnvironment({{"LANGUAGE", cycle % 2 ? "ja" : "de"}});
+    }
+}
+
 TEST(InstallerWindow, storageSelectionAndDraft)
 {
     int argc = 1;

@@ -23,6 +23,7 @@
 #include "ui/DialogWindow.h"
 #include "ui/Label.h"
 #include "ui/Theme.h"
+#include "ui/TestDriver.h"
 
 #include <algorithm>
 #include <cmath>
@@ -151,8 +152,7 @@ int main(int argc, char** argv)
     window.openLive(false);
     auto& frame = dynamic_cast<InstallerFrame&>(*window.window().contentView());
     save("0-language");
-    const auto captureConfirmation = [&](const std::string& name) {
-        window.window().onCloseRequested();
+    const auto captureAlert = [&](const std::string& name) {
         auto* alert = app.windows().back();
         if (alert->transientParent() != &window.window()) {
             report(name, "missing confirmation");
@@ -161,7 +161,13 @@ int main(int argc, char** argv)
         capture(name, *alert);
         ui::TestInput::typeKey(*alert, ui::key::Escape);
     };
-    captureConfirmation("0-quit");
+    window.window().onCloseRequested();
+    captureAlert("0-quit");
+    ui::TestDriver driver(window.window(), [](const auto& message) { report("0-about", message); });
+    if (driver.chooseMenuItem(i18n::tr("Tilanux Installer"), i18n::tr("About Tilanux Installer")))
+        captureAlert("0-about");
+    window.tryDesktop();
+    captureAlert("0-handoff-error");
     window.showStep(InstallerWindow::Step::Utilities);
     save("1-utilities");
     window.utilitiesPage()->select(UtilitiesPage::Action::Try);
@@ -235,7 +241,8 @@ int main(int argc, char** argv)
         window.accountPage()->focusFirstField();
         break;
     }
-    captureConfirmation("3-return");
+    window.window().onCloseRequested();
+    captureAlert("3-return");
     window.accountPage()->focusFirstField();
     ui::TestInput::typeText(window.window(), "Reion Wong");
     ui::TestInput::typeKey(window.window(), ui::key::Tab);
@@ -374,6 +381,10 @@ int main(int argc, char** argv)
     window.progressPage()->setProgress(installer::kStageCopy, 0.42);
     window.showStep(InstallerWindow::Step::Progress);
     save("6-progress");
+    window.progressPage()->setProgress(installer::kStageBootloader, 0.9);
+    save("6-bootloader");
+    window.progressPage()->setProgress(installer::kStageFinish, 1);
+    save("6-finishing");
     window.progressPage()->setProgress({}, 0);
     save("6-authorization");
     window.window().resize({536, 400});
@@ -385,12 +396,7 @@ int main(int argc, char** argv)
     window.showStep(InstallerWindow::Step::Result);
     save("7-done");
     frame.primary->onClicked();
-    if (auto* alert = app.windows().back(); alert != &window.window()) {
-        capture("7-restart-error", *alert);
-        ui::TestInput::typeKey(*alert, ui::key::Escape);
-    } else {
-        report("7-restart-error", "missing restart failure alert");
-    }
+    captureAlert("7-restart-error");
     backend.onFinished(false, "grub-install failed with exit code 1:\ngrub-install: error: cannot find EFI directory.");
     window.showStep(InstallerWindow::Step::Result);
     save("7-failed");
