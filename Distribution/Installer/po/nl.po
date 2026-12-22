@@ -186,6 +186,10 @@ msgstr "Doorgaan"
 msgid "Back"
 msgstr "Terug"
 
+#: src/InstallerWindow.cpp
+msgid "Disk Utility could not start."
+msgstr "Schijfhulpprogramma kon niet worden gestart."
+
 #. TRANSLATORS: A button: choose the partitions by hand instead of erasing the disk.
 #: src/InstallerWindow.cpp
 msgid "Partition Manually"

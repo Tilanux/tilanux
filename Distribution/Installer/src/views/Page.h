@@ -31,6 +31,8 @@ public:
     // Under the header, contentWidth() wide.
     tilanux::ui::View* content() const { return m_content; }
     virtual double contentWidth() const { return kContentWidth; }
+    virtual double minimumContentWidth() const { return contentWidth(); }
+    virtual double bodyHeight(double) const { return contentHeight(); }
     virtual double contentHeight() const { return 0; }
 
     double heightForWidth(double width) const override;

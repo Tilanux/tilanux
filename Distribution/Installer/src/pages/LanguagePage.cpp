@@ -16,8 +16,7 @@
 using namespace tilanux::ui;
 using tilanux::i18n::tr;
 
-// Half a row at a list's end says that it scrolls.
-static constexpr double kLanguageRowsShown = 6.5;
+static constexpr double kLanguageRowsShown = 6;
 LanguagePage::LanguagePage()
 {
     setIcon(std::make_unique<ThemeIcon>("preferences-desktop-locale", 104), 104, 104);

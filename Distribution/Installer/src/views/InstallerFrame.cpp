@@ -4,7 +4,6 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-
 #include "InstallerFrame.h"
 
 #include "base/I18n.h"
@@ -24,10 +23,10 @@ class PageHost final : public View
 public:
     SizeF sizeHint() const override
     {
-        double width = kContentWidth;
+        double width = 0;
         for (const auto& page : children()) {
             if (page->isVisible())
-                width = std::max(width, static_cast<Page*>(page.get())->contentWidth());
+                width = std::max(width, static_cast<Page*>(page.get())->minimumContentWidth());
         }
         return {width + 2 * kWindowMargin, 0};
     }
@@ -80,6 +79,7 @@ InstallerFrame::InstallerFrame()
     m_title = m_header->setContent<Label>();
     m_title->setTextAlignment(Label::TextAlignment::Center);
     m_title->setWeight(600);
+    m_title->setVerticallyCentered(true);
     m_viewport = addChild<ScrollView>();
     m_viewport->setScrollDirections(true, true);
     pages = m_viewport->setContent<PageHost>();
@@ -107,7 +107,7 @@ void InstallerFrame::resetScroll()
 
 bool InstallerFrame::keyPress(const KeyEvent& event)
 {
-    if (event.key != key::Return || event.modifiers != NoModifier)
+    if ((event.key != key::Return && event.key != key::KeypadEnter) || event.modifiers != NoModifier)
         return false;
     if (!event.repeat) {
         if (back->hasFocus())

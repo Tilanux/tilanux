@@ -408,7 +408,7 @@ protected:
             y += kDialogRow;
         }
         y += kGap;
-        const double buttonWidth = 96;
+        const double buttonWidth = std::max({96.0, m_accept->sizeHint().width, m_cancel->sizeHint().width});
         m_accept->setGeometry({width - buttonWidth, y, buttonWidth, kFieldHeight});
         m_cancel->setGeometry({width - 2 * buttonWidth - 8, y, buttonWidth, kFieldHeight});
     }
@@ -539,6 +539,7 @@ PartitionPage::~PartitionPage() = default;
 
 void PartitionPage::setLoading(const std::string& diskName)
 {
+    m_error.clear();
     m_loading = true;
     m_plan = installer::PartitionPlan();
     m_entries.clear();
@@ -561,6 +562,10 @@ void PartitionPage::setLayout(installer::DiskLayout layout, std::vector<std::str
 
 void PartitionPage::takeStateFrom(const PartitionPage& other)
 {
+    if (!other.m_error.empty()) {
+        setError(other.m_error);
+        return;
+    }
     if (other.m_loading)
         return;
     m_loading = false;
@@ -599,6 +604,7 @@ tilanux::ui::Window* PartitionPage::openNewTableDialogForCapture()
 void PartitionPage::setError(const std::string& error)
 {
     m_loading = false;
+    m_error = error;
     m_message->setText(format(tr("The partitions cannot be read: {error}"), {{"error", error}}));
     requestLayout();
 }
@@ -610,7 +616,7 @@ void PartitionPage::focusList()
 
 bool PartitionPage::isComplete() const
 {
-    return !m_loading && m_plan.problem(m_uefi).empty();
+    return !m_loading && m_error.empty() && !m_plan.layout().disk.empty() && m_plan.problem(m_uefi).empty();
 }
 
 void PartitionPage::select(int row)
@@ -649,10 +655,20 @@ void PartitionPage::changed()
         onChanged();
 }
 
+const PartitionPage::Entry* PartitionPage::selectedEntry() const
+{
+    if (m_loading || !m_error.empty() || m_selected < 0 || size_t(m_selected) >= m_entries.size())
+        return nullptr;
+    const Entry& entry = m_entries[size_t(m_selected)];
+    if (entry.partition >= 0 && size_t(entry.partition) >= m_plan.partitions().size())
+        return nullptr;
+    return &entry;
+}
+
 void PartitionPage::updateActions()
 {
     const bool loaded = !m_loading && !m_plan.layout().disk.empty();
-    const Entry* entry = m_selected >= 0 && size_t(m_selected) < m_entries.size() ? &m_entries[size_t(m_selected)] : nullptr;
+    const Entry* entry = selectedEntry();
     m_newTable->setEnabled(loaded);
     m_add->setEnabled(loaded && entry && entry->partition < 0);
     m_edit->setEnabled(loaded && entry && entry->partition >= 0);
@@ -677,7 +693,10 @@ void PartitionPage::newTable()
 
 void PartitionPage::addPartition()
 {
-    const Entry entry = m_entries[size_t(m_selected)];
+    const auto* selected = selectedEntry();
+    if (!selected || selected->partition >= 0)
+        return;
+    const Entry entry = *selected;
     m_dialog = std::make_unique<DialogWindow>(m_window, tr("Add Partition"), kDialogWidth);
     // Cancel closes it.
     m_dialog->setCloseVisible(false);
@@ -705,7 +724,10 @@ void PartitionPage::addPartition()
 
 void PartitionPage::editPartition()
 {
-    const Entry entry = m_entries[size_t(m_selected)];
+    const auto* selected = selectedEntry();
+    if (!selected || selected->partition < 0)
+        return;
+    const Entry entry = *selected;
     const installer::PlannedPartition& partition = m_plan.partitions()[size_t(entry.partition)];
     m_dialog = std::make_unique<DialogWindow>(m_window, partition.isNew() ? tr("New Partition") : partition.path,
                                               kDialogWidth);
@@ -727,7 +749,10 @@ void PartitionPage::editPartition()
 
 void PartitionPage::deletePartition()
 {
-    const Entry entry = m_entries[size_t(m_selected)];
+    const auto* selected = selectedEntry();
+    if (!selected || selected->partition < 0)
+        return;
+    const Entry entry = *selected;
     m_plan.remove(size_t(entry.partition));
     changed();
 }

@@ -9,6 +9,7 @@
 #include "Backend.h"
 
 #include "base/Signal.h"
+#include "base/WeakPtr.h"
 #include "common/Installer.h"
 #include "ui/Window.h"
 
@@ -74,6 +75,7 @@ public:
 private:
     void fitWindow(tilanux::ui::SizeF preferred);
     void focusPage();
+    void launchDiskUtility();
     bool reviewReady() const;
 
     Page* page(Step step) const;
@@ -101,9 +103,9 @@ private:
 
     Backend& m_backend;
     tilanux::ui::SizeF m_userSize;
-    bool m_desktop = false;
     bool m_reduceMotion = false;
-    bool m_initial = false;
+    bool m_initial = true;
+    bool m_launching = false;
     bool m_switching = false;
     tilanux::base::dbus::PendingCall m_handoff;
     std::unique_ptr<tilanux::ui::Menu> m_mainMenu;
@@ -126,4 +128,5 @@ private:
     bool m_succeeded = false;
     std::string m_error;
     tilanux::base::Subscription m_languageChanged;
+    tilanux::base::WeakPtrFactory<InstallerWindow> m_weak {this};
 };

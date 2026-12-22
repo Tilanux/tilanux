@@ -58,7 +58,10 @@ int main(int argc, char** argv)
     auto quit = app.quitRequested.connect([&window] { window.requestQuit(); });
     base::dbus::PendingCall startup;
     base::dbus::Match desktop;
-    if (bus && std::filesystem::exists("/run/live/medium")) {
+    const bool live = std::filesystem::exists("/run/live/medium");
+    if (!live)
+        window.openLive(true);
+    if (bus && live) {
         base::dbus::Proxy shell(bus, "org.tilanux.LiveShell", "/LiveShell", "org.tilanux.LiveShell");
         desktop = shell.onSignal("TryRequested", [&window](const auto&) { window.tryDesktop(); });
         window.openLive(false);

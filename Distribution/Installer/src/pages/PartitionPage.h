@@ -100,6 +100,8 @@ private:
     std::vector<Entry> m_entries;
     int m_selected = -1;
     bool m_loading = true;
+    std::string m_error;
+    const Entry* selectedEntry() const;
     tilanux::ui::Window* m_window = nullptr;
     std::unique_ptr<tilanux::ui::DialogWindow> m_dialog;
     std::unique_ptr<tilanux::ui::AlertDialog> m_confirm;

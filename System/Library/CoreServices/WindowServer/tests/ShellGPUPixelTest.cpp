@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <functional>
 #include <filesystem>
+#include <linux/input-event-codes.h>
 #include <sys/socket.h>
 #include <unistd.h>
 
@@ -574,6 +575,32 @@ TEST_P(LiveClients, InstallerUtilitiesAndHandoff)
         capture("disk-utility");
         utility.terminate();
         ASSERT_TRUE(test::runUntil([&] { return active(installer) && !utility.isRunning(); }));
+    }
+    if (std::filesystem::exists("/usr/bin/tilanux-disk-utility")) {
+        // Exercise the chooser itself and verify the previous keyboard target
+        // by opening the quit sheet after the utility releases focus.
+        const auto key = [&](uint32_t code) {
+            inputManager.onKey(std::chrono::steady_clock::now(), code, true);
+            inputManager.onKey(std::chrono::steady_clock::now(), code, false);
+        };
+        key(KEY_ENTER);
+        key(KEY_DOWN);
+        key(KEY_DOWN);
+        key(KEY_ENTER);
+        auto &tasks = shell->taskWindows();
+        ASSERT_TRUE(test::runUntil([&] {
+            const auto *current = tasks.window(tasks.activeWindow());
+            return current && current->appId == "tilanux-disk-utility";
+        }, 15s));
+        capture("chooser-disk-utility");
+        tasks.close(tasks.activeWindow());
+        ASSERT_TRUE(test::runUntil([&] { return active(installer) && tasks.windows().size() == 1; }, 15s));
+        capture("chooser-restored");
+        tasks.close(tasks.activeWindow());
+        ASSERT_TRUE(test::runUntil([&] { return tasks.windows().size() == 2; }));
+        capture("chooser-quit");
+        key(KEY_ESC);
+        ASSERT_TRUE(test::runUntil([&] { return active(installer) && tasks.windows().size() == 1; }));
     }
     installer.terminate();
     ASSERT_TRUE(test::runUntil([&] { return !installer.isRunning() && composition->readyForStartup()

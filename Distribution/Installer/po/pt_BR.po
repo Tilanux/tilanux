@@ -187,6 +187,10 @@ msgstr "Continuar"
 msgid "Back"
 msgstr "Voltar"
 
+#: src/InstallerWindow.cpp
+msgid "Disk Utility could not start."
+msgstr "Não foi possível iniciar o Utilitário de Disco."
+
 #. TRANSLATORS: A button: choose the partitions by hand instead of erasing the disk.
 #: src/InstallerWindow.cpp
 msgid "Partition Manually"

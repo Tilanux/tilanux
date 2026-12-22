@@ -16,6 +16,8 @@
 
 #include "base/I18n.h"
 #include "ui/Application.h"
+#include "ui/Keys.h"
+#include "platform/TestInput.h"
 #include "ui/CheckBox.h"
 #include "ui/ComboBox.h"
 #include "ui/DialogWindow.h"
@@ -139,7 +141,20 @@ int main(int argc, char** argv)
         checkFit(name, window.window().contentView());
     };
 
+    window.openLive(false);
     save("0-language");
+    const auto captureConfirmation = [&](const std::string& name) {
+        window.window().onCloseRequested();
+        auto* alert = app.windows().back();
+        if (alert == &window.window()) {
+            report(name, "missing confirmation");
+            return;
+        }
+        alert->grab().savePng(directory + "/" + name + ".png");
+        checkFit(name, alert->contentView());
+        ui::TestInput::typeKey(*alert, ui::key::Escape);
+    };
+    captureConfirmation("0-quit");
     window.showStep(InstallerWindow::Step::Utilities);
     save("1-utilities");
     window.utilitiesPage()->select(UtilitiesPage::Action::Try);
@@ -177,6 +192,7 @@ int main(int argc, char** argv)
 
     window.showStep(InstallerWindow::Step::Account);
     save("3-account-empty");
+    captureConfirmation("3-return");
     window.showStep(InstallerWindow::Step::TimeZone);
     window.timeZonePage()->scrollToSelection();
     save("4-timezone");

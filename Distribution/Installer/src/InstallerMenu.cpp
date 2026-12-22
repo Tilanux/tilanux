@@ -61,6 +61,7 @@ void InstallerWindow::tryDesktop()
         }
         m_switching = false;
         m_window.contentView()->setEnabled(true);
+        focusPage();
         confirm(tr("The live desktop could not start."), tr("Retry"), [this] { tryDesktop(); });
     };
     dbus::Proxy shell(Application::instance()->sessionBus(), "org.tilanux.LiveShell", "/LiveShell",

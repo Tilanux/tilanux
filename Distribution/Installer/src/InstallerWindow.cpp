@@ -12,9 +12,9 @@
 
 #include "base/AppLauncher.h"
 #include "base/I18n.h"
+#include "base/Logging.h"
 #include "base/Paths.h"
 #include "base/Settings.h"
-#include "base/Logging.h"
 #include "ui/Animation.h"
 #include "ui/Application.h"
 #include "ui/ColorProvider.h"
@@ -92,7 +92,6 @@ InstallerWindow::~InstallerWindow()
 {
     m_backend.onProgress = {};
     m_backend.onFinished = {};
-    m_backend.disconnectWindow();
     m_window.setMainMenu(nullptr);
 }
 
@@ -111,7 +110,6 @@ void InstallerWindow::fitWindow(SizeF preferred)
 void InstallerWindow::openLive(bool desktop)
 {
     m_initial = !desktop;
-    m_desktop = desktop;
     if (desktop) {
         showStep(Step::Disk);
         loadDisks();
@@ -280,8 +278,8 @@ void InstallerWindow::showStep(Step step)
         child->setOpacity(1);
         child->setTransform({});
     }
-    m_root->setHeader(step != Step::Progress && (m_desktop || (step >= Step::Disk && step < Step::Progress)),
-                      m_desktop);
+    m_root->setHeader(step != Step::Progress && (!m_initial || (step >= Step::Disk && step < Step::Progress)),
+                      !m_initial);
     updateButtons();
     focusPage();
 }
@@ -374,9 +372,35 @@ void InstallerWindow::updateButtons()
     m_root->requestLayout();
 }
 
+void InstallerWindow::launchDiskUtility()
+{
+    if (m_launching || m_step != Step::Utilities || m_backend.isRunning() || m_switching)
+        return;
+    m_launching = true;
+    m_utilities->setFocus();
+    m_window.requestActivationToken([weak = m_weak.getWeakPtr()](const std::string& token) {
+        if (!weak)
+            return;
+        if (weak->m_step != Step::Utilities || weak->m_switching || weak->m_backend.isRunning()) {
+            weak->m_launching = false;
+            return;
+        }
+        Application::instance()->launcher().launchSystem("tilanux-disk-utility", {}, [weak](bool started) {
+            if (!weak)
+                return;
+            weak->m_launching = false;
+            if (!started && weak->m_step == Step::Utilities && !weak->m_switching)
+                weak->confirm(tr("Disk Utility could not start."), tr("Retry"), [weak] {
+                    if (weak)
+                        weak->launchDiskUtility();
+                });
+        }, token);
+    });
+}
+
 void InstallerWindow::primaryClicked()
 {
-    if (m_switching || m_transition->isRunning() || m_backend.isRunning())
+    if (m_switching || m_transition->isRunning() || m_backend.isRunning() || (m_alert && m_alert->window()))
         return;
     if (!m_root->primary->isEnabled() || !m_root->primary->isVisible())
         return;
@@ -393,11 +417,7 @@ void InstallerWindow::primaryClicked()
             tryDesktop();
             break;
         case UtilitiesPage::Action::DiskUtility:
-            m_utilities->setFocus();
-            m_window.requestActivationToken([](const std::string& token) {
-                if (auto* app = Application::instance())
-                    app->launcher().launchSystem("tilanux-disk-utility", {}, {}, token);
-            });
+            launchDiskUtility();
             break;
         }
         break;
@@ -435,7 +455,7 @@ void InstallerWindow::primaryClicked()
 
 void InstallerWindow::backClicked()
 {
-    if (m_switching || m_transition->isRunning() || m_backend.isRunning())
+    if (m_switching || m_transition->isRunning() || m_backend.isRunning() || (m_alert && m_alert->window()))
         return;
     switch (m_step) {
     case Step::Language:
@@ -465,7 +485,7 @@ void InstallerWindow::backClicked()
 
 void InstallerWindow::otherClicked()
 {
-    if (m_switching || m_transition->isRunning() || m_backend.isRunning())
+    if (m_switching || m_transition->isRunning() || m_backend.isRunning() || (m_alert && m_alert->window()))
         return;
     switch (m_step) {
     case Step::Result:
@@ -488,7 +508,9 @@ void InstallerWindow::loadDisks()
     const std::string chosen = m_disk->selectedDisk() ? m_disk->selectedDisk()->path : std::string();
     m_disk->setLoading();
     updateButtons();
-    m_backend.loadDisks([this, chosen](std::vector<DiskInfo> disks, std::string error) {
+    m_backend.loadDisks([this, weak = m_weak.getWeakPtr(), chosen](std::vector<DiskInfo> disks, std::string error) {
+        if (!weak || m_step != Step::Disk)
+            return;
         if (!error.empty())
             m_disk->setError(error);
         else
@@ -525,8 +547,10 @@ void InstallerWindow::loadLayout()
     // Read again each time: the disk may have changed since.
     m_partition->setLoading(disk->model.empty() ? disk->path : disk->model);
     updateButtons();
-    m_backend.loadLayout(disk->path, [this](installer::DiskLayout layout, std::vector<std::string> fileSystems,
-                                            std::string error) {
+    m_backend.loadLayout(disk->path, [this, weak = m_weak.getWeakPtr(), path = disk->path](
+            installer::DiskLayout layout, std::vector<std::string> fileSystems, std::string error) {
+        if (!weak || m_step != Step::Partition || !m_disk->selectedDisk() || m_disk->selectedDisk()->path != path)
+            return;
         if (!error.empty())
             m_partition->setError(error);
         else
@@ -554,9 +578,9 @@ void InstallerWindow::install()
 
     m_progress->setProgress(installer::kStagePrepare, 0);
     go(Step::Progress);
-    m_backend.install(options, [this](std::string error) {
-        if (!error.empty())
-            finished(false, error);
+    m_backend.install(options, [weak = m_weak.getWeakPtr()](std::string error) {
+        if (weak && !error.empty())
+            weak->finished(false, error);
     });
 }
 

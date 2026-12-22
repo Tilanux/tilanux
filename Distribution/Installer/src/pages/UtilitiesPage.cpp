@@ -36,7 +36,7 @@ public:
 
     double heightForWidth(double width) const override
     {
-        return std::max(kArtwork, textHeight(width)) + 36;
+        return std::max(kArtwork, textHeight(width)) + 32;
     }
 
 protected:
@@ -48,7 +48,7 @@ protected:
         const double titleHeight = m_title->heightForWidth(width);
         m_icon->setGeometry({kCardPadding, rounding::centeredStart(bounds.height, kArtwork), kArtwork, kArtwork});
         m_title->setGeometry({kTextLeft, top, width, titleHeight});
-        m_detail->setColor(Theme::current().disabledText);
+        m_detail->setColor(Theme::current().text.withAlpha(0.72));
         m_detail->setGeometry({kTextLeft, top + titleHeight + 4, width, m_detail->heightForWidth(width)});
     }
 
@@ -133,11 +133,11 @@ bool UtilitiesPage::keyPress(const KeyEvent& event)
     return false;
 }
 
-double UtilitiesPage::contentHeight() const
+double UtilitiesPage::bodyHeight(double width) const
 {
     double height = 0;
     for (const auto& row : content()->children())
-        height += row->heightForWidth(contentWidth());
+        height += row->heightForWidth(width);
     return height;
 }
 

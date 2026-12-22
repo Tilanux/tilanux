@@ -199,11 +199,13 @@ jobs:
       - name: Render native installer pages
         if: github.event_name == 'workflow_dispatch' && contains(needs.resolve.outputs.components, 'tilanux-installer')
         run: |
+          status=0
           for spec in 'en 1 light' 'de 1.5 dark' 'ja 2 light'; do
             read -r language scale mode <<< "$spec"
             LANG=en_US.UTF-8 LANGUAGE="$language" build/tilanux-installer/tests/installer-capture \
-              "build/installer-captures/$language" Distribution/Installer/data "$scale" "$mode"
+              "build/installer-captures/$language" Distribution/Installer/data "$scale" "$mode" || status=$?
           done
+          exit "$status"
 
       - name: Collect installer pages
         if: always() && github.event_name == 'workflow_dispatch' && contains(needs.resolve.outputs.components, 'tilanux-installer')
@@ -217,6 +219,10 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && contains(needs.resolve.outputs.components, 'tilanux-compositor') && contains(needs.resolve.outputs.components, 'tilanux-installer') && contains(needs.resolve.outputs.components, 'filemanager') && contains(needs.resolve.outputs.components, 'terminal')
         run: |
           mkdir -p /run/live/medium
+          # Exercise immediate keyboard navigation with reduced motion in this isolated session.
+          config=/home/tilanux-ci/.config/tilanux
+          install -d -o tilanux-ci -g tilanux-ci "$config"
+          printf '[Accessibility]\nreduceMotion=true\n' > "$config/services.conf"
           cd build/tilanux-compositor/tests
           runuser -u tilanux-ci -- env HOME=/home/tilanux-ci XDG_RUNTIME_DIR=/run/user/$(id -u tilanux-ci) \
             LANG=en_US.UTF-8 LIBGL_ALWAYS_SOFTWARE=1 EGL_PLATFORM=surfaceless TILANUX_TEST_LIVE_CLIENTS=1 \

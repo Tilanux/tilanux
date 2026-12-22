@@ -74,7 +74,7 @@ double Page::heightForWidth(double width) const
         height += m_iconHeight + 14;
     if (m_subtitle->isVisible())
         height += 4 + m_subtitle->heightForWidth(column);
-    const double body = contentHeight();
+    const double body = bodyHeight(std::min(contentWidth(), width - 2 * kWindowMargin));
     return height + (body > 0 ? kContentGap + body : 0);
 }
 
@@ -105,8 +105,9 @@ void Page::layout()
     if (m_kind == Kind::Task)
         y += std::round(spare / 2);
     const double body = std::min(contentWidth(), available);
-    if (contentHeight() > 0)
+    const double height = bodyHeight(body);
+    if (height > 0)
         y += kContentGap;
-    m_content->setGeometry({rounding::centeredStart(width, body), y, body, contentHeight()});
+    m_content->setGeometry({rounding::centeredStart(width, body), y, body, height});
     layoutContent();
 }

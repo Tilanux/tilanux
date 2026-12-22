@@ -38,6 +38,7 @@ public:
     // Its own text again, in the language now spoken.
     void retranslate();
     void focusList();
+    double minimumContentWidth() const override { return 280; }
 
     std::function<void()> onSelectionChanged;
 
@@ -66,7 +67,8 @@ public:
     bool acceptsFocus() const override { return true; }
     AccessibleRole accessibleRole() const override { return AccessibleRole::List; }
     double contentWidth() const override { return 536; }
-    double contentHeight() const override;
+    double minimumContentWidth() const override { return 340; }
+    double bodyHeight(double width) const override;
 
 protected:
     void layoutContent() override;

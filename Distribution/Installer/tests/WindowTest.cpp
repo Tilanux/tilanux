@@ -12,7 +12,8 @@
 #include "ui/Application.h"
 #include "platform/TestInput.h"
 #include "ui/Keys.h"
-#include "ui/ListView.h"
+#include "ui/SearchField.h"
+#include "pages/PartitionPage.h"
 #include "ui/TextField.h"
 #include "views/InstallerFrame.h"
 
@@ -104,6 +105,17 @@ TEST(InstallerWindow, languages)
     window.accountPage()->fill(before);
     EXPECT_TRUE(before.picture.empty() || installer::isValidPictureName(before.picture));
 
+    window.timeZonePage()->setQuery("sing");
+    installer::DiskLayout layout;
+    layout.disk = "/dev/sdb";
+    layout.table = "gpt";
+    layout.size = 128'000'000'000;
+    installer::PartitionPlan draft(layout);
+    ASSERT_FALSE(draft.freeRegions().empty());
+    const auto region = draft.freeRegions().front();
+    ASSERT_TRUE(draft.add(region.start, region.size, "/", "ext4"));
+    window.partitionPage()->setPlanForCapture(draft);
+    window.partitionPage()->select(0);
     const LanguagePage* language = window.languagePage();
     const DiskPage* disk = window.diskPage();
     const std::string zone = window.timeZonePage()->selectedZone() ? window.timeZonePage()->selectedZone()->id : "";
@@ -117,6 +129,14 @@ TEST(InstallerWindow, languages)
     installer::Options options;
     window.accountPage()->fill(options);
     EXPECT_EQ(options.fullName, "ada");
+    EXPECT_EQ(options.hostName, "ada");
+    ASSERT_EQ(window.partitionPage()->plan().partitions().size(), 1u);
+    EXPECT_EQ(window.partitionPage()->plan().partitions().front().mountPoint, "/");
+    EXPECT_EQ(window.partitionPage()->selected(), 0);
+    std::vector<ui::TextField*> search;
+    findFields(window.timeZonePage(), search);
+    ASSERT_EQ(search.size(), 1u);
+    EXPECT_EQ(search.front()->text(), "sing");
     EXPECT_EQ(options.userName, "ada");
     EXPECT_EQ(options.password, "ada");
     EXPECT_EQ(options.picture, before.picture);
@@ -156,6 +176,30 @@ TEST(InstallerWindow, languages)
     click(frame->back);
     EXPECT_EQ(window.step(), InstallerWindow::Step::Disk);
 
+    window.showStep(InstallerWindow::Step::Utilities);
+    surface.grab();
+    const auto& rows = window.utilitiesPage()->content()->children();
+    ASSERT_EQ(rows.size(), 3u);
+    const auto point = rows.front()->mapToWindow({32, 32});
+    ui::TestInput::click(surface, point);
+    EXPECT_EQ(window.step(), InstallerWindow::Step::Utilities);
+    ui::TestInput::click(surface, point);
+    EXPECT_EQ(window.step(), InstallerWindow::Step::Disk);
+    window.showStep(InstallerWindow::Step::Disk);
+    surface.onCloseRequested();
+    ASSERT_NE(app.windows().back(), &surface);
+    ui::TestInput::typeKey(*app.windows().back(), ui::key::Escape);
+    EXPECT_EQ(window.step(), InstallerWindow::Step::Disk);
+    surface.onCloseRequested();
+    ASSERT_NE(app.windows().back(), &surface);
+    ui::TestInput::typeKey(*app.windows().back(), ui::key::Return);
+    EXPECT_EQ(window.step(), InstallerWindow::Step::Utilities);
+    window.showStep(InstallerWindow::Step::Utilities);
+    ui::TestInput::typeKey(surface, 'w', ui::ControlModifier);
+    ASSERT_NE(app.windows().back(), &surface);
+    ui::TestInput::typeKey(*app.windows().back(), ui::key::Escape);
+    EXPECT_EQ(window.step(), InstallerWindow::Step::Utilities);
+
     window.showStep(InstallerWindow::Step::Progress);
     ui::TestInput::typeKey(surface, 'w', ui::ControlModifier);
     window.requestQuit();
@@ -168,7 +212,7 @@ TEST(InstallerWindow, languages)
     EXPECT_EQ(window.step(), InstallerWindow::Step::Disk);
     EXPECT_FALSE(frame->primary->isEnabled());
     ui::TestInput::typeKey(surface, ui::key::Tab);
-    frame->back->setFocus(ui::FocusReason::Keyboard);
+    EXPECT_TRUE(frame->back->hasFocus());
     ui::TestInput::typeKey(surface, ui::key::Return);
     EXPECT_EQ(window.step(), InstallerWindow::Step::Utilities);
 }

@@ -1,8 +1,5 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
-//
-// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
-// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -33,7 +30,6 @@ public:
     explicit Backend(tilanux::base::dbus::Connection* systemBus,
                      tilanux::base::dbus::Connection* sessionBus = nullptr);
     ~Backend();
-    void disconnectWindow();
 
     // The disks, or the error that kept them back.
     void loadDisks(std::function<void(std::vector<DiskInfo> disks, std::string error)> done);
