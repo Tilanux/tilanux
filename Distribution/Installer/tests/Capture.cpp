@@ -1,15 +1,18 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 // Renders every step headless, with made-up disks and choices:
 //   installer-capture DIR DATA_DIR [SCALE [dark]]
 // and prints each text that does not fit its place, for a run in another
 // language; the exit status is 2 when one does not.
 #include "Backend.h"
-#include "Components.h"
+#include "views/Page.h"
 #include "InstallerWindow.h"
-#include "Pages.h"
-#include "PartitionPage.h"
+#include "pages/Pages.h"
+#include "pages/PartitionPage.h"
 
 #include "base/I18n.h"
 #include "ui/Application.h"
@@ -77,7 +80,7 @@ static void checkFit(const std::string& state, const ui::View* view)
         report(state, "control outside its parent at " + describe(slot));
     if (const auto* page = dynamic_cast<const Page*>(view)) {
         const ui::RectF content = page->content()->geometry();
-        if (content.y + content.height > slot.height - Page::kFooterHeight + 0.5)
+        if (content.y + content.height > slot.height + 0.5)
             report(state, "content reaches into the buttons, bottom " + std::to_string(content.y + content.height));
     }
     for (const auto& child : view->children())
@@ -130,13 +133,22 @@ int main(int argc, char** argv)
 
     const auto save = [&](const std::string& name) {
         window.window().grab().savePng(directory + "/" + name + ".png");
+        if (!std::filesystem::exists(directory + "/" + name + ".png"))
+            report(name, "capture missing");
         std::ofstream(directory + "/" + name + ".txt") << window.window().layoutDump();
         checkFit(name, window.window().contentView());
     };
 
     save("0-language");
-    window.showStep(InstallerWindow::Step::Welcome);
-    save("1-welcome");
+    window.showStep(InstallerWindow::Step::Utilities);
+    save("1-utilities");
+    window.utilitiesPage()->select(UtilitiesPage::Action::Try);
+    save("1-try");
+    window.utilitiesPage()->select(UtilitiesPage::Action::DiskUtility);
+    save("1-disk-utility");
+    window.window().resize({560, 440});
+    save("1-compact");
+    window.window().resize(size);
     window.showStep(InstallerWindow::Step::Disk);
     window.diskPage()->setLoading();
     save("2-disk-loading");
@@ -271,7 +283,7 @@ int main(int argc, char** argv)
     // window's 32 at both ends.
     const std::vector<std::vector<std::string>> rows {
             {tr("Continue")},
-            {tr("Try Tilanux"), tr("Back"), tr("Continue")},
+            {tr("Back"), tr("Continue")},
             {tr("Partition Manually"), tr("Back"), tr("Continue")},
             {tr("Back"), tr("Install")},
             {tr("Back"), tr("Erase Disk and Install")},

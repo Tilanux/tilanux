@@ -375,6 +375,7 @@ public:
     // A desktop window's work area, in its coordinates: the output less
     // the panels and reserved edges. Empty until the compositor tells.
     const RectF& workArea() const { return m_workArea; }
+    // Normal windows also receive this when configure_bounds changes availableSize().
     std::function<void()> onWorkAreaChanged;
     // The largest size the compositor lets the window take (the work
     // area's size, as xdg_toplevel.configure_bounds gives it), else the

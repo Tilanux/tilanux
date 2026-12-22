@@ -1,14 +1,20 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "Backend.h"
-#include "Components.h"
+#include "views/Page.h"
 #include "InstallerWindow.h"
-#include "Pages.h"
+#include "pages/Pages.h"
 
 #include "ui/Application.h"
 #include "platform/TestInput.h"
+#include "ui/Keys.h"
+#include "ui/ListView.h"
 #include "ui/TextField.h"
+#include "views/InstallerFrame.h"
 
 #include <gtest/gtest.h>
 
@@ -30,7 +36,9 @@ TEST(InstallerWindow, languages)
     ui::Application app(argc, argv, ui::Application::Platform::Headless);
     Backend backend(nullptr);
     InstallerWindow window(backend);
-    // A window of the pages' own size, not the screen's.
+    window.openLive(false);
+    auto* frame = dynamic_cast<InstallerFrame*>(window.window().contentView());
+    ASSERT_NE(frame, nullptr);
     EXPECT_EQ(window.window().size().width, kWindowWidth);
     EXPECT_EQ(window.window().size().height, kWindowHeight);
     EXPECT_FALSE(window.window().states().fullScreen);
@@ -40,12 +48,45 @@ TEST(InstallerWindow, languages)
     ui::TestInput::press(window.window(), {20, 20});
     ui::TestInput::release(window.window(), {20, 20});
     EXPECT_EQ(ui::TestInput::moveRequests(window.window()), 1);
-    ui::TestInput::click(window.window(), {kWindowWidth / 2, 236});
+    const auto origin = window.languagePage()->content()->mapToWindow({});
+    ui::TestInput::click(window.window(), {origin.x + 24, origin.y + 20});
     EXPECT_EQ(ui::TestInput::moveRequests(window.window()), 1);
     EXPECT_EQ(window.step(), InstallerWindow::Step::Language);
     ASSERT_TRUE(window.languagePage());
     EXPECT_EQ(window.languagePage()->selectedLanguage().code,
               installerLanguages()[installerLanguageFor(sessionLanguage())].code);
+
+    auto& surface = window.window();
+    ui::TestInput::setKeyboardFocus(surface, true);
+    ui::TestInput::typeKey(surface, ui::key::End);
+    EXPECT_EQ(window.languagePage()->selectedLanguage().code, installerLanguages().back().code);
+    ui::TestInput::typeKey(surface, ui::key::Home);
+    EXPECT_EQ(window.languagePage()->selectedLanguage().code, installerLanguages().front().code);
+    ui::TestInput::typeKey(surface, ui::key::Return);
+    EXPECT_EQ(window.step(), InstallerWindow::Step::Utilities);
+    ui::TestInput::typeKey(surface, ui::key::Return);
+    EXPECT_EQ(window.step(), InstallerWindow::Step::Utilities);
+    ui::TestInput::typeKey(surface, ui::key::Down);
+    EXPECT_EQ(window.utilitiesPage()->selection(), UtilitiesPage::Action::Try);
+    app.setLanguageEnvironment({{"LANGUAGE", "ja"}});
+    EXPECT_EQ(window.utilitiesPage()->selection(), UtilitiesPage::Action::Try);
+    EXPECT_EQ(surface.focusView(), window.utilitiesPage());
+    ui::TestInput::typeKey(surface, ui::key::Up);
+    ui::KeyEvent repeat;
+    repeat.key = ui::key::Return;
+    repeat.repeat = true;
+    ui::TestInput::pressKey(surface, repeat);
+    EXPECT_EQ(window.step(), InstallerWindow::Step::Utilities);
+    ui::TestInput::typeKey(surface, ui::key::Return);
+    EXPECT_EQ(window.step(), InstallerWindow::Step::Disk);
+    EXPECT_FALSE(window.utilitiesPage()->isEnabled());
+    ui::TestInput::configureBounds(surface, 600, 480);
+    surface.grab();
+    EXPECT_LE(surface.size().width, 600);
+    EXPECT_LE(surface.size().height, 480);
+    EXPECT_LE(frame->other->geometry().x + frame->other->geometry().width, frame->back->geometry().x);
+    ui::TestInput::configureBounds(surface, 1024, 742);
+    surface.resize({kWindowWidth, kWindowHeight});
 
     // What was chosen and typed stays when the pages are made again.
     window.showStep(InstallerWindow::Step::Account);
@@ -55,6 +96,7 @@ TEST(InstallerWindow, languages)
     std::vector<ui::TextField*> fields;
     findFields(window.accountPage(), fields);
     ASSERT_EQ(fields.size(), 5u);
+    EXPECT_EQ(surface.focusView(), fields.front());
     for (ui::TextField* field : fields)
         field->setText("ada");
     window.progressPage()->setProgress(installer::kStageCopy, 0.5);
@@ -93,22 +135,40 @@ TEST(InstallerWindow, languages)
     // the way back from the account returns there.
     window.showStep(InstallerWindow::Step::Disk);
     window.window().grab();
-    const ui::PointF other {kWindowMargin + 20, kWindowHeight - kWindowMargin - kButtonHeight / 2};
-    const ui::PointF back {kWindowWidth - kWindowMargin - 112 - 12 - 20, other.y};
-    const ui::PointF primary {kWindowWidth - kWindowMargin - 20, other.y};
-    ui::TestInput::click(window.window(), other);
+    const auto click = [&surface](ui::View* button) {
+        ASSERT_TRUE(button->isVisible());
+        ASSERT_TRUE(button->isEnabled());
+        ui::TestInput::click(surface, button->mapToWindow({button->geometry().width / 2, button->geometry().height / 2}));
+    };
+    click(frame->other);
     EXPECT_EQ(window.step(), InstallerWindow::Step::Partition);
     window.showStep(InstallerWindow::Step::Account);
     window.window().grab();
-    ui::TestInput::click(window.window(), back);
+    click(frame->back);
     EXPECT_EQ(window.step(), InstallerWindow::Step::Partition);
-    // Continue on the disk page erases the disk instead.
+    // The automatic branch returns to destination selection.
     window.showStep(InstallerWindow::Step::Disk);
     window.window().grab();
-    ui::TestInput::click(window.window(), primary);
+    click(frame->primary);
     EXPECT_EQ(window.step(), InstallerWindow::Step::Account);
     window.showStep(InstallerWindow::Step::Account);
     window.window().grab();
-    ui::TestInput::click(window.window(), back);
+    click(frame->back);
     EXPECT_EQ(window.step(), InstallerWindow::Step::Disk);
+
+    window.showStep(InstallerWindow::Step::Progress);
+    ui::TestInput::typeKey(surface, 'w', ui::ControlModifier);
+    window.requestQuit();
+    window.tryDesktop();
+    EXPECT_EQ(window.step(), InstallerWindow::Step::Progress);
+    EXPECT_FALSE(frame->primary->isVisible());
+    EXPECT_FALSE(frame->back->isVisible());
+    EXPECT_FALSE(frame->other->isVisible());
+    window.openLive(true);
+    EXPECT_EQ(window.step(), InstallerWindow::Step::Disk);
+    EXPECT_FALSE(frame->primary->isEnabled());
+    ui::TestInput::typeKey(surface, ui::key::Tab);
+    frame->back->setFocus(ui::FocusReason::Keyboard);
+    ui::TestInput::typeKey(surface, ui::key::Return);
+    EXPECT_EQ(window.step(), InstallerWindow::Step::Utilities);
 }

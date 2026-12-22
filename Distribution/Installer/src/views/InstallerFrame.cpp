@@ -1,0 +1,155 @@
+// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
+// SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
+
+
+#include "InstallerFrame.h"
+
+#include "base/I18n.h"
+#include "ui/Keys.h"
+#include "ui/ScrollView.h"
+#include "ui/Window.h"
+#include "ui/WindowHeader.h"
+
+#include <algorithm>
+
+using namespace tilanux::ui;
+
+namespace {
+
+class PageHost final : public View
+{
+public:
+    SizeF sizeHint() const override
+    {
+        double width = kContentWidth;
+        for (const auto& page : children()) {
+            if (page->isVisible())
+                width = std::max(width, static_cast<Page*>(page.get())->contentWidth());
+        }
+        return {width + 2 * kWindowMargin, 0};
+    }
+
+    double heightForWidth(double width) const override
+    {
+        double height = 0;
+        for (const auto& page : children()) {
+            if (page->isVisible())
+                height = std::max(height, page->heightForWidth(width));
+        }
+        return height;
+    }
+
+protected:
+    void layout() override
+    {
+        for (const auto& page : children())
+            page->setGeometry(localRect());
+    }
+};
+
+// A second press on Continue belongs to the previous step.
+class NavigationButton final : public DialogButton
+{
+public:
+    using DialogButton::DialogButton;
+
+protected:
+    void pointerPress(const PointerEvent& event) override
+    {
+        if (event.clickCount == 1)
+            DialogButton::pointerPress(event);
+    }
+
+    bool keyPress(const KeyEvent& event) override
+    {
+        if (event.repeat && event.key == key::Space)
+            return true;
+        return DialogButton::keyPress(event);
+    }
+};
+
+} // namespace
+
+InstallerFrame::InstallerFrame()
+{
+    m_header = addChild<WindowHeader>(window_controls::kDialogHeaderHeight);
+    m_header->setContentUnderButtons(true);
+    m_title = m_header->setContent<Label>();
+    m_title->setTextAlignment(Label::TextAlignment::Center);
+    m_title->setWeight(600);
+    m_viewport = addChild<ScrollView>();
+    m_viewport->setScrollDirections(true, true);
+    pages = m_viewport->setContent<PageHost>();
+    LayoutHints hints;
+    hints.fillWidth = hints.fillHeight = true;
+    pages->setLayoutHints(hints);
+    other = addChild<NavigationButton>();
+    back = addChild<NavigationButton>();
+    primary = addChild<NavigationButton>(std::string(), true);
+}
+
+void InstallerFrame::setHeader(bool visible, bool desktop)
+{
+    m_title->setText(tilanux::i18n::tr("Install Tilanux"));
+    m_header->setCloseOnly(!desktop);
+    m_header->setVisible(visible);
+    m_viewport->requestLayout();
+    requestLayout();
+}
+
+void InstallerFrame::resetScroll()
+{
+    m_viewport->setScrollPosition({});
+}
+
+bool InstallerFrame::keyPress(const KeyEvent& event)
+{
+    if (event.key != key::Return || event.modifiers != NoModifier)
+        return false;
+    if (!event.repeat) {
+        if (back->hasFocus())
+            back->onClicked();
+        else if (other->hasFocus())
+            other->onClicked();
+        else
+            onContinue();
+    }
+    return true;
+}
+
+void InstallerFrame::pointerPress(const PointerEvent& event)
+{
+    if (event.button == MouseButton::Left && window())
+        window()->startMove();
+}
+
+void InstallerFrame::layout()
+{
+    const RectF inside = localRect();
+    const double top = m_header->isVisible() ? m_header->sizeHint().height : 0;
+    m_header->setGeometry({0, 0, inside.width, top});
+    const double right = inside.width - kWindowMargin;
+    double x = right;
+    double y = inside.height - kWindowMargin;
+    double height = kButtonHeight;
+    for (DialogButton* button : {primary, back, other}) {
+        if (button->isVisible())
+            height = std::max(height, button->sizeHint().height);
+    }
+    for (DialogButton* button : {primary, back, other}) {
+        if (!button->isVisible())
+            continue;
+        const double width = std::max(112.0, button->sizeHint().width);
+        if (x - width < kWindowMargin && x < right) {
+            x = right;
+            y -= height + 12;
+        }
+        button->setGeometry({button == other ? kWindowMargin : x - width, y - height, width, height});
+        x -= width + 12;
+    }
+    const double bottom = primary->isVisible() ? y - height - 22 : inside.height;
+    m_viewport->setGeometry({0, top, inside.width, std::max(0.0, bottom - top)});
+}

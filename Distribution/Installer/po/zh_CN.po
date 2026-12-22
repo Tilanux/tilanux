@@ -101,8 +101,81 @@ msgstr "无法列出文件系统。"
 msgid "The partitions cannot be read."
 msgstr "无法读取分区。"
 
-#: src/InstallerWindow.cpp data/tilanux-installer.desktop
-#: data/tilanux-installer-autostart.desktop
+#: src/InstallerMenu.cpp
+msgid "Quit Installer and try Tilanux?"
+msgstr "退出安装器并试用 Tilanux？"
+
+#: src/InstallerMenu.cpp src/pages/UtilitiesPage.cpp
+msgid "Try Tilanux"
+msgstr "试用 Tilanux"
+
+#: src/InstallerMenu.cpp
+msgid "Leave installation and return to Utilities?"
+msgstr "退出安装并返回实用工具？"
+
+#: src/InstallerMenu.cpp
+msgid "Return to Utilities"
+msgstr "返回实用工具"
+
+#: src/InstallerMenu.cpp
+msgid "The live desktop could not start."
+msgstr "无法启动实时桌面。"
+
+#: src/InstallerMenu.cpp
+msgid "Retry"
+msgstr "重试"
+
+#: src/InstallerMenu.cpp
+msgid "Tilanux Installer"
+msgstr "Tilanux 安装器"
+
+#: src/InstallerMenu.cpp
+msgid "About Tilanux Installer"
+msgstr "关于 Tilanux 安装器"
+
+#: src/InstallerMenu.cpp src/pages/UtilitiesPage.cpp
+msgid "Install Tilanux on this computer."
+msgstr "在这台电脑上安装 Tilanux。"
+
+#: src/InstallerMenu.cpp
+msgid "OK"
+msgstr "确定"
+
+#: src/InstallerMenu.cpp
+msgid "Quit Installer"
+msgstr "退出安装器"
+
+#: src/InstallerMenu.cpp
+msgid "Edit"
+msgstr "编辑"
+
+#: src/InstallerMenu.cpp
+msgid "Undo"
+msgstr "撤销"
+
+#: src/InstallerMenu.cpp
+msgid "Redo"
+msgstr "重做"
+
+#: src/InstallerMenu.cpp
+msgid "Cut"
+msgstr "剪切"
+
+#: src/InstallerMenu.cpp
+msgid "Copy"
+msgstr "复制"
+
+#: src/InstallerMenu.cpp
+msgid "Paste"
+msgstr "粘贴"
+
+#: src/InstallerMenu.cpp
+msgid "Select All"
+msgstr "全选"
+
+#: src/InstallerWindow.cpp src/pages/UtilitiesPage.cpp
+#: src/views/InstallerFrame.cpp data/tilanux-installer-autostart.desktop
+#: data/tilanux-installer.desktop
 msgid "Install Tilanux"
 msgstr "安装 Tilanux"
 
@@ -113,10 +186,6 @@ msgstr "继续"
 #: src/InstallerWindow.cpp
 msgid "Back"
 msgstr "返回"
-
-#: src/InstallerWindow.cpp
-msgid "Try Tilanux"
-msgstr "试用 Tilanux"
 
 #. TRANSLATORS: A button: choose the partitions by hand instead of erasing the disk.
 #: src/InstallerWindow.cpp
@@ -148,310 +217,314 @@ msgstr "立即重新启动"
 msgid "Try Again"
 msgstr "重试"
 
-#: src/Pages.cpp
-msgid "Choose Your Language"
-msgstr "选择你的语言"
-
-#: src/Pages.cpp
-msgid "The installer and the installed system use this language."
-msgstr "安装程序和安装后的系统将使用此语言。"
-
-#: src/Pages.cpp
-msgid "Welcome"
-msgstr "欢迎"
-
-#: src/Pages.cpp
-msgid "Try Tilanux without changing your computer, or install it now."
-msgstr "试用 Tilanux 而不改动你的电脑，或者现在就安装。"
-
-#: src/Pages.cpp
-msgid "Choose a Disk"
-msgstr "选择磁盘"
-
-#: src/Pages.cpp
-msgid "Tilanux uses the whole disk. Everything on it will be erased."
-msgstr "Tilanux 将使用整个磁盘。磁盘上的所有内容都将被擦除。"
-
-#. TRANSLATORS: Beside a disk; {size} is a size such as "12.0 GB".
-#: src/Pages.cpp
-#, python-brace-format
-msgid "Too small, needs {size}"
-msgstr "空间太小，需要 {size}"
-
-#: src/Pages.cpp
-msgid "No disk was found to install on."
-msgstr "未找到可以安装的磁盘。"
-
-#: src/Pages.cpp
-#, python-brace-format
-msgid "The disks cannot be listed: {error}"
-msgstr "无法列出磁盘：{error}"
-
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "Create Your Account"
 msgstr "创建你的账户"
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "This account can change settings and install software."
 msgstr "此账户可以更改设置和安装软件。"
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "Full name"
 msgstr "全名"
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "User name"
 msgstr "用户名"
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "Computer name"
 msgstr "电脑名称"
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "Password"
 msgstr "密码"
 
 #. TRANSLATORS: In the empty field where the password is typed a second time.
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "Verify"
 msgstr "确认"
 
 #. TRANSLATORS: In an empty field that must be filled in.
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "Required"
 msgstr "必填"
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "A user name starts with a lower-case letter and uses only a–z, 0–9, “-” and “_”."
 msgstr "用户名须以小写字母开头，并且只能使用 a–z、0–9、“-”和“_”。"
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 #, python-brace-format
 msgid "“{name}” is taken by the system. Choose another user name."
 msgstr "“{name}”已被系统占用。请选择其他用户名。"
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "A computer name uses only letters, digits and hyphens, and does not start or end with a hyphen."
 msgstr "电脑名称只能使用字母、数字和连字符，且不能以连字符开头或结尾。"
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "The passwords do not match."
 msgstr "两次输入的密码不一致。"
 
-#: src/Pages.cpp
-msgid "Choose Your Time Zone"
-msgstr "选择你的时区"
+#: src/pages/DiskPage.cpp
+msgid "Choose a Disk"
+msgstr "选择磁盘"
 
-#: src/Pages.cpp
-msgid "The clock follows the time zone. You can change it later in Settings."
-msgstr "时钟将按照该时区显示时间。你以后可以在“设置”中更改。"
+#: src/pages/DiskPage.cpp
+msgid "Tilanux uses the whole disk. Everything on it will be erased."
+msgstr "Tilanux 将使用整个磁盘。磁盘上的所有内容都将被擦除。"
 
-#: src/Pages.cpp
-msgid "Search for a city or country"
-msgstr "搜索城市或国家/地区"
-
-#. TRANSLATORS: Where the cities found would be listed, when the search finds none.
-#: src/Pages.cpp
-msgid "No Results"
-msgstr "无结果"
-
-#: src/Pages.cpp
-msgid "Ready to Install"
-msgstr "准备安装"
-
-#: src/Pages.cpp
-msgid "Check your choices. Go back to change any of them."
-msgstr "请检查你的选择。如需更改，请返回修改。"
-
-#. TRANSLATORS: Under a disk's name; {disk} is its size, such as "512.1 GB".
-#: src/Pages.cpp
+#. TRANSLATORS: Beside a disk; {size} is a size such as "12.0 GB".
+#: src/pages/DiskPage.cpp
 #, python-brace-format
-msgid "Partitioned manually, {disk}"
-msgstr "手动分区，{disk}"
+msgid "Too small, needs {size}"
+msgstr "空间太小，需要 {size}"
 
-#: src/Pages.cpp
-msgid "No existing partition is erased."
-msgstr "不会擦除任何现有分区。"
+#: src/pages/DiskPage.cpp
+msgid "No disk was found to install on."
+msgstr "未找到可以安装的磁盘。"
 
-#: src/Pages.cpp
+#: src/pages/DiskPage.cpp
 #, python-brace-format
-msgid "Everything on {disk} will be erased. This cannot be undone."
-msgstr "{disk} 上的所有内容都将被擦除。此操作无法撤销。"
+msgid "The disks cannot be listed: {error}"
+msgstr "无法列出磁盘：{error}"
 
-#: src/Pages.cpp
-#, python-brace-format
-msgid "Every partition on {disk} will be deleted. This cannot be undone."
-msgstr "{disk} 上的所有分区都将被删除。此操作无法撤销。"
-
-#: src/Pages.cpp
-#, python-brace-format
-msgid "Everything on {partitions} will be erased. This cannot be undone."
-msgstr "{partitions} 上的所有内容都将被擦除。此操作无法撤销。"
-
-#: src/Pages.cpp
-msgid "Installing…"
-msgstr "正在安装…"
-
-#: src/Pages.cpp
-msgid "Keep the computer on until the installation is complete."
-msgstr "在安装完成之前，请保持电脑开机。"
-
-#: src/Pages.cpp
-msgid "Preparing the disk…"
-msgstr "正在准备磁盘…"
-
-#: src/Pages.cpp
-msgid "Copying the system…"
-msgstr "正在复制系统…"
-
-#: src/Pages.cpp
-msgid "Setting up your account and settings…"
-msgstr "正在设置你的账户和设置…"
-
-#: src/Pages.cpp
-msgid "Installing the boot loader…"
-msgstr "正在安装引导加载程序…"
-
-#: src/Pages.cpp
-msgid "Finishing…"
-msgstr "正在完成…"
-
-#: src/Pages.cpp
-msgid "Tilanux Is Installed"
-msgstr "Tilanux 已安装"
-
-#: src/Pages.cpp
-msgid "Restart the computer and remove the installation medium to start using Tilanux."
-msgstr "请重新启动电脑并移除安装介质，即可开始使用 Tilanux。"
-
-#: src/Pages.cpp
-msgid "The Installation Failed"
-msgstr "安装失败"
-
-#: src/Pages.cpp
-#, python-brace-format
-msgid "Tilanux could not be installed. The details are in {path}."
-msgstr "无法安装 Tilanux。详细信息位于 {path}。"
+#: src/pages/LanguagePage.cpp
+msgid "Choose Your Language"
+msgstr "选择你的语言"
 
 #. TRANSLATORS: What a partition is used for: nothing.
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Not used"
 msgstr "不使用"
 
 #. TRANSLATORS: What a partition is used for; {mount} is "/".
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "{mount} (system)"
 msgstr "{mount}（系统）"
 
 #. TRANSLATORS: What a partition is used for; {mount} is "/boot/efi".
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "{mount} (EFI system)"
 msgstr "{mount}（EFI 系统）"
 
 #. TRANSLATORS: What a partition is used for: swap space.
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Swap"
 msgstr "交换空间"
 
 #. TRANSLATORS: What a partition is used for: the boot loader on a computer without UEFI.
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "BIOS boot"
 msgstr "BIOS 启动"
 
 #. TRANSLATORS: Marks a partition that exists and will be formatted.
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Format"
 msgstr "格式化"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Free space"
 msgstr "可用空间"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "New partition"
 msgstr "新分区"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Size"
 msgstr "大小"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Use as"
 msgstr "用作"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "File system"
 msgstr "文件系统"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Format this partition"
 msgstr "格式化此分区"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Cancel"
 msgstr "取消"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Add"
 msgstr "添加"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Save"
 msgstr "保存"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Partition the Disk"
 msgstr "为磁盘分区"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "New Partition Table"
 msgstr "新建分区表"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Add…"
 msgstr "添加…"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Edit…"
 msgstr "编辑…"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Delete"
 msgstr "删除"
 
 #. TRANSLATORS: "Partition" is the header of the column of partition names.
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Partition"
 msgstr "分区"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "Nothing changes on {disk} until you install."
 msgstr "在你开始安装之前，{disk} 上不会有任何更改。"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "The partitions cannot be read: {error}"
 msgstr "无法读取分区：{error}"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Create a new partition table?"
 msgstr "要新建分区表吗？"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "Every partition on {disk} will be deleted when Tilanux is installed."
 msgstr "安装 Tilanux 时，{disk} 上的所有分区都将被删除。"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Add Partition"
 msgstr "添加分区"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "New Partition"
 msgstr "新建分区"
+
+#: src/pages/ProgressPage.cpp
+msgid "Installing…"
+msgstr "正在安装…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Keep the computer on until the installation is complete."
+msgstr "在安装完成之前，请保持电脑开机。"
+
+#: src/pages/ProgressPage.cpp
+msgid "Preparing the disk…"
+msgstr "正在准备磁盘…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Copying the system…"
+msgstr "正在复制系统…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Setting up your account and settings…"
+msgstr "正在设置你的账户和设置…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Installing the boot loader…"
+msgstr "正在安装引导加载程序…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Finishing…"
+msgstr "正在完成…"
+
+#: src/pages/ResultPage.cpp
+msgid "Tilanux Is Installed"
+msgstr "Tilanux 已安装"
+
+#: src/pages/ResultPage.cpp
+msgid "Restart the computer and remove the installation medium to start using Tilanux."
+msgstr "请重新启动电脑并移除安装介质，即可开始使用 Tilanux。"
+
+#: src/pages/ResultPage.cpp
+msgid "The Installation Failed"
+msgstr "安装失败"
+
+#: src/pages/ResultPage.cpp
+#, python-brace-format
+msgid "Tilanux could not be installed. The details are in {path}."
+msgstr "无法安装 Tilanux。详细信息位于 {path}。"
+
+#: src/pages/SummaryPage.cpp
+msgid "Ready to Install"
+msgstr "准备安装"
+
+#: src/pages/SummaryPage.cpp
+msgid "Check your choices. Go back to change any of them."
+msgstr "请检查你的选择。如需更改，请返回修改。"
+
+#. TRANSLATORS: Under a disk's name; {disk} is its size, such as "512.1 GB".
+#: src/pages/SummaryPage.cpp
+#, python-brace-format
+msgid "Partitioned manually, {disk}"
+msgstr "手动分区，{disk}"
+
+#: src/pages/SummaryPage.cpp
+msgid "No existing partition is erased."
+msgstr "不会擦除任何现有分区。"
+
+#: src/pages/SummaryPage.cpp
+#, python-brace-format
+msgid "Everything on {disk} will be erased. This cannot be undone."
+msgstr "{disk} 上的所有内容都将被擦除。此操作无法撤销。"
+
+#: src/pages/SummaryPage.cpp
+#, python-brace-format
+msgid "Every partition on {disk} will be deleted. This cannot be undone."
+msgstr "{disk} 上的所有分区都将被删除。此操作无法撤销。"
+
+#: src/pages/SummaryPage.cpp
+#, python-brace-format
+msgid "Everything on {partitions} will be erased. This cannot be undone."
+msgstr "{partitions} 上的所有内容都将被擦除。此操作无法撤销。"
+
+#: src/pages/TimeZonePage.cpp
+msgid "Choose Your Time Zone"
+msgstr "选择你的时区"
+
+#: src/pages/TimeZonePage.cpp
+msgid "The clock follows the time zone. You can change it later in Settings."
+msgstr "时钟将按照该时区显示时间。你以后可以在“设置”中更改。"
+
+#: src/pages/TimeZonePage.cpp
+msgid "Search for a city or country"
+msgstr "搜索城市或国家/地区"
+
+#. TRANSLATORS: Where the cities found would be listed, when the search finds none.
+#: src/pages/TimeZonePage.cpp
+msgid "No Results"
+msgstr "无结果"
+
+#: src/pages/UtilitiesPage.cpp
+msgid "Tilanux Utilities"
+msgstr "Tilanux 实用工具"
+
+#: src/pages/UtilitiesPage.cpp
+msgid "Explore the live desktop without installing."
+msgstr "无需安装即可体验实时桌面。"
+
+#: src/pages/UtilitiesPage.cpp
+msgid "Disk Utility"
+msgstr "磁盘工具"
+
+#: src/pages/UtilitiesPage.cpp
+msgid "Inspect and manage storage devices."
+msgstr "检查和管理存储设备。"
 
 #: data/tilanux-installer.desktop
 msgid "Install Tilanux on this computer"

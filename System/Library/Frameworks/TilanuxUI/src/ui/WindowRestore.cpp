@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include <algorithm>
 #include <chrono>
@@ -60,7 +63,12 @@ void Window::restoreSize()
 
 void Window::handleConfigureBounds(int width, int height)
 {
-    m_bounds = {double(width), double(height)};
+    const SizeF bounds {double(width), double(height)};
+    if (bounds == m_bounds)
+        return;
+    m_bounds = bounds;
+    if (onWorkAreaChanged)
+        onWorkAreaChanged();
 }
 
 void Window::handleInteractiveResize(bool active)

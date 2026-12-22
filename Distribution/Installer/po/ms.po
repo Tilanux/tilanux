@@ -101,8 +101,81 @@ msgstr "Sistem fail tidak dapat disenaraikan."
 msgid "The partitions cannot be read."
 msgstr "Partisyen tidak dapat dibaca."
 
-#: src/InstallerWindow.cpp data/tilanux-installer.desktop
-#: data/tilanux-installer-autostart.desktop
+#: src/InstallerMenu.cpp
+msgid "Quit Installer and try Tilanux?"
+msgstr "Keluar daripada pemasang dan cuba Tilanux?"
+
+#: src/InstallerMenu.cpp src/pages/UtilitiesPage.cpp
+msgid "Try Tilanux"
+msgstr "Cuba Tilanux"
+
+#: src/InstallerMenu.cpp
+msgid "Leave installation and return to Utilities?"
+msgstr "Tinggalkan pemasangan dan kembali ke Utiliti?"
+
+#: src/InstallerMenu.cpp
+msgid "Return to Utilities"
+msgstr "Kembali ke Utiliti"
+
+#: src/InstallerMenu.cpp
+msgid "The live desktop could not start."
+msgstr "Desktop langsung tidak dapat dimulakan."
+
+#: src/InstallerMenu.cpp
+msgid "Retry"
+msgstr "Cuba Semula"
+
+#: src/InstallerMenu.cpp
+msgid "Tilanux Installer"
+msgstr "Pemasang Tilanux"
+
+#: src/InstallerMenu.cpp
+msgid "About Tilanux Installer"
+msgstr "Perihal Pemasang Tilanux"
+
+#: src/InstallerMenu.cpp src/pages/UtilitiesPage.cpp
+msgid "Install Tilanux on this computer."
+msgstr "Pasang Tilanux pada komputer ini."
+
+#: src/InstallerMenu.cpp
+msgid "OK"
+msgstr "OK"
+
+#: src/InstallerMenu.cpp
+msgid "Quit Installer"
+msgstr "Keluar daripada Pemasang"
+
+#: src/InstallerMenu.cpp
+msgid "Edit"
+msgstr "Edit"
+
+#: src/InstallerMenu.cpp
+msgid "Undo"
+msgstr "Buat Asal"
+
+#: src/InstallerMenu.cpp
+msgid "Redo"
+msgstr "Buat Semula"
+
+#: src/InstallerMenu.cpp
+msgid "Cut"
+msgstr "Potong"
+
+#: src/InstallerMenu.cpp
+msgid "Copy"
+msgstr "Salin"
+
+#: src/InstallerMenu.cpp
+msgid "Paste"
+msgstr "Tampal"
+
+#: src/InstallerMenu.cpp
+msgid "Select All"
+msgstr "Pilih Semua"
+
+#: src/InstallerWindow.cpp src/pages/UtilitiesPage.cpp
+#: src/views/InstallerFrame.cpp data/tilanux-installer-autostart.desktop
+#: data/tilanux-installer.desktop
 msgid "Install Tilanux"
 msgstr "Pasang Tilanux"
 
@@ -113,10 +186,6 @@ msgstr "Teruskan"
 #: src/InstallerWindow.cpp
 msgid "Back"
 msgstr "Kembali"
-
-#: src/InstallerWindow.cpp
-msgid "Try Tilanux"
-msgstr "Cuba Tilanux"
 
 #. TRANSLATORS: A button: choose the partitions by hand instead of erasing the disk.
 #: src/InstallerWindow.cpp
@@ -148,310 +217,314 @@ msgstr "Mula Semula Sekarang"
 msgid "Try Again"
 msgstr "Cuba Lagi"
 
-#: src/Pages.cpp
-msgid "Choose Your Language"
-msgstr "Pilih Bahasa Anda"
-
-#: src/Pages.cpp
-msgid "The installer and the installed system use this language."
-msgstr "Pemasang dan sistem yang dipasang menggunakan bahasa ini."
-
-#: src/Pages.cpp
-msgid "Welcome"
-msgstr "Selamat Datang"
-
-#: src/Pages.cpp
-msgid "Try Tilanux without changing your computer, or install it now."
-msgstr "Cuba Tilanux tanpa mengubah komputer anda, atau pasangkannya sekarang."
-
-#: src/Pages.cpp
-msgid "Choose a Disk"
-msgstr "Pilih Cakera"
-
-#: src/Pages.cpp
-msgid "Tilanux uses the whole disk. Everything on it will be erased."
-msgstr "Tilanux menggunakan seluruh cakera. Semua kandungannya akan dipadam."
-
-#. TRANSLATORS: Beside a disk; {size} is a size such as "12.0 GB".
-#: src/Pages.cpp
-#, python-brace-format
-msgid "Too small, needs {size}"
-msgstr "Terlalu kecil, perlu {size}"
-
-#: src/Pages.cpp
-msgid "No disk was found to install on."
-msgstr "Tiada cakera ditemui untuk dipasang."
-
-#: src/Pages.cpp
-#, python-brace-format
-msgid "The disks cannot be listed: {error}"
-msgstr "Cakera tidak dapat disenaraikan: {error}"
-
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "Create Your Account"
 msgstr "Cipta Akaun Anda"
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "This account can change settings and install software."
 msgstr "Akaun ini boleh mengubah tetapan dan memasang perisian."
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "Full name"
 msgstr "Nama penuh"
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "User name"
 msgstr "Nama pengguna"
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "Computer name"
 msgstr "Nama komputer"
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "Password"
 msgstr "Kata laluan"
 
 #. TRANSLATORS: In the empty field where the password is typed a second time.
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "Verify"
 msgstr "Sahkan"
 
 #. TRANSLATORS: In an empty field that must be filled in.
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "Required"
 msgstr "Wajib"
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "A user name starts with a lower-case letter and uses only a–z, 0–9, “-” and “_”."
 msgstr "Nama pengguna bermula dengan huruf kecil dan hanya menggunakan a–z, 0–9, “-” dan “_”."
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 #, python-brace-format
 msgid "“{name}” is taken by the system. Choose another user name."
 msgstr "“{name}” telah digunakan oleh sistem. Pilih nama pengguna lain."
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "A computer name uses only letters, digits and hyphens, and does not start or end with a hyphen."
 msgstr "Nama komputer hanya menggunakan huruf, digit dan tanda sempang, dan tidak bermula atau berakhir dengan tanda sempang."
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "The passwords do not match."
 msgstr "Kata laluan tidak sepadan."
 
-#: src/Pages.cpp
-msgid "Choose Your Time Zone"
-msgstr "Pilih Zon Waktu Anda"
+#: src/pages/DiskPage.cpp
+msgid "Choose a Disk"
+msgstr "Pilih Cakera"
 
-#: src/Pages.cpp
-msgid "The clock follows the time zone. You can change it later in Settings."
-msgstr "Jam mengikut zon waktu. Anda boleh mengubahnya kemudian dalam Tetapan."
+#: src/pages/DiskPage.cpp
+msgid "Tilanux uses the whole disk. Everything on it will be erased."
+msgstr "Tilanux menggunakan seluruh cakera. Semua kandungannya akan dipadam."
 
-#: src/Pages.cpp
-msgid "Search for a city or country"
-msgstr "Cari bandar atau negara"
-
-#. TRANSLATORS: Where the cities found would be listed, when the search finds none.
-#: src/Pages.cpp
-msgid "No Results"
-msgstr "Tiada Hasil"
-
-#: src/Pages.cpp
-msgid "Ready to Install"
-msgstr "Sedia untuk Dipasang"
-
-#: src/Pages.cpp
-msgid "Check your choices. Go back to change any of them."
-msgstr "Semak pilihan anda. Kembali untuk mengubah mana-mana pilihan."
-
-#. TRANSLATORS: Under a disk's name; {disk} is its size, such as "512.1 GB".
-#: src/Pages.cpp
+#. TRANSLATORS: Beside a disk; {size} is a size such as "12.0 GB".
+#: src/pages/DiskPage.cpp
 #, python-brace-format
-msgid "Partitioned manually, {disk}"
-msgstr "Dipartisyen secara manual, {disk}"
+msgid "Too small, needs {size}"
+msgstr "Terlalu kecil, perlu {size}"
 
-#: src/Pages.cpp
-msgid "No existing partition is erased."
-msgstr "Tiada partisyen sedia ada yang dipadam."
+#: src/pages/DiskPage.cpp
+msgid "No disk was found to install on."
+msgstr "Tiada cakera ditemui untuk dipasang."
 
-#: src/Pages.cpp
+#: src/pages/DiskPage.cpp
 #, python-brace-format
-msgid "Everything on {disk} will be erased. This cannot be undone."
-msgstr "Semua kandungan pada {disk} akan dipadam. Tindakan ini tidak boleh dibuat asal."
+msgid "The disks cannot be listed: {error}"
+msgstr "Cakera tidak dapat disenaraikan: {error}"
 
-#: src/Pages.cpp
-#, python-brace-format
-msgid "Every partition on {disk} will be deleted. This cannot be undone."
-msgstr "Setiap partisyen pada {disk} akan dipadam. Tindakan ini tidak boleh dibuat asal."
-
-#: src/Pages.cpp
-#, python-brace-format
-msgid "Everything on {partitions} will be erased. This cannot be undone."
-msgstr "Semua kandungan pada {partitions} akan dipadam. Tindakan ini tidak boleh dibuat asal."
-
-#: src/Pages.cpp
-msgid "Installing…"
-msgstr "Memasang…"
-
-#: src/Pages.cpp
-msgid "Keep the computer on until the installation is complete."
-msgstr "Biarkan komputer hidup sehingga pemasangan selesai."
-
-#: src/Pages.cpp
-msgid "Preparing the disk…"
-msgstr "Menyediakan cakera…"
-
-#: src/Pages.cpp
-msgid "Copying the system…"
-msgstr "Menyalin sistem…"
-
-#: src/Pages.cpp
-msgid "Setting up your account and settings…"
-msgstr "Menyediakan akaun dan tetapan anda…"
-
-#: src/Pages.cpp
-msgid "Installing the boot loader…"
-msgstr "Memasang pemuat but…"
-
-#: src/Pages.cpp
-msgid "Finishing…"
-msgstr "Menyelesaikan…"
-
-#: src/Pages.cpp
-msgid "Tilanux Is Installed"
-msgstr "Tilanux Telah Dipasang"
-
-#: src/Pages.cpp
-msgid "Restart the computer and remove the installation medium to start using Tilanux."
-msgstr "Mulakan semula komputer dan keluarkan media pemasangan untuk mula menggunakan Tilanux."
-
-#: src/Pages.cpp
-msgid "The Installation Failed"
-msgstr "Pemasangan Gagal"
-
-#: src/Pages.cpp
-#, python-brace-format
-msgid "Tilanux could not be installed. The details are in {path}."
-msgstr "Tilanux tidak dapat dipasang. Butirannya ada dalam {path}."
+#: src/pages/LanguagePage.cpp
+msgid "Choose Your Language"
+msgstr "Pilih Bahasa Anda"
 
 #. TRANSLATORS: What a partition is used for: nothing.
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Not used"
 msgstr "Tidak digunakan"
 
 #. TRANSLATORS: What a partition is used for; {mount} is "/".
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "{mount} (system)"
 msgstr "{mount} (sistem)"
 
 #. TRANSLATORS: What a partition is used for; {mount} is "/boot/efi".
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "{mount} (EFI system)"
 msgstr "{mount} (sistem EFI)"
 
 #. TRANSLATORS: What a partition is used for: swap space.
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Swap"
 msgstr "Swap"
 
 #. TRANSLATORS: What a partition is used for: the boot loader on a computer without UEFI.
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "BIOS boot"
 msgstr "But BIOS"
 
 #. TRANSLATORS: Marks a partition that exists and will be formatted.
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Format"
 msgstr "Format"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Free space"
 msgstr "Ruang kosong"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "New partition"
 msgstr "Partisyen baharu"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Size"
 msgstr "Saiz"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Use as"
 msgstr "Guna sebagai"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "File system"
 msgstr "Sistem fail"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Format this partition"
 msgstr "Formatkan partisyen ini"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Cancel"
 msgstr "Batal"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Add"
 msgstr "Tambah"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Save"
 msgstr "Simpan"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Partition the Disk"
 msgstr "Partisyen Cakera"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "New Partition Table"
 msgstr "Jadual Partisyen Baharu"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Add…"
 msgstr "Tambah…"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Edit…"
 msgstr "Edit…"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Delete"
 msgstr "Padam"
 
 #. TRANSLATORS: "Partition" is the header of the column of partition names.
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Partition"
 msgstr "Partisyen"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "Nothing changes on {disk} until you install."
 msgstr "Tiada apa-apa berubah pada {disk} sehingga anda memasang."
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "The partitions cannot be read: {error}"
 msgstr "Partisyen tidak dapat dibaca: {error}"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Create a new partition table?"
 msgstr "Cipta jadual partisyen baharu?"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "Every partition on {disk} will be deleted when Tilanux is installed."
 msgstr "Setiap partisyen pada {disk} akan dipadam apabila Tilanux dipasang."
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Add Partition"
 msgstr "Tambah Partisyen"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "New Partition"
 msgstr "Partisyen Baharu"
+
+#: src/pages/ProgressPage.cpp
+msgid "Installing…"
+msgstr "Memasang…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Keep the computer on until the installation is complete."
+msgstr "Biarkan komputer hidup sehingga pemasangan selesai."
+
+#: src/pages/ProgressPage.cpp
+msgid "Preparing the disk…"
+msgstr "Menyediakan cakera…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Copying the system…"
+msgstr "Menyalin sistem…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Setting up your account and settings…"
+msgstr "Menyediakan akaun dan tetapan anda…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Installing the boot loader…"
+msgstr "Memasang pemuat but…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Finishing…"
+msgstr "Menyelesaikan…"
+
+#: src/pages/ResultPage.cpp
+msgid "Tilanux Is Installed"
+msgstr "Tilanux Telah Dipasang"
+
+#: src/pages/ResultPage.cpp
+msgid "Restart the computer and remove the installation medium to start using Tilanux."
+msgstr "Mulakan semula komputer dan keluarkan media pemasangan untuk mula menggunakan Tilanux."
+
+#: src/pages/ResultPage.cpp
+msgid "The Installation Failed"
+msgstr "Pemasangan Gagal"
+
+#: src/pages/ResultPage.cpp
+#, python-brace-format
+msgid "Tilanux could not be installed. The details are in {path}."
+msgstr "Tilanux tidak dapat dipasang. Butirannya ada dalam {path}."
+
+#: src/pages/SummaryPage.cpp
+msgid "Ready to Install"
+msgstr "Sedia untuk Dipasang"
+
+#: src/pages/SummaryPage.cpp
+msgid "Check your choices. Go back to change any of them."
+msgstr "Semak pilihan anda. Kembali untuk mengubah mana-mana pilihan."
+
+#. TRANSLATORS: Under a disk's name; {disk} is its size, such as "512.1 GB".
+#: src/pages/SummaryPage.cpp
+#, python-brace-format
+msgid "Partitioned manually, {disk}"
+msgstr "Dipartisyen secara manual, {disk}"
+
+#: src/pages/SummaryPage.cpp
+msgid "No existing partition is erased."
+msgstr "Tiada partisyen sedia ada yang dipadam."
+
+#: src/pages/SummaryPage.cpp
+#, python-brace-format
+msgid "Everything on {disk} will be erased. This cannot be undone."
+msgstr "Semua kandungan pada {disk} akan dipadam. Tindakan ini tidak boleh dibuat asal."
+
+#: src/pages/SummaryPage.cpp
+#, python-brace-format
+msgid "Every partition on {disk} will be deleted. This cannot be undone."
+msgstr "Setiap partisyen pada {disk} akan dipadam. Tindakan ini tidak boleh dibuat asal."
+
+#: src/pages/SummaryPage.cpp
+#, python-brace-format
+msgid "Everything on {partitions} will be erased. This cannot be undone."
+msgstr "Semua kandungan pada {partitions} akan dipadam. Tindakan ini tidak boleh dibuat asal."
+
+#: src/pages/TimeZonePage.cpp
+msgid "Choose Your Time Zone"
+msgstr "Pilih Zon Waktu Anda"
+
+#: src/pages/TimeZonePage.cpp
+msgid "The clock follows the time zone. You can change it later in Settings."
+msgstr "Jam mengikut zon waktu. Anda boleh mengubahnya kemudian dalam Tetapan."
+
+#: src/pages/TimeZonePage.cpp
+msgid "Search for a city or country"
+msgstr "Cari bandar atau negara"
+
+#. TRANSLATORS: Where the cities found would be listed, when the search finds none.
+#: src/pages/TimeZonePage.cpp
+msgid "No Results"
+msgstr "Tiada Hasil"
+
+#: src/pages/UtilitiesPage.cpp
+msgid "Tilanux Utilities"
+msgstr "Utiliti Tilanux"
+
+#: src/pages/UtilitiesPage.cpp
+msgid "Explore the live desktop without installing."
+msgstr "Terokai desktop langsung tanpa pemasangan."
+
+#: src/pages/UtilitiesPage.cpp
+msgid "Disk Utility"
+msgstr "Utiliti Cakera"
+
+#: src/pages/UtilitiesPage.cpp
+msgid "Inspect and manage storage devices."
+msgstr "Periksa dan urus peranti storan."
 
 #: data/tilanux-installer.desktop
 msgid "Install Tilanux on this computer"

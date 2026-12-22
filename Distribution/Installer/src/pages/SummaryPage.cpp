@@ -1,0 +1,85 @@
+// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
+// SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
+
+#include "Pages.h"
+
+#include "base/I18n.h"
+#include "base/Strings.h"
+#include "ui/Icon.h"
+
+#include <algorithm>
+#include <cmath>
+
+using namespace tilanux::ui;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
+namespace strings = tilanux::base::strings;
+
+static constexpr double kSummaryGap = 12;
+SummaryPage::SummaryPage()
+{
+    setThemeIcon("system-software-install");
+    setTitle(tr("Ready to Install"));
+    setSubtitle(tr("Check your choices. Go back to change any of them."));
+    m_card = content()->addChild<Card>();
+    m_disk = m_card->addChild<SummaryItem>();
+    m_account = m_card->addChild<SummaryItem>();
+    m_zone = m_card->addChild<SummaryItem>();
+    m_zone->setPicture(std::make_unique<ThemeIcon>("preferences-system-time", SummaryItem::kPictureSize));
+    m_zone->setSeparatorVisible(false);
+    m_warning = content()->addChild<Callout>();
+}
+
+void SummaryPage::setSummary(const installer::Options& options, const DiskInfo& disk, const TimeZone& zone,
+                             const installer::PartitionPlan* plan)
+{
+    const std::string name = diskName(disk);
+    m_disk->setPicture(std::make_unique<ThemeIcon>(diskIcon(disk), SummaryItem::kPictureSize));
+    // TRANSLATORS: Under a disk's name; {disk} is its size, such as "512.1 GB".
+    m_disk->setText(name, plan ? format(tr("Partitioned manually, {disk}"), {{"disk", formatSize(disk.size)}})
+                               : formatSize(disk.size));
+    if (options.picture.empty())
+        m_account->setPicture(std::make_unique<ThemeIcon>("preferences-desktop-user", SummaryItem::kPictureSize));
+    else
+        m_account->setPicture(std::make_unique<AccountPicture>(accountPicturePath(options.picture)));
+    m_account->setText(options.fullName, options.userName + " · " + options.hostName);
+    m_zone->setText(zone.country.empty() || zone.country == zone.city ? zone.city : zone.city + ", " + zone.country,
+                    zone.offset);
+
+    m_erases = !plan || plan->hasNewTable() || !plan->erasedPartitions().empty();
+    std::string warning = tr("No existing partition is erased.");
+    if (!plan) {
+        warning = format(tr("Everything on {disk} will be erased. This cannot be undone."), {{"disk", name}});
+    } else if (plan->hasNewTable()) {
+        warning = format(tr("Every partition on {disk} will be deleted. This cannot be undone."), {{"disk", name}});
+    } else if (const std::vector<std::string> erased = plan->erasedPartitions(); !erased.empty()) {
+        warning = format(tr("Everything on {partitions} will be erased. This cannot be undone."),
+                         {{"partitions", strings::join(erased, ", ")}});
+    }
+    m_warning->setText(std::move(warning), m_erases);
+    requestLayout();
+}
+
+double SummaryPage::contentHeight() const
+{
+    double height = kSummaryGap + m_warning->heightForWidth(kContentWidth);
+    for (const SummaryItem* item : {m_disk, m_account, m_zone})
+        height += item->heightForWidth(kContentWidth);
+    return height;
+}
+
+void SummaryPage::layoutContent()
+{
+    const RectF bounds = content()->localRect();
+    double cardHeight = 0;
+    for (SummaryItem* item : {m_disk, m_account, m_zone}) {
+        const double itemHeight = item->heightForWidth(bounds.width);
+        item->setGeometry({0, cardHeight, bounds.width, itemHeight});
+        cardHeight += itemHeight;
+    }
+    m_card->setGeometry({0, 0, bounds.width, cardHeight});
+    m_warning->setGeometry({0, cardHeight + kSummaryGap, bounds.width, m_warning->heightForWidth(bounds.width)});
+}

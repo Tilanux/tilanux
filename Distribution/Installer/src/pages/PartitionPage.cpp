@@ -491,11 +491,20 @@ PartitionPage::PartitionPage(bool uefi)
     m_card = content()->addChild<Card>();
     m_card->setClipsChildren(true);
     m_card->setChildClipRadius(kCardRadius);
-    m_list = m_card->addChild<ListView>();
+    m_list = m_card->addChild<ChoiceList>();
     m_list->setCornerRadius(kCardRadius);
     m_list->setRowHeight(kRowHeight);
     m_list->setMargins({0, kCardInset, 0, kCardInset});
     m_columns = partitionColumns();
+    m_list->selectedRow = [this]() -> std::optional<size_t> {
+        if (m_selected < 0)
+            return {};
+        return size_t(m_selected);
+    };
+    m_list->onSelect = [this](size_t row) {
+        if (row < m_entries.size())
+            select(int(row));
+    };
     m_list->createItem = [this] { return std::make_unique<PartitionRow>(m_columns); };
     m_list->bindItem = [this](View* item, size_t row) {
         auto* partitionRow = static_cast<PartitionRow*>(item);
@@ -559,6 +568,7 @@ void PartitionPage::takeStateFrom(const PartitionPage& other)
     m_plan = other.m_plan;
     m_selected = other.m_selected;
     changed();
+    m_list->restoreScroll(other.m_list->scrollPosition());
 }
 
 void PartitionPage::setPlanForCapture(installer::PartitionPlan plan)
@@ -591,6 +601,11 @@ void PartitionPage::setError(const std::string& error)
     m_loading = false;
     m_message->setText(format(tr("The partitions cannot be read: {error}"), {{"error", error}}));
     requestLayout();
+}
+
+void PartitionPage::focusList()
+{
+    m_list->setFocus();
 }
 
 bool PartitionPage::isComplete() const

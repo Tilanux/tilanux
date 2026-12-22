@@ -101,8 +101,81 @@ msgstr "파일 시스템 목록을 가져올 수 없습니다."
 msgid "The partitions cannot be read."
 msgstr "파티션을 읽을 수 없습니다."
 
-#: src/InstallerWindow.cpp data/tilanux-installer.desktop
-#: data/tilanux-installer-autostart.desktop
+#: src/InstallerMenu.cpp
+msgid "Quit Installer and try Tilanux?"
+msgstr "설치 프로그램을 종료하고 Tilanux를 사용해 보시겠습니까?"
+
+#: src/InstallerMenu.cpp src/pages/UtilitiesPage.cpp
+msgid "Try Tilanux"
+msgstr "Tilanux 체험하기"
+
+#: src/InstallerMenu.cpp
+msgid "Leave installation and return to Utilities?"
+msgstr "설치를 종료하고 유틸리티로 돌아가시겠습니까?"
+
+#: src/InstallerMenu.cpp
+msgid "Return to Utilities"
+msgstr "유틸리티로 돌아가기"
+
+#: src/InstallerMenu.cpp
+msgid "The live desktop could not start."
+msgstr "라이브 데스크톱을 시작할 수 없습니다."
+
+#: src/InstallerMenu.cpp
+msgid "Retry"
+msgstr "다시 시도"
+
+#: src/InstallerMenu.cpp
+msgid "Tilanux Installer"
+msgstr "Tilanux 설치 프로그램"
+
+#: src/InstallerMenu.cpp
+msgid "About Tilanux Installer"
+msgstr "Tilanux 설치 프로그램 정보"
+
+#: src/InstallerMenu.cpp src/pages/UtilitiesPage.cpp
+msgid "Install Tilanux on this computer."
+msgstr "이 컴퓨터에 Tilanux를 설치합니다."
+
+#: src/InstallerMenu.cpp
+msgid "OK"
+msgstr "확인"
+
+#: src/InstallerMenu.cpp
+msgid "Quit Installer"
+msgstr "설치 프로그램 종료"
+
+#: src/InstallerMenu.cpp
+msgid "Edit"
+msgstr "편집"
+
+#: src/InstallerMenu.cpp
+msgid "Undo"
+msgstr "실행 취소"
+
+#: src/InstallerMenu.cpp
+msgid "Redo"
+msgstr "다시 실행"
+
+#: src/InstallerMenu.cpp
+msgid "Cut"
+msgstr "잘라내기"
+
+#: src/InstallerMenu.cpp
+msgid "Copy"
+msgstr "복사"
+
+#: src/InstallerMenu.cpp
+msgid "Paste"
+msgstr "붙여넣기"
+
+#: src/InstallerMenu.cpp
+msgid "Select All"
+msgstr "모두 선택"
+
+#: src/InstallerWindow.cpp src/pages/UtilitiesPage.cpp
+#: src/views/InstallerFrame.cpp data/tilanux-installer-autostart.desktop
+#: data/tilanux-installer.desktop
 msgid "Install Tilanux"
 msgstr "Tilanux 설치"
 
@@ -113,10 +186,6 @@ msgstr "계속"
 #: src/InstallerWindow.cpp
 msgid "Back"
 msgstr "뒤로"
-
-#: src/InstallerWindow.cpp
-msgid "Try Tilanux"
-msgstr "Tilanux 체험하기"
 
 #. TRANSLATORS: A button: choose the partitions by hand instead of erasing the disk.
 #: src/InstallerWindow.cpp
@@ -148,310 +217,314 @@ msgstr "지금 다시 시작"
 msgid "Try Again"
 msgstr "다시 시도"
 
-#: src/Pages.cpp
-msgid "Choose Your Language"
-msgstr "언어 선택"
-
-#: src/Pages.cpp
-msgid "The installer and the installed system use this language."
-msgstr "설치 프로그램과 설치된 시스템에서 이 언어를 사용합니다."
-
-#: src/Pages.cpp
-msgid "Welcome"
-msgstr "환영합니다"
-
-#: src/Pages.cpp
-msgid "Try Tilanux without changing your computer, or install it now."
-msgstr "컴퓨터를 변경하지 않고 Tilanux를 체험하거나 지금 설치할 수 있습니다."
-
-#: src/Pages.cpp
-msgid "Choose a Disk"
-msgstr "디스크 선택"
-
-#: src/Pages.cpp
-msgid "Tilanux uses the whole disk. Everything on it will be erased."
-msgstr "Tilanux가 디스크 전체를 사용합니다. 디스크의 모든 내용이 지워집니다."
-
-#. TRANSLATORS: Beside a disk; {size} is a size such as "12.0 GB".
-#: src/Pages.cpp
-#, python-brace-format
-msgid "Too small, needs {size}"
-msgstr "공간 부족, {size} 필요"
-
-#: src/Pages.cpp
-msgid "No disk was found to install on."
-msgstr "설치할 디스크를 찾을 수 없습니다."
-
-#: src/Pages.cpp
-#, python-brace-format
-msgid "The disks cannot be listed: {error}"
-msgstr "디스크 목록을 가져올 수 없습니다: {error}"
-
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "Create Your Account"
 msgstr "계정 만들기"
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "This account can change settings and install software."
 msgstr "이 계정으로 설정을 변경하고 소프트웨어를 설치할 수 있습니다."
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "Full name"
 msgstr "전체 이름"
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "User name"
 msgstr "사용자 이름"
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "Computer name"
 msgstr "컴퓨터 이름"
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "Password"
 msgstr "암호"
 
 #. TRANSLATORS: In the empty field where the password is typed a second time.
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "Verify"
 msgstr "확인"
 
 #. TRANSLATORS: In an empty field that must be filled in.
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "Required"
 msgstr "필수"
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "A user name starts with a lower-case letter and uses only a–z, 0–9, “-” and “_”."
 msgstr "사용자 이름은 영문 소문자로 시작해야 하며 a–z, 0–9, “-”, “_”만 사용할 수 있습니다."
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 #, python-brace-format
 msgid "“{name}” is taken by the system. Choose another user name."
 msgstr "“{name}” 이름은 시스템에서 사용 중입니다. 다른 사용자 이름을 선택하십시오."
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "A computer name uses only letters, digits and hyphens, and does not start or end with a hyphen."
 msgstr "컴퓨터 이름에는 영문자, 숫자, 하이픈만 사용할 수 있으며 하이픈으로 시작하거나 끝날 수 없습니다."
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "The passwords do not match."
 msgstr "암호가 일치하지 않습니다."
 
-#: src/Pages.cpp
-msgid "Choose Your Time Zone"
-msgstr "시간대 선택"
+#: src/pages/DiskPage.cpp
+msgid "Choose a Disk"
+msgstr "디스크 선택"
 
-#: src/Pages.cpp
-msgid "The clock follows the time zone. You can change it later in Settings."
-msgstr "시계는 시간대를 따릅니다. 나중에 설정에서 변경할 수 있습니다."
+#: src/pages/DiskPage.cpp
+msgid "Tilanux uses the whole disk. Everything on it will be erased."
+msgstr "Tilanux가 디스크 전체를 사용합니다. 디스크의 모든 내용이 지워집니다."
 
-#: src/Pages.cpp
-msgid "Search for a city or country"
-msgstr "도시 또는 국가 검색"
-
-#. TRANSLATORS: Where the cities found would be listed, when the search finds none.
-#: src/Pages.cpp
-msgid "No Results"
-msgstr "결과 없음"
-
-#: src/Pages.cpp
-msgid "Ready to Install"
-msgstr "설치 준비 완료"
-
-#: src/Pages.cpp
-msgid "Check your choices. Go back to change any of them."
-msgstr "선택한 내용을 확인하십시오. 변경하려면 뒤로 돌아가십시오."
-
-#. TRANSLATORS: Under a disk's name; {disk} is its size, such as "512.1 GB".
-#: src/Pages.cpp
+#. TRANSLATORS: Beside a disk; {size} is a size such as "12.0 GB".
+#: src/pages/DiskPage.cpp
 #, python-brace-format
-msgid "Partitioned manually, {disk}"
-msgstr "수동 파티션, {disk}"
+msgid "Too small, needs {size}"
+msgstr "공간 부족, {size} 필요"
 
-#: src/Pages.cpp
-msgid "No existing partition is erased."
-msgstr "기존 파티션은 지워지지 않습니다."
+#: src/pages/DiskPage.cpp
+msgid "No disk was found to install on."
+msgstr "설치할 디스크를 찾을 수 없습니다."
 
-#: src/Pages.cpp
+#: src/pages/DiskPage.cpp
 #, python-brace-format
-msgid "Everything on {disk} will be erased. This cannot be undone."
-msgstr "{disk}의 모든 내용이 지워집니다. 이 작업은 되돌릴 수 없습니다."
+msgid "The disks cannot be listed: {error}"
+msgstr "디스크 목록을 가져올 수 없습니다: {error}"
 
-#: src/Pages.cpp
-#, python-brace-format
-msgid "Every partition on {disk} will be deleted. This cannot be undone."
-msgstr "{disk}의 모든 파티션이 삭제됩니다. 이 작업은 되돌릴 수 없습니다."
-
-#: src/Pages.cpp
-#, python-brace-format
-msgid "Everything on {partitions} will be erased. This cannot be undone."
-msgstr "{partitions}의 모든 내용이 지워집니다. 이 작업은 되돌릴 수 없습니다."
-
-#: src/Pages.cpp
-msgid "Installing…"
-msgstr "설치 중…"
-
-#: src/Pages.cpp
-msgid "Keep the computer on until the installation is complete."
-msgstr "설치가 완료될 때까지 컴퓨터를 끄지 마십시오."
-
-#: src/Pages.cpp
-msgid "Preparing the disk…"
-msgstr "디스크 준비 중…"
-
-#: src/Pages.cpp
-msgid "Copying the system…"
-msgstr "시스템 복사 중…"
-
-#: src/Pages.cpp
-msgid "Setting up your account and settings…"
-msgstr "계정 및 설정 구성 중…"
-
-#: src/Pages.cpp
-msgid "Installing the boot loader…"
-msgstr "부트 로더 설치 중…"
-
-#: src/Pages.cpp
-msgid "Finishing…"
-msgstr "마무리하는 중…"
-
-#: src/Pages.cpp
-msgid "Tilanux Is Installed"
-msgstr "Tilanux 설치 완료"
-
-#: src/Pages.cpp
-msgid "Restart the computer and remove the installation medium to start using Tilanux."
-msgstr "Tilanux를 사용하려면 컴퓨터를 다시 시작하고 설치 미디어를 제거하십시오."
-
-#: src/Pages.cpp
-msgid "The Installation Failed"
-msgstr "설치 실패"
-
-#: src/Pages.cpp
-#, python-brace-format
-msgid "Tilanux could not be installed. The details are in {path}."
-msgstr "Tilanux를 설치할 수 없습니다. 자세한 내용은 {path} 파일에 있습니다."
+#: src/pages/LanguagePage.cpp
+msgid "Choose Your Language"
+msgstr "언어 선택"
 
 #. TRANSLATORS: What a partition is used for: nothing.
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Not used"
 msgstr "사용 안 함"
 
 #. TRANSLATORS: What a partition is used for; {mount} is "/".
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "{mount} (system)"
 msgstr "{mount}(시스템)"
 
 #. TRANSLATORS: What a partition is used for; {mount} is "/boot/efi".
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "{mount} (EFI system)"
 msgstr "{mount}(EFI 시스템)"
 
 #. TRANSLATORS: What a partition is used for: swap space.
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Swap"
 msgstr "스왑"
 
 #. TRANSLATORS: What a partition is used for: the boot loader on a computer without UEFI.
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "BIOS boot"
 msgstr "BIOS 부트"
 
 #. TRANSLATORS: Marks a partition that exists and will be formatted.
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Format"
 msgstr "포맷"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Free space"
 msgstr "여유 공간"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "New partition"
 msgstr "새 파티션"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Size"
 msgstr "크기"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Use as"
 msgstr "용도"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "File system"
 msgstr "파일 시스템"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Format this partition"
 msgstr "이 파티션 포맷"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Cancel"
 msgstr "취소"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Add"
 msgstr "추가"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Save"
 msgstr "저장"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Partition the Disk"
 msgstr "디스크 파티션 나누기"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "New Partition Table"
 msgstr "새 파티션 테이블"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Add…"
 msgstr "추가…"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Edit…"
 msgstr "편집…"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Delete"
 msgstr "삭제"
 
 #. TRANSLATORS: "Partition" is the header of the column of partition names.
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Partition"
 msgstr "파티션"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "Nothing changes on {disk} until you install."
 msgstr "설치하기 전까지는 {disk}에 아무것도 변경되지 않습니다."
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "The partitions cannot be read: {error}"
 msgstr "파티션을 읽을 수 없습니다: {error}"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Create a new partition table?"
 msgstr "새 파티션 테이블을 만들겠습니까?"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "Every partition on {disk} will be deleted when Tilanux is installed."
 msgstr "Tilanux를 설치하면 {disk}의 모든 파티션이 삭제됩니다."
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Add Partition"
 msgstr "파티션 추가"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "New Partition"
 msgstr "새 파티션"
+
+#: src/pages/ProgressPage.cpp
+msgid "Installing…"
+msgstr "설치 중…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Keep the computer on until the installation is complete."
+msgstr "설치가 완료될 때까지 컴퓨터를 끄지 마십시오."
+
+#: src/pages/ProgressPage.cpp
+msgid "Preparing the disk…"
+msgstr "디스크 준비 중…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Copying the system…"
+msgstr "시스템 복사 중…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Setting up your account and settings…"
+msgstr "계정 및 설정 구성 중…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Installing the boot loader…"
+msgstr "부트 로더 설치 중…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Finishing…"
+msgstr "마무리하는 중…"
+
+#: src/pages/ResultPage.cpp
+msgid "Tilanux Is Installed"
+msgstr "Tilanux 설치 완료"
+
+#: src/pages/ResultPage.cpp
+msgid "Restart the computer and remove the installation medium to start using Tilanux."
+msgstr "Tilanux를 사용하려면 컴퓨터를 다시 시작하고 설치 미디어를 제거하십시오."
+
+#: src/pages/ResultPage.cpp
+msgid "The Installation Failed"
+msgstr "설치 실패"
+
+#: src/pages/ResultPage.cpp
+#, python-brace-format
+msgid "Tilanux could not be installed. The details are in {path}."
+msgstr "Tilanux를 설치할 수 없습니다. 자세한 내용은 {path} 파일에 있습니다."
+
+#: src/pages/SummaryPage.cpp
+msgid "Ready to Install"
+msgstr "설치 준비 완료"
+
+#: src/pages/SummaryPage.cpp
+msgid "Check your choices. Go back to change any of them."
+msgstr "선택한 내용을 확인하십시오. 변경하려면 뒤로 돌아가십시오."
+
+#. TRANSLATORS: Under a disk's name; {disk} is its size, such as "512.1 GB".
+#: src/pages/SummaryPage.cpp
+#, python-brace-format
+msgid "Partitioned manually, {disk}"
+msgstr "수동 파티션, {disk}"
+
+#: src/pages/SummaryPage.cpp
+msgid "No existing partition is erased."
+msgstr "기존 파티션은 지워지지 않습니다."
+
+#: src/pages/SummaryPage.cpp
+#, python-brace-format
+msgid "Everything on {disk} will be erased. This cannot be undone."
+msgstr "{disk}의 모든 내용이 지워집니다. 이 작업은 되돌릴 수 없습니다."
+
+#: src/pages/SummaryPage.cpp
+#, python-brace-format
+msgid "Every partition on {disk} will be deleted. This cannot be undone."
+msgstr "{disk}의 모든 파티션이 삭제됩니다. 이 작업은 되돌릴 수 없습니다."
+
+#: src/pages/SummaryPage.cpp
+#, python-brace-format
+msgid "Everything on {partitions} will be erased. This cannot be undone."
+msgstr "{partitions}의 모든 내용이 지워집니다. 이 작업은 되돌릴 수 없습니다."
+
+#: src/pages/TimeZonePage.cpp
+msgid "Choose Your Time Zone"
+msgstr "시간대 선택"
+
+#: src/pages/TimeZonePage.cpp
+msgid "The clock follows the time zone. You can change it later in Settings."
+msgstr "시계는 시간대를 따릅니다. 나중에 설정에서 변경할 수 있습니다."
+
+#: src/pages/TimeZonePage.cpp
+msgid "Search for a city or country"
+msgstr "도시 또는 국가 검색"
+
+#. TRANSLATORS: Where the cities found would be listed, when the search finds none.
+#: src/pages/TimeZonePage.cpp
+msgid "No Results"
+msgstr "결과 없음"
+
+#: src/pages/UtilitiesPage.cpp
+msgid "Tilanux Utilities"
+msgstr "Tilanux 유틸리티"
+
+#: src/pages/UtilitiesPage.cpp
+msgid "Explore the live desktop without installing."
+msgstr "설치하지 않고 라이브 데스크톱을 사용해 봅니다."
+
+#: src/pages/UtilitiesPage.cpp
+msgid "Disk Utility"
+msgstr "디스크 유틸리티"
+
+#: src/pages/UtilitiesPage.cpp
+msgid "Inspect and manage storage devices."
+msgstr "저장 장치를 확인하고 관리합니다."
 
 #: data/tilanux-installer.desktop
 msgid "Install Tilanux on this computer"

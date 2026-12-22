@@ -1,7 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
-#include "Components.h"
+#include "Controls.h"
+#include "ui/ListView.h"
 
 #include "ui/CellLayout.h"
 #include "ui/ColorProvider.h"
@@ -16,12 +20,6 @@
 
 using namespace tilanux::ui;
 
-// From the top of the window to a page's icon.
-static constexpr double kTopMargin = kWindowMargin;
-// Between a page's header and its content.
-static constexpr double kContentGap = 24;
-// The column of titles and subtitles too long for kContentWidth.
-static constexpr double kWideColumnWidth = 720;
 // A row's picture and the text beside it, and the title over the detail.
 static constexpr double kRowPictureGap = 12;
 static constexpr double kRowTextGap = 2;
@@ -455,111 +453,6 @@ void Callout::paint(Painter& painter)
                                 themeCorners());
 }
 
-Page::Page(Kind kind)
-    : m_kind(kind)
-{
-    const bool hero = kind == Kind::Hero;
-    m_title = addLabel(this, {}, hero ? 32 : 28, 700);
-    m_title->setLetterSpacing(hero ? -0.5 : -0.4);
-    m_title->setTextAlignment(Label::TextAlignment::Center);
-    m_title->setWrap(true);
-    m_subtitle = addLabel(this, {}, 14);
-    m_subtitle->setTextAlignment(Label::TextAlignment::Center);
-    m_subtitle->setWrap(true);
-    m_content = addChild<View>();
-}
-
-void Page::setIcon(std::unique_ptr<View> icon, double width, double height)
-{
-    if (m_icon)
-        takeChild(m_icon);
-    m_icon = icon.get();
-    m_iconWidth = width;
-    m_iconHeight = height;
-    addChild(std::move(icon));
-    requestLayout();
-}
-
-void Page::setThemeIcon(const std::string& name)
-{
-    setIcon(std::make_unique<ThemeIcon>(name, kIconSize), kIconSize, kIconSize);
-}
-
-void Page::setTitle(std::string title)
-{
-    m_title->setText(std::move(title));
-    requestLayout();
-}
-
-void Page::setSubtitle(std::string subtitle)
-{
-    m_subtitle->setText(std::move(subtitle));
-    m_subtitle->setVisible(!m_subtitle->text().empty());
-    requestLayout();
-}
-
-void Page::layout()
-{
-    const bool hero = m_kind == Kind::Hero;
-    const double iconGap = hero ? 24 : 16;
-    const double titleGap = hero ? 8 : 4;
-    const double width = geometry().width;
-    const double bottom = std::max(0.0, geometry().height - kFooterHeight);
-    const double available = std::max(0.0, width - 2 * kWindowMargin);
-    const double contentWidth = std::min(this->contentWidth(), available);
-    const double contentHeight = this->contentHeight();
-    double columnWidth = 0;
-    double titleHeight = 0;
-    double subtitleHeight = 0;
-    double header = 0;
-    bool showsIcon = m_icon != nullptr;
-    const auto measure = [&](double column) {
-        columnWidth = std::min(column, available);
-        titleHeight = m_title->heightForWidth(columnWidth);
-        subtitleHeight = m_subtitle->isVisible() ? m_subtitle->heightForWidth(columnWidth) : 0;
-        header = titleHeight;
-        if (showsIcon)
-            header += m_iconHeight + iconGap;
-        if (subtitleHeight > 0)
-            header += titleGap + subtitleHeight;
-    };
-    measure(kContentWidth);
-    // Longer text, as another language has it, takes one line across more
-    // of the window, so the content starts where it does on every page.
-    if (titleHeight > m_title->sizeHint().height + 0.5
-        || (subtitleHeight > 0 && subtitleHeight > m_subtitle->sizeHint().height + 0.5))
-        measure(kWideColumnWidth);
-    const double below = contentHeight > 0 ? kContentGap + contentHeight : 0;
-    // Then without the icon rather than reaching the buttons.
-    if (kTopMargin + header + below > bottom && showsIcon) {
-        showsIcon = false;
-        measure(columnWidth);
-    }
-    const double left = rounding::centeredStart(width, columnWidth);
-
-    double y = hero ? std::max(kTopMargin, rounding::centeredStart(bottom, header + below)) : kTopMargin;
-    if (m_icon)
-        m_icon->setVisible(showsIcon);
-    if (showsIcon) {
-        m_icon->setGeometry({rounding::centeredStart(width, m_iconWidth), y, m_iconWidth, m_iconHeight});
-        y += m_iconHeight + iconGap;
-    }
-    m_title->setGeometry({left, y, columnWidth, titleHeight});
-    y += titleHeight;
-    m_subtitle->setColor(Theme::current().disabledText);
-    if (subtitleHeight > 0) {
-        y += titleGap;
-        m_subtitle->setGeometry({left, y, columnWidth, subtitleHeight});
-        y += subtitleHeight;
-    }
-    if (contentHeight > 0)
-        y += kContentGap;
-    if (!hero)
-        y += std::max(0.0, rounding::centeredStart(bottom - y, contentHeight));
-    m_content->setGeometry({rounding::centeredStart(width, contentWidth), y, contentWidth, contentHeight});
-    layoutContent();
-}
-
 std::string formatSize(uint64_t bytes)
 {
     static const char* const kUnits[] = {"B", "KB", "MB", "GB", "TB"};
@@ -575,4 +468,45 @@ std::string formatSize(uint64_t bytes)
     else
         std::snprintf(text, sizeof text, "%.1f\u00a0%s", value, kUnits[unit]);
     return text;
+}
+
+// A card's list of rows to choose from, as tall as each row.
+void ChoiceList::restoreScroll(PointF offset)
+{
+    m_offset = offset;
+    requestLayout();
+}
+
+void ChoiceList::reveal(size_t row)
+{
+    m_reveal = row;
+    requestLayout();
+}
+
+void ChoiceList::layout()
+{
+    ListView::layout();
+    if (m_offset) {
+        setScrollPosition(*m_offset);
+        m_offset.reset();
+    }
+    if (m_reveal) {
+        scrollToRow(*m_reveal);
+        m_reveal.reset();
+    }
+}
+
+ChoiceList* addChoiceList(Card* card, double rowHeight)
+{
+    card->setClipsChildren(true);
+    card->setChildClipRadius(kCardRadius);
+    auto* list = card->addChild<ChoiceList>();
+    list->setCornerRadius(kCardRadius);
+    list->setRowHeight(rowHeight);
+    list->createItem = [card] {
+        auto row = std::make_unique<ChoiceRow>();
+        row->setCard(card);
+        return row;
+    };
+    return list;
 }

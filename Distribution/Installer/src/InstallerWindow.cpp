@@ -6,11 +6,14 @@
 
 #include "InstallerWindow.h"
 
-#include "Components.h"
-#include "Pages.h"
-#include "PartitionPage.h"
+#include "views/InstallerFrame.h"
+#include "pages/Pages.h"
+#include "pages/PartitionPage.h"
 
+#include "base/AppLauncher.h"
 #include "base/I18n.h"
+#include "base/Paths.h"
+#include "base/Settings.h"
 #include "base/Logging.h"
 #include "ui/Animation.h"
 #include "ui/Application.h"
@@ -28,80 +31,37 @@ namespace dbus = tilanux::base::dbus;
 
 static const tilanux::base::LogCategory kLog("tilanux.installer");
 
-static constexpr double kButtonMinimumWidth = 112;
-static constexpr double kButtonSpacing = 12;
-// How far a page slides in or out.
-static constexpr double kSlide = 40;
-
-class InstallerWindow::Root : public View
-{
-public:
-    Root()
-    {
-        pages = addChild<View>();
-        other = addChild<DialogButton>();
-        back = addChild<DialogButton>();
-        primary = addChild<DialogButton>(std::string(), true);
-    }
-
-    View* pages;
-    // The way on at the right, the way back beside it, and at the left
-    // the other way a page offers.
-    DialogButton* other;
-    DialogButton* back;
-    DialogButton* primary;
-
-    bool acceptsPointer() const override { return true; }
-
-protected:
-    // The empty parts of the window move it.
-    void pointerPress(const PointerEvent& event) override
-    {
-        if (event.button == MouseButton::Left && window())
-            window()->startMove();
-    }
-
-    void layout() override
-    {
-        const RectF inside = localRect();
-        pages->setGeometry(inside);
-        for (const auto& page : pages->children())
-            page->setGeometry(pages->localRect());
-
-        const auto widthOf = [](const DialogButton* button) {
-            return std::max(kButtonMinimumWidth, button->sizeHint().width);
-        };
-        const double y = inside.height - kWindowMargin - kButtonHeight;
-        double right = inside.width - kWindowMargin;
-        for (DialogButton* button : {primary, back}) {
-            if (!button->isVisible())
-                continue;
-            const double width = widthOf(button);
-            button->setGeometry({right - width, y, width, kButtonHeight});
-            right -= width + kButtonSpacing;
-        }
-        other->setGeometry({kWindowMargin, y, widthOf(other), kButtonHeight});
-    }
-};
+static constexpr double kSlide = 28;
 
 InstallerWindow::InstallerWindow(Backend& backend)
     : m_backend(backend)
 {
     m_window.setTitle(tr("Install Tilanux"));
     m_window.setBackgroundColor(ColorId::SecondBackground);
-    m_window.setMinimumSize({kWindowWidth, kWindowHeight});
-    m_window.setMaximumSize({kWindowWidth, kWindowHeight});
-    m_window.resize({kWindowWidth, kWindowHeight});
-    m_window.setUserResizable(false);
+    m_window.setResizeAroundCenter(true);
+    m_window.onWorkAreaChanged = [this] { fitWindow(m_window.size()); };
+    m_window.onInteractiveResizeChanged = [this] {
+        if (!m_window.isInteractivelyResized())
+            m_userSize = m_window.size();
+    };
+    const tilanux::base::Settings settings(tilanux::base::paths::tilanuxConfig("services"));
+    m_reduceMotion = settings.boolValue("Accessibility/reduceMotion");
+    m_userSize = {kWindowWidth, kWindowHeight};
+    m_window.resize(m_userSize);
+    fitWindow(m_window.size());
     m_window.addShortcut(ControlModifier, 'w', [this] { m_window.onCloseRequested(); });
     buildMenu();
 
-    auto root = std::make_unique<Root>();
+    auto root = std::make_unique<InstallerFrame>();
     m_root = root.get();
     m_language = m_root->pages->addChild<LanguagePage>();
     buildPages();
     m_window.setContentView(std::move(root));
 
+    m_root->onContinue = [this] {
+        if (m_step != Step::Summary || m_root->primary->hasFocus())
+            primaryClicked();
+    };
     m_root->primary->onClicked = [this] { primaryClicked(); };
     m_root->back->onClicked = [this] { backClicked(); };
     m_root->other->onClicked = [this] { otherClicked(); };
@@ -122,7 +82,7 @@ InstallerWindow::InstallerWindow(Backend& backend)
     };
 
     m_transition = std::make_unique<Animation>(&m_window);
-    m_transition->setDuration(std::chrono::milliseconds(300));
+    m_transition->setDuration(std::chrono::milliseconds(210));
     m_transition->setEasing(Animation::Easing::OutCubic);
 
     showStep(Step::Language);
@@ -130,26 +90,43 @@ InstallerWindow::InstallerWindow(Backend& backend)
 
 InstallerWindow::~InstallerWindow()
 {
+    m_backend.onProgress = {};
+    m_backend.onFinished = {};
+    m_backend.disconnectWindow();
     m_window.setMainMenu(nullptr);
+}
+
+void InstallerWindow::fitWindow(SizeF preferred)
+{
+    const auto area = m_window.availableSize();
+    const auto fit = [](double extent, double wanted) {
+        return extent > 0 ? std::min(wanted, std::max(1.0, extent - 40)) : wanted;
+    };
+    const SizeF limit {fit(area.width, preferred.width), fit(area.height, preferred.height)};
+    m_window.setMinimumSize({fit(area.width, 520), fit(area.height, 360)});
+    if (!m_window.states().maximized && !m_window.states().fullScreen && limit != m_window.size())
+        m_window.resize(limit);
 }
 
 void InstallerWindow::openLive(bool desktop)
 {
     m_initial = !desktop;
+    m_desktop = desktop;
     if (desktop) {
         showStep(Step::Disk);
         loadDisks();
     }
-    m_window.onActiveChanged = [this] {
-        if (m_window.isActive() && m_step == Step::Disk && !m_switching)
+    m_window.onActiveChanged = [this, wasActive = false]() mutable {
+        if (m_window.isActive() && wasActive && m_step == Step::Disk && !m_switching)
             loadDisks();
+        wasActive = true;
     };
 }
 
 void InstallerWindow::buildPages()
 {
     View* pages = m_root->pages;
-    m_welcome = pages->addChild<WelcomePage>();
+    m_utilities = pages->addChild<UtilitiesPage>();
     m_disk = pages->addChild<DiskPage>();
     m_partition = pages->addChild<PartitionPage>(std::filesystem::exists("/sys/firmware/efi"));
     m_partition->setWindow(&m_window);
@@ -159,6 +136,10 @@ void InstallerWindow::buildPages()
     m_progress = pages->addChild<ProgressPage>();
     m_result = pages->addChild<ResultPage>();
 
+    m_utilities->onActivated = [this] {
+        if (m_step == Step::Utilities)
+            primaryClicked();
+    };
     m_disk->onSelectionChanged = [this] { updateButtons(); };
     m_partition->onChanged = [this] { updateButtons(); };
     m_account->onChanged = [this] { updateButtons(); };
@@ -174,23 +155,25 @@ void InstallerWindow::retranslate()
     m_language->retranslate();
 
     std::vector<std::unique_ptr<View>> previous;
+    const auto action = m_utilities->selection();
     const DiskPage* disk = m_disk;
     const PartitionPage* partition = m_partition;
     const AccountPage* account = m_account;
     const TimeZonePage* timeZone = m_timeZone;
     const ProgressPage* progress = m_progress;
-    for (View* page : std::initializer_list<View*> {m_welcome, m_disk, m_partition, m_account, m_timeZone, m_summary,
+    for (View* page : std::initializer_list<View*> {m_utilities, m_disk, m_partition, m_account, m_timeZone, m_summary,
                                                     m_progress, m_result})
         previous.push_back(m_root->pages->takeChild(page));
     buildPages();
 
+    m_utilities->select(action);
     m_disk->takeStateFrom(*disk);
     if (const DiskInfo* chosen = m_disk->selectedDisk(); chosen && m_manual)
         m_partition->setLoading(chosen->model.empty() ? chosen->path : chosen->model);
     m_partition->takeStateFrom(*partition);
     m_account->takeStateFrom(*account);
     m_timeZone->takeStateFrom(*timeZone);
-    if (int(m_step) >= int(Step::Summary) && m_disk->selectedDisk() && m_timeZone->selectedZone())
+    if (m_step == Step::Summary)
         fillSummary();
     m_progress->takeStateFrom(*progress);
     if (m_step == Step::Result) {
@@ -227,8 +210,8 @@ Page* InstallerWindow::page(Step step) const
     switch (step) {
     case Step::Language:
         return m_language;
-    case Step::Welcome:
-        return m_welcome;
+    case Step::Utilities:
+        return m_utilities;
     case Step::Disk:
         return m_disk;
     case Step::Partition:
@@ -247,53 +230,85 @@ Page* InstallerWindow::page(Step step) const
     return m_language;
 }
 
+void InstallerWindow::focusPage()
+{
+    switch (m_step) {
+    case Step::Language:
+        m_language->focusList();
+        break;
+    case Step::Utilities:
+        m_utilities->setFocus();
+        break;
+    case Step::Disk:
+        m_disk->setFocus();
+        break;
+    case Step::Account:
+        m_account->focusFirstField();
+        break;
+    case Step::TimeZone:
+        m_timeZone->focusSearch();
+        break;
+    case Step::Partition:
+        m_partition->focusList();
+        break;
+    case Step::Summary:
+        m_root->back->setFocus(FocusReason::Keyboard);
+        break;
+    case Step::Result:
+        m_root->other->setFocus(FocusReason::Keyboard);
+        break;
+    case Step::Progress:
+        break;
+    }
+}
+
 void InstallerWindow::showStep(Step step)
 {
     m_transition->stop();
-    m_leaving = nullptr;
+    m_transition->onUpdate = {};
+    m_transition->onFinished = {};
+    if (m_step != step) {
+        m_root->resetScroll();
+        if (step == Step::Partition || m_step == Step::Partition)
+            fitWindow(step == Step::Partition ? SizeF {960, 650} : m_userSize);
+    }
     m_step = step;
     for (const auto& child : m_root->pages->children()) {
-        child->setVisible(child.get() == page(step));
+        const bool active = child.get() == page(step);
+        child->setVisible(active);
+        child->setEnabled(active);
         child->setOpacity(1);
         child->setTransform({});
     }
+    m_root->setHeader(step != Step::Progress && (m_desktop || (step >= Step::Disk && step < Step::Progress)),
+                      m_desktop);
     updateButtons();
+    focusPage();
 }
 
 void InstallerWindow::go(Step step)
 {
     if (step == m_step)
         return;
-    if (m_transition->isRunning())
-        showStep(m_step);
-
-    const double direction = int(step) > int(m_step) ? 1 : -1;
+    const double direction = step > m_step ? 1 : -1;
     Page* leaving = page(m_step);
     Page* entering = page(step);
-    m_step = step;
-    m_leaving = leaving;
-    entering->setVisible(true);
-    entering->setOpacity(0);
-    entering->setTransform({{direction * kSlide, 0}, 1});
-    updateButtons();
-
-    m_transition->onUpdate = [leaving, entering, direction](double value) {
-        leaving->setOpacity(1 - value);
-        leaving->setTransform({{-direction * kSlide * value, 0}, 1});
-        entering->setOpacity(value);
-        entering->setTransform({{direction * kSlide * (1 - value), 0}, 1});
-    };
-    m_transition->onFinished = [this, leaving, entering] {
-        leaving->setVisible(false);
-        leaving->setOpacity(1);
-        leaving->setTransform({});
-        entering->setOpacity(1);
-        entering->setTransform({});
-        m_leaving = nullptr;
-        if (entering == m_account)
-            m_account->focusFirstField();
-    };
-    m_transition->start();
+    showStep(step);
+    if (!m_reduceMotion) {
+        leaving->setVisible(true);
+        m_transition->onUpdate = [leaving, entering, direction](double value) {
+            leaving->setOpacity(1 - value);
+            leaving->setTransform({{-direction * kSlide * value, 0}, 1});
+            entering->setOpacity(value);
+            entering->setTransform({{direction * kSlide * (1 - value), 0}, 1});
+        };
+        m_transition->onFinished = [leaving] {
+            leaving->setVisible(false);
+            leaving->setTransform({});
+        };
+        m_transition->onUpdate(0);
+        m_transition->start();
+    }
 
     if (step == Step::Disk)
         loadDisks();
@@ -321,9 +336,7 @@ void InstallerWindow::updateButtons()
     case Step::Language:
         back->setVisible(false);
         break;
-    case Step::Welcome:
-        other->setVisible(true);
-        other->setText(tr("Try Tilanux"));
+    case Step::Utilities:
         break;
     case Step::Disk:
         other->setVisible(true);
@@ -344,6 +357,7 @@ void InstallerWindow::updateButtons()
     case Step::Summary:
         primary->setText(m_manual ? tr("Install") : tr("Erase Disk and Install"));
         primary->setDestructive(m_summary->erases());
+        primary->setEnabled(reviewReady());
         break;
     case Step::Progress:
         primary->setVisible(false);
@@ -362,16 +376,30 @@ void InstallerWindow::updateButtons()
 
 void InstallerWindow::primaryClicked()
 {
-    if (m_switching)
+    if (m_switching || m_transition->isRunning() || m_backend.isRunning())
         return;
     if (!m_root->primary->isEnabled() || !m_root->primary->isVisible())
         return;
     switch (m_step) {
     case Step::Language:
-        go(Step::Welcome);
+        go(Step::Utilities);
         break;
-    case Step::Welcome:
-        go(Step::Disk);
+    case Step::Utilities:
+        switch (m_utilities->selection()) {
+        case UtilitiesPage::Action::Install:
+            go(Step::Disk);
+            break;
+        case UtilitiesPage::Action::Try:
+            tryDesktop();
+            break;
+        case UtilitiesPage::Action::DiskUtility:
+            m_utilities->setFocus();
+            m_window.requestActivationToken([](const std::string& token) {
+                if (auto* app = Application::instance())
+                    app->launcher().launchSystem("tilanux-disk-utility", {}, {}, token);
+            });
+            break;
+        }
         break;
     case Step::Disk:
         m_manual = false;
@@ -384,6 +412,10 @@ void InstallerWindow::primaryClicked()
         go(Step::TimeZone);
         break;
     case Step::TimeZone:
+        if (!reviewReady()) {
+            go(Step::Disk);
+            break;
+        }
         fillSummary();
         go(Step::Summary);
         break;
@@ -403,18 +435,18 @@ void InstallerWindow::primaryClicked()
 
 void InstallerWindow::backClicked()
 {
-    if (m_switching)
+    if (m_switching || m_transition->isRunning() || m_backend.isRunning())
         return;
     switch (m_step) {
     case Step::Language:
     case Step::Progress:
     case Step::Result:
         break;
-    case Step::Welcome:
+    case Step::Utilities:
         go(Step::Language);
         break;
     case Step::Disk:
-        go(Step::Welcome);
+        go(Step::Utilities);
         break;
     case Step::Partition:
         go(Step::Disk);
@@ -433,8 +465,9 @@ void InstallerWindow::backClicked()
 
 void InstallerWindow::otherClicked()
 {
+    if (m_switching || m_transition->isRunning() || m_backend.isRunning())
+        return;
     switch (m_step) {
-    case Step::Welcome:
     case Step::Result:
         tryDesktop();
         break;
@@ -464,8 +497,18 @@ void InstallerWindow::loadDisks()
     });
 }
 
+bool InstallerWindow::reviewReady() const
+{
+    const auto* disk = m_disk->selectedDisk();
+    const auto* zone = m_timeZone->selectedZone();
+    return disk && !disk->path.empty() && zone && !zone->id.empty() && m_account->isComplete()
+            && (!m_manual || (m_partition->isComplete() && m_partition->plan().layout().disk == disk->path));
+}
+
 void InstallerWindow::fillSummary()
 {
+    if (!reviewReady())
+        return;
     installer::Options options;
     m_account->fill(options);
     m_summary->setSummary(options, *m_disk->selectedDisk(), *m_timeZone->selectedZone(),
@@ -475,6 +518,10 @@ void InstallerWindow::fillSummary()
 void InstallerWindow::loadLayout()
 {
     const DiskInfo* disk = m_disk->selectedDisk();
+    if (!disk) {
+        go(Step::Disk);
+        return;
+    }
     // Read again each time: the disk may have changed since.
     m_partition->setLoading(disk->model.empty() ? disk->path : disk->model);
     updateButtons();
@@ -491,9 +538,16 @@ void InstallerWindow::loadLayout()
 void InstallerWindow::install()
 {
     installer::Options options;
+    if (!reviewReady() || m_backend.isRunning())
+        return;
     options.disk = m_disk->selectedDisk()->path;
-    if (m_manual)
+    if (m_manual) {
         options.partitioning = m_partition->plan().toMap();
+        if (options.partitioning.empty()) {
+            go(Step::Partition);
+            return;
+        }
+    }
     m_account->fill(options);
     options.timeZone = m_timeZone->selectedZone()->id;
     options.language = m_language->selectedLanguage().locale;

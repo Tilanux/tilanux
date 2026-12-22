@@ -101,8 +101,81 @@ msgstr "Не вдається отримати список файлових с�
 msgid "The partitions cannot be read."
 msgstr "Не вдається прочитати розділи."
 
-#: src/InstallerWindow.cpp data/tilanux-installer.desktop
-#: data/tilanux-installer-autostart.desktop
+#: src/InstallerMenu.cpp
+msgid "Quit Installer and try Tilanux?"
+msgstr "Закрити встановлювач і спробувати Tilanux?"
+
+#: src/InstallerMenu.cpp src/pages/UtilitiesPage.cpp
+msgid "Try Tilanux"
+msgstr "Спробувати Tilanux"
+
+#: src/InstallerMenu.cpp
+msgid "Leave installation and return to Utilities?"
+msgstr "Вийти зі встановлення й повернутися до утиліт?"
+
+#: src/InstallerMenu.cpp
+msgid "Return to Utilities"
+msgstr "Повернутися до утиліт"
+
+#: src/InstallerMenu.cpp
+msgid "The live desktop could not start."
+msgstr "Не вдалося запустити стільницю."
+
+#: src/InstallerMenu.cpp
+msgid "Retry"
+msgstr "Повторити спробу"
+
+#: src/InstallerMenu.cpp
+msgid "Tilanux Installer"
+msgstr "Встановлювач Tilanux"
+
+#: src/InstallerMenu.cpp
+msgid "About Tilanux Installer"
+msgstr "Про встановлювач Tilanux"
+
+#: src/InstallerMenu.cpp src/pages/UtilitiesPage.cpp
+msgid "Install Tilanux on this computer."
+msgstr "Установити Tilanux на цей комп’ютер."
+
+#: src/InstallerMenu.cpp
+msgid "OK"
+msgstr "Гаразд"
+
+#: src/InstallerMenu.cpp
+msgid "Quit Installer"
+msgstr "Закрити встановлювач"
+
+#: src/InstallerMenu.cpp
+msgid "Edit"
+msgstr "Редагування"
+
+#: src/InstallerMenu.cpp
+msgid "Undo"
+msgstr "Скасувати дію"
+
+#: src/InstallerMenu.cpp
+msgid "Redo"
+msgstr "Повторити"
+
+#: src/InstallerMenu.cpp
+msgid "Cut"
+msgstr "Вирізати"
+
+#: src/InstallerMenu.cpp
+msgid "Copy"
+msgstr "Копіювати"
+
+#: src/InstallerMenu.cpp
+msgid "Paste"
+msgstr "Вставити"
+
+#: src/InstallerMenu.cpp
+msgid "Select All"
+msgstr "Вибрати все"
+
+#: src/InstallerWindow.cpp src/pages/UtilitiesPage.cpp
+#: src/views/InstallerFrame.cpp data/tilanux-installer-autostart.desktop
+#: data/tilanux-installer.desktop
 msgid "Install Tilanux"
 msgstr "Установити Tilanux"
 
@@ -113,10 +186,6 @@ msgstr "Продовжити"
 #: src/InstallerWindow.cpp
 msgid "Back"
 msgstr "Назад"
-
-#: src/InstallerWindow.cpp
-msgid "Try Tilanux"
-msgstr "Спробувати Tilanux"
 
 #. TRANSLATORS: A button: choose the partitions by hand instead of erasing the disk.
 #: src/InstallerWindow.cpp
@@ -148,310 +217,314 @@ msgstr "Перезапустити зараз"
 msgid "Try Again"
 msgstr "Спробувати ще раз"
 
-#: src/Pages.cpp
-msgid "Choose Your Language"
-msgstr "Виберіть мову"
-
-#: src/Pages.cpp
-msgid "The installer and the installed system use this language."
-msgstr "Цю мову використовуватимуть програма встановлення та встановлена система."
-
-#: src/Pages.cpp
-msgid "Welcome"
-msgstr "Ласкаво просимо"
-
-#: src/Pages.cpp
-msgid "Try Tilanux without changing your computer, or install it now."
-msgstr "Спробуйте Tilanux без змін на комп’ютері або встановіть його зараз."
-
-#: src/Pages.cpp
-msgid "Choose a Disk"
-msgstr "Виберіть диск"
-
-#: src/Pages.cpp
-msgid "Tilanux uses the whole disk. Everything on it will be erased."
-msgstr "Tilanux займе весь диск. Усе, що на ньому є, буде стерто."
-
-#. TRANSLATORS: Beside a disk; {size} is a size such as "12.0 GB".
-#: src/Pages.cpp
-#, python-brace-format
-msgid "Too small, needs {size}"
-msgstr "Замалий, потрібно {size}"
-
-#: src/Pages.cpp
-msgid "No disk was found to install on."
-msgstr "Не знайдено диска для встановлення."
-
-#: src/Pages.cpp
-#, python-brace-format
-msgid "The disks cannot be listed: {error}"
-msgstr "Не вдається отримати список дисків: {error}"
-
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "Create Your Account"
 msgstr "Створіть обліковий запис"
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "This account can change settings and install software."
 msgstr "Цей обліковий запис може змінювати налаштування й установлювати програмне забезпечення."
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "Full name"
 msgstr "Повне ім’я"
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "User name"
 msgstr "Ім’я користувача"
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "Computer name"
 msgstr "Ім’я комп’ютера"
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "Password"
 msgstr "Пароль"
 
 #. TRANSLATORS: In the empty field where the password is typed a second time.
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "Verify"
 msgstr "Повторіть пароль"
 
 #. TRANSLATORS: In an empty field that must be filled in.
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "Required"
 msgstr "Обов’язково"
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "A user name starts with a lower-case letter and uses only a–z, 0–9, “-” and “_”."
 msgstr "Ім’я користувача починається з малої літери й містить лише a–z, 0–9, «-» і «_»."
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 #, python-brace-format
 msgid "“{name}” is taken by the system. Choose another user name."
 msgstr "«{name}» зайняте системою. Виберіть інше ім’я користувача."
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "A computer name uses only letters, digits and hyphens, and does not start or end with a hyphen."
 msgstr "Ім’я комп’ютера містить лише літери, цифри й дефіси та не починається й не закінчується дефісом."
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "The passwords do not match."
 msgstr "Паролі не збігаються."
 
-#: src/Pages.cpp
-msgid "Choose Your Time Zone"
-msgstr "Виберіть часовий пояс"
+#: src/pages/DiskPage.cpp
+msgid "Choose a Disk"
+msgstr "Виберіть диск"
 
-#: src/Pages.cpp
-msgid "The clock follows the time zone. You can change it later in Settings."
-msgstr "Годинник відповідає часовому поясу. Його можна змінити пізніше в Налаштуваннях."
+#: src/pages/DiskPage.cpp
+msgid "Tilanux uses the whole disk. Everything on it will be erased."
+msgstr "Tilanux займе весь диск. Усе, що на ньому є, буде стерто."
 
-#: src/Pages.cpp
-msgid "Search for a city or country"
-msgstr "Пошук міста або країни"
-
-#. TRANSLATORS: Where the cities found would be listed, when the search finds none.
-#: src/Pages.cpp
-msgid "No Results"
-msgstr "Нічого не знайдено"
-
-#: src/Pages.cpp
-msgid "Ready to Install"
-msgstr "Усе готово до встановлення"
-
-#: src/Pages.cpp
-msgid "Check your choices. Go back to change any of them."
-msgstr "Перевірте свій вибір. Поверніться назад, щоб щось змінити."
-
-#. TRANSLATORS: Under a disk's name; {disk} is its size, such as "512.1 GB".
-#: src/Pages.cpp
+#. TRANSLATORS: Beside a disk; {size} is a size such as "12.0 GB".
+#: src/pages/DiskPage.cpp
 #, python-brace-format
-msgid "Partitioned manually, {disk}"
-msgstr "Розмічено вручну, {disk}"
+msgid "Too small, needs {size}"
+msgstr "Замалий, потрібно {size}"
 
-#: src/Pages.cpp
-msgid "No existing partition is erased."
-msgstr "Жоден наявний розділ не буде стерто."
+#: src/pages/DiskPage.cpp
+msgid "No disk was found to install on."
+msgstr "Не знайдено диска для встановлення."
 
-#: src/Pages.cpp
+#: src/pages/DiskPage.cpp
 #, python-brace-format
-msgid "Everything on {disk} will be erased. This cannot be undone."
-msgstr "Усе на {disk} буде стерто. Цю дію неможливо скасувати."
+msgid "The disks cannot be listed: {error}"
+msgstr "Не вдається отримати список дисків: {error}"
 
-#: src/Pages.cpp
-#, python-brace-format
-msgid "Every partition on {disk} will be deleted. This cannot be undone."
-msgstr "Усі розділи на {disk} буде видалено. Цю дію неможливо скасувати."
-
-#: src/Pages.cpp
-#, python-brace-format
-msgid "Everything on {partitions} will be erased. This cannot be undone."
-msgstr "Усе на {partitions} буде стерто. Цю дію неможливо скасувати."
-
-#: src/Pages.cpp
-msgid "Installing…"
-msgstr "Встановлення…"
-
-#: src/Pages.cpp
-msgid "Keep the computer on until the installation is complete."
-msgstr "Не вимикайте комп’ютер, доки встановлення не завершиться."
-
-#: src/Pages.cpp
-msgid "Preparing the disk…"
-msgstr "Підготовка диска…"
-
-#: src/Pages.cpp
-msgid "Copying the system…"
-msgstr "Копіювання системи…"
-
-#: src/Pages.cpp
-msgid "Setting up your account and settings…"
-msgstr "Налаштування облікового запису та параметрів…"
-
-#: src/Pages.cpp
-msgid "Installing the boot loader…"
-msgstr "Установлення завантажувача…"
-
-#: src/Pages.cpp
-msgid "Finishing…"
-msgstr "Завершення…"
-
-#: src/Pages.cpp
-msgid "Tilanux Is Installed"
-msgstr "Tilanux установлено"
-
-#: src/Pages.cpp
-msgid "Restart the computer and remove the installation medium to start using Tilanux."
-msgstr "Перезапустіть комп’ютер і вийміть інсталяційний носій, щоб почати користуватися Tilanux."
-
-#: src/Pages.cpp
-msgid "The Installation Failed"
-msgstr "Не вдалося встановити"
-
-#: src/Pages.cpp
-#, python-brace-format
-msgid "Tilanux could not be installed. The details are in {path}."
-msgstr "Не вдалося встановити Tilanux. Подробиці — у {path}."
+#: src/pages/LanguagePage.cpp
+msgid "Choose Your Language"
+msgstr "Виберіть мову"
 
 #. TRANSLATORS: What a partition is used for: nothing.
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Not used"
 msgstr "Не використовується"
 
 #. TRANSLATORS: What a partition is used for; {mount} is "/".
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "{mount} (system)"
 msgstr "{mount} (система)"
 
 #. TRANSLATORS: What a partition is used for; {mount} is "/boot/efi".
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "{mount} (EFI system)"
 msgstr "{mount} (системний EFI)"
 
 #. TRANSLATORS: What a partition is used for: swap space.
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Swap"
 msgstr "Підкачка"
 
 #. TRANSLATORS: What a partition is used for: the boot loader on a computer without UEFI.
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "BIOS boot"
 msgstr "BIOS boot"
 
 #. TRANSLATORS: Marks a partition that exists and will be formatted.
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Format"
 msgstr "Форматувати"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Free space"
 msgstr "Вільне місце"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "New partition"
 msgstr "Новий розділ"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Size"
 msgstr "Розмір"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Use as"
 msgstr "Використати як"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "File system"
 msgstr "Файлова система"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Format this partition"
 msgstr "Відформатувати цей розділ"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Cancel"
 msgstr "Скасувати"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Add"
 msgstr "Додати"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Save"
 msgstr "Зберегти"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Partition the Disk"
 msgstr "Розмітка диска"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "New Partition Table"
 msgstr "Нова таблиця розділів"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Add…"
 msgstr "Додати…"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Edit…"
 msgstr "Змінити…"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Delete"
 msgstr "Видалити"
 
 #. TRANSLATORS: "Partition" is the header of the column of partition names.
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Partition"
 msgstr "Розділ"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "Nothing changes on {disk} until you install."
 msgstr "На {disk} нічого не зміниться до встановлення."
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "The partitions cannot be read: {error}"
 msgstr "Не вдається прочитати розділи: {error}"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Create a new partition table?"
 msgstr "Створити нову таблицю розділів?"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "Every partition on {disk} will be deleted when Tilanux is installed."
 msgstr "Під час установлення Tilanux усі розділи на {disk} буде видалено."
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Add Partition"
 msgstr "Додати розділ"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "New Partition"
 msgstr "Новий розділ"
+
+#: src/pages/ProgressPage.cpp
+msgid "Installing…"
+msgstr "Встановлення…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Keep the computer on until the installation is complete."
+msgstr "Не вимикайте комп’ютер, доки встановлення не завершиться."
+
+#: src/pages/ProgressPage.cpp
+msgid "Preparing the disk…"
+msgstr "Підготовка диска…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Copying the system…"
+msgstr "Копіювання системи…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Setting up your account and settings…"
+msgstr "Налаштування облікового запису та параметрів…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Installing the boot loader…"
+msgstr "Установлення завантажувача…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Finishing…"
+msgstr "Завершення…"
+
+#: src/pages/ResultPage.cpp
+msgid "Tilanux Is Installed"
+msgstr "Tilanux установлено"
+
+#: src/pages/ResultPage.cpp
+msgid "Restart the computer and remove the installation medium to start using Tilanux."
+msgstr "Перезапустіть комп’ютер і вийміть інсталяційний носій, щоб почати користуватися Tilanux."
+
+#: src/pages/ResultPage.cpp
+msgid "The Installation Failed"
+msgstr "Не вдалося встановити"
+
+#: src/pages/ResultPage.cpp
+#, python-brace-format
+msgid "Tilanux could not be installed. The details are in {path}."
+msgstr "Не вдалося встановити Tilanux. Подробиці — у {path}."
+
+#: src/pages/SummaryPage.cpp
+msgid "Ready to Install"
+msgstr "Усе готово до встановлення"
+
+#: src/pages/SummaryPage.cpp
+msgid "Check your choices. Go back to change any of them."
+msgstr "Перевірте свій вибір. Поверніться назад, щоб щось змінити."
+
+#. TRANSLATORS: Under a disk's name; {disk} is its size, such as "512.1 GB".
+#: src/pages/SummaryPage.cpp
+#, python-brace-format
+msgid "Partitioned manually, {disk}"
+msgstr "Розмічено вручну, {disk}"
+
+#: src/pages/SummaryPage.cpp
+msgid "No existing partition is erased."
+msgstr "Жоден наявний розділ не буде стерто."
+
+#: src/pages/SummaryPage.cpp
+#, python-brace-format
+msgid "Everything on {disk} will be erased. This cannot be undone."
+msgstr "Усе на {disk} буде стерто. Цю дію неможливо скасувати."
+
+#: src/pages/SummaryPage.cpp
+#, python-brace-format
+msgid "Every partition on {disk} will be deleted. This cannot be undone."
+msgstr "Усі розділи на {disk} буде видалено. Цю дію неможливо скасувати."
+
+#: src/pages/SummaryPage.cpp
+#, python-brace-format
+msgid "Everything on {partitions} will be erased. This cannot be undone."
+msgstr "Усе на {partitions} буде стерто. Цю дію неможливо скасувати."
+
+#: src/pages/TimeZonePage.cpp
+msgid "Choose Your Time Zone"
+msgstr "Виберіть часовий пояс"
+
+#: src/pages/TimeZonePage.cpp
+msgid "The clock follows the time zone. You can change it later in Settings."
+msgstr "Годинник відповідає часовому поясу. Його можна змінити пізніше в Налаштуваннях."
+
+#: src/pages/TimeZonePage.cpp
+msgid "Search for a city or country"
+msgstr "Пошук міста або країни"
+
+#. TRANSLATORS: Where the cities found would be listed, when the search finds none.
+#: src/pages/TimeZonePage.cpp
+msgid "No Results"
+msgstr "Нічого не знайдено"
+
+#: src/pages/UtilitiesPage.cpp
+msgid "Tilanux Utilities"
+msgstr "Утиліти Tilanux"
+
+#: src/pages/UtilitiesPage.cpp
+msgid "Explore the live desktop without installing."
+msgstr "Ознайомтеся зі стільницею без встановлення системи."
+
+#: src/pages/UtilitiesPage.cpp
+msgid "Disk Utility"
+msgstr "Дискова утиліта"
+
+#: src/pages/UtilitiesPage.cpp
+msgid "Inspect and manage storage devices."
+msgstr "Перегляд накопичувачів і керування ними."
 
 #: data/tilanux-installer.desktop
 msgid "Install Tilanux on this computer"

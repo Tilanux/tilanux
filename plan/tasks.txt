@@ -2,12 +2,12 @@ Tilanux installer and live shell
 Read implementation.txt, design.txt and rules.txt in full before resuming.
 
 Current progress
-  Current phase             Phase 2 complete
+  Current phase             Phase 3
   Last verified phase       Phase 2
   Implementation checkpoint 04744dd3, Components run 51049637669
-  Remaining work            None for the Phase 2 headless gate.
-  Unresolved blockers       No Phase 2 blockers. Hardware and ISO checks outstanding.
-  Next authorized action    Wait for authorization before Phase 3.
+  Remaining work            Verify navigation, translation, shell focus and captures.
+  Unresolved blockers       No known blockers.
+  Next authorized action    Run Components and inspect native output.
 
 Phase 1 — Shell composition and lifetime | VERIFIED
   Shared services and optional desktop views separated. Files connects before
@@ -23,7 +23,7 @@ Phase 2 — Live startup, menu bar and desktop handoff | VERIFIED
   across runs 51046533334 and 51049637669. No boot or hardware test.
   Storage exclusion and lifecycle reconciliation remain in Phases 4 and 5.
 
-Phase 3 — Installer window, navigation, language and utilities | PENDING
+Phase 3 — Installer window, navigation, language and utilities | IN PROGRESS
   Verify adaptive native pages, focus, safe navigation and translated state.
 
 Phase 4 — Destination and manual storage | PENDING

@@ -1,0 +1,339 @@
+// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
+// SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
+
+#include "Pages.h"
+
+#include "base/File.h"
+#include <filesystem>
+#include <random>
+#include "base/I18n.h"
+#include "base/Strings.h"
+#include "ui/CellLayout.h"
+#include "ui/ColorProvider.h"
+#include "ui/DropDownPopup.h"
+#include "ui/Icon.h"
+#include "ui/Painter.h"
+#include "ui/TextField.h"
+#include "ui/Theme.h"
+
+#include <algorithm>
+#include <cmath>
+
+using namespace tilanux::ui;
+using tilanux::i18n::format;
+using tilanux::i18n::tr;
+namespace strings = tilanux::base::strings;
+
+static constexpr double kFieldHeight = 36;
+static constexpr double kFormRowHeight = 44;
+static constexpr double kFormCaptionGap = 24;
+// The line between the two password fields: to the fields beside it, and
+// to the row's edges.
+static constexpr double kFormDividerGap = 12;
+static constexpr double kFormDividerInset = 12;
+static constexpr double kMessageGap = 10;
+static constexpr double kPickerInset = 14;
+static constexpr double kPickerPicture = 44;
+static constexpr double kPickerSpacing = 12;
+static constexpr size_t kPickerColumns = 5;
+static constexpr double kPickerGap = 8;
+// A name the live image's system accounts take, which the installed system
+// has too.
+static bool isSystemAccount(const std::string& name)
+{
+    const std::string passwd = tilanux::base::file::read("/etc/passwd").value_or("");
+    for (const std::string& line : strings::split(passwd, '\n')) {
+        const std::vector<std::string> fields = strings::split(line, ':');
+        if (fields.size() < 3 || fields[0] != name)
+            continue;
+        const std::optional<unsigned> uid = strings::toNumber<unsigned>(fields[2]);
+        return !uid || *uid < 1000 || *uid == 65534;
+    }
+    return false;
+}
+
+// The card of the account's fields, with a line between the two that share
+// its last row.
+class AccountPage::Form : public Card
+{
+public:
+    void setDivider(double x, double y, double height)
+    {
+        m_x = x;
+        m_y = y;
+        m_height = height;
+        requestPaint();
+    }
+
+protected:
+    void paint(Painter& painter) override
+    {
+        Card::paint(painter);
+        if (m_height > 0)
+            painter.drawVerticalLine(m_x, m_y, m_height, color(ColorId::Separator));
+    }
+
+private:
+    double m_x = 0;
+    double m_y = 0;
+    double m_height = 0;
+};
+
+// The pictures to choose the account's from, in rows.
+class AccountPage::PictureGrid : public View
+{
+public:
+    explicit PictureGrid(const std::vector<std::string>& files)
+    {
+        for (const std::string& file : files) {
+            AccountPicture* picture = addChild<AccountPicture>(file);
+            picture->onClicked = [this, file] {
+                if (onChosen)
+                    onChosen(file);
+            };
+            m_pictures.push_back(picture);
+        }
+    }
+
+    void setChosen(const std::string& file)
+    {
+        for (AccountPicture* picture : m_pictures)
+            picture->setSelected(picture->file() == file);
+    }
+
+    SizeF sizeHint() const override
+    {
+        const double columns = double(std::min(m_pictures.size(), kPickerColumns));
+        const double rows = std::ceil(double(m_pictures.size()) / double(kPickerColumns));
+        return {2 * kPickerInset + columns * kPickerPicture + (columns - 1) * kPickerSpacing,
+                2 * kPickerInset + rows * kPickerPicture + (rows - 1) * kPickerSpacing};
+    }
+
+    double heightForWidth(double) const override
+    {
+        return sizeHint().height;
+    }
+
+    std::function<void(const std::string& file)> onChosen;
+
+protected:
+    void layout() override
+    {
+        for (size_t i = 0; i < m_pictures.size(); ++i) {
+            const double step = kPickerPicture + kPickerSpacing;
+            m_pictures[i]->setGeometry({kPickerInset + double(i % kPickerColumns) * step,
+                                        kPickerInset + double(i / kPickerColumns) * step, kPickerPicture,
+                                        kPickerPicture});
+        }
+    }
+
+private:
+    std::vector<AccountPicture*> m_pictures;
+};
+
+AccountPage::AccountPage()
+{
+    const std::vector<std::string> pictures = accountPictures();
+    if (pictures.empty()) {
+        setThemeIcon("preferences-desktop-user");
+    } else {
+        // Any of them to begin with, as the service picks without a choice.
+        std::random_device device;
+        std::uniform_int_distribution<size_t> pick(0, pictures.size() - 1);
+        auto picture = std::make_unique<AccountPicture>(pictures[pick(device)]);
+        m_picture = picture.get();
+        m_picture->onClicked = [this] { choosePicture(); };
+        setIcon(std::move(picture), kIconSize, kIconSize);
+
+        m_picker = std::make_unique<DropDownPopup>();
+        m_grid = m_picker->setContent<PictureGrid>(pictures);
+        m_grid->onChosen = [this](const std::string& file) {
+            m_picture->setFile(file);
+            m_picker->close();
+        };
+    }
+    setTitle(tr("Create Your Account"));
+    setSubtitle(tr("This account can change settings and install software."));
+
+    m_card = content()->addChild<Form>();
+    m_card->setRowSeparators(kFormRowHeight);
+    m_fullName = addField(tr("Full name"));
+    m_userName = addField(tr("User name"));
+    m_hostName = addField(tr("Computer name"));
+    m_password = addField(tr("Password"));
+    m_confirm = addTextField();
+    // TRANSLATORS: In the empty field where the password is typed a second time.
+    m_confirm->setPlaceholder(tr("Verify"));
+    m_password.field->setEchoMode(TextField::EchoMode::Password);
+    m_confirm->setEchoMode(TextField::EchoMode::Password);
+    m_userName.field->setMaximumLength(32);
+    m_hostName.field->setMaximumLength(63);
+    m_message = addLabel(content(), {}, 12);
+    m_message->setWrap(true);
+    m_message->setTextAlignment(Label::TextAlignment::Center);
+
+    m_fullName.field->onTextEdited = [this] {
+        if (!m_userNameEdited)
+            m_userName.field->setText(installer::suggestedUserName(m_fullName.field->text()));
+        if (!m_hostNameEdited)
+            m_hostName.field->setText(installer::suggestedHostName(m_userName.field->text()));
+        changed();
+    };
+    m_userName.field->onTextEdited = [this] {
+        m_userNameEdited = !m_userName.field->text().empty();
+        if (!m_hostNameEdited)
+            m_hostName.field->setText(installer::suggestedHostName(m_userName.field->text()));
+        changed();
+    };
+    m_hostName.field->onTextEdited = [this] {
+        m_hostNameEdited = !m_hostName.field->text().empty();
+        changed();
+    };
+    m_password.field->onTextEdited = [this] { changed(); };
+    m_confirm->onTextEdited = [this] { changed(); };
+
+    const std::vector<TextField*> order {m_fullName.field, m_userName.field, m_hostName.field, m_password.field,
+                                         m_confirm};
+    for (size_t i = 0; i + 1 < order.size(); ++i)
+        order[i]->onAccepted = [next = order[i + 1]] { next->setFocus(); };
+    m_confirm->onAccepted = [this] {
+        if (isComplete() && onAccepted)
+            onAccepted();
+    };
+}
+
+AccountPage::~AccountPage() = default;
+
+AccountPage::Field AccountPage::addField(const std::string& caption)
+{
+    Field field;
+    field.caption = addLabel(m_card, caption, 14);
+    field.field = addTextField();
+    return field;
+}
+
+TextField* AccountPage::addTextField()
+{
+    TextField* field = m_card->addChild<TextField>();
+    field->setFrameVisible(false);
+    field->setTextMargins(0, 0);
+    field->setFontSize(14);
+    // TRANSLATORS: In an empty field that must be filled in.
+    field->setPlaceholder(tr("Required"));
+    return field;
+}
+
+void AccountPage::choosePicture()
+{
+    m_grid->setChosen(m_picture->file());
+    // Centred under the picture.
+    const double width = m_grid->sizeHint().width;
+    m_picker->popupFor(m_picture, kPickerGap, RectF {std::round((kIconSize - width) / 2), 0, width, kIconSize});
+}
+
+std::string AccountPage::problem() const
+{
+    const std::string& userName = m_userName.field->text();
+    if (!userName.empty() && !installer::isValidUserName(userName))
+        return tr("A user name starts with a lower-case letter and uses only a–z, 0–9, “-” and “_”.");
+    if (!userName.empty() && isSystemAccount(userName))
+        return format(tr("“{name}” is taken by the system. Choose another user name."), {{"name", userName}});
+    const std::string& hostName = m_hostName.field->text();
+    if (!hostName.empty() && !installer::isValidHostName(hostName))
+        return tr("A computer name uses only letters, digits and hyphens, and does not start or end with a hyphen.");
+    const std::string& confirm = m_confirm->text();
+    if (!confirm.empty() && confirm != m_password.field->text()
+        && !m_password.field->text().starts_with(confirm))
+        return tr("The passwords do not match.");
+    return {};
+}
+
+bool AccountPage::isComplete() const
+{
+    for (const Field* field : {&m_fullName, &m_userName, &m_hostName, &m_password}) {
+        if (field->field->text().empty())
+            return false;
+    }
+    return problem().empty() && m_password.field->text() == m_confirm->text();
+}
+
+void AccountPage::fill(installer::Options& options) const
+{
+    options.fullName = std::string(strings::trimmed(m_fullName.field->text()));
+    options.userName = m_userName.field->text();
+    options.hostName = m_hostName.field->text();
+    options.password = m_password.field->text();
+    if (m_picture)
+        options.picture = std::filesystem::path(m_picture->file()).filename().string();
+}
+
+void AccountPage::focusFirstField()
+{
+    m_fullName.field->setFocus();
+}
+
+void AccountPage::takeStateFrom(const AccountPage& other)
+{
+    if (m_picture && other.m_picture)
+        m_picture->setFile(other.m_picture->file());
+    m_fullName.field->setText(other.m_fullName.field->text());
+    m_userName.field->setText(other.m_userName.field->text());
+    m_hostName.field->setText(other.m_hostName.field->text());
+    m_password.field->setText(other.m_password.field->text());
+    m_confirm->setText(other.m_confirm->text());
+    m_userNameEdited = other.m_userNameEdited;
+    m_hostNameEdited = other.m_hostNameEdited;
+    changed();
+}
+
+void AccountPage::changed()
+{
+    m_message->setText(problem());
+    if (onChanged)
+        onChanged();
+}
+
+// Room for a message of two lines under the card, and as much above it, so
+// the card stays in the middle.
+double AccountPage::contentHeight() const
+{
+    return 4 * kFormRowHeight + 2 * (kMessageGap + 2 * m_message->sizeHint().height);
+}
+
+void AccountPage::layoutContent()
+{
+    const double width = content()->geometry().width;
+    const double top = kMessageGap + 2 * m_message->sizeHint().height;
+    const Field* fields[] = {&m_fullName, &m_userName, &m_hostName, &m_password};
+    double captionWidth = 0;
+    for (const Field* field : fields)
+        captionWidth = std::max(captionWidth, field->caption->sizeHint().width);
+    const double fieldLeft = kCardPadding + captionWidth + kFormCaptionGap;
+    const double fieldRight = std::max(fieldLeft, width - kCardPadding);
+    m_card->setGeometry({0, top, width, 4 * kFormRowHeight});
+    double y = 0;
+    for (const Field* field : fields) {
+        const double fieldTop = y + rounding::centeredStart(kFormRowHeight, kFieldHeight);
+        field->field->setGeometry({fieldLeft, fieldTop, fieldRight - fieldLeft, kFieldHeight});
+        // The caption on the baseline of what is typed beside it.
+        field->caption->setGeometry({kCardPadding,
+                                     fieldTop + field->field->baseline() - field->caption->baselineOffset(),
+                                     captionWidth, field->caption->sizeHint().height});
+        y += kFormRowHeight;
+    }
+    // The password and its second typing share the last row.
+    const double row = y - kFormRowHeight;
+    const double middle = std::round((fieldLeft + fieldRight) / 2);
+    const double fieldTop = row + rounding::centeredStart(kFormRowHeight, kFieldHeight);
+    m_password.field->setGeometry({fieldLeft, fieldTop, std::max(0.0, middle - kFormDividerGap - fieldLeft),
+                                   kFieldHeight});
+    m_confirm->setGeometry({middle + kFormDividerGap, fieldTop, std::max(0.0, fieldRight - middle - kFormDividerGap),
+                            kFieldHeight});
+    m_card->setDivider(middle, row + kFormDividerInset, kFormRowHeight - 2 * kFormDividerInset);
+
+    m_message->setColor(accent::red);
+    m_message->setGeometry({0, top + y + kMessageGap, width, m_message->heightForWidth(width)});
+}

@@ -101,8 +101,81 @@ msgstr "Không thể liệt kê các hệ thống tệp."
 msgid "The partitions cannot be read."
 msgstr "Không thể đọc các phân vùng."
 
-#: src/InstallerWindow.cpp data/tilanux-installer.desktop
-#: data/tilanux-installer-autostart.desktop
+#: src/InstallerMenu.cpp
+msgid "Quit Installer and try Tilanux?"
+msgstr "Thoát trình cài đặt và dùng thử Tilanux?"
+
+#: src/InstallerMenu.cpp src/pages/UtilitiesPage.cpp
+msgid "Try Tilanux"
+msgstr "Dùng thử Tilanux"
+
+#: src/InstallerMenu.cpp
+msgid "Leave installation and return to Utilities?"
+msgstr "Rời khỏi quá trình cài đặt và quay lại Tiện ích?"
+
+#: src/InstallerMenu.cpp
+msgid "Return to Utilities"
+msgstr "Quay lại Tiện ích"
+
+#: src/InstallerMenu.cpp
+msgid "The live desktop could not start."
+msgstr "Không thể khởi động màn hình nền trực tiếp."
+
+#: src/InstallerMenu.cpp
+msgid "Retry"
+msgstr "Thử lại"
+
+#: src/InstallerMenu.cpp
+msgid "Tilanux Installer"
+msgstr "Trình cài đặt Tilanux"
+
+#: src/InstallerMenu.cpp
+msgid "About Tilanux Installer"
+msgstr "Giới thiệu Trình cài đặt Tilanux"
+
+#: src/InstallerMenu.cpp src/pages/UtilitiesPage.cpp
+msgid "Install Tilanux on this computer."
+msgstr "Cài đặt Tilanux trên máy tính này."
+
+#: src/InstallerMenu.cpp
+msgid "OK"
+msgstr "OK"
+
+#: src/InstallerMenu.cpp
+msgid "Quit Installer"
+msgstr "Thoát trình cài đặt"
+
+#: src/InstallerMenu.cpp
+msgid "Edit"
+msgstr "Sửa"
+
+#: src/InstallerMenu.cpp
+msgid "Undo"
+msgstr "Hoàn tác"
+
+#: src/InstallerMenu.cpp
+msgid "Redo"
+msgstr "Làm lại"
+
+#: src/InstallerMenu.cpp
+msgid "Cut"
+msgstr "Cắt"
+
+#: src/InstallerMenu.cpp
+msgid "Copy"
+msgstr "Sao chép"
+
+#: src/InstallerMenu.cpp
+msgid "Paste"
+msgstr "Dán"
+
+#: src/InstallerMenu.cpp
+msgid "Select All"
+msgstr "Chọn tất cả"
+
+#: src/InstallerWindow.cpp src/pages/UtilitiesPage.cpp
+#: src/views/InstallerFrame.cpp data/tilanux-installer-autostart.desktop
+#: data/tilanux-installer.desktop
 msgid "Install Tilanux"
 msgstr "Cài đặt Tilanux"
 
@@ -113,10 +186,6 @@ msgstr "Tiếp tục"
 #: src/InstallerWindow.cpp
 msgid "Back"
 msgstr "Quay lại"
-
-#: src/InstallerWindow.cpp
-msgid "Try Tilanux"
-msgstr "Dùng thử Tilanux"
 
 #. TRANSLATORS: A button: choose the partitions by hand instead of erasing the disk.
 #: src/InstallerWindow.cpp
@@ -148,310 +217,314 @@ msgstr "Khởi động lại ngay"
 msgid "Try Again"
 msgstr "Thử lại"
 
-#: src/Pages.cpp
-msgid "Choose Your Language"
-msgstr "Chọn ngôn ngữ"
-
-#: src/Pages.cpp
-msgid "The installer and the installed system use this language."
-msgstr "Trình cài đặt và hệ thống sau khi cài sẽ dùng ngôn ngữ này."
-
-#: src/Pages.cpp
-msgid "Welcome"
-msgstr "Chào mừng"
-
-#: src/Pages.cpp
-msgid "Try Tilanux without changing your computer, or install it now."
-msgstr "Dùng thử Tilanux mà không thay đổi máy tính, hoặc cài đặt ngay bây giờ."
-
-#: src/Pages.cpp
-msgid "Choose a Disk"
-msgstr "Chọn ổ đĩa"
-
-#: src/Pages.cpp
-msgid "Tilanux uses the whole disk. Everything on it will be erased."
-msgstr "Tilanux sẽ dùng toàn bộ ổ đĩa. Mọi dữ liệu trên đó sẽ bị xóa."
-
-#. TRANSLATORS: Beside a disk; {size} is a size such as "12.0 GB".
-#: src/Pages.cpp
-#, python-brace-format
-msgid "Too small, needs {size}"
-msgstr "Quá nhỏ, cần {size}"
-
-#: src/Pages.cpp
-msgid "No disk was found to install on."
-msgstr "Không tìm thấy ổ đĩa nào để cài đặt."
-
-#: src/Pages.cpp
-#, python-brace-format
-msgid "The disks cannot be listed: {error}"
-msgstr "Không thể liệt kê các ổ đĩa: {error}"
-
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "Create Your Account"
 msgstr "Tạo tài khoản"
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "This account can change settings and install software."
 msgstr "Tài khoản này có thể thay đổi cài đặt và cài đặt phần mềm."
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "Full name"
 msgstr "Họ và tên"
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "User name"
 msgstr "Tên người dùng"
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "Computer name"
 msgstr "Tên máy tính"
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "Password"
 msgstr "Mật khẩu"
 
 #. TRANSLATORS: In the empty field where the password is typed a second time.
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "Verify"
 msgstr "Nhập lại"
 
 #. TRANSLATORS: In an empty field that must be filled in.
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "Required"
 msgstr "Bắt buộc"
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "A user name starts with a lower-case letter and uses only a–z, 0–9, “-” and “_”."
 msgstr "Tên người dùng bắt đầu bằng một chữ cái viết thường và chỉ dùng a–z, 0–9, “-” và “_”."
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 #, python-brace-format
 msgid "“{name}” is taken by the system. Choose another user name."
 msgstr "“{name}” đã được hệ thống sử dụng. Hãy chọn tên người dùng khác."
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "A computer name uses only letters, digits and hyphens, and does not start or end with a hyphen."
 msgstr "Tên máy tính chỉ gồm chữ cái, chữ số và dấu gạch nối, và không bắt đầu hay kết thúc bằng dấu gạch nối."
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "The passwords do not match."
 msgstr "Mật khẩu không khớp."
 
-#: src/Pages.cpp
-msgid "Choose Your Time Zone"
-msgstr "Chọn múi giờ"
+#: src/pages/DiskPage.cpp
+msgid "Choose a Disk"
+msgstr "Chọn ổ đĩa"
 
-#: src/Pages.cpp
-msgid "The clock follows the time zone. You can change it later in Settings."
-msgstr "Đồng hồ chạy theo múi giờ. Bạn có thể thay đổi sau trong Cài đặt."
+#: src/pages/DiskPage.cpp
+msgid "Tilanux uses the whole disk. Everything on it will be erased."
+msgstr "Tilanux sẽ dùng toàn bộ ổ đĩa. Mọi dữ liệu trên đó sẽ bị xóa."
 
-#: src/Pages.cpp
-msgid "Search for a city or country"
-msgstr "Tìm thành phố hoặc quốc gia"
-
-#. TRANSLATORS: Where the cities found would be listed, when the search finds none.
-#: src/Pages.cpp
-msgid "No Results"
-msgstr "Không có kết quả"
-
-#: src/Pages.cpp
-msgid "Ready to Install"
-msgstr "Sẵn sàng cài đặt"
-
-#: src/Pages.cpp
-msgid "Check your choices. Go back to change any of them."
-msgstr "Hãy kiểm tra các lựa chọn. Quay lại nếu muốn thay đổi."
-
-#. TRANSLATORS: Under a disk's name; {disk} is its size, such as "512.1 GB".
-#: src/Pages.cpp
+#. TRANSLATORS: Beside a disk; {size} is a size such as "12.0 GB".
+#: src/pages/DiskPage.cpp
 #, python-brace-format
-msgid "Partitioned manually, {disk}"
-msgstr "Phân vùng thủ công, {disk}"
+msgid "Too small, needs {size}"
+msgstr "Quá nhỏ, cần {size}"
 
-#: src/Pages.cpp
-msgid "No existing partition is erased."
-msgstr "Không phân vùng hiện có nào bị xóa."
+#: src/pages/DiskPage.cpp
+msgid "No disk was found to install on."
+msgstr "Không tìm thấy ổ đĩa nào để cài đặt."
 
-#: src/Pages.cpp
+#: src/pages/DiskPage.cpp
 #, python-brace-format
-msgid "Everything on {disk} will be erased. This cannot be undone."
-msgstr "Mọi dữ liệu trên {disk} sẽ bị xóa. Không thể hoàn tác thao tác này."
+msgid "The disks cannot be listed: {error}"
+msgstr "Không thể liệt kê các ổ đĩa: {error}"
 
-#: src/Pages.cpp
-#, python-brace-format
-msgid "Every partition on {disk} will be deleted. This cannot be undone."
-msgstr "Mọi phân vùng trên {disk} sẽ bị xóa. Không thể hoàn tác thao tác này."
-
-#: src/Pages.cpp
-#, python-brace-format
-msgid "Everything on {partitions} will be erased. This cannot be undone."
-msgstr "Mọi dữ liệu trên {partitions} sẽ bị xóa. Không thể hoàn tác thao tác này."
-
-#: src/Pages.cpp
-msgid "Installing…"
-msgstr "Đang cài đặt…"
-
-#: src/Pages.cpp
-msgid "Keep the computer on until the installation is complete."
-msgstr "Hãy để máy tính bật cho đến khi cài đặt xong."
-
-#: src/Pages.cpp
-msgid "Preparing the disk…"
-msgstr "Đang chuẩn bị ổ đĩa…"
-
-#: src/Pages.cpp
-msgid "Copying the system…"
-msgstr "Đang sao chép hệ thống…"
-
-#: src/Pages.cpp
-msgid "Setting up your account and settings…"
-msgstr "Đang thiết lập tài khoản và cài đặt…"
-
-#: src/Pages.cpp
-msgid "Installing the boot loader…"
-msgstr "Đang cài đặt trình nạp khởi động…"
-
-#: src/Pages.cpp
-msgid "Finishing…"
-msgstr "Đang hoàn tất…"
-
-#: src/Pages.cpp
-msgid "Tilanux Is Installed"
-msgstr "Đã cài đặt Tilanux"
-
-#: src/Pages.cpp
-msgid "Restart the computer and remove the installation medium to start using Tilanux."
-msgstr "Hãy khởi động lại máy tính và tháo phương tiện cài đặt để bắt đầu dùng Tilanux."
-
-#: src/Pages.cpp
-msgid "The Installation Failed"
-msgstr "Cài đặt không thành công"
-
-#: src/Pages.cpp
-#, python-brace-format
-msgid "Tilanux could not be installed. The details are in {path}."
-msgstr "Không thể cài đặt Tilanux. Chi tiết có trong {path}."
+#: src/pages/LanguagePage.cpp
+msgid "Choose Your Language"
+msgstr "Chọn ngôn ngữ"
 
 #. TRANSLATORS: What a partition is used for: nothing.
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Not used"
 msgstr "Không dùng"
 
 #. TRANSLATORS: What a partition is used for; {mount} is "/".
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "{mount} (system)"
 msgstr "{mount} (hệ thống)"
 
 #. TRANSLATORS: What a partition is used for; {mount} is "/boot/efi".
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "{mount} (EFI system)"
 msgstr "{mount} (hệ thống EFI)"
 
 #. TRANSLATORS: What a partition is used for: swap space.
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Swap"
 msgstr "Swap"
 
 #. TRANSLATORS: What a partition is used for: the boot loader on a computer without UEFI.
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "BIOS boot"
 msgstr "Khởi động BIOS"
 
 #. TRANSLATORS: Marks a partition that exists and will be formatted.
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Format"
 msgstr "Định dạng"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Free space"
 msgstr "Dung lượng trống"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "New partition"
 msgstr "Phân vùng mới"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Size"
 msgstr "Kích thước"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Use as"
 msgstr "Dùng làm"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "File system"
 msgstr "Hệ thống tệp"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Format this partition"
 msgstr "Định dạng phân vùng này"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Cancel"
 msgstr "Hủy"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Add"
 msgstr "Thêm"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Save"
 msgstr "Lưu"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Partition the Disk"
 msgstr "Phân vùng ổ đĩa"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "New Partition Table"
 msgstr "Bảng phân vùng mới"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Add…"
 msgstr "Thêm…"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Edit…"
 msgstr "Sửa…"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Delete"
 msgstr "Xóa"
 
 #. TRANSLATORS: "Partition" is the header of the column of partition names.
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Partition"
 msgstr "Phân vùng"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "Nothing changes on {disk} until you install."
 msgstr "Không có gì thay đổi trên {disk} cho đến khi bạn cài đặt."
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "The partitions cannot be read: {error}"
 msgstr "Không thể đọc các phân vùng: {error}"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Create a new partition table?"
 msgstr "Tạo bảng phân vùng mới?"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "Every partition on {disk} will be deleted when Tilanux is installed."
 msgstr "Mọi phân vùng trên {disk} sẽ bị xóa khi cài đặt Tilanux."
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Add Partition"
 msgstr "Thêm phân vùng"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "New Partition"
 msgstr "Phân vùng mới"
+
+#: src/pages/ProgressPage.cpp
+msgid "Installing…"
+msgstr "Đang cài đặt…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Keep the computer on until the installation is complete."
+msgstr "Hãy để máy tính bật cho đến khi cài đặt xong."
+
+#: src/pages/ProgressPage.cpp
+msgid "Preparing the disk…"
+msgstr "Đang chuẩn bị ổ đĩa…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Copying the system…"
+msgstr "Đang sao chép hệ thống…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Setting up your account and settings…"
+msgstr "Đang thiết lập tài khoản và cài đặt…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Installing the boot loader…"
+msgstr "Đang cài đặt trình nạp khởi động…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Finishing…"
+msgstr "Đang hoàn tất…"
+
+#: src/pages/ResultPage.cpp
+msgid "Tilanux Is Installed"
+msgstr "Đã cài đặt Tilanux"
+
+#: src/pages/ResultPage.cpp
+msgid "Restart the computer and remove the installation medium to start using Tilanux."
+msgstr "Hãy khởi động lại máy tính và tháo phương tiện cài đặt để bắt đầu dùng Tilanux."
+
+#: src/pages/ResultPage.cpp
+msgid "The Installation Failed"
+msgstr "Cài đặt không thành công"
+
+#: src/pages/ResultPage.cpp
+#, python-brace-format
+msgid "Tilanux could not be installed. The details are in {path}."
+msgstr "Không thể cài đặt Tilanux. Chi tiết có trong {path}."
+
+#: src/pages/SummaryPage.cpp
+msgid "Ready to Install"
+msgstr "Sẵn sàng cài đặt"
+
+#: src/pages/SummaryPage.cpp
+msgid "Check your choices. Go back to change any of them."
+msgstr "Hãy kiểm tra các lựa chọn. Quay lại nếu muốn thay đổi."
+
+#. TRANSLATORS: Under a disk's name; {disk} is its size, such as "512.1 GB".
+#: src/pages/SummaryPage.cpp
+#, python-brace-format
+msgid "Partitioned manually, {disk}"
+msgstr "Phân vùng thủ công, {disk}"
+
+#: src/pages/SummaryPage.cpp
+msgid "No existing partition is erased."
+msgstr "Không phân vùng hiện có nào bị xóa."
+
+#: src/pages/SummaryPage.cpp
+#, python-brace-format
+msgid "Everything on {disk} will be erased. This cannot be undone."
+msgstr "Mọi dữ liệu trên {disk} sẽ bị xóa. Không thể hoàn tác thao tác này."
+
+#: src/pages/SummaryPage.cpp
+#, python-brace-format
+msgid "Every partition on {disk} will be deleted. This cannot be undone."
+msgstr "Mọi phân vùng trên {disk} sẽ bị xóa. Không thể hoàn tác thao tác này."
+
+#: src/pages/SummaryPage.cpp
+#, python-brace-format
+msgid "Everything on {partitions} will be erased. This cannot be undone."
+msgstr "Mọi dữ liệu trên {partitions} sẽ bị xóa. Không thể hoàn tác thao tác này."
+
+#: src/pages/TimeZonePage.cpp
+msgid "Choose Your Time Zone"
+msgstr "Chọn múi giờ"
+
+#: src/pages/TimeZonePage.cpp
+msgid "The clock follows the time zone. You can change it later in Settings."
+msgstr "Đồng hồ chạy theo múi giờ. Bạn có thể thay đổi sau trong Cài đặt."
+
+#: src/pages/TimeZonePage.cpp
+msgid "Search for a city or country"
+msgstr "Tìm thành phố hoặc quốc gia"
+
+#. TRANSLATORS: Where the cities found would be listed, when the search finds none.
+#: src/pages/TimeZonePage.cpp
+msgid "No Results"
+msgstr "Không có kết quả"
+
+#: src/pages/UtilitiesPage.cpp
+msgid "Tilanux Utilities"
+msgstr "Tiện ích Tilanux"
+
+#: src/pages/UtilitiesPage.cpp
+msgid "Explore the live desktop without installing."
+msgstr "Khám phá màn hình nền trực tiếp mà không cần cài đặt."
+
+#: src/pages/UtilitiesPage.cpp
+msgid "Disk Utility"
+msgstr "Tiện ích Ổ đĩa"
+
+#: src/pages/UtilitiesPage.cpp
+msgid "Inspect and manage storage devices."
+msgstr "Kiểm tra và quản lý thiết bị lưu trữ."
 
 #: data/tilanux-installer.desktop
 msgid "Install Tilanux on this computer"

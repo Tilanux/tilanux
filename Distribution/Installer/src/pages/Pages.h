@@ -1,10 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
 #include "Backend.h"
-#include "Components.h"
+#include "views/Page.h"
 #include "Languages.h"
 #include "TimeZones.h"
 
@@ -19,7 +22,6 @@
 namespace tilanux::ui {
 class BusyIndicator;
 class DropDownPopup;
-class ListView;
 class ProgressBar;
 class SearchField;
 class TextField;
@@ -35,6 +37,7 @@ public:
     const InstallerLanguage& selectedLanguage() const;
     // Its own text again, in the language now spoken.
     void retranslate();
+    void focusList();
 
     std::function<void()> onSelectionChanged;
 
@@ -45,15 +48,33 @@ protected:
 
 private:
     Card* m_card;
-    tilanux::ui::ListView* m_list;
+    ChoiceList* m_list;
+    void select(size_t row);
     size_t m_selected = 0;
-    bool m_scrolled = false;
 };
 
-class WelcomePage : public Page
+class UtilitiesPage : public Page
 {
 public:
-    WelcomePage();
+    enum class Action { Install, Try, DiskUtility };
+
+    UtilitiesPage();
+    Action selection() const { return m_selection; }
+    void select(Action action);
+    std::function<void()> onActivated;
+
+    bool acceptsFocus() const override { return true; }
+    AccessibleRole accessibleRole() const override { return AccessibleRole::List; }
+    double contentWidth() const override { return 536; }
+    double contentHeight() const override;
+
+protected:
+    void layoutContent() override;
+    bool keyPress(const tilanux::ui::KeyEvent& event) override;
+
+private:
+    class Row;
+    Action m_selection = Action::Install;
 };
 
 // The disks to install on, one chosen: side by side as tiles, or as a list
@@ -62,6 +83,8 @@ class DiskPage : public Page
 {
 public:
     DiskPage();
+    bool acceptsFocus() const override { return true; }
+    bool keyPress(const tilanux::ui::KeyEvent& event) override;
 
     void setLoading();
     // `preferred` is chosen again when it is still there.
@@ -93,11 +116,12 @@ private:
     tilanux::ui::View* m_row;
     std::vector<Tile*> m_tiles;
     Card* m_card;
-    tilanux::ui::ListView* m_list;
+    ChoiceList* m_list;
     tilanux::ui::BusyIndicator* m_busy;
     tilanux::ui::Label* m_message;
     std::vector<DiskInfo> m_disks;
     int m_selected = -1;
+    std::string m_error;
     bool m_loading = true;
 };
 
@@ -154,8 +178,7 @@ private:
     bool m_hostNameEdited = false;
 };
 
-// The zone chosen is a pin on the map; a press on the map takes the nearest
-// city's, and the search lists the cities and countries by name.
+// Searchable list of cities and countries.
 class TimeZonePage : public Page
 {
 public:
@@ -164,6 +187,7 @@ public:
     // Null while none is chosen.
     const TimeZone* selectedZone() const;
     void scrollToSelection();
+    void focusSearch();
     // What the search field holds.
     void setQuery(const std::string& query);
     void takeStateFrom(const TimeZonePage& other);
@@ -181,7 +205,7 @@ private:
 
     tilanux::ui::SearchField* m_search;
     Card* m_card;
-    tilanux::ui::ListView* m_list;
+    ChoiceList* m_list;
     tilanux::ui::Label* m_empty;
     std::vector<TimeZone> m_zones;
     std::vector<size_t> m_shown;

@@ -196,6 +196,23 @@ jobs:
             echo "Tests passed (timing-labelled suites excluded, as ever)."
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Render native installer pages
+        if: github.event_name == 'workflow_dispatch' && contains(needs.resolve.outputs.components, 'tilanux-installer')
+        run: |
+          for spec in 'en 1 light' 'de 1.5 dark' 'ja 2 light'; do
+            read -r language scale mode <<< "$spec"
+            LANG=en_US.UTF-8 LANGUAGE="$language" build/tilanux-installer/tests/installer-capture \
+              "build/installer-captures/$language" Distribution/Installer/data "$scale" "$mode"
+          done
+
+      - name: Collect installer pages
+        if: always() && github.event_name == 'workflow_dispatch' && contains(needs.resolve.outputs.components, 'tilanux-installer')
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-pages
+          path: build/installer-captures
+          if-no-files-found: error
+
       - name: Exercise live clients in the disposable component container
         if: github.event_name == 'workflow_dispatch' && contains(needs.resolve.outputs.components, 'tilanux-compositor') && contains(needs.resolve.outputs.components, 'tilanux-installer') && contains(needs.resolve.outputs.components, 'filemanager') && contains(needs.resolve.outputs.components, 'terminal')
         run: |

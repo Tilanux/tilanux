@@ -1,10 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
 #include "ui/Image.h"
 #include "ui/Label.h"
+#include "ui/ListView.h"
 #include "ui/View.h"
 
 #include <functional>
@@ -20,9 +24,9 @@ class ThemeIcon;
 
 // The width of every page's text and content.
 inline constexpr double kContentWidth = 480;
-// The window the pages sit in.
-inline constexpr double kWindowWidth = 880;
-inline constexpr double kWindowHeight = 560;
+// Preferred initial size in logical pixels.
+inline constexpr double kWindowWidth = 820;
+inline constexpr double kWindowHeight = 580;
 // From the window's edges to its buttons and to a page's icon.
 inline constexpr double kWindowMargin = 32;
 // The window's buttons, kWindowMargin from its bottom.
@@ -89,6 +93,9 @@ class ChoiceRow : public tilanux::ui::View
 {
 public:
     ChoiceRow();
+    AccessibleRole accessibleRole() const override { return AccessibleRole::ListItem; }
+    bool accessibleSelected() const override { return m_selected; }
+    std::string accessibleName() const override { return m_title->text(); }
 
     void setIconName(const std::string& name);
     void setTitle(std::string title);
@@ -204,48 +211,28 @@ private:
     bool m_warning = true;
 };
 
-// A page of the installer: an icon, a title and a line under it, then the
-// page's content.
-class Page : public tilanux::ui::View
-{
-public:
-    enum class Kind {
-        // The header at the top, where every such page has it, and the
-        // content centred in the space left above the buttons.
-        Task,
-        // Header and content as one block, centred above the buttons.
-        Hero,
-    };
-
-    explicit Page(Kind kind = Kind::Task);
-
-    void setIcon(std::unique_ptr<tilanux::ui::View> icon, double width, double height);
-    void setThemeIcon(const std::string& name);
-    void setTitle(std::string title);
-    void setSubtitle(std::string subtitle);
-
-    // Under the header, contentWidth() wide.
-    tilanux::ui::View* content() const { return m_content; }
-    virtual double contentWidth() const { return kContentWidth; }
-    virtual double contentHeight() const { return 0; }
-
-    // Taken off the bottom of the page for the window's buttons.
-    static constexpr double kFooterHeight = 88;
-
-protected:
-    void layout() override;
-    virtual void layoutContent() {}
-
-private:
-    Kind m_kind;
-    tilanux::ui::View* m_icon = nullptr;
-    double m_iconWidth = 0;
-    double m_iconHeight = 0;
-    tilanux::ui::Label* m_title;
-    tilanux::ui::Label* m_subtitle;
-    tilanux::ui::View* m_content;
-};
-
 // "476.9 GB", in powers of ten as disks are sold; a line never breaks before
 // the unit.
 std::string formatSize(uint64_t bytes);
+
+// ScrollView clamps against the laid-out content, which a replacement list
+// does not have until its first layout.
+class ChoiceList final : public tilanux::ui::ListView
+{
+public:
+    void restoreScroll(tilanux::ui::PointF offset);
+    void reveal(size_t row);
+
+protected:
+    void layout() override;
+
+private:
+    std::optional<tilanux::ui::PointF> m_offset;
+    std::optional<size_t> m_reveal;
+};
+
+ChoiceList* addChoiceList(Card* card, double rowHeight);
+
+struct DiskInfo;
+std::string diskName(const DiskInfo& disk);
+const char* diskIcon(const DiskInfo& disk);

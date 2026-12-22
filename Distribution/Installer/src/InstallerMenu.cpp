@@ -35,13 +35,13 @@ void InstallerWindow::requestQuit()
 
 void InstallerWindow::returnToUtilities()
 {
-    if (m_backend.isRunning() || m_switching || m_step == Step::Progress || m_step == Step::Welcome)
+    if (m_backend.isRunning() || m_switching || m_step == Step::Progress || m_step == Step::Utilities)
         return;
     if (m_step == Step::Language)
-        go(Step::Welcome);
+        go(Step::Utilities);
     else
         confirm(tr("Leave installation and return to Utilities?"), tr("Return to Utilities"),
-                [this] { go(Step::Welcome); });
+                [this] { go(Step::Utilities); });
 }
 
 void InstallerWindow::tryDesktop()
@@ -92,7 +92,7 @@ void InstallerWindow::buildMenu()
     app->bindCommand(quit, 'q', ControlModifier);
     app->onAboutToShow = [this, app, utilities, quit] {
         const bool available = !m_switching && !m_backend.isRunning() && m_step != Step::Progress;
-        app->setItemEnabled(utilities, available && m_step != Step::Welcome);
+        app->setItemEnabled(utilities, available && m_step != Step::Utilities);
         app->setItemEnabled(quit, available);
     };
 

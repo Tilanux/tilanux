@@ -100,8 +100,81 @@ msgstr "De bestandssystemen kunnen niet worden weergegeven."
 msgid "The partitions cannot be read."
 msgstr "De partities kunnen niet worden gelezen."
 
-#: src/InstallerWindow.cpp data/tilanux-installer.desktop
-#: data/tilanux-installer-autostart.desktop
+#: src/InstallerMenu.cpp
+msgid "Quit Installer and try Tilanux?"
+msgstr "Het installatieprogramma stoppen en Tilanux uitproberen?"
+
+#: src/InstallerMenu.cpp src/pages/UtilitiesPage.cpp
+msgid "Try Tilanux"
+msgstr "Tilanux proberen"
+
+#: src/InstallerMenu.cpp
+msgid "Leave installation and return to Utilities?"
+msgstr "De installatie verlaten en terugkeren naar de hulpprogramma’s?"
+
+#: src/InstallerMenu.cpp
+msgid "Return to Utilities"
+msgstr "Terug naar hulpprogramma’s"
+
+#: src/InstallerMenu.cpp
+msgid "The live desktop could not start."
+msgstr "Het livebureaublad kon niet worden gestart."
+
+#: src/InstallerMenu.cpp
+msgid "Retry"
+msgstr "Opnieuw proberen"
+
+#: src/InstallerMenu.cpp
+msgid "Tilanux Installer"
+msgstr "Tilanux-installatieprogramma"
+
+#: src/InstallerMenu.cpp
+msgid "About Tilanux Installer"
+msgstr "Over het Tilanux-installatieprogramma"
+
+#: src/InstallerMenu.cpp src/pages/UtilitiesPage.cpp
+msgid "Install Tilanux on this computer."
+msgstr "Tilanux op deze computer installeren."
+
+#: src/InstallerMenu.cpp
+msgid "OK"
+msgstr "OK"
+
+#: src/InstallerMenu.cpp
+msgid "Quit Installer"
+msgstr "Stop installatieprogramma"
+
+#: src/InstallerMenu.cpp
+msgid "Edit"
+msgstr "Bewerken"
+
+#: src/InstallerMenu.cpp
+msgid "Undo"
+msgstr "Ongedaan maken"
+
+#: src/InstallerMenu.cpp
+msgid "Redo"
+msgstr "Opnieuw"
+
+#: src/InstallerMenu.cpp
+msgid "Cut"
+msgstr "Knippen"
+
+#: src/InstallerMenu.cpp
+msgid "Copy"
+msgstr "Kopiëren"
+
+#: src/InstallerMenu.cpp
+msgid "Paste"
+msgstr "Plakken"
+
+#: src/InstallerMenu.cpp
+msgid "Select All"
+msgstr "Alles selecteren"
+
+#: src/InstallerWindow.cpp src/pages/UtilitiesPage.cpp
+#: src/views/InstallerFrame.cpp data/tilanux-installer-autostart.desktop
+#: data/tilanux-installer.desktop
 msgid "Install Tilanux"
 msgstr "Tilanux installeren"
 
@@ -112,10 +185,6 @@ msgstr "Doorgaan"
 #: src/InstallerWindow.cpp
 msgid "Back"
 msgstr "Terug"
-
-#: src/InstallerWindow.cpp
-msgid "Try Tilanux"
-msgstr "Tilanux proberen"
 
 #. TRANSLATORS: A button: choose the partitions by hand instead of erasing the disk.
 #: src/InstallerWindow.cpp
@@ -147,310 +216,314 @@ msgstr "Nu herstarten"
 msgid "Try Again"
 msgstr "Opnieuw proberen"
 
-#: src/Pages.cpp
-msgid "Choose Your Language"
-msgstr "Kies je taal"
-
-#: src/Pages.cpp
-msgid "The installer and the installed system use this language."
-msgstr "Het installatieprogramma en het geïnstalleerde systeem gebruiken deze taal."
-
-#: src/Pages.cpp
-msgid "Welcome"
-msgstr "Welkom"
-
-#: src/Pages.cpp
-msgid "Try Tilanux without changing your computer, or install it now."
-msgstr "Probeer Tilanux zonder je computer te wijzigen, of installeer het nu."
-
-#: src/Pages.cpp
-msgid "Choose a Disk"
-msgstr "Kies een schijf"
-
-#: src/Pages.cpp
-msgid "Tilanux uses the whole disk. Everything on it will be erased."
-msgstr "Tilanux gebruikt de hele schijf. Alles wat erop staat, wordt gewist."
-
-#. TRANSLATORS: Beside a disk; {size} is a size such as "12.0 GB".
-#: src/Pages.cpp
-#, python-brace-format
-msgid "Too small, needs {size}"
-msgstr "Te klein, {size} nodig"
-
-#: src/Pages.cpp
-msgid "No disk was found to install on."
-msgstr "Er is geen schijf gevonden om op te installeren."
-
-#: src/Pages.cpp
-#, python-brace-format
-msgid "The disks cannot be listed: {error}"
-msgstr "De schijven kunnen niet worden weergegeven: {error}"
-
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "Create Your Account"
 msgstr "Maak je account aan"
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "This account can change settings and install software."
 msgstr "Met dit account kun je instellingen wijzigen en software installeren."
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "Full name"
 msgstr "Volledige naam"
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "User name"
 msgstr "Gebruikersnaam"
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "Computer name"
 msgstr "Computernaam"
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "Password"
 msgstr "Wachtwoord"
 
 #. TRANSLATORS: In the empty field where the password is typed a second time.
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "Verify"
 msgstr "Bevestigen"
 
 #. TRANSLATORS: In an empty field that must be filled in.
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "Required"
 msgstr "Vereist"
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "A user name starts with a lower-case letter and uses only a–z, 0–9, “-” and “_”."
 msgstr "Een gebruikersnaam begint met een kleine letter en bevat alleen a–z, 0–9, “-” en “_”."
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 #, python-brace-format
 msgid "“{name}” is taken by the system. Choose another user name."
 msgstr "“{name}” is in gebruik door het systeem. Kies een andere gebruikersnaam."
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "A computer name uses only letters, digits and hyphens, and does not start or end with a hyphen."
 msgstr "Een computernaam bevat alleen letters, cijfers en koppeltekens, en begint of eindigt niet met een koppelteken."
 
-#: src/Pages.cpp
+#: src/pages/AccountPage.cpp
 msgid "The passwords do not match."
 msgstr "De wachtwoorden komen niet overeen."
 
-#: src/Pages.cpp
-msgid "Choose Your Time Zone"
-msgstr "Kies je tijdzone"
+#: src/pages/DiskPage.cpp
+msgid "Choose a Disk"
+msgstr "Kies een schijf"
 
-#: src/Pages.cpp
-msgid "The clock follows the time zone. You can change it later in Settings."
-msgstr "De klok volgt de tijdzone. Je kunt dit later wijzigen in Instellingen."
+#: src/pages/DiskPage.cpp
+msgid "Tilanux uses the whole disk. Everything on it will be erased."
+msgstr "Tilanux gebruikt de hele schijf. Alles wat erop staat, wordt gewist."
 
-#: src/Pages.cpp
-msgid "Search for a city or country"
-msgstr "Zoek een stad of land"
-
-#. TRANSLATORS: Where the cities found would be listed, when the search finds none.
-#: src/Pages.cpp
-msgid "No Results"
-msgstr "Geen resultaten"
-
-#: src/Pages.cpp
-msgid "Ready to Install"
-msgstr "Klaar om te installeren"
-
-#: src/Pages.cpp
-msgid "Check your choices. Go back to change any of them."
-msgstr "Controleer je keuzes. Ga terug om er een te wijzigen."
-
-#. TRANSLATORS: Under a disk's name; {disk} is its size, such as "512.1 GB".
-#: src/Pages.cpp
+#. TRANSLATORS: Beside a disk; {size} is a size such as "12.0 GB".
+#: src/pages/DiskPage.cpp
 #, python-brace-format
-msgid "Partitioned manually, {disk}"
-msgstr "Handmatig gepartitioneerd, {disk}"
+msgid "Too small, needs {size}"
+msgstr "Te klein, {size} nodig"
 
-#: src/Pages.cpp
-msgid "No existing partition is erased."
-msgstr "Er wordt geen bestaande partitie gewist."
+#: src/pages/DiskPage.cpp
+msgid "No disk was found to install on."
+msgstr "Er is geen schijf gevonden om op te installeren."
 
-#: src/Pages.cpp
+#: src/pages/DiskPage.cpp
 #, python-brace-format
-msgid "Everything on {disk} will be erased. This cannot be undone."
-msgstr "Alles op {disk} wordt gewist. Dit kan niet ongedaan worden gemaakt."
+msgid "The disks cannot be listed: {error}"
+msgstr "De schijven kunnen niet worden weergegeven: {error}"
 
-#: src/Pages.cpp
-#, python-brace-format
-msgid "Every partition on {disk} will be deleted. This cannot be undone."
-msgstr "Alle partities op {disk} worden verwijderd. Dit kan niet ongedaan worden gemaakt."
-
-#: src/Pages.cpp
-#, python-brace-format
-msgid "Everything on {partitions} will be erased. This cannot be undone."
-msgstr "Alles op {partitions} wordt gewist. Dit kan niet ongedaan worden gemaakt."
-
-#: src/Pages.cpp
-msgid "Installing…"
-msgstr "Installeren…"
-
-#: src/Pages.cpp
-msgid "Keep the computer on until the installation is complete."
-msgstr "Laat de computer aanstaan totdat de installatie is voltooid."
-
-#: src/Pages.cpp
-msgid "Preparing the disk…"
-msgstr "Schijf voorbereiden…"
-
-#: src/Pages.cpp
-msgid "Copying the system…"
-msgstr "Systeem kopiëren…"
-
-#: src/Pages.cpp
-msgid "Setting up your account and settings…"
-msgstr "Je account en instellingen instellen…"
-
-#: src/Pages.cpp
-msgid "Installing the boot loader…"
-msgstr "Bootloader installeren…"
-
-#: src/Pages.cpp
-msgid "Finishing…"
-msgstr "Afronden…"
-
-#: src/Pages.cpp
-msgid "Tilanux Is Installed"
-msgstr "Tilanux is geïnstalleerd"
-
-#: src/Pages.cpp
-msgid "Restart the computer and remove the installation medium to start using Tilanux."
-msgstr "Start de computer opnieuw op en verwijder het installatiemedium om Tilanux te gaan gebruiken."
-
-#: src/Pages.cpp
-msgid "The Installation Failed"
-msgstr "De installatie is mislukt"
-
-#: src/Pages.cpp
-#, python-brace-format
-msgid "Tilanux could not be installed. The details are in {path}."
-msgstr "Tilanux kan niet worden geïnstalleerd. De details staan in {path}."
+#: src/pages/LanguagePage.cpp
+msgid "Choose Your Language"
+msgstr "Kies je taal"
 
 #. TRANSLATORS: What a partition is used for: nothing.
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Not used"
 msgstr "Niet gebruikt"
 
 #. TRANSLATORS: What a partition is used for; {mount} is "/".
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "{mount} (system)"
 msgstr "{mount} (systeem)"
 
 #. TRANSLATORS: What a partition is used for; {mount} is "/boot/efi".
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "{mount} (EFI system)"
 msgstr "{mount} (EFI-systeem)"
 
 #. TRANSLATORS: What a partition is used for: swap space.
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Swap"
 msgstr "Swap"
 
 #. TRANSLATORS: What a partition is used for: the boot loader on a computer without UEFI.
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "BIOS boot"
 msgstr "BIOS-opstart"
 
 #. TRANSLATORS: Marks a partition that exists and will be formatted.
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Format"
 msgstr "Formatteren"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Free space"
 msgstr "Vrije ruimte"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "New partition"
 msgstr "Nieuwe partitie"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Size"
 msgstr "Grootte"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Use as"
 msgstr "Gebruiken als"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "File system"
 msgstr "Bestandssysteem"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Format this partition"
 msgstr "Deze partitie formatteren"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Cancel"
 msgstr "Annuleren"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Add"
 msgstr "Toevoegen"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Save"
 msgstr "Opslaan"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Partition the Disk"
 msgstr "Schijf partitioneren"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "New Partition Table"
 msgstr "Nieuwe partitietabel"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Add…"
 msgstr "Toevoegen…"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Edit…"
 msgstr "Bewerken…"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Delete"
 msgstr "Verwijderen"
 
 #. TRANSLATORS: "Partition" is the header of the column of partition names.
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Partition"
 msgstr "Partitie"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "Nothing changes on {disk} until you install."
 msgstr "Er verandert niets op {disk} totdat je installeert."
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "The partitions cannot be read: {error}"
 msgstr "De partities kunnen niet worden gelezen: {error}"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Create a new partition table?"
 msgstr "Een nieuwe partitietabel aanmaken?"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "Every partition on {disk} will be deleted when Tilanux is installed."
 msgstr "Alle partities op {disk} worden verwijderd wanneer Tilanux wordt geïnstalleerd."
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "Add Partition"
 msgstr "Partitie toevoegen"
 
-#: src/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp
 msgid "New Partition"
 msgstr "Nieuwe partitie"
+
+#: src/pages/ProgressPage.cpp
+msgid "Installing…"
+msgstr "Installeren…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Keep the computer on until the installation is complete."
+msgstr "Laat de computer aanstaan totdat de installatie is voltooid."
+
+#: src/pages/ProgressPage.cpp
+msgid "Preparing the disk…"
+msgstr "Schijf voorbereiden…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Copying the system…"
+msgstr "Systeem kopiëren…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Setting up your account and settings…"
+msgstr "Je account en instellingen instellen…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Installing the boot loader…"
+msgstr "Bootloader installeren…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Finishing…"
+msgstr "Afronden…"
+
+#: src/pages/ResultPage.cpp
+msgid "Tilanux Is Installed"
+msgstr "Tilanux is geïnstalleerd"
+
+#: src/pages/ResultPage.cpp
+msgid "Restart the computer and remove the installation medium to start using Tilanux."
+msgstr "Start de computer opnieuw op en verwijder het installatiemedium om Tilanux te gaan gebruiken."
+
+#: src/pages/ResultPage.cpp
+msgid "The Installation Failed"
+msgstr "De installatie is mislukt"
+
+#: src/pages/ResultPage.cpp
+#, python-brace-format
+msgid "Tilanux could not be installed. The details are in {path}."
+msgstr "Tilanux kan niet worden geïnstalleerd. De details staan in {path}."
+
+#: src/pages/SummaryPage.cpp
+msgid "Ready to Install"
+msgstr "Klaar om te installeren"
+
+#: src/pages/SummaryPage.cpp
+msgid "Check your choices. Go back to change any of them."
+msgstr "Controleer je keuzes. Ga terug om er een te wijzigen."
+
+#. TRANSLATORS: Under a disk's name; {disk} is its size, such as "512.1 GB".
+#: src/pages/SummaryPage.cpp
+#, python-brace-format
+msgid "Partitioned manually, {disk}"
+msgstr "Handmatig gepartitioneerd, {disk}"
+
+#: src/pages/SummaryPage.cpp
+msgid "No existing partition is erased."
+msgstr "Er wordt geen bestaande partitie gewist."
+
+#: src/pages/SummaryPage.cpp
+#, python-brace-format
+msgid "Everything on {disk} will be erased. This cannot be undone."
+msgstr "Alles op {disk} wordt gewist. Dit kan niet ongedaan worden gemaakt."
+
+#: src/pages/SummaryPage.cpp
+#, python-brace-format
+msgid "Every partition on {disk} will be deleted. This cannot be undone."
+msgstr "Alle partities op {disk} worden verwijderd. Dit kan niet ongedaan worden gemaakt."
+
+#: src/pages/SummaryPage.cpp
+#, python-brace-format
+msgid "Everything on {partitions} will be erased. This cannot be undone."
+msgstr "Alles op {partitions} wordt gewist. Dit kan niet ongedaan worden gemaakt."
+
+#: src/pages/TimeZonePage.cpp
+msgid "Choose Your Time Zone"
+msgstr "Kies je tijdzone"
+
+#: src/pages/TimeZonePage.cpp
+msgid "The clock follows the time zone. You can change it later in Settings."
+msgstr "De klok volgt de tijdzone. Je kunt dit later wijzigen in Instellingen."
+
+#: src/pages/TimeZonePage.cpp
+msgid "Search for a city or country"
+msgstr "Zoek een stad of land"
+
+#. TRANSLATORS: Where the cities found would be listed, when the search finds none.
+#: src/pages/TimeZonePage.cpp
+msgid "No Results"
+msgstr "Geen resultaten"
+
+#: src/pages/UtilitiesPage.cpp
+msgid "Tilanux Utilities"
+msgstr "Tilanux-hulpprogramma’s"
+
+#: src/pages/UtilitiesPage.cpp
+msgid "Explore the live desktop without installing."
+msgstr "Verken het bureaublad zonder installatie."
+
+#: src/pages/UtilitiesPage.cpp
+msgid "Disk Utility"
+msgstr "Schijfhulpprogramma"
+
+#: src/pages/UtilitiesPage.cpp
+msgid "Inspect and manage storage devices."
+msgstr "Bekijk en beheer opslagapparaten."
 
 #: data/tilanux-installer.desktop
 msgid "Install Tilanux on this computer"

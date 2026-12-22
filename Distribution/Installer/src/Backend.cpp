@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "Backend.h"
 
@@ -44,6 +47,14 @@ Backend::Backend(dbus::Connection* systemBus, dbus::Connection* sessionBus)
 }
 
 Backend::~Backend() = default;
+
+void Backend::disconnectWindow()
+{
+    m_disksCall = {};
+    m_layoutCall = {};
+    m_fileSystemsCall = {};
+    m_installCall = {};
+}
 
 void Backend::loadDisks(std::function<void(std::vector<DiskInfo> disks, std::string error)> done)
 {

@@ -4,19 +4,30 @@ pkg_check_modules(InstallerIcu REQUIRED IMPORTED_TARGET icu-uc icu-i18n)
 add_library(installer-ui STATIC
     Backend.cpp
     Backend.h
-    Components.cpp
-    Components.h
     InstallerMenu.cpp
     InstallerWindow.cpp
     InstallerWindow.h
     Languages.cpp
     Languages.h
-    Pages.cpp
-    Pages.h
-    PartitionPage.cpp
-    PartitionPage.h
     TimeZones.cpp
     TimeZones.h
+    pages/AccountPage.cpp
+    pages/DiskPage.cpp
+    pages/LanguagePage.cpp
+    pages/Pages.h
+    pages/PartitionPage.cpp
+    pages/PartitionPage.h
+    pages/ProgressPage.cpp
+    pages/ResultPage.cpp
+    pages/SummaryPage.cpp
+    pages/TimeZonePage.cpp
+    pages/UtilitiesPage.cpp
+    views/Controls.cpp
+    views/Controls.h
+    views/InstallerFrame.cpp
+    views/InstallerFrame.h
+    views/Page.cpp
+    views/Page.h
 )
 target_include_directories(installer-ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_definitions(installer-ui PRIVATE

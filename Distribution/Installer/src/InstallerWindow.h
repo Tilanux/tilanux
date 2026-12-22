@@ -22,7 +22,7 @@ class Menu;
 
 class Page;
 class LanguagePage;
-class WelcomePage;
+class UtilitiesPage;
 class DiskPage;
 class PartitionPage;
 class AccountPage;
@@ -31,14 +31,14 @@ class SummaryPage;
 class ProgressPage;
 class ResultPage;
 
-// The installer: the language, a welcome that lets the system be tried
-// instead, the choices one page each, then the installation.
+class InstallerFrame;
+
 class InstallerWindow
 {
 public:
     enum class Step {
         Language,
-        Welcome,
+        Utilities,
         Disk,
         Partition,
         Account,
@@ -62,6 +62,7 @@ public:
     Step step() const { return m_step; }
 
     LanguagePage* languagePage() const { return m_language; }
+    UtilitiesPage* utilitiesPage() const { return m_utilities; }
     DiskPage* diskPage() const { return m_disk; }
     PartitionPage* partitionPage() const { return m_partition; }
     AccountPage* accountPage() const { return m_account; }
@@ -71,7 +72,9 @@ public:
     ResultPage* resultPage() const { return m_result; }
 
 private:
-    class Root;
+    void fitWindow(tilanux::ui::SizeF preferred);
+    void focusPage();
+    bool reviewReady() const;
 
     Page* page(Step step) const;
     // Every page but the language's, whose choice lasts.
@@ -97,15 +100,18 @@ private:
     void confirm(std::string title, std::string action, std::function<void()> accepted);
 
     Backend& m_backend;
+    tilanux::ui::SizeF m_userSize;
+    bool m_desktop = false;
+    bool m_reduceMotion = false;
     bool m_initial = false;
     bool m_switching = false;
     tilanux::base::dbus::PendingCall m_handoff;
     std::unique_ptr<tilanux::ui::Menu> m_mainMenu;
     tilanux::ui::Window m_window;
     std::unique_ptr<tilanux::ui::AlertDialog> m_alert;
-    Root* m_root = nullptr;
+    InstallerFrame* m_root = nullptr;
     LanguagePage* m_language = nullptr;
-    WelcomePage* m_welcome = nullptr;
+    UtilitiesPage* m_utilities = nullptr;
     DiskPage* m_disk = nullptr;
     PartitionPage* m_partition = nullptr;
     AccountPage* m_account = nullptr;
@@ -117,7 +123,6 @@ private:
     // The partitions are chosen by hand instead of erasing the disk.
     bool m_manual = false;
     std::unique_ptr<tilanux::ui::Animation> m_transition;
-    Page* m_leaving = nullptr;
     bool m_succeeded = false;
     std::string m_error;
     tilanux::base::Subscription m_languageChanged;

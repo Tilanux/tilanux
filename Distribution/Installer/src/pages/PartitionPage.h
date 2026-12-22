@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include "Components.h"
+#include "views/Page.h"
 
 #include "common/Partitioning.h"
 
@@ -21,7 +21,6 @@ class BusyIndicator;
 class AlertDialog;
 class DialogButton;
 class DialogWindow;
-class ListView;
 class Window;
 }
 
@@ -68,6 +67,7 @@ public:
     tilanux::ui::Window* openEditDialogForCapture();
     tilanux::ui::Window* openNewTableDialogForCapture();
     bool isComplete() const;
+    void focusList();
 
     // The dialogs open over this window.
     void setWindow(tilanux::ui::Window* window) { m_window = window; }
@@ -106,7 +106,7 @@ private:
 
     PartitionBar* m_bar;
     Card* m_card;
-    tilanux::ui::ListView* m_list;
+    ChoiceList* m_list;
     tilanux::ui::BusyIndicator* m_busy;
     tilanux::ui::DialogButton* m_newTable;
     tilanux::ui::DialogButton* m_add;
