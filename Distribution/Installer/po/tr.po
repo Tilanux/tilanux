@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tilanux-installer\n"
 "Report-Msgid-Bugs-To: https://github.com/tilanux\n"
-"POT-Creation-Date: 2026-11-14 10:00+0800\n"
+"POT-Creation-Date: 2026-12-22 19:40+0530\n"
 "PO-Revision-Date: 2026-11-29 12:00+0800\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -101,6 +101,10 @@ msgstr "Dosya sistemleri listelenemiyor."
 msgid "The partitions cannot be read."
 msgstr "Bölümler okunamıyor."
 
+#: src/Backend.cpp
+msgid "The live session is ending."
+msgstr "Canlı oturum sonlandırılıyor."
+
 #: src/InstallerMenu.cpp
 msgid "Quit Installer and try Tilanux?"
 msgstr "Kurucudan çıkıp Tilanux’u denemek istiyor musunuz?"
@@ -113,7 +117,7 @@ msgstr "Tilanux'i Dene"
 msgid "Leave installation and return to Utilities?"
 msgstr "Kurulumdan çıkıp İzlencelere dönmek istiyor musunuz?"
 
-#: src/InstallerMenu.cpp
+#: src/InstallerMenu.cpp src/InstallerWindow.cpp
 msgid "Return to Utilities"
 msgstr "İzlencelere dön"
 
@@ -121,7 +125,7 @@ msgstr "İzlencelere dön"
 msgid "The live desktop could not start."
 msgstr "Canlı masaüstü başlatılamadı."
 
-#: src/InstallerMenu.cpp
+#: src/InstallerMenu.cpp src/InstallerWindow.cpp
 msgid "Retry"
 msgstr "Yeniden Dene"
 
@@ -174,8 +178,8 @@ msgid "Select All"
 msgstr "Tümünü Seç"
 
 #: src/InstallerWindow.cpp src/pages/UtilitiesPage.cpp
-#: src/views/InstallerFrame.cpp data/tilanux-installer-autostart.desktop
-#: data/tilanux-installer.desktop
+#: src/views/InstallerFrame.cpp data/tilanux-installer.desktop
+#: data/tilanux-installer-autostart.desktop
 msgid "Install Tilanux"
 msgstr "Tilanux'i Yükle"
 
@@ -186,10 +190,6 @@ msgstr "Devam"
 #: src/InstallerWindow.cpp
 msgid "Back"
 msgstr "Geri"
-
-#: src/InstallerWindow.cpp
-msgid "Disk Utility could not start."
-msgstr "Disk İzlencesi başlatılamadı."
 
 #. TRANSLATORS: A button: choose the partitions by hand instead of erasing the disk.
 #: src/InstallerWindow.cpp
@@ -203,6 +203,10 @@ msgstr "Yükle"
 #: src/InstallerWindow.cpp
 msgid "Erase Disk and Install"
 msgstr "Diski Sil ve Yükle"
+
+#: src/InstallerWindow.cpp
+msgid "Check Status"
+msgstr "Durumu Denetle"
 
 #. TRANSLATORS: After a successful installation: go on using the live system instead of restarting.
 #: src/InstallerWindow.cpp
@@ -221,39 +225,13 @@ msgstr "Şimdi Yeniden Başlat"
 msgid "Try Again"
 msgstr "Yeniden Dene"
 
-#: src/pages/AccountPage.cpp
-msgid "Create Your Account"
-msgstr "Hesabınızı Oluşturun"
+#: src/InstallerWindow.cpp
+msgid "Disk Utility could not start."
+msgstr "Disk İzlencesi başlatılamadı."
 
-#: src/pages/AccountPage.cpp
-msgid "This account can change settings and install software."
-msgstr "Bu hesap ayarları değiştirebilir ve yazılım yükleyebilir."
-
-#: src/pages/AccountPage.cpp
-msgid "Full name"
-msgstr "Tam ad"
-
-#: src/pages/AccountPage.cpp
-msgid "User name"
-msgstr "Kullanıcı adı"
-
-#: src/pages/AccountPage.cpp
-msgid "Computer name"
-msgstr "Bilgisayar adı"
-
-#: src/pages/AccountPage.cpp
-msgid "Password"
-msgstr "Parola"
-
-#. TRANSLATORS: In the empty field where the password is typed a second time.
-#: src/pages/AccountPage.cpp
-msgid "Verify"
-msgstr "Doğrula"
-
-#. TRANSLATORS: In an empty field that must be filled in.
-#: src/pages/AccountPage.cpp
-msgid "Required"
-msgstr "Gerekli"
+#: src/InstallerWindow.cpp
+msgid "The computer could not restart."
+msgstr "Bilgisayar yeniden başlatılamadı."
 
 #: src/pages/AccountPage.cpp
 msgid "A user name starts with a lower-case letter and uses only a–z, 0–9, “-” and “_”."
@@ -269,16 +247,54 @@ msgid "A computer name uses only letters, digits and hyphens, and does not start
 msgstr "Bilgisayar adı yalnızca harf, rakam ve kısa çizgi kullanır; kısa çizgiyle başlamaz veya bitmez."
 
 #: src/pages/AccountPage.cpp
+msgid "Passwords cannot contain colons or line breaks."
+msgstr "Parolalar iki nokta üst üste veya satır sonu içeremez."
+
+#: src/pages/AccountPage.cpp
 msgid "The passwords do not match."
 msgstr "Parolalar eşleşmiyor."
+
+#: src/pages/AccountPage.cpp
+msgid "Create Your Account"
+msgstr "Hesabınızı Oluşturun"
+
+#: src/pages/AccountPage.cpp
+msgid "This account can change settings and install software."
+msgstr "Bu hesap ayarları değiştirebilir ve yazılım yükleyebilir."
+
+#: src/pages/AccountPage.cpp
+msgid "Account picture"
+msgstr "Hesap resmi"
+
+#: src/pages/AccountPage.cpp
+msgid "Full name"
+msgstr "Tam ad"
+
+#: src/pages/AccountPage.cpp
+msgid "Account name"
+msgstr "Hesap adı"
+
+#: src/pages/AccountPage.cpp
+msgid "Computer name"
+msgstr "Bilgisayar adı"
+
+#: src/pages/AccountPage.cpp
+msgid "Password"
+msgstr "Parola"
+
+#. TRANSLATORS: In an empty field that must be filled in.
+#: src/pages/AccountPage.cpp
+msgid "Required"
+msgstr "Gerekli"
+
+#. TRANSLATORS: In the empty field where the password is typed a second time.
+#: src/pages/AccountPage.cpp
+msgid "Verify"
+msgstr "Doğrula"
 
 #: src/pages/DiskPage.cpp
 msgid "Choose a Disk"
 msgstr "Bir Disk Seçin"
-
-#: src/pages/DiskPage.cpp
-msgid "Unavailable"
-msgstr "Kullanılamıyor"
 
 #: src/pages/DiskPage.cpp
 msgid "Removable"
@@ -289,32 +305,18 @@ msgid "Internal"
 msgstr "Dahili"
 
 #: src/pages/DiskPage.cpp
-#, python-brace-format
-msgid "Automatic needs {size}"
-msgstr "Otomatik için {size} gerekli"
+msgid "Unavailable"
+msgstr "Kullanılamıyor"
 
-#: src/pages/DiskPage.cpp
-msgid "The disk changed or was removed. Select a disk again and review your changes."
-msgstr "Disk değişti veya çıkarıldı. Yeniden seçip değişiklikleri inceleyin."
-
-#: src/pages/DiskPage.cpp
-msgid "Automatic installation erases the selected disk."
-msgstr "Otomatik kurulum seçilen diski siler."
-
-#: src/pages/PartitionPage.cpp
-msgid "Installing will replace the partition table and erase all partitions."
-msgstr "Kurulum bölüm tablosunu değiştirip tüm bölümleri silecek."
-
-#: src/pages/PartitionPage.cpp
-#, python-brace-format
-msgid "Installing will delete or format {partitions}."
-msgstr "Kurulum şu bölümleri silecek veya biçimlendirecek: {partitions}."
-
-#. TRANSLATORS: Beside a disk; {size} is a size such as "12.0 GB".
 #: src/pages/DiskPage.cpp
 #, python-brace-format
 msgid "Too small, needs {size}"
 msgstr "Çok küçük, {size} gerekli"
+
+#: src/pages/DiskPage.cpp
+#, python-brace-format
+msgid "Automatic needs {size}"
+msgstr "Otomatik için {size} gerekli"
 
 #: src/pages/DiskPage.cpp
 msgid "No disk was found to install on."
@@ -324,6 +326,14 @@ msgstr "Yükleme yapılacak disk bulunamadı."
 #, python-brace-format
 msgid "The disks cannot be listed: {error}"
 msgstr "Diskler listelenemiyor: {error}"
+
+#: src/pages/DiskPage.cpp
+msgid "The disk changed or was removed. Select a disk again and review your changes."
+msgstr "Disk değişti veya çıkarıldı. Yeniden seçip değişiklikleri inceleyin."
+
+#: src/pages/DiskPage.cpp
+msgid "Automatic installation erases the selected disk."
+msgstr "Otomatik kurulum seçilen diski siler."
 
 #: src/pages/LanguagePage.cpp
 msgid "Choose Your Language"
@@ -357,7 +367,7 @@ msgid "BIOS boot"
 msgstr "BIOS önyükleme"
 
 #. TRANSLATORS: Marks a partition that exists and will be formatted.
-#: src/pages/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
 msgid "Format"
 msgstr "Biçimlendir"
 
@@ -365,7 +375,7 @@ msgstr "Biçimlendir"
 msgid "Free space"
 msgstr "Boş alan"
 
-#: src/pages/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
 msgid "New partition"
 msgstr "Yeni bölüm"
 
@@ -413,7 +423,7 @@ msgstr "Ekle…"
 msgid "Edit…"
 msgstr "Düzenle…"
 
-#: src/pages/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
 msgid "Delete"
 msgstr "Sil"
 
@@ -431,6 +441,19 @@ msgstr "Siz yükleyene kadar {disk} üzerinde hiçbir şey değişmez."
 #, python-brace-format
 msgid "The partitions cannot be read: {error}"
 msgstr "Bölümler okunamıyor: {error}"
+
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
+msgid "Installing will replace the partition table and erase all partitions."
+msgstr "Kurulum bölüm tablosunu değiştirip tüm bölümleri silecek."
+
+#: src/pages/PartitionPage.cpp
+#, python-brace-format
+msgid "Installing will delete or format {partitions}."
+msgstr "Kurulum şu bölümleri silecek veya biçimlendirecek: {partitions}."
+
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
+msgid "No existing partition is erased."
+msgstr "Mevcut hiçbir bölüm silinmez."
 
 #: src/pages/PartitionPage.cpp
 msgid "Create a new partition table?"
@@ -450,8 +473,8 @@ msgid "New Partition"
 msgstr "Yeni Bölüm"
 
 #: src/pages/ProgressPage.cpp
-msgid "Installing…"
-msgstr "Yükleniyor…"
+msgid "Installing Tilanux"
+msgstr "Tilanux kuruluyor"
 
 #: src/pages/ProgressPage.cpp
 msgid "Keep the computer on until the installation is complete."
@@ -460,6 +483,14 @@ msgstr "Yükleme tamamlanana kadar bilgisayarı açık tutun."
 #: src/pages/ProgressPage.cpp
 msgid "Preparing the disk…"
 msgstr "Disk hazırlanıyor…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Waiting for the installer service…"
+msgstr "Kurulum hizmeti bekleniyor…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Waiting for authorization…"
+msgstr "Yetkilendirme bekleniyor…"
 
 #: src/pages/ProgressPage.cpp
 msgid "Copying the system…"
@@ -502,30 +533,19 @@ msgstr "Yüklemeye Hazır"
 msgid "Check your choices. Go back to change any of them."
 msgstr "Seçimlerinizi kontrol edin. Herhangi birini değiştirmek için geri dönün."
 
-#. TRANSLATORS: Under a disk's name; {disk} is its size, such as "512.1 GB".
 #: src/pages/SummaryPage.cpp
 #, python-brace-format
 msgid "Partitioned manually, {disk}"
 msgstr "Elle bölümlendirildi, {disk}"
 
-#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
-msgid "No existing partition is erased."
-msgstr "Mevcut hiçbir bölüm silinmez."
+#: src/pages/SummaryPage.cpp
+msgid "Automatic"
+msgstr "Otomatik"
 
 #: src/pages/SummaryPage.cpp
 #, python-brace-format
 msgid "Everything on {disk} will be erased. This cannot be undone."
 msgstr "{disk} üzerindeki her şey silinecek. Bu işlem geri alınamaz."
-
-#: src/pages/SummaryPage.cpp
-#, python-brace-format
-msgid "Every partition on {disk} will be deleted. This cannot be undone."
-msgstr "{disk} üzerindeki tüm bölümler silinecek. Bu işlem geri alınamaz."
-
-#: src/pages/SummaryPage.cpp
-#, python-brace-format
-msgid "Everything on {partitions} will be erased. This cannot be undone."
-msgstr "{partitions} üzerindeki her şey silinecek. Bu işlem geri alınamaz."
 
 #: src/pages/TimeZonePage.cpp
 msgid "Choose Your Time Zone"

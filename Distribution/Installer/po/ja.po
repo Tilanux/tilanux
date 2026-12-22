@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tilanux-installer\n"
 "Report-Msgid-Bugs-To: https://github.com/tilanux\n"
-"POT-Creation-Date: 2026-11-14 10:00+0800\n"
+"POT-Creation-Date: 2026-12-22 19:40+0530\n"
 "PO-Revision-Date: 2026-11-13 17:29+0800\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -101,6 +101,10 @@ msgstr "ファイルシステムの一覧を取得できません。"
 msgid "The partitions cannot be read."
 msgstr "パーティションを読み込めません。"
 
+#: src/Backend.cpp
+msgid "The live session is ending."
+msgstr "ライブセッションを終了しています。"
+
 #: src/InstallerMenu.cpp
 msgid "Quit Installer and try Tilanux?"
 msgstr "インストーラを終了してTilanuxを試しますか？"
@@ -113,7 +117,7 @@ msgstr "Tilanux を試す"
 msgid "Leave installation and return to Utilities?"
 msgstr "インストールを終了してユーティリティに戻りますか？"
 
-#: src/InstallerMenu.cpp
+#: src/InstallerMenu.cpp src/InstallerWindow.cpp
 msgid "Return to Utilities"
 msgstr "ユーティリティに戻る"
 
@@ -121,7 +125,7 @@ msgstr "ユーティリティに戻る"
 msgid "The live desktop could not start."
 msgstr "ライブデスクトップを起動できませんでした。"
 
-#: src/InstallerMenu.cpp
+#: src/InstallerMenu.cpp src/InstallerWindow.cpp
 msgid "Retry"
 msgstr "再試行"
 
@@ -174,8 +178,8 @@ msgid "Select All"
 msgstr "すべてを選択"
 
 #: src/InstallerWindow.cpp src/pages/UtilitiesPage.cpp
-#: src/views/InstallerFrame.cpp data/tilanux-installer-autostart.desktop
-#: data/tilanux-installer.desktop
+#: src/views/InstallerFrame.cpp data/tilanux-installer.desktop
+#: data/tilanux-installer-autostart.desktop
 msgid "Install Tilanux"
 msgstr "Tilanux をインストール"
 
@@ -186,10 +190,6 @@ msgstr "続ける"
 #: src/InstallerWindow.cpp
 msgid "Back"
 msgstr "戻る"
-
-#: src/InstallerWindow.cpp
-msgid "Disk Utility could not start."
-msgstr "ディスクユーティリティを起動できませんでした。"
 
 #. TRANSLATORS: A button: choose the partitions by hand instead of erasing the disk.
 #: src/InstallerWindow.cpp
@@ -203,6 +203,10 @@ msgstr "インストール"
 #: src/InstallerWindow.cpp
 msgid "Erase Disk and Install"
 msgstr "ディスクを消去してインストール"
+
+#: src/InstallerWindow.cpp
+msgid "Check Status"
+msgstr "状況を確認"
 
 #. TRANSLATORS: After a successful installation: go on using the live system instead of restarting.
 #: src/InstallerWindow.cpp
@@ -221,39 +225,13 @@ msgstr "今すぐ再起動"
 msgid "Try Again"
 msgstr "もう一度試す"
 
-#: src/pages/AccountPage.cpp
-msgid "Create Your Account"
-msgstr "アカウントを作成"
+#: src/InstallerWindow.cpp
+msgid "Disk Utility could not start."
+msgstr "ディスクユーティリティを起動できませんでした。"
 
-#: src/pages/AccountPage.cpp
-msgid "This account can change settings and install software."
-msgstr "このアカウントでは、設定の変更やソフトウェアのインストールができます。"
-
-#: src/pages/AccountPage.cpp
-msgid "Full name"
-msgstr "フルネーム"
-
-#: src/pages/AccountPage.cpp
-msgid "User name"
-msgstr "ユーザ名"
-
-#: src/pages/AccountPage.cpp
-msgid "Computer name"
-msgstr "コンピュータ名"
-
-#: src/pages/AccountPage.cpp
-msgid "Password"
-msgstr "パスワード"
-
-#. TRANSLATORS: In the empty field where the password is typed a second time.
-#: src/pages/AccountPage.cpp
-msgid "Verify"
-msgstr "確認"
-
-#. TRANSLATORS: In an empty field that must be filled in.
-#: src/pages/AccountPage.cpp
-msgid "Required"
-msgstr "必須"
+#: src/InstallerWindow.cpp
+msgid "The computer could not restart."
+msgstr "コンピュータを再起動できませんでした。"
 
 #: src/pages/AccountPage.cpp
 msgid "A user name starts with a lower-case letter and uses only a–z, 0–9, “-” and “_”."
@@ -269,16 +247,54 @@ msgid "A computer name uses only letters, digits and hyphens, and does not start
 msgstr "コンピュータ名には英字、数字、ハイフンだけを使用でき、先頭と末尾にはハイフンを使用できません。"
 
 #: src/pages/AccountPage.cpp
+msgid "Passwords cannot contain colons or line breaks."
+msgstr "パスワードにコロンや改行は使用できません。"
+
+#: src/pages/AccountPage.cpp
 msgid "The passwords do not match."
 msgstr "パスワードが一致しません。"
+
+#: src/pages/AccountPage.cpp
+msgid "Create Your Account"
+msgstr "アカウントを作成"
+
+#: src/pages/AccountPage.cpp
+msgid "This account can change settings and install software."
+msgstr "このアカウントでは、設定の変更やソフトウェアのインストールができます。"
+
+#: src/pages/AccountPage.cpp
+msgid "Account picture"
+msgstr "アカウントの画像"
+
+#: src/pages/AccountPage.cpp
+msgid "Full name"
+msgstr "フルネーム"
+
+#: src/pages/AccountPage.cpp
+msgid "Account name"
+msgstr "アカウント名"
+
+#: src/pages/AccountPage.cpp
+msgid "Computer name"
+msgstr "コンピュータ名"
+
+#: src/pages/AccountPage.cpp
+msgid "Password"
+msgstr "パスワード"
+
+#. TRANSLATORS: In an empty field that must be filled in.
+#: src/pages/AccountPage.cpp
+msgid "Required"
+msgstr "必須"
+
+#. TRANSLATORS: In the empty field where the password is typed a second time.
+#: src/pages/AccountPage.cpp
+msgid "Verify"
+msgstr "確認"
 
 #: src/pages/DiskPage.cpp
 msgid "Choose a Disk"
 msgstr "ディスクを選択"
-
-#: src/pages/DiskPage.cpp
-msgid "Unavailable"
-msgstr "利用不可"
 
 #: src/pages/DiskPage.cpp
 msgid "Removable"
@@ -289,32 +305,18 @@ msgid "Internal"
 msgstr "内蔵"
 
 #: src/pages/DiskPage.cpp
-#, python-brace-format
-msgid "Automatic needs {size}"
-msgstr "自動には{size}必要"
+msgid "Unavailable"
+msgstr "利用不可"
 
-#: src/pages/DiskPage.cpp
-msgid "The disk changed or was removed. Select a disk again and review your changes."
-msgstr "ディスクが変更または取り外されました。選び直して変更内容を確認してください。"
-
-#: src/pages/DiskPage.cpp
-msgid "Automatic installation erases the selected disk."
-msgstr "自動インストールは選択したディスクを消去します。"
-
-#: src/pages/PartitionPage.cpp
-msgid "Installing will replace the partition table and erase all partitions."
-msgstr "インストール時にパーティションテーブルを置き換え、すべてのパーティションを消去します。"
-
-#: src/pages/PartitionPage.cpp
-#, python-brace-format
-msgid "Installing will delete or format {partitions}."
-msgstr "インストール時に{partitions}を削除またはフォーマットします。"
-
-#. TRANSLATORS: Beside a disk; {size} is a size such as "12.0 GB".
 #: src/pages/DiskPage.cpp
 #, python-brace-format
 msgid "Too small, needs {size}"
 msgstr "容量不足（{size} 必要）"
+
+#: src/pages/DiskPage.cpp
+#, python-brace-format
+msgid "Automatic needs {size}"
+msgstr "自動には{size}必要"
 
 #: src/pages/DiskPage.cpp
 msgid "No disk was found to install on."
@@ -324,6 +326,14 @@ msgstr "インストール先のディスクが見つかりません。"
 #, python-brace-format
 msgid "The disks cannot be listed: {error}"
 msgstr "ディスクの一覧を取得できません: {error}"
+
+#: src/pages/DiskPage.cpp
+msgid "The disk changed or was removed. Select a disk again and review your changes."
+msgstr "ディスクが変更または取り外されました。選び直して変更内容を確認してください。"
+
+#: src/pages/DiskPage.cpp
+msgid "Automatic installation erases the selected disk."
+msgstr "自動インストールは選択したディスクを消去します。"
 
 #: src/pages/LanguagePage.cpp
 msgid "Choose Your Language"
@@ -357,7 +367,7 @@ msgid "BIOS boot"
 msgstr "BIOS ブート"
 
 #. TRANSLATORS: Marks a partition that exists and will be formatted.
-#: src/pages/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
 msgid "Format"
 msgstr "フォーマット"
 
@@ -365,7 +375,7 @@ msgstr "フォーマット"
 msgid "Free space"
 msgstr "空き領域"
 
-#: src/pages/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
 msgid "New partition"
 msgstr "新規パーティション"
 
@@ -413,7 +423,7 @@ msgstr "追加…"
 msgid "Edit…"
 msgstr "編集…"
 
-#: src/pages/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
 msgid "Delete"
 msgstr "削除"
 
@@ -431,6 +441,19 @@ msgstr "インストールするまで、{disk} には何も変更が加えら�
 #, python-brace-format
 msgid "The partitions cannot be read: {error}"
 msgstr "パーティションを読み込めません: {error}"
+
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
+msgid "Installing will replace the partition table and erase all partitions."
+msgstr "インストール時にパーティションテーブルを置き換え、すべてのパーティションを消去します。"
+
+#: src/pages/PartitionPage.cpp
+#, python-brace-format
+msgid "Installing will delete or format {partitions}."
+msgstr "インストール時に{partitions}を削除またはフォーマットします。"
+
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
+msgid "No existing partition is erased."
+msgstr "既存のパーティションは消去されません。"
 
 #: src/pages/PartitionPage.cpp
 msgid "Create a new partition table?"
@@ -450,8 +473,8 @@ msgid "New Partition"
 msgstr "新規パーティション"
 
 #: src/pages/ProgressPage.cpp
-msgid "Installing…"
-msgstr "インストール中…"
+msgid "Installing Tilanux"
+msgstr "Tilanuxをインストール中"
 
 #: src/pages/ProgressPage.cpp
 msgid "Keep the computer on until the installation is complete."
@@ -460,6 +483,14 @@ msgstr "インストールが完了するまで、コンピュータの電源を
 #: src/pages/ProgressPage.cpp
 msgid "Preparing the disk…"
 msgstr "ディスクを準備中…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Waiting for the installer service…"
+msgstr "インストールサービスを待っています…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Waiting for authorization…"
+msgstr "認証を待っています…"
 
 #: src/pages/ProgressPage.cpp
 msgid "Copying the system…"
@@ -502,30 +533,19 @@ msgstr "インストールの準備ができました"
 msgid "Check your choices. Go back to change any of them."
 msgstr "選択内容を確認してください。変更するには前のページに戻ってください。"
 
-#. TRANSLATORS: Under a disk's name; {disk} is its size, such as "512.1 GB".
 #: src/pages/SummaryPage.cpp
 #, python-brace-format
 msgid "Partitioned manually, {disk}"
 msgstr "手動でパーティションを設定、{disk}"
 
-#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
-msgid "No existing partition is erased."
-msgstr "既存のパーティションは消去されません。"
+#: src/pages/SummaryPage.cpp
+msgid "Automatic"
+msgstr "自動"
 
 #: src/pages/SummaryPage.cpp
 #, python-brace-format
 msgid "Everything on {disk} will be erased. This cannot be undone."
 msgstr "{disk} 上のすべてのデータが消去されます。この操作は取り消せません。"
-
-#: src/pages/SummaryPage.cpp
-#, python-brace-format
-msgid "Every partition on {disk} will be deleted. This cannot be undone."
-msgstr "{disk} 上のすべてのパーティションが削除されます。この操作は取り消せません。"
-
-#: src/pages/SummaryPage.cpp
-#, python-brace-format
-msgid "Everything on {partitions} will be erased. This cannot be undone."
-msgstr "{partitions} 上のすべてのデータが消去されます。この操作は取り消せません。"
 
 #: src/pages/TimeZonePage.cpp
 msgid "Choose Your Time Zone"

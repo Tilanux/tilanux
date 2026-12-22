@@ -6,6 +6,7 @@
 
 #include "Controls.h"
 #include "ui/ListView.h"
+#include "ui/Keys.h"
 
 #include "ui/CellLayout.h"
 #include "ui/ColorProvider.h"
@@ -311,8 +312,17 @@ void AccountPicture::paint(Painter& painter)
     }
     if (onClicked && (m_pressed || isHovered()))
         painter.fillEllipse(bounds, Color::rgb(0x000000).withAlpha(m_pressed ? 0.2 : 0.1));
-    if (m_selected)
+    if (m_selected || hasVisibleFocus())
         painter.strokeRoundedRect(bounds.adjusted(-3, -3, 3, 3), radius + 3, theme.highlight, painter.borderWidth(2));
+}
+
+bool AccountPicture::keyPress(const KeyEvent& event)
+{
+    if (!onClicked || (event.key != key::Space && event.key != key::Return && event.key != key::KeypadEnter))
+        return false;
+    if (!event.repeat)
+        onClicked();
+    return true;
 }
 
 void AccountPicture::hoverChanged()

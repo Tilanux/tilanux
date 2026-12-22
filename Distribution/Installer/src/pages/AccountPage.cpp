@@ -75,6 +75,8 @@ public:
     {
         for (const std::string& file : files) {
             AccountPicture* picture = addChild<AccountPicture>(file);
+            picture->setAccessibleName(std::filesystem::path(file).stem().string());
+            picture->setClickFocusOnly(true);
             picture->onClicked = [this, file] {
                 if (onChosen)
                     onChosen(file);
@@ -85,8 +87,48 @@ public:
 
     void setChosen(const std::string& file)
     {
-        for (AccountPicture* picture : m_pictures)
-            picture->setSelected(picture->file() == file);
+        for (size_t i = 0; i < m_pictures.size(); ++i) {
+            const bool selected = m_pictures[i]->file() == file;
+            m_pictures[i]->setSelected(selected);
+            if (selected)
+                m_current = i;
+        }
+    }
+
+    bool acceptsFocus() const override { return true; }
+
+    bool keyPress(const KeyEvent& event) override
+    {
+        if (m_current >= m_pictures.size())
+            return false;
+        auto next = m_current;
+        switch (event.key) {
+        case key::Left:
+            if (next > 0)
+                --next;
+            break;
+        case key::Right:
+            ++next;
+            break;
+        case key::Up:
+            if (next >= kPickerColumns)
+                next -= kPickerColumns;
+            break;
+        case key::Down:
+            next += kPickerColumns;
+            break;
+        case key::Space:
+        case key::Return:
+        case key::KeypadEnter:
+            if (!event.repeat)
+                m_pictures[m_current]->onClicked();
+            return true;
+        default:
+            return false;
+        }
+        if (next < m_pictures.size())
+            setChosen(m_pictures[next]->file());
+        return true;
     }
 
     SizeF sizeHint() const override
@@ -117,6 +159,7 @@ protected:
 
 private:
     std::vector<AccountPicture*> m_pictures;
+    size_t m_current = 0;
 };
 
 AccountPage::AccountPage()
@@ -249,7 +292,8 @@ bool AccountPage::isComplete() const
         if (field->field->text().empty())
             return false;
     }
-    return !strings::trimmed(m_fullName.field->text()).empty() && problem().empty() && m_password.field->text() == m_confirm->text();
+    return !strings::trimmed(m_fullName.field->text()).empty() && problem().empty()
+            && m_password.field->text() == m_confirm->text();
 }
 
 void AccountPage::clearPasswords()
@@ -294,6 +338,8 @@ void AccountPage::retranslate()
     setTitle(tr("Create Your Account"));
     setSubtitle(tr("This account can change settings and install software."));
 
+    if (m_picture)
+        m_picture->setAccessibleName(tr("Account picture"));
     m_fullName.caption->setText(tr("Full name"));
     m_userName.caption->setText(tr("Account name"));
     m_hostName.caption->setText(tr("Computer name"));

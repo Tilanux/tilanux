@@ -640,6 +640,7 @@ void InstallerWindow::install()
     }
     auto options = m_review;
     m_account->fillPassword(options);
+    m_account->clearPasswords();
     m_backend.install(options);
 }
 
@@ -657,9 +658,10 @@ void InstallerWindow::finished(bool success, const std::string& error)
 
 void InstallerWindow::retry()
 {
-    if (m_retrying || !m_disk->selectedDisk()) {
-        if (!m_retrying)
-            go(Step::Disk);
+    if (m_retrying)
+        return;
+    if (!m_disk->selectedDisk()) {
+        go(Step::Disk);
         return;
     }
     m_retrying = true;
@@ -693,6 +695,7 @@ void InstallerWindow::restart()
     updateButtons();
     // QuitAll must leave the result window available to report a refusal.
     m_window.setSkipTaskbar(true);
+    m_root->other->setEnabled(false);
     auto complete = [this](const dbus::Reply& reply) {
         if (!reply.isError() && !reply.message().isNull())
             return;

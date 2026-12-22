@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tilanux-installer\n"
 "Report-Msgid-Bugs-To: https://github.com/tilanux\n"
-"POT-Creation-Date: 2026-11-14 10:00+0800\n"
+"POT-Creation-Date: 2026-12-22 19:40+0530\n"
 "PO-Revision-Date: 2026-11-14 10:00+0800\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -101,6 +101,10 @@ msgstr "Souborové systémy nelze vypsat."
 msgid "The partitions cannot be read."
 msgstr "Oddíly nelze načíst."
 
+#: src/Backend.cpp
+msgid "The live session is ending."
+msgstr "Živá relace končí."
+
 #: src/InstallerMenu.cpp
 msgid "Quit Installer and try Tilanux?"
 msgstr "Ukončit instalátor a vyzkoušet Tilanux?"
@@ -113,7 +117,7 @@ msgstr "Vyzkoušet Tilanux"
 msgid "Leave installation and return to Utilities?"
 msgstr "Opustit instalaci a vrátit se k nástrojům?"
 
-#: src/InstallerMenu.cpp
+#: src/InstallerMenu.cpp src/InstallerWindow.cpp
 msgid "Return to Utilities"
 msgstr "Zpět k nástrojům"
 
@@ -121,7 +125,7 @@ msgstr "Zpět k nástrojům"
 msgid "The live desktop could not start."
 msgstr "Živou pracovní plochu se nepodařilo spustit."
 
-#: src/InstallerMenu.cpp
+#: src/InstallerMenu.cpp src/InstallerWindow.cpp
 msgid "Retry"
 msgstr "Zkusit znovu"
 
@@ -174,8 +178,8 @@ msgid "Select All"
 msgstr "Vybrat vše"
 
 #: src/InstallerWindow.cpp src/pages/UtilitiesPage.cpp
-#: src/views/InstallerFrame.cpp data/tilanux-installer-autostart.desktop
-#: data/tilanux-installer.desktop
+#: src/views/InstallerFrame.cpp data/tilanux-installer.desktop
+#: data/tilanux-installer-autostart.desktop
 msgid "Install Tilanux"
 msgstr "Instalovat Tilanux"
 
@@ -186,10 +190,6 @@ msgstr "Pokračovat"
 #: src/InstallerWindow.cpp
 msgid "Back"
 msgstr "Zpět"
-
-#: src/InstallerWindow.cpp
-msgid "Disk Utility could not start."
-msgstr "Diskovou utilitu se nepodařilo spustit."
 
 #. TRANSLATORS: A button: choose the partitions by hand instead of erasing the disk.
 #: src/InstallerWindow.cpp
@@ -203,6 +203,10 @@ msgstr "Instalovat"
 #: src/InstallerWindow.cpp
 msgid "Erase Disk and Install"
 msgstr "Smazat disk a instalovat"
+
+#: src/InstallerWindow.cpp
+msgid "Check Status"
+msgstr "Ověřit stav"
 
 #. TRANSLATORS: After a successful installation: go on using the live system instead of restarting.
 #: src/InstallerWindow.cpp
@@ -221,39 +225,13 @@ msgstr "Restartovat"
 msgid "Try Again"
 msgstr "Zkusit znovu"
 
-#: src/pages/AccountPage.cpp
-msgid "Create Your Account"
-msgstr "Vytvořte si účet"
+#: src/InstallerWindow.cpp
+msgid "Disk Utility could not start."
+msgstr "Diskovou utilitu se nepodařilo spustit."
 
-#: src/pages/AccountPage.cpp
-msgid "This account can change settings and install software."
-msgstr "Tento účet může měnit nastavení a instalovat software."
-
-#: src/pages/AccountPage.cpp
-msgid "Full name"
-msgstr "Celé jméno"
-
-#: src/pages/AccountPage.cpp
-msgid "User name"
-msgstr "Uživatelské jméno"
-
-#: src/pages/AccountPage.cpp
-msgid "Computer name"
-msgstr "Název počítače"
-
-#: src/pages/AccountPage.cpp
-msgid "Password"
-msgstr "Heslo"
-
-#. TRANSLATORS: In the empty field where the password is typed a second time.
-#: src/pages/AccountPage.cpp
-msgid "Verify"
-msgstr "Ověřit"
-
-#. TRANSLATORS: In an empty field that must be filled in.
-#: src/pages/AccountPage.cpp
-msgid "Required"
-msgstr "Povinné"
+#: src/InstallerWindow.cpp
+msgid "The computer could not restart."
+msgstr "Počítač se nepodařilo restartovat."
 
 #: src/pages/AccountPage.cpp
 msgid "A user name starts with a lower-case letter and uses only a–z, 0–9, “-” and “_”."
@@ -269,16 +247,54 @@ msgid "A computer name uses only letters, digits and hyphens, and does not start
 msgstr "Název počítače obsahuje jen písmena, číslice a pomlčky a nesmí pomlčkou začínat ani končit."
 
 #: src/pages/AccountPage.cpp
+msgid "Passwords cannot contain colons or line breaks."
+msgstr "Heslo nesmí obsahovat dvojtečky ani konce řádků."
+
+#: src/pages/AccountPage.cpp
 msgid "The passwords do not match."
 msgstr "Hesla se neshodují."
+
+#: src/pages/AccountPage.cpp
+msgid "Create Your Account"
+msgstr "Vytvořte si účet"
+
+#: src/pages/AccountPage.cpp
+msgid "This account can change settings and install software."
+msgstr "Tento účet může měnit nastavení a instalovat software."
+
+#: src/pages/AccountPage.cpp
+msgid "Account picture"
+msgstr "Obrázek účtu"
+
+#: src/pages/AccountPage.cpp
+msgid "Full name"
+msgstr "Celé jméno"
+
+#: src/pages/AccountPage.cpp
+msgid "Account name"
+msgstr "Název účtu"
+
+#: src/pages/AccountPage.cpp
+msgid "Computer name"
+msgstr "Název počítače"
+
+#: src/pages/AccountPage.cpp
+msgid "Password"
+msgstr "Heslo"
+
+#. TRANSLATORS: In an empty field that must be filled in.
+#: src/pages/AccountPage.cpp
+msgid "Required"
+msgstr "Povinné"
+
+#. TRANSLATORS: In the empty field where the password is typed a second time.
+#: src/pages/AccountPage.cpp
+msgid "Verify"
+msgstr "Ověřit"
 
 #: src/pages/DiskPage.cpp
 msgid "Choose a Disk"
 msgstr "Zvolte disk"
-
-#: src/pages/DiskPage.cpp
-msgid "Unavailable"
-msgstr "Nedostupný"
 
 #: src/pages/DiskPage.cpp
 msgid "Removable"
@@ -289,32 +305,18 @@ msgid "Internal"
 msgstr "Interní"
 
 #: src/pages/DiskPage.cpp
-#, python-brace-format
-msgid "Automatic needs {size}"
-msgstr "Automaticky od {size}"
+msgid "Unavailable"
+msgstr "Nedostupný"
 
-#: src/pages/DiskPage.cpp
-msgid "The disk changed or was removed. Select a disk again and review your changes."
-msgstr "Disk byl změněn nebo odebrán. Vyberte jej znovu a zkontrolujte změny."
-
-#: src/pages/DiskPage.cpp
-msgid "Automatic installation erases the selected disk."
-msgstr "Automatická instalace vymaže vybraný disk."
-
-#: src/pages/PartitionPage.cpp
-msgid "Installing will replace the partition table and erase all partitions."
-msgstr "Instalace nahradí tabulku oddílů a smaže všechny oddíly."
-
-#: src/pages/PartitionPage.cpp
-#, python-brace-format
-msgid "Installing will delete or format {partitions}."
-msgstr "Instalace odstraní nebo naformátuje {partitions}."
-
-#. TRANSLATORS: Beside a disk; {size} is a size such as "12.0 GB".
 #: src/pages/DiskPage.cpp
 #, python-brace-format
 msgid "Too small, needs {size}"
 msgstr "Příliš malý, potřeba {size}"
+
+#: src/pages/DiskPage.cpp
+#, python-brace-format
+msgid "Automatic needs {size}"
+msgstr "Automaticky od {size}"
 
 #: src/pages/DiskPage.cpp
 msgid "No disk was found to install on."
@@ -324,6 +326,14 @@ msgstr "Nebyl nalezen žádný disk pro instalaci."
 #, python-brace-format
 msgid "The disks cannot be listed: {error}"
 msgstr "Disky nelze vypsat: {error}"
+
+#: src/pages/DiskPage.cpp
+msgid "The disk changed or was removed. Select a disk again and review your changes."
+msgstr "Disk byl změněn nebo odebrán. Vyberte jej znovu a zkontrolujte změny."
+
+#: src/pages/DiskPage.cpp
+msgid "Automatic installation erases the selected disk."
+msgstr "Automatická instalace vymaže vybraný disk."
 
 #: src/pages/LanguagePage.cpp
 msgid "Choose Your Language"
@@ -357,7 +367,7 @@ msgid "BIOS boot"
 msgstr "Zavádění BIOS"
 
 #. TRANSLATORS: Marks a partition that exists and will be formatted.
-#: src/pages/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
 msgid "Format"
 msgstr "Formátovat"
 
@@ -365,7 +375,7 @@ msgstr "Formátovat"
 msgid "Free space"
 msgstr "Volné místo"
 
-#: src/pages/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
 msgid "New partition"
 msgstr "Nový oddíl"
 
@@ -413,7 +423,7 @@ msgstr "Přidat…"
 msgid "Edit…"
 msgstr "Upravit…"
 
-#: src/pages/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
 msgid "Delete"
 msgstr "Smazat"
 
@@ -431,6 +441,19 @@ msgstr "Na disku {disk} se do instalace nic nezmění."
 #, python-brace-format
 msgid "The partitions cannot be read: {error}"
 msgstr "Oddíly nelze načíst: {error}"
+
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
+msgid "Installing will replace the partition table and erase all partitions."
+msgstr "Instalace nahradí tabulku oddílů a smaže všechny oddíly."
+
+#: src/pages/PartitionPage.cpp
+#, python-brace-format
+msgid "Installing will delete or format {partitions}."
+msgstr "Instalace odstraní nebo naformátuje {partitions}."
+
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
+msgid "No existing partition is erased."
+msgstr "Žádný stávající oddíl nebude smazán."
 
 #: src/pages/PartitionPage.cpp
 msgid "Create a new partition table?"
@@ -450,8 +473,8 @@ msgid "New Partition"
 msgstr "Nový oddíl"
 
 #: src/pages/ProgressPage.cpp
-msgid "Installing…"
-msgstr "Instaluje se…"
+msgid "Installing Tilanux"
+msgstr "Instalace Tilanuxu"
 
 #: src/pages/ProgressPage.cpp
 msgid "Keep the computer on until the installation is complete."
@@ -460,6 +483,14 @@ msgstr "Nechte počítač zapnutý, dokud instalace neskončí."
 #: src/pages/ProgressPage.cpp
 msgid "Preparing the disk…"
 msgstr "Příprava disku…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Waiting for the installer service…"
+msgstr "Čeká se na instalační službu…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Waiting for authorization…"
+msgstr "Čeká se na autorizaci…"
 
 #: src/pages/ProgressPage.cpp
 msgid "Copying the system…"
@@ -502,30 +533,19 @@ msgstr "Připraveno k instalaci"
 msgid "Check your choices. Go back to change any of them."
 msgstr "Zkontrolujte své volby. Kteroukoli z nich můžete změnit návratem zpět."
 
-#. TRANSLATORS: Under a disk's name; {disk} is its size, such as "512.1 GB".
 #: src/pages/SummaryPage.cpp
 #, python-brace-format
 msgid "Partitioned manually, {disk}"
 msgstr "Ručně rozděleno, {disk}"
 
-#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
-msgid "No existing partition is erased."
-msgstr "Žádný stávající oddíl nebude smazán."
+#: src/pages/SummaryPage.cpp
+msgid "Automatic"
+msgstr "Automaticky"
 
 #: src/pages/SummaryPage.cpp
 #, python-brace-format
 msgid "Everything on {disk} will be erased. This cannot be undone."
 msgstr "Vše na disku {disk} bude smazáno. Tuto akci nelze vrátit."
-
-#: src/pages/SummaryPage.cpp
-#, python-brace-format
-msgid "Every partition on {disk} will be deleted. This cannot be undone."
-msgstr "Všechny oddíly na disku {disk} budou odstraněny. Tuto akci nelze vrátit."
-
-#: src/pages/SummaryPage.cpp
-#, python-brace-format
-msgid "Everything on {partitions} will be erased. This cannot be undone."
-msgstr "Vše na {partitions} bude smazáno. Tuto akci nelze vrátit."
 
 #: src/pages/TimeZonePage.cpp
 msgid "Choose Your Time Zone"

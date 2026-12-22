@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tilanux-installer\n"
 "Report-Msgid-Bugs-To: https://github.com/tilanux\n"
-"POT-Creation-Date: 2026-11-14 10:00+0800\n"
+"POT-Creation-Date: 2026-12-22 19:40+0530\n"
 "PO-Revision-Date: 2026-11-14 10:00+0800\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -101,6 +101,10 @@ msgstr "Daftar sistem file tidak dapat dimuat."
 msgid "The partitions cannot be read."
 msgstr "Partisi tidak dapat dibaca."
 
+#: src/Backend.cpp
+msgid "The live session is ending."
+msgstr "Sesi live sedang berakhir."
+
 #: src/InstallerMenu.cpp
 msgid "Quit Installer and try Tilanux?"
 msgstr "Keluar dari pemasang dan mencoba Tilanux?"
@@ -113,7 +117,7 @@ msgstr "Coba Tilanux"
 msgid "Leave installation and return to Utilities?"
 msgstr "Tinggalkan pemasangan dan kembali ke Utilitas?"
 
-#: src/InstallerMenu.cpp
+#: src/InstallerMenu.cpp src/InstallerWindow.cpp
 msgid "Return to Utilities"
 msgstr "Kembali ke Utilitas"
 
@@ -121,7 +125,7 @@ msgstr "Kembali ke Utilitas"
 msgid "The live desktop could not start."
 msgstr "Desktop langsung tidak dapat dimulai."
 
-#: src/InstallerMenu.cpp
+#: src/InstallerMenu.cpp src/InstallerWindow.cpp
 msgid "Retry"
 msgstr "Coba Lagi"
 
@@ -174,8 +178,8 @@ msgid "Select All"
 msgstr "Pilih Semua"
 
 #: src/InstallerWindow.cpp src/pages/UtilitiesPage.cpp
-#: src/views/InstallerFrame.cpp data/tilanux-installer-autostart.desktop
-#: data/tilanux-installer.desktop
+#: src/views/InstallerFrame.cpp data/tilanux-installer.desktop
+#: data/tilanux-installer-autostart.desktop
 msgid "Install Tilanux"
 msgstr "Instal Tilanux"
 
@@ -186,10 +190,6 @@ msgstr "Lanjutkan"
 #: src/InstallerWindow.cpp
 msgid "Back"
 msgstr "Kembali"
-
-#: src/InstallerWindow.cpp
-msgid "Disk Utility could not start."
-msgstr "Utilitas Disk tidak dapat dimulai."
 
 #. TRANSLATORS: A button: choose the partitions by hand instead of erasing the disk.
 #: src/InstallerWindow.cpp
@@ -203,6 +203,10 @@ msgstr "Instal"
 #: src/InstallerWindow.cpp
 msgid "Erase Disk and Install"
 msgstr "Hapus Disk dan Instal"
+
+#: src/InstallerWindow.cpp
+msgid "Check Status"
+msgstr "Periksa Status"
 
 #. TRANSLATORS: After a successful installation: go on using the live system instead of restarting.
 #: src/InstallerWindow.cpp
@@ -221,39 +225,13 @@ msgstr "Mulai Ulang"
 msgid "Try Again"
 msgstr "Coba Lagi"
 
-#: src/pages/AccountPage.cpp
-msgid "Create Your Account"
-msgstr "Buat Akun Anda"
+#: src/InstallerWindow.cpp
+msgid "Disk Utility could not start."
+msgstr "Utilitas Disk tidak dapat dimulai."
 
-#: src/pages/AccountPage.cpp
-msgid "This account can change settings and install software."
-msgstr "Akun ini dapat mengubah pengaturan dan menginstal perangkat lunak."
-
-#: src/pages/AccountPage.cpp
-msgid "Full name"
-msgstr "Nama lengkap"
-
-#: src/pages/AccountPage.cpp
-msgid "User name"
-msgstr "Nama pengguna"
-
-#: src/pages/AccountPage.cpp
-msgid "Computer name"
-msgstr "Nama komputer"
-
-#: src/pages/AccountPage.cpp
-msgid "Password"
-msgstr "Kata sandi"
-
-#. TRANSLATORS: In the empty field where the password is typed a second time.
-#: src/pages/AccountPage.cpp
-msgid "Verify"
-msgstr "Ulangi"
-
-#. TRANSLATORS: In an empty field that must be filled in.
-#: src/pages/AccountPage.cpp
-msgid "Required"
-msgstr "Wajib"
+#: src/InstallerWindow.cpp
+msgid "The computer could not restart."
+msgstr "Komputer tidak dapat dimulai ulang."
 
 #: src/pages/AccountPage.cpp
 msgid "A user name starts with a lower-case letter and uses only a–z, 0–9, “-” and “_”."
@@ -269,16 +247,54 @@ msgid "A computer name uses only letters, digits and hyphens, and does not start
 msgstr "Nama komputer hanya memakai huruf, angka, dan tanda hubung, serta tidak diawali atau diakhiri tanda hubung."
 
 #: src/pages/AccountPage.cpp
+msgid "Passwords cannot contain colons or line breaks."
+msgstr "Kata sandi tidak boleh memuat titik dua atau baris baru."
+
+#: src/pages/AccountPage.cpp
 msgid "The passwords do not match."
 msgstr "Kata sandi tidak cocok."
+
+#: src/pages/AccountPage.cpp
+msgid "Create Your Account"
+msgstr "Buat Akun Anda"
+
+#: src/pages/AccountPage.cpp
+msgid "This account can change settings and install software."
+msgstr "Akun ini dapat mengubah pengaturan dan menginstal perangkat lunak."
+
+#: src/pages/AccountPage.cpp
+msgid "Account picture"
+msgstr "Gambar akun"
+
+#: src/pages/AccountPage.cpp
+msgid "Full name"
+msgstr "Nama lengkap"
+
+#: src/pages/AccountPage.cpp
+msgid "Account name"
+msgstr "Nama akun"
+
+#: src/pages/AccountPage.cpp
+msgid "Computer name"
+msgstr "Nama komputer"
+
+#: src/pages/AccountPage.cpp
+msgid "Password"
+msgstr "Kata sandi"
+
+#. TRANSLATORS: In an empty field that must be filled in.
+#: src/pages/AccountPage.cpp
+msgid "Required"
+msgstr "Wajib"
+
+#. TRANSLATORS: In the empty field where the password is typed a second time.
+#: src/pages/AccountPage.cpp
+msgid "Verify"
+msgstr "Ulangi"
 
 #: src/pages/DiskPage.cpp
 msgid "Choose a Disk"
 msgstr "Pilih Disk"
-
-#: src/pages/DiskPage.cpp
-msgid "Unavailable"
-msgstr "Tidak tersedia"
 
 #: src/pages/DiskPage.cpp
 msgid "Removable"
@@ -289,32 +305,18 @@ msgid "Internal"
 msgstr "Internal"
 
 #: src/pages/DiskPage.cpp
-#, python-brace-format
-msgid "Automatic needs {size}"
-msgstr "Otomatis perlu {size}"
+msgid "Unavailable"
+msgstr "Tidak tersedia"
 
-#: src/pages/DiskPage.cpp
-msgid "The disk changed or was removed. Select a disk again and review your changes."
-msgstr "Diska berubah atau dilepas. Pilih lagi dan periksa perubahan."
-
-#: src/pages/DiskPage.cpp
-msgid "Automatic installation erases the selected disk."
-msgstr "Pemasangan otomatis menghapus diska yang dipilih."
-
-#: src/pages/PartitionPage.cpp
-msgid "Installing will replace the partition table and erase all partitions."
-msgstr "Pemasangan akan mengganti tabel partisi dan menghapus semua partisi."
-
-#: src/pages/PartitionPage.cpp
-#, python-brace-format
-msgid "Installing will delete or format {partitions}."
-msgstr "Pemasangan akan menghapus atau memformat {partitions}."
-
-#. TRANSLATORS: Beside a disk; {size} is a size such as "12.0 GB".
 #: src/pages/DiskPage.cpp
 #, python-brace-format
 msgid "Too small, needs {size}"
 msgstr "Terlalu kecil, perlu {size}"
+
+#: src/pages/DiskPage.cpp
+#, python-brace-format
+msgid "Automatic needs {size}"
+msgstr "Otomatis perlu {size}"
 
 #: src/pages/DiskPage.cpp
 msgid "No disk was found to install on."
@@ -324,6 +326,14 @@ msgstr "Tidak ditemukan disk untuk instalasi."
 #, python-brace-format
 msgid "The disks cannot be listed: {error}"
 msgstr "Daftar disk tidak dapat dimuat: {error}"
+
+#: src/pages/DiskPage.cpp
+msgid "The disk changed or was removed. Select a disk again and review your changes."
+msgstr "Diska berubah atau dilepas. Pilih lagi dan periksa perubahan."
+
+#: src/pages/DiskPage.cpp
+msgid "Automatic installation erases the selected disk."
+msgstr "Pemasangan otomatis menghapus diska yang dipilih."
 
 #: src/pages/LanguagePage.cpp
 msgid "Choose Your Language"
@@ -357,7 +367,7 @@ msgid "BIOS boot"
 msgstr "Boot BIOS"
 
 #. TRANSLATORS: Marks a partition that exists and will be formatted.
-#: src/pages/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
 msgid "Format"
 msgstr "Format"
 
@@ -365,7 +375,7 @@ msgstr "Format"
 msgid "Free space"
 msgstr "Ruang kosong"
 
-#: src/pages/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
 msgid "New partition"
 msgstr "Partisi baru"
 
@@ -413,7 +423,7 @@ msgstr "Tambah…"
 msgid "Edit…"
 msgstr "Edit…"
 
-#: src/pages/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
 msgid "Delete"
 msgstr "Hapus"
 
@@ -431,6 +441,19 @@ msgstr "Tidak ada perubahan pada {disk} hingga Anda menginstal."
 #, python-brace-format
 msgid "The partitions cannot be read: {error}"
 msgstr "Partisi tidak dapat dibaca: {error}"
+
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
+msgid "Installing will replace the partition table and erase all partitions."
+msgstr "Pemasangan akan mengganti tabel partisi dan menghapus semua partisi."
+
+#: src/pages/PartitionPage.cpp
+#, python-brace-format
+msgid "Installing will delete or format {partitions}."
+msgstr "Pemasangan akan menghapus atau memformat {partitions}."
+
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
+msgid "No existing partition is erased."
+msgstr "Tidak ada partisi yang ada yang dihapus."
 
 #: src/pages/PartitionPage.cpp
 msgid "Create a new partition table?"
@@ -450,8 +473,8 @@ msgid "New Partition"
 msgstr "Partisi Baru"
 
 #: src/pages/ProgressPage.cpp
-msgid "Installing…"
-msgstr "Menginstal…"
+msgid "Installing Tilanux"
+msgstr "Memasang Tilanux"
 
 #: src/pages/ProgressPage.cpp
 msgid "Keep the computer on until the installation is complete."
@@ -460,6 +483,14 @@ msgstr "Biarkan komputer tetap menyala hingga instalasi selesai."
 #: src/pages/ProgressPage.cpp
 msgid "Preparing the disk…"
 msgstr "Menyiapkan disk…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Waiting for the installer service…"
+msgstr "Menunggu layanan pemasangan…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Waiting for authorization…"
+msgstr "Menunggu otorisasi…"
 
 #: src/pages/ProgressPage.cpp
 msgid "Copying the system…"
@@ -502,30 +533,19 @@ msgstr "Siap Diinstal"
 msgid "Check your choices. Go back to change any of them."
 msgstr "Periksa pilihan Anda. Kembali untuk mengubahnya."
 
-#. TRANSLATORS: Under a disk's name; {disk} is its size, such as "512.1 GB".
 #: src/pages/SummaryPage.cpp
 #, python-brace-format
 msgid "Partitioned manually, {disk}"
 msgstr "Dipartisi manual, {disk}"
 
-#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
-msgid "No existing partition is erased."
-msgstr "Tidak ada partisi yang ada yang dihapus."
+#: src/pages/SummaryPage.cpp
+msgid "Automatic"
+msgstr "Otomatis"
 
 #: src/pages/SummaryPage.cpp
 #, python-brace-format
 msgid "Everything on {disk} will be erased. This cannot be undone."
 msgstr "Semua isi {disk} akan dihapus. Tindakan ini tidak dapat dibatalkan."
-
-#: src/pages/SummaryPage.cpp
-#, python-brace-format
-msgid "Every partition on {disk} will be deleted. This cannot be undone."
-msgstr "Semua partisi di {disk} akan dihapus. Tindakan ini tidak dapat dibatalkan."
-
-#: src/pages/SummaryPage.cpp
-#, python-brace-format
-msgid "Everything on {partitions} will be erased. This cannot be undone."
-msgstr "Semua isi {partitions} akan dihapus. Tindakan ini tidak dapat dibatalkan."
 
 #: src/pages/TimeZonePage.cpp
 msgid "Choose Your Time Zone"

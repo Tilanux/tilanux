@@ -146,10 +146,16 @@ public:
     void setSelected(bool selected);
 
     bool acceptsPointer() const override { return bool(onClicked); }
+    bool acceptsFocus() const override { return bool(onClicked); }
+    AccessibleRole accessibleRole() const override { return onClicked ? AccessibleRole::Button : AccessibleRole::Group; }
+    bool accessibleSelected() const override { return m_selected; }
 
     std::function<void()> onClicked;
 
 protected:
+    bool keyPress(const tilanux::ui::KeyEvent& event) override;
+    void focusIn(tilanux::ui::FocusReason) override { requestPaint(); }
+    void focusOut() override { requestPaint(); }
     void paint(tilanux::ui::Painter& painter) override;
     void hoverChanged() override;
     void pointerPress(const tilanux::ui::PointerEvent& event) override;

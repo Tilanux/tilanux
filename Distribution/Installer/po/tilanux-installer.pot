@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tilanux-installer\n"
 "Report-Msgid-Bugs-To: https://github.com/tilanux\n"
-"POT-Creation-Date: 2026-12-22 17:58+0530\n"
+"POT-Creation-Date: 2026-12-22 19:40+0530\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -101,6 +101,10 @@ msgstr ""
 msgid "The partitions cannot be read."
 msgstr ""
 
+#: src/Backend.cpp
+msgid "The live session is ending."
+msgstr ""
+
 #: src/InstallerMenu.cpp
 msgid "Quit Installer and try Tilanux?"
 msgstr ""
@@ -113,7 +117,7 @@ msgstr ""
 msgid "Leave installation and return to Utilities?"
 msgstr ""
 
-#: src/InstallerMenu.cpp
+#: src/InstallerMenu.cpp src/InstallerWindow.cpp
 msgid "Return to Utilities"
 msgstr ""
 
@@ -121,7 +125,7 @@ msgstr ""
 msgid "The live desktop could not start."
 msgstr ""
 
-#: src/InstallerMenu.cpp
+#: src/InstallerMenu.cpp src/InstallerWindow.cpp
 msgid "Retry"
 msgstr ""
 
@@ -174,8 +178,8 @@ msgid "Select All"
 msgstr ""
 
 #: src/InstallerWindow.cpp src/pages/UtilitiesPage.cpp
-#: src/views/InstallerFrame.cpp data/tilanux-installer-autostart.desktop
-#: data/tilanux-installer.desktop
+#: src/views/InstallerFrame.cpp data/tilanux-installer.desktop
+#: data/tilanux-installer-autostart.desktop
 msgid "Install Tilanux"
 msgstr ""
 
@@ -185,10 +189,6 @@ msgstr ""
 
 #: src/InstallerWindow.cpp
 msgid "Back"
-msgstr ""
-
-#: src/InstallerWindow.cpp
-msgid "Disk Utility could not start."
 msgstr ""
 
 #. TRANSLATORS: A button: choose the partitions by hand instead of erasing the disk.
@@ -202,6 +202,10 @@ msgstr ""
 
 #: src/InstallerWindow.cpp
 msgid "Erase Disk and Install"
+msgstr ""
+
+#: src/InstallerWindow.cpp
+msgid "Check Status"
 msgstr ""
 
 #. TRANSLATORS: After a successful installation: go on using the live system instead of restarting.
@@ -221,38 +225,12 @@ msgstr ""
 msgid "Try Again"
 msgstr ""
 
-#: src/pages/AccountPage.cpp
-msgid "Create Your Account"
+#: src/InstallerWindow.cpp
+msgid "Disk Utility could not start."
 msgstr ""
 
-#: src/pages/AccountPage.cpp
-msgid "This account can change settings and install software."
-msgstr ""
-
-#: src/pages/AccountPage.cpp
-msgid "Full name"
-msgstr ""
-
-#: src/pages/AccountPage.cpp
-msgid "User name"
-msgstr ""
-
-#: src/pages/AccountPage.cpp
-msgid "Computer name"
-msgstr ""
-
-#: src/pages/AccountPage.cpp
-msgid "Password"
-msgstr ""
-
-#. TRANSLATORS: In the empty field where the password is typed a second time.
-#: src/pages/AccountPage.cpp
-msgid "Verify"
-msgstr ""
-
-#. TRANSLATORS: In an empty field that must be filled in.
-#: src/pages/AccountPage.cpp
-msgid "Required"
+#: src/InstallerWindow.cpp
+msgid "The computer could not restart."
 msgstr ""
 
 #: src/pages/AccountPage.cpp
@@ -269,15 +247,53 @@ msgid "A computer name uses only letters, digits and hyphens, and does not start
 msgstr ""
 
 #: src/pages/AccountPage.cpp
+msgid "Passwords cannot contain colons or line breaks."
+msgstr ""
+
+#: src/pages/AccountPage.cpp
 msgid "The passwords do not match."
+msgstr ""
+
+#: src/pages/AccountPage.cpp
+msgid "Create Your Account"
+msgstr ""
+
+#: src/pages/AccountPage.cpp
+msgid "This account can change settings and install software."
+msgstr ""
+
+#: src/pages/AccountPage.cpp
+msgid "Account picture"
+msgstr ""
+
+#: src/pages/AccountPage.cpp
+msgid "Full name"
+msgstr ""
+
+#: src/pages/AccountPage.cpp
+msgid "Account name"
+msgstr ""
+
+#: src/pages/AccountPage.cpp
+msgid "Computer name"
+msgstr ""
+
+#: src/pages/AccountPage.cpp
+msgid "Password"
+msgstr ""
+
+#. TRANSLATORS: In an empty field that must be filled in.
+#: src/pages/AccountPage.cpp
+msgid "Required"
+msgstr ""
+
+#. TRANSLATORS: In the empty field where the password is typed a second time.
+#: src/pages/AccountPage.cpp
+msgid "Verify"
 msgstr ""
 
 #: src/pages/DiskPage.cpp
 msgid "Choose a Disk"
-msgstr ""
-
-#: src/pages/DiskPage.cpp
-msgid "Unavailable"
 msgstr ""
 
 #: src/pages/DiskPage.cpp
@@ -289,31 +305,17 @@ msgid "Internal"
 msgstr ""
 
 #: src/pages/DiskPage.cpp
-#, python-brace-format
-msgid "Automatic needs {size}"
+msgid "Unavailable"
 msgstr ""
 
-#: src/pages/DiskPage.cpp
-msgid "The disk changed or was removed. Select a disk again and review your changes."
-msgstr ""
-
-#: src/pages/DiskPage.cpp
-msgid "Automatic installation erases the selected disk."
-msgstr ""
-
-#: src/pages/PartitionPage.cpp
-msgid "Installing will replace the partition table and erase all partitions."
-msgstr ""
-
-#: src/pages/PartitionPage.cpp
-#, python-brace-format
-msgid "Installing will delete or format {partitions}."
-msgstr ""
-
-#. TRANSLATORS: Beside a disk; {size} is a size such as "12.0 GB".
 #: src/pages/DiskPage.cpp
 #, python-brace-format
 msgid "Too small, needs {size}"
+msgstr ""
+
+#: src/pages/DiskPage.cpp
+#, python-brace-format
+msgid "Automatic needs {size}"
 msgstr ""
 
 #: src/pages/DiskPage.cpp
@@ -323,6 +325,14 @@ msgstr ""
 #: src/pages/DiskPage.cpp
 #, python-brace-format
 msgid "The disks cannot be listed: {error}"
+msgstr ""
+
+#: src/pages/DiskPage.cpp
+msgid "The disk changed or was removed. Select a disk again and review your changes."
+msgstr ""
+
+#: src/pages/DiskPage.cpp
+msgid "Automatic installation erases the selected disk."
 msgstr ""
 
 #: src/pages/LanguagePage.cpp
@@ -357,7 +367,7 @@ msgid "BIOS boot"
 msgstr ""
 
 #. TRANSLATORS: Marks a partition that exists and will be formatted.
-#: src/pages/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
 msgid "Format"
 msgstr ""
 
@@ -365,7 +375,7 @@ msgstr ""
 msgid "Free space"
 msgstr ""
 
-#: src/pages/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
 msgid "New partition"
 msgstr ""
 
@@ -413,7 +423,7 @@ msgstr ""
 msgid "Edit…"
 msgstr ""
 
-#: src/pages/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
 msgid "Delete"
 msgstr ""
 
@@ -430,6 +440,19 @@ msgstr ""
 #: src/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "The partitions cannot be read: {error}"
+msgstr ""
+
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
+msgid "Installing will replace the partition table and erase all partitions."
+msgstr ""
+
+#: src/pages/PartitionPage.cpp
+#, python-brace-format
+msgid "Installing will delete or format {partitions}."
+msgstr ""
+
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
+msgid "No existing partition is erased."
 msgstr ""
 
 #: src/pages/PartitionPage.cpp
@@ -450,7 +473,7 @@ msgid "New Partition"
 msgstr ""
 
 #: src/pages/ProgressPage.cpp
-msgid "Installing…"
+msgid "Installing Tilanux"
 msgstr ""
 
 #: src/pages/ProgressPage.cpp
@@ -459,6 +482,14 @@ msgstr ""
 
 #: src/pages/ProgressPage.cpp
 msgid "Preparing the disk…"
+msgstr ""
+
+#: src/pages/ProgressPage.cpp
+msgid "Waiting for the installer service…"
+msgstr ""
+
+#: src/pages/ProgressPage.cpp
+msgid "Waiting for authorization…"
 msgstr ""
 
 #: src/pages/ProgressPage.cpp
@@ -502,29 +533,18 @@ msgstr ""
 msgid "Check your choices. Go back to change any of them."
 msgstr ""
 
-#. TRANSLATORS: Under a disk's name; {disk} is its size, such as "512.1 GB".
 #: src/pages/SummaryPage.cpp
 #, python-brace-format
 msgid "Partitioned manually, {disk}"
 msgstr ""
 
-#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
-msgid "No existing partition is erased."
+#: src/pages/SummaryPage.cpp
+msgid "Automatic"
 msgstr ""
 
 #: src/pages/SummaryPage.cpp
 #, python-brace-format
 msgid "Everything on {disk} will be erased. This cannot be undone."
-msgstr ""
-
-#: src/pages/SummaryPage.cpp
-#, python-brace-format
-msgid "Every partition on {disk} will be deleted. This cannot be undone."
-msgstr ""
-
-#: src/pages/SummaryPage.cpp
-#, python-brace-format
-msgid "Everything on {partitions} will be erased. This cannot be undone."
 msgstr ""
 
 #: src/pages/TimeZonePage.cpp

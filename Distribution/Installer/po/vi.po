@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tilanux-installer\n"
 "Report-Msgid-Bugs-To: https://github.com/tilanux\n"
-"POT-Creation-Date: 2026-11-14 10:00+0800\n"
+"POT-Creation-Date: 2026-12-22 19:40+0530\n"
 "PO-Revision-Date: 2026-11-14 10:00+0800\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -101,6 +101,10 @@ msgstr "Không thể liệt kê các hệ thống tệp."
 msgid "The partitions cannot be read."
 msgstr "Không thể đọc các phân vùng."
 
+#: src/Backend.cpp
+msgid "The live session is ending."
+msgstr "Phiên dùng thử đang kết thúc."
+
 #: src/InstallerMenu.cpp
 msgid "Quit Installer and try Tilanux?"
 msgstr "Thoát trình cài đặt và dùng thử Tilanux?"
@@ -113,7 +117,7 @@ msgstr "Dùng thử Tilanux"
 msgid "Leave installation and return to Utilities?"
 msgstr "Rời khỏi quá trình cài đặt và quay lại Tiện ích?"
 
-#: src/InstallerMenu.cpp
+#: src/InstallerMenu.cpp src/InstallerWindow.cpp
 msgid "Return to Utilities"
 msgstr "Quay lại Tiện ích"
 
@@ -121,7 +125,7 @@ msgstr "Quay lại Tiện ích"
 msgid "The live desktop could not start."
 msgstr "Không thể khởi động màn hình nền trực tiếp."
 
-#: src/InstallerMenu.cpp
+#: src/InstallerMenu.cpp src/InstallerWindow.cpp
 msgid "Retry"
 msgstr "Thử lại"
 
@@ -174,8 +178,8 @@ msgid "Select All"
 msgstr "Chọn tất cả"
 
 #: src/InstallerWindow.cpp src/pages/UtilitiesPage.cpp
-#: src/views/InstallerFrame.cpp data/tilanux-installer-autostart.desktop
-#: data/tilanux-installer.desktop
+#: src/views/InstallerFrame.cpp data/tilanux-installer.desktop
+#: data/tilanux-installer-autostart.desktop
 msgid "Install Tilanux"
 msgstr "Cài đặt Tilanux"
 
@@ -186,10 +190,6 @@ msgstr "Tiếp tục"
 #: src/InstallerWindow.cpp
 msgid "Back"
 msgstr "Quay lại"
-
-#: src/InstallerWindow.cpp
-msgid "Disk Utility could not start."
-msgstr "Không thể khởi động Tiện ích ổ đĩa."
 
 #. TRANSLATORS: A button: choose the partitions by hand instead of erasing the disk.
 #: src/InstallerWindow.cpp
@@ -203,6 +203,10 @@ msgstr "Cài đặt"
 #: src/InstallerWindow.cpp
 msgid "Erase Disk and Install"
 msgstr "Xóa ổ đĩa và cài đặt"
+
+#: src/InstallerWindow.cpp
+msgid "Check Status"
+msgstr "Kiểm tra trạng thái"
 
 #. TRANSLATORS: After a successful installation: go on using the live system instead of restarting.
 #: src/InstallerWindow.cpp
@@ -221,39 +225,13 @@ msgstr "Khởi động lại ngay"
 msgid "Try Again"
 msgstr "Thử lại"
 
-#: src/pages/AccountPage.cpp
-msgid "Create Your Account"
-msgstr "Tạo tài khoản"
+#: src/InstallerWindow.cpp
+msgid "Disk Utility could not start."
+msgstr "Không thể khởi động Tiện ích ổ đĩa."
 
-#: src/pages/AccountPage.cpp
-msgid "This account can change settings and install software."
-msgstr "Tài khoản này có thể thay đổi cài đặt và cài đặt phần mềm."
-
-#: src/pages/AccountPage.cpp
-msgid "Full name"
-msgstr "Họ và tên"
-
-#: src/pages/AccountPage.cpp
-msgid "User name"
-msgstr "Tên người dùng"
-
-#: src/pages/AccountPage.cpp
-msgid "Computer name"
-msgstr "Tên máy tính"
-
-#: src/pages/AccountPage.cpp
-msgid "Password"
-msgstr "Mật khẩu"
-
-#. TRANSLATORS: In the empty field where the password is typed a second time.
-#: src/pages/AccountPage.cpp
-msgid "Verify"
-msgstr "Nhập lại"
-
-#. TRANSLATORS: In an empty field that must be filled in.
-#: src/pages/AccountPage.cpp
-msgid "Required"
-msgstr "Bắt buộc"
+#: src/InstallerWindow.cpp
+msgid "The computer could not restart."
+msgstr "Không thể khởi động lại máy tính."
 
 #: src/pages/AccountPage.cpp
 msgid "A user name starts with a lower-case letter and uses only a–z, 0–9, “-” and “_”."
@@ -269,16 +247,54 @@ msgid "A computer name uses only letters, digits and hyphens, and does not start
 msgstr "Tên máy tính chỉ gồm chữ cái, chữ số và dấu gạch nối, và không bắt đầu hay kết thúc bằng dấu gạch nối."
 
 #: src/pages/AccountPage.cpp
+msgid "Passwords cannot contain colons or line breaks."
+msgstr "Mật khẩu không được chứa dấu hai chấm hoặc ký tự xuống dòng."
+
+#: src/pages/AccountPage.cpp
 msgid "The passwords do not match."
 msgstr "Mật khẩu không khớp."
+
+#: src/pages/AccountPage.cpp
+msgid "Create Your Account"
+msgstr "Tạo tài khoản"
+
+#: src/pages/AccountPage.cpp
+msgid "This account can change settings and install software."
+msgstr "Tài khoản này có thể thay đổi cài đặt và cài đặt phần mềm."
+
+#: src/pages/AccountPage.cpp
+msgid "Account picture"
+msgstr "Ảnh tài khoản"
+
+#: src/pages/AccountPage.cpp
+msgid "Full name"
+msgstr "Họ và tên"
+
+#: src/pages/AccountPage.cpp
+msgid "Account name"
+msgstr "Tên tài khoản"
+
+#: src/pages/AccountPage.cpp
+msgid "Computer name"
+msgstr "Tên máy tính"
+
+#: src/pages/AccountPage.cpp
+msgid "Password"
+msgstr "Mật khẩu"
+
+#. TRANSLATORS: In an empty field that must be filled in.
+#: src/pages/AccountPage.cpp
+msgid "Required"
+msgstr "Bắt buộc"
+
+#. TRANSLATORS: In the empty field where the password is typed a second time.
+#: src/pages/AccountPage.cpp
+msgid "Verify"
+msgstr "Nhập lại"
 
 #: src/pages/DiskPage.cpp
 msgid "Choose a Disk"
 msgstr "Chọn ổ đĩa"
-
-#: src/pages/DiskPage.cpp
-msgid "Unavailable"
-msgstr "Không khả dụng"
 
 #: src/pages/DiskPage.cpp
 msgid "Removable"
@@ -289,32 +305,18 @@ msgid "Internal"
 msgstr "Nội bộ"
 
 #: src/pages/DiskPage.cpp
-#, python-brace-format
-msgid "Automatic needs {size}"
-msgstr "Tự động cần {size}"
+msgid "Unavailable"
+msgstr "Không khả dụng"
 
-#: src/pages/DiskPage.cpp
-msgid "The disk changed or was removed. Select a disk again and review your changes."
-msgstr "Ổ đĩa đã thay đổi hoặc bị tháo. Chọn lại và kiểm tra thay đổi."
-
-#: src/pages/DiskPage.cpp
-msgid "Automatic installation erases the selected disk."
-msgstr "Cài đặt tự động xóa ổ đĩa đã chọn."
-
-#: src/pages/PartitionPage.cpp
-msgid "Installing will replace the partition table and erase all partitions."
-msgstr "Cài đặt sẽ thay bảng phân vùng và xóa mọi phân vùng."
-
-#: src/pages/PartitionPage.cpp
-#, python-brace-format
-msgid "Installing will delete or format {partitions}."
-msgstr "Cài đặt sẽ xóa hoặc định dạng {partitions}."
-
-#. TRANSLATORS: Beside a disk; {size} is a size such as "12.0 GB".
 #: src/pages/DiskPage.cpp
 #, python-brace-format
 msgid "Too small, needs {size}"
 msgstr "Quá nhỏ, cần {size}"
+
+#: src/pages/DiskPage.cpp
+#, python-brace-format
+msgid "Automatic needs {size}"
+msgstr "Tự động cần {size}"
 
 #: src/pages/DiskPage.cpp
 msgid "No disk was found to install on."
@@ -324,6 +326,14 @@ msgstr "Không tìm thấy ổ đĩa nào để cài đặt."
 #, python-brace-format
 msgid "The disks cannot be listed: {error}"
 msgstr "Không thể liệt kê các ổ đĩa: {error}"
+
+#: src/pages/DiskPage.cpp
+msgid "The disk changed or was removed. Select a disk again and review your changes."
+msgstr "Ổ đĩa đã thay đổi hoặc bị tháo. Chọn lại và kiểm tra thay đổi."
+
+#: src/pages/DiskPage.cpp
+msgid "Automatic installation erases the selected disk."
+msgstr "Cài đặt tự động xóa ổ đĩa đã chọn."
 
 #: src/pages/LanguagePage.cpp
 msgid "Choose Your Language"
@@ -357,7 +367,7 @@ msgid "BIOS boot"
 msgstr "Khởi động BIOS"
 
 #. TRANSLATORS: Marks a partition that exists and will be formatted.
-#: src/pages/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
 msgid "Format"
 msgstr "Định dạng"
 
@@ -365,7 +375,7 @@ msgstr "Định dạng"
 msgid "Free space"
 msgstr "Dung lượng trống"
 
-#: src/pages/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
 msgid "New partition"
 msgstr "Phân vùng mới"
 
@@ -413,7 +423,7 @@ msgstr "Thêm…"
 msgid "Edit…"
 msgstr "Sửa…"
 
-#: src/pages/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
 msgid "Delete"
 msgstr "Xóa"
 
@@ -431,6 +441,19 @@ msgstr "Không có gì thay đổi trên {disk} cho đến khi bạn cài đặt
 #, python-brace-format
 msgid "The partitions cannot be read: {error}"
 msgstr "Không thể đọc các phân vùng: {error}"
+
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
+msgid "Installing will replace the partition table and erase all partitions."
+msgstr "Cài đặt sẽ thay bảng phân vùng và xóa mọi phân vùng."
+
+#: src/pages/PartitionPage.cpp
+#, python-brace-format
+msgid "Installing will delete or format {partitions}."
+msgstr "Cài đặt sẽ xóa hoặc định dạng {partitions}."
+
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
+msgid "No existing partition is erased."
+msgstr "Không phân vùng hiện có nào bị xóa."
 
 #: src/pages/PartitionPage.cpp
 msgid "Create a new partition table?"
@@ -450,8 +473,8 @@ msgid "New Partition"
 msgstr "Phân vùng mới"
 
 #: src/pages/ProgressPage.cpp
-msgid "Installing…"
-msgstr "Đang cài đặt…"
+msgid "Installing Tilanux"
+msgstr "Đang cài đặt Tilanux"
 
 #: src/pages/ProgressPage.cpp
 msgid "Keep the computer on until the installation is complete."
@@ -460,6 +483,14 @@ msgstr "Hãy để máy tính bật cho đến khi cài đặt xong."
 #: src/pages/ProgressPage.cpp
 msgid "Preparing the disk…"
 msgstr "Đang chuẩn bị ổ đĩa…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Waiting for the installer service…"
+msgstr "Đang chờ dịch vụ cài đặt…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Waiting for authorization…"
+msgstr "Đang chờ cấp quyền…"
 
 #: src/pages/ProgressPage.cpp
 msgid "Copying the system…"
@@ -502,30 +533,19 @@ msgstr "Sẵn sàng cài đặt"
 msgid "Check your choices. Go back to change any of them."
 msgstr "Hãy kiểm tra các lựa chọn. Quay lại nếu muốn thay đổi."
 
-#. TRANSLATORS: Under a disk's name; {disk} is its size, such as "512.1 GB".
 #: src/pages/SummaryPage.cpp
 #, python-brace-format
 msgid "Partitioned manually, {disk}"
 msgstr "Phân vùng thủ công, {disk}"
 
-#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
-msgid "No existing partition is erased."
-msgstr "Không phân vùng hiện có nào bị xóa."
+#: src/pages/SummaryPage.cpp
+msgid "Automatic"
+msgstr "Tự động"
 
 #: src/pages/SummaryPage.cpp
 #, python-brace-format
 msgid "Everything on {disk} will be erased. This cannot be undone."
 msgstr "Mọi dữ liệu trên {disk} sẽ bị xóa. Không thể hoàn tác thao tác này."
-
-#: src/pages/SummaryPage.cpp
-#, python-brace-format
-msgid "Every partition on {disk} will be deleted. This cannot be undone."
-msgstr "Mọi phân vùng trên {disk} sẽ bị xóa. Không thể hoàn tác thao tác này."
-
-#: src/pages/SummaryPage.cpp
-#, python-brace-format
-msgid "Everything on {partitions} will be erased. This cannot be undone."
-msgstr "Mọi dữ liệu trên {partitions} sẽ bị xóa. Không thể hoàn tác thao tác này."
 
 #: src/pages/TimeZonePage.cpp
 msgid "Choose Your Time Zone"

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tilanux-installer\n"
 "Report-Msgid-Bugs-To: https://github.com/tilanux\n"
-"POT-Creation-Date: 2026-11-14 10:00+0800\n"
+"POT-Creation-Date: 2026-12-22 19:40+0530\n"
 "PO-Revision-Date: 2026-11-13 17:29+0800\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -101,6 +101,10 @@ msgstr "无法列出文件系统。"
 msgid "The partitions cannot be read."
 msgstr "无法读取分区。"
 
+#: src/Backend.cpp
+msgid "The live session is ending."
+msgstr "试用会话正在结束。"
+
 #: src/InstallerMenu.cpp
 msgid "Quit Installer and try Tilanux?"
 msgstr "退出安装器并试用 Tilanux？"
@@ -113,7 +117,7 @@ msgstr "试用 Tilanux"
 msgid "Leave installation and return to Utilities?"
 msgstr "退出安装并返回实用工具？"
 
-#: src/InstallerMenu.cpp
+#: src/InstallerMenu.cpp src/InstallerWindow.cpp
 msgid "Return to Utilities"
 msgstr "返回实用工具"
 
@@ -121,7 +125,7 @@ msgstr "返回实用工具"
 msgid "The live desktop could not start."
 msgstr "无法启动实时桌面。"
 
-#: src/InstallerMenu.cpp
+#: src/InstallerMenu.cpp src/InstallerWindow.cpp
 msgid "Retry"
 msgstr "重试"
 
@@ -174,8 +178,8 @@ msgid "Select All"
 msgstr "全选"
 
 #: src/InstallerWindow.cpp src/pages/UtilitiesPage.cpp
-#: src/views/InstallerFrame.cpp data/tilanux-installer-autostart.desktop
-#: data/tilanux-installer.desktop
+#: src/views/InstallerFrame.cpp data/tilanux-installer.desktop
+#: data/tilanux-installer-autostart.desktop
 msgid "Install Tilanux"
 msgstr "安装 Tilanux"
 
@@ -186,10 +190,6 @@ msgstr "继续"
 #: src/InstallerWindow.cpp
 msgid "Back"
 msgstr "返回"
-
-#: src/InstallerWindow.cpp
-msgid "Disk Utility could not start."
-msgstr "无法启动磁盘工具。"
 
 #. TRANSLATORS: A button: choose the partitions by hand instead of erasing the disk.
 #: src/InstallerWindow.cpp
@@ -203,6 +203,10 @@ msgstr "安装"
 #: src/InstallerWindow.cpp
 msgid "Erase Disk and Install"
 msgstr "擦除磁盘并安装"
+
+#: src/InstallerWindow.cpp
+msgid "Check Status"
+msgstr "检查状态"
 
 #. TRANSLATORS: After a successful installation: go on using the live system instead of restarting.
 #: src/InstallerWindow.cpp
@@ -221,39 +225,13 @@ msgstr "立即重新启动"
 msgid "Try Again"
 msgstr "重试"
 
-#: src/pages/AccountPage.cpp
-msgid "Create Your Account"
-msgstr "创建你的账户"
+#: src/InstallerWindow.cpp
+msgid "Disk Utility could not start."
+msgstr "无法启动磁盘工具。"
 
-#: src/pages/AccountPage.cpp
-msgid "This account can change settings and install software."
-msgstr "此账户可以更改设置和安装软件。"
-
-#: src/pages/AccountPage.cpp
-msgid "Full name"
-msgstr "全名"
-
-#: src/pages/AccountPage.cpp
-msgid "User name"
-msgstr "用户名"
-
-#: src/pages/AccountPage.cpp
-msgid "Computer name"
-msgstr "电脑名称"
-
-#: src/pages/AccountPage.cpp
-msgid "Password"
-msgstr "密码"
-
-#. TRANSLATORS: In the empty field where the password is typed a second time.
-#: src/pages/AccountPage.cpp
-msgid "Verify"
-msgstr "确认"
-
-#. TRANSLATORS: In an empty field that must be filled in.
-#: src/pages/AccountPage.cpp
-msgid "Required"
-msgstr "必填"
+#: src/InstallerWindow.cpp
+msgid "The computer could not restart."
+msgstr "无法重新启动电脑。"
 
 #: src/pages/AccountPage.cpp
 msgid "A user name starts with a lower-case letter and uses only a–z, 0–9, “-” and “_”."
@@ -269,16 +247,54 @@ msgid "A computer name uses only letters, digits and hyphens, and does not start
 msgstr "电脑名称只能使用字母、数字和连字符，且不能以连字符开头或结尾。"
 
 #: src/pages/AccountPage.cpp
+msgid "Passwords cannot contain colons or line breaks."
+msgstr "密码不能包含冒号或换行符。"
+
+#: src/pages/AccountPage.cpp
 msgid "The passwords do not match."
 msgstr "两次输入的密码不一致。"
+
+#: src/pages/AccountPage.cpp
+msgid "Create Your Account"
+msgstr "创建你的账户"
+
+#: src/pages/AccountPage.cpp
+msgid "This account can change settings and install software."
+msgstr "此账户可以更改设置和安装软件。"
+
+#: src/pages/AccountPage.cpp
+msgid "Account picture"
+msgstr "账户图片"
+
+#: src/pages/AccountPage.cpp
+msgid "Full name"
+msgstr "全名"
+
+#: src/pages/AccountPage.cpp
+msgid "Account name"
+msgstr "账户名称"
+
+#: src/pages/AccountPage.cpp
+msgid "Computer name"
+msgstr "电脑名称"
+
+#: src/pages/AccountPage.cpp
+msgid "Password"
+msgstr "密码"
+
+#. TRANSLATORS: In an empty field that must be filled in.
+#: src/pages/AccountPage.cpp
+msgid "Required"
+msgstr "必填"
+
+#. TRANSLATORS: In the empty field where the password is typed a second time.
+#: src/pages/AccountPage.cpp
+msgid "Verify"
+msgstr "确认"
 
 #: src/pages/DiskPage.cpp
 msgid "Choose a Disk"
 msgstr "选择磁盘"
-
-#: src/pages/DiskPage.cpp
-msgid "Unavailable"
-msgstr "不可用"
 
 #: src/pages/DiskPage.cpp
 msgid "Removable"
@@ -289,32 +305,18 @@ msgid "Internal"
 msgstr "内置"
 
 #: src/pages/DiskPage.cpp
-#, python-brace-format
-msgid "Automatic needs {size}"
-msgstr "自动安装需要 {size}"
+msgid "Unavailable"
+msgstr "不可用"
 
-#: src/pages/DiskPage.cpp
-msgid "The disk changed or was removed. Select a disk again and review your changes."
-msgstr "磁盘已更改或移除。请重新选择并检查更改。"
-
-#: src/pages/DiskPage.cpp
-msgid "Automatic installation erases the selected disk."
-msgstr "自动安装会抹掉所选磁盘。"
-
-#: src/pages/PartitionPage.cpp
-msgid "Installing will replace the partition table and erase all partitions."
-msgstr "安装将替换分区表并删除所有分区。"
-
-#: src/pages/PartitionPage.cpp
-#, python-brace-format
-msgid "Installing will delete or format {partitions}."
-msgstr "安装将删除或格式化 {partitions}。"
-
-#. TRANSLATORS: Beside a disk; {size} is a size such as "12.0 GB".
 #: src/pages/DiskPage.cpp
 #, python-brace-format
 msgid "Too small, needs {size}"
 msgstr "空间太小，需要 {size}"
+
+#: src/pages/DiskPage.cpp
+#, python-brace-format
+msgid "Automatic needs {size}"
+msgstr "自动安装需要 {size}"
 
 #: src/pages/DiskPage.cpp
 msgid "No disk was found to install on."
@@ -324,6 +326,14 @@ msgstr "未找到可以安装的磁盘。"
 #, python-brace-format
 msgid "The disks cannot be listed: {error}"
 msgstr "无法列出磁盘：{error}"
+
+#: src/pages/DiskPage.cpp
+msgid "The disk changed or was removed. Select a disk again and review your changes."
+msgstr "磁盘已更改或移除。请重新选择并检查更改。"
+
+#: src/pages/DiskPage.cpp
+msgid "Automatic installation erases the selected disk."
+msgstr "自动安装会抹掉所选磁盘。"
 
 #: src/pages/LanguagePage.cpp
 msgid "Choose Your Language"
@@ -357,7 +367,7 @@ msgid "BIOS boot"
 msgstr "BIOS 启动"
 
 #. TRANSLATORS: Marks a partition that exists and will be formatted.
-#: src/pages/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
 msgid "Format"
 msgstr "格式化"
 
@@ -365,7 +375,7 @@ msgstr "格式化"
 msgid "Free space"
 msgstr "可用空间"
 
-#: src/pages/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
 msgid "New partition"
 msgstr "新分区"
 
@@ -413,7 +423,7 @@ msgstr "添加…"
 msgid "Edit…"
 msgstr "编辑…"
 
-#: src/pages/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
 msgid "Delete"
 msgstr "删除"
 
@@ -431,6 +441,19 @@ msgstr "在你开始安装之前，{disk} 上不会有任何更改。"
 #, python-brace-format
 msgid "The partitions cannot be read: {error}"
 msgstr "无法读取分区：{error}"
+
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
+msgid "Installing will replace the partition table and erase all partitions."
+msgstr "安装将替换分区表并删除所有分区。"
+
+#: src/pages/PartitionPage.cpp
+#, python-brace-format
+msgid "Installing will delete or format {partitions}."
+msgstr "安装将删除或格式化 {partitions}。"
+
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
+msgid "No existing partition is erased."
+msgstr "不会擦除任何现有分区。"
 
 #: src/pages/PartitionPage.cpp
 msgid "Create a new partition table?"
@@ -450,8 +473,8 @@ msgid "New Partition"
 msgstr "新建分区"
 
 #: src/pages/ProgressPage.cpp
-msgid "Installing…"
-msgstr "正在安装…"
+msgid "Installing Tilanux"
+msgstr "正在安装 Tilanux"
 
 #: src/pages/ProgressPage.cpp
 msgid "Keep the computer on until the installation is complete."
@@ -460,6 +483,14 @@ msgstr "在安装完成之前，请保持电脑开机。"
 #: src/pages/ProgressPage.cpp
 msgid "Preparing the disk…"
 msgstr "正在准备磁盘…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Waiting for the installer service…"
+msgstr "正在等待安装服务…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Waiting for authorization…"
+msgstr "正在等待授权…"
 
 #: src/pages/ProgressPage.cpp
 msgid "Copying the system…"
@@ -502,30 +533,19 @@ msgstr "准备安装"
 msgid "Check your choices. Go back to change any of them."
 msgstr "请检查你的选择。如需更改，请返回修改。"
 
-#. TRANSLATORS: Under a disk's name; {disk} is its size, such as "512.1 GB".
 #: src/pages/SummaryPage.cpp
 #, python-brace-format
 msgid "Partitioned manually, {disk}"
 msgstr "手动分区，{disk}"
 
-#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
-msgid "No existing partition is erased."
-msgstr "不会擦除任何现有分区。"
+#: src/pages/SummaryPage.cpp
+msgid "Automatic"
+msgstr "自动"
 
 #: src/pages/SummaryPage.cpp
 #, python-brace-format
 msgid "Everything on {disk} will be erased. This cannot be undone."
 msgstr "{disk} 上的所有内容都将被擦除。此操作无法撤销。"
-
-#: src/pages/SummaryPage.cpp
-#, python-brace-format
-msgid "Every partition on {disk} will be deleted. This cannot be undone."
-msgstr "{disk} 上的所有分区都将被删除。此操作无法撤销。"
-
-#: src/pages/SummaryPage.cpp
-#, python-brace-format
-msgid "Everything on {partitions} will be erased. This cannot be undone."
-msgstr "{partitions} 上的所有内容都将被擦除。此操作无法撤销。"
 
 #: src/pages/TimeZonePage.cpp
 msgid "Choose Your Time Zone"

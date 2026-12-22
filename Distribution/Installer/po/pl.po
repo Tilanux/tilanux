@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tilanux-installer\n"
 "Report-Msgid-Bugs-To: https://github.com/tilanux\n"
-"POT-Creation-Date: 2026-11-14 10:00+0800\n"
+"POT-Creation-Date: 2026-12-22 19:40+0530\n"
 "PO-Revision-Date: 2026-11-14 10:00+0800\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -101,6 +101,10 @@ msgstr "Nie można wyświetlić listy systemów plików."
 msgid "The partitions cannot be read."
 msgstr "Nie można odczytać partycji."
 
+#: src/Backend.cpp
+msgid "The live session is ending."
+msgstr "Sesja live jest kończona."
+
 #: src/InstallerMenu.cpp
 msgid "Quit Installer and try Tilanux?"
 msgstr "Zamknąć instalator i wypróbować Tilanux?"
@@ -113,7 +117,7 @@ msgstr "Wypróbuj Tilanux"
 msgid "Leave installation and return to Utilities?"
 msgstr "Opuścić instalację i wrócić do narzędzi?"
 
-#: src/InstallerMenu.cpp
+#: src/InstallerMenu.cpp src/InstallerWindow.cpp
 msgid "Return to Utilities"
 msgstr "Wróć do narzędzi"
 
@@ -121,7 +125,7 @@ msgstr "Wróć do narzędzi"
 msgid "The live desktop could not start."
 msgstr "Nie udało się uruchomić pulpitu na żywo."
 
-#: src/InstallerMenu.cpp
+#: src/InstallerMenu.cpp src/InstallerWindow.cpp
 msgid "Retry"
 msgstr "Ponów próbę"
 
@@ -174,8 +178,8 @@ msgid "Select All"
 msgstr "Zaznacz wszystko"
 
 #: src/InstallerWindow.cpp src/pages/UtilitiesPage.cpp
-#: src/views/InstallerFrame.cpp data/tilanux-installer-autostart.desktop
-#: data/tilanux-installer.desktop
+#: src/views/InstallerFrame.cpp data/tilanux-installer.desktop
+#: data/tilanux-installer-autostart.desktop
 msgid "Install Tilanux"
 msgstr "Zainstaluj Tilanux"
 
@@ -186,10 +190,6 @@ msgstr "Dalej"
 #: src/InstallerWindow.cpp
 msgid "Back"
 msgstr "Wstecz"
-
-#: src/InstallerWindow.cpp
-msgid "Disk Utility could not start."
-msgstr "Nie udało się uruchomić narzędzia dyskowego."
 
 #. TRANSLATORS: A button: choose the partitions by hand instead of erasing the disk.
 #: src/InstallerWindow.cpp
@@ -203,6 +203,10 @@ msgstr "Zainstaluj"
 #: src/InstallerWindow.cpp
 msgid "Erase Disk and Install"
 msgstr "Wymaż dysk i zainstaluj"
+
+#: src/InstallerWindow.cpp
+msgid "Check Status"
+msgstr "Sprawdź stan"
 
 #. TRANSLATORS: After a successful installation: go on using the live system instead of restarting.
 #: src/InstallerWindow.cpp
@@ -221,39 +225,13 @@ msgstr "Uruchom ponownie"
 msgid "Try Again"
 msgstr "Spróbuj ponownie"
 
-#: src/pages/AccountPage.cpp
-msgid "Create Your Account"
-msgstr "Utwórz konto"
+#: src/InstallerWindow.cpp
+msgid "Disk Utility could not start."
+msgstr "Nie udało się uruchomić narzędzia dyskowego."
 
-#: src/pages/AccountPage.cpp
-msgid "This account can change settings and install software."
-msgstr "To konto może zmieniać ustawienia i instalować oprogramowanie."
-
-#: src/pages/AccountPage.cpp
-msgid "Full name"
-msgstr "Imię i nazwisko"
-
-#: src/pages/AccountPage.cpp
-msgid "User name"
-msgstr "Nazwa użytkownika"
-
-#: src/pages/AccountPage.cpp
-msgid "Computer name"
-msgstr "Nazwa komputera"
-
-#: src/pages/AccountPage.cpp
-msgid "Password"
-msgstr "Hasło"
-
-#. TRANSLATORS: In the empty field where the password is typed a second time.
-#: src/pages/AccountPage.cpp
-msgid "Verify"
-msgstr "Powtórz"
-
-#. TRANSLATORS: In an empty field that must be filled in.
-#: src/pages/AccountPage.cpp
-msgid "Required"
-msgstr "Wymagane"
+#: src/InstallerWindow.cpp
+msgid "The computer could not restart."
+msgstr "Nie udało się ponownie uruchomić komputera."
 
 #: src/pages/AccountPage.cpp
 msgid "A user name starts with a lower-case letter and uses only a–z, 0–9, “-” and “_”."
@@ -269,16 +247,54 @@ msgid "A computer name uses only letters, digits and hyphens, and does not start
 msgstr "Nazwa komputera zawiera tylko litery, cyfry i łączniki oraz nie zaczyna się ani nie kończy łącznikiem."
 
 #: src/pages/AccountPage.cpp
+msgid "Passwords cannot contain colons or line breaks."
+msgstr "Hasła nie mogą zawierać dwukropków ani znaków nowego wiersza."
+
+#: src/pages/AccountPage.cpp
 msgid "The passwords do not match."
 msgstr "Hasła nie są zgodne."
+
+#: src/pages/AccountPage.cpp
+msgid "Create Your Account"
+msgstr "Utwórz konto"
+
+#: src/pages/AccountPage.cpp
+msgid "This account can change settings and install software."
+msgstr "To konto może zmieniać ustawienia i instalować oprogramowanie."
+
+#: src/pages/AccountPage.cpp
+msgid "Account picture"
+msgstr "Obraz konta"
+
+#: src/pages/AccountPage.cpp
+msgid "Full name"
+msgstr "Imię i nazwisko"
+
+#: src/pages/AccountPage.cpp
+msgid "Account name"
+msgstr "Nazwa konta"
+
+#: src/pages/AccountPage.cpp
+msgid "Computer name"
+msgstr "Nazwa komputera"
+
+#: src/pages/AccountPage.cpp
+msgid "Password"
+msgstr "Hasło"
+
+#. TRANSLATORS: In an empty field that must be filled in.
+#: src/pages/AccountPage.cpp
+msgid "Required"
+msgstr "Wymagane"
+
+#. TRANSLATORS: In the empty field where the password is typed a second time.
+#: src/pages/AccountPage.cpp
+msgid "Verify"
+msgstr "Powtórz"
 
 #: src/pages/DiskPage.cpp
 msgid "Choose a Disk"
 msgstr "Wybierz dysk"
-
-#: src/pages/DiskPage.cpp
-msgid "Unavailable"
-msgstr "Niedostępny"
 
 #: src/pages/DiskPage.cpp
 msgid "Removable"
@@ -289,32 +305,18 @@ msgid "Internal"
 msgstr "Wewnętrzny"
 
 #: src/pages/DiskPage.cpp
-#, python-brace-format
-msgid "Automatic needs {size}"
-msgstr "Automatycznie od {size}"
+msgid "Unavailable"
+msgstr "Niedostępny"
 
-#: src/pages/DiskPage.cpp
-msgid "The disk changed or was removed. Select a disk again and review your changes."
-msgstr "Dysk zmieniono lub odłączono. Wybierz ponownie i sprawdź zmiany."
-
-#: src/pages/DiskPage.cpp
-msgid "Automatic installation erases the selected disk."
-msgstr "Automatyczna instalacja wymazuje wybrany dysk."
-
-#: src/pages/PartitionPage.cpp
-msgid "Installing will replace the partition table and erase all partitions."
-msgstr "Instalacja zastąpi tablicę i usunie wszystkie partycje."
-
-#: src/pages/PartitionPage.cpp
-#, python-brace-format
-msgid "Installing will delete or format {partitions}."
-msgstr "Instalacja usunie lub sformatuje {partitions}."
-
-#. TRANSLATORS: Beside a disk; {size} is a size such as "12.0 GB".
 #: src/pages/DiskPage.cpp
 #, python-brace-format
 msgid "Too small, needs {size}"
 msgstr "Za mały, wymaga {size}"
+
+#: src/pages/DiskPage.cpp
+#, python-brace-format
+msgid "Automatic needs {size}"
+msgstr "Automatycznie od {size}"
 
 #: src/pages/DiskPage.cpp
 msgid "No disk was found to install on."
@@ -324,6 +326,14 @@ msgstr "Nie znaleziono dysku, na którym można zainstalować system."
 #, python-brace-format
 msgid "The disks cannot be listed: {error}"
 msgstr "Nie można wyświetlić listy dysków: {error}"
+
+#: src/pages/DiskPage.cpp
+msgid "The disk changed or was removed. Select a disk again and review your changes."
+msgstr "Dysk zmieniono lub odłączono. Wybierz ponownie i sprawdź zmiany."
+
+#: src/pages/DiskPage.cpp
+msgid "Automatic installation erases the selected disk."
+msgstr "Automatyczna instalacja wymazuje wybrany dysk."
 
 #: src/pages/LanguagePage.cpp
 msgid "Choose Your Language"
@@ -357,7 +367,7 @@ msgid "BIOS boot"
 msgstr "BIOS boot"
 
 #. TRANSLATORS: Marks a partition that exists and will be formatted.
-#: src/pages/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
 msgid "Format"
 msgstr "Formatowanie"
 
@@ -365,7 +375,7 @@ msgstr "Formatowanie"
 msgid "Free space"
 msgstr "Wolne miejsce"
 
-#: src/pages/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
 msgid "New partition"
 msgstr "Nowa partycja"
 
@@ -413,7 +423,7 @@ msgstr "Dodaj…"
 msgid "Edit…"
 msgstr "Edytuj…"
 
-#: src/pages/PartitionPage.cpp
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
 msgid "Delete"
 msgstr "Usuń"
 
@@ -431,6 +441,19 @@ msgstr "Do czasu instalacji na {disk} nic się nie zmieni."
 #, python-brace-format
 msgid "The partitions cannot be read: {error}"
 msgstr "Nie można odczytać partycji: {error}"
+
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
+msgid "Installing will replace the partition table and erase all partitions."
+msgstr "Instalacja zastąpi tablicę i usunie wszystkie partycje."
+
+#: src/pages/PartitionPage.cpp
+#, python-brace-format
+msgid "Installing will delete or format {partitions}."
+msgstr "Instalacja usunie lub sformatuje {partitions}."
+
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
+msgid "No existing partition is erased."
+msgstr "Żadna istniejąca partycja nie zostanie wymazana."
 
 #: src/pages/PartitionPage.cpp
 msgid "Create a new partition table?"
@@ -450,8 +473,8 @@ msgid "New Partition"
 msgstr "Nowa partycja"
 
 #: src/pages/ProgressPage.cpp
-msgid "Installing…"
-msgstr "Instalowanie…"
+msgid "Installing Tilanux"
+msgstr "Instalowanie Tilanux"
 
 #: src/pages/ProgressPage.cpp
 msgid "Keep the computer on until the installation is complete."
@@ -460,6 +483,14 @@ msgstr "Nie wyłączaj komputera do zakończenia instalacji."
 #: src/pages/ProgressPage.cpp
 msgid "Preparing the disk…"
 msgstr "Przygotowywanie dysku…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Waiting for the installer service…"
+msgstr "Oczekiwanie na usługę instalacji…"
+
+#: src/pages/ProgressPage.cpp
+msgid "Waiting for authorization…"
+msgstr "Oczekiwanie na autoryzację…"
 
 #: src/pages/ProgressPage.cpp
 msgid "Copying the system…"
@@ -502,30 +533,19 @@ msgstr "Gotowe do instalacji"
 msgid "Check your choices. Go back to change any of them."
 msgstr "Sprawdź swoje wybory. Wróć, aby któryś z nich zmienić."
 
-#. TRANSLATORS: Under a disk's name; {disk} is its size, such as "512.1 GB".
 #: src/pages/SummaryPage.cpp
 #, python-brace-format
 msgid "Partitioned manually, {disk}"
 msgstr "Partycjonowanie ręczne, {disk}"
 
-#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
-msgid "No existing partition is erased."
-msgstr "Żadna istniejąca partycja nie zostanie wymazana."
+#: src/pages/SummaryPage.cpp
+msgid "Automatic"
+msgstr "Automatycznie"
 
 #: src/pages/SummaryPage.cpp
 #, python-brace-format
 msgid "Everything on {disk} will be erased. This cannot be undone."
 msgstr "Wszystkie dane na {disk} zostaną wymazane. Tej operacji nie można cofnąć."
-
-#: src/pages/SummaryPage.cpp
-#, python-brace-format
-msgid "Every partition on {disk} will be deleted. This cannot be undone."
-msgstr "Wszystkie partycje na {disk} zostaną usunięte. Tej operacji nie można cofnąć."
-
-#: src/pages/SummaryPage.cpp
-#, python-brace-format
-msgid "Everything on {partitions} will be erased. This cannot be undone."
-msgstr "Wszystkie dane na {partitions} zostaną wymazane. Tej operacji nie można cofnąć."
 
 #: src/pages/TimeZonePage.cpp
 msgid "Choose Your Time Zone"

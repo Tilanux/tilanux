@@ -10,6 +10,7 @@
 #include "pages/Pages.h"
 
 #include "ui/Application.h"
+#include "base/EventLoop.h"
 #include "platform/TestInput.h"
 #include "ui/Keys.h"
 #include "ui/SearchField.h"
@@ -333,6 +334,9 @@ TEST(InstallerWindow, keyboardToReview)
         enter();
     }
     ASSERT_EQ(window.step(), InstallerWindow::Step::TimeZone);
+    ui::TestInput::typeText(surface, "no such city");
+    EXPECT_FALSE(window.timeZonePage()->selectedZone());
+    ui::TestInput::typeKey(surface, 'a', ui::ControlModifier);
     ui::TestInput::typeText(surface, "Singapore");
     enter();
     ASSERT_TRUE(window.timeZonePage()->selectedZone());
@@ -348,6 +352,118 @@ TEST(InstallerWindow, keyboardToReview)
     ui::TestInput::pressKey(surface, repeated);
     EXPECT_EQ(window.step(), InstallerWindow::Step::Summary);
     EXPECT_FALSE(backend.isRunning());
+    EXPECT_EQ(surface.layoutDump().find("sample"), std::string::npos);
     enter();
     EXPECT_EQ(window.step(), InstallerWindow::Step::TimeZone);
+}
+
+TEST(InstallerWindow, accountOverridesAndValidation)
+{
+    int argc = 1;
+    char name[] = "installer-tests";
+    char* argv[] = {name, nullptr};
+    ui::Application app(argc, argv, ui::Application::Platform::Headless);
+    Backend backend(nullptr);
+    InstallerWindow window(backend);
+    auto& surface = window.window();
+    surface.show();
+    window.showStep(InstallerWindow::Step::Account);
+    surface.grab();
+    ui::TestInput::setKeyboardFocus(surface, true);
+    std::vector<ui::TextField*> fields;
+    findFields(window.accountPage(), fields);
+    ASSERT_EQ(fields.size(), 5u);
+    auto type = [&](size_t index, const char* text) {
+        fields.at(index)->setFocus();
+        ui::TestInput::typeKey(surface, 'a', ui::ControlModifier);
+        ui::TestInput::typeText(surface, text);
+    };
+    type(0, "Ada Lovelace");
+    EXPECT_EQ(fields[1]->text(), "ada");
+    EXPECT_EQ(fields[2]->text(), "ada-pc");
+    type(1, "grace");
+    EXPECT_EQ(fields[2]->text(), "grace-pc");
+    type(2, "workstation");
+    type(0, "Grace Hopper");
+    EXPECT_EQ(fields[1]->text(), "grace");
+    EXPECT_EQ(fields[2]->text(), "workstation");
+    type(3, "a:b");
+    type(4, "a:b");
+    EXPECT_FALSE(window.accountPage()->isComplete());
+    type(3, "synthetic");
+    EXPECT_FALSE(window.accountPage()->isComplete());
+    type(4, "synthetic");
+    ASSERT_TRUE(window.accountPage()->isComplete());
+    type(1, "root");
+    EXPECT_FALSE(window.accountPage()->isComplete());
+    type(1, "grace");
+    type(0, "   ");
+    EXPECT_FALSE(window.accountPage()->isComplete());
+    type(0, "Grace Hopper");
+    installer::Options profile;
+    window.accountPage()->fillProfile(profile);
+    EXPECT_TRUE(profile.password.empty());
+    EXPECT_EQ(profile.hostName, "workstation");
+    backend.onFinished(false, "Authorization denied");
+    EXPECT_TRUE(fields[3]->text().empty());
+    EXPECT_TRUE(fields[4]->text().empty());
+    auto& frame = dynamic_cast<InstallerFrame&>(*surface.contentView());
+    frame.other->onClicked();
+    EXPECT_EQ(window.step(), InstallerWindow::Step::Utilities);
+}
+
+TEST(InstallerWindow, rebootRefusalAndKeepTrying)
+{
+    namespace dbus = base::dbus;
+    int argc = 1;
+    char name[] = "installer-tests";
+    char* argv[] = {name, nullptr};
+    ui::Application::setHeadlessSessionBus(true);
+    ui::Application app(argc, argv, ui::Application::Platform::Headless);
+    ui::Application::setHeadlessSessionBus(false);
+    auto service = dbus::Connection::open(dbus::Connection::Bus::Session, &app.loop());
+    ASSERT_TRUE(service && app.sessionBus());
+    int restarts = 0;
+    int handoffs = 0;
+    dbus::Object session(service.get(), "/Session", "org.tilanux.Session");
+    session.addMethod("reboot", "", "", [&](dbus::MethodCall& call) {
+        ++restarts;
+        call.replyError("org.tilanux.Session.Error.RestartFailed", "Refused");
+    });
+    dbus::Object shell(service.get(), "/LiveShell", "org.tilanux.LiveShell");
+    shell.addMethod("tryDesktop", [&] {
+        ++handoffs;
+        return true;
+    });
+    ASSERT_TRUE(session.publish() && shell.publish());
+    ASSERT_TRUE(service->requestName("org.tilanux.Session"));
+    ASSERT_TRUE(service->requestName("org.tilanux.LiveShell"));
+    Backend backend(nullptr);
+    InstallerWindow window(backend);
+    window.openLive(false);
+    auto& surface = window.window();
+    surface.show();
+    auto& frame = dynamic_cast<InstallerFrame&>(*surface.contentView());
+    backend.onFinished(true, {});
+    surface.grab();
+    frame.primary->onClicked();
+    frame.primary->onClicked();
+    bool dismissed = false;
+    const int check = app.loop().startTimer(std::chrono::milliseconds(10), true, [&] {
+        if (dismissed || app.windows().back() == &surface)
+            return;
+        dismissed = true;
+        ui::TestInput::typeKey(*app.windows().back(), ui::key::Escape);
+        EXPECT_EQ(window.step(), InstallerWindow::Step::Result);
+        EXPECT_TRUE(frame.primary->isEnabled());
+        frame.other->onClicked();
+        frame.other->onClicked();
+    });
+    const int timeout = app.loop().startTimer(std::chrono::seconds(5), false, [&] { app.quit(1); });
+    EXPECT_EQ(app.run(), 0);
+    app.loop().stopTimer(check);
+    app.loop().stopTimer(timeout);
+    EXPECT_TRUE(dismissed);
+    EXPECT_EQ(restarts, 1);
+    EXPECT_EQ(handoffs, 1);
 }

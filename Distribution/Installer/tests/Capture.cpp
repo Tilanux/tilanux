@@ -218,6 +218,23 @@ int main(int argc, char** argv)
 
     window.showStep(InstallerWindow::Step::Account);
     save("3-account-empty");
+    for (const auto& view : window.accountPage()->children()) {
+        auto* picture = dynamic_cast<AccountPicture*>(view.get());
+        if (!picture)
+            continue;
+        picture->setFocus(ui::FocusReason::Keyboard);
+        ui::TestInput::typeKey(window.window(), ui::key::Space);
+        auto* picker = app.windows().back();
+        if (picker == &window.window()) {
+            report("3-account-picture", "missing picture picker");
+            break;
+        }
+        picker->grab().savePng(directory + "/3-account-picture.png");
+        ui::TestInput::typeKey(*picker, ui::key::Right);
+        ui::TestInput::typeKey(*picker, ui::key::Return);
+        window.accountPage()->focusFirstField();
+        break;
+    }
     captureConfirmation("3-return");
     // Use the real form to enable review, with synthetic input only.
     for (const auto* value : {"Reion Wong", "reion", "reion-pc", "sample", "sample"}) {
@@ -350,6 +367,14 @@ int main(int argc, char** argv)
     backend.onFinished(true, {});
     window.showStep(InstallerWindow::Step::Result);
     save("7-done");
+    frame.primary->onClicked();
+    if (auto* alert = app.windows().back(); alert != &window.window()) {
+        alert->grab().savePng(directory + "/7-restart-error.png");
+        checkFit("7-restart-error", alert->contentView());
+        ui::TestInput::typeKey(*alert, ui::key::Escape);
+    } else {
+        report("7-restart-error", "missing restart failure alert");
+    }
     backend.onFinished(false, "grub-install failed with exit code 1:\ngrub-install: error: cannot find EFI directory.");
     window.showStep(InstallerWindow::Step::Result);
     save("7-failed");

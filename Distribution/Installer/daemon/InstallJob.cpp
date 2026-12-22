@@ -96,12 +96,17 @@ std::string InstallJob::run()
 
     m_uefi = fs::exists("/sys/firmware/efi");
     const bool installed = install();
-    unmountAll();
-    if (installed) {
+    const auto failure = m_error;
+    const bool unmounted = unmountAll();
+    if (!installed && !failure.empty())
+        m_error = failure;
+    if (installed && unmounted) {
         log("Installed.\n");
         progress(installer::kStageFinish, 1);
         return {};
     }
+    if (m_error.empty())
+        m_error = "Installation did not finish. Check the installation log.";
     log("Failed: " + m_error + '\n');
     return m_error;
 }
@@ -487,13 +492,15 @@ void InstallJob::copyLog()
         ::chmod(destination.c_str(), 0600);
 }
 
-void InstallJob::unmountAll()
+bool InstallJob::unmountAll()
 {
+    bool released = true;
     for (auto it = m_mounts.rbegin(); it != m_mounts.rend(); ++it) {
-        if (!exec({"umount", *it}))
-            exec({"umount", "--lazy", *it});
+        if (!exec({"umount", *it}) && !exec({"umount", "--lazy", *it}))
+            released = false;
     }
     m_mounts.clear();
+    return released;
 }
 
 bool InstallJob::exec(const std::vector<std::string>& command, const std::string& input,
@@ -505,8 +512,14 @@ bool InstallJob::exec(const std::vector<std::string>& command, const std::string
 
     int in[2] = {-1, -1};
     int out[2] = {-1, -1};
-    if (::pipe2(in, O_CLOEXEC) != 0 || ::pipe2(out, O_CLOEXEC) != 0)
+    if (::pipe2(in, O_CLOEXEC) != 0)
         return fail(std::string("Cannot start ") + command.front() + ": " + std::strerror(errno));
+    if (::pipe2(out, O_CLOEXEC) != 0) {
+        const int error = errno;
+        ::close(in[0]);
+        ::close(in[1]);
+        return fail(std::string("Cannot start ") + command.front() + ": " + std::strerror(error));
+    }
 
     std::vector<char*> argv;
     for (const std::string& argument : command)
@@ -531,14 +544,15 @@ bool InstallJob::exec(const std::vector<std::string>& command, const std::string
     }
 
     // Small enough for the pipe: a password or a partition table.
-    if (!input.empty())
-        (void)file::writeWithoutSigpipe(in[1], input.data(), input.size());
+    const bool sent = input.empty()
+            || file::writeWithoutSigpipe(in[1], input.data(), input.size()) == ssize_t(input.size());
     ::close(in[1]);
 
     std::string pending;
     std::vector<std::string> tail;
+    const bool secret = command.size() > 2 && command[0] == "chroot" && command[2] == "chpasswd";
     const auto takeLine = [&](std::string text) {
-        if (text.empty())
+        if (text.empty() || secret)
             return;
         log(text + '\n');
         if (output)
@@ -568,12 +582,16 @@ bool InstallJob::exec(const std::vector<std::string>& command, const std::string
     ::close(out[0]);
 
     int status = 0;
-    while (::waitpid(pid, &status, 0) < 0 && errno == EINTR) {
+    while (::waitpid(pid, &status, 0) < 0) {
+        if (errno != EINTR)
+            return fail("Cannot confirm completion of " + command.front());
     }
+    if (!sent)
+        return fail("Could not send all input to " + command.front());
     if (WIFEXITED(status) && WEXITSTATUS(status) == 0)
         return true;
 
-    std::string message = command.front() + " failed";
+    std::string message = secret ? "Could not set the account password" : command.front() + " failed";
     if (WIFEXITED(status))
         message += " with exit code " + std::to_string(WEXITSTATUS(status));
     if (!tail.empty())

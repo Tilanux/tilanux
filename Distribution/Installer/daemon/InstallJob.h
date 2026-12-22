@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 
 #pragma once
 
@@ -60,9 +61,9 @@ private:
     bool installBootloader();
     bool installPackagesFromMedium(const std::vector<std::string>& packages);
     void copyLog();
-    void unmountAll();
+    bool unmountAll();
 
-    // The program with its arguments, its input on stdin; every line it
+    // The program with its arguments, its input on stdin; except for password handling, every line it
     // writes to stdout or stderr is logged and passed to `line`.
     bool exec(const std::vector<std::string>& command, const std::string& input = {},
               const std::function<void(std::string_view line)>& line = {}, std::string* output = nullptr);

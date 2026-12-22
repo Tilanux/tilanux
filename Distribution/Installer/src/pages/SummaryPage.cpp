@@ -38,17 +38,22 @@ void SummaryPage::setSummary(const installer::Options& options, const DiskInfo& 
 {
     const std::string name = diskName(disk);
     m_disk->setPicture(std::make_unique<ThemeIcon>(diskIcon(disk), SummaryItem::kPictureSize));
-    // TRANSLATORS: Under a disk's name; {disk} is its size, such as "512.1 GB".
     const auto capacity = formatSize(disk.size);
-    const auto mode = plan ? format(tr("Partitioned manually, {disk}"), {{"disk", capacity}}) : tr("Automatic") + std::string(" · ") + capacity;
+    const auto mode = plan ? format(tr("Partitioned manually, {disk}"), {{"disk", capacity}})
+                           : std::string(tr("Automatic")) + " · " + capacity;
     m_disk->setText(name, disk.path + " · " + mode);
     if (options.picture.empty())
         m_account->setPicture(std::make_unique<ThemeIcon>("preferences-desktop-user", SummaryItem::kPictureSize));
     else
         m_account->setPicture(std::make_unique<AccountPicture>(accountPicturePath(options.picture)));
     m_account->setText(options.fullName, options.userName + " · " + options.hostName);
+    const auto& languages = installerLanguages();
+    const auto language = std::find_if(languages.begin(), languages.end(), [&](const InstallerLanguage& item) {
+        return item.locale == options.language;
+    });
+    const auto& nameOfLanguage = language == languages.end() ? options.language : language->name;
     m_zone->setText(zone.country.empty() || zone.country == zone.city ? zone.city : zone.city + ", " + zone.country,
-                    zone.id + " · " + zone.offset + " · " + options.language);
+                    zone.id + " · " + zone.offset + " · " + nameOfLanguage);
 
     m_erases = !plan || plan->hasNewTable() || !plan->erasedPartitions().empty();
     std::vector<std::string> changes;

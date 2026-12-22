@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+
 #include "Disks.h"
 #include "InstallJob.h"
 #include "Plan.h"
@@ -132,4 +134,29 @@ TEST(Plan, writeLanguage)
     EXPECT_EQ(file::read((root / "etc/locale.gen").string()),
               "en_US.UTF-8 UTF-8\nko_KR.UTF-8 UTF-8\nfr_FR.UTF-8 UTF-8\n");
     std::filesystem::remove_all(root);
+}
+
+TEST(InstallJob, missingOfflineImageFailsBeforeAccessingStorage)
+{
+    namespace file = tilanux::base::file;
+    file::TemporaryDirectory directory("/tmp");
+    ASSERT_TRUE(directory.isValid());
+    InstallJob::Paths paths;
+    paths.log = directory.path() + "/install.log";
+    paths.squashfs = directory.path() + "/absent";
+    installer::Options options;
+    options.disk = directory.path() + "/unavailable";
+    options.password = "synthetic-password";
+    InstallJob job(paths, options, {});
+    std::vector<std::string> stages;
+    job.onProgress = [&](const std::string& stage, double fraction) {
+        EXPECT_LT(fraction, 1);
+        stages.push_back(stage);
+    };
+    EXPECT_NE(job.run().find(paths.squashfs), std::string::npos);
+    EXPECT_EQ(stages, std::vector<std::string> {installer::kStagePrepare});
+    const auto log = file::read(paths.log);
+    ASSERT_TRUE(log);
+    EXPECT_NE(log->find("Failed"), std::string::npos);
+    EXPECT_EQ(log->find(options.password), std::string::npos);
 }
