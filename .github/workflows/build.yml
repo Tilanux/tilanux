@@ -40,9 +40,7 @@ on:
       - Documentation/**
       - Website/**
       - LICENSES/**
-      - .github/workflows/live-iso.yml
       - .github/workflows/website.yml
-      - .github/workflows/release.yml
   workflow_dispatch:
     inputs:
       force_rebuild:
