@@ -50,6 +50,8 @@ struct Options
 tilanux::base::dbus::VariantMap toMap(const Options& options);
 std::optional<Options> optionsFromMap(const tilanux::base::dbus::VariantMap& map);
 
+bool isSystemAccount(const std::string& name);
+bool isValidPassword(std::string_view password);
 // A login name useradd takes with its default rules, lower case only.
 bool isValidUserName(std::string_view name);
 // One label of a host name: letters, digits and inner hyphens.

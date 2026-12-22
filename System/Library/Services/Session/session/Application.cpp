@@ -132,14 +132,22 @@ Application::~Application()
         m_loop.unwatch(m_terminationWatch);
 }
 
-void Application::reboot()
+void Application::reboot(dbus::MethodCall request)
 {
-    m_processManager->endAfterApplications(ProcessManager::Ending::Restart, [this] {
-        const bool rebooting = Power::reboot();
-        if (rebooting)
+    auto failed = [request]() mutable {
+        request.replyError("org.tilanux.Session.Error.RestartFailed", "Restart cancelled or refused");
+    };
+    requestEnd([this, request, failed] {
+        m_processManager->endAfterApplications(ProcessManager::Ending::Restart, [this, request, failed]() mutable {
+            if (!Power::reboot()) {
+                failed();
+                return false;
+            }
+            request.reply();
             m_loop.quit(0);
-        return rebooting;
-    });
+            return true;
+        }, failed);
+    }, failed);
 }
 
 void Application::powerOff()
@@ -157,21 +165,29 @@ bool Application::suspend()
     return Power::suspend();
 }
 
-void Application::requestEnd(void (Application::*action)())
+void Application::requestEnd(std::function<void()> action, std::function<void()> denied)
 {
     if (!std::filesystem::exists("/run/live/medium")) {
-        (this->*action)();
+        action();
         return;
     }
     auto *bus = dbus::Connection::system(&m_loop);
+    if (!bus || !m_installationCheck.isNull()) {
+        if (denied)
+            denied();
+        return;
+    }
     dbus::Proxy installer(bus, "org.tilanux.Installer", "/org/tilanux/Installer", "org.tilanux.Installer");
-    m_installationCheck = installer.getPropertyAsync("Running", [this, action](const dbus::Reply &reply) {
+    m_installationCheck = installer.getPropertyAsync("Running", [this, action, denied](const dbus::Reply &reply) {
+        dbus::PendingCall completed = std::move(m_installationCheck);
         const auto value = reply.value<dbus::Variant>();
-        if ((value && !value->get<bool>().value_or(true))
-            || reply.error().name == "org.freedesktop.DBus.Error.ServiceUnknown")
-            (this->*action)();
-        else
-            CF_WARNING(sessionLog()) << "Cannot end the live session while installation may be in progress";
+        if (value && !value->get<bool>().value_or(true)) {
+            action();
+            return;
+        }
+        if (denied)
+            denied();
+        CF_WARNING(sessionLog()) << "Cannot end the live session while installation may be in progress";
     });
 }
 
@@ -182,9 +198,9 @@ void Application::exportSession()
         return;
 
     m_sessionObject = std::make_unique<dbus::Object>(bus, "/Session", "org.tilanux.Session");
-    m_sessionObject->addMethod("logout", [this] { requestEnd(&Application::logout); });
-    m_sessionObject->addMethod("reboot", [this] { requestEnd(&Application::reboot); });
-    m_sessionObject->addMethod("powerOff", [this] { requestEnd(&Application::powerOff); });
+    m_sessionObject->addMethod("logout", [this] { requestEnd([this] { logout(); }); });
+    m_sessionObject->addMethod("reboot", "", "", [this](dbus::MethodCall &call) { reboot(call); });
+    m_sessionObject->addMethod("powerOff", [this] { requestEnd([this] { powerOff(); }); });
     m_sessionObject->addMethod("suspend", [this] { return suspend(); }, {{}, {"result"}});
     m_sessionObject->addMethod("startDesktopProcess", [this] { startDesktopProcess(); });
     m_sessionObject->publish();

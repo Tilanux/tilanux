@@ -97,6 +97,10 @@ private:
     uint64_t m_storageRequest = 0;
     void loadLayout();
     void install();
+    void retry();
+    installer::Options m_review;
+    tilanux::base::dbus::PendingCall m_restart;
+    bool m_retrying = false;
     void finished(bool success, const std::string& error);
     void restart();
 

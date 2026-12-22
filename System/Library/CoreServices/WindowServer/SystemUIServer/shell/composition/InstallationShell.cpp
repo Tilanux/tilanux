@@ -82,7 +82,7 @@ void ShellComposition::startInstallation()
         });
         m_serviceWatch = system->watchName("org.tilanux.Installer", [this, job, busy](const std::string &owner) {
             m_jobQuery.reset();
-            if (owner.empty())
+            if (owner.empty() && !m_busy)
                 return;
             m_jobQuery = job.getPropertyAsync("Running", [busy](const dbus::Reply &reply) {
                 auto value = reply.value<dbus::Variant>();

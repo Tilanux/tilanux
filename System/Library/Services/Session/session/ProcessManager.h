@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 
 #ifndef PROCESSMANAGER_H
 #define PROCESSMANAGER_H
@@ -42,7 +43,7 @@ public:
     // all have. One that cancels or stops responding keeps the session going,
     // and the user is told which. `then` returns false when the session goes on
     // after all, as after a refused restart.
-    void endAfterApplications(Ending ending, std::function<bool()> then);
+    void endAfterApplications(Ending ending, std::function<bool()> then, std::function<void()> cancelled = {});
 
     // What logout does once the display manager has been told, for when it or
     // the system is the one ending the session.

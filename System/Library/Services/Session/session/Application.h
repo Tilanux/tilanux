@@ -27,7 +27,6 @@ public:
     int exec() { return m_loop.run(); }
 
     void logout() { m_processManager->logout(); }
-    void reboot();
     void powerOff();
     bool suspend();
     void startDesktopProcess() { m_processManager->startDesktopProcess(); }
@@ -35,7 +34,8 @@ public:
 private:
     void endSessionOnTerminationSignals();
     void exportSession();
-    void requestEnd(void (Application::*action)());
+    void requestEnd(std::function<void()> action, std::function<void()> denied = {});
+    void reboot(tilanux::base::dbus::MethodCall request);
     tilanux::base::dbus::PendingCall m_installationCheck;
     void initEnvironments();
     void initLanguage();

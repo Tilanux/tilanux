@@ -227,6 +227,7 @@ int main(int argc, char** argv)
     }
     if (!window.accountPage()->isComplete())
         report("3-account", "could not prepare synthetic account");
+    save("3-account");
     window.showStep(InstallerWindow::Step::TimeZone);
     window.timeZonePage()->scrollToSelection();
     save("4-timezone");
@@ -236,10 +237,9 @@ int main(int argc, char** argv)
     save("4-timezone-none");
     window.timeZonePage()->setQuery({});
 
-    installer::Options options {"/dev/nvme0n1", "Reion Wong", "reion", "secret", "reion-pc", "Asia/Singapore"};
-    installer::Options typed;
-    window.accountPage()->fill(typed);
-    options.picture = typed.picture;
+    installer::Options options {"/dev/nvme0n1", "Reion Wong", "reion", {}, "reion-pc", "Asia/Singapore"};
+    options.language = window.languagePage()->selectedLanguage().locale;
+    window.accountPage()->fillProfile(options);
     const TimeZone singapore {"Asia/Singapore", "Singapore", "Singapore", "UTC+08:00"};
     window.summaryPage()->setSummary(options, *window.diskPage()->selectedDisk(), singapore, nullptr);
     window.showStep(InstallerWindow::Step::Summary);
@@ -250,8 +250,9 @@ int main(int argc, char** argv)
     const DiskInfo longDisk {"/dev/nvme0n1", "Samsung SSD 990 PRO with Heatsink 4TB NV", 4000787030016, false, "snapshot"};
     const TimeZone longZone {"America/Port_of_Spain", "Port of Spain", "Trinidad and Tobago", "UTC-04:00"};
     installer::Options longOptions {"/dev/nvme0n1", "Maximilian Alexander Ferdinand von Habsburg", "maximilian",
-                                    "secret", std::string(60, 'm') + "-pc", "America/Port_of_Spain"};
+                                    {}, std::string(60, 'm') + "-pc", "America/Port_of_Spain"};
     longOptions.picture = options.picture;
+    longOptions.language = options.language;
     window.summaryPage()->setSummary(longOptions, longDisk, longZone, nullptr);
     save("5-summary-long");
 
@@ -333,9 +334,18 @@ int main(int argc, char** argv)
     window.showStep(InstallerWindow::Step::Summary);
     save("5-summary-long-manual");
 
+    window.summaryPage()->setSummary(options, destination, singapore, &formatted);
+    save("5-summary-format");
+    auto replacement = installer::PartitionPlan::eraseDisk(layout, true);
+    window.summaryPage()->setSummary(options, destination, singapore, &replacement);
+    save("5-summary-replace");
+
+    window.progressPage()->setDestination(destination.path);
     window.progressPage()->setProgress(installer::kStageCopy, 0.42);
     window.showStep(InstallerWindow::Step::Progress);
     save("6-progress");
+    window.progressPage()->setProgress({}, 0);
+    save("6-authorization");
 
     backend.onFinished(true, {});
     window.showStep(InstallerWindow::Step::Result);

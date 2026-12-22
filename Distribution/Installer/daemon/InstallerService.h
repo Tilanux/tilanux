@@ -53,7 +53,7 @@ private:
     // Empty when the options can be installed; the partitions to make go
     // into `plan`.
     std::string checkOptions(const installer::Options& options, installer::PartitionPlan* plan) const;
-    void start(const installer::Options& options);
+    void start(installer::Options options);
     void finished(const std::string& error);
 
     Settings m_settings;
@@ -63,7 +63,12 @@ private:
     std::unique_ptr<KeepAwake> m_keepAwake;
     tilanux::base::dbus::PendingCall m_authorization;
     tilanux::base::dbus::UnixFd m_diskLock;
-    bool m_authorizing = false;
-    bool m_running = false;
+    bool active() const { return m_phase == "authorizing" || m_phase == "running"; }
+    tilanux::base::dbus::UnixFd m_session;
+    std::string m_phase = "idle";
+    std::string m_destination;
+    std::string m_stage;
+    double m_fraction = 0;
+    std::string m_error;
     std::thread m_thread;
 };

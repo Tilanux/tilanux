@@ -143,6 +143,9 @@ public:
     void fill(installer::Options& options) const;
     void focusFirstField();
     void retranslate();
+    void fillPassword(installer::Options& options) const;
+    void clearPasswords();
+    double minimumContentWidth() const override { return 392; }
     void fillProfile(installer::Options& options) const;
 
     std::function<void()> onChanged;
@@ -193,6 +196,7 @@ public:
 
     // Null while none is chosen.
     const TimeZone* selectedZone() const;
+    double minimumContentWidth() const override { return 344; }
     void scrollToSelection();
     void focusSearch();
     // What the search field holds.
@@ -229,6 +233,8 @@ public:
     void setSummary(const installer::Options& options, const DiskInfo& disk, const TimeZone& zone,
                     const installer::PartitionPlan* plan);
     // Installing erases data on the disk.
+    double contentWidth() const override { return 592; }
+    double minimumContentWidth() const override { return 352; }
     bool erases() const { return m_erases; }
 
     double contentHeight(double) const override;
@@ -250,20 +256,22 @@ class ProgressPage : public Page
 public:
     ProgressPage();
 
-    void setProgress(const std::string& stage, double fraction);
+    double minimumContentWidth() const override { return 320; }
+    void setDestination(const std::string& destination);
+    void setProgress(const std::string& stage, double fraction, bool uncertain = false);
     void takeStateFrom(const ProgressPage& other);
 
     double contentHeight(double) const override;
 
 protected:
-    void layout() override;
     void layoutContent() override;
 
 private:
     tilanux::ui::ProgressBar* m_bar;
     tilanux::ui::Label* m_stageText;
-    // Where the window's buttons are on the other pages.
     tilanux::ui::Label* m_hint;
+    std::string m_destination;
+    bool m_uncertain = false;
     std::string m_stage;
     double m_fraction = 0;
 };
@@ -273,6 +281,7 @@ class ResultPage : public Page
 public:
     ResultPage();
 
+    double minimumContentWidth() const override { return 320; }
     void setSucceeded();
     void setFailed(const std::string& error);
 

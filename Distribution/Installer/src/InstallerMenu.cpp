@@ -2,6 +2,7 @@
 // See LICENSE and NOTICE at the repository root.
 
 #include "InstallerWindow.h"
+#include "pages/Pages.h"
 
 #include "base/I18n.h"
 #include "ui/Application.h"
@@ -41,7 +42,12 @@ void InstallerWindow::returnToUtilities()
         go(Step::Utilities);
     else
         confirm(tr("Leave installation and return to Utilities?"), tr("Return to Utilities"),
-                [this] { go(Step::Utilities); });
+                [this] {
+                    if (!m_backend.isRunning() && m_step != Step::Progress && !m_switching) {
+                        m_account->clearPasswords();
+                        go(Step::Utilities);
+                    }
+                });
 }
 
 void InstallerWindow::tryDesktop()

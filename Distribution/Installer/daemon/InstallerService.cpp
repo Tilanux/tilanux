@@ -29,29 +29,13 @@ static constexpr char kAction[] = "org.tilanux.installer.install";
 // polkit's Subject: a kind and its details.
 using PolkitSubject = std::tuple<std::string, dbus::VariantMap>;
 
-// A name the live image's system accounts already take.
-static bool isSystemAccount(const std::string& name)
-{
-    const std::optional<std::string> passwd = tilanux::base::file::read("/etc/passwd");
-    if (!passwd)
-        return false;
-    for (const std::string& line : strings::split(*passwd, '\n')) {
-        const std::vector<std::string> fields = strings::split(line, ':');
-        if (fields.size() < 3 || fields[0] != name)
-            continue;
-        const std::optional<unsigned> uid = strings::toNumber<unsigned>(fields[2]);
-        return !uid || *uid < 1000 || *uid == 65534;
-    }
-    return false;
-}
-
 InstallerService::InstallerService(Settings settings)
     : m_settings(std::move(settings))
 {
     m_idleTimer.setSingleShot(true);
     m_idleTimer.setInterval(std::chrono::seconds(60));
     m_idleTimer.onTimeout = [this] {
-        if (!m_running && !m_authorizing && onIdle)
+        if (!active() && onIdle)
             onIdle();
     };
     m_idleTimer.start();
@@ -97,7 +81,10 @@ bool InstallerService::exportTo(dbus::Connection* bus)
             {{}, {"types"}});
     m_object->addMethod(
             "Install", "a{sv}", "", [this](dbus::MethodCall& call) { install(call); }, {{"options"}, {}});
-    m_object->addProperty("Running", [this] { return m_running || m_authorizing; });
+    m_object->addMethod("GetState", [this] {
+        return std::make_tuple(m_phase, m_destination, m_stage, m_fraction, m_error);
+    }, {{}, {"phase", "destination", "stage", "fraction", "error"}});
+    m_object->addProperty("Running", [this] { return active(); });
     m_object->addSignal("Progress", "sd", {"stage", "fraction"});
     m_object->addSignal("Finished", "bs", {"success", "error"});
     return m_object->publish();
@@ -184,40 +171,54 @@ void InstallerService::install(dbus::MethodCall& call)
 
     dbus::VariantMap map;
     call.read(map);
-    const std::optional<installer::Options> options = installer::optionsFromMap(map);
+    std::optional<installer::Options> options = installer::optionsFromMap(map);
     if (!options) {
         call.replyError("org.freedesktop.DBus.Error.InvalidArgs", "Incomplete options");
         return;
     }
-    if (m_running || m_authorizing) {
+    if (active()) {
         call.replyError("org.tilanux.Installer.Error.Busy", "An installation is running");
         return;
     }
+    if (m_settings.testDisks.empty()) {
+        m_session = tilanux::base::reserveLiveSession(false);
+        if (!m_session.isValid() || !std::filesystem::exists("/run/live/medium")) {
+            m_session = {};
+            call.replyError("org.tilanux.Installer.Error.Busy", "A running live session is required.");
+            return;
+        }
+    }
+    m_phase = "authorizing";
+    m_stage.clear();
+    m_error.clear();
+    m_fraction = 0;
+    m_destination = options->disk;
+    m_keepAwake->hold();
+    m_object->emitPropertiesChanged({"Running"});
     if (const std::string problem = checkOptions(*options, nullptr); !problem.empty()) {
         call.replyError("org.freedesktop.DBus.Error.InvalidArgs", problem);
+        finished(problem);
         return;
     }
 
-    auto lock = tilanux::base::lockDisk(options->disk, tilanux::base::DiskAccess::Installation);
-    if (!lock.isValid() || !storageIdle(m_bus, options->disk)) {
-        call.replyError("org.tilanux.Installer.Error.Busy", "Finish disk operations and select the destination again.");
+    m_diskLock = tilanux::base::lockDisk(options->disk, tilanux::base::DiskAccess::Installation);
+    if (!m_diskLock.isValid() || !storageIdle(m_bus, options->disk)) {
+        const std::string error = "Finish disk operations and select the destination again.";
+        call.replyError("org.tilanux.Installer.Error.Busy", error);
+        finished(error);
         return;
     }
-    m_diskLock = std::move(lock);
     dbus::Message check = m_bus->newMethodCall("org.freedesktop.PolicyKit1", "/org/freedesktop/PolicyKit1/Authority",
                                                "org.freedesktop.PolicyKit1.Authority", "CheckAuthorization");
     const PolkitSubject subject {"system-bus-name", {{"name", dbus::Variant(call.message().sender())}}};
     // 1: the user may be asked, where the policy wants a password.
     check.append(subject, std::string(kAction), std::map<std::string, std::string>(), uint32_t(1), std::string());
 
-    m_authorizing = true;
-    m_object->emitPropertiesChanged({"Running"});
     dbus::MethodCall request = call;
     m_authorization = m_bus->callAsync(
             check,
-            [this, request, options = *options](const dbus::Reply& reply) mutable {
-                m_authorizing = false;
-                m_idleTimer.start();
+            [this, request, options = std::move(*options)](const dbus::Reply& reply) mutable {
+                dbus::PendingCall completed = std::move(m_authorization);
 
                 bool authorized = false;
                 std::tuple<bool, bool, std::map<std::string, std::string>> result;
@@ -227,13 +228,12 @@ void InstallerService::install(dbus::MethodCall& call)
                     CF_WARNING(kLog) << "tilanux-installer: polkit check failed:" << reply.error().message;
 
                 if (!authorized) {
-                    m_diskLock = {};
-                    m_object->emitPropertiesChanged({"Running"});
+                    finished("Authorization denied. Try again and authorize the installation.");
                     request.replyError("org.freedesktop.DBus.Error.AccessDenied", "Not authorized to install");
                     return;
                 }
                 request.reply();
-                start(options);
+                start(std::move(options));
             },
             std::chrono::minutes(5));
 }
@@ -266,11 +266,11 @@ std::string InstallerService::checkOptions(const installer::Options& options, in
         return problem;
     if (planned)
         *planned = std::move(*plan);
-    if (!installer::isValidUserName(options.userName) || isSystemAccount(options.userName))
+    if (!installer::isValidUserName(options.userName) || installer::isSystemAccount(options.userName))
         return "Not a user name that can be used: " + options.userName;
-    if (options.password.empty() || options.password.find_first_of(":\n") != std::string::npos)
+    if (!installer::isValidPassword(options.password))
         return "Not a password that can be set";
-    if (!strings::isValidUtf8(options.fullName))
+    if (strings::trimmed(options.fullName).empty() || !strings::isValidUtf8(options.fullName))
         return "Not a valid full name";
     if (!installer::isValidHostName(options.hostName))
         return "Not a valid computer name: " + options.hostName;
@@ -283,33 +283,34 @@ std::string InstallerService::checkOptions(const installer::Options& options, in
     return {};
 }
 
-void InstallerService::start(const installer::Options& options)
+void InstallerService::start(installer::Options options)
 {
     if (!storageIdle(m_bus, options.disk)) {
-        m_diskLock = {};
-        m_object->emitPropertiesChanged({"Running"});
-        m_object->emitSignal("Finished", false, std::string("Check Disk Utility for unfinished operations and retry."));
+        finished("Check Disk Utility for unfinished operations and retry.");
         return;
     }
     // Again now that it is authorized: the disk may have changed meanwhile.
     installer::PartitionPlan plan;
     if (const std::string problem = checkOptions(options, &plan); !problem.empty()) {
-        m_object->emitPropertiesChanged({"Running"});
-        m_diskLock = {};
-        m_object->emitSignal("Finished", false, problem);
+        finished(problem);
         return;
     }
-    m_running = true;
-    m_keepAwake->hold();
+    m_phase = "running";
+    m_stage = installer::kStagePrepare;
     m_object->emitPropertiesChanged({"Running"});
     if (m_thread.joinable())
         m_thread.join();
 
     const tilanux::base::LoopHandle loop = tilanux::base::EventLoop::current()->handle();
-    m_thread = std::thread([this, loop, paths = m_settings.paths, options, plan = std::move(plan)] {
-        InstallJob job(paths, options, plan);
+    m_thread = std::thread([this, loop, paths = m_settings.paths, options = std::move(options),
+                            plan = std::move(plan)]() mutable {
+        InstallJob job(std::move(paths), std::move(options), std::move(plan));
         job.onProgress = [this, loop](const std::string& stage, double fraction) {
-            loop.post([this, stage, fraction] { m_object->emitSignal("Progress", stage, fraction); });
+            loop.post([this, stage, fraction] {
+                m_stage = stage;
+                m_fraction = fraction;
+                m_object->emitSignal("Progress", stage, fraction);
+            });
         };
         const std::string error = job.run();
         loop.post([this, error] { finished(error); });
@@ -321,7 +322,9 @@ void InstallerService::finished(const std::string& error)
     if (m_thread.joinable())
         m_thread.join();
     m_diskLock = {};
-    m_running = false;
+    m_session = {};
+    m_phase = error.empty() ? "succeeded" : "failed";
+    m_error = error;
     m_keepAwake->release();
     if (!error.empty())
         CF_WARNING(kLog) << "tilanux-installer: installation failed:" << error;

@@ -71,7 +71,12 @@ InstallerWindow::InstallerWindow(Backend& backend)
 
     m_backend.onStorageChanged = [this] { refreshStorage(); };
     m_backend.onProgress = [this](const std::string& stage, double fraction) {
-        m_progress->setProgress(stage, fraction);
+        m_progress->setDestination(m_backend.destination());
+        m_progress->setProgress(stage, fraction, m_backend.uncertain());
+        if (m_step != Step::Progress)
+            showStep(Step::Progress);
+        else
+            updateButtons();
     };
     m_backend.onFinished = [this](bool success, const std::string& error) { finished(success, error); };
 
@@ -116,14 +121,18 @@ void InstallerWindow::fitWindow(SizeF preferred)
 void InstallerWindow::openLive(bool desktop)
 {
     m_initial = !desktop;
-    if (desktop) {
+    if (desktop && !m_backend.isRunning() && m_step != Step::Result) {
         m_window.setMaximumSize({0, 0});
         showStep(Step::Disk);
         loadDisks();
     }
     m_window.onActiveChanged = [this, wasActive = false]() mutable {
-        if (m_window.isActive() && wasActive && !m_switching)
-            refreshStorage();
+        if (m_window.isActive() && wasActive && !m_switching) {
+            if (m_backend.isRunning())
+                m_backend.reconcile();
+            else
+                refreshStorage();
+        }
         wasActive = true;
     };
 }
@@ -272,6 +281,7 @@ void InstallerWindow::showStep(Step step)
     m_transition->onFinished = {};
     if (m_step != step) {
         ++m_storageRequest;
+        m_retrying = false;
         m_root->resetScroll();
         if (step == Step::Partition || m_step == Step::Partition)
             fitWindow(step == Step::Partition ? SizeF {960, 650} : m_userSize);
@@ -364,14 +374,16 @@ void InstallerWindow::updateButtons()
         primary->setEnabled(reviewReady());
         break;
     case Step::Progress:
-        primary->setVisible(false);
+        primary->setVisible(m_backend.uncertain());
+        primary->setText(tr("Check Status"));
         back->setVisible(false);
         break;
     case Step::Result:
         back->setVisible(false);
         other->setVisible(true);
         // TRANSLATORS: After a successful installation: go on using the live system instead of restarting.
-        other->setText(m_succeeded ? tr("Keep Trying") : tr("Close"));
+        other->setText(m_succeeded ? tr("Keep Trying") : m_initial ? tr("Return to Utilities") : tr("Close"));
+        primary->setEnabled(!m_retrying && !m_switching);
         primary->setText(m_succeeded ? tr("Restart Now") : tr("Try Again"));
         break;
     }
@@ -406,6 +418,10 @@ void InstallerWindow::launchDiskUtility()
 
 void InstallerWindow::primaryClicked()
 {
+    if (m_step == Step::Progress && m_backend.uncertain()) {
+        m_backend.reconcile();
+        return;
+    }
     if (m_switching || m_transition->isRunning() || m_backend.isRunning() || (m_alert && m_alert->window()))
         return;
     if (!m_root->primary->isEnabled() || !m_root->primary->isVisible())
@@ -454,7 +470,7 @@ void InstallerWindow::primaryClicked()
         if (m_succeeded)
             restart();
         else
-            go(Step::Disk);
+            retry();
         break;
     }
 }
@@ -495,7 +511,10 @@ void InstallerWindow::otherClicked()
         return;
     switch (m_step) {
     case Step::Result:
-        tryDesktop();
+        if (!m_succeeded && m_initial)
+            go(Step::Utilities);
+        else
+            tryDesktop();
         break;
     case Step::Disk:
         if (m_disk->selectedDisk()) {
@@ -571,10 +590,17 @@ void InstallerWindow::fillSummary()
 {
     if (!reviewReady())
         return;
-    installer::Options options;
-    m_account->fillProfile(options);
-    m_summary->setSummary(options, *m_disk->selectedDisk(), *m_timeZone->selectedZone(),
-                          m_manual ? &m_partition->plan() : nullptr);
+    m_review = {};
+    m_account->fillProfile(m_review);
+    const auto& target = *m_disk->selectedDisk();
+    m_review.disk = target.path;
+    m_review.snapshot = target.snapshot;
+    m_review.manual = m_manual;
+    if (m_manual)
+        m_review.partitioning = m_partition->plan().toMap();
+    m_review.timeZone = m_timeZone->selectedZone()->id;
+    m_review.language = m_language->selectedLanguage().locale;
+    m_summary->setSummary(m_review, target, *m_timeZone->selectedZone(), m_manual ? &m_partition->plan() : nullptr);
 }
 
 void InstallerWindow::loadLayout()
@@ -604,46 +630,86 @@ void InstallerWindow::loadLayout()
 
 void InstallerWindow::install()
 {
-    installer::Options options;
     if (!reviewReady() || m_backend.isRunning())
         return;
-    options.disk = m_disk->selectedDisk()->path;
-    options.snapshot = m_disk->selectedDisk()->snapshot;
-    options.manual = m_manual;
-    if (m_manual) {
-        options.partitioning = m_partition->plan().toMap();
-        if (options.partitioning.empty()) {
-            go(Step::Partition);
-            return;
-        }
+    const auto& disk = *m_disk->selectedDisk();
+    if (m_review.disk != disk.path || m_review.snapshot != disk.snapshot || m_review.manual != m_manual
+        || m_review.manual == m_review.partitioning.empty()) {
+        invalidateDestination();
+        return;
     }
-    m_account->fill(options);
-    options.timeZone = m_timeZone->selectedZone()->id;
-    options.language = m_language->selectedLanguage().locale;
-
-    m_progress->setProgress(installer::kStagePrepare, 0);
-    go(Step::Progress);
-    m_backend.install(options, [weak = m_weak.getWeakPtr()](std::string error) {
-        if (weak && !error.empty())
-            weak->finished(false, error);
-    });
+    auto options = m_review;
+    m_account->fillPassword(options);
+    m_backend.install(options);
 }
 
 void InstallerWindow::finished(bool success, const std::string& error)
 {
+    m_account->clearPasswords();
     m_succeeded = success;
     m_error = error;
     if (success)
         m_result->setSucceeded();
     else
         m_result->setFailed(error);
-    go(Step::Result);
+    showStep(Step::Result);
+}
+
+void InstallerWindow::retry()
+{
+    if (m_retrying || !m_disk->selectedDisk()) {
+        if (!m_retrying)
+            go(Step::Disk);
+        return;
+    }
+    m_retrying = true;
+    updateButtons();
+    m_backend.loadDisks([this, weak = m_weak.getWeakPtr(), target = *m_disk->selectedDisk(),
+                         request = ++m_storageRequest](std::vector<DiskInfo> disks, std::string error) {
+        if (!weak || request != m_storageRequest || m_step != Step::Result)
+            return;
+        m_retrying = false;
+        if (!error.empty() || std::find(disks.begin(), disks.end(), target) == disks.end()
+            || target.path != m_review.disk || target.snapshot != m_review.snapshot) {
+            invalidateDestination();
+            return;
+        }
+        if (m_manual && !m_partition->isComplete())
+            go(Step::Partition);
+        else if (!m_account->isComplete())
+            go(Step::Account);
+        else if (!m_timeZone->selectedZone())
+            go(Step::TimeZone);
+        else {
+            fillSummary();
+            go(Step::Summary);
+        }
+    });
 }
 
 void InstallerWindow::restart()
 {
-    dbus::Connection* bus = Application::instance()->sessionBus();
+    m_switching = true;
+    updateButtons();
+    // QuitAll must leave the result window available to report a refusal.
+    m_window.setSkipTaskbar(true);
+    auto complete = [this](const dbus::Reply& reply) {
+        if (!reply.isError() && !reply.message().isNull())
+            return;
+        m_window.setSkipTaskbar(false);
+        m_switching = false;
+        updateButtons();
+        confirm(tr("The computer could not restart."), tr("Retry"), [this] {
+            if (m_step == Step::Result && m_succeeded && !m_switching)
+                restart();
+        });
+    };
+    auto* bus = Application::instance()->sessionBus();
+    if (!bus) {
+        complete({});
+        return;
+    }
     dbus::Proxy session(bus, "org.tilanux.Session", "/Session", "org.tilanux.Session");
-    if (!bus || !session.send("reboot"))
-        CF_WARNING(kLog) << "tilanux-installer: cannot ask the session to restart";
+    session.setTimeout(std::chrono::minutes(5));
+    m_restart = session.callAsync("reboot", complete);
 }

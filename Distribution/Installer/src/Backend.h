@@ -45,8 +45,10 @@ public:
     void loadLayout(const std::string& disk,
                     std::function<void(installer::DiskLayout layout, std::vector<std::string> fileSystems,
                                        std::string error)> done);
-    // Starts the installation; an error when it could not start.
-    void install(const installer::Options& options, std::function<void(std::string error)> done);
+    void install(const installer::Options& options);
+    void reconcile();
+    bool uncertain() const { return m_uncertain; }
+    const std::string& destination() const { return m_destination; }
     bool isRunning() const { return m_running; }
 
     std::function<void()> onStorageChanged;
@@ -56,6 +58,7 @@ public:
     std::function<void(bool success, const std::string& error)> onFinished;
 
 private:
+    void waiting();
     void finish(bool success, const std::string& error);
     void keepDisplayOn(bool on);
 
@@ -69,7 +72,13 @@ private:
     tilanux::base::dbus::Match m_progress;
     tilanux::base::dbus::Match m_finished;
     tilanux::base::dbus::NameWatch m_owner;
-    std::string m_ownerName;
+    tilanux::base::dbus::Match m_changed;
+    tilanux::base::dbus::PendingCall m_query;
+    tilanux::base::dbus::UnixFd m_session;
+    std::string m_destination;
+    std::string m_rejection;
+    bool m_uncertain = false;
+    bool m_observed = false;
     std::unique_ptr<tilanux::base::dbus::Proxy> m_screenSaver;
     tilanux::base::dbus::PendingCall m_screenSaverCall;
     uint32_t m_screenSaverCookie = 0;

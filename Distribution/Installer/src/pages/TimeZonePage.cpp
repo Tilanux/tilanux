@@ -77,7 +77,10 @@ TimeZonePage::TimeZonePage()
 
 const TimeZone* TimeZonePage::selectedZone() const
 {
-    return m_selected >= 0 && size_t(m_selected) < m_zones.size() ? &m_zones[size_t(m_selected)] : nullptr;
+    if (m_selected < 0 || size_t(m_selected) >= m_zones.size()
+        || std::find(m_shown.begin(), m_shown.end(), size_t(m_selected)) == m_shown.end())
+        return nullptr;
+    return &m_zones[size_t(m_selected)];
 }
 
 void TimeZonePage::focusSearch()
@@ -103,7 +106,8 @@ void TimeZonePage::setQuery(const std::string& query)
 
 void TimeZonePage::takeStateFrom(const TimeZonePage& other)
 {
-    const auto* selected = other.selectedZone();
+    const auto* selected = other.m_selected >= 0 && size_t(other.m_selected) < other.m_zones.size()
+            ? &other.m_zones[size_t(other.m_selected)] : nullptr;
     const auto found = std::find_if(m_zones.begin(), m_zones.end(), [selected](const TimeZone& zone) {
         return selected && zone.id == selected->id;
     });
@@ -136,6 +140,8 @@ void TimeZonePage::filter()
     m_list->reload();
     m_list->setScrollPosition({0, 0});
     m_empty->setVisible(m_shown.empty());
+    if (onSelectionChanged)
+        onSelectionChanged();
     requestLayout();
 }
 

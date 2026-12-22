@@ -124,12 +124,11 @@ void AppMenusModel::setBusy(bool busy)
     if (busy == m_busy)
         return;
     m_busy = busy;
-    if (m_tryDesktop) {
-        m_userMenu->close();
+    m_userMenu->close();
+    if (m_tryDesktop)
         m_utilities->close();
-        m_userMenu->clear();
-        buildUserMenu();
-    }
+    m_userMenu->clear();
+    buildUserMenu();
 }
 
 void AppMenusModel::launch(const std::string &id)
@@ -218,27 +217,31 @@ void AppMenusModel::buildUserMenu()
     menu.addItem(tr("System Settings…"), [shell] { shell->openSettings(); });
     menu.addSeparator();
     PowerActions *power = m_power;
-    menu.addItem(tr("Suspend"), [power] {
-        if (power)
+    const auto suspend = menu.addItem(tr("Suspend"), [this, power] {
+        if (power && !m_busy)
             power->suspend();
     });
-    menu.addItem(tr("Restart…"), [power] {
-        if (power)
+    menu.setItemEnabled(suspend, power && !m_busy);
+    const auto restart = menu.addItem(tr("Restart…"), [this, power] {
+        if (power && !m_busy)
             power->request(PowerActions::Reboot);
     });
-    menu.addItem(tr("Shut Down…"), [power] {
-        if (power)
+    menu.setItemEnabled(restart, power && !m_busy);
+    const auto shutdown = menu.addItem(tr("Shut Down…"), [this, power] {
+        if (power && !m_busy)
             power->request(PowerActions::Shutdown);
     });
+    menu.setItemEnabled(shutdown, power && !m_busy);
     menu.addSeparator();
     menu.addItem(tr("Lock Screen"), [power] {
         if (power)
             power->lockScreen();
     });
-    menu.addItem(tr("Log Out…"), [power] {
-        if (power)
+    const auto logout = menu.addItem(tr("Log Out…"), [this, power] {
+        if (power && !m_busy)
             power->request(PowerActions::Logout);
     });
+    menu.setItemEnabled(logout, power && !m_busy);
 }
 
 void AppMenusModel::retranslate()

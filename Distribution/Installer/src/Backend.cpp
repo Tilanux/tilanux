@@ -6,9 +6,12 @@
 
 #include "Backend.h"
 
+#include "base/BlockDeviceLock.h"
 #include "base/I18n.h"
 
 #include <chrono>
+#include <cmath>
+#include <filesystem>
 #include <optional>
 #include <utility>
 
@@ -38,8 +41,12 @@ Backend::Backend(dbus::Connection* systemBus, dbus::Connection* sessionBus)
     m_progress = m_proxy->onSignal("Progress", [this](const dbus::Message& message) {
         std::string stage;
         double fraction = 0;
-        if (m_running && message.read(stage, fraction) && onProgress)
-            onProgress(stage, fraction);
+        if (m_running && message.read(stage, fraction) && std::isfinite(fraction)) {
+            m_observed = true;
+            m_uncertain = false;
+            if (onProgress)
+                onProgress(stage, fraction);
+        }
     });
     m_finished = m_proxy->onSignal("Finished", [this](const dbus::Message& message) {
         bool success = false;
@@ -47,14 +54,66 @@ Backend::Backend(dbus::Connection* systemBus, dbus::Connection* sessionBus)
         if (m_running && message.read(success, error))
             finish(success, error);
     });
+    m_changed = m_proxy->onPropertiesChanged([this](const dbus::VariantMap& values, const auto&) {
+        if (values.contains("Running"))
+            reconcile();
+    });
     m_owner = m_bus->watchName(installer::kService, [this](const std::string& owner) {
-        if (m_running && owner.empty())
-            finish(false, tr("The installer service stopped unexpectedly."));
-        m_ownerName = owner;
+        if (owner.empty() && m_running) {
+            m_observed = false;
+            waiting();
+        }
+        if (!owner.empty() || m_running)
+            reconcile();
     });
 }
 
-Backend::~Backend() = default;
+Backend::~Backend()
+{
+    keepDisplayOn(false);
+}
+
+void Backend::waiting()
+{
+    m_uncertain = true;
+    if (onProgress)
+        onProgress({}, 0);
+}
+
+void Backend::reconcile()
+{
+    if (!m_proxy)
+        return;
+    m_query = m_proxy->callAsync("GetState", [this](const dbus::Reply& reply) {
+        std::string phase, disk, stage, error;
+        double fraction = 0;
+        if (!reply.read(phase, disk, stage, fraction, error) || !std::isfinite(fraction)) {
+            if (m_running)
+                waiting();
+            return;
+        }
+        if (phase == "running" || phase == "authorizing") {
+            m_running = true;
+            m_observed = true;
+            m_uncertain = false;
+            m_destination = disk;
+            keepDisplayOn(true);
+            if (onProgress)
+                onProgress(stage, fraction);
+        } else if (m_running) {
+            // A new owner can confirm inactivity, never the outcome of the
+            // old owner's job. Do not reuse an unrelated previous success.
+            if (phase == "succeeded" && m_observed && disk == m_destination)
+                finish(true, {});
+            else if (phase == "failed" || phase == "idle" || phase == "succeeded")
+                finish(false, !m_rejection.empty() ? m_rejection :
+                        phase == "failed" && !error.empty() ? error :
+                        tr("The installer service stopped unexpectedly."));
+            else
+                waiting();
+        }
+    });
+}
 
 void Backend::loadDisks(std::function<void(std::vector<DiskInfo> disks, std::string error)> done)
 {
@@ -118,30 +177,45 @@ void Backend::loadLayout(const std::string& disk,
     });
 }
 
-void Backend::install(const installer::Options& options, std::function<void(std::string error)> done)
+void Backend::install(const installer::Options& options)
 {
+    if (m_running)
+        return;
     if (!m_proxy) {
-        done(tr("The system bus cannot be reached."));
+        finish(false, tr("The system bus cannot be reached."));
         return;
     }
+    if (std::filesystem::exists("/run/live/medium")) {
+        m_session = tilanux::base::reserveLiveSession(false);
+        if (!m_session.isValid()) {
+            finish(false, tr("The live session is ending."));
+            return;
+        }
+    }
+    m_query.reset();
+    m_destination = options.disk;
     m_running = true;
-    m_installCall = m_proxy->callAsync(
-            "Install",
-            [this, done](const dbus::Reply& reply) {
-                if (!reply.isError()) {
-                    keepDisplayOn(true);
-                    done({});
-                    return;
-                }
-                m_running = false;
-                done(reply.error().message);
-            },
-            installer::toMap(options));
+    m_observed = false;
+    m_rejection.clear();
+    keepDisplayOn(true);
+    if (onProgress)
+        onProgress({}, 0);
+    m_installCall = m_proxy->callAsync("Install", [this](const dbus::Reply& reply) {
+        if (!m_running)
+            return;
+        if (reply.isError())
+            m_rejection = reply.error().message;
+        reconcile();
+    }, installer::toMap(options));
 }
 
 void Backend::finish(bool success, const std::string& error)
 {
+    m_query.reset();
+    m_installCall.reset();
     m_running = false;
+    m_uncertain = false;
+    m_session = {};
     keepDisplayOn(false);
     if (onFinished)
         onFinished(success, error);

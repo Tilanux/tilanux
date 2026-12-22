@@ -40,7 +40,7 @@ void SummaryPage::setSummary(const installer::Options& options, const DiskInfo& 
     m_disk->setPicture(std::make_unique<ThemeIcon>(diskIcon(disk), SummaryItem::kPictureSize));
     // TRANSLATORS: Under a disk's name; {disk} is its size, such as "512.1 GB".
     const auto capacity = formatSize(disk.size);
-    const auto mode = plan ? format(tr("Partitioned manually, {disk}"), {{"disk", capacity}}) : capacity;
+    const auto mode = plan ? format(tr("Partitioned manually, {disk}"), {{"disk", capacity}}) : tr("Automatic") + std::string(" · ") + capacity;
     m_disk->setText(name, disk.path + " · " + mode);
     if (options.picture.empty())
         m_account->setPicture(std::make_unique<ThemeIcon>("preferences-desktop-user", SummaryItem::kPictureSize));
@@ -48,19 +48,35 @@ void SummaryPage::setSummary(const installer::Options& options, const DiskInfo& 
         m_account->setPicture(std::make_unique<AccountPicture>(accountPicturePath(options.picture)));
     m_account->setText(options.fullName, options.userName + " · " + options.hostName);
     m_zone->setText(zone.country.empty() || zone.country == zone.city ? zone.city : zone.city + ", " + zone.country,
-                    zone.offset);
+                    zone.id + " · " + zone.offset + " · " + options.language);
 
     m_erases = !plan || plan->hasNewTable() || !plan->erasedPartitions().empty();
-    std::string warning = tr("No existing partition is erased.");
+    std::vector<std::string> changes;
     if (!plan) {
-        warning = format(tr("Everything on {disk} will be erased. This cannot be undone."), {{"disk", name}});
-    } else if (plan->hasNewTable()) {
-        warning = format(tr("Every partition on {disk} will be deleted. This cannot be undone."), {{"disk", name}});
-    } else if (const std::vector<std::string> erased = plan->erasedPartitions(); !erased.empty()) {
-        warning = format(tr("Everything on {partitions} will be erased. This cannot be undone."),
-                         {{"partitions", strings::join(erased, ", ")}});
+        changes.push_back(format(tr("Everything on {disk} will be erased. This cannot be undone."), {{"disk", name}}));
+    } else {
+        if (plan->hasNewTable())
+            changes.push_back(tr("Installing will replace the partition table and erase all partitions."));
+        else if (!m_erases)
+            changes.push_back(tr("No existing partition is erased."));
+        for (const auto& existing : plan->layout().partitions) {
+            if (!plan->hasNewTable() && std::find(plan->deleted().begin(), plan->deleted().end(), existing.number)
+                                              != plan->deleted().end())
+                changes.push_back(std::string(tr("Delete")) + " " + existing.path);
+        }
+        for (const auto& part : plan->partitions()) {
+            if (!part.isNew() && !part.format && part.mountPoint.empty())
+                continue;
+            std::string row = part.isNew() ? std::string(tr("New partition")) + " · " + formatSize(part.size)
+                                          : part.path;
+            if (part.format)
+                row += " · " + std::string(tr("Format")) + " " + part.fsType;
+            if (!part.mountPoint.empty())
+                row += " → " + part.mountPoint;
+            changes.push_back(std::move(row));
+        }
     }
-    m_warning->setText(std::move(warning), m_erases);
+    m_warning->setText(strings::join(changes, "\n"), m_erases);
     requestLayout();
 }
 

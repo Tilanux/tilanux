@@ -26,21 +26,34 @@ ProgressPage::ProgressPage()
     : Page(Kind::Hero)
 {
     setIcon(std::make_unique<Picture>(wordmarkPath()), kWordmarkWidth, kWordmarkHeight);
-    setTitle(tr("Installing…"));
+    setTitle(tr("Installing Tilanux"));
     m_bar = content()->addChild<ProgressBar>();
     m_stageText = addLabel(content(), {}, 13);
     m_stageText->setTextAlignment(Label::TextAlignment::Center);
-    m_hint = addLabel(this, tr("Keep the computer on until the installation is complete."), 12);
+    m_stageText->setWrap(true);
+    m_hint = addLabel(content(), tr("Keep the computer on until the installation is complete."), 12);
+    m_hint->setWrap(true);
     m_hint->setTextAlignment(Label::TextAlignment::Center);
     setProgress(installer::kStagePrepare, 0);
 }
 
-void ProgressPage::setProgress(const std::string& stage, double fraction)
+void ProgressPage::setDestination(const std::string& destination)
 {
+    m_destination = destination;
+    setSubtitle(destination);
+}
+
+void ProgressPage::setProgress(const std::string& stage, double fraction, bool uncertain)
+{
+    m_uncertain = uncertain;
     m_stage = stage;
     m_fraction = fraction;
     std::string text = tr("Preparing the disk…");
-    if (stage == installer::kStageCopy)
+    if (uncertain)
+        text = tr("Waiting for the installer service…");
+    else if (stage.empty())
+        text = tr("Waiting for authorization…");
+    else if (stage == installer::kStageCopy)
         text = tr("Copying the system…");
     else if (stage == installer::kStageConfigure)
         text = tr("Setting up your account and settings…");
@@ -49,29 +62,19 @@ void ProgressPage::setProgress(const std::string& stage, double fraction)
     else if (stage == installer::kStageFinish)
         text = tr("Finishing…");
     m_stageText->setText(text);
+    requestLayout();
     m_bar->setValue(std::clamp(fraction, 0.0, 1.0));
 }
 
 void ProgressPage::takeStateFrom(const ProgressPage& other)
 {
-    setProgress(other.m_stage, other.m_fraction);
+    setDestination(other.m_destination);
+    setProgress(other.m_stage, other.m_fraction, other.m_uncertain);
 }
 
-double ProgressPage::contentHeight(double) const
+double ProgressPage::contentHeight(double width) const
 {
-    return kProgressHeight + kProgressGap + m_stageText->sizeHint().height;
-}
-
-void ProgressPage::layout()
-{
-    Page::layout();
-    const RectF bounds = localRect();
-    const double hintHeight = m_hint->sizeHint().height;
-    m_hint->setColor(Theme::current().disabledText);
-    m_hint->setGeometry({kWindowMargin,
-                         bounds.height - kWindowMargin - kButtonHeight
-                                 + rounding::centeredStart(kButtonHeight, hintHeight),
-                         std::max(0.0, bounds.width - 2 * kWindowMargin), hintHeight});
+    return kProgressHeight + 3 * kProgressGap + m_stageText->heightForWidth(width) + m_hint->heightForWidth(width);
 }
 
 void ProgressPage::layoutContent()
@@ -79,6 +82,8 @@ void ProgressPage::layoutContent()
     const double width = content()->geometry().width;
     const double barWidth = std::min(kProgressWidth, width);
     m_bar->setGeometry({rounding::centeredStart(width, barWidth), 0, barWidth, kProgressHeight});
-    m_stageText->setColor(Theme::current().disabledText);
-    m_stageText->setGeometry({0, kProgressHeight + kProgressGap, width, m_stageText->sizeHint().height});
+    const double height = m_stageText->heightForWidth(width);
+    m_stageText->setGeometry({0, kProgressHeight + kProgressGap, width, height});
+    m_hint->setColor(Theme::current().disabledText);
+    m_hint->setGeometry({0, kProgressHeight + 3 * kProgressGap + height, width, m_hint->heightForWidth(width)});
 }

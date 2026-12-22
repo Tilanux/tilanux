@@ -90,6 +90,29 @@ std::optional<Options> optionsFromMap(const dbus::VariantMap& map)
     return options;
 }
 
+// A name the live image's system accounts take, which the installed system
+// has too.
+bool isSystemAccount(const std::string& name)
+{
+    const auto passwd = tilanux::base::file::read("/etc/passwd");
+    if (!passwd)
+        return true;
+    for (const std::string& line : strings::split(*passwd, '\n')) {
+        const std::vector<std::string> fields = strings::split(line, ':');
+        if (fields.size() < 3 || fields[0] != name)
+            continue;
+        const std::optional<unsigned> uid = strings::toNumber<unsigned>(fields[2]);
+        return !uid || *uid < 1000 || *uid == 65534;
+    }
+    return false;
+}
+
+bool isValidPassword(std::string_view password)
+{
+    return !password.empty() && password.find_first_of(":\r\n") == std::string_view::npos
+            && password.find('\0') == std::string_view::npos;
+}
+
 bool isValidUserName(std::string_view name)
 {
     if (name.empty() || name.size() > 32)

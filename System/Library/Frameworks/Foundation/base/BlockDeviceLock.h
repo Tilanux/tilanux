@@ -30,4 +30,16 @@ inline dbus::UnixFd lockDisk(const std::string& device, DiskAccess access, const
     return fd;
 }
 
+// Exclude live session termination across dispatch, authorization and writes.
+inline dbus::UnixFd reserveLiveSession(bool ending)
+{
+    const int raw = ::open("/run/live", O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+    if (raw < 0)
+        return {};
+    auto fd = dbus::UnixFd::adopt(raw);
+    if (::flock(raw, (ending ? LOCK_EX : LOCK_SH) | LOCK_NB) != 0)
+        return {};
+    return fd;
+}
+
 } // namespace tilanux::base

@@ -6,7 +6,6 @@
 
 #include "Pages.h"
 
-#include "base/File.h"
 #include "base/I18n.h"
 #include "base/Strings.h"
 #include "ui/CellLayout.h"
@@ -41,21 +40,6 @@ static constexpr double kPickerPicture = 44;
 static constexpr double kPickerSpacing = 12;
 static constexpr size_t kPickerColumns = 5;
 static constexpr double kPickerGap = 8;
-// A name the live image's system accounts take, which the installed system
-// has too.
-static bool isSystemAccount(const std::string& name)
-{
-    const std::string passwd = tilanux::base::file::read("/etc/passwd").value_or("");
-    for (const std::string& line : strings::split(passwd, '\n')) {
-        const std::vector<std::string> fields = strings::split(line, ':');
-        if (fields.size() < 3 || fields[0] != name)
-            continue;
-        const std::optional<unsigned> uid = strings::toNumber<unsigned>(fields[2]);
-        return !uid || *uid < 1000 || *uid == 65534;
-    }
-    return false;
-}
-
 // The card of the account's fields, with a line between the two that share
 // its last row.
 class AccountPage::Form : public Card
@@ -181,13 +165,13 @@ AccountPage::AccountPage()
         changed();
     };
     m_userName.field->onTextEdited = [this] {
-        m_userNameEdited = !m_userName.field->text().empty();
+        m_userNameEdited = true;
         if (!m_hostNameEdited)
             m_hostName.field->setText(installer::suggestedHostName(m_userName.field->text()));
         changed();
     };
     m_hostName.field->onTextEdited = [this] {
-        m_hostNameEdited = !m_hostName.field->text().empty();
+        m_hostNameEdited = true;
         changed();
     };
     m_password.field->onTextEdited = [this] { changed(); };
@@ -245,11 +229,13 @@ std::string AccountPage::problem() const
     const std::string& userName = m_userName.field->text();
     if (!userName.empty() && !installer::isValidUserName(userName))
         return tr("A user name starts with a lower-case letter and uses only a–z, 0–9, “-” and “_”.");
-    if (!userName.empty() && isSystemAccount(userName))
+    if (!userName.empty() && installer::isSystemAccount(userName))
         return format(tr("“{name}” is taken by the system. Choose another user name."), {{"name", userName}});
     const std::string& hostName = m_hostName.field->text();
     if (!hostName.empty() && !installer::isValidHostName(hostName))
         return tr("A computer name uses only letters, digits and hyphens, and does not start or end with a hyphen.");
+    if (!m_password.field->text().empty() && !installer::isValidPassword(m_password.field->text()))
+        return tr("Passwords cannot contain colons or line breaks.");
     const std::string& confirm = m_confirm->text();
     if (!confirm.empty() && confirm != m_password.field->text()
         && !m_password.field->text().starts_with(confirm))
@@ -263,12 +249,24 @@ bool AccountPage::isComplete() const
         if (field->field->text().empty())
             return false;
     }
-    return problem().empty() && m_password.field->text() == m_confirm->text();
+    return !strings::trimmed(m_fullName.field->text()).empty() && problem().empty() && m_password.field->text() == m_confirm->text();
+}
+
+void AccountPage::clearPasswords()
+{
+    m_password.field->setText({});
+    m_confirm->setText({});
+    changed();
 }
 
 void AccountPage::fill(installer::Options& options) const
 {
     fillProfile(options);
+    fillPassword(options);
+}
+
+void AccountPage::fillPassword(installer::Options& options) const
+{
     options.password = m_password.field->text();
 }
 
@@ -297,7 +295,7 @@ void AccountPage::retranslate()
     setSubtitle(tr("This account can change settings and install software."));
 
     m_fullName.caption->setText(tr("Full name"));
-    m_userName.caption->setText(tr("User name"));
+    m_userName.caption->setText(tr("Account name"));
     m_hostName.caption->setText(tr("Computer name"));
     m_password.caption->setText(tr("Password"));
     for (const auto* field : {&m_fullName, &m_userName, &m_hostName, &m_password}) {

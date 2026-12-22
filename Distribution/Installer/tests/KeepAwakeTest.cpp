@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+
 #include "KeepAwake.h"
+#include "Backend.h"
 
 #include "base/DBus.h"
 #include "base/EventLoop.h"
@@ -119,4 +122,103 @@ TEST(KeepAwake, holdsSleepIdleAndTheLidUntilReleased)
     keepAwake.release();
     ASSERT_TRUE(runUntil(loop, [&] { return logind.readEnds.size() == 2 && !logind.held(); }));
     EXPECT_FALSE(keepAwake.isHeld());
+}
+
+TEST(Backend, reconcilesWithoutReplaying)
+{
+    namespace dbus = base::dbus;
+    base::EventLoop loop;
+    auto service = dbus::Connection::open(dbus::Connection::Bus::Session, &loop);
+    auto client = dbus::Connection::open(dbus::Connection::Bus::Session, &loop);
+    ASSERT_TRUE(service && client);
+    dbus::Object job(service.get(), installer::kPath, installer::kInterface);
+    int submissions = 0;
+    int queries = 0;
+    int inhibitors = 0;
+    std::string phase = "idle";
+    std::string stage;
+    const std::string disk = "/dev/test";
+    double progress = 0;
+    std::optional<dbus::MethodCall> pending;
+    job.addMethod("GetState", [&] {
+        ++queries;
+        return std::make_tuple(phase, disk, stage, progress, std::string("Authorization denied"));
+    });
+    job.addMethod("Install", "a{sv}", "", [&](dbus::MethodCall& call) {
+        ++submissions;
+        pending = call;
+        phase = "authorizing";
+        job.emitPropertiesChanged({"Running"});
+    });
+    job.addProperty("Running", [&] { return phase == "authorizing" || phase == "running"; });
+    job.addSignal("Progress", "sd");
+    job.addSignal("Finished", "bs");
+    dbus::Object saver(service.get(), "/ScreenSaver", "org.freedesktop.ScreenSaver");
+    saver.addMethod("Inhibit", [&](std::string, std::string) {
+        ++inhibitors;
+        return uint32_t(42);
+    });
+    saver.addMethod("UnInhibit", [&](uint32_t cookie) {
+        EXPECT_EQ(cookie, 42u);
+        --inhibitors;
+    });
+    ASSERT_TRUE(job.publish() && saver.publish());
+    ASSERT_TRUE(service->requestName(installer::kService));
+    ASSERT_TRUE(service->requestName("org.freedesktop.ScreenSaver"));
+    installer::Options options;
+    options.disk = disk;
+    int failures = 0;
+    int successes = 0;
+    const auto finished = [&](bool success, const std::string& error) {
+        EXPECT_EQ(success, error.empty());
+        success ? ++successes : ++failures;
+    };
+    {
+        Backend backend(client.get(), client.get());
+        backend.onFinished = finished;
+        ASSERT_TRUE(runUntil(loop, [&] { return queries > 0; }));
+        backend.install(options);
+        backend.install(options);
+        EXPECT_TRUE(backend.isRunning());
+        ASSERT_TRUE(runUntil(loop, [&] { return pending && inhibitors == 1; }));
+        EXPECT_EQ(submissions, 1);
+        phase = "failed";
+        pending->replyError("org.freedesktop.DBus.Error.AccessDenied", "Authorization denied");
+        pending.reset();
+        job.emitPropertiesChanged({"Running"});
+        ASSERT_TRUE(runUntil(loop, [&] { return failures == 1 && inhibitors == 0; }));
+        EXPECT_FALSE(backend.isRunning());
+        backend.install(options);
+        ASSERT_TRUE(runUntil(loop, [&] { return pending && inhibitors == 1; }));
+        phase = "running";
+        stage = installer::kStageCopy;
+        progress = 0.48;
+        pending->reply();
+        pending.reset();
+    }
+    ASSERT_TRUE(runUntil(loop, [&] { return inhibitors == 0; }));
+    Backend reopened(client.get(), client.get());
+    reopened.onFinished = finished;
+    double seen = 0;
+    reopened.onProgress = [&](const std::string&, double value) { seen = value; };
+    ASSERT_TRUE(runUntil(loop, [&] { return seen == 0.48 && inhibitors == 1; }));
+    EXPECT_EQ(reopened.destination(), disk);
+    reopened.install(options);
+    job.emitSignal("Progress", std::string(installer::kStageFinish), 1.0);
+    ASSERT_TRUE(runUntil(loop, [&] { return seen == 1; }));
+    EXPECT_TRUE(reopened.isRunning());
+    EXPECT_EQ(successes, 0);
+    service->releaseName(installer::kService);
+    ASSERT_TRUE(runUntil(loop, [&] { return reopened.uncertain(); }));
+    EXPECT_TRUE(reopened.isRunning());
+    EXPECT_EQ(failures, 1);
+    reopened.install(options);
+    ASSERT_TRUE(service->requestName(installer::kService));
+    ASSERT_TRUE(runUntil(loop, [&] { return !reopened.uncertain() && seen == 0.48; }));
+    phase = "succeeded";
+    job.emitSignal("Finished", true, std::string());
+    ASSERT_TRUE(runUntil(loop, [&] { return successes == 1 && inhibitors == 0; }));
+    EXPECT_FALSE(reopened.isRunning());
+    EXPECT_EQ(submissions, 2);
+    EXPECT_EQ(failures, 1);
 }

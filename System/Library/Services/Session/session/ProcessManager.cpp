@@ -6,6 +6,8 @@
 
 #include "ProcessManager.h"
 
+#include "base/BlockDeviceLock.h"
+
 #include <algorithm>
 #include <chrono>
 #include <climits>
@@ -269,10 +271,17 @@ void ProcessManager::logout()
     });
 }
 
-void ProcessManager::endAfterApplications(Ending ending, std::function<bool()> then)
+void ProcessManager::endAfterApplications(Ending ending, std::function<bool()> then, std::function<void()> cancelled)
 {
-    if (m_ending)
+    dbus::UnixFd reservation;
+    const bool live = std::filesystem::exists("/run/live/medium");
+    if (live)
+        reservation = tilanux::base::reserveLiveSession(true);
+    if (m_ending || (live && !reservation.isValid())) {
+        if (cancelled)
+            cancelled();
         return;
+    }
     m_ending = true;
 
     dbus::Connection *bus = dbus::Connection::session();
@@ -285,7 +294,8 @@ void ProcessManager::endAfterApplications(Ending ending, std::function<bool()> t
     // No timeout: the user may take as long as they like over an unsaved document.
     m_quitAllCall = bus->callAsync(
             quitAll,
-            [this, ending, then](const dbus::Reply &reply) {
+            [this, ending, then, cancelled, reservation](const dbus::Reply &reply) {
+                dbus::PendingCall completed = std::move(m_quitAllCall);
                 std::string outcome;
                 std::string applicationId;
                 const bool answered = reply.read(outcome, applicationId);
@@ -295,6 +305,8 @@ void ProcessManager::endAfterApplications(Ending ending, std::function<bool()> t
                     return;
                 }
                 m_ending = false;
+                if (cancelled)
+                    cancelled();
                 notifyEndingStopped(ending, outcome, applicationId);
             },
             std::chrono::milliseconds(INT_MAX));
