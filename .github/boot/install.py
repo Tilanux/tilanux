@@ -126,9 +126,11 @@ def perform(guest, screen):
         return
     if standalone:
         screen.locate('connected|elapsed', 'writing', timeout=40)
-        screen.locate('verified', 'complete', timeout=700)
-        screen.locate('Remove', 'finished')
-        screen.finish(False, return_page='verified')
+        # "System verified" is an intermediate progress detail. The
+        # removal instruction appears only after boot publication.
+        screen.locate('^Remove$', 'finished', timeout=700)
+        screen.locate('verified', 'complete')
+        screen.finish(False, return_page='^Remove$')
         return
     guest.expect_exact('Installation writing', timeout=30)
     if mode == 'clean-transfer':
