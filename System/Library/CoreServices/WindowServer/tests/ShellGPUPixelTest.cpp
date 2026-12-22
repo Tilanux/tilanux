@@ -635,14 +635,20 @@ TEST_P(LiveClients, InstallerUtilitiesAndHandoff)
     if (const auto *prompt = std::getenv("TILANUX_TEST_AUTH_DIALOG")) {
         ASSERT_TRUE(utility.start(prompt));
         auto &tasks = shell->taskWindows();
+        // A skip-taskbar prompt takes keyboard focus but leaves the active task unchanged.
+        const auto keyboardWindow = [&] { return manager.windowForSurface(seat.focusedSurface()); };
         ASSERT_TRUE(test::runUntil([&] {
-            const auto *focused = tasks.window(tasks.activeWindow());
-            return focused && focused->pid == utility.pid() && focused->skipTaskbar;
+            const auto *focused = keyboardWindow();
+            return focused && focused->processId() == utility.pid() && focused->skipTaskbar();
         }, 15s));
+        EXPECT_TRUE(active(installer));
         capture("authorization");
         inputManager.onKey(std::chrono::steady_clock::now(), KEY_ESC, true);
         inputManager.onKey(std::chrono::steady_clock::now(), KEY_ESC, false);
-        ASSERT_TRUE(test::runUntil([&] { return active(installer) && !utility.isRunning(); }));
+        ASSERT_TRUE(test::runUntil([&] {
+            const auto *focused = keyboardWindow();
+            return !utility.isRunning() && active(installer) && focused && focused->processId() == installer.pid();
+        }));
         EXPECT_EQ(tasks.windows().size(), 1u);
     }
     ASSERT_TRUE(utility.start("tilanux-terminal"));
