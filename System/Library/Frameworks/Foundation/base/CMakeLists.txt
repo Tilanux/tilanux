@@ -3,6 +3,7 @@
 
 set(TILANUX_FOUNDATION_PUBLIC_HEADERS
     AutoReset.h
+    BlockDeviceLock.h
     ByteStream.h
     Collator.h
     CommandLine.h

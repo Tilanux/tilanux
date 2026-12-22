@@ -1,10 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "Layout.h"
 
 #include "base/File.h"
 #include "base/JSON.h"
+#include "base/Hash.h"
 #include "base/Process.h"
 #include "base/Strings.h"
 
@@ -26,8 +30,10 @@ static int numberOf(const std::string& node)
 
 static std::optional<std::string> output(const std::string& program, const std::vector<std::string>& arguments)
 {
+    bool ok = false;
     tilanux::base::Process process;
-    if (!process.start(program, arguments) || !process.waitForFinished(std::chrono::seconds(10)))
+    process.onFinished = [&ok](int code, bool crashed) { ok = !crashed && code == 0; };
+    if (!process.start(program, arguments) || !process.waitForFinished(std::chrono::seconds(10)) || !ok)
         return std::nullopt;
     return process.standardOutput();
 }
@@ -42,10 +48,16 @@ std::optional<installer::DiskLayout> parseSfdisk(std::string_view text)
     layout.disk = table["device"].toString();
     layout.table = table["label"].toString();
     layout.sectorSize = uint64_t(table["sectorsize"].toInt(512));
+    if (layout.sectorSize < 512 || layout.sectorSize > 65536 || (layout.sectorSize & (layout.sectorSize - 1)))
+        return std::nullopt;
     for (const json::Value& entry : table["partitions"].toArray()) {
         installer::ExistingPartition partition;
         partition.path = entry["node"].toString();
         partition.number = numberOf(partition.path);
+        if (partition.number <= 0 || entry["start"].toInt() <= 0 || entry["size"].toInt() <= 0
+            || uint64_t(entry["start"].toInt()) > UINT64_MAX / layout.sectorSize
+            || uint64_t(entry["size"].toInt()) > UINT64_MAX / layout.sectorSize)
+            return std::nullopt;
         partition.start = uint64_t(entry["start"].toInt()) * layout.sectorSize;
         partition.size = uint64_t(entry["size"].toInt()) * layout.sectorSize;
         partition.type = strings::toAsciiLower(entry["type"].toString());
@@ -74,24 +86,56 @@ void addFileSystems(installer::DiskLayout& layout, std::string_view lsblkJson)
         addDeviceFileSystems(layout, (*document)["blockdevices"]);
 }
 
+uint64_t diskSequence(const std::string& disk, const std::string& sys)
+{
+    const auto name = disk.substr(disk.rfind('/') + 1);
+    const auto value = tilanux::base::file::read(sys + "/block/" + name + "/diskseq");
+    return value ? strings::toNumber<uint64_t>(strings::simplified(*value)).value_or(0) : 0;
+}
+
 std::optional<installer::DiskLayout> readLayout(const std::string& disk, const std::string& sys)
 {
-    const std::string name = disk.substr(disk.rfind('/') + 1);
-    const std::optional<uint64_t> sectors =
-            strings::toNumber<uint64_t>(tilanux::base::file::read(sys + "/block/" + name + "/size").value_or(""));
-    if (!sectors || *sectors == 0)
+    const auto sequence = diskSequence(disk, sys);
+    if (!sequence)
         return std::nullopt;
-
+    // Without --tree, changes to unrelated holders must not change the snapshot.
+    const auto inventory = output("lsblk", {"--json", "--bytes", "--list", "--output",
+                                           "PATH,SIZE,LOG-SEC,PTTYPE,PTUUID,PARTUUID,FSTYPE,UUID,LABEL", disk});
+    if (!inventory)
+        return std::nullopt;
+    const auto document = json::Value::parse(*inventory);
+    if (!document)
+        return std::nullopt;
+    const auto devices = (*document)["blockdevices"].toArray();
+    if (devices.empty() || devices.front()["path"].toString() != disk || devices.front()["size"].toInt() <= 0)
+        return std::nullopt;
+    const auto& device = devices.front();
     installer::DiskLayout layout;
-    if (const std::optional<std::string> text = output("sfdisk", {"--json", disk})) {
-        if (std::optional<installer::DiskLayout> parsed = parseSfdisk(*text))
-            layout = std::move(*parsed);
+    std::string table;
+    if (const auto text = output("sfdisk", {"--json", disk})) {
+        auto parsed = parseSfdisk(*text);
+        if (!parsed || parsed->disk != disk)
+            return std::nullopt;
+        layout = std::move(*parsed);
+        table = *text;
+    } else if (!device["pttype"].toString().empty() || devices.size() != 1
+               || !output("sfdisk", {"--list", disk})) {
+        return std::nullopt;
     }
     layout.disk = disk;
-    // The kernel counts 512-byte sectors here whatever the device's own.
-    layout.size = *sectors * 512;
-    if (const std::optional<std::string> text = output("lsblk", {"--json", "--bytes", "--output", "PATH,FSTYPE,LABEL", disk}))
-        addFileSystems(layout, *text);
+    layout.size = uint64_t(device["size"].toInt());
+    if (table.empty())
+        layout.sectorSize = uint64_t(device["log-sec"].toInt());
+    if (!layout.sectorSize || installer::kMiB % layout.sectorSize || sequence != diskSequence(disk, sys))
+        return std::nullopt;
+    for (const auto& part : layout.partitions) {
+        if (part.start >= layout.size || part.size > layout.size - part.start)
+            return std::nullopt;
+    }
+    addDeviceFileSystems(layout, (*document)["blockdevices"]);
+    using Hash = tilanux::base::CryptographicHash;
+    layout.sequence = sequence;
+    layout.snapshot = Hash::hashHex(std::to_string(sequence) + ":" + table + ":" + *inventory, Hash::Algorithm::Sha256);
     return layout;
 }
 

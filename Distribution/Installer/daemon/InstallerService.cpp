@@ -8,6 +8,7 @@
 
 #include "Layout.h"
 
+#include "base/BlockDeviceLock.h"
 #include "base/EventLoop.h"
 #include "base/File.h"
 #include "base/Logging.h"
@@ -73,7 +74,9 @@ bool InstallerService::exportTo(dbus::Connection* bus)
                 m_idleTimer.start();
                 std::vector<dbus::VariantMap> list;
                 for (const Disk& disk : disks()) {
+                    const auto layout = readLayout(disk.path);
                     list.push_back({
+                            {"snapshot", dbus::Variant(layout && layout->size == disk.size ? layout->snapshot : std::string())},
                             {"path", dbus::Variant(disk.path)},
                             {"model", dbus::Variant(disk.model)},
                             {"size", dbus::Variant(disk.size)},
@@ -153,6 +156,12 @@ void InstallerService::install(dbus::MethodCall& call)
         return;
     }
 
+    auto lock = tilanux::base::lockDisk(options->disk, tilanux::base::DiskAccess::Installation);
+    if (!lock.isValid()) {
+        call.replyError("org.tilanux.Installer.Error.Busy", "Finish disk operations and select the destination again.");
+        return;
+    }
+    m_diskLock = std::move(lock);
     dbus::Message check = m_bus->newMethodCall("org.freedesktop.PolicyKit1", "/org/freedesktop/PolicyKit1/Authority",
                                                "org.freedesktop.PolicyKit1.Authority", "CheckAuthorization");
     const PolkitSubject subject {"system-bus-name", {{"name", dbus::Variant(call.message().sender())}}};
@@ -176,6 +185,7 @@ void InstallerService::install(dbus::MethodCall& call)
                     CF_WARNING(kLog) << "tilanux-installer: polkit check failed:" << reply.error().message;
 
                 if (!authorized) {
+                    m_diskLock = {};
                     m_object->emitPropertiesChanged({"Running"});
                     request.replyError("org.freedesktop.DBus.Error.AccessDenied", "Not authorized to install");
                     return;
@@ -193,12 +203,16 @@ std::string InstallerService::checkOptions(const installer::Options& options, in
                                    [&options](const Disk& disk) { return disk.path == options.disk; });
     if (disk == disks.end())
         return "Not a disk the system can be installed on: " + options.disk;
-    const bool erase = options.partitioning.empty();
+    if (options.manual == options.partitioning.empty() || options.snapshot.empty())
+        return "Select the disk and review the installation mode again.";
+    const bool erase = !options.manual;
     if (erase && disk->size < installer::kMinimumDiskSize && m_settings.testDisks.empty())
         return "The disk is too small";
     std::optional<installer::DiskLayout> layout = readLayout(options.disk);
     if (!layout)
         return "The disk cannot be read: " + options.disk;
+    if (layout->snapshot != options.snapshot || layout->size != disk->size)
+        return "The disk or its partitions changed. Select the destination again.";
     const bool uefi = std::filesystem::exists("/sys/firmware/efi");
     std::optional<installer::PartitionPlan> plan = erase
             ? installer::PartitionPlan::eraseDisk(std::move(*layout), uefi)
@@ -232,6 +246,7 @@ void InstallerService::start(const installer::Options& options)
     installer::PartitionPlan plan;
     if (const std::string problem = checkOptions(options, &plan); !problem.empty()) {
         m_object->emitPropertiesChanged({"Running"});
+        m_diskLock = {};
         m_object->emitSignal("Finished", false, problem);
         return;
     }
@@ -256,6 +271,7 @@ void InstallerService::finished(const std::string& error)
 {
     if (m_thread.joinable())
         m_thread.join();
+    m_diskLock = {};
     m_running = false;
     m_keepAwake->release();
     if (!error.empty())

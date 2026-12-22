@@ -337,7 +337,10 @@ public:
 
         m_use->onActivated = [this](int) { useChanged(); };
         m_format->onToggled = [this](bool) { updateFileSystems(); };
-        m_size->onTextEdited = [this] { m_sizeEdited = true; };
+        m_size->onTextEdited = [this] {
+            m_sizeEdited = true;
+            m_accept->setEnabled(size() >= installer::kMiB);
+        };
     }
 
     // The partition's state now; the size is the space it can take.
@@ -370,7 +373,9 @@ public:
         if (!m_sizeEdited)
             return m_maximum;
         const std::optional<double> gb = strings::toDouble(m_size->text());
-        return gb ? std::min(m_maximum, uint64_t(*gb * double(kGB))) : 0;
+        if (!gb || !std::isfinite(*gb) || *gb <= 0 || *gb > double(m_maximum) / double(kGB))
+            return 0;
+        return uint64_t(*gb * double(kGB));
     }
 
     DialogButton* cancelButton() const { return m_cancel; }
@@ -432,6 +437,7 @@ private:
             m_size->setText("0.5");
             m_sizeEdited = true;
         }
+        m_accept->setEnabled(m_mode != Mode::Add || size() >= installer::kMiB);
         m_size->setReadOnly(current == installer::kMountBiosBoot);
         if (current == installer::kMountBiosBoot)
             m_size->setText("0.001");
@@ -541,9 +547,7 @@ void PartitionPage::setLoading(const std::string& diskName)
 {
     m_error.clear();
     m_loading = true;
-    m_plan = installer::PartitionPlan();
     m_entries.clear();
-    m_selected = -1;
     setSubtitle(format(tr("Nothing changes on {disk} until you install."), {{"disk", diskName}}));
     m_message->setText({});
     m_list->setRowCount(0);
@@ -556,13 +560,19 @@ void PartitionPage::setLayout(installer::DiskLayout layout, std::vector<std::str
     m_loading = false;
     m_error.clear();
     m_fileSystems = std::move(fileSystems);
-    m_plan = installer::PartitionPlan(std::move(layout));
-    m_selected = -1;
+    const auto& original = m_plan.layout();
+    const bool same = original.disk == layout.disk && !layout.snapshot.empty() && original.snapshot == layout.snapshot;
+    if (!same) {
+        m_plan = installer::PartitionPlan(std::move(layout));
+        m_selected = -1;
+    }
     changed();
 }
 
 void PartitionPage::takeStateFrom(const PartitionPage& other)
 {
+    m_plan = other.m_plan;
+    m_selected = other.m_selected;
     if (!other.m_error.empty()) {
         setError(other.m_error);
         return;
@@ -571,8 +581,6 @@ void PartitionPage::takeStateFrom(const PartitionPage& other)
         return;
     m_loading = false;
     m_fileSystems = other.m_fileSystems;
-    m_plan = other.m_plan;
-    m_selected = other.m_selected;
     changed();
     m_list->restoreScroll(other.m_list->scrollPosition());
 }
@@ -649,7 +657,14 @@ void PartitionPage::changed()
     m_list->reload();
     m_bar->requestPaint();
     const std::string problem = m_plan.problem(m_uefi);
-    m_message->setText(problem);
+    if (!problem.empty())
+        m_message->setText(problem);
+    else if (m_plan.hasNewTable())
+        m_message->setText(tr("Pending: replace the partition table and erase all partitions."));
+    else if (!m_plan.erasedPartitions().empty())
+        m_message->setText(tr("Pending: delete or format ") + strings::join(m_plan.erasedPartitions(), ", "));
+    else
+        m_message->setText(tr("No existing partition will be deleted or formatted."));
     updateActions();
     requestLayout();
     if (onChanged)
@@ -668,7 +683,7 @@ const PartitionPage::Entry* PartitionPage::selectedEntry() const
 
 void PartitionPage::updateActions()
 {
-    const bool loaded = !m_loading && !m_plan.layout().disk.empty();
+    const bool loaded = !m_loading && m_error.empty() && !m_plan.layout().disk.empty();
     const Entry* entry = selectedEntry();
     m_newTable->setEnabled(loaded);
     m_add->setEnabled(loaded && entry && entry->partition < 0);
@@ -763,10 +778,10 @@ double PartitionPage::contentWidth() const
     return kPartitionContentWidth;
 }
 
-double PartitionPage::contentHeight(double) const
+double PartitionPage::contentHeight(double width) const
 {
     return kBarHeight + kGap + kHeaderHeight + kRowsShown * kRowHeight + 2 * kCardInset + kGap + kActionHeight + kGap
-            + m_message->sizeHint().height;
+            + m_message->heightForWidth(width);
 }
 
 void PartitionPage::layoutContent()
@@ -812,6 +827,7 @@ void PartitionPage::layoutContent()
         x += 8;
     }
     y += kActionHeight + kGap;
-    m_message->setColor(accent::red);
+    m_message->setColor(isComplete() && m_plan.erasedPartitions().empty() && !m_plan.hasNewTable()
+                                ? Theme::current().disabledText : accent::red);
     m_message->setGeometry({0, y, width, m_message->heightForWidth(width)});
 }

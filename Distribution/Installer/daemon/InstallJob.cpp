@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "InstallJob.h"
 
@@ -210,9 +213,11 @@ bool InstallJob::partition()
     for (const installer::PlannedPartition& partition : plan.partitions()) {
         if (partition.mountPoint.empty() || partition.mountPoint == installer::kMountBiosBoot)
             continue;
-        std::string device = partition.path;
+        std::string device;
         for (const installer::ExistingPartition& existing : written->partitions) {
-            if (existing.start == partition.start)
+            if (existing.start == partition.start && existing.size == partition.size
+                && (partition.isNew() || existing.path == partition.path)
+                && existing.path == partitionPath(disk, existing.number))
                 device = existing.path;
         }
         if (device.empty())
@@ -496,6 +501,8 @@ void InstallJob::unmountAll()
 bool InstallJob::exec(const std::vector<std::string>& command, const std::string& input,
                       const std::function<void(std::string_view line)>& line, std::string* output)
 {
+    if (!command.empty() && command.front() != "umount" && diskSequence(m_options.disk) != m_plan.layout().sequence)
+        return fail("The destination disk was disconnected or replaced.");
     log("$ " + quoted(command) + '\n');
 
     int in[2] = {-1, -1};

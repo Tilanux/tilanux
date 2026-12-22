@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -48,7 +51,7 @@ public:
     static constexpr const char* kSystemError = "org.tilanux.DiskUtility.Error.System";
     static constexpr const char* kBusyError = "org.tilanux.DiskUtility.Error.Busy";
 
-    Operations(Model& model, Backend& backend);
+    Operations(Model& model, Backend& backend, std::string sys = {});
     ~Operations();
 
     Operations(const Operations&) = delete;
@@ -163,6 +166,8 @@ private:
 
     Model& m_model;
     Backend& m_backend;
+    std::string m_sys;
+    std::map<uint64_t, tilanux::base::dbus::UnixFd> m_locks;
     uint64_t m_nextId = 1;
     // A running call's or a hold's subject and its disk.
     std::map<uint64_t, std::pair<std::string, std::string>> m_running;

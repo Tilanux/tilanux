@@ -91,9 +91,9 @@ TEST(InstallerWindow, languages)
 
     // What was chosen and typed stays when the pages are made again.
     window.showStep(InstallerWindow::Step::Account);
-    window.diskPage()->setDisks({{"/dev/sda", "Disk A", 64'000'000'000, false},
-                                 {"/dev/sdb", "Disk B", 128'000'000'000, false}},
-                                "/dev/sdb");
+    window.diskPage()->setDisks({{"/dev/sda", "Disk A", 64'000'000'000, false, "snapshot"},
+                                 {"/dev/sdb", "Disk B", 128'000'000'000, false, "snapshot"}},
+                                DiskInfo{"/dev/sdb", "Disk B", 128'000'000'000, false, "snapshot"});
     std::vector<ui::TextField*> fields;
     findFields(window.accountPage(), fields);
     ASSERT_EQ(fields.size(), 5u);
@@ -221,6 +221,67 @@ TEST(InstallerWindow, languages)
     EXPECT_EQ(window.step(), InstallerWindow::Step::Utilities);
 }
 
+TEST(InstallerWindow, storageSelectionAndDraft)
+{
+    int argc = 1;
+    char name[] = "installer-tests";
+    char* argv[] = {name, nullptr};
+    ui::Application app(argc, argv, ui::Application::Platform::Headless);
+    Backend backend(nullptr);
+    InstallerWindow window(backend);
+    window.showStep(InstallerWindow::Step::Disk);
+    auto& frame = dynamic_cast<InstallerFrame&>(*window.window().contentView());
+    auto* page = window.diskPage();
+    DiskInfo disk {"/dev/sda", "Same", installer::kMinimumDiskSize, false, "original"};
+    DiskInfo other {"/dev/sdb", "Same", installer::kMinimumDiskSize, false, "other"};
+    page->setDisks({});
+    EXPECT_FALSE(frame.primary->isEnabled());
+    page->setDisks({disk, other});
+    EXPECT_FALSE(page->selectedDisk());
+    page->setDisks({disk});
+    EXPECT_TRUE(frame.primary->isEnabled());
+    page->setLoading();
+    page->setLoading();
+    page->setDisks({other});
+    EXPECT_FALSE(page->selectedDisk());
+    page->setDisks({other}, other);
+    page->setLoading();
+    other.snapshot = "replacement";
+    page->setDisks({other});
+    EXPECT_FALSE(page->selectedDisk());
+    disk.removable = true;
+    page->setDisks({disk});
+    EXPECT_FALSE(page->selectedDisk());
+    disk.size = installer::kMinimumRootSize;
+    page->setDisks({disk}, disk);
+    EXPECT_TRUE(frame.other->isEnabled());
+    EXPECT_FALSE(frame.primary->isEnabled());
+    --disk.size;
+    page->setDisks({disk}, disk);
+    EXPECT_FALSE(frame.other->isEnabled());
+
+    auto* pagePlan = window.partitionPage();
+    installer::DiskLayout layout;
+    layout.disk = other.path;
+    layout.size = other.size;
+    layout.snapshot = other.snapshot;
+    auto plan = installer::PartitionPlan::eraseDisk(layout, true);
+    pagePlan->setPlanForCapture(plan);
+    pagePlan->select(1);
+    pagePlan->setLoading(other.model);
+    EXPECT_FALSE(pagePlan->isComplete());
+    pagePlan->setLayout(layout, {"ext4", "vfat"});
+    EXPECT_TRUE(pagePlan->plan().hasNewTable());
+    EXPECT_EQ(pagePlan->selected(), 1);
+    ASSERT_EQ(pagePlan->plan().partitions().size(), 2u);
+    EXPECT_EQ(pagePlan->plan().partitions().back().mountPoint, "/");
+    layout.snapshot = "external edit";
+    pagePlan->setLoading(other.model);
+    pagePlan->setLayout(layout, {"ext4", "vfat"});
+    EXPECT_FALSE(pagePlan->plan().hasNewTable());
+    EXPECT_FALSE(pagePlan->isComplete());
+}
+
 TEST(InstallerWindow, keyboardToReview)
 {
     int argc = 1;
@@ -248,8 +309,8 @@ TEST(InstallerWindow, keyboardToReview)
     ASSERT_EQ(window.step(), InstallerWindow::Step::Utilities);
     enter();
     ASSERT_EQ(window.step(), InstallerWindow::Step::Disk);
-    window.diskPage()->setDisks({{"/dev/sda", "Disk A", 64'000'000'000, false},
-                                 {"/dev/sdb", "Disk B", 128'000'000'000, false}});
+    window.diskPage()->setDisks({{"/dev/sda", "Disk A", 64'000'000'000, false, "snapshot"},
+                                 {"/dev/sdb", "Disk B", 128'000'000'000, false, "snapshot"}});
     ui::TestInput::typeKey(surface, ui::key::Right);
     ui::TestInput::typeKey(surface, ui::key::Right);
     ASSERT_TRUE(window.diskPage()->selectedDisk());

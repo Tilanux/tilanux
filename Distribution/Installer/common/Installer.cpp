@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "Installer.h"
 
@@ -22,6 +25,8 @@ dbus::VariantMap toMap(const Options& options)
 {
     dbus::VariantMap map {
             {"disk", dbus::Variant(options.disk)},
+            {"manual", dbus::Variant(options.manual)},
+            {"snapshot", dbus::Variant(options.snapshot)},
             {"fullName", dbus::Variant(options.fullName)},
             {"userName", dbus::Variant(options.userName)},
             {"password", dbus::Variant(options.password)},
@@ -42,6 +47,7 @@ std::optional<Options> optionsFromMap(const dbus::VariantMap& map)
     Options options;
     for (auto [key, value] : std::initializer_list<std::pair<const char*, std::string*>> {
                  {"disk", &options.disk},
+                 {"snapshot", &options.snapshot},
                  {"fullName", &options.fullName},
                  {"userName", &options.userName},
                  {"password", &options.password},
@@ -74,6 +80,13 @@ std::optional<Options> optionsFromMap(const dbus::VariantMap& map)
             return std::nullopt;
         options.partitioning = *partitioning;
     }
+    const auto mode = map.find("manual");
+    if (mode == map.end())
+        return std::nullopt;
+    const auto manual = mode->second.get<bool>();
+    if (!manual || *manual != map.contains("partitioning") || *manual != !options.partitioning.empty())
+        return std::nullopt;
+    options.manual = *manual;
     return options;
 }
 

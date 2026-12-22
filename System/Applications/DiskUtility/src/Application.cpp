@@ -22,7 +22,7 @@
 Application::Application()
     : m_model(std::make_unique<udisks::Model>())
     , m_backend(std::make_unique<udisks::BusClient>(*m_model, tilanux::base::dbus::Connection::system()))
-    , m_operations(std::make_unique<udisks::Operations>(*m_model, *m_backend))
+    , m_operations(std::make_unique<udisks::Operations>(*m_model, *m_backend, "/sys"))
     , m_configPath(tilanux::base::paths::tilanuxConfig("disk-utility"))
     , m_probes(true)
 {

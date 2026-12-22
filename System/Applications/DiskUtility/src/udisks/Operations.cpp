@@ -1,10 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "udisks/Operations.h"
 #include "udisks/Guard.h"
 #include "udisks/Model.h"
 
+#include "base/BlockDeviceLock.h"
 #include "base/EventLoop.h"
 #include "base/I18n.h"
 
@@ -109,9 +113,10 @@ static bool hasConfiguration(const Model& model, const std::string& path)
     return false;
 }
 
-Operations::Operations(Model& model, Backend& backend)
+Operations::Operations(Model& model, Backend& backend, std::string sys)
     : m_model(model)
     , m_backend(backend)
+    , m_sys(std::move(sys))
 {
 }
 
@@ -173,6 +178,7 @@ Operations::Hold& Operations::Hold::operator=(Hold&& other) noexcept
 void Operations::Hold::reset()
 {
     if (Operations* operations = m_operations.get(); operations && m_id) {
+        operations->m_locks.erase(m_id);
         operations->m_running.erase(m_id);
         operations->busyChanged.emit();
     }
@@ -182,7 +188,12 @@ void Operations::Hold::reset()
 Operations::Hold Operations::hold(const std::string& path)
 {
     const uint64_t id = m_nextId++;
-    m_running[id] = {path, diskOf(path)};
+    const auto disk = diskOf(path);
+    // A restore or wipe continues on the returned descriptor after UDisks
+    // replies. Transfer its reservation before the callback returns.
+    if (const auto* whole = m_model.object(disk); !m_sys.empty() && whole && whole->block)
+        m_locks[id] = tilanux::base::lockDisk(whole->block->device, tilanux::base::DiskAccess::Utility, m_sys);
+    m_running[id] = {path, disk};
     busyChanged.emit();
     return Hold(m_weakFactory.getWeakPtr(), id);
 }
@@ -208,7 +219,21 @@ void Operations::run(const std::string& subject, std::vector<Step> steps, Done d
         return;
     }
     const uint64_t id = m_nextId++;
-    m_running[id] = {subject, diskOf(subject)};
+    const auto disk = diskOf(subject);
+    const auto& method = steps.front().call.method;
+    if (!m_sys.empty() && method != "LoopSetup" && method != "SmartUpdate") {
+        const Object* whole = m_model.object(disk);
+        UnixFd lock;
+        if (whole && whole->block)
+            lock = tilanux::base::lockDisk(whole->block->device, tilanux::base::DiskAccess::Utility, m_sys);
+        if (!lock.isValid()) {
+            refuse(steps.front().call, kBusyError, tr("Disk unavailable. Wait for installation to finish or reconnect the disk."),
+                   std::move(done));
+            return;
+        }
+        m_locks.emplace(id, std::move(lock));
+    }
+    m_running[id] = {subject, disk};
     busyChanged.emit();
     runStep(id, std::move(steps), 0, std::move(done));
 }
@@ -225,6 +250,7 @@ void Operations::runStep(uint64_t id, std::vector<Step> steps, size_t index, Don
             operations->runStep(id, std::move(steps), index + 1, std::move(done));
             return;
         }
+        auto lock = operations->m_locks.extract(id);
         operations->m_running.erase(id);
         operations->busyChanged.emit();
         if (done)

@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "Partitioning.h"
 
@@ -79,6 +82,7 @@ dbus::VariantMap toMap(const DiskLayout& layout)
     }
     return {
             {"disk", dbus::Variant(layout.disk)},
+            {"snapshot", dbus::Variant(layout.snapshot)},
             {"size", dbus::Variant(layout.size)},
             {"sectorSize", dbus::Variant(layout.sectorSize)},
             {"table", dbus::Variant(layout.table)},
@@ -89,6 +93,7 @@ dbus::VariantMap toMap(const DiskLayout& layout)
 std::optional<DiskLayout> layoutFromMap(const dbus::VariantMap& map)
 {
     DiskLayout layout;
+    layout.snapshot = value<std::string>(map, "snapshot");
     layout.disk = value<std::string>(map, "disk");
     layout.size = value<uint64_t>(map, "size");
     layout.sectorSize = value<uint64_t>(map, "sectorSize", 512);
@@ -136,7 +141,10 @@ PartitionPlan PartitionPlan::eraseDisk(DiskLayout layout, bool uefi)
         plan.add(start, kEspSize, "/boot/efi", "vfat");
     else
         plan.add(start, kMiB, kMountBiosBoot, {});
-    const Region rest = plan.freeRegions().back();
+    const auto regions = plan.freeRegions();
+    if (regions.empty())
+        return plan;
+    const Region rest = regions.back();
     plan.add(rest.start, rest.size, "/", "ext4");
     return plan;
 }
@@ -351,6 +359,13 @@ dbus::VariantMap PartitionPlan::toMap() const
 std::optional<PartitionPlan> PartitionPlan::fromMap(const dbus::VariantMap& map, DiskLayout layout)
 {
     PartitionPlan plan(std::move(layout));
+    const auto has = []<typename T>(const dbus::VariantMap& fields, const char* key, T) {
+        const auto it = fields.find(key);
+        return it != fields.end() && it->second.get<T>().has_value();
+    };
+    if (!has(map, "newTable", false) || !has(map, "deleted", std::vector<int32_t>{})
+        || !has(map, "partitions", std::vector<dbus::VariantMap>{}))
+        return std::nullopt;
     if (value<bool>(map, "newTable"))
         plan.clearTable();
     for (const int32_t number : value<std::vector<int32_t>>(map, "deleted")) {
@@ -364,6 +379,10 @@ std::optional<PartitionPlan> PartitionPlan::fromMap(const dbus::VariantMap& map,
     const std::vector<dbus::VariantMap> entries = value<std::vector<dbus::VariantMap>>(map, "partitions");
     // The new partitions first, so that the indexes found for existing ones stay.
     for (const dbus::VariantMap& entry : entries) {
+        if (!has(entry, "number", int32_t{}) || !has(entry, "start", uint64_t{}) || !has(entry, "size", uint64_t{})
+            || !has(entry, "mountPoint", std::string{}) || !has(entry, "format", false)
+            || !has(entry, "fsType", std::string{}))
+            return std::nullopt;
         if (value<int32_t>(entry, "number") != 0)
             continue;
         const uint64_t start = value<uint64_t>(entry, "start");
@@ -372,10 +391,11 @@ std::optional<PartitionPlan> PartitionPlan::fromMap(const dbus::VariantMap& map,
             return std::nullopt;
         const auto added = std::find_if(plan.m_partitions.begin(), plan.m_partitions.end(),
                                         [start](const PlannedPartition& partition) { return partition.start == start; });
-        if (added == plan.m_partitions.end() || added->size != size || !added->isNew())
+        if (added == plan.m_partitions.end() || added->size != size || !added->isNew()
+            || added->format != value<bool>(entry, "format") || added->fsType != value<std::string>(entry, "fsType"))
             return std::nullopt;
     }
-    size_t existing = 0;
+    std::set<int> existing;
     for (const dbus::VariantMap& entry : entries) {
         const int32_t number = value<int32_t>(entry, "number");
         if (number == 0)
@@ -387,12 +407,13 @@ std::optional<PartitionPlan> PartitionPlan::fromMap(const dbus::VariantMap& map,
             return std::nullopt;
         plan.assign(size_t(found - plan.m_partitions.begin()), value<std::string>(entry, "mountPoint"),
                     value<bool>(entry, "format"), value<std::string>(entry, "fsType"));
-        ++existing;
+        if (!existing.insert(number).second)
+            return std::nullopt;
     }
     size_t kept = 0;
     for (const PlannedPartition& partition : plan.m_partitions)
         kept += partition.isNew() ? 0 : 1;
-    if (existing != kept)
+    if (existing.size() != kept)
         return std::nullopt;
     return plan;
 }

@@ -69,6 +69,7 @@ InstallerWindow::InstallerWindow(Backend& backend)
     m_language->onSelectionChanged = [this] { languageChosen(); };
     m_languageChanged = Application::instance()->languageChanged.connect([this] { retranslate(); });
 
+    m_backend.onStorageChanged = [this] { refreshStorage(); };
     m_backend.onProgress = [this](const std::string& stage, double fraction) {
         m_progress->setProgress(stage, fraction);
     };
@@ -91,6 +92,7 @@ InstallerWindow::InstallerWindow(Backend& backend)
 
 InstallerWindow::~InstallerWindow()
 {
+    m_backend.onStorageChanged = {};
     m_backend.onProgress = {};
     m_backend.onFinished = {};
     m_window.setMainMenu(nullptr);
@@ -120,8 +122,8 @@ void InstallerWindow::openLive(bool desktop)
         loadDisks();
     }
     m_window.onActiveChanged = [this, wasActive = false]() mutable {
-        if (m_window.isActive() && wasActive && m_step == Step::Disk && !m_switching)
-            loadDisks();
+        if (m_window.isActive() && wasActive && !m_switching)
+            refreshStorage();
         wasActive = true;
     };
 }
@@ -170,7 +172,7 @@ void InstallerWindow::retranslate()
     m_utilities->select(action);
     m_disk->takeStateFrom(*disk);
     if (const DiskInfo* chosen = m_disk->selectedDisk(); chosen && m_manual)
-        m_partition->setLoading(chosen->model.empty() ? chosen->path : chosen->model);
+        m_partition->setLoading(diskName(*chosen) + " · " + chosen->path + " · " + formatSize(chosen->size));
     m_partition->takeStateFrom(*partition);
     m_account->retranslate();
     m_timeZone->takeStateFrom(*timeZone);
@@ -269,6 +271,7 @@ void InstallerWindow::showStep(Step step)
     m_transition->onUpdate = {};
     m_transition->onFinished = {};
     if (m_step != step) {
+        ++m_storageRequest;
         m_root->resetScroll();
         if (step == Step::Partition || m_step == Step::Partition)
             fitWindow(step == Step::Partition ? SizeF {960, 650} : m_userSize);
@@ -344,7 +347,7 @@ void InstallerWindow::updateButtons()
         // TRANSLATORS: A button: choose the partitions by hand instead of erasing the disk.
         other->setText(tr("Partition Manually"));
         other->setEnabled(m_disk->selectedDisk());
-        primary->setEnabled(m_disk->selectedDisk());
+        primary->setEnabled(m_disk->selectedDisk() && m_disk->selectedDisk()->automatic());
         break;
     case Step::Partition:
         primary->setEnabled(m_partition->isComplete());
@@ -505,19 +508,38 @@ void InstallerWindow::otherClicked()
     }
 }
 
+void InstallerWindow::refreshStorage()
+{
+    if (m_step == Step::Disk) {
+        loadDisks();
+        return;
+    }
+    if (m_step < Step::Partition || m_step > Step::Summary || !m_disk->selectedDisk())
+        return;
+    const auto target = *m_disk->selectedDisk();
+    m_backend.loadDisks([this, weak = m_weak.getWeakPtr(), target, request = ++m_storageRequest](
+                                std::vector<DiskInfo> disks, std::string error) {
+        if (!weak || request != m_storageRequest)
+            return;
+        if (!error.empty() || std::find(disks.begin(), disks.end(), target) == disks.end())
+            go(Step::Disk);
+        else if (m_step == Step::Partition && !m_partition->isComplete())
+            loadLayout();
+    });
+}
+
 void InstallerWindow::loadDisks()
 {
-    // Listed again each time, for a disk plugged in since; the choice stays.
-    const std::string chosen = m_disk->selectedDisk() ? m_disk->selectedDisk()->path : std::string();
+    const auto request = ++m_storageRequest;
     m_disk->setLoading();
     updateButtons();
-    m_backend.loadDisks([this, weak = m_weak.getWeakPtr(), chosen](std::vector<DiskInfo> disks, std::string error) {
-        if (!weak || m_step != Step::Disk)
+    m_backend.loadDisks([this, weak = m_weak.getWeakPtr(), request](std::vector<DiskInfo> disks, std::string error) {
+        if (!weak || request != m_storageRequest || m_step != Step::Disk)
             return;
         if (!error.empty())
             m_disk->setError(error);
         else
-            m_disk->setDisks(std::move(disks), chosen);
+            m_disk->setDisks(std::move(disks));
         updateButtons();
     });
 }
@@ -527,7 +549,9 @@ bool InstallerWindow::reviewReady() const
     const auto* disk = m_disk->selectedDisk();
     const auto* zone = m_timeZone->selectedZone();
     return disk && !disk->path.empty() && zone && !zone->id.empty() && m_account->isComplete()
-            && (!m_manual || (m_partition->isComplete() && m_partition->plan().layout().disk == disk->path));
+            && (m_manual ? m_partition->isComplete() && m_partition->plan().layout().disk == disk->path
+                                  && m_partition->plan().layout().snapshot == disk->snapshot
+                         : disk->automatic());
 }
 
 void InstallerWindow::fillSummary()
@@ -548,14 +572,17 @@ void InstallerWindow::loadLayout()
         return;
     }
     // Read again each time: the disk may have changed since.
-    m_partition->setLoading(disk->model.empty() ? disk->path : disk->model);
+    m_partition->setLoading(diskName(*disk) + " · " + disk->path + " · " + formatSize(disk->size));
     updateButtons();
-    m_backend.loadLayout(disk->path, [this, weak = m_weak.getWeakPtr(), path = disk->path](
+    m_backend.loadLayout(disk->path, [this, weak = m_weak.getWeakPtr(), target = *disk, request = ++m_storageRequest](
             installer::DiskLayout layout, std::vector<std::string> fileSystems, std::string error) {
-        if (!weak || m_step != Step::Partition || !m_disk->selectedDisk() || m_disk->selectedDisk()->path != path)
+        if (!weak || request != m_storageRequest || m_step != Step::Partition || !m_disk->selectedDisk()
+            || *m_disk->selectedDisk() != target)
             return;
         if (!error.empty())
             m_partition->setError(error);
+        else if (layout.disk != target.path || layout.snapshot != target.snapshot || layout.size != target.size)
+            go(Step::Disk);
         else
             m_partition->setLayout(std::move(layout), std::move(fileSystems));
         updateButtons();
@@ -568,6 +595,8 @@ void InstallerWindow::install()
     if (!reviewReady() || m_backend.isRunning())
         return;
     options.disk = m_disk->selectedDisk()->path;
+    options.snapshot = m_disk->selectedDisk()->snapshot;
+    options.manual = m_manual;
     if (m_manual) {
         options.partitioning = m_partition->plan().toMap();
         if (options.partitioning.empty()) {

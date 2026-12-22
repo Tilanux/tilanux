@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -54,6 +57,7 @@ private:
     std::unique_ptr<tilanux::base::dbus::Object> m_object;
     std::unique_ptr<KeepAwake> m_keepAwake;
     tilanux::base::dbus::PendingCall m_authorization;
+    tilanux::base::dbus::UnixFd m_diskLock;
     bool m_authorizing = false;
     bool m_running = false;
     std::thread m_thread;

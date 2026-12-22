@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "common/Partitioning.h"
 #include "Layout.h"
@@ -151,6 +154,21 @@ TEST(Partitioning, roundTrip)
     ASSERT_TRUE(layout);
     EXPECT_EQ(layout->partitions.size(), 2u);
     EXPECT_EQ(layout->partitions[1].label, "Windows");
+}
+
+TEST(Partitioning, rejectIncompleteAndDuplicateEntries)
+{
+    namespace dbus = tilanux::base::dbus;
+    const PartitionPlan plan(windowsDisk());
+    auto map = plan.toMap();
+    auto entries = map.at("partitions").value<std::vector<dbus::VariantMap>>();
+    ASSERT_EQ(entries.size(), 2u);
+    entries[1] = entries[0];
+    map["partitions"] = dbus::Variant(entries);
+    EXPECT_FALSE(PartitionPlan::fromMap(map, windowsDisk()));
+    map = plan.toMap();
+    map.erase("newTable");
+    EXPECT_FALSE(PartitionPlan::fromMap(map, windowsDisk()));
 }
 
 TEST(Layout, parse)

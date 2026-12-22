@@ -173,27 +173,35 @@ int main(int argc, char** argv)
     window.diskPage()->setLoading();
     save("2-disk-loading");
     window.diskPage()->setDisks({
-            {"/dev/nvme0n1", "YMTC PC005 512GB", 512110190592, false},
-            {"/dev/sda", "SanDisk Ultra", 61505273856, true},
-            {"/dev/sdb", "Generic Flash Disk", 8053063680, true},
+            {"/dev/nvme0n1", "YMTC PC005 512GB", 512110190592, false, "snapshot"},
+            {"/dev/sda", "SanDisk Ultra", 61505273856, true, "snapshot"},
+            {"/dev/sdb", "Generic Flash Disk", 8053063680, true, "snapshot"},
     });
     save("2-disk");
     // Two of one model, told apart by their paths.
     window.diskPage()->setDisks({
-            {"/dev/nvme0n1", "Samsung SSD 990 PRO 2TB", 2000398934016, false},
-            {"/dev/nvme1n1", "Samsung SSD 990 PRO 2TB", 2000398934016, false},
+            {"/dev/nvme0n1", "Samsung SSD 990 PRO 2TB", 2000398934016, false, "snapshot"},
+            {"/dev/nvme1n1", "Samsung SSD 990 PRO 2TB", 2000398934016, false, "snapshot"},
     });
     save("2-disk-same");
     // More than stand side by side.
     std::vector<DiskInfo> many;
     for (int i = 0; i < 7; ++i)
         many.push_back({"/dev/sd" + std::string(1, char('a' + i)), "WDC WD40EFAX-68JH4N" + std::to_string(i),
-                        4000787030016, false});
-    window.diskPage()->setDisks(many, "/dev/sdb");
+                        4000787030016, false, "snapshot"});
+    window.diskPage()->setDisks(many, many[1]);
     save("2-disk-many");
     window.diskPage()->setDisks({});
     save("2-disk-none");
-    window.diskPage()->setDisks({{"/dev/nvme0n1", "YMTC PC005 512GB", 512110190592, false}});
+    window.diskPage()->setError(tr("The system bus cannot be reached."));
+    save("2-disk-error");
+    const DiskInfo small {"/dev/sda", "Flash", installer::kMinimumRootSize, true, "small"};
+    window.diskPage()->setDisks({small, {"/dev/sdb", "External", installer::kMinimumDiskSize, true, {}}}, small);
+    save("2-disk-manual");
+    window.window().resize({500, 530});
+    save("2-disk-narrow");
+    window.window().resize(size);
+    window.diskPage()->setDisks({{"/dev/nvme0n1", "YMTC PC005 512GB", 512110190592, false, "snapshot"}});
 
     window.showStep(InstallerWindow::Step::Account);
     save("3-account-empty");
@@ -226,7 +234,7 @@ int main(int argc, char** argv)
 
     // The longest values a summary row may hold: a disk model of 40
     // characters, a long full name, a computer name of 63 and a long zone.
-    const DiskInfo longDisk {"/dev/nvme0n1", "Samsung SSD 990 PRO with Heatsink 4TB NV", 4000787030016, false};
+    const DiskInfo longDisk {"/dev/nvme0n1", "Samsung SSD 990 PRO with Heatsink 4TB NV", 4000787030016, false, "snapshot"};
     const TimeZone longZone {"America/Port_of_Spain", "Port of Spain", "Trinidad and Tobago", "UTC-04:00"};
     installer::Options longOptions {"/dev/nvme0n1", "Maximilian Alexander Ferdinand von Habsburg", "maximilian",
                                     "secret", std::string(60, 'm') + "-pc", "America/Port_of_Spain"};
@@ -243,6 +251,7 @@ int main(int argc, char** argv)
     // space for the system and swap.
     constexpr uint64_t kGB = 1'000'000'000;
     installer::DiskLayout layout;
+    layout.snapshot = "snapshot";
     layout.disk = "/dev/nvme0n1";
     layout.size = 512110190592;
     layout.table = "gpt";
@@ -255,7 +264,7 @@ int main(int argc, char** argv)
              "Windows"},
     };
     PartitionPage* partitions = window.partitionPage();
-    partitions->setLoading("YMTC PC005 512GB");
+    partitions->setLoading("YMTC PC005 512GB · /dev/nvme0n1 · 512.1 GB");
     window.showStep(InstallerWindow::Step::Partition);
     save("3-partition-loading");
     partitions->setLayout(layout, {"ext4", "btrfs", "xfs", "vfat", "swap"});
@@ -265,9 +274,13 @@ int main(int argc, char** argv)
         partitions->select(int(i));
         const bool free = partitions->entries()[i].partition < 0;
         ui::Window* dialog = free ? partitions->openAddDialogForCapture() : partitions->openEditDialogForCapture();
-        checkWindow(std::string(free ? "3-dialog-add-" : "3-dialog-edit-") + std::to_string(i), *dialog);
+        const auto name = std::string(free ? "3-dialog-add-" : "3-dialog-edit-") + std::to_string(i);
+        checkWindow(name, *dialog);
+        dialog->grab().savePng(directory + "/" + name + ".png");
     }
-    checkWindow("3-dialog-new-table", *partitions->openNewTableDialogForCapture());
+    auto* confirmation = partitions->openNewTableDialogForCapture();
+    checkWindow("3-dialog-new-table", *confirmation);
+    confirmation->grab().savePng(directory + "/3-dialog-new-table.png");
     partitions->select(3);
     window.showStep(InstallerWindow::Step::Partition);
     installer::PartitionPlan plan(layout);

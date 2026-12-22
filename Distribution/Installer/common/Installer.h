@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -23,7 +26,7 @@ inline constexpr char kStageConfigure[] = "configure";
 inline constexpr char kStageBootloader[] = "bootloader";
 inline constexpr char kStageFinish[] = "finish";
 
-// What Install takes. Without a partition plan the whole disk is erased.
+// Install requires an explicit mode and the snapshot the user reviewed.
 struct Options
 {
     std::string disk;
@@ -38,8 +41,10 @@ struct Options
     // The file name of the preset the account's picture is; empty leaves the
     // choice to the service.
     std::string picture;
-    // A PartitionPlan's toMap(), empty to erase the disk.
+    // Only manual installation carries a partition plan.
     tilanux::base::dbus::VariantMap partitioning;
+    bool manual = false;
+    std::string snapshot;
 };
 
 tilanux::base::dbus::VariantMap toMap(const Options& options);

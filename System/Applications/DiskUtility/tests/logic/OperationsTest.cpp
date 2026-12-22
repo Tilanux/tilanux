@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "FakeUdisks.h"
 
@@ -7,6 +10,8 @@
 #include "udisks/Operations.h"
 
 #include "base/EventLoop.h"
+#include "base/BlockDeviceLock.h"
+#include "base/File.h"
 
 #include <gtest/gtest.h>
 
@@ -44,6 +49,35 @@ protected:
     FakeBackend backend;
     Operations operations{model, backend};
 };
+
+TEST_F(OperationsTest, InstallationExcludesAnAlreadyOpenUtility)
+{
+    using namespace tilanux::base;
+    file::TemporaryDirectory sys("/tmp", "utility-lock");
+    ASSERT_TRUE(sys.isValid());
+    const auto disk = sys.path() + "/block/sda";
+    std::filesystem::create_directories(disk);
+    std::ofstream(disk + "/volume") << "protected volume contents";
+    Operations client(model, backend, sys.path());
+    const auto install = [&] { return lockDisk("/dev/sda", DiskAccess::Installation, sys.path()); };
+    client.mount(sample::kData);
+    ASSERT_EQ(backend.calls.size(), 1u);
+    EXPECT_FALSE(install().isValid());
+    backend.replyAll();
+    runPosted();
+    auto copy = client.hold(sample::kData);
+    EXPECT_FALSE(install().isValid());
+    copy.reset();
+    auto reservation = install();
+    ASSERT_TRUE(reservation.isValid());
+    std::optional<Result> result;
+    client.format(sample::kSata, "gpt", {}, [&](const Result& r) { result = r; });
+    runPosted();
+    ASSERT_TRUE(result);
+    EXPECT_EQ(result->errorName, Operations::kBusyError);
+    EXPECT_EQ(backend.calls.size(), 1u);
+    EXPECT_EQ(file::read(disk + "/volume"), "protected volume contents");
+}
 
 TEST_F(OperationsTest, Mount)
 {

@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "common/Installer.h"
 
@@ -69,6 +72,24 @@ TEST(Installer, optionsRoundTrip)
     partial = toMap(options);
     partial["disk"] = tilanux::base::dbus::Variant(uint32_t(1));
     EXPECT_FALSE(optionsFromMap(partial));
+}
+
+TEST(Installer, explicitManualMode)
+{
+    Options options;
+    options.disk = "/dev/sda";
+    options.snapshot = "revision";
+    options.manual = true;
+    auto map = toMap(options);
+    EXPECT_FALSE(optionsFromMap(map));
+    map["partitioning"] = tilanux::base::dbus::Variant(tilanux::base::dbus::VariantMap{});
+    EXPECT_FALSE(optionsFromMap(map));
+    map.erase("manual");
+    EXPECT_FALSE(optionsFromMap(map));
+    options.partitioning["newTable"] = tilanux::base::dbus::Variant(true);
+    ASSERT_TRUE(optionsFromMap(toMap(options)));
+    options.manual = false;
+    EXPECT_FALSE(optionsFromMap(toMap(options)));
 }
 
 TEST(Installer, languageOption)

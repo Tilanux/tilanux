@@ -54,7 +54,7 @@ public:
         for (Label* label : {m_name, m_detail}) {
             label->setTextAlignment(Label::TextAlignment::Center);
             label->setWrap(true);
-            label->setMaximumLineCount(2);
+            label->setMaximumLineCount(label == m_detail ? 4 : 2);
             label->setElide(Label::Elide::Right);
         }
         setTracksHover(true);
@@ -153,7 +153,6 @@ DiskPage::DiskPage()
 {
     setThemeIcon("drive-harddisk");
     setTitle(tr("Choose a Disk"));
-    setSubtitle(tr("Tilanux uses the whole disk. Everything on it will be erased."));
     m_row = content()->addChild<View>();
     m_card = content()->addChild<Card>();
     m_list = addChoiceList(m_card, ChoiceRow::kTallHeight);
@@ -162,7 +161,7 @@ DiskPage::DiskPage()
         const DiskInfo& disk = m_disks[row];
         choice->setIconName(diskIcon(disk));
         choice->setTitle(diskName(disk));
-        choice->setDetail(isUsable(disk) ? detailOf(disk, true) : detailOf(disk, false) + " · " + disk.path);
+        choice->setDetail(detailOf(disk, true));
         choice->setEnabled(isUsable(disk));
         choice->setSelected(int(row) == m_selected);
         choice->setSeparatorVisible(row + 1 < m_disks.size());
@@ -197,19 +196,23 @@ bool DiskPage::keyPress(const KeyEvent& event)
 
 void DiskPage::takeStateFrom(const DiskPage& other)
 {
+    m_reselect = other.m_reselect;
+    m_previous = other.m_previous;
     if (!other.m_error.empty())
         setError(other.m_error);
     else if (!other.m_loading)
-        setDisks(other.m_disks, other.selectedDisk() ? other.selectedDisk()->path : std::string());
+        setDisks(other.m_disks, other.selectedDisk() ? std::optional(*other.selectedDisk()) : std::nullopt);
     m_list->restoreScroll(other.m_list->scrollPosition());
 }
 
 void DiskPage::setLoading()
 {
     m_error.clear();
+    if (selectedDisk())
+        m_previous = *selectedDisk();
     m_loading = true;
-    m_disks.clear();
     m_list->setRowCount(0);
+    m_disks.clear();
     select(-1);
     m_message->setText({});
     requestLayout();
@@ -217,26 +220,42 @@ void DiskPage::setLoading()
 
 bool DiskPage::isUsable(const DiskInfo& disk) const
 {
-    return disk.size >= installer::kMinimumRootSize;
+    return !disk.snapshot.empty() && disk.size >= installer::kMinimumRootSize;
 }
 
 std::string DiskPage::detailOf(const DiskInfo& disk, bool withPath) const
 {
+    std::string detail = formatSize(disk.size);
+    if (withPath)
+        detail += " · " + disk.path;
+    detail += " · ";
+    if (disk.snapshot.empty())
+        return detail + tr("Unavailable");
     if (!isUsable(disk))
-        // TRANSLATORS: Beside a disk; {size} is a size such as "12.0 GB".
-        return format(tr("Too small, needs {size}"), {{"size", formatSize(installer::kMinimumRootSize)}});
-    return withPath ? formatSize(disk.size) + " · " + disk.path : formatSize(disk.size);
+        return detail + format(tr("Too small, needs {size}"), {{"size", formatSize(installer::kMinimumRootSize)}});
+    detail += disk.removable ? tr("Removable") : tr("Internal");
+    if (!disk.automatic())
+        detail += " · " + format(tr("Automatic needs {size}"), {{"size", formatSize(installer::kMinimumDiskSize)}});
+    return detail;
+}
+
+static double tilesWidth(size_t count)
+{
+    return double(count) * (kTileWidth + kTileSpacing) - kTileSpacing;
 }
 
 bool DiskPage::showsTiles() const
 {
-    return !m_disks.empty() && m_disks.size() <= kMostTiles;
+    return !m_tiles.empty() && tilesWidth(m_tiles.size()) <= content()->geometry().width;
 }
 
-void DiskPage::setDisks(std::vector<DiskInfo> disks, const std::string& preferred)
+void DiskPage::setDisks(std::vector<DiskInfo> disks, std::optional<DiskInfo> preferred)
 {
     m_error.clear();
     m_loading = false;
+    if (!preferred)
+        preferred = std::move(m_previous);
+    m_previous.reset();
     for (Tile* tile : m_tiles)
         m_row->takeChild(tile);
     m_tiles.clear();
@@ -249,14 +268,14 @@ void DiskPage::setDisks(std::vector<DiskInfo> disks, const std::string& preferre
         const DiskInfo& disk = m_disks[i];
         if (!isUsable(disk))
             continue;
-        if (disk.path == preferred)
+        if (preferred && disk == *preferred)
             kept = int(i);
-        if (!disk.removable) {
+        if (!disk.removable && disk.automatic()) {
             usable = int(i);
             ++usableCount;
         }
     }
-    for (size_t i = 0; showsTiles() && i < m_disks.size(); ++i) {
+    for (size_t i = 0; m_disks.size() <= kMostTiles && i < m_disks.size(); ++i) {
         const DiskInfo& disk = m_disks[i];
         // Two disks of one name are told apart by their paths.
         const bool shared = std::count_if(m_disks.begin(), m_disks.end(), [&disk](const DiskInfo& other) {
@@ -268,10 +287,12 @@ void DiskPage::setDisks(std::vector<DiskInfo> disks, const std::string& preferre
         tile->onClicked = [this, i] { select(int(i)); };
         m_tiles.push_back(tile);
     }
-    m_list->setRowCount(showsTiles() ? 0 : m_disks.size());
+    m_list->setRowCount(m_disks.size());
     m_message->setText(m_disks.empty() ? tr("No disk was found to install on.") : std::string());
     // One internal disk is the obvious choice.
-    select(kept >= 0 ? kept : usableCount == 1 ? usable : -1);
+    if (preferred && kept < 0)
+        m_reselect = true;
+    select(kept >= 0 ? kept : !m_reselect && usableCount == 1 ? usable : -1);
     requestLayout();
 }
 
@@ -290,6 +311,10 @@ const DiskInfo* DiskPage::selectedDisk() const
 void DiskPage::select(int index)
 {
     m_selected = index;
+    if (index >= 0)
+        m_reselect = false;
+    setSubtitle(m_reselect ? tr("The disk changed or was removed. Select it again and review any partition changes.")
+                            : tr("Automatic installation erases the selected disk."));
     for (size_t i = 0; i < m_tiles.size(); ++i)
         m_tiles[i]->setSelected(int(i) == index);
     m_list->reload();
@@ -312,17 +337,14 @@ double DiskPage::listHeight() const
 
 double DiskPage::contentWidth() const
 {
-    if (!showsTiles())
-        return kContentWidth;
-    const double count = double(m_tiles.size());
-    return std::max(kContentWidth, count * kTileWidth + (count - 1) * kTileSpacing);
+    return std::max(540.0, tilesWidth(m_tiles.size()));
 }
 
-double DiskPage::contentHeight(double) const
+double DiskPage::contentHeight(double width) const
 {
     if (m_loading || m_disks.empty())
         return 64;
-    return showsTiles() ? tileHeight() : listHeight();
+    return !m_tiles.empty() && tilesWidth(m_tiles.size()) <= width ? tileHeight() : listHeight();
 }
 
 void DiskPage::layoutContent()

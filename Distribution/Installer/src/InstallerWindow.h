@@ -91,7 +91,9 @@ private:
     void otherClicked();
     void languageChosen();
     void fillSummary();
+    void refreshStorage();
     void loadDisks();
+    uint64_t m_storageRequest = 0;
     void loadLayout();
     void install();
     void finished(bool success, const std::string& error);

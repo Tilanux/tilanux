@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "Backend.h"
 
@@ -24,6 +27,14 @@ Backend::Backend(dbus::Connection* systemBus, dbus::Connection* sessionBus)
     // Authorization may ask for a password first.
     m_proxy->setInteractiveAuthorizationAllowed(true);
     m_proxy->setTimeout(std::chrono::minutes(5));
+    dbus::MatchRule storage;
+    storage.sender = "org.freedesktop.UDisks2";
+    storage.pathNamespace = "/org/freedesktop/UDisks2";
+    m_storage = m_bus->subscribe(storage, [this](const dbus::Message& message) {
+        if (!m_running && onStorageChanged && (message.interface() == "org.freedesktop.DBus.ObjectManager"
+                || message.path().starts_with("/org/freedesktop/UDisks2/block_devices/")))
+            onStorageChanged();
+    });
     m_progress = m_proxy->onSignal("Progress", [this](const dbus::Message& message) {
         std::string stage;
         double fraction = 0;
@@ -64,6 +75,7 @@ void Backend::loadDisks(std::function<void(std::vector<DiskInfo> disks, std::str
                 const auto found = entry.find(key);
                 return found == entry.end() ? dbus::Variant() : found->second;
             };
+            disk.snapshot = value("snapshot").value<std::string>();
             disk.path = value("path").value<std::string>();
             disk.model = value("model").value<std::string>();
             disk.size = value("size").value<uint64_t>();

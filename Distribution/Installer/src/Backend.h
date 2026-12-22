@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -20,6 +23,10 @@ struct DiskInfo
     std::string model;
     uint64_t size = 0;
     bool removable = false;
+    std::string snapshot;
+
+    bool operator==(const DiskInfo&) const = default;
+    bool automatic() const { return !snapshot.empty() && size >= installer::kMinimumDiskSize; }
 };
 
 // The installer service on the system bus, which does the work as root. While
@@ -42,6 +49,8 @@ public:
     void install(const installer::Options& options, std::function<void(std::string error)> done);
     bool isRunning() const { return m_running; }
 
+    std::function<void()> onStorageChanged;
+
     // While installing.
     std::function<void(const std::string& stage, double fraction)> onProgress;
     std::function<void(bool success, const std::string& error)> onFinished;
@@ -56,6 +65,7 @@ private:
     tilanux::base::dbus::PendingCall m_layoutCall;
     tilanux::base::dbus::PendingCall m_fileSystemsCall;
     tilanux::base::dbus::PendingCall m_installCall;
+    tilanux::base::dbus::Match m_storage;
     tilanux::base::dbus::Match m_progress;
     tilanux::base::dbus::Match m_finished;
     tilanux::base::dbus::NameWatch m_owner;

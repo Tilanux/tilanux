@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -17,6 +20,8 @@ std::optional<installer::DiskLayout> parseSfdisk(std::string_view json);
 // Adds the file systems and labels of lsblk --json --bytes --output
 // PATH,FSTYPE,LABEL to the partitions.
 void addFileSystems(installer::DiskLayout& layout, std::string_view lsblkJson);
+
+uint64_t diskSequence(const std::string& disk, const std::string& sys = "/sys");
 
 // The disk as it is now; a disk without a partition table has none and no
 // partitions. Empty when the disk cannot be read.

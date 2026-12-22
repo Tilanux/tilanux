@@ -16,6 +16,7 @@
 
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -89,8 +90,8 @@ public:
     bool keyPress(const tilanux::ui::KeyEvent& event) override;
 
     void setLoading();
-    // `preferred` is chosen again when it is still there.
-    void setDisks(std::vector<DiskInfo> disks, const std::string& preferred = {});
+    void setDisks(std::vector<DiskInfo> disks, std::optional<DiskInfo> preferred = {});
+    double minimumContentWidth() const override { return 320; }
     void setError(const std::string& error);
     // Null while none is chosen.
     const DiskInfo* selectedDisk() const;
@@ -122,6 +123,8 @@ private:
     tilanux::ui::BusyIndicator* m_busy;
     tilanux::ui::Label* m_message;
     std::vector<DiskInfo> m_disks;
+    std::optional<DiskInfo> m_previous;
+    bool m_reselect = false;
     int m_selected = -1;
     std::string m_error;
     bool m_loading = true;
