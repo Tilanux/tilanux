@@ -594,22 +594,37 @@ User-visible text is translated with gettext catalogs in each repository's
 `po/` directory; [Adding a Language](translating.md) explains how to add or
 correct one.
 
-## Building and shipping
+## Distribution
 
-Native components build with CMake. Computer Use uses Cargo. TilanuxUI builds
-its pinned Skia with GN and Ninja.
+The installed compositor combines WindowServer with DesktopShell.
+RecoveryShell uses the same engine in an independent read-only system.
+SetupAssistant runs from the installed System before normal login.
 
-Packages are built by public GitHub Actions workflows from `Distribution/Debian`, on fresh Debian 13 machines, for `amd64` — the initial target
-architecture. Each package carries a fingerprint of its exact inputs
-(source revision, packaging, toolchain, dependency versions), so a build
-reuses the previously published packages whose inputs did not change and
-rebuilds only what a change reaches, dependents included. The signed APT
-repository is published to
-[tilanux.github.io/apt](https://tilanux.github.io/apt),
-with versioned package snapshots on GitHub Releases and signed build
-provenance for each snapshot. The legacy live ISO workflow predates the
-reconstruction. Its installer and first-account flow have been superseded.
-See the [implementation register](../tasklist.md) for verified coverage.
+GitHub Actions builds AMD64 Debian packages with fingerprints covering
+source, packaging, toolchain and dependencies. The candidate archive is
+isolated from the [public APT archive](https://tilanux.github.io/apt).
+The construction workflow tests package installation, upgrades and an
+independent SDK client. The image workflow authenticates the archive
+pinned in `Distribution/Images/versions` and checks its source trees
+against the checkout before constructing either root.
+
+`Distribution/Images/media.sh` assembles **Tilanux Recovery.iso**.
+The GPT EFI partition doubles as the UEFI El Torito image. It contains
+Debian shim, MokManager, Debian-signed systemd-boot, a stock kernel
+and its matching Recovery initramfs. The read-only ISO contains the
+digest-bound SquashFS and the complete offline installation directory.
+The latter includes the signed release manifest, package provenance,
+System tar archive (Zstandard level 15) and both Recovery packages.
+Internal Recovery downloads the same files over HTTPS. Only the
+installed EFI path uses the patched loader after trust enrollment.
+
+The signed checksum list binds the ISO and its byte count to the
+installation manifest. Verification checks the workflow, revision,
+artifact digests and signatures before boot. Candidate keys and the
+private HTTPS origin serve isolated testing only. The VM jobs use the
+unaltered medium for end-to-end tests and instrument disposable copies
+for privileged inspection and fault injection. See the
+[implementation register](../tasklist.md) for the exact runs and limits.
 
 ## Testing
 

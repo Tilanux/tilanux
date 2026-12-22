@@ -19,7 +19,7 @@ require, and the packaging states them per package.
 
 | License | Applies to | Text |
 |---|---|---|
-| BSD-3-Clause | The Cutefish-derived components (toolkit, framework, compositor, core, display manager, Qt plugins, portal, most applications, installer, computer-use) | `LICENSES/BSD-3-Clause.txt` |
+| BSD-3-Clause | The Cutefish-derived components (toolkit, framework, compositor, core, display manager, Qt plugins, portal, most applications, computer-use) | `LICENSES/BSD-3-Clause.txt` |
 | MIT | The terminal; libghostty-vt (pinned) | `LICENSES/MIT.txt` |
 | GPL-3.0-only | The icon theme (WhiteSur upstream) | `LICENSES/GPL-3.0-only.txt` |
 | GPL-2.0-or-later | The Plymouth script themes | `LICENSES/GPL-2.0-or-later.txt` |
@@ -27,7 +27,9 @@ require, and the packaging states them per package.
 | Unsplash License | The account pictures | `System/Library/Resources/Wallpapers/avatars/README.md` |
 | LGPL-2.1-or-later (system library, not shipped by Tilanux) | GStreamer, which the motion wallpaper decoding helper loads dynamically | Debian's `libgstreamer1.0-0` |
 | CC0-1.0 | AppStream metainfo (metadata) | `LICENSES/CC0-1.0.txt` |
-| LicenseRef-Tilanux-Proprietary | The independently authored original work: the PackageKit client, the motion wallpaper engine, the GRUB theme, the integration files, the packaging and distribution assembly, and the modifications to inherited files | `LICENSES/LicenseRef-Tilanux-Proprietary.txt` |
+| LicenseRef-Tilanux-Proprietary | The independently authored original work: the PackageKit client, the motion wallpaper engine, the Recovery utilities, the integration files, the packaging and distribution assembly, and the modifications to inherited files | `LICENSES/LicenseRef-Tilanux-Proprietary.txt` |
+| LGPL-2.1-or-later | EFI-only systemd-boot changes and derived loader | [Boot package notices](../Distribution/Debian/debian/tilanux-bootloader/debian/copyright) and systemd sources in the Debian source package |
+| BSD-2-Clause and embedded licenses | Debian shim and MokManager | Boot package shim notices |
 | Further licenses of derived pieces | Chromium (BSD), APSL-2.0 (pointer acceleration), the third-party Wayland protocol XMLs, sommelier, PDFium's bundled third-party code, Skia | in-tree `LICENSE.*` files where the code lives |
 
 ## The proprietary license, plainly

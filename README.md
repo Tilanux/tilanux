@@ -10,7 +10,10 @@ use the existing Linux desktop interfaces.
 The [system architecture and lifecycle plan](Tilanux-System-Architecture-and-Lifecycle-Plan.md)
 defines the target system. Follow the [execution mandate](prompt.md) and
 [implementation register](tasklist.md) for phase boundaries and verified results.
-This branch still contains experimental and legacy installation paths.
+Recovery boots independently from a standalone UEFI ISO or its own
+partition. The ISO carries the signed installation payload for offline
+use. Internal Recovery acquires the same files over HTTPS. SetupAssistant
+runs on the installed system before the first normal login.
 
 ## Source tree
 
@@ -18,7 +21,8 @@ This branch still contains experimental and legacy installation paths.
 | --- | --- |
 | [System/Applications](System/Applications) | Files, System Settings, System Information, Activity Monitor, Disk Utility, Terminal, Text Editor, Preview, Video Player, Calculator, Calendar and Clock |
 | [System/Library](System/Library) | Frameworks, graphical and session services, login, file operations, protocols, Qt integration and shared resources |
-| [Distribution](Distribution) | Debian packaging, boot, image construction, Recovery and legacy live media |
+| [Recovery](Recovery) | RecoveryShell, native utilities and the shared installation engine |
+| [Distribution](Distribution) | Debian packages, UEFI boot, image construction, signed releases and Recovery deployment |
 | [Developer](Developer) | Build tools and an independent SDK example |
 | [Documentation](Documentation) | Architecture, engineering practices, development, provenance and licensing |
 | [ThirdParty](ThirdParty) | Pinned external dependencies |
@@ -54,16 +58,11 @@ container, content-addressed and dependency-aware — is documented in
 
 ## Releases
 
-**Tilanux 0.1.0** — the first prerelease, Debian 13 (trixie), amd64:
-
-- [Tilanux-0.1.0-amd64.iso](https://github.com/Tilanux/tilanux/releases/download/v0.1.0/Tilanux-0.1.0-amd64.iso)
-  (1,619,443,712 bytes, SHA-256
-  `65650cebd40bf13d5121f1f8c083de8954d8a24760e1125e2462f24f496460a7`)
-- [SHA256SUMS](https://github.com/Tilanux/tilanux/releases/download/v0.1.0/SHA256SUMS)
-- [The release and its notes](https://github.com/Tilanux/tilanux/releases/tag/v0.1.0)
-
-It is a prerelease: automatically built, verified and boot-tested under
-QEMU, but not yet verified on physical hardware. Development images are separate GitHub Actions artifacts.
+This branch produces isolated verification candidates with disposable
+keys. No public Recovery release has been made. Earlier
+[prereleases](https://github.com/Tilanux/tilanux/releases) predate this
+installation architecture. See [construction and verification](Documentation/architecture.md#distribution)
+for the candidate build and its trust boundaries.
 
 ## License
 

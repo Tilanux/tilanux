@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Installing Tilanux</title>
-<meta name="description" content="Write the image to a USB stick, boot the live session, and install Tilanux onto the computer.">
+<meta name="description" content="How Tilanux Recovery installs and reinstalls the system.">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,60 +29,31 @@
 <main>
   <div class="page-head">
     <h1>Installing Tilanux</h1>
-    <p class="lede">From the image to a running system in three steps: write, boot, install.</p>
+    <p class="lede">How installation works in the development version of Tilanux Recovery.</p>
   </div>
 
   <section class="section">
     <div class="prose">
-
-      <h2>1. Write the image to a USB stick</h2>
-      <p>Download the ISO and its <code>SHA256SUMS</code> from the
-      <a href="https://github.com/Tilanux/tilanux/releases">releases page</a>, verify it, and write the image
-      to a USB stick of 4&nbsp;GiB or more. The image is a raw ISO — no archive to unpack, no ZIP.</p>
-      <pre><code>sha256sum -c SHA256SUMS</code></pre>
-      <p>Write the whole image to the stick, replacing its contents. On Linux:</p>
-      <pre><code>sudo dd if=Tilanux-&lt;version&gt;-amd64.iso of=/dev/sdX bs=4M conv=fsync status=progress</code></pre>
-      <p>On Windows, use <a href="https://rufus.ie">Rufus</a> in DD mode; on macOS, use
-      <code>diskutil</code> and <code>dd</code>. The stick is not needed after installation.</p>
-
-      <h2>2. Boot the live session</h2>
-      <p>Boot the computer from the stick — most firmware offers a one-time boot menu. Tilanux boots into a
-      working live desktop: the session logs itself in, needs no password, and never locks. The installer is
-      right there, full screen.</p>
-      <p class="aside">The boot menu is hidden by a one-second timeout: press <kbd>Esc</kbd> (or hold
-      <kbd>Shift</kbd> on BIOS) during that second to see it — with the recovery entries of the installed
-      system preserved there later.</p>
-
-      <h2>3. Run the installer</h2>
-      <p>The installer copies the running system onto the computer:</p>
-      <ul>
-        <li>Choose the language, the keyboard layout and the time zone.</li>
-        <li>Choose the disk — the whole disk, or a partition of it. Everything on the target is replaced.</li>
-        <li>Create your user and set its password.</li>
-        <li>Install. The boot loader is set up for both UEFI and BIOS systems; on UEFI the entry appears as
-        Tilanux's own.</li>
-      </ul>
-      <p>Remove the stick when asked, reboot, and the system comes up into the login screen — a normal,
-      password-protected system: the password-free live session existed only on the installation medium.</p>
-
-      <h2>After installation</h2>
-      <p>Updates arrive through <i>Settings → Software Update</i> and standard APT/Flatpak tools, which use the system's
-      package management underneath: Debian's repositories for the foundation and Tilanux's signed archive for
-      the desktop. Updating an application never requires downloading another image.</p>
-
-      <h2>Troubleshooting</h2>
-      <ul>
-        <li><b>The computer boots straight into the old system.</b> The boot order or the one-time boot menu
-        picked the internal disk; boot from the USB stick explicitly.</li>
-        <li><b>Graphics come up slowly on older machines.</b> The first boot initializes the graphics stack
-        without acceleration on some hardware and can take a while on the way to the desktop; subsequent boots
-        are faster.</li>
-        <li><b>NVIDIA.</b> Systems that need the proprietary driver can install it from Debian's repository
-        afterwards; the open driver works during installation.</li>
-        <li><b>The installer refuses a disk.</b> The disk's partition table or its content is in the way; use
-        the installer's erasure option, or the Disk Utility of the live session to inspect it first.</li>
-      </ul>
-
+      <h2>Before installation</h2>
+      <p>Check the <a href="/download/">release status</a>. Back up personal files and keep
+      recovery keys for any encrypted systems. Recovery needs AMD64 UEFI firmware and a blank disk
+      or enough unallocated space on a GPT disk. It leaves other systems and their EFI partitions alone.</p>
+      <h2>Start Recovery</h2>
+      <p>The standalone ISO boots from optical media or a USB drive written with the whole image.
+      Writing the image replaces everything on that drive. Use the firmware boot menu to start Recovery.
+      The medium contains the files needed to install offline.</p>
+      <p>With Secure Boot, verify the signing certificate before approving enrollment in MokManager.
+      Return to Recovery after enrollment. Stop if you cannot authenticate the key.</p>
+      <h2>Review the disk and install</h2>
+      <p>Choose Install and check the target and proposed EFI, System, Data and Recovery partitions.
+      If anything is unexpected, cancel. After installation finishes, remove the medium and restart.
+      Setup Assistant configures the machine and creates your account.</p>
+      <h2>Reinstalling</h2>
+      <p>Hold Space during Tilanux startup to select Recovery. Internal Recovery needs a network
+      connection to download the signed installation files. The external medium also supports reinstalling.</p>
+      <p>Preserve user data is selected by default. System is replaced and some applications
+      may need reinstalling. Clearing the checkbox and confirming a clean installation erases both
+      System and Data, including accounts and personal files. Always keep a separate backup.</p>
     </div>
   </section>
 </main>

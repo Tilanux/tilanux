@@ -23,7 +23,7 @@ Tilanux identity. The initial import's exact revisions are recorded in
 | System/Applications/SystemSettings, filemanager, system-monitor, disk-utility, clock, text-editor, video-player, calendar, calculator, preview | the matching Cutefish applications | BSD-3-Clause | |
 | System/Applications/Terminal | Cutefish terminal | MIT | Links the separately pinned libghostty-vt |
 | System/Library/Services/ComputerUse | Cutefish computer-use | BSD-3-Clause | Rust |
-| installer | Cutefish installer | BSD-3-Clause | |
+| Historical installer import | Cutefish installer | BSD-3-Clause | Retired during reconstruction |
 | System/Library/Resources/Icons | WhiteSur-icon-theme (vinceliuice, pinned `v2025-02-10` / `2c89011b4344`) | GPL-3.0-only | Installed as the `Tilanux` theme |
 | System/Library/Resources/Wallpapers | Curated for Tilanux from Wikimedia Commons; account pictures from the Cutefish wallpapers | Public Domain, CC0-1.0, CC-BY-4.0, CC-BY-SA-4.0; Unsplash License (account pictures) | Per-file provenance in `System/Library/Resources/Wallpapers/ATTRIBUTIONS.md` |
 | Distribution/Boot/Plymouth | Cutefish plymouth themes; scripts derive from the Nitrux and Linux Mint splash themes | GPL-2.0-or-later | The GRUB theme is original Tilanux work |
@@ -44,6 +44,6 @@ their Cutefish upstreams. Original Cutefish copyright notices and
 licenses are preserved on the files that carry them; the Tilanux
 modifications built on top are credited to Asaad Khan (see
 `COPYRIGHT.md`). Where a file was written fresh for this distribution —
-the GRUB theme, the PackageKit client, the
+the Recovery utilities, the PackageKit client, the
 services' integration files, the packaging, the distribution assembly —
 it is original work and marked as such.

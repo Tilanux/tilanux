@@ -73,8 +73,6 @@ Distribution/Debian/debian/titanium-ghostty-vt/zigdeps/
 *.tar.xz
 *.iso
 *.squashfs
-Distribution/LiveImage/.build/
-live-build/
 
 # Caches and logs
 .ccache/
@@ -84,7 +82,7 @@ __pycache__/
 *.pid
 
 # Credentials — never commit. (Only patterns no legitimate file can match:
-# the public archive keyring files under keys/ and config/archives/ are
+# the public archive keyring files under keys/ are
 # tracked build inputs, and src/shell/secrets/ is first-party source.)
 *.token
 .git-credentials

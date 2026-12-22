@@ -9,8 +9,6 @@ on:
       - '!Distribution/Images/snapshot.sh'
       - Distribution/Releases/**
       - "!Distribution/Releases/native/**"
-      - Distribution/LiveImage/config/includes.chroot/etc/xdg/fastfetch/**
-      - Distribution/LiveImage/config/includes.chroot/usr/share/tilanux/fastfetch/**
       - .github/images/**
       - .github/workflows/images.yml
 permissions:
@@ -31,7 +29,6 @@ jobs:
             Distribution/Images
             Distribution/Debian
             Distribution/Releases
-            Distribution/LiveImage/config/includes.chroot
       - name: Authenticate pinned inputs
         env:
           GH_TOKEN: ${{ github.token }}
@@ -59,6 +56,14 @@ jobs:
             output/*.tar.zst
             output/*.squashfs
             output/*.initramfs
+          compression-level: 0
+          retention-days: 14
+          if-no-files-found: error
+      - name: Retain signed standalone Recovery medium
+        uses: actions/upload-artifact@v7
+        with:
+          name: recovery-medium
+          path: media/
           compression-level: 0
           retention-days: 14
           if-no-files-found: error

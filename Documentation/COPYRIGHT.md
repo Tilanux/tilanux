@@ -8,8 +8,8 @@
   holders of derived pieces), under each file's original license.
   Tilanux neither claims nor rebrands that ownership.
 - **Asaad Khan <developer.asaad@gmail.com>** holds the copyright of the
-  independently copyrightable original contributions: the shared PackageKit client of the framework, the motion wallpaper engine, the GRUB boot
-  theme, the services' and applications' integration files (D-Bus
+  independently copyrightable original contributions: the shared PackageKit client of the framework, the motion wallpaper engine, the Recovery
+  utilities, the services' and applications' integration files (D-Bus
   services, systemd units, session definitions, AppStream metadata),
   the whole packaging and distribution assembly (the build pipeline,
   the signed archive, the release identity, the ISO, the metapackages),

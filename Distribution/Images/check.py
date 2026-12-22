@@ -66,6 +66,8 @@ if role == "installed":
     require(not (root / "var/lib/tilanux/setup.json").exists(), "preconfigured setup state")
     for name in ("tilanux-first-start", "tilanux-setup-assistant"):
         require("not found" not in inside("ldd", "/usr/libexec/" + name), name)
+    for path in ("/etc/xdg/fastfetch/config.jsonc", "/usr/share/tilanux/fastfetch/logo.txt"):
+        require("tilanux-system:" in inside("dpkg-query", "-S", path) and (root / path[1:]).stat().st_size, path)
     require("tilanux-system:" in inside("dpkg-query", "-S", "/etc/apt/sources.list.d/tilanux.sources"),
             "Package ownership of archive configuration")
     require(not any((root / "etc/apt/preferences.d").glob("*")), "Unexpected APT pinning")

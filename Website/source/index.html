@@ -48,7 +48,8 @@
       <tr><td><code>System/Applications</code></td><td>Native applications, including System Information and Activity Monitor.</td></tr>
       <tr><td><code>System/Library</code></td><td>Foundation, CoreGraphics, TilanuxUI, system clients, WindowServer, DesktopShell, services, protocols and resources.</td></tr>
       <tr><td><code>Developer</code></td><td>Build tools and an independent native SDK example.</td></tr>
-      <tr><td><code>Distribution</code></td><td>Debian packages, installer, boot resources and live image.</td></tr>
+      <tr><td><code>Recovery</code></td><td>RecoveryShell, utilities and installation.</td></tr>
+      <tr><td><code>Distribution</code></td><td>Debian packages, boot resources, Recovery deployment and image construction.</td></tr>
       <tr><td><a href="https://github.com/Tilanux/apt">Tilanux/apt</a></td><td>The archive's deployment host — the public APT repository this pipeline publishes, an artifact with one writer, not a second source of truth.</td></tr>
     </table>
   </section>
@@ -60,11 +61,9 @@
       in dependency order, inside the same Debian 13 environment the release runs on. Expensive dependencies —
       Skia and PDFium — are pinned, fetched from their upstreams and cached by the build, so an unrelated
       application change never rebuilds them. Each package is fingerprinted over its inputs, so unchanged
-      packages are reused from the published archive instead of compiled again. The packages are published to
-      the signed archive together, and the ISO is assembled from that archive and Debian's — the release never
-      compiles the desktop.</p>
-      <p>Builds and releases run on GitHub Actions. The release process — the exact package set, the
-      architectures, the checksums — is recorded in each release's notes.</p>
+      packages can be reused from an authenticated snapshot. GitHub Actions constructs the installed
+      system and Recovery from signed package indexes, then verifies the standalone medium
+      and matching online installation files on disposable virtual disks.</p>
     </div>
   </section>
 
@@ -74,7 +73,7 @@
       <p>General issues, cross-component bugs and feedback belong in the
       <a href="https://github.com/Tilanux/tilanux/issues">distribution repository's issue tracker</a>;
       component-specific ones too — one repository, one tracker. Physical-hardware reports are the most useful
-      when they name the machine, the affected piece of hardware, and what the live session and the installed
+      when they name the machine, the affected piece of hardware, and what Recovery and the installed
       system each did.</p>
     </div>
   </section>

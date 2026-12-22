@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Download — Tilanux</title>
-<meta name="description" content="Download the Tilanux installation image and verify it.">
+<meta name="description" content="Check availability of the Tilanux Recovery image.">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,40 +29,17 @@
 <main>
   <div class="page-head">
     <h1>Download</h1>
-    <p class="lede">The installation image is a raw ISO, published with its checksum. Write it to a USB stick, boot it, and install from the live session.</p>
+    <p class="lede">Tilanux Recovery for AMD64 is in development. There is no public Recovery ISO yet.</p>
   </div>
 
   <section class="section">
     <div class="prose">
-      <h2>Releases</h2>
-      <p><b>Tilanux 0.1.1</b> — the second prerelease, Debian 13 (trixie)
-      foundation, amd64. Download the image and its
-      checksum:</p>
-      <ul>
-        <li><a href="https://github.com/Tilanux/tilanux/releases/download/v0.1.1/Tilanux-0.1.1-amd64.iso">Tilanux-0.1.1-amd64.iso</a>
-        (1.6&nbsp;GiB) — the installation image</li>
-        <li><a href="https://github.com/Tilanux/tilanux/releases/download/v0.1.1/SHA256SUMS">SHA256SUMS</a> — its checksum</li>
-      </ul>
-      <p>Verify the download before you write it:</p>
-      <pre><code>sha256sum -c SHA256SUMS</code></pre>
-      <p>The image's SHA-256:</p>
-      <pre><code>98ca46fe4e4833411c7fd9a7cdcf3674a215cf5b66d2fecdee6fdf005e7209e7  Tilanux-0.1.1-amd64.iso</code></pre>
-      <p>The previous prerelease, <a href="https://github.com/Tilanux/tilanux/releases/tag/v0.1.0">Tilanux 0.1.0</a>,
-      remains available, and an installed 0.1.0 system upgrades to this one through
-      the archive it already carries (<code>sudo apt update &amp;&amp; sudo apt upgrade</code>).</p>
-
-      <p class="aside">This is a prerelease. It has been built, verified and
-      boot-tested automatically — the published image boots to a live session under
-      an automated QEMU check — but it has not yet been verified on physical
-      hardware. Every release, including this one, is listed on the
-      <a href="https://github.com/Tilanux/tilanux/releases">GitHub Releases page</a>;
-      do not trust any mirror that claims to have a release that is not listed
-      there.</p>
-
-      <h2>System requirements</h2>
-      <p>Any reasonably recent 64-bit (amd64) computer: a laptop or desktop with a 64-bit processor, 2&nbsp;GiB of
-      memory or more, and a USB stick of 4&nbsp;GiB or more to install from. The installer can use the whole disk or
-      the free space of an existing partition, and understands UEFI and BIOS boot.</p>
+      <h2>Release status</h2>
+      <p>Earlier images on <a href="https://github.com/Tilanux/tilanux/releases">GitHub Releases</a>
+      predate the current installation process. Development builds use temporary signing keys
+      and a private test network. Keep them off personal devices.</p>
+      <p>The <a href="/install/">installation overview</a> explains how Recovery uses UEFI,
+      dedicated disk space and offline installation media.</p>
 
       <h2>Verify the archive's key</h2>
       <p>Installed systems receive Tilanux packages from a signed APT archive at

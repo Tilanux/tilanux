@@ -41,8 +41,6 @@ for role in installed recovery; do
     install -Dm644 /src/Images/debian.sources "$root/etc/apt/sources.list.d/debian.sources"
     install -Dm644 /src/Debian/debian/tilanux-desktop/debian/tilanux.sources "$root/etc/apt/sources.list.d/tilanux.sources"
     cmp /src/Debian/debian/tilanux-archive-keyring/keys/tilanux-archive-keyring.gpg "$root/usr/share/keyrings/tilanux-archive-keyring.gpg"
-    install -Dm644 /branding/config.jsonc "$root/etc/xdg/fastfetch/config.jsonc"
-    install -Dm644 /branding/logo.txt "$root/usr/share/tilanux/fastfetch/logo.txt"
   fi
   chroot "$root" dpkg-query -W -f='${binary:Package}\t${Version}\t${Architecture}\t${source:Package}\t${source:Version}\t${db:Status-Status}\n' \
     | sort >"/out/$role.packages"
@@ -116,3 +114,4 @@ df -h .
 python3 /src/Releases/release.py compose
 gpg --batch --detach-sign --output /out/release.sig /out/release.json
 gpgv --keyring /out/installation.gpg /out/release.sig /out/release.json
+bash /src/Images/media.sh
