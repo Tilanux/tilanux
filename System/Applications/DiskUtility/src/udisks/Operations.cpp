@@ -227,7 +227,7 @@ void Operations::run(const std::string& subject, std::vector<Step> steps, Done d
         if (whole && whole->block)
             lock = tilanux::base::lockDisk(whole->block->device, tilanux::base::DiskAccess::Utility, m_sys);
         if (!lock.isValid()) {
-            refuse(steps.front().call, kBusyError, tr("Disk unavailable. Wait for installation to finish or reconnect the disk."),
+            refuse(steps.front().call, kBusyError, tr("Another operation on this disk is in progress."),
                    std::move(done));
             return;
         }

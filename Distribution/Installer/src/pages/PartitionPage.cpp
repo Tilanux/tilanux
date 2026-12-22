@@ -172,12 +172,15 @@ private:
         const RectF bounds = localRect();
         const auto& entries = m_page.entries();
         const double total = double(std::max<uint64_t>(m_page.plan().layout().size, 1));
+        const double minimum = std::min(4.0, bounds.width / double(std::max<size_t>(1, entries.size())));
+        const double extra = bounds.width - minimum * double(entries.size());
         std::vector<RectF> rects;
         double x = 0;
+        double edge = 0;
         for (size_t i = 0; i < entries.size(); ++i) {
-            const double width = std::max(4.0, std::round(bounds.width * double(entries[i].size) / total));
-            const double right = i + 1 == entries.size() ? bounds.width : std::min(bounds.width, x + width);
-            rects.push_back({x, 0, std::max(0.0, right - x - (i + 1 == entries.size() ? 0 : 2)), bounds.height});
+            edge += minimum + extra * double(entries[i].size) / total;
+            const double right = i + 1 == entries.size() ? bounds.width : std::min(bounds.width, std::round(edge));
+            rects.push_back({x, 0, std::max(0.0, right - x - (i + 1 == entries.size() ? 0 : std::min(2.0, minimum / 2))), bounds.height});
             x = right;
         }
         return rects;
@@ -543,6 +546,15 @@ PartitionPage::PartitionPage(bool uefi)
 
 PartitionPage::~PartitionPage() = default;
 
+void PartitionPage::discardDraft()
+{
+    m_dialog.reset();
+    m_confirm.reset();
+    m_plan = installer::PartitionPlan();
+    m_selected = -1;
+    setLoading({});
+}
+
 void PartitionPage::setLoading(const std::string& diskName)
 {
     m_error.clear();
@@ -630,7 +642,10 @@ bool PartitionPage::isComplete() const
 
 void PartitionPage::select(int row)
 {
+    if (row < 0 || size_t(row) >= m_entries.size())
+        return;
     m_selected = row;
+    m_list->scrollToRow(size_t(row));
     m_list->reload();
     m_bar->requestPaint();
     updateActions();
@@ -656,15 +671,17 @@ void PartitionPage::changed()
     m_list->setRowCount(m_entries.size());
     m_list->reload();
     m_bar->requestPaint();
-    const std::string problem = m_plan.problem(m_uefi);
-    if (!problem.empty())
-        m_message->setText(problem);
-    else if (m_plan.hasNewTable())
-        m_message->setText(tr("Pending: replace the partition table and erase all partitions."));
-    else if (!m_plan.erasedPartitions().empty())
-        m_message->setText(tr("Pending: delete or format ") + strings::join(m_plan.erasedPartitions(), ", "));
-    else
-        m_message->setText(tr("No existing partition will be deleted or formatted."));
+    std::string message = m_plan.problem(m_uefi);
+    const auto erased = m_plan.erasedPartitions();
+    if (m_plan.hasNewTable() || !erased.empty()) {
+        if (!message.empty())
+            message += "\n";
+        message += m_plan.hasNewTable() ? tr("Installing will replace the partition table and erase all partitions.")
+                : format(tr("Installing will delete or format {partitions}."), {{"partitions", strings::join(erased, ", ")}});
+    } else if (message.empty()) {
+        message = tr("No existing partition is erased.");
+    }
+    m_message->setText(message);
     updateActions();
     requestLayout();
     if (onChanged)

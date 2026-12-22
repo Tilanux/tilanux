@@ -20,6 +20,7 @@ Depends: tilanux-release,
          e2fsprogs,
          fdisk,
          squashfs-tools,
+         udisks2,
          util-linux,
          ${misc:Depends},
          ${shlibs:Depends}

@@ -162,6 +162,8 @@ uint64_t PartitionPlan::firstUsable() const
 uint64_t PartitionPlan::lastUsable() const
 {
     // The backup GPT header and table take the disk's last sectors.
+    if (m_layout.size < kMiB)
+        return 0;
     return alignDown(table() == "gpt" ? m_layout.size - kMiB : m_layout.size);
 }
 
@@ -407,7 +409,8 @@ std::optional<PartitionPlan> PartitionPlan::fromMap(const dbus::VariantMap& map,
             return std::nullopt;
         plan.assign(size_t(found - plan.m_partitions.begin()), value<std::string>(entry, "mountPoint"),
                     value<bool>(entry, "format"), value<std::string>(entry, "fsType"));
-        if (!existing.insert(number).second)
+        if (found->format != value<bool>(entry, "format") || found->fsType != value<std::string>(entry, "fsType")
+            || !existing.insert(number).second)
             return std::nullopt;
     }
     size_t kept = 0;

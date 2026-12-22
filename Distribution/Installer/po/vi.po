@@ -277,8 +277,38 @@ msgid "Choose a Disk"
 msgstr "Chọn ổ đĩa"
 
 #: src/pages/DiskPage.cpp
-msgid "Tilanux uses the whole disk. Everything on it will be erased."
-msgstr "Tilanux sẽ dùng toàn bộ ổ đĩa. Mọi dữ liệu trên đó sẽ bị xóa."
+msgid "Unavailable"
+msgstr "Không khả dụng"
+
+#: src/pages/DiskPage.cpp
+msgid "Removable"
+msgstr "Tháo rời"
+
+#: src/pages/DiskPage.cpp
+msgid "Internal"
+msgstr "Nội bộ"
+
+#: src/pages/DiskPage.cpp
+#, python-brace-format
+msgid "Automatic needs {size}"
+msgstr "Tự động cần {size}"
+
+#: src/pages/DiskPage.cpp
+msgid "The disk changed or was removed. Select a disk again and review your changes."
+msgstr "Ổ đĩa đã thay đổi hoặc bị tháo. Chọn lại và kiểm tra thay đổi."
+
+#: src/pages/DiskPage.cpp
+msgid "Automatic installation erases the selected disk."
+msgstr "Cài đặt tự động xóa ổ đĩa đã chọn."
+
+#: src/pages/PartitionPage.cpp
+msgid "Installing will replace the partition table and erase all partitions."
+msgstr "Cài đặt sẽ thay bảng phân vùng và xóa mọi phân vùng."
+
+#: src/pages/PartitionPage.cpp
+#, python-brace-format
+msgid "Installing will delete or format {partitions}."
+msgstr "Cài đặt sẽ xóa hoặc định dạng {partitions}."
 
 #. TRANSLATORS: Beside a disk; {size} is a size such as "12.0 GB".
 #: src/pages/DiskPage.cpp
@@ -478,7 +508,7 @@ msgstr "Hãy kiểm tra các lựa chọn. Quay lại nếu muốn thay đổi."
 msgid "Partitioned manually, {disk}"
 msgstr "Phân vùng thủ công, {disk}"
 
-#: src/pages/SummaryPage.cpp
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
 msgid "No existing partition is erased."
 msgstr "Không phân vùng hiện có nào bị xóa."
 

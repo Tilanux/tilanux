@@ -277,7 +277,37 @@ msgid "Choose a Disk"
 msgstr ""
 
 #: src/pages/DiskPage.cpp
-msgid "Tilanux uses the whole disk. Everything on it will be erased."
+msgid "Unavailable"
+msgstr ""
+
+#: src/pages/DiskPage.cpp
+msgid "Removable"
+msgstr ""
+
+#: src/pages/DiskPage.cpp
+msgid "Internal"
+msgstr ""
+
+#: src/pages/DiskPage.cpp
+#, python-brace-format
+msgid "Automatic needs {size}"
+msgstr ""
+
+#: src/pages/DiskPage.cpp
+msgid "The disk changed or was removed. Select a disk again and review your changes."
+msgstr ""
+
+#: src/pages/DiskPage.cpp
+msgid "Automatic installation erases the selected disk."
+msgstr ""
+
+#: src/pages/PartitionPage.cpp
+msgid "Installing will replace the partition table and erase all partitions."
+msgstr ""
+
+#: src/pages/PartitionPage.cpp
+#, python-brace-format
+msgid "Installing will delete or format {partitions}."
 msgstr ""
 
 #. TRANSLATORS: Beside a disk; {size} is a size such as "12.0 GB".
@@ -478,7 +508,7 @@ msgstr ""
 msgid "Partitioned manually, {disk}"
 msgstr ""
 
-#: src/pages/SummaryPage.cpp
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
 msgid "No existing partition is erased."
 msgstr ""
 

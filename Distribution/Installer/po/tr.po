@@ -277,8 +277,38 @@ msgid "Choose a Disk"
 msgstr "Bir Disk Seçin"
 
 #: src/pages/DiskPage.cpp
-msgid "Tilanux uses the whole disk. Everything on it will be erased."
-msgstr "Tilanux diskin tamamını kullanır. Üzerindeki her şey silinecek."
+msgid "Unavailable"
+msgstr "Kullanılamıyor"
+
+#: src/pages/DiskPage.cpp
+msgid "Removable"
+msgstr "Çıkarılabilir"
+
+#: src/pages/DiskPage.cpp
+msgid "Internal"
+msgstr "Dahili"
+
+#: src/pages/DiskPage.cpp
+#, python-brace-format
+msgid "Automatic needs {size}"
+msgstr "Otomatik için {size} gerekli"
+
+#: src/pages/DiskPage.cpp
+msgid "The disk changed or was removed. Select a disk again and review your changes."
+msgstr "Disk değişti veya çıkarıldı. Yeniden seçip değişiklikleri inceleyin."
+
+#: src/pages/DiskPage.cpp
+msgid "Automatic installation erases the selected disk."
+msgstr "Otomatik kurulum seçilen diski siler."
+
+#: src/pages/PartitionPage.cpp
+msgid "Installing will replace the partition table and erase all partitions."
+msgstr "Kurulum bölüm tablosunu değiştirip tüm bölümleri silecek."
+
+#: src/pages/PartitionPage.cpp
+#, python-brace-format
+msgid "Installing will delete or format {partitions}."
+msgstr "Kurulum şu bölümleri silecek veya biçimlendirecek: {partitions}."
 
 #. TRANSLATORS: Beside a disk; {size} is a size such as "12.0 GB".
 #: src/pages/DiskPage.cpp
@@ -478,7 +508,7 @@ msgstr "Seçimlerinizi kontrol edin. Herhangi birini değiştirmek için geri d�
 msgid "Partitioned manually, {disk}"
 msgstr "Elle bölümlendirildi, {disk}"
 
-#: src/pages/SummaryPage.cpp
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
 msgid "No existing partition is erased."
 msgstr "Mevcut hiçbir bölüm silinmez."
 

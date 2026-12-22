@@ -193,11 +193,13 @@ int main(int argc, char** argv)
     save("2-disk-many");
     window.diskPage()->setDisks({});
     save("2-disk-none");
-    window.diskPage()->setError(tr("The system bus cannot be reached."));
+    window.diskPage()->setError(i18n::tr("The system bus cannot be reached."));
     save("2-disk-error");
     const DiskInfo small {"/dev/sda", "Flash", installer::kMinimumRootSize, true, "small"};
     window.diskPage()->setDisks({small, {"/dev/sdb", "External", installer::kMinimumDiskSize, true, {}}}, small);
     save("2-disk-manual");
+    window.diskPage()->setDisks({small, {"/dev/sdb", "External", installer::kMinimumDiskSize, true, {}},
+                                 {"/dev/sdc", "Flash", installer::kMinimumDiskSize, false, "large"}}, small);
     window.window().resize({500, 530});
     save("2-disk-narrow");
     window.window().resize(size);

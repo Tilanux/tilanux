@@ -277,8 +277,38 @@ msgid "Choose a Disk"
 msgstr "디스크 선택"
 
 #: src/pages/DiskPage.cpp
-msgid "Tilanux uses the whole disk. Everything on it will be erased."
-msgstr "Tilanux가 디스크 전체를 사용합니다. 디스크의 모든 내용이 지워집니다."
+msgid "Unavailable"
+msgstr "사용 불가"
+
+#: src/pages/DiskPage.cpp
+msgid "Removable"
+msgstr "이동식"
+
+#: src/pages/DiskPage.cpp
+msgid "Internal"
+msgstr "내장"
+
+#: src/pages/DiskPage.cpp
+#, python-brace-format
+msgid "Automatic needs {size}"
+msgstr "자동 설치에 {size} 필요"
+
+#: src/pages/DiskPage.cpp
+msgid "The disk changed or was removed. Select a disk again and review your changes."
+msgstr "디스크가 변경되거나 제거되었습니다. 다시 선택하고 변경 사항을 검토하세요."
+
+#: src/pages/DiskPage.cpp
+msgid "Automatic installation erases the selected disk."
+msgstr "자동 설치 시 선택한 디스크가 지워집니다."
+
+#: src/pages/PartitionPage.cpp
+msgid "Installing will replace the partition table and erase all partitions."
+msgstr "설치 시 파티션 테이블이 교체되고 모든 파티션이 삭제됩니다."
+
+#: src/pages/PartitionPage.cpp
+#, python-brace-format
+msgid "Installing will delete or format {partitions}."
+msgstr "설치 시 {partitions}을(를) 삭제하거나 포맷합니다."
 
 #. TRANSLATORS: Beside a disk; {size} is a size such as "12.0 GB".
 #: src/pages/DiskPage.cpp
@@ -478,7 +508,7 @@ msgstr "선택한 내용을 확인하십시오. 변경하려면 뒤로 돌아가
 msgid "Partitioned manually, {disk}"
 msgstr "수동 파티션, {disk}"
 
-#: src/pages/SummaryPage.cpp
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
 msgid "No existing partition is erased."
 msgstr "기존 파티션은 지워지지 않습니다."
 

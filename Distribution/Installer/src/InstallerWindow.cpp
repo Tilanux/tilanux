@@ -508,6 +508,14 @@ void InstallerWindow::otherClicked()
     }
 }
 
+void InstallerWindow::invalidateDestination()
+{
+    m_partition->discardDraft();
+    m_disk->setLoading();
+    m_disk->setDisks({});
+    go(Step::Disk);
+}
+
 void InstallerWindow::refreshStorage()
 {
     if (m_step == Step::Disk) {
@@ -522,8 +530,8 @@ void InstallerWindow::refreshStorage()
         if (!weak || request != m_storageRequest)
             return;
         if (!error.empty() || std::find(disks.begin(), disks.end(), target) == disks.end())
-            go(Step::Disk);
-        else if (m_step == Step::Partition && !m_partition->isComplete())
+            invalidateDestination();
+        else if (m_step == Step::Partition && m_partition->loading())
             loadLayout();
     });
 }
@@ -538,8 +546,14 @@ void InstallerWindow::loadDisks()
             return;
         if (!error.empty())
             m_disk->setError(error);
-        else
+        else {
+            const auto& draft = m_partition->plan().layout();
+            if (!draft.disk.empty() && std::none_of(disks.begin(), disks.end(), [&draft](const DiskInfo& disk) {
+                    return disk.path == draft.disk && disk.snapshot == draft.snapshot;
+                }))
+                m_partition->discardDraft();
             m_disk->setDisks(std::move(disks));
+        }
         updateButtons();
     });
 }
@@ -582,7 +596,7 @@ void InstallerWindow::loadLayout()
         if (!error.empty())
             m_partition->setError(error);
         else if (layout.disk != target.path || layout.snapshot != target.snapshot || layout.size != target.size)
-            go(Step::Disk);
+            invalidateDestination();
         else
             m_partition->setLayout(std::move(layout), std::move(fileSystems));
         updateButtons();

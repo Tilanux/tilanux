@@ -92,6 +92,7 @@ private:
     void languageChosen();
     void fillSummary();
     void refreshStorage();
+    void invalidateDestination();
     void loadDisks();
     uint64_t m_storageRequest = 0;
     void loadLayout();

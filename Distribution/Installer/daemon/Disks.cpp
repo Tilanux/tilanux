@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "Disks.h"
 
@@ -42,7 +45,7 @@ std::vector<Disk> listDisks(const std::string& sys, const std::string& excluded)
         if (readTrimmed(directory + "/ro") == "1")
             continue;
         const std::optional<uint64_t> sectors = strings::toNumber<uint64_t>(readTrimmed(directory + "/size"));
-        if (!sectors || *sectors == 0)
+        if (!sectors || *sectors == 0 || *sectors > UINT64_MAX / 512)
             continue;
 
         Disk disk;

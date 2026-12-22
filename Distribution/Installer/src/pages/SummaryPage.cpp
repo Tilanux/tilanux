@@ -39,8 +39,9 @@ void SummaryPage::setSummary(const installer::Options& options, const DiskInfo& 
     const std::string name = diskName(disk);
     m_disk->setPicture(std::make_unique<ThemeIcon>(diskIcon(disk), SummaryItem::kPictureSize));
     // TRANSLATORS: Under a disk's name; {disk} is its size, such as "512.1 GB".
-    m_disk->setText(name, disk.path + " · " + (plan ? format(tr("Partitioned manually, {disk}"), {{"disk", formatSize(disk.size)}})
-                               : formatSize(disk.size)));
+    const auto capacity = formatSize(disk.size);
+    const auto mode = plan ? format(tr("Partitioned manually, {disk}"), {{"disk", capacity}}) : capacity;
+    m_disk->setText(name, disk.path + " · " + mode);
     if (options.picture.empty())
         m_account->setPicture(std::make_unique<ThemeIcon>("preferences-desktop-user", SummaryItem::kPictureSize));
     else

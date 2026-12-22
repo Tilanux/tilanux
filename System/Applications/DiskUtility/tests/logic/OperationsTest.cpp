@@ -76,6 +76,11 @@ TEST_F(OperationsTest, InstallationExcludesAnAlreadyOpenUtility)
     ASSERT_TRUE(result);
     EXPECT_EQ(result->errorName, Operations::kBusyError);
     EXPECT_EQ(backend.calls.size(), 1u);
+    std::filesystem::create_directories(sys.path() + "/block/sdb");
+    client.unmount(sample::kStickVolume);
+    EXPECT_EQ(backend.calls.size(), 2u);
+    backend.replyAll();
+    runPosted();
     EXPECT_EQ(file::read(disk + "/volume"), "protected volume contents");
 }
 

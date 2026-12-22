@@ -277,8 +277,38 @@ msgid "Choose a Disk"
 msgstr "Pilih Cakera"
 
 #: src/pages/DiskPage.cpp
-msgid "Tilanux uses the whole disk. Everything on it will be erased."
-msgstr "Tilanux menggunakan seluruh cakera. Semua kandungannya akan dipadam."
+msgid "Unavailable"
+msgstr "Tidak tersedia"
+
+#: src/pages/DiskPage.cpp
+msgid "Removable"
+msgstr "Boleh alih"
+
+#: src/pages/DiskPage.cpp
+msgid "Internal"
+msgstr "Dalaman"
+
+#: src/pages/DiskPage.cpp
+#, python-brace-format
+msgid "Automatic needs {size}"
+msgstr "Automatik perlu {size}"
+
+#: src/pages/DiskPage.cpp
+msgid "The disk changed or was removed. Select a disk again and review your changes."
+msgstr "Cakera diubah atau dikeluarkan. Pilih semula dan semak perubahan."
+
+#: src/pages/DiskPage.cpp
+msgid "Automatic installation erases the selected disk."
+msgstr "Pemasangan automatik memadam cakera yang dipilih."
+
+#: src/pages/PartitionPage.cpp
+msgid "Installing will replace the partition table and erase all partitions."
+msgstr "Pemasangan akan menggantikan jadual petak dan memadam semua petak."
+
+#: src/pages/PartitionPage.cpp
+#, python-brace-format
+msgid "Installing will delete or format {partitions}."
+msgstr "Pemasangan akan memadam atau memformat {partitions}."
 
 #. TRANSLATORS: Beside a disk; {size} is a size such as "12.0 GB".
 #: src/pages/DiskPage.cpp
@@ -478,7 +508,7 @@ msgstr "Semak pilihan anda. Kembali untuk mengubah mana-mana pilihan."
 msgid "Partitioned manually, {disk}"
 msgstr "Dipartisyen secara manual, {disk}"
 
-#: src/pages/SummaryPage.cpp
+#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
 msgid "No existing partition is erased."
 msgstr "Tiada partisyen sedia ada yang dipadam."
 

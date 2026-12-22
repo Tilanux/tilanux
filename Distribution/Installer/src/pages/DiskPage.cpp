@@ -23,6 +23,7 @@ using tilanux::i18n::format;
 using tilanux::i18n::tr;
 
 static constexpr double kTallRowsShown = 3.5;
+static constexpr double kDiskRowHeight = 72;
 // As many disks stand side by side; more are a list.
 static constexpr size_t kMostTiles = 4;
 static constexpr double kTileWidth = 160;
@@ -155,7 +156,7 @@ DiskPage::DiskPage()
     setTitle(tr("Choose a Disk"));
     m_row = content()->addChild<View>();
     m_card = content()->addChild<Card>();
-    m_list = addChoiceList(m_card, ChoiceRow::kTallHeight);
+    m_list = addChoiceList(m_card, kDiskRowHeight);
     m_list->bindItem = [this](View* item, size_t row) {
         auto* choice = static_cast<ChoiceRow*>(item);
         const DiskInfo& disk = m_disks[row];
@@ -313,7 +314,7 @@ void DiskPage::select(int index)
     m_selected = index;
     if (index >= 0)
         m_reselect = false;
-    setSubtitle(m_reselect ? tr("The disk changed or was removed. Select it again and review any partition changes.")
+    setSubtitle(m_reselect ? tr("The disk changed or was removed. Select a disk again and review your changes.")
                             : tr("Automatic installation erases the selected disk."));
     for (size_t i = 0; i < m_tiles.size(); ++i)
         m_tiles[i]->setSelected(int(i) == index);
@@ -332,7 +333,7 @@ double DiskPage::tileHeight() const
 
 double DiskPage::listHeight() const
 {
-    return std::min(double(m_disks.size()), kTallRowsShown) * ChoiceRow::kTallHeight;
+    return std::min(double(m_disks.size()), kTallRowsShown) * kDiskRowHeight;
 }
 
 double DiskPage::contentWidth() const

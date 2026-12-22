@@ -52,6 +52,8 @@ public:
     explicit PartitionPage(bool uefi);
     ~PartitionPage() override;
 
+    void discardDraft();
+    bool loading() const { return m_loading; }
     void setLoading(const std::string& diskName);
     void setLayout(installer::DiskLayout layout, std::vector<std::string> fileSystems);
     void setError(const std::string& error);

@@ -154,6 +154,8 @@ ChoiceRow::ChoiceRow()
     m_title->setElide(Label::Elide::Right);
     m_detail = addLabel(this, {}, 12);
     m_detail->setElide(Label::Elide::Right);
+    m_detail->setWrap(true);
+    m_detail->setMaximumLineCount(2);
     m_detail->setVisible(false);
     m_check = addChild<Icon>("check", kCheckSize);
     m_check->setVisible(false);
@@ -223,7 +225,7 @@ void ChoiceRow::layout()
         m_title->setGeometry({left, rounding::centeredStart(height, titleHeight), textWidth, titleHeight});
         return;
     }
-    const double detailHeight = m_detail->sizeHint().height;
+    const double detailHeight = m_detail->heightForWidth(textWidth);
     const double top = rounding::centeredStart(height, titleHeight + kRowTextGap + detailHeight);
     m_title->setGeometry({left, top, textWidth, titleHeight});
     m_detail->setColor(theme.disabledText);

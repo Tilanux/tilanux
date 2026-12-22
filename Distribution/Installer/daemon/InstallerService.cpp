@@ -136,6 +136,46 @@ void InstallerService::getLayout(dbus::MethodCall& call)
     call.reply(installer::toMap(*layout));
 }
 
+// A UDisks job may outlive the client that originally held the utility
+// lock. Check the service after reserving the disk, including after polkit.
+static bool storageIdle(dbus::Connection* bus, const std::string& disk)
+{
+    using Objects = std::map<dbus::ObjectPath, std::map<std::string, dbus::VariantMap>>;
+    dbus::Proxy manager(bus, "org.freedesktop.UDisks2", "/org/freedesktop/UDisks2",
+                        "org.freedesktop.DBus.ObjectManager");
+    manager.setTimeout(std::chrono::seconds(5));
+    const auto objects = manager.call("GetManagedObjects").value<Objects>();
+    if (!objects)
+        return false;
+    for (const auto& [path, interfaces] : *objects) {
+        const auto job = interfaces.find("org.freedesktop.UDisks2.Job");
+        if (job == interfaces.end())
+            continue;
+        const auto targets = job->second.find("Objects");
+        if (targets == job->second.end())
+            return false;
+        const auto paths = targets->second.value<std::vector<dbus::ObjectPath>>();
+        if (paths.empty())
+            return false;
+        for (const auto& target : paths) {
+            const auto object = objects->find(target);
+            if (object == objects->end())
+                return false;
+            const auto block = object->second.find("org.freedesktop.UDisks2.Block");
+            if (block == object->second.end())
+                return false;
+            const auto device = block->second.find("Device");
+            if (device == block->second.end())
+                return false;
+            const auto bytes = device->second.value<std::vector<uint8_t>>();
+            const std::string node(bytes.begin(), std::find(bytes.begin(), bytes.end(), 0));
+            if (!node.starts_with("/dev/") || node.starts_with("/dev/dm-") || isOnDisk(node, disk))
+                return false;
+        }
+    }
+    return true;
+}
+
 void InstallerService::install(dbus::MethodCall& call)
 {
     m_idleTimer.start();
@@ -157,7 +197,7 @@ void InstallerService::install(dbus::MethodCall& call)
     }
 
     auto lock = tilanux::base::lockDisk(options->disk, tilanux::base::DiskAccess::Installation);
-    if (!lock.isValid()) {
+    if (!lock.isValid() || !storageIdle(m_bus, options->disk)) {
         call.replyError("org.tilanux.Installer.Error.Busy", "Finish disk operations and select the destination again.");
         return;
     }
@@ -206,7 +246,8 @@ std::string InstallerService::checkOptions(const installer::Options& options, in
     if (options.manual == options.partitioning.empty() || options.snapshot.empty())
         return "Select the disk and review the installation mode again.";
     const bool erase = !options.manual;
-    if (erase && disk->size < installer::kMinimumDiskSize && m_settings.testDisks.empty())
+    if (disk->size < installer::kMinimumRootSize
+        || (erase && disk->size < installer::kMinimumDiskSize && m_settings.testDisks.empty()))
         return "The disk is too small";
     std::optional<installer::DiskLayout> layout = readLayout(options.disk);
     if (!layout)
@@ -242,6 +283,12 @@ std::string InstallerService::checkOptions(const installer::Options& options, in
 
 void InstallerService::start(const installer::Options& options)
 {
+    if (!storageIdle(m_bus, options.disk)) {
+        m_diskLock = {};
+        m_object->emitPropertiesChanged({"Running"});
+        m_object->emitSignal("Finished", false, std::string("Check Disk Utility for unfinished operations and retry."));
+        return;
+    }
     // Again now that it is authorized: the disk may have changed meanwhile.
     installer::PartitionPlan plan;
     if (const std::string problem = checkOptions(options, &plan); !problem.empty()) {
