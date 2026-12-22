@@ -1,0 +1,395 @@
+# Copyright (c) 2026 Asaad Khan.
+# All rights reserved.
+#
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+name: Diagnostics
+# Static analysis, sanitizer runs and fuzzing of selected components, on
+# request. Every job builds what it analyzes through Developer/Tools/build.sh
+# in the component CI's container:
+#
+#   static   compilation databases of the actual CMake builds, analyzed by
+#            Developer/Tools/static-analysis.py with Clang-Tidy (Clang Static
+#            Analyzer and correctness checks), Cppcheck, GCC's correctness
+#            warnings and GCC -fanalyzer. Findings are artifacts to compare
+#            with a baseline; a unit an analyzer cannot finish fails the job.
+#   sanitize the component suites under AddressSanitizer with
+#            UndefinedBehaviorSanitizer and LeakSanitizer, and separately
+#            under ThreadSanitizer. Any sanitizer report fails the job.
+#   fuzz     every libFuzzer target of a component (an executable named
+#            *_fuzzer, built with -DTILANUX_LIBFUZZER=ON by Clang) for a
+#            bounded time on in-memory inputs. A crash, leak or timeout
+#            fails the job; its reproducer is an artifact.
+#
+# Nothing is published: the instrumented builds stay in their containers.
+on:
+  workflow_dispatch:
+    inputs:
+      components:
+        description: "Components to analyze (as in the versions manifest), space-separated; empty for the default set"
+        required: false
+        default: ""
+      analyses:
+        description: "Analyses to run: static asan-ubsan tsan fuzz"
+        required: false
+        default: "static asan-ubsan tsan fuzz"
+      static_tools:
+        description: "Static analyzers: clang-tidy,cppcheck,gcc-warnings,gcc-analyzer"
+        required: false
+        default: "clang-tidy,cppcheck,gcc-warnings,gcc-analyzer"
+      fuzz_seconds:
+        description: "Run time of each fuzz target, in seconds"
+        required: false
+        default: "600"
+  # A workflow that exists only on this branch becomes dispatchable once it
+  # has run; a change to it runs the default selection.
+  push:
+    branches: [integration/installer-shell]
+    paths:
+      - .github/workflows/diagnostics.yml
+permissions:
+  contents: read
+concurrency:
+  group: diagnostics-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+env:
+  # The components the installer and shell integration changes and what
+  # they build on.
+  DEFAULT_COMPONENTS: >-
+    tilanux-foundation tilanux-toolkit tilanux-framework tilanux-core
+    tilanux-compositor tilanux-installer disk-utility filemanager settings
+jobs:
+  plan:
+    name: Plan the analyses
+    runs-on: ubuntu-24.04
+    outputs:
+      static: ${{ steps.plan.outputs.static }}
+      sanitize: ${{ steps.plan.outputs.sanitize }}
+      fuzz: ${{ steps.plan.outputs.fuzz }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Plan
+        id: plan
+        env:
+          COMPONENTS: ${{ inputs.components }}
+          ANALYSES: ${{ inputs.analyses || 'static asan-ubsan tsan fuzz' }}
+        run: |
+          set -Eeuo pipefail
+          LV_PACKAGING=Distribution/Debian
+          source "$LV_PACKAGING/debian/libversion.sh"
+          components="${COMPONENTS:-$DEFAULT_COMPONENTS}"
+          selected=()
+          for name in $components; do
+            [[ "$name" =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo "::error::Invalid component name $name"; exit 1; }
+            [[ -n "$(lv_source_dir "$name")" ]] || { echo "::error::$name has no source directory in the manifest"; exit 1; }
+            [[ " ${selected[*]} " == *" $name "* ]] || selected+=("$name")
+          done
+          for analysis in $ANALYSES; do
+            case "$analysis" in
+              static|asan-ubsan|tsan|fuzz) ;;
+              *) echo "::error::Unknown analysis $analysis"; exit 1 ;;
+            esac
+          done
+          json() { printf '%s\n' "$@" | jq -R . | jq -cs .; }
+          static='[]'
+          sanitize='[]'
+          fuzz='[]'
+          if [[ " $ANALYSES " == *" static "* ]]; then
+            static="$(json "${selected[@]}")"
+          fi
+          rows=()
+          for name in "${selected[@]}"; do
+            [[ " $ANALYSES " == *" asan-ubsan "* ]] && rows+=("{\"component\":\"$name\",\"name\":\"asan-ubsan\",\"sanitizers\":\"address,undefined\"}")
+            [[ " $ANALYSES " == *" tsan "* ]] && rows+=("{\"component\":\"$name\",\"name\":\"tsan\",\"sanitizers\":\"thread\"}")
+          done
+          if (( ${#rows[@]} > 0 )); then
+            sanitize="$(printf '%s\n' "${rows[@]}" | jq -cs .)"
+          fi
+          # Fuzzing covers the components that carry a libFuzzer entry point.
+          targets=()
+          if [[ " $ANALYSES " == *" fuzz "* ]]; then
+            for name in "${selected[@]}"; do
+              mapfile -t dirs < <(lv_source_dirs "$name")
+              if git grep -q -l 'LLVMFuzzerTestOneInput' -- "${dirs[@]}"; then
+                targets+=("$name")
+              else
+                echo "$name carries no libFuzzer target."
+              fi
+            done
+            (( ${#targets[@]} > 0 )) && fuzz="$(json "${targets[@]}")"
+          fi
+          {
+            echo "static=$static"
+            echo "sanitize=$sanitize"
+            echo "fuzz=$fuzz"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo "## Diagnostics plan"
+            echo "Commit: \`$GITHUB_SHA\` on \`$GITHUB_REF_NAME\`"
+            echo
+            echo "- Static analysis: $static"
+            echo "- Sanitizers: $sanitize"
+            echo "- Fuzzing: $fuzz"
+          } >> "$GITHUB_STEP_SUMMARY"
+  static:
+    name: Static analysis (${{ matrix.component }})
+    needs: plan
+    if: needs.plan.outputs.static != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        component: ${{ fromJSON(needs.plan.outputs.static) }}
+    container:
+      image: debian:trixie
+      options: --privileged
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out the monorepo
+        uses: actions/checkout@v4
+      - name: Install the build environment and the analyzers
+        env:
+          COMPONENT: ${{ matrix.component }}
+        run: |
+          Developer/Tools/install-packages.sh clang-tidy cppcheck
+          mapfile -t extra < <(Developer/Tools/build-deps.sh "$COMPONENT")
+          if (( ${#extra[@]} > 0 )); then
+            apt-get install -y -q --no-install-recommends "${extra[@]}"
+          fi
+          { clang-tidy --version; cppcheck --version; gcc --version | head -n 1; } | tee analyzer-versions.txt
+      - name: Restore Skia
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            System/Library/Frameworks/TilanuxUI/third_party/skia
+            build/tilanux-toolkit/skia
+          key: skia-${{ hashFiles('System/Library/Frameworks/TilanuxUI/scripts/fetch-skia.sh', 'System/Library/Frameworks/TilanuxUI/cmake/Skia.cmake') }}
+      - name: Restore the compiler cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .ccache
+          key: ccache-diagnostics-${{ github.run_id }}
+          restore-keys: ccache-
+      - name: Build with compilation databases
+        env:
+          COMPONENT: ${{ matrix.component }}
+          # CMake initializes CMAKE_EXPORT_COMPILE_COMMANDS from the environment.
+          CMAKE_EXPORT_COMPILE_COMMANDS: "ON"
+        run: |
+          export CCACHE_DIR="$PWD/.ccache" CCACHE_MAXSIZE=2G
+          Developer/Tools/build.sh --no-tests "$COMPONENT"
+          test -s "build/$COMPONENT/compile_commands.json"
+      - name: Analyze
+        env:
+          COMPONENT: ${{ matrix.component }}
+          TOOLS: ${{ inputs.static_tools || 'clang-tidy,cppcheck,gcc-warnings,gcc-analyzer' }}
+        run: |
+          set -Eeuo pipefail
+          LV_PACKAGING=Distribution/Debian
+          source "$LV_PACKAGING/debian/libversion.sh"
+          sources="$(lv_source_dirs "$COMPONENT" | paste -sd,)"
+          out="diagnostics/static/$COMPONENT"
+          mkdir -p "$out"
+          cp analyzer-versions.txt "$out/"
+          echo "$GITHUB_SHA" > "$out/commit"
+          status=0
+          python3 Developer/Tools/static-analysis.py run --root "$PWD" --build "build/$COMPONENT" \
+            --source "$sources" --out "$out" --tools "$TOOLS" || status=$?
+          cat "$out/summary.md" >> "$GITHUB_STEP_SUMMARY" || true
+          exit "$status"
+      - name: Collect the findings
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: static-${{ matrix.component }}
+          path: diagnostics/static/${{ matrix.component }}
+          retention-days: 90
+          if-no-files-found: error
+  sanitize:
+    name: ${{ matrix.name }} (${{ matrix.component }})
+    needs: plan
+    if: needs.plan.outputs.sanitize != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.sanitize) }}
+    container:
+      image: debian:trixie
+      options: --privileged
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out the monorepo
+        uses: actions/checkout@v4
+      - name: Install the build environment
+        env:
+          COMPONENT: ${{ matrix.component }}
+        run: |
+          Developer/Tools/install-packages.sh
+          mapfile -t extra < <(Developer/Tools/build-deps.sh --tests "$COMPONENT")
+          if (( ${#extra[@]} > 0 )); then
+            apt-get install -y -q --no-install-recommends "${extra[@]}"
+          fi
+      # The sanitizer runtimes reserve their shadow memory at fixed
+      # addresses, which the runner kernel's full mmap randomization can
+      # collide with; 28 bits is the kernel's own default.
+      - name: Limit address randomization for the sanitizer runtimes
+        run: echo 28 > /proc/sys/vm/mmap_rnd_bits
+      - name: Restore Skia
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            System/Library/Frameworks/TilanuxUI/third_party/skia
+            build/tilanux-toolkit/skia
+          key: skia-${{ hashFiles('System/Library/Frameworks/TilanuxUI/scripts/fetch-skia.sh', 'System/Library/Frameworks/TilanuxUI/cmake/Skia.cmake') }}
+      - name: Build and test under the sanitizers
+        env:
+          COMPONENT: ${{ matrix.component }}
+          SANITIZERS: ${{ matrix.sanitizers }}
+          CONFIGURATION: ${{ matrix.name }}
+          UBSAN_OPTIONS: print_stacktrace=1
+          TSAN_OPTIONS: second_deadlock_stack=1
+        run: |
+          set -Eeuo pipefail
+          out="diagnostics/$CONFIGURATION/$COMPONENT"
+          mkdir -p "$out"
+          echo "$GITHUB_SHA" > "$out/commit"
+          status=0
+          Developer/Tools/build.sh --sanitize "$SANITIZERS" "$COMPONENT" > "$out/build-and-test.log" 2>&1 || status=$?
+          tail -n 200 "$out/build-and-test.log"
+          # A report fails the run even where a harness kept the exit status.
+          grep -nE 'ERROR: (Address|Leak)Sanitizer|WARNING: ThreadSanitizer|runtime error:|SUMMARY: (Address|Leak|Thread|UndefinedBehavior)Sanitizer' \
+            "$out/build-and-test.log" > "$out/reports.txt" || true
+          find build -path '*/Testing/Temporary/LastTest*.log' -exec cp --parents {} "$out" \; || true
+          {
+            echo "## $SANITIZERS: $COMPONENT"
+            echo "Exit status: $status. Sanitizer report lines: $(wc -l < "$out/reports.txt")."
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [[ -s "$out/reports.txt" ]]; then
+            echo "::error::Sanitizer reports in $COMPONENT"
+            head -n 50 "$out/reports.txt"
+            exit 1
+          fi
+          exit "$status"
+      - name: Collect the logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}-${{ matrix.component }}
+          path: diagnostics/${{ matrix.name }}/${{ matrix.component }}
+          retention-days: 90
+          if-no-files-found: error
+  fuzz:
+    name: Fuzz (${{ matrix.component }})
+    needs: plan
+    if: needs.plan.outputs.fuzz != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        component: ${{ fromJSON(needs.plan.outputs.fuzz) }}
+    container:
+      image: debian:trixie
+      options: --privileged
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out the monorepo
+        uses: actions/checkout@v4
+      - name: Install the build environment and libFuzzer
+        env:
+          COMPONENT: ${{ matrix.component }}
+        run: |
+          Developer/Tools/install-packages.sh libclang-rt-dev
+          mapfile -t extra < <(Developer/Tools/build-deps.sh --tests "$COMPONENT")
+          if (( ${#extra[@]} > 0 )); then
+            apt-get install -y -q --no-install-recommends "${extra[@]}"
+          fi
+      - name: Limit address randomization for the sanitizer runtimes
+        run: echo 28 > /proc/sys/vm/mmap_rnd_bits
+      - name: Restore Skia
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            System/Library/Frameworks/TilanuxUI/third_party/skia
+            build/tilanux-toolkit/skia
+          key: skia-${{ hashFiles('System/Library/Frameworks/TilanuxUI/scripts/fetch-skia.sh', 'System/Library/Frameworks/TilanuxUI/cmake/Skia.cmake') }}
+      - name: Restore the compiler cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .ccache
+          key: ccache-diagnostics-${{ github.run_id }}
+          restore-keys: ccache-
+      - name: Build the dependencies
+        env:
+          COMPONENT: ${{ matrix.component }}
+        run: |
+          export CCACHE_DIR="$PWD/.ccache" CCACHE_MAXSIZE=2G
+          Developer/Tools/build.sh --no-tests "$COMPONENT"
+      - name: Build the fuzz targets with Clang
+        env:
+          COMPONENT: ${{ matrix.component }}
+        run: |
+          set -Eeuo pipefail
+          LV_PACKAGING=Distribution/Debian
+          source "$LV_PACKAGING/debian/libversion.sh"
+          flags="-g -fno-omit-frame-pointer -fsanitize=fuzzer-no-link,address,undefined -fno-sanitize-recover=all"
+          CC=clang CXX=clang++ cmake -S "$(lv_source_dir "$COMPONENT")" -B "build/fuzz/$COMPONENT" -G Ninja \
+            -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_TESTING=ON \
+            -DTILANUX_LIBFUZZER=ON -DCMAKE_C_FLAGS="$flags" -DCMAKE_CXX_FLAGS="$flags"
+          mapfile -t targets < <(ninja -C "build/fuzz/$COMPONENT" -t targets all \
+            | awk -F': ' '$2 == "phony" && $1 ~ /(^|\/)[A-Za-z0-9_]+_fuzzer$/ { n = split($1, p, "/"); print p[n] }' | sort -u)
+          (( ${#targets[@]} > 0 )) || { echo "::error::$COMPONENT defines no *_fuzzer target"; exit 1; }
+          cmake --build "build/fuzz/$COMPONENT" --parallel "$(nproc)" --target "${targets[@]}"
+          printf '%s\n' "${targets[@]}" > "build/fuzz/$COMPONENT/fuzz-targets"
+      - name: Fuzz
+        env:
+          COMPONENT: ${{ matrix.component }}
+          SECONDS_PER_TARGET: ${{ inputs.fuzz_seconds || '600' }}
+        run: |
+          set -Eeuo pipefail
+          [[ "$SECONDS_PER_TARGET" =~ ^[0-9]+$ ]] || { echo "::error::Invalid fuzz_seconds"; exit 1; }
+          LV_PACKAGING=Distribution/Debian
+          source "$LV_PACKAGING/debian/libversion.sh"
+          root="$(lv_source_dir "$COMPONENT")"
+          out="$PWD/diagnostics/fuzz/$COMPONENT"
+          mkdir -p "$out"
+          echo "$GITHUB_SHA" > "$out/commit"
+          runtime="$(mktemp -d)"
+          chmod 700 "$runtime"
+          status=0
+          while read -r target; do
+            binary="$(find "build/fuzz/$COMPONENT" -type f -name "$target" -perm -u+x | head -n 1)"
+            corpus="$out/$target-corpus"
+            mkdir -p "$corpus"
+            # Committed seeds and reproducers, where the component has them.
+            for seeds in "$root/tests/fuzz/corpus/$target" "$root/tests/fuzz/reproducers/$target"; do
+              [[ -d "$seeds" ]] && cp -a "$seeds/." "$corpus/"
+            done
+            echo "::group::$target"
+            result=0
+            XDG_RUNTIME_DIR="$runtime" dbus-run-session -- "$PWD/$binary" \
+              -max_total_time="$SECONDS_PER_TARGET" -timeout=30 -rss_limit_mb=4096 -print_final_stats=1 \
+              -artifact_prefix="$out/$target-" "$corpus" > "$out/$target.log" 2>&1 || result=$?
+            tail -n 40 "$out/$target.log"
+            echo "::endgroup::"
+            echo "- $target: exit $result, corpus $(find "$corpus" -type f | wc -l) inputs" >> "$GITHUB_STEP_SUMMARY"
+            (( result == 0 )) || { echo "::error::$target failed (exit $result)"; status=1; }
+          done < "build/fuzz/$COMPONENT/fuzz-targets"
+          exit "$status"
+      - name: Collect the corpora and reproducers
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-${{ matrix.component }}
+          path: diagnostics/fuzz/${{ matrix.component }}
+          retention-days: 90
+          if-no-files-found: error
