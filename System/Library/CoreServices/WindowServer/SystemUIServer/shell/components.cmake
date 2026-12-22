@@ -204,5 +204,6 @@ target_link_libraries(tilanux-shell-composition PUBLIC tilanux-shell PRIVATE
     tilanux-shell-notification-view
     tilanux-shell-launchpad-view
     tilanux-shell-controlcenter
+    tilanux-shell-app-menus
     tilanux-shell-menubar-view)
 target_link_libraries(tilanux-compositor PRIVATE tilanux-shell-composition)

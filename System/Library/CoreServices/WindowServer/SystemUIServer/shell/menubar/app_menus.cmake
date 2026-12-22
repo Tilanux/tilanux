@@ -8,4 +8,3 @@ add_library(tilanux-shell-app-menus STATIC
 )
 target_link_libraries(tilanux-shell-app-menus PUBLIC tilanux-shell tilanux-shell-menubar
     tilanux-shell-menubar-view Tilanux::AccountsClient)
-target_link_libraries(tilanux-compositor PRIVATE tilanux-shell-app-menus)
