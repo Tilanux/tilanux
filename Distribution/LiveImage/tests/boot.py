@@ -48,6 +48,9 @@ class Seat:
 
     def type_text(self, text):
         for char in text:
+            if char.isupper():
+                self.key("shift-" + char.lower())
+                continue
             self.key({" ": "spc", "-": "minus", "/": "slash", ">": "shift-dot", "|": "shift-backslash", "$": "shift-4", "?": "shift-slash"}.get(char, char))
 
     def click(self, x, y):
@@ -143,7 +146,7 @@ def handoff(seat):
     seat.key("ret")
     seat.type_text("cat /tmp/original")
     seat.key("ret")
-    seat.type_text("sudo journalctl --no-pager -o cat -n 14 -t tilanux-compositor")
+    seat.type_text("sudo journalctl -t tilanux-compositor -o cat | sudo tee /dev/ttyS0 > /dev/null")
     seat.key("ret")
     seat.type_text("pidof tilanux-compositor | cmp /tmp/original")
     seat.key("ret")
@@ -252,6 +255,8 @@ def boot(firmware, iso, scenario):
     args = ["qemu-system-x86_64", "-accel", "kvm", "-cpu", "host", "-m", "6144", "-smp", "3",
             "-display", "none", "-nic", "none", "-vga", "std", "-usb", "-device", "usb-tablet",
             "-drive", f"file={disk},format=raw,if=virtio", "-qmp", "unix:seat,server=off"]
+    if scenario == "handoff":
+        args.extend(["-serial", "file:" + str(EVIDENCE / "compositor.log")])
     if not manual:
         shutil.copyfile("/usr/share/OVMF/OVMF_VARS_4M.fd", "vars.fd")
         args.extend(["-drive", "if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd",
