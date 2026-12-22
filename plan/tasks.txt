@@ -2,12 +2,12 @@ Tilanux installer and live shell
 Read implementation.txt, design.txt and rules.txt in full before resuming.
 
 Current progress
-  Current phase             Phase 5 in progress
-  Last verified phase       Phase 4
-  Implementation checkpoint b50e26fd, Components run 51078460540
-  Remaining work            Recapture manual reviews after fitting translated warnings.
-  Unresolved blockers       No known blockers. Hardware and ISO checks outstanding.
-  Next authorized action    Verify Phase 5 components and translated captures.
+  Current phase             Phase 5 complete
+  Last verified phase       Phase 5
+  Implementation checkpoint 9d9d5b1b, Components run 51079756555
+  Remaining work            None for the Phase 5 component checks.
+  Unresolved blockers       None. Full live installation and reboot are Phase 7.
+  Next authorized action    Wait for authorization before Phase 6.
 
 Phase 1 — Shell composition and lifetime | VERIFIED
   Shared services and optional desktop views separated. Files connects before
@@ -39,8 +39,14 @@ Phase 4 — Destination and manual storage | VERIFIED
   protected ext4 volume and file after adjacent partition changes with sfdisk.
   Full installs and live UDisks checks remain for the Phase 7 VM.
 
-Phase 5 — Account, regional settings and installation lifecycle | IN PROGRESS
-  Verify review, authorization, submission, recovery and both completion paths.
+Phase 5 — Account, regional settings and installation lifecycle | VERIFIED
+  Shared validation, password-free review, live job recovery and power guards.
+  Run 51077190484 had 247 passes and one screen recorder skip. Final Installer
+  and Disk Utility suites passed 47 and 301 tests with standard label exclusions.
+  Private D-Bus fixtures exercised denial, duplicate submission, interruption,
+  completion, reboot refusal and Keep Trying. Inspected translated captures at
+  1x, 1.5x and 2x including corrected manual warnings and shell menu fixtures.
+  No actual reboot, polkit prompt or target disk writes in these checks.
 
 Phase 6 — Visual and functional acceptance | PENDING
   Inspect application and shell captures across configurations and run regressions.
