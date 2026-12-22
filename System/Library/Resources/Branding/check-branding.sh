@@ -185,7 +185,7 @@ if grep -q "^branding.d/usr/share/tilanux/wordmark.png usr/share/tilanux$" "$ins
 else
   fail "tilanux-release's install file no longer ships the shared wordmark"
 fi
-for consumer in "$ROOT/Distribution/Installer/src/Components.cpp" "$ROOT/System/Applications/SystemSettings/src/widgets/Picture.cpp"; do
+for consumer in "$ROOT/Distribution/Installer/src/views/Controls.cpp" "$ROOT/System/Applications/SystemSettings/src/widgets/Picture.cpp"; do
   if grep -q '"/usr/share/tilanux/wordmark.png"' "$consumer"; then
     note "${consumer#"$ROOT"/} draws the shared wordmark path"
   else
