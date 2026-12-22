@@ -212,6 +212,9 @@ std::shared_ptr<FakeMainMenu> desktopMenus()
 class TestBar final : public shell::Component, public shell::BarContext
 {
 public:
+    bool live = false;
+    bool installation() const override { return live; }
+
     explicit TestBar(shell::Shell *shell)
     {
         window = std::make_unique<shell::ShellWindow>(shell, wm::WindowRole::Panel);
@@ -450,6 +453,43 @@ TEST_F(AppMenusTest, TheUserEntryAloneWithNothingFocusedAndNoDesktopMenu)
     EXPECT_EQ(2, view->entry(0)->rightInset());
     EXPECT_EQ(40, entryRect(1).x);
     EXPECT_EQ(2, view->entry(1)->leftInset());
+}
+
+TEST_F(AppMenusTest, LiveMenusReachTheEdgeAndReleaseTheGrab)
+{
+    bar->live = true;
+    int requests = 0;
+    view->model().setInstallation([&requests] { ++requests; });
+    frame();
+    ASSERT_EQ(titles(), (std::vector<std::string> {"", "Tilanux Utilities", "Utilities", "Window"}));
+    click(entryCentre(2).x(), 0);
+    ASSERT_EQ(2, view->currentIndex());
+    move(entryCentre(3).x(), 0);
+    frame();
+    EXPECT_EQ(3, view->currentIndex());
+    key(KEY_LEFT);
+    EXPECT_EQ(2, view->currentIndex());
+    key(KEY_ESC);
+    EXPECT_EQ(-1, view->currentIndex());
+    EXPECT_TRUE(manager.popupGrabs().empty());
+
+    click(0, 0);
+    ASSERT_EQ(0, view->currentIndex());
+    key(KEY_DOWN);
+    key(KEY_DOWN);
+    key(KEY_ENTER);
+    EXPECT_EQ(1, requests);
+    EXPECT_TRUE(manager.popupGrabs().empty());
+
+    view->model().setBusy(true);
+    view->open(0, true);
+    frame();
+    key(KEY_DOWN);
+    key(KEY_DOWN);
+    key(KEY_ENTER);
+    EXPECT_EQ(1, requests);
+    view->close();
+    EXPECT_TRUE(manager.popupGrabs().empty());
 }
 
 TEST_F(AppMenusTest, TheUserMenuOpensUnderItsPlateAndClosesOnASecondClick)

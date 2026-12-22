@@ -4,9 +4,9 @@ Read implementation.txt, design.txt and rules.txt in full before resuming.
 Current progress
   Current phase             Phase 2 in progress
   Last verified phase       Phase 1
-  Implementation checkpoint 511799eb built. Native client checks in progress.
-  Remaining work            Recheck first frame, recovery, trusted handoff and relaunch.
-  Unresolved blockers       CI display fixture lacked a registered logical output.
+  Implementation checkpoint 0873dd46, Components run 51046533334 passed.
+  Remaining work            Correct recovery dialog contrast and recheck captures.
+  Unresolved blockers       None known.
   Next authorized action    Implement and verify Phase 2 only.
 
 Phase 1 — Shell composition and lifetime | VERIFIED

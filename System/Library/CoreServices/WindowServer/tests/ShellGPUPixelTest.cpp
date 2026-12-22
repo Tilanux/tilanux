@@ -411,6 +411,11 @@ TEST_P(CompositionPixels, DesktopViewsAreOptionalAndAddedOnlyOnce)
     menus.open(0);
     capture("power");
     menus.close();
+    ui::Theme::setCurrent(ui::Theme::dark());
+    menus.open(2, true);
+    capture("utilities-dark");
+    menus.close();
+    ui::Theme::setCurrent(ui::Theme::light());
 
     auto &desktop = composition->activateDesktop();
     EXPECT_EQ(&desktop, &composition->activateDesktop());
@@ -574,6 +579,9 @@ TEST_P(LiveClients, InstallerUtilitiesAndHandoff)
     ASSERT_TRUE(test::runUntil([&] { return !installer.isRunning() && composition->readyForStartup()
                                          && recovered(); }));
     capture("recovery");
+    ui::Theme::setCurrent(ui::Theme::dark());
+    capture("recovery-dark");
+    ui::Theme::setCurrent(ui::Theme::light());
     ASSERT_TRUE(installer.start("tilanux-installer"));
     ASSERT_TRUE(test::runUntil([&] { return active(installer) && composition->readyForStartup(); }, 15s));
     capture("reopened");

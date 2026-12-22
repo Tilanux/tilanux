@@ -12,6 +12,8 @@
 #include "shell/menubar/AppMenusView.h"
 #include "shell/common/TaskWindows.h"
 #include "shell/wallpaper/Wallpaper.h"
+#include "platform/EmbeddedWindow.h"
+#include "ui/ColorProvider.h"
 #include "ui/DialogWindow.h"
 #include "ui/Label.h"
 #include "wm/Window.h"
@@ -197,6 +199,7 @@ void ShellComposition::showRecovery(bool handoff)
     if (!m_recovery) {
         m_recovery = std::make_unique<ShellWindow>(&m_shell, wm::WindowRole::Normal);
         m_recovery->setDialog(true);
+        m_recovery->window()->setBackgroundColor(ui::ColorId::AlertBackground);
     }
     auto alert = std::make_unique<ui::AlertView>();
     alert->title()->setText(handoff ? tr("The desktop could not start.") : tr("Installer is unavailable."));
