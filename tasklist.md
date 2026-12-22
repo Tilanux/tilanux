@@ -2,7 +2,7 @@
 Part of Tilanux. See LICENSE and NOTICE at the repository root. -->
 # Tilanux implementation register
 
-**Phase 7 complete. Stop here.** Phase 8 awaits explicit continuation.
+**Phase 8 complete. Stop here.** Phase 9 awaits explicit continuation.
 The [plan](Tilanux-System-Architecture-and-Lifecycle-Plan.md) §17 sets the order.
 Apply §§14–16 at every relevant gate and [prompt.md](prompt.md) §5 for execution.
 Keep results, commits, skips and blockers with each deliverable.
@@ -347,11 +347,59 @@ dpkg database until 39001 booted and verified cleanup succeeded.
 Disposable keys and virtual firmware only. Physical hardware and production
 signing remain unverified. No Phase 7 blocker, public release or merge.
 
-## Phase 8 — Integrated reconstruction and cleanup · Pending · §§13–16, 18
+## Phase 8 — Integrated reconstruction and cleanup · Complete · §§13–16, 18
 
-Remove superseded paths throughout source, packages, images, workflows and docs.
-Run all §16 contracts on one exact ISO and matching online release, recording
-digests, provenance, failures and physical coverage.
+**Closure.** `7d678c62` moves Fastfetch resources into tilanux-system.
+[Old archive refused](https://github.com/Tilanux/tilanux/actions/runs/50981074783)
+on the changed packaging tree. At `5308b939` the [replacement archive](https://github.com/Tilanux/tilanux/actions/runs/50981203238)
+17514389714 passed clean install, signed upgrade (36 upgraded, one added,
+none removed) and the independent SDK client. [Components](https://github.com/Tilanux/tilanux/actions/runs/50981204645)
+reported 2,325 passes and three skips (dated icon absent, no DMA-BUF
+render node, no visible kthreadd). Timing and integration labels excluded.
+
+**Media.** `7544d89e` removes LiveImage, legacy fixtures and release workflows,
+updates documentation and website source, and builds one UEFI Recovery ISO.
+[Candidate 41001](https://github.com/Tilanux/tilanux/actions/runs/50983376893)
+verified Debian 6.12.122, 983 installed and 449 Recovery packages, signed
+inputs, six manifest tests and ISO readback. Evidence 17516331372,
+roots 17515323404, [medium 17515178988](https://github.com/Tilanux/tilanux/actions/runs/50983376893/artifacts/17515178988).
+ISO 3,652,950,016 bytes, SHA-256
+`30f1dce5931e5129f7cd6c903fad74f54644120b3ccce5b8e64e192e5529ef04`.
+Signed release.json SHA-256
+`cc7d573098a7b4b982e8a95649550fe6a6f0e6fd5c84add1f635e0aeebe491d7`.
+
+Online system.tar.zst 1,473,625,674 bytes, SHA-256
+`534c2662de0b9d19028c037aa43de2181e707ecc954292e3841212c2c72644c4`.
+Checked four signatures and 45 manifest digests locally, all 55 in CI.
+
+**Verification.** `02af260f` binds OVMF to the signed medium and online
+payloads. The [first run](https://github.com/Tilanux/tilanux/actions/runs/50986678476)
+matched “System verified” before boot publication. `fd41b4f8` waits for
+the final removal instruction. `6f68aeb7` fixes the website source table.
+All seven pages passed structure and local link checks.
+
+**Exit.** [All six jobs](https://github.com/Tilanux/tilanux/actions/runs/50989668255)
+passed without skips at `fd41b4f89a1003c0955ff42eb728fce0a8cafb9b`.
+ASan/UBSan and release tests passed. QEMU 10.0.13 and OVMF 2025.02
+verified 512e and 4Kn, DKMS, cold boot, PAM login, lock and desktop
+(platform 17519016922). Recovery 17518802609 booted the intact USB
+image. Disposable observer copies covered isolation, virtual Wi-Fi,
+Ethernet, utilities and damaged or ambiguous sources.
+Installation 17518984497 and interruption 17519136793 exercised offline
+and HTTPS preserve and clean policies, setup, identity reconciliation,
+staging refusals and power cuts. Preserve kept Data and clean replaced
+it. Both replaced System and retained foreign EFI and Recovery inode 131080.
+
+[Secure Boot 17518324035](https://github.com/Tilanux/tilanux/actions/runs/50989668255/artifacts/17518324035)
+used the unchanged optical ISO for MOK enrollment, offline fresh and clean
+installation. Verified patched loader, rejected unenrolled loader and
+altered kernel, same-disk and separate-disk BootNext, graphical handoff,
+kernel and initramfs maintenance, one-shot Recovery, signed APT 41001 to
+41002, interruption, readiness, retirement and reinstall cleanup.
+Candidate keys, isolated HTTPS and synthetic foreign entries only.
+Reproducibility, physical UEFI, graphics, Wi-Fi, screen reader coverage,
+Windows, TPM and BitLocker remain unverified.
+No merge, publication or Phase 9 automation.
 
 ## Phase 9 — Automated package and distribution lifecycle · Pending · §§13.3, 16.10, 18
 
