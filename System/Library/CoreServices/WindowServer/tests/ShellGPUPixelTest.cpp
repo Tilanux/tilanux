@@ -721,7 +721,10 @@ TEST_P(LiveClients, InstallerUtilitiesAndHandoff)
     {
         // The component container has no session runtime. Let the real Retry
         // command start the same supervised client through its normal bus API.
-        base::dbus::Object runtime(bus, "/AppRuntime", "org.tilanux.AppRuntime");
+        using Connection = base::dbus::Connection;
+        auto session = Connection::open(Connection::Bus::Session, core::mainLoop());
+        ASSERT_TRUE(session);
+        base::dbus::Object runtime(session.get(), "/AppRuntime", "org.tilanux.AppRuntime");
         runtime.addMethod("launchCommand", [&](const std::string &id, const std::vector<std::string> &command,
                                                const std::string &, const std::string &) -> uint32_t {
             EXPECT_EQ(id, "tilanux-installer");
@@ -732,11 +735,11 @@ TEST_P(LiveClients, InstallerUtilitiesAndHandoff)
             return uint32_t(installer.pid());
         });
         ASSERT_TRUE(runtime.publish());
-        ASSERT_TRUE(bus->requestName("org.tilanux.AppRuntime"));
+        ASSERT_TRUE(session->requestName("org.tilanux.AppRuntime"));
         inputManager.onKey(std::chrono::steady_clock::now(), KEY_SPACE, true);
         inputManager.onKey(std::chrono::steady_clock::now(), KEY_SPACE, false);
         ASSERT_TRUE(test::runUntil([&] { return active(installer) && composition->readyForStartup(); }, 15s));
-        bus->releaseName("org.tilanux.AppRuntime");
+        session->releaseName("org.tilanux.AppRuntime");
     }
     capture("reopened");
     const auto attempt = [&] {

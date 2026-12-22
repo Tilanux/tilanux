@@ -7,6 +7,7 @@ import contextlib
 import hashlib
 import json
 from pathlib import Path
+import re
 import secrets
 import shutil
 import socket
@@ -19,6 +20,8 @@ import time
 from PIL import Image
 
 EVIDENCE = Path("evidence").resolve()
+PUNCTUATION = {" ": "spc", "-": "minus", "/": "slash", "|": "shift-backslash",
+               "$": "shift-4", "(": "shift-9", ")": "shift-0"}
 
 
 class Seat:
@@ -51,7 +54,24 @@ class Seat:
             if char.isupper():
                 self.key("shift-" + char.lower())
                 continue
-            self.key({" ": "spc", "-": "minus", "/": "slash", ">": "shift-dot", "|": "shift-backslash", "$": "shift-4", "?": "shift-slash"}.get(char, char))
+            self.key(PUNCTUATION.get(char, char))
+
+    def report_processes(self, stage):
+        # Only process IDs cross the guest serial port. Do not rely on OCR
+        # to distinguish an uninterrupted session from a new automatic login.
+        names = ("tilanux-compositor", "tilanux-session", "tilanux-terminal")
+        fields = " ".join(f"$(pidof {name})" for name in names)
+        self.type_text(f"echo {stage} {fields} | sudo tee /dev/ttyS0")
+        self.key("ret")
+        serial = EVIDENCE / "processes.log"
+        deadline = time.monotonic() + 10
+        while time.monotonic() < deadline:
+            for line in serial.read_bytes().decode(errors="replace").splitlines():
+                if re.fullmatch(stage + r" [0-9]+ [0-9]+ [0-9]+", line):
+                    print(line, flush=True)
+                    return line.split()[1:]
+            time.sleep(0.2)
+        raise TimeoutError(stage)
 
     def click(self, x, y):
         width, height = self.screen.size
@@ -75,8 +95,10 @@ class Seat:
     def wait(self, name, phrase, timeout=35, *, bar=False, exclude=""):
         print("Waiting for", name, flush=True)
         deadline = time.monotonic() + timeout
+        matched = False
         while time.monotonic() < deadline:
             self.capture()
+            visible = False
             if self.screen.getbbox():
                 if name == "login":
                     # Isolate the white account name from the photographic wallpaper.
@@ -85,14 +107,17 @@ class Seat:
                     label.point(lambda value: 0 if value > 210 else 255).resize((320, 108)).save("screen.ppm")
                 elif bar:
                     self.screen.crop((0, 0, 360, 26)).resize((1080, 78)).save("screen.ppm")
-                text = subprocess.check_output(["tesseract", "screen.ppm", "stdout", "--psm", "7" if bar or name == "login" else "11"],
-                                               stderr=subprocess.DEVNULL, text=True)
-                if phrase.lower() in text.lower() and (not exclude or exclude.lower() not in text.lower()):
+                mode = "7" if bar or name == "login" else "11"
+                text = subprocess.check_output(["tesseract", "screen.ppm", "stdout", "--psm", mode],
+                                               stderr=subprocess.DEVNULL, text=True).lower()
+                visible = phrase.lower() in text and (not exclude or exclude.lower() not in text)
+                if visible and matched:
                     self.screen.save(EVIDENCE / (name + ".png"))
                     return
-                if "installation failed" in text.lower():
+                if "installation failed" in text:
                     break
-            time.sleep(1)
+            matched = visible
+            time.sleep(0.4 if visible else 1)
         self.screen.save(EVIDENCE / ("timeout-" + name + ".png"))
         raise TimeoutError(name)
 
@@ -124,10 +149,7 @@ def handoff(seat):
     seat.wait("utilities-menu", "Terminal")
     seat.click(275, 40)
     seat.wait("terminal", "Terminal", bar=True)
-    seat.type_text("pidof tilanux-compositor > /tmp/original")
-    seat.key("ret")
-    seat.type_text("cat /tmp/original")
-    seat.key("ret")
+    original = seat.report_processes("before")
     # Simulate unexpected frontend loss before any disk operation.
     seat.type_text("killall tilanux-installer")
     seat.key("ret")
@@ -139,26 +161,18 @@ def handoff(seat):
     seat.wait("chooser", "Try Tilanux")
     seat.key("down")
     seat.key("ret")
-    seat.wait("handoff", "Desktop", bar=True)
-    seat.center_click(-64, seat.screen.height / 2 - 40)
+    seat.wait("handoff", "tilanux-compositor", exclude="Try Tilanux")
+    seat.center_click(0, 0)
     seat.wait("desktop-terminal", "Terminal", bar=True)
-    seat.type_text("pidof tilanux-compositor")
-    seat.key("ret")
-    seat.type_text("cat /tmp/original")
-    seat.key("ret")
-    seat.type_text("sudo journalctl -t tilanux-compositor -o cat | sudo tee /dev/ttyS0 > /dev/null")
-    seat.key("ret")
-    seat.type_text("pidof tilanux-compositor | cmp /tmp/original")
-    seat.key("ret")
-    seat.type_text("echo continuity$?")
-    seat.key("ret")
-    seat.wait("identity", "continuity")
+    if original != seat.report_processes("after"):
+        raise RuntimeError("Compositor, session or Terminal restarted")
+    seat.capture()
+    seat.screen.save(EVIDENCE / "continuity.png")
     seat.type_text("tilanux-installer")
     seat.key("ret")
     seat.wait("relaunch", "Choose a Disk")
     seat.key("ctrl-q")
     seat.wait("returned-terminal", "Terminal", bar=True)
-    seat.wait("continuity", "continuity0")
 
 
 def live(seat, manual, password):
@@ -256,7 +270,7 @@ def boot(firmware, iso, scenario):
             "-display", "none", "-nic", "none", "-vga", "std", "-usb", "-device", "usb-tablet",
             "-drive", f"file={disk},format=raw,if=virtio", "-qmp", "unix:seat,server=off"]
     if scenario == "handoff":
-        args.extend(["-serial", "file:" + str(EVIDENCE / "compositor.log")])
+        args.extend(["-serial", "file:" + str(EVIDENCE / "processes.log")])
     if not manual:
         shutil.copyfile("/usr/share/OVMF/OVMF_VARS_4M.fd", "vars.fd")
         args.extend(["-drive", "if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd",
