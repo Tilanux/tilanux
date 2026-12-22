@@ -226,6 +226,50 @@ TEST(InstallerWindow, languages)
     EXPECT_EQ(window.step(), InstallerWindow::Step::Utilities);
 }
 
+TEST(InstallerWindow, workAreaChangesKeepNavigationReachable)
+{
+    int argc = 1;
+    char name[] = "installer-tests";
+    char* argv[] = {name, nullptr};
+    ui::Application app(argc, argv, ui::Application::Platform::Headless);
+    Backend backend(nullptr);
+    InstallerWindow window(backend);
+    window.openLive(false);
+    auto& surface = window.window();
+    surface.show();
+    auto& frame = dynamic_cast<InstallerFrame&>(*surface.contentView());
+    using Step = InstallerWindow::Step;
+    for (auto step : {Step::Language, Step::Utilities, Step::Disk, Step::Partition, Step::Account,
+                      Step::TimeZone, Step::Summary, Step::Progress, Step::Result}) {
+        window.showStep(step);
+        for (const auto area : {ui::SizeF{1024, 742}, ui::SizeF{600, 480}, ui::SizeF{1366, 742},
+                                ui::SizeF{1920, 1054}}) {
+            ui::TestInput::configureBounds(surface, int(area.width), int(area.height));
+            surface.grab();
+            EXPECT_EQ(window.step(), step);
+            EXPECT_LE(surface.size().width, area.width);
+            EXPECT_LE(surface.size().height, area.height);
+            std::vector<ui::RectF> occupied;
+            for (auto* button : {frame.primary, frame.back, frame.other}) {
+                if (!button->isVisible())
+                    continue;
+                const auto box = button->geometry();
+                EXPECT_GE(box.x, 0);
+                EXPECT_GE(box.y, 0);
+                EXPECT_GE(box.width, button->sizeHint().width);
+                EXPECT_GT(box.height, 0);
+                EXPECT_LE(box.x + box.width, surface.size().width);
+                EXPECT_LE(box.y + box.height, surface.size().height);
+                for (const auto& other : occupied)
+                    EXPECT_TRUE(box.x + box.width <= other.x || other.x + other.width <= box.x
+                                || box.y + box.height <= other.y || other.y + other.height <= box.y);
+                occupied.push_back(box);
+            }
+            EXPECT_EQ(occupied.empty(), step == Step::Progress);
+        }
+    }
+}
+
 TEST(InstallerWindow, storageSelectionAndDraft)
 {
     int argc = 1;

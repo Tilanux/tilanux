@@ -89,12 +89,6 @@ static void checkFit(const std::string& state, const ui::View* view)
         checkFit(state, child.get());
 }
 
-static void checkWindow(const std::string& state, ui::Window& window)
-{
-    window.grab();
-    checkFit(state, window.contentView());
-}
-
 // A message shown in a place of fixed width and lines, set one at a time.
 static void checkMessages(const std::string& state, const std::vector<std::string>& messages, double size,
                           double width, int lines)
@@ -133,12 +127,19 @@ int main(int argc, char** argv)
     if (size.width != kWindowWidth || size.height != kWindowHeight)
         report("window", "size " + std::to_string(size.width) + "x" + std::to_string(size.height));
 
+    const auto capture = [&](const std::string& name, ui::Window& surface) {
+        const auto path = directory + "/" + name + ".png";
+        if (!surface.grab().savePng(path) || !std::filesystem::exists(path))
+            report(name, "capture failed");
+        checkFit(name, surface.contentView());
+    };
     const auto save = [&](const std::string& name) {
-        window.window().grab().savePng(directory + "/" + name + ".png");
-        if (!std::filesystem::exists(directory + "/" + name + ".png"))
-            report(name, "capture missing");
-        std::ofstream(directory + "/" + name + ".txt") << window.window().layoutDump();
-        checkFit(name, window.window().contentView());
+        capture(name, window.window());
+        const auto layout = window.window().layoutDump();
+        if (layout.find("sample") != std::string::npos)
+            report(name, "synthetic password exposed in layout");
+        else if (!(std::ofstream(directory + "/" + name + ".txt") << layout))
+            report(name, "layout write failed");
     };
 
     const auto checkViewport = [](const Page& page, const std::string& name) {
@@ -157,8 +158,7 @@ int main(int argc, char** argv)
             report(name, "missing confirmation");
             return;
         }
-        alert->grab().savePng(directory + "/" + name + ".png");
-        checkFit(name, alert->contentView());
+        capture(name, *alert);
         ui::TestInput::typeKey(*alert, ui::key::Escape);
     };
     captureConfirmation("0-quit");
@@ -229,13 +229,20 @@ int main(int argc, char** argv)
             report("3-account-picture", "missing picture picker");
             break;
         }
-        picker->grab().savePng(directory + "/3-account-picture.png");
+        capture("3-account-picture", *picker);
         ui::TestInput::typeKey(*picker, ui::key::Right);
         ui::TestInput::typeKey(*picker, ui::key::Return);
         window.accountPage()->focusFirstField();
         break;
     }
     captureConfirmation("3-return");
+    window.accountPage()->focusFirstField();
+    ui::TestInput::typeText(window.window(), "Test User");
+    ui::TestInput::typeKey(window.window(), ui::key::Tab);
+    ui::TestInput::typeKey(window.window(), 'a', ui::ControlModifier);
+    ui::TestInput::typeText(window.window(), "root");
+    save("3-account-reserved");
+    window.accountPage()->focusFirstField();
     // Use the real form to enable review, with synthetic input only.
     for (const auto* value : {"Reion Wong", "reion", "reion-pc", "sample", "sample"}) {
         ui::TestInput::typeKey(window.window(), 'a', ui::ControlModifier);
@@ -300,6 +307,8 @@ int main(int argc, char** argv)
     partitions->setLoading("YMTC PC005 512GB · /dev/nvme0n1 · 512.1 GB");
     window.showStep(InstallerWindow::Step::Partition);
     save("3-partition-loading");
+    partitions->setError("Device unavailable");
+    save("3-partition-error");
     partitions->setLayout(layout, {"ext4", "btrfs", "xfs", "vfat", "swap"});
     partitions->select(3);
     save("3-partition");
@@ -308,12 +317,10 @@ int main(int argc, char** argv)
         const bool free = partitions->entries()[i].partition < 0;
         ui::Window* dialog = free ? partitions->openAddDialogForCapture() : partitions->openEditDialogForCapture();
         const auto name = std::string(free ? "3-dialog-add-" : "3-dialog-edit-") + std::to_string(i);
-        checkWindow(name, *dialog);
-        dialog->grab().savePng(directory + "/" + name + ".png");
+        capture(name, *dialog);
     }
     auto* confirmation = partitions->openNewTableDialogForCapture();
-    checkWindow("3-dialog-new-table", *confirmation);
-    confirmation->grab().savePng(directory + "/3-dialog-new-table.png");
+    capture("3-dialog-new-table", *confirmation);
     partitions->select(3);
     window.showStep(InstallerWindow::Step::Partition);
     installer::PartitionPlan plan(layout);
@@ -343,7 +350,7 @@ int main(int argc, char** argv)
     for (size_t i = 0; i < partitions->entries().size(); ++i) {
         partitions->select(int(i));
         if (partitions->entries()[i].partition >= 0)
-            checkWindow("3-dialog-planned-" + std::to_string(i), *partitions->openEditDialogForCapture());
+            capture("3-dialog-planned-" + std::to_string(i), *partitions->openEditDialogForCapture());
     }
     window.summaryPage()->setSummary(options, *window.diskPage()->selectedDisk(), singapore, &partitions->plan());
     window.showStep(InstallerWindow::Step::Summary);
@@ -380,8 +387,7 @@ int main(int argc, char** argv)
     save("7-done");
     frame.primary->onClicked();
     if (auto* alert = app.windows().back(); alert != &window.window()) {
-        alert->grab().savePng(directory + "/7-restart-error.png");
-        checkFit("7-restart-error", alert->contentView());
+        capture("7-restart-error", *alert);
         ui::TestInput::typeKey(*alert, ui::key::Escape);
     } else {
         report("7-restart-error", "missing restart failure alert");

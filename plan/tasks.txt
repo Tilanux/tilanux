@@ -2,12 +2,12 @@ Tilanux installer and live shell
 Read implementation.txt, design.txt and rules.txt in full before resuming.
 
 Current progress
-  Current phase             Phase 5 complete
+  Current phase             Phase 6 in progress
   Last verified phase       Phase 5
   Implementation checkpoint 9d9d5b1b, Components run 51079756555
-  Remaining work            None for the Phase 5 component checks.
+  Remaining work            Inspect both themes, output changes and live clients.
   Unresolved blockers       None. Full live installation and reboot are Phase 7.
-  Next authorized action    Wait for authorization before Phase 6.
+  Next authorized action    Run Phase 6 acceptance checks and correct failures.
 
 Phase 1 — Shell composition and lifetime | VERIFIED
   Shared services and optional desktop views separated. Files connects before
@@ -48,7 +48,7 @@ Phase 5 — Account, regional settings and installation lifecycle | VERIFIED
   1x, 1.5x and 2x including corrected manual warnings and shell menu fixtures.
   No actual reboot, polkit prompt or target disk writes in these checks.
 
-Phase 6 — Visual and functional acceptance | PENDING
+Phase 6 — Visual and functional acceptance | IN PROGRESS
   Inspect application and shell captures across configurations and run regressions.
 
 Phase 7 — Packages, live ISO and end-to-end delivery | PENDING
