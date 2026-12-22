@@ -54,7 +54,7 @@ jobs:
           sha256sum -c SHA256SUMS
           grep -Fx "Candidate commit:    $sha" PROVENANCE.txt
           mv "$name" live.iso
-      - name: Test offline live startup
+      - name: Test offline installation and disk boot
         run: /usr/bin/python3 Distribution/LiveImage/tests/boot.py ${{ matrix.firmware }}
       - uses: actions/upload-artifact@v7
         if: always()

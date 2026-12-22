@@ -3,7 +3,10 @@
 
 """Exercise the candidate through the emulated seat, without a guest agent."""
 
+import contextlib
+import hashlib
 import json
+import string
 from pathlib import Path
 import secrets
 import shutil
@@ -62,6 +65,10 @@ class Seat:
         with Image.open("screen.ppm") as frame:
             self.screen = frame.copy()
 
+    def center_click(self, x, y):
+        width, height = self.screen.size
+        self.click(width / 2 + x, height / 2 + y)
+
     def wait(self, name, phrase, timeout=35):
         print("Waiting for", name, flush=True)
         deadline = time.monotonic() + timeout
@@ -93,29 +100,96 @@ def prepare(disk, manual):
             shutil.copyfileobj(volume, image)
 
 
-def live(seat, manual):
+def live(seat, manual, password):
     seat.wait("language", "Choose Your Language", 240)
     seat.key("ret")
     seat.wait("utilities", "Try Tilanux")
     seat.key("ret")
     seat.wait("destination", "Internal")
     if manual:
-        w, h = seat.screen.size
-        seat.click(w / 2 - 310, h / 2 + 250)
+        seat.center_click(-310, 250)
         seat.wait("partition", "Free space")
+        # Use only the large second, unallocated extent of the DOS disk.
+        seat.center_click(-260, -10)
+        seat.center_click(122, 162)
+        seat.wait("editor", "Add Partition")
+        seat.center_click(150, 95)
+        seat.wait("planned", "system")
+        seat.center_click(400, 290)
     else:
         seat.key("ret")
-        seat.wait("account", "Full name")
+    seat.wait("account", "Full name")
+    for value in ("river test", "river", "teststation", password, password):
+        seat.key("ctrl-a")
+        seat.type_text(value)
+        seat.key("ret")
+    seat.wait("timezone", "Time Zone")
+    seat.type_text("singapore")
+    seat.key("ret")
+    seat.wait("region", "Singapore")
+    seat.center_click(320, 250)
+    seat.wait("review", "Ready to Install")
+    seat.center_click(320, 250)
+    seat.wait("progress", "Installing Tilanux")
+    seat.wait("success", "Restart Now", 900)
+    seat.center_click(-320, 250)
+    seat.wait("desktop", "Files", 60)
+
+
+def check_disk(disk, manual):
+    if manual:
+        with disk.open("rb") as image:
+            image.seek(1024**2)
+            protected = image.read(32 * 1024**2)
+        if protected != Path("volume").read_bytes():
+            raise RuntimeError("Protected volume changed")
+        Path("after").write_bytes(protected)
+        subprocess.run(["debugfs", "-R", "dump /known recovered", "after"], check=True)
+        if Path("recovered").read_bytes() != Path("data/known").read_bytes():
+            raise RuntimeError("Protected file changed")
+        print("Protected volume and file unchanged", hashlib.sha256(protected).hexdigest())
+    table = json.loads(subprocess.check_output(["sfdisk", "-J", disk]))["partitiontable"]
+    root = max(table["partitions"], key=lambda p: p["size"])
+    # Work with an ordinary file. Never attach the guest disk to a host device.
+    subprocess.run(["dd", "if=" + str(disk), "of=root.img", "bs=4M", "conv=sparse",
+                    f"skip={root['start'] * table['sectorsize']}B",
+                    f"count={root['size'] * table['sectorsize']}B"], check=True)
+
+    def read(path, action="cat"):
+        return subprocess.check_output(["debugfs", "-R", f"{action} {path}", "root.img"],
+                                       stderr=subprocess.DEVNULL).decode(errors="replace")
+
+    required = {"/etc/hostname": "teststation", "/etc/passwd": "river:x:",
+                "/etc/default/locale": "en_US.UTF-8",
+                "/var/lib/AccountsService/users/river": "Icon=/var/lib/AccountsService/icons/river",
+                "/boot/grub/grub.cfg": "linux"}
+    for path, expected in required.items():
+        if expected not in read(path):
+            raise RuntimeError(path)
+    if "Asia/Singapore" not in read("/etc/localtime", "stat"):
+        raise RuntimeError("Timezone")
+    if "Inode:" not in read("/var/lib/AccountsService/icons/river", "stat"):
+        raise RuntimeError("Account picture")
+    for service in ("tilanux-auth", "tilanux-dm"):
+        pam = read("/etc/pam.d/" + service)
+        if not pam or "pam_succeed_if.so user = tilanux" in pam or "tilanux-live-session" in pam:
+            raise RuntimeError(service)
+    if "Autologin" in read("/etc/tilanux-dm.conf") or "ACScreenOff=-1" in read("/home/river/.config/tilanux/services.conf"):
+        raise RuntimeError("Live configuration")
+    for directory in ("/etc/xdg/autostart", "/home/river/Desktop", "/usr/share/applications", "/usr/bin"):
+        if "tilanux-installer" in read(directory, "ls"):
+            raise RuntimeError(directory)
+    print("Checked installed identity, locale, zone, picture, GRUB and live isolation")
 
 
 def boot(firmware, iso):
     disk = Path("disk.raw")
     manual = firmware == "bios"
     prepare(disk, manual)
+    password = "".join(secrets.choice(string.ascii_lowercase) for _ in range(14))
     args = ["qemu-system-x86_64", "-accel", "kvm", "-cpu", "host", "-m", "6144", "-smp", "3",
             "-display", "none", "-nic", "none", "-vga", "std", "-usb", "-device", "usb-tablet",
-            "-drive", f"file={disk},format=raw,if=virtio", "-qmp", "unix:seat,server=off",
-            "-drive", f"file={iso},media=cdrom,readonly=on,format=raw", "-boot", "once=d"]
+            "-drive", f"file={disk},format=raw,if=virtio", "-qmp", "unix:seat,server=off"]
     if not manual:
         shutil.copyfile("/usr/share/OVMF/OVMF_VARS_4M.fd", "vars.fd")
         args.extend(["-drive", "if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd",
@@ -124,18 +198,27 @@ def boot(firmware, iso):
         listener.bind("seat")
         listener.listen()
         listener.settimeout(15)
-        with subprocess.Popen(args) as vm:
-            try:
-                with listener.accept()[0] as channel:
-                    channel.settimeout(20)
-                    live(Seat(channel), manual)
-            finally:
-                vm.terminate()
-                vm.wait(timeout=20)
-
+        medium = ["-drive", f"file={iso},media=cdrom,readonly=on,format=raw", "-boot", "once=d"]
+        for devices in (medium, []):
+            with subprocess.Popen(args + devices) as vm:
+                try:
+                    with listener.accept()[0] as channel:
+                        channel.settimeout(20)
+                        seat = Seat(channel)
+                        if devices:
+                            live(seat, manual, password)
+                        else:
+                            seat.wait("login", "river", 180)
+                            seat.type_text(password)
+                            seat.key("ret")
+                            seat.wait("installed", "Files", 90)
+                finally:
+                    vm.terminate()
+                    vm.wait(timeout=20)
+            if devices:
+                check_disk(disk, manual)
 
 if __name__ == "__main__":
-    import contextlib
 
     EVIDENCE.mkdir()
     medium = Path("live.iso").resolve(strict=True)
