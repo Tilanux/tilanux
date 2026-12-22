@@ -98,35 +98,43 @@ std::optional<installer::DiskLayout> readLayout(const std::string& disk, const s
     const auto sequence = diskSequence(disk, sys);
     if (!sequence)
         return std::nullopt;
-    // Without --tree, changes to unrelated holders must not change the snapshot.
     const auto inventory = output("lsblk", {"--json", "--bytes", "--list", "--output",
                                            "PATH,SIZE,LOG-SEC,PTTYPE,PTUUID,PARTUUID,FSTYPE,UUID,LABEL", disk});
     if (!inventory)
         return std::nullopt;
-    const auto document = json::Value::parse(*inventory);
-    if (!document)
+    auto table = output("sfdisk", {"--json", disk});
+    if (!table && !output("sfdisk", {"--list", disk}))
         return std::nullopt;
-    const auto devices = (*document)["blockdevices"].toArray();
+    if (sequence != diskSequence(disk, sys))
+        return std::nullopt;
+    return diskSnapshot(disk, sequence, *inventory, table.value_or(""));
+}
+
+std::optional<installer::DiskLayout> diskSnapshot(const std::string& disk, uint64_t sequence,
+                                                   const std::string& inventory, const std::string& table)
+{
+    const auto document = json::Value::parse(inventory);
+    if (!sequence || !document)
+        return std::nullopt;
+    const auto& devices = (*document)["blockdevices"].toArray();
     if (devices.empty() || devices.front()["path"].toString() != disk || devices.front()["size"].toInt() <= 0)
         return std::nullopt;
     const auto& device = devices.front();
     installer::DiskLayout layout;
-    std::string table;
-    if (const auto text = output("sfdisk", {"--json", disk})) {
-        auto parsed = parseSfdisk(*text);
-        if (!parsed || parsed->disk != disk)
+    if (!table.empty()) {
+        auto parsed = parseSfdisk(table);
+        if (!parsed || parsed->disk != disk || parsed->table.empty())
             return std::nullopt;
         layout = std::move(*parsed);
-        table = *text;
-    } else if (!device["pttype"].toString().empty() || devices.size() != 1
-               || !output("sfdisk", {"--list", disk})) {
+    } else if (!device["pttype"].toString().empty() || devices.size() != 1) {
         return std::nullopt;
     }
     layout.disk = disk;
     layout.size = uint64_t(device["size"].toInt());
     if (table.empty())
         layout.sectorSize = uint64_t(device["log-sec"].toInt());
-    if (!layout.sectorSize || installer::kMiB % layout.sectorSize || sequence != diskSequence(disk, sys))
+    if (layout.sectorSize < 512 || installer::kMiB % layout.sectorSize
+        || layout.sectorSize != uint64_t(device["log-sec"].toInt()))
         return std::nullopt;
     for (const auto& part : layout.partitions) {
         if (part.start >= layout.size || part.size > layout.size - part.start)
@@ -135,7 +143,7 @@ std::optional<installer::DiskLayout> readLayout(const std::string& disk, const s
     addDeviceFileSystems(layout, (*document)["blockdevices"]);
     using Hash = tilanux::base::CryptographicHash;
     layout.sequence = sequence;
-    layout.snapshot = Hash::hashHex(std::to_string(sequence) + ":" + table + ":" + *inventory, Hash::Algorithm::Sha256);
+    layout.snapshot = Hash::hashHex(std::to_string(sequence) + ":" + table + ":" + inventory, Hash::Algorithm::Sha256);
     return layout;
 }
 

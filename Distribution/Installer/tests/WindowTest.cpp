@@ -107,6 +107,7 @@ TEST(InstallerWindow, languages)
 
     window.timeZonePage()->setQuery("sing");
     installer::DiskLayout layout;
+    layout.snapshot = "snapshot";
     layout.disk = "/dev/sdb";
     layout.table = "gpt";
     layout.size = 128'000'000'000;
@@ -170,6 +171,9 @@ TEST(InstallerWindow, languages)
     window.window().grab();
     click(frame->back);
     EXPECT_EQ(window.step(), InstallerWindow::Step::Partition);
+    window.partitionPage()->setLayout(layout, {"ext4"});
+    ASSERT_EQ(window.partitionPage()->plan().partitions().size(), 1u);
+    EXPECT_EQ(window.partitionPage()->plan().partitions().front().mountPoint, "/");
     // The automatic branch returns to destination selection.
     window.showStep(InstallerWindow::Step::Disk);
     window.window().grab();

@@ -171,6 +171,38 @@ TEST(Partitioning, rejectIncompleteAndDuplicateEntries)
     EXPECT_FALSE(PartitionPlan::fromMap(map, windowsDisk()));
 }
 
+TEST(Layout, snapshotRequiresCurrentDeviceAndTable)
+{
+    const std::string blank = R"({"blockdevices":[{"path":"/dev/vda","size":20000000000,"log-sec":512}]})";
+    const std::string inventory = R"({"blockdevices":[
+        {"path":"/dev/vda","size":20000000000,"log-sec":512,"pttype":"gpt"},
+        {"path":"/dev/vda1","fstype":"ext4","uuid":"one"}]})";
+    std::string table = R"({"partitiontable":{"device":"/dev/vda","label":"gpt","sectorsize":512,
+        "partitions":[{"node":"/dev/vda1","start":2048,"size":8192,"type":"L"}]}})";
+    EXPECT_FALSE(diskSnapshot("/dev/vda", 0, blank, {}));
+    EXPECT_FALSE(diskSnapshot("/dev/vdb", 1, blank, {}));
+    EXPECT_FALSE(diskSnapshot("/dev/vda", 1, inventory, {}));
+    EXPECT_FALSE(diskSnapshot("/dev/vda", 1, inventory, "broken"));
+    const auto empty = diskSnapshot("/dev/vda", 1, blank, {});
+    const auto original = diskSnapshot("/dev/vda", 1, inventory, table);
+    const auto replaced = diskSnapshot("/dev/vda", 2, inventory, table);
+    ASSERT_TRUE(empty && original && replaced);
+    EXPECT_NE(empty->snapshot, original->snapshot);
+    EXPECT_NE(replaced->snapshot, original->snapshot);
+    const auto roundTrip = layoutFromMap(toMap(*original));
+    ASSERT_TRUE(roundTrip);
+    EXPECT_EQ(roundTrip->snapshot, original->snapshot);
+    auto changed = inventory;
+    changed.replace(changed.find("one"), 3, "two");
+    const auto formatted = diskSnapshot("/dev/vda", 1, changed, table);
+    ASSERT_TRUE(formatted);
+    EXPECT_NE(formatted->snapshot, original->snapshot);
+    table.replace(table.find("8192"), 4, "4096");
+    const auto resized = diskSnapshot("/dev/vda", 1, inventory, table);
+    ASSERT_TRUE(resized);
+    EXPECT_NE(resized->snapshot, original->snapshot);
+}
+
 TEST(Layout, parse)
 {
     const std::string sfdisk = R"({

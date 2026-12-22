@@ -228,7 +228,7 @@ void ChoiceRow::layout()
     const double detailHeight = m_detail->heightForWidth(textWidth);
     const double top = rounding::centeredStart(height, titleHeight + kRowTextGap + detailHeight);
     m_title->setGeometry({left, top, textWidth, titleHeight});
-    m_detail->setColor(theme.disabledText);
+    m_detail->setColor(isEnabled() ? theme.disabledText : theme.text);
     m_detail->setGeometry({left, top + titleHeight + kRowTextGap, textWidth, detailHeight});
 }
 
@@ -256,7 +256,8 @@ void ChoiceRow::paint(Painter& painter)
 
 void ChoiceRow::enabledChanged()
 {
-    setOpacity(isEnabled() ? 1 : 0.5);
+    m_icon->setOpacity(isEnabled() ? 1 : 0.5);
+    requestLayout();
 }
 
 void ChoiceRow::pointerPress(const PointerEvent&)

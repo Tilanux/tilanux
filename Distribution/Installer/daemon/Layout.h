@@ -21,6 +21,11 @@ std::optional<installer::DiskLayout> parseSfdisk(std::string_view json);
 // PATH,FSTYPE,LABEL to the partitions.
 void addFileSystems(installer::DiskLayout& layout, std::string_view lsblkJson);
 
+// Join one kernel device generation and the two read-only tool reports.
+// An empty table is valid only for a confirmed unpartitioned device.
+std::optional<installer::DiskLayout> diskSnapshot(const std::string& disk, uint64_t sequence,
+                                                   const std::string& inventory, const std::string& table);
+
 uint64_t diskSequence(const std::string& disk, const std::string& sys = "/sys");
 
 // The disk as it is now; a disk without a partition table has none and no

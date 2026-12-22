@@ -15,7 +15,6 @@
 
 #include <algorithm>
 #include <cerrno>
-#include <chrono>
 #include <cstring>
 #include <ctime>
 #include <fcntl.h>
@@ -23,7 +22,6 @@
 #include <random>
 #include <sys/stat.h>
 #include <sys/wait.h>
-#include <thread>
 #include <unistd.h>
 
 namespace file = tilanux::base::file;
@@ -201,14 +199,15 @@ bool InstallJob::partition()
         if (!exec({"sfdisk", "--append", "--wipe-partitions", "always", disk}, line))
             return false;
     }
-    exec({"udevadm", "settle", "--timeout=10"});
+    if (!exec({"udevadm", "settle", "--timeout=10"}))
+        return false;
 
     // New partitions are numbered by sfdisk; their starts find them again.
     std::string json;
     if (!exec({"sfdisk", "--json", disk}, {}, {}, &json))
         return false;
     const std::optional<installer::DiskLayout> written = parseSfdisk(json);
-    if (!written)
+    if (!written || written->disk != disk || written->sectorSize != sector || written->table != plan.table())
         return fail("The new partition table cannot be read.");
     for (const installer::PlannedPartition& partition : plan.partitions()) {
         if (partition.mountPoint.empty() || partition.mountPoint == installer::kMountBiosBoot)
@@ -222,13 +221,12 @@ bool InstallJob::partition()
         }
         if (device.empty())
             return fail("A new partition is missing from the partition table.");
+        if (!matchesPartition(disk, device, partition.start, partition.size))
+            return fail("The kernel partition layout differs from the reviewed plan. Check " + device + ".");
         m_targets.push_back({device, partition.mountPoint, partition.fsType, partition.format});
     }
 
     for (const Target& target : m_targets) {
-        // udev may still be making the nodes of a disk it was not watching.
-        for (int attempt = 0; attempt < 50 && !fs::exists(target.device); ++attempt)
-            std::this_thread::sleep_for(std::chrono::milliseconds(100));
         if (!fs::exists(target.device))
             return fail("The partition " + target.device + " did not appear.");
         if (!target.format)

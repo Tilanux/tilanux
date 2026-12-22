@@ -191,8 +191,16 @@ Operations::Hold Operations::hold(const std::string& path)
     const auto disk = diskOf(path);
     // A restore or wipe continues on the returned descriptor after UDisks
     // replies. Transfer its reservation before the callback returns.
-    if (const auto* whole = m_model.object(disk); !m_sys.empty() && whole && whole->block)
-        m_locks[id] = tilanux::base::lockDisk(whole->block->device, tilanux::base::DiskAccess::Utility, m_sys);
+    const auto active = std::find_if(m_locks.begin(), m_locks.end(), [&disk](const auto& entry) {
+        return entry.second.disk == disk;
+    });
+    if (active != m_locks.end()) {
+        m_locks.emplace(id, active->second);
+    } else if (const auto* whole = m_model.object(disk); !m_sys.empty() && whole && whole->block) {
+        auto lock = tilanux::base::lockDisk(whole->block->device, tilanux::base::DiskAccess::Utility, m_sys);
+        if (lock.isValid())
+            m_locks.emplace(id, Reservation{disk, std::move(lock)});
+    }
     m_running[id] = {path, disk};
     busyChanged.emit();
     return Hold(m_weakFactory.getWeakPtr(), id);
@@ -231,7 +239,7 @@ void Operations::run(const std::string& subject, std::vector<Step> steps, Done d
                    std::move(done));
             return;
         }
-        m_locks.emplace(id, std::move(lock));
+        m_locks.emplace(id, Reservation{disk, std::move(lock)});
     }
     m_running[id] = {subject, disk};
     busyChanged.emit();
@@ -250,13 +258,14 @@ void Operations::runStep(uint64_t id, std::vector<Step> steps, size_t index, Don
             operations->runStep(id, std::move(steps), index + 1, std::move(done));
             return;
         }
-        auto lock = operations->m_locks.extract(id);
         operations->m_running.erase(id);
         operations->busyChanged.emit();
         if (done)
             done(result);
-        if (Operations* still = self.get())
+        if (Operations* still = self.get()) {
+            still->m_locks.erase(id);
             still->finished.emit(call, result);
+        }
     });
 }
 

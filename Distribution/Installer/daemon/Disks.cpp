@@ -94,6 +94,16 @@ std::string partitionPath(const std::string& disk, int number)
     return disk + (endsInDigit ? "p" : "") + std::to_string(number);
 }
 
+bool matchesPartition(const std::string& disk, const std::string& device, uint64_t start, uint64_t size,
+                      const std::string& sys)
+{
+    if (!disk.starts_with("/dev/") || device == disk || !isOnDisk(device, disk) || !size || start % 512 || size % 512)
+        return false;
+    const auto directory = sys + "/block/" + disk.substr(5) + "/" + device.substr(5);
+    return strings::toNumber<uint64_t>(readTrimmed(directory + "/start")) == start / 512
+            && strings::toNumber<uint64_t>(readTrimmed(directory + "/size")) == size / 512;
+}
+
 bool isOnDisk(const std::string& device, const std::string& disk)
 {
     if (device == disk)

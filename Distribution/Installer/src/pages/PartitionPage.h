@@ -33,6 +33,8 @@ struct PartitionColumns
     double use = 0;
     double format = 0;
     double formatWidth = 0;
+
+    PartitionColumns forWidth(double width) const;
 };
 
 // The disk's partitions as they will be, edited by hand: a new partition
@@ -82,6 +84,7 @@ public:
     void select(int row);
 
     double contentWidth() const override;
+    double minimumContentWidth() const override;
     double contentHeight(double) const override;
 
 protected:

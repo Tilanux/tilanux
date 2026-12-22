@@ -203,7 +203,11 @@ int main(int argc, char** argv)
     window.window().resize({500, 530});
     save("2-disk-narrow");
     window.window().resize(size);
-    window.diskPage()->setDisks({{"/dev/nvme0n1", "YMTC PC005 512GB", 512110190592, false, "snapshot"}});
+    window.diskPage()->setLoading();
+    window.diskPage()->setDisks({{"/dev/sda", "Flash", installer::kMinimumDiskSize, false, "replacement"}});
+    save("2-disk-replaced");
+    const DiskInfo destination {"/dev/nvme0n1", "YMTC PC005 512GB", 512110190592, false, "snapshot"};
+    window.diskPage()->setDisks({destination}, destination);
 
     window.showStep(InstallerWindow::Step::Account);
     save("3-account-empty");
@@ -303,6 +307,10 @@ int main(int argc, char** argv)
     formatted.assign(2, "/home", true, "ext4");
     partitions->setPlanForCapture(formatted);
     save("3-partition-format");
+    const auto advanced = window.window().size();
+    window.window().resize({704, 580});
+    save("3-partition-compact");
+    window.window().resize(advanced);
     partitions->setPlanForCapture(*replay);
     for (size_t i = 0; i < partitions->entries().size(); ++i) {
         partitions->select(int(i));

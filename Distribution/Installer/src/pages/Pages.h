@@ -89,6 +89,7 @@ public:
     bool acceptsFocus() const override { return true; }
     bool keyPress(const tilanux::ui::KeyEvent& event) override;
 
+    void requireReselection();
     void setLoading();
     void setDisks(std::vector<DiskInfo> disks, std::optional<DiskInfo> preferred = {});
     double minimumContentWidth() const override { return 320; }

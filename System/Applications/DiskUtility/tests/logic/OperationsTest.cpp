@@ -60,12 +60,16 @@ TEST_F(OperationsTest, InstallationExcludesAnAlreadyOpenUtility)
     std::ofstream(disk + "/volume") << "protected volume contents";
     Operations client(model, backend, sys.path());
     const auto install = [&] { return lockDisk("/dev/sda", DiskAccess::Installation, sys.path()); };
-    client.mount(sample::kData);
+    Operations::Hold copy;
+    client.openForRestore(sample::kData, [&](const Result& result) {
+        ASSERT_TRUE(result.ok());
+        EXPECT_FALSE(install().isValid());
+        copy = client.hold(sample::kData);
+    });
     ASSERT_EQ(backend.calls.size(), 1u);
     EXPECT_FALSE(install().isValid());
     backend.replyAll();
     runPosted();
-    auto copy = client.hold(sample::kData);
     EXPECT_FALSE(install().isValid());
     copy.reset();
     auto reservation = install();

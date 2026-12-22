@@ -454,7 +454,7 @@ void InstallerWindow::primaryClicked()
         if (m_succeeded)
             restart();
         else
-            go(Step::Summary);
+            go(Step::Disk);
         break;
     }
 }
@@ -511,8 +511,7 @@ void InstallerWindow::otherClicked()
 void InstallerWindow::invalidateDestination()
 {
     m_partition->discardDraft();
-    m_disk->setLoading();
-    m_disk->setDisks({});
+    m_disk->requireReselection();
     go(Step::Disk);
 }
 

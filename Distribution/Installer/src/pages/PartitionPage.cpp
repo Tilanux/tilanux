@@ -122,6 +122,16 @@ static PartitionColumns partitionColumns()
     return columns;
 }
 
+PartitionColumns PartitionColumns::forWidth(double width) const
+{
+    const double reduction = std::max(0.0, kPartitionContentWidth - width);
+    auto columns = *this;
+    columns.fileSystem -= std::round(reduction * 0.45);
+    columns.use -= reduction;
+    columns.format -= reduction;
+    return columns;
+}
+
 // The disk drawn to scale, a segment for each partition and free space.
 class PartitionBar : public View
 {
@@ -180,7 +190,8 @@ private:
         for (size_t i = 0; i < entries.size(); ++i) {
             edge += minimum + extra * double(entries[i].size) / total;
             const double right = i + 1 == entries.size() ? bounds.width : std::min(bounds.width, std::round(edge));
-            rects.push_back({x, 0, std::max(0.0, right - x - (i + 1 == entries.size() ? 0 : std::min(2.0, minimum / 2))), bounds.height});
+            const double gap = i + 1 == entries.size() ? 0 : std::min(2.0, minimum / 2);
+            rects.push_back({x, 0, std::max(0.0, right - x - gap), bounds.height});
             x = right;
         }
         return rects;
@@ -248,12 +259,13 @@ protected:
             const double textHeight = label->sizeHint().height;
             label->setGeometry({x, rounding::centeredStart(height, textHeight), labelWidth, textHeight});
         };
-        place(m_device, left, m_columns.fileSystem - left - 8);
+        const auto columns = m_columns.forWidth(width);
+        place(m_device, left, columns.fileSystem - left - 8);
         m_fileSystem->setColor(theme.disabledText);
-        place(m_fileSystem, m_columns.fileSystem, m_columns.use - m_columns.fileSystem - 8);
-        place(m_use, m_columns.use, m_columns.format - m_columns.use - 8);
+        place(m_fileSystem, columns.fileSystem, columns.use - columns.fileSystem - 8);
+        place(m_use, columns.use, columns.format - columns.use - 8);
         m_format->setColor(accent::red);
-        place(m_format, m_columns.format, m_columns.formatWidth);
+        place(m_format, columns.format, columns.formatWidth);
         m_size->setColor(theme.disabledText);
         place(m_size, width - kRowPadding - 100, 100);
     }
@@ -362,7 +374,11 @@ public:
         useChanged();
     }
 
-    std::string use() const { return m_uses[size_t(std::max(0, m_use->currentIndex()))]; }
+    std::string use() const
+    {
+        const int index = m_use->currentIndex();
+        return index >= 0 && size_t(index) < m_uses.size() ? m_uses[size_t(index)] : std::string();
+    }
     bool format() const { return m_mode != Mode::EditExisting || m_format->isChecked(); }
     std::string fsType() const
     {
@@ -441,9 +457,16 @@ private:
             m_sizeEdited = true;
         }
         m_accept->setEnabled(m_mode != Mode::Add || size() >= installer::kMiB);
+        const bool wasBoot = m_size->isReadOnly();
+        if (!wasBoot && current == installer::kMountBiosBoot)
+            m_sizeBeforeBoot = m_size->text();
         m_size->setReadOnly(current == installer::kMountBiosBoot);
         if (current == installer::kMountBiosBoot)
-            m_size->setText("0.001");
+            m_size->setText("0.001048576");
+        else if (wasBoot) {
+            m_size->setText(m_sizeBeforeBoot);
+            m_accept->setEnabled(size() >= installer::kMiB);
+        }
         updateFileSystems();
     }
 
@@ -479,6 +502,7 @@ private:
     std::string m_existingFsType;
     std::string m_initialFsType;
     uint64_t m_maximum = 0;
+    std::string m_sizeBeforeBoot;
     bool m_sizeEdited = false;
     Label* m_sizeCaption;
     TextField* m_size;
@@ -792,7 +816,15 @@ void PartitionPage::deletePartition()
 
 double PartitionPage::contentWidth() const
 {
-    return kPartitionContentWidth;
+    return std::max(kPartitionContentWidth, minimumContentWidth());
+}
+
+double PartitionPage::minimumContentWidth() const
+{
+    double actions = 32;
+    for (const auto* button : {m_newTable, m_add, m_delete, m_edit})
+        actions += std::max(88.0, button->sizeHint().width);
+    return std::max({actions, 640.0, kPartitionContentWidth - (m_columns.fileSystem - 156) * 2});
 }
 
 double PartitionPage::contentHeight(double width) const
@@ -810,9 +842,10 @@ void PartitionPage::layoutContent()
     m_bar->setVisible(!m_loading);
     y += kBarHeight + kGap;
     const double sizeColumn = width - kRowPadding - 100;
-    const double columns[] = {kRowPadding + 20, m_columns.fileSystem, m_columns.use, sizeColumn};
-    const double columnWidths[] = {m_columns.fileSystem - columns[0] - 8, m_columns.use - m_columns.fileSystem - 8,
-                                   sizeColumn - m_columns.use - 8, 100};
+    const auto positions = m_columns.forWidth(width);
+    const double columns[] = {kRowPadding + 20, positions.fileSystem, positions.use, sizeColumn};
+    const double columnWidths[] = {positions.fileSystem - columns[0] - 8, positions.use - positions.fileSystem - 8,
+                                   sizeColumn - positions.use - 8, 100};
     for (size_t i = 0; i < 4; ++i) {
         const double headerHeight = m_headers[i]->sizeHint().height;
         m_headers[i]->setGeometry({columns[i], y + kHeaderHeight - 4 - headerHeight, columnWidths[i], headerHeight});

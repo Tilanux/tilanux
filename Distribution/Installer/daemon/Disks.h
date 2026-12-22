@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -27,6 +30,10 @@ std::string diskOfMount(const std::string& path, const std::string& sys = "/sys"
 
 // The path of partition `number` on `disk`: /dev/sda2, /dev/nvme0n1p2.
 std::string partitionPath(const std::string& disk, int number);
+
+// Compare kernel geometry before formatting any of the planned partitions.
+bool matchesPartition(const std::string& disk, const std::string& device, uint64_t start, uint64_t size,
+                      const std::string& sys = "/sys");
 
 // The device is the disk or one of its partitions; /dev/sda1 is on /dev/sda,
 // /dev/loop10 is not on /dev/loop1.

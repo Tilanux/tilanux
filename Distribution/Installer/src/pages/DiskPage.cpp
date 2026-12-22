@@ -97,7 +97,7 @@ protected:
         double y = kTilePadding + kTileIcon + kTileIconGap;
         m_name->setGeometry({kTileTextInset, y, textWidth(), nameHeight});
         y += nameHeight + kTileTextGap;
-        m_detail->setColor(Theme::current().disabledText);
+        m_detail->setColor(isEnabled() ? Theme::current().disabledText : Theme::current().text);
         m_detail->setGeometry({kTileTextInset, y, textWidth(), m_detail->heightForWidth(textWidth())});
     }
 
@@ -123,7 +123,8 @@ protected:
 
     void enabledChanged() override
     {
-        setOpacity(isEnabled() ? 1 : 0.5);
+        m_icon->setOpacity(isEnabled() ? 1 : 0.5);
+        requestLayout();
     }
 
     void pointerPress(const PointerEvent&) override
@@ -206,6 +207,13 @@ void DiskPage::takeStateFrom(const DiskPage& other)
     m_list->restoreScroll(other.m_list->scrollPosition());
 }
 
+void DiskPage::requireReselection()
+{
+    m_previous.reset();
+    m_reselect = true;
+    select(-1);
+}
+
 void DiskPage::setLoading()
 {
     m_error.clear();
@@ -230,13 +238,15 @@ std::string DiskPage::detailOf(const DiskInfo& disk, bool withPath) const
     if (withPath)
         detail += " · " + disk.path;
     detail += " · ";
+    detail += disk.removable ? tr("Removable") : tr("Internal");
+    if (!disk.automatic())
+        detail += withPath ? " · " : "\n";
     if (disk.snapshot.empty())
         return detail + tr("Unavailable");
     if (!isUsable(disk))
         return detail + format(tr("Too small, needs {size}"), {{"size", formatSize(installer::kMinimumRootSize)}});
-    detail += disk.removable ? tr("Removable") : tr("Internal");
     if (!disk.automatic())
-        detail += " · " + format(tr("Automatic needs {size}"), {{"size", formatSize(installer::kMinimumDiskSize)}});
+        return detail + format(tr("Automatic needs {size}"), {{"size", formatSize(installer::kMinimumDiskSize)}});
     return detail;
 }
 

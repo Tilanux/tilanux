@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "Disks.h"
 
@@ -14,6 +17,19 @@ static void write(const fs::path& path, const std::string& contents)
 {
     fs::create_directories(path.parent_path());
     ASSERT_TRUE(tilanux::base::file::writeAtomically(path, contents));
+}
+
+TEST(Disks, partitionMustMatchKernelBeforeFormatting)
+{
+    tilanux::base::file::TemporaryDirectory sys("/tmp", "installer-test");
+    ASSERT_TRUE(sys.isValid());
+    const fs::path partition = fs::path(sys.path()) / "block/nvme0n1/nvme0n1p1";
+    write(partition / "start", "2048\n");
+    write(partition / "size", "8192\n");
+    EXPECT_TRUE(matchesPartition("/dev/nvme0n1", "/dev/nvme0n1p1", 1048576, 4194304, sys.path()));
+    EXPECT_FALSE(matchesPartition("/dev/nvme0n1", "/dev/nvme0n1p1", 0, 4194304, sys.path()));
+    EXPECT_FALSE(matchesPartition("/dev/nvme0n1", "/dev/nvme0n1p1", 1048576, 4194816, sys.path()));
+    EXPECT_FALSE(matchesPartition("/dev/nvme0n1", "/dev/nvme0n1p2", 1048576, 4194304, sys.path()));
 }
 
 TEST(Disks, list)

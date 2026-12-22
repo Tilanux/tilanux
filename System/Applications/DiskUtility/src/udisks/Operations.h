@@ -167,7 +167,12 @@ private:
     Model& m_model;
     Backend& m_backend;
     std::string m_sys;
-    std::map<uint64_t, tilanux::base::dbus::UnixFd> m_locks;
+    struct Reservation
+    {
+        std::string disk;
+        tilanux::base::dbus::UnixFd lock;
+    };
+    std::map<uint64_t, Reservation> m_locks;
     uint64_t m_nextId = 1;
     // A running call's or a hold's subject and its disk.
     std::map<uint64_t, std::pair<std::string, std::string>> m_running;
