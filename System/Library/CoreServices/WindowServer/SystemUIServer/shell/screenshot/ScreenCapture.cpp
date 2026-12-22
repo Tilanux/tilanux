@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "shell/screenshot/ScreenCapture.h"
 
@@ -179,6 +182,10 @@ ScreenCapture::ScreenCapture(Shell *shell, ScreenCaptureServices services)
 ScreenCapture::~ScreenCapture()
 {
     *m_alive = false;
+    if (m_service) {
+        m_service.reset();
+        m_shell->bus()->releaseName("org.tilanux.Screenshot");
+    }
     m_overlays.clear();
 }
 

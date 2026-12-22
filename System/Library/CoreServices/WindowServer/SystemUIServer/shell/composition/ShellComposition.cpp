@@ -37,11 +37,10 @@ ShellComposition::ShellComposition(Shell &shell, ScreenCaptureServices capture,
     , m_wallpaper(std::make_unique<Wallpaper>(&shell))
     , m_notifications(std::make_unique<Notifications>(shell.bus(), shell.applications(), &shell.tasks(),
                                                        Notifications::Files::defaults(), &shell.launcher()))
+    , m_osd(std::make_unique<Osd>(&shell, createSessionOsdLevels(shell.bus())))
+    , m_sheets(std::make_unique<NotRespondingSheets>(&shell))
+    , m_secrets(SecretPrompts::create(&shell))
 {
-    auto *osd = shell.addComponent(std::make_unique<Osd>(&shell, createSessionOsdLevels(shell.bus())));
-    shell.addComponent(std::make_unique<NotRespondingSheets>(&shell));
-    auto *secrets = shell.addComponent(SecretPrompts::create(&shell));
-
     capture.dock = [this] { return m_desktop ? m_desktop->captureDock() : std::nullopt; };
     capture.desktop = [this](wm::Window *desktop, const std::string &output) {
         return m_wallpaper->desktopCaptureSource(desktop, output);
@@ -83,9 +82,9 @@ ShellComposition::ShellComposition(Shell &shell, ScreenCaptureServices capture,
     else
         m_notifications->banners().setBannersSuppressed(true);
     if (publish) {
-        osd->registerService();
+        m_osd->registerService();
         screenshot->registerService();
-        secrets->start();
+        m_secrets->start();
         m_notifications->registerServices();
         bar->menuBar().registerServices();
     }
@@ -108,6 +107,8 @@ ShellComposition::~ShellComposition()
     m_bar->setIndicators(nullptr);
     m_bar->removePanels(m_controls.get());
     m_controls->setDeviceUsersSource({});
+    // Capture queries the optional desktop and wallpaper while it is alive.
+    m_capture.reset();
 }
 
 } // namespace tilanux::shell

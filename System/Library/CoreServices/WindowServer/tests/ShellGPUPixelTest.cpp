@@ -19,7 +19,9 @@
 #include "scene/Node.h"
 #include "scene/Scene.h"
 #include "scene/SurfaceNode.h"
+#include "base/DBus.h"
 #include "LoopTestUtil.h"
+#include "ui/Theme.h"
 #include "shell/composition/DesktopShell.h"
 #include "shell/composition/ShellComposition.h"
 #include "shell/menubar/MenuBarWindow.h"
@@ -71,7 +73,7 @@ class ShellGpuPixels : public testing::TestWithParam<double>
 protected:
     void SetUp() override { start(kOutput); }
 
-    void start(const base::Rect &bounds)
+    void start(const base::Rect &bounds, base::dbus::Connection *bus = nullptr)
     {
         renderer = EglRendererTestAccess::create();
         ASSERT_TRUE(renderer);
@@ -88,7 +90,7 @@ protected:
                 *compositor::OutputScale::fromNumerator(uint32_t(scale() * 120)));
         manager.setOutputBounds(bounds);
         shell = std::make_unique<shell::Shell>(
-                shell::ShellEnvironment {&compositor, &manager, &seat, nullptr});
+                shell::ShellEnvironment {&compositor, &manager, &seat, bus});
     }
 
     void TearDown() override
@@ -264,13 +266,58 @@ namespace {
 class CompositionPixels : public ShellGpuPixels
 {
 protected:
-    const base::Rect bounds {0, 0, scale() == 1 ? 1024 : 1366, 768};
+    base::Rect bounds {0, 0, scale() == 1 ? 1024 : 1366, 768};
+    base::dbus::Connection *bus = nullptr;
 
     void SetUp() override
     {
         shell::setShellDataDirectoryForTesting(TILANUX_SOURCE_DIR "/data/shell");
         scene.setSize(bounds.size());
-        start(bounds);
+        bus = base::dbus::Connection::session(core::mainLoop());
+        ASSERT_NE(bus, nullptr);
+        start(bounds, bus);
+    }
+
+    void checkNames(bool shared, bool desktop)
+    {
+        base::dbus::Proxy daemon(bus, "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus");
+        const auto check = [&](const std::string &name, bool expected) {
+            SCOPED_TRACE(name);
+            bool owned = false;
+            ASSERT_TRUE(daemon.call("NameHasOwner", name).read(owned));
+            EXPECT_EQ(owned, expected);
+            if (expected) {
+                std::string owner;
+                ASSERT_TRUE(daemon.call("GetNameOwner", name).read(owner));
+                EXPECT_EQ(owner, bus->uniqueName());
+            }
+        };
+        for (const char *name : {"org.tilanux.MenuBar", "com.canonical.AppMenu.Registrar",
+                                 "org.freedesktop.Notifications", "org.tilanux.Notification",
+                                 "org.tilanux.Screenshot", "org.tilanux.Osd"})
+            check(name, shared);
+        for (const char *name : {"org.tilanux.Dock", "org.tilanux.Launchpad", "org.tilanux.ClipboardHistory"})
+            check(name, desktop);
+    }
+
+    void TearDown() override
+    {
+        ShellGpuPixels::TearDown();
+        if (bus)
+            checkNames(false, false);
+        ui::Theme::setCurrent(ui::Theme::light());
+    }
+
+    shell::ShellComposition *compose(shell::Presentation presentation)
+    {
+        shell::ScreenCaptureServices services;
+        services.selection = seat.selection();
+        auto *composition = shell->addComponent(std::make_unique<shell::ShellComposition>(
+                *shell, std::move(services), presentation, true));
+        shell::Wallpaper::Background background;
+        background.path = TILANUX_SOURCE_DIR "/../../Resources/Wallpapers/sources/default.jpg";
+        composition->wallpaper().setBackground(background);
+        return composition;
     }
 
     int count(wm::WindowRole role) const
@@ -301,14 +348,9 @@ protected:
 
 TEST_P(CompositionPixels, DesktopViewsAreOptionalAndAddedOnlyOnce)
 {
-    shell::ScreenCaptureServices services;
-    services.selection = seat.selection();
-    auto *composition = shell->addComponent(std::make_unique<shell::ShellComposition>(
-            *shell, std::move(services), shell::Presentation::InstallationShell, false));
+    auto *composition = compose(shell::Presentation::InstallationShell);
+    checkNames(true, false);
     auto *bar = &composition->bar();
-    shell::Wallpaper::Background background;
-    background.path = TILANUX_SOURCE_DIR "/../../Resources/Wallpapers/sources/default.jpg";
-    composition->wallpaper().setBackground(background);
     ASSERT_TRUE(test::runUntil([&] { return composition->wallpaper().isJudged(); }, std::chrono::seconds(15)));
     EXPECT_EQ(composition->desktop(), nullptr);
     EXPECT_EQ(count(wm::WindowRole::Panel), 1);
@@ -322,6 +364,7 @@ TEST_P(CompositionPixels, DesktopViewsAreOptionalAndAddedOnlyOnce)
 
     auto &desktop = composition->activateDesktop();
     EXPECT_EQ(&desktop, &composition->activateDesktop());
+    checkNames(true, true);
     EXPECT_EQ(bar, &composition->bar());
     EXPECT_EQ(count(wm::WindowRole::Panel), 1);
     EXPECT_EQ(count(wm::WindowRole::Dock), 1);
@@ -334,6 +377,41 @@ TEST_P(CompositionPixels, DesktopViewsAreOptionalAndAddedOnlyOnce)
     capture("desktop");
 }
 
+class DesktopStartup : public CompositionPixels
+{
+protected:
+    void SetUp() override
+    {
+        bounds = {0, 0, 1920, 1080};
+        CompositionPixels::SetUp();
+        ui::Theme::setCurrent(ui::Theme::dark());
+    }
+};
+
+TEST_P(DesktopStartup, DirectDesktopLaunch)
+{
+    auto *composition = compose(shell::Presentation::DesktopShell);
+    auto *desktop = composition->desktop();
+    ASSERT_NE(desktop, nullptr);
+    checkNames(true, true);
+    ASSERT_TRUE(test::runUntil([&] {
+        return composition->wallpaper().isJudged() && desktop->captureDock().has_value();
+    }, std::chrono::seconds(15)));
+    EXPECT_EQ(count(wm::WindowRole::Panel), 1);
+    EXPECT_EQ(count(wm::WindowRole::Dock), 1);
+    capture("desktop-dark");
+    auto launcher = std::find_if(shell->windows().begin(), shell->windows().end(), [](const auto *window) {
+        return window->role() == wm::WindowRole::Launchpad;
+    });
+    ASSERT_NE(launcher, shell->windows().end());
+    auto *window = *launcher;
+    desktop->toggleLaunchpad();
+    EXPECT_TRUE(window->isShown());
+    desktop->toggleLaunchpad();
+    EXPECT_FALSE(window->isShown());
+}
+
+INSTANTIATE_TEST_SUITE_P(Standard, DesktopStartup, testing::Values(1.0));
 INSTANTIATE_TEST_SUITE_P(Scales, CompositionPixels, testing::Values(1.0, 1.5, 2.0));
 
 } // namespace
