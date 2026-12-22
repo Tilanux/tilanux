@@ -97,12 +97,7 @@ public:
     bool hasLeadingIcon() const { return m_leading != nullptr; }
     void setLayout(AlertLayout layout);
     AlertLayout layoutMode() const { return m_layout; }
-    double preferredWidth() const
-    {
-        if (m_layout == AlertLayout::Vertical)
-            return kVerticalWidth;
-        return hasLeadingIcon() ? kWidthWithIcon : kWidth;
-    }
+    double preferredWidth() const;
     // Room left above the title, for window controls over it.
     void setTopInset(double inset);
 

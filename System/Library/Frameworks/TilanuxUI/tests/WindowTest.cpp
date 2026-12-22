@@ -553,6 +553,14 @@ TEST(WindowTest, AlertViewVerticalLayoutSharesOrStacksItsButtons)
     EXPECT_EQ(stackedConfirm.width, AlertView::kVerticalWidth - 32);
     EXPECT_EQ(stackedCancel.width, AlertView::kVerticalWidth - 32);
     EXPECT_EQ(stackedCancel.y, stackedConfirm.bottom() + 8);
+
+    alert->confirm()->setText("Return to the Installation Utilities Window");
+    EXPECT_GT(alert->preferredWidth(), AlertView::kVerticalWidth);
+    window.resize({alert->preferredWidth(), 0});
+    window.grab();
+    EXPECT_GE(alert->confirm()->geometry().width, alert->confirm()->sizeHint().width);
+    alert->confirm()->setText(std::string(200, 'W'));
+    EXPECT_EQ(alert->preferredWidth(), AlertView::kWidthWithIcon);
 }
 
 TEST(WindowTest, DialogTakesTheHeightOfItsContent)

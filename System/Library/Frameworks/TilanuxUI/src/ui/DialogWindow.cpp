@@ -511,6 +511,18 @@ double AlertView::buttonWidthFor(const DialogButton* button) const
     return std::max(kAlertButtonMinWidth, std::ceil(button->textWidth() + 2 * kAlertButtonPadding));
 }
 
+double AlertView::preferredWidth() const
+{
+    if (m_layout != AlertLayout::Vertical)
+        return hasLeadingIcon() ? kWidthWithIcon : kWidth;
+
+    // Stacking cannot help once a single translated action exceeds the column.
+    double action = buttonWidthFor(m_confirm);
+    if (m_cancel->isVisible())
+        action = std::max(action, buttonWidthFor(m_cancel));
+    return std::clamp(action + 2 * kVerticalInset, kVerticalWidth, kWidthWithIcon);
+}
+
 // Two equal halves, each wide enough for its own label.
 bool AlertView::verticalButtonsShareRow(double rowWidth) const
 {
@@ -804,9 +816,9 @@ void AlertDialog::show()
     };
     m_window->addShortcut(NoModifier, key::Return, activate);
     m_window->addShortcut(NoModifier, key::KeypadEnter, activate);
-    const double width = alert->preferredWidth();
     m_window->setContentView(std::make_unique<ConfirmContent>(std::move(alert), !m_cancelVisible));
-    m_window->resize({width, 0});
+    // Measure with the parent output's text scale, including fractional hinting.
+    m_window->resize({m_alert->preferredWidth(), 0});
     m_window->setFitsContentHeight(true);
     // A destructive action waits for a deliberate choice.
     (m_destructive && m_cancelVisible ? cancel : confirm)->setFocus();
