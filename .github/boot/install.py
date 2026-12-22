@@ -10,6 +10,7 @@ import pexpect
 from recovery import Screen, command, press, scanout, evidence
 
 mode = sys.argv[1]
+standalone = os.environ.get('MEDIUM') == 'product.iso'
 
 
 def perform(guest, screen):
@@ -57,15 +58,19 @@ def perform(guest, screen):
     # Cancel has initial keyboard focus in every approval view.
     press(screen.channel, 'tab')
     press(screen.channel, 'ret')
-    guest.expect_exact('Installation acquiring', timeout=30)
-    if mode in ('truncated', 'hash'):
-        guest.expect_exact('Installation acquiring stopped:', timeout=240)
-        guest.expect_exact('HTTPS' if mode == 'truncated' else 'Invalid digest')
-        screen.locate('Inspect', 'refusal')
-        return
-    step = guest.expect_exact(['Checking System archive', 'Installation acquiring stopped:'], timeout=600)
-    if step:
-        raise RuntimeError('Acquisition failed')
+    if standalone:
+        # Observe acquisition before accepting a second, distinct review.
+        screen.locate('elapsed|Checking', 'acquiring', timeout=40)
+    else:
+        guest.expect_exact('Installation acquiring', timeout=30)
+        if mode in ('truncated', 'hash'):
+            guest.expect_exact('Installation acquiring stopped:', timeout=240)
+            guest.expect_exact('HTTPS' if mode == 'truncated' else 'Invalid digest')
+            screen.locate('Inspect', 'refusal')
+            return
+        step = guest.expect_exact(['Checking System archive', 'Installation acquiring stopped:'], timeout=600)
+        if step:
+            raise RuntimeError('Acquisition failed')
     screen.locate('^format$', 'verified', timeout=240)
     if mode == 'changed':
         command(screen.channel, 'device_add', driver='virtio-blk-pci', drive='late', bus='lateport',
@@ -119,6 +124,12 @@ def perform(guest, screen):
         guest.sendline('release')
         guest.expect_exact('System released')
         return
+    if standalone:
+        screen.locate('connected|elapsed', 'writing', timeout=40)
+        screen.locate('verified', 'complete', timeout=700)
+        screen.locate('Remove', 'finished')
+        screen.finish(False, return_page='verified')
+        return
     guest.expect_exact('Installation writing', timeout=30)
     if mode == 'clean-transfer':
         guest.expect_exact('Extracting System', timeout=300)
@@ -149,7 +160,7 @@ def perform(guest, screen):
 
 
 def finish(guest):
-    if mode.endswith('interrupt'):
+    if standalone or mode.endswith('interrupt'):
         guest.expect(pexpect.EOF)
         return
     guest.sendline('inspect')
@@ -167,17 +178,21 @@ with (evidence / f'{mode}.serial').open('w') as log:
             try:
                 if os.environ.get('SELECT_RECOVERY'):
                     choose_recovery(guest, channel, mode)
-                if mode in ('fresh', 'preserve'):
+                if standalone:
+                    startup(guest, channel, mode, None, require_logo=True)
+                elif mode in ('fresh', 'preserve'):
                     startup(guest, channel, mode, 'Installation observer ready', require_logo=True)
                 else:
                     guest.expect_exact('Installation observer ready', timeout=90)
-                perform(guest, Screen(channel))
+                if mode != 'audit':
+                    perform(guest, Screen(channel))
                 finish(guest)
             except Exception:
                 if guest.isalive():
                     scanout(channel).save(evidence / f'{mode}-error.png')
-                    guest.sendline('inspect')
-                    guest.expect_exact(['Inspected device roles', pexpect.TIMEOUT, pexpect.EOF], timeout=15)
+                    if not standalone:
+                        guest.sendline('inspect')
+                        guest.expect_exact(['Inspected device roles', pexpect.TIMEOUT, pexpect.EOF], timeout=15)
                 raise
         guest.close()
         assert guest.exitstatus == 0

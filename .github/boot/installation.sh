@@ -8,7 +8,7 @@ test "$PWD" = /work
 test ! -e target.raw
 test -c /dev/kvm
 cd /work
-sha256sum recovery.iso >/evidence/recovery/iso.sha256
+sha256sum product.iso >/evidence/recovery/iso.sha256
 logical=512
 if [[ ${MODE:-} == interruption ]]; then logical=4096; fi
 if [[ $MODE == secure ]]; then
@@ -67,13 +67,17 @@ assert updated["BootOrder"].data == variables["BootOrder"].data
 Path("once.fd").replace("vars.fd")
 SELECT
     fi
-    local options=()
+    local options=() medium=observed.iso
+    if [[ $MODE == secure || ( $1 == preserve && ${COMPONENT_ONLY:-false} != true ) ]]; then
+        medium=product.iso
+    fi
+    echo "$medium" >"/evidence/$1.medium"
     if [[ $1 == changed ]]; then
         truncate -s 64M late.raw
         options=(-device pcie-root-port,id=lateport,chassis=12 -drive if=none,id=late,format=raw,file=late.raw)
     fi
-    python3 /ci/install.py "$1" "${guest[@]}" "${options[@]}" -nic none -boot order=d \
-        -drive file=recovery.iso,media=cdrom,readonly=on,format=raw
+    MEDIUM=$medium python3 /ci/install.py "$1" "${guest[@]}" "${options[@]}" -nic none -boot order=d \
+        -drive file=$medium,media=cdrom,readonly=on,format=raw
     if [[ $1 == fresh || $1 == fresh-interrupt ]]; then cp vars.fd optical.fd; fi
     foreign | diff -u /evidence/foreign -
     sfdisk --sector-size "$logical" --json target.raw >"/evidence/$1.json"

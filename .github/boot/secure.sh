@@ -14,8 +14,13 @@ timeout 60 python3 /ci/refusal.py unenrolled "${guest[@]}" -nic none \
     -drive if=none,id=reject,file=untrusted.fat,format=raw,readonly=on \
     -device virtio-blk-pci,drive=reject,bootindex=1
 cp blank.fd vars.fd
+# Inspect lockdown and mount state separately from the untouched MOK and install boots.
+timeout 240 python3 /ci/install.py audit "${guest[@]}" -nic none -boot order=d \
+    -drive file=observed.iso,media=cdrom,readonly=on,format=raw
+foreign | diff -u /evidence/foreign -
+cp blank.fd vars.fd
 timeout 320 python3 /ci/enroll.py "${guest[@]}" -nic none -boot order=d \
-    -drive file=recovery.iso,media=cdrom,readonly=on,format=raw
+    -drive file=product.iso,media=cdrom,readonly=on,format=raw
 foreign | diff -u /evidence/foreign -
 test "$(sfdisk --json target.raw | jq '.partitiontable.partitions | length')" = 1
 external fresh

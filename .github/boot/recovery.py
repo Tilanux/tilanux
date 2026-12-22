@@ -212,6 +212,15 @@ class Screen:
 
 
 def verify(guest):
+    if kind == 'standalone':
+        from startup import monitor, startup
+        with monitor() as channel:
+            startup(guest, channel, kind, None, require_logo=True)
+            ui = Screen(channel)
+            ui.locate('Terminal', 'home', timeout=45)
+            ui.finish(False, return_page='Terminal')
+        guest.expect(pexpect.EOF)
+        return
     if kind in refusals:
         guest.expect_exact('Recovery refused: ' + refusals[kind])
         return

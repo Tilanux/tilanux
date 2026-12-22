@@ -44,10 +44,10 @@ jobs:
         run: |
           revision=$(sed -n 's/^revision=//p' .github/boot/inputs.sh)
           git merge-base --is-ancestor "$revision" HEAD
-          if git diff --quiet "$revision" HEAD -- Distribution/{Images,Releases,RecoveryDeployment,Debian,Boot,LiveImage/config/includes.chroot} System Recovery LICENSES/CC-BY-SA-4.0.txt; then
+          if git diff --quiet "$revision" HEAD -- Distribution/{Images,Releases,RecoveryDeployment,Debian,Boot} System Recovery LICENSES/CC-BY-SA-4.0.txt; then
             echo "composed=true" >> "$GITHUB_OUTPUT"
             echo 'suites=["platform","recovery","installation","interruption","secure"]' >> "$GITHUB_OUTPUT"
-          elif git diff --quiet "$revision" HEAD -- Distribution/{Images,Releases,RecoveryDeployment,Debian,Boot,LiveImage/config/includes.chroot} System Recovery LICENSES/CC-BY-SA-4.0.txt ':(exclude)Recovery/Installation' ':(exclude)Distribution/Releases/native'; then
+          elif git diff --quiet "$revision" HEAD -- Distribution/{Images,Releases,RecoveryDeployment,Debian,Boot} System Recovery LICENSES/CC-BY-SA-4.0.txt ':(exclude)Recovery/Installation' ':(exclude)Distribution/Releases/native'; then
             echo "::warning::Testing the changed installer component in isolation. Full image gate outstanding."
             echo "component=true" >> "$GITHUB_OUTPUT"
             echo "composed=true" >> "$GITHUB_OUTPUT"
@@ -84,8 +84,9 @@ jobs:
             Recovery/Installation
             Distribution/Releases
             LICENSES
-      - name: Validate stock root provenance
+      - name: Authenticate the pinned system, Recovery and standalone medium
         env:
+          SUITE: ${{ matrix.suite }}
           GH_TOKEN: ${{ github.token }}
         run: bash .github/boot/inputs.sh
       - name: Prepare disposable OVMF builder

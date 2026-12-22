@@ -20,8 +20,9 @@ def launch():
 with launch() as guest, monitor() as channel:
     with (evidence / 'request.serial').open('w') as log:
         guest.logfile_read = log
-        startup(guest, channel, 'external', 'Installation observer ready', require_logo=True)
+        startup(guest, channel, 'external', None, require_logo=True)
         screen = Screen(channel)
+        screen.locate('options', 'enrollment-offer', timeout=45)
         screen.click('options')
         screen.card = (390, 138, 890, 698)
         screen.locate('MokManager', 'certificate')
@@ -30,8 +31,7 @@ with launch() as guest, monitor() as channel:
             time.sleep(.12)
         screen.click('Request')
         screen.locate('^Restart$', 'pending')
-        guest.sendline('finish')
-        guest.expect_exact('Installation mounts released')
+        screen.finish(True, return_page='^Restart$')
         guest.expect(pexpect.EOF)
 
 with launch() as guest, monitor() as channel:

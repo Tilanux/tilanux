@@ -55,7 +55,9 @@ def startup(guest, channel, mode, ready, *, require_logo=False):
     last = ''
     with (frames / 'timing.tsv').open('w') as trace:
         while time.monotonic() - start < 110:
-            if guest.expect_exact([ready, pexpect.TIMEOUT], timeout=.16) == 0:
+            if ready is None:
+                time.sleep(.16)
+            elif guest.expect_exact([ready, pexpect.TIMEOUT], timeout=.16) == 0:
                 break
             frame = scanout(channel)
             width, height = frame.size
@@ -77,7 +79,11 @@ def startup(guest, channel, mode, ready, *, require_logo=False):
                 captured = frame if phase != last else frame.resize((width // 2, height // 2))
                 captured.save(frames / f'{elapsed:07.3f}-{phase}.png')
             last = phase
+            # An unmodified medium has no serial observer. Once the
+            # desktop appears the caller verifies the actual native controls.
+            if ready is None and found and light > 30:
+                break
         else:
-            raise RuntimeError('Startup did not reach ' + ready)
+            raise RuntimeError('Startup did not reach ' + (ready or 'graphical handoff'))
     if require_logo and not found:
         raise RuntimeError('No correctly scaled, centered Plymouth logo on ' + mode)

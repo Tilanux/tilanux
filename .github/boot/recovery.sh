@@ -1,7 +1,7 @@
 #!/bin/bash
 # Copyright (c) 2026 Asaad Khan. All rights reserved.
 # Part of Tilanux. See LICENSE and NOTICE at the repository root.
-# Disposable Type 1 fixtures under §17. No installed System or account disk.
+# Authenticate the standalone medium before creating disposable observer copies.
 set -euo pipefail
 test -f /.dockerenv
 test "$PWD" = /work
@@ -67,49 +67,42 @@ StandardError=tty
 TTYPath=/dev/ttyS0
 UNIT
 (cd observe && find . -print0 | cpio --null -o -H newc >../observer)
-mkdir -p "medium/images/$token"
-cp /inputs/recovery.squashfs "medium/images/$token/"
-uuid=$(cat /proc/sys/kernel/random/uuid)
-part=$(cat /proc/sys/kernel/random/uuid)
-efi_mib=$(( 96 + ($(stat -c%s "$kernel") + $(stat -c%s /inputs/recovery.initramfs)) / 1048576 ))
-make_esp() {
-    local name=$1 options=$2 boot=/inputs/external.efi
-    if [[ $name == internal.fat ]]; then boot=/inputs/installed.efi; fi
-    mkfs.fat -C -F32 -s 1 "$name" "$((efi_mib*1024))"
-    mmd -i "$name" ::EFI ::EFI/BOOT ::loader ::loader/entries ::recovery
-    mcopy -i "$name" /inputs/shim.efi ::EFI/BOOT/BOOTX64.EFI
-    mcopy -i "$name" /inputs/mokmanager.efi ::EFI/BOOT/mmx64.efi
-    # Debian shim uses this second-stage filename for both signed loaders.
-    mcopy -i "$name" "$boot" ::EFI/BOOT/grubx64.efi
-    mcopy -i "$name" "$kernel" ::recovery/linux
-    mcopy -i "$name" /inputs/recovery.initramfs ::recovery/initrd
-    mcopy -i "$name" observer ::recovery/observer
-    printf 'default tilanux-recovery.conf\nauto-entries no\neditor no\n' >loader.conf
-    local console="console=tty0 console=ttyS0,115200"
-    if [[ $MODE != recovery ]]; then console="quiet splash vt.global_cursor_default=0 systemd.show_status=auto"; fi
-    cat >tilanux-recovery.conf <<BLS
-title Tilanux Recovery
-linux /recovery/linux
-initrd /recovery/initrd
-initrd /recovery/observer
-options boot=tilanux ro noresume panic=15 systemd.gpt_auto=0 $console tilanux.release=$token $options
-BLS
-    mcopy -i "$name" loader.conf ::loader/
-    mcopy -i "$name" tilanux-recovery.conf ::loader/entries/
-    fsck.fat -vn "$name" >"/evidence/recovery/$name.fsck"
-}
-# Date in UTC, including centiseconds. The ISO filesystem UUID is derived
-# from the PVD creation time, independent of the removable device name.
-stamp=$(date -u +%Y%m%d%H%M%S00)
-iso_id=$(sed -E 's/(....)(..)(..)(..)(..)(..)(..)/\1-\2-\3-\4-\5-\6-\7/' <<<"$stamp")
-make_esp external.fat "tilanux.kind=external tilanux.uuid=$iso_id"
+cmp "$kernel" /inputs/stock.kernel
+(
+    cd /inputs/media
+    gpgv --keyring /inputs/installation.gpg SHA256SUMS.sig SHA256SUMS
+    sha256sum -c SHA256SUMS
+    stat -c '%s %n' 'Tilanux Recovery.iso' | diff -u size -
+    cmp release.json /inputs/release.json
+    cmp release.sig /inputs/release.sig
+    cp SHA256SUMS SHA256SUMS.sig size layout efi.fsck /evidence/recovery/
+)
+ln -s '/inputs/media/Tilanux Recovery.iso' product.iso
+xorriso -osirrox on -indev product.iso -extract /efi.img external.fat
+# All observations requiring an extra initrd run on a separate disk.
+# Locate the GPT ESP and prove it is also the exact El Torito image.
+sector=$(sfdisk --json product.iso | jq -er '.partitiontable | select(.sectorsize == 512) |
+    [.partitions[] | select(.type == "C12A7328-F81F-11D2-BA4B-00A0C93EC93B")] | select(length == 1) | .[0].start')
+efi_bytes=$(stat -c%s external.fat)
+cmp -n "$efi_bytes" product.iso external.fat "$((sector*512))" 0
+entry=::loader/entries/tilanux-recovery.conf
+mcopy -i external.fat "$entry" original.conf
+test "$(grep -c '^initrd ' original.conf)" = 1
+grep -Fx 'initrd /recovery/initrd' original.conf
+grep -F "tilanux.release=$token tilanux.kind=external tilanux.uuid=$(blkid -p -s UUID -o value product.iso)" original.conf
+cp original.conf /evidence/recovery/
+sed '/^initrd /a initrd /recovery/observer' original.conf >observed.conf
+if [[ $MODE == recovery ]]; then
+    sed -i 's/quiet splash vt.global_cursor_default=0 systemd.show_status=auto/console=tty0 console=ttyS0,115200/' observed.conf
+fi
+mcopy -i external.fat observer ::recovery/observer
+mcopy -o -i external.fat observed.conf "$entry"
+fsck.fat -vn external.fat >/evidence/recovery/observed.fsck
+cp --reflink=auto product.iso observed.iso
+dd if=external.fat of=observed.iso bs=1M oflag=seek_bytes seek="$((sector*512))" conv=notrunc status=none
+# The HTTPS server uses the same authenticated artifacts as offline media.
 mkdir installation
 cp /inputs/{release.json,release.sig,system.tar.zst,recovery.deb,coordinator.deb,installed.packages,sources.tsv,packages.tsv,components.tsv,indexes,versions,construction.InRelease,construction.gpg,closure.InRelease,closure.gpg} installation/
-xorriso -as mkisofs -R -iso-level 3 -V TILANUX --modification-date="$stamp" \
-  -e efi.img -no-emul-boot -efi-boot-part --efi-boot-image \
-  -o recovery.iso -graft-points /=medium /efi.img=external.fat /installation=installation
-xorriso -indev recovery.iso -report_el_torito plain -report_system_area plain > /evidence/recovery/iso
-test "$(blkid -p -s UUID -o value recovery.iso)" = "$iso_id"
 cpu=max
 if [[ -c /dev/kvm ]]; then cpu=host; fi
 guest=(qemu-system-x86_64 -machine 'q35,accel=kvm:tcg,smm=on' -global driver=cfi.pflash01,property=secure,value=on -cpu "$cpu" -m 4096 -smp 3
@@ -120,7 +113,16 @@ if [[ ${1:-recovery} != recovery ]]; then
     source /ci/installation.sh
     exit 0
 fi
-make_esp internal.fat "tilanux.kind=internal tilanux.uuid=$uuid tilanux.part=$part"
+mkdir -p "medium/images/$token"
+cp /inputs/recovery.squashfs "medium/images/$token/"
+uuid=$(cat /proc/sys/kernel/random/uuid)
+part=$(cat /proc/sys/kernel/random/uuid)
+efi_mib=$((efi_bytes/1048576))
+cp external.fat internal.fat
+mcopy -o -i internal.fat /inputs/installed.efi ::EFI/BOOT/grubx64.efi
+sed "s/tilanux.kind=external .*/tilanux.kind=internal tilanux.uuid=$uuid tilanux.part=$part/" observed.conf >internal.conf
+mcopy -o -i internal.fat internal.conf "$entry"
+fsck.fat -vn internal.fat >/evidence/recovery/internal.fsck
 start=$((efi_mib+1))
 size=$((bytes/1048576+512))
 truncate -s "$((start+size+1))M" internal.raw
@@ -129,7 +131,7 @@ printf 'label: gpt\nstart=1MiB,size=%sMiB,type=U\nstart=%sMiB,size=%sMiB,type=L,
 sfdisk --dump internal.raw > /evidence/recovery/internal.gpt
 dd if=internal.fat of=internal.raw bs=1M seek=1 conv=notrunc,sparse status=none
 mkfs.ext4 -qF -d medium -U "$uuid" -b 4096 -E "offset=$((start*1048576))" internal.raw "$((size*256))"
-sha256sum recovery.iso internal.raw > /evidence/recovery/media.sha256
+sha256sum product.iso observed.iso internal.raw > /evidence/recovery/media.sha256
 run_guest() {
     local kind=$1 width=$2 height=$3
     shift 3
@@ -137,8 +139,10 @@ run_guest() {
     timeout 600 python3 /ci/recovery.py "$kind" "${guest[@]}" -device "virtio-vga,xres=$width,yres=$height" "$@"
 }
 result=0
-run_guest optical 800 600 -nic none -drive file=recovery.iso,media=cdrom,readonly=on,format=raw || result=1
-run_guest usb 1024 768 -nic none -device qemu-xhci -drive if=none,id=stick,file=recovery.iso,readonly=on,format=raw \
+run_guest standalone 1024 768 -nic none -device qemu-xhci -drive if=none,id=stick,file=product.iso,readonly=on,format=raw \
+    -device usb-storage,drive=stick,bootindex=1 || result=1
+run_guest optical 800 600 -nic none -drive file=observed.iso,media=cdrom,readonly=on,format=raw || result=1
+run_guest usb 1024 768 -nic none -device qemu-xhci -drive if=none,id=stick,file=observed.iso,readonly=on,format=raw \
     -device usb-storage,drive=stick,bootindex=1 || result=1
 run_guest internal 1280 800 -nic user,model=virtio-net-pci -drive if=none,id=local,file=internal.raw,format=raw \
     -device virtio-blk-pci,drive=local,bootindex=1 || result=1
