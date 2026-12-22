@@ -13,6 +13,7 @@
 #include <xkbcommon/xkbcommon-keysyms.h>
 
 #include "accelerators/AcceleratorConfiguration.h"
+#include "accelerators/AcceleratorDelegate.h"
 #include "accelerators/AcceleratorTable.h"
 #include "core/Logging.h"
 #include "session/SessionController.h"
@@ -147,6 +148,11 @@ bool AcceleratorController::canPerformAction(AcceleratorAction action,
     const Restriction restriction = acceleratorProcessingRestriction(action);
     if (restriction != Restriction::None)
         return restriction == Restriction::PreventProcessingAndPropagation;
+
+    if ((action == AcceleratorAction::ToggleAppList || action == AcceleratorAction::ToggleClipboardHistory
+         || action == AcceleratorAction::ToggleShowDesktop)
+        && (!m_context.delegate || !m_context.delegate->desktopAvailable()))
+        return false;
 
     // False gives the focused window a chance at the key instead.
     switch (action) {

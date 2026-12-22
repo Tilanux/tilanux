@@ -15,6 +15,7 @@
 #include "auth/AuthUI.h"
 #include "base/Signal.h"
 #include "base/Timer.h"
+#include "base/WeakPtr.h"
 #include "compositor/Compositor.h"
 #include "compositor/Output.h"
 #include "core/CompositorOptions.h"
@@ -97,7 +98,7 @@ class HotCornerSettings;
 
 namespace shell {
 class MotionWallpaper;
-class DockWindow;
+class MenuBarWindow;
 class Wallpaper;
 class Shell;
 struct ScreenCaptureServices;
@@ -162,7 +163,7 @@ private:
     void connectMotionWallpaper(shell::Wallpaper &wallpaper);
     void updateMotionDisplayPower();
     std::string shortcutText(const std::string &key, uint32_t modifiers, bool activeWindow);
-    shell::ScreenCaptureServices screenCaptureServices(shell::DockWindow *dockWindow, shell::Wallpaper *wallpaper);
+    shell::ScreenCaptureServices screenCaptureServices();
     std::vector<compositor::Output *> outputModels() const;
     void publishDisplayState();
     void probeCursor();
@@ -357,9 +358,10 @@ private:
     // Last, so they go before any receiver they call.
     base::Subscription m_computerControlDrawn;
     base::Subscription m_menuBarAgentControl;
-    std::vector<base::Subscription> m_shellSubscriptions;
+    shell::MenuBarWindow *m_bar = nullptr;
     std::vector<base::Subscription> m_motionWallpaperSubscriptions;
     std::vector<base::Subscription> m_compositorSubscriptions;
+    base::WeakPtrFactory<CompositorShell> m_weakFactory {this};
 };
 
 } // namespace core

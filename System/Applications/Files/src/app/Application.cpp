@@ -179,15 +179,25 @@ void Application::takeNamesWhenFree()
     });
 }
 
-bool Application::startDesktop(int socket)
+bool Application::connectDesktop(int socket)
 {
-    if (socket >= 0) {
-        m_trustedConnection = ui::TrustedConnection::fromFd(socket);
-        if (!m_trustedConnection || !m_trustedConnection->hasShell())
-            return false;
-    }
-    m_desktop = std::make_unique<DesktopWindow>(m_trustedConnection.get(), *this);
+    auto connection = ui::TrustedConnection::fromFd(socket);
+    if (!connection || !connection->hasShell() || m_trustedConnection || m_desktop)
+        return false;
+    m_trustedConnection = std::move(connection);
     return true;
+}
+
+void Application::activateDesktop()
+{
+    if (m_trustedConnection && !m_desktop)
+        m_desktop = std::make_unique<DesktopWindow>(m_trustedConnection.get(), *this);
+}
+
+void Application::showDesktopWindow()
+{
+    if (!m_trustedConnection && !m_desktop)
+        m_desktop = std::make_unique<DesktopWindow>(nullptr, *this);
 }
 
 void Application::openFiles(const std::vector<std::string>& paths)

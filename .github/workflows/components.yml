@@ -196,6 +196,14 @@ jobs:
             echo "Tests passed (timing-labelled suites excluded, as ever)."
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Collect shell composition captures
+        if: always() && github.event_name == 'workflow_dispatch' && contains(needs.resolve.outputs.components, 'tilanux-compositor')
+        uses: actions/upload-artifact@v4
+        with:
+          name: shell-composition
+          path: build/tilanux-compositor/tests/composition-*.png
+          if-no-files-found: error
+
       - name: Save the compiler cache
         uses: actions/cache/save@v4
         if: always()

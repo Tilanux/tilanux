@@ -75,6 +75,8 @@ const base::Rect kOutput(0, 0, 1000, 800);
 class RecordingDelegate : public AcceleratorDelegate
 {
 public:
+    bool desktop = true;
+    bool desktopAvailable() const override { return desktop; }
     void toggleAppList() override { ++appListToggles; }
     void takeScreenshot(bool toClipboard) override
     {
@@ -617,6 +619,20 @@ TEST(AcceleratorLaunchpadStateMachine, OnlyALoneMetaTapTriggers)
     --pressed;
     machine.onKey(XKB_KEY_Super_L, false);
     EXPECT_FALSE(machine.canHandleLaunchpad());
+}
+
+TEST_F(AcceleratorTest, DesktopCommandsRequireTheirPresentation)
+{
+    delegate.desktop = false;
+    EXPECT_FALSE(controller->performActionWithoutKey(AcceleratorAction::ToggleAppList));
+    EXPECT_FALSE(controller->performActionWithoutKey(AcceleratorAction::ToggleClipboardHistory));
+    EXPECT_FALSE(controller->performActionWithoutKey(AcceleratorAction::ToggleShowDesktop));
+    EXPECT_FALSE(controller->performActionWithoutKey(AcceleratorAction::FocusNotification));
+    EXPECT_EQ(0, delegate.appListToggles);
+    EXPECT_EQ(0, delegate.clipboardHistoryToggles);
+    delegate.desktop = true;
+    EXPECT_TRUE(controller->performActionWithoutKey(AcceleratorAction::ToggleClipboardHistory));
+    EXPECT_EQ(1, delegate.clipboardHistoryToggles);
 }
 
 TEST_F(AcceleratorTest, ALoneMetaOpensTheLaunchpadAndMetaChordsDoNot)

@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_ACCELERATORS_ACCELERATOR_DELEGATE_H_
 #define TILANUX_ACCELERATORS_ACCELERATOR_DELEGATE_H_
@@ -14,7 +17,7 @@ class AcceleratorDelegate
 public:
     virtual ~AcceleratorDelegate() = default;
 
-    // org.tilanux.Launchpad.toggle.
+    virtual bool desktopAvailable() const = 0;
     virtual void toggleAppList() = 0;
 
     // org.tilanux.Screenshot.
@@ -23,7 +26,6 @@ public:
     virtual void startCaptureMode() = 0;
     virtual void stopScreenRecording() = 0;
 
-    // org.tilanux.ClipboardHistory.toggle.
     virtual void toggleClipboardHistory() = 0;
 
     // org.tilanux.MenuBar: control the current MPRIS player.
@@ -47,8 +49,9 @@ public:
 class DBusAcceleratorDelegate : public AcceleratorDelegate
 {
 public:
-    // The launchpad drawn in this process; unset, the call goes over D-Bus.
+    bool desktopAvailable() const override { return bool(launchpadToggle); }
     std::function<void()> launchpadToggle;
+    std::function<void()> clipboardToggle;
 
     void toggleAppList() override;
     void takeScreenshot(bool toClipboard) override;

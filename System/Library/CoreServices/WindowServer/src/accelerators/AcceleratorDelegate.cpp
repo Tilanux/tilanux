@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "accelerators/AcceleratorDelegate.h"
 
@@ -32,11 +35,8 @@ void callOsd(const char *method)
 
 void DBusAcceleratorDelegate::toggleAppList()
 {
-    if (launchpadToggle) {
+    if (launchpadToggle)
         launchpadToggle();
-        return;
-    }
-    call("org.tilanux.Launchpad", "/Launchpad", "toggle");
 }
 
 void DBusAcceleratorDelegate::takeScreenshot(bool toClipboard)
@@ -61,7 +61,8 @@ void DBusAcceleratorDelegate::stopScreenRecording()
 
 void DBusAcceleratorDelegate::toggleClipboardHistory()
 {
-    call("org.tilanux.ClipboardHistory", "/ClipboardHistory", "toggle");
+    if (clipboardToggle)
+        clipboardToggle();
 }
 
 void DBusAcceleratorDelegate::mediaPlayPause()

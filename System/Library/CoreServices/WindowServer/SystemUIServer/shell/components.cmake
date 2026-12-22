@@ -19,7 +19,6 @@ target_link_libraries(tilanux-shell-wallpaper PUBLIC tilanux-shell Tilanux::Appe
     tilanux-motion-protocol PRIVATE Tilanux::PowerProfilesClient PkgConfig::Libdrm)
 target_compile_definitions(tilanux-shell-wallpaper PRIVATE
     TILANUX_MOTION_DECODER="${CMAKE_INSTALL_FULL_LIBEXECDIR}/tilanux-motion-decoder")
-target_link_libraries(tilanux-compositor PRIVATE tilanux-shell-wallpaper)
 
 add_library(tilanux-shell-osd STATIC
     SystemUIServer/shell/osd/LevelTrack.cpp
@@ -30,7 +29,6 @@ add_library(tilanux-shell-osd STATIC
 )
 target_link_libraries(tilanux-shell-osd PUBLIC tilanux-shell tilanux-shell-menubar
     Tilanux::AudioClient)
-target_link_libraries(tilanux-compositor PRIVATE tilanux-shell-osd)
 
 add_library(tilanux-shell-dock-view STATIC
     SystemUIServer/shell/dock/DockIcon.cpp
@@ -48,7 +46,6 @@ add_library(tilanux-shell-dock-view STATIC
     SystemUIServer/shell/dock/DockWindowLayout.cpp
 )
 target_link_libraries(tilanux-shell-dock-view PUBLIC tilanux-shell tilanux-shell-dock)
-target_link_libraries(tilanux-compositor PRIVATE tilanux-shell-dock-view)
 
 add_library(tilanux-shell-clipboard-view STATIC
     SystemUIServer/shell/clipboard/ClipboardPicker.cpp
@@ -57,14 +54,12 @@ add_library(tilanux-shell-clipboard-view STATIC
     SystemUIServer/shell/clipboard/ClipboardPickerView.h
 )
 target_link_libraries(tilanux-shell-clipboard-view PUBLIC tilanux-shell tilanux-shell-clipboard)
-target_link_libraries(tilanux-compositor PRIVATE tilanux-shell-clipboard-view)
 
 add_library(tilanux-shell-notresponding STATIC
     SystemUIServer/shell/notresponding/NotRespondingSheets.cpp
     SystemUIServer/shell/notresponding/NotRespondingSheets.h
 )
 target_link_libraries(tilanux-shell-notresponding PUBLIC tilanux-shell)
-target_link_libraries(tilanux-compositor PRIVATE tilanux-shell-notresponding)
 add_library(tilanux-shell-screenshot STATIC
     SystemUIServer/shell/screenshot/CaptureClipboard.cpp
     SystemUIServer/shell/screenshot/CaptureClipboard.h
@@ -85,7 +80,6 @@ add_library(tilanux-shell-screenshot STATIC
 )
 target_link_libraries(tilanux-shell-screenshot PUBLIC tilanux-shell tilanux-shell-common
     tilanux-wayland tilanux-wayland-private-shell Tilanux::AudioClient)
-target_link_libraries(tilanux-compositor PRIVATE tilanux-shell-screenshot)
 find_package(TilanuxClients REQUIRED COMPONENTS networkmanager bluez)
 add_library(tilanux-shell-secrets STATIC
     SystemUIServer/shell/secrets/BluetoothPairingDialog.cpp
@@ -105,7 +99,6 @@ add_library(tilanux-shell-secrets STATIC
 )
 target_link_libraries(tilanux-shell-secrets PUBLIC tilanux-shell
     Tilanux::NetworkManagerClient Tilanux::BluezClient)
-target_link_libraries(tilanux-compositor PRIVATE tilanux-shell-secrets)
 add_library(tilanux-shell-notification-view STATIC
     SystemUIServer/shell/notification/NotificationCard.cpp
     SystemUIServer/shell/notification/NotificationCard.h
@@ -121,7 +114,6 @@ add_library(tilanux-shell-notification-view STATIC
     SystemUIServer/shell/notification/NotificationUI.h
 )
 target_link_libraries(tilanux-shell-notification-view PUBLIC tilanux-shell tilanux-shell-notification)
-target_link_libraries(tilanux-compositor PRIVATE tilanux-shell-notification-view)
 add_library(tilanux-shell-launchpad-view STATIC
     SystemUIServer/shell/launchpad/LaunchpadCell.cpp
     SystemUIServer/shell/launchpad/LaunchpadCell.h
@@ -143,7 +135,6 @@ add_library(tilanux-shell-launchpad-view STATIC
 )
 target_link_libraries(tilanux-shell-launchpad-view PUBLIC tilanux-shell tilanux-shell-launchpad
     tilanux-shell-wallpaper)
-target_link_libraries(tilanux-compositor PRIVATE tilanux-shell-launchpad-view)
 find_package(TilanuxClients REQUIRED COMPONENTS networkmanager bluez audio)
 add_library(tilanux-shell-controlcenter STATIC
     SystemUIServer/shell/controlcenter/ControlCenter.cpp
@@ -168,7 +159,6 @@ add_library(tilanux-shell-controlcenter STATIC
 target_link_libraries(tilanux-shell-controlcenter PUBLIC tilanux-shell tilanux-shell-osd
     tilanux-shell-menubar tilanux-shell-notification Tilanux::NetworkManagerClient
     Tilanux::BluezClient Tilanux::AudioClient)
-target_link_libraries(tilanux-compositor PRIVATE tilanux-shell-controlcenter)
 add_library(tilanux-shell-bar-items STATIC
     SystemUIServer/shell/menubar/BarItem.cpp
     SystemUIServer/shell/menubar/BarItem.h
@@ -196,5 +186,23 @@ add_library(tilanux-shell-menubar-view STATIC
 )
 target_link_libraries(tilanux-shell-menubar-view PUBLIC tilanux-shell tilanux-shell-bar-items
     tilanux-shell-menubar tilanux-shell-wallpaper Tilanux::AudioClient)
-target_link_libraries(tilanux-compositor PRIVATE tilanux-shell-menubar-view)
 include(SystemUIServer/shell/menubar/app_menus.cmake)
+
+add_library(tilanux-shell-composition STATIC
+    SystemUIServer/shell/composition/ShellComposition.cpp
+    SystemUIServer/shell/composition/ShellComposition.h
+    SystemUIServer/shell/composition/DesktopShell.cpp
+    SystemUIServer/shell/composition/DesktopShell.h)
+target_link_libraries(tilanux-shell-composition PUBLIC tilanux-shell PRIVATE
+    tilanux-shell-wallpaper
+    tilanux-shell-osd
+    tilanux-shell-dock-view
+    tilanux-shell-clipboard-view
+    tilanux-shell-notresponding
+    tilanux-shell-screenshot
+    tilanux-shell-secrets
+    tilanux-shell-notification-view
+    tilanux-shell-launchpad-view
+    tilanux-shell-controlcenter
+    tilanux-shell-menubar-view)
+target_link_libraries(tilanux-compositor PRIVATE tilanux-shell-composition)

@@ -2,6 +2,10 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
+
+#include <algorithm>
 #include <functional>
 
 #include <gtest/gtest.h>
@@ -15,6 +19,13 @@
 #include "scene/Node.h"
 #include "scene/Scene.h"
 #include "scene/SurfaceNode.h"
+#include "LoopTestUtil.h"
+#include "shell/composition/DesktopShell.h"
+#include "shell/composition/ShellComposition.h"
+#include "shell/menubar/MenuBarWindow.h"
+#include "shell/screenshot/ScreenGrabber.h"
+#include "shell/ShellData.h"
+#include "shell/wallpaper/Wallpaper.h"
 #include "shell/Shell.h"
 #include "shell/ShellHost.h"
 #include "shell/ShellWindow.h"
@@ -58,12 +69,14 @@ private:
 class ShellGpuPixels : public testing::TestWithParam<double>
 {
 protected:
-    void SetUp() override
+    void SetUp() override { start(kOutput); }
+
+    void start(const base::Rect &bounds)
     {
         renderer = EglRendererTestAccess::create();
         ASSERT_TRUE(renderer);
-        native = base::Size(base::roundToInt(kOutput.width() * scale()),
-                            base::roundToInt(kOutput.height() * scale()));
+        native = base::Size(base::roundToInt(bounds.width() * scale()),
+                            base::roundToInt(bounds.height() * scale()));
         const EGLint attributes[] = {EGL_WIDTH, native.width(), EGL_HEIGHT, native.height(),
                                      EGL_NONE};
         const auto surface =
@@ -73,7 +86,7 @@ protected:
 
         compositor.setOutputScale(
                 *compositor::OutputScale::fromNumerator(uint32_t(scale() * 120)));
-        manager.setOutputBounds(kOutput);
+        manager.setOutputBounds(bounds);
         shell = std::make_unique<shell::Shell>(
                 shell::ShellEnvironment {&compositor, &manager, &seat, nullptr});
     }
@@ -245,3 +258,82 @@ TEST_P(ShellGpuPixels, APopupGrowingInItsOwnFrameShowsItsNewSizeInThatFrame)
 }
 
 INSTANTIATE_TEST_SUITE_P(Scales, ShellGpuPixels, testing::Values(1.0, 1.5));
+
+namespace {
+
+class CompositionPixels : public ShellGpuPixels
+{
+protected:
+    const base::Rect bounds {0, 0, scale() == 1 ? 1024 : 1366, 768};
+
+    void SetUp() override
+    {
+        shell::setShellDataDirectoryForTesting(TILANUX_SOURCE_DIR "/data/shell");
+        scene.setSize(bounds.size());
+        start(bounds);
+    }
+
+    int count(wm::WindowRole role) const
+    {
+        const auto &windows = shell->windows();
+        return int(std::count_if(windows.begin(), windows.end(), [role](const auto *window) {
+            return window->role() == role;
+        }));
+    }
+
+    void capture(const std::string &name)
+    {
+        test::processPendingEvents();
+        renderer->setOutputContext({"out", bounds, native, scale(), 0, ++frameCount});
+        renderer->frameTime = 1000.0 * double(frameCount);
+        compositor.frameStarted(renderer->frameTime);
+        ASSERT_TRUE(renderer->beginFrame(target.get()));
+        const ui::Bitmap image = renderer->captureFrame([&] {
+            compositor.updateTextures(*renderer);
+            scene.render(*renderer);
+        });
+        renderer->cancelFrame();
+        ASSERT_FALSE(image.isNull());
+        EXPECT_EQ(image.size(), native);
+        EXPECT_TRUE(image.savePng("composition-" + name + "-" + std::to_string(int(scale() * 100)) + ".png"));
+    }
+};
+
+TEST_P(CompositionPixels, DesktopViewsAreOptionalAndAddedOnlyOnce)
+{
+    shell::ScreenCaptureServices services;
+    services.selection = seat.selection();
+    auto *composition = shell->addComponent(std::make_unique<shell::ShellComposition>(
+            *shell, std::move(services), shell::Presentation::InstallationShell, false));
+    auto *bar = &composition->bar();
+    shell::Wallpaper::Background background;
+    background.path = TILANUX_SOURCE_DIR "/../../Resources/Wallpapers/sources/default.jpg";
+    composition->wallpaper().setBackground(background);
+    ASSERT_TRUE(test::runUntil([&] { return composition->wallpaper().isJudged(); }, std::chrono::seconds(15)));
+    EXPECT_EQ(composition->desktop(), nullptr);
+    EXPECT_EQ(count(wm::WindowRole::Panel), 1);
+    EXPECT_EQ(count(wm::WindowRole::Dock), 0);
+    EXPECT_EQ(count(wm::WindowRole::Launchpad), 0);
+    EXPECT_EQ(count(wm::WindowRole::Picker), 0);
+    const int height = shell::MenuBarWindow::kHeight;
+    ASSERT_NE(shell->output({}), nullptr);
+    EXPECT_EQ(shell->workArea(*shell->output({})), base::Rect(0, height, bounds.width(), bounds.height() - height));
+    capture("installation");
+
+    auto &desktop = composition->activateDesktop();
+    EXPECT_EQ(&desktop, &composition->activateDesktop());
+    EXPECT_EQ(bar, &composition->bar());
+    EXPECT_EQ(count(wm::WindowRole::Panel), 1);
+    EXPECT_EQ(count(wm::WindowRole::Dock), 1);
+    EXPECT_EQ(count(wm::WindowRole::Launchpad), 1);
+    EXPECT_EQ(count(wm::WindowRole::Picker), 1);
+    ASSERT_TRUE(test::runUntil([&] {
+        auto dock = desktop.captureDock();
+        return dock && !dock->geometry.isEmpty() && shell->workArea(*shell->output({})).bottom() < bounds.bottom();
+    }));
+    capture("desktop");
+}
+
+INSTANTIATE_TEST_SUITE_P(Scales, CompositionPixels, testing::Values(1.0, 1.5, 2.0));
+
+} // namespace

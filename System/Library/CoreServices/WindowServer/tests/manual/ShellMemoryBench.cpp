@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 // What the compositor's shell components cost in memory, one step at a time:
 //
@@ -781,7 +784,9 @@ std::map<std::string, Component> components()
                 }
                 std::fflush(stdout);
             }};
-    static shell::NotificationUi *notifications = nullptr;
+    struct NotificationService : shell::Component {
+        std::unique_ptr<shell::Notifications> backend;
+    };
     // Whether the bench owns the notification names, so that what it sends
     // reaches it and not a session that already has a notification server.
     static bool notificationsServed = false;
@@ -789,11 +794,13 @@ std::map<std::string, Component> components()
             [](Desktop &desktop, base::dbus::Connection *bus) {
                 shell::Notifications::Files files {shellConf(), scratchPath("notification-history.json"),
                                                    scratchPath("notification-images")};
-                notifications = desktop.shell()->addComponent(std::make_unique<shell::NotificationUi>(
-                        desktop.shell(), std::make_unique<shell::Notifications>(
-                                                 bus, desktop.shell()->applications(), &desktop.shell()->tasks(),
-                                                 files)));
-                notificationsServed = bus && notifications->registerServices();
+                auto service = std::make_unique<NotificationService>();
+                service->backend = std::make_unique<shell::Notifications>(
+                        bus, desktop.shell()->applications(), &desktop.shell()->tasks(), files);
+                auto *notifications = desktop.shell()->addComponent(std::move(service));
+                desktop.shell()->addComponent(std::make_unique<shell::NotificationUi>(
+                        desktop.shell(), *notifications->backend));
+                notificationsServed = bus && notifications->backend->registerServices();
                 if (!notificationsServed)
                     std::fprintf(stderr, "notifications: the bus names are taken; nothing is sent\n");
             },

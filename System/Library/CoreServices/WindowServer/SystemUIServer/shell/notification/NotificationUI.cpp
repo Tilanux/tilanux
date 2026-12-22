@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "shell/notification/NotificationUI.h"
 
@@ -11,10 +14,9 @@
 
 namespace tilanux::shell {
 
-NotificationUi::NotificationUi(Shell *shell, std::unique_ptr<Notifications> notifications)
-    : m_notifications(std::move(notifications))
-    , m_popups(std::make_unique<NotificationPopups>(shell, m_notifications->banners()))
-    , m_centre(std::make_unique<NotificationCentre>(shell, m_notifications->history(), m_notifications->banners()))
+NotificationUi::NotificationUi(Shell *shell, Notifications &notifications)
+    : m_popups(std::make_unique<NotificationPopups>(shell, notifications.banners()))
+    , m_centre(std::make_unique<NotificationCentre>(shell, notifications.history(), notifications.banners()))
 {
     m_openChanged = m_centre->openChanged.connect([this] { panelsChanged(); });
 }
@@ -22,15 +24,8 @@ NotificationUi::NotificationUi(Shell *shell, std::unique_ptr<Notifications> noti
 NotificationUi::~NotificationUi()
 {
     m_openChanged.reset();
-    // The views go before the models they show.
     m_centre.reset();
     m_popups.reset();
-    m_notifications.reset();
-}
-
-bool NotificationUi::registerServices()
-{
-    return m_notifications->registerServices();
 }
 
 bool NotificationUi::hasPanel(Panel panel) const

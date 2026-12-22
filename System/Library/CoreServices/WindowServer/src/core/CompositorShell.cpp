@@ -60,29 +60,12 @@
 #include "scene/OverviewNode.h"
 #include "scene/SlideOutNode.h"
 #include "session/SessionState.h"
-#include "shell/clipboard/ClipboardHistory.h"
-#include "shell/clipboard/ClipboardPicker.h"
 #include "shell/common/TaskManager.h"
-#include "shell/controlcenter/ControlCenter.h"
-#include "shell/dock/Dock.h"
-#include "shell/dock/DockWindow.h"
-#include "shell/notresponding/NotRespondingSheets.h"
-#include "shell/notification/NotificationUI.h"
-#include "shell/notification/NotificationPopups.h"
-#include "shell/notification/Notifications.h"
-#include "shell/launchpad/Launchpad.h"
-#include "shell/launchpad/LaunchpadWindow.h"
-#include "shell/menubar/AppMenusView.h"
-#include "shell/osd/OSD.h"
-#include "shell/screenshot/ScreenCapture.h"
-#include "shell/screenshot/ScreenGrabber.h"
-#include "shell/secrets/SecretPrompts.h"
-#include "shell/Shell.h"
-#include "shell/ShellWindow.h"
-#include "shell/menubar/DeviceUsage.h"
-#include "shell/menubar/MenuBar.h"
+#include "shell/composition/DesktopShell.h"
+#include "shell/composition/ShellComposition.h"
 #include "shell/menubar/MenuBarWindow.h"
-#include "shell/menubar/VpnNotifier.h"
+#include "shell/screenshot/ScreenGrabber.h"
+#include "shell/Shell.h"
 #include "scene/WallpaperNode.h"
 #include "shell/wallpaper/Wallpaper.h"
 #include "switcher/SwitcherView.h"
@@ -745,7 +728,10 @@ bool CompositorShell::init()
     if (!initDisplay())
         return false;
     // After the ready byte, so the session does not wait for the toolkit's start.
-    mainLoop()->post([this] { initShell(); });
+    mainLoop()->post([self = m_weakFactory.getWeakPtr()] {
+        if (self)
+            self->initShell();
+    });
     return true;
 }
 
@@ -779,91 +765,31 @@ void CompositorShell::initShell()
     };
     m_shell = std::make_unique<shell::Shell>(environment);
 
-    // First, so the components that share its decode go before it.
-    auto *wallpaper = m_shell->addComponent(std::make_unique<shell::Wallpaper>(m_shell.get()));
+    auto *composition = m_shell->addComponent(std::make_unique<shell::ShellComposition>(
+            *m_shell, screenCaptureServices(), shell::Presentation::DesktopShell, !m_options.noDrm));
+    auto *wallpaper = &composition->wallpaper();
     m_wallpaper = wallpaper;
     m_secureScene.setPictureLoader([wallpaper](const std::string &path, const base::Size &deviceSize,
                                                std::function<void(const ui::Bitmap &)> done) {
         return wallpaper->cache().load(path, deviceSize, std::move(done));
     });
     connectMotionWallpaper(*wallpaper);
-    auto *osd = m_shell->addComponent(std::make_unique<shell::Osd>(
-            m_shell.get(), shell::createSessionOsdLevels(environment.bus)));
-    auto dock = std::make_unique<shell::Dock>(environment.bus, m_shell->tasks(), m_shell->launcher(),
-                                              preferencesFile("shell"));
-    shell::Dock *dockService = dock.get();
-    auto *dockWindow = m_shell->addComponent(std::make_unique<shell::DockWindow>(m_shell.get(), std::move(dock)));
-    auto *clipboard = m_shell->addComponent(std::make_unique<shell::ClipboardPicker>(
-            m_shell.get(), std::make_unique<shell::ClipboardHistory>(environment.bus, *m_seat.selection())));
-    m_shell->addComponent(std::make_unique<shell::NotRespondingSheets>(m_shell.get()));
-    auto *screenshot = m_shell->addComponent(std::make_unique<shell::ScreenCapture>(
-            m_shell.get(), screenCaptureServices(dockWindow, wallpaper)));
-    auto *secrets = m_shell->addComponent(shell::SecretPrompts::create(m_shell.get()));
-    auto *notifications = m_shell->addComponent(std::make_unique<shell::NotificationUi>(
-            m_shell.get(), std::make_unique<shell::Notifications>(
-                                    environment.bus, m_shell->applications(), &m_shell->tasks(),
-                                    shell::Notifications::Files::defaults(), &m_shell->launcher())));
-    auto launchpad = std::make_unique<shell::Launchpad>(environment.bus, m_shell->tasks(), m_shell->launcher(),
-                                                        dockService, preferencesFile("shell"));
-    shell::Launchpad *launchpadService = launchpad.get();
-    m_shell->addComponent(std::make_unique<shell::LaunchpadWindow>(m_shell.get(), std::move(launchpad),
-                                                                   dockService, wallpaper));
-    dockService->applications().hideLaunchpad = [launchpadService] { launchpadService->hide(); };
-    dockService->applications().toggleLaunchpad = [launchpadService] { launchpadService->toggle(); };
-    dockService->minimizedWindows().hideLaunchpad = [launchpadService] { launchpadService->hide(); };
-    if (m_acceleratorDelegate)
-        m_acceleratorDelegate->launchpadToggle = [launchpadService] { launchpadService->toggle(); };
-    auto menuBar = std::make_unique<shell::MenuBar>(
-            environment.bus, environment.bus ? base::dbus::Connection::system(mainLoop()) : nullptr,
-            &m_shell->tasks(), preferencesFile("shell"));
-    shell::MenuBar *menuBarService = menuBar.get();
-    auto *bar = m_shell->addComponent(
-            std::make_unique<shell::MenuBarWindow>(m_shell.get(), std::move(menuBar)));
-    bar->setWallpaper(wallpaper);
+    if (auto *desktop = composition->desktop()) {
+        m_acceleratorDelegate->launchpadToggle = [desktop] { desktop->toggleLaunchpad(); };
+        m_acceleratorDelegate->clipboardToggle = [desktop] { desktop->toggleClipboard(); };
+        m_acceleratorController->focusNotification = [desktop] { desktop->focusNotification(); };
+    }
+    auto *bar = &composition->bar();
+    m_bar = bar;
     if (m_computerControl) {
         bar->setAgentControl(m_computerControl->isActive());
         bar->onStopAgentControl = [this] { m_computerControl->stop(); };
         m_menuBarAgentControl = m_computerControl->activeChanged.connect(
                 [bar](bool active) { bar->setAgentControl(active); });
     }
-    bar->setAppMenus(std::make_unique<shell::AppMenusView>(m_shell.get(), bar->appMenusHost()));
-    bar->setRecording(screenshot->isRecording());
-    bar->onStopRecording = [screenshot] { screenshot->stopRecording(); };
-    m_shellSubscriptions.push_back(screenshot->recordingChanged.connect(
-            [bar, screenshot] { bar->setRecording(screenshot->isRecording()); }));
-    auto *controlCenter = m_shell->addComponent(
-            shell::ControlCenter::create(m_shell.get(), bar->menuBar(), &notifications->notifications().settings()));
-    bar->addPanels(controlCenter);
-    bar->setIndicators(controlCenter);
-    m_shellSubscriptions.push_back(controlCenter->vpnFailed.connect(
-            [bar](const std::string &name, const std::string &message) { bar->vpnNotifier().vpnFailed(name, message); }));
-    if (shell::DeviceUsage *usage = bar->deviceUsage()) {
-        controlCenter->setDeviceUsersSource([usage] {
-            std::vector<shell::DeviceUser> users;
-            for (const shell::DeviceUsage::Application &application : usage->applications())
-                users.push_back({application.name, application.icon, application.camera, application.microphone,
-                                 application.systemAudio});
-            return users;
-        });
-        m_shellSubscriptions.push_back(
-                usage->applicationsChanged.connect([controlCenter] { controlCenter->deviceUsersChanged(); }));
-    }
-    bar->addPanels(notifications);
-    m_acceleratorController->focusNotification = [notifications] { notifications->popups().focusNext(); };
-    if (!m_options.noDrm) {
-        osd->registerService();
-        dockService->registerService();
-        clipboard->history().registerService();
-        screenshot->registerService();
-        secrets->start();
-        notifications->registerServices();
-        launchpadService->registerService();
-        menuBarService->registerServices();
-    }
 }
 
-shell::ScreenCaptureServices CompositorShell::screenCaptureServices(shell::DockWindow *dockWindow,
-                                                                    shell::Wallpaper *wallpaper)
+shell::ScreenCaptureServices CompositorShell::screenCaptureServices()
 {
     shell::ScreenCaptureServices services;
     if (m_globals)
@@ -874,16 +800,6 @@ shell::ScreenCaptureServices CompositorShell::screenCaptureServices(shell::DockW
     services.recorderEnvironment = childEnvironment();
     services.recorderConnection = [this] {
         return m_globals ? m_globals->privileged()->createCaptureConnection() : -1;
-    };
-    services.dock = [dockWindow]() -> std::optional<shell::CaptureDock> {
-        shell::ShellWindow *window = dockWindow->window();
-        if (!window || !window->wmWindow())
-            return std::nullopt;
-        return shell::CaptureDock {window->wmWindow(), dockWindow->primaryGeometry(), dockWindow->cornerRadius(),
-                                   dockWindow->dock().settings().direction() == shell::DockSettings::Bottom};
-    };
-    services.desktop = [wallpaper](wm::Window *desktop, const std::string &output) {
-        return wallpaper->desktopCaptureSource(desktop, output);
     };
     return services;
 }
@@ -1410,6 +1326,7 @@ bool CompositorShell::notifyReady()
 
 CompositorShell::~CompositorShell()
 {
+    m_weakFactory.invalidateWeakPtrs();
     m_decorationTheme.removeObserver(this);
     m_seat.removeObserver(this);
     // Input stops before the clients do: a pointer or keyboard must not be
@@ -1428,10 +1345,13 @@ CompositorShell::~CompositorShell()
     m_acceleratorService.reset();
     m_acceleratorFilter.reset();
     m_acceleratorController.reset();
+    m_acceleratorDelegate.reset();
     // With input stopped, so what the agent holds is left to the seat's teardown.
     m_computerControlPolicy.setController(nullptr);
     m_computerControlDrawn.reset();
     m_menuBarAgentControl.reset();
+    if (m_bar)
+        m_bar->onStopAgentControl = {};
     m_computerControl.reset();
     if (m_windowCycle)
         m_windowCycle->setView(nullptr);
@@ -1443,6 +1363,7 @@ CompositorShell::~CompositorShell()
     m_motionWallpaperSubscriptions.clear();
     m_motionWallpaperPolicy.setMotion(nullptr);
     m_wallpaper = nullptr;
+    m_bar = nullptr;
     m_shell.reset();
     m_windowCycle.reset();
     m_inputManager.setGestureFilter(nullptr);

@@ -4,11 +4,12 @@ Read implementation.txt, design.txt and rules.txt in full before resuming.
 Current progress
   Current phase             Phase 1
   Last verified phase       None
-  Implementation checkpoint Main baseline e8e86a57, planning only
-  Remaining work            Compose both shells, separate Files surfaces and
-                            verify the desktop gate.
+  Implementation checkpoint SystemUIServer composition, desktop command guards
+                            and separate Files connection and icon activation.
+  Remaining work            Run component suites, inspect compositor captures
+                            and resolve any regressions.
   Unresolved blockers       None confirmed
-  Next authorized action    Verify remote plan contents, then trace shell ownership.
+  Next authorized action    Verify Phase 1 on the Components workflow.
 
 Phase 1 — Shell composition and lifetime | IN PROGRESS
   Separate shared services from optional views. Verify both lifetimes and

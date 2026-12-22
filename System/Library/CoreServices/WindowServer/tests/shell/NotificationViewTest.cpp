@@ -69,8 +69,8 @@ protected:
     test::TemporaryDirectory directory;
     std::unique_ptr<shell::Shell> shell;
     std::unique_ptr<shell::ShellWindow> menuBar;
-    shell::NotificationUi *ui = nullptr;
-    shell::Notifications *notifications = nullptr;
+    std::unique_ptr<shell::NotificationUi> ui;
+    std::unique_ptr<shell::Notifications> notifications;
     test::DBusTestClient client;
     int menuBarZone = 0;
     int dockZone = 0;
@@ -101,13 +101,12 @@ protected:
         menuBar->setGeometry(base::Rect(0, 0, kOutput.width(), kMenuBar));
         menuBar->show();
 
-        auto backend = std::make_unique<shell::Notifications>(
+        notifications = std::make_unique<shell::Notifications>(
                 shell->bus(), shell->applications(), &shell->tasks(),
                 shell::Notifications::Files {directory.filePath("shell.conf"), directory.filePath("history"),
                                              directory.filePath("images")});
-        notifications = backend.get();
-        ui = shell->addComponent(std::make_unique<shell::NotificationUi>(shell.get(), std::move(backend)));
-        ASSERT_TRUE(ui->registerServices());
+        ui = std::make_unique<shell::NotificationUi>(shell.get(), *notifications);
+        ASSERT_TRUE(notifications->registerServices());
         ASSERT_TRUE(test::runUntil([this] {
             return notifications->settings().isReady() && notifications->history().isLoaded();
         }));
@@ -116,6 +115,8 @@ protected:
 
     void TearDown() override
     {
+        ui.reset();
+        notifications.reset();
         menuBar.reset();
         shell.reset();
         shell::waitForFileThread();

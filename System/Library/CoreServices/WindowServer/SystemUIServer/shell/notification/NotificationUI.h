@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_SHELL_NOTIFICATION_NOTIFICATION_UI_H_
 #define TILANUX_SHELL_NOTIFICATION_NOTIFICATION_UI_H_
@@ -20,12 +23,9 @@ class Notifications;
 class NotificationUi : public Component, public MenuBarPanels
 {
 public:
-    NotificationUi(Shell *shell, std::unique_ptr<Notifications> notifications);
+    NotificationUi(Shell *shell, Notifications &notifications);
     ~NotificationUi() override;
 
-    bool registerServices();
-
-    Notifications &notifications() const { return *m_notifications; }
     NotificationPopups &popups() const { return *m_popups; }
     NotificationCentre &centre() const { return *m_centre; }
 
@@ -35,7 +35,6 @@ public:
     bool isOpen(Panel panel) const override;
 
 private:
-    std::unique_ptr<Notifications> m_notifications;
     std::unique_ptr<NotificationPopups> m_popups;
     std::unique_ptr<NotificationCentre> m_centre;
     base::Subscription m_openChanged;

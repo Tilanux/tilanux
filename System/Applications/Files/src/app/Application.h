@@ -44,9 +44,9 @@ public:
     bool registerServices();
     // Serves the session from its start until it ends, with or without windows.
     void startDaemon();
-    // The desktop's icons on the session's trusted connection (its socket
-    // descriptor), or in an ordinary window without one (-1).
-    bool startDesktop(int socket);
+    bool connectDesktop(int socket);
+    void activateDesktop();
+    void showDesktopWindow();
     void scheduleIdleCheck();
     int exitCode() const { return m_exitCode; }
 
