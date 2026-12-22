@@ -2,12 +2,12 @@ Tilanux installer and live shell
 Read implementation.txt, design.txt and rules.txt in full before resuming.
 
 Current progress
-  Current phase             Phase 4 in progress
-  Last verified phase       Phase 3
-  Implementation checkpoint 1ee1a7b7, Components run 51063394330
-  Remaining work            Verify snapshot checks, conflict handling, drafts and captures.
+  Current phase             Phase 4 complete
+  Last verified phase       Phase 4
+  Implementation checkpoint 0de9c73e, Components run 51072946661
+  Remaining work            None for the Phase 4 component and disk-image checks.
   Unresolved blockers       No known blockers. Hardware and ISO checks outstanding.
-  Next authorized action    Run Phase 4 component tests and inspect storage captures.
+  Next authorized action    Wait for authorization before Phase 5.
 
 Phase 1 — Shell composition and lifetime | VERIFIED
   Shared services and optional desktop views separated. Files connects before
@@ -31,8 +31,13 @@ Phase 3 — Installer window, navigation, language and utilities | VERIFIED
   Disk Utility focus return, quit sheet, handoff and relaunch. The container
   lacks a system bus. Disk choices in page tests were synthetic.
 
-Phase 4 — Destination and manual storage | IN PROGRESS
-  Verify eligibility, device identity, retained plans and write exclusion.
+Phase 4 — Destination and manual storage | VERIFIED
+  Mode-specific eligibility, disk and layout snapshots, draft retention and
+  Disk Utility exclusion. 345 CTest passes with standard label exclusions.
+  Inspected translated storage pages and dialogs including compact layouts.
+  Conflict tests used fixtures. A disposable GPT image retained the exact
+  protected ext4 volume and file after adjacent partition changes with sfdisk.
+  Full installs and live UDisks checks remain for the Phase 7 VM.
 
 Phase 5 — Account, regional settings and installation lifecycle | PENDING
   Verify review, authorization, submission, recovery and both completion paths.
