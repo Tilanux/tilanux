@@ -64,6 +64,7 @@
 #include "shell/composition/DesktopShell.h"
 #include "shell/composition/ShellComposition.h"
 #include "shell/menubar/MenuBarWindow.h"
+#include "shell/menubar/AppMenusView.h"
 #include "shell/screenshot/ScreenGrabber.h"
 #include "shell/Shell.h"
 #include "scene/WallpaperNode.h"
@@ -765,8 +766,11 @@ void CompositorShell::initShell()
     };
     m_shell = std::make_unique<shell::Shell>(environment);
 
+    const auto presentation = std::filesystem::exists("/run/live/medium")
+            ? shell::Presentation::InstallationShell : shell::Presentation::DesktopShell;
     auto *composition = m_shell->addComponent(std::make_unique<shell::ShellComposition>(
-            *m_shell, screenCaptureServices(), shell::Presentation::DesktopShell, !m_options.noDrm));
+            *m_shell, screenCaptureServices(), presentation, !m_options.noDrm));
+    m_composition = composition;
     auto *wallpaper = &composition->wallpaper();
     m_wallpaper = wallpaper;
     m_secureScene.setPictureLoader([wallpaper](const std::string &path, const base::Size &deviceSize,
@@ -774,13 +778,26 @@ void CompositorShell::initShell()
         return wallpaper->cache().load(path, deviceSize, std::move(done));
     });
     connectMotionWallpaper(*wallpaper);
-    if (auto *desktop = composition->desktop()) {
+    composition->onDesktopReady = [this](shell::DesktopShell &views) {
+        m_acceleratorController->focusMenu = {};
+        auto *desktop = &views;
         m_acceleratorDelegate->launchpadToggle = [desktop] { desktop->toggleLaunchpad(); };
         m_acceleratorDelegate->clipboardToggle = [desktop] { desktop->toggleClipboard(); };
         m_acceleratorController->focusNotification = [desktop] { desktop->focusNotification(); };
-    }
+    };
+    if (composition->desktop())
+        composition->onDesktopReady(*composition->desktop());
     auto *bar = &composition->bar();
     m_bar = bar;
+    if (bar->installation()) {
+        m_acceleratorController->focusMenu = [composition] { composition->menus().open(0, true); };
+        const auto updateInput = [this, bar] {
+            if (bar->installation())
+                bar->setInputSource(m_keyboardSettings.layout());
+        };
+        m_inputSubscriptions.push_back(m_keyboardSettings.layoutChanged.connect(updateInput));
+        updateInput();
+    }
     if (m_computerControl) {
         bar->setAgentControl(m_computerControl->isActive());
         bar->onStopAgentControl = [this] { m_computerControl->stop(); };
@@ -1213,7 +1230,7 @@ bool CompositorShell::initDisplay()
             m_options.login ? std::function<bool()>([this] {
                 return m_secureScene.isWallpaperReady() && m_authUi.isPanelDrawn();
             })
-                            : std::function<bool()>([this] { return m_wallpaper && m_wallpaper->isReady(); }));
+                            : std::function<bool()>([this] { return m_composition && m_composition->readyForStartup(); }));
     if (!m_options.login && m_displayRuntime->isStartupCoverShowing()) {
         m_dockLayout.setSessionStarting(true);
         m_compositorSubscriptions.push_back(m_compositor.frameStarted.connect([this](double) {
@@ -1363,6 +1380,7 @@ CompositorShell::~CompositorShell()
     m_motionWallpaperSubscriptions.clear();
     m_motionWallpaperPolicy.setMotion(nullptr);
     m_wallpaper = nullptr;
+    m_composition = nullptr;
     m_bar = nullptr;
     m_shell.reset();
     m_windowCycle.reset();

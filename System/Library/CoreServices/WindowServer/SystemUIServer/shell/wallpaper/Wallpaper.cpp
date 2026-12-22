@@ -117,6 +117,8 @@ struct Wallpaper::Screen {
     bool pendingDone = false;
     ui::Bitmap pendingImage;
     base::Job sampling;
+    base::Job filtering;
+    ui::Bitmap original;
     std::string shownPath;
     base::Size shownSize;
     bool showingImage = false;
@@ -251,6 +253,21 @@ void Wallpaper::readServicesSettings()
             });
 }
 
+void Wallpaper::setStaticPresentation(bool enabled)
+{
+    if (m_static == enabled)
+        return;
+    m_static = enabled;
+    m_motion->setAsset(!enabled && m_background.type == 0 ? m_background.motion : std::string());
+    for (auto &screen : m_screens) {
+        if (!enabled && !screen->original.isNull()) {
+            screen->node->setPicture(screen->original);
+            screen->original = {};
+        }
+        reload(*screen);
+    }
+}
+
 void Wallpaper::setBackground(const Background &background)
 {
     if (m_hasBackground && background == m_background)
@@ -260,7 +277,7 @@ void Wallpaper::setBackground(const Background &background)
     for (const std::unique_ptr<Screen> &screen : m_screens)
         reload(*screen);
     // The poster shows at once, as any picture; the video waits for its turn.
-    m_motion->setAsset(background.type == 0 ? background.motion : std::string());
+    m_motion->setAsset(!m_static && background.type == 0 ? background.motion : std::string());
     backgroundChanged();
 }
 
@@ -379,6 +396,7 @@ void Wallpaper::reload(Screen &screen)
 {
     screen.request.reset();
     screen.sampling.cancel();
+    screen.filtering.cancel();
     screen.pendingDone = false;
     screen.pendingImage = {};
     if (!m_hasBackground)
@@ -392,6 +410,7 @@ void Wallpaper::reload(Screen &screen)
         screen.shownSize = {};
         screen.showingImage = false;
         screen.showingColor = true;
+        screen.original = {};
         screen.node->setPicture({});
         screen.node->setColor(opaqueColor(background.color));
         if (screen.output.primary)
@@ -421,6 +440,28 @@ std::string Wallpaper::sampleKey(const std::string &path, const base::Size &size
 
 void Wallpaper::decoded(Screen &screen, const ui::Bitmap &image)
 {
+    if (m_static && !image.isNull()) {
+        // Average the cover crop in logical blocks. The compositor samples
+        // this small texture bilinearly, with no full-screen readback.
+        const auto bounds = screen.output.bounds;
+        screen.filtering = base::ThreadPool::global().run([image, bounds] {
+            auto soft = image.scaled(std::max(1, bounds.width() / 14), std::max(1, bounds.height() / 14));
+            for (int y = 0; y < soft.height(); ++y) {
+                for (int x = 0; x < soft.width(); ++x) {
+                    auto pixel = soft.pixel(x, y);
+                    soft.setPixel(x, y, 0xff000000u | (((pixel & 0xfefefeu) >> 1)
+                                      + ((pixel & 0xfcfcfcu) >> 2) + ((pixel & 0xf8f8f8u) >> 3)));
+                }
+            }
+            return soft;
+        }, [this, &screen, image](const ui::Bitmap &soft) {
+            screen.original = image;
+            screen.pendingImage = soft.isNull() ? image : soft;
+            screen.pendingDone = true;
+            tryCommit(screen);
+        });
+        return;
+    }
     screen.pendingDone = true;
     screen.pendingImage = image;
     tryCommit(screen);

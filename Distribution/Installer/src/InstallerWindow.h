@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -13,6 +16,8 @@
 
 namespace tilanux::ui {
 class Animation;
+class AlertDialog;
+class Menu;
 }
 
 class Page;
@@ -48,6 +53,9 @@ public:
 
     tilanux::ui::Window& window() { return m_window; }
     void activate();
+    void openLive(bool desktop);
+    void requestQuit();
+    void tryDesktop();
 
     // Straight to the step, without the transition.
     void showStep(Step step);
@@ -84,8 +92,17 @@ private:
     void finished(bool success, const std::string& error);
     void restart();
 
+    void buildMenu();
+    void returnToUtilities();
+    void confirm(std::string title, std::string action, std::function<void()> accepted);
+
     Backend& m_backend;
+    bool m_initial = false;
+    bool m_switching = false;
+    tilanux::base::dbus::PendingCall m_handoff;
+    std::unique_ptr<tilanux::ui::Menu> m_mainMenu;
     tilanux::ui::Window m_window;
+    std::unique_ptr<tilanux::ui::AlertDialog> m_alert;
     Root* m_root = nullptr;
     LanguagePage* m_language = nullptr;
     WelcomePage* m_welcome = nullptr;

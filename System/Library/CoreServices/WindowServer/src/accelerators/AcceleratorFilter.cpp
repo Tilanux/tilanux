@@ -5,6 +5,9 @@
 // Upstream: chromium/src/ui/wm/core/accelerator_filter.cc and
 //           chromium/src/ash/accelerators/pre_target_accelerator_handler.cc
 // Revision: 8abbac30b9cf2fe976422c58c000c94685648b65
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "accelerators/AcceleratorFilter.h"
 
@@ -234,6 +237,12 @@ bool AcceleratorFilter::processAccelerator(const Accelerator &accelerator)
     }
     if (!shouldProcessAcceleratorNow(accelerator))
         return false;
+    if (accelerator.keysym() == XKB_KEY_F10 && !accelerator.modifiers() && m_controller->focusMenu
+        && !m_controller->shouldPreventProcessingAccelerators()) {
+        if (accelerator.keyState() == Accelerator::KeyState::Pressed)
+            m_controller->focusMenu();
+        return true;
+    }
     return m_controller->process(accelerator);
 }
 

@@ -5,6 +5,8 @@
 // See LICENSE and NOTICE at the repository root.
 
 #include "app/Application.h"
+
+#include <filesystem>
 #include "app/ChooserService.h"
 #include "app/Dialogs.h"
 #include "app/PreviewService.h"
@@ -186,6 +188,33 @@ bool Application::connectDesktop(int socket)
         return false;
     m_trustedConnection = std::move(connection);
     return true;
+}
+
+void Application::followDesktop()
+{
+    if (!std::filesystem::exists("/run/live/medium")) {
+        activateDesktop();
+        return;
+    }
+    if (!m_bus)
+        return;
+
+    // Subscribe before querying so a resident restart cannot miss the switch.
+    base::dbus::Proxy shell(m_bus, "org.tilanux.LiveShell", "/LiveShell", "org.tilanux.LiveShell");
+    m_desktopChanged = shell.onSignal("DesktopRequested", [this](const base::dbus::Message& message) {
+        bool requested = false;
+        if (!message.read(requested))
+            return;
+        m_desktopQuery.reset();
+        if (requested)
+            activateDesktop();
+        else
+            m_desktop.reset();
+    });
+    m_desktopQuery = shell.callAsync("desktopRequested", [this](const base::dbus::Reply& reply) {
+        if (reply.value<bool>().value_or(false))
+            activateDesktop();
+    });
 }
 
 void Application::activateDesktop()

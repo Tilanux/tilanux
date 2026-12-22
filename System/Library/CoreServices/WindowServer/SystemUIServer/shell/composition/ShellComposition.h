@@ -8,9 +8,14 @@
 #pragma once
 
 #include "shell/Shell.h"
+#include "base/DBus.h"
+#include "base/Timer.h"
+#include "base/WeakPtr.h"
 
 namespace tilanux::shell {
 
+class AppMenusView;
+class ShellWindow;
 class ControlCenter;
 class DesktopShell;
 class MenuBarWindow;
@@ -31,11 +36,20 @@ public:
     ~ShellComposition() override;
 
     Wallpaper &wallpaper() const { return *m_wallpaper; }
+    AppMenusView &menus() const { return *m_menus; }
     MenuBarWindow &bar() const { return *m_bar; }
     DesktopShell *desktop() const { return m_desktop.get(); }
     DesktopShell &activateDesktop();
+    bool readyForStartup() const;
+    void requestDesktop();
+    std::function<void(DesktopShell &)> onDesktopReady;
 
 private:
+    void startInstallation();
+    void finishRequest(bool success);
+    void showRecovery(bool handoff);
+    void checkInstaller();
+
     Shell &m_shell;
     const bool m_publish;
     std::unique_ptr<Wallpaper> m_wallpaper;
@@ -44,10 +58,25 @@ private:
     std::unique_ptr<NotRespondingSheets> m_sheets;
     std::unique_ptr<SecretPrompts> m_secrets;
     std::unique_ptr<ScreenCapture> m_capture;
+    AppMenusView *m_menus = nullptr;
     std::unique_ptr<MenuBarWindow> m_bar;
     std::unique_ptr<ControlCenter> m_controls;
     std::vector<base::Subscription> m_subscriptions;
     std::unique_ptr<DesktopShell> m_desktop;
+    std::unique_ptr<ShellWindow> m_recovery;
+    std::unique_ptr<base::dbus::Object> m_live;
+    base::dbus::NameWatch m_installerWatch;
+    base::dbus::PendingCall m_credentials;
+    std::string m_installer;
+    uint32_t m_installerPid = 0;
+    std::optional<base::dbus::MethodCall> m_request;
+    base::Timer m_deadline;
+    bool m_preparing = false;
+    bool m_busy = false;
+    base::dbus::NameWatch m_serviceWatch;
+    base::dbus::Match m_jobChanged;
+    base::dbus::PendingCall m_jobQuery;
+    base::WeakPtrFactory<ShellComposition> m_weak {this};
 };
 
 } // namespace tilanux::shell

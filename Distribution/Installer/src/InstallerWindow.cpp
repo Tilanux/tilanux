@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "InstallerWindow.h"
 
@@ -13,6 +16,7 @@
 #include "ui/Application.h"
 #include "ui/ColorProvider.h"
 #include "ui/DialogWindow.h"
+#include "ui/Menu.h"
 
 #include <algorithm>
 #include <chrono>
@@ -83,15 +87,14 @@ protected:
 InstallerWindow::InstallerWindow(Backend& backend)
     : m_backend(backend)
 {
-    // A window of fixed size over the live desktop, above the windows of
-    // the system being tried; the compositor opens it centred.
     m_window.setTitle(tr("Install Tilanux"));
     m_window.setBackgroundColor(ColorId::SecondBackground);
     m_window.setMinimumSize({kWindowWidth, kWindowHeight});
     m_window.setMaximumSize({kWindowWidth, kWindowHeight});
     m_window.resize({kWindowWidth, kWindowHeight});
     m_window.setUserResizable(false);
-    m_window.setAlwaysOnTop(true);
+    m_window.addShortcut(ControlModifier, 'w', [this] { m_window.onCloseRequested(); });
+    buildMenu();
 
     auto root = std::make_unique<Root>();
     m_root = root.get();
@@ -112,8 +115,10 @@ InstallerWindow::InstallerWindow(Backend& backend)
 
     // Stopping half way would leave the disk unusable.
     m_window.onCloseRequested = [this] {
-        if (!m_backend.isRunning())
-            Application::instance()->quit();
+        if (m_initial && m_step >= Step::Disk && m_step < Step::Progress)
+            returnToUtilities();
+        else
+            requestQuit();
     };
 
     m_transition = std::make_unique<Animation>(&m_window);
@@ -123,7 +128,23 @@ InstallerWindow::InstallerWindow(Backend& backend)
     showStep(Step::Language);
 }
 
-InstallerWindow::~InstallerWindow() = default;
+InstallerWindow::~InstallerWindow()
+{
+    m_window.setMainMenu(nullptr);
+}
+
+void InstallerWindow::openLive(bool desktop)
+{
+    m_initial = !desktop;
+    if (desktop) {
+        showStep(Step::Disk);
+        loadDisks();
+    }
+    m_window.onActiveChanged = [this] {
+        if (m_window.isActive() && m_step == Step::Disk && !m_switching)
+            loadDisks();
+    };
+}
 
 void InstallerWindow::buildPages()
 {
@@ -149,6 +170,7 @@ void InstallerWindow::retranslate()
 {
     showStep(m_step);
     m_window.setTitle(tr("Install Tilanux"));
+    buildMenu();
     m_language->retranslate();
 
     std::vector<std::unique_ptr<View>> previous;
@@ -339,6 +361,8 @@ void InstallerWindow::updateButtons()
 
 void InstallerWindow::primaryClicked()
 {
+    if (m_switching)
+        return;
     if (!m_root->primary->isEnabled() || !m_root->primary->isVisible())
         return;
     switch (m_step) {
@@ -378,6 +402,8 @@ void InstallerWindow::primaryClicked()
 
 void InstallerWindow::backClicked()
 {
+    if (m_switching)
+        return;
     switch (m_step) {
     case Step::Language:
     case Step::Progress:
@@ -409,7 +435,7 @@ void InstallerWindow::otherClicked()
     switch (m_step) {
     case Step::Welcome:
     case Step::Result:
-        Application::instance()->quit();
+        tryDesktop();
         break;
     case Step::Disk:
         if (m_disk->selectedDisk()) {

@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "shell/menubar/StatusIcon.h"
 
@@ -180,7 +183,8 @@ void StatusIcon::updateLook()
 
 double StatusIcon::preferredWidth() const
 {
-    return BarContext::kItemGap + m_content->horizontalExtent().preferred + BarContext::kSmallSpacing * 2;
+    return BarContext::kItemGap + m_content->horizontalExtent().preferred
+            + (bar()->installation() ? 1 : BarContext::kSmallSpacing * 2);
 }
 
 void StatusIcon::layout()
@@ -218,6 +222,8 @@ void ClockItem::setText(const std::string &text)
 
 double ClockItem::preferredWidth() const
 {
+    if (bar()->installation())
+        return m_label->sizeHint().width + 17;
     return BarContext::kItemGap / 2 + m_label->sizeHint().width + BarContext::kSmallSpacing * 2
             + BarContext::kEdgeMargin;
 }

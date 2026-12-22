@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "Application.h"
 
@@ -154,6 +157,24 @@ bool Application::suspend()
     return Power::suspend();
 }
 
+void Application::requestEnd(void (Application::*action)())
+{
+    if (!std::filesystem::exists("/run/live/medium")) {
+        (this->*action)();
+        return;
+    }
+    auto *bus = dbus::Connection::system(&m_loop);
+    dbus::Proxy installer(bus, "org.tilanux.Installer", "/org/tilanux/Installer", "org.tilanux.Installer");
+    m_installationCheck = installer.getPropertyAsync("Running", [this, action](const dbus::Reply &reply) {
+        const auto value = reply.value<dbus::Variant>();
+        if ((value && !value->get<bool>().value_or(true))
+            || reply.error().name == "org.freedesktop.DBus.Error.ServiceUnknown")
+            (this->*action)();
+        else
+            CF_WARNING(sessionLog()) << "Cannot end the live session while installation may be in progress";
+    });
+}
+
 void Application::exportSession()
 {
     dbus::Connection *bus = dbus::Connection::session(&m_loop);
@@ -161,9 +182,9 @@ void Application::exportSession()
         return;
 
     m_sessionObject = std::make_unique<dbus::Object>(bus, "/Session", "org.tilanux.Session");
-    m_sessionObject->addMethod("logout", [this] { logout(); });
-    m_sessionObject->addMethod("reboot", [this] { reboot(); });
-    m_sessionObject->addMethod("powerOff", [this] { powerOff(); });
+    m_sessionObject->addMethod("logout", [this] { requestEnd(&Application::logout); });
+    m_sessionObject->addMethod("reboot", [this] { requestEnd(&Application::reboot); });
+    m_sessionObject->addMethod("powerOff", [this] { requestEnd(&Application::powerOff); });
     m_sessionObject->addMethod("suspend", [this] { return suspend(); }, {{}, {"result"}});
     m_sessionObject->addMethod("startDesktopProcess", [this] { startDesktopProcess(); });
     m_sessionObject->publish();

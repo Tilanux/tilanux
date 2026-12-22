@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "Backend.h"
 #include "InstallerWindow.h"
@@ -52,6 +55,18 @@ int main(int argc, char** argv)
         service->publish();
     }
 
-    window.window().show();
+    auto quit = app.quitRequested.connect([&window] { window.requestQuit(); });
+    base::dbus::PendingCall startup;
+    base::dbus::Match desktop;
+    if (bus && std::filesystem::exists("/run/live/medium")) {
+        base::dbus::Proxy shell(bus, "org.tilanux.LiveShell", "/LiveShell", "org.tilanux.LiveShell");
+        desktop = shell.onSignal("TryRequested", [&window](const auto&) { window.tryDesktop(); });
+        startup = shell.callAsync("desktopActive", [&window](const base::dbus::Reply& reply) {
+            window.openLive(reply.value<bool>().value_or(false));
+            window.window().show();
+        });
+    }
+    if (startup.isNull())
+        window.window().show();
     return app.run();
 }

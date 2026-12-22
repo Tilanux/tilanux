@@ -81,6 +81,7 @@ public:
     base::Signal<> backgroundChanged;
 
     WallpaperCache &cache() { return m_cache; }
+    void setStaticPresentation(bool enabled);
     MotionWallpaper &motion() { return *m_motion; }
 
     // Invalid while nothing is judged.
@@ -129,6 +130,7 @@ private:
     Shell *m_shell;
     WallpaperCache m_cache;
     std::string m_servicesSettings;
+    bool m_static = false;
     Background m_background;
     bool m_hasBackground = false;
     appearance::Appearance *m_appearance = nullptr;

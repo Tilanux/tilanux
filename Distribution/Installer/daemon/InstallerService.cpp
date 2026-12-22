@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "InstallerService.h"
 
@@ -91,7 +94,7 @@ bool InstallerService::exportTo(dbus::Connection* bus)
             {{}, {"types"}});
     m_object->addMethod(
             "Install", "a{sv}", "", [this](dbus::MethodCall& call) { install(call); }, {{"options"}, {}});
-    m_object->addProperty("Running", [this] { return m_running; });
+    m_object->addProperty("Running", [this] { return m_running || m_authorizing; });
     m_object->addSignal("Progress", "sd", {"stage", "fraction"});
     m_object->addSignal("Finished", "bs", {"success", "error"});
     return m_object->publish();
@@ -157,6 +160,7 @@ void InstallerService::install(dbus::MethodCall& call)
     check.append(subject, std::string(kAction), std::map<std::string, std::string>(), uint32_t(1), std::string());
 
     m_authorizing = true;
+    m_object->emitPropertiesChanged({"Running"});
     dbus::MethodCall request = call;
     m_authorization = m_bus->callAsync(
             check,
@@ -172,6 +176,7 @@ void InstallerService::install(dbus::MethodCall& call)
                     CF_WARNING(kLog) << "tilanux-installer: polkit check failed:" << reply.error().message;
 
                 if (!authorized) {
+                    m_object->emitPropertiesChanged({"Running"});
                     request.replyError("org.freedesktop.DBus.Error.AccessDenied", "Not authorized to install");
                     return;
                 }
@@ -226,6 +231,7 @@ void InstallerService::start(const installer::Options& options)
     // Again now that it is authorized: the disk may have changed meanwhile.
     installer::PartitionPlan plan;
     if (const std::string problem = checkOptions(options, &plan); !problem.empty()) {
+        m_object->emitPropertiesChanged({"Running"});
         m_object->emitSignal("Finished", false, problem);
         return;
     }

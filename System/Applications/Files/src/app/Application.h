@@ -45,8 +45,9 @@ public:
     // Serves the session from its start until it ends, with or without windows.
     void startDaemon();
     bool connectDesktop(int socket);
-    void activateDesktop();
+    void followDesktop();
     void showDesktopWindow();
+
     void scheduleIdleCheck();
     int exitCode() const { return m_exitCode; }
 
@@ -98,7 +99,10 @@ private:
     std::unique_ptr<PreviewService> m_preview;
     std::unique_ptr<ChooserService> m_chooser;
     std::unique_ptr<ui::TrustedConnection> m_trustedConnection;
+    void activateDesktop();
     std::unique_ptr<DesktopWindow> m_desktop;
+    base::dbus::Match m_desktopChanged;
+    base::dbus::PendingCall m_desktopQuery;
     base::dbus::NameWatch m_nameWatch;
     bool m_quitPending = false;
     base::Timer m_heapTrim;

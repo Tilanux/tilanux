@@ -7,6 +7,19 @@
 
 #include <algorithm>
 #include <functional>
+#include <filesystem>
+#include <sys/socket.h>
+#include <unistd.h>
+
+#include "base/Process.h"
+#include "input/InputManager.h"
+#include "compositor/Output.h"
+#include "shell/common/TaskWindows.h"
+#include "wayland/PrivilegedClient.h"
+#include "wayland/ProtocolGlobals.h"
+#include "wayland/Server.h"
+#include "wayland/SecurityDelegate.h"
+#include "wayland/protocols/WlOutput.h"
 
 #include <gtest/gtest.h>
 
@@ -25,6 +38,7 @@
 #include "shell/composition/DesktopShell.h"
 #include "shell/composition/ShellComposition.h"
 #include "shell/menubar/MenuBarWindow.h"
+#include "shell/menubar/AppMenusView.h"
 #include "shell/screenshot/ScreenGrabber.h"
 #include "shell/ShellData.h"
 #include "shell/wallpaper/Wallpaper.h"
@@ -357,10 +371,23 @@ TEST_P(CompositionPixels, DesktopViewsAreOptionalAndAddedOnlyOnce)
     EXPECT_EQ(count(wm::WindowRole::Dock), 0);
     EXPECT_EQ(count(wm::WindowRole::Launchpad), 0);
     EXPECT_EQ(count(wm::WindowRole::Picker), 0);
-    const int height = shell::MenuBarWindow::kHeight;
+    const int height = shell::MenuBarWindow::kInstallationHeight;
     ASSERT_NE(shell->output({}), nullptr);
     EXPECT_EQ(shell->workArea(*shell->output({})), base::Rect(0, height, bounds.width(), bounds.height() - height));
     capture("installation");
+    auto &menus = composition->menus();
+    ASSERT_EQ(menus.model().rows().size(), 4u);
+    EXPECT_EQ(menus.model().rows()[2].kind, shell::AppMenusModel::Kind::Utilities);
+    menus.open(2, true);
+    ASSERT_EQ(menus.currentIndex(), 2);
+    capture("utilities");
+    menus.step(1);
+    EXPECT_EQ(menus.currentIndex(), 3);
+    capture("windows");
+    menus.close();
+    menus.open(0);
+    capture("power");
+    menus.close();
 
     auto &desktop = composition->activateDesktop();
     EXPECT_EQ(&desktop, &composition->activateDesktop());
@@ -374,8 +401,123 @@ TEST_P(CompositionPixels, DesktopViewsAreOptionalAndAddedOnlyOnce)
         auto dock = desktop.captureDock();
         return dock && !dock->geometry.isEmpty() && shell->workArea(*shell->output({})).bottom() < bounds.bottom();
     }));
+    EXPECT_FALSE(bar->installation());
+    EXPECT_EQ(shell->workArea(*shell->output({})).y(), shell::MenuBarWindow::kHeight);
     capture("desktop");
 }
+
+// Run in the disposable component container with the native clients installed.
+class LiveClients : public CompositionPixels
+{
+protected:
+    input::InputManager inputManager {&seat};
+    wayland::Server server;
+    wayland::ExecutableSecurityDelegate security {{}, {}, {}, false};
+    wayland::ProtocolGlobals globals {{&server, &compositor, &seat, &inputManager, &manager,
+                                       nullptr, surfaces, &security}};
+    compositor::Output output;
+    wl_global *global = nullptr;
+
+    void SetUp() override
+    {
+        if (!std::getenv("TILANUX_TEST_LIVE_CLIENTS"))
+            GTEST_SKIP() << "Requires the isolated live component test container";
+        ASSERT_TRUE(std::filesystem::exists("/run/live/medium"));
+        CompositionPixels::SetUp();
+        ASSERT_TRUE(server.addSocket());
+        ASSERT_TRUE(server.start());
+        ASSERT_TRUE(globals.initialize());
+        output.pixelSize = native;
+        output.refreshMilliHz = 60000;
+        global = wayland::createOutputGlobal(server.display(), &output);
+        ASSERT_TRUE(global);
+        ASSERT_EQ(setenv("WAYLAND_DISPLAY", server.socketName().c_str(), 1), 0);
+    }
+
+    void TearDown() override
+    {
+        if (global) {
+            wl_display_destroy_clients(server.display());
+            globals.shutdown();
+            wayland::removeOutputGlobal(global);
+            unsetenv("WAYLAND_DISPLAY");
+        }
+        if (shell)
+            CompositionPixels::TearDown();
+    }
+
+    bool active(const base::Process &process)
+    {
+        auto &windows = shell->taskWindows();
+        auto *window = windows.window(windows.activeWindow());
+        return window && window->pid == process.pid() && window->mainMenu;
+    }
+
+    void startFiles(base::Process &files)
+    {
+        int pair[2];
+        ASSERT_EQ(socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, pair), 0);
+        auto *client = globals.privileged()->adoptShellConnection(pair[0]);
+        files.setInheritedFd(pair[1]);
+        const bool started = client && files.start("tilanux-filemanager", {"--daemon", "--desktop-socket",
+                                                         std::to_string(base::Process::kInheritedFd)});
+        close(pair[1]);
+        ASSERT_TRUE(started);
+    }
+};
+
+TEST_P(LiveClients, InstallerUtilitiesAndHandoff)
+{
+    using namespace std::chrono_literals;
+    auto *composition = compose(shell::Presentation::InstallationShell);
+    base::Process installer, utility, files;
+    for (auto *process : {&installer, &utility, &files})
+        process->setOutputForwarded(true);
+    ASSERT_TRUE(installer.start("tilanux-installer", {"--autostart"}));
+    ASSERT_TRUE(test::runUntil([&] { return active(installer) && composition->readyForStartup(); }, 20s));
+    ASSERT_EQ(count(wm::WindowRole::Dock), 0);
+    capture("first-frame");
+    auto &menus = composition->menus();
+    ASSERT_TRUE(test::runUntil([&] { return menus.model().count() >= 5; }));
+    menus.open(2, true);
+    capture("edit");
+    menus.close();
+    ASSERT_TRUE(utility.start("tilanux-terminal"));
+    ASSERT_TRUE(test::runUntil([&] { return active(utility); }, 15s));
+    capture("terminal");
+    utility.terminate();
+    ASSERT_TRUE(test::runUntil([&] { return active(installer) && !utility.isRunning(); }));
+    installer.terminate();
+    ASSERT_TRUE(test::runUntil([&] { return !installer.isRunning() && composition->readyForStartup()
+                                         && shell->taskWindows().windows().empty(); }));
+    capture("recovery");
+    ASSERT_TRUE(installer.start("tilanux-installer"));
+    ASSERT_TRUE(test::runUntil([&] { return active(installer) && composition->readyForStartup(); }, 15s));
+    capture("reopened");
+    const auto attempt = [&] {
+        return bus->emitSignal("/LiveShell", "org.tilanux.LiveShell", "TryRequested");
+    };
+    ASSERT_TRUE(attempt());
+    ASSERT_TRUE(test::runUntil([&] { return shell->taskWindows().windows().size() > 1; }, 15s));
+    ASSERT_FALSE(composition->desktop());
+    capture("handoff-failed");
+    installer.terminate();
+    ASSERT_TRUE(test::runUntil([&] { return !installer.isRunning() && shell->taskWindows().windows().empty(); }));
+    startFiles(files);
+    ASSERT_TRUE(installer.start("tilanux-installer"));
+    ASSERT_TRUE(test::runUntil([&] { return active(installer) && composition->readyForStartup(); }, 15s));
+    ASSERT_TRUE(attempt());
+    ASSERT_TRUE(test::runUntil([&] { return composition->desktop() && !installer.isRunning(); }, 15s));
+    ASSERT_EQ(count(wm::WindowRole::Panel), 1);
+    ASSERT_EQ(count(wm::WindowRole::Dock), 1);
+    capture("handoff");
+    ASSERT_TRUE(installer.start("tilanux-installer"));
+    ASSERT_TRUE(test::runUntil([&] { return active(installer); }, 15s));
+    capture("desktop-relaunch");
+    EXPECT_EQ(count(wm::WindowRole::Dock), 1);
+}
+
+INSTANTIATE_TEST_SUITE_P(Integration, LiveClients, testing::Values(1.0));
 
 class DesktopStartup : public CompositionPixels
 {

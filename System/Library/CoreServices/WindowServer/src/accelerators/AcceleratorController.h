@@ -68,6 +68,7 @@ public:
     bool shouldPreventProcessingAccelerators() const { return m_preventProcessing; }
 
     std::function<void()> focusNotification;
+    std::function<void()> focusMenu;
 
     AcceleratorHistory *history() { return &m_history; }
 

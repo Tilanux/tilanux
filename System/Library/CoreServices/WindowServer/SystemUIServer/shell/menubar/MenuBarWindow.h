@@ -43,6 +43,10 @@ class MenuBarWindow : public Component, public BarContext
 {
 public:
     static constexpr int kHeight = 24;
+    static constexpr int kInstallationHeight = 26;
+    bool installation() const override { return m_installation; }
+    void setInstallation(bool enabled);
+    void setInputSource(const std::string &source);
 
     MenuBarWindow(Shell *shell, std::unique_ptr<MenuBar> menuBar);
     ~MenuBarWindow() override;
@@ -119,6 +123,8 @@ private:
     StopItem *m_agentControl = nullptr;
     StatusItemsView *m_statusItems = nullptr;
     SystemTrayView *m_tray = nullptr;
+    bool m_installation = false;
+    StatusIcon *m_input = nullptr;
     StatusIcon *m_volume = nullptr;
     StatusIcon *m_bluetooth = nullptr;
     StatusIcon *m_network = nullptr;

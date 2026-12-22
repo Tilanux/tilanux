@@ -6,6 +6,7 @@ add_library(installer-ui STATIC
     Backend.h
     Components.cpp
     Components.h
+    InstallerMenu.cpp
     InstallerWindow.cpp
     InstallerWindow.h
     Languages.cpp

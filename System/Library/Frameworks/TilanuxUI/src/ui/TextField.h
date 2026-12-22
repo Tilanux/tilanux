@@ -106,6 +106,10 @@ public:
     void cut();
     void copy();
     void paste();
+    bool canUndo() const;
+    bool canRedo() const;
+    bool canCopy() const;
+    bool canPaste() const;
     void undo();
     void redo();
 

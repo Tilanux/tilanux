@@ -190,6 +190,7 @@ include(SystemUIServer/shell/menubar/app_menus.cmake)
 
 add_library(tilanux-shell-composition STATIC
     SystemUIServer/shell/composition/ShellComposition.cpp
+    SystemUIServer/shell/composition/InstallationShell.cpp
     SystemUIServer/shell/composition/ShellComposition.h
     SystemUIServer/shell/composition/DesktopShell.cpp
     SystemUIServer/shell/composition/DesktopShell.h)

@@ -14,6 +14,7 @@
 #include "compositor/MenuModel.h"
 #include "compositor/Surface.h"
 #include "shell/common/TaskWindows.h"
+#include "shell/common/TaskManager.h"
 #include "shell/Shell.h"
 #include "shell/menubar/ApplicationMenu.h"
 #include "shell/menubar/MenuPopup.h"
@@ -83,6 +84,10 @@ AppMenusModel::AppMenusModel(Shell *shell, AppMenuRegistrar *registrar, PowerAct
 
 AppMenusModel::~AppMenusModel()
 {
+    if (m_utilities) {
+        m_utilities->onClosed = nullptr;
+        m_windows->onClosed = nullptr;
+    }
     m_subscriptions.clear();
     m_shownSubscriptions.clear();
     m_popups.clear();
@@ -92,11 +97,124 @@ AppMenusModel::~AppMenusModel()
     m_applicationRowMenu->close();
 }
 
+void AppMenusModel::setInstallation(std::function<void()> tryDesktop)
+{
+    m_tryDesktop = std::move(tryDesktop);
+    if (!m_utilities) {
+        m_utilities = std::make_unique<ui::Menu>();
+        m_windows = std::make_unique<ui::Menu>();
+        m_utilities->onClosed = m_windows->onClosed = [this] { menuClosed(); };
+        m_utilities->onAboutToShow = [this] {
+            m_utilities->clear();
+            fillUtilities(*m_utilities);
+        };
+        m_windows->onAboutToShow = [this] {
+            m_windows->clear();
+            fillWindows(*m_windows);
+        };
+    }
+    switched();
+    m_popups.clear();
+    retranslate();
+    updateRows();
+}
+
+void AppMenusModel::setBusy(bool busy)
+{
+    if (busy == m_busy)
+        return;
+    m_busy = busy;
+    if (m_tryDesktop) {
+        m_userMenu->close();
+        m_utilities->close();
+        m_userMenu->clear();
+        buildUserMenu();
+    }
+}
+
+void AppMenusModel::launch(const std::string &id)
+{
+    auto &windows = m_shell->taskWindows();
+    for (auto key : windows.windows()) {
+        auto *window = windows.window(key);
+        const auto entry = m_shell->tasks().entryForWindow(key);
+        if (window && window->isTaskListWindow() && (window->appId == id || (entry && entry->id == id))) {
+            windows.activate(key);
+            return;
+        }
+    }
+    m_shell->launcher().launchSystem(id);
+}
+
+void AppMenusModel::fillUtilities(ui::Menu &menu)
+{
+    menu.addItem(tr("Terminal"), [this] { launch("tilanux-terminal"); });
+    const auto disk = menu.addItem(tr("Disk Utility"), [this] {
+        if (!m_busy)
+            launch("tilanux-disk-utility");
+    });
+    menu.setItemEnabled(disk, !m_busy);
+}
+
+void AppMenusModel::fillWindows(ui::Menu &menu)
+{
+    auto &windows = m_shell->taskWindows();
+    const auto bring = menu.addItem(tr("Bring All to Front"), [&windows] {
+        const auto active = windows.activeWindow();
+        for (auto id : windows.windows()) {
+            auto *window = windows.window(id);
+            if (window && window->isTaskListWindow() && id != active)
+                windows.activate(id);
+        }
+        if (windows.window(active))
+            windows.activate(active);
+    });
+    bool installer = false;
+    size_t count = 0;
+    menu.addSeparator();
+    for (auto id : windows.windows()) {
+        auto *window = windows.window(id);
+        if (!window || !window->isTaskListWindow())
+            continue;
+        ++count;
+        installer |= window->appId == "tilanux-installer";
+        const auto item = menu.addItem(window->title.empty() ? window->appId : window->title, [&windows, id] {
+            if (windows.window(id))
+                windows.activate(id);
+        });
+        menu.setItemChecked(item, id == windows.activeWindow());
+    }
+    menu.setItemEnabled(bring, count > 0);
+    if (!installer)
+        menu.addItem(tr("Open Installer"), [this] { launch("tilanux-installer"); });
+}
+
 void AppMenusModel::buildUserMenu()
 {
     ui::Menu &menu = *m_userMenu;
     Shell *shell = m_shell;
     menu.addItem(tr("About Tilanux"), [shell] { shell->launcher().launchSystem("tilanux-system-information"); });
+    if (m_tryDesktop) {
+        menu.addSeparator();
+        const auto attempt = menu.addItem(tr("Try Tilanux"), [this] {
+            if (!m_busy && m_tryDesktop)
+                m_tryDesktop();
+        });
+        menu.addSeparator();
+        auto *power = m_power;
+        const auto restart = menu.addItem(tr("Restart…"), [this, power] {
+            if (!m_busy && power)
+                power->request(PowerActions::Reboot);
+        });
+        const auto shutdown = menu.addItem(tr("Shut Down…"), [this, power] {
+            if (!m_busy && power)
+                power->request(PowerActions::Shutdown);
+        });
+        menu.setItemEnabled(attempt, !m_busy);
+        menu.setItemEnabled(restart, power && !m_busy);
+        menu.setItemEnabled(shutdown, power && !m_busy);
+        return;
+    }
     menu.addItem(tr("System Settings…"), [shell] { shell->openSettings(); });
     menu.addSeparator();
     PowerActions *power = m_power;
@@ -136,6 +254,10 @@ void AppMenusModel::fillApplicationMenu()
 {
     ui::Menu &menu = *m_applicationRowMenu;
     menu.clear();
+    if (m_tryDesktop && m_desktop) {
+        menu.addItem(tr("Open Installer"), [this] { launch("tilanux-installer"); });
+        return;
+    }
     ApplicationMenu *application = m_applicationMenu.get();
     const size_t hide = menu.addItem(format(tr("Hide {name}"), {{"name", application->title()}}),
                                      [application] { application->hideApplication(); });
@@ -189,7 +311,7 @@ void AppMenusModel::updateShown()
 {
     compositor::MenuModel *shown = m_applicationMenu->menu();
     if (m_desktop)
-        shown = m_desktopMainMenu.get();
+        shown = m_tryDesktop ? nullptr : m_desktopMainMenu.get();
 
     // The previous menu's popups go after the view closed the open one: closing
     // a menu reaches the window manager, which may call back into here.
@@ -232,7 +354,7 @@ void AppMenusModel::updateRows()
 {
     std::vector<Row> rows;
     rows.push_back({Kind::User, {}, -1});
-    const std::string &title = m_applicationMenu->title();
+    const std::string title = m_tryDesktop && m_desktop ? tr("Tilanux Utilities") : m_applicationMenu->title();
     if (!title.empty()) {
         rows.push_back({Kind::Application, title, -1});
         if (m_shown) {
@@ -240,12 +362,29 @@ void AppMenusModel::updateRows()
                 const compositor::MenuItem *item = m_shown->item(child);
                 if (!item || !item->visible)
                     continue;
-                if (item->role == compositor::MenuItem::Role::Application && rows[1].id < 0)
+                if (item->role == compositor::MenuItem::Role::Application && rows[1].id < 0) {
                     rows[1].id = child;
+                    if (m_tryDesktop && !item->label.empty())
+                        rows[1].title = compositor::plainMenuLabel(item->label);
+                } else if (m_tryDesktop && item->role == compositor::MenuItem::Role::Windows)
+                    rows.push_back({Kind::Windows, tr("Window"), child});
+                else if (m_tryDesktop && compositor::plainMenuLabel(item->label) == tr("Utilities"))
+                    rows.push_back({Kind::Utilities, tr("Utilities"), child});
                 else
                     rows.push_back({Kind::Menu, compositor::plainMenuLabel(item->label), child});
             }
         }
+    }
+    if (m_tryDesktop) {
+        const auto beforeHelp = [&](const Row &row) {
+            const auto *item = m_shown && row.id >= 0 ? m_shown->item(row.id) : nullptr;
+            return item && item->role == compositor::MenuItem::Role::Help;
+        };
+        if (std::none_of(rows.begin(), rows.end(), [](const Row &row) { return row.kind == Kind::Windows; }))
+            rows.insert(std::find_if(rows.begin(), rows.end(), beforeHelp), {Kind::Windows, tr("Window"), -1});
+        if (std::none_of(rows.begin(), rows.end(), [](const Row &row) { return row.kind == Kind::Utilities; }))
+            rows.insert(std::find_if(rows.begin(), rows.end(), [](const Row &row) { return row.kind == Kind::Windows; }),
+                        {Kind::Utilities, tr("Utilities"), -1});
     }
     if (rows == m_rows)
         return;
@@ -301,6 +440,8 @@ bool AppMenusModel::hasMenu(size_t row) const
 {
     if (row >= m_rows.size())
         return false;
+    if (m_rows[row].kind == Kind::Utilities || m_rows[row].kind == Kind::Windows)
+        return true;
     if (m_rows[row].kind == Kind::User || (m_rows[row].kind == Kind::Application && m_rows[row].id < 0))
         return true;
     const compositor::MenuItem *item = m_shown ? m_shown->item(m_rows[row].id) : nullptr;
@@ -316,12 +457,18 @@ ui::Menu *AppMenusModel::menuAt(size_t row)
     if (m_rows[row].kind == Kind::Application && m_rows[row].id < 0)
         return m_applicationRowMenu.get();
     const int32_t id = m_rows[row].id;
+    if (id < 0)
+        return m_rows[row].kind == Kind::Windows ? m_windows.get() : m_utilities.get();
     std::unique_ptr<MenuPopup> &popup = m_popups[id];
     if (!popup) {
         Shell *shell = m_shell;
         popup = std::make_unique<MenuPopup>(m_shown, id, [shell](const std::string &key, uint32_t modifiers) {
             return shell->shortcutText(key, modifiers, true);
         });
+        if (m_rows[row].kind == Kind::Windows)
+            popup->appendCommands = [this](ui::Menu &menu) { fillWindows(menu); };
+        if (m_rows[row].kind == Kind::Utilities)
+            popup->appendCommands = [this](ui::Menu &menu) { fillUtilities(menu); };
         popup->onClosed = [this] { menuClosed(); };
     }
     return &popup->menu();
@@ -331,6 +478,9 @@ std::optional<size_t> AppMenusModel::rowOf(const ui::Menu *menu) const
 {
     for (size_t i = 0; i < m_rows.size(); ++i) {
         const Row &row = m_rows[i];
+        if ((row.kind == Kind::Windows && menu == m_windows.get())
+            || (row.kind == Kind::Utilities && menu == m_utilities.get()))
+            return i;
         if (row.kind == Kind::User) {
             if (menu == m_userMenu.get())
                 return i;

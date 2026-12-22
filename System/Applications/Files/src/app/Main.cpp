@@ -113,7 +113,7 @@ int main(int argc, char** argv)
         application.startDaemon();
         if (desktopSocket >= 0) {
             if (application.connectDesktop(desktopSocket))
-                application.activateDesktop();
+                application.followDesktop();
             else
                 std::fprintf(stderr, "No desktop: socket %d does not offer the shell interface.\n", desktopSocket);
         } else if (parser.isSet("desktop-window") && !parser.isSet("desktop-socket")) {

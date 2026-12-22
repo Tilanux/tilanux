@@ -32,7 +32,7 @@ public:
         : BarItem(bar)
         , m_row(row)
     {
-        if (row.kind == AppMenusModel::Kind::User) {
+        if (!bar->installation() && row.kind == AppMenusModel::Kind::User) {
             setInsets(BarContext::kEdgeMargin - (BarContext::kItemGap - BarContext::kHighlightGap) / 2,
                       BarContext::kHighlightGap / 2);
             setGlyphWidth(BarContext::kIconSize);
@@ -48,11 +48,18 @@ public:
         } else {
             setInsets(BarContext::kHighlightGap / 2, BarContext::kHighlightGap / 2);
             m_label = addChild<BarLabel>();
-            m_label->setText(row.title);
+            if (row.kind == AppMenusModel::Kind::User) {
+                setInsets(10, 6);
+                m_label->setText("Tilanux");
+                m_label->setWeight(600);
+            } else {
+                m_label->setText(row.title);
+            }
         }
         updateLook();
     }
 
+    bool hasAvatar() const { return m_avatar != nullptr; }
     const AppMenusModel::Row &row() const { return m_row; }
 
     double preferredWidth() const
@@ -60,6 +67,8 @@ public:
         if (m_avatar)
             return BarContext::kItemGap / 2 + BarContext::kEdgeMargin + BarContext::kIconSize
                     + BarContext::kSmallSpacing * 2;
+        if (bar()->installation())
+            return m_label->sizeHint().width + (m_row.kind == AppMenusModel::Kind::User ? 20 : 16);
         return BarContext::kItemGap + m_label->sizeHint().width + BarContext::kSmallSpacing * 2;
     }
 
@@ -76,7 +85,7 @@ public:
     {
         if (m_label) {
             if (m_row.kind == AppMenusModel::Kind::Application)
-                m_label->setWeight(bar()->lightContents() ? 600 : 500);
+                m_label->setWeight(bar()->installation() || bar()->lightContents() ? 600 : 500);
             m_label->setTextColor(bar()->menuTextColor());
             m_label->setDropShadow(bar()->lightContents());
         }
@@ -183,8 +192,8 @@ void AppMenusView::rebuildEntries()
     const std::vector<AppMenusModel::Row> &rows = m_model->rows();
 
     size_t keep = 0;
-    while (keep < m_entries.size() && keep < rows.size() && m_entries[keep]->row() == rows[keep]
-           && rows[keep].kind == AppMenusModel::Kind::User)
+    while (!m_host.bar->installation() && keep < m_entries.size() && keep < rows.size() && m_entries[keep]->row() == rows[keep]
+           && rows[keep].kind == AppMenusModel::Kind::User && m_entries[keep]->hasAvatar())
         ++keep;
     while (m_entries.size() > keep) {
         Entry *entry = m_entries.back();

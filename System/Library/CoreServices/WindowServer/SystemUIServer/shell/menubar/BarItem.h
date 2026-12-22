@@ -39,6 +39,7 @@ public:
 
     virtual ~BarContext() = default;
 
+    virtual bool installation() const { return false; }
     virtual bool lightContents() const = 0;
     ui::Color textColor() const;
     ui::Color menuTextColor() const;

@@ -23,6 +23,7 @@
 #include "shell/screenshot/ScreenGrabber.h"
 #include "shell/secrets/SecretPrompts.h"
 #include "shell/Shell.h"
+#include "shell/ShellWindow.h"
 #include "shell/menubar/DeviceUsage.h"
 #include "shell/menubar/MenuBar.h"
 #include "shell/menubar/MenuBarWindow.h"
@@ -54,7 +55,10 @@ ShellComposition::ShellComposition(Shell &shell, ScreenCaptureServices capture,
     m_bar = std::make_unique<MenuBarWindow>(&shell, std::move(menu));
     auto *bar = m_bar.get();
     bar->setWallpaper(m_wallpaper.get());
-    bar->setAppMenus(std::make_unique<AppMenusView>(&shell, bar->appMenusHost()));
+    bar->setInstallation(presentation == Presentation::InstallationShell);
+    auto menus = std::make_unique<AppMenusView>(&shell, bar->appMenusHost());
+    m_menus = menus.get();
+    bar->setAppMenus(std::move(menus));
     bar->setRecording(screenshot->isRecording());
     bar->onStopRecording = [screenshot] { screenshot->stopRecording(); };
     m_subscriptions.push_back(screenshot->recordingChanged.connect(
@@ -79,8 +83,18 @@ ShellComposition::ShellComposition(Shell &shell, ScreenCaptureServices capture,
 
     if (presentation == Presentation::DesktopShell)
         activateDesktop();
-    else
+    else {
+        m_menus->model().setInstallation([this] {
+            if (m_installer.empty())
+                requestDesktop();
+            else
+                m_shell.bus()->emitSignal("/LiveShell", "org.tilanux.LiveShell", "TryRequested");
+        });
         m_notifications->banners().setBannersSuppressed(true);
+        m_wallpaper->setStaticPresentation(true);
+        if (publish && shell.bus())
+            startInstallation();
+    }
     if (publish) {
         m_osd->registerService();
         screenshot->registerService();
@@ -93,14 +107,23 @@ ShellComposition::ShellComposition(Shell &shell, ScreenCaptureServices capture,
 DesktopShell &ShellComposition::activateDesktop()
 {
     if (!m_desktop) {
+        if (m_bar->installation()) {
+            m_bar->setInstallation(false);
+            m_menus->model().setInstallation({});
+        }
         m_desktop = std::make_unique<DesktopShell>(m_shell, *m_wallpaper, *m_bar, *m_notifications, m_publish);
+        m_wallpaper->setStaticPresentation(false);
         m_notifications->banners().setBannersSuppressed(false);
+        if (onDesktopReady)
+            onDesktopReady(*m_desktop);
     }
     return *m_desktop;
 }
 
 ShellComposition::~ShellComposition()
 {
+    if (m_live)
+        m_shell.bus()->releaseName("org.tilanux.LiveShell");
     m_subscriptions.clear();
     m_desktop.reset();
     m_bar->onStopRecording = {};

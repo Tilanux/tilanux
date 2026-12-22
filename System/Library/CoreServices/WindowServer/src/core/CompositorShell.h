@@ -99,6 +99,7 @@ class HotCornerSettings;
 namespace shell {
 class MotionWallpaper;
 class MenuBarWindow;
+class ShellComposition;
 class Wallpaper;
 class Shell;
 struct ScreenCaptureServices;
@@ -358,6 +359,7 @@ private:
     // Last, so they go before any receiver they call.
     base::Subscription m_computerControlDrawn;
     base::Subscription m_menuBarAgentControl;
+    shell::ShellComposition *m_composition = nullptr;
     shell::MenuBarWindow *m_bar = nullptr;
     std::vector<base::Subscription> m_motionWallpaperSubscriptions;
     std::vector<base::Subscription> m_compositorSubscriptions;

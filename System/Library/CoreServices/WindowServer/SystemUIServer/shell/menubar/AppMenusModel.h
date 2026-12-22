@@ -1,12 +1,16 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_SHELL_MENUBAR_APP_MENUS_MODEL_H_
 #define TILANUX_SHELL_MENUBAR_APP_MENUS_MODEL_H_
 
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <memory>
 #include <optional>
@@ -37,6 +41,8 @@ class AppMenusModel
 public:
     enum class Kind {
         User,
+        Utilities,
+        Windows,
         Application,
         Menu,
     };
@@ -68,6 +74,8 @@ public:
     ui::Menu *menuAt(size_t row);
     std::optional<size_t> rowOf(const ui::Menu *menu) const;
     void trigger(size_t row);
+    void setInstallation(std::function<void()> tryDesktop);
+    void setBusy(bool busy);
 
     bool isDesktop() const { return m_desktop; }
 
@@ -81,6 +89,13 @@ public:
 
 private:
     void buildUserMenu();
+    void fillWindows(ui::Menu &menu);
+    void fillUtilities(ui::Menu &menu);
+    void launch(const std::string &id);
+    std::function<void()> m_tryDesktop;
+    bool m_busy = false;
+    std::unique_ptr<ui::Menu> m_utilities;
+    std::unique_ptr<ui::Menu> m_windows;
     void retranslate();
     void fillApplicationMenu();
     void updateDesktop();

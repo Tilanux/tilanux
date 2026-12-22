@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "shell/menubar/MenuPopup.h"
 
@@ -233,7 +236,8 @@ void MenuPopup::fill(const std::shared_ptr<State> &state, ui::Menu &menu, int32_
     }
 
     State::Shown &shown = state->shown[id];
-    bool rebuild = ids.size() != shown.rows.size() || submenus != shown.submenus;
+    const bool extend = shown.binding->root && state->owner && state->owner->appendCommands;
+    bool rebuild = extend || ids.size() != shown.rows.size() || submenus != shown.submenus;
     for (size_t index = 0; !rebuild && index < ids.size(); ++index)
         rebuild = (ids[index] < 0) != (shown.rows[index] < 0);
     std::vector<std::pair<int32_t, int32_t>> moves;
@@ -288,6 +292,11 @@ void MenuPopup::fill(const std::shared_ptr<State> &state, ui::Menu &menu, int32_
             menu.setItemIcon(index, themed ? row->iconName : std::string());
     }
 
+    if (extend) {
+        if (!rows.empty())
+            menu.addSeparator();
+        state->owner->appendCommands(menu);
+    }
     repoint(state, moves);
     for (const auto &move : moves)
         refill(state, move.second);

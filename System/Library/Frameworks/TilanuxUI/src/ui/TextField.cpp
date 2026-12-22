@@ -611,7 +611,7 @@ void TextField::cut()
 
 void TextField::copy()
 {
-    if (!d->clipboardEnabled || d->echo == EchoMode::Password || !d->edit.hasSelection())
+    if (!canCopy())
         return;
     Clipboard::setText(d->edit.selectedText());
 }
@@ -632,10 +632,30 @@ void TextField::paste()
     });
 }
 
+bool TextField::canUndo() const
+{
+    return !d->readOnly && d->echo != EchoMode::Password && d->edit.canUndo();
+}
+
+bool TextField::canRedo() const
+{
+    return !d->readOnly && d->echo != EchoMode::Password && d->edit.canRedo();
+}
+
+bool TextField::canCopy() const
+{
+    return d->clipboardEnabled && d->echo != EchoMode::Password && d->edit.hasSelection();
+}
+
+bool TextField::canPaste() const
+{
+    return d->clipboardEnabled && !d->readOnly && Clipboard::hasText();
+}
+
 void TextField::undo()
 {
     // Earlier passwords stay out of reach of undo.
-    if (d->readOnly || d->echo == EchoMode::Password || !d->edit.canUndo())
+    if (!canUndo())
         return;
     d->edit.undo();
     edited();
@@ -643,7 +663,7 @@ void TextField::undo()
 
 void TextField::redo()
 {
-    if (d->readOnly || d->echo == EchoMode::Password || !d->edit.canRedo())
+    if (!canRedo())
         return;
     d->edit.redo();
     edited();
