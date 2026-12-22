@@ -69,7 +69,7 @@ class Seat:
         width, height = self.screen.size
         self.click(width / 2 + x, height / 2 + y)
 
-    def wait(self, name, phrase, timeout=35, *, bar=False):
+    def wait(self, name, phrase, timeout=35, *, bar=False, exclude=""):
         print("Waiting for", name, flush=True)
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
@@ -79,7 +79,7 @@ class Seat:
                     self.screen.crop((0, 0, 360, 26)).resize((1080, 78)).save("screen.ppm")
                 text = subprocess.check_output(["tesseract", "screen.ppm", "stdout", "--psm", "7" if bar else "11"],
                                                stderr=subprocess.DEVNULL, text=True)
-                if phrase.lower() in text.lower():
+                if phrase.lower() in text.lower() and (not exclude or exclude.lower() not in text.lower()):
                     self.screen.save(EVIDENCE / (name + ".png"))
                     return
                 if "installation failed" in text.lower():
@@ -120,7 +120,7 @@ def handoff(seat):
     seat.type_text("killall tilanux-installer")
     seat.key("ret")
     seat.wait("recovery", "Installer is unavailable")
-    seat.key("ret")
+    seat.center_click(110, 44)
     seat.wait("retry", "Choose Your Language")
     seat.key("ret")
     seat.wait("chooser", "Try Tilanux")
@@ -146,7 +146,7 @@ def live(seat, manual, password):
         seat.center_click(122, 162)
         seat.wait("editor", "Add Partition")
         seat.center_click(150, 95)
-        seat.wait("planned", "system")
+        seat.wait("planned", "Partition the Disk", exclude="Add Partition")
         seat.center_click(400, 290)
     else:
         seat.key("ret")
@@ -192,12 +192,16 @@ def check_disk(disk, manual):
                                        stderr=subprocess.DEVNULL).decode(errors="replace")
 
     required = {"/etc/hostname": "teststation", "/etc/passwd": "river:x:",
-                "/etc/default/locale": "en_US.UTF-8",
+                "/etc/locale.conf": "LANG=en_US.UTF-8",
+                "/etc/locale.gen": "\nen_US.UTF-8 UTF-8",
                 "/var/lib/AccountsService/users/river": "Icon=/var/lib/AccountsService/icons/river",
                 "/boot/grub/grub.cfg": "linux"}
     for path, expected in required.items():
         if expected not in read(path):
             raise RuntimeError(path)
+    # debugfs cat reads inodes directly, without following Debian's symlink.
+    if "../locale.conf" not in read("/etc/default/locale", "stat"):
+        raise RuntimeError("Default locale link")
     if "Asia/Singapore" not in read("/etc/localtime", "stat"):
         raise RuntimeError("Timezone")
     if "Inode:" not in read("/var/lib/AccountsService/icons/river", "stat"):
