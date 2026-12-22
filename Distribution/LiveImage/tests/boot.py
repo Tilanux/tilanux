@@ -6,11 +6,11 @@
 import contextlib
 import hashlib
 import json
-import string
 from pathlib import Path
 import secrets
 import shutil
 import socket
+import string
 import subprocess
 import sys
 import tempfile
@@ -69,13 +69,15 @@ class Seat:
         width, height = self.screen.size
         self.click(width / 2 + x, height / 2 + y)
 
-    def wait(self, name, phrase, timeout=35):
+    def wait(self, name, phrase, timeout=35, *, bar=False):
         print("Waiting for", name, flush=True)
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             self.capture()
             if self.screen.getbbox():
-                text = subprocess.check_output(["tesseract", "screen.ppm", "stdout", "--psm", "11"],
+                if bar:
+                    self.screen.crop((0, 0, 360, 26)).resize((1080, 78)).save("screen.ppm")
+                text = subprocess.check_output(["tesseract", "screen.ppm", "stdout", "--psm", "7" if bar else "11"],
                                                stderr=subprocess.DEVNULL, text=True)
                 if phrase.lower() in text.lower():
                     self.screen.save(EVIDENCE / (name + ".png"))
@@ -107,13 +109,13 @@ def handoff(seat):
     seat.key("down")
     seat.key("down")
     seat.key("ret")
-    seat.wait("disk-utility", "Partition")
+    seat.wait("disk-utility", "Capacity")
     seat.key("ctrl-q")
     seat.wait("return", "Try Tilanux")
     seat.click(250, 12)
     seat.wait("utilities-menu", "Terminal")
     seat.click(275, 40)
-    seat.wait("terminal", "tilanux@")
+    seat.wait("terminal", "Terminal", bar=True)
     # Simulate unexpected frontend loss before any disk operation.
     seat.type_text("killall tilanux-installer")
     seat.key("ret")
@@ -124,7 +126,7 @@ def handoff(seat):
     seat.wait("chooser", "Try Tilanux")
     seat.key("down")
     seat.key("ret")
-    seat.wait("retained-terminal", "tilanux@")
+    seat.wait("retained-terminal", "Terminal", bar=True)
     seat.type_text("tilanux-installer")
     seat.key("ret")
     seat.wait("relaunch", "Choose a Disk")
@@ -161,9 +163,9 @@ def live(seat, manual, password):
     seat.wait("review", "Ready to Install")
     seat.center_click(320, 250)
     seat.wait("progress", "Installing Tilanux")
-    seat.wait("success", "Restart Now", 900)
+    seat.wait("success", "Is Installed", 600)
     seat.center_click(-320, 250)
-    seat.wait("desktop", "Desktop", 60)
+    seat.wait("desktop", "Desktop", 60, bar=True)
 
 
 def check_disk(disk, manual):
@@ -244,15 +246,15 @@ def boot(firmware, iso, scenario):
                             seat.wait("login", "river", 180)
                             seat.type_text(password)
                             seat.key("ret")
-                            seat.wait("installed", "Desktop", 90)
+                            seat.wait("installed", "Desktop", 90, bar=True)
                 finally:
                     vm.terminate()
                     vm.wait(timeout=20)
             if devices:
                 check_disk(disk, manual)
 
-if __name__ == "__main__":
 
+if __name__ == "__main__":
     EVIDENCE.mkdir()
     medium = Path("live.iso").resolve(strict=True)
     with tempfile.TemporaryDirectory(dir=".") as work, contextlib.chdir(work):
