@@ -133,7 +133,7 @@ bool UtilitiesPage::keyPress(const KeyEvent& event)
     return false;
 }
 
-double UtilitiesPage::bodyHeight(double width) const
+double UtilitiesPage::contentHeight(double width) const
 {
     double height = 0;
     for (const auto& row : content()->children())

@@ -80,7 +80,7 @@ public:
     void select(int row);
 
     double contentWidth() const override;
-    double contentHeight() const override;
+    double contentHeight(double) const override;
 
 protected:
     void layoutContent() override;

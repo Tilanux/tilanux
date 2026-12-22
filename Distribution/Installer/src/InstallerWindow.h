@@ -79,7 +79,7 @@ private:
     bool reviewReady() const;
 
     Page* page(Step step) const;
-    // Every page but the language's, whose choice lasts.
+    // The language list and account fields live across translation changes.
     void buildPages();
     // The pages made again in the language now spoken, with what was chosen
     // and typed on them.

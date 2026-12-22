@@ -87,11 +87,11 @@ void ResultPage::setFailed(const std::string& error)
     requestLayout();
 }
 
-double ResultPage::contentHeight() const
+double ResultPage::contentHeight(double width) const
 {
     if (m_error->text().empty())
         return 0;
-    return m_error->heightForWidth(kContentWidth - 2 * kCardPadding) + 2 * kErrorPadding;
+    return m_error->heightForWidth(width - 2 * kCardPadding) + 2 * kErrorPadding;
 }
 
 void ResultPage::layoutContent()

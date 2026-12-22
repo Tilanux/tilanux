@@ -139,7 +139,7 @@ void TimeZonePage::filter()
     requestLayout();
 }
 
-double TimeZonePage::contentHeight() const
+double TimeZonePage::contentHeight(double) const
 {
     return kFieldHeight + kSearchGap + kTallRowsShown * ChoiceRow::kTallHeight;
 }

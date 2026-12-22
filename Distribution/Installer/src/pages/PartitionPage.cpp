@@ -554,6 +554,7 @@ void PartitionPage::setLoading(const std::string& diskName)
 void PartitionPage::setLayout(installer::DiskLayout layout, std::vector<std::string> fileSystems)
 {
     m_loading = false;
+    m_error.clear();
     m_fileSystems = std::move(fileSystems);
     m_plan = installer::PartitionPlan(std::move(layout));
     m_selected = -1;
@@ -762,7 +763,7 @@ double PartitionPage::contentWidth() const
     return kPartitionContentWidth;
 }
 
-double PartitionPage::contentHeight() const
+double PartitionPage::contentHeight(double) const
 {
     return kBarHeight + kGap + kHeaderHeight + kRowsShown * kRowHeight + 2 * kCardInset + kGap + kActionHeight + kGap
             + m_message->sizeHint().height;

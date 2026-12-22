@@ -55,6 +55,7 @@ InstallerWindow::InstallerWindow(Backend& backend)
     auto root = std::make_unique<InstallerFrame>();
     m_root = root.get();
     m_language = m_root->pages->addChild<LanguagePage>();
+    m_account = m_root->pages->addChild<AccountPage>();
     buildPages();
     m_window.setContentView(std::move(root));
 
@@ -103,7 +104,10 @@ void InstallerWindow::fitWindow(SizeF preferred)
     };
     const SizeF limit {fit(area.width, preferred.width), fit(area.height, preferred.height)};
     m_window.setMinimumSize({fit(area.width, 520), fit(area.height, 360)});
-    if (!m_window.states().maximized && !m_window.states().fullScreen && limit != m_window.size())
+    if (area.width > 0 && area.height > 0 && m_initial)
+        m_window.setMaximumSize({fit(area.width, area.width), fit(area.height, area.height)});
+    const auto states = m_window.states();
+    if (!states.maximized && !states.fullScreen && !states.tiled && limit != m_window.size())
         m_window.resize(limit);
 }
 
@@ -111,6 +115,7 @@ void InstallerWindow::openLive(bool desktop)
 {
     m_initial = !desktop;
     if (desktop) {
+        m_window.setMaximumSize({0, 0});
         showStep(Step::Disk);
         loadDisks();
     }
@@ -128,7 +133,6 @@ void InstallerWindow::buildPages()
     m_disk = pages->addChild<DiskPage>();
     m_partition = pages->addChild<PartitionPage>(std::filesystem::exists("/sys/firmware/efi"));
     m_partition->setWindow(&m_window);
-    m_account = pages->addChild<AccountPage>();
     m_timeZone = pages->addChild<TimeZonePage>();
     m_summary = pages->addChild<SummaryPage>();
     m_progress = pages->addChild<ProgressPage>();
@@ -156,10 +160,9 @@ void InstallerWindow::retranslate()
     const auto action = m_utilities->selection();
     const DiskPage* disk = m_disk;
     const PartitionPage* partition = m_partition;
-    const AccountPage* account = m_account;
     const TimeZonePage* timeZone = m_timeZone;
     const ProgressPage* progress = m_progress;
-    for (View* page : std::initializer_list<View*> {m_utilities, m_disk, m_partition, m_account, m_timeZone, m_summary,
+    for (View* page : std::initializer_list<View*> {m_utilities, m_disk, m_partition, m_timeZone, m_summary,
                                                     m_progress, m_result})
         previous.push_back(m_root->pages->takeChild(page));
     buildPages();
@@ -169,7 +172,7 @@ void InstallerWindow::retranslate()
     if (const DiskInfo* chosen = m_disk->selectedDisk(); chosen && m_manual)
         m_partition->setLoading(chosen->model.empty() ? chosen->path : chosen->model);
     m_partition->takeStateFrom(*partition);
-    m_account->takeStateFrom(*account);
+    m_account->retranslate();
     m_timeZone->takeStateFrom(*timeZone);
     if (m_step == Step::Summary)
         fillSummary();
@@ -532,7 +535,7 @@ void InstallerWindow::fillSummary()
     if (!reviewReady())
         return;
     installer::Options options;
-    m_account->fill(options);
+    m_account->fillProfile(options);
     m_summary->setSummary(options, *m_disk->selectedDisk(), *m_timeZone->selectedZone(),
                           m_manual ? &m_partition->plan() : nullptr);
 }

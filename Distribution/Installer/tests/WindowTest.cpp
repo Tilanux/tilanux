@@ -116,6 +116,8 @@ TEST(InstallerWindow, languages)
     ASSERT_TRUE(draft.add(region.start, region.size, "/", "ext4"));
     window.partitionPage()->setPlanForCapture(draft);
     window.partitionPage()->select(0);
+    fields[1]->setFocus();
+    fields[1]->select(0, 2);
     const LanguagePage* language = window.languagePage();
     const DiskPage* disk = window.diskPage();
     const std::string zone = window.timeZonePage()->selectedZone() ? window.timeZonePage()->selectedZone()->id : "";
@@ -123,6 +125,8 @@ TEST(InstallerWindow, languages)
 
     EXPECT_EQ(window.step(), InstallerWindow::Step::Account);
     EXPECT_EQ(window.languagePage(), language);
+    ASSERT_EQ(surface.focusView(), fields[1]);
+    EXPECT_EQ(fields[1]->selectedText(), "ad");
     EXPECT_NE(window.diskPage(), disk);
     ASSERT_TRUE(window.diskPage()->selectedDisk());
     EXPECT_EQ(window.diskPage()->selectedDisk()->path, "/dev/sdb");
@@ -215,4 +219,70 @@ TEST(InstallerWindow, languages)
     EXPECT_TRUE(frame->back->hasFocus());
     ui::TestInput::typeKey(surface, ui::key::Return);
     EXPECT_EQ(window.step(), InstallerWindow::Step::Utilities);
+}
+
+TEST(InstallerWindow, keyboardToReview)
+{
+    int argc = 1;
+    char name[] = "installer-tests";
+    char* argv[] = {name, nullptr};
+    ui::Application app(argc, argv, ui::Application::Platform::Headless);
+    Backend backend(nullptr);
+    InstallerWindow window(backend);
+    window.openLive(false);
+    auto& surface = window.window();
+    surface.show();
+    ui::TestInput::setKeyboardFocus(surface, true);
+    uint64_t now = 1'000'000'000;
+    const auto advance = [&] {
+        surface.grab(now);
+        now += 240'000'000;
+        surface.grab(now);
+    };
+    const auto enter = [&] {
+        ui::TestInput::typeKey(surface, ui::key::Return);
+        advance();
+    };
+    advance();
+    enter();
+    ASSERT_EQ(window.step(), InstallerWindow::Step::Utilities);
+    enter();
+    ASSERT_EQ(window.step(), InstallerWindow::Step::Disk);
+    window.diskPage()->setDisks({{"/dev/sda", "Disk A", 64'000'000'000, false},
+                                 {"/dev/sdb", "Disk B", 128'000'000'000, false}});
+    ui::TestInput::typeKey(surface, ui::key::Right);
+    ui::TestInput::typeKey(surface, ui::key::Right);
+    ASSERT_TRUE(window.diskPage()->selectedDisk());
+    EXPECT_EQ(window.diskPage()->selectedDisk()->path, "/dev/sdb");
+    enter();
+    ASSERT_EQ(window.step(), InstallerWindow::Step::Account);
+    const auto* first = surface.focusView();
+    ui::KeyEvent held;
+    held.key = ui::key::Return;
+    held.repeat = true;
+    ui::TestInput::pressKey(surface, held);
+    EXPECT_EQ(surface.focusView(), first);
+    for (const auto* value : {"Ada Lovelace", "adal", "ada-pc", "sample", "sample"}) {
+        ui::TestInput::typeKey(surface, 'a', ui::ControlModifier);
+        ui::TestInput::typeText(surface, value);
+        enter();
+    }
+    ASSERT_EQ(window.step(), InstallerWindow::Step::TimeZone);
+    ui::TestInput::typeText(surface, "Singapore");
+    enter();
+    ASSERT_TRUE(window.timeZonePage()->selectedZone());
+    EXPECT_EQ(window.timeZonePage()->selectedZone()->id, "Asia/Singapore");
+    ui::TestInput::typeKey(surface, ui::key::Tab);
+    ui::TestInput::typeKey(surface, ui::key::Tab);
+    ui::TestInput::typeKey(surface, ui::key::Tab);
+    enter();
+    ASSERT_EQ(window.step(), InstallerWindow::Step::Summary);
+    ui::KeyEvent repeated;
+    repeated.key = ui::key::Return;
+    repeated.repeat = true;
+    ui::TestInput::pressKey(surface, repeated);
+    EXPECT_EQ(window.step(), InstallerWindow::Step::Summary);
+    EXPECT_FALSE(backend.isRunning());
+    enter();
+    EXPECT_EQ(window.step(), InstallerWindow::Step::TimeZone);
 }

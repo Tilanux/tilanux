@@ -9,7 +9,7 @@
 // and prints each text that does not fit its place, for a run in another
 // language; the exit status is 2 when one does not.
 #include "Backend.h"
-#include "views/Page.h"
+#include "views/InstallerFrame.h"
 #include "InstallerWindow.h"
 #include "pages/Pages.h"
 #include "pages/PartitionPage.h"
@@ -142,11 +142,12 @@ int main(int argc, char** argv)
     };
 
     window.openLive(false);
+    auto& frame = dynamic_cast<InstallerFrame&>(*window.window().contentView());
     save("0-language");
     const auto captureConfirmation = [&](const std::string& name) {
         window.window().onCloseRequested();
         auto* alert = app.windows().back();
-        if (alert == &window.window()) {
+        if (alert->transientParent() != &window.window()) {
             report(name, "missing confirmation");
             return;
         }
@@ -163,6 +164,10 @@ int main(int argc, char** argv)
     save("1-disk-utility");
     window.window().resize({560, 440});
     save("1-compact");
+    const auto* last = window.utilitiesPage()->content()->children().back().get();
+    const auto corner = last->mapToWindow({last->geometry().width, last->geometry().height});
+    if (corner.x > window.window().size().width || corner.y > frame.primary->geometry().y - 20)
+        report("1-compact", "the final choice is clipped");
     window.window().resize(size);
     window.showStep(InstallerWindow::Step::Disk);
     window.diskPage()->setLoading();
@@ -193,6 +198,14 @@ int main(int argc, char** argv)
     window.showStep(InstallerWindow::Step::Account);
     save("3-account-empty");
     captureConfirmation("3-return");
+    // Use the real form to enable review, with synthetic input only.
+    for (const auto* value : {"Reion Wong", "reion", "reion-pc", "sample", "sample"}) {
+        ui::TestInput::typeKey(window.window(), 'a', ui::ControlModifier);
+        ui::TestInput::typeText(window.window(), value);
+        ui::TestInput::typeKey(window.window(), ui::key::Tab);
+    }
+    if (!window.accountPage()->isComplete())
+        report("3-account", "could not prepare synthetic account");
     window.showStep(InstallerWindow::Step::TimeZone);
     window.timeZonePage()->scrollToSelection();
     save("4-timezone");
@@ -210,6 +223,21 @@ int main(int argc, char** argv)
     window.summaryPage()->setSummary(options, *window.diskPage()->selectedDisk(), singapore, nullptr);
     window.showStep(InstallerWindow::Step::Summary);
     save("5-summary");
+
+    // The longest values a summary row may hold: a disk model of 40
+    // characters, a long full name, a computer name of 63 and a long zone.
+    const DiskInfo longDisk {"/dev/nvme0n1", "Samsung SSD 990 PRO with Heatsink 4TB NV", 4000787030016, false};
+    const TimeZone longZone {"America/Port_of_Spain", "Port of Spain", "Trinidad and Tobago", "UTC-04:00"};
+    installer::Options longOptions {"/dev/nvme0n1", "Maximilian Alexander Ferdinand von Habsburg", "maximilian",
+                                    "secret", std::string(60, 'm') + "-pc", "America/Port_of_Spain"};
+    longOptions.picture = options.picture;
+    window.summaryPage()->setSummary(longOptions, longDisk, longZone, nullptr);
+    save("5-summary-long");
+
+    window.showStep(InstallerWindow::Step::Disk);
+    frame.other->onClicked();
+    if (window.step() != InstallerWindow::Step::Partition)
+        report("3-partition", "manual navigation failed");
 
     // A disk shared with Windows: its EFI system partition kept, the free
     // space for the system and swap.
@@ -250,8 +278,9 @@ int main(int argc, char** argv)
     partitions->setLayout(layout, {"ext4", "btrfs", "xfs", "vfat", "swap"});
     // Replays the plan through the page, as the dialogs would.
     const auto replay = installer::PartitionPlan::fromMap(plan.toMap(), layout);
-    if (replay)
-        partitions->setPlanForCapture(*replay);
+    if (!replay)
+        return 1;
+    partitions->setPlanForCapture(*replay);
     partitions->select(4);
     save("3-partition-planned");
     // An existing partition formatted, which the table marks.
@@ -269,27 +298,19 @@ int main(int argc, char** argv)
     window.showStep(InstallerWindow::Step::Summary);
     save("5-summary-manual");
 
-    // The longest values a summary row may hold: a disk model of 40
-    // characters, a long full name, a computer name of 63 and a long zone.
-    const DiskInfo longDisk {"/dev/nvme0n1", "Samsung SSD 990 PRO with Heatsink 4TB NV", 4000787030016, false};
-    const TimeZone longZone {"America/Port_of_Spain", "Port of Spain", "Trinidad and Tobago", "UTC-04:00"};
-    installer::Options longOptions {"/dev/nvme0n1", "Maximilian Alexander Ferdinand von Habsburg", "maximilian",
-                                    "secret", std::string(60, 'm') + "-pc", "America/Port_of_Spain"};
-    longOptions.picture = options.picture;
-    window.summaryPage()->setSummary(longOptions, longDisk, longZone, nullptr);
-    save("5-summary-long");
     window.summaryPage()->setSummary(longOptions, longDisk, longZone, &partitions->plan());
+    window.showStep(InstallerWindow::Step::Summary);
     save("5-summary-long-manual");
 
     window.progressPage()->setProgress(installer::kStageCopy, 0.42);
     window.showStep(InstallerWindow::Step::Progress);
     save("6-progress");
 
-    window.resultPage()->setSucceeded();
+    backend.onFinished(true, {});
     window.showStep(InstallerWindow::Step::Result);
     save("7-done");
-    window.resultPage()->setFailed("grub-install failed with exit code 1:\n"
-                                   "grub-install: error: cannot find EFI directory.");
+    backend.onFinished(false, "grub-install failed with exit code 1:\ngrub-install: error: cannot find EFI directory.");
+    window.showStep(InstallerWindow::Step::Result);
     save("7-failed");
 
     using i18n::format;

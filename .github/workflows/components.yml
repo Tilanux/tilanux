@@ -199,6 +199,7 @@ jobs:
       - name: Render native installer pages
         if: github.event_name == 'workflow_dispatch' && contains(needs.resolve.outputs.components, 'tilanux-installer')
         run: |
+          install -Dm644 System/Library/Resources/Branding/wordmark.png /usr/share/tilanux/wordmark.png
           status=0
           for spec in 'en 1 light' 'de 1.5 dark' 'ja 2 light'; do
             read -r language scale mode <<< "$spec"

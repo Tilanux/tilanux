@@ -49,7 +49,7 @@ void LanguagePage::retranslate()
     m_list->setAccessibleName(tr("Choose Your Language"));
 }
 
-double LanguagePage::contentHeight() const
+double LanguagePage::contentHeight(double) const
 {
     return kLanguageRowsShown * ChoiceRow::kHeight;
 }

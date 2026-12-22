@@ -57,7 +57,7 @@ void ProgressPage::takeStateFrom(const ProgressPage& other)
     setProgress(other.m_stage, other.m_fraction);
 }
 
-double ProgressPage::contentHeight() const
+double ProgressPage::contentHeight(double) const
 {
     return kProgressHeight + kProgressGap + m_stageText->sizeHint().height;
 }

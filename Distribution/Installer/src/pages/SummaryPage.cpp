@@ -63,11 +63,11 @@ void SummaryPage::setSummary(const installer::Options& options, const DiskInfo& 
     requestLayout();
 }
 
-double SummaryPage::contentHeight() const
+double SummaryPage::contentHeight(double width) const
 {
-    double height = kSummaryGap + m_warning->heightForWidth(kContentWidth);
+    double height = kSummaryGap + m_warning->heightForWidth(width);
     for (const SummaryItem* item : {m_disk, m_account, m_zone})
-        height += item->heightForWidth(kContentWidth);
+        height += item->heightForWidth(width);
     return height;
 }
 

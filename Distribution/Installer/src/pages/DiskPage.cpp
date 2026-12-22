@@ -318,7 +318,7 @@ double DiskPage::contentWidth() const
     return std::max(kContentWidth, count * kTileWidth + (count - 1) * kTileSpacing);
 }
 
-double DiskPage::contentHeight() const
+double DiskPage::contentHeight(double) const
 {
     if (m_loading || m_disks.empty())
         return 64;

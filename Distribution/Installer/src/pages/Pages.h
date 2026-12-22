@@ -42,7 +42,7 @@ public:
 
     std::function<void()> onSelectionChanged;
 
-    double contentHeight() const override;
+    double contentHeight(double) const override;
 
 protected:
     void layoutContent() override;
@@ -68,7 +68,7 @@ public:
     AccessibleRole accessibleRole() const override { return AccessibleRole::List; }
     double contentWidth() const override { return 536; }
     double minimumContentWidth() const override { return 340; }
-    double bodyHeight(double width) const override;
+    double contentHeight(double width) const override;
 
 protected:
     void layoutContent() override;
@@ -100,7 +100,7 @@ public:
     std::function<void()> onSelectionChanged;
 
     double contentWidth() const override;
-    double contentHeight() const override;
+    double contentHeight(double) const override;
 
 protected:
     void layoutContent() override;
@@ -138,13 +138,14 @@ public:
     bool isComplete() const;
     void fill(installer::Options& options) const;
     void focusFirstField();
-    void takeStateFrom(const AccountPage& other);
+    void retranslate();
+    void fillProfile(installer::Options& options) const;
 
     std::function<void()> onChanged;
     // Enter in the last field.
     std::function<void()> onAccepted;
 
-    double contentHeight() const override;
+    double contentHeight(double) const override;
 
 protected:
     void layoutContent() override;
@@ -159,7 +160,7 @@ private:
         tilanux::ui::TextField* field;
     };
 
-    Field addField(const std::string& caption);
+    Field addField();
     tilanux::ui::TextField* addTextField();
     void choosePicture();
     std::string problem() const;
@@ -196,7 +197,7 @@ public:
 
     std::function<void()> onSelectionChanged;
 
-    double contentHeight() const override;
+    double contentHeight(double) const override;
 
 protected:
     void layoutContent() override;
@@ -226,7 +227,7 @@ public:
     // Installing erases data on the disk.
     bool erases() const { return m_erases; }
 
-    double contentHeight() const override;
+    double contentHeight(double) const override;
 
 protected:
     void layoutContent() override;
@@ -248,7 +249,7 @@ public:
     void setProgress(const std::string& stage, double fraction);
     void takeStateFrom(const ProgressPage& other);
 
-    double contentHeight() const override;
+    double contentHeight(double) const override;
 
 protected:
     void layout() override;
@@ -271,7 +272,7 @@ public:
     void setSucceeded();
     void setFailed(const std::string& error);
 
-    double contentHeight() const override;
+    double contentHeight(double) const override;
 
 protected:
     void layoutContent() override;

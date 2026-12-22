@@ -107,6 +107,12 @@ void InstallerFrame::resetScroll()
 
 bool InstallerFrame::keyPress(const KeyEvent& event)
 {
+    if ((event.key == key::PageUp || event.key == key::PageDown) && event.modifiers == NoModifier) {
+        auto offset = m_viewport->scrollPosition();
+        offset.y += m_viewport->geometry().height * (event.key == key::PageUp ? -1 : 1);
+        m_viewport->setScrollPosition(offset);
+        return true;
+    }
     if ((event.key != key::Return && event.key != key::KeypadEnter) || event.modifiers != NoModifier)
         return false;
     if (!event.repeat) {

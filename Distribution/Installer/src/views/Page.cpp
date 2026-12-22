@@ -16,9 +16,9 @@
 using namespace tilanux::ui;
 
 // From the top of the window to a page's icon.
-static constexpr double kTopMargin = kWindowMargin;
+static constexpr double kTopMargin = 28;
 // Between a page's header and its content.
-static constexpr double kContentGap = 24;
+static constexpr double kContentGap = 20;
 // The column of titles and subtitles too long for kContentWidth.
 static constexpr double kWideColumnWidth = 720;
 
@@ -74,7 +74,7 @@ double Page::heightForWidth(double width) const
         height += m_iconHeight + 14;
     if (m_subtitle->isVisible())
         height += 4 + m_subtitle->heightForWidth(column);
-    const double body = bodyHeight(std::min(contentWidth(), width - 2 * kWindowMargin));
+    const double body = contentHeight(std::min(contentWidth(), width - 2 * kWindowMargin));
     return height + (body > 0 ? kContentGap + body : 0);
 }
 
@@ -105,7 +105,7 @@ void Page::layout()
     if (m_kind == Kind::Task)
         y += std::round(spare / 2);
     const double body = std::min(contentWidth(), available);
-    const double height = bodyHeight(body);
+    const double height = contentHeight(body);
     if (height > 0)
         y += kContentGap;
     m_content->setGeometry({rounding::centeredStart(width, body), y, body, height});

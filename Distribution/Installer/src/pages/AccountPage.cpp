@@ -13,6 +13,7 @@
 #include "ui/ColorProvider.h"
 #include "ui/DropDownPopup.h"
 #include "ui/Icon.h"
+#include "ui/Keys.h"
 #include "ui/Painter.h"
 #include "ui/TextField.h"
 #include "ui/Theme.h"
@@ -155,18 +156,13 @@ AccountPage::AccountPage()
             m_picker->close();
         };
     }
-    setTitle(tr("Create Your Account"));
-    setSubtitle(tr("This account can change settings and install software."));
-
     m_card = content()->addChild<Form>();
     m_card->setRowSeparators(kFormRowHeight);
-    m_fullName = addField(tr("Full name"));
-    m_userName = addField(tr("User name"));
-    m_hostName = addField(tr("Computer name"));
-    m_password = addField(tr("Password"));
+    m_fullName = addField();
+    m_userName = addField();
+    m_hostName = addField();
+    m_password = addField();
     m_confirm = addTextField();
-    // TRANSLATORS: In the empty field where the password is typed a second time.
-    m_confirm->setPlaceholder(tr("Verify"));
     m_password.field->setEchoMode(TextField::EchoMode::Password);
     m_confirm->setEchoMode(TextField::EchoMode::Password);
     m_userName.field->setMaximumLength(32);
@@ -174,6 +170,8 @@ AccountPage::AccountPage()
     m_message = addLabel(content(), {}, 12);
     m_message->setWrap(true);
     m_message->setTextAlignment(Label::TextAlignment::Center);
+
+    retranslate();
 
     m_fullName.field->onTextEdited = [this] {
         if (!m_userNameEdited)
@@ -207,22 +205,30 @@ AccountPage::AccountPage()
 
 AccountPage::~AccountPage() = default;
 
-AccountPage::Field AccountPage::addField(const std::string& caption)
+AccountPage::Field AccountPage::addField()
 {
     Field field;
-    field.caption = addLabel(m_card, caption, 14);
+    field.caption = addLabel(m_card, {}, 14);
     field.field = addTextField();
     return field;
 }
 
 TextField* AccountPage::addTextField()
 {
-    TextField* field = m_card->addChild<TextField>();
+    // A held Return must not traverse the form and accept its last field.
+    class AccountField final : public TextField
+    {
+        bool keyPress(const KeyEvent& event) override
+        {
+            if (event.repeat && (event.key == key::Return || event.key == key::KeypadEnter))
+                return true;
+            return TextField::keyPress(event);
+        }
+    };
+    TextField* field = m_card->addChild<AccountField>();
     field->setFrameVisible(false);
     field->setTextMargins(0, 0);
     field->setFontSize(14);
-    // TRANSLATORS: In an empty field that must be filled in.
-    field->setPlaceholder(tr("Required"));
     return field;
 }
 
@@ -262,31 +268,48 @@ bool AccountPage::isComplete() const
 
 void AccountPage::fill(installer::Options& options) const
 {
+    fillProfile(options);
+    options.password = m_password.field->text();
+}
+
+void AccountPage::fillProfile(installer::Options& options) const
+{
     options.fullName = std::string(strings::trimmed(m_fullName.field->text()));
     options.userName = m_userName.field->text();
     options.hostName = m_hostName.field->text();
-    options.password = m_password.field->text();
     if (m_picture)
         options.picture = std::filesystem::path(m_picture->file()).filename().string();
 }
 
 void AccountPage::focusFirstField()
 {
+    // Keep the current text selection when only the labels changed.
+    for (const auto* field : {m_fullName.field, m_userName.field, m_hostName.field, m_password.field, m_confirm}) {
+        if (field->hasFocus())
+            return;
+    }
     m_fullName.field->setFocus();
 }
 
-void AccountPage::takeStateFrom(const AccountPage& other)
+void AccountPage::retranslate()
 {
-    if (m_picture && other.m_picture)
-        m_picture->setFile(other.m_picture->file());
-    m_fullName.field->setText(other.m_fullName.field->text());
-    m_userName.field->setText(other.m_userName.field->text());
-    m_hostName.field->setText(other.m_hostName.field->text());
-    m_password.field->setText(other.m_password.field->text());
-    m_confirm->setText(other.m_confirm->text());
-    m_userNameEdited = other.m_userNameEdited;
-    m_hostNameEdited = other.m_hostNameEdited;
-    changed();
+    setTitle(tr("Create Your Account"));
+    setSubtitle(tr("This account can change settings and install software."));
+
+    m_fullName.caption->setText(tr("Full name"));
+    m_userName.caption->setText(tr("User name"));
+    m_hostName.caption->setText(tr("Computer name"));
+    m_password.caption->setText(tr("Password"));
+    for (const auto* field : {&m_fullName, &m_userName, &m_hostName, &m_password}) {
+        field->field->setAccessibleName(field->caption->text());
+        // TRANSLATORS: In an empty field that must be filled in.
+        field->field->setPlaceholder(tr("Required"));
+    }
+    // TRANSLATORS: In the empty field where the password is typed a second time.
+    m_confirm->setPlaceholder(tr("Verify"));
+    m_confirm->setAccessibleName(tr("Verify"));
+    m_message->setText(problem());
+    requestLayout();
 }
 
 void AccountPage::changed()
@@ -298,7 +321,7 @@ void AccountPage::changed()
 
 // Room for a message of two lines under the card, and as much above it, so
 // the card stays in the middle.
-double AccountPage::contentHeight() const
+double AccountPage::contentHeight(double) const
 {
     return 4 * kFormRowHeight + 2 * (kMessageGap + 2 * m_message->sizeHint().height);
 }
