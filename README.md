@@ -12,7 +12,7 @@ use the existing Linux desktop interfaces.
 | [System/Applications](System/Applications) | Files, System Settings, System Information, Activity Monitor, Disk Utility, Terminal, Text Editor, Preview, Video Player, Calculator, Calendar and Clock |
 | [System/Frameworks](System/Frameworks) | Foundation (with LaunchServices), TilanuxUI and the SystemServices clients |
 | [System/Graphics](System/Graphics) | The Wayland compositor and CoreGraphics |
-| [System/Shells](System/Shells) | The shells the compositor embeds: menu bar, Dock, Launchpad, notifications, wallpaper and system prompts |
+| [System/Shells](System/Shells) | The shells the compositor embeds: menu bar, Dock, Launchpad, notifications, wallpaper, system prompts, and the installation and desktop presentations of the live session |
 | [System/Services](System/Services) | Session services, the display manager, file services, desktop portals and Computer Use |
 | [System/Protocols](System/Protocols) | Wayland protocol definitions |
 | [System/Compatibility](System/Compatibility) | Qt integration |

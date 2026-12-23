@@ -1,8 +1,10 @@
 # Tilanux Compositor
 
-The Tilanux Wayland compositor, with window management, the desktop shell,
-the lock screen and Xwayland in one process. Its Wayland server and window
-management are designed after Chromium's Exo and Ash.
+The Tilanux Wayland compositor, with window management, the lock screen and
+Xwayland in one process. The shells in `System/Shells` are compiled into the
+same executable; this directory holds the compositor mechanisms and no
+installation or desktop policy. Its Wayland server and window management are
+designed after Chromium's Exo and Ash.
 
 <img src="screenshots/desktop.jpg" alt="Tilanux desktop" width="1080">
 

@@ -41,6 +41,16 @@ make
 `examples/` has a demo window, `tilanux-ui-demo`, and
 `tilanux-ui-gallery` with every control.
 
+## Source layout
+
+`src/` is grouped by responsibility (`application`, `windows`, `controls`,
+`layout`, `containers`, `navigation`, `menus`, `presentation`, `text`,
+`input`, `appearance`, `drawing`, `animation`, `platform`). The header map in
+`src/CMakeLists.txt` stages each header at its include path (`ui/<Name>.h`,
+`platform/<Name>.h`) and installs it there, so the SDK paths do not follow
+the source layout. CoreGraphics is compiled from
+`System/Graphics/CoreGraphics` in the same project.
+
 ## License
 
 BSD-3-Clause; see [LICENSE](LICENSE).

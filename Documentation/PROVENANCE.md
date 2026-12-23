@@ -36,8 +36,39 @@ repositories remain untouched as historical references.
 | `Website` | `TitaniumOS/titanium` (`website/`) | `cd3cc5a1` | 0.2.1: the App Store startup-crash correction, and the record complete |
 | `Documentation` | `TitaniumOS/titanium` (`docs/`) | `cd3cc5a1` | 0.2.1: the App Store startup-crash correction, and the record complete |
 
-The paths are the current locations. The `System` trees were later
-relocated from `System/Library` with `git mv`, so their history follows them.
+The paths are the current locations. The trees were later relocated with
+`git mv`, so their history follows them, and every file keeps its copyright,
+SPDX and upstream notices:
+
+| Former location | Current location |
+|---|---|
+| `System/Library/Frameworks/Foundation` | `System/Frameworks/Foundation` |
+| `System/Library/Frameworks/TilanuxUI` (`src/ui`, `src/wayland`) | `System/Frameworks/TilanuxUI` (`src/<responsibility>`, `src/platform/wayland`) |
+| `System/Library/Frameworks/TilanuxUI/src/CoreGraphics` | `System/Graphics/CoreGraphics` |
+| `System/Library/Frameworks/SystemServices` | `System/Frameworks/SystemServices`; `CoreServices` became `SystemInformation`, and the `SystemConfiguration` clients are named by domain |
+| `System/Library/CoreServices/WindowServer` | `System/Graphics/Compositor`; its `core` and `embedded` groups became `runtime` and `toolkit_host` |
+| `System/Library/CoreServices/WindowServer/SystemUIServer/shell` | `System/Shells/<Component>` |
+| `System/Library/CoreServices/LoginWindow` | `System/Services/DisplayManager` |
+| `System/Library/CoreServices/FileServices` | `System/Services/FileServices` |
+| `System/Library/CoreServices/DesktopPortals` | `System/Services/DesktopPortals` |
+| `System/Library/Services/Session` | `System/Services/Session` |
+| `System/Library/Services/ComputerUse` | `System/Services/ComputerUse` |
+| `System/Library/Protocols` | `System/Protocols` |
+| `System/Library/Compatibility/Qt` | `System/Compatibility/Qt` |
+| `System/Library/Resources/{Icons,Wallpapers,Branding}` | `System/Resources/{Icons,Wallpapers,Branding}` |
+| `Distribution/Installer/{src,common,daemon}` | `Distribution/Installer/{application,contracts,service}` |
+
+Within components, Disk Utility's sources were grouped into discovery
+(`udisks`), `planning`, `execution` and presentation (`views`, `dialogs`),
+and Files' desktop surface ownership is in `src/desktop`. In the installer,
+`Backend` became `InstallationClient`, `Languages` and `TimeZones` became
+`LanguageConfiguration` and `RegionalConfiguration`, `Installer` and
+`Partitioning` became `InstallationRequest` and `PartitionPlan`,
+`InstallerService` became
+`InstallationRequestHandler`, `InstallJob` was divided into
+`InstallationExecution` and the stage units, `Plan`'s helpers moved into the
+stages that use them, and `Disks`, `Layout` and `KeepAwake` became
+`StorageDeviceDiscovery`, `DiskLayoutReading` and `PowerInhibition`.
 
 Foundation and LaunchServices derive from the base library in the toolkit
 import. CoreGraphics contains the graphics and codec sources of the same

@@ -15,7 +15,10 @@ One repository holds everything: clone
 [Tilanux/tilanux](https://github.com/Tilanux/tilanux) once and every
 component is a directory of it. The same manifest the packaging uses
 (`Distribution/Debian/versions`) maps every component to its directory
-and its build dependencies.
+and its build dependencies. A component compiled from several directories
+lists them comma-separated, and the first is the one to configure with
+CMake: `System/Frameworks/TilanuxUI` compiles `System/Graphics/CoreGraphics`,
+and `System/Graphics/Compositor` compiles `System/Shells`.
 
 | Directory | Need | What it is |
 |---|---|---|

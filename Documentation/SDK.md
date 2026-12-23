@@ -58,6 +58,18 @@ when their `tilanux::system::Notifications` owner is destroyed. A nonzero
 notification ID indicates server acceptance. Only the user and the server
 control presentation.
 
+## Header paths
+
+Installed headers keep their paths: `#include "ui/Window.h"` and the other
+`ui/*.h` headers under `include/tilanux-ui`, and the platform contracts as
+`platform/*.h` in `tilanux-platform-dev`. In the source tree TilanuxUI is
+grouped by responsibility (`controls`, `windows`, `presentation` and so on),
+and CoreGraphics lives in `System/Graphics/CoreGraphics`. An explicit header
+map in `System/Frameworks/TilanuxUI/src/CMakeLists.txt` pairs each source
+header with its include path. The build stages the headers at those paths and
+installs them there. No forwarding or copied headers exist. A new public
+header needs an entry in the map.
+
 ## Compatibility
 
 Foundation, LaunchServices, CoreGraphics and TilanuxUI use SONAME major 1.
