@@ -12,50 +12,50 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
 
-#: src/ui/DialogWindow.cpp
+#: src/presentation/DialogWindow.cpp
 msgid "Confirm"
 msgstr "Potvrdit"
 
-#: src/ui/DialogWindow.cpp
+#: src/presentation/DialogWindow.cpp
 msgid "Cancel"
 msgstr "Zrušit"
 
-#: src/ui/FileChooser.cpp
+#: src/presentation/FileChooser.cpp
 msgid "Save File"
 msgstr "Uložit soubor"
 
-#: src/ui/FileChooser.cpp
+#: src/presentation/FileChooser.cpp
 msgid "Open Folder"
 msgstr "Otevřít složku"
 
-#: src/ui/FileChooser.cpp
+#: src/presentation/FileChooser.cpp
 msgid "Open File"
 msgstr "Otevřít soubor"
 
-#: src/ui/TextArea.cpp src/ui/TextField.cpp
+#: src/text/TextArea.cpp src/text/TextField.cpp
 msgid "Undo"
 msgstr "Zpět"
 
-#: src/ui/TextArea.cpp src/ui/TextField.cpp
+#: src/text/TextArea.cpp src/text/TextField.cpp
 msgid "Redo"
 msgstr "Znovu"
 
-#: src/ui/TextArea.cpp src/ui/TextField.cpp
+#: src/text/TextArea.cpp src/text/TextField.cpp
 msgid "Cut"
 msgstr "Vyjmout"
 
-#: src/ui/TextArea.cpp src/ui/TextField.cpp
+#: src/text/TextArea.cpp src/text/TextField.cpp
 msgid "Copy"
 msgstr "Kopírovat"
 
-#: src/ui/TextArea.cpp src/ui/TextField.cpp
+#: src/text/TextArea.cpp src/text/TextField.cpp
 msgid "Paste"
 msgstr "Vložit"
 
-#: src/ui/TextArea.cpp src/ui/TextField.cpp
+#: src/text/TextArea.cpp src/text/TextField.cpp
 msgid "Delete"
 msgstr "Smazat"
 
-#: src/ui/TextArea.cpp src/ui/TextField.cpp
+#: src/text/TextArea.cpp src/text/TextField.cpp
 msgid "Select All"
 msgstr "Vybrat vše"

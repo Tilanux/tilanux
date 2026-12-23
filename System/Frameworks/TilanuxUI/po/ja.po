@@ -12,50 +12,50 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: src/ui/DialogWindow.cpp
+#: src/presentation/DialogWindow.cpp
 msgid "Confirm"
 msgstr "確認"
 
-#: src/ui/DialogWindow.cpp
+#: src/presentation/DialogWindow.cpp
 msgid "Cancel"
 msgstr "キャンセル"
 
-#: src/ui/FileChooser.cpp
+#: src/presentation/FileChooser.cpp
 msgid "Save File"
 msgstr "ファイルを保存"
 
-#: src/ui/FileChooser.cpp
+#: src/presentation/FileChooser.cpp
 msgid "Open Folder"
 msgstr "フォルダを開く"
 
-#: src/ui/FileChooser.cpp
+#: src/presentation/FileChooser.cpp
 msgid "Open File"
 msgstr "ファイルを開く"
 
-#: src/ui/TextArea.cpp src/ui/TextField.cpp
+#: src/text/TextArea.cpp src/text/TextField.cpp
 msgid "Undo"
 msgstr "取り消す"
 
-#: src/ui/TextArea.cpp src/ui/TextField.cpp
+#: src/text/TextArea.cpp src/text/TextField.cpp
 msgid "Redo"
 msgstr "やり直す"
 
-#: src/ui/TextArea.cpp src/ui/TextField.cpp
+#: src/text/TextArea.cpp src/text/TextField.cpp
 msgid "Cut"
 msgstr "カット"
 
-#: src/ui/TextArea.cpp src/ui/TextField.cpp
+#: src/text/TextArea.cpp src/text/TextField.cpp
 msgid "Copy"
 msgstr "コピー"
 
-#: src/ui/TextArea.cpp src/ui/TextField.cpp
+#: src/text/TextArea.cpp src/text/TextField.cpp
 msgid "Paste"
 msgstr "ペースト"
 
-#: src/ui/TextArea.cpp src/ui/TextField.cpp
+#: src/text/TextArea.cpp src/text/TextField.cpp
 msgid "Delete"
 msgstr "削除"
 
-#: src/ui/TextArea.cpp src/ui/TextField.cpp
+#: src/text/TextArea.cpp src/text/TextField.cpp
 msgid "Select All"
 msgstr "すべてを選択"

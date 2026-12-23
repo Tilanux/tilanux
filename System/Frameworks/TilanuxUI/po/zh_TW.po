@@ -12,50 +12,50 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: src/ui/DialogWindow.cpp
+#: src/presentation/DialogWindow.cpp
 msgid "Confirm"
 msgstr "確認"
 
-#: src/ui/DialogWindow.cpp
+#: src/presentation/DialogWindow.cpp
 msgid "Cancel"
 msgstr "取消"
 
-#: src/ui/FileChooser.cpp
+#: src/presentation/FileChooser.cpp
 msgid "Save File"
 msgstr "儲存檔案"
 
-#: src/ui/FileChooser.cpp
+#: src/presentation/FileChooser.cpp
 msgid "Open Folder"
 msgstr "開啟資料夾"
 
-#: src/ui/FileChooser.cpp
+#: src/presentation/FileChooser.cpp
 msgid "Open File"
 msgstr "開啟檔案"
 
-#: src/ui/TextArea.cpp src/ui/TextField.cpp
+#: src/text/TextArea.cpp src/text/TextField.cpp
 msgid "Undo"
 msgstr "還原"
 
-#: src/ui/TextArea.cpp src/ui/TextField.cpp
+#: src/text/TextArea.cpp src/text/TextField.cpp
 msgid "Redo"
 msgstr "重做"
 
-#: src/ui/TextArea.cpp src/ui/TextField.cpp
+#: src/text/TextArea.cpp src/text/TextField.cpp
 msgid "Cut"
 msgstr "剪下"
 
-#: src/ui/TextArea.cpp src/ui/TextField.cpp
+#: src/text/TextArea.cpp src/text/TextField.cpp
 msgid "Copy"
 msgstr "複製"
 
-#: src/ui/TextArea.cpp src/ui/TextField.cpp
+#: src/text/TextArea.cpp src/text/TextField.cpp
 msgid "Paste"
 msgstr "貼上"
 
-#: src/ui/TextArea.cpp src/ui/TextField.cpp
+#: src/text/TextArea.cpp src/text/TextField.cpp
 msgid "Delete"
 msgstr "刪除"
 
-#: src/ui/TextArea.cpp src/ui/TextField.cpp
+#: src/text/TextArea.cpp src/text/TextField.cpp
 msgid "Select All"
 msgstr "全選"

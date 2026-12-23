@@ -70,77 +70,77 @@ add_subdirectory(${TILANUX_COREGRAPHICS_SOURCE_DIR} ${CMAKE_CURRENT_BINARY_DIR}/
 # responsibility while ui/<Name>.h and platform/<Name>.h stay the SDK's
 # include paths.
 set(TILANUX_UI_PUBLIC_HEADER_MAP
-    ui/ActionButton.h                    ui/ActionButton.h
-    ui/FloatingCard.h                    ui/FloatingCard.h
-    ui/AboutDialog.h                     ui/AboutDialog.h
-    ui/AnimatedImage.h                   ui/AnimatedImage.h
-    ui/Animation.h                       ui/Animation.h
-    ui/Application.h                     ui/Application.h
-    ui/BlurredCopy.h                     ui/BlurredCopy.h
-    ui/FastBlur.h                        ui/FastBlur.h
-    ui/FrameSubmission.h                 ui/FrameSubmission.h
-    ui/BubbleShape.h                     ui/BubbleShape.h
-    ui/Button.h                          ui/Button.h
-    ui/CheckBox.h                        ui/CheckBox.h
-    ui/Clipboard.h                       ui/Clipboard.h
-    ui/ColorId.h                         ui/ColorId.h
-    ui/ColorMixer.h                      ui/ColorMixer.h
-    ui/ColorProvider.h                   ui/ColorProvider.h
-    ui/ComboBox.h                        ui/ComboBox.h
-    ui/RowComboBox.h                     ui/RowComboBox.h
-    ui/DialogWindow.h                    ui/DialogWindow.h
-    ui/Drag.h                            ui/Drag.h
-    ui/DropDownPopup.h                   ui/DropDownPopup.h
-    ui/EditableText.h                    ui/EditableText.h
-    ui/FileDropArea.h                    ui/FileDropArea.h
-    ui/Event.h                           ui/Event.h
-    ui/FrameClient.h                     ui/FrameClient.h
-    ui/GeometryConversions.h             ui/GeometryConversions.h
-    ui/GlyphRun.h                        ui/GlyphRun.h
-    ui/FileChooser.h                     ui/FileChooser.h
-    ui/FontFile.h                        ui/FontFile.h
-    ui/HeaderBackdrop.h                  ui/HeaderBackdrop.h
-    ui/HistoryGraph.h                    ui/HistoryGraph.h
-    ui/HeaderButton.h                    ui/HeaderButton.h
-    ui/HeaderButtonGroup.h               ui/HeaderButtonGroup.h
-    ui/Icon.h                            ui/Icon.h
-    ui/IconImage.h                       ui/IconImage.h
-    ui/ImageView.h                       ui/ImageView.h
-    ui/Keys.h                            ui/Keys.h
-    ui/Label.h                           ui/Label.h
-    ui/Layout.h                          ui/Layout.h
-    ui/ListView.h                        ui/ListView.h
-    ui/Menu.h                            ui/Menu.h
-    ui/NavigationButtons.h               ui/NavigationButtons.h
-    ui/PopupGlass.h                      ui/PopupGlass.h
-    ui/ProgressBar.h                     ui/ProgressBar.h
-    ui/CellLayout.h                      ui/CellLayout.h
-    ui/RoundImageButton.h                ui/RoundImageButton.h
-    ui/ScrollBar.h                       ui/ScrollBar.h
-    ui/ScrollView.h                      ui/ScrollView.h
-    ui/Scroller.h                        ui/Scroller.h
-    ui/SearchField.h                     ui/SearchField.h
-    ui/SegmentedControl.h                ui/SegmentedControl.h
-    ui/SidebarDivider.h                  ui/SidebarDivider.h
-    ui/ShortcutConvention.h              ui/ShortcutConvention.h
-    ui/Slider.h                          ui/Slider.h
-    ui/StatusItem.h                      ui/StatusItem.h
-    ui/StyledLabel.h                     ui/StyledLabel.h
-    ui/Subsurface.h                      ui/Subsurface.h
-    ui/Switch.h                          ui/Switch.h
-    ui/TextArea.h                        ui/TextArea.h
-    ui/TextField.h                       ui/TextField.h
-    ui/TextLayout.h                      ui/TextLayout.h
-    ui/Theme.h                           ui/Theme.h
-    ui/Toast.h                           ui/Toast.h
-    ui/ToggleControl.h                   ui/ToggleControl.h
-    ui/View.h                            ui/View.h
-    ui/ViewUnderlay.h                    ui/ViewUnderlay.h
-    ui/Window.h                          ui/Window.h
-    ui/WindowControls.h                  ui/WindowControls.h
-    ui/WindowHeader.h                    ui/WindowHeader.h
-    ui/WindowTabBar.h                    ui/WindowTabBar.h
-    ui/ZoomableImageView.h               ui/ZoomableImageView.h
+    controls/ActionButton.h              ui/ActionButton.h
+    controls/FloatingCard.h              ui/FloatingCard.h
+    presentation/AboutDialog.h           ui/AboutDialog.h
+    animation/AnimatedImage.h            ui/AnimatedImage.h
+    animation/Animation.h                ui/Animation.h
+    application/Application.h            ui/Application.h
+    drawing/BlurredCopy.h                ui/BlurredCopy.h
+    drawing/FastBlur.h                   ui/FastBlur.h
+    windows/FrameSubmission.h            ui/FrameSubmission.h
+    menus/BubbleShape.h                  ui/BubbleShape.h
+    controls/Button.h                    ui/Button.h
+    controls/CheckBox.h                  ui/CheckBox.h
+    input/Clipboard.h                    ui/Clipboard.h
+    appearance/ColorId.h                 ui/ColorId.h
+    appearance/ColorMixer.h              ui/ColorMixer.h
+    appearance/ColorProvider.h           ui/ColorProvider.h
+    controls/ComboBox.h                  ui/ComboBox.h
+    controls/RowComboBox.h               ui/RowComboBox.h
+    presentation/DialogWindow.h          ui/DialogWindow.h
+    input/Drag.h                         ui/Drag.h
+    menus/DropDownPopup.h                ui/DropDownPopup.h
+    text/EditableText.h                  ui/EditableText.h
+    input/FileDropArea.h                 ui/FileDropArea.h
+    input/Event.h                        ui/Event.h
+    windows/FrameClient.h                ui/FrameClient.h
+    layout/GeometryConversions.h         ui/GeometryConversions.h
+    text/GlyphRun.h                      ui/GlyphRun.h
+    presentation/FileChooser.h           ui/FileChooser.h
+    text/FontFile.h                      ui/FontFile.h
+    windows/HeaderBackdrop.h             ui/HeaderBackdrop.h
+    controls/HistoryGraph.h              ui/HistoryGraph.h
+    windows/HeaderButton.h               ui/HeaderButton.h
+    windows/HeaderButtonGroup.h          ui/HeaderButtonGroup.h
+    drawing/Icon.h                       ui/Icon.h
+    drawing/IconImage.h                  ui/IconImage.h
+    drawing/ImageView.h                  ui/ImageView.h
+    input/Keys.h                         ui/Keys.h
+    text/Label.h                         ui/Label.h
+    layout/Layout.h                      ui/Layout.h
+    containers/ListView.h                ui/ListView.h
+    menus/Menu.h                         ui/Menu.h
+    navigation/NavigationButtons.h       ui/NavigationButtons.h
+    appearance/PopupGlass.h              ui/PopupGlass.h
+    controls/ProgressBar.h               ui/ProgressBar.h
+    layout/CellLayout.h                  ui/CellLayout.h
+    controls/RoundImageButton.h          ui/RoundImageButton.h
+    containers/ScrollBar.h               ui/ScrollBar.h
+    containers/ScrollView.h              ui/ScrollView.h
+    containers/Scroller.h                ui/Scroller.h
+    controls/SearchField.h               ui/SearchField.h
+    controls/SegmentedControl.h          ui/SegmentedControl.h
+    navigation/SidebarDivider.h          ui/SidebarDivider.h
+    input/ShortcutConvention.h           ui/ShortcutConvention.h
+    controls/Slider.h                    ui/Slider.h
+    menus/StatusItem.h                   ui/StatusItem.h
+    text/StyledLabel.h                   ui/StyledLabel.h
+    windows/Subsurface.h                 ui/Subsurface.h
+    controls/Switch.h                    ui/Switch.h
+    text/TextArea.h                      ui/TextArea.h
+    text/TextField.h                     ui/TextField.h
+    text/TextLayout.h                    ui/TextLayout.h
+    appearance/Theme.h                   ui/Theme.h
+    presentation/Toast.h                 ui/Toast.h
+    controls/ToggleControl.h             ui/ToggleControl.h
+    layout/View.h                        ui/View.h
+    drawing/ViewUnderlay.h               ui/ViewUnderlay.h
+    windows/Window.h                     ui/Window.h
+    windows/WindowControls.h             ui/WindowControls.h
+    windows/WindowHeader.h               ui/WindowHeader.h
+    windows/WindowTabBar.h               ui/WindowTabBar.h
+    drawing/ZoomableImageView.h          ui/ZoomableImageView.h
     ${TILANUX_COREGRAPHICS_SOURCE_DIR}/ui/Canvas2d.h       ui/Canvas2d.h
     ${TILANUX_COREGRAPHICS_SOURCE_DIR}/ui/Painter.h        ui/Painter.h
     ${TILANUX_COREGRAPHICS_SOURCE_DIR}/ui/Image.h          ui/Image.h
@@ -152,108 +152,144 @@ set(TILANUX_UI_PUBLIC_HEADER_MAP
 # Internal host and testing contracts ship only with the platform
 # development package.
 set(TILANUX_UI_PLATFORM_HEADER_MAP
-    ui/Appearance.h                      platform/Appearance.h
+    appearance/Appearance.h              platform/Appearance.h
     ${TILANUX_COREGRAPHICS_SOURCE_DIR}/ui/EmbeddedGPU.h    platform/EmbeddedGPU.h
-    ui/EmbeddedHost.h                    platform/EmbeddedHost.h
-    ui/EmbeddedWindow.h                  platform/EmbeddedWindow.h
-    ui/TestDriver.h                      platform/TestDriver.h
-    ui/TestInput.h                       platform/TestInput.h
-    ui/TrustedConnection.h               platform/TrustedConnection.h
+    platform/EmbeddedHost.h              platform/EmbeddedHost.h
+    platform/EmbeddedWindow.h            platform/EmbeddedWindow.h
+    platform/TestDriver.h                platform/TestDriver.h
+    platform/TestInput.h                 platform/TestInput.h
+    platform/TrustedConnection.h         platform/TrustedConnection.h
+)
+
+# Headers only the toolkit's own sources and in-tree tests include, at the
+# paths those include; they are staged but not installed.
+set(TILANUX_UI_INTERNAL_HEADER_MAP
+    appearance/Appearance.h              ui/Appearance.h
+    appearance/AppearanceScope.h         ui/AppearanceScope.h
+    appearance/ControlColors.h           ui/ControlColors.h
+    application/Translation.h            ui/Translation.h
+    drawing/IconLoader.h                 ui/IconLoader.h
+    drawing/ThumbnailCache.h             ui/ThumbnailCache.h
+    platform/EmbeddedHost.h              ui/EmbeddedHost.h
+    platform/EmbeddedPlatformWindow.h    ui/EmbeddedPlatformWindow.h
+    platform/EmbeddedWindow.h            ui/EmbeddedWindow.h
+    platform/PlatformWindow.h            ui/PlatformWindow.h
+    platform/TestDriver.h                ui/TestDriver.h
+    platform/TestInput.h                 ui/TestInput.h
+    platform/TrustedConnection.h         ui/TrustedConnection.h
+    text/FontFallback.h                  ui/FontFallback.h
+    text/LineBreakUnicode.h              ui/LineBreakUnicode.h
+    text/LineBreaks.h                    ui/LineBreaks.h
+    text/TextConfiguration.h             ui/TextConfiguration.h
+    text/TextContext.h                   ui/TextContext.h
+    text/TextLines.h                     ui/TextLines.h
+    windows/FrameSubmissionPrivate.h     ui/FrameSubmissionPrivate.h
+    windows/Layer.h                      ui/Layer.h
+    windows/WindowBackdropPrivate.h      ui/WindowBackdropPrivate.h
+    platform/wayland/Connection.h        wayland/Connection.h
+    platform/wayland/DataDevice.h        wayland/DataDevice.h
+    platform/wayland/Keyboard.h          wayland/Keyboard.h
+    platform/wayland/MainMenu.h          wayland/MainMenu.h
+    platform/wayland/PrimarySelection.h  wayland/PrimarySelection.h
+    platform/wayland/Selection.h         wayland/Selection.h
+    platform/wayland/ShellSurface.h      wayland/ShellSurface.h
+    platform/wayland/TextInput.h         wayland/TextInput.h
+    platform/wayland/WaylandWindow.h     wayland/WaylandWindow.h
 )
 
 add_library(tilanux-ui SHARED
-    wayland/Connection.cpp
-    wayland/DataDevice.cpp
-    wayland/PrimarySelection.cpp
-    wayland/Selection.cpp
-    wayland/Keyboard.cpp
-    wayland/MainMenu.cpp
-    wayland/TextInput.cpp
-    wayland/ShellSurface.cpp
-    wayland/WaylandWindow.cpp
-    ui/ActionButton.cpp
-    ui/FloatingCard.cpp
-    ui/AboutDialog.cpp
-    ui/AnimatedImage.cpp
-    ui/Animation.cpp
-    ui/Appearance.cpp
-    ui/Application.cpp
-    ui/BubbleShape.cpp
-    ui/Button.cpp
-    ui/CheckBox.cpp
-    ui/Clipboard.cpp
-    ui/ColorMixer.cpp
-    ui/ColorProvider.cpp
-    ui/ComboBox.cpp
-    ui/RowComboBox.cpp
-    ui/DialogWindow.cpp
-    ui/DropDownPopup.cpp
-    ui/EditableText.cpp
-    ui/EmbeddedWindow.cpp
-    ui/FontFallback.cpp
-    ui/FontFile.cpp
-    ui/FrameClient.cpp
-    ui/GlyphRun.cpp
-    ui/FileChooser.cpp
-    ui/FileDropArea.cpp
-    ui/FrameSubmission.cpp
-    ui/HeaderBackdrop.cpp
-    ui/HistoryGraph.cpp
-    ui/HeaderButton.cpp
-    ui/HeaderButtonGroup.cpp
-    ui/Icon.cpp
-    ui/IconImage.cpp
-    ui/IconLoader.cpp
-    ui/ImageView.cpp
-    ui/Label.cpp
-    ui/LineBreaks.cpp
-    ui/Layout.cpp
-    ui/ListView.cpp
-    ui/Menu.cpp
-    ui/NavigationButtons.cpp
-    ui/BlurredCopy.cpp
-    ui/FastBlur.cpp
-    ui/PresentationDrawing.cpp
-    ui/PlatformWindow.cpp
-    ui/PopupGlass.cpp
-    ui/ProgressBar.cpp
-    ui/CellLayout.cpp
-    ui/RoundImageButton.cpp
-    ui/ScrollBar.cpp
-    ui/ScrollView.cpp
-    ui/Scroller.cpp
-    ui/SearchField.cpp
-    ui/SegmentedControl.cpp
-    ui/SidebarDivider.cpp
-    ui/ShortcutConvention.cpp
-    ui/Slider.cpp
-    ui/StatusItem.cpp
-    ui/StyledLabel.cpp
-    ui/Subsurface.cpp
-    ui/Switch.cpp
-    ui/TestDriver.cpp
-    ui/TestInput.cpp
-    ui/TextArea.cpp
-    ui/TextField.cpp
-    ui/TextLayout.cpp
-    ui/TextContext.cpp
-    ui/TextLines.cpp
-    ui/Theme.cpp
-    ui/ControlColors.cpp
-    ui/ThumbnailCache.cpp
-    ui/Toast.cpp
-    ui/TrustedConnection.cpp
-    ui/ToggleControl.cpp
-    ui/View.cpp
-    ui/ViewUnderlay.cpp
-    ui/Window.cpp
-    ui/WindowCompositing.cpp
-    ui/WindowControls.cpp
-    ui/WindowRestore.cpp
-    ui/WindowShell.cpp
-    ui/WindowHeader.cpp
-    ui/WindowTabBar.cpp
-    ui/ZoomableImageView.cpp
+    platform/wayland/Connection.cpp
+    platform/wayland/DataDevice.cpp
+    platform/wayland/PrimarySelection.cpp
+    platform/wayland/Selection.cpp
+    platform/wayland/Keyboard.cpp
+    platform/wayland/MainMenu.cpp
+    platform/wayland/TextInput.cpp
+    platform/wayland/ShellSurface.cpp
+    platform/wayland/WaylandWindow.cpp
+    controls/ActionButton.cpp
+    controls/FloatingCard.cpp
+    presentation/AboutDialog.cpp
+    animation/AnimatedImage.cpp
+    animation/Animation.cpp
+    appearance/Appearance.cpp
+    application/Application.cpp
+    menus/BubbleShape.cpp
+    controls/Button.cpp
+    controls/CheckBox.cpp
+    input/Clipboard.cpp
+    appearance/ColorMixer.cpp
+    appearance/ColorProvider.cpp
+    controls/ComboBox.cpp
+    controls/RowComboBox.cpp
+    presentation/DialogWindow.cpp
+    menus/DropDownPopup.cpp
+    text/EditableText.cpp
+    platform/EmbeddedWindow.cpp
+    text/FontFallback.cpp
+    text/FontFile.cpp
+    windows/FrameClient.cpp
+    text/GlyphRun.cpp
+    presentation/FileChooser.cpp
+    input/FileDropArea.cpp
+    windows/FrameSubmission.cpp
+    windows/HeaderBackdrop.cpp
+    controls/HistoryGraph.cpp
+    windows/HeaderButton.cpp
+    windows/HeaderButtonGroup.cpp
+    drawing/Icon.cpp
+    drawing/IconImage.cpp
+    drawing/IconLoader.cpp
+    drawing/ImageView.cpp
+    text/Label.cpp
+    text/LineBreaks.cpp
+    layout/Layout.cpp
+    containers/ListView.cpp
+    menus/Menu.cpp
+    navigation/NavigationButtons.cpp
+    drawing/BlurredCopy.cpp
+    drawing/FastBlur.cpp
+    drawing/PresentationDrawing.cpp
+    platform/PlatformWindow.cpp
+    appearance/PopupGlass.cpp
+    controls/ProgressBar.cpp
+    layout/CellLayout.cpp
+    controls/RoundImageButton.cpp
+    containers/ScrollBar.cpp
+    containers/ScrollView.cpp
+    containers/Scroller.cpp
+    controls/SearchField.cpp
+    controls/SegmentedControl.cpp
+    navigation/SidebarDivider.cpp
+    input/ShortcutConvention.cpp
+    controls/Slider.cpp
+    menus/StatusItem.cpp
+    text/StyledLabel.cpp
+    windows/Subsurface.cpp
+    controls/Switch.cpp
+    platform/TestDriver.cpp
+    platform/TestInput.cpp
+    text/TextArea.cpp
+    text/TextField.cpp
+    text/TextLayout.cpp
+    text/TextContext.cpp
+    text/TextLines.cpp
+    appearance/Theme.cpp
+    appearance/ControlColors.cpp
+    drawing/ThumbnailCache.cpp
+    presentation/Toast.cpp
+    platform/TrustedConnection.cpp
+    controls/ToggleControl.cpp
+    layout/View.cpp
+    drawing/ViewUnderlay.cpp
+    windows/Window.cpp
+    windows/WindowCompositing.cpp
+    windows/WindowControls.cpp
+    windows/WindowRestore.cpp
+    windows/WindowShell.cpp
+    windows/WindowHeader.cpp
+    windows/WindowTabBar.cpp
+    drawing/ZoomableImageView.cpp
     ${xdg-shell_SOURCES}
     ${viewporter_SOURCES}
     ${presentation-time_SOURCES}
@@ -293,9 +329,10 @@ set_target_properties(tilanux-ui PROPERTIES
     EXPORT_NAME UI
 )
 
+# The build tree resolves ui/ and wayland/ through the staged header map
+# below, not through the grouped source directories.
 target_include_directories(tilanux-ui
     PUBLIC
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
         $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/tilanux-ui>
     PRIVATE ${TILANUX_PROTOCOL_DIR}
 )
@@ -327,6 +364,7 @@ tilanux_ui_map_headers(tilanux-ui
     STAGING_DIRECTORY ${PROJECT_BINARY_DIR}/include
     INSTALL_DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/tilanux-ui
     HEADERS ${TILANUX_UI_PUBLIC_HEADER_MAP} ${TILANUX_UI_PLATFORM_HEADER_MAP}
+    INTERNAL_HEADERS ${TILANUX_UI_INTERNAL_HEADER_MAP}
 )
 
 install(EXPORT TilanuxUITargets

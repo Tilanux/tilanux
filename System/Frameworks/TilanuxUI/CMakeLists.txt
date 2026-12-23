@@ -75,7 +75,7 @@ if(BUILD_TESTING)
     add_subdirectory(tests)
 endif()
 
-tilanux_add_translations(tilanux-toolkit SOURCES src/ui)
+tilanux_add_translations(tilanux-toolkit SOURCES src)
 
 configure_package_config_file(cmake/TilanuxUIConfig.cmake.in
     ${CMAKE_CURRENT_BINARY_DIR}/TilanuxUIConfig.cmake
