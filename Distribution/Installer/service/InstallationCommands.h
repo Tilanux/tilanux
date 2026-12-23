@@ -32,14 +32,18 @@ public:
     void openLog();
     void log(std::string_view text);
     // The log so far, into the installed system's /var/log/installer.
-    void copyLogToTarget();
+    bool copyLogToTarget();
 
     // The program with its arguments, its input on stdin; except for password handling, every line it
-    // writes to stdout or stderr is logged and passed to `line`.
+    // writes to stdout or stderr is logged and passed to `line`. True only for exit status 0.
     bool exec(const std::vector<std::string>& command, const std::string& input = {},
               const std::function<void(std::string_view line)>& line = {}, std::string* output = nullptr);
     // The command run inside the target.
     bool chroot(std::vector<std::string> command, const std::string& input = {}, std::string* output = nullptr);
+    // A query run inside the target whose exit status 1 is an answer, such as
+    // dpkg-query for names that are not installed. Any other non-zero status,
+    // or a command that cannot run, is a failure.
+    bool chrootQuery(std::vector<std::string> command, std::string* output);
     // `path` is one of inTarget(); the error names it as the installed system
     // sees it.
     bool writeFile(const std::string& path, const std::string& contents, unsigned mode = 0644);
@@ -55,6 +59,10 @@ public:
     void clearError() { m_error.clear(); }
 
 private:
+    // exec() with exit statuses up to `highestSuccess` counted as success.
+    bool run(const std::vector<std::string>& command, const std::string& input,
+             const std::function<void(std::string_view line)>& line, std::string* output, int highestSuccess);
+
     std::string m_target;
     std::string m_logPath;
     std::string m_disk;

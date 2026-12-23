@@ -55,6 +55,11 @@ private:
     std::string checkOptions(const installer::Options& options, installer::PartitionPlan* plan) const;
     void start(installer::Options options);
     void finished(const std::string& error);
+    // An earlier installation's record without a job of this service: its
+    // outcome is unknown.
+    bool interrupted() const;
+    // Empty when the record of the job about to start was made.
+    std::string recordJob();
 
     Settings m_settings;
     tilanux::base::Timer m_idleTimer;

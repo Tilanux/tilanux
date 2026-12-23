@@ -19,20 +19,29 @@ namespace file = tilanux::base::file;
 namespace fs = std::filesystem;
 namespace strings = tilanux::base::strings;
 
-std::vector<std::string> missingPackages(InstallationCommands& commands, const std::vector<std::string>& packages)
+std::optional<std::vector<std::string>> installedInTarget(InstallationCommands& commands,
+                                                          const std::vector<std::string>& packages)
 {
     std::vector<std::string> query {"dpkg-query", "-W", "-f", "${db:Status-Abbrev} ${Package}\\n"};
     query.insert(query.end(), packages.begin(), packages.end());
     std::string output;
-    commands.chroot(query, {}, &output);
-    const std::vector<std::string> installed = installedPackages(output);
+    // Exit status 1: some of the names are unknown to dpkg, an answer.
+    if (!commands.chrootQuery(query, &output))
+        return std::nullopt;
+    return installedPackages(output);
+}
+
+std::optional<std::vector<std::string>> missingPackages(InstallationCommands& commands,
+                                                        const std::vector<std::string>& packages)
+{
+    const std::optional<std::vector<std::string>> installed = installedInTarget(commands, packages);
+    if (!installed)
+        return std::nullopt;
     std::vector<std::string> missing;
     for (const std::string& package : packages) {
-        if (std::find(installed.begin(), installed.end(), package) == installed.end())
+        if (std::find(installed->begin(), installed->end(), package) == installed->end())
             missing.push_back(package);
     }
-    // dpkg-query fails for the packages it does not know.
-    commands.clearError();
     return missing;
 }
 

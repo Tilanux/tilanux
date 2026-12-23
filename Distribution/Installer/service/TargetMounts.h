@@ -19,7 +19,10 @@ class InstallationCommands;
 class TargetMounts
 {
 public:
+    // `commands` must outlive the mounts: the destructor unmounts through it.
     explicit TargetMounts(InstallationCommands& commands);
+    // Unmounts whatever is still mounted, on every way out of an installation.
+    ~TargetMounts();
 
     TargetMounts(const TargetMounts&) = delete;
     TargetMounts& operator=(const TargetMounts&) = delete;

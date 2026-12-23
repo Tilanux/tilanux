@@ -20,7 +20,10 @@ bool installBootloader(InstallationCommands& commands, TargetMounts& mounts, con
 {
     // The live image carries the boot loader's programs; the packages that
     // keep it up to date come from the medium's pool where it has one.
-    const std::vector<std::string> missing = missingPackages(commands, bootloaderPackages(target.uefi));
+    const std::optional<std::vector<std::string>> wanted = missingPackages(commands, bootloaderPackages(target.uefi));
+    if (!wanted)
+        return false;
+    const std::vector<std::string>& missing = *wanted;
     if (!missing.empty() && fs::is_directory(target.medium + "/dists")) {
         if (!installPackagesFromMedium(commands, mounts, target.medium, missing))
             return false;

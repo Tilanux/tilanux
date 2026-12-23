@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -13,8 +14,14 @@
 class InstallationCommands;
 class TargetMounts;
 
-// The packages of the list that the installed system lacks.
-std::vector<std::string> missingPackages(InstallationCommands& commands, const std::vector<std::string>& packages);
+// The packages of the list that the installed system has; empty when dpkg
+// cannot be asked, with the reason as the commands' error.
+std::optional<std::vector<std::string>> installedInTarget(InstallationCommands& commands,
+                                                          const std::vector<std::string>& packages);
+// The packages of the list that the installed system lacks; empty when dpkg
+// cannot be asked.
+std::optional<std::vector<std::string>> missingPackages(InstallationCommands& commands,
+                                                        const std::vector<std::string>& packages);
 
 // The medium carries the packages the live system lacks, as a repository of
 // its own; nothing is downloaded. The medium is bound into the target for it.

@@ -20,6 +20,12 @@ TargetMounts::TargetMounts(InstallationCommands& commands)
 {
 }
 
+TargetMounts::~TargetMounts()
+{
+    if (!m_mountPoints.empty())
+        unmountAll();
+}
+
 bool TargetMounts::mount(std::vector<std::string> arguments, const std::string& mountPoint)
 {
     arguments.insert(arguments.begin(), "mount");

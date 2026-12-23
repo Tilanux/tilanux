@@ -19,9 +19,13 @@
 #include "tilanux/accounts/AccountValidation.h"
 
 #include <algorithm>
+#include <cerrno>
+#include <cstring>
+#include <fcntl.h>
 #include <filesystem>
 #include <map>
 #include <tuple>
+#include <unistd.h>
 
 namespace dbus = tilanux::base::dbus;
 namespace strings = tilanux::base::strings;
@@ -33,9 +37,18 @@ static constexpr char kAction[] = "org.tilanux.installer.install";
 // polkit's Subject: a kind and its details.
 using PolkitSubject = std::tuple<std::string, dbus::VariantMap>;
 
+static constexpr char kInterrupted[] = "An earlier installation was interrupted and the state of its disk is unknown. "
+                                       "Restart the computer from the installation medium, then install again.";
+
 InstallationRequestHandler::InstallationRequestHandler(Settings settings)
     : m_settings(std::move(settings))
 {
+    // A service that ended during an installation leaves its record behind:
+    // the outcome of that job is unknown, and no new one may start.
+    if (interrupted()) {
+        m_phase = "failed";
+        m_error = kInterrupted;
+    }
     m_idleTimer.setSingleShot(true);
     m_idleTimer.setInterval(std::chrono::seconds(60));
     m_idleTimer.onTimeout = [this] {
@@ -184,6 +197,12 @@ void InstallationRequestHandler::install(dbus::MethodCall& call)
         call.replyError("org.tilanux.Installer.Error.Busy", "An installation is running");
         return;
     }
+    if (interrupted()) {
+        m_phase = "failed";
+        m_error = kInterrupted;
+        call.replyError("org.tilanux.Installer.Error.Interrupted", kInterrupted);
+        return;
+    }
     if (m_settings.testDisks.empty()) {
         m_session = tilanux::base::reserveLiveSession(false);
         if (!m_session.isValid() || !std::filesystem::exists("/run/live/medium")) {
@@ -295,6 +314,10 @@ void InstallationRequestHandler::start(installer::Options options)
         finished(problem);
         return;
     }
+    if (const std::string problem = recordJob(); !problem.empty()) {
+        finished(problem);
+        return;
+    }
     m_phase = "running";
     m_stage = installer::kStagePrepare;
     m_object->emitPropertiesChanged({"Running"});
@@ -317,10 +340,37 @@ void InstallationRequestHandler::start(installer::Options options)
     });
 }
 
+bool InstallationRequestHandler::interrupted() const
+{
+    std::error_code error;
+    const bool recorded = std::filesystem::exists(m_settings.paths.jobRecord, error);
+    // A record that cannot be looked at may be there.
+    return !active() && (recorded || error);
+}
+
+std::string InstallationRequestHandler::recordJob()
+{
+    const std::filesystem::path record(m_settings.paths.jobRecord);
+    std::error_code error;
+    std::filesystem::create_directories(record.parent_path(), error);
+    const int fd = ::open(record.c_str(), O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0600);
+    if (fd < 0)
+        return std::string("Cannot record the installation in ") + record.string() + ": " + std::strerror(errno);
+    ::close(fd);
+    return {};
+}
+
 void InstallationRequestHandler::finished(const std::string& error)
 {
+    const bool dispatched = m_phase == "running";
     if (m_thread.joinable())
         m_thread.join();
+    // The job's outcome is known now; without the record a later request is
+    // refused as after an interruption.
+    std::error_code removal;
+    if (dispatched && !std::filesystem::remove(m_settings.paths.jobRecord, removal)) {
+        CF_WARNING(kLog) << "tilanux-installer: cannot remove the installation record:" << removal.message();
+    }
     m_diskLock = {};
     m_session = {};
     m_phase = error.empty() ? "succeeded" : "failed";

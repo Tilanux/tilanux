@@ -36,12 +36,20 @@ static const char* const kEnvironment[] = {
 // The lines kept for the error message of a command that failed.
 static constexpr size_t kErrorLines = 4;
 
+// The command as a shell would read it. The account's full name, which
+// useradd takes as its --comment, is private account data and stays out of
+// the log.
 static std::string quoted(const std::vector<std::string>& command)
 {
     std::string text;
+    bool comment = false;
     for (const std::string& argument : command) {
         if (!text.empty())
             text += ' ';
+        if (std::exchange(comment, argument == "--comment")) {
+            text += "'[full name]'";
+            continue;
+        }
         const bool plain = !argument.empty()
                 && argument.find_first_of(" \t\n'\"\\$`*?&;|<>()") == std::string::npos;
         text += plain ? argument : '\'' + strings::replaceAll(argument, "'", "'\\''") + '\'';
@@ -79,20 +87,39 @@ void InstallationCommands::log(std::string_view text)
     std::fflush(m_log);
 }
 
-void InstallationCommands::copyLogToTarget()
+bool InstallationCommands::copyLogToTarget()
 {
-    std::fflush(m_log);
+    if (!m_log || std::fflush(m_log) != 0)
+        return fail("Cannot write the installation log " + m_logPath + '.');
     std::error_code error;
     fs::create_directories(inTarget("/var/log/installer"), error);
     const std::string destination = inTarget("/var/log/installer/tilanux-installer.log");
-    if (fs::copy_file(m_logPath, destination, fs::copy_options::overwrite_existing, error))
-        ::chmod(destination.c_str(), 0600);
+    if (!fs::copy_file(m_logPath, destination, fs::copy_options::overwrite_existing, error)
+        || ::chmod(destination.c_str(), 0600) != 0)
+        return fail("Cannot copy the installation log into the installed system: "
+                    + (error ? error.message() : std::string(std::strerror(errno))));
+    return true;
 }
 
 bool InstallationCommands::exec(const std::vector<std::string>& command, const std::string& input,
                                 const std::function<void(std::string_view line)>& line, std::string* output)
 {
-    if (!command.empty() && command.front() != "umount" && diskSequence(m_disk) != m_diskSequence)
+    return run(command, input, line, output, 0);
+}
+
+bool InstallationCommands::chrootQuery(std::vector<std::string> command, std::string* output)
+{
+    command.insert(command.begin(), {"chroot", m_target});
+    return run(command, {}, {}, output, 1);
+}
+
+bool InstallationCommands::run(const std::vector<std::string>& command, const std::string& input,
+                               const std::function<void(std::string_view line)>& line, std::string* output,
+                               int highestSuccess)
+{
+    if (command.empty())
+        return fail("No command to run.");
+    if (command.front() != "umount" && diskSequence(m_disk) != m_diskSequence)
         return fail("The destination disk was disconnected or replaced.");
     log("$ " + quoted(command) + '\n');
 
@@ -174,7 +201,7 @@ bool InstallationCommands::exec(const std::vector<std::string>& command, const s
     }
     if (!sent)
         return fail("Could not send all input to " + command.front());
-    if (WIFEXITED(status) && WEXITSTATUS(status) == 0)
+    if (WIFEXITED(status) && WEXITSTATUS(status) <= highestSuccess)
         return true;
 
     std::string message = secret ? "Could not set the account password" : command.front() + " failed";

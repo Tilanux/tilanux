@@ -10,23 +10,28 @@
 #include "TargetPackages.h"
 
 #include <filesystem>
+#include <optional>
 
 bool removeLivePackages(InstallationCommands& commands)
 {
-    std::vector<std::string> query {"dpkg-query", "-W", "-f", "${db:Status-Abbrev} ${Package}\\n"};
-    query.insert(query.end(), livePackages().begin(), livePackages().end());
-    std::string output;
-    // dpkg-query fails for the names it does not know, which most are.
-    commands.chroot(query, {}, &output);
-    const std::vector<std::string> installed = installedPackages(output);
-    if (!installed.empty()) {
+    const std::optional<std::vector<std::string>> installed = installedInTarget(commands, livePackages());
+    if (!installed)
+        return false;
+    // Purged by name only: apt-get does not remove packages that were
+    // installed automatically for them, so nothing the installed system
+    // shares with the installer goes with it.
+    if (!installed->empty()) {
         std::vector<std::string> purge {"apt-get", "--yes", "purge"};
-        purge.insert(purge.end(), installed.begin(), installed.end());
+        purge.insert(purge.end(), installed->begin(), installed->end());
         if (!commands.chroot(purge))
             return false;
     }
+    // live-config's components, the image's own among them, which run at
+    // every live boot.
     std::error_code error;
     std::filesystem::remove_all(commands.inTarget("/usr/lib/live"), error);
+    if (error)
+        return commands.fail("Cannot remove the live system's configuration /usr/lib/live: " + error.message());
     return true;
 }
 
@@ -35,6 +40,6 @@ const std::vector<std::string>& livePackages()
     static const std::vector<std::string> packages {
             "live-boot",   "live-boot-doc", "live-boot-initramfs-tools", "live-config", "live-config-doc",
             "live-config-systemd", "live-tools", "live-task-localisation", "live-task-recommended",
-            "tilanux-installer", "calamares", "calamares-settings-debian"};
+            "user-setup", "tilanux-installer", "calamares", "calamares-settings-debian"};
     return packages;
 }
