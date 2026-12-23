@@ -38,7 +38,6 @@ TEST(InstallerWindow, languages)
     ui::Application app(argc, argv, ui::Application::Platform::Headless);
     InstallationClient backend(nullptr);
     InstallerWindow window(backend);
-    window.openLive(false);
     auto* frame = dynamic_cast<InstallerFrame*>(window.window().contentView());
     ASSERT_NE(frame, nullptr);
     EXPECT_EQ(window.window().size().width, kWindowWidth);
@@ -217,13 +216,22 @@ TEST(InstallerWindow, languages)
     EXPECT_FALSE(frame->primary->isVisible());
     EXPECT_FALSE(frame->back->isVisible());
     EXPECT_FALSE(frame->other->isVisible());
-    window.openLive(true);
-    EXPECT_EQ(window.step(), InstallerWindow::Step::Disk);
-    EXPECT_FALSE(frame->primary->isEnabled());
-    ui::TestInput::typeKey(surface, ui::key::Tab);
-    EXPECT_TRUE(frame->back->hasFocus());
-    ui::TestInput::typeKey(surface, ui::key::Return);
+
+    // Shown again after the desktop: the chooser, never destination
+    // selection, with no credentials, plan or device kept.
+    window.showStep(InstallerWindow::Step::Account);
+    window.diskPage()->setDisks({{"/dev/sdb", "Disk B", 128'000'000'000, false, "snapshot"}},
+                                DiskInfo{"/dev/sdb", "Disk B", 128'000'000'000, false, "snapshot"});
+    fields[3]->setText("ada");
+    fields[4]->setText("ada");
+    window.installationRequested(1);
     EXPECT_EQ(window.step(), InstallerWindow::Step::Utilities);
+    EXPECT_TRUE(fields[3]->text().empty());
+    EXPECT_TRUE(fields[4]->text().empty());
+    EXPECT_FALSE(window.diskPage()->selectedDisk());
+    EXPECT_TRUE(window.partitionPage()->plan().partitions().empty());
+    EXPECT_TRUE(window.utilitiesPage()->isEnabled());
+    EXPECT_EQ(surface.focusView(), window.utilitiesPage());
 }
 
 TEST(InstallerWindow, workAreaChangesKeepNavigationReachable)
@@ -234,7 +242,6 @@ TEST(InstallerWindow, workAreaChangesKeepNavigationReachable)
     ui::Application app(argc, argv, ui::Application::Platform::Headless);
     InstallationClient backend(nullptr);
     InstallerWindow window(backend);
-    window.openLive(false);
     auto& surface = window.window();
     surface.show();
     auto& frame = dynamic_cast<InstallerFrame&>(*surface.contentView());
@@ -281,7 +288,6 @@ TEST(InstallerWindow, releasingWindowDisconnectsClientAndClosesModal)
     for (int cycle = 0; cycle < 3; ++cycle) {
         {
             InstallerWindow window(backend);
-            window.openLive(false);
             window.window().show();
             window.requestQuit();
             auto* alert = app.windows().back();
@@ -368,7 +374,6 @@ TEST(InstallerWindow, keyboardToReview)
     ui::Application app(argc, argv, ui::Application::Platform::Headless);
     InstallationClient backend(nullptr);
     InstallerWindow window(backend);
-    window.openLive(false);
     auto& surface = window.window();
     surface.show();
     ui::TestInput::setKeyboardFocus(surface, true);
@@ -513,7 +518,6 @@ TEST(InstallerWindow, rebootRefusalAndKeepTrying)
     ASSERT_TRUE(service->requestName("org.tilanux.LiveShell"));
     InstallationClient backend(nullptr);
     InstallerWindow window(backend);
-    window.openLive(false);
     auto& surface = window.window();
     surface.show();
     auto& frame = dynamic_cast<InstallerFrame&>(*surface.contentView());
@@ -523,7 +527,14 @@ TEST(InstallerWindow, rebootRefusalAndKeepTrying)
     frame.primary->onClicked();
     bool dismissed = false;
     const int check = app.loop().startTimer(std::chrono::milliseconds(10), true, [&] {
-        if (dismissed || app.windows().back() == &surface)
+        if (dismissed) {
+            // The installer outlives the handoff, its window kept for the
+            // installation presentation shown again.
+            if (handoffs == 1 && surface.contentView()->isEnabled())
+                app.quit(0);
+            return;
+        }
+        if (app.windows().back() == &surface)
             return;
         dismissed = true;
         ui::TestInput::typeKey(*app.windows().back(), ui::key::Escape);
@@ -539,4 +550,6 @@ TEST(InstallerWindow, rebootRefusalAndKeepTrying)
     EXPECT_TRUE(dismissed);
     EXPECT_EQ(restarts, 1);
     EXPECT_EQ(handoffs, 1);
+    EXPECT_EQ(window.step(), InstallerWindow::Step::Result);
+    EXPECT_FALSE(surface.isHidden());
 }

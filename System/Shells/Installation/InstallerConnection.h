@@ -5,6 +5,7 @@
 #define TILANUX_SHELL_INSTALLATION_INSTALLER_CONNECTION_H_
 
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <string>
 #include <vector>
@@ -42,6 +43,11 @@ public:
     bool isVerified() const { return m_process.has_value(); }
     // Sent by the verified installer, still the same process.
     bool isCaller(const base::dbus::MethodCall &call) const;
+    // Calls `done` with isCaller(call): at once, or, for a call from the
+    // owner whose verification is still in flight, as that verification ends.
+    // A freshly started installer asks before its credentials are read.
+    // Dropped unanswered with this object.
+    void authorize(const base::dbus::MethodCall &call, std::function<void(bool verified)> done);
     // The verified installer's main window while it is mapped; null otherwise.
     wm::Window *window() const;
 
@@ -54,16 +60,25 @@ private:
         uint64_t startTime = 0;
     };
 
+    struct Authorization {
+        std::string sender;
+        std::function<void(bool verified)> done;
+    };
+
     void ownerChanged(const std::string &owner);
     void verified(uint32_t pid);
+    void settleAuthorizations();
+    bool isVerifiedSender(const std::string &sender) const;
     void windowAdded(wm::Window *window);
     bool belongsToInstaller(const wm::Window &window) const;
 
     Shell &m_shell;
     base::dbus::NameWatch m_watch;
     base::dbus::PendingCall m_credentials;
+    bool m_verifying = false;
     std::string m_owner;
     std::optional<Process> m_process;
+    std::vector<Authorization> m_authorizations;
     std::vector<base::Subscription> m_subscriptions;
 };
 

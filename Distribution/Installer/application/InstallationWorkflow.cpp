@@ -100,6 +100,15 @@ bool InstallationWorkflow::reviewInstallable(const DiskInfo& disk) const
             && m_review.manual != m_review.partitioning.empty();
 }
 
+Step InstallationWorkflow::restore()
+{
+    m_manual = false;
+    m_review = {};
+    if (!m_succeeded)
+        m_error.clear();
+    return m_succeeded ? Step::Result : Step::Utilities;
+}
+
 void InstallationWorkflow::finish(bool success, std::string error)
 {
     m_succeeded = success;

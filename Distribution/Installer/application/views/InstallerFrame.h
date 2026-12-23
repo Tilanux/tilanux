@@ -18,7 +18,9 @@ class InstallerFrame : public tilanux::ui::View
 {
 public:
     InstallerFrame();
-    void setHeader(bool visible, bool desktop);
+    // The header only offers closing: the installer is never an ordinary
+    // desktop window.
+    void setHeader(bool visible);
     void resetScroll();
     bool acceptsPointer() const override { return true; }
 

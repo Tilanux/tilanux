@@ -13,6 +13,8 @@
 #include "ui/Application.h"
 
 #include <chrono>
+#include <clocale>
+#include <cstdio>
 #include <filesystem>
 #include <memory>
 
@@ -30,13 +32,22 @@ int main(int argc, char** argv)
     parser.addVersionOption();
     parser.addOption({"autostart", "Started with the session: only on a live system."});
     parser.process(argc, argv);
-    if (parser.isSet("autostart") && !std::filesystem::exists("/run/live/medium"))
-        return 0;
+    // An installed system has no installer to show; it is not a desktop application.
+    if (!std::filesystem::exists("/run/live/medium")) {
+        if (parser.isSet("autostart"))
+            return 0;
+        std::setlocale(LC_ALL, "");
+        i18n::setDomain("tilanux-installer");
+        std::fprintf(stderr, "tilanux-installer: %s\n", i18n::tr("Tilanux can be installed only from the live system."));
+        return 1;
+    }
 
     ui::Application app(argc, argv);
     app.setApplicationId("tilanux-installer");
     i18n::setDomain("tilanux-installer");
 
+    // One installer per live session: a second start asks the first to
+    // show itself, which requests the installation presentation.
     base::dbus::Connection* bus = app.sessionBus();
     if (bus && !bus->requestName(kService)) {
         base::dbus::Proxy running(bus, kService, kPath, kService);
@@ -51,27 +62,11 @@ int main(int argc, char** argv)
     std::unique_ptr<base::dbus::Object> service;
     if (bus) {
         service = std::make_unique<base::dbus::Object>(bus, kPath, kService);
-        service->addMethod("activateWindow", [&window] { window.activate(); });
+        service->addMethod("activateWindow", [&window] { window.requestInstallation(); });
         service->publish();
     }
 
     auto quit = app.quitRequested.connect([&window] { window.requestQuit(); });
-    base::dbus::PendingCall startup;
-    base::dbus::Match desktop;
-    const bool live = std::filesystem::exists("/run/live/medium");
-    if (!live)
-        window.openLive(true);
-    if (bus && live) {
-        base::dbus::Proxy shell(bus, "org.tilanux.LiveShell", "/LiveShell", "org.tilanux.LiveShell");
-        desktop = shell.onSignal("TryRequested", [&window](const auto&) { window.tryDesktop(); });
-        window.openLive(false);
-        startup = shell.callAsync("desktopActive", [&window](const base::dbus::Reply& reply) {
-            if (reply.value<bool>().value_or(false))
-                window.openLive(true);
-            window.window().show();
-        });
-    }
-    if (startup.isNull())
-        window.window().show();
+    window.requestInstallation();
     return app.run();
 }

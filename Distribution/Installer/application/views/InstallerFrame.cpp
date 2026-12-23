@@ -91,10 +91,10 @@ InstallerFrame::InstallerFrame()
     primary = addChild<NavigationButton>(std::string(), true);
 }
 
-void InstallerFrame::setHeader(bool visible, bool desktop)
+void InstallerFrame::setHeader(bool visible)
 {
     m_title->setText(tilanux::i18n::tr("Install Tilanux"));
-    m_header->setCloseOnly(!desktop);
+    m_header->setCloseOnly(true);
     m_header->setVisible(visible);
     m_viewport->requestLayout();
     requestLayout();

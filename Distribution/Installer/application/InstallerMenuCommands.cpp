@@ -5,14 +5,12 @@
 #include "pages/Pages.h"
 
 #include "base/I18n.h"
-#include "ui/Application.h"
 #include "ui/DialogWindow.h"
 #include "ui/Menu.h"
 #include "ui/TextField.h"
 
 using namespace tilanux::ui;
 using tilanux::i18n::tr;
-namespace dbus = tilanux::base::dbus;
 
 void InstallerWindow::confirm(std::string title, std::string action, std::function<void()> accepted)
 {
@@ -24,26 +22,36 @@ void InstallerWindow::confirm(std::string title, std::string action, std::functi
     m_alert->show();
 }
 
+bool InstallerWindow::busy() const
+{
+    return m_client.isRunning() || m_client.uncertain() || m_switching || m_workflow.step() == Step::Progress;
+}
+
 void InstallerWindow::requestQuit()
 {
-    if (m_client.isRunning() || m_workflow.step() == Step::Progress || m_switching)
+    if (busy())
         return;
-    if (m_initial)
-        confirm(tr("Quit Installer and try Tilanux?"), tr("Try Tilanux"), [this] { tryDesktop(); });
-    else
-        Application::instance()->quit();
+    if (InstallationWorkflow::configures(m_workflow.step())) {
+        returnToUtilities();
+        return;
+    }
+    // On the live system only Try Tilanux leaves the installer.
+    confirm(tr("Try Tilanux?"), tr("Try Tilanux"), [this] {
+        if (!busy())
+            handOff();
+    });
 }
 
 void InstallerWindow::returnToUtilities()
 {
-    if (m_client.isRunning() || m_switching || m_workflow.step() == Step::Progress || m_workflow.step() == Step::Utilities)
+    if (busy() || m_workflow.step() == Step::Utilities)
         return;
     if (m_workflow.step() == Step::Language)
         go(Step::Utilities);
     else
         confirm(tr("Leave installation and return to Utilities?"), tr("Return to Utilities"),
                 [this] {
-                    if (!m_client.isRunning() && m_workflow.step() != Step::Progress && !m_switching) {
+                    if (!busy()) {
                         m_account->clearPasswords();
                         go(Step::Utilities);
                     }
@@ -52,29 +60,37 @@ void InstallerWindow::returnToUtilities()
 
 void InstallerWindow::tryDesktop()
 {
-    if (m_client.isRunning() || m_switching || m_workflow.step() == Step::Progress)
+    if (busy())
         return;
-    if (!m_initial) {
-        Application::instance()->quit();
+    if (InstallationWorkflow::configures(m_workflow.step())) {
+        confirm(tr("Leave installation and try Tilanux?"), tr("Try Tilanux"), [this] {
+            if (!busy())
+                handOff();
+        });
         return;
     }
+    handOff();
+}
+
+void InstallerWindow::handOff()
+{
     m_switching = true;
     m_window.contentView()->setEnabled(false);
-    const auto complete = [this](const dbus::Reply& reply) {
-        if (reply.value<bool>().value_or(false)) {
-            Application::instance()->quit();
+    m_liveShell.tryDesktop([this](bool committed) {
+        m_switching = false;
+        if (committed) {
+            // Out of view until installation is asked for again; what was
+            // chosen and typed is left now.
+            restoreWorkflow();
             return;
         }
-        m_switching = false;
         m_window.contentView()->setEnabled(true);
         focusPage();
-        confirm(tr("The live desktop could not start."), tr("Retry"), [this] { tryDesktop(); });
-    };
-    dbus::Proxy shell(Application::instance()->sessionBus(), "org.tilanux.LiveShell", "/LiveShell",
-                      "org.tilanux.LiveShell");
-    m_handoff = shell.callAsync("tryDesktop", complete);
-    if (m_handoff.isNull())
-        complete({});
+        confirm(tr("The live desktop could not start."), tr("Retry"), [this] {
+            if (!busy())
+                handOff();
+        });
+    });
 }
 
 void InstallerWindow::buildMenu()
@@ -93,14 +109,10 @@ void InstallerWindow::buildMenu()
         m_alert->show();
     });
     app->addSeparator();
+    // No Quit Installer: the shell's Try Tilanux is the one way to the desktop.
     const auto utilities = app->addItem(tr("Return to Utilities"), [this] { returnToUtilities(); });
-    app->addSeparator();
-    const auto quit = app->addItem(tr("Quit Installer"), [this] { requestQuit(); });
-    app->bindCommand(quit, 'q', ControlModifier);
-    app->onAboutToShow = [this, app, utilities, quit] {
-        const bool available = !m_switching && !m_client.isRunning() && m_workflow.step() != Step::Progress;
-        app->setItemEnabled(utilities, available && m_workflow.step() != Step::Utilities);
-        app->setItemEnabled(quit, available);
+    app->onAboutToShow = [this, app, utilities] {
+        app->setItemEnabled(utilities, !busy() && m_workflow.step() != Step::Utilities);
     };
 
     Menu* edit = m_mainMenu->addSubmenu(tr("Edit"));

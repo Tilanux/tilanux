@@ -9,6 +9,7 @@
 #include "DestinationDiscovery.h"
 #include "InstallationClient.h"
 #include "InstallationWorkflow.h"
+#include "LiveShellClient.h"
 
 #include "base/Signal.h"
 #include "base/WeakPtr.h"
@@ -45,9 +46,17 @@ public:
     ~InstallerWindow();
 
     tilanux::ui::Window& window() { return m_window; }
-    void activate();
-    void openLive(bool desktop);
+    // Every way of starting or activating the installer ends here: the
+    // window is shown and the live shell asked for the installation
+    // presentation.
+    void requestInstallation();
+    // The live shell prepares the installation presentation for `generation`:
+    // the workflow is restored, and the shell told once the window drew it.
+    void installationRequested(uint32_t generation);
+    // Quit and close: ignored during a job or a transition; from a configured
+    // step, back to the chooser once confirmed; otherwise Try Tilanux offered.
     void requestQuit();
+    // Confirmed first when configured choices would be left.
     void tryDesktop();
 
     // Straight to the step, without the transition.
@@ -68,6 +77,12 @@ private:
     void fitWindow(tilanux::ui::SizeF preferred);
     void focusPage();
     void launchDiskUtility();
+    // A job runs or may run, the step shows its progress, or the
+    // presentation is changing.
+    bool busy() const;
+    void handOff();
+    // Credentials, plan and devices discarded; the chooser or result shown.
+    void restoreWorkflow();
     InstallationWorkflow::Choices choices() const;
 
     Page* page(Step step) const;
@@ -103,10 +118,10 @@ private:
     InstallationWorkflow m_workflow;
     tilanux::ui::SizeF m_userSize;
     bool m_reduceMotion = false;
-    bool m_initial = true;
     bool m_launching = false;
     bool m_switching = false;
-    tilanux::base::dbus::PendingCall m_handoff;
+    // The latest generation the live shell asked to be prepared.
+    uint32_t m_requestedGeneration = 0;
     std::unique_ptr<tilanux::ui::Menu> m_mainMenu;
     tilanux::ui::Window m_window;
     std::unique_ptr<tilanux::ui::AlertDialog> m_alert;
@@ -122,5 +137,7 @@ private:
     ResultPage* m_result = nullptr;
     std::unique_ptr<tilanux::ui::Animation> m_transition;
     tilanux::base::Subscription m_languageChanged;
+    // Destroyed before the pages its answers reach.
+    LiveShellClient m_liveShell;
     tilanux::base::WeakPtrFactory<InstallerWindow> m_weak {this};
 };

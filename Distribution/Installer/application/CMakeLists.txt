@@ -13,6 +13,8 @@ add_library(installer-application STATIC
     InstallerWindow.h
     LanguageConfiguration.cpp
     LanguageConfiguration.h
+    LiveShellClient.cpp
+    LiveShellClient.h
     RegionalConfiguration.cpp
     RegionalConfiguration.h
     pages/AccountPage.cpp

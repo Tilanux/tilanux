@@ -352,20 +352,20 @@ void ShellTransition::publishLiveShell()
     live.addMethod("desktopRequested", [this] {
         return m_model.pendingDestination() == Destination::Desktop || m_model.committed() == Destination::Desktop;
     });
-    live.addMethod("tryDesktop", "", "b", [this](dbus::MethodCall &call) {
-        if (!m_installer->isCaller(call)) {
-            call.reply(false);
-            return;
-        }
-        request(Destination::Desktop, call);
-    });
-    live.addMethod("showInstallation", "", "b", [this](dbus::MethodCall &call) {
-        if (!m_installer->isCaller(call)) {
-            call.reply(false);
-            return;
-        }
-        request(Destination::Installation, call);
-    });
+    const auto requestFromInstaller = [this](Destination destination) {
+        return [this, destination](dbus::MethodCall &call) {
+            m_installer->authorize(call, [self = m_weak.getWeakPtr(), destination, call](bool verified) mutable {
+                if (!self)
+                    return;
+                if (verified)
+                    self->request(destination, call);
+                else
+                    call.reply(false);
+            });
+        };
+    };
+    live.addMethod("tryDesktop", "", "b", requestFromInstaller(Destination::Desktop));
+    live.addMethod("showInstallation", "", "b", requestFromInstaller(Destination::Installation));
     live.addMethod("installationPrepared", "u", "", [this](dbus::MethodCall &call) {
         uint32_t generation = 0;
         const bool valid = m_installer->isCaller(call) && call.read(generation);

@@ -90,6 +90,8 @@ public:
     bool keyPress(const tilanux::ui::KeyEvent& event) override;
 
     void requireReselection();
+    // Forgets the disks and the choice, as before the first listing.
+    void discardDisks();
     void setLoading();
     void setDisks(std::vector<DiskInfo> disks, std::optional<DiskInfo> preferred = {});
     double minimumContentWidth() const override { return 320; }

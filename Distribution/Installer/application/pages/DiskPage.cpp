@@ -214,6 +214,13 @@ void DiskPage::requireReselection()
     select(-1);
 }
 
+void DiskPage::discardDisks()
+{
+    setLoading();
+    m_previous.reset();
+    m_reselect = false;
+}
+
 void DiskPage::setLoading()
 {
     m_error.clear();

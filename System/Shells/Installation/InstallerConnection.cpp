@@ -8,6 +8,7 @@
 #include <fstream>
 #include <iterator>
 #include <sstream>
+#include <utility>
 
 #include "Shells/Hosting/Shell.h"
 #include "wm/Window.h"
@@ -85,22 +86,55 @@ InstallerConnection::~InstallerConnection()
 {
     m_subscriptions.clear();
     m_credentials.reset();
+    m_authorizations.clear();
 }
 
 void InstallerConnection::ownerChanged(const std::string &owner)
 {
     m_credentials.reset();
+    m_verifying = false;
     m_owner = owner;
     m_process.reset();
+    // Calls of the previous owner are refused.
+    settleAuthorizations();
     if (!owner.empty()) {
         dbus::Proxy broker(m_shell.bus(), "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus");
+        m_verifying = true;
         m_credentials = broker.callAsync("GetConnectionUnixProcessID", [this, owner](const dbus::Reply &reply) {
-            const std::optional<uint32_t> pid = reply.value<uint32_t>();
-            if (pid && owner == m_owner)
+            if (owner != m_owner)
+                return;
+            m_verifying = false;
+            if (const std::optional<uint32_t> pid = reply.value<uint32_t>())
                 verified(*pid);
+            settleAuthorizations();
         }, owner);
+        if (m_credentials.isNull())
+            m_verifying = false;
     }
     changed();
+}
+
+void InstallerConnection::authorize(const dbus::MethodCall &call, std::function<void(bool verified)> done)
+{
+    const std::string sender = call.message().sender();
+    if (m_verifying && !m_owner.empty() && sender == m_owner) {
+        m_authorizations.push_back({sender, std::move(done)});
+        return;
+    }
+    done(isCaller(call));
+}
+
+void InstallerConnection::settleAuthorizations()
+{
+    // Answering may start a transition that reaches back here.
+    for (Authorization &authorization : std::exchange(m_authorizations, {}))
+        authorization.done(isVerifiedSender(authorization.sender));
+}
+
+bool InstallerConnection::isVerifiedSender(const std::string &sender) const
+{
+    return m_process && !m_owner.empty() && sender == m_owner
+            && processStartTime(m_process->pid) == m_process->startTime;
 }
 
 void InstallerConnection::verified(uint32_t pid)
@@ -132,8 +166,7 @@ bool InstallerConnection::belongsToInstaller(const wm::Window &window) const
 
 bool InstallerConnection::isCaller(const dbus::MethodCall &call) const
 {
-    return m_process && !m_owner.empty() && call.message().sender() == m_owner
-            && processStartTime(m_process->pid) == m_process->startTime;
+    return isVerifiedSender(call.message().sender());
 }
 
 wm::Window *InstallerConnection::window() const

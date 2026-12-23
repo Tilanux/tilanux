@@ -77,6 +77,13 @@ public:
     // partition plan that mode needs.
     bool reviewInstallable(const DiskInfo& disk) const;
 
+    // For the installation presentation shown again: drops the reviewed
+    // destination, mode and plan, and returns the step to show, the chooser
+    // or, when the installation service reported this session's installation
+    // succeeded, the result; never a destination or later step. The pages
+    // keep the language and time zone.
+    Step restore();
+
     void finish(bool success, std::string error);
     bool succeeded() const { return m_succeeded; }
     // Why the installation failed.

@@ -149,7 +149,6 @@ int main(int argc, char** argv)
             report(name, "storage content extends below the viewport");
     };
 
-    window.openLive(false);
     auto& frame = dynamic_cast<InstallerFrame&>(*window.window().contentView());
     save("0-language");
     const auto captureAlert = [&](const std::string& name) {
@@ -413,7 +412,7 @@ int main(int argc, char** argv)
             {tr("Back"), tr("Install")},
             {tr("Back"), tr("Erase Disk and Install")},
             {tr("Keep Trying"), tr("Restart Now")},
-            {tr("Close"), tr("Try Again")},
+            {tr("Return to Utilities"), tr("Try Again")},
     };
     for (const std::vector<std::string>& row : rows) {
         double total = 12 * double(row.size() - 1);

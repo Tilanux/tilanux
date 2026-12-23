@@ -106,7 +106,7 @@ msgid "The live session is ending."
 msgstr ""
 
 #: application/InstallerMenuCommands.cpp
-msgid "Quit Installer and try Tilanux?"
+msgid "Try Tilanux?"
 msgstr ""
 
 #: application/InstallerMenuCommands.cpp application/pages/UtilitiesPage.cpp
@@ -119,6 +119,10 @@ msgstr ""
 
 #: application/InstallerMenuCommands.cpp application/InstallerWindow.cpp
 msgid "Return to Utilities"
+msgstr ""
+
+#: application/InstallerMenuCommands.cpp
+msgid "Leave installation and try Tilanux?"
 msgstr ""
 
 #: application/InstallerMenuCommands.cpp
@@ -143,10 +147,6 @@ msgstr ""
 
 #: application/InstallerMenuCommands.cpp
 msgid "OK"
-msgstr ""
-
-#: application/InstallerMenuCommands.cpp
-msgid "Quit Installer"
 msgstr ""
 
 #: application/InstallerMenuCommands.cpp
@@ -214,10 +214,6 @@ msgid "Keep Trying"
 msgstr ""
 
 #: application/InstallerWindow.cpp
-msgid "Close"
-msgstr ""
-
-#: application/InstallerWindow.cpp
 msgid "Restart Now"
 msgstr ""
 
@@ -231,6 +227,10 @@ msgstr ""
 
 #: application/InstallerWindow.cpp
 msgid "The computer could not restart."
+msgstr ""
+
+#: application/Main.cpp
+msgid "Tilanux can be installed only from the live system."
 msgstr ""
 
 #: application/pages/AccountPage.cpp
