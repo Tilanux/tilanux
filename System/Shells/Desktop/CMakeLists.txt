@@ -1,8 +1,8 @@
 # Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 # See LICENSE and NOTICE at the repository root.
 #
-# The desktop presentation: the Dock, Launchpad, the clipboard picker and the
-# desktop's notification UI.
+# The desktop presentation: the Dock, Launchpad, the clipboard picker, the
+# desktop's notification UI and the Files desktop surface request.
 
 # Application and file icons read off the main thread, for the Dock and Launchpad.
 add_library(tilanux-shell-file-theme-icon STATIC
@@ -23,8 +23,8 @@ add_library(tilanux-shell-clipboard-picker STATIC
 target_link_libraries(tilanux-shell-clipboard-picker PUBLIC tilanux-shell-hosting tilanux-shell-clipboard)
 
 add_library(tilanux-shell-desktop STATIC
-    DesktopShell.cpp
-    DesktopShell.h
+    DesktopPresentation.cpp
+    DesktopPresentation.h
 )
 target_link_libraries(tilanux-shell-desktop PUBLIC tilanux-shell-hosting tilanux-shell-screen-capture PRIVATE
     tilanux-shell-wallpaper

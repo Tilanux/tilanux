@@ -1,243 +1,240 @@
 // Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "Shells/Composition/ShellComposition.h"
+#include "Shells/Installation/InstallationPresentation.h"
 
-#include <filesystem>
+#include <chrono>
 
+#include "base/EventLoop.h"
 #include "base/I18n.h"
 #include "runtime/MainLoop.h"
 #include "scene/WindowAnimation.h"
+#include "Shells/Hosting/Shell.h"
 #include "Shells/Hosting/ShellWindow.h"
-#include "Shells/Menus/AppMenusView.h"
-#include "Shells/ApplicationTracking/TaskWindows.h"
-#include "Shells/Wallpaper/Wallpaper.h"
+#include "Shells/Installation/InstallerConnection.h"
 #include "platform/EmbeddedWindow.h"
 #include "ui/ColorProvider.h"
 #include "ui/DialogWindow.h"
 #include "ui/Keys.h"
 #include "ui/Label.h"
+#include "wm/Activation.h"
+#include "wm/UtilityStack.h"
 #include "wm/Window.h"
+#include "wm/WindowManager.h"
 
 namespace tilanux::shell {
 
 using namespace std::chrono_literals;
 using i18n::tr;
-namespace dbus = base::dbus;
 
-static constexpr char kLive[] = "org.tilanux.LiveShell";
-static constexpr char kInstaller[] = "org.tilanux.InstallerWindow";
+namespace {
 
-bool ShellComposition::readyForStartup() const
+constexpr char kTerminal[] = "tilanux-terminal";
+constexpr char kDiskUtility[] = "tilanux-disk-utility";
+
+} // namespace
+
+InstallationPresentation::InstallationPresentation(Shell &shell, Services services)
+    : m_shell(shell)
+    , m_installer(services.installer)
+    , m_tryDesktop(std::move(services.tryDesktop))
 {
-    if (!m_wallpaper->isReady())
-        return false;
-    if (m_desktop || (m_recovery && m_recovery->wmWindow()))
-        return true;
-    return installerWindow() != nullptr;
+    m_hadOwner = m_installer.hasOwner();
+    m_subscriptions.push_back(m_installer.changed.connect([this] { installerChanged(); }));
+    m_retryDeadline.setSingleShot(true);
+    m_retryDeadline.onTimeout = [this] {
+        if (!m_installer.window())
+            showRecovery(false);
+    };
 }
 
-wm::Window *ShellComposition::installerWindow() const
+InstallationPresentation::~InstallationPresentation()
 {
-    auto &windows = m_shell.taskWindows();
-    for (auto id : windows.windows()) {
-        const auto *window = windows.window(id);
-        if (window && m_installerPid && window->pid == m_installerPid && !window->minimized && !window->hidden)
-            return m_shell.windowManager()->windowById(id);
+    m_weak.invalidateWeakPtrs();
+    m_subscriptions.clear();
+    m_retryDeadline.stop();
+    if (wm::WindowManager *manager = m_shell.windowManager())
+        manager->utilityStack()->setAnchor(nullptr);
+    m_notice.reset();
+    m_recovery.reset();
+}
+
+void InstallationPresentation::prepare(uint32_t generation, bool handshake)
+{
+    m_generation = generation;
+    m_handshake = handshake;
+    m_prepared.reset();
+    installerChanged();
+}
+
+void InstallationPresentation::installerPrepared(uint32_t generation)
+{
+    m_prepared = generation;
+    checkReadiness();
+}
+
+void InstallationPresentation::installerChanged()
+{
+    wm::WindowManager *manager = m_shell.windowManager();
+    wm::Window *window = m_installer.window();
+    if (manager && window && manager->utilityStack()->anchor() != window)
+        manager->utilityStack()->setAnchor(window);
+    const bool lost = m_hadOwner && !m_installer.hasOwner();
+    m_hadOwner = m_installer.hasOwner();
+    if (window) {
+        m_retryDeadline.stop();
+        if (m_recovery && m_recovery->isShown())
+            m_recovery->hide();
+    } else if (lost && (m_committed || !m_handshake)) {
+        // A preparation with a handshake fails instead: ShellTransition aborts it.
+        showRecovery(false);
     }
-    return nullptr;
+    checkReadiness();
 }
 
-void ShellComposition::checkInstaller()
+void InstallationPresentation::checkReadiness()
 {
-    if (m_desktop || m_preparing || (!m_starting && (!m_recovery || !m_recovery->isShown())))
+    if (m_ready || m_generation == 0)
         return;
-    auto *window = installerWindow();
-    if (!window)
+    wm::Window *window = m_installer.window();
+    const bool installer = window && (!m_handshake || m_prepared == m_generation);
+    const bool recovery = !m_handshake && m_recovery && m_recovery->wmWindow();
+    if (!installer && !recovery)
         return;
-    // The startup cover already fades in the whole scene. A second fade
-    // would snapshot a transparent window into its incoming frame.
-    if (std::exchange(m_starting, false)) {
+    // The startup cover fades in the whole scene. A second fade would
+    // snapshot a transparent window into its incoming frame.
+    if (installer && !m_handshake) {
         if (auto *animation = dynamic_cast<scene::WindowAnimation *>(window->node()))
             animation->skip(scene::WindowAnimation::Type::Open);
     }
-    m_deadline.stop();
-    if (m_recovery)
-        m_recovery->hide();
+    m_ready = true;
+    readinessChanged();
 }
 
-void ShellComposition::startInstallation()
+void InstallationPresentation::commit()
 {
-    auto *bus = m_shell.bus();
-    if (auto *system = dbus::Connection::system(core::mainLoop())) {
-        const auto busy = [this](bool active) {
-            m_busy = active;
-            m_menus->model().setBusy(active);
-            if (active && m_preparing)
-                finishRequest(false);
-        };
-        dbus::Proxy job(system, "org.tilanux.Installer", "/org/tilanux/Installer", "org.tilanux.Installer");
-        m_jobChanged = job.onPropertiesChanged([busy](const dbus::VariantMap &changed, const auto &) {
-            if (auto state = changed.find("Running"); state != changed.end())
-                busy(state->second.get<bool>().value_or(true));
-        });
-        m_serviceWatch = system->watchName("org.tilanux.Installer", [this, job, busy](const std::string &owner) {
-            m_jobQuery.reset();
-            if (owner.empty() && !m_busy)
-                return;
-            m_jobQuery = job.getPropertyAsync("Running", [busy](const dbus::Reply &reply) {
-                auto value = reply.value<dbus::Variant>();
-                busy(!value || value->get<bool>().value_or(true));
-            });
-        });
-    }
-    m_deadline.setSingleShot(true);
-    m_deadline.onTimeout = [this] {
-        if (m_preparing)
-            finishRequest(false);
-        else if (!m_desktop && !installerWindow())
-            showRecovery(false);
-    };
-    m_deadline.start(15s);
-    m_installerWatch = bus->watchName(kInstaller, [this, bus](const std::string &owner) {
-        const bool lost = !m_installer.empty() && owner.empty();
-        m_installer = owner;
-        m_installerPid = 0;
-        m_credentials.reset();
-        if (lost && !m_desktop && !m_preparing)
-            showRecovery(false);
-        if (owner.empty())
-            return;
-        dbus::Proxy broker(bus, "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus");
-        m_credentials = broker.callAsync("GetConnectionUnixProcessID", [this](const dbus::Reply &reply) {
-            const auto pid = reply.value<uint32_t>();
-            std::error_code error;
-            if (pid && std::filesystem::equivalent("/proc/" + std::to_string(*pid) + "/exe",
-                                                    "/usr/bin/tilanux-installer", error)) {
-                m_installerPid = *pid;
-                checkInstaller();
-            }
-        }, owner);
-    });
-    auto &windows = m_shell.taskWindows();
-    m_subscriptions.push_back(windows.windowAdded.connect([this](uint64_t) { checkInstaller(); }));
-    m_subscriptions.push_back(windows.windowChanged.connect([this](uint64_t, uint32_t) { checkInstaller(); }));
-    if (auto *manager = m_shell.windowManager()) {
-        // Only the trusted Files connection can map a Desktop. Finish after
-        // windowAdded unwinds, before the next output frame.
-        m_subscriptions.push_back(manager->windowAdded.connect([this](wm::Window *window) {
-            if (!m_preparing || window->role() != wm::WindowRole::Desktop)
-                return;
-            core::mainLoop()->post([self = m_weak.getWeakPtr()] {
-                if (!self || !self->m_preparing)
-                    return;
-                for (auto *mapped : self->m_shell.windowManager()->windows()) {
-                    if (mapped->role() == wm::WindowRole::Desktop && mapped->isVisible()) {
-                        self->finishRequest(true);
-                        return;
-                    }
-                }
-            });
-        }));
-    }
-
-    m_live = std::make_unique<dbus::Object>(bus, "/LiveShell", kLive);
-    m_live->addMethod("desktopRequested", [this] { return m_preparing || bool(m_desktop); });
-    m_live->addMethod("desktopActive", [this] { return bool(m_desktop); });
-    m_live->addSignal("DesktopRequested", "b");
-    m_live->addSignal("TryRequested", "");
-    m_live->addMethod("tryDesktop", "", "b", [this](dbus::MethodCall &call) {
-        if (!m_installerPid || call.message().sender() != m_installer || m_preparing || m_busy
-            || !std::filesystem::exists("/run/live/medium")) {
-            call.reply(false);
-            return;
-        }
-        if (m_desktop) {
-            call.reply(true);
-            return;
-        }
-        m_request = call;
-        requestDesktop();
-    });
-    if (!m_live->publish() || !bus->requestName(kLive)) {
-        m_live.reset();
-        showRecovery(false);
-    }
-}
-
-void ShellComposition::requestDesktop()
-{
-    if (m_preparing || m_desktop || m_busy)
+    m_committed = true;
+    wm::WindowManager *manager = m_shell.windowManager();
+    if (!manager)
         return;
-    m_preparing = true;
-    m_deadline.start(10s);
-    if (!m_live || !m_shell.bus()->emitSignal("/LiveShell", kLive, "DesktopRequested", true))
-        finishRequest(false);
+    if (m_recovery && m_recovery->isShown()) {
+        m_recovery->activate();
+        return;
+    }
+    wm::Window *installer = m_installer.window();
+    if (!installer)
+        return;
+    manager->utilityStack()->setAnchor(installer);
+    // The scope change gave the focus to the most recent installation window,
+    // a utility over the installer included; only none leaves it to the installer.
+    if (!manager->activation()->activeWindow())
+        manager->activation()->activate(installer);
 }
 
-void ShellComposition::finishRequest(bool success)
+void InstallationPresentation::openTerminal()
 {
-    m_preparing = false;
-    m_deadline.stop();
-    if (success) {
-        if (m_recovery)
-            m_recovery->hide();
-        activateDesktop();
-    } else if (m_live) {
-        m_shell.bus()->emitSignal("/LiveShell", kLive, "DesktopRequested", false);
-    }
-    if (m_request) {
-        m_request->reply(success);
-        m_request.reset();
-    }
-    if (!success && !installerWindow()) {
-        showRecovery(true);
-    }
+    const bool launched = launchUtility(kTerminal, [self = m_weak.getWeakPtr()](bool started) {
+        if (self && !started)
+            self->showNotice(tr("Terminal could not be opened."));
+    });
+    if (!launched)
+        showNotice(tr("Terminal could not be opened."));
 }
 
-void ShellComposition::retryInstaller()
+bool InstallationPresentation::launchUtility(const std::string &id, std::function<void(bool started)> done)
+{
+    if (id != kTerminal && id != kDiskUtility)
+        return false;
+    // Without a token the window would open as an ordinary desktop window.
+    std::string token = m_shell.createUtilityStackToken();
+    if (token.empty())
+        return false;
+    m_shell.launcher().launchSystem(id, {}, std::move(done), std::move(token));
+    return true;
+}
+
+void InstallationPresentation::retry()
 {
     // Unmapping the focused dialog can synchronously deliver focus and
     // pointer events. Finish dispatching the button event first.
     core::mainLoop()->post([self = m_weak.getWeakPtr()] {
-        if (!self || self->m_desktop || self->m_preparing || !self->m_recovery->isShown())
+        if (!self || !self->m_recovery || !self->m_recovery->isShown())
             return;
         self->m_recovery->hide();
-        self->m_deadline.start(10s);
+        self->m_retryDeadline.start(10s);
         self->m_shell.launcher().launchSystem("tilanux-installer", {}, [self](bool started) {
-            if (self && !started && !self->desktop() && !self->installerWindow())
+            if (self && !started && !self->m_installer.window())
                 self->showRecovery(false);
         });
     });
 }
 
-void ShellComposition::showRecovery(bool handoff)
+bool InstallationPresentation::isRecoveryShown() const
+{
+    return m_recovery && m_recovery->isShown();
+}
+
+void InstallationPresentation::present(ShellWindow &window, std::unique_ptr<ui::AlertView> alert)
+{
+    const int width = int(alert->preferredWidth());
+    const int height = int(alert->heightForWidth(width)) + 1;
+    auto *confirm = alert->confirm();
+    window.setContentView(std::move(alert));
+    if (auto *output = m_shell.output({})) {
+        auto center = m_shell.workArea(*output).center();
+        window.setGeometry({center.x() - width / 2, center.y() - height / 2, width, height});
+    }
+    window.show();
+    window.activate();
+    confirm->setFocus();
+}
+
+void InstallationPresentation::showRecovery(bool handoff)
 {
     if (!m_recovery) {
         m_recovery = std::make_unique<ShellWindow>(&m_shell, wm::WindowRole::Normal);
         m_recovery->setDialog(true);
+        // Part of this presentation: out of view once the desktop is shown.
+        m_recovery->setPresentationScope(wm::PresentationScope::Installation);
         for (const auto key : {ui::key::Return, ui::key::KeypadEnter})
-            m_recovery->window()->addShortcut(ui::NoModifier, key, [this] { retryInstaller(); });
+            m_recovery->window()->addShortcut(ui::NoModifier, key, [this] { retry(); });
         m_recovery->window()->setBackgroundColor(ui::ColorId::AlertBackground);
+        m_subscriptions.push_back(m_recovery->mappedChanged.connect([this] { checkReadiness(); }));
     }
     auto alert = std::make_unique<ui::AlertView>();
     alert->title()->setText(handoff ? tr("The desktop could not start.") : tr("Installer is unavailable."));
     alert->setText(tr("Try opening Installer again or start the live desktop."));
     alert->confirm()->setText(tr("Retry"));
     alert->cancel()->setText(tr("Try Tilanux"));
-    alert->confirm()->onClicked = [this] { retryInstaller(); };
-    alert->cancel()->onClicked = [this] { requestDesktop(); };
-    const int width = int(alert->preferredWidth());
-    const int height = int(alert->heightForWidth(width)) + 1;
-    auto *retry = alert->confirm();
-    m_recovery->setContentView(std::move(alert));
-    if (auto *output = m_shell.output({})) {
-        auto center = m_shell.workArea(*output).center();
-        m_recovery->setGeometry({center.x() - width / 2, center.y() - height / 2, width, height});
+    alert->confirm()->onClicked = [this] { retry(); };
+    alert->cancel()->onClicked = [this] {
+        if (m_tryDesktop)
+            m_tryDesktop();
+    };
+    present(*m_recovery, std::move(alert));
+    checkReadiness();
+}
+
+void InstallationPresentation::showNotice(const std::string &title)
+{
+    if (!m_notice) {
+        m_notice = std::make_unique<ShellWindow>(&m_shell, wm::WindowRole::Normal);
+        m_notice->setDialog(true);
+        m_notice->setPresentationScope(wm::PresentationScope::Installation);
+        m_notice->window()->setBackgroundColor(ui::ColorId::AlertBackground);
     }
-    m_recovery->show();
-    m_recovery->activate();
-    retry->setFocus();
+    auto alert = std::make_unique<ui::AlertView>();
+    alert->title()->setText(title);
+    alert->setCancelVisible(false);
+    alert->confirm()->setText(tr("OK"));
+    alert->confirm()->onClicked = [self = m_weak.getWeakPtr()] {
+        // As for Retry: the button's event finishes before the window goes.
+        core::mainLoop()->post([self] {
+            if (self && self->m_notice)
+                self->m_notice->hide();
+        });
+    };
+    present(*m_notice, std::move(alert));
 }
 
 } // namespace tilanux::shell

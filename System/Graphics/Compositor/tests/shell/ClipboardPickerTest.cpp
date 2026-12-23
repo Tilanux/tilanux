@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include <chrono>
 #include <unistd.h>
@@ -88,6 +91,8 @@ protected:
     std::shared_ptr<compositor::ShmPool> pool = testsupport::makePool(1 << 22);
     int menuBar = 0;
     wm::Window *application = nullptr;
+    // The session's history outlives the desktop's picker.
+    std::unique_ptr<shell::ClipboardHistory> history;
     shell::ClipboardPicker *picker = nullptr;
     int ms = 0;
 
@@ -103,10 +108,10 @@ protected:
         shell = std::make_unique<shell::Shell>(environment);
         application = openApplication(base::Rect(100, 100, 400, 300));
 
-        auto history = std::make_unique<shell::ClipboardHistory>(nullptr, *seat.selection(),
-                                                                 directory.filePath("history"));
+        history = std::make_unique<shell::ClipboardHistory>(nullptr, *seat.selection(),
+                                                            directory.filePath("history"));
         shell::ClipboardHistory *backend = history.get();
-        picker = shell->addComponent(std::make_unique<shell::ClipboardPicker>(shell.get(), std::move(history)));
+        picker = shell->addComponent(std::make_unique<shell::ClipboardPicker>(shell.get(), *history));
         ASSERT_TRUE(test::runUntil([backend] { return backend->store().isLoaded(); }));
         int count = 0;
         for (const char *text : {"alpha", "beta", "gamma"}) {
@@ -120,6 +125,7 @@ protected:
     void TearDown() override
     {
         shell.reset();
+        history.reset();
         seat.shutdown();
     }
 

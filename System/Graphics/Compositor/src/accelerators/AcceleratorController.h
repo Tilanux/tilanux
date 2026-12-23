@@ -67,8 +67,12 @@ public:
     void setPreventProcessingAccelerators(bool prevent);
     bool shouldPreventProcessingAccelerators() const { return m_preventProcessing; }
 
+    // Notification banners belong to the desktop: taken only while the
+    // delegate reports it available.
     std::function<void()> focusNotification;
     std::function<void()> focusMenu;
+    // Null takes F10 whenever focusMenu is set; false leaves it to the window.
+    std::function<bool()> canFocusMenu;
 
     AcceleratorHistory *history() { return &m_history; }
 

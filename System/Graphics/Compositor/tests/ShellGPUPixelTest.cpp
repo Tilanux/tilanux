@@ -39,8 +39,9 @@
 #include "base/DBus.h"
 #include "LoopTestUtil.h"
 #include "ui/Theme.h"
-#include "Shells/Desktop/DesktopShell.h"
+#include "Shells/Desktop/DesktopPresentation.h"
 #include "Shells/Composition/ShellComposition.h"
+#include "Shells/Composition/ShellTransition.h"
 #include "Shells/Menus/MenuBarWindow.h"
 #include "Shells/Menus/AppMenusView.h"
 #include "Shells/Menus/BarItem.h"
@@ -312,11 +313,12 @@ protected:
                 EXPECT_EQ(owner, bus->uniqueName());
             }
         };
+        // Clipboard history is the session's, kept across presentations.
         for (const char *name : {"org.tilanux.MenuBar", "com.canonical.AppMenu.Registrar",
                                  "org.freedesktop.Notifications", "org.tilanux.Notification",
-                                 "org.tilanux.Screenshot", "org.tilanux.Osd"})
+                                 "org.tilanux.Screenshot", "org.tilanux.Osd", "org.tilanux.ClipboardHistory"})
             check(name, shared);
-        for (const char *name : {"org.tilanux.Dock", "org.tilanux.Launchpad", "org.tilanux.ClipboardHistory"})
+        for (const char *name : {"org.tilanux.Dock", "org.tilanux.Launchpad"})
             check(name, desktop);
     }
 
@@ -328,13 +330,14 @@ protected:
         ui::Theme::setCurrent(ui::Theme::light());
     }
 
-    shell::ShellComposition *compose(shell::Presentation presentation)
+    // `live` starts in the installation presentation, as on the live medium.
+    shell::ShellComposition *compose(bool live)
     {
         shell::ScreenCaptureServices services;
         services.selection = seat.selection();
         auto *composition = shell->addComponent(std::make_unique<shell::ShellComposition>(
-                *shell, std::move(services), presentation, true));
-        if (presentation == shell::Presentation::InstallationShell)
+                *shell, std::move(services), live, true));
+        if (live)
             composition->bar().setInputSource(input::KeyboardSettings().layout());
         shell::Wallpaper::Background background;
         background.path = TILANUX_SOURCE_DIR "/../../Resources/Wallpapers/sources/default.jpg";
@@ -384,7 +387,7 @@ protected:
 
 TEST_P(CompositionPixels, DesktopViewsAreOptionalAndAddedOnlyOnce)
 {
-    auto *composition = compose(shell::Presentation::InstallationShell);
+    auto *composition = compose(true);
     checkNames(true, false);
     auto *bar = &composition->bar();
     ASSERT_TRUE(test::runUntil([&] { return composition->wallpaper().isJudged(); }, std::chrono::seconds(15)));
@@ -402,14 +405,16 @@ TEST_P(CompositionPixels, DesktopViewsAreOptionalAndAddedOnlyOnce)
     EXPECT_EQ(shell->workArea(*shell->output({})), base::Rect(0, height, bounds.width(), bounds.height() - height));
     capture("installation");
     auto &menus = composition->menus();
-    ASSERT_EQ(menus.model().rows().size(), 4u);
-    EXPECT_EQ(menus.model().rows()[2].kind, shell::AppMenusModel::Kind::Utilities);
+    // No Utilities dropdown: a Terminal heading of its own, then Window.
+    ASSERT_EQ(menus.model().rows().size(), 3u);
+    EXPECT_EQ(menus.model().rows()[1].kind, shell::AppMenusModel::Kind::Command);
+    EXPECT_EQ(menus.model().rows()[1].title, "Terminal");
+    EXPECT_EQ(menus.model().rows()[2].kind, shell::AppMenusModel::Kind::Windows);
     menus.open(2, true);
     ASSERT_EQ(menus.currentIndex(), 2);
-    capture("utilities");
-    menus.step(1);
-    EXPECT_EQ(menus.currentIndex(), 3);
     capture("windows");
+    menus.step(1);
+    EXPECT_EQ(menus.currentIndex(), 0);
     menus.close();
     menus.open(0);
     capture("power");
@@ -422,12 +427,19 @@ TEST_P(CompositionPixels, DesktopViewsAreOptionalAndAddedOnlyOnce)
     EXPECT_TRUE(manager.popupGrabs().empty());
     ui::Theme::setCurrent(ui::Theme::dark());
     menus.open(2, true);
-    capture("utilities-dark");
+    capture("windows-dark");
     menus.close();
     ui::Theme::setCurrent(ui::Theme::light());
 
-    auto &desktop = composition->activateDesktop();
-    EXPECT_EQ(&desktop, &composition->activateDesktop());
+    // With no installer the live boot commits the recovery surface in its place.
+    ASSERT_TRUE(test::runUntil([&] { return composition->readyForStartup(); }, std::chrono::seconds(20)));
+    EXPECT_EQ(composition->transition().state(), shell::PresentationState::InstallationActive);
+    composition->transition().tryDesktop();
+    ASSERT_TRUE(test::runUntil([&] { return composition->desktop() != nullptr; }, std::chrono::seconds(15)));
+    auto &desktop = *composition->desktop();
+    composition->transition().tryDesktop();
+    EXPECT_EQ(&desktop, composition->desktop());
+    EXPECT_EQ(composition->transition().state(), shell::PresentationState::DesktopActive);
     checkNames(true, true);
     EXPECT_EQ(bar, &composition->bar());
     EXPECT_EQ(count(wm::WindowRole::Panel), 1);
@@ -489,7 +501,7 @@ TEST_P(DisplayChanges, RemovingPrimaryDismissesMenusAndTransfersReservation)
     ASSERT_TRUE(displays.installHardware({"instance", "seat0", 1, {a, b}}));
     ASSERT_TRUE(displays.installApplied({"instance", 1, 1, {}, {logical(a, left, true), logical(b, right, false)},
                                         {{b.sessionId, a.sessionId, display::LayoutEdge::Right, 0}}}));
-    auto *composition = compose(shell::Presentation::InstallationShell);
+    auto *composition = compose(true);
     ASSERT_TRUE(test::runUntil([&] { return composition->wallpaper().isJudged(); }, std::chrono::seconds(15)));
     ASSERT_EQ(shell->outputs().size(), 2u);
     const int height = shell::MenuBarWindow::kInstallationHeight;
@@ -518,9 +530,9 @@ TEST_P(DisplayChanges, RemovingPrimaryDismissesMenusAndTransfersReservation)
     EXPECT_EQ(shell->workArea(shell->outputs().front()), bounds.adjusted(0, height, 0, 0));
     EXPECT_EQ(count(wm::WindowRole::Panel), 1);
     EXPECT_EQ(count(wm::WindowRole::Dock), 0);
-    menus.open(3, true);
+    menus.open(2, true);
     capture("after-unplug-windows");
-    EXPECT_EQ(menus.currentIndex(), 3);
+    EXPECT_EQ(menus.currentIndex(), 2);
     menus.close();
     EXPECT_TRUE(manager.popupGrabs().empty());
 }
@@ -626,7 +638,7 @@ protected:
 TEST_P(LiveClients, InstallerUtilitiesAndHandoff)
 {
     using namespace std::chrono_literals;
-    auto *composition = compose(shell::Presentation::InstallationShell);
+    auto *composition = compose(true);
     base::Process installer, utility, files;
     for (auto *process : {&installer, &utility, &files})
         process->setOutputForwarded(true);
@@ -789,7 +801,7 @@ protected:
 
 TEST_P(DesktopStartup, DirectDesktopLaunch)
 {
-    auto *composition = compose(shell::Presentation::DesktopShell);
+    auto *composition = compose(false);
     auto *desktop = composition->desktop();
     ASSERT_NE(desktop, nullptr);
     checkNames(true, true);

@@ -3,6 +3,11 @@
 #
 # Part of Tilanux. See LICENSE and NOTICE at the repository root.
 #
-# InstallationShell.cpp defines ShellComposition's installation members, so it
-# builds in that library until the installation presentation has its own.
-target_sources(tilanux-shell-composition PRIVATE InstallationShell.cpp)
+# The installation presentation and the live session's installer connection.
+add_library(tilanux-shell-installation STATIC
+    InstallationPresentation.cpp
+    InstallationPresentation.h
+    InstallerConnection.cpp
+    InstallerConnection.h
+)
+target_link_libraries(tilanux-shell-installation PUBLIC tilanux-shell-hosting)

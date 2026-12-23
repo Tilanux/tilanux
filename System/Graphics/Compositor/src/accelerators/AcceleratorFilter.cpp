@@ -238,6 +238,7 @@ bool AcceleratorFilter::processAccelerator(const Accelerator &accelerator)
     if (!shouldProcessAcceleratorNow(accelerator))
         return false;
     if (accelerator.keysym() == XKB_KEY_F10 && !accelerator.modifiers() && m_controller->focusMenu
+        && (!m_controller->canFocusMenu || m_controller->canFocusMenu())
         && !m_controller->shouldPreventProcessingAccelerators()) {
         if (accelerator.keyState() == Accelerator::KeyState::Pressed)
             m_controller->focusMenu();

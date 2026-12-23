@@ -49,7 +49,10 @@ public:
 class DBusAcceleratorDelegate : public AcceleratorDelegate
 {
 public:
-    bool desktopAvailable() const override { return bool(launchpadToggle); }
+    // The shell reports whether the desktop's targets are shown when a key
+    // arrives; null for none.
+    bool desktopAvailable() const override { return desktopShown && desktopShown(); }
+    std::function<bool()> desktopShown;
     std::function<void()> launchpadToggle;
     std::function<void()> clipboardToggle;
 

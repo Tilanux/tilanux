@@ -11,26 +11,28 @@
 #include "accelerators/AcceleratorDelegate.h"
 #include "base/DBus.h"
 #include "input/KeyboardSettings.h"
-#include "runtime/MainLoop.h"
-#include "Shells/Desktop/DesktopShell.h"
-#include "runtime/Preferences.h"
 #include "input/Seat.h"
-#include "Shells/Notifications/Notifications.h"
-#include "Shells/Wallpaper/Wallpaper.h"
+#include "runtime/MainLoop.h"
+#include "runtime/Preferences.h"
 #include "Shells/ApplicationTracking/TaskManager.h"
-#include "Shells/SystemIndicators/controlcenter/ControlCenter.h"
-#include "Shells/NotResponding/NotRespondingSheets.h"
+#include "Shells/AuthorizationPrompts/SecretPrompts.h"
+#include "Shells/Clipboard/ClipboardHistory.h"
+#include "Shells/Composition/ShellTransition.h"
+#include "Shells/Desktop/DesktopPresentation.h"
+#include "Shells/Hosting/Shell.h"
+#include "Shells/Hosting/ShellWindow.h"
 #include "Shells/Menus/AppMenusView.h"
+#include "Shells/Menus/MenuBar.h"
+#include "Shells/Menus/MenuBarWindow.h"
+#include "Shells/Notifications/Notifications.h"
+#include "Shells/NotResponding/NotRespondingSheets.h"
 #include "Shells/OnScreenDisplay/OSD.h"
 #include "Shells/ScreenCapture/ScreenCapture.h"
 #include "Shells/ScreenCapture/ScreenGrabber.h"
-#include "Shells/AuthorizationPrompts/SecretPrompts.h"
-#include "Shells/Hosting/Shell.h"
-#include "Shells/Hosting/ShellWindow.h"
+#include "Shells/SystemIndicators/controlcenter/ControlCenter.h"
 #include "Shells/SystemIndicators/DeviceUsage.h"
-#include "Shells/Menus/MenuBar.h"
-#include "Shells/Menus/MenuBarWindow.h"
 #include "Shells/SystemIndicators/VpnNotifier.h"
+#include "Shells/Wallpaper/Wallpaper.h"
 
 namespace tilanux::shell {
 
@@ -39,44 +41,51 @@ ComposedShell composeShell(const ShellEnvironment &environment, ScreenCaptureSer
 {
     ComposedShell composed;
     composed.shell = std::make_unique<Shell>(environment);
-    const Presentation presentation = liveMedium ? Presentation::InstallationShell : Presentation::DesktopShell;
     composed.composition = composed.shell->addComponent(
-            std::make_unique<ShellComposition>(*composed.shell, std::move(capture), presentation, publish));
+            std::make_unique<ShellComposition>(*composed.shell, std::move(capture), liveMedium, publish));
     composed.composition->bindCompositor(bindings);
     return composed;
 }
 
 void ShellComposition::bindCompositor(const CompositorBindings &bindings)
 {
-    accelerators::AcceleratorController *accelerators = bindings.accelerators;
-    accelerators::DBusAcceleratorDelegate *delegate = bindings.acceleratorDelegate;
-    onDesktopReady = [accelerators, delegate](DesktopShell &views) {
-        accelerators->focusMenu = {};
-        auto *desktop = &views;
-        delegate->launchpadToggle = [desktop] { desktop->toggleLaunchpad(); };
-        delegate->clipboardToggle = [desktop] { desktop->toggleClipboard(); };
-        accelerators->focusNotification = [desktop] { desktop->focusNotification(); };
-    };
-    // A desktop presentation is created with the composition, before this.
-    if (m_desktop)
-        onDesktopReady(*m_desktop);
-    MenuBarWindow *bar = m_bar.get();
-    if (bar->installation()) {
-        accelerators->focusMenu = [this] { menus().open(0, true); };
-        input::KeyboardSettings *keyboard = bindings.keyboard;
-        const auto updateInput = [bar, keyboard] {
-            if (bar->installation())
-                bar->setInputSource(keyboard->layout());
+    m_accelerators = bindings.accelerators;
+    m_acceleratorDelegate = bindings.acceleratorDelegate;
+    if (m_acceleratorDelegate) {
+        m_acceleratorDelegate->desktopShown = [this] { return desktop() != nullptr; };
+        m_acceleratorDelegate->launchpadToggle = [this] {
+            if (DesktopPresentation *shown = desktop())
+                shown->toggleLaunchpad();
         };
+        m_acceleratorDelegate->clipboardToggle = [this] {
+            if (DesktopPresentation *shown = desktop())
+                shown->toggleClipboard();
+        };
+    }
+    if (m_accelerators) {
+        m_accelerators->focusNotification = [this] {
+            if (DesktopPresentation *shown = desktop())
+                shown->focusNotification();
+        };
+        // F10 opens the installation bar; on the desktop it stays the window's.
+        m_accelerators->canFocusMenu = [this] { return m_bar->installation(); };
+        m_accelerators->focusMenu = [this] {
+            if (m_bar->installation())
+                menus().open(0, true);
+        };
+    }
+    if (input::KeyboardSettings *keyboard = bindings.keyboard) {
+        MenuBarWindow *bar = m_bar.get();
+        // The bar shows the layout in the installation configuration only.
+        const auto updateInput = [bar, keyboard] { bar->setInputSource(keyboard->layout()); };
         m_subscriptions.push_back(keyboard->layoutChanged.connect(updateInput));
         updateInput();
     }
+    m_transition->setSecurePresentation(bindings.securePresentation);
 }
 
-ShellComposition::ShellComposition(Shell &shell, ScreenCaptureServices capture,
-                                   Presentation presentation, bool publish)
+ShellComposition::ShellComposition(Shell &shell, ScreenCaptureServices capture, bool liveMedium, bool publish)
     : m_shell(shell)
-    , m_publish(publish)
     , m_wallpaper(std::make_unique<Wallpaper>(&shell))
     , m_notifications(std::make_unique<Notifications>(shell.bus(), shell.applications(), &shell.tasks(),
                                                        Notifications::Files::defaults(), &shell.launcher()))
@@ -84,7 +93,10 @@ ShellComposition::ShellComposition(Shell &shell, ScreenCaptureServices capture,
     , m_sheets(std::make_unique<NotRespondingSheets>(&shell))
     , m_secrets(SecretPrompts::create(&shell))
 {
-    capture.dock = [this] { return m_desktop ? m_desktop->captureDock() : std::nullopt; };
+    capture.dock = [this] {
+        DesktopPresentation *shown = m_transition ? desktop() : nullptr;
+        return shown ? shown->captureDock() : std::nullopt;
+    };
     capture.desktop = [this](wm::Window *desktop, const std::string &output) {
         return m_wallpaper->desktopCaptureSource(desktop, output);
     };
@@ -94,7 +106,9 @@ ShellComposition::ShellComposition(Shell &shell, ScreenCaptureServices capture,
     auto menu = std::make_unique<MenuBar>(
             shell.bus(), shell.bus() ? base::dbus::Connection::system(core::mainLoop()) : nullptr,
             &shell.tasks(), preferencesFile("shell"));
-    m_bar = std::make_unique<MenuBarWindow>(&shell, std::move(menu), presentation == Presentation::InstallationShell);
+    m_bar = std::make_unique<MenuBarWindow>(&shell, std::move(menu),
+                                            liveMedium ? MenuBarWindow::Configuration::Installation
+                                                       : MenuBarWindow::Configuration::Desktop);
     auto *bar = m_bar.get();
     bar->setWallpaper(m_wallpaper.get());
     auto menus = std::make_unique<AppMenusView>(&shell, bar->appMenusHost());
@@ -121,58 +135,54 @@ ShellComposition::ShellComposition(Shell &shell, ScreenCaptureServices capture,
         m_subscriptions.push_back(
                 usage->applicationsChanged.connect([controlCenter] { controlCenter->deviceUsersChanged(); }));
     }
+    m_clipboard = std::make_unique<ClipboardHistory>(shell.bus(), *shell.seat()->selection());
 
-    if (presentation == Presentation::DesktopShell)
-        activateDesktop();
-    else {
-        m_menus->model().setInstallation([this] {
-            if (m_installer.empty())
-                requestDesktop();
-            else
-                m_shell.bus()->emitSignal("/LiveShell", "org.tilanux.LiveShell", "TryRequested");
-        });
-        m_notifications->banners().setBannersSuppressed(true);
-        m_wallpaper->setStaticPresentation(true);
-        if (publish && shell.bus())
-            startInstallation();
-    }
+    m_transition = std::make_unique<ShellTransition>(
+            shell,
+            ShellTransition::SharedComponents {*m_wallpaper, *m_notifications, *m_bar, *m_menus, *m_clipboard},
+            liveMedium, publish);
     if (publish) {
         m_osd->registerService();
         screenshot->registerService();
         m_secrets->start();
         m_notifications->registerServices();
         bar->menuBar().registerServices();
+        m_clipboard->registerService();
     }
-}
-
-DesktopShell &ShellComposition::activateDesktop()
-{
-    if (!m_desktop) {
-        if (m_bar->installation()) {
-            m_bar->activateDesktop();
-            m_menus->model().setInstallation({});
-        }
-        m_desktop = std::make_unique<DesktopShell>(m_shell, *m_wallpaper, *m_bar, *m_notifications, m_publish);
-        m_wallpaper->setStaticPresentation(false);
-        m_notifications->banners().setBannersSuppressed(false);
-        if (onDesktopReady)
-            onDesktopReady(*m_desktop);
-    }
-    return *m_desktop;
 }
 
 ShellComposition::~ShellComposition()
 {
-    if (m_live)
-        m_shell.bus()->releaseName("org.tilanux.LiveShell");
+    // The compositor outlives the shell: nothing it calls may reach this.
+    if (m_acceleratorDelegate) {
+        m_acceleratorDelegate->desktopShown = {};
+        m_acceleratorDelegate->launchpadToggle = {};
+        m_acceleratorDelegate->clipboardToggle = {};
+    }
+    if (m_accelerators) {
+        m_accelerators->focusNotification = {};
+        m_accelerators->canFocusMenu = {};
+        m_accelerators->focusMenu = {};
+    }
     m_subscriptions.clear();
-    m_desktop.reset();
+    // The presentations go before the shared components they use.
+    m_transition.reset();
     m_bar->onStopRecording = {};
     m_bar->setIndicators(nullptr);
     m_bar->removePanels(m_controls.get());
     m_controls->setDeviceUsersSource({});
     // Capture queries the optional desktop and wallpaper while it is alive.
     m_capture.reset();
+}
+
+DesktopPresentation *ShellComposition::desktop() const
+{
+    return m_transition->desktop();
+}
+
+bool ShellComposition::readyForStartup() const
+{
+    return m_wallpaper->isReady() && m_transition->model().committed().has_value();
 }
 
 } // namespace tilanux::shell

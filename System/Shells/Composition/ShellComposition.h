@@ -7,10 +7,12 @@
 
 #pragma once
 
+#include <functional>
+#include <memory>
+#include <vector>
+
 #include "Shells/Hosting/Shell.h"
-#include "base/DBus.h"
-#include "base/Timer.h"
-#include "base/WeakPtr.h"
+#include "base/Signal.h"
 
 namespace tilanux::accelerators {
 class AcceleratorController;
@@ -21,16 +23,12 @@ namespace tilanux::input {
 class KeyboardSettings;
 }
 
-namespace tilanux::wm {
-class Window;
-}
-
 namespace tilanux::shell {
 
 class AppMenusView;
-class ShellWindow;
+class ClipboardHistory;
 class ControlCenter;
-class DesktopShell;
+class DesktopPresentation;
 class MenuBarWindow;
 class Notifications;
 class NotRespondingSheets;
@@ -38,15 +36,16 @@ class Osd;
 class SecretPrompts;
 class ScreenCapture;
 struct ScreenCaptureServices;
+class ShellTransition;
 class Wallpaper;
-
-enum class Presentation { InstallationShell, DesktopShell };
 
 // The compositor's parts the shell drives. Each outlives the shell.
 struct CompositorBindings {
     accelerators::AcceleratorController *accelerators = nullptr;
     accelerators::DBusAcceleratorDelegate *acceleratorDelegate = nullptr;
     input::KeyboardSettings *keyboard = nullptr;
+    // True while the lock or login screen is shown.
+    std::function<bool()> securePresentation;
 };
 
 class ShellComposition;
@@ -62,36 +61,34 @@ struct ComposedShell {
 ComposedShell composeShell(const ShellEnvironment &environment, ScreenCaptureServices capture, bool liveMedium,
                            bool publish, const CompositorBindings &bindings);
 
+// Owns the components both presentations share (wallpaper, menu bar and its
+// indicators, notifications service, clipboard history, OSD, prompts,
+// capture, not-responding sheets) and the transition between presentations.
 class ShellComposition final : public Component
 {
 public:
-    ShellComposition(Shell &shell, ScreenCaptureServices capture, Presentation presentation, bool publish);
+    // `liveMedium` starts in the installation presentation, which can move to
+    // the desktop and back; otherwise the desktop is committed at once.
+    ShellComposition(Shell &shell, ScreenCaptureServices capture, bool liveMedium, bool publish);
     ~ShellComposition() override;
 
-    // Points the compositor's shell accelerators at the presentation's targets
-    // and, in installation, shows the keyboard layout in the bar.
+    // Routes the compositor's shell accelerators here once. Each checks the
+    // committed presentation when it is invoked; none holds a presentation.
     void bindCompositor(const CompositorBindings &bindings);
 
     Wallpaper &wallpaper() const { return *m_wallpaper; }
     AppMenusView &menus() const { return *m_menus; }
     MenuBarWindow &bar() const { return *m_bar; }
-    DesktopShell *desktop() const { return m_desktop.get(); }
-    DesktopShell &activateDesktop();
+    ClipboardHistory &clipboardHistory() const { return *m_clipboard; }
+    ShellTransition &transition() const { return *m_transition; }
+    // Null unless the desktop is the committed presentation.
+    DesktopPresentation *desktop() const;
+    // The startup cover may lift: a presentation is committed and the
+    // wallpaper is ready.
     bool readyForStartup() const;
-    void requestDesktop();
-    std::function<void(DesktopShell &)> onDesktopReady;
 
 private:
-    void startInstallation();
-    void finishRequest(bool success);
-    void showRecovery(bool handoff);
-    void retryInstaller();
-    void checkInstaller();
-    wm::Window *installerWindow() const;
-    bool m_starting = true;
-
     Shell &m_shell;
-    const bool m_publish;
     std::unique_ptr<Wallpaper> m_wallpaper;
     std::unique_ptr<Notifications> m_notifications;
     std::unique_ptr<Osd> m_osd;
@@ -101,22 +98,12 @@ private:
     AppMenusView *m_menus = nullptr;
     std::unique_ptr<MenuBarWindow> m_bar;
     std::unique_ptr<ControlCenter> m_controls;
+    // The session's: it survives every switch of presentation.
+    std::unique_ptr<ClipboardHistory> m_clipboard;
+    std::unique_ptr<ShellTransition> m_transition;
+    accelerators::AcceleratorController *m_accelerators = nullptr;
+    accelerators::DBusAcceleratorDelegate *m_acceleratorDelegate = nullptr;
     std::vector<base::Subscription> m_subscriptions;
-    std::unique_ptr<DesktopShell> m_desktop;
-    std::unique_ptr<ShellWindow> m_recovery;
-    std::unique_ptr<base::dbus::Object> m_live;
-    base::dbus::NameWatch m_installerWatch;
-    base::dbus::PendingCall m_credentials;
-    std::string m_installer;
-    uint32_t m_installerPid = 0;
-    std::optional<base::dbus::MethodCall> m_request;
-    base::Timer m_deadline;
-    bool m_preparing = false;
-    bool m_busy = false;
-    base::dbus::NameWatch m_serviceWatch;
-    base::dbus::Match m_jobChanged;
-    base::dbus::PendingCall m_jobQuery;
-    base::WeakPtrFactory<ShellComposition> m_weak {this};
 };
 
 } // namespace tilanux::shell

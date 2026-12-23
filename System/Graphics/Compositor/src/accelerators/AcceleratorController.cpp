@@ -157,7 +157,7 @@ bool AcceleratorController::canPerformAction(AcceleratorAction action,
     // False gives the focused window a chance at the key instead.
     switch (action) {
     case AcceleratorAction::FocusNotification:
-        return bool(focusNotification);
+        return focusNotification && m_context.delegate && m_context.delegate->desktopAvailable();
     case AcceleratorAction::CycleBackwardMru:
     case AcceleratorAction::CycleForwardMru:
         return commands::canCycleMru(m_context);

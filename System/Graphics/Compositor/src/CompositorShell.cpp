@@ -771,6 +771,7 @@ void CompositorShell::initShell()
     bindings.accelerators = m_acceleratorController.get();
     bindings.acceleratorDelegate = m_acceleratorDelegate.get();
     bindings.keyboard = &m_keyboardSettings;
+    bindings.securePresentation = [this] { return m_sessionController.isBlocked(); };
     // The live medium decides the presentation; Shells/Composition owns that choice.
     shell::ComposedShell composed =
             shell::composeShell(environment, screenCaptureServices(), m_live, !m_options.noDrm, bindings);

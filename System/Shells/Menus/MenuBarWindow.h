@@ -42,13 +42,24 @@ class Wallpaper;
 class MenuBarWindow : public Component, public BarContext
 {
 public:
+    // The items, heights and looks each presentation's bar has.
+    enum class Configuration {
+        Installation,
+        Desktop,
+    };
+
     static constexpr int kHeight = 24;
     static constexpr int kInstallationHeight = 26;
-    bool installation() const override { return m_installation; }
-    void activateDesktop();
+    bool installation() const override { return m_configuration == Configuration::Installation; }
+    Configuration configuration() const { return m_configuration; }
+    // Either way, any number of times: the bar keeps its window and app menus
+    // and swaps the items, height and work-area reservation in this turn.
+    void setConfiguration(Configuration configuration);
+    // Shown only in the installation configuration.
     void setInputSource(const std::string &source);
 
-    MenuBarWindow(Shell *shell, std::unique_ptr<MenuBar> menuBar, bool installation = false);
+    MenuBarWindow(Shell *shell, std::unique_ptr<MenuBar> menuBar,
+                  Configuration configuration = Configuration::Desktop);
     ~MenuBarWindow() override;
 
     MenuBar &menuBar() { return *m_menuBar; }
@@ -95,6 +106,10 @@ private:
     class Root;
 
     void addDesktopItems();
+    void removeDesktopItems();
+    void addInputSource();
+    void applyItemMetrics();
+    void followStatusItems();
     StatusIcon *statusIcon(const char *name, MenuBarPanels::Panel panel, std::optional<MenuBar::Control> control);
     void updateGeometry();
     void updateLook();
@@ -125,7 +140,9 @@ private:
     StopItem *m_agentControl = nullptr;
     StatusItemsView *m_statusItems = nullptr;
     SystemTrayView *m_tray = nullptr;
-    bool m_installation = false;
+    Configuration m_configuration = Configuration::Desktop;
+    std::string m_inputSource;
+    base::Subscription m_statusItemsCommitted;
     StatusIcon *m_input = nullptr;
     StatusIcon *m_volume = nullptr;
     StatusIcon *m_bluetooth = nullptr;

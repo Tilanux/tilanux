@@ -18,12 +18,12 @@
 
 namespace tilanux::shell {
 
-ClipboardPicker::ClipboardPicker(Shell *shell, std::unique_ptr<ClipboardHistory> history)
+ClipboardPicker::ClipboardPicker(Shell *shell, ClipboardHistory &history)
     : m_shell(shell)
-    , m_history(std::move(history))
+    , m_history(history)
 {
     m_window = std::make_unique<ShellWindow>(shell, wm::WindowRole::Picker);
-    auto view = std::make_unique<ClipboardPickerView>(*m_history);
+    auto view = std::make_unique<ClipboardPickerView>(m_history);
     m_view = view.get();
     m_view->onCloseRequested = [this] { close(); };
     m_view->onPainted = [this] { applyGlass(); };
@@ -40,9 +40,9 @@ ClipboardPicker::ClipboardPicker(Shell *shell, std::unique_ptr<ClipboardHistory>
     m_window->onCloseRequested = [this] { close(); };
     applyGlass();
 
-    m_history->togglePicker = [this] { toggle(); };
-    m_history->closePicker = [this] { close(); };
-    m_history->sendPaste = [this] { m_shell->windowManager()->sendPaste(); };
+    m_history.togglePicker = [this] { toggle(); };
+    m_history.closePicker = [this] { close(); };
+    m_history.sendPaste = [this] { m_shell->windowManager()->sendPaste(); };
 
     m_subscriptions.push_back(m_shell->outputsChanged.connect([this] {
         if (isOpen())
@@ -53,11 +53,10 @@ ClipboardPicker::ClipboardPicker(Shell *shell, std::unique_ptr<ClipboardHistory>
 ClipboardPicker::~ClipboardPicker()
 {
     m_subscriptions.clear();
-    m_history->togglePicker = nullptr;
-    m_history->closePicker = nullptr;
-    m_history->sendPaste = nullptr;
+    m_history.togglePicker = nullptr;
+    m_history.closePicker = nullptr;
+    m_history.sendPaste = nullptr;
     m_window.reset();
-    m_history.reset();
 }
 
 bool ClipboardPicker::isOpen() const

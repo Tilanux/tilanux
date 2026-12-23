@@ -41,10 +41,17 @@ class AppMenusModel
 public:
     enum class Kind {
         User,
-        Utilities,
+        // A heading that runs its command when chosen, with no menu.
+        Command,
         Windows,
         Application,
         Menu,
+    };
+
+    // What the bar offers while the installation presentation is shown.
+    struct InstallationCommands {
+        std::function<void()> tryDesktop;
+        std::function<void()> openTerminal;
     };
 
     struct Row {
@@ -74,7 +81,12 @@ public:
     ui::Menu *menuAt(size_t row);
     std::optional<size_t> rowOf(const ui::Menu *menu) const;
     void trigger(size_t row);
-    void setInstallation(std::function<void()> tryDesktop);
+    // The command set of the presentation being committed: null gives the
+    // desktop's. Rows and menus are rebuilt in this turn.
+    void setInstallationCommands(std::optional<InstallationCommands> commands);
+    bool isInstallation() const { return m_installation.has_value(); }
+    // An installation job that is not idle: power commands and Try Tilanux are
+    // unavailable.
     void setBusy(bool busy);
 
     bool isDesktop() const { return m_desktop; }
@@ -90,11 +102,8 @@ public:
 private:
     void buildUserMenu();
     void fillWindows(ui::Menu &menu);
-    void fillUtilities(ui::Menu &menu);
-    void launch(const std::string &id);
-    std::function<void()> m_tryDesktop;
+    std::optional<InstallationCommands> m_installation;
     bool m_busy = false;
-    std::unique_ptr<ui::Menu> m_utilities;
     std::unique_ptr<ui::Menu> m_windows;
     void retranslate();
     void fillApplicationMenu();
