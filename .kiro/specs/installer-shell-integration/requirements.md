@@ -8,7 +8,7 @@ The work evolves the existing Tilanux implementation on branch `integration/inst
 
 This specification supersedes conflicting instructions in `plan/implementation.txt`, `plan/design.txt`, `plan/tasks.txt` and `plan/rules.txt`. In particular, the earlier behavior in which the installer reopens as an ordinary desktop window and quits after a successful Try Tilanux handoff is withdrawn. Still-valid safety, licensing, installation and engineering rules from those files remain in force.
 
-Verification scope (maintainer decision, superseding the mandate's verification sections): Requirements 20, 21 and 22 (static analysis, sanitizers, fuzzing) are withdrawn. Requirements 23, 24 and 25 (lifecycle, stress and VM verification) are optional and run only on request, except 23.6, which keeps the existing handoff test valid. The mandatory final check is a full build of every component.
+Verification scope (maintainer decision, superseding the mandate's verification sections): Requirements 20, 21 and 22 (static analysis, sanitizers, fuzzing) are withdrawn. Requirements 23, 24 and 25 (lifecycle, stress and VM verification) are optional and run only on request, except 23.6, which keeps the existing handoff test valid. Requirement 4.12 (shared account validation and account creation regression tests) is an explicit maintainer-requested exception. The mandatory final check is a full build of every component.
 
 Visual redesign is out of scope. Existing appearance is preserved except for the narrowly scoped presentation changes required here.
 
@@ -90,8 +90,14 @@ Visual redesign is out of scope. Existing appearance is preserved except for the
 2. THE Repository SHALL organize TilanuxUI sources into responsibility groups for application lifecycle, windows, controls, layout, containers, navigation, menus, dialogs and presentation, text, input, appearance, drawing, animation, accessibility and platform integration while preserving the installed `ui/` include paths.
 3. THE Repository SHALL organize system configuration clients by domain, including accounts, network, Bluetooth, audio, appearance, displays, date and time, input configuration, storage, power, application preferences, notifications and document operations.
 4. THE Repository SHALL provide storage identity, filesystem information, volume description, mount state and capacity reporting as a shared capability where the Installer_Application, Disk Utility and Files_Application genuinely share that logic.
-5. THE Repository SHALL share account-name, host-name and password validation between installation account configuration and running-system account configuration while keeping their separate execution mechanisms.
+5. THE Repository SHALL provide one authoritative account creation validation implementation in the SystemServices Accounts module, covering user-name format, user-name length, reserved names and universal password requirements, consumed by both the Installer_Application and System Settings.
 6. THE Repository SHALL keep each system service within its existing runtime process and privilege boundary while organizing its sources by responsibility.
+7. THE Accounts module SHALL keep restrictions specific to the offline installation mechanism, such as the `chpasswd` input separators, separate from universal account requirements, and SHALL apply those restrictions only to installation account creation.
+8. WHEN System Settings creates an account, THE System Settings application SHALL validate the user name and password with the shared Accounts module, present field-level validation feedback, and submit the account through AccountsService, which remains authoritative for authorization, duplicate-account detection and service-side validation.
+9. WHEN the Installer_Application creates an account, THE Installation_Service SHALL validate it with the shared Accounts module and create it through the existing offline target-filesystem mechanism.
+10. THE Repository SHALL contain no redundant account validation implementation outside the shared Accounts module.
+11. THE shared account validation SHALL apply only to account creation and SHALL leave existing accounts unaffected.
+12. THE Repository SHALL verify the shared validation with shared validation tests and both consumers with account creation regression tests, as an explicit exception to the reduced verification scope.
 
 ### Requirement 5: Compositor and shell ownership
 

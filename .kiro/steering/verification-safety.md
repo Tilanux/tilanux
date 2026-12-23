@@ -25,7 +25,7 @@ inclusion: always
 
 ## Verification standards
 
-- Scope (maintainer decision): implementation tasks add no new test suites, property tests, fuzz targets, static-analysis or sanitizer infrastructure.
+- Scope (maintainer decision): implementation tasks add no new test suites, property tests, fuzz targets, static-analysis or sanitizer infrastructure. Exception: shared account validation tests and account creation regression tests for the installer and System Settings (Requirement 4.12).
 - Keep existing tests valid. Update their source references when files move, and update expectations only where they encode superseded behavior. Do not delete or weaken existing tests to get a pass.
 - The mandatory final check is a full build of every component through the components workflow, plus packaging preflight. Fix the underlying cause of every build error.
 - Existing test suites, lifecycle stress testing and candidate ISO VM verification are optional and run only on request.

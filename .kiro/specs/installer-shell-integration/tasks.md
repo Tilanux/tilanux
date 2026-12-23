@@ -8,32 +8,33 @@ Verification scope (maintainer decision): implementation tasks add no new test s
 
 ## Tasks
 
-- [ ] 1. Source organization and responsibility boundaries
-  - [ ] 1.1 Record spec, steering, plan supersession and relocation build support
+- [x] 1. Source organization and responsibility boundaries
+  - [x] 1.1 Record spec, steering, plan supersession and relocation build support
     - Commit `.kiro/steering`, this spec and supersession notices in `plan/*.txt`.
     - Extend the component manifest format to `dir[,dir…]` in `debian/build.sh`, `libversion.sh`, `preflight.sh`, `Developer/Tools/build.sh` and the components workflow resolver.
     - Add the TilanuxUI explicit header map that stages `ui/*.h` in the build tree and installs it at unchanged SDK paths.
     - Remove the diagnostics workflow, static-analysis script, RapidCheck dependencies and new packaging and header tests, per the reduced verification scope.
     - _Requirements: 1.1, 1.4, 3.3_
 
-  - [ ] 1.2 Relocate `System/Library` into the target system branches with history
+  - [x] 1.2 Relocate `System/Library` into the target system branches with history
     - Use `git mv` into `System/Frameworks`, `System/Graphics` (`Compositor`, `CoreGraphics`), `System/Shells`, `System/Services` (`Session`, `DisplayManager`, `FileServices`, `DesktopPortals`, `ComputerUse`), `System/Protocols`, `System/Compatibility` and `System/Resources`, following the design table. Remove `System/Library`.
     - Update CMake roots and relative paths, the Debian manifest and packaging, Skia cache and third-party paths, translation extraction, resource installation, Developer/Tools, workflows, test fixtures, SDK examples and documentation in the same change.
     - Preserve every copyright, SPDX and upstream notice.
     - _Requirements: 1.2, 2.1, 2.2, 2.9, 3.1, 3.2, 3.4_
 
-  - [ ] 1.3 Organize compositor and shell components by ownership
+  - [x] 1.3 Organize compositor and shell components by ownership
     - Split the former `SystemUIServer/shell` into the `System/Shells` components: Hosting, Composition, Desktop, Installation, Menus, SystemIndicators, Wallpaper, Notifications, Clipboard, ApplicationTracking, ScreenCapture, AuthorizationPrompts, OnScreenDisplay, NotResponding and SecurePresentation. Redistribute `shell/common` to its owners and remove it.
     - Rename vague compositor groups (`core`, `embedded`) after their contents. Move shell construction and accelerator targets out of `CompositorShell` into `Shells/Composition`. Rename static library targets per component, with no behavior change.
     - _Requirements: 2.3, 2.4, 2.6, 2.7, 5.1, 5.2, 5.3, 5.4_
 
-  - [ ] 1.4 Correct framework, service and application responsibilities
+  - [x] 1.4 Correct framework, service and application responsibilities
     - Split `BlockDeviceLock.h` into disk locking and `LiveSessionReservation.h` over one locking primitive, and migrate the Disk Utility, Session and installer consumers. Group TilanuxUI sources by responsibility through the header map, and move `src/wayland` to `platform`.
     - Name SystemServices `SystemConfiguration` domains, keeping exported targets and include paths. Rename `CoreServices` after its system-information contents. Extract shared account validation into `Accounts` and shared storage identity, description and capacity into `Storage`, limited to the logic that the installer, Disk Utility and Files actually share.
     - Organize Session service sources by responsibility within their existing processes. In Files, separate desktop-surface ownership from browsing. In Disk Utility, separate discovery, planning, execution and presentation. Make System Settings consume the shared clients. Preserve the Terminal engine. Change the remaining applications only where justified.
-    - _Requirements: 2.5, 2.8, 3.5, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 15.6_
+    - Make the Accounts module the one authoritative account creation validation: user-name format, length, reserved names and universal password requirements. Keep offline-installation restrictions (`chpasswd` separators) separate and applied only by the installer. Make System Settings Add User validate with it and show field-level feedback, while AccountsService stays authoritative for creation, authorization and duplicate detection. Keep the installer's offline creation mechanism. Remove redundant validation. Existing accounts are unaffected. Add shared validation tests and account creation regression tests for both consumers.
+    - _Requirements: 2.5, 2.8, 3.5, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 4.10, 4.11, 4.12, 15.6_
 
-  - [ ] 1.5 Organize the installer application and installation service
+  - [x] 1.5 Organize the installer application and installation service
     - Restructure `Distribution/Installer` into `application/`, `contracts/`, `service/`, `data/`, `po/` and `tests/`. Rename `Backend` to `InstallationClient`. Extract `InstallationWorkflow`, `DestinationDiscovery`, `LanguageConfiguration` and `RegionalConfiguration` from the window.
     - Decompose `InstallJob` into the named service units (`InstallationExecution`, `TargetPreparation`, `PartitionCreation`, `TargetMounts`, `SystemImageExtraction`, `TargetConfiguration`, `AccountCreation`, `LivePackageRemoval`, `BootloaderInstallation`, `InitramfsGeneration`), with direct orchestration and unchanged semantics. Rename `Disks`, `Layout`, `Plan` and `KeepAwake` after their responsibilities.
     - Update CMake, translations, packaging install paths and existing test source references.
