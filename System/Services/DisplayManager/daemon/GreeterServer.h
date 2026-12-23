@@ -12,7 +12,7 @@
 
 #include "base/LocalSocket.h"
 
-#include "../common/Wire.h"
+#include "../ipc/Wire.h"
 
 namespace dm {
 

@@ -26,7 +26,7 @@
 #include "base/Locale.h"
 #include "base/Strings.h"
 
-#include "../common/Wire.h"
+#include "../ipc/Wire.h"
 
 using tilanux::i18n::tr;
 using dm::Json;

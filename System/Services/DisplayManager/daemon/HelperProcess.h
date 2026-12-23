@@ -12,7 +12,7 @@
 #include "base/Process.h"
 #include "base/Timer.h"
 
-#include "../common/Wire.h"
+#include "../ipc/Wire.h"
 
 namespace dm {
 

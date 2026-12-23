@@ -21,7 +21,7 @@
 #include "base/LocalSocket.h"
 #include "base/Settings.h"
 
-#include "common/Wire.h"
+#include "ipc/Wire.h"
 #include "daemon/Backgrounds.h"
 #include "daemon/Config.h"
 #include "daemon/Daemon.h"

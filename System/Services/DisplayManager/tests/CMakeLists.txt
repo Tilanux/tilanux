@@ -16,5 +16,5 @@ target_compile_definitions(dm-test PRIVATE
     DM_SESSION_WRAPPER="/nonexistent/tilanux-dm-session"
 )
 target_include_directories(dm-test PRIVATE ${PROJECT_SOURCE_DIR})
-target_link_libraries(dm-test PRIVATE tilanux-dm-common GTest::gtest)
+target_link_libraries(dm-test PRIVATE tilanux-dm-ipc GTest::gtest)
 add_test(NAME dm COMMAND dm-test)
