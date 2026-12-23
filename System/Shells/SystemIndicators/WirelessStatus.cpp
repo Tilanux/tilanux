@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "Shells/menubar/WirelessStatus.h"
+#include "Shells/SystemIndicators/WirelessStatus.h"
 
 #include "base/DBus.h"
 #include "tilanux/networkmanager/Client.h"

@@ -15,7 +15,7 @@
 #include <vector>
 
 #include "base/Timer.h"
-#include "Shells/controlcenter/ControlCenterServices.h"
+#include "Shells/SystemIndicators/controlcenter/ControlCenterServices.h"
 #include "ui/View.h"
 
 namespace tilanux::ui {

@@ -5,14 +5,14 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "Shells/clipboard/ClipboardPicker.h"
+#include "Shells/Desktop/ClipboardPicker.h"
 
 #include <cmath>
 
-#include "Shells/clipboard/ClipboardHistory.h"
-#include "Shells/clipboard/ClipboardPickerView.h"
-#include "Shells/ShellData.h"
-#include "Shells/ShellWindow.h"
+#include "Shells/Clipboard/ClipboardHistory.h"
+#include "Shells/Desktop/ClipboardPickerView.h"
+#include "Shells/Hosting/ShellData.h"
+#include "Shells/Hosting/ShellWindow.h"
 #include "ui/Theme.h"
 #include "wm/WindowManager.h"
 

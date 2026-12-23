@@ -10,7 +10,7 @@
 #include <utility>
 
 #include "compositor/Compositor.h"
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 #include "input/Seat.h"
 #include "scene/WindowAnimation.h"
 #include "wm/ResizeCursor.h"

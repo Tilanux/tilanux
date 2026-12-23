@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "Shells/screenshot/ScreenRecording.h"
+#include "Shells/ScreenCapture/ScreenRecording.h"
 
 #include <algorithm>
 #include <chrono>
@@ -15,7 +15,7 @@
 #include "base/I18n.h"
 #include "base/Process.h"
 #include "base/Strings.h"
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 
 using tilanux::i18n::tr;
 

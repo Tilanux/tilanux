@@ -4,7 +4,7 @@
 
 #include "auth/PamBackend.h"
 #include "base/I18n.h"
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 #include <glob.h>
 #include <pwd.h>
 #include <unistd.h>

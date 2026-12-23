@@ -5,7 +5,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "Shells/notification/NotificationCard.h"
+#include "Shells/Notifications/NotificationCard.h"
 
 #include <algorithm>
 #include <cmath>
@@ -14,14 +14,14 @@
 #include "base/I18n.h"
 #include "base/Process.h"
 #include "base/Strings.h"
-#include "Shells/notification/NotificationControls.h"
-#include "Shells/notification/NotificationMotion.h"
+#include "Shells/Notifications/NotificationControls.h"
+#include "Shells/Notifications/NotificationMotion.h"
 #include "ui/Icon.h"
 #include "ui/Keys.h"
 #include "ui/ImageView.h"
 #include "ui/Painter.h"
 #include "ui/Theme.h"
-#include "embedded/CompositorColors.h"
+#include "toolkit_host/CompositorColors.h"
 
 namespace tilanux::shell {
 

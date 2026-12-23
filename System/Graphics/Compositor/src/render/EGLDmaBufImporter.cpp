@@ -14,7 +14,7 @@
 #include <gbm.h>
 #include <sys/stat.h>
 
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 #include "base/Geometry.h"
 
 namespace tilanux::render {

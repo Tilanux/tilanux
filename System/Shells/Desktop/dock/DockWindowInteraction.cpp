@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "Shells/dock/DockWindow.h"
+#include "Shells/Desktop/dock/DockWindow.h"
 
 #include <algorithm>
 #include <cmath>
@@ -15,12 +15,12 @@
 #include "compositor/MenuModel.h"
 #include "input/Drag.h"
 #include "input/Seat.h"
-#include "Shells/common/FileThread.h"
-#include "Shells/dock/Dock.h"
-#include "Shells/dock/DockIcon.h"
-#include "Shells/dock/DockPresentation.h"
-#include "Shells/dock/DockTooltip.h"
-#include "Shells/ShellWindow.h"
+#include "Shells/Hosting/FileThread.h"
+#include "Shells/Desktop/dock/Dock.h"
+#include "Shells/Desktop/dock/DockIcon.h"
+#include "Shells/Desktop/dock/DockPresentation.h"
+#include "Shells/Desktop/dock/DockTooltip.h"
+#include "Shells/Hosting/ShellWindow.h"
 #include "ui/BubbleShape.h"
 #include "ui/Drag.h"
 #include "platform/EmbeddedWindow.h"

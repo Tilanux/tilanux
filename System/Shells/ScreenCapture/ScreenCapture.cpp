@@ -5,7 +5,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "Shells/screenshot/ScreenCapture.h"
+#include "Shells/ScreenCapture/ScreenCapture.h"
 
 #include <algorithm>
 #include <ctime>
@@ -19,15 +19,15 @@
 #include "base/I18n.h"
 #include "base/Logging.h"
 #include "base/EventLoop.h"
-#include "core/MainLoop.h"
-#include "Shells/common/TaskManager.h"
-#include "Shells/common/TaskWindows.h"
-#include "Shells/screenshot/CaptureClipboard.h"
-#include "Shells/screenshot/CaptureNotifier.h"
-#include "Shells/screenshot/CaptureOverlay.h"
-#include "Shells/screenshot/CaptureSettings.h"
-#include "Shells/screenshot/ScreenGrabber.h"
-#include "Shells/screenshot/ScreenRecording.h"
+#include "runtime/MainLoop.h"
+#include "Shells/ApplicationTracking/TaskManager.h"
+#include "Shells/ApplicationTracking/TaskWindows.h"
+#include "Shells/ScreenCapture/CaptureClipboard.h"
+#include "Shells/ScreenCapture/CaptureNotifier.h"
+#include "Shells/ScreenCapture/CaptureOverlay.h"
+#include "Shells/ScreenCapture/CaptureSettings.h"
+#include "Shells/ScreenCapture/ScreenGrabber.h"
+#include "Shells/ScreenCapture/ScreenRecording.h"
 #include "ui/BitmapPainter.h"
 #include "ui/FileChooser.h"
 #include "wm/Window.h"

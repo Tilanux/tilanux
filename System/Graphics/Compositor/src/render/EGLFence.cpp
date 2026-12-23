@@ -7,7 +7,7 @@
 #include <EGL/eglext.h>
 #include <GLES3/gl3.h>
 
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 
 namespace tilanux::render {
 

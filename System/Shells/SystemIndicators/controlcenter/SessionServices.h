@@ -7,7 +7,7 @@
 
 #include <memory>
 
-#include "Shells/controlcenter/ControlCenterServices.h"
+#include "Shells/SystemIndicators/controlcenter/ControlCenterServices.h"
 
 namespace tilanux::shell {
 

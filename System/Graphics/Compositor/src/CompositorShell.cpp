@@ -5,7 +5,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "core/CompositorShell.h"
+#include "CompositorShell.h"
 
 #include <malloc.h>
 #include <unistd.h>
@@ -37,12 +37,12 @@
 #include "computer_control/PermissionConsent.h"
 #include "computer_control/RememberedApps.h"
 #include "base/UUID.h"
-#include "core/ClientWork.h"
-#include "core/ComputerControlEnvironment.h"
-#include "core/Logging.h"
-#include "core/MainLoop.h"
-#include "core/Preferences.h"
-#include "core/ProcessEnvironment.h"
+#include "runtime/ClientWork.h"
+#include "ComputerControlEnvironment.h"
+#include "runtime/Logging.h"
+#include "runtime/MainLoop.h"
+#include "runtime/Preferences.h"
+#include "runtime/ProcessEnvironment.h"
 #include "decoration/OverviewWindowFrame.h"
 #include "decoration/WindowVisualStyle.h"
 #include "display/CallbackNativeDisplayDelegate.h"
@@ -60,17 +60,16 @@
 #include "scene/OverviewNode.h"
 #include "scene/SlideOutNode.h"
 #include "session/SessionState.h"
-#include "Shells/common/TaskManager.h"
-#include "Shells/composition/DesktopShell.h"
-#include "Shells/composition/ShellComposition.h"
-#include "Shells/menubar/MenuBarWindow.h"
-#include "Shells/menubar/AppMenusView.h"
-#include "Shells/screenshot/ScreenGrabber.h"
-#include "Shells/Shell.h"
+#include "Shells/ApplicationTracking/TaskManager.h"
+#include "Shells/Composition/ShellComposition.h"
+#include "Shells/Menus/MenuBarWindow.h"
+#include "Shells/ScreenCapture/ScreenCapture.h"
+#include "Shells/ScreenCapture/ScreenGrabber.h"
+#include "Shells/Hosting/Shell.h"
 #include "scene/WallpaperNode.h"
-#include "Shells/wallpaper/Wallpaper.h"
+#include "Shells/Wallpaper/Wallpaper.h"
 #include "switcher/SwitcherView.h"
-#include "embedded/SurfaceHost.h"
+#include "toolkit_host/SurfaceHost.h"
 #include "ui/Event.h"
 #include "wayland/IdleInhibition.h"
 #include "wayland/InputMethodLauncher.h"
@@ -765,40 +764,24 @@ void CompositorShell::initShell()
     environment.shortcutText = [this](const std::string &key, uint32_t modifiers, bool activeWindow) {
         return shortcutText(key, modifiers, activeWindow);
     };
-    m_shell = std::make_unique<shell::Shell>(environment);
-
-    const auto presentation = m_live
-            ? shell::Presentation::InstallationShell : shell::Presentation::DesktopShell;
-    auto *composition = m_shell->addComponent(std::make_unique<shell::ShellComposition>(
-            *m_shell, screenCaptureServices(), presentation, !m_options.noDrm));
-    m_composition = composition;
-    auto *wallpaper = &composition->wallpaper();
+    shell::CompositorBindings bindings;
+    bindings.accelerators = m_acceleratorController.get();
+    bindings.acceleratorDelegate = m_acceleratorDelegate.get();
+    bindings.keyboard = &m_keyboardSettings;
+    // The live medium decides the presentation; Shells/Composition owns that choice.
+    shell::ComposedShell composed =
+            shell::composeShell(environment, screenCaptureServices(), m_live, !m_options.noDrm, bindings);
+    m_shell = std::move(composed.shell);
+    m_composition = composed.composition;
+    auto *wallpaper = &m_composition->wallpaper();
     m_wallpaper = wallpaper;
     m_secureScene.setPictureLoader([wallpaper](const std::string &path, const base::Size &deviceSize,
                                                std::function<void(const ui::Bitmap &)> done) {
         return wallpaper->cache().load(path, deviceSize, std::move(done));
     });
     connectMotionWallpaper(*wallpaper);
-    composition->onDesktopReady = [this](shell::DesktopShell &views) {
-        m_acceleratorController->focusMenu = {};
-        auto *desktop = &views;
-        m_acceleratorDelegate->launchpadToggle = [desktop] { desktop->toggleLaunchpad(); };
-        m_acceleratorDelegate->clipboardToggle = [desktop] { desktop->toggleClipboard(); };
-        m_acceleratorController->focusNotification = [desktop] { desktop->focusNotification(); };
-    };
-    if (composition->desktop())
-        composition->onDesktopReady(*composition->desktop());
-    auto *bar = &composition->bar();
+    auto *bar = &m_composition->bar();
     m_bar = bar;
-    if (bar->installation()) {
-        m_acceleratorController->focusMenu = [composition] { composition->menus().open(0, true); };
-        const auto updateInput = [this, bar] {
-            if (bar->installation())
-                bar->setInputSource(m_keyboardSettings.layout());
-        };
-        m_inputSubscriptions.push_back(m_keyboardSettings.layoutChanged.connect(updateInput));
-        updateInput();
-    }
     if (m_computerControl) {
         bar->setAgentControl(m_computerControl->isActive());
         bar->onStopAgentControl = [this] { m_computerControl->stop(); };

@@ -14,7 +14,7 @@
 #include <sys/epoll.h>
 
 #include "base/EventLoop.h"
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 
 namespace tilanux::backend {
 DrmHotplugMonitor::DrmHotplugMonitor()

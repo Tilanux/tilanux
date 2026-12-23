@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "Shells/clipboard/ClipboardStore.h"
+#include "Shells/Clipboard/ClipboardStore.h"
 
 #include <algorithm>
 #include <charconv>
@@ -18,8 +18,8 @@
 #include "base/Paths.h"
 #include "base/Strings.h"
 #include "base/URL.h"
-#include "core/Preferences.h"
-#include "Shells/common/FileThread.h"
+#include "runtime/Preferences.h"
+#include "Shells/Hosting/FileThread.h"
 
 namespace tilanux::shell {
 

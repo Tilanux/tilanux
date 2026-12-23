@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "Shells/menubar/AppMenuRegistrar.h"
+#include "Shells/Menus/AppMenuRegistrar.h"
 
 #include "base/Logging.h"
 

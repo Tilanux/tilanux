@@ -11,8 +11,8 @@
 #include <memory>
 
 #include "base/Signal.h"
-#include "Shells/Shell.h"
-#include "Shells/menubar/MenuBarPanels.h"
+#include "Shells/Hosting/Shell.h"
+#include "Shells/Menus/MenuBarPanels.h"
 
 namespace tilanux::shell {
 

@@ -18,7 +18,7 @@
 
 #include "base/Timer.h"
 #include "compositor/Surface.h"
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 #include "input-method-unstable-v2-server-protocol.h"
 #include "input/Seat.h"
 #include "input/SessionGate.h"

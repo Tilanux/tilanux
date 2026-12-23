@@ -11,12 +11,12 @@
 #include "base/EventLoop.h"
 #include "base/I18n.h"
 #include "base/Locale.h"
-#include "core/CompositorOptions.h"
-#include "core/CompositorShell.h"
-#include "core/Logging.h"
-#include "core/MainLoop.h"
-#include "core/MallocPolicy.h"
-#include "core/ScopedFd.h"
+#include "CompositorOptions.h"
+#include "CompositorShell.h"
+#include "runtime/Logging.h"
+#include "runtime/MainLoop.h"
+#include "runtime/MallocPolicy.h"
+#include "runtime/ScopedFd.h"
 #include "scene/Motion.h"
 
 namespace {

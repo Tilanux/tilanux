@@ -12,23 +12,23 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: src/auth/AuthView.cpp
+#: ../../Shells/SecurePresentation/AuthView.cpp
 msgid "User name"
 msgstr "Tên người dùng"
 
-#: src/auth/AuthView.cpp
+#: ../../Shells/SecurePresentation/AuthView.cpp
 msgid "Press Enter to unlock"
 msgstr "Nhấn Enter để mở khóa"
 
-#: src/auth/AuthView.cpp
+#: ../../Shells/SecurePresentation/AuthView.cpp
 msgid "Enter Password"
 msgstr "Nhập mật khẩu"
 
-#: src/auth/AuthView.cpp
+#: ../../Shells/SecurePresentation/AuthView.cpp
 msgid "Fingerprint or Password"
 msgstr "Vân tay hoặc mật khẩu"
 
-#: src/auth/AuthView.cpp
+#: ../../Shells/SecurePresentation/AuthView.cpp
 msgid "Password Required"
 msgstr "Yêu cầu mật khẩu"
 
@@ -45,699 +45,699 @@ msgid "Authentication service unavailable"
 msgstr "Dịch vụ xác thực không khả dụng"
 
 #. TRANSLATORS: an image in the clipboard history and the time it was copied, such as "Image, 10:42:07".
-#: ../../Shells/clipboard/ClipboardHistory.cpp
+#: ../../Shells/Clipboard/ClipboardHistory.cpp
 #, python-brace-format
 msgid "Image, {time}"
 msgstr "Hình ảnh, {time}"
 
-#: ../../Shells/clipboard/ClipboardHistory.cpp
+#: ../../Shells/Clipboard/ClipboardHistory.cpp
 #, python-brace-format
 msgid "{n} File"
 msgid_plural "{n} Files"
 msgstr[0] "{n} tệp"
 
-#: ../../Shells/clipboard/ClipboardPickerView.cpp
+#: ../../Shells/Desktop/ClipboardPickerView.cpp
 msgid "Clear the clipboard history?"
 msgstr "Xóa lịch sử bảng nhớ tạm?"
 
-#: ../../Shells/clipboard/ClipboardPickerView.cpp
-#: ../../Shells/controlcenter/PowerDialog.cpp
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
-#: ../../Shells/secrets/SecretDialog.cpp
+#: ../../Shells/Desktop/ClipboardPickerView.cpp
+#: ../../Shells/SystemIndicators/controlcenter/PowerDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/SecretDialog.cpp
 msgid "Cancel"
 msgstr "Hủy"
 
-#: ../../Shells/clipboard/ClipboardPickerView.cpp
-#: ../../Shells/notification/NotificationControls.cpp
+#: ../../Shells/Desktop/ClipboardPickerView.cpp
+#: ../../Shells/Notifications/NotificationControls.cpp
 msgid "Clear"
 msgstr "Xóa"
 
-#: ../../Shells/clipboard/ClipboardPickerView.cpp
+#: ../../Shells/Desktop/ClipboardPickerView.cpp
 msgid "Search Clipboard"
 msgstr "Tìm trong bảng nhớ tạm"
 
-#: ../../Shells/clipboard/ClipboardPickerView.cpp
+#: ../../Shells/Desktop/ClipboardPickerView.cpp
 msgid "Clipboard Is Empty"
 msgstr "Bảng nhớ tạm trống"
 
-#: ../../Shells/clipboard/ClipboardPickerView.cpp
+#: ../../Shells/Desktop/ClipboardPickerView.cpp
 msgid "No Results"
 msgstr "Không có kết quả"
 
-#: ../../Shells/controlcenter/ControlCenterView.cpp
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
-#: ../../Shells/controlcenter/ControlCenterView.cpp
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Bluetooth"
 msgstr "Bluetooth"
 
-#: ../../Shells/controlcenter/ControlCenterView.cpp
+#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
 msgid "Dark Mode"
 msgstr "Chế độ tối"
 
-#: ../../Shells/controlcenter/ControlCenterView.cpp
+#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
 msgid "Do Not Disturb"
 msgstr "Không làm phiền"
 
-#: ../../Shells/controlcenter/ControlCenterView.cpp
+#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
 msgid "Camera"
 msgstr "Máy ảnh"
 
-#: ../../Shells/controlcenter/ControlCenterView.cpp
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Microphone"
 msgstr "Micrô"
 
 #. TRANSLATORS: the title of the screen brightness slider.
-#: ../../Shells/controlcenter/ControlCenterView.cpp
+#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
 msgid "Display"
 msgstr "Màn hình"
 
-#: ../../Shells/controlcenter/ControlCenterView.cpp
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Sound"
 msgstr "Âm thanh"
 
-#: ../../Shells/controlcenter/ControlCenterView.cpp
+#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
 msgid "Off"
 msgstr "Tắt"
 
-#: ../../Shells/controlcenter/ControlCenterView.cpp
+#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
 msgid "On"
 msgstr "Bật"
 
-#: ../../Shells/controlcenter/PowerDialog.cpp
+#: ../../Shells/SystemIndicators/controlcenter/PowerDialog.cpp
 msgid "Every application is asked to quit first, so you can save your work."
 msgstr "Mọi ứng dụng sẽ được yêu cầu thoát trước để bạn có thể lưu công việc."
 
-#: ../../Shells/controlcenter/PowerDialog.cpp
+#: ../../Shells/SystemIndicators/controlcenter/PowerDialog.cpp
 msgid "Restart now?"
 msgstr "Khởi động lại ngay?"
 
-#: ../../Shells/controlcenter/PowerDialog.cpp
+#: ../../Shells/SystemIndicators/controlcenter/PowerDialog.cpp
 msgid "Shut down now?"
 msgstr "Tắt máy ngay?"
 
-#: ../../Shells/controlcenter/PowerDialog.cpp
+#: ../../Shells/SystemIndicators/controlcenter/PowerDialog.cpp
 msgid "Log out now?"
 msgstr "Đăng xuất ngay?"
 
-#: ../../Shells/controlcenter/PowerDialog.cpp
-#: ../../Shells/menubar/AppMenusModel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/PowerDialog.cpp
+#: ../../Shells/Menus/AppMenusModel.cpp
 msgid "Restart"
 msgstr "Khởi động lại"
 
-#: ../../Shells/controlcenter/PowerDialog.cpp
+#: ../../Shells/SystemIndicators/controlcenter/PowerDialog.cpp
 msgid "Shut Down"
 msgstr "Tắt máy"
 
-#: ../../Shells/controlcenter/PowerDialog.cpp
+#: ../../Shells/SystemIndicators/controlcenter/PowerDialog.cpp
 msgid "Log Out"
 msgstr "Đăng xuất"
 
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Wi-Fi Settings"
 msgstr "Cài đặt Wi-Fi"
 
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Hotspot"
 msgstr "Điểm phát sóng"
 
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Sound Settings"
 msgstr "Cài đặt âm thanh"
 
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "No output device"
 msgstr "Không có thiết bị đầu ra"
 
 #. TRANSLATORS: the heading above the list of sound output devices.
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Output"
 msgstr "Đầu ra"
 
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Bluetooth Settings"
 msgstr "Cài đặt Bluetooth"
 
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Power save"
 msgstr "Tiết kiệm điện"
 
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Balanced"
 msgstr "Cân bằng"
 
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Performance"
 msgstr "Hiệu năng"
 
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Battery"
 msgstr "Pin"
 
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Battery Settings"
 msgstr "Cài đặt pin"
 
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Power Mode"
 msgstr "Chế độ nguồn"
 
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Power Source: Battery"
 msgstr "Nguồn điện: Pin"
 
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Power Source: Power Adapter"
 msgstr "Nguồn điện: Bộ sạc"
 
-#: ../../Shells/controlcenter/Tiles.cpp
+#: ../../Shells/SystemIndicators/controlcenter/Tiles.cpp
 msgid "Not Playing"
 msgstr "Không phát"
 
 #. TRANSLATORS: {name} is an application's name, as in the other "is using" sentences.
-#: ../../Shells/controlcenter/Tiles.cpp
+#: ../../Shells/SystemIndicators/controlcenter/Tiles.cpp
 #, python-brace-format
 msgid "{name} is using the camera and microphone and recording system audio"
 msgstr "{name} đang dùng máy ảnh, micrô và đang ghi âm thanh hệ thống"
 
-#: ../../Shells/controlcenter/Tiles.cpp
+#: ../../Shells/SystemIndicators/controlcenter/Tiles.cpp
 #, python-brace-format
 msgid "{name} is using the camera and microphone"
 msgstr "{name} đang dùng máy ảnh và micrô"
 
-#: ../../Shells/controlcenter/Tiles.cpp
+#: ../../Shells/SystemIndicators/controlcenter/Tiles.cpp
 #, python-brace-format
 msgid "{name} is using the camera and recording system audio"
 msgstr "{name} đang dùng máy ảnh và đang ghi âm thanh hệ thống"
 
-#: ../../Shells/controlcenter/Tiles.cpp
+#: ../../Shells/SystemIndicators/controlcenter/Tiles.cpp
 #, python-brace-format
 msgid "{name} is using the microphone and recording system audio"
 msgstr "{name} đang dùng micrô và đang ghi âm thanh hệ thống"
 
-#: ../../Shells/controlcenter/Tiles.cpp
+#: ../../Shells/SystemIndicators/controlcenter/Tiles.cpp
 #, python-brace-format
 msgid "{name} is using the camera"
 msgstr "{name} đang dùng máy ảnh"
 
-#: ../../Shells/controlcenter/Tiles.cpp
+#: ../../Shells/SystemIndicators/controlcenter/Tiles.cpp
 #, python-brace-format
 msgid "{name} is using the microphone"
 msgstr "{name} đang dùng micrô"
 
-#: ../../Shells/controlcenter/Tiles.cpp
+#: ../../Shells/SystemIndicators/controlcenter/Tiles.cpp
 #, python-brace-format
 msgid "{name} is recording system audio"
 msgstr "{name} đang ghi âm thanh hệ thống"
 
-#: ../../Shells/dock/DockModel.cpp
+#: ../../Shells/Desktop/dock/DockModel.cpp
 msgid "Apps"
 msgstr "Ứng dụng"
 
-#: ../../Shells/dock/DockWindow.cpp
+#: ../../Shells/Desktop/dock/DockWindow.cpp
 msgid "Trash"
 msgstr "Thùng rác"
 
-#: ../../Shells/dock/DockWindow.cpp ../../Shells/launchpad/LaunchpadView.cpp
+#: ../../Shells/Desktop/dock/DockWindow.cpp ../../Shells/Desktop/launchpad/LaunchpadView.cpp
 msgid "Remove from Dock"
 msgstr "Xóa khỏi Dock"
 
-#: ../../Shells/dock/DockWindow.cpp
+#: ../../Shells/Desktop/dock/DockWindow.cpp
 msgid "Keep in Dock"
 msgstr "Giữ trong Dock"
 
-#: ../../Shells/dock/DockWindow.cpp ../../Shells/launchpad/LaunchpadView.cpp
+#: ../../Shells/Desktop/dock/DockWindow.cpp ../../Shells/Desktop/launchpad/LaunchpadView.cpp
 msgid "Open"
 msgstr "Mở"
 
-#: ../../Shells/dock/DockWindow.cpp ../../Shells/menubar/AppMenusModel.cpp
+#: ../../Shells/Desktop/dock/DockWindow.cpp ../../Shells/Menus/AppMenusModel.cpp
 msgid "Quit"
 msgstr "Thoát"
 
-#: ../../Shells/dock/DockWindow.cpp
+#: ../../Shells/Desktop/dock/DockWindow.cpp
 msgid "Restore"
 msgstr "Khôi phục"
 
-#: ../../Shells/dock/DockWindow.cpp ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/Desktop/dock/DockWindow.cpp ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Close"
 msgstr "Đóng"
 
-#: ../../Shells/dock/DockWindow.cpp
+#: ../../Shells/Desktop/dock/DockWindow.cpp
 msgid "Empty Trash"
 msgstr "Dọn sạch Thùng rác"
 
-#: ../../Shells/dock/DockWindow.cpp ../../Shells/menubar/MenuBarWindow.cpp
+#: ../../Shells/Desktop/dock/DockWindow.cpp ../../Shells/Menus/MenuBarWindow.cpp
 msgid "Remove"
 msgstr "Xóa"
 
-#: ../../Shells/launchpad/LaunchpadSearchField.cpp
+#: ../../Shells/Desktop/launchpad/LaunchpadSearchField.cpp
 msgid "Search"
 msgstr "Tìm kiếm"
 
-#: ../../Shells/launchpad/LaunchpadView.cpp
+#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
 msgid "New Folder"
 msgstr "Thư mục mới"
 
-#: ../../Shells/launchpad/LaunchpadView.cpp
+#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
 msgid "Not found"
 msgstr "Không tìm thấy"
 
-#: ../../Shells/launchpad/LaunchpadView.cpp
+#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
 msgid "Rename"
 msgstr "Đổi tên"
 
-#: ../../Shells/launchpad/LaunchpadView.cpp
+#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
 msgid "Ungroup"
 msgstr "Bỏ nhóm"
 
-#: ../../Shells/launchpad/LaunchpadView.cpp
+#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
 msgid "Move to Folder"
 msgstr "Chuyển vào thư mục"
 
-#: ../../Shells/launchpad/LaunchpadView.cpp
+#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
 msgid "Remove from Folder"
 msgstr "Xóa khỏi thư mục"
 
-#: ../../Shells/launchpad/LaunchpadView.cpp
+#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
 msgid "Send to Desktop"
 msgstr "Gửi ra Màn hình nền"
 
-#: ../../Shells/launchpad/LaunchpadView.cpp
+#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
 msgid "Send to Dock"
 msgstr "Gửi vào Dock"
 
-#: ../../Shells/menubar/AppMenusModel.cpp
+#: ../../Shells/Menus/AppMenusModel.cpp
 msgid "About"
 msgstr "Giới thiệu"
 
-#: ../../Shells/menubar/AppMenusModel.cpp
+#: ../../Shells/Menus/AppMenusModel.cpp
 msgid "Settings"
 msgstr "Cài đặt"
 
-#: ../../Shells/menubar/AppMenusModel.cpp
+#: ../../Shells/Menus/AppMenusModel.cpp
 msgid "Suspend"
 msgstr "Tạm ngưng"
 
-#: ../../Shells/menubar/AppMenusModel.cpp
+#: ../../Shells/Menus/AppMenusModel.cpp
 msgid "Shutdown"
 msgstr "Tắt máy"
 
-#: ../../Shells/menubar/AppMenusModel.cpp
+#: ../../Shells/Menus/AppMenusModel.cpp
 msgid "Lock screen"
 msgstr "Khóa màn hình"
 
-#: ../../Shells/menubar/AppMenusModel.cpp
+#: ../../Shells/Menus/AppMenusModel.cpp
 msgid "Log out"
 msgstr "Đăng xuất"
 
-#: ../../Shells/menubar/AppMenusModel.cpp
+#: ../../Shells/Menus/AppMenusModel.cpp
 #, python-brace-format
 msgid "Hide {name}"
 msgstr "Ẩn {name}"
 
-#: ../../Shells/menubar/AppMenusModel.cpp
+#: ../../Shells/Menus/AppMenusModel.cpp
 msgid "Hide Others"
 msgstr "Ẩn ứng dụng khác"
 
-#: ../../Shells/menubar/ApplicationMenu.cpp
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/Menus/ApplicationMenu.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Desktop"
 msgstr "Màn hình nền"
 
-#: ../../Shells/menubar/MenuBarWindow.cpp
+#: ../../Shells/Menus/MenuBarWindow.cpp
 msgid "Show Percentage"
 msgstr "Hiển thị phần trăm"
 
 #. TRANSLATORS: {reason} is a sentence of its own, such as "The VPN service stopped."
-#: ../../Shells/menubar/VpnNotifier.cpp
+#: ../../Shells/SystemIndicators/VpnNotifier.cpp
 #, python-brace-format
 msgid "“{name}” could not connect. {reason}"
 msgstr "“{name}” không thể kết nối. {reason}"
 
-#: ../../Shells/menubar/VpnNotifier.cpp
+#: ../../Shells/SystemIndicators/VpnNotifier.cpp
 msgid "VPN connection failed"
 msgstr "Kết nối VPN không thành công"
 
-#: ../../Shells/notification/NotificationCentre.cpp
+#: ../../Shells/Notifications/NotificationCentre.cpp
 #, python-brace-format
 msgid "{n} more notification"
 msgid_plural "{n} more notifications"
 msgstr[0] "Thêm {n} thông báo"
 
-#: ../../Shells/notification/NotificationCentre.cpp
+#: ../../Shells/Notifications/NotificationCentre.cpp
 msgid "Show Less"
 msgstr "Thu gọn"
 
-#: ../../Shells/notification/NotificationCentre.cpp
+#: ../../Shells/Notifications/NotificationCentre.cpp
 msgid "Notification Center"
 msgstr "Trung tâm thông báo"
 
-#: ../../Shells/notification/NotificationCentre.cpp
+#: ../../Shells/Notifications/NotificationCentre.cpp
 msgid "No Notifications"
 msgstr "Không có thông báo"
 
-#: ../../Shells/notification/NotificationModels.cpp
+#: ../../Shells/Notifications/NotificationModels.cpp
 msgid "Now"
 msgstr "Bây giờ"
 
-#: ../../Shells/notification/NotificationModels.cpp
+#: ../../Shells/Notifications/NotificationModels.cpp
 #, python-brace-format
 msgid "{n} minute ago"
 msgid_plural "{n} minutes ago"
 msgstr[0] "{n} phút trước"
 
-#: ../../Shells/notification/NotificationModels.cpp
+#: ../../Shells/Notifications/NotificationModels.cpp
 #, python-brace-format
 msgid "{n} hour ago"
 msgid_plural "{n} hours ago"
 msgstr[0] "{n} giờ trước"
 
-#: ../../Shells/notification/NotificationModels.cpp
+#: ../../Shells/Notifications/NotificationModels.cpp
 #, python-brace-format
 msgid "{n} day ago"
 msgid_plural "{n} days ago"
 msgstr[0] "{n} ngày trước"
 
-#: ../../Shells/notresponding/NotRespondingSheets.cpp
+#: ../../Shells/NotResponding/NotRespondingSheets.cpp
 #, python-brace-format
 msgid "“{name}” is not responding"
 msgstr "“{name}” không phản hồi"
 
-#: ../../Shells/notresponding/NotRespondingSheets.cpp
+#: ../../Shells/NotResponding/NotRespondingSheets.cpp
 msgid "You can wait for it to respond, or force quit it. Anything it has not saved will be lost."
 msgstr "Bạn có thể chờ ứng dụng phản hồi hoặc buộc thoát. Mọi dữ liệu chưa lưu sẽ bị mất."
 
-#: ../../Shells/notresponding/NotRespondingSheets.cpp
+#: ../../Shells/NotResponding/NotRespondingSheets.cpp
 msgid "Force Quit"
 msgstr "Buộc thoát"
 
-#: ../../Shells/notresponding/NotRespondingSheets.cpp
+#: ../../Shells/NotResponding/NotRespondingSheets.cpp
 msgid "Wait"
 msgstr "Chờ"
 
-#: ../../Shells/screenshot/CaptureNotifier.cpp
+#: ../../Shells/ScreenCapture/CaptureNotifier.cpp
 msgid "Screen Recording"
 msgstr "Quay màn hình"
 
-#: ../../Shells/screenshot/CaptureNotifier.cpp data/tilanux-screenshot.desktop
+#: ../../Shells/ScreenCapture/CaptureNotifier.cpp data/tilanux-screenshot.desktop
 msgid "Screenshot"
 msgstr "Chụp màn hình"
 
-#: ../../Shells/screenshot/CaptureNotifier.cpp
+#: ../../Shells/ScreenCapture/CaptureNotifier.cpp
 msgid "Copied to the clipboard"
 msgstr "Đã sao chép vào bảng nhớ tạm"
 
-#: ../../Shells/screenshot/CaptureNotifier.cpp
+#: ../../Shells/ScreenCapture/CaptureNotifier.cpp
 msgid "Taken from the command line"
 msgstr "Được chụp từ dòng lệnh"
 
-#: ../../Shells/screenshot/CaptureNotifier.cpp
+#: ../../Shells/ScreenCapture/CaptureNotifier.cpp
 msgid "Show in Folder"
 msgstr "Hiện trong thư mục"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Capture Entire Screen"
 msgstr "Chụp toàn bộ màn hình"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Capture Selected Window"
 msgstr "Chụp cửa sổ đã chọn"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Capture Selected Portion"
 msgstr "Chụp vùng đã chọn"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Record Entire Screen"
 msgstr "Quay toàn bộ màn hình"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Record Selected Window"
 msgstr "Quay cửa sổ đã chọn"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Record Selected Portion"
 msgstr "Quay vùng đã chọn"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Options"
 msgstr "Tùy chọn"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Capture"
 msgstr "Chụp"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Record"
 msgstr "Quay"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Save to"
 msgstr "Lưu vào"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Videos"
 msgstr "Video"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Screenshots"
 msgstr "Ảnh chụp màn hình"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Documents"
 msgstr "Tài liệu"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Clipboard"
 msgstr "Bảng nhớ tạm"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Other Location…"
 msgstr "Vị trí khác…"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Timer"
 msgstr "Hẹn giờ"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgctxt "timer"
 msgid "None"
 msgstr "Không"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 #, python-brace-format
 msgid "{n} Second"
 msgid_plural "{n} Seconds"
 msgstr[0] "{n} giây"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgctxt "microphone"
 msgid "None"
 msgstr "Không có"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Show Mouse Pointer"
 msgstr "Hiện con trỏ chuột"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Remember Last Selection"
 msgstr "Nhớ vùng chọn lần trước"
 
-#: ../../Shells/screenshot/ScreenCapture.cpp
+#: ../../Shells/ScreenCapture/ScreenCapture.cpp
 msgid "Screen Recording Failed"
 msgstr "Quay màn hình không thành công"
 
-#: ../../Shells/screenshot/ScreenCapture.cpp
+#: ../../Shells/ScreenCapture/ScreenCapture.cpp
 msgid "Choose a Folder"
 msgstr "Chọn thư mục"
 
-#: ../../Shells/screenshot/ScreenCapture.cpp
+#: ../../Shells/ScreenCapture/ScreenCapture.cpp
 msgid "Screenshot Failed"
 msgstr "Chụp màn hình không thành công"
 
-#: ../../Shells/screenshot/ScreenCapture.cpp
+#: ../../Shells/ScreenCapture/ScreenCapture.cpp
 msgid "The screen could not be captured."
 msgstr "Không thể chụp màn hình."
 
-#: ../../Shells/screenshot/ScreenCapture.cpp
+#: ../../Shells/ScreenCapture/ScreenCapture.cpp
 msgid "The screenshot could not be copied."
 msgstr "Không thể sao chép ảnh chụp màn hình."
 
-#: ../../Shells/screenshot/ScreenCapture.cpp
+#: ../../Shells/ScreenCapture/ScreenCapture.cpp
 msgid "The screenshot could not be saved."
 msgstr "Không thể lưu ảnh chụp màn hình."
 
-#: ../../Shells/screenshot/ScreenCapture.cpp
+#: ../../Shells/ScreenCapture/ScreenCapture.cpp
 #, python-brace-format
 msgid "{folder} cannot be written to."
 msgstr "Không thể ghi vào {folder}."
 
-#: ../../Shells/screenshot/ScreenRecording.cpp
+#: ../../Shells/ScreenCapture/ScreenRecording.cpp
 msgid "The screen recorder could not be started."
 msgstr "Không thể khởi động trình quay màn hình."
 
-#: ../../Shells/screenshot/ScreenRecording.cpp
+#: ../../Shells/ScreenCapture/ScreenRecording.cpp
 msgid "The screen recorder crashed."
 msgstr "Trình quay màn hình đã bị lỗi và dừng đột ngột."
 
-#: ../../Shells/screenshot/ScreenRecording.cpp
+#: ../../Shells/ScreenCapture/ScreenRecording.cpp
 msgid "The screen recorder failed."
 msgstr "Trình quay màn hình gặp lỗi."
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 #, python-brace-format
 msgid "Confirm that “{name}” shows this code."
 msgstr "Xác nhận rằng “{name}” đang hiển thị mã này."
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 #, python-brace-format
 msgid "Enter the PIN for “{name}”."
 msgstr "Nhập mã PIN cho “{name}”."
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 #, python-brace-format
 msgid "Enter the passkey shown on “{name}”."
 msgstr "Nhập mã khóa hiển thị trên “{name}”."
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 #, python-brace-format
 msgid "Type this code on “{name}”, then press Enter on it."
 msgstr "Nhập mã này trên “{name}”, rồi nhấn Enter trên thiết bị đó."
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 #, python-brace-format
 msgid "Allow “{name}” to use this Bluetooth service?"
 msgstr "Cho phép “{name}” dùng dịch vụ Bluetooth này?"
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 #, python-brace-format
 msgid "Allow “{name}” to pair with this computer?"
 msgstr "Cho phép “{name}” ghép nối với máy tính này?"
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 msgid "Bluetooth Pairing Request"
 msgstr "Yêu cầu ghép nối Bluetooth"
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 #, python-brace-format
 msgid "{n} digit entered"
 msgid_plural "{n} digits entered"
 msgstr[0] "Đã nhập {n} chữ số"
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 msgid "Passkey"
 msgstr "Mã khóa"
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
-#: ../../Shells/secrets/VpnSecretFields.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/VpnSecretFields.cpp
 msgid "PIN"
 msgstr "PIN"
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 msgid "Decline"
 msgstr "Từ chối"
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 msgid "Confirm"
 msgstr "Xác nhận"
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 msgid "Pair"
 msgstr "Ghép nối"
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 msgid "Allow"
 msgstr "Cho phép"
 
-#: ../../Shells/secrets/NetworkDialogs.cpp
+#: ../../Shells/AuthorizationPrompts/NetworkDialogs.cpp
 msgid "Private Key Password Required"
 msgstr "Cần mật khẩu khóa riêng tư"
 
-#: ../../Shells/secrets/NetworkDialogs.cpp
+#: ../../Shells/AuthorizationPrompts/NetworkDialogs.cpp
 msgid "Wi-Fi Password Required"
 msgstr "Cần mật khẩu Wi-Fi"
 
-#: ../../Shells/secrets/NetworkDialogs.cpp
+#: ../../Shells/AuthorizationPrompts/NetworkDialogs.cpp
 msgid "Network Authentication Required"
 msgstr "Cần xác thực mạng"
 
-#: ../../Shells/secrets/NetworkDialogs.cpp
+#: ../../Shells/AuthorizationPrompts/NetworkDialogs.cpp
 #, python-brace-format
 msgid "The password for “{name}” was not accepted. Try again."
 msgstr "Mật khẩu cho “{name}” không được chấp nhận. Hãy thử lại."
 
-#: ../../Shells/secrets/NetworkDialogs.cpp
+#: ../../Shells/AuthorizationPrompts/NetworkDialogs.cpp
 #, python-brace-format
 msgid "Enter the WEP key for “{name}”."
 msgstr "Nhập khóa WEP cho “{name}”."
 
 #. TRANSLATORS: {identity} is the user name the network signs in with.
-#: ../../Shells/secrets/NetworkDialogs.cpp
+#: ../../Shells/AuthorizationPrompts/NetworkDialogs.cpp
 #, python-brace-format
 msgid "Enter the password of {identity} for “{name}”."
 msgstr "Nhập mật khẩu của {identity} cho “{name}”."
 
-#: ../../Shells/secrets/NetworkDialogs.cpp
+#: ../../Shells/AuthorizationPrompts/NetworkDialogs.cpp
 #, python-brace-format
 msgid "Enter the password for “{name}”."
 msgstr "Nhập mật khẩu cho “{name}”."
 
-#: ../../Shells/secrets/NetworkDialogs.cpp
+#: ../../Shells/AuthorizationPrompts/NetworkDialogs.cpp
 msgid "Show password"
 msgstr "Hiện mật khẩu"
 
-#: ../../Shells/secrets/NetworkDialogs.cpp
+#: ../../Shells/AuthorizationPrompts/NetworkDialogs.cpp
 msgid "WEP key"
 msgstr "Khóa WEP"
 
-#: ../../Shells/secrets/NetworkDialogs.cpp
-#: ../../Shells/secrets/VpnSecretFields.cpp
+#: ../../Shells/AuthorizationPrompts/NetworkDialogs.cpp
+#: ../../Shells/AuthorizationPrompts/VpnSecretFields.cpp
 msgid "Password"
 msgstr "Mật khẩu"
 
-#: ../../Shells/secrets/NetworkDialogs.cpp
+#: ../../Shells/AuthorizationPrompts/NetworkDialogs.cpp
 msgid "Connect"
 msgstr "Kết nối"
 
-#: ../../Shells/secrets/NetworkDialogs.cpp
+#: ../../Shells/AuthorizationPrompts/NetworkDialogs.cpp
 #, python-brace-format
 msgid "Signing in to “{name}” failed. Try again."
 msgstr "Đăng nhập vào “{name}” không thành công. Hãy thử lại."
 
-#: ../../Shells/secrets/NetworkDialogs.cpp
+#: ../../Shells/AuthorizationPrompts/NetworkDialogs.cpp
 msgid "VPN Password Required"
 msgstr "Cần mật khẩu VPN"
 
-#: ../../Shells/secrets/VpnSecretFields.cpp
+#: ../../Shells/AuthorizationPrompts/VpnSecretFields.cpp
 msgid "Private key password"
 msgstr "Mật khẩu khóa riêng tư"
 
-#: ../../Shells/secrets/VpnSecretFields.cpp
+#: ../../Shells/AuthorizationPrompts/VpnSecretFields.cpp
 msgid "Proxy password"
 msgstr "Mật khẩu proxy"
 
-#: ../../Shells/secrets/VpnSecretFields.cpp
+#: ../../Shells/AuthorizationPrompts/VpnSecretFields.cpp
 msgid "Certificate password"
 msgstr "Mật khẩu chứng chỉ"
 
-#: ../../Shells/secrets/VpnSecretFields.cpp
+#: ../../Shells/AuthorizationPrompts/VpnSecretFields.cpp
 msgid "Pre-shared key"
 msgstr "Khóa chia sẻ trước"
 
-#: ../../Shells/secrets/VpnSecretFields.cpp
+#: ../../Shells/AuthorizationPrompts/VpnSecretFields.cpp
 msgid "Machine certificate password"
 msgstr "Mật khẩu chứng chỉ máy"
 
-#: ../../Shells/secrets/VpnSecretFields.cpp
+#: ../../Shells/AuthorizationPrompts/VpnSecretFields.cpp
 msgid "Group password"
 msgstr "Mật khẩu nhóm"
 
-#: ../../Shells/secrets/VpnSecretFields.cpp
+#: ../../Shells/AuthorizationPrompts/VpnSecretFields.cpp
 msgid "One-time password"
 msgstr "Mật khẩu dùng một lần"
 

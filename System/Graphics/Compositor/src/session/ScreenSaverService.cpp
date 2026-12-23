@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 #include "session/ScreenSaverService.h"
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 #include "session/SessionController.h"
 #include "base/Logging.h"
 #include <algorithm>

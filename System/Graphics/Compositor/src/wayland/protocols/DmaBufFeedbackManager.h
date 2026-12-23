@@ -19,7 +19,7 @@
 #include <vector>
 
 #include "compositor/SurfaceObserver.h"
-#include "core/ScopedFd.h"
+#include "runtime/ScopedFd.h"
 
 struct wl_client;
 struct wl_resource;

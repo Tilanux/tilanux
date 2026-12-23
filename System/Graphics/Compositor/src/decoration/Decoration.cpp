@@ -8,7 +8,7 @@
 #include <cmath>
 
 #include "compositor/Compositor.h"
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 #include "decoration/DecorationNode.h"
 #include "decoration/DecorationTheme.h"
 #include "decoration/Text.h"

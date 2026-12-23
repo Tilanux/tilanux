@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 #include "computer_control/Controller.h"
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 
 #include <algorithm>
 #include <utility>

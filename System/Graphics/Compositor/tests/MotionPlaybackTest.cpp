@@ -7,8 +7,8 @@
 
 #include <chrono>
 
-#include "Shells/wallpaper/MotionPlaybackPolicy.h"
-#include "Shells/wallpaper/PlaybackClock.h"
+#include "Shells/Wallpaper/MotionPlaybackPolicy.h"
+#include "Shells/Wallpaper/PlaybackClock.h"
 
 using namespace std::chrono_literals;
 using tilanux::shell::MotionConditions;

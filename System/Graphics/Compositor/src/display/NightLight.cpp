@@ -10,7 +10,7 @@
 #include <algorithm>
 #include <utility>
 
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 
 namespace tilanux::display {
 

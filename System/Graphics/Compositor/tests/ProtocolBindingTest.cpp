@@ -27,7 +27,7 @@
 
 #include "compositor/Compositor.h"
 #include "compositor/Output.h"
-#include "core/Preferences.h"
+#include "runtime/Preferences.h"
 #include "input/InputManager.h"
 #include "input/Seat.h"
 #include "scene/Node.h"

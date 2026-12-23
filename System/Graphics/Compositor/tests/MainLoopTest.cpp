@@ -12,9 +12,9 @@
 
 #include "base/EventLoop.h"
 #include "base/Timer.h"
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 #include "LoopTestUtil.h"
-#include "embedded/SurfaceHost.h"
+#include "toolkit_host/SurfaceHost.h"
 #include "ui/Application.h"
 
 namespace tilanux {

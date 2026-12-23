@@ -2,13 +2,13 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "Shells/menubar/SystemTrayModel.h"
+#include "Shells/SystemIndicators/SystemTrayModel.h"
 
 #include <algorithm>
 #include <filesystem>
 
-#include "Shells/menubar/DBusMenu.h"
-#include "Shells/menubar/StatusNotifierWatcher.h"
+#include "Shells/Menus/DBusMenu.h"
+#include "Shells/SystemIndicators/StatusNotifierWatcher.h"
 #include "ui/Icon.h"
 
 namespace tilanux::shell {

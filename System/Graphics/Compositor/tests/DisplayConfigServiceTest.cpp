@@ -11,7 +11,7 @@
 #include <optional>
 
 #include "base/DBus.h"
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 #include "display/DisplayConfigurationController.h"
 #include "display/DisplayManager.h"
 #include "FakeNativeDisplayDelegate.h"

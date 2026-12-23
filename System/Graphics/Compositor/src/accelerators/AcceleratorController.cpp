@@ -15,7 +15,7 @@
 #include "accelerators/AcceleratorConfiguration.h"
 #include "accelerators/AcceleratorDelegate.h"
 #include "accelerators/AcceleratorTable.h"
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 #include "session/SessionController.h"
 #include "wm/MruWindowTracker.h"
 #include "wm/overview/OverviewController.h"

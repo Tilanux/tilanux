@@ -16,7 +16,7 @@
 #include <vector>
 
 #include "base/Signal.h"
-#include "Shells/common/Applications.h"
+#include "Shells/ApplicationTracking/Applications.h"
 #include "tilanux/system/ProcessInfo.h"
 
 namespace tilanux::shell {

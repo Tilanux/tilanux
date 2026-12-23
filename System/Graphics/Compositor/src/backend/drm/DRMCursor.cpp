@@ -12,7 +12,7 @@
 #include <algorithm>
 #include <cstring>
 
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 
 namespace tilanux::backend {
 

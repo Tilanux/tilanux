@@ -12,23 +12,23 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: src/auth/AuthView.cpp
+#: ../../Shells/SecurePresentation/AuthView.cpp
 msgid "User name"
 msgstr "Nama pengguna"
 
-#: src/auth/AuthView.cpp
+#: ../../Shells/SecurePresentation/AuthView.cpp
 msgid "Press Enter to unlock"
 msgstr "Tekan Enter untuk membuka kunci"
 
-#: src/auth/AuthView.cpp
+#: ../../Shells/SecurePresentation/AuthView.cpp
 msgid "Enter Password"
 msgstr "Masukkan Kata Sandi"
 
-#: src/auth/AuthView.cpp
+#: ../../Shells/SecurePresentation/AuthView.cpp
 msgid "Fingerprint or Password"
 msgstr "Sidik Jari atau Kata Sandi"
 
-#: src/auth/AuthView.cpp
+#: ../../Shells/SecurePresentation/AuthView.cpp
 msgid "Password Required"
 msgstr "Kata Sandi Diperlukan"
 
@@ -45,699 +45,699 @@ msgid "Authentication service unavailable"
 msgstr "Layanan autentikasi tidak tersedia"
 
 #. TRANSLATORS: an image in the clipboard history and the time it was copied, such as "Image, 10:42:07".
-#: ../../Shells/clipboard/ClipboardHistory.cpp
+#: ../../Shells/Clipboard/ClipboardHistory.cpp
 #, python-brace-format
 msgid "Image, {time}"
 msgstr "Gambar, {time}"
 
-#: ../../Shells/clipboard/ClipboardHistory.cpp
+#: ../../Shells/Clipboard/ClipboardHistory.cpp
 #, python-brace-format
 msgid "{n} File"
 msgid_plural "{n} Files"
 msgstr[0] "{n} File"
 
-#: ../../Shells/clipboard/ClipboardPickerView.cpp
+#: ../../Shells/Desktop/ClipboardPickerView.cpp
 msgid "Clear the clipboard history?"
 msgstr "Hapus riwayat papan klip?"
 
-#: ../../Shells/clipboard/ClipboardPickerView.cpp
-#: ../../Shells/controlcenter/PowerDialog.cpp
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
-#: ../../Shells/secrets/SecretDialog.cpp
+#: ../../Shells/Desktop/ClipboardPickerView.cpp
+#: ../../Shells/SystemIndicators/controlcenter/PowerDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/SecretDialog.cpp
 msgid "Cancel"
 msgstr "Batal"
 
-#: ../../Shells/clipboard/ClipboardPickerView.cpp
-#: ../../Shells/notification/NotificationControls.cpp
+#: ../../Shells/Desktop/ClipboardPickerView.cpp
+#: ../../Shells/Notifications/NotificationControls.cpp
 msgid "Clear"
 msgstr "Hapus"
 
-#: ../../Shells/clipboard/ClipboardPickerView.cpp
+#: ../../Shells/Desktop/ClipboardPickerView.cpp
 msgid "Search Clipboard"
 msgstr "Cari di Papan Klip"
 
-#: ../../Shells/clipboard/ClipboardPickerView.cpp
+#: ../../Shells/Desktop/ClipboardPickerView.cpp
 msgid "Clipboard Is Empty"
 msgstr "Papan Klip Kosong"
 
-#: ../../Shells/clipboard/ClipboardPickerView.cpp
+#: ../../Shells/Desktop/ClipboardPickerView.cpp
 msgid "No Results"
 msgstr "Tidak Ada Hasil"
 
-#: ../../Shells/controlcenter/ControlCenterView.cpp
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
-#: ../../Shells/controlcenter/ControlCenterView.cpp
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Bluetooth"
 msgstr "Bluetooth"
 
-#: ../../Shells/controlcenter/ControlCenterView.cpp
+#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
 msgid "Dark Mode"
 msgstr "Mode Gelap"
 
-#: ../../Shells/controlcenter/ControlCenterView.cpp
+#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
 msgid "Do Not Disturb"
 msgstr "Jangan Ganggu"
 
-#: ../../Shells/controlcenter/ControlCenterView.cpp
+#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
 msgid "Camera"
 msgstr "Kamera"
 
-#: ../../Shells/controlcenter/ControlCenterView.cpp
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Microphone"
 msgstr "Mikrofon"
 
 #. TRANSLATORS: the title of the screen brightness slider.
-#: ../../Shells/controlcenter/ControlCenterView.cpp
+#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
 msgid "Display"
 msgstr "Layar"
 
-#: ../../Shells/controlcenter/ControlCenterView.cpp
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Sound"
 msgstr "Suara"
 
-#: ../../Shells/controlcenter/ControlCenterView.cpp
+#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
 msgid "Off"
 msgstr "Mati"
 
-#: ../../Shells/controlcenter/ControlCenterView.cpp
+#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
 msgid "On"
 msgstr "Nyala"
 
-#: ../../Shells/controlcenter/PowerDialog.cpp
+#: ../../Shells/SystemIndicators/controlcenter/PowerDialog.cpp
 msgid "Every application is asked to quit first, so you can save your work."
 msgstr "Setiap aplikasi akan diminta keluar terlebih dahulu, sehingga Anda dapat menyimpan pekerjaan."
 
-#: ../../Shells/controlcenter/PowerDialog.cpp
+#: ../../Shells/SystemIndicators/controlcenter/PowerDialog.cpp
 msgid "Restart now?"
 msgstr "Mulai ulang sekarang?"
 
-#: ../../Shells/controlcenter/PowerDialog.cpp
+#: ../../Shells/SystemIndicators/controlcenter/PowerDialog.cpp
 msgid "Shut down now?"
 msgstr "Matikan sekarang?"
 
-#: ../../Shells/controlcenter/PowerDialog.cpp
+#: ../../Shells/SystemIndicators/controlcenter/PowerDialog.cpp
 msgid "Log out now?"
 msgstr "Keluar log sekarang?"
 
-#: ../../Shells/controlcenter/PowerDialog.cpp
-#: ../../Shells/menubar/AppMenusModel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/PowerDialog.cpp
+#: ../../Shells/Menus/AppMenusModel.cpp
 msgid "Restart"
 msgstr "Mulai Ulang"
 
-#: ../../Shells/controlcenter/PowerDialog.cpp
+#: ../../Shells/SystemIndicators/controlcenter/PowerDialog.cpp
 msgid "Shut Down"
 msgstr "Matikan"
 
-#: ../../Shells/controlcenter/PowerDialog.cpp
+#: ../../Shells/SystemIndicators/controlcenter/PowerDialog.cpp
 msgid "Log Out"
 msgstr "Keluar Log"
 
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Wi-Fi Settings"
 msgstr "Pengaturan Wi-Fi"
 
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Hotspot"
 msgstr "Hotspot"
 
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Sound Settings"
 msgstr "Pengaturan Suara"
 
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "No output device"
 msgstr "Tidak ada perangkat keluaran"
 
 #. TRANSLATORS: the heading above the list of sound output devices.
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Output"
 msgstr "Keluaran"
 
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Bluetooth Settings"
 msgstr "Pengaturan Bluetooth"
 
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Power save"
 msgstr "Hemat daya"
 
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Balanced"
 msgstr "Seimbang"
 
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Performance"
 msgstr "Performa"
 
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Battery"
 msgstr "Baterai"
 
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Battery Settings"
 msgstr "Pengaturan Baterai"
 
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Power Mode"
 msgstr "Mode Daya"
 
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Power Source: Battery"
 msgstr "Sumber Daya: Baterai"
 
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Power Source: Power Adapter"
 msgstr "Sumber Daya: Adaptor Daya"
 
-#: ../../Shells/controlcenter/Tiles.cpp
+#: ../../Shells/SystemIndicators/controlcenter/Tiles.cpp
 msgid "Not Playing"
 msgstr "Tidak Diputar"
 
 #. TRANSLATORS: {name} is an application's name, as in the other "is using" sentences.
-#: ../../Shells/controlcenter/Tiles.cpp
+#: ../../Shells/SystemIndicators/controlcenter/Tiles.cpp
 #, python-brace-format
 msgid "{name} is using the camera and microphone and recording system audio"
 msgstr "{name} sedang menggunakan kamera dan mikrofon serta merekam audio sistem"
 
-#: ../../Shells/controlcenter/Tiles.cpp
+#: ../../Shells/SystemIndicators/controlcenter/Tiles.cpp
 #, python-brace-format
 msgid "{name} is using the camera and microphone"
 msgstr "{name} sedang menggunakan kamera dan mikrofon"
 
-#: ../../Shells/controlcenter/Tiles.cpp
+#: ../../Shells/SystemIndicators/controlcenter/Tiles.cpp
 #, python-brace-format
 msgid "{name} is using the camera and recording system audio"
 msgstr "{name} sedang menggunakan kamera dan merekam audio sistem"
 
-#: ../../Shells/controlcenter/Tiles.cpp
+#: ../../Shells/SystemIndicators/controlcenter/Tiles.cpp
 #, python-brace-format
 msgid "{name} is using the microphone and recording system audio"
 msgstr "{name} sedang menggunakan mikrofon dan merekam audio sistem"
 
-#: ../../Shells/controlcenter/Tiles.cpp
+#: ../../Shells/SystemIndicators/controlcenter/Tiles.cpp
 #, python-brace-format
 msgid "{name} is using the camera"
 msgstr "{name} sedang menggunakan kamera"
 
-#: ../../Shells/controlcenter/Tiles.cpp
+#: ../../Shells/SystemIndicators/controlcenter/Tiles.cpp
 #, python-brace-format
 msgid "{name} is using the microphone"
 msgstr "{name} sedang menggunakan mikrofon"
 
-#: ../../Shells/controlcenter/Tiles.cpp
+#: ../../Shells/SystemIndicators/controlcenter/Tiles.cpp
 #, python-brace-format
 msgid "{name} is recording system audio"
 msgstr "{name} sedang merekam audio sistem"
 
-#: ../../Shells/dock/DockModel.cpp
+#: ../../Shells/Desktop/dock/DockModel.cpp
 msgid "Apps"
 msgstr "Aplikasi"
 
-#: ../../Shells/dock/DockWindow.cpp
+#: ../../Shells/Desktop/dock/DockWindow.cpp
 msgid "Trash"
 msgstr "Tempat Sampah"
 
-#: ../../Shells/dock/DockWindow.cpp ../../Shells/launchpad/LaunchpadView.cpp
+#: ../../Shells/Desktop/dock/DockWindow.cpp ../../Shells/Desktop/launchpad/LaunchpadView.cpp
 msgid "Remove from Dock"
 msgstr "Hapus dari Dock"
 
-#: ../../Shells/dock/DockWindow.cpp
+#: ../../Shells/Desktop/dock/DockWindow.cpp
 msgid "Keep in Dock"
 msgstr "Simpan di Dock"
 
-#: ../../Shells/dock/DockWindow.cpp ../../Shells/launchpad/LaunchpadView.cpp
+#: ../../Shells/Desktop/dock/DockWindow.cpp ../../Shells/Desktop/launchpad/LaunchpadView.cpp
 msgid "Open"
 msgstr "Buka"
 
-#: ../../Shells/dock/DockWindow.cpp ../../Shells/menubar/AppMenusModel.cpp
+#: ../../Shells/Desktop/dock/DockWindow.cpp ../../Shells/Menus/AppMenusModel.cpp
 msgid "Quit"
 msgstr "Keluar"
 
-#: ../../Shells/dock/DockWindow.cpp
+#: ../../Shells/Desktop/dock/DockWindow.cpp
 msgid "Restore"
 msgstr "Pulihkan"
 
-#: ../../Shells/dock/DockWindow.cpp ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/Desktop/dock/DockWindow.cpp ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Close"
 msgstr "Tutup"
 
-#: ../../Shells/dock/DockWindow.cpp
+#: ../../Shells/Desktop/dock/DockWindow.cpp
 msgid "Empty Trash"
 msgstr "Kosongkan Tempat Sampah"
 
-#: ../../Shells/dock/DockWindow.cpp ../../Shells/menubar/MenuBarWindow.cpp
+#: ../../Shells/Desktop/dock/DockWindow.cpp ../../Shells/Menus/MenuBarWindow.cpp
 msgid "Remove"
 msgstr "Hapus"
 
-#: ../../Shells/launchpad/LaunchpadSearchField.cpp
+#: ../../Shells/Desktop/launchpad/LaunchpadSearchField.cpp
 msgid "Search"
 msgstr "Cari"
 
-#: ../../Shells/launchpad/LaunchpadView.cpp
+#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
 msgid "New Folder"
 msgstr "Folder Baru"
 
-#: ../../Shells/launchpad/LaunchpadView.cpp
+#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
 msgid "Not found"
 msgstr "Tidak ditemukan"
 
-#: ../../Shells/launchpad/LaunchpadView.cpp
+#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
 msgid "Rename"
 msgstr "Ganti Nama"
 
-#: ../../Shells/launchpad/LaunchpadView.cpp
+#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
 msgid "Ungroup"
 msgstr "Pisahkan Grup"
 
-#: ../../Shells/launchpad/LaunchpadView.cpp
+#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
 msgid "Move to Folder"
 msgstr "Pindahkan ke Folder"
 
-#: ../../Shells/launchpad/LaunchpadView.cpp
+#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
 msgid "Remove from Folder"
 msgstr "Keluarkan dari Folder"
 
-#: ../../Shells/launchpad/LaunchpadView.cpp
+#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
 msgid "Send to Desktop"
 msgstr "Kirim ke Desktop"
 
-#: ../../Shells/launchpad/LaunchpadView.cpp
+#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
 msgid "Send to Dock"
 msgstr "Kirim ke Dock"
 
-#: ../../Shells/menubar/AppMenusModel.cpp
+#: ../../Shells/Menus/AppMenusModel.cpp
 msgid "About"
 msgstr "Tentang"
 
-#: ../../Shells/menubar/AppMenusModel.cpp
+#: ../../Shells/Menus/AppMenusModel.cpp
 msgid "Settings"
 msgstr "Pengaturan"
 
-#: ../../Shells/menubar/AppMenusModel.cpp
+#: ../../Shells/Menus/AppMenusModel.cpp
 msgid "Suspend"
 msgstr "Tidur"
 
-#: ../../Shells/menubar/AppMenusModel.cpp
+#: ../../Shells/Menus/AppMenusModel.cpp
 msgid "Shutdown"
 msgstr "Matikan"
 
-#: ../../Shells/menubar/AppMenusModel.cpp
+#: ../../Shells/Menus/AppMenusModel.cpp
 msgid "Lock screen"
 msgstr "Kunci layar"
 
-#: ../../Shells/menubar/AppMenusModel.cpp
+#: ../../Shells/Menus/AppMenusModel.cpp
 msgid "Log out"
 msgstr "Keluar log"
 
-#: ../../Shells/menubar/AppMenusModel.cpp
+#: ../../Shells/Menus/AppMenusModel.cpp
 #, python-brace-format
 msgid "Hide {name}"
 msgstr "Sembunyikan {name}"
 
-#: ../../Shells/menubar/AppMenusModel.cpp
+#: ../../Shells/Menus/AppMenusModel.cpp
 msgid "Hide Others"
 msgstr "Sembunyikan Lainnya"
 
-#: ../../Shells/menubar/ApplicationMenu.cpp
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/Menus/ApplicationMenu.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Desktop"
 msgstr "Desktop"
 
-#: ../../Shells/menubar/MenuBarWindow.cpp
+#: ../../Shells/Menus/MenuBarWindow.cpp
 msgid "Show Percentage"
 msgstr "Tampilkan Persentase"
 
 #. TRANSLATORS: {reason} is a sentence of its own, such as "The VPN service stopped."
-#: ../../Shells/menubar/VpnNotifier.cpp
+#: ../../Shells/SystemIndicators/VpnNotifier.cpp
 #, python-brace-format
 msgid "“{name}” could not connect. {reason}"
 msgstr "“{name}” tidak dapat terhubung. {reason}"
 
-#: ../../Shells/menubar/VpnNotifier.cpp
+#: ../../Shells/SystemIndicators/VpnNotifier.cpp
 msgid "VPN connection failed"
 msgstr "Koneksi VPN gagal"
 
-#: ../../Shells/notification/NotificationCentre.cpp
+#: ../../Shells/Notifications/NotificationCentre.cpp
 #, python-brace-format
 msgid "{n} more notification"
 msgid_plural "{n} more notifications"
 msgstr[0] "{n} notifikasi lainnya"
 
-#: ../../Shells/notification/NotificationCentre.cpp
+#: ../../Shells/Notifications/NotificationCentre.cpp
 msgid "Show Less"
 msgstr "Tampilkan Lebih Sedikit"
 
-#: ../../Shells/notification/NotificationCentre.cpp
+#: ../../Shells/Notifications/NotificationCentre.cpp
 msgid "Notification Center"
 msgstr "Pusat Notifikasi"
 
-#: ../../Shells/notification/NotificationCentre.cpp
+#: ../../Shells/Notifications/NotificationCentre.cpp
 msgid "No Notifications"
 msgstr "Tidak Ada Notifikasi"
 
-#: ../../Shells/notification/NotificationModels.cpp
+#: ../../Shells/Notifications/NotificationModels.cpp
 msgid "Now"
 msgstr "Sekarang"
 
-#: ../../Shells/notification/NotificationModels.cpp
+#: ../../Shells/Notifications/NotificationModels.cpp
 #, python-brace-format
 msgid "{n} minute ago"
 msgid_plural "{n} minutes ago"
 msgstr[0] "{n} menit yang lalu"
 
-#: ../../Shells/notification/NotificationModels.cpp
+#: ../../Shells/Notifications/NotificationModels.cpp
 #, python-brace-format
 msgid "{n} hour ago"
 msgid_plural "{n} hours ago"
 msgstr[0] "{n} jam yang lalu"
 
-#: ../../Shells/notification/NotificationModels.cpp
+#: ../../Shells/Notifications/NotificationModels.cpp
 #, python-brace-format
 msgid "{n} day ago"
 msgid_plural "{n} days ago"
 msgstr[0] "{n} hari yang lalu"
 
-#: ../../Shells/notresponding/NotRespondingSheets.cpp
+#: ../../Shells/NotResponding/NotRespondingSheets.cpp
 #, python-brace-format
 msgid "“{name}” is not responding"
 msgstr "“{name}” tidak merespons"
 
-#: ../../Shells/notresponding/NotRespondingSheets.cpp
+#: ../../Shells/NotResponding/NotRespondingSheets.cpp
 msgid "You can wait for it to respond, or force quit it. Anything it has not saved will be lost."
 msgstr "Anda dapat menunggu hingga aplikasi merespons, atau memaksanya keluar. Semua yang belum disimpan akan hilang."
 
-#: ../../Shells/notresponding/NotRespondingSheets.cpp
+#: ../../Shells/NotResponding/NotRespondingSheets.cpp
 msgid "Force Quit"
 msgstr "Paksa Keluar"
 
-#: ../../Shells/notresponding/NotRespondingSheets.cpp
+#: ../../Shells/NotResponding/NotRespondingSheets.cpp
 msgid "Wait"
 msgstr "Tunggu"
 
-#: ../../Shells/screenshot/CaptureNotifier.cpp
+#: ../../Shells/ScreenCapture/CaptureNotifier.cpp
 msgid "Screen Recording"
 msgstr "Perekaman Layar"
 
-#: ../../Shells/screenshot/CaptureNotifier.cpp data/tilanux-screenshot.desktop
+#: ../../Shells/ScreenCapture/CaptureNotifier.cpp data/tilanux-screenshot.desktop
 msgid "Screenshot"
 msgstr "Tangkapan Layar"
 
-#: ../../Shells/screenshot/CaptureNotifier.cpp
+#: ../../Shells/ScreenCapture/CaptureNotifier.cpp
 msgid "Copied to the clipboard"
 msgstr "Disalin ke papan klip"
 
-#: ../../Shells/screenshot/CaptureNotifier.cpp
+#: ../../Shells/ScreenCapture/CaptureNotifier.cpp
 msgid "Taken from the command line"
 msgstr "Diambil dari baris perintah"
 
-#: ../../Shells/screenshot/CaptureNotifier.cpp
+#: ../../Shells/ScreenCapture/CaptureNotifier.cpp
 msgid "Show in Folder"
 msgstr "Tampilkan di Folder"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Capture Entire Screen"
 msgstr "Tangkap Seluruh Layar"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Capture Selected Window"
 msgstr "Tangkap Jendela Terpilih"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Capture Selected Portion"
 msgstr "Tangkap Bagian Terpilih"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Record Entire Screen"
 msgstr "Rekam Seluruh Layar"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Record Selected Window"
 msgstr "Rekam Jendela Terpilih"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Record Selected Portion"
 msgstr "Rekam Bagian Terpilih"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Options"
 msgstr "Opsi"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Capture"
 msgstr "Tangkap"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Record"
 msgstr "Rekam"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Save to"
 msgstr "Simpan ke"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Videos"
 msgstr "Video"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Screenshots"
 msgstr "Tangkapan Layar"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Documents"
 msgstr "Dokumen"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Clipboard"
 msgstr "Papan Klip"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Other Location…"
 msgstr "Lokasi Lain…"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Timer"
 msgstr "Pengatur Waktu"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgctxt "timer"
 msgid "None"
 msgstr "Tidak Ada"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 #, python-brace-format
 msgid "{n} Second"
 msgid_plural "{n} Seconds"
 msgstr[0] "{n} Detik"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgctxt "microphone"
 msgid "None"
 msgstr "Tidak Ada"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Show Mouse Pointer"
 msgstr "Tampilkan Penunjuk Mouse"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Remember Last Selection"
 msgstr "Ingat Pilihan Terakhir"
 
-#: ../../Shells/screenshot/ScreenCapture.cpp
+#: ../../Shells/ScreenCapture/ScreenCapture.cpp
 msgid "Screen Recording Failed"
 msgstr "Perekaman Layar Gagal"
 
-#: ../../Shells/screenshot/ScreenCapture.cpp
+#: ../../Shells/ScreenCapture/ScreenCapture.cpp
 msgid "Choose a Folder"
 msgstr "Pilih Folder"
 
-#: ../../Shells/screenshot/ScreenCapture.cpp
+#: ../../Shells/ScreenCapture/ScreenCapture.cpp
 msgid "Screenshot Failed"
 msgstr "Tangkapan Layar Gagal"
 
-#: ../../Shells/screenshot/ScreenCapture.cpp
+#: ../../Shells/ScreenCapture/ScreenCapture.cpp
 msgid "The screen could not be captured."
 msgstr "Layar tidak dapat ditangkap."
 
-#: ../../Shells/screenshot/ScreenCapture.cpp
+#: ../../Shells/ScreenCapture/ScreenCapture.cpp
 msgid "The screenshot could not be copied."
 msgstr "Tangkapan layar tidak dapat disalin."
 
-#: ../../Shells/screenshot/ScreenCapture.cpp
+#: ../../Shells/ScreenCapture/ScreenCapture.cpp
 msgid "The screenshot could not be saved."
 msgstr "Tangkapan layar tidak dapat disimpan."
 
-#: ../../Shells/screenshot/ScreenCapture.cpp
+#: ../../Shells/ScreenCapture/ScreenCapture.cpp
 #, python-brace-format
 msgid "{folder} cannot be written to."
 msgstr "{folder} tidak dapat ditulisi."
 
-#: ../../Shells/screenshot/ScreenRecording.cpp
+#: ../../Shells/ScreenCapture/ScreenRecording.cpp
 msgid "The screen recorder could not be started."
 msgstr "Perekam layar tidak dapat dimulai."
 
-#: ../../Shells/screenshot/ScreenRecording.cpp
+#: ../../Shells/ScreenCapture/ScreenRecording.cpp
 msgid "The screen recorder crashed."
 msgstr "Perekam layar mogok."
 
-#: ../../Shells/screenshot/ScreenRecording.cpp
+#: ../../Shells/ScreenCapture/ScreenRecording.cpp
 msgid "The screen recorder failed."
 msgstr "Perekam layar gagal."
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 #, python-brace-format
 msgid "Confirm that “{name}” shows this code."
 msgstr "Pastikan “{name}” menampilkan kode ini."
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 #, python-brace-format
 msgid "Enter the PIN for “{name}”."
 msgstr "Masukkan PIN untuk “{name}”."
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 #, python-brace-format
 msgid "Enter the passkey shown on “{name}”."
 msgstr "Masukkan kunci sandi yang ditampilkan pada “{name}”."
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 #, python-brace-format
 msgid "Type this code on “{name}”, then press Enter on it."
 msgstr "Ketik kode ini pada “{name}”, lalu tekan Enter pada perangkat tersebut."
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 #, python-brace-format
 msgid "Allow “{name}” to use this Bluetooth service?"
 msgstr "Izinkan “{name}” menggunakan layanan Bluetooth ini?"
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 #, python-brace-format
 msgid "Allow “{name}” to pair with this computer?"
 msgstr "Izinkan “{name}” menyandingkan dengan komputer ini?"
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 msgid "Bluetooth Pairing Request"
 msgstr "Permintaan Penyandingan Bluetooth"
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 #, python-brace-format
 msgid "{n} digit entered"
 msgid_plural "{n} digits entered"
 msgstr[0] "{n} digit dimasukkan"
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 msgid "Passkey"
 msgstr "Kunci Sandi"
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
-#: ../../Shells/secrets/VpnSecretFields.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/VpnSecretFields.cpp
 msgid "PIN"
 msgstr "PIN"
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 msgid "Decline"
 msgstr "Tolak"
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 msgid "Confirm"
 msgstr "Konfirmasi"
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 msgid "Pair"
 msgstr "Sandingkan"
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 msgid "Allow"
 msgstr "Izinkan"
 
-#: ../../Shells/secrets/NetworkDialogs.cpp
+#: ../../Shells/AuthorizationPrompts/NetworkDialogs.cpp
 msgid "Private Key Password Required"
 msgstr "Kata Sandi Kunci Privat Diperlukan"
 
-#: ../../Shells/secrets/NetworkDialogs.cpp
+#: ../../Shells/AuthorizationPrompts/NetworkDialogs.cpp
 msgid "Wi-Fi Password Required"
 msgstr "Kata Sandi Wi-Fi Diperlukan"
 
-#: ../../Shells/secrets/NetworkDialogs.cpp
+#: ../../Shells/AuthorizationPrompts/NetworkDialogs.cpp
 msgid "Network Authentication Required"
 msgstr "Autentikasi Jaringan Diperlukan"
 
-#: ../../Shells/secrets/NetworkDialogs.cpp
+#: ../../Shells/AuthorizationPrompts/NetworkDialogs.cpp
 #, python-brace-format
 msgid "The password for “{name}” was not accepted. Try again."
 msgstr "Kata sandi untuk “{name}” tidak diterima. Coba lagi."
 
-#: ../../Shells/secrets/NetworkDialogs.cpp
+#: ../../Shells/AuthorizationPrompts/NetworkDialogs.cpp
 #, python-brace-format
 msgid "Enter the WEP key for “{name}”."
 msgstr "Masukkan kunci WEP untuk “{name}”."
 
 #. TRANSLATORS: {identity} is the user name the network signs in with.
-#: ../../Shells/secrets/NetworkDialogs.cpp
+#: ../../Shells/AuthorizationPrompts/NetworkDialogs.cpp
 #, python-brace-format
 msgid "Enter the password of {identity} for “{name}”."
 msgstr "Masukkan kata sandi {identity} untuk “{name}”."
 
-#: ../../Shells/secrets/NetworkDialogs.cpp
+#: ../../Shells/AuthorizationPrompts/NetworkDialogs.cpp
 #, python-brace-format
 msgid "Enter the password for “{name}”."
 msgstr "Masukkan kata sandi untuk “{name}”."
 
-#: ../../Shells/secrets/NetworkDialogs.cpp
+#: ../../Shells/AuthorizationPrompts/NetworkDialogs.cpp
 msgid "Show password"
 msgstr "Tampilkan kata sandi"
 
-#: ../../Shells/secrets/NetworkDialogs.cpp
+#: ../../Shells/AuthorizationPrompts/NetworkDialogs.cpp
 msgid "WEP key"
 msgstr "Kunci WEP"
 
-#: ../../Shells/secrets/NetworkDialogs.cpp
-#: ../../Shells/secrets/VpnSecretFields.cpp
+#: ../../Shells/AuthorizationPrompts/NetworkDialogs.cpp
+#: ../../Shells/AuthorizationPrompts/VpnSecretFields.cpp
 msgid "Password"
 msgstr "Kata sandi"
 
-#: ../../Shells/secrets/NetworkDialogs.cpp
+#: ../../Shells/AuthorizationPrompts/NetworkDialogs.cpp
 msgid "Connect"
 msgstr "Hubungkan"
 
-#: ../../Shells/secrets/NetworkDialogs.cpp
+#: ../../Shells/AuthorizationPrompts/NetworkDialogs.cpp
 #, python-brace-format
 msgid "Signing in to “{name}” failed. Try again."
 msgstr "Gagal masuk ke “{name}”. Coba lagi."
 
-#: ../../Shells/secrets/NetworkDialogs.cpp
+#: ../../Shells/AuthorizationPrompts/NetworkDialogs.cpp
 msgid "VPN Password Required"
 msgstr "Kata Sandi VPN Diperlukan"
 
-#: ../../Shells/secrets/VpnSecretFields.cpp
+#: ../../Shells/AuthorizationPrompts/VpnSecretFields.cpp
 msgid "Private key password"
 msgstr "Kata sandi kunci privat"
 
-#: ../../Shells/secrets/VpnSecretFields.cpp
+#: ../../Shells/AuthorizationPrompts/VpnSecretFields.cpp
 msgid "Proxy password"
 msgstr "Kata sandi proksi"
 
-#: ../../Shells/secrets/VpnSecretFields.cpp
+#: ../../Shells/AuthorizationPrompts/VpnSecretFields.cpp
 msgid "Certificate password"
 msgstr "Kata sandi sertifikat"
 
-#: ../../Shells/secrets/VpnSecretFields.cpp
+#: ../../Shells/AuthorizationPrompts/VpnSecretFields.cpp
 msgid "Pre-shared key"
 msgstr "Kunci pra-bagi"
 
-#: ../../Shells/secrets/VpnSecretFields.cpp
+#: ../../Shells/AuthorizationPrompts/VpnSecretFields.cpp
 msgid "Machine certificate password"
 msgstr "Kata sandi sertifikat mesin"
 
-#: ../../Shells/secrets/VpnSecretFields.cpp
+#: ../../Shells/AuthorizationPrompts/VpnSecretFields.cpp
 msgid "Group password"
 msgstr "Kata sandi grup"
 
-#: ../../Shells/secrets/VpnSecretFields.cpp
+#: ../../Shells/AuthorizationPrompts/VpnSecretFields.cpp
 msgid "One-time password"
 msgstr "Kata sandi sekali pakai"
 

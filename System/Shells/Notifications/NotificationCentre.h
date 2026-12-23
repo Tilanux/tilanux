@@ -18,8 +18,8 @@
 #include "base/Geometry.h"
 #include "base/Signal.h"
 #include "base/Timer.h"
-#include "Shells/notification/Notification.h"
-#include "Shells/notification/NotificationMotion.h"
+#include "Shells/Notifications/Notification.h"
+#include "Shells/Notifications/NotificationMotion.h"
 #include "ui/View.h"
 #include "ui/Window.h"
 

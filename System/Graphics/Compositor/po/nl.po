@@ -12,23 +12,23 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/auth/AuthView.cpp
+#: ../../Shells/SecurePresentation/AuthView.cpp
 msgid "User name"
 msgstr "Gebruikersnaam"
 
-#: src/auth/AuthView.cpp
+#: ../../Shells/SecurePresentation/AuthView.cpp
 msgid "Press Enter to unlock"
 msgstr "Druk op Enter om te ontgrendelen"
 
-#: src/auth/AuthView.cpp
+#: ../../Shells/SecurePresentation/AuthView.cpp
 msgid "Enter Password"
 msgstr "Voer wachtwoord in"
 
-#: src/auth/AuthView.cpp
+#: ../../Shells/SecurePresentation/AuthView.cpp
 msgid "Fingerprint or Password"
 msgstr "Vingerafdruk of wachtwoord"
 
-#: src/auth/AuthView.cpp
+#: ../../Shells/SecurePresentation/AuthView.cpp
 msgid "Password Required"
 msgstr "Wachtwoord vereist"
 
@@ -45,706 +45,706 @@ msgid "Authentication service unavailable"
 msgstr "Authenticatiedienst niet beschikbaar"
 
 #. TRANSLATORS: an image in the clipboard history and the time it was copied, such as "Image, 10:42:07".
-#: ../../Shells/clipboard/ClipboardHistory.cpp
+#: ../../Shells/Clipboard/ClipboardHistory.cpp
 #, python-brace-format
 msgid "Image, {time}"
 msgstr "Afbeelding, {time}"
 
-#: ../../Shells/clipboard/ClipboardHistory.cpp
+#: ../../Shells/Clipboard/ClipboardHistory.cpp
 #, python-brace-format
 msgid "{n} File"
 msgid_plural "{n} Files"
 msgstr[0] "{n} bestand"
 msgstr[1] "{n} bestanden"
 
-#: ../../Shells/clipboard/ClipboardPickerView.cpp
+#: ../../Shells/Desktop/ClipboardPickerView.cpp
 msgid "Clear the clipboard history?"
 msgstr "Klembordgeschiedenis wissen?"
 
-#: ../../Shells/clipboard/ClipboardPickerView.cpp
-#: ../../Shells/controlcenter/PowerDialog.cpp
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
-#: ../../Shells/secrets/SecretDialog.cpp
+#: ../../Shells/Desktop/ClipboardPickerView.cpp
+#: ../../Shells/SystemIndicators/controlcenter/PowerDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/SecretDialog.cpp
 msgid "Cancel"
 msgstr "Annuleren"
 
-#: ../../Shells/clipboard/ClipboardPickerView.cpp
-#: ../../Shells/notification/NotificationControls.cpp
+#: ../../Shells/Desktop/ClipboardPickerView.cpp
+#: ../../Shells/Notifications/NotificationControls.cpp
 msgid "Clear"
 msgstr "Wissen"
 
-#: ../../Shells/clipboard/ClipboardPickerView.cpp
+#: ../../Shells/Desktop/ClipboardPickerView.cpp
 msgid "Search Clipboard"
 msgstr "Zoeken in klembord"
 
-#: ../../Shells/clipboard/ClipboardPickerView.cpp
+#: ../../Shells/Desktop/ClipboardPickerView.cpp
 msgid "Clipboard Is Empty"
 msgstr "Klembord is leeg"
 
-#: ../../Shells/clipboard/ClipboardPickerView.cpp
+#: ../../Shells/Desktop/ClipboardPickerView.cpp
 msgid "No Results"
 msgstr "Geen resultaten"
 
-#: ../../Shells/controlcenter/ControlCenterView.cpp
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Wi-Fi"
 msgstr "Wifi"
 
-#: ../../Shells/controlcenter/ControlCenterView.cpp
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Bluetooth"
 msgstr "Bluetooth"
 
-#: ../../Shells/controlcenter/ControlCenterView.cpp
+#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
 msgid "Dark Mode"
 msgstr "Donkere modus"
 
-#: ../../Shells/controlcenter/ControlCenterView.cpp
+#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
 msgid "Do Not Disturb"
 msgstr "Niet storen"
 
-#: ../../Shells/controlcenter/ControlCenterView.cpp
+#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
 msgid "Camera"
 msgstr "Camera"
 
-#: ../../Shells/controlcenter/ControlCenterView.cpp
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Microphone"
 msgstr "Microfoon"
 
 #. TRANSLATORS: the title of the screen brightness slider.
-#: ../../Shells/controlcenter/ControlCenterView.cpp
+#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
 msgid "Display"
 msgstr "Beeldscherm"
 
-#: ../../Shells/controlcenter/ControlCenterView.cpp
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Sound"
 msgstr "Geluid"
 
-#: ../../Shells/controlcenter/ControlCenterView.cpp
+#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
 msgid "Off"
 msgstr "Uit"
 
-#: ../../Shells/controlcenter/ControlCenterView.cpp
+#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
 msgid "On"
 msgstr "Aan"
 
-#: ../../Shells/controlcenter/PowerDialog.cpp
+#: ../../Shells/SystemIndicators/controlcenter/PowerDialog.cpp
 msgid "Every application is asked to quit first, so you can save your work."
 msgstr "Elke app wordt eerst gevraagd te stoppen, zodat je je werk kunt opslaan."
 
-#: ../../Shells/controlcenter/PowerDialog.cpp
+#: ../../Shells/SystemIndicators/controlcenter/PowerDialog.cpp
 msgid "Restart now?"
 msgstr "Nu opnieuw opstarten?"
 
-#: ../../Shells/controlcenter/PowerDialog.cpp
+#: ../../Shells/SystemIndicators/controlcenter/PowerDialog.cpp
 msgid "Shut down now?"
 msgstr "Nu uitschakelen?"
 
-#: ../../Shells/controlcenter/PowerDialog.cpp
+#: ../../Shells/SystemIndicators/controlcenter/PowerDialog.cpp
 msgid "Log out now?"
 msgstr "Nu afmelden?"
 
-#: ../../Shells/controlcenter/PowerDialog.cpp
-#: ../../Shells/menubar/AppMenusModel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/PowerDialog.cpp
+#: ../../Shells/Menus/AppMenusModel.cpp
 msgid "Restart"
 msgstr "Herstarten"
 
-#: ../../Shells/controlcenter/PowerDialog.cpp
+#: ../../Shells/SystemIndicators/controlcenter/PowerDialog.cpp
 msgid "Shut Down"
 msgstr "Uitschakelen"
 
-#: ../../Shells/controlcenter/PowerDialog.cpp
+#: ../../Shells/SystemIndicators/controlcenter/PowerDialog.cpp
 msgid "Log Out"
 msgstr "Afmelden"
 
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Wi-Fi Settings"
 msgstr "Wifi-instellingen"
 
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Hotspot"
 msgstr "Hotspot"
 
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Sound Settings"
 msgstr "Geluidsinstellingen"
 
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "No output device"
 msgstr "Geen uitvoerapparaat"
 
 #. TRANSLATORS: the heading above the list of sound output devices.
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Output"
 msgstr "Uitvoer"
 
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Bluetooth Settings"
 msgstr "Bluetooth-instellingen"
 
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Power save"
 msgstr "Energiebesparing"
 
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Balanced"
 msgstr "Gebalanceerd"
 
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Performance"
 msgstr "Prestaties"
 
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Battery"
 msgstr "Batterij"
 
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Battery Settings"
 msgstr "Batterij-instellingen"
 
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Power Mode"
 msgstr "Energiemodus"
 
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Power Source: Battery"
 msgstr "Stroombron: batterij"
 
-#: ../../Shells/controlcenter/StatusPanel.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
 msgid "Power Source: Power Adapter"
 msgstr "Stroombron: lichtnetadapter"
 
-#: ../../Shells/controlcenter/Tiles.cpp
+#: ../../Shells/SystemIndicators/controlcenter/Tiles.cpp
 msgid "Not Playing"
 msgstr "Speelt niet af"
 
 #. TRANSLATORS: {name} is an application's name, as in the other "is using" sentences.
-#: ../../Shells/controlcenter/Tiles.cpp
+#: ../../Shells/SystemIndicators/controlcenter/Tiles.cpp
 #, python-brace-format
 msgid "{name} is using the camera and microphone and recording system audio"
 msgstr "{name} gebruikt de camera en microfoon en neemt systeemgeluid op"
 
-#: ../../Shells/controlcenter/Tiles.cpp
+#: ../../Shells/SystemIndicators/controlcenter/Tiles.cpp
 #, python-brace-format
 msgid "{name} is using the camera and microphone"
 msgstr "{name} gebruikt de camera en microfoon"
 
-#: ../../Shells/controlcenter/Tiles.cpp
+#: ../../Shells/SystemIndicators/controlcenter/Tiles.cpp
 #, python-brace-format
 msgid "{name} is using the camera and recording system audio"
 msgstr "{name} gebruikt de camera en neemt systeemgeluid op"
 
-#: ../../Shells/controlcenter/Tiles.cpp
+#: ../../Shells/SystemIndicators/controlcenter/Tiles.cpp
 #, python-brace-format
 msgid "{name} is using the microphone and recording system audio"
 msgstr "{name} gebruikt de microfoon en neemt systeemgeluid op"
 
-#: ../../Shells/controlcenter/Tiles.cpp
+#: ../../Shells/SystemIndicators/controlcenter/Tiles.cpp
 #, python-brace-format
 msgid "{name} is using the camera"
 msgstr "{name} gebruikt de camera"
 
-#: ../../Shells/controlcenter/Tiles.cpp
+#: ../../Shells/SystemIndicators/controlcenter/Tiles.cpp
 #, python-brace-format
 msgid "{name} is using the microphone"
 msgstr "{name} gebruikt de microfoon"
 
-#: ../../Shells/controlcenter/Tiles.cpp
+#: ../../Shells/SystemIndicators/controlcenter/Tiles.cpp
 #, python-brace-format
 msgid "{name} is recording system audio"
 msgstr "{name} neemt systeemgeluid op"
 
-#: ../../Shells/dock/DockModel.cpp
+#: ../../Shells/Desktop/dock/DockModel.cpp
 msgid "Apps"
 msgstr "Apps"
 
-#: ../../Shells/dock/DockWindow.cpp
+#: ../../Shells/Desktop/dock/DockWindow.cpp
 msgid "Trash"
 msgstr "Prullenmand"
 
-#: ../../Shells/dock/DockWindow.cpp ../../Shells/launchpad/LaunchpadView.cpp
+#: ../../Shells/Desktop/dock/DockWindow.cpp ../../Shells/Desktop/launchpad/LaunchpadView.cpp
 msgid "Remove from Dock"
 msgstr "Verwijderen uit Dock"
 
-#: ../../Shells/dock/DockWindow.cpp
+#: ../../Shells/Desktop/dock/DockWindow.cpp
 msgid "Keep in Dock"
 msgstr "In Dock houden"
 
-#: ../../Shells/dock/DockWindow.cpp ../../Shells/launchpad/LaunchpadView.cpp
+#: ../../Shells/Desktop/dock/DockWindow.cpp ../../Shells/Desktop/launchpad/LaunchpadView.cpp
 msgid "Open"
 msgstr "Openen"
 
-#: ../../Shells/dock/DockWindow.cpp ../../Shells/menubar/AppMenusModel.cpp
+#: ../../Shells/Desktop/dock/DockWindow.cpp ../../Shells/Menus/AppMenusModel.cpp
 msgid "Quit"
 msgstr "Stoppen"
 
-#: ../../Shells/dock/DockWindow.cpp
+#: ../../Shells/Desktop/dock/DockWindow.cpp
 msgid "Restore"
 msgstr "Herstellen"
 
-#: ../../Shells/dock/DockWindow.cpp ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/Desktop/dock/DockWindow.cpp ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Close"
 msgstr "Sluiten"
 
-#: ../../Shells/dock/DockWindow.cpp
+#: ../../Shells/Desktop/dock/DockWindow.cpp
 msgid "Empty Trash"
 msgstr "Prullenmand legen"
 
-#: ../../Shells/dock/DockWindow.cpp ../../Shells/menubar/MenuBarWindow.cpp
+#: ../../Shells/Desktop/dock/DockWindow.cpp ../../Shells/Menus/MenuBarWindow.cpp
 msgid "Remove"
 msgstr "Verwijderen"
 
-#: ../../Shells/launchpad/LaunchpadSearchField.cpp
+#: ../../Shells/Desktop/launchpad/LaunchpadSearchField.cpp
 msgid "Search"
 msgstr "Zoeken"
 
-#: ../../Shells/launchpad/LaunchpadView.cpp
+#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
 msgid "New Folder"
 msgstr "Nieuwe map"
 
-#: ../../Shells/launchpad/LaunchpadView.cpp
+#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
 msgid "Not found"
 msgstr "Niet gevonden"
 
-#: ../../Shells/launchpad/LaunchpadView.cpp
+#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
 msgid "Rename"
 msgstr "Hernoemen"
 
-#: ../../Shells/launchpad/LaunchpadView.cpp
+#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
 msgid "Ungroup"
 msgstr "Groep opheffen"
 
-#: ../../Shells/launchpad/LaunchpadView.cpp
+#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
 msgid "Move to Folder"
 msgstr "Naar map verplaatsen"
 
-#: ../../Shells/launchpad/LaunchpadView.cpp
+#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
 msgid "Remove from Folder"
 msgstr "Uit map verwijderen"
 
-#: ../../Shells/launchpad/LaunchpadView.cpp
+#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
 msgid "Send to Desktop"
 msgstr "Naar bureaublad"
 
-#: ../../Shells/launchpad/LaunchpadView.cpp
+#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
 msgid "Send to Dock"
 msgstr "Naar Dock"
 
-#: ../../Shells/menubar/AppMenusModel.cpp
+#: ../../Shells/Menus/AppMenusModel.cpp
 msgid "About"
 msgstr "Over"
 
-#: ../../Shells/menubar/AppMenusModel.cpp
+#: ../../Shells/Menus/AppMenusModel.cpp
 msgid "Settings"
 msgstr "Instellingen"
 
-#: ../../Shells/menubar/AppMenusModel.cpp
+#: ../../Shells/Menus/AppMenusModel.cpp
 msgid "Suspend"
 msgstr "Slaapstand"
 
-#: ../../Shells/menubar/AppMenusModel.cpp
+#: ../../Shells/Menus/AppMenusModel.cpp
 msgid "Shutdown"
 msgstr "Uitschakelen"
 
-#: ../../Shells/menubar/AppMenusModel.cpp
+#: ../../Shells/Menus/AppMenusModel.cpp
 msgid "Lock screen"
 msgstr "Scherm vergrendelen"
 
-#: ../../Shells/menubar/AppMenusModel.cpp
+#: ../../Shells/Menus/AppMenusModel.cpp
 msgid "Log out"
 msgstr "Afmelden"
 
-#: ../../Shells/menubar/AppMenusModel.cpp
+#: ../../Shells/Menus/AppMenusModel.cpp
 #, python-brace-format
 msgid "Hide {name}"
 msgstr "{name} verbergen"
 
-#: ../../Shells/menubar/AppMenusModel.cpp
+#: ../../Shells/Menus/AppMenusModel.cpp
 msgid "Hide Others"
 msgstr "Andere verbergen"
 
-#: ../../Shells/menubar/ApplicationMenu.cpp
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/Menus/ApplicationMenu.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Desktop"
 msgstr "Bureaublad"
 
-#: ../../Shells/menubar/MenuBarWindow.cpp
+#: ../../Shells/Menus/MenuBarWindow.cpp
 msgid "Show Percentage"
 msgstr "Percentage tonen"
 
 #. TRANSLATORS: {reason} is a sentence of its own, such as "The VPN service stopped."
-#: ../../Shells/menubar/VpnNotifier.cpp
+#: ../../Shells/SystemIndicators/VpnNotifier.cpp
 #, python-brace-format
 msgid "“{name}” could not connect. {reason}"
 msgstr "“{name}” kan geen verbinding maken. {reason}"
 
-#: ../../Shells/menubar/VpnNotifier.cpp
+#: ../../Shells/SystemIndicators/VpnNotifier.cpp
 msgid "VPN connection failed"
 msgstr "VPN-verbinding mislukt"
 
-#: ../../Shells/notification/NotificationCentre.cpp
+#: ../../Shells/Notifications/NotificationCentre.cpp
 #, python-brace-format
 msgid "{n} more notification"
 msgid_plural "{n} more notifications"
 msgstr[0] "Nog {n} melding"
 msgstr[1] "Nog {n} meldingen"
 
-#: ../../Shells/notification/NotificationCentre.cpp
+#: ../../Shells/Notifications/NotificationCentre.cpp
 msgid "Show Less"
 msgstr "Minder tonen"
 
-#: ../../Shells/notification/NotificationCentre.cpp
+#: ../../Shells/Notifications/NotificationCentre.cpp
 msgid "Notification Center"
 msgstr "Berichtencentrum"
 
-#: ../../Shells/notification/NotificationCentre.cpp
+#: ../../Shells/Notifications/NotificationCentre.cpp
 msgid "No Notifications"
 msgstr "Geen meldingen"
 
-#: ../../Shells/notification/NotificationModels.cpp
+#: ../../Shells/Notifications/NotificationModels.cpp
 msgid "Now"
 msgstr "Nu"
 
-#: ../../Shells/notification/NotificationModels.cpp
+#: ../../Shells/Notifications/NotificationModels.cpp
 #, python-brace-format
 msgid "{n} minute ago"
 msgid_plural "{n} minutes ago"
 msgstr[0] "{n} minuut geleden"
 msgstr[1] "{n} minuten geleden"
 
-#: ../../Shells/notification/NotificationModels.cpp
+#: ../../Shells/Notifications/NotificationModels.cpp
 #, python-brace-format
 msgid "{n} hour ago"
 msgid_plural "{n} hours ago"
 msgstr[0] "{n} uur geleden"
 msgstr[1] "{n} uur geleden"
 
-#: ../../Shells/notification/NotificationModels.cpp
+#: ../../Shells/Notifications/NotificationModels.cpp
 #, python-brace-format
 msgid "{n} day ago"
 msgid_plural "{n} days ago"
 msgstr[0] "{n} dag geleden"
 msgstr[1] "{n} dagen geleden"
 
-#: ../../Shells/notresponding/NotRespondingSheets.cpp
+#: ../../Shells/NotResponding/NotRespondingSheets.cpp
 #, python-brace-format
 msgid "“{name}” is not responding"
 msgstr "“{name}” reageert niet"
 
-#: ../../Shells/notresponding/NotRespondingSheets.cpp
+#: ../../Shells/NotResponding/NotRespondingSheets.cpp
 msgid "You can wait for it to respond, or force quit it. Anything it has not saved will be lost."
 msgstr "Je kunt wachten tot de app reageert of de app geforceerd stoppen. Alles wat niet is opgeslagen, gaat verloren."
 
-#: ../../Shells/notresponding/NotRespondingSheets.cpp
+#: ../../Shells/NotResponding/NotRespondingSheets.cpp
 msgid "Force Quit"
 msgstr "Geforceerd stoppen"
 
-#: ../../Shells/notresponding/NotRespondingSheets.cpp
+#: ../../Shells/NotResponding/NotRespondingSheets.cpp
 msgid "Wait"
 msgstr "Wachten"
 
-#: ../../Shells/screenshot/CaptureNotifier.cpp
+#: ../../Shells/ScreenCapture/CaptureNotifier.cpp
 msgid "Screen Recording"
 msgstr "Schermopname"
 
-#: ../../Shells/screenshot/CaptureNotifier.cpp data/tilanux-screenshot.desktop
+#: ../../Shells/ScreenCapture/CaptureNotifier.cpp data/tilanux-screenshot.desktop
 msgid "Screenshot"
 msgstr "Schermafbeelding"
 
-#: ../../Shells/screenshot/CaptureNotifier.cpp
+#: ../../Shells/ScreenCapture/CaptureNotifier.cpp
 msgid "Copied to the clipboard"
 msgstr "Gekopieerd naar het klembord"
 
-#: ../../Shells/screenshot/CaptureNotifier.cpp
+#: ../../Shells/ScreenCapture/CaptureNotifier.cpp
 msgid "Taken from the command line"
 msgstr "Gemaakt vanaf de opdrachtregel"
 
-#: ../../Shells/screenshot/CaptureNotifier.cpp
+#: ../../Shells/ScreenCapture/CaptureNotifier.cpp
 msgid "Show in Folder"
 msgstr "Tonen in map"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Capture Entire Screen"
 msgstr "Hele scherm vastleggen"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Capture Selected Window"
 msgstr "Geselecteerd venster vastleggen"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Capture Selected Portion"
 msgstr "Geselecteerd deel vastleggen"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Record Entire Screen"
 msgstr "Hele scherm opnemen"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Record Selected Window"
 msgstr "Geselecteerd venster opnemen"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Record Selected Portion"
 msgstr "Geselecteerd deel opnemen"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Options"
 msgstr "Opties"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Capture"
 msgstr "Vastleggen"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Record"
 msgstr "Opnemen"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Save to"
 msgstr "Bewaren in"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Videos"
 msgstr "Video's"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Screenshots"
 msgstr "Schermafbeeldingen"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Documents"
 msgstr "Documenten"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Clipboard"
 msgstr "Klembord"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Other Location…"
 msgstr "Andere locatie…"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Timer"
 msgstr "Timer"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgctxt "timer"
 msgid "None"
 msgstr "Geen"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 #, python-brace-format
 msgid "{n} Second"
 msgid_plural "{n} Seconds"
 msgstr[0] "{n} seconde"
 msgstr[1] "{n} seconden"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgctxt "microphone"
 msgid "None"
 msgstr "Geen"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Show Mouse Pointer"
 msgstr "Muisaanwijzer tonen"
 
-#: ../../Shells/screenshot/CaptureToolbar.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
 msgid "Remember Last Selection"
 msgstr "Laatste selectie onthouden"
 
-#: ../../Shells/screenshot/ScreenCapture.cpp
+#: ../../Shells/ScreenCapture/ScreenCapture.cpp
 msgid "Screen Recording Failed"
 msgstr "Schermopname mislukt"
 
-#: ../../Shells/screenshot/ScreenCapture.cpp
+#: ../../Shells/ScreenCapture/ScreenCapture.cpp
 msgid "Choose a Folder"
 msgstr "Kies een map"
 
-#: ../../Shells/screenshot/ScreenCapture.cpp
+#: ../../Shells/ScreenCapture/ScreenCapture.cpp
 msgid "Screenshot Failed"
 msgstr "Schermafbeelding mislukt"
 
-#: ../../Shells/screenshot/ScreenCapture.cpp
+#: ../../Shells/ScreenCapture/ScreenCapture.cpp
 msgid "The screen could not be captured."
 msgstr "Het scherm kan niet worden vastgelegd."
 
-#: ../../Shells/screenshot/ScreenCapture.cpp
+#: ../../Shells/ScreenCapture/ScreenCapture.cpp
 msgid "The screenshot could not be copied."
 msgstr "De schermafbeelding kan niet worden gekopieerd."
 
-#: ../../Shells/screenshot/ScreenCapture.cpp
+#: ../../Shells/ScreenCapture/ScreenCapture.cpp
 msgid "The screenshot could not be saved."
 msgstr "De schermafbeelding kan niet worden opgeslagen."
 
-#: ../../Shells/screenshot/ScreenCapture.cpp
+#: ../../Shells/ScreenCapture/ScreenCapture.cpp
 #, python-brace-format
 msgid "{folder} cannot be written to."
 msgstr "Er kan niet worden geschreven naar {folder}."
 
-#: ../../Shells/screenshot/ScreenRecording.cpp
+#: ../../Shells/ScreenCapture/ScreenRecording.cpp
 msgid "The screen recorder could not be started."
 msgstr "De schermrecorder kan niet worden gestart."
 
-#: ../../Shells/screenshot/ScreenRecording.cpp
+#: ../../Shells/ScreenCapture/ScreenRecording.cpp
 msgid "The screen recorder crashed."
 msgstr "De schermrecorder is gecrasht."
 
-#: ../../Shells/screenshot/ScreenRecording.cpp
+#: ../../Shells/ScreenCapture/ScreenRecording.cpp
 msgid "The screen recorder failed."
 msgstr "De schermrecorder is mislukt."
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 #, python-brace-format
 msgid "Confirm that “{name}” shows this code."
 msgstr "Bevestig dat “{name}” deze code toont."
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 #, python-brace-format
 msgid "Enter the PIN for “{name}”."
 msgstr "Voer de pincode voor “{name}” in."
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 #, python-brace-format
 msgid "Enter the passkey shown on “{name}”."
 msgstr "Voer de toegangscode in die op “{name}” wordt getoond."
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 #, python-brace-format
 msgid "Type this code on “{name}”, then press Enter on it."
 msgstr "Typ deze code op “{name}” en druk daar op Enter."
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 #, python-brace-format
 msgid "Allow “{name}” to use this Bluetooth service?"
 msgstr "“{name}” toestaan deze bluetoothdienst te gebruiken?"
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 #, python-brace-format
 msgid "Allow “{name}” to pair with this computer?"
 msgstr "“{name}” toestaan te koppelen met deze computer?"
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 msgid "Bluetooth Pairing Request"
 msgstr "Bluetooth-koppelverzoek"
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 #, python-brace-format
 msgid "{n} digit entered"
 msgid_plural "{n} digits entered"
 msgstr[0] "{n} cijfer ingevoerd"
 msgstr[1] "{n} cijfers ingevoerd"
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 msgid "Passkey"
 msgstr "Toegangscode"
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
-#: ../../Shells/secrets/VpnSecretFields.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/VpnSecretFields.cpp
 msgid "PIN"
 msgstr "Pincode"
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 msgid "Decline"
 msgstr "Weigeren"
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 msgid "Confirm"
 msgstr "Bevestigen"
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 msgid "Pair"
 msgstr "Koppelen"
 
-#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 msgid "Allow"
 msgstr "Toestaan"
 
-#: ../../Shells/secrets/NetworkDialogs.cpp
+#: ../../Shells/AuthorizationPrompts/NetworkDialogs.cpp
 msgid "Private Key Password Required"
 msgstr "Wachtwoord voor privésleutel vereist"
 
-#: ../../Shells/secrets/NetworkDialogs.cpp
+#: ../../Shells/AuthorizationPrompts/NetworkDialogs.cpp
 msgid "Wi-Fi Password Required"
 msgstr "Wifi-wachtwoord vereist"
 
-#: ../../Shells/secrets/NetworkDialogs.cpp
+#: ../../Shells/AuthorizationPrompts/NetworkDialogs.cpp
 msgid "Network Authentication Required"
 msgstr "Netwerkauthenticatie vereist"
 
-#: ../../Shells/secrets/NetworkDialogs.cpp
+#: ../../Shells/AuthorizationPrompts/NetworkDialogs.cpp
 #, python-brace-format
 msgid "The password for “{name}” was not accepted. Try again."
 msgstr "Het wachtwoord voor “{name}” is niet geaccepteerd. Probeer het opnieuw."
 
-#: ../../Shells/secrets/NetworkDialogs.cpp
+#: ../../Shells/AuthorizationPrompts/NetworkDialogs.cpp
 #, python-brace-format
 msgid "Enter the WEP key for “{name}”."
 msgstr "Voer de WEP-sleutel voor “{name}” in."
 
 #. TRANSLATORS: {identity} is the user name the network signs in with.
-#: ../../Shells/secrets/NetworkDialogs.cpp
+#: ../../Shells/AuthorizationPrompts/NetworkDialogs.cpp
 #, python-brace-format
 msgid "Enter the password of {identity} for “{name}”."
 msgstr "Voer het wachtwoord van {identity} voor “{name}” in."
 
-#: ../../Shells/secrets/NetworkDialogs.cpp
+#: ../../Shells/AuthorizationPrompts/NetworkDialogs.cpp
 #, python-brace-format
 msgid "Enter the password for “{name}”."
 msgstr "Voer het wachtwoord voor “{name}” in."
 
-#: ../../Shells/secrets/NetworkDialogs.cpp
+#: ../../Shells/AuthorizationPrompts/NetworkDialogs.cpp
 msgid "Show password"
 msgstr "Wachtwoord tonen"
 
-#: ../../Shells/secrets/NetworkDialogs.cpp
+#: ../../Shells/AuthorizationPrompts/NetworkDialogs.cpp
 msgid "WEP key"
 msgstr "WEP-sleutel"
 
-#: ../../Shells/secrets/NetworkDialogs.cpp
-#: ../../Shells/secrets/VpnSecretFields.cpp
+#: ../../Shells/AuthorizationPrompts/NetworkDialogs.cpp
+#: ../../Shells/AuthorizationPrompts/VpnSecretFields.cpp
 msgid "Password"
 msgstr "Wachtwoord"
 
-#: ../../Shells/secrets/NetworkDialogs.cpp
+#: ../../Shells/AuthorizationPrompts/NetworkDialogs.cpp
 msgid "Connect"
 msgstr "Verbinden"
 
-#: ../../Shells/secrets/NetworkDialogs.cpp
+#: ../../Shells/AuthorizationPrompts/NetworkDialogs.cpp
 #, python-brace-format
 msgid "Signing in to “{name}” failed. Try again."
 msgstr "Inloggen bij “{name}” mislukt. Probeer het opnieuw."
 
-#: ../../Shells/secrets/NetworkDialogs.cpp
+#: ../../Shells/AuthorizationPrompts/NetworkDialogs.cpp
 msgid "VPN Password Required"
 msgstr "VPN-wachtwoord vereist"
 
-#: ../../Shells/secrets/VpnSecretFields.cpp
+#: ../../Shells/AuthorizationPrompts/VpnSecretFields.cpp
 msgid "Private key password"
 msgstr "Wachtwoord voor privésleutel"
 
-#: ../../Shells/secrets/VpnSecretFields.cpp
+#: ../../Shells/AuthorizationPrompts/VpnSecretFields.cpp
 msgid "Proxy password"
 msgstr "Proxywachtwoord"
 
-#: ../../Shells/secrets/VpnSecretFields.cpp
+#: ../../Shells/AuthorizationPrompts/VpnSecretFields.cpp
 msgid "Certificate password"
 msgstr "Certificaatwachtwoord"
 
-#: ../../Shells/secrets/VpnSecretFields.cpp
+#: ../../Shells/AuthorizationPrompts/VpnSecretFields.cpp
 msgid "Pre-shared key"
 msgstr "Vooraf gedeelde sleutel"
 
-#: ../../Shells/secrets/VpnSecretFields.cpp
+#: ../../Shells/AuthorizationPrompts/VpnSecretFields.cpp
 msgid "Machine certificate password"
 msgstr "Wachtwoord voor computercertificaat"
 
-#: ../../Shells/secrets/VpnSecretFields.cpp
+#: ../../Shells/AuthorizationPrompts/VpnSecretFields.cpp
 msgid "Group password"
 msgstr "Groepswachtwoord"
 
-#: ../../Shells/secrets/VpnSecretFields.cpp
+#: ../../Shells/AuthorizationPrompts/VpnSecretFields.cpp
 msgid "One-time password"
 msgstr "Eenmalig wachtwoord"
 

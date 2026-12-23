@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "Shells/secrets/SecretStore.h"
+#include "Shells/AuthorizationPrompts/SecretStore.h"
 
 #include <chrono>
 #include <tuple>
@@ -10,7 +10,7 @@
 #include "base/Logging.h"
 #include "base/Timer.h"
 #include "base/EventLoop.h"
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 
 namespace tilanux::shell {
 

@@ -16,7 +16,7 @@
 #include "scene/Scene.h"
 #include "ShmTestUtil.h"
 #include "switcher/SwitcherView.h"
-#include "embedded/SurfaceHost.h"
+#include "toolkit_host/SurfaceHost.h"
 #include "ui/Bitmap.h"
 #include "wm/Window.h"
 #include "wm/WindowManager.h"

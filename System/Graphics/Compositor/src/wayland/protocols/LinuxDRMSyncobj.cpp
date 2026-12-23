@@ -17,8 +17,8 @@
 #include "compositor/Buffer.h"
 #include "compositor/Surface.h"
 #include "compositor/SurfaceObserver.h"
-#include "core/Logging.h"
-#include "core/ScopedFd.h"
+#include "runtime/Logging.h"
+#include "runtime/ScopedFd.h"
 #include "render/DRMSyncobj.h"
 #include "wayland/ServerUtil.h"
 

@@ -85,6 +85,6 @@ __pycache__/
 
 # Credentials — never commit. (Only patterns no legitimate file can match:
 # the public archive keyring files under keys/ and config/archives/ are
-# tracked build inputs, and System/Shells/secrets/ is first-party source.)
+# tracked build inputs, and System/Shells/AuthorizationPrompts/ is first-party source.)
 *.token
 .git-credentials

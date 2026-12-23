@@ -23,7 +23,7 @@
 
 #include "backend/drm/DRMFramebuffer.h"
 #include "backend/drm/PlaneAssignment.h"
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 #include "scene/SurfaceNode.h"
 
 namespace tilanux::backend {

@@ -3,10 +3,10 @@
 // found in the LICENSE file.
 
 #include "input/TouchscreenSettings.h"
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 
 
-#include "core/Preferences.h"
+#include "runtime/Preferences.h"
 #include "input/DBusExport.h"
 
 namespace tilanux::input {

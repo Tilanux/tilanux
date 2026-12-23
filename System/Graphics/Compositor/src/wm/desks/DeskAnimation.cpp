@@ -12,7 +12,7 @@
 #include <utility>
 
 #include "base/EventLoop.h"
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 #include "wm/desks/Desk.h"
 #include "wm/Window.h"
 #include "wm/WindowManager.h"

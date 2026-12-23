@@ -2,13 +2,13 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "Shells/WindowRenderer.h"
+#include "Shells/Hosting/WindowRenderer.h"
 
 #include <algorithm>
 
 #include "render/Renderer.h"
-#include "Shells/ShellWindow.h"
-#include "embedded/SurfaceHost.h"
+#include "Shells/Hosting/ShellWindow.h"
+#include "toolkit_host/SurfaceHost.h"
 
 namespace tilanux::shell {
 

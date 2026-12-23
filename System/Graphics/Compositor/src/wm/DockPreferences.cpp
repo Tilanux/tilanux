@@ -7,8 +7,8 @@
 #include <filesystem>
 #include <system_error>
 
-#include "core/MainLoop.h"
-#include "core/Preferences.h"
+#include "runtime/MainLoop.h"
+#include "runtime/Preferences.h"
 #include "wm/DockLayoutManager.h"
 #include "wm/WindowManager.h"
 

@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "Shells/ShellWindow.h"
+#include "Shells/Hosting/ShellWindow.h"
 
 #include <algorithm>
 #include <cmath>
@@ -13,11 +13,11 @@
 #include "compositor/Compositor.h"
 #include "compositor/Surface.h"
 #include "render/Renderer.h"
-#include "Shells/Shell.h"
-#include "Shells/ShellHost.h"
-#include "Shells/ShellInput.h"
-#include "Shells/WindowRenderer.h"
-#include "embedded/SurfaceHost.h"
+#include "Shells/Hosting/Shell.h"
+#include "Shells/Hosting/ShellHost.h"
+#include "Shells/Hosting/ShellInput.h"
+#include "Shells/Hosting/WindowRenderer.h"
+#include "toolkit_host/SurfaceHost.h"
 #include "platform/EmbeddedWindow.h"
 #include "ui/View.h"
 #include "wayland/protocols/XdgPositioner.h"

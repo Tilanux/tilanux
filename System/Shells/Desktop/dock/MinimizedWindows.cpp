@@ -2,11 +2,11 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "Shells/dock/MinimizedWindows.h"
+#include "Shells/Desktop/dock/MinimizedWindows.h"
 
-#include "Shells/common/TaskWindows.h"
-#include "Shells/dock/DockModel.h"
-#include "Shells/dock/DockSettings.h"
+#include "Shells/ApplicationTracking/TaskWindows.h"
+#include "Shells/Desktop/dock/DockModel.h"
+#include "Shells/Desktop/dock/DockSettings.h"
 
 namespace tilanux::shell {
 

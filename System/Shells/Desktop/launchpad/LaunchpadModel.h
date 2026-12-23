@@ -16,8 +16,8 @@
 #include "base/Signal.h"
 #include "base/ThreadPool.h"
 #include "base/Timer.h"
-#include "Shells/common/ListModel.h"
-#include "Shells/common/SyncedList.h"
+#include "Shells/Hosting/ListModel.h"
+#include "Shells/Desktop/launchpad/SyncedList.h"
 
 #include "base/AppLauncher.h"
 

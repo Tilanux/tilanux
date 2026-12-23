@@ -11,7 +11,7 @@
 // Kept for tests that still reach these through this header.
 #include "base/EventLoop.h"
 #include "base/Timer.h"
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 
 namespace tilanux::test {
 

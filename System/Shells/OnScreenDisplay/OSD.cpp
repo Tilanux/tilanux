@@ -5,17 +5,17 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "Shells/osd/OSD.h"
+#include "Shells/OnScreenDisplay/OSD.h"
 
 #include <algorithm>
 #include <cmath>
 
 #include "base/DBus.h"
 #include "base/Logging.h"
-#include "core/MainLoop.h"
-#include "Shells/osd/LevelTrack.h"
-#include "Shells/ShellData.h"
-#include "Shells/ShellWindow.h"
+#include "runtime/MainLoop.h"
+#include "Shells/OnScreenDisplay/LevelTrack.h"
+#include "Shells/Hosting/ShellData.h"
+#include "Shells/Hosting/ShellWindow.h"
 #include "platform/EmbeddedWindow.h"
 #include "ui/Theme.h"
 #include "wm/Window.h"

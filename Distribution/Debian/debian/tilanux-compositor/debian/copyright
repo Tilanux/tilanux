@@ -20,14 +20,14 @@ Comment: Files that follow Chromium's code keep its notice (LICENSE.chromium);
 Files: System/Graphics/Compositor/src/media/*
        System/Graphics/Compositor/src/render/VideoFrame.cpp
        System/Graphics/Compositor/src/render/VideoFrame.h
-       System/Shells/wallpaper/MotionDecoder.cpp
-       System/Shells/wallpaper/MotionDecoder.h
-       System/Shells/wallpaper/MotionPlaybackPolicy.cpp
-       System/Shells/wallpaper/MotionPlaybackPolicy.h
-       System/Shells/wallpaper/MotionWallpaper.cpp
-       System/Shells/wallpaper/MotionWallpaper.h
-       System/Shells/wallpaper/PlaybackClock.cpp
-       System/Shells/wallpaper/PlaybackClock.h
+       System/Shells/Wallpaper/MotionDecoder.cpp
+       System/Shells/Wallpaper/MotionDecoder.h
+       System/Shells/Wallpaper/MotionPlaybackPolicy.cpp
+       System/Shells/Wallpaper/MotionPlaybackPolicy.h
+       System/Shells/Wallpaper/MotionWallpaper.cpp
+       System/Shells/Wallpaper/MotionWallpaper.h
+       System/Shells/Wallpaper/PlaybackClock.cpp
+       System/Shells/Wallpaper/PlaybackClock.h
        System/Graphics/Compositor/tests/Motion*
 Copyright: 2026 Asaad Khan <developer.asaad@gmail.com>
 License: LicenseRef-Tilanux-Proprietary

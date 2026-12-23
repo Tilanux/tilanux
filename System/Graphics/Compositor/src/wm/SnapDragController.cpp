@@ -5,8 +5,8 @@
 #include "wm/SnapDragController.h"
 
 #include "compositor/Compositor.h"
-#include "core/Logging.h"
-#include "core/MainLoop.h"
+#include "runtime/Logging.h"
+#include "runtime/MainLoop.h"
 #include "scene/SnapPreviewNode.h"
 #include "wm/Window.h"
 #include "wm/WindowManager.h"

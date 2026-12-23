@@ -14,8 +14,8 @@
 
 #include "compositor/Compositor.h"
 #include "compositor/Surface.h"
-#include "core/Logging.h"
-#include "core/MainLoop.h"
+#include "runtime/Logging.h"
+#include "runtime/MainLoop.h"
 #include "input/Seat.h"
 #include "scene/Node.h"
 #include "scene/SurfaceNode.h"

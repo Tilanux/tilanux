@@ -16,7 +16,7 @@
 #include "compositor/Compositor.h"
 #include "compositor/ShmPool.h"
 #include "compositor/Surface.h"
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 #include "cursor/Cursor.h"
 #include "cursor/OutputCursorRouter.h"
 #include "FakeDRMDevice.h"

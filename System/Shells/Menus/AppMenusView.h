@@ -13,8 +13,8 @@
 #include <vector>
 
 #include "base/Signal.h"
-#include "Shells/menubar/AppMenusModel.h"
-#include "Shells/menubar/MenuBarAppMenus.h"
+#include "Shells/Menus/AppMenusModel.h"
+#include "Shells/Menus/MenuBarAppMenus.h"
 #include "ui/Geometry.h"
 
 namespace tilanux::accounts {

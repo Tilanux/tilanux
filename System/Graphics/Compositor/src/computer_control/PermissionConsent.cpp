@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 #include "computer_control/PermissionConsent.h"
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 
 #include "base/UUID.h"
 #include <chrono>

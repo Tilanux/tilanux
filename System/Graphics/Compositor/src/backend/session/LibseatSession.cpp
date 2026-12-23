@@ -20,8 +20,8 @@ extern "C" {
 }
 
 #include "base/EventLoop.h"
-#include "core/Logging.h"
-#include "core/MainLoop.h"
+#include "runtime/Logging.h"
+#include "runtime/MainLoop.h"
 
 namespace tilanux::backend {
 

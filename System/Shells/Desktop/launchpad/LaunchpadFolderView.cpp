@@ -2,20 +2,20 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "Shells/launchpad/LaunchpadFolderView.h"
+#include "Shells/Desktop/launchpad/LaunchpadFolderView.h"
 
 #include <algorithm>
 #include <cmath>
 #include <set>
 
 #include "base/Strings.h"
-#include "core/MainLoop.h"
-#include "Shells/common/ApplicationBadges.h"
-#include "Shells/launchpad/LaunchpadCell.h"
-#include "Shells/launchpad/LaunchpadModel.h"
-#include "Shells/launchpad/LaunchpadPageIndicator.h"
-#include "Shells/launchpad/LaunchpadView.h"
-#include "Shells/launchpad/LaunchpadWallpaper.h"
+#include "runtime/MainLoop.h"
+#include "Shells/ApplicationTracking/ApplicationBadges.h"
+#include "Shells/Desktop/launchpad/LaunchpadCell.h"
+#include "Shells/Desktop/launchpad/LaunchpadModel.h"
+#include "Shells/Desktop/launchpad/LaunchpadPageIndicator.h"
+#include "Shells/Desktop/launchpad/LaunchpadView.h"
+#include "Shells/Desktop/launchpad/LaunchpadWallpaper.h"
 #include "ui/Keys.h"
 #include "ui/Painter.h"
 #include "ui/TextField.h"

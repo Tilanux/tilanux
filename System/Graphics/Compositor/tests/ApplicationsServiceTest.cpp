@@ -5,7 +5,7 @@
 #include "base/DBus.h"
 #include "compositor/Compositor.h"
 #include "compositor/Surface.h"
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 #include "FakeRenderer.h"
 #include "input/Seat.h"
 #include "LoopTestUtil.h"

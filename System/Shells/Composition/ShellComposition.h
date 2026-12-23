@@ -7,10 +7,19 @@
 
 #pragma once
 
-#include "Shells/Shell.h"
+#include "Shells/Hosting/Shell.h"
 #include "base/DBus.h"
 #include "base/Timer.h"
 #include "base/WeakPtr.h"
+
+namespace tilanux::accelerators {
+class AcceleratorController;
+class DBusAcceleratorDelegate;
+}
+
+namespace tilanux::input {
+class KeyboardSettings;
+}
 
 namespace tilanux::wm {
 class Window;
@@ -33,11 +42,35 @@ class Wallpaper;
 
 enum class Presentation { InstallationShell, DesktopShell };
 
+// The compositor's parts the shell drives. Each outlives the shell.
+struct CompositorBindings {
+    accelerators::AcceleratorController *accelerators = nullptr;
+    accelerators::DBusAcceleratorDelegate *acceleratorDelegate = nullptr;
+    input::KeyboardSettings *keyboard = nullptr;
+};
+
+class ShellComposition;
+
+struct ComposedShell {
+    std::unique_ptr<Shell> shell;
+    // Owned by `shell`.
+    ShellComposition *composition = nullptr;
+};
+
+// Builds the shell outside the greeter: the installation presentation on the
+// live medium, the desktop elsewhere.
+ComposedShell composeShell(const ShellEnvironment &environment, ScreenCaptureServices capture, bool liveMedium,
+                           bool publish, const CompositorBindings &bindings);
+
 class ShellComposition final : public Component
 {
 public:
     ShellComposition(Shell &shell, ScreenCaptureServices capture, Presentation presentation, bool publish);
     ~ShellComposition() override;
+
+    // Points the compositor's shell accelerators at the presentation's targets
+    // and, in installation, shows the keyboard layout in the bar.
+    void bindCompositor(const CompositorBindings &bindings);
 
     Wallpaper &wallpaper() const { return *m_wallpaper; }
     AppMenusView &menus() const { return *m_menus; }

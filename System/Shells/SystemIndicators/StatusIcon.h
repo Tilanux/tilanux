@@ -9,8 +9,8 @@
 #include <optional>
 #include <string>
 
-#include "Shells/menubar/BarItem.h"
-#include "Shells/menubar/MenuBarPanels.h"
+#include "Shells/Menus/BarItem.h"
+#include "Shells/Menus/MenuBarPanels.h"
 
 namespace tilanux::ui {
 class RowLayout;

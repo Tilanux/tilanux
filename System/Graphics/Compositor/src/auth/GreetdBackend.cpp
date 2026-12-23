@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 #include "auth/GreetdBackend.h"
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 #include "base/EventLoop.h"
 #include "base/I18n.h"
 #include <cerrno>

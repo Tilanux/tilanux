@@ -2,20 +2,20 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "Shells/dock/DockWindow.h"
+#include "Shells/Desktop/dock/DockWindow.h"
 
 #include <algorithm>
 #include <cmath>
 #include <set>
 
-#include "core/MainLoop.h"
-#include "Shells/common/ApplicationBadges.h"
-#include "Shells/common/TaskWindows.h"
-#include "Shells/dock/Dock.h"
-#include "Shells/dock/DockIcon.h"
-#include "Shells/dock/DockPresentation.h"
-#include "Shells/ShellData.h"
-#include "Shells/ShellWindow.h"
+#include "runtime/MainLoop.h"
+#include "Shells/ApplicationTracking/ApplicationBadges.h"
+#include "Shells/ApplicationTracking/TaskWindows.h"
+#include "Shells/Desktop/dock/Dock.h"
+#include "Shells/Desktop/dock/DockIcon.h"
+#include "Shells/Desktop/dock/DockPresentation.h"
+#include "Shells/Hosting/ShellData.h"
+#include "Shells/Hosting/ShellWindow.h"
 #include "wm/Window.h"
 #include "wm/WindowManager.h"
 

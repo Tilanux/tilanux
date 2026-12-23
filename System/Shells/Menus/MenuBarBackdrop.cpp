@@ -2,9 +2,9 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "Shells/menubar/MenuBarBackdrop.h"
+#include "Shells/Menus/MenuBarBackdrop.h"
 
-#include "Shells/wallpaper/Wallpaper.h"
+#include "Shells/Wallpaper/Wallpaper.h"
 
 namespace tilanux::shell {
 

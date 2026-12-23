@@ -9,7 +9,7 @@
 
 #include "base/Strings.h"
 #include "base/Timer.h"
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 #include "xwayland/FdWatch.h"
 #include <cerrno>
 #include <cstring>

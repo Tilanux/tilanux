@@ -5,9 +5,9 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "Shells/notification/Notification.h"
+#include "Shells/Notifications/Notification.h"
 
-#include "Shells/common/TextMatch.h"
+#include "Shells/Hosting/TextMatch.h"
 
 namespace tilanux::shell {
 

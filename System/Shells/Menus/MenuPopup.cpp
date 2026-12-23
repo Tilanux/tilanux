@@ -5,7 +5,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "Shells/menubar/MenuPopup.h"
+#include "Shells/Menus/MenuPopup.h"
 
 #include <map>
 

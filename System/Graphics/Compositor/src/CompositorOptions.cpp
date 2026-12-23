@@ -2,13 +2,13 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "core/CompositorOptions.h"
+#include "CompositorOptions.h"
 
 #include <fcntl.h>
 
 #include "base/CommandLine.h"
 #include "base/Strings.h"
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 
 namespace tilanux::core {
 

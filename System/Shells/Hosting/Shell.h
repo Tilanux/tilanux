@@ -83,7 +83,7 @@ struct ShellEnvironment {
     std::function<std::string(const std::string &key, uint32_t modifiers, bool activeWindow)> shortcutText;
 };
 
-// Created by CompositorShell outside the greeter.
+// Created by composeShell (Shells/Composition) outside the greeter.
 class Shell
 {
 public:

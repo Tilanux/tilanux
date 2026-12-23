@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 #include "computer_control/RememberedApps.h"
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 
 #include <sys/stat.h>
 

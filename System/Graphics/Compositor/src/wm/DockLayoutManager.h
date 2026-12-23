@@ -17,7 +17,7 @@
 #include "base/Geometry.h"
 #include "base/Signal.h"
 #include "base/Timer.h"
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 #include "wm/Types.h"
 #include "wm/WindowObserver.h"
 

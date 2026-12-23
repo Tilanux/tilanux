@@ -13,7 +13,7 @@
 #include "base/Strings.h"
 #include "compositor/Surface.h"
 #include "compositor/SurfaceObserver.h"
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 #include "display/DisplayManager.h"
 #include "wayland/PrivilegedClient.h"
 #include "wayland/ServerUtil.h"

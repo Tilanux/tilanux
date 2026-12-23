@@ -1,8 +1,25 @@
-find_package(TilanuxClients REQUIRED COMPONENTS upower powerprofiles audio networkmanager)
+# Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+# See LICENSE and NOTICE at the repository root.
+#
+# The embedded shells, compiled into tilanux-compositor. Each component builds
+# its own static libraries; the components that compose the shell link them
+# into the compositor. Headers are included as Shells/<Component>/<file>.
+find_package(TilanuxClients REQUIRED COMPONENTS upower powerprofiles audio networkmanager bluez appearance
+    accounts)
+find_package(TilanuxSystem REQUIRED)
 
-add_subdirectory(${TILANUX_SHELLS_DIR}/common ${PROJECT_BINARY_DIR}/Shells/common)
-add_subdirectory(${TILANUX_SHELLS_DIR}/notification ${PROJECT_BINARY_DIR}/Shells/notification)
-add_subdirectory(${TILANUX_SHELLS_DIR}/menubar ${PROJECT_BINARY_DIR}/Shells/menubar)
-add_subdirectory(${TILANUX_SHELLS_DIR}/dock ${PROJECT_BINARY_DIR}/Shells/dock)
-add_subdirectory(${TILANUX_SHELLS_DIR}/launchpad ${PROJECT_BINARY_DIR}/Shells/launchpad)
-add_subdirectory(${TILANUX_SHELLS_DIR}/clipboard ${PROJECT_BINARY_DIR}/Shells/clipboard)
+add_subdirectory(ApplicationTracking)
+add_subdirectory(Hosting)
+add_subdirectory(Wallpaper)
+add_subdirectory(Clipboard)
+add_subdirectory(Notifications)
+add_subdirectory(Menus)
+add_subdirectory(SystemIndicators)
+add_subdirectory(OnScreenDisplay)
+add_subdirectory(NotResponding)
+add_subdirectory(ScreenCapture)
+add_subdirectory(AuthorizationPrompts)
+add_subdirectory(SecurePresentation)
+add_subdirectory(Desktop)
+add_subdirectory(Composition)
+add_subdirectory(Installation)

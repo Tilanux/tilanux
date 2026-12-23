@@ -5,7 +5,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "Shells/controlcenter/SessionServices.h"
+#include "Shells/SystemIndicators/controlcenter/SessionServices.h"
 
 #include <algorithm>
 #include <filesystem>
@@ -27,10 +27,10 @@
 #include "tilanux/powerprofiles/PowerProfiles.h"
 #include "tilanux/upower/BatteryStatus.h"
 #include "base/PendingCalls.h"
-#include "Shells/notification/NotificationSettings.h"
-#include "Shells/Shell.h"
-#include "Shells/menubar/MenuBar.h"
-#include "Shells/menubar/WirelessStatus.h"
+#include "Shells/Notifications/NotificationSettings.h"
+#include "Shells/Hosting/Shell.h"
+#include "Shells/Menus/MenuBar.h"
+#include "Shells/SystemIndicators/WirelessStatus.h"
 
 namespace tilanux::shell {
 

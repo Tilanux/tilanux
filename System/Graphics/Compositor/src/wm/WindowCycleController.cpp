@@ -14,8 +14,8 @@
 
 #include <xkbcommon/xkbcommon-keysyms.h>
 
-#include "core/Logging.h"
-#include "core/MainLoop.h"
+#include "runtime/Logging.h"
+#include "runtime/MainLoop.h"
 #include "display/DisplayManager.h"
 #include "input/Seat.h"
 #include "wm/Activation.h"

@@ -13,7 +13,7 @@
 #include "compositor/DmaBufBuffer.h"
 #include "compositor/ShmPool.h"
 #include "compositor/Surface.h"
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 #include "scene/Node.h"
 #include "scene/SurfaceNode.h"
 

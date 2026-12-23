@@ -2,13 +2,13 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "embedded/SurfaceHost.h"
+#include "toolkit_host/SurfaceHost.h"
 
 #include <algorithm>
 #include <cstring>
 #include <vector>
 
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 #include "render/EGLContext.h"
 #include "render/GLTexture.h"
 #include "render/Renderer.h"

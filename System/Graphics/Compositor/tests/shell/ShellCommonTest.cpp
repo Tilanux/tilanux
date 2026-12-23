@@ -14,16 +14,16 @@
 #include <gtest/gtest.h>
 
 #include "base/ApplicationRegistry.h"
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 #include "DBusTestClient.h"
-#include "Shells/common/ApplicationBadges.h"
-#include "Shells/common/CountBadge.h"
-#include "Shells/common/FileThemeIcon.h"
-#include "Shells/common/TaskManager.h"
-#include "Shells/common/TextMatch.h"
+#include "Shells/ApplicationTracking/ApplicationBadges.h"
+#include "Shells/ApplicationTracking/CountBadge.h"
+#include "Shells/Desktop/FileThemeIcon.h"
+#include "Shells/ApplicationTracking/TaskManager.h"
+#include "Shells/Hosting/TextMatch.h"
 #include "ShellTestUtil.h"
 #include "TemporaryDirectory.h"
-#include "embedded/SurfaceHost.h"
+#include "toolkit_host/SurfaceHost.h"
 #include "ui/Bitmap.h"
 #include "platform/EmbeddedWindow.h"
 

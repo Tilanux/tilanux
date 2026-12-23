@@ -9,7 +9,7 @@
 #include <vector>
 
 #include "base/Signal.h"
-#include "Shells/menubar/BarItem.h"
+#include "Shells/Menus/BarItem.h"
 #include "ui/View.h"
 
 namespace tilanux::wm {

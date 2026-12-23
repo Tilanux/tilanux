@@ -6,12 +6,12 @@
 #include <gtest/gtest.h>
 
 #include "auth/AuthController.h"
-#include "auth/AuthView.h"
+#include "Shells/SecurePresentation/AuthView.h"
 #include "base/Geometry.h"
 #include "EGLTestUtil.h"
 #include "FakeBackend.h"
 #include "render/GLTexture.h"
-#include "embedded/SurfaceHost.h"
+#include "toolkit_host/SurfaceHost.h"
 #include "ui/Bitmap.h"
 #include "platform/EmbeddedWindow.h"
 

@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "Shells/menubar/StatusNotifierWatcher.h"
+#include "Shells/SystemIndicators/StatusNotifierWatcher.h"
 
 #include <algorithm>
 

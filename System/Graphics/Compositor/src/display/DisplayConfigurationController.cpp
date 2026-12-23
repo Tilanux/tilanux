@@ -11,7 +11,7 @@
 #include <chrono>
 
 #include "base/UUID.h"
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 
 namespace tilanux::display {
 namespace {

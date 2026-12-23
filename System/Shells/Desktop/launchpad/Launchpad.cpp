@@ -5,13 +5,13 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "Shells/launchpad/Launchpad.h"
+#include "Shells/Desktop/launchpad/Launchpad.h"
 
 #include <algorithm>
 
 #include "base/Logging.h"
-#include "Shells/common/TaskManager.h"
-#include "Shells/dock/Dock.h"
+#include "Shells/ApplicationTracking/TaskManager.h"
+#include "Shells/Desktop/dock/Dock.h"
 
 namespace tilanux::shell {
 

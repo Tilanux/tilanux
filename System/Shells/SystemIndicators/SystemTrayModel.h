@@ -10,8 +10,8 @@
 #include <vector>
 
 #include "base/DBus.h"
-#include "Shells/common/ListModel.h"
-#include "Shells/menubar/StatusNotifierItem.h"
+#include "Shells/Hosting/ListModel.h"
+#include "Shells/SystemIndicators/StatusNotifierItem.h"
 
 namespace tilanux::shell {
 

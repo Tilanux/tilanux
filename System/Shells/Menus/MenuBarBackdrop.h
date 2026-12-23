@@ -6,7 +6,7 @@
 #define TILANUX_SHELL_MENUBAR_MENU_BAR_BACKDROP_H_
 
 #include "base/Signal.h"
-#include "Shells/wallpaper/BarBackdrop.h"
+#include "Shells/Wallpaper/BarBackdrop.h"
 #include "ui/Geometry.h"
 
 namespace tilanux::shell {

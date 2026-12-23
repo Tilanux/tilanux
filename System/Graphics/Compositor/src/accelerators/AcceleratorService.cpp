@@ -13,7 +13,7 @@
 #include <xkbcommon/xkbcommon.h>
 
 #include "accelerators/AcceleratorController.h"
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 #include "input/DBusExport.h"
 #include "input/XkbTracker.h"
 

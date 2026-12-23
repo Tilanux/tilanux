@@ -13,10 +13,10 @@
 #include <gtest/gtest.h>
 
 #include "base/Paths.h"
-#include "core/CompositorOptions.h"
-#include "core/Logging.h"
-#include "core/Preferences.h"
-#include "core/ProcessEnvironment.h"
+#include "CompositorOptions.h"
+#include "runtime/Logging.h"
+#include "runtime/Preferences.h"
+#include "runtime/ProcessEnvironment.h"
 
 namespace tilanux {
 namespace {

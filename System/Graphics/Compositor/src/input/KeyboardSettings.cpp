@@ -3,12 +3,12 @@
 // found in the LICENSE file.
 
 #include "input/KeyboardSettings.h"
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 
 #include <algorithm>
 #include <limits>
 
-#include "core/Preferences.h"
+#include "runtime/Preferences.h"
 #include "input/DBusExport.h"
 #include "input/Types.h"
 

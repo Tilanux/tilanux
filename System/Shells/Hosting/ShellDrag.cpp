@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "Shells/ShellDrag.h"
+#include "Shells/Hosting/ShellDrag.h"
 
 #include <algorithm>
 #include <cerrno>
@@ -15,12 +15,12 @@
 #include "compositor/Buffer.h"
 #include "compositor/Compositor.h"
 #include "compositor/Surface.h"
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 #include "input/Drag.h"
 #include "input/Seat.h"
-#include "Shells/Shell.h"
-#include "Shells/ShellInput.h"
-#include "Shells/ShellWindow.h"
+#include "Shells/Hosting/Shell.h"
+#include "Shells/Hosting/ShellInput.h"
+#include "Shells/Hosting/ShellWindow.h"
 #include "platform/EmbeddedWindow.h"
 
 namespace tilanux::shell {

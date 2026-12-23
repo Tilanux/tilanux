@@ -11,7 +11,7 @@
 
 #include "base/AutoReset.h"
 #include "base/Strings.h"
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 #include "scene/SlideOutNode.h"
 #include "wm/desks/Desk.h"
 #include "wm/desks/DeskAnimation.h"

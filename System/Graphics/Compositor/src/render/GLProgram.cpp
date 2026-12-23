@@ -6,7 +6,7 @@
 
 #include <utility>
 
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 #include "render_shaders.h"
 
 namespace tilanux::render {

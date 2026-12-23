@@ -15,7 +15,7 @@
 #include "compositor/Buffer.h"
 #include "compositor/Compositor.h"
 #include "compositor/ShmPool.h"
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 #include "render/Texture.h"
 #include "wayland/ServerUtil.h"
 

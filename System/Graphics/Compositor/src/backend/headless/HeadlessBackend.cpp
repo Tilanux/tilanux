@@ -6,7 +6,7 @@
 
 #include "compositor/Compositor.h"
 #include "compositor/Output.h"
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 #include "wayland/ServerUtil.h"
 
 namespace tilanux::backend {

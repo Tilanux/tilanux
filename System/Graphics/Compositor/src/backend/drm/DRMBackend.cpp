@@ -32,8 +32,8 @@
 #include "backend/drm/DRMProperties.h"
 #include "backend/drm/DRMSelection.h"
 #include "backend/session/Session.h"
-#include "core/Logging.h"
-#include "core/MainLoop.h"
+#include "runtime/Logging.h"
+#include "runtime/MainLoop.h"
 #include "render/EGLRenderer.h"
 
 namespace tilanux::backend {

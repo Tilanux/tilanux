@@ -19,7 +19,7 @@
 #include "media/MotionProtocol.h"
 #include "render/EGLRenderer.h"
 #include "render/VideoFrame.h"
-#include "Shells/wallpaper/MotionDecoder.h"
+#include "Shells/Wallpaper/MotionDecoder.h"
 
 using namespace std::chrono_literals;
 using namespace tilanux;

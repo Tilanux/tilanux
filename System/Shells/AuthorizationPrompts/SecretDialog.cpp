@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "Shells/secrets/SecretDialog.h"
+#include "Shells/AuthorizationPrompts/SecretDialog.h"
 
 #include <algorithm>
 #include <cmath>
@@ -10,9 +10,9 @@
 #include "compositor/Surface.h"
 #include "base/EventLoop.h"
 #include "base/I18n.h"
-#include "core/MainLoop.h"
-#include "Shells/Shell.h"
-#include "Shells/ShellWindow.h"
+#include "runtime/MainLoop.h"
+#include "Shells/Hosting/Shell.h"
+#include "Shells/Hosting/ShellWindow.h"
 #include "ui/DialogWindow.h"
 #include "platform/EmbeddedWindow.h"
 #include "ui/Keys.h"

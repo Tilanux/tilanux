@@ -6,8 +6,8 @@
 
 #include <gtest/gtest.h>
 
-#include "core/MainLoop.h"
-#include "core/Preferences.h"
+#include "runtime/MainLoop.h"
+#include "runtime/Preferences.h"
 #include "TemporaryDirectory.h"
 
 int main(int argc, char** argv)

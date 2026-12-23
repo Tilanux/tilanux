@@ -8,8 +8,8 @@
 #include <string>
 #include <vector>
 
-#include "Shells/secrets/NetworkSecretAgent.h"
-#include "Shells/secrets/SecretDialog.h"
+#include "Shells/AuthorizationPrompts/NetworkSecretAgent.h"
+#include "Shells/AuthorizationPrompts/SecretDialog.h"
 
 namespace tilanux::ui {
 class CheckBox;

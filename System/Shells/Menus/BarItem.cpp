@@ -5,7 +5,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "Shells/menubar/BarItem.h"
+#include "Shells/Menus/BarItem.h"
 
 #include <cmath>
 

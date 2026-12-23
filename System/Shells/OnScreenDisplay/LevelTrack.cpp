@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "Shells/osd/LevelTrack.h"
+#include "Shells/OnScreenDisplay/LevelTrack.h"
 
 #include <algorithm>
 #include <cmath>
@@ -10,7 +10,7 @@
 #include "ui/Animation.h"
 #include "ui/Painter.h"
 #include "ui/Theme.h"
-#include "embedded/CompositorColors.h"
+#include "toolkit_host/CompositorColors.h"
 
 namespace tilanux::shell {
 

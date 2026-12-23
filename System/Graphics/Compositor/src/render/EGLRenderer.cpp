@@ -14,7 +14,7 @@
 #include <sys/stat.h>
 #include <xf86drm.h>
 
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 #include "render_shaders.h"
 #include <cassert>
 #include "base/Region.h"

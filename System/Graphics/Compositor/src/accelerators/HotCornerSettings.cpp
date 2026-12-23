@@ -3,14 +3,14 @@
 // found in the LICENSE file.
 
 #include "accelerators/HotCornerSettings.h"
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 
 #include <algorithm>
 
 #include <limits>
 
 #include "accelerators/Accelerator.h"
-#include "core/Preferences.h"
+#include "runtime/Preferences.h"
 #include "input/DBusExport.h"
 
 namespace tilanux::accelerators {

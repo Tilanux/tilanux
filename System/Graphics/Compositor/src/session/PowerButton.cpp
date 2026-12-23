@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 #include "session/PowerButton.h"
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 #include "session/SessionController.h"
 #include "base/Logging.h"
 #include <linux/input-event-codes.h>

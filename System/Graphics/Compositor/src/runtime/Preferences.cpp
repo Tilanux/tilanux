@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "core/Preferences.h"
+#include "runtime/Preferences.h"
 
 #include "base/Paths.h"
 

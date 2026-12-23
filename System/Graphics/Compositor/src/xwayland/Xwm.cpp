@@ -30,7 +30,7 @@
 #include "base/Logging.h"
 #include "base/Strings.h"
 #include "compositor/Surface.h"
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 #include "cursor/Theme.h"
 #include "DndBridge.h"
 #include "FdWatch.h"

@@ -8,20 +8,20 @@ endif()
 pkg_check_modules(WaylandClient REQUIRED IMPORTED_TARGET wayland-client)
 
 add_library(tilanux-test-loop STATIC LoopTestUtil.cpp)
-target_link_libraries(tilanux-test-loop PUBLIC tilanux-core)
+target_link_libraries(tilanux-test-loop PUBLIC tilanux-runtime)
 
 # tilanux_add_test(name libraries...)
 function(tilanux_add_test name source)
     add_executable(${name} ${source} GTestToolkitMain.cpp)
     target_include_directories(${name} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
-    target_link_libraries(${name} PRIVATE GTest::gtest tilanux-core tilanux-test-loop
+    target_link_libraries(${name} PRIVATE GTest::gtest tilanux-runtime tilanux-test-loop
         ${ARGN})
     add_test(NAME ${name} COMMAND ${name})
 endfunction()
 
-tilanux_add_test(main_loop_test MainLoopTest.cpp tilanux-embedded-ui)
+tilanux_add_test(main_loop_test MainLoopTest.cpp tilanux-toolkit-host)
 tilanux_add_test(core_test CoreTest.cpp)
-target_sources(core_test PRIVATE ${PROJECT_SOURCE_DIR}/src/core/CompositorOptions.cpp)
+target_sources(core_test PRIVATE ${PROJECT_SOURCE_DIR}/src/CompositorOptions.cpp)
 target_compile_definitions(core_test PRIVATE
     TILANUX_PORTAL_BACKEND="${CMAKE_INSTALL_FULL_LIBEXECDIR}/xdg-desktop-portal-tilanux"
     TILANUX_SCREEN_RECORDER="${CMAKE_INSTALL_FULL_LIBEXECDIR}/tilanux-screenrecorder"
@@ -300,25 +300,25 @@ tilanux_add_test(idle_notify_protocol_test IdleNotifyProtocolTest.cpp tilanux-wa
 
 tilanux_add_test(auth_controller_test AuthControllerTest.cpp tilanux-auth)
 tilanux_add_test(switcher_view_test SwitcherViewTest.cpp tilanux-switcher)
-tilanux_add_test(shell_test ShellTest.cpp tilanux-shell tilanux-computer-control tilanux-session
+tilanux_add_test(shell_test ShellTest.cpp tilanux-shell-hosting tilanux-computer-control tilanux-session
     tilanux-wayland-input)
-target_sources(shell_test PRIVATE ${PROJECT_SOURCE_DIR}/src/core/ComputerControlEnvironment.cpp)
+target_sources(shell_test PRIVATE ${PROJECT_SOURCE_DIR}/src/ComputerControlEnvironment.cpp)
 tilanux_add_test(shell_gpu_pixel_test ShellGPUPixelTest.cpp tilanux-shell-composition tilanux-render
     tilanux-wayland-globals tilanux-headless tilanux-keyboard-settings)
 target_compile_definitions(shell_gpu_pixel_test PRIVATE TILANUX_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
 set_tests_properties(shell_gpu_pixel_test PROPERTIES ENVIRONMENT "LIBGL_ALWAYS_SOFTWARE=1;EGL_PLATFORM=surfaceless")
 add_executable(tilanux-shell-memory-bench manual/ShellMemoryBench.cpp)
 target_include_directories(tilanux-shell-memory-bench PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(tilanux-shell-memory-bench PRIVATE tilanux-shell-osd tilanux-shell-dock-view
-    tilanux-shell-wallpaper tilanux-shell-launchpad-view tilanux-shell-notification-view tilanux-shell-notification
-    tilanux-shell-screenshot
+target_link_libraries(tilanux-shell-memory-bench PRIVATE tilanux-shell-on-screen-display tilanux-shell-dock-view
+    tilanux-shell-wallpaper tilanux-shell-launchpad-view tilanux-shell-notifications-view tilanux-shell-notifications
+    tilanux-shell-screen-capture
     tilanux-decoration tilanux-render tilanux-test-loop)
-tilanux_add_test(panel_gpu_pixel_test PanelGPUPixelTest.cpp tilanux-auth tilanux-render)
+tilanux_add_test(panel_gpu_pixel_test PanelGPUPixelTest.cpp tilanux-shell-secure-presentation tilanux-render)
 target_include_directories(panel_gpu_pixel_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 set_tests_properties(panel_gpu_pixel_test PROPERTIES ENVIRONMENT "LIBGL_ALWAYS_SOFTWARE=1;EGL_PLATFORM=surfaceless")
 tilanux_add_test(switcher_gpu_pixel_test SwitcherGPUPixelTest.cpp tilanux-switcher tilanux-render)
 set_tests_properties(switcher_gpu_pixel_test PROPERTIES ENVIRONMENT "LIBGL_ALWAYS_SOFTWARE=1;EGL_PLATFORM=surfaceless")
-tilanux_add_test(auth_ui_test AuthUITest.cpp tilanux-auth)
+tilanux_add_test(auth_ui_test AuthUITest.cpp tilanux-shell-secure-presentation)
 target_compile_definitions(auth_ui_test PRIVATE TILANUX_PO_DIR="${PROJECT_SOURCE_DIR}/po")
 tilanux_add_test(greetd_backend_test GreetdBackendTest.cpp tilanux-auth)
 tilanux_add_test(screen_saver_service_test ScreenSaverServiceTest.cpp tilanux-session)

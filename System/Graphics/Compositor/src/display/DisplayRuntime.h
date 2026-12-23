@@ -10,7 +10,7 @@
 #include "base/Signal.h"
 #include "display/DisplayIdentity.h"
 #include "base/Timer.h"
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 #include "display/NativeDisplayDelegate.h"
 #include "render/ColorTransform.h"
 #include <functional>

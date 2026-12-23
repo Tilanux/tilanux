@@ -14,7 +14,7 @@
 #include "compositor/Compositor.h"
 #include "compositor/Output.h"
 #include "compositor/Surface.h"
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 #include "cursor/Cursor.h"
 #include "cursor/OutputCursorRouter.h"
 #include "display/DisplayConfigurationValidator.h"

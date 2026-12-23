@@ -11,7 +11,7 @@
 #include <utility>
 
 #include "base/EventLoop.h"
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 
 namespace tilanux::xwayland {
 

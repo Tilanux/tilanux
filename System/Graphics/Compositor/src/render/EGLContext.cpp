@@ -13,7 +13,7 @@
 #include <string_view>
 #include <vector>
 
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 #include "render/EGLRenderTarget.h"
 
 namespace tilanux::render {

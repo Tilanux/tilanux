@@ -12,7 +12,7 @@
 #include <vector>
 
 #include "base/AutoReset.h"
-#include "core/Preferences.h"
+#include "runtime/Preferences.h"
 #include "wm/desks/Desk.h"
 
 namespace tilanux::wm {

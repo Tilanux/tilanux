@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "Shells/menubar/DeviceUsage.h"
+#include "Shells/SystemIndicators/DeviceUsage.h"
 
 #include <algorithm>
 #include <cerrno>
@@ -20,8 +20,8 @@
 #include <pipewire/pipewire.h>
 
 #include "base/EventLoop.h"
-#include "core/MainLoop.h"
-#include "Shells/common/TaskManager.h"
+#include "runtime/MainLoop.h"
+#include "Shells/ApplicationTracking/TaskManager.h"
 
 namespace tilanux::shell {
 

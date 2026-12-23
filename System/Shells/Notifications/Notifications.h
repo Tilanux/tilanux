@@ -13,9 +13,9 @@
 
 #include "base/DBus.h"
 #include "base/Signal.h"
-#include "Shells/notification/NotificationModels.h"
-#include "Shells/notification/NotificationServer.h"
-#include "Shells/notification/NotificationSettings.h"
+#include "Shells/Notifications/NotificationModels.h"
+#include "Shells/Notifications/NotificationServer.h"
+#include "Shells/Notifications/NotificationSettings.h"
 
 #include "base/AppLauncher.h"
 

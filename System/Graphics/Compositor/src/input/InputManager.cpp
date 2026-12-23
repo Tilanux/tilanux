@@ -14,7 +14,7 @@
 #include <linux/input-event-codes.h>
 #include <utility>
 
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 #include "input/EventSink.h"
 #include "input/PointerConstraints.h"
 #include "input/RelativePointerDelegate.h"

@@ -5,27 +5,27 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "Shells/dock/DockWindow.h"
+#include "Shells/Desktop/dock/DockWindow.h"
 
 #include <algorithm>
 #include <cmath>
 
 #include "base/DBus.h"
 #include "base/I18n.h"
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 #include "input/Drag.h"
 #include "input/Seat.h"
 #include "render/Renderer.h"
-#include "Shells/common/ApplicationBadges.h"
-#include "Shells/common/TaskManager.h"
-#include "Shells/common/TaskWindows.h"
-#include "Shells/dock/Dock.h"
-#include "Shells/dock/DockIcon.h"
-#include "Shells/dock/DockPresentation.h"
-#include "Shells/dock/DockTooltip.h"
-#include "Shells/ShellData.h"
-#include "Shells/ShellWindow.h"
-#include "embedded/CompositorColors.h"
+#include "Shells/ApplicationTracking/ApplicationBadges.h"
+#include "Shells/ApplicationTracking/TaskManager.h"
+#include "Shells/ApplicationTracking/TaskWindows.h"
+#include "Shells/Desktop/dock/Dock.h"
+#include "Shells/Desktop/dock/DockIcon.h"
+#include "Shells/Desktop/dock/DockPresentation.h"
+#include "Shells/Desktop/dock/DockTooltip.h"
+#include "Shells/Hosting/ShellData.h"
+#include "Shells/Hosting/ShellWindow.h"
+#include "toolkit_host/CompositorColors.h"
 #include "ui/Application.h"
 #include "platform/EmbeddedWindow.h"
 #include "ui/Event.h"

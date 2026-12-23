@@ -17,10 +17,10 @@
 #include "base/DBus.h"
 #include "base/Signal.h"
 #include "base/ThreadPool.h"
-#include "Shells/common/Applications.h"
+#include "Shells/ApplicationTracking/Applications.h"
 #include "base/PendingCalls.h"
-#include "Shells/notification/Notification.h"
-#include "Shells/notification/NotificationImages.h"
+#include "Shells/Notifications/Notification.h"
+#include "Shells/Notifications/NotificationImages.h"
 
 #include "base/AppLauncher.h"
 

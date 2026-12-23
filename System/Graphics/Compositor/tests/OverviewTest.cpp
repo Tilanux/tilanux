@@ -16,7 +16,7 @@
 #include "base/Geometry.h"
 #include "compositor/Compositor.h"
 #include "compositor/Surface.h"
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 #include "display/DisplayManager.h"
 #include "FakeRenderer.h"
 #include "input/InputManager.h"

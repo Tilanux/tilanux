@@ -5,7 +5,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "Shells/Shell.h"
+#include "Shells/Hosting/Shell.h"
 
 #include <malloc.h>
 
@@ -13,19 +13,19 @@
 #include <chrono>
 
 #include "base/DBus.h"
-#include "core/Preferences.h"
+#include "runtime/Preferences.h"
 #include "decoration/DecorationTheme.h"
 #include "display/DisplayManager.h"
 #include "base/AppLauncher.h"
-#include "Shells/common/ApplicationBadges.h"
-#include "Shells/common/Applications.h"
-#include "Shells/common/FileThread.h"
-#include "Shells/common/TaskManager.h"
-#include "Shells/common/WmTaskWindows.h"
-#include "Shells/ShellHost.h"
-#include "Shells/ShellInput.h"
-#include "Shells/WindowRenderer.h"
-#include "embedded/SurfaceHost.h"
+#include "Shells/ApplicationTracking/ApplicationBadges.h"
+#include "Shells/ApplicationTracking/Applications.h"
+#include "Shells/Hosting/FileThread.h"
+#include "Shells/ApplicationTracking/TaskManager.h"
+#include "Shells/ApplicationTracking/WmTaskWindows.h"
+#include "Shells/Hosting/ShellHost.h"
+#include "Shells/Hosting/ShellInput.h"
+#include "Shells/Hosting/WindowRenderer.h"
+#include "toolkit_host/SurfaceHost.h"
 #include "ui/Application.h"
 #include "ui/Theme.h"
 #include "wm/overview/OverviewController.h"

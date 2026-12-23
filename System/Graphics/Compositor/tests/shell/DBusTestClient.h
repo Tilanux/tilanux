@@ -13,7 +13,7 @@
 #include <gtest/gtest.h>
 
 #include "base/DBus.h"
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 #include "LoopTestUtil.h"
 
 namespace tilanux::test {

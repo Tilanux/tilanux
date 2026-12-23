@@ -12,7 +12,7 @@
 #include <wayland-server-protocol.h>
 
 #include "compositor/Surface.h"
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 #include "input/Keyboard.h"
 #include "input/Pointer.h"
 #include "input/Seat.h"

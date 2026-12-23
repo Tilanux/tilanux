@@ -2,14 +2,14 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "Shells/secrets/SecretPrompts.h"
+#include "Shells/AuthorizationPrompts/SecretPrompts.h"
 
 #include "base/DBus.h"
 #include "tilanux/bluez/Manager.h"
 #include "tilanux/networkmanager/Client.h"
-#include "Shells/secrets/BluetoothPairingDialog.h"
-#include "Shells/secrets/NetworkDialogs.h"
-#include "Shells/secrets/NetworkSecretAgent.h"
+#include "Shells/AuthorizationPrompts/BluetoothPairingDialog.h"
+#include "Shells/AuthorizationPrompts/NetworkDialogs.h"
+#include "Shells/AuthorizationPrompts/NetworkSecretAgent.h"
 #include "ui/Application.h"
 
 namespace tilanux::shell {

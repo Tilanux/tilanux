@@ -6,7 +6,7 @@
 #include "base/JSON.h"
 #include "compositor/Compositor.h"
 #include "compositor/Surface.h"
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 #include "FakeRenderer.h"
 #include "input/InputManager.h"
 #include "InputTestUtil.h"

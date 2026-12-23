@@ -5,21 +5,21 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "Shells/notification/NotificationCentre.h"
+#include "Shells/Notifications/NotificationCentre.h"
 
 #include <algorithm>
 #include <cmath>
 #include <map>
 
 #include "base/I18n.h"
-#include "core/MainLoop.h"
-#include "Shells/notification/NotificationCard.h"
-#include "Shells/notification/NotificationControls.h"
-#include "Shells/notification/NotificationModels.h"
-#include "Shells/Shell.h"
-#include "Shells/ShellData.h"
-#include "Shells/ShellHost.h"
-#include "Shells/ShellWindow.h"
+#include "runtime/MainLoop.h"
+#include "Shells/Notifications/NotificationCard.h"
+#include "Shells/Notifications/NotificationControls.h"
+#include "Shells/Notifications/NotificationModels.h"
+#include "Shells/Hosting/Shell.h"
+#include "Shells/Hosting/ShellData.h"
+#include "Shells/Hosting/ShellHost.h"
+#include "Shells/Hosting/ShellWindow.h"
 #include "ui/Application.h"
 #include "platform/EmbeddedWindow.h"
 #include "ui/Keys.h"
@@ -27,7 +27,7 @@
 #include "ui/Painter.h"
 #include "ui/ScrollView.h"
 #include "ui/Theme.h"
-#include "embedded/CompositorColors.h"
+#include "toolkit_host/CompositorColors.h"
 
 using tilanux::i18n::tr;
 using tilanux::i18n::trn;

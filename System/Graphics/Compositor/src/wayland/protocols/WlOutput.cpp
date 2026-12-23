@@ -21,7 +21,7 @@
 #include "compositor/Output.h"
 #include "base/EventLoop.h"
 #include "compositor/Surface.h"
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 #include "scene/SurfaceNode.h"
 #include "wayland/ServerUtil.h"
 

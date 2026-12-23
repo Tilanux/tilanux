@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "Shells/menubar/MenuBar.h"
+#include "Shells/Menus/MenuBar.h"
 
 #include <filesystem>
 
@@ -11,8 +11,8 @@
 #include "base/Settings.h"
 #include "tilanux/powerprofiles/PowerProfiles.h"
 #include "tilanux/upower/BatteryStatus.h"
-#include "Shells/common/FileThread.h"
-#include "Shells/menubar/ClockFormat.h"
+#include "Shells/Hosting/FileThread.h"
+#include "Shells/Menus/ClockFormat.h"
 
 namespace tilanux::shell {
 

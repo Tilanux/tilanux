@@ -21,7 +21,7 @@
 #include "base/Timer.h"
 #include "base/WeakPtr.h"
 #include "compositor/Output.h"
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 #include "backend/drm/DRMPlane.h"
 #include "backend/drm/DRMProperties.h"
 #include "backend/drm/PresentationTracker.h"

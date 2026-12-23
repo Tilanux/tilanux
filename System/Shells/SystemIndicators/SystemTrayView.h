@@ -15,7 +15,7 @@
 #include "base/ThreadPool.h"
 #include "base/Timer.h"
 #include "ui/Animation.h"
-#include "Shells/menubar/BarItem.h"
+#include "Shells/Menus/BarItem.h"
 #include "ui/Bitmap.h"
 #include "ui/Image.h"
 #include "ui/View.h"

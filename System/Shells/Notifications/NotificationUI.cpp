@@ -5,12 +5,12 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "Shells/notification/NotificationUI.h"
+#include "Shells/Notifications/NotificationUI.h"
 
-#include "Shells/notification/NotificationCentre.h"
-#include "Shells/notification/NotificationPopups.h"
-#include "Shells/notification/Notifications.h"
-#include "Shells/ShellWindow.h"
+#include "Shells/Notifications/NotificationCentre.h"
+#include "Shells/Notifications/NotificationPopups.h"
+#include "Shells/Notifications/Notifications.h"
+#include "Shells/Hosting/ShellWindow.h"
 
 namespace tilanux::shell {
 

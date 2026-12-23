@@ -2,13 +2,13 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "Shells/ShellTextInput.h"
+#include "Shells/Hosting/ShellTextInput.h"
 
 #include <cmath>
 
-#include "Shells/Shell.h"
-#include "Shells/ShellInput.h"
-#include "Shells/ShellWindow.h"
+#include "Shells/Hosting/Shell.h"
+#include "Shells/Hosting/ShellInput.h"
+#include "Shells/Hosting/ShellWindow.h"
 #include "platform/EmbeddedWindow.h"
 
 namespace tilanux::shell {

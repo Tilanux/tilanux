@@ -13,7 +13,7 @@
 #include "base/ElapsedTimer.h"
 #include "base/Signal.h"
 #include "base/Timer.h"
-#include "core/ProcessEnvironment.h"
+#include "runtime/ProcessEnvironment.h"
 
 namespace tilanux::base {
 class EventLoop;

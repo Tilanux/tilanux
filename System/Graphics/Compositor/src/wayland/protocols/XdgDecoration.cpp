@@ -15,7 +15,7 @@
 #include <optional>
 
 #include "compositor/Surface.h"
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 #include "wayland/protocols/XdgShell.h"
 #include "wayland/ServerUtil.h"
 #include "wm/ShellSurface.h"

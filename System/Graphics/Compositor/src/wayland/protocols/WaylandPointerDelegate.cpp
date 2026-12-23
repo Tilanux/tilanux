@@ -11,7 +11,7 @@
 #include <linux/input-event-codes.h>
 #include <wayland-server-protocol.h>
 
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 #include "input/Seat.h"
 #include "wayland/SerialTracker.h"
 #include "wayland/ServerUtil.h"

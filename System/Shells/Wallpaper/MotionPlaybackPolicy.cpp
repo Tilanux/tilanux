@@ -3,7 +3,7 @@
 //
 // Part of Tilanux. See LICENSE and NOTICE at the repository root.
 
-#include "Shells/wallpaper/MotionPlaybackPolicy.h"
+#include "Shells/Wallpaper/MotionPlaybackPolicy.h"
 
 namespace tilanux::shell {
 

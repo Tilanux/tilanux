@@ -8,7 +8,7 @@
 #include "display/CallbackNativeDisplayDelegate.h"
 
 #include "base/EventLoop.h"
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 
 namespace tilanux::display {
 

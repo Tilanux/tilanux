@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 #include "session/ApplicationsService.h"
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 
 #include "base/Logging.h"
 #include <utility>

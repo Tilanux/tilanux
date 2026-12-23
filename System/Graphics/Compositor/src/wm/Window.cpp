@@ -10,7 +10,7 @@
 
 #include "compositor/Compositor.h"
 #include "compositor/Surface.h"
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 #include "scene/Node.h"
 #include "scene/SurfaceNode.h"
 #include "scene/WindowAnimation.h"

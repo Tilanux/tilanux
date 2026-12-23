@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 #include "input/InputMethodSettings.h"
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 
 #include <algorithm>
 #include <filesystem>
@@ -16,7 +16,7 @@
 #include "base/File.h"
 #include "base/Paths.h"
 #include "base/Strings.h"
-#include "core/Preferences.h"
+#include "runtime/Preferences.h"
 #include "input/DBusExport.h"
 
 namespace tilanux::input {

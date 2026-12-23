@@ -8,7 +8,7 @@
 #pragma once
 
 #include <memory>
-#include "Shells/screenshot/ScreenCapture.h"
+#include "Shells/ScreenCapture/ScreenCapture.h"
 
 namespace tilanux::shell {
 

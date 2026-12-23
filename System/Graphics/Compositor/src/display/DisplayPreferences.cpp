@@ -22,7 +22,7 @@
 #include "base/File.h"
 #include "base/JSON.h"
 #include "base/Strings.h"
-#include "core/Preferences.h"
+#include "runtime/Preferences.h"
 
 namespace tilanux::display {
 namespace {

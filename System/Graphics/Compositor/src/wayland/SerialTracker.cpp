@@ -11,7 +11,7 @@
 
 #include <sstream>
 
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 
 namespace tilanux::wayland {
 

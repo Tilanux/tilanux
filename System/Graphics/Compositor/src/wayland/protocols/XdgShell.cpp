@@ -21,7 +21,7 @@
 
 #include "compositor/Compositor.h"
 #include "compositor/Surface.h"
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 #include "base/Strings.h"
 #include "input/Seat.h"
 #include "wayland/protocols/WindowHints.h"

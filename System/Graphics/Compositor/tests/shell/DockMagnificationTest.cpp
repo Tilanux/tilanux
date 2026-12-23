@@ -7,8 +7,8 @@
 
 #include <gtest/gtest.h>
 
-#include "Shells/dock/DockMagnification.h"
-#include "Shells/dock/DockPresentation.h"
+#include "Shells/Desktop/dock/DockMagnification.h"
+#include "Shells/Desktop/dock/DockPresentation.h"
 
 using namespace tilanux;
 using shell::DockMagnification;

@@ -4,13 +4,13 @@
 
 #include "base/Geometry.h"
 #include "auth/AuthController.h"
-#include "auth/AuthStatus.h"
-#include "auth/AuthUI.h"
-#include "auth/AuthView.h"
+#include "Shells/SecurePresentation/AuthStatus.h"
+#include "Shells/SecurePresentation/AuthUI.h"
+#include "Shells/SecurePresentation/AuthView.h"
 #include "auth/LoginSessions.h"
 #include "compositor/Compositor.h"
-#include "core/MainLoop.h"
-#include "core/Preferences.h"
+#include "runtime/MainLoop.h"
+#include "runtime/Preferences.h"
 #include "tilanux/networkmanager/Client.h"
 #include "FakeBackend.h"
 #include "FakeRenderer.h"
@@ -19,7 +19,7 @@
 #include "scene/Node.h"
 #include "session/SecureContainer.h"
 #include "session/SessionController.h"
-#include "Shells/menubar/StatusIcon.h"
+#include "Shells/SystemIndicators/StatusIcon.h"
 #include "base/Settings.h"
 #include "LoopTestUtil.h"
 #include "TemporaryDirectory.h"
@@ -39,7 +39,7 @@
 
 #include <gtest/gtest.h>
 
-#include "embedded/SurfaceHost.h"
+#include "toolkit_host/SurfaceHost.h"
 #include "ui/Application.h"
 #include "ui/Bitmap.h"
 #include "platform/EmbeddedWindow.h"

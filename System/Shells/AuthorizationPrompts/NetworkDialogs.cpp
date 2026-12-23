@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "Shells/secrets/NetworkDialogs.h"
+#include "Shells/AuthorizationPrompts/NetworkDialogs.h"
 
 #include <algorithm>
 #include <map>
@@ -10,7 +10,7 @@
 
 #include "base/EventLoop.h"
 #include "base/I18n.h"
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 #include "ui/CheckBox.h"
 #include "ui/DialogWindow.h"
 #include "ui/TextField.h"

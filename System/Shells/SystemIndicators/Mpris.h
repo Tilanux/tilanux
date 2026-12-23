@@ -16,7 +16,7 @@
 #include "base/DBus.h"
 #include "base/Signal.h"
 #include "base/PendingCalls.h"
-#include "Shells/common/SenderFilter.h"
+#include "Shells/Hosting/SenderFilter.h"
 
 namespace tilanux::shell {
 

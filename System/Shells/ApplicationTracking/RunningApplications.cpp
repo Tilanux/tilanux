@@ -2,11 +2,11 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "Shells/common/RunningApplications.h"
+#include "Shells/ApplicationTracking/RunningApplications.h"
 
 #include <algorithm>
 
-#include "Shells/common/TaskManager.h"
+#include "Shells/ApplicationTracking/TaskManager.h"
 
 namespace tilanux::shell {
 

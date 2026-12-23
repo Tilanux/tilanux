@@ -7,7 +7,7 @@
 #include <algorithm>
 #include <filesystem>
 
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 #include "display/DisplayTypes.h"
 #include "session/SecureContainer.h"
 

@@ -27,7 +27,7 @@
 #include "base/AutoReset.h"
 #include "base/Strings.h"
 #include "backend/session/Session.h"
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 #include "render/EGLRenderer.h"
 #include "scene/SurfaceNode.h"
 

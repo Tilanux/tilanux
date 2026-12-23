@@ -15,7 +15,7 @@
 #include <cmath>
 #include <cstring>
 
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 #include "wayland/SerialTracker.h"
 #include "wayland/ServerUtil.h"
 

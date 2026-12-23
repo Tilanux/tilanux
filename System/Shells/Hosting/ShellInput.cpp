@@ -2,14 +2,14 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "Shells/ShellInput.h"
+#include "Shells/Hosting/ShellInput.h"
 
 #include <algorithm>
 
 #include <xkbcommon/xkbcommon.h>
 
 #include "base/EventLoop.h"
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 #include "input/Keyboard.h"
 #include "input/KeyboardDelegate.h"
 #include "input/Pointer.h"
@@ -18,8 +18,8 @@
 #include "input/Touch.h"
 #include "input/TouchDelegate.h"
 #include "input/XkbTracker.h"
-#include "Shells/Shell.h"
-#include "Shells/ShellWindow.h"
+#include "Shells/Hosting/Shell.h"
+#include "Shells/Hosting/ShellWindow.h"
 #include "platform/EmbeddedWindow.h"
 
 namespace tilanux::shell {

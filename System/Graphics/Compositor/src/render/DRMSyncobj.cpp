@@ -9,7 +9,7 @@
 
 #include <utility>
 
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 
 namespace tilanux::render {
 

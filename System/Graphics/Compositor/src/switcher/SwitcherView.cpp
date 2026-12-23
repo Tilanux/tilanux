@@ -9,9 +9,9 @@
 #include <numeric>
 
 #include "base/Settings.h"
-#include "core/Logging.h"
-#include "core/MainLoop.h"
-#include "core/Preferences.h"
+#include "runtime/Logging.h"
+#include "runtime/MainLoop.h"
+#include "runtime/Preferences.h"
 #include "decoration/DecorationTheme.h"
 #include "decoration/Shadow.h"
 #include "decoration/ShadowNode.h"
@@ -20,8 +20,8 @@
 #include "render/Renderer.h"
 #include "scene/Node.h"
 #include "scene/WindowVisualNode.h"
-#include "embedded/CompositorColors.h"
-#include "embedded/SurfaceHost.h"
+#include "toolkit_host/CompositorColors.h"
+#include "toolkit_host/SurfaceHost.h"
 #include "platform/EmbeddedWindow.h"
 #include "ui/IconImage.h"
 #include "ui/Label.h"

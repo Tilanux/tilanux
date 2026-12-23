@@ -12,7 +12,7 @@
 #include <limits>
 
 #include "compositor/Surface.h"
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 #include "input/Drag.h"
 #include "input/HitTest.h"
 #include "input/PointerConstraintDelegate.h"

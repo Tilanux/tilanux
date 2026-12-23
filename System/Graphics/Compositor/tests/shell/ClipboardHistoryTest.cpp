@@ -14,8 +14,8 @@
 #include "clipboard/Selection.h"
 #include "clipboard/StoredSource.h"
 #include "LoopTestUtil.h"
-#include "Shells/clipboard/ClipboardHistory.h"
-#include "Shells/common/FileThread.h"
+#include "Shells/Clipboard/ClipboardHistory.h"
+#include "Shells/Hosting/FileThread.h"
 #include "ShellTestUtil.h"
 #include "TemporaryDirectory.h"
 

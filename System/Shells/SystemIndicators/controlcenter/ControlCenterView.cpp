@@ -2,17 +2,17 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "Shells/controlcenter/ControlCenterView.h"
+#include "Shells/SystemIndicators/controlcenter/ControlCenterView.h"
 
 #include <cmath>
 #include <vector>
 
 #include "base/I18n.h"
-#include "Shells/controlcenter/ControlCenterServices.h"
-#include "Shells/controlcenter/LevelSlider.h"
-#include "Shells/controlcenter/PanelStyle.h"
-#include "Shells/controlcenter/StatusPanel.h"
-#include "Shells/controlcenter/Tiles.h"
+#include "Shells/SystemIndicators/controlcenter/ControlCenterServices.h"
+#include "Shells/SystemIndicators/controlcenter/LevelSlider.h"
+#include "Shells/SystemIndicators/controlcenter/PanelStyle.h"
+#include "Shells/SystemIndicators/controlcenter/StatusPanel.h"
+#include "Shells/SystemIndicators/controlcenter/Tiles.h"
 #include "ui/Animation.h"
 #include "ui/Theme.h"
 #include "ui/Window.h"

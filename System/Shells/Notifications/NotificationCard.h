@@ -14,7 +14,7 @@
 #include <string>
 #include <vector>
 
-#include "Shells/notification/Notification.h"
+#include "Shells/Notifications/Notification.h"
 #include "ui/Label.h"
 #include "ui/View.h"
 

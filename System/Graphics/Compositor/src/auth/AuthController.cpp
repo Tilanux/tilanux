@@ -8,7 +8,7 @@
 
 #include "base/Logging.h"
 #include "base/Strings.h"
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 #include "tilanux/accounts/UserAccount.h"
 #include <algorithm>
 #include <cassert>

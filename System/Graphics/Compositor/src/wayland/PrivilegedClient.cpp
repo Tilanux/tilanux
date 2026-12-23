@@ -8,7 +8,7 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 
 namespace tilanux::wayland {
 

@@ -6,8 +6,8 @@
 // See LICENSE and NOTICE at the repository root.
 
 #include "decoration/ThemePreferences.h"
-#include "core/MainLoop.h"
-#include "core/Preferences.h"
+#include "runtime/MainLoop.h"
+#include "runtime/Preferences.h"
 #include "decoration/DecorationTheme.h"
 
 namespace tilanux::decoration {

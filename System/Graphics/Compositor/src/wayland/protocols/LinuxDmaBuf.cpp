@@ -19,8 +19,8 @@
 
 #include "compositor/Buffer.h"
 #include "compositor/Compositor.h"
-#include "core/Logging.h"
-#include "core/ScopedFd.h"
+#include "runtime/Logging.h"
+#include "runtime/ScopedFd.h"
 #include "render/DmaBuf.h"
 #include "wayland/protocols/DmaBufFeedbackManager.h"
 #include "wayland/protocols/WlShm.h"

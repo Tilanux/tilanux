@@ -6,7 +6,7 @@
 // See LICENSE and NOTICE at the repository root.
 
 #include "session/SleepLock.h"
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 #include "session/SessionController.h"
 #include "base/Logging.h"
 

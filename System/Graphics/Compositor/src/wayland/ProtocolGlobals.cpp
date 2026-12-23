@@ -7,8 +7,8 @@
 
 #include "compositor/Compositor.h"
 #include "computer_control/Controller.h"
-#include "core/Logging.h"
-#include "core/ProcessEnvironment.h"
+#include "runtime/Logging.h"
+#include "runtime/ProcessEnvironment.h"
 #include "display/DisplayManager.h"
 #include "input/InputMethodSettings.h"
 #include "wayland/IdleInhibition.h"

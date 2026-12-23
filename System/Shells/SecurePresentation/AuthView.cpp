@@ -5,7 +5,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "auth/AuthView.h"
+#include "Shells/SecurePresentation/AuthView.h"
 
 #include <algorithm>
 #include <cmath>

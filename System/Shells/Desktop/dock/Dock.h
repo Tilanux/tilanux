@@ -15,11 +15,11 @@
 #include "base/DBus.h"
 #include "base/Geometry.h"
 #include "base/Signal.h"
-#include "Shells/common/RunningApplications.h"
-#include "Shells/dock/DockModel.h"
-#include "Shells/dock/DockSettings.h"
-#include "Shells/dock/MinimizedWindows.h"
-#include "Shells/dock/TrashMonitor.h"
+#include "Shells/ApplicationTracking/RunningApplications.h"
+#include "Shells/Desktop/dock/DockModel.h"
+#include "Shells/Desktop/dock/DockSettings.h"
+#include "Shells/Desktop/dock/MinimizedWindows.h"
+#include "Shells/Desktop/dock/TrashMonitor.h"
 
 namespace tilanux::shell {
 

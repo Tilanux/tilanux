@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "Shells/secrets/BluetoothPairingDialog.h"
+#include "Shells/AuthorizationPrompts/BluetoothPairingDialog.h"
 
 #include "base/I18n.h"
 #include "ui/DialogWindow.h"

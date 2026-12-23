@@ -12,8 +12,8 @@
 #include <unistd.h>
 
 #include "compositor/Surface.h"
-#include "core/Logging.h"
-#include "core/MainLoop.h"
+#include "runtime/Logging.h"
+#include "runtime/MainLoop.h"
 #include "input/Drag.h"
 #include "input/HitTest.h"
 #include "input/Seat.h"

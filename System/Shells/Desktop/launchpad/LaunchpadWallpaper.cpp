@@ -2,13 +2,13 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "Shells/launchpad/LaunchpadWallpaper.h"
+#include "Shells/Desktop/launchpad/LaunchpadWallpaper.h"
 
 #include <algorithm>
 #include <cmath>
 #include <vector>
 
-#include "Shells/wallpaper/Wallpaper.h"
+#include "Shells/Wallpaper/Wallpaper.h"
 #include "ui/Bitmap.h"
 #include "ui/Painter.h"
 

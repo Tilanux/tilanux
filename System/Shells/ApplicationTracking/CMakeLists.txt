@@ -1,30 +1,19 @@
-add_library(tilanux-shell-common STATIC
+# Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+# See LICENSE and NOTICE at the repository root.
+add_library(tilanux-shell-application-tracking STATIC
     ApplicationBadges.cpp
     ApplicationBadges.h
     Applications.cpp
     Applications.h
     CountBadge.cpp
     CountBadge.h
-    FileThemeIcon.cpp
-    FileThemeIcon.h
-    FileThread.cpp
-    FileThread.h
-    ListModel.h
-    MimeIcons.cpp
-    MimeIcons.h
     RunningApplications.cpp
     RunningApplications.h
-    SenderFilter.h
-    SyncedList.h
     TaskManager.cpp
     TaskManager.h
-    ServiceOwner.h
     TaskWindows.h
-    TextMatch.cpp
-    TextMatch.h
     WmTaskWindows.cpp
     WmTaskWindows.h
 )
-find_package(TilanuxSystem REQUIRED)
-target_link_libraries(tilanux-shell-common PUBLIC Tilanux::System tilanux-core tilanux-wm Tilanux::LaunchServices
-    Tilanux::UI PkgConfig::TitleText)
+target_link_libraries(tilanux-shell-application-tracking PUBLIC Tilanux::System tilanux-runtime tilanux-wm
+    Tilanux::LaunchServices Tilanux::UI PkgConfig::TitleText)

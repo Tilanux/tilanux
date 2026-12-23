@@ -5,22 +5,22 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "Shells/composition/DesktopShell.h"
+#include "Shells/Desktop/DesktopShell.h"
 
-#include "core/Preferences.h"
+#include "runtime/Preferences.h"
 #include "input/Seat.h"
-#include "Shells/notification/Notifications.h"
-#include "Shells/wallpaper/Wallpaper.h"
-#include "Shells/clipboard/ClipboardHistory.h"
-#include "Shells/clipboard/ClipboardPicker.h"
-#include "Shells/dock/Dock.h"
-#include "Shells/dock/DockWindow.h"
-#include "Shells/notification/NotificationUI.h"
-#include "Shells/notification/NotificationPopups.h"
-#include "Shells/launchpad/Launchpad.h"
-#include "Shells/launchpad/LaunchpadWindow.h"
-#include "Shells/ShellWindow.h"
-#include "Shells/menubar/MenuBarWindow.h"
+#include "Shells/Notifications/Notifications.h"
+#include "Shells/Wallpaper/Wallpaper.h"
+#include "Shells/Clipboard/ClipboardHistory.h"
+#include "Shells/Desktop/ClipboardPicker.h"
+#include "Shells/Desktop/dock/Dock.h"
+#include "Shells/Desktop/dock/DockWindow.h"
+#include "Shells/Notifications/NotificationUI.h"
+#include "Shells/Notifications/NotificationPopups.h"
+#include "Shells/Desktop/launchpad/Launchpad.h"
+#include "Shells/Desktop/launchpad/LaunchpadWindow.h"
+#include "Shells/Hosting/ShellWindow.h"
+#include "Shells/Menus/MenuBarWindow.h"
 
 namespace tilanux::shell {
 

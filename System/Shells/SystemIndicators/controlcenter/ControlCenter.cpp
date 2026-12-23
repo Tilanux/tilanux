@@ -5,23 +5,23 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "Shells/controlcenter/ControlCenter.h"
+#include "Shells/SystemIndicators/controlcenter/ControlCenter.h"
 
 #include <algorithm>
 #include <cmath>
 
 #include "base/EventLoop.h"
-#include "core/MainLoop.h"
-#include "Shells/controlcenter/ControlCenterView.h"
-#include "Shells/controlcenter/PanelStyle.h"
-#include "Shells/controlcenter/PowerDialog.h"
-#include "Shells/controlcenter/SessionServices.h"
-#include "Shells/controlcenter/StatusPanel.h"
-#include "Shells/ShellData.h"
-#include "Shells/ShellHost.h"
-#include "Shells/ShellWindow.h"
-#include "Shells/menubar/PowerActions.h"
-#include "Shells/menubar/MenuBar.h"
+#include "runtime/MainLoop.h"
+#include "Shells/SystemIndicators/controlcenter/ControlCenterView.h"
+#include "Shells/SystemIndicators/controlcenter/PanelStyle.h"
+#include "Shells/SystemIndicators/controlcenter/PowerDialog.h"
+#include "Shells/SystemIndicators/controlcenter/SessionServices.h"
+#include "Shells/SystemIndicators/controlcenter/StatusPanel.h"
+#include "Shells/Hosting/ShellData.h"
+#include "Shells/Hosting/ShellHost.h"
+#include "Shells/Hosting/ShellWindow.h"
+#include "Shells/SystemIndicators/PowerActions.h"
+#include "Shells/Menus/MenuBar.h"
 #include "ui/Application.h"
 #include "platform/EmbeddedWindow.h"
 #include "ui/Keys.h"

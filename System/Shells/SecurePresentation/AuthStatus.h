@@ -9,7 +9,7 @@
 #include <vector>
 
 #include "base/Signal.h"
-#include "Shells/menubar/BarItem.h"
+#include "Shells/Menus/BarItem.h"
 
 namespace tilanux::powerprofiles {
 class PowerProfiles;

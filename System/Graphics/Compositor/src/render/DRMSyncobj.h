@@ -8,7 +8,7 @@
 #include <cstdint>
 #include <memory>
 
-#include "core/ScopedFd.h"
+#include "runtime/ScopedFd.h"
 #include "render/SyncFence.h"
 
 namespace tilanux::render {

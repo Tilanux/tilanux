@@ -10,7 +10,7 @@
 #include <algorithm>
 #include <cassert>
 
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 
 namespace tilanux::accelerators {
 

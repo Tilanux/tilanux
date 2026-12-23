@@ -15,8 +15,8 @@
 #include <map>
 
 #include "base/EventLoop.h"
-#include "core/ClientWork.h"
-#include "core/Logging.h"
+#include "runtime/ClientWork.h"
+#include "runtime/Logging.h"
 
 namespace tilanux::wayland {
 

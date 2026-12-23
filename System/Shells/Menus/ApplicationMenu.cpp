@@ -2,17 +2,17 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "Shells/menubar/ApplicationMenu.h"
+#include "Shells/Menus/ApplicationMenu.h"
 
 #include <set>
 
 #include "base/I18n.h"
 #include "compositor/MenuModel.h"
-#include "Shells/common/TaskManager.h"
-#include "Shells/common/TaskWindows.h"
-#include "Shells/menubar/AppMenuRegistrar.h"
-#include "Shells/menubar/DBusMenu.h"
-#include "Shells/menubar/GtkMenu.h"
+#include "Shells/ApplicationTracking/TaskManager.h"
+#include "Shells/ApplicationTracking/TaskWindows.h"
+#include "Shells/Menus/AppMenuRegistrar.h"
+#include "Shells/Menus/DBusMenu.h"
+#include "Shells/Menus/GtkMenu.h"
 
 using tilanux::i18n::tr;
 

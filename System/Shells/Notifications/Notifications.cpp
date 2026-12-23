@@ -5,11 +5,11 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "Shells/notification/Notifications.h"
+#include "Shells/Notifications/Notifications.h"
 
 #include "base/Logging.h"
-#include "core/Preferences.h"
-#include "Shells/common/FileThread.h"
+#include "runtime/Preferences.h"
+#include "Shells/Hosting/FileThread.h"
 
 namespace tilanux::shell {
 

@@ -11,8 +11,8 @@
 #include <cassert>
 #include <map>
 
-#include "core/Logging.h"
-#include "core/Preferences.h"
+#include "runtime/Logging.h"
+#include "runtime/Preferences.h"
 
 namespace tilanux::accelerators {
 

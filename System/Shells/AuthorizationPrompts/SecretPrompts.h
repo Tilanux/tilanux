@@ -8,7 +8,7 @@
 #include <memory>
 
 #include "base/Signal.h"
-#include "Shells/Shell.h"
+#include "Shells/Hosting/Shell.h"
 
 namespace tilanux::base::dbus {
 class Connection;

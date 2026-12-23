@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "Shells/launchpad/LaunchpadMetrics.h"
+#include "Shells/Desktop/launchpad/LaunchpadMetrics.h"
 
 #include <algorithm>
 #include <cmath>

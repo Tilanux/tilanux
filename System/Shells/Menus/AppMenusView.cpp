@@ -5,7 +5,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "Shells/menubar/AppMenusView.h"
+#include "Shells/Menus/AppMenusView.h"
 
 #include <algorithm>
 #include <optional>
@@ -13,13 +13,13 @@
 #include <pwd.h>
 #include <unistd.h>
 
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 #include "platform/EmbeddedWindow.h"
 #include "tilanux/accounts/AccountPicture.h"
 #include "tilanux/accounts/UserAccount.h"
-#include "Shells/Shell.h"
-#include "Shells/menubar/BarItem.h"
-#include "Shells/menubar/MenuBar.h"
+#include "Shells/Hosting/Shell.h"
+#include "Shells/Menus/BarItem.h"
+#include "Shells/Menus/MenuBar.h"
 #include "ui/ImageView.h"
 #include "ui/Menu.h"
 #include "ui/Painter.h"

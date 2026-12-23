@@ -12,7 +12,7 @@
 
 #include <cerrno>
 
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 
 namespace tilanux::compositor {
 

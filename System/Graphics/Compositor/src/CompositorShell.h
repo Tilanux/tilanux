@@ -12,14 +12,14 @@
 #include <string>
 #include <vector>
 
-#include "auth/AuthUI.h"
+#include "Shells/SecurePresentation/AuthUI.h"
 #include "base/Signal.h"
 #include "base/Timer.h"
 #include "base/WeakPtr.h"
 #include "compositor/Compositor.h"
 #include "compositor/Output.h"
-#include "core/CompositorOptions.h"
-#include "core/MainLoop.h"
+#include "CompositorOptions.h"
+#include "runtime/MainLoop.h"
 #include "cursor/Cursor.h"
 #include "cursor/OutputCursorRouter.h"
 #include "cursor/Preferences.h"

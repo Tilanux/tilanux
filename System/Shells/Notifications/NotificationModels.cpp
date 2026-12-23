@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "Shells/notification/NotificationModels.h"
+#include "Shells/Notifications/NotificationModels.h"
 
 #include <algorithm>
 #include <chrono>
@@ -14,10 +14,10 @@
 #include "base/File.h"
 #include "base/I18n.h"
 #include "base/Locale.h"
-#include "core/Preferences.h"
-#include "Shells/common/FileThread.h"
-#include "Shells/notification/NotificationImages.h"
-#include "Shells/notification/NotificationSettings.h"
+#include "runtime/Preferences.h"
+#include "Shells/Hosting/FileThread.h"
+#include "Shells/Notifications/NotificationImages.h"
+#include "Shells/Notifications/NotificationSettings.h"
 
 using tilanux::i18n::tr;
 using tilanux::i18n::trn;

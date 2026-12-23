@@ -19,7 +19,7 @@
 #include <mutex>
 
 #include "compositor/Buffer.h"
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 
 namespace tilanux::compositor {
 

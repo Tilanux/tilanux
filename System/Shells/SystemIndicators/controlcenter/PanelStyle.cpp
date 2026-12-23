@@ -5,11 +5,11 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "Shells/controlcenter/PanelStyle.h"
+#include "Shells/SystemIndicators/controlcenter/PanelStyle.h"
 
 #include <cmath>
 
-#include "Shells/ShellData.h"
+#include "Shells/Hosting/ShellData.h"
 #include "ui/Painter.h"
 #include "ui/Theme.h"
 

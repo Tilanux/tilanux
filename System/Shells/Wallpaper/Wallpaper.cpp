@@ -5,7 +5,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "Shells/wallpaper/Wallpaper.h"
+#include "Shells/Wallpaper/Wallpaper.h"
 
 #include <algorithm>
 #include <cmath>
@@ -17,10 +17,10 @@
 #include "base/URL.h"
 #include "compositor/CaptureSource.h"
 #include "compositor/Compositor.h"
-#include "core/MainLoop.h"
-#include "core/Preferences.h"
+#include "runtime/MainLoop.h"
+#include "runtime/Preferences.h"
 #include "render/VideoFrame.h"
-#include "Shells/wallpaper/MotionDecoder.h"
+#include "Shells/Wallpaper/MotionDecoder.h"
 #include "tilanux/powerprofiles/PowerProfiles.h"
 #include "tilanux/appearance/Appearance.h"
 #include "render/Renderer.h"

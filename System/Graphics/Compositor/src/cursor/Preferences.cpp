@@ -3,8 +3,8 @@
 // found in the LICENSE file.
 
 #include "base/EventLoop.h"
-#include "core/MainLoop.h"
-#include "core/Preferences.h"
+#include "runtime/MainLoop.h"
+#include "runtime/Preferences.h"
 #include "cursor/Cursor.h"
 #include "cursor/Preferences.h"
 

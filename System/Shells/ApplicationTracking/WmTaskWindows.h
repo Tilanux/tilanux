@@ -9,7 +9,7 @@
 #include <vector>
 
 #include "compositor/SurfaceObserver.h"
-#include "Shells/common/TaskWindows.h"
+#include "Shells/ApplicationTracking/TaskWindows.h"
 #include "wm/WindowObserver.h"
 
 namespace tilanux::wm {

@@ -5,11 +5,11 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "Shells/dock/Dock.h"
+#include "Shells/Desktop/dock/Dock.h"
 
 #include "base/Logging.h"
-#include "Shells/common/FileThread.h"
-#include "Shells/common/TaskManager.h"
+#include "Shells/Hosting/FileThread.h"
+#include "Shells/ApplicationTracking/TaskManager.h"
 
 namespace tilanux::shell {
 

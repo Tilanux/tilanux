@@ -3,14 +3,14 @@
 //
 // Part of Tilanux. See LICENSE and NOTICE at the repository root.
 
-#include "Shells/wallpaper/MotionWallpaper.h"
+#include "Shells/Wallpaper/MotionWallpaper.h"
 
 #include <algorithm>
 #include <utility>
 
 #include "base/EventLoop.h"
 #include "render/VideoFrame.h"
-#include "Shells/wallpaper/MotionDecoder.h"
+#include "Shells/Wallpaper/MotionDecoder.h"
 
 namespace tilanux::shell {
 

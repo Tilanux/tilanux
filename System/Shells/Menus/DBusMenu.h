@@ -21,7 +21,7 @@
 #include "base/ThreadPool.h"
 #include "base/Timer.h"
 #include "base/PendingCalls.h"
-#include "Shells/common/SenderFilter.h"
+#include "Shells/Hosting/SenderFilter.h"
 
 namespace tilanux::shell {
 

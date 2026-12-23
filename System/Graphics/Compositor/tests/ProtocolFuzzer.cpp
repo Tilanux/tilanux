@@ -24,8 +24,8 @@
 
 #include "base/EventLoop.h"
 #include "base/File.h"
-#include "core/MainLoop.h"
-#include "core/Preferences.h"
+#include "runtime/MainLoop.h"
+#include "runtime/Preferences.h"
 #include "ProtocolInterfaces.h"
 #include "TemporaryDirectory.h"
 

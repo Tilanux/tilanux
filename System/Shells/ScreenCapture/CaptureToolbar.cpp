@@ -5,23 +5,23 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "Shells/screenshot/CaptureToolbar.h"
+#include "Shells/ScreenCapture/CaptureToolbar.h"
 
 #include <algorithm>
 #include <cmath>
 
 #include "base/EventLoop.h"
 #include "base/I18n.h"
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 #include "tilanux/audio/AudioModel.h"
 #include "tilanux/audio/AudioObject.h"
 #include "tilanux/audio/Backend.h"
-#include "Shells/screenshot/CaptureOverlay.h"
-#include "Shells/screenshot/CaptureSettings.h"
-#include "Shells/screenshot/ScreenCapture.h"
-#include "Shells/ShellData.h"
-#include "Shells/ShellHost.h"
-#include "Shells/ShellWindow.h"
+#include "Shells/ScreenCapture/CaptureOverlay.h"
+#include "Shells/ScreenCapture/CaptureSettings.h"
+#include "Shells/ScreenCapture/ScreenCapture.h"
+#include "Shells/Hosting/ShellData.h"
+#include "Shells/Hosting/ShellHost.h"
+#include "Shells/Hosting/ShellWindow.h"
 #include "ui/Application.h"
 #include "ui/BubbleShape.h"
 #include "platform/EmbeddedWindow.h"

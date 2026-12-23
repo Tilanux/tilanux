@@ -12,7 +12,7 @@
 #include <type_traits>
 #include <vector>
 
-#include "core/ScopedFd.h"
+#include "runtime/ScopedFd.h"
 
 // The conversation between the compositor and tilanux-motion-decoder, the
 // helper process that decodes one motion wallpaper. It runs over a

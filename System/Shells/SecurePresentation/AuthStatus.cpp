@@ -2,16 +2,16 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "auth/AuthStatus.h"
+#include "Shells/SecurePresentation/AuthStatus.h"
 
 #include "base/DBus.h"
-#include "core/MainLoop.h"
-#include "core/Preferences.h"
+#include "runtime/MainLoop.h"
+#include "runtime/Preferences.h"
 #include "tilanux/powerprofiles/PowerProfiles.h"
 #include "tilanux/upower/BatteryStatus.h"
-#include "Shells/menubar/Battery.h"
-#include "Shells/menubar/StatusIcon.h"
-#include "Shells/menubar/WirelessStatus.h"
+#include "Shells/SystemIndicators/Battery.h"
+#include "Shells/SystemIndicators/StatusIcon.h"
+#include "Shells/SystemIndicators/WirelessStatus.h"
 
 namespace tilanux::auth {
 

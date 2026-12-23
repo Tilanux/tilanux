@@ -15,7 +15,7 @@
 
 #include "base/DBus.h"
 #include "base/Signal.h"
-#include "Shells/launchpad/LaunchpadModel.h"
+#include "Shells/Desktop/launchpad/LaunchpadModel.h"
 
 namespace tilanux::shell {
 

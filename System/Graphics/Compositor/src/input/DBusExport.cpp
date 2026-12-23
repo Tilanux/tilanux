@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 #include "input/DBusExport.h"
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 
 
 namespace tilanux::input {

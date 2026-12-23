@@ -13,7 +13,7 @@
 
 #include "backend/drm/GPUBoostPolicy.h"
 #include "base/Timer.h"
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 
 namespace tilanux::backend {
 

@@ -14,7 +14,7 @@
 #include "base/Region.h"
 #include "compositor/Compositor.h"
 #include "compositor/Surface.h"
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 #include "wayland/protocols/WlShm.h"
 #include "wayland/ServerUtil.h"
 #include "wayland/Server.h"

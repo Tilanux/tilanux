@@ -3,7 +3,7 @@
 //
 // Part of Tilanux. See LICENSE and NOTICE at the repository root.
 
-#include "Shells/wallpaper/MotionDecoder.h"
+#include "Shells/Wallpaper/MotionDecoder.h"
 
 #include <algorithm>
 #include <array>
@@ -18,7 +18,7 @@
 #include <xf86drm.h>
 
 #include "base/EventLoop.h"
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 #include "render/DmaBuf.h"
 #include "render/VideoFrame.h"
 

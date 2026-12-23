@@ -18,7 +18,7 @@
 #include <cstring>
 #include <string_view>
 
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 
 namespace tilanux::backend {
 

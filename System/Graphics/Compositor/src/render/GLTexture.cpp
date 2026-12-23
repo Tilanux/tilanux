@@ -10,7 +10,7 @@
 #include <cstring>
 #include <iterator>
 
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 #include "render/EGLContext.h"
 #include "base/Region.h"
 

@@ -2,13 +2,13 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "Shells/clipboard/ClipboardPickerView.h"
+#include "Shells/Desktop/ClipboardPickerView.h"
 
 #include <algorithm>
 #include <cmath>
 
 #include "base/I18n.h"
-#include "Shells/clipboard/ClipboardHistory.h"
+#include "Shells/Clipboard/ClipboardHistory.h"
 #include "ui/Application.h"
 #include "ui/Button.h"
 #include "ui/Icon.h"
@@ -19,7 +19,7 @@
 #include "ui/Painter.h"
 #include "ui/Theme.h"
 #include "ui/Window.h"
-#include "embedded/CompositorColors.h"
+#include "toolkit_host/CompositorColors.h"
 
 using tilanux::i18n::tr;
 

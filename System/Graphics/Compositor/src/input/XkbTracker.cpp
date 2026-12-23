@@ -14,7 +14,7 @@
 
 #include <linux/input-event-codes.h>
 
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 
 namespace tilanux::input {
 

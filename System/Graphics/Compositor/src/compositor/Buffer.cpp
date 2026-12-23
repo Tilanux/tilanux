@@ -10,7 +10,7 @@
 #include <utility>
 
 #include "compositor/ShmPool.h"
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 
 namespace tilanux::compositor {
 

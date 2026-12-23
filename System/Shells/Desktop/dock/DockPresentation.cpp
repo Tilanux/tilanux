@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "Shells/dock/DockPresentation.h"
+#include "Shells/Desktop/dock/DockPresentation.h"
 
 #include <algorithm>
 #include <cmath>

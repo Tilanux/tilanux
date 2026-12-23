@@ -2,14 +2,14 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "Shells/menubar/StatusItemsView.h"
+#include "Shells/SystemIndicators/StatusItemsView.h"
 
 #include <algorithm>
 #include <cmath>
 #include <memory>
 
 #include "base/EventLoop.h"
-#include "core/MainLoop.h"
+#include "runtime/MainLoop.h"
 #include "wm/StatusItems.h"
 
 namespace tilanux::shell {

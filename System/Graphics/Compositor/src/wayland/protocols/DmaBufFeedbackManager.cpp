@@ -22,7 +22,7 @@
 
 #include "compositor/Surface.h"
 #include "compositor/SurfaceObserver.h"
-#include "core/Logging.h"
+#include "runtime/Logging.h"
 #include "render/DmaBuf.h"
 #include "wayland/ServerUtil.h"
 
