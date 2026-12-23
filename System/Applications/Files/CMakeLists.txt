@@ -74,6 +74,7 @@ add_library(fm-ui STATIC
     src/dialogs/UnlockDialog.cpp
     src/chooser/ChooserWindow.cpp
     src/desktop/DesktopGridView.cpp
+    src/desktop/DesktopSurface.cpp
     src/desktop/DesktopWindow.cpp
     src/chooser/FileChooser.cpp
     src/preview/FontPreview.cpp

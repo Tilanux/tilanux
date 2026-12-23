@@ -112,12 +112,12 @@ int main(int argc, char** argv)
     if (daemon) {
         application.startDaemon();
         if (desktopSocket >= 0) {
-            if (application.connectDesktop(desktopSocket))
-                application.followDesktop();
+            if (application.desktop().connect(desktopSocket))
+                application.desktop().follow();
             else
                 std::fprintf(stderr, "No desktop: socket %d does not offer the shell interface.\n", desktopSocket);
         } else if (parser.isSet("desktop-window") && !parser.isSet("desktop-socket")) {
-            application.showDesktopWindow();
+            application.desktop().showWindow();
         }
         return app.run();
     }

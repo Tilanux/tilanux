@@ -6,11 +6,10 @@
 
 #include "app/Application.h"
 
-#include <filesystem>
 #include "app/ChooserService.h"
 #include "app/Dialogs.h"
 #include "app/PreviewService.h"
-#include "desktop/DesktopWindow.h"
+#include "desktop/DesktopSurface.h"
 #include "core/Launcher.h"
 #include "core/Lister.h"
 #include "core/Mounts.h"
@@ -26,7 +25,6 @@
 #include "base/MimeDatabase.h"
 #include "base/URL.h"
 #include "ui/Application.h"
-#include "platform/TrustedConnection.h"
 #include "ui/Window.h"
 
 #include <algorithm>
@@ -52,6 +50,7 @@ Application::Application(ui::Application& app, bool daemon, bool dbusActivated)
     , m_daemon(daemon)
     , m_dbusActivated(dbusActivated)
     , m_dialogs(std::make_unique<Dialogs>())
+    , m_desktop(std::make_unique<DesktopSurface>(m_bus, *this))
 {
     m_dialogs->onChanged = [this] { scheduleIdleCheck(); };
     launcher::setActivationTokenSource([](std::function<void(const std::string&)> done) {
@@ -84,7 +83,7 @@ Application::~Application()
 {
     *m_alive = false;
     m_windows.clear();
-    // Before the connection it lives on.
+    // Before the services and the notifications its window uses.
     m_desktop.reset();
 }
 
@@ -179,54 +178,6 @@ void Application::takeNamesWhenFree()
                 m_nameWatch = {};
         });
     });
-}
-
-bool Application::connectDesktop(int socket)
-{
-    auto connection = ui::TrustedConnection::fromFd(socket);
-    if (!connection || !connection->hasShell() || m_trustedConnection || m_desktop)
-        return false;
-    m_trustedConnection = std::move(connection);
-    return true;
-}
-
-void Application::followDesktop()
-{
-    if (!std::filesystem::exists("/run/live/medium")) {
-        activateDesktop();
-        return;
-    }
-    if (!m_bus)
-        return;
-
-    // Subscribe before querying so a resident restart cannot miss the switch.
-    base::dbus::Proxy shell(m_bus, "org.tilanux.LiveShell", "/LiveShell", "org.tilanux.LiveShell");
-    m_desktopChanged = shell.onSignal("DesktopRequested", [this](const base::dbus::Message& message) {
-        bool requested = false;
-        if (!message.read(requested))
-            return;
-        m_desktopQuery.reset();
-        if (requested)
-            activateDesktop();
-        else
-            m_desktop.reset();
-    });
-    m_desktopQuery = shell.callAsync("desktopRequested", [this](const base::dbus::Reply& reply) {
-        if (reply.value<bool>().value_or(false))
-            activateDesktop();
-    });
-}
-
-void Application::activateDesktop()
-{
-    if (m_trustedConnection && !m_desktop)
-        m_desktop = std::make_unique<DesktopWindow>(m_trustedConnection.get(), *this);
-}
-
-void Application::showDesktopWindow()
-{
-    if (!m_trustedConnection && !m_desktop)
-        m_desktop = std::make_unique<DesktopWindow>(nullptr, *this);
 }
 
 void Application::openFiles(const std::vector<std::string>& paths)

@@ -21,7 +21,6 @@
 
 namespace tilanux::ui {
 class Application;
-class TrustedConnection;
 }
 
 namespace fm {
@@ -29,7 +28,7 @@ namespace fm {
 class Dialogs;
 class PreviewService;
 class ChooserService;
-class DesktopWindow;
+class DesktopSurface;
 
 // The file manager process: its windows, its D-Bus services
 // (org.tilanux.FileManager, org.freedesktop.FileManager1, Quick Look and,
@@ -44,9 +43,8 @@ public:
     bool registerServices();
     // Serves the session from its start until it ends, with or without windows.
     void startDaemon();
-    bool connectDesktop(int socket);
-    void followDesktop();
-    void showDesktopWindow();
+    // The desktop the session's daemon draws.
+    DesktopSurface& desktop() const { return *m_desktop; }
 
     void scheduleIdleCheck();
     int exitCode() const { return m_exitCode; }
@@ -98,11 +96,7 @@ private:
     std::unique_ptr<base::dbus::Object> m_freedesktop;
     std::unique_ptr<PreviewService> m_preview;
     std::unique_ptr<ChooserService> m_chooser;
-    std::unique_ptr<ui::TrustedConnection> m_trustedConnection;
-    void activateDesktop();
-    std::unique_ptr<DesktopWindow> m_desktop;
-    base::dbus::Match m_desktopChanged;
-    base::dbus::PendingCall m_desktopQuery;
+    std::unique_ptr<DesktopSurface> m_desktop;
     base::dbus::NameWatch m_nameWatch;
     bool m_quitPending = false;
     base::Timer m_heapTrim;
