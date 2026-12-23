@@ -1,4 +1,4 @@
-]633;E;cat <<'EOF'\x0a# The headers the toolkit's CMake project installs, relative to the\x0a# installation prefix: the SDK include paths tests/InstalledHeaders.cmake\x0a# holds an installation to. Recorded from the install rules at e8783bbd.\x0aEOF\x0a;596de809-f572-4cf5-b439-6c7d13f17982]633;C# The headers the toolkit's CMake project installs, relative to the
+# The headers the toolkit's CMake project installs, relative to the
 # installation prefix: the SDK include paths tests/InstalledHeaders.cmake
 # holds an installation to. Recorded from the install rules at e8783bbd.
 include/tilanux-graphics/ui/Geometry.h
