@@ -273,6 +273,15 @@ msgstr "新しいユーザを追加"
 msgid "Add"
 msgstr "追加"
 
+#: src/pages/accounts/UserDialogs.cpp
+msgid "A user name starts with a lower-case letter and uses only a–z, 0–9, “-” and “_”."
+msgstr "ユーザ名は小文字の英字で始め、a～z、0～9、「-」、「_」だけを使用してください。"
+
+#: src/pages/accounts/UserDialogs.cpp
+#, python-brace-format
+msgid "“{name}” is taken by the system. Choose another user name."
+msgstr "「{name}」はシステムで使用されています。別のユーザ名を選択してください。"
+
 #: src/pages/accounts/UserRow.cpp
 msgid "Logged in"
 msgstr "ログイン中"

@@ -4,6 +4,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
+#include "AccountCreation.h"
 #include "contracts/InstallationRequest.h"
 #include "tilanux/accounts/AccountValidation.h"
 
@@ -11,19 +12,55 @@
 #include <fstream>
 #include <gtest/gtest.h>
 #include <unistd.h>
+#include <vector>
 
 using namespace installer;
 using namespace tilanux::accounts;
 
-TEST(Installer, userNames)
+// The account of an installation request, as the service checks it before
+// creating it offline with useradd and chpasswd.
+TEST(Installer, accountRequests)
 {
-    EXPECT_TRUE(isValidUserName("reion"));
-    EXPECT_TRUE(isValidUserName("_build-2"));
-    EXPECT_FALSE(isValidUserName(""));
-    EXPECT_FALSE(isValidUserName("Reion"));
-    EXPECT_FALSE(isValidUserName("2reion"));
-    EXPECT_FALSE(isValidUserName("re ion"));
-    EXPECT_FALSE(isValidUserName(std::string(33, 'a')));
+    const std::filesystem::path directory = std::filesystem::temp_directory_path()
+            / ("installer-accounts-" + std::to_string(::getpid()));
+    std::filesystem::create_directories(directory);
+    AccountDatabase database {(directory / "passwd").string(), (directory / "group").string()};
+    std::ofstream(database.passwd) << "root:x:0:0:root:/root:/bin/bash\n"
+                                      "messagebus:x:101:101::/nonexistent:/usr/sbin/nologin\n"
+                                      "user:x:1000:1000:Live session user,,,:/home/user:/bin/bash\n";
+    std::ofstream(database.group) << "root:x:0:\nsudo:x:27:user\nuser:x:1000:\n";
+
+    const Options valid {"/dev/sda", "Reion Wong", "reion", "secret", "reion-pc", "Asia/Singapore"};
+    EXPECT_EQ(accountProblem(valid, database), "");
+    Options options = valid;
+    options.userName = "_build-2";
+    EXPECT_EQ(accountProblem(options, database), "");
+    options.userName = std::string(32, 'a');
+    EXPECT_EQ(accountProblem(options, database), "");
+    options.password = "pässwörd with spaces";
+    EXPECT_EQ(accountProblem(options, database), "");
+
+    for (const std::string& name : std::vector<std::string> {"", "Reion", "2reion", "re ion", std::string(33, 'a'),
+                                                             "root", "messagebus", "nobody", "sudo"}) {
+        options = valid;
+        options.userName = name;
+        EXPECT_EQ(accountProblem(options, database), "Not a user name that can be used: " + name) << name;
+    }
+    for (const std::string& password : std::vector<std::string> {"", "pass:word", "two\nlines", "carriage\rreturn",
+                                                                 std::string("nul\0l", 5)}) {
+        options = valid;
+        options.password = password;
+        EXPECT_EQ(accountProblem(options, database), "Not a password that can be set");
+    }
+    options = valid;
+    options.fullName = "  ";
+    EXPECT_EQ(accountProblem(options, database), "Not a valid full name");
+    options.fullName = "\xff";
+    EXPECT_EQ(accountProblem(options, database), "Not a valid full name");
+
+    // Without its databases the service creates no account.
+    std::filesystem::remove_all(directory);
+    EXPECT_EQ(accountProblem(valid, database), "Not a user name that can be used: reion");
 }
 
 TEST(Installer, hostNames)

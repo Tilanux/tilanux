@@ -193,7 +193,7 @@ AccountPage::AccountPage()
     m_confirm = addTextField();
     m_password.field->setEchoMode(TextField::EchoMode::Password);
     m_confirm->setEchoMode(TextField::EchoMode::Password);
-    m_userName.field->setMaximumLength(32);
+    m_userName.field->setMaximumLength(tilanux::accounts::kMaximumUserNameLength);
     m_hostName.field->setMaximumLength(63);
     m_message = addLabel(content(), {}, 12);
     m_message->setWrap(true);
@@ -270,16 +270,33 @@ void AccountPage::choosePicture()
 
 std::string AccountPage::problem() const
 {
+    using tilanux::accounts::PasswordProblem;
+    using tilanux::accounts::UserNameProblem;
     const std::string& userName = m_userName.field->text();
-    if (!userName.empty() && !tilanux::accounts::isValidUserName(userName))
+    switch (tilanux::accounts::checkNewUserName(userName)) {
+    case UserNameProblem::None:
+    case UserNameProblem::Empty:
+        break;
+    case UserNameProblem::TooLong:
+    case UserNameProblem::InvalidStart:
+    case UserNameProblem::InvalidCharacters:
         return tr("A user name starts with a lower-case letter and uses only a–z, 0–9, “-” and “_”.");
-    if (!userName.empty() && tilanux::accounts::isSystemAccount(userName))
+    case UserNameProblem::Reserved:
         return format(tr("“{name}” is taken by the system. Choose another user name."), {{"name", userName}});
+    }
     const std::string& hostName = m_hostName.field->text();
     if (!hostName.empty() && !tilanux::accounts::isValidHostName(hostName))
         return tr("A computer name uses only letters, digits and hyphens, and does not start or end with a hyphen.");
-    if (!m_password.field->text().empty() && !tilanux::accounts::isValidPassword(m_password.field->text()))
+    // The installer creates the account offline, through chpasswd.
+    switch (tilanux::accounts::checkOfflineInstallationPassword(m_password.field->text())) {
+    case PasswordProblem::None:
+    case PasswordProblem::Empty:
+        break;
+    case PasswordProblem::OfflineInstallationSeparator:
         return tr("Passwords cannot contain colons or line breaks.");
+    case PasswordProblem::NullCharacter:
+        return tr("Passwords cannot contain null characters.");
+    }
     const std::string& confirm = m_confirm->text();
     if (!confirm.empty() && confirm != m_password.field->text()
         && !m_password.field->text().starts_with(confirm))

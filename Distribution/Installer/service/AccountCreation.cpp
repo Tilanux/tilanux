@@ -69,6 +69,20 @@ static bool setAccountPicture(InstallationCommands& commands, const installer::O
     return commands.writeFile(commands.inTarget(users + '/' + options.userName), accountsServiceUser(icon), 0600);
 }
 
+std::string accountProblem(const installer::Options& options, const tilanux::accounts::AccountDatabase& database)
+{
+    using tilanux::accounts::PasswordProblem;
+    using tilanux::accounts::UserNameProblem;
+    if (tilanux::accounts::checkNewUserName(options.userName, database) != UserNameProblem::None)
+        return "Not a user name that can be used: " + options.userName;
+    // createAccount hands the password to chpasswd.
+    if (tilanux::accounts::checkOfflineInstallationPassword(options.password) != PasswordProblem::None)
+        return "Not a password that can be set";
+    if (strings::trimmed(options.fullName).empty() || !strings::isValidUtf8(options.fullName))
+        return "Not a valid full name";
+    return {};
+}
+
 bool createAccount(InstallationCommands& commands, const installer::Options& options)
 {
     const std::optional<std::string> groupFile = file::read(commands.inTarget("/etc/group"));

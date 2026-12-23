@@ -273,6 +273,15 @@ msgstr "Додати нового користувача"
 msgid "Add"
 msgstr "Додати"
 
+#: src/pages/accounts/UserDialogs.cpp
+msgid "A user name starts with a lower-case letter and uses only a–z, 0–9, “-” and “_”."
+msgstr "Ім’я користувача починається з малої літери й містить лише a–z, 0–9, «-» і «_»."
+
+#: src/pages/accounts/UserDialogs.cpp
+#, python-brace-format
+msgid "“{name}” is taken by the system. Choose another user name."
+msgstr "«{name}» зайняте системою. Виберіть інше ім’я користувача."
+
 #: src/pages/accounts/UserRow.cpp
 msgid "Logged in"
 msgstr "У системі"

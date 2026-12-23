@@ -6,6 +6,8 @@
 
 #pragma once
 
+#include "tilanux/accounts/AccountValidation.h"
+
 #include <string>
 #include <string_view>
 #include <vector>
@@ -15,6 +17,12 @@ struct Options;
 }
 
 class InstallationCommands;
+
+// Why the account of the options cannot be created offline, as the request's
+// error; empty when it can. The live system's databases reserve the names, as
+// the target is made from its image.
+std::string accountProblem(const installer::Options& options,
+                           const tilanux::accounts::AccountDatabase& database = {});
 
 // The first user of the installed system, with its password, its groups and
 // an account picture.

@@ -1,10 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "pages/accounts/UserDialogs.h"
 
 #include "base/I18n.h"
 #include "tilanux/accounts/AccountPicture.h"
+#include "tilanux/accounts/AccountValidation.h"
 #include "tilanux/accounts/AccountsManager.h"
 #include "pages/accounts/Password.h"
 #include "ui/DialogWindow.h"
@@ -19,6 +23,7 @@
 
 using namespace tilanux;
 using namespace tilanux::ui;
+using tilanux::i18n::format;
 using tilanux::i18n::tr;
 
 namespace settings {
@@ -148,6 +153,7 @@ AddUserDialog::AddUserDialog(SettingsWindow& parent, accounts::AccountsManager& 
     m_form = content()->addChild<Card>(Card::Style::List);
     m_name = addField(m_form, tr("User name"), false);
     m_name->setName("adduser:name");
+    m_name->setMaximumLength(accounts::kMaximumUserNameLength);
     m_password = addField(m_form, tr("Password"), true);
     m_password->setName("adduser:password");
     m_verify = addField(m_form, tr("Verify password"), true);
@@ -168,19 +174,52 @@ AddUserDialog::AddUserDialog(SettingsWindow& parent, accounts::AccountsManager& 
     m_add->setName("adduser:add");
     m_add->onClicked = [this] { add(); };
 
-    for (TextField* field : {m_name, m_password, m_verify})
-        field->onTextChanged = [this] { update(); };
+    for (TextField* field : {m_name, m_password, m_verify}) {
+        field->onTextChanged = [this] {
+            m_serviceError.clear();
+            update();
+        };
+    }
     canClose = [this] { return !m_waiting; };
     onShown = [this] { m_name->setFocus(); };
     update();
 }
 
+// The shared account validation's finding, for the field it is about; empty
+// while the fields are valid or not filled in yet. AccountsService still
+// decides on duplicates and authorization when the account is added.
+static std::string creationProblem(const std::string& name, accounts::UserNameProblem nameProblem,
+                                   accounts::PasswordProblem passwordProblem)
+{
+    switch (nameProblem) {
+    case accounts::UserNameProblem::None:
+    case accounts::UserNameProblem::Empty:
+        break;
+    case accounts::UserNameProblem::TooLong:
+    case accounts::UserNameProblem::InvalidStart:
+    case accounts::UserNameProblem::InvalidCharacters:
+        return tr("A user name starts with a lower-case letter and uses only a–z, 0–9, “-” and “_”.");
+    case accounts::UserNameProblem::Reserved:
+        return format(tr("“{name}” is taken by the system. Choose another user name."), {{"name", name}});
+    }
+    if (passwordProblem == accounts::PasswordProblem::NullCharacter)
+        return tr("Passwords cannot contain null characters.");
+    return {};
+}
+
 void AddUserDialog::update()
 {
+    const accounts::UserNameProblem nameProblem = accounts::checkNewUserName(m_name->text());
+    const accounts::PasswordProblem passwordProblem = accounts::checkNewPassword(m_password->text());
+    const std::string problem = creationProblem(m_name->text(), nameProblem, passwordProblem);
+    const std::string& message = problem.empty() ? m_serviceError : problem;
+    m_error->setText(message);
+    m_error->setVisible(!message.empty());
+
     m_form->setEnabled(!m_waiting);
     m_cancel->setEnabled(!m_waiting);
-    m_add->setEnabled(!m_waiting && !m_name->text().empty() && !m_password->text().empty()
-                      && m_password->text() == m_verify->text());
+    m_add->setEnabled(!m_waiting && nameProblem == accounts::UserNameProblem::None
+                      && passwordProblem == accounts::PasswordProblem::None && m_password->text() == m_verify->text());
 }
 
 void AddUserDialog::setWaiting(bool waiting)
@@ -191,8 +230,10 @@ void AddUserDialog::setWaiting(bool waiting)
 
 void AddUserDialog::add()
 {
-    m_error->setVisible(false);
-    m_error->setText({});
+    // Enabled only while the shared validation accepts the fields.
+    if (!m_add->isEnabled())
+        return;
+    m_serviceError.clear();
     const std::string password = m_password->text();
     setWaiting(true);
     m_manager.createUser(m_name->text(), {},
@@ -200,12 +241,11 @@ void AddUserDialog::add()
                                                      : accounts::UserAccount::Standard,
                          [this, password](const accounts::AccountsManager::AccountPtr& account,
                                           const std::string& error) {
+                             if (!account)
+                                 m_serviceError = error;
                              setWaiting(false);
-                             if (!account) {
-                                 m_error->setText(error);
-                                 m_error->setVisible(!error.empty());
+                             if (!account)
                                  return;
-                             }
                              account->setPasswordMode(accounts::UserAccount::RegularPassword);
                              account->setIconFileName(accounts::randomPresetPicture());
                              account->setPassword(cryptPassword(password));

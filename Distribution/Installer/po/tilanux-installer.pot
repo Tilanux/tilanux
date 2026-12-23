@@ -251,6 +251,10 @@ msgid "Passwords cannot contain colons or line breaks."
 msgstr ""
 
 #: application/pages/AccountPage.cpp
+msgid "Passwords cannot contain null characters."
+msgstr ""
+
+#: application/pages/AccountPage.cpp
 msgid "The passwords do not match."
 msgstr ""
 

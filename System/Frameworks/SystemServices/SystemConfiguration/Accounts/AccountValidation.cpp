@@ -21,38 +21,67 @@ static bool isLowerAlnum(char c)
     return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9');
 }
 
-bool isSystemAccount(const std::string& name)
+// The format and length alone, without reading the databases.
+static UserNameProblem formatProblem(std::string_view name)
 {
-    const auto passwd = base::file::read("/etc/passwd");
-    if (!passwd)
+    if (name.empty())
+        return UserNameProblem::Empty;
+    if (name.size() > kMaximumUserNameLength)
+        return UserNameProblem::TooLong;
+    if (!(name.front() >= 'a' && name.front() <= 'z') && name.front() != '_')
+        return UserNameProblem::InvalidStart;
+    for (const char c : name) {
+        if (!isLowerAlnum(c) && c != '_' && c != '-')
+            return UserNameProblem::InvalidCharacters;
+    }
+    return UserNameProblem::None;
+}
+
+// Whether the passwd or group file lists the name with a system ID: below
+// 1000, 65534, or not a number. An unreadable file lists every name.
+static bool listsSystemEntry(const std::string& path, std::string_view name)
+{
+    const std::optional<std::string> database = base::file::read(path);
+    if (!database)
         return true;
-    for (const std::string& line : strings::split(*passwd, '\n')) {
-        const std::vector<std::string> fields = strings::split(line, ':');
+    for (const std::string_view line : strings::splitViews(*database, '\n')) {
+        const std::vector<std::string_view> fields = strings::splitViews(line, ':');
         if (fields.size() < 3 || fields[0] != name)
             continue;
-        const std::optional<unsigned> uid = strings::toNumber<unsigned>(fields[2]);
-        return !uid || *uid < 1000 || *uid == 65534;
+        const std::optional<unsigned> id = strings::toNumber<unsigned>(fields[2]);
+        return !id || *id < 1000 || *id == 65534;
     }
     return false;
 }
 
-bool isValidPassword(std::string_view password)
+UserNameProblem checkNewUserName(std::string_view name, const AccountDatabase& database)
 {
-    return !password.empty() && password.find_first_of(":\r\n") == std::string_view::npos
-            && password.find('\0') == std::string_view::npos;
+    if (const UserNameProblem problem = formatProblem(name); problem != UserNameProblem::None)
+        return problem;
+    // base-passwd's superuser and unprivileged account, even where a
+    // database lacks them.
+    if (name == "root" || name == "nobody" || listsSystemEntry(database.passwd, name)
+        || listsSystemEntry(database.group, name))
+        return UserNameProblem::Reserved;
+    return UserNameProblem::None;
 }
 
-bool isValidUserName(std::string_view name)
+PasswordProblem checkNewPassword(std::string_view password)
 {
-    if (name.empty() || name.size() > 32)
-        return false;
-    if (!(name.front() >= 'a' && name.front() <= 'z') && name.front() != '_')
-        return false;
-    for (const char c : name) {
-        if (!isLowerAlnum(c) && c != '_' && c != '-')
-            return false;
-    }
-    return true;
+    if (password.empty())
+        return PasswordProblem::Empty;
+    if (password.find('\0') != std::string_view::npos)
+        return PasswordProblem::NullCharacter;
+    return PasswordProblem::None;
+}
+
+PasswordProblem checkOfflineInstallationPassword(std::string_view password)
+{
+    if (const PasswordProblem problem = checkNewPassword(password); problem != PasswordProblem::None)
+        return problem;
+    if (password.find_first_of(":\r\n") != std::string_view::npos)
+        return PasswordProblem::OfflineInstallationSeparator;
+    return PasswordProblem::None;
 }
 
 bool isValidHostName(std::string_view name)
@@ -78,7 +107,7 @@ std::string suggestedUserName(std::string_view fullName)
             return {};
         name += lower;
     }
-    return isValidUserName(name) ? name : std::string();
+    return formatProblem(name) == UserNameProblem::None ? name : std::string();
 }
 
 std::string suggestedHostName(std::string_view userName)

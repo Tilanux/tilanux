@@ -6,6 +6,7 @@
 
 #include "InstallationRequestHandler.h"
 
+#include "AccountCreation.h"
 #include "DiskLayoutReading.h"
 #include "PartitionCreation.h"
 
@@ -269,12 +270,8 @@ std::string InstallationRequestHandler::checkOptions(const installer::Options& o
         return problem;
     if (planned)
         *planned = std::move(*plan);
-    if (!tilanux::accounts::isValidUserName(options.userName) || tilanux::accounts::isSystemAccount(options.userName))
-        return "Not a user name that can be used: " + options.userName;
-    if (!tilanux::accounts::isValidPassword(options.password))
-        return "Not a password that can be set";
-    if (strings::trimmed(options.fullName).empty() || !strings::isValidUtf8(options.fullName))
-        return "Not a valid full name";
+    if (const std::string problem = accountProblem(options); !problem.empty())
+        return problem;
     if (!tilanux::accounts::isValidHostName(options.hostName))
         return "Not a valid computer name: " + options.hostName;
     if (!installer::isValidTimeZone(options.timeZone))

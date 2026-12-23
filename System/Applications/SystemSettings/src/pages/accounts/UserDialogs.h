@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -74,6 +77,8 @@ private:
     Footnote* m_error;
     tilanux::ui::DialogButton* m_cancel;
     tilanux::ui::DialogButton* m_add;
+    // The service's answer to the last Add, until the fields change.
+    std::string m_serviceError;
     bool m_waiting = false;
 };
 
