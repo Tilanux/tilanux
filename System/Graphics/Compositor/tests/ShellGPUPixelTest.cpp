@@ -555,7 +555,14 @@ protected:
     backend::HeadlessBackend clock {&compositor, 1};
     input::InputManager inputManager {&seat};
     wayland::Server server;
-    wayland::ExecutableSecurityDelegate security {{}, {}, {}, false};
+    // The stand-in authorization prompt is trusted as the session's polkit
+    // agent is, so it maps in the System scope over either presentation.
+    static std::vector<std::string> systemDialogClients()
+    {
+        const char *prompt = std::getenv("TILANUX_TEST_AUTH_DIALOG");
+        return prompt ? std::vector<std::string> {prompt} : std::vector<std::string> {};
+    }
+    wayland::ExecutableSecurityDelegate security {{}, {}, systemDialogClients(), false};
     wayland::ProtocolGlobals globals {{&server, &compositor, &seat, &inputManager, &manager,
                                        nullptr, surfaces, &security}};
     display::DisplayManager displays;
