@@ -11,6 +11,7 @@
 #include "pages/Pages.h"
 #include "pages/PartitionPage.h"
 
+#include "base/EventLoop.h"
 #include "base/I18n.h"
 #include "base/Logging.h"
 #include "base/Paths.h"
