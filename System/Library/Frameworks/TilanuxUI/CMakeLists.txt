@@ -53,6 +53,7 @@ pkg_get_variable(WAYLAND_PROTOCOLS_DATADIR wayland-protocols pkgdatadir)
 pkg_get_variable(WAYLAND_SCANNER wayland-scanner wayland_scanner)
 
 include(cmake/Skia.cmake)
+include(cmake/HeaderMap.cmake)
 find_package(TilanuxFoundation REQUIRED)
 
 add_subdirectory(src)

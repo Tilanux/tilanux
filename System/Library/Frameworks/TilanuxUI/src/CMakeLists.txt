@@ -63,78 +63,101 @@ tilanux_wayland_protocol(tilanux-window-placement-v1
 
 add_subdirectory(CoreGraphics)
 
-set(TILANUX_UI_PUBLIC_HEADERS
-    ui/ActionButton.h
-    ui/FloatingCard.h
-    ui/AboutDialog.h
-    ui/AnimatedImage.h
-    ui/Animation.h
-    ui/Application.h
-    ui/BlurredCopy.h
-    ui/FastBlur.h
-    ui/FrameSubmission.h
-    ui/BubbleShape.h
-    ui/Button.h
-    ui/CheckBox.h
-    ui/Clipboard.h
-    ui/ColorId.h
-    ui/ColorMixer.h
-    ui/ColorProvider.h
-    ui/ComboBox.h
-    ui/RowComboBox.h
-    ui/DialogWindow.h
-    ui/Drag.h
-    ui/DropDownPopup.h
-    ui/EditableText.h
-    ui/FileDropArea.h
-    ui/Event.h
-    ui/FrameClient.h
-    ui/GeometryConversions.h
-    ui/GlyphRun.h
-    ui/FileChooser.h
-    ui/FontFile.h
-    ui/HeaderBackdrop.h
-    ui/HistoryGraph.h
-    ui/HeaderButton.h
-    ui/HeaderButtonGroup.h
-    ui/Icon.h
-    ui/IconImage.h
-    ui/ImageView.h
-    ui/Keys.h
-    ui/Label.h
-    ui/Layout.h
-    ui/ListView.h
-    ui/Menu.h
-    ui/NavigationButtons.h
-    ui/PopupGlass.h
-    ui/ProgressBar.h
-    ui/CellLayout.h
-    ui/RoundImageButton.h
-    ui/ScrollBar.h
-    ui/ScrollView.h
-    ui/Scroller.h
-    ui/SearchField.h
-    ui/SegmentedControl.h
-    ui/SidebarDivider.h
-    ui/ShortcutConvention.h
-    ui/Slider.h
-    ui/StatusItem.h
-    ui/StyledLabel.h
-    ui/Subsurface.h
-    ui/Switch.h
-    ui/TextArea.h
-    ui/TextField.h
-    ui/TextLayout.h
-    ui/Theme.h
-    ui/Toast.h
-    ui/ToggleControl.h
-    ui/View.h
-    ui/ViewUnderlay.h
-    ui/Window.h
-    ui/WindowControls.h
-    ui/WindowHeader.h
-    ui/WindowTabBar.h
-    ui/ZoomableImageView.h
+# The header map: every installed header's source path in this tree,
+# beside the path its consumers include. tilanux_ui_map_headers stages each
+# one at its include path in the build tree and installs it at the same
+# path, so the sources can be grouped by responsibility while ui/<Name>.h
+# and platform/<Name>.h stay the SDK's include paths.
+set(TILANUX_UI_PUBLIC_HEADER_MAP
+    ui/ActionButton.h                    ui/ActionButton.h
+    ui/FloatingCard.h                    ui/FloatingCard.h
+    ui/AboutDialog.h                     ui/AboutDialog.h
+    ui/AnimatedImage.h                   ui/AnimatedImage.h
+    ui/Animation.h                       ui/Animation.h
+    ui/Application.h                     ui/Application.h
+    ui/BlurredCopy.h                     ui/BlurredCopy.h
+    ui/FastBlur.h                        ui/FastBlur.h
+    ui/FrameSubmission.h                 ui/FrameSubmission.h
+    ui/BubbleShape.h                     ui/BubbleShape.h
+    ui/Button.h                          ui/Button.h
+    ui/CheckBox.h                        ui/CheckBox.h
+    ui/Clipboard.h                       ui/Clipboard.h
+    ui/ColorId.h                         ui/ColorId.h
+    ui/ColorMixer.h                      ui/ColorMixer.h
+    ui/ColorProvider.h                   ui/ColorProvider.h
+    ui/ComboBox.h                        ui/ComboBox.h
+    ui/RowComboBox.h                     ui/RowComboBox.h
+    ui/DialogWindow.h                    ui/DialogWindow.h
+    ui/Drag.h                            ui/Drag.h
+    ui/DropDownPopup.h                   ui/DropDownPopup.h
+    ui/EditableText.h                    ui/EditableText.h
+    ui/FileDropArea.h                    ui/FileDropArea.h
+    ui/Event.h                           ui/Event.h
+    ui/FrameClient.h                     ui/FrameClient.h
+    ui/GeometryConversions.h             ui/GeometryConversions.h
+    ui/GlyphRun.h                        ui/GlyphRun.h
+    ui/FileChooser.h                     ui/FileChooser.h
+    ui/FontFile.h                        ui/FontFile.h
+    ui/HeaderBackdrop.h                  ui/HeaderBackdrop.h
+    ui/HistoryGraph.h                    ui/HistoryGraph.h
+    ui/HeaderButton.h                    ui/HeaderButton.h
+    ui/HeaderButtonGroup.h               ui/HeaderButtonGroup.h
+    ui/Icon.h                            ui/Icon.h
+    ui/IconImage.h                       ui/IconImage.h
+    ui/ImageView.h                       ui/ImageView.h
+    ui/Keys.h                            ui/Keys.h
+    ui/Label.h                           ui/Label.h
+    ui/Layout.h                          ui/Layout.h
+    ui/ListView.h                        ui/ListView.h
+    ui/Menu.h                            ui/Menu.h
+    ui/NavigationButtons.h               ui/NavigationButtons.h
+    ui/PopupGlass.h                      ui/PopupGlass.h
+    ui/ProgressBar.h                     ui/ProgressBar.h
+    ui/CellLayout.h                      ui/CellLayout.h
+    ui/RoundImageButton.h                ui/RoundImageButton.h
+    ui/ScrollBar.h                       ui/ScrollBar.h
+    ui/ScrollView.h                      ui/ScrollView.h
+    ui/Scroller.h                        ui/Scroller.h
+    ui/SearchField.h                     ui/SearchField.h
+    ui/SegmentedControl.h                ui/SegmentedControl.h
+    ui/SidebarDivider.h                  ui/SidebarDivider.h
+    ui/ShortcutConvention.h              ui/ShortcutConvention.h
+    ui/Slider.h                          ui/Slider.h
+    ui/StatusItem.h                      ui/StatusItem.h
+    ui/StyledLabel.h                     ui/StyledLabel.h
+    ui/Subsurface.h                      ui/Subsurface.h
+    ui/Switch.h                          ui/Switch.h
+    ui/TextArea.h                        ui/TextArea.h
+    ui/TextField.h                       ui/TextField.h
+    ui/TextLayout.h                      ui/TextLayout.h
+    ui/Theme.h                           ui/Theme.h
+    ui/Toast.h                           ui/Toast.h
+    ui/ToggleControl.h                   ui/ToggleControl.h
+    ui/View.h                            ui/View.h
+    ui/ViewUnderlay.h                    ui/ViewUnderlay.h
+    ui/Window.h                          ui/Window.h
+    ui/WindowControls.h                  ui/WindowControls.h
+    ui/WindowHeader.h                    ui/WindowHeader.h
+    ui/WindowTabBar.h                    ui/WindowTabBar.h
+    ui/ZoomableImageView.h               ui/ZoomableImageView.h
+    CoreGraphics/ui/Canvas2d.h           ui/Canvas2d.h
+    CoreGraphics/ui/Painter.h            ui/Painter.h
+    CoreGraphics/ui/Image.h              ui/Image.h
+    CoreGraphics/ui/Path.h               ui/Path.h
+    CoreGraphics/ui/Bitmap.h             ui/Bitmap.h
+    CoreGraphics/ui/BitmapPainter.h      ui/BitmapPainter.h
+    CoreGraphics/ui/RasterImage.h        ui/RasterImage.h
+)
+# Internal host and testing contracts ship only with the platform
+# development package.
+set(TILANUX_UI_PLATFORM_HEADER_MAP
+    ui/Appearance.h                      platform/Appearance.h
+    CoreGraphics/ui/EmbeddedGPU.h        platform/EmbeddedGPU.h
+    ui/EmbeddedHost.h                    platform/EmbeddedHost.h
+    ui/EmbeddedWindow.h                  platform/EmbeddedWindow.h
+    ui/TestDriver.h                      platform/TestDriver.h
+    ui/TestInput.h                       platform/TestInput.h
+    ui/TrustedConnection.h               platform/TrustedConnection.h
 )
 
 add_library(tilanux-ui SHARED
@@ -297,25 +320,13 @@ install(TARGETS tilanux-ui EXPORT TilanuxUITargets
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
 )
 
-# Skia stays private to one ELF object so GPU resources and caches share a context.
-install(FILES CoreGraphics/ui/Canvas2d.h CoreGraphics/ui/Painter.h CoreGraphics/ui/Image.h
-    CoreGraphics/ui/Path.h CoreGraphics/ui/Bitmap.h CoreGraphics/ui/BitmapPainter.h
-    CoreGraphics/ui/RasterImage.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/tilanux-ui/ui)
-foreach(header ${TILANUX_UI_PUBLIC_HEADERS})
-    get_filename_component(directory ${header} DIRECTORY)
-    install(FILES ${header} DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/tilanux-ui/${directory})
-endforeach()
-
-# Internal host and testing contracts ship only with the platform development package.
-install(FILES
-    ui/Appearance.h
-    CoreGraphics/ui/EmbeddedGPU.h
-    ui/EmbeddedHost.h
-    ui/EmbeddedWindow.h
-    ui/TestDriver.h
-    ui/TestInput.h
-    ui/TrustedConnection.h
-    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/tilanux-ui/platform)
+# Skia stays private to one ELF object so GPU resources and caches share a
+# context; the drawing headers install beside the toolkit's from the map.
+tilanux_ui_map_headers(tilanux-ui
+    STAGING_DIRECTORY ${PROJECT_BINARY_DIR}/include
+    INSTALL_DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/tilanux-ui
+    HEADERS ${TILANUX_UI_PUBLIC_HEADER_MAP} ${TILANUX_UI_PLATFORM_HEADER_MAP}
+)
 
 install(EXPORT TilanuxUITargets
     NAMESPACE Tilanux::
