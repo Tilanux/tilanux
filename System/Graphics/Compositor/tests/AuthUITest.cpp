@@ -19,7 +19,7 @@
 #include "scene/Node.h"
 #include "session/SecureContainer.h"
 #include "session/SessionController.h"
-#include "shell/menubar/StatusIcon.h"
+#include "Shells/menubar/StatusIcon.h"
 #include "base/Settings.h"
 #include "LoopTestUtil.h"
 #include "TemporaryDirectory.h"

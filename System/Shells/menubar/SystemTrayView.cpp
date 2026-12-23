@@ -5,17 +5,17 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "shell/menubar/SystemTrayView.h"
+#include "Shells/menubar/SystemTrayView.h"
 
 #include <algorithm>
 #include <cmath>
 
 #include "base/EventLoop.h"
 #include "core/MainLoop.h"
-#include "shell/menubar/DBusMenu.h"
-#include "shell/menubar/MenuPopup.h"
-#include "shell/menubar/StatusNotifierItem.h"
-#include "shell/menubar/SystemTrayModel.h"
+#include "Shells/menubar/DBusMenu.h"
+#include "Shells/menubar/MenuPopup.h"
+#include "Shells/menubar/StatusNotifierItem.h"
+#include "Shells/menubar/SystemTrayModel.h"
 #include "ui/Drag.h"
 #include "ui/Icon.h"
 #include "ui/Menu.h"

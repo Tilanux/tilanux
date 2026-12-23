@@ -5,12 +5,12 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "shell/menubar/StatusIcon.h"
+#include "Shells/menubar/StatusIcon.h"
 
 #include <cmath>
 
-#include "shell/ShellData.h"
-#include "shell/menubar/Battery.h"
+#include "Shells/ShellData.h"
+#include "Shells/menubar/Battery.h"
 #include "ui/Painter.h"
 #include "ui/CellLayout.h"
 #include "ui/Window.h"

@@ -9,7 +9,7 @@
 # that the official wordmark reaches every packaging input it must, and
 # that the predecessor's placeholder artwork cannot ship again:
 #
-#   System/Library/Resources/Branding/check-branding.sh
+#   System/Resources/Branding/check-branding.sh
 #
 # What it checks:
 #   - the committed master is the official Tilanux_Logo.webp, by its
@@ -37,7 +37,7 @@
 set -Eeuo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ROOT="$(cd "$HERE/../../../.." && pwd)"
+ROOT="$(cd "$HERE/../../.." && pwd)"
 
 # The official master, as supplied by the project's owner: immutable.
 OFFICIAL_MASTER_SHA256="c67db01b9480b170b430e75486fb7c2831c802663b02d94a38205e98d6200233"
@@ -102,14 +102,14 @@ else
     fail "a file of derivatives.sha256 is missing or changed; run make-derivatives.sh"
   fi
   # The two installed copies must be the canonical derivatives' bytes.
-  if grep -q "System/Library/Resources/Branding/wordmark.png" "$MANIFEST" \
+  if grep -q "System/Resources/Branding/wordmark.png" "$MANIFEST" \
      && [[ "$(sha256sum "$HERE/wordmark.png" | cut -d' ' -f1)" \
            == "$(sha256sum "$SHARED_WORDMARK" | cut -d' ' -f1)" ]]; then
     note "the tilanux-release packaging ships the canonical shared wordmark"
   else
     fail "the tilanux-release packaging's wordmark is not the canonical derivative"
   fi
-  if grep -q "System/Library/Resources/Branding/plymouth-logo.png" "$MANIFEST" \
+  if grep -q "System/Resources/Branding/plymouth-logo.png" "$MANIFEST" \
      && [[ "$(sha256sum "$HERE/plymouth-logo.png" | cut -d' ' -f1)" \
            == "$(sha256sum "$PLYMOUTH_LOGO" | cut -d' ' -f1)" ]]; then
     note "the Plymouth theme ships the canonical boot logo"
@@ -163,11 +163,11 @@ fi
 
 echo "No predecessor placeholder may ship"
 if [[ -e "$HERE/tilanux-wordmark.png" ]]; then
-  fail "the retired placeholder System/Library/Resources/Branding/tilanux-wordmark.png still exists"
+  fail "the retired placeholder System/Resources/Branding/tilanux-wordmark.png still exists"
 else
   note "the retired placeholder file is gone"
 fi
-placeholder_hits="$(git -C "$ROOT" ls-files -z 'System/Library/Resources/*.png' 'System/Library/Resources/*.webp' 'System/Library/Resources/*.jpg' 'Distribution/Boot/*.png' \
+placeholder_hits="$(git -C "$ROOT" ls-files -z 'System/Resources/*.png' 'System/Resources/*.webp' 'System/Resources/*.jpg' 'Distribution/Boot/*.png' \
                                         'distribution/*.png' 'distribution/*.webp' 'distribution/*.jpg' \
                      | xargs -0 -r sha256sum 2>/dev/null \
                      | grep -F -f <(printf '%s\n' "${FORBIDDEN_SHA256[@]}") || true)"

@@ -13,14 +13,14 @@
 #include "base/DBus.h"
 #include "base/Signal.h"
 #include "base/ThreadPool.h"
-#include "shell/menubar/AppMenuRegistrar.h"
-#include "shell/menubar/Battery.h"
-#include "shell/menubar/Brightness.h"
-#include "shell/menubar/GtkSettings.h"
-#include "shell/menubar/Mpris.h"
-#include "shell/menubar/PowerActions.h"
-#include "shell/menubar/StatusNotifierWatcher.h"
-#include "shell/menubar/SystemTrayModel.h"
+#include "Shells/menubar/AppMenuRegistrar.h"
+#include "Shells/menubar/Battery.h"
+#include "Shells/menubar/Brightness.h"
+#include "Shells/menubar/GtkSettings.h"
+#include "Shells/menubar/Mpris.h"
+#include "Shells/menubar/PowerActions.h"
+#include "Shells/menubar/StatusNotifierWatcher.h"
+#include "Shells/menubar/SystemTrayModel.h"
 
 namespace tilanux::powerprofiles {
 class PowerProfiles;

@@ -13,8 +13,8 @@
 #include "LoopTestUtil.h"
 #include "render/VideoFrame.h"
 #include "scene/WallpaperNode.h"
-#include "shell/wallpaper/MotionDecoder.h"
-#include "shell/wallpaper/MotionWallpaper.h"
+#include "Shells/wallpaper/MotionDecoder.h"
+#include "Shells/wallpaper/MotionWallpaper.h"
 
 using namespace std::chrono_literals;
 using tilanux::render::SyncFence;

@@ -10,7 +10,7 @@
 #include <vector>
 
 #include "base/Signal.h"
-#include "shell/menubar/MenuBarPanels.h"
+#include "Shells/menubar/MenuBarPanels.h"
 
 namespace tilanux::networkmanager {
 class Client;

@@ -14,7 +14,7 @@
 #include <vector>
 
 #include "base/Signal.h"
-#include "shell/Shell.h"
+#include "Shells/Shell.h"
 #include "ui/View.h"
 #include "wm/WindowObserver.h"
 

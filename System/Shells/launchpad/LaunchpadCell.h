@@ -9,9 +9,9 @@
 #include <cstdint>
 #include <string>
 
-#include "shell/launchpad/LaunchpadMetrics.h"
-#include "shell/launchpad/LaunchpadModel.h"
-#include "shell/launchpad/LaunchpadTween.h"
+#include "Shells/launchpad/LaunchpadMetrics.h"
+#include "Shells/launchpad/LaunchpadModel.h"
+#include "Shells/launchpad/LaunchpadTween.h"
 #include "ui/Bitmap.h"
 #include "ui/View.h"
 

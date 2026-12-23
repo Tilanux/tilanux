@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "shell/secrets/SecretStore.h"
+#include "Shells/secrets/SecretStore.h"
 
 #include <chrono>
 #include <tuple>

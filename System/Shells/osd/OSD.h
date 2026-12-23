@@ -10,7 +10,7 @@
 
 #include "base/Signal.h"
 #include "base/Timer.h"
-#include "shell/Shell.h"
+#include "Shells/Shell.h"
 
 namespace tilanux::base::dbus {
 class Object;

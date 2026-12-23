@@ -15,8 +15,8 @@
 
 #include "base/Signal.h"
 #include "base/Timer.h"
-#include "shell/wallpaper/MotionPlaybackPolicy.h"
-#include "shell/wallpaper/PlaybackClock.h"
+#include "Shells/wallpaper/MotionPlaybackPolicy.h"
+#include "Shells/wallpaper/PlaybackClock.h"
 
 namespace tilanux::render {
 class VideoFrame;

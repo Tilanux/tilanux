@@ -14,7 +14,7 @@
 #include <string>
 #include <vector>
 
-#include "shell/controlcenter/ControlCenterServices.h"
+#include "Shells/controlcenter/ControlCenterServices.h"
 #include "ui/Icon.h"
 #include "ui/View.h"
 

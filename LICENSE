@@ -43,7 +43,7 @@ license of inherited or third-party material.
    Bundled third-party works (the WhiteSur icon theme, the wallpaper
    photographs and videos, pinned libraries) and the system libraries
    Tilanux links against are licensed by their owners under the terms
-   recorded in NOTICE, in System/Library/Resources/Wallpapers/ATTRIBUTIONS.md and in each
+   recorded in NOTICE, in System/Resources/Wallpapers/ATTRIBUTIONS.md and in each
    package's debian/copyright.
 
 4. Distributed packages

@@ -5,7 +5,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "shell/notification/NotificationCentre.h"
+#include "Shells/notification/NotificationCentre.h"
 
 #include <algorithm>
 #include <cmath>
@@ -13,13 +13,13 @@
 
 #include "base/I18n.h"
 #include "core/MainLoop.h"
-#include "shell/notification/NotificationCard.h"
-#include "shell/notification/NotificationControls.h"
-#include "shell/notification/NotificationModels.h"
-#include "shell/Shell.h"
-#include "shell/ShellData.h"
-#include "shell/ShellHost.h"
-#include "shell/ShellWindow.h"
+#include "Shells/notification/NotificationCard.h"
+#include "Shells/notification/NotificationControls.h"
+#include "Shells/notification/NotificationModels.h"
+#include "Shells/Shell.h"
+#include "Shells/ShellData.h"
+#include "Shells/ShellHost.h"
+#include "Shells/ShellWindow.h"
 #include "ui/Application.h"
 #include "platform/EmbeddedWindow.h"
 #include "ui/Keys.h"

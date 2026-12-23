@@ -34,7 +34,10 @@ pkg_check_modules(Icu REQUIRED IMPORTED_TARGET icu-uc icu-i18n)
 # Decoders for the image formats Skia leaves out.
 pkg_check_modules(ImageCodecs REQUIRED IMPORTED_TARGET
     libpng libwebp libwebpdemux libtiff-4 libheif zlib)
-# JPEG XL is opened on first use (src/CoreGraphics/ui/JxlLibrary.cpp), by the names the
+# CoreGraphics lives in System/Graphics/CoreGraphics and builds in this
+# project, so the drawing objects and the toolkit share one private Skia link.
+cmake_path(SET TILANUX_COREGRAPHICS_SOURCE_DIR NORMALIZE "${PROJECT_SOURCE_DIR}/../../Graphics/CoreGraphics")
+# JPEG XL is opened on first use (CoreGraphics ui/JxlLibrary.cpp), by the names the
 # libraries give themselves.
 pkg_check_modules(Jxl REQUIRED libjxl libjxl_threads)
 foreach(library jxl jxl_threads)

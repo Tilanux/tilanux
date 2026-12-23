@@ -11,9 +11,9 @@
 
 #include "base/Geometry.h"
 #include "base/Signal.h"
-#include "shell/controlcenter/ControlCenterServices.h"
-#include "shell/Shell.h"
-#include "shell/menubar/MenuBarPanels.h"
+#include "Shells/controlcenter/ControlCenterServices.h"
+#include "Shells/Shell.h"
+#include "Shells/menubar/MenuBarPanels.h"
 
 namespace tilanux::ui {
 class Window;

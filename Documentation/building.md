@@ -19,22 +19,22 @@ and its build dependencies.
 
 | Directory | Need | What it is |
 |---|---|---|
-| `System/Library/Protocols` | Required | Wayland protocol XML |
-| `System/Library/Frameworks/Foundation` | Required | Native event loop, IPC and LaunchServices |
-| `System/Library/Frameworks/TilanuxUI` | Required | Native UI and graphics |
-| `System/Library/CoreServices/FileServices` | Required | Volume and file operation services |
+| `System/Protocols` | Required | Wayland protocol XML |
+| `System/Frameworks/Foundation` | Required | Native event loop, IPC and LaunchServices |
+| `System/Frameworks/TilanuxUI` | Required | Native UI and graphics; also compiles CoreGraphics from `System/Graphics/CoreGraphics` |
+| `System/Services/FileServices` | Required | Volume and file operation services |
 | `System/Applications/SystemInformation` | Required | System information utility |
-| `System/Library/Frameworks/SystemServices` | Required | Service clients, system information, resource sampling, file operations and PDF documents |
-| `System/Library/Services/Session` | Required | Session, system services, polkit agent, screen recorder |
-| `System/Library/CoreServices/WindowServer` | Required | Wayland compositor, window manager, menu bar, dock, launcher, lock screen |
+| `System/Frameworks/SystemServices` | Required | Service clients, system information, resource sampling, file operations and PDF documents |
+| `System/Services/Session` | Required | Session, system services, polkit agent, screen recorder |
+| `System/Graphics/Compositor` | Required | Wayland compositor, window manager and lock screen; also compiles the shells (menu bar, dock, launcher) from `System/Shells` |
 | `System/Applications/Files` | Required | File manager; also draws the desktop and its icons |
-| `System/Library/Resources/Icons` | Required | Default icon theme |
-| `System/Library/Resources/Wallpapers` | Required | Default wallpaper |
+| `System/Resources/Icons` | Required | Default icon theme |
+| `System/Resources/Wallpapers` | Required | Default wallpaper |
 | `System/Applications/SystemSettings` | Recommended | System Settings |
 | `System/Applications/Terminal` | Recommended | Terminal |
-| `System/Library/CoreServices/DesktopPortals` | Recommended | File chooser, screen sharing and settings for sandboxed and browser apps |
-| `System/Library/CoreServices/LoginWindow` | Optional | Login screen; skip it if you keep SDDM, GDM or LightDM |
-| `System/Library/Compatibility/Qt` | Optional | Qt 6 apps follow dark mode, system fonts and icons, open the Tilanux file chooser, and scroll like Tilanux apps |
+| `System/Services/DesktopPortals` | Recommended | File chooser, screen sharing and settings for sandboxed and browser apps |
+| `System/Services/DisplayManager` | Optional | Login screen; skip it if you keep SDDM, GDM or LightDM |
+| `System/Compatibility/Qt` | Optional | Qt 6 apps follow dark mode, system fonts and icons, open the Tilanux file chooser, and scroll like Tilanux apps |
 | `System/Applications/TextEditor` | Optional | Text editor |
 | `System/Applications/VideoPlayer` | Optional | Video player |
 | `System/Applications/Calendar` | Optional | Calendar |
@@ -43,7 +43,7 @@ and its build dependencies.
 | `System/Applications/DiskUtility` | Optional | Disks, partitions, volumes and disk images |
 | `System/Applications/Preview` | Optional | Image and PDF viewer |
 | `System/Applications/ActivityMonitor` | Optional | Activity Monitor |
-| `System/Library/Services/ComputerUse` | Optional | MCP server that lets agents such as Claude Code and Codex see and use the desktop, with your permission |
+| `System/Services/ComputerUse` | Optional | MCP server that lets agents such as Claude Code and Codex see and use the desktop, with your permission |
 
 Without the recommended components the desktop runs, but the Settings and
 Terminal icons pinned to the dock open nothing.
@@ -115,12 +115,12 @@ git clone https://github.com/Tilanux/tilanux.git ~/tilanux
 cd ~/tilanux
 ```
 
-`System/Library/Frameworks/TilanuxUI` builds a pinned revision of Skia and `System/Library/Frameworks/SystemServices`
+`System/Frameworks/TilanuxUI` builds a pinned revision of Skia and `System/Frameworks/SystemServices`
 a pinned revision of PDFium, which have to be fetched first:
 
 ```shell
-System/Library/Frameworks/TilanuxUI/scripts/fetch-skia.sh
-System/Library/Frameworks/SystemServices/scripts/fetch-pdfium.sh
+System/Frameworks/TilanuxUI/scripts/fetch-skia.sh
+System/Frameworks/SystemServices/scripts/fetch-pdfium.sh
 ```
 
 ## 3. Build and install
@@ -181,10 +181,10 @@ installed CMake packages.
 
 ```shell
 cd ~/tilanux
-for dir in System/Library/Protocols System/Library/Frameworks/Foundation System/Library/Frameworks/TilanuxUI System/Library/Frameworks/SystemServices System/Library/Compatibility/Qt System/Library/Resources/Icons System/Library/Services/Session \
-    System/Library/CoreServices/LoginWindow System/Library/CoreServices/FileServices System/Applications/Files System/Applications/Terminal System/Library/CoreServices/DesktopPortals System/Applications/SystemSettings \
+for dir in System/Protocols System/Frameworks/Foundation System/Frameworks/TilanuxUI System/Frameworks/SystemServices System/Compatibility/Qt System/Resources/Icons System/Services/Session \
+    System/Services/DisplayManager System/Services/FileServices System/Applications/Files System/Applications/Terminal System/Services/DesktopPortals System/Applications/SystemSettings \
     System/Applications/SystemInformation System/Applications/ActivityMonitor System/Applications/TextEditor System/Applications/VideoPlayer System/Applications/Calendar System/Applications/Calculator \
-    System/Applications/Clock System/Applications/DiskUtility System/Applications/Preview System/Library/CoreServices/WindowServer System/Library/Resources/Wallpapers; do
+    System/Applications/Clock System/Applications/DiskUtility System/Applications/Preview System/Graphics/Compositor System/Resources/Wallpapers; do
     name="$(basename "$dir")"
     cmake -S "$dir" -B "build/$name" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release \
         -DBUILD_TESTING=OFF || break
@@ -199,7 +199,7 @@ run it again. The toolkit takes the longest, since it builds Skia.
 tilanux-computer-use is built with Cargo instead:
 
 ```shell
-cd ~/tilanux/System/Library/Services/ComputerUse
+cd ~/tilanux/System/Services/ComputerUse
 ln -sfn /usr/share/tilanux/protocols protocols
 cargo build --release
 sudo install target/release/tilanux-computer-use /usr/bin/
@@ -265,8 +265,8 @@ tilanux-computer-use if you have it:
 ```shell
 cd ~/tilanux
 for repo in */; do [ -d "$repo/.git" ] && git -C "$repo" pull --ff-only; done
-System/Library/Frameworks/TilanuxUI/scripts/fetch-skia.sh
-System/Library/Frameworks/SystemServices/scripts/fetch-pdfium.sh
+System/Frameworks/TilanuxUI/scripts/fetch-skia.sh
+System/Frameworks/SystemServices/scripts/fetch-pdfium.sh
 ```
 
 libghostty-vt needs rebuilding only when terminal's README asks for a newer

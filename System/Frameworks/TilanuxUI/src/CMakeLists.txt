@@ -61,13 +61,14 @@ tilanux_wayland_protocol(tilanux-status-item-v1
 tilanux_wayland_protocol(tilanux-window-placement-v1
     ${TILANUX_PROTOCOLS}/tilanux-window-placement-v1.xml)
 
-add_subdirectory(CoreGraphics)
+add_subdirectory(${TILANUX_COREGRAPHICS_SOURCE_DIR} ${CMAKE_CURRENT_BINARY_DIR}/CoreGraphics)
 
-# The header map: every installed header's source path in this tree,
-# beside the path its consumers include. tilanux_ui_map_headers stages each
-# one at its include path in the build tree and installs it at the same
-# path, so the sources can be grouped by responsibility while ui/<Name>.h
-# and platform/<Name>.h stay the SDK's include paths.
+# The header map: every installed header's source path, in this tree or
+# in CoreGraphics, beside the path its consumers include.
+# tilanux_ui_map_headers stages each one at its include path in the build
+# tree and installs it at the same path, so the sources can be grouped by
+# responsibility while ui/<Name>.h and platform/<Name>.h stay the SDK's
+# include paths.
 set(TILANUX_UI_PUBLIC_HEADER_MAP
     ui/ActionButton.h                    ui/ActionButton.h
     ui/FloatingCard.h                    ui/FloatingCard.h
@@ -140,19 +141,19 @@ set(TILANUX_UI_PUBLIC_HEADER_MAP
     ui/WindowHeader.h                    ui/WindowHeader.h
     ui/WindowTabBar.h                    ui/WindowTabBar.h
     ui/ZoomableImageView.h               ui/ZoomableImageView.h
-    CoreGraphics/ui/Canvas2d.h           ui/Canvas2d.h
-    CoreGraphics/ui/Painter.h            ui/Painter.h
-    CoreGraphics/ui/Image.h              ui/Image.h
-    CoreGraphics/ui/Path.h               ui/Path.h
-    CoreGraphics/ui/Bitmap.h             ui/Bitmap.h
-    CoreGraphics/ui/BitmapPainter.h      ui/BitmapPainter.h
-    CoreGraphics/ui/RasterImage.h        ui/RasterImage.h
+    ${TILANUX_COREGRAPHICS_SOURCE_DIR}/ui/Canvas2d.h       ui/Canvas2d.h
+    ${TILANUX_COREGRAPHICS_SOURCE_DIR}/ui/Painter.h        ui/Painter.h
+    ${TILANUX_COREGRAPHICS_SOURCE_DIR}/ui/Image.h          ui/Image.h
+    ${TILANUX_COREGRAPHICS_SOURCE_DIR}/ui/Path.h           ui/Path.h
+    ${TILANUX_COREGRAPHICS_SOURCE_DIR}/ui/Bitmap.h         ui/Bitmap.h
+    ${TILANUX_COREGRAPHICS_SOURCE_DIR}/ui/BitmapPainter.h  ui/BitmapPainter.h
+    ${TILANUX_COREGRAPHICS_SOURCE_DIR}/ui/RasterImage.h    ui/RasterImage.h
 )
 # Internal host and testing contracts ship only with the platform
 # development package.
 set(TILANUX_UI_PLATFORM_HEADER_MAP
     ui/Appearance.h                      platform/Appearance.h
-    CoreGraphics/ui/EmbeddedGPU.h        platform/EmbeddedGPU.h
+    ${TILANUX_COREGRAPHICS_SOURCE_DIR}/ui/EmbeddedGPU.h    platform/EmbeddedGPU.h
     ui/EmbeddedHost.h                    platform/EmbeddedHost.h
     ui/EmbeddedWindow.h                  platform/EmbeddedWindow.h
     ui/TestDriver.h                      platform/TestDriver.h

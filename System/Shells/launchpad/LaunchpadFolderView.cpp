@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "shell/launchpad/LaunchpadFolderView.h"
+#include "Shells/launchpad/LaunchpadFolderView.h"
 
 #include <algorithm>
 #include <cmath>
@@ -10,12 +10,12 @@
 
 #include "base/Strings.h"
 #include "core/MainLoop.h"
-#include "shell/common/ApplicationBadges.h"
-#include "shell/launchpad/LaunchpadCell.h"
-#include "shell/launchpad/LaunchpadModel.h"
-#include "shell/launchpad/LaunchpadPageIndicator.h"
-#include "shell/launchpad/LaunchpadView.h"
-#include "shell/launchpad/LaunchpadWallpaper.h"
+#include "Shells/common/ApplicationBadges.h"
+#include "Shells/launchpad/LaunchpadCell.h"
+#include "Shells/launchpad/LaunchpadModel.h"
+#include "Shells/launchpad/LaunchpadPageIndicator.h"
+#include "Shells/launchpad/LaunchpadView.h"
+#include "Shells/launchpad/LaunchpadWallpaper.h"
 #include "ui/Keys.h"
 #include "ui/Painter.h"
 #include "ui/TextField.h"

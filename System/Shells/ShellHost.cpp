@@ -5,17 +5,17 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "shell/ShellHost.h"
+#include "Shells/ShellHost.h"
 
 #include <cmath>
 
 #include "base/EventLoop.h"
 #include "core/MainLoop.h"
-#include "shell/Shell.h"
-#include "shell/ShellData.h"
-#include "shell/ShellDrag.h"
-#include "shell/ShellTextInput.h"
-#include "shell/ShellWindow.h"
+#include "Shells/Shell.h"
+#include "Shells/ShellData.h"
+#include "Shells/ShellDrag.h"
+#include "Shells/ShellTextInput.h"
+#include "Shells/ShellWindow.h"
 #include "platform/EmbeddedWindow.h"
 #include "ui/Theme.h"
 

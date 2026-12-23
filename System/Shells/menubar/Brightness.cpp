@@ -2,11 +2,11 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "shell/menubar/Brightness.h"
+#include "Shells/menubar/Brightness.h"
 
 #include <algorithm>
 
-#include "shell/common/ServiceOwner.h"
+#include "Shells/common/ServiceOwner.h"
 
 namespace tilanux::shell {
 

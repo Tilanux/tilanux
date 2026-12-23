@@ -2,13 +2,13 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "shell/clipboard/ClipboardPickerView.h"
+#include "Shells/clipboard/ClipboardPickerView.h"
 
 #include <algorithm>
 #include <cmath>
 
 #include "base/I18n.h"
-#include "shell/clipboard/ClipboardHistory.h"
+#include "Shells/clipboard/ClipboardHistory.h"
 #include "ui/Application.h"
 #include "ui/Button.h"
 #include "ui/Icon.h"

@@ -73,7 +73,7 @@ jobs:
               # Git-tracked files, so trust every directory here.
               git config --global --add safe.directory "*"
               Distribution/Debian/debian/preflight.sh
-              System/Library/Resources/Branding/check-branding.sh
+              System/Resources/Branding/check-branding.sh
             '
 
       - name: Select
@@ -166,13 +166,13 @@ jobs:
       # Skia takes most of the build; its sources and objects are kept until
       # the pinned revision or its build arguments change.
       - name: Restore Skia
-        if: hashFiles('System/Library/Frameworks/TilanuxUI/scripts/fetch-skia.sh') != ''
+        if: hashFiles('System/Frameworks/TilanuxUI/scripts/fetch-skia.sh') != ''
         uses: actions/cache/restore@v4
         with:
           path: |
-            System/Library/Frameworks/TilanuxUI/third_party/skia
+            System/Frameworks/TilanuxUI/third_party/skia
             build/tilanux-toolkit/skia
-          key: skia-${{ hashFiles('System/Library/Frameworks/TilanuxUI/scripts/fetch-skia.sh', 'System/Library/Frameworks/TilanuxUI/cmake/Skia.cmake') }}
+          key: skia-${{ hashFiles('System/Frameworks/TilanuxUI/scripts/fetch-skia.sh', 'System/Frameworks/TilanuxUI/cmake/Skia.cmake') }}
 
       - name: Restore the compiler cache
         uses: actions/cache/restore@v4
@@ -197,7 +197,7 @@ jobs:
       - name: Render native installer pages
         if: github.event_name == 'workflow_dispatch' && contains(needs.resolve.outputs.components, 'tilanux-installer')
         run: |
-          install -Dm644 System/Library/Resources/Branding/wordmark.png /usr/share/tilanux/wordmark.png
+          install -Dm644 System/Resources/Branding/wordmark.png /usr/share/tilanux/wordmark.png
           status=0
           for spec in 'en 1' 'de 1.5' 'ja 2'; do
             read -r language scale <<< "$spec"
@@ -253,10 +253,10 @@ jobs:
           key: ccache-${{ github.run_id }}
 
       - name: Save Skia
-        if: always() && hashFiles('System/Library/Frameworks/TilanuxUI/scripts/fetch-skia.sh') != ''
+        if: always() && hashFiles('System/Frameworks/TilanuxUI/scripts/fetch-skia.sh') != ''
         uses: actions/cache/save@v4
         with:
           path: |
-            System/Library/Frameworks/TilanuxUI/third_party/skia
+            System/Frameworks/TilanuxUI/third_party/skia
             build/tilanux-toolkit/skia
-          key: skia-${{ hashFiles('System/Library/Frameworks/TilanuxUI/scripts/fetch-skia.sh', 'System/Library/Frameworks/TilanuxUI/cmake/Skia.cmake') }}
+          key: skia-${{ hashFiles('System/Frameworks/TilanuxUI/scripts/fetch-skia.sh', 'System/Frameworks/TilanuxUI/cmake/Skia.cmake') }}

@@ -12,8 +12,8 @@
 #include <vector>
 
 #include "base/Strings.h"
-#include "shell/common/Applications.h"
-#include "shell/common/TaskWindows.h"
+#include "Shells/common/Applications.h"
+#include "Shells/common/TaskWindows.h"
 #include "ui/Bitmap.h"
 
 namespace tilanux::test {

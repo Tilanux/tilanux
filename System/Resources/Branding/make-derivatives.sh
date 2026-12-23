@@ -25,7 +25,7 @@
 set -Eeuo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ROOT="$(cd "$HERE/../../../.." && pwd)"
+ROOT="$(cd "$HERE/../../.." && pwd)"
 MASTER="$HERE/Tilanux_Logo.webp"
 
 if (( $# == 1 )); then
@@ -142,8 +142,8 @@ install(os.path.join(here, "wordmark.png"), website_hero)
 # branding file, by SHA-256, as paths from the repository root.
 files = [
     os.path.relpath(master_path, root),
-    "System/Library/Resources/Branding/wordmark.png",
-    "System/Library/Resources/Branding/plymouth-logo.png",
+    "System/Resources/Branding/wordmark.png",
+    "System/Resources/Branding/plymouth-logo.png",
     os.path.relpath(release_wordmark, root),
     os.path.relpath(plymouth_logo, root),
     os.path.relpath(website_wordmark, root),

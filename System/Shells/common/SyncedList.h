@@ -12,7 +12,7 @@
 #include <unordered_set>
 #include <vector>
 
-#include "shell/common/ListModel.h"
+#include "Shells/common/ListModel.h"
 
 namespace tilanux::shell {
 

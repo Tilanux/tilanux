@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "shell/menubar/ClockFormat.h"
+#include "Shells/menubar/ClockFormat.h"
 
 #include <algorithm>
 #include <memory>

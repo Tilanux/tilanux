@@ -5,7 +5,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "shell/screenshot/CaptureOverlay.h"
+#include "Shells/screenshot/CaptureOverlay.h"
 
 #include <algorithm>
 #include <cmath>
@@ -13,12 +13,12 @@
 
 #include "base/Settings.h"
 #include "core/Preferences.h"
-#include "shell/common/FileThread.h"
-#include "shell/screenshot/CaptureSettings.h"
-#include "shell/screenshot/CaptureToolbar.h"
-#include "shell/screenshot/ScreenCapture.h"
-#include "shell/ShellData.h"
-#include "shell/ShellWindow.h"
+#include "Shells/common/FileThread.h"
+#include "Shells/screenshot/CaptureSettings.h"
+#include "Shells/screenshot/CaptureToolbar.h"
+#include "Shells/screenshot/ScreenCapture.h"
+#include "Shells/ShellData.h"
+#include "Shells/ShellWindow.h"
 #include "ui/BubbleShape.h"
 #include "platform/EmbeddedWindow.h"
 #include "ui/Keys.h"

@@ -16,7 +16,7 @@
 #include "base/Geometry.h"
 #include "base/Signal.h"
 #include "base/Timer.h"
-#include "shell/notification/Notification.h"
+#include "Shells/notification/Notification.h"
 
 namespace tilanux::shell {
 

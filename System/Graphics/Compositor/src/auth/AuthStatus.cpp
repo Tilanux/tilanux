@@ -9,9 +9,9 @@
 #include "core/Preferences.h"
 #include "tilanux/powerprofiles/PowerProfiles.h"
 #include "tilanux/upower/BatteryStatus.h"
-#include "shell/menubar/Battery.h"
-#include "shell/menubar/StatusIcon.h"
-#include "shell/menubar/WirelessStatus.h"
+#include "Shells/menubar/Battery.h"
+#include "Shells/menubar/StatusIcon.h"
+#include "Shells/menubar/WirelessStatus.h"
 
 namespace tilanux::auth {
 

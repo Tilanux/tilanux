@@ -1,6 +1,6 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: tilanux-compositor
-Source: https://github.com/Tilanux/tilanux (System/Library/CoreServices/WindowServer)
+Source: https://github.com/Tilanux/tilanux (System/Graphics/Compositor, System/Shells)
 Comment: The inherited files retain their upstream licenses. In files
  carrying a Tilanux modification notice, LicenseRef-Tilanux-Proprietary
  covers only independently copyrightable Tilanux additions. See LICENSE
@@ -17,18 +17,18 @@ Comment: Files that follow Chromium's code keep its notice (LICENSE.chromium);
  the Xwayland window manager and selection bridge adapt sommelier
  (LICENSE.sommelier).
 
-Files: src/media/*
-       src/render/VideoFrame.cpp
-       src/render/VideoFrame.h
-       SystemUIServer/shell/wallpaper/MotionDecoder.cpp
-       SystemUIServer/shell/wallpaper/MotionDecoder.h
-       SystemUIServer/shell/wallpaper/MotionPlaybackPolicy.cpp
-       SystemUIServer/shell/wallpaper/MotionPlaybackPolicy.h
-       SystemUIServer/shell/wallpaper/MotionWallpaper.cpp
-       SystemUIServer/shell/wallpaper/MotionWallpaper.h
-       SystemUIServer/shell/wallpaper/PlaybackClock.cpp
-       SystemUIServer/shell/wallpaper/PlaybackClock.h
-       tests/Motion*
+Files: System/Graphics/Compositor/src/media/*
+       System/Graphics/Compositor/src/render/VideoFrame.cpp
+       System/Graphics/Compositor/src/render/VideoFrame.h
+       System/Shells/wallpaper/MotionDecoder.cpp
+       System/Shells/wallpaper/MotionDecoder.h
+       System/Shells/wallpaper/MotionPlaybackPolicy.cpp
+       System/Shells/wallpaper/MotionPlaybackPolicy.h
+       System/Shells/wallpaper/MotionWallpaper.cpp
+       System/Shells/wallpaper/MotionWallpaper.h
+       System/Shells/wallpaper/PlaybackClock.cpp
+       System/Shells/wallpaper/PlaybackClock.h
+       System/Graphics/Compositor/tests/Motion*
 Copyright: 2026 Asaad Khan <developer.asaad@gmail.com>
 License: LicenseRef-Tilanux-Proprietary
 Comment: The motion wallpaper engine, original to Tilanux. The decoding
@@ -36,23 +36,24 @@ Comment: The motion wallpaper engine, original to Tilanux. The decoding
  (LGPL-2.1-or-later) dynamically and loads its plugins at run time; it
  contains no GStreamer or FFmpeg code.
 
-Files: src/input/PointerAcceleration.cpp
+Files: System/Graphics/Compositor/src/input/PointerAcceleration.cpp
 Copyright: 1999-2009 Apple Inc.
            2026 Reion Wong <reionwong@gmail.com>
 License: APSL-2.0
 Comment: Reimplements IOHIDFamily's pointer acceleration curve with its
- curve table. See src/input/PointerAcceleration.cpp and LICENSE.apsl.
+ curve table. See System/Graphics/Compositor/src/input/PointerAcceleration.cpp
+ and System/Graphics/Compositor/LICENSE.apsl.
 
-Files: protocols/appmenu.xml
+Files: System/Graphics/Compositor/protocols/appmenu.xml
 Copyright: 2017 David Edmundson
 License: Expat
 
-Files: protocols/input-method-unstable-v2.xml
+Files: System/Graphics/Compositor/protocols/input-method-unstable-v2.xml
 Copyright: 2008-2011 Kristian Høgsberg
 License: Expat
 Comment: Further holders are listed in each file.
 
-Files: protocols/wlr-data-control-unstable-v1.xml
+Files: System/Graphics/Compositor/protocols/wlr-data-control-unstable-v1.xml
 Copyright: 2018 Simon Ser
            2019 Ivan Molodetskikh
 License: MIT-Wayland

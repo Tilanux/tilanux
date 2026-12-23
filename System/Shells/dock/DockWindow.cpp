@@ -5,7 +5,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "shell/dock/DockWindow.h"
+#include "Shells/dock/DockWindow.h"
 
 #include <algorithm>
 #include <cmath>
@@ -16,15 +16,15 @@
 #include "input/Drag.h"
 #include "input/Seat.h"
 #include "render/Renderer.h"
-#include "shell/common/ApplicationBadges.h"
-#include "shell/common/TaskManager.h"
-#include "shell/common/TaskWindows.h"
-#include "shell/dock/Dock.h"
-#include "shell/dock/DockIcon.h"
-#include "shell/dock/DockPresentation.h"
-#include "shell/dock/DockTooltip.h"
-#include "shell/ShellData.h"
-#include "shell/ShellWindow.h"
+#include "Shells/common/ApplicationBadges.h"
+#include "Shells/common/TaskManager.h"
+#include "Shells/common/TaskWindows.h"
+#include "Shells/dock/Dock.h"
+#include "Shells/dock/DockIcon.h"
+#include "Shells/dock/DockPresentation.h"
+#include "Shells/dock/DockTooltip.h"
+#include "Shells/ShellData.h"
+#include "Shells/ShellWindow.h"
 #include "embedded/CompositorColors.h"
 #include "ui/Application.h"
 #include "platform/EmbeddedWindow.h"

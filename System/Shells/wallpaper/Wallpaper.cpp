@@ -5,7 +5,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "shell/wallpaper/Wallpaper.h"
+#include "Shells/wallpaper/Wallpaper.h"
 
 #include <algorithm>
 #include <cmath>
@@ -20,7 +20,7 @@
 #include "core/MainLoop.h"
 #include "core/Preferences.h"
 #include "render/VideoFrame.h"
-#include "shell/wallpaper/MotionDecoder.h"
+#include "Shells/wallpaper/MotionDecoder.h"
 #include "tilanux/powerprofiles/PowerProfiles.h"
 #include "tilanux/appearance/Appearance.h"
 #include "render/Renderer.h"

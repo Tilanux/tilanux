@@ -9,7 +9,7 @@ system's silent-boot GRUB defaults.
 
 The authoritative logo asset is `tilanux-logo/logo.png`: the official
 metallic Tilanux wordmark, derived from the committed master
-(`System/Library/Resources/Branding/Tilanux_Logo.webp`) by `System/Library/Resources/Branding/make-derivatives.sh`
+(`System/Resources/Branding/Tilanux_Logo.webp`) by `System/Resources/Branding/make-derivatives.sh`
 — its transparent padding cropped, downscaled once with an area-average
 filter to 845 px wide (845 × 132), the maximum size it is ever rendered
 at, encoded as a lossless PNG. It is

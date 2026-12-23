@@ -5,22 +5,22 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "shell/composition/DesktopShell.h"
+#include "Shells/composition/DesktopShell.h"
 
 #include "core/Preferences.h"
 #include "input/Seat.h"
-#include "shell/notification/Notifications.h"
-#include "shell/wallpaper/Wallpaper.h"
-#include "shell/clipboard/ClipboardHistory.h"
-#include "shell/clipboard/ClipboardPicker.h"
-#include "shell/dock/Dock.h"
-#include "shell/dock/DockWindow.h"
-#include "shell/notification/NotificationUI.h"
-#include "shell/notification/NotificationPopups.h"
-#include "shell/launchpad/Launchpad.h"
-#include "shell/launchpad/LaunchpadWindow.h"
-#include "shell/ShellWindow.h"
-#include "shell/menubar/MenuBarWindow.h"
+#include "Shells/notification/Notifications.h"
+#include "Shells/wallpaper/Wallpaper.h"
+#include "Shells/clipboard/ClipboardHistory.h"
+#include "Shells/clipboard/ClipboardPicker.h"
+#include "Shells/dock/Dock.h"
+#include "Shells/dock/DockWindow.h"
+#include "Shells/notification/NotificationUI.h"
+#include "Shells/notification/NotificationPopups.h"
+#include "Shells/launchpad/Launchpad.h"
+#include "Shells/launchpad/LaunchpadWindow.h"
+#include "Shells/ShellWindow.h"
+#include "Shells/menubar/MenuBarWindow.h"
 
 namespace tilanux::shell {
 

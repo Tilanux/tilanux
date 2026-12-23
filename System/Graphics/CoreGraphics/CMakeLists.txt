@@ -18,7 +18,7 @@ target_compile_definitions(tilanux-graphics PRIVATE
 target_link_libraries(tilanux-graphics PUBLIC Tilanux::Foundation
     PRIVATE PkgConfig::ImageCodecs ${CMAKE_DL_LIBS})
 target_link_options(tilanux-graphics PRIVATE
-    -Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/../tilanux-ui.map -Wl,-z,defs)
+    -Wl,--version-script=${PROJECT_SOURCE_DIR}/src/tilanux-ui.map -Wl,-z,defs)
 install(TARGETS tilanux-graphics EXPORT TilanuxUITargets LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
 install(FILES ui/Geometry.h ui/ImageInfo.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/tilanux-graphics/ui)
 

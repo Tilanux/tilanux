@@ -5,7 +5,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "shell/notification/NotificationCard.h"
+#include "Shells/notification/NotificationCard.h"
 
 #include <algorithm>
 #include <cmath>
@@ -14,8 +14,8 @@
 #include "base/I18n.h"
 #include "base/Process.h"
 #include "base/Strings.h"
-#include "shell/notification/NotificationControls.h"
-#include "shell/notification/NotificationMotion.h"
+#include "Shells/notification/NotificationControls.h"
+#include "Shells/notification/NotificationMotion.h"
 #include "ui/Icon.h"
 #include "ui/Keys.h"
 #include "ui/ImageView.h"

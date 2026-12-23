@@ -8,8 +8,8 @@
 #include <functional>
 #include <string>
 
-#include "shell/launchpad/LaunchpadMetrics.h"
-#include "shell/launchpad/LaunchpadTween.h"
+#include "Shells/launchpad/LaunchpadMetrics.h"
+#include "Shells/launchpad/LaunchpadTween.h"
 #include "ui/TextField.h"
 #include "ui/View.h"
 

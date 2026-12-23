@@ -5,7 +5,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "shell/menubar/MenuBarWindow.h"
+#include "Shells/menubar/MenuBarWindow.h"
 
 #include <algorithm>
 #include <chrono>
@@ -23,15 +23,15 @@
 #include "base/Locale.h"
 #include "core/MainLoop.h"
 #include "tilanux/powerprofiles/PowerProfiles.h"
-#include "shell/ShellData.h"
-#include "shell/ShellWindow.h"
-#include "shell/menubar/ClockFormat.h"
-#include "shell/menubar/DeviceUsage.h"
-#include "shell/menubar/MenuBarBackdrop.h"
-#include "shell/menubar/StatusIcon.h"
-#include "shell/menubar/StatusItemsView.h"
-#include "shell/menubar/SystemTrayView.h"
-#include "shell/menubar/VpnNotifier.h"
+#include "Shells/ShellData.h"
+#include "Shells/ShellWindow.h"
+#include "Shells/menubar/ClockFormat.h"
+#include "Shells/menubar/DeviceUsage.h"
+#include "Shells/menubar/MenuBarBackdrop.h"
+#include "Shells/menubar/StatusIcon.h"
+#include "Shells/menubar/StatusItemsView.h"
+#include "Shells/menubar/SystemTrayView.h"
+#include "Shells/menubar/VpnNotifier.h"
 #include "platform/EmbeddedWindow.h"
 #include "ui/CellLayout.h"
 #include "ui/Menu.h"

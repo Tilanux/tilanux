@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "shell/common/MimeIcons.h"
+#include "Shells/common/MimeIcons.h"
 
 #include <filesystem>
 #include <fstream>

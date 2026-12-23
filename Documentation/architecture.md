@@ -20,7 +20,7 @@ A few decisions shape everything below:
   control, text, animation and command dispatch. The embedded shell uses
   the same framework as Wayland clients.
 - **Shared protocols.** The `tilanux-protocols` package installs the XML
-  in `System/Library/Protocols`. Both sides use those definitions.
+  in `System/Protocols`. Both sides use those definitions.
 - **No desktop frameworks underneath.** Tilanux uses no KDE Frameworks,
   Plasma, KWin, GNOME or GIO components. It talks to the standard system
   services (systemd, D-Bus, NetworkManager, BlueZ, UPower, PipeWire, polkit,
@@ -125,7 +125,7 @@ library links those objects with its private Skia build. This keeps Skia
 symbols local and gives controls and custom drawing the same caches.
 The bitmap test executable links the rendering objects without TilanuxUI.
 
-TilanuxUI resolves theme and icon choices and shapes text. WindowServer
+TilanuxUI resolves theme and icon choices and shapes text. The compositor
 retains scene composition, scanout and output scheduling. Embedded shell
 windows use the host's current GL context. Texture storage is retired on
 the drawing context that created it, including when a client handle
@@ -240,7 +240,7 @@ The menu bar with the application menus, the dock, the launchpad, Control
 Center and its status panels, notifications, the on-screen display, the
 clipboard picker, the screenshot interface, password prompts for networks and
 Bluetooth, not-responding sheets and the wallpaper are all part of the
-compositor, in `SystemUIServer/shell/`. There is no shell process.
+compositor, built from `System/Shells/`. There is no shell process.
 
 The system menu activates `tilanux-system-information` for **About Tilanux**.
 The utility shares hardware discovery with the detailed Settings page.
@@ -359,8 +359,8 @@ nothing.
 
 The session bus carries user preferences. A process resolves the saved
 snapshot while the service starts and refreshes it asynchronously on
-ownership and preference changes. WindowServer adapts the resulting
-theme to its decoration renderer. SystemUIServer uses the same theme.
+ownership and preference changes. The compositor adapts the resulting
+theme to its decoration renderer. The shells use the same theme.
 The appearance service supplies its own in-process snapshot directly.
 
 ## Native frameworks

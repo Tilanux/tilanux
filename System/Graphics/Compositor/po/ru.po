@@ -45,12 +45,12 @@ msgid "Authentication service unavailable"
 msgstr "Служба аутентификации недоступна"
 
 #. TRANSLATORS: an image in the clipboard history and the time it was copied, such as "Image, 10:42:07".
-#: src/shell/clipboard/ClipboardHistory.cpp
+#: ../../Shells/clipboard/ClipboardHistory.cpp
 #, python-brace-format
 msgid "Image, {time}"
 msgstr "Изображение, {time}"
 
-#: src/shell/clipboard/ClipboardHistory.cpp
+#: ../../Shells/clipboard/ClipboardHistory.cpp
 #, python-brace-format
 msgid "{n} File"
 msgid_plural "{n} Files"
@@ -58,334 +58,334 @@ msgstr[0] "{n} файл"
 msgstr[1] "{n} файла"
 msgstr[2] "{n} файлов"
 
-#: src/shell/clipboard/ClipboardPickerView.cpp
+#: ../../Shells/clipboard/ClipboardPickerView.cpp
 msgid "Clear the clipboard history?"
 msgstr "Очистить историю буфера обмена?"
 
-#: src/shell/clipboard/ClipboardPickerView.cpp
-#: src/shell/controlcenter/PowerDialog.cpp
-#: src/shell/secrets/BluetoothPairingDialog.cpp
-#: src/shell/secrets/SecretDialog.cpp
+#: ../../Shells/clipboard/ClipboardPickerView.cpp
+#: ../../Shells/controlcenter/PowerDialog.cpp
+#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/secrets/SecretDialog.cpp
 msgid "Cancel"
 msgstr "Отмена"
 
-#: src/shell/clipboard/ClipboardPickerView.cpp
-#: src/shell/notification/NotificationControls.cpp
+#: ../../Shells/clipboard/ClipboardPickerView.cpp
+#: ../../Shells/notification/NotificationControls.cpp
 msgid "Clear"
 msgstr "Очистить"
 
-#: src/shell/clipboard/ClipboardPickerView.cpp
+#: ../../Shells/clipboard/ClipboardPickerView.cpp
 msgid "Search Clipboard"
 msgstr "Поиск в буфере обмена"
 
-#: src/shell/clipboard/ClipboardPickerView.cpp
+#: ../../Shells/clipboard/ClipboardPickerView.cpp
 msgid "Clipboard Is Empty"
 msgstr "Буфер обмена пуст"
 
-#: src/shell/clipboard/ClipboardPickerView.cpp
+#: ../../Shells/clipboard/ClipboardPickerView.cpp
 msgid "No Results"
 msgstr "Нет результатов"
 
-#: src/shell/controlcenter/ControlCenterView.cpp
-#: src/shell/controlcenter/StatusPanel.cpp
+#: ../../Shells/controlcenter/ControlCenterView.cpp
+#: ../../Shells/controlcenter/StatusPanel.cpp
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
-#: src/shell/controlcenter/ControlCenterView.cpp
-#: src/shell/controlcenter/StatusPanel.cpp
+#: ../../Shells/controlcenter/ControlCenterView.cpp
+#: ../../Shells/controlcenter/StatusPanel.cpp
 msgid "Bluetooth"
 msgstr "Bluetooth"
 
-#: src/shell/controlcenter/ControlCenterView.cpp
+#: ../../Shells/controlcenter/ControlCenterView.cpp
 msgid "Dark Mode"
 msgstr "Темный режим"
 
-#: src/shell/controlcenter/ControlCenterView.cpp
+#: ../../Shells/controlcenter/ControlCenterView.cpp
 msgid "Do Not Disturb"
 msgstr "Не беспокоить"
 
-#: src/shell/controlcenter/ControlCenterView.cpp
+#: ../../Shells/controlcenter/ControlCenterView.cpp
 msgid "Camera"
 msgstr "Камера"
 
-#: src/shell/controlcenter/ControlCenterView.cpp
-#: src/shell/screenshot/CaptureToolbar.cpp
+#: ../../Shells/controlcenter/ControlCenterView.cpp
+#: ../../Shells/screenshot/CaptureToolbar.cpp
 msgid "Microphone"
 msgstr "Микрофон"
 
 #. TRANSLATORS: the title of the screen brightness slider.
-#: src/shell/controlcenter/ControlCenterView.cpp
+#: ../../Shells/controlcenter/ControlCenterView.cpp
 msgid "Display"
 msgstr "Дисплей"
 
-#: src/shell/controlcenter/ControlCenterView.cpp
-#: src/shell/controlcenter/StatusPanel.cpp
+#: ../../Shells/controlcenter/ControlCenterView.cpp
+#: ../../Shells/controlcenter/StatusPanel.cpp
 msgid "Sound"
 msgstr "Звук"
 
-#: src/shell/controlcenter/ControlCenterView.cpp
+#: ../../Shells/controlcenter/ControlCenterView.cpp
 msgid "Off"
 msgstr "Выкл."
 
-#: src/shell/controlcenter/ControlCenterView.cpp
+#: ../../Shells/controlcenter/ControlCenterView.cpp
 msgid "On"
 msgstr "Вкл."
 
-#: src/shell/controlcenter/PowerDialog.cpp
+#: ../../Shells/controlcenter/PowerDialog.cpp
 msgid "Every application is asked to quit first, so you can save your work."
 msgstr "Сначала всем приложениям будет предложено завершиться, чтобы вы могли сохранить работу."
 
-#: src/shell/controlcenter/PowerDialog.cpp
+#: ../../Shells/controlcenter/PowerDialog.cpp
 msgid "Restart now?"
 msgstr "Перезагрузить компьютер сейчас?"
 
-#: src/shell/controlcenter/PowerDialog.cpp
+#: ../../Shells/controlcenter/PowerDialog.cpp
 msgid "Shut down now?"
 msgstr "Выключить компьютер сейчас?"
 
-#: src/shell/controlcenter/PowerDialog.cpp
+#: ../../Shells/controlcenter/PowerDialog.cpp
 msgid "Log out now?"
 msgstr "Завершить сеанс сейчас?"
 
-#: src/shell/controlcenter/PowerDialog.cpp
-#: src/shell/menubar/AppMenusModel.cpp
+#: ../../Shells/controlcenter/PowerDialog.cpp
+#: ../../Shells/menubar/AppMenusModel.cpp
 msgid "Restart"
 msgstr "Перезагрузить"
 
-#: src/shell/controlcenter/PowerDialog.cpp
+#: ../../Shells/controlcenter/PowerDialog.cpp
 msgid "Shut Down"
 msgstr "Выключить"
 
-#: src/shell/controlcenter/PowerDialog.cpp
+#: ../../Shells/controlcenter/PowerDialog.cpp
 msgid "Log Out"
 msgstr "Выйти"
 
-#: src/shell/controlcenter/StatusPanel.cpp
+#: ../../Shells/controlcenter/StatusPanel.cpp
 msgid "Wi-Fi Settings"
 msgstr "Настройки Wi-Fi"
 
-#: src/shell/controlcenter/StatusPanel.cpp
+#: ../../Shells/controlcenter/StatusPanel.cpp
 msgid "Hotspot"
 msgstr "Точка доступа"
 
-#: src/shell/controlcenter/StatusPanel.cpp
+#: ../../Shells/controlcenter/StatusPanel.cpp
 msgid "Sound Settings"
 msgstr "Настройки звука"
 
-#: src/shell/controlcenter/StatusPanel.cpp
+#: ../../Shells/controlcenter/StatusPanel.cpp
 msgid "No output device"
 msgstr "Нет устройства вывода"
 
 #. TRANSLATORS: the heading above the list of sound output devices.
-#: src/shell/controlcenter/StatusPanel.cpp
+#: ../../Shells/controlcenter/StatusPanel.cpp
 msgid "Output"
 msgstr "Выход"
 
-#: src/shell/controlcenter/StatusPanel.cpp
+#: ../../Shells/controlcenter/StatusPanel.cpp
 msgid "Bluetooth Settings"
 msgstr "Настройки Bluetooth"
 
-#: src/shell/controlcenter/StatusPanel.cpp
+#: ../../Shells/controlcenter/StatusPanel.cpp
 msgid "Power save"
 msgstr "Энергосбережение"
 
-#: src/shell/controlcenter/StatusPanel.cpp
+#: ../../Shells/controlcenter/StatusPanel.cpp
 msgid "Balanced"
 msgstr "Баланс"
 
-#: src/shell/controlcenter/StatusPanel.cpp
+#: ../../Shells/controlcenter/StatusPanel.cpp
 msgid "Performance"
 msgstr "Производительность"
 
-#: src/shell/controlcenter/StatusPanel.cpp
+#: ../../Shells/controlcenter/StatusPanel.cpp
 msgid "Battery"
 msgstr "Аккумулятор"
 
-#: src/shell/controlcenter/StatusPanel.cpp
+#: ../../Shells/controlcenter/StatusPanel.cpp
 msgid "Battery Settings"
 msgstr "Настройки аккумулятора"
 
-#: src/shell/controlcenter/StatusPanel.cpp
+#: ../../Shells/controlcenter/StatusPanel.cpp
 msgid "Power Mode"
 msgstr "Режим питания"
 
-#: src/shell/controlcenter/StatusPanel.cpp
+#: ../../Shells/controlcenter/StatusPanel.cpp
 msgid "Power Source: Battery"
 msgstr "Источник питания: аккумулятор"
 
-#: src/shell/controlcenter/StatusPanel.cpp
+#: ../../Shells/controlcenter/StatusPanel.cpp
 msgid "Power Source: Power Adapter"
 msgstr "Источник питания: адаптер питания"
 
-#: src/shell/controlcenter/Tiles.cpp
+#: ../../Shells/controlcenter/Tiles.cpp
 msgid "Not Playing"
 msgstr "Не воспроизводится"
 
 #. TRANSLATORS: {name} is an application's name, as in the other "is using" sentences.
-#: src/shell/controlcenter/Tiles.cpp
+#: ../../Shells/controlcenter/Tiles.cpp
 #, python-brace-format
 msgid "{name} is using the camera and microphone and recording system audio"
 msgstr "{name} использует камеру и микрофон и записывает системный звук"
 
-#: src/shell/controlcenter/Tiles.cpp
+#: ../../Shells/controlcenter/Tiles.cpp
 #, python-brace-format
 msgid "{name} is using the camera and microphone"
 msgstr "{name} использует камеру и микрофон"
 
-#: src/shell/controlcenter/Tiles.cpp
+#: ../../Shells/controlcenter/Tiles.cpp
 #, python-brace-format
 msgid "{name} is using the camera and recording system audio"
 msgstr "{name} использует камеру и записывает системный звук"
 
-#: src/shell/controlcenter/Tiles.cpp
+#: ../../Shells/controlcenter/Tiles.cpp
 #, python-brace-format
 msgid "{name} is using the microphone and recording system audio"
 msgstr "{name} использует микрофон и записывает системный звук"
 
-#: src/shell/controlcenter/Tiles.cpp
+#: ../../Shells/controlcenter/Tiles.cpp
 #, python-brace-format
 msgid "{name} is using the camera"
 msgstr "{name} использует камеру"
 
-#: src/shell/controlcenter/Tiles.cpp
+#: ../../Shells/controlcenter/Tiles.cpp
 #, python-brace-format
 msgid "{name} is using the microphone"
 msgstr "{name} использует микрофон"
 
-#: src/shell/controlcenter/Tiles.cpp
+#: ../../Shells/controlcenter/Tiles.cpp
 #, python-brace-format
 msgid "{name} is recording system audio"
 msgstr "{name} записывает системный звук"
 
-#: src/shell/dock/DockModel.cpp
+#: ../../Shells/dock/DockModel.cpp
 msgid "Apps"
 msgstr "Приложения"
 
-#: src/shell/dock/DockWindow.cpp
+#: ../../Shells/dock/DockWindow.cpp
 msgid "Trash"
 msgstr "Корзина"
 
-#: src/shell/dock/DockWindow.cpp src/shell/launchpad/LaunchpadView.cpp
+#: ../../Shells/dock/DockWindow.cpp ../../Shells/launchpad/LaunchpadView.cpp
 msgid "Remove from Dock"
 msgstr "Удалить из Dock"
 
-#: src/shell/dock/DockWindow.cpp
+#: ../../Shells/dock/DockWindow.cpp
 msgid "Keep in Dock"
 msgstr "Оставить в Dock"
 
-#: src/shell/dock/DockWindow.cpp src/shell/launchpad/LaunchpadView.cpp
+#: ../../Shells/dock/DockWindow.cpp ../../Shells/launchpad/LaunchpadView.cpp
 msgid "Open"
 msgstr "Открыть"
 
-#: src/shell/dock/DockWindow.cpp src/shell/menubar/AppMenusModel.cpp
+#: ../../Shells/dock/DockWindow.cpp ../../Shells/menubar/AppMenusModel.cpp
 msgid "Quit"
 msgstr "Завершить"
 
-#: src/shell/dock/DockWindow.cpp
+#: ../../Shells/dock/DockWindow.cpp
 msgid "Restore"
 msgstr "Восстановить"
 
-#: src/shell/dock/DockWindow.cpp src/shell/screenshot/CaptureToolbar.cpp
+#: ../../Shells/dock/DockWindow.cpp ../../Shells/screenshot/CaptureToolbar.cpp
 msgid "Close"
 msgstr "Закрыть"
 
-#: src/shell/dock/DockWindow.cpp
+#: ../../Shells/dock/DockWindow.cpp
 msgid "Empty Trash"
 msgstr "Очистить Корзину"
 
-#: src/shell/dock/DockWindow.cpp src/shell/menubar/MenuBarWindow.cpp
+#: ../../Shells/dock/DockWindow.cpp ../../Shells/menubar/MenuBarWindow.cpp
 msgid "Remove"
 msgstr "Удалить"
 
-#: src/shell/launchpad/LaunchpadSearchField.cpp
+#: ../../Shells/launchpad/LaunchpadSearchField.cpp
 msgid "Search"
 msgstr "Поиск"
 
-#: src/shell/launchpad/LaunchpadView.cpp
+#: ../../Shells/launchpad/LaunchpadView.cpp
 msgid "New Folder"
 msgstr "Новая папка"
 
-#: src/shell/launchpad/LaunchpadView.cpp
+#: ../../Shells/launchpad/LaunchpadView.cpp
 msgid "Not found"
 msgstr "Ничего не найдено"
 
-#: src/shell/launchpad/LaunchpadView.cpp
+#: ../../Shells/launchpad/LaunchpadView.cpp
 msgid "Rename"
 msgstr "Переименовать"
 
-#: src/shell/launchpad/LaunchpadView.cpp
+#: ../../Shells/launchpad/LaunchpadView.cpp
 msgid "Ungroup"
 msgstr "Разгруппировать"
 
-#: src/shell/launchpad/LaunchpadView.cpp
+#: ../../Shells/launchpad/LaunchpadView.cpp
 msgid "Move to Folder"
 msgstr "Переместить в папку"
 
-#: src/shell/launchpad/LaunchpadView.cpp
+#: ../../Shells/launchpad/LaunchpadView.cpp
 msgid "Remove from Folder"
 msgstr "Убрать из папки"
 
-#: src/shell/launchpad/LaunchpadView.cpp
+#: ../../Shells/launchpad/LaunchpadView.cpp
 msgid "Send to Desktop"
 msgstr "Отправить на рабочий стол"
 
-#: src/shell/launchpad/LaunchpadView.cpp
+#: ../../Shells/launchpad/LaunchpadView.cpp
 msgid "Send to Dock"
 msgstr "Отправить в Dock"
 
-#: src/shell/menubar/AppMenusModel.cpp
+#: ../../Shells/menubar/AppMenusModel.cpp
 msgid "About"
 msgstr "О системе"
 
-#: src/shell/menubar/AppMenusModel.cpp
+#: ../../Shells/menubar/AppMenusModel.cpp
 msgid "Settings"
 msgstr "Настройки"
 
-#: src/shell/menubar/AppMenusModel.cpp
+#: ../../Shells/menubar/AppMenusModel.cpp
 msgid "Suspend"
 msgstr "Режим сна"
 
-#: src/shell/menubar/AppMenusModel.cpp
+#: ../../Shells/menubar/AppMenusModel.cpp
 msgid "Shutdown"
 msgstr "Выключить"
 
-#: src/shell/menubar/AppMenusModel.cpp
+#: ../../Shells/menubar/AppMenusModel.cpp
 msgid "Lock screen"
 msgstr "Заблокировать экран"
 
-#: src/shell/menubar/AppMenusModel.cpp
+#: ../../Shells/menubar/AppMenusModel.cpp
 msgid "Log out"
 msgstr "Выйти"
 
-#: src/shell/menubar/AppMenusModel.cpp
+#: ../../Shells/menubar/AppMenusModel.cpp
 #, python-brace-format
 msgid "Hide {name}"
 msgstr "Скрыть {name}"
 
-#: src/shell/menubar/AppMenusModel.cpp
+#: ../../Shells/menubar/AppMenusModel.cpp
 msgid "Hide Others"
 msgstr "Скрыть остальные"
 
-#: src/shell/menubar/ApplicationMenu.cpp
-#: src/shell/screenshot/CaptureToolbar.cpp
+#: ../../Shells/menubar/ApplicationMenu.cpp
+#: ../../Shells/screenshot/CaptureToolbar.cpp
 msgid "Desktop"
 msgstr "Рабочий стол"
 
-#: src/shell/menubar/MenuBarWindow.cpp
+#: ../../Shells/menubar/MenuBarWindow.cpp
 msgid "Show Percentage"
 msgstr "Показывать проценты"
 
 #. TRANSLATORS: {reason} is a sentence of its own, such as "The VPN service stopped."
-#: src/shell/menubar/VpnNotifier.cpp
+#: ../../Shells/menubar/VpnNotifier.cpp
 #, python-brace-format
 msgid "“{name}” could not connect. {reason}"
 msgstr "Не удалось подключить «{name}». {reason}"
 
-#: src/shell/menubar/VpnNotifier.cpp
+#: ../../Shells/menubar/VpnNotifier.cpp
 msgid "VPN connection failed"
 msgstr "Ошибка подключения VPN"
 
-#: src/shell/notification/NotificationCentre.cpp
+#: ../../Shells/notification/NotificationCentre.cpp
 #, python-brace-format
 msgid "{n} more notification"
 msgid_plural "{n} more notifications"
@@ -393,23 +393,23 @@ msgstr[0] "Еще {n} уведомление"
 msgstr[1] "Еще {n} уведомления"
 msgstr[2] "Еще {n} уведомлений"
 
-#: src/shell/notification/NotificationCentre.cpp
+#: ../../Shells/notification/NotificationCentre.cpp
 msgid "Show Less"
 msgstr "Показать меньше"
 
-#: src/shell/notification/NotificationCentre.cpp
+#: ../../Shells/notification/NotificationCentre.cpp
 msgid "Notification Center"
 msgstr "Центр уведомлений"
 
-#: src/shell/notification/NotificationCentre.cpp
+#: ../../Shells/notification/NotificationCentre.cpp
 msgid "No Notifications"
 msgstr "Нет уведомлений"
 
-#: src/shell/notification/NotificationModels.cpp
+#: ../../Shells/notification/NotificationModels.cpp
 msgid "Now"
 msgstr "Сейчас"
 
-#: src/shell/notification/NotificationModels.cpp
+#: ../../Shells/notification/NotificationModels.cpp
 #, python-brace-format
 msgid "{n} minute ago"
 msgid_plural "{n} minutes ago"
@@ -417,7 +417,7 @@ msgstr[0] "{n} минуту назад"
 msgstr[1] "{n} минуты назад"
 msgstr[2] "{n} минут назад"
 
-#: src/shell/notification/NotificationModels.cpp
+#: ../../Shells/notification/NotificationModels.cpp
 #, python-brace-format
 msgid "{n} hour ago"
 msgid_plural "{n} hours ago"
@@ -425,7 +425,7 @@ msgstr[0] "{n} час назад"
 msgstr[1] "{n} часа назад"
 msgstr[2] "{n} часов назад"
 
-#: src/shell/notification/NotificationModels.cpp
+#: ../../Shells/notification/NotificationModels.cpp
 #, python-brace-format
 msgid "{n} day ago"
 msgid_plural "{n} days ago"
@@ -433,113 +433,113 @@ msgstr[0] "{n} день назад"
 msgstr[1] "{n} дня назад"
 msgstr[2] "{n} дней назад"
 
-#: src/shell/notresponding/NotRespondingSheets.cpp
+#: ../../Shells/notresponding/NotRespondingSheets.cpp
 #, python-brace-format
 msgid "“{name}” is not responding"
 msgstr "Программа «{name}» не отвечает"
 
-#: src/shell/notresponding/NotRespondingSheets.cpp
+#: ../../Shells/notresponding/NotRespondingSheets.cpp
 msgid "You can wait for it to respond, or force quit it. Anything it has not saved will be lost."
 msgstr "Можно подождать ответа или завершить ее принудительно. Все несохраненные в ней данные будут потеряны."
 
-#: src/shell/notresponding/NotRespondingSheets.cpp
+#: ../../Shells/notresponding/NotRespondingSheets.cpp
 msgid "Force Quit"
 msgstr "Завершить принудительно"
 
-#: src/shell/notresponding/NotRespondingSheets.cpp
+#: ../../Shells/notresponding/NotRespondingSheets.cpp
 msgid "Wait"
 msgstr "Подождать"
 
-#: src/shell/screenshot/CaptureNotifier.cpp
+#: ../../Shells/screenshot/CaptureNotifier.cpp
 msgid "Screen Recording"
 msgstr "Запись экрана"
 
-#: src/shell/screenshot/CaptureNotifier.cpp data/tilanux-screenshot.desktop
+#: ../../Shells/screenshot/CaptureNotifier.cpp data/tilanux-screenshot.desktop
 msgid "Screenshot"
 msgstr "Снимок экрана"
 
-#: src/shell/screenshot/CaptureNotifier.cpp
+#: ../../Shells/screenshot/CaptureNotifier.cpp
 msgid "Copied to the clipboard"
 msgstr "Скопировано в буфер обмена"
 
-#: src/shell/screenshot/CaptureNotifier.cpp
+#: ../../Shells/screenshot/CaptureNotifier.cpp
 msgid "Taken from the command line"
 msgstr "Сделан из командной строки"
 
-#: src/shell/screenshot/CaptureNotifier.cpp
+#: ../../Shells/screenshot/CaptureNotifier.cpp
 msgid "Show in Folder"
 msgstr "Показать в папке"
 
-#: src/shell/screenshot/CaptureToolbar.cpp
+#: ../../Shells/screenshot/CaptureToolbar.cpp
 msgid "Capture Entire Screen"
 msgstr "Снимок всего экрана"
 
-#: src/shell/screenshot/CaptureToolbar.cpp
+#: ../../Shells/screenshot/CaptureToolbar.cpp
 msgid "Capture Selected Window"
 msgstr "Снимок выбранного окна"
 
-#: src/shell/screenshot/CaptureToolbar.cpp
+#: ../../Shells/screenshot/CaptureToolbar.cpp
 msgid "Capture Selected Portion"
 msgstr "Снимок выбранной области"
 
-#: src/shell/screenshot/CaptureToolbar.cpp
+#: ../../Shells/screenshot/CaptureToolbar.cpp
 msgid "Record Entire Screen"
 msgstr "Запись всего экрана"
 
-#: src/shell/screenshot/CaptureToolbar.cpp
+#: ../../Shells/screenshot/CaptureToolbar.cpp
 msgid "Record Selected Window"
 msgstr "Запись выбранного окна"
 
-#: src/shell/screenshot/CaptureToolbar.cpp
+#: ../../Shells/screenshot/CaptureToolbar.cpp
 msgid "Record Selected Portion"
 msgstr "Запись выбранной области"
 
-#: src/shell/screenshot/CaptureToolbar.cpp
+#: ../../Shells/screenshot/CaptureToolbar.cpp
 msgid "Options"
 msgstr "Параметры"
 
-#: src/shell/screenshot/CaptureToolbar.cpp
+#: ../../Shells/screenshot/CaptureToolbar.cpp
 msgid "Capture"
 msgstr "Снимок"
 
-#: src/shell/screenshot/CaptureToolbar.cpp
+#: ../../Shells/screenshot/CaptureToolbar.cpp
 msgid "Record"
 msgstr "Запись"
 
-#: src/shell/screenshot/CaptureToolbar.cpp
+#: ../../Shells/screenshot/CaptureToolbar.cpp
 msgid "Save to"
 msgstr "Сохранять в"
 
-#: src/shell/screenshot/CaptureToolbar.cpp
+#: ../../Shells/screenshot/CaptureToolbar.cpp
 msgid "Videos"
 msgstr "Видео"
 
-#: src/shell/screenshot/CaptureToolbar.cpp
+#: ../../Shells/screenshot/CaptureToolbar.cpp
 msgid "Screenshots"
 msgstr "Снимки экрана"
 
-#: src/shell/screenshot/CaptureToolbar.cpp
+#: ../../Shells/screenshot/CaptureToolbar.cpp
 msgid "Documents"
 msgstr "Документы"
 
-#: src/shell/screenshot/CaptureToolbar.cpp
+#: ../../Shells/screenshot/CaptureToolbar.cpp
 msgid "Clipboard"
 msgstr "Буфер обмена"
 
-#: src/shell/screenshot/CaptureToolbar.cpp
+#: ../../Shells/screenshot/CaptureToolbar.cpp
 msgid "Other Location…"
 msgstr "Другое место…"
 
-#: src/shell/screenshot/CaptureToolbar.cpp
+#: ../../Shells/screenshot/CaptureToolbar.cpp
 msgid "Timer"
 msgstr "Таймер"
 
-#: src/shell/screenshot/CaptureToolbar.cpp
+#: ../../Shells/screenshot/CaptureToolbar.cpp
 msgctxt "timer"
 msgid "None"
 msgstr "Нет"
 
-#: src/shell/screenshot/CaptureToolbar.cpp
+#: ../../Shells/screenshot/CaptureToolbar.cpp
 #, python-brace-format
 msgid "{n} Second"
 msgid_plural "{n} Seconds"
@@ -547,95 +547,95 @@ msgstr[0] "{n} секунда"
 msgstr[1] "{n} секунды"
 msgstr[2] "{n} секунд"
 
-#: src/shell/screenshot/CaptureToolbar.cpp
+#: ../../Shells/screenshot/CaptureToolbar.cpp
 msgctxt "microphone"
 msgid "None"
 msgstr "Нет"
 
-#: src/shell/screenshot/CaptureToolbar.cpp
+#: ../../Shells/screenshot/CaptureToolbar.cpp
 msgid "Show Mouse Pointer"
 msgstr "Показывать указатель мыши"
 
-#: src/shell/screenshot/CaptureToolbar.cpp
+#: ../../Shells/screenshot/CaptureToolbar.cpp
 msgid "Remember Last Selection"
 msgstr "Запоминать последний выбор"
 
-#: src/shell/screenshot/ScreenCapture.cpp
+#: ../../Shells/screenshot/ScreenCapture.cpp
 msgid "Screen Recording Failed"
 msgstr "Ошибка записи экрана"
 
-#: src/shell/screenshot/ScreenCapture.cpp
+#: ../../Shells/screenshot/ScreenCapture.cpp
 msgid "Choose a Folder"
 msgstr "Выберите папку"
 
-#: src/shell/screenshot/ScreenCapture.cpp
+#: ../../Shells/screenshot/ScreenCapture.cpp
 msgid "Screenshot Failed"
 msgstr "Ошибка снимка экрана"
 
-#: src/shell/screenshot/ScreenCapture.cpp
+#: ../../Shells/screenshot/ScreenCapture.cpp
 msgid "The screen could not be captured."
 msgstr "Не удалось сделать снимок экрана."
 
-#: src/shell/screenshot/ScreenCapture.cpp
+#: ../../Shells/screenshot/ScreenCapture.cpp
 msgid "The screenshot could not be copied."
 msgstr "Не удалось скопировать снимок экрана."
 
-#: src/shell/screenshot/ScreenCapture.cpp
+#: ../../Shells/screenshot/ScreenCapture.cpp
 msgid "The screenshot could not be saved."
 msgstr "Не удалось сохранить снимок экрана."
 
-#: src/shell/screenshot/ScreenCapture.cpp
+#: ../../Shells/screenshot/ScreenCapture.cpp
 #, python-brace-format
 msgid "{folder} cannot be written to."
 msgstr "Запись в {folder} невозможна."
 
-#: src/shell/screenshot/ScreenRecording.cpp
+#: ../../Shells/screenshot/ScreenRecording.cpp
 msgid "The screen recorder could not be started."
 msgstr "Не удалось запустить запись экрана."
 
-#: src/shell/screenshot/ScreenRecording.cpp
+#: ../../Shells/screenshot/ScreenRecording.cpp
 msgid "The screen recorder crashed."
 msgstr "Программа записи экрана аварийно завершилась."
 
-#: src/shell/screenshot/ScreenRecording.cpp
+#: ../../Shells/screenshot/ScreenRecording.cpp
 msgid "The screen recorder failed."
 msgstr "Ошибка программы записи экрана."
 
-#: src/shell/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/secrets/BluetoothPairingDialog.cpp
 #, python-brace-format
 msgid "Confirm that “{name}” shows this code."
 msgstr "Убедитесь, что на устройстве «{name}» показан этот код."
 
-#: src/shell/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/secrets/BluetoothPairingDialog.cpp
 #, python-brace-format
 msgid "Enter the PIN for “{name}”."
 msgstr "Введите PIN-код для «{name}»."
 
-#: src/shell/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/secrets/BluetoothPairingDialog.cpp
 #, python-brace-format
 msgid "Enter the passkey shown on “{name}”."
 msgstr "Введите ключ доступа, показанный на «{name}»."
 
-#: src/shell/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/secrets/BluetoothPairingDialog.cpp
 #, python-brace-format
 msgid "Type this code on “{name}”, then press Enter on it."
 msgstr "Введите этот код на «{name}» и нажмите на нем Enter."
 
-#: src/shell/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/secrets/BluetoothPairingDialog.cpp
 #, python-brace-format
 msgid "Allow “{name}” to use this Bluetooth service?"
 msgstr "Разрешить «{name}» использовать эту службу Bluetooth?"
 
-#: src/shell/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/secrets/BluetoothPairingDialog.cpp
 #, python-brace-format
 msgid "Allow “{name}” to pair with this computer?"
 msgstr "Разрешить «{name}» создать пару с этим компьютером?"
 
-#: src/shell/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/secrets/BluetoothPairingDialog.cpp
 msgid "Bluetooth Pairing Request"
 msgstr "Запрос на создание пары Bluetooth"
 
-#: src/shell/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/secrets/BluetoothPairingDialog.cpp
 #, python-brace-format
 msgid "{n} digit entered"
 msgid_plural "{n} digits entered"
@@ -643,115 +643,115 @@ msgstr[0] "Введена {n} цифра"
 msgstr[1] "Введено {n} цифры"
 msgstr[2] "Введено {n} цифр"
 
-#: src/shell/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/secrets/BluetoothPairingDialog.cpp
 msgid "Passkey"
 msgstr "Ключ доступа"
 
-#: src/shell/secrets/BluetoothPairingDialog.cpp
-#: src/shell/secrets/VpnSecretFields.cpp
+#: ../../Shells/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/secrets/VpnSecretFields.cpp
 msgid "PIN"
 msgstr "PIN-код"
 
-#: src/shell/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/secrets/BluetoothPairingDialog.cpp
 msgid "Decline"
 msgstr "Отклонить"
 
-#: src/shell/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/secrets/BluetoothPairingDialog.cpp
 msgid "Confirm"
 msgstr "Подтвердить"
 
-#: src/shell/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/secrets/BluetoothPairingDialog.cpp
 msgid "Pair"
 msgstr "Создать пару"
 
-#: src/shell/secrets/BluetoothPairingDialog.cpp
+#: ../../Shells/secrets/BluetoothPairingDialog.cpp
 msgid "Allow"
 msgstr "Разрешить"
 
-#: src/shell/secrets/NetworkDialogs.cpp
+#: ../../Shells/secrets/NetworkDialogs.cpp
 msgid "Private Key Password Required"
 msgstr "Требуется пароль закрытого ключа"
 
-#: src/shell/secrets/NetworkDialogs.cpp
+#: ../../Shells/secrets/NetworkDialogs.cpp
 msgid "Wi-Fi Password Required"
 msgstr "Требуется пароль Wi-Fi"
 
-#: src/shell/secrets/NetworkDialogs.cpp
+#: ../../Shells/secrets/NetworkDialogs.cpp
 msgid "Network Authentication Required"
 msgstr "Требуется аутентификация в сети"
 
-#: src/shell/secrets/NetworkDialogs.cpp
+#: ../../Shells/secrets/NetworkDialogs.cpp
 #, python-brace-format
 msgid "The password for “{name}” was not accepted. Try again."
 msgstr "Пароль для «{name}» не принят. Повторите попытку."
 
-#: src/shell/secrets/NetworkDialogs.cpp
+#: ../../Shells/secrets/NetworkDialogs.cpp
 #, python-brace-format
 msgid "Enter the WEP key for “{name}”."
 msgstr "Введите ключ WEP для «{name}»."
 
 #. TRANSLATORS: {identity} is the user name the network signs in with.
-#: src/shell/secrets/NetworkDialogs.cpp
+#: ../../Shells/secrets/NetworkDialogs.cpp
 #, python-brace-format
 msgid "Enter the password of {identity} for “{name}”."
 msgstr "Введите пароль пользователя {identity} для «{name}»."
 
-#: src/shell/secrets/NetworkDialogs.cpp
+#: ../../Shells/secrets/NetworkDialogs.cpp
 #, python-brace-format
 msgid "Enter the password for “{name}”."
 msgstr "Введите пароль для «{name}»."
 
-#: src/shell/secrets/NetworkDialogs.cpp
+#: ../../Shells/secrets/NetworkDialogs.cpp
 msgid "Show password"
 msgstr "Показать пароль"
 
-#: src/shell/secrets/NetworkDialogs.cpp
+#: ../../Shells/secrets/NetworkDialogs.cpp
 msgid "WEP key"
 msgstr "Ключ WEP"
 
-#: src/shell/secrets/NetworkDialogs.cpp
-#: src/shell/secrets/VpnSecretFields.cpp
+#: ../../Shells/secrets/NetworkDialogs.cpp
+#: ../../Shells/secrets/VpnSecretFields.cpp
 msgid "Password"
 msgstr "Пароль"
 
-#: src/shell/secrets/NetworkDialogs.cpp
+#: ../../Shells/secrets/NetworkDialogs.cpp
 msgid "Connect"
 msgstr "Подключиться"
 
-#: src/shell/secrets/NetworkDialogs.cpp
+#: ../../Shells/secrets/NetworkDialogs.cpp
 #, python-brace-format
 msgid "Signing in to “{name}” failed. Try again."
 msgstr "Не удалось войти в «{name}». Повторите попытку."
 
-#: src/shell/secrets/NetworkDialogs.cpp
+#: ../../Shells/secrets/NetworkDialogs.cpp
 msgid "VPN Password Required"
 msgstr "Требуется пароль VPN"
 
-#: src/shell/secrets/VpnSecretFields.cpp
+#: ../../Shells/secrets/VpnSecretFields.cpp
 msgid "Private key password"
 msgstr "Пароль закрытого ключа"
 
-#: src/shell/secrets/VpnSecretFields.cpp
+#: ../../Shells/secrets/VpnSecretFields.cpp
 msgid "Proxy password"
 msgstr "Пароль прокси"
 
-#: src/shell/secrets/VpnSecretFields.cpp
+#: ../../Shells/secrets/VpnSecretFields.cpp
 msgid "Certificate password"
 msgstr "Пароль сертификата"
 
-#: src/shell/secrets/VpnSecretFields.cpp
+#: ../../Shells/secrets/VpnSecretFields.cpp
 msgid "Pre-shared key"
 msgstr "Общий ключ"
 
-#: src/shell/secrets/VpnSecretFields.cpp
+#: ../../Shells/secrets/VpnSecretFields.cpp
 msgid "Machine certificate password"
 msgstr "Пароль сертификата компьютера"
 
-#: src/shell/secrets/VpnSecretFields.cpp
+#: ../../Shells/secrets/VpnSecretFields.cpp
 msgid "Group password"
 msgstr "Пароль группы"
 
-#: src/shell/secrets/VpnSecretFields.cpp
+#: ../../Shells/secrets/VpnSecretFields.cpp
 msgid "One-time password"
 msgstr "Одноразовый пароль"
 

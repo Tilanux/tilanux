@@ -1,6 +1,6 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: tilanux-computer-use
-Source: https://github.com/Tilanux/tilanux (System/Library/Services/ComputerUse)
+Source: https://github.com/Tilanux/tilanux (System/Services/ComputerUse)
 Comment: The inherited files retain their upstream licenses. In files
  carrying a Tilanux modification notice, LicenseRef-Tilanux-Proprietary
  covers only independently copyrightable Tilanux additions. See LICENSE

@@ -82,7 +82,7 @@ if [[ -n "$SANITIZE" ]]; then
   # differently than the library that allocates them (SkSVGSVG: 848
   # against 840 bytes, the viewBox one byte past the allocation). The
   # vendored SkASAN.h carries the opt-out the patch of that name applies
-  # (System/Library/Frameworks/TilanuxUI/scripts/skia-consumer-layout.patch), and the
+  # (System/Frameworks/TilanuxUI/scripts/skia-consumer-layout.patch), and the
   # toolkit's icon loader pins the boundary with static_asserts.
   flags+=" -DSK_ASAN_UNINSTRUMENTED_SKIA"
   sanitize_options=(-DCMAKE_C_FLAGS="$flags" -DCMAKE_CXX_FLAGS="$flags")

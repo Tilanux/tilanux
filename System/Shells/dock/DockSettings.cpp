@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "shell/dock/DockSettings.h"
+#include "Shells/dock/DockSettings.h"
 
 #include <algorithm>
 #include <chrono>
@@ -10,7 +10,7 @@
 #include <cmath>
 
 #include "base/Settings.h"
-#include "shell/common/FileThread.h"
+#include "Shells/common/FileThread.h"
 
 namespace tilanux::shell {
 

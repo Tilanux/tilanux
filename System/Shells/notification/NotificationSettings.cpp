@@ -2,15 +2,15 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "shell/notification/NotificationSettings.h"
+#include "Shells/notification/NotificationSettings.h"
 
 #include <algorithm>
 
 #include "base/Locale.h"
 #include "base/Settings.h"
 #include "base/URL.h"
-#include "shell/common/Applications.h"
-#include "shell/common/FileThread.h"
+#include "Shells/common/Applications.h"
+#include "Shells/common/FileThread.h"
 
 namespace tilanux::shell {
 

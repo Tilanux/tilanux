@@ -5,7 +5,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "shell/launchpad/LaunchpadModel.h"
+#include "Shells/launchpad/LaunchpadModel.h"
 
 #include <algorithm>
 #include <cstring>
@@ -20,9 +20,9 @@
 #include "base/Settings.h"
 #include "base/Strings.h"
 #include "base/AppLauncher.h"
-#include "shell/common/Applications.h"
-#include "shell/common/FileThread.h"
-#include "shell/common/TextMatch.h"
+#include "Shells/common/Applications.h"
+#include "Shells/common/FileThread.h"
+#include "Shells/common/TextMatch.h"
 
 namespace tilanux::shell {
 

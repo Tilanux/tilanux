@@ -2,20 +2,20 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "shell/dock/DockIcon.h"
+#include "Shells/dock/DockIcon.h"
 
 #include <algorithm>
 #include <cmath>
 #include <optional>
 
 #include "core/MainLoop.h"
-#include "shell/common/CountBadge.h"
-#include "shell/common/FileThemeIcon.h"
-#include "shell/dock/Dock.h"
-#include "shell/dock/DockMetrics.h"
-#include "shell/dock/DockPresentation.h"
-#include "shell/dock/DockWindow.h"
-#include "shell/ShellWindow.h"
+#include "Shells/common/CountBadge.h"
+#include "Shells/common/FileThemeIcon.h"
+#include "Shells/dock/Dock.h"
+#include "Shells/dock/DockMetrics.h"
+#include "Shells/dock/DockPresentation.h"
+#include "Shells/dock/DockWindow.h"
+#include "Shells/ShellWindow.h"
 #include "ui/Animation.h"
 #include "platform/EmbeddedWindow.h"
 #include "ui/Icon.h"

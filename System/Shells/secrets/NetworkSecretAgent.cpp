@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "shell/secrets/NetworkSecretAgent.h"
+#include "Shells/secrets/NetworkSecretAgent.h"
 
 #include <chrono>
 
@@ -10,7 +10,7 @@
 #include "tilanux/networkmanager/Client.h"
 #include "tilanux/networkmanager/Handler.h"
 #include "tilanux/networkmanager/Variants.h"
-#include "shell/secrets/SecretStore.h"
+#include "Shells/secrets/SecretStore.h"
 
 namespace tilanux::shell {
 

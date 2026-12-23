@@ -5,7 +5,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "shell/menubar/AppMenusModel.h"
+#include "Shells/menubar/AppMenusModel.h"
 
 #include <algorithm>
 #include <chrono>
@@ -13,12 +13,12 @@
 #include "base/I18n.h"
 #include "compositor/MenuModel.h"
 #include "compositor/Surface.h"
-#include "shell/common/TaskWindows.h"
-#include "shell/common/TaskManager.h"
-#include "shell/Shell.h"
-#include "shell/menubar/ApplicationMenu.h"
-#include "shell/menubar/MenuPopup.h"
-#include "shell/menubar/PowerActions.h"
+#include "Shells/common/TaskWindows.h"
+#include "Shells/common/TaskManager.h"
+#include "Shells/Shell.h"
+#include "Shells/menubar/ApplicationMenu.h"
+#include "Shells/menubar/MenuPopup.h"
+#include "Shells/menubar/PowerActions.h"
 #include "ui/Application.h"
 #include "ui/Menu.h"
 #include "wm/Window.h"

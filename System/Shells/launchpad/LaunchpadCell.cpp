@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "shell/launchpad/LaunchpadCell.h"
+#include "Shells/launchpad/LaunchpadCell.h"
 
 #include <algorithm>
 #include <cmath>
@@ -10,9 +10,9 @@
 #include <utility>
 #include <vector>
 
-#include "shell/common/CountBadge.h"
-#include "shell/common/FileThemeIcon.h"
-#include "shell/launchpad/LaunchpadView.h"
+#include "Shells/common/CountBadge.h"
+#include "Shells/common/FileThemeIcon.h"
+#include "Shells/launchpad/LaunchpadView.h"
 #include "ui/Icon.h"
 #include "ui/Label.h"
 #include "ui/Painter.h"

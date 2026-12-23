@@ -5,7 +5,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "shell/controlcenter/PowerDialog.h"
+#include "Shells/controlcenter/PowerDialog.h"
 
 #include <cmath>
 #include <numbers>
@@ -14,9 +14,9 @@
 #include "base/EventLoop.h"
 #include "base/I18n.h"
 #include "core/MainLoop.h"
-#include "shell/Shell.h"
-#include "shell/ShellData.h"
-#include "shell/ShellWindow.h"
+#include "Shells/Shell.h"
+#include "Shells/ShellData.h"
+#include "Shells/ShellWindow.h"
 #include "ui/DialogWindow.h"
 #include "platform/EmbeddedWindow.h"
 #include "ui/Keys.h"

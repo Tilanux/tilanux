@@ -1,6 +1,6 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: tilanux-framework
-Source: https://github.com/Tilanux/tilanux (System/Library/Frameworks/SystemServices)
+Source: https://github.com/Tilanux/tilanux (System/Frameworks/SystemServices)
 Comment: The inherited files retain their upstream licenses. In files
  carrying a Tilanux modification notice, LicenseRef-Tilanux-Proprietary
  covers only independently copyrightable Tilanux additions. See LICENSE

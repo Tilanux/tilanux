@@ -16,11 +16,11 @@
 
 #include "base/Geometry.h"
 #include "base/Signal.h"
-#include "shell/Shell.h"
-#include "shell/menubar/BarItem.h"
-#include "shell/menubar/MenuBar.h"
-#include "shell/menubar/MenuBarAppMenus.h"
-#include "shell/menubar/MenuBarPanels.h"
+#include "Shells/Shell.h"
+#include "Shells/menubar/BarItem.h"
+#include "Shells/menubar/MenuBar.h"
+#include "Shells/menubar/MenuBarAppMenus.h"
+#include "Shells/menubar/MenuBarPanels.h"
 
 namespace tilanux::ui {
 class Menu;

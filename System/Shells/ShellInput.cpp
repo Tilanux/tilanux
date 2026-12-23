@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "shell/ShellInput.h"
+#include "Shells/ShellInput.h"
 
 #include <algorithm>
 
@@ -18,8 +18,8 @@
 #include "input/Touch.h"
 #include "input/TouchDelegate.h"
 #include "input/XkbTracker.h"
-#include "shell/Shell.h"
-#include "shell/ShellWindow.h"
+#include "Shells/Shell.h"
+#include "Shells/ShellWindow.h"
 #include "platform/EmbeddedWindow.h"
 
 namespace tilanux::shell {

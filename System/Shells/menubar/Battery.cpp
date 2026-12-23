@@ -2,12 +2,12 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "shell/menubar/Battery.h"
+#include "Shells/menubar/Battery.h"
 
 #include "base/Settings.h"
 #include "tilanux/upower/BatteryStatus.h"
-#include "shell/common/FileThread.h"
-#include "shell/common/ServiceOwner.h"
+#include "Shells/common/FileThread.h"
+#include "Shells/common/ServiceOwner.h"
 
 namespace tilanux::shell {
 

@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "shell/menubar/GtkMenu.h"
+#include "Shells/menubar/GtkMenu.h"
 
 #include <algorithm>
 #include <chrono>

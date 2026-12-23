@@ -68,4 +68,4 @@ transitively. Keep header-only changes and inline functions in that review.
 Installed APIs for application views, controls and system clients are the
 developer interface. Test drivers, trusted connections, embedded host and
 GPU integration ship in `tilanux-platform-dev` and can change with the platform. The SDK
-supplies no WindowServer sources or private compositor headers.
+supplies no compositor or shell sources and no private compositor headers.

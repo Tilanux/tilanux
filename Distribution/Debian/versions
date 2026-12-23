@@ -13,21 +13,21 @@
 # repository-relative paths, and the fingerprint covers all of them.
 #
 # project                       version   source directories
-tilanux-protocols               1.0       System/Library/Protocols
-tilanux-foundation              1.0       System/Library/Frameworks/Foundation
-tilanux-toolkit                2.0       System/Library/Frameworks/TilanuxUI
-tilanux-framework              2.0       System/Library/Frameworks/SystemServices
-qt-plugins                      1.0       System/Library/Compatibility/Qt
-icons                           1.0       System/Library/Resources/Icons
-wallpapers                      1.0       System/Library/Resources/Wallpapers
+tilanux-protocols               1.0       System/Protocols
+tilanux-foundation              1.0       System/Frameworks/Foundation
+tilanux-toolkit                2.0       System/Frameworks/TilanuxUI,System/Graphics/CoreGraphics
+tilanux-framework              2.0       System/Frameworks/SystemServices
+qt-plugins                      1.0       System/Compatibility/Qt
+icons                           1.0       System/Resources/Icons
+wallpapers                      1.0       System/Resources/Wallpapers
 plymouth-theme                  1.1       Distribution/Boot/Plymouth
-tilanux-core                   1.0       System/Library/Services/Session
-tilanux-dm                     1.0       System/Library/CoreServices/LoginWindow
-file-services                   1.0       System/Library/CoreServices/FileServices
+tilanux-core                   1.0       System/Services/Session
+tilanux-dm                     1.0       System/Services/DisplayManager
+file-services                   1.0       System/Services/FileServices
 filemanager                     1.1       System/Applications/Files
 tilanux-ghostty-vt             1.0.1     -
 terminal                        1.0       System/Applications/Terminal
-xdg-desktop-portal-tilanux     1.0       System/Library/CoreServices/DesktopPortals
+xdg-desktop-portal-tilanux     1.0       System/Services/DesktopPortals
 settings                        1.1       System/Applications/SystemSettings
 system-information              1.0       System/Applications/SystemInformation
 system-monitor                  1.0       System/Applications/ActivityMonitor
@@ -38,8 +38,8 @@ video-player                    1.0       System/Applications/VideoPlayer
 calendar                        1.0       System/Applications/Calendar
 calculator                      1.0       System/Applications/Calculator
 preview                         1.0       System/Applications/Preview
-tilanux-compositor             1.0       System/Library/CoreServices/WindowServer
-tilanux-computer-use           1.0       System/Library/Services/ComputerUse
+tilanux-compositor             1.0       System/Graphics/Compositor,System/Shells
+tilanux-computer-use           1.0       System/Services/ComputerUse
 tilanux-installer              1.1       Distribution/Installer
 tilanux-desktop                1.3       -
 tilanux-release                0.1.1     -

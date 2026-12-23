@@ -2,17 +2,17 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "shell/launchpad/LaunchpadWindow.h"
+#include "Shells/launchpad/LaunchpadWindow.h"
 
 #include <algorithm>
 #include <cmath>
 
 #include "core/MainLoop.h"
-#include "shell/dock/Dock.h"
-#include "shell/launchpad/Launchpad.h"
-#include "shell/launchpad/LaunchpadView.h"
-#include "shell/launchpad/LaunchpadWallpaper.h"
-#include "shell/ShellWindow.h"
+#include "Shells/dock/Dock.h"
+#include "Shells/launchpad/Launchpad.h"
+#include "Shells/launchpad/LaunchpadView.h"
+#include "Shells/launchpad/LaunchpadWallpaper.h"
+#include "Shells/ShellWindow.h"
 #include "platform/EmbeddedWindow.h"
 #include "wm/Window.h"
 #include "wm/WindowManager.h"

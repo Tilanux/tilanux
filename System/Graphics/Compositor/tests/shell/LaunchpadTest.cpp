@@ -13,9 +13,9 @@
 #include "DBusTestClient.h"
 #include "LoopTestUtil.h"
 #include "base/AppLauncher.h"
-#include "shell/common/FileThread.h"
-#include "shell/common/TaskManager.h"
-#include "shell/launchpad/Launchpad.h"
+#include "Shells/common/FileThread.h"
+#include "Shells/common/TaskManager.h"
+#include "Shells/launchpad/Launchpad.h"
 #include "ShellTestUtil.h"
 #include "TemporaryDirectory.h"
 

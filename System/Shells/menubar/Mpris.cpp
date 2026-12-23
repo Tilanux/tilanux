@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "shell/menubar/Mpris.h"
+#include "Shells/menubar/Mpris.h"
 
 #include <algorithm>
 

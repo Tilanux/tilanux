@@ -10,7 +10,7 @@
 #include <vector>
 
 #include "base/Signal.h"
-#include "shell/Shell.h"
+#include "Shells/Shell.h"
 
 namespace tilanux::shell {
 

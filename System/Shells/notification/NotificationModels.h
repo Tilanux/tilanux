@@ -13,9 +13,9 @@
 #include "base/Signal.h"
 #include "base/ThreadPool.h"
 #include "base/Timer.h"
-#include "shell/common/ListModel.h"
-#include "shell/notification/Notification.h"
-#include "shell/notification/NotificationServer.h"
+#include "Shells/common/ListModel.h"
+#include "Shells/notification/Notification.h"
+#include "Shells/notification/NotificationServer.h"
 
 namespace tilanux::shell {
 

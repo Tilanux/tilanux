@@ -2,13 +2,13 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "shell/dock/DockMagnification.h"
+#include "Shells/dock/DockMagnification.h"
 
 #include <algorithm>
 #include <cmath>
 #include <numbers>
 
-#include "shell/dock/DockPresentation.h"
+#include "Shells/dock/DockPresentation.h"
 
 namespace tilanux::shell {
 

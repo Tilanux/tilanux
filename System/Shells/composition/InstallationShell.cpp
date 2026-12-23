@@ -1,17 +1,17 @@
 // Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "shell/composition/ShellComposition.h"
+#include "Shells/composition/ShellComposition.h"
 
 #include <filesystem>
 
 #include "base/I18n.h"
 #include "core/MainLoop.h"
 #include "scene/WindowAnimation.h"
-#include "shell/ShellWindow.h"
-#include "shell/menubar/AppMenusView.h"
-#include "shell/common/TaskWindows.h"
-#include "shell/wallpaper/Wallpaper.h"
+#include "Shells/ShellWindow.h"
+#include "Shells/menubar/AppMenusView.h"
+#include "Shells/common/TaskWindows.h"
+#include "Shells/wallpaper/Wallpaper.h"
 #include "platform/EmbeddedWindow.h"
 #include "ui/ColorProvider.h"
 #include "ui/DialogWindow.h"

@@ -65,7 +65,7 @@ jobs:
           persist-credentials: false
 
       - name: Branding consistency check
-        run: System/Library/Resources/Branding/check-branding.sh
+        run: System/Resources/Branding/check-branding.sh
 
       - name: Free disk space
         run: |

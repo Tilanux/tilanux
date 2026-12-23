@@ -13,9 +13,9 @@
 
 #include "base/DBus.h"
 #include "base/ThreadPool.h"
-#include "shell/clipboard/ClipboardMonitor.h"
-#include "shell/clipboard/ClipboardStore.h"
-#include "shell/common/ListModel.h"
+#include "Shells/clipboard/ClipboardMonitor.h"
+#include "Shells/clipboard/ClipboardStore.h"
+#include "Shells/common/ListModel.h"
 
 namespace tilanux::clipboard {
 class SelectionController;

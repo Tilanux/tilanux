@@ -5,14 +5,14 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "shell/controlcenter/LevelSlider.h"
+#include "Shells/controlcenter/LevelSlider.h"
 
 #include <algorithm>
 #include <cmath>
 
-#include "shell/controlcenter/PanelStyle.h"
-#include "shell/controlcenter/Tiles.h"
-#include "shell/osd/LevelTrack.h"
+#include "Shells/controlcenter/PanelStyle.h"
+#include "Shells/controlcenter/Tiles.h"
+#include "Shells/osd/LevelTrack.h"
 #include "ui/Keys.h"
 #include "ui/Label.h"
 #include "ui/Painter.h"

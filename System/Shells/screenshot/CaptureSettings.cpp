@@ -2,14 +2,14 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "shell/screenshot/CaptureSettings.h"
+#include "Shells/screenshot/CaptureSettings.h"
 
 #include <algorithm>
 
 #include "base/Paths.h"
 #include "base/Settings.h"
 #include "base/Strings.h"
-#include "shell/common/FileThread.h"
+#include "Shells/common/FileThread.h"
 
 namespace tilanux::shell {
 

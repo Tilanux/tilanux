@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "shell/clipboard/ClipboardHistory.h"
+#include "Shells/clipboard/ClipboardHistory.h"
 
 #include <ctime>
 #include <filesystem>
@@ -12,9 +12,9 @@
 #include "base/Locale.h"
 #include "base/Logging.h"
 #include "base/Strings.h"
-#include "shell/common/FileThread.h"
-#include "shell/common/MimeIcons.h"
-#include "shell/common/TextMatch.h"
+#include "Shells/common/FileThread.h"
+#include "Shells/common/MimeIcons.h"
+#include "Shells/common/TextMatch.h"
 
 using tilanux::i18n::format;
 using tilanux::i18n::tr;

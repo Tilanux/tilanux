@@ -64,7 +64,7 @@ Each package is built from its component's tracked source directory, as
 a `3.0 (quilt)` source package with a `.orig.tar.xz` exported by
 `git archive` of that directory. A `debian/<project>/vendor` file names
 untracked trees of the component that go into that tarball as well, such
-as the Skia sources `System/Library/Frameworks/TilanuxUI`'s `scripts/fetch-skia.sh` fetches;
+as the Skia sources `System/Frameworks/TilanuxUI`'s `scripts/fetch-skia.sh` fetches;
 a line starting with `!` leaves a path out. Source and binary packages
 land in `out/debian/`.
 

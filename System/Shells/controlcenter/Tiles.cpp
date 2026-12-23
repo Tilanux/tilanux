@@ -5,7 +5,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "shell/controlcenter/Tiles.h"
+#include "Shells/controlcenter/Tiles.h"
 
 #include <algorithm>
 #include <chrono>
@@ -13,7 +13,7 @@
 
 #include "base/I18n.h"
 #include "base/URL.h"
-#include "shell/controlcenter/PanelStyle.h"
+#include "Shells/controlcenter/PanelStyle.h"
 #include "ui/Animation.h"
 #include "ui/Icon.h"
 #include "ui/Geometry.h"

@@ -5,16 +5,16 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "shell/dock/DockTooltip.h"
+#include "Shells/dock/DockTooltip.h"
 
 #include <algorithm>
 #include <cmath>
 
-#include "shell/dock/Dock.h"
-#include "shell/dock/DockWindow.h"
-#include "shell/ShellData.h"
-#include "shell/ShellHost.h"
-#include "shell/ShellWindow.h"
+#include "Shells/dock/Dock.h"
+#include "Shells/dock/DockWindow.h"
+#include "Shells/ShellData.h"
+#include "Shells/ShellHost.h"
+#include "Shells/ShellWindow.h"
 #include "ui/BubbleShape.h"
 #include "platform/EmbeddedWindow.h"
 #include "ui/Label.h"

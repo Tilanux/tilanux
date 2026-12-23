@@ -58,9 +58,9 @@ creator.user*
 
 # The pinned external worktrees, reproducibly fetched by their scripts —
 # never committed (see ThirdParty/README.md)
-System/Library/Frameworks/TilanuxUI/third_party/skia/
-System/Library/Frameworks/SystemServices/third_party/pdfium/
-System/Library/Frameworks/SystemServices/third_party/pdfium-deps/
+System/Frameworks/TilanuxUI/third_party/skia/
+System/Frameworks/SystemServices/third_party/pdfium/
+System/Frameworks/SystemServices/third_party/pdfium-deps/
 Distribution/Debian/debian/titanium-ghostty-vt/zigdeps/
 
 # Packaging and ISO outputs
@@ -85,6 +85,6 @@ __pycache__/
 
 # Credentials — never commit. (Only patterns no legitimate file can match:
 # the public archive keyring files under keys/ and config/archives/ are
-# tracked build inputs, and src/shell/secrets/ is first-party source.)
+# tracked build inputs, and System/Shells/secrets/ is first-party source.)
 *.token
 .git-credentials

@@ -18,7 +18,7 @@
 #include "base/Signal.h"
 #include "base/ThreadPool.h"
 #include "base/Timer.h"
-#include "shell/Shell.h"
+#include "Shells/Shell.h"
 #include "ui/Bitmap.h"
 
 namespace tilanux::base::dbus {

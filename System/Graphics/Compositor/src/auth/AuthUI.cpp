@@ -14,7 +14,7 @@
 #include "input/XkbTracker.h"
 #include "scene/Node.h"
 #include "session/SessionController.h"
-#include "shell/wallpaper/BarBackdrop.h"
+#include "Shells/wallpaper/BarBackdrop.h"
 #include "embedded/SurfaceHost.h"
 #include "ui/Application.h"
 #include "platform/EmbeddedWindow.h"

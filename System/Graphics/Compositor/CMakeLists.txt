@@ -13,6 +13,11 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+# The embedded shells live in System/Shells and build in this project.
+# Their headers are included as Shells/<path>, relative to System.
+cmake_path(SET TILANUX_SHELLS_DIR NORMALIZE "${PROJECT_SOURCE_DIR}/../../Shells")
+cmake_path(GET TILANUX_SHELLS_DIR PARENT_PATH TILANUX_SYSTEM_DIR)
+
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Debug CACHE STRING "Build type" FORCE)
 endif()
@@ -198,7 +203,7 @@ add_library(tilanux-core STATIC
     src/core/ProcessEnvironment.cpp
     src/core/ProcessEnvironment.h
 )
-target_include_directories(tilanux-core PUBLIC src SystemUIServer)
+target_include_directories(tilanux-core PUBLIC src ${TILANUX_SYSTEM_DIR})
 target_link_libraries(tilanux-core PUBLIC Tilanux::Foundation)
 set_target_properties(tilanux-core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
@@ -927,14 +932,14 @@ target_link_libraries(tilanux-switcher PUBLIC tilanux-wm tilanux-decoration tila
     tilanux-embedded-ui)
 
 add_library(tilanux-shell STATIC
-    SystemUIServer/shell/Shell.cpp SystemUIServer/shell/Shell.h
-    SystemUIServer/shell/ShellData.cpp SystemUIServer/shell/ShellData.h
-    SystemUIServer/shell/ShellDrag.cpp SystemUIServer/shell/ShellDrag.h
-    SystemUIServer/shell/ShellHost.cpp SystemUIServer/shell/ShellHost.h
-    SystemUIServer/shell/ShellInput.cpp SystemUIServer/shell/ShellInput.h
-    SystemUIServer/shell/ShellTextInput.cpp SystemUIServer/shell/ShellTextInput.h
-    SystemUIServer/shell/ShellWindow.cpp SystemUIServer/shell/ShellWindow.h
-    SystemUIServer/shell/WindowRenderer.cpp SystemUIServer/shell/WindowRenderer.h)
+    ${TILANUX_SHELLS_DIR}/Shell.cpp ${TILANUX_SHELLS_DIR}/Shell.h
+    ${TILANUX_SHELLS_DIR}/ShellData.cpp ${TILANUX_SHELLS_DIR}/ShellData.h
+    ${TILANUX_SHELLS_DIR}/ShellDrag.cpp ${TILANUX_SHELLS_DIR}/ShellDrag.h
+    ${TILANUX_SHELLS_DIR}/ShellHost.cpp ${TILANUX_SHELLS_DIR}/ShellHost.h
+    ${TILANUX_SHELLS_DIR}/ShellInput.cpp ${TILANUX_SHELLS_DIR}/ShellInput.h
+    ${TILANUX_SHELLS_DIR}/ShellTextInput.cpp ${TILANUX_SHELLS_DIR}/ShellTextInput.h
+    ${TILANUX_SHELLS_DIR}/ShellWindow.cpp ${TILANUX_SHELLS_DIR}/ShellWindow.h
+    ${TILANUX_SHELLS_DIR}/WindowRenderer.cpp ${TILANUX_SHELLS_DIR}/WindowRenderer.h)
 target_include_directories(tilanux-shell PUBLIC src)
 target_link_libraries(tilanux-shell PUBLIC tilanux-wm tilanux-input tilanux-display
     tilanux-decoration tilanux-embedded-ui tilanux-shell-common PRIVATE tilanux-wayland-shell)
@@ -1026,7 +1031,7 @@ install(FILES
     DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/tilanux-compositor)
 install(FILES LICENSE LICENSE.chromium LICENSE.sommelier DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/tilanux-compositor)
 install(FILES ${DISPLAY_CONFIG_XML} DESTINATION ${CMAKE_INSTALL_DATADIR}/dbus-1/interfaces)
-tilanux_add_translations(tilanux-compositor SOURCES SystemUIServer/shell src/auth src/wm/overview
+tilanux_add_translations(tilanux-compositor SOURCES ../../Shells src/auth src/wm/overview
     DESKTOP_FILES data/tilanux-screenshot.desktop)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tilanux-screenshot.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 
@@ -1039,8 +1044,8 @@ target_sources(tilanux-cursor PRIVATE src/cursor/Preferences.cpp src/cursor/Pref
 target_link_libraries(tilanux-cursor PUBLIC tilanux-input tilanux-display Tilanux::UI)
 target_link_libraries(tilanux-compositor PRIVATE tilanux-cursor)
 
-include(SystemUIServer/shell/backends.cmake)
-include(SystemUIServer/shell/components.cmake)
+include(${TILANUX_SHELLS_DIR}/backends.cmake)
+include(${TILANUX_SHELLS_DIR}/components.cmake)
 
 if(BUILD_TESTING)
     add_subdirectory(tests)

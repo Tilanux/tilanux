@@ -58,7 +58,7 @@ jobs:
       # the official wordmark, its derivatives and every packaging input
       # of theirs verified by checksum. A placeholder cannot ship again.
       - name: The branding consistency check
-        run: System/Library/Resources/Branding/check-branding.sh
+        run: System/Resources/Branding/check-branding.sh
 
       - name: Free disk space
         run: |

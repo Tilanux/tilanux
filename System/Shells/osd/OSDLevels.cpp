@@ -7,8 +7,8 @@
 #include "tilanux/audio/AudioModel.h"
 #include "tilanux/audio/AudioObject.h"
 #include "tilanux/audio/Backend.h"
-#include "shell/osd/OSD.h"
-#include "shell/menubar/Brightness.h"
+#include "Shells/osd/OSD.h"
+#include "Shells/menubar/Brightness.h"
 
 namespace tilanux::shell {
 

@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "shell/screenshot/CaptureClipboard.h"
+#include "Shells/screenshot/CaptureClipboard.h"
 
 #include <optional>
 #include <string>

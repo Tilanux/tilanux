@@ -1,6 +1,6 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: tilanux-protocols
-Source: https://github.com/Tilanux/tilanux (System/Library/Protocols)
+Source: https://github.com/Tilanux/tilanux (System/Protocols)
 
 Files: *
 Copyright: 2026 Reion Wong <reionwong@gmail.com> and Cutefish contributors

@@ -5,7 +5,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "shell/dock/DockModel.h"
+#include "Shells/dock/DockModel.h"
 
 #include <algorithm>
 #include <filesystem>
@@ -15,11 +15,11 @@
 #include "base/MimeDatabase.h"
 #include "base/Settings.h"
 #include "base/AppLauncher.h"
-#include "shell/common/FileThread.h"
-#include "shell/common/RunningApplications.h"
-#include "shell/common/TaskManager.h"
-#include "shell/common/TaskWindows.h"
-#include "shell/common/TextMatch.h"
+#include "Shells/common/FileThread.h"
+#include "Shells/common/RunningApplications.h"
+#include "Shells/common/TaskManager.h"
+#include "Shells/common/TaskWindows.h"
+#include "Shells/common/TextMatch.h"
 
 using tilanux::i18n::tr;
 

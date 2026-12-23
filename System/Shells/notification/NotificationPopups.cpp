@@ -5,19 +5,19 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "shell/notification/NotificationPopups.h"
+#include "Shells/notification/NotificationPopups.h"
 
 #include <algorithm>
 #include <cmath>
 
 #include "core/MainLoop.h"
-#include "shell/notification/NotificationCard.h"
-#include "shell/notification/NotificationControls.h"
-#include "shell/notification/NotificationModels.h"
-#include "shell/notification/NotificationMotion.h"
-#include "shell/Shell.h"
-#include "shell/ShellData.h"
-#include "shell/ShellWindow.h"
+#include "Shells/notification/NotificationCard.h"
+#include "Shells/notification/NotificationControls.h"
+#include "Shells/notification/NotificationModels.h"
+#include "Shells/notification/NotificationMotion.h"
+#include "Shells/Shell.h"
+#include "Shells/ShellData.h"
+#include "Shells/ShellWindow.h"
 #include "platform/EmbeddedWindow.h"
 #include "ui/Keys.h"
 #include "ui/Theme.h"

@@ -5,7 +5,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "shell/notification/NotificationServer.h"
+#include "Shells/notification/NotificationServer.h"
 
 #include <algorithm>
 #include <chrono>
@@ -14,9 +14,9 @@
 #include "base/Strings.h"
 #include "base/URL.h"
 #include "base/AppLauncher.h"
-#include "shell/common/FileThread.h"
-#include "shell/common/TaskManager.h"
-#include "shell/notification/NotificationSettings.h"
+#include "Shells/common/FileThread.h"
+#include "Shells/common/TaskManager.h"
+#include "Shells/notification/NotificationSettings.h"
 
 namespace tilanux::shell {
 

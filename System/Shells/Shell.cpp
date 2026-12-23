@@ -5,7 +5,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "shell/Shell.h"
+#include "Shells/Shell.h"
 
 #include <malloc.h>
 
@@ -17,14 +17,14 @@
 #include "decoration/DecorationTheme.h"
 #include "display/DisplayManager.h"
 #include "base/AppLauncher.h"
-#include "shell/common/ApplicationBadges.h"
-#include "shell/common/Applications.h"
-#include "shell/common/FileThread.h"
-#include "shell/common/TaskManager.h"
-#include "shell/common/WmTaskWindows.h"
-#include "shell/ShellHost.h"
-#include "shell/ShellInput.h"
-#include "shell/WindowRenderer.h"
+#include "Shells/common/ApplicationBadges.h"
+#include "Shells/common/Applications.h"
+#include "Shells/common/FileThread.h"
+#include "Shells/common/TaskManager.h"
+#include "Shells/common/WmTaskWindows.h"
+#include "Shells/ShellHost.h"
+#include "Shells/ShellInput.h"
+#include "Shells/WindowRenderer.h"
 #include "embedded/SurfaceHost.h"
 #include "ui/Application.h"
 #include "ui/Theme.h"

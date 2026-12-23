@@ -1,7 +1,7 @@
 # Tilanux
 
 Tilanux is a Debian 13 (trixie) system for AMD64. Its native C++20
-applications use TilanuxUI on Wayland. WindowServer embeds SystemUIServer
+applications use TilanuxUI on Wayland. The compositor embeds the shells
 and runs XWayland on demand. GTK, Qt, Electron and Flatpak applications
 use the existing Linux desktop interfaces.
 
@@ -10,7 +10,13 @@ use the existing Linux desktop interfaces.
 | Directory | Contents |
 | --- | --- |
 | [System/Applications](System/Applications) | Files, System Settings, System Information, Activity Monitor, Disk Utility, Terminal, Text Editor, Preview, Video Player, Calculator, Calendar and Clock |
-| [System/Library](System/Library) | Frameworks, graphical and session services, login, file operations, protocols, Qt integration and shared resources |
+| [System/Frameworks](System/Frameworks) | Foundation (with LaunchServices), TilanuxUI and the SystemServices clients |
+| [System/Graphics](System/Graphics) | The Wayland compositor and CoreGraphics |
+| [System/Shells](System/Shells) | The shells the compositor embeds: menu bar, Dock, Launchpad, notifications, wallpaper and system prompts |
+| [System/Services](System/Services) | Session services, the display manager, file services, desktop portals and Computer Use |
+| [System/Protocols](System/Protocols) | Wayland protocol definitions |
+| [System/Compatibility](System/Compatibility) | Qt integration |
+| [System/Resources](System/Resources) | Icons, wallpapers and branding |
 | [Distribution](Distribution) | Debian packaging, boot artwork, installer and live image |
 | [Developer](Developer) | Build tools and an independent SDK example |
 | [Documentation](Documentation) | Architecture, engineering practices, development, provenance and licensing |

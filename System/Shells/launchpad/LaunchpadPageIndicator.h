@@ -8,7 +8,7 @@
 #include <functional>
 #include <vector>
 
-#include "shell/launchpad/LaunchpadTween.h"
+#include "Shells/launchpad/LaunchpadTween.h"
 #include "ui/View.h"
 
 namespace tilanux::shell {

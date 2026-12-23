@@ -17,8 +17,8 @@
 
 #include "base/ThreadPool.h"
 #include "base/Timer.h"
-#include "shell/common/Applications.h"
-#include "shell/common/ListModel.h"
+#include "Shells/common/Applications.h"
+#include "Shells/common/ListModel.h"
 
 namespace tilanux::compositor {
 class MenuModel;

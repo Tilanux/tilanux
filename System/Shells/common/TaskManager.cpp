@@ -5,12 +5,12 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "shell/common/TaskManager.h"
+#include "Shells/common/TaskManager.h"
 
 #include <algorithm>
 #include <utility>
 
-#include "shell/common/TaskWindows.h"
+#include "Shells/common/TaskWindows.h"
 
 namespace tilanux::shell {
 

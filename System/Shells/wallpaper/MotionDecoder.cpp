@@ -3,7 +3,7 @@
 //
 // Part of Tilanux. See LICENSE and NOTICE at the repository root.
 
-#include "shell/wallpaper/MotionDecoder.h"
+#include "Shells/wallpaper/MotionDecoder.h"
 
 #include <algorithm>
 #include <array>

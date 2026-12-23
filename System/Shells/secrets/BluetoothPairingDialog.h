@@ -8,7 +8,7 @@
 #include <memory>
 #include <string>
 
-#include "shell/secrets/SecretDialog.h"
+#include "Shells/secrets/SecretDialog.h"
 
 namespace tilanux::ui {
 class Label;

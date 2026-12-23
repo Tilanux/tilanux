@@ -19,7 +19,7 @@ target_link_libraries(filemanager-capture PRIVATE fm-ui)
 add_executable(filemanager-tests TestMain.cpp ChooserTest.cpp FolderModelTest.cpp PlacesTest.cpp PreviewTest.cpp
     LauncherTest.cpp PositionerTest.cpp ShortcutTest.cpp HeaderTest.cpp GridColumnsTest.cpp
     PreviewClientTest.cpp DropTest.cpp DSStoreTest.cpp DiskImageWindowTest.cpp)
-target_include_directories(filemanager-tests PRIVATE ${PROJECT_SOURCE_DIR}/../../Library/CoreServices/FileServices/tests)
+target_include_directories(filemanager-tests PRIVATE ${PROJECT_SOURCE_DIR}/../../Services/FileServices/tests)
 pkg_check_modules(FilemanagerTestSystemd REQUIRED IMPORTED_TARGET libsystemd)
 target_link_libraries(filemanager-tests PRIVATE fm-ui GTest::gtest PkgConfig::FilemanagerTestSystemd PkgConfig::LibArchive)
 target_compile_definitions(filemanager-tests PRIVATE

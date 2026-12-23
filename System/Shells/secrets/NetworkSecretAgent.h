@@ -17,7 +17,7 @@
 #include "base/Signal.h"
 #include "base/Timer.h"
 #include "tilanux/networkmanager/Types.h"
-#include "shell/secrets/VpnSecretFields.h"
+#include "Shells/secrets/VpnSecretFields.h"
 
 namespace tilanux::networkmanager {
 class Client;

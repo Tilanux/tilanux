@@ -1,14 +1,18 @@
 #!/usr/bin/make -f
 
+# The source tree keeps the repository-relative paths of TilanuxUI and
+# CoreGraphics; TilanuxUI is the CMake source root.
+SOURCE := System/Frameworks/TilanuxUI
+
 %:
-	dh $@
+	dh $@ --sourcedirectory=System/Frameworks/TilanuxUI
 
 # The Skia build looks for GN in its own bin/; the package builds with the
 # system's.
 override_dh_auto_configure:
-	ln -sf /usr/bin/gn third_party/skia/bin/gn
+	ln -sf /usr/bin/gn $(SOURCE)/third_party/skia/bin/gn
 	dh_auto_configure -- -DBUILD_TESTING=OFF
 
 override_dh_auto_clean:
 	dh_auto_clean
-	rm -f third_party/skia/bin/gn
+	rm -f $(SOURCE)/third_party/skia/bin/gn

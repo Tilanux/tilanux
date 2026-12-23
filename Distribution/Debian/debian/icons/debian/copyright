@@ -1,6 +1,6 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: tilanux-icon-theme
-Source: https://github.com/Tilanux/tilanux (System/Library/Resources/Icons)
+Source: https://github.com/Tilanux/tilanux (System/Resources/Icons)
 Comment: Derived from WhiteSur-icon-theme by vinceliuice, pinned to tag v2025-02-10 (commit 2c89011b43443adf512c4a59037f0513c784c422), with Tilanux application icons.
 
 Files: *

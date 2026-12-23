@@ -7,13 +7,13 @@ repositories remain untouched as historical references.
 
 | Monorepo path | Source repository | Imported revision | Subject |
 |---|---|---|---|
-| `System/Library/Frameworks/TilanuxUI` | `TitaniumOS/titanium-toolkit` | `6bfffe9a` | Tests: the fail marker's migrated hash, and the URL's wider glyphs |
-| `System/Library/Frameworks/SystemServices` | `TitaniumOS/titanium-framework` | `43b2f272` | PackageKit tests: the package id sits at index 2 of the a(uuss) entry |
-| `System/Library/CoreServices/WindowServer` | `TitaniumOS/titanium-compositor` | `8527204f` | Tests: the Silver geometry, and the search list after the rename |
-| `System/Library/Services/Session` | `TitaniumOS/titanium-core` | `f3684c4b` | Tests: the sorted scope names answer the titanium rename |
-| `System/Library/CoreServices/LoginWindow` | `TitaniumOS/titanium-dm` | `03ac3c48` | daemon: wait 150 s for a session's display and log takeover failures |
-| `System/Library/Compatibility/Qt` | `TitaniumOS/qt-plugins` | `dc284a84` | Follow the accent and the Silver palette in Qt applications |
-| `System/Library/CoreServices/DesktopPortals` | `TitaniumOS/xdg-desktop-portal-titanium` | `c2143a6d` | Tests: a mode change announces the accent colour beside the scheme |
+| `System/Frameworks/TilanuxUI`, `System/Graphics/CoreGraphics` | `TitaniumOS/titanium-toolkit` | `6bfffe9a` | Tests: the fail marker's migrated hash, and the URL's wider glyphs |
+| `System/Frameworks/SystemServices` | `TitaniumOS/titanium-framework` | `43b2f272` | PackageKit tests: the package id sits at index 2 of the a(uuss) entry |
+| `System/Graphics/Compositor`, `System/Shells` | `TitaniumOS/titanium-compositor` | `8527204f` | Tests: the Silver geometry, and the search list after the rename |
+| `System/Services/Session` | `TitaniumOS/titanium-core` | `f3684c4b` | Tests: the sorted scope names answer the titanium rename |
+| `System/Services/DisplayManager` | `TitaniumOS/titanium-dm` | `03ac3c48` | daemon: wait 150 s for a session's display and log takeover failures |
+| `System/Compatibility/Qt` | `TitaniumOS/qt-plugins` | `dc284a84` | Follow the accent and the Silver palette in Qt applications |
+| `System/Services/DesktopPortals` | `TitaniumOS/xdg-desktop-portal-titanium` | `c2143a6d` | Tests: a mode change announces the accent colour beside the scheme |
 | `apps/store` | `TitaniumOS/store` | `bad64baa` | The description a populated catalog carries, converted instead of fatal |
 | `System/Applications/SystemSettings` | `TitaniumOS/settings` | `72c56d2c` | Settings' own catalog entry: first-party AppStream metainfo |
 | `System/Applications/Files` | `TitaniumOS/filemanager` | `088d923a` | Files' own catalog entry: first-party AppStream metainfo |
@@ -26,15 +26,18 @@ repositories remain untouched as historical references.
 | `System/Applications/Calendar` | `TitaniumOS/calendar` | `f7b749b6` | Calendar's own catalog entry: first-party AppStream metainfo |
 | `System/Applications/Calculator` | `TitaniumOS/calculator` | `85b26ee6` | Calculator's own catalog entry: first-party AppStream metainfo |
 | `System/Applications/Preview` | `TitaniumOS/preview` | `48e8f649` | Preview's own catalog entry: first-party AppStream metainfo |
-| `System/Library/Services/ComputerUse` | `TitaniumOS/titanium-computer-use` | `8f8a7e58` | Adopt the Titanium identity |
+| `System/Services/ComputerUse` | `TitaniumOS/titanium-computer-use` | `8f8a7e58` | Adopt the Titanium identity |
 | `Distribution/Installer` | `TitaniumOS/titanium-installer` | `3af8a969` | Show the shared Titanium wordmark; drop the repeated name from the headings |
-| `System/Library/Resources/Icons` | `TitaniumOS/icons` | `1a7c5518` | Adopt the Titanium identity |
-| `System/Library/Resources/Wallpapers` | `TitaniumOS/wallpapers` | `b34cffad` | Adopt the Titanium identity |
+| `System/Resources/Icons` | `TitaniumOS/icons` | `1a7c5518` | Adopt the Titanium identity |
+| `System/Resources/Wallpapers` | `TitaniumOS/wallpapers` | `b34cffad` | Adopt the Titanium identity |
 | `Distribution/Boot/Plymouth` | `TitaniumOS/plymouth-theme` | `75967329` | Show the supplied static metallic logo; fix the missing boot wordmark |
 | `Distribution/Debian` | `TitaniumOS/packaging` | `13f2a005` | Store 0.1.2: the description conversion corrected, not fatal |
 | `Distribution/LiveImage` | `TitaniumOS/titanium` (`iso/`) | `cd3cc5a1` | 0.2.1: the App Store startup-crash correction, and the record complete |
 | `Website` | `TitaniumOS/titanium` (`website/`) | `cd3cc5a1` | 0.2.1: the App Store startup-crash correction, and the record complete |
 | `Documentation` | `TitaniumOS/titanium` (`docs/`) | `cd3cc5a1` | 0.2.1: the App Store startup-crash correction, and the record complete |
+
+The paths are the current locations. The `System` trees were later
+relocated from `System/Library` with `git mv`, so their history follows them.
 
 Foundation and LaunchServices derive from the base library in the toolkit
 import. CoreGraphics contains the graphics and codec sources of the same
@@ -48,15 +51,15 @@ The Store appears in the import record only.
 Also imported:
 - `Developer/Tools/` from `TitaniumOS/.github` (`ci/`, 0868d974) —
   the local build scripts the CI workflows call.
-- `System/Library/Resources/Branding/titanium-wordmark.png` and
-  `System/Library/Resources/Branding/titanium-os-release` from the `titanium-release`
+- `System/Resources/Branding/titanium-wordmark.png` and
+  `System/Resources/Branding/titanium-os-release` from the `titanium-release`
   packaging tree (`TitaniumOS/packaging` 13f2a005) —
   the shared branding resources of the release package. The imported
   wordmark was the predecessor's placeholder — lettering reading
   "Titanium" — and has since been replaced by the official Tilanux
-  master (`System/Library/Resources/Branding/Tilanux_Logo.webp`, supplied by the
+  master (`System/Resources/Branding/Tilanux_Logo.webp`, supplied by the
   project's owner) and its reproducible derivatives; the placeholder
-  file itself is gone. `System/Library/Resources/Branding/tilanux-os-release` remains,
+  file itself is gone. `System/Resources/Branding/tilanux-os-release` remains,
   migrated, as the record copy of the release identity.
 
 The upstream derivation of the imported sources themselves — the
@@ -65,7 +68,7 @@ component carries — is documented in `Documentation/UPSTREAM.md`.
 
 ## Shared system libraries
 
-The system information code in `System/Library/Frameworks/SystemServices/system` derives from
+The system information code in `System/Frameworks/SystemServices/CoreServices` derives from
 Settings' About page. Process identification originates in the compositor
 shell and System Monitor. The resource readers, including the NVIDIA
 interface, originate in System Monitor. The source notices and upstream

@@ -12,7 +12,7 @@
 
 #include "base/DBus.h"
 #include "base/Signal.h"
-#include "shell/common/Applications.h"
+#include "Shells/common/Applications.h"
 
 namespace tilanux::shell {
 

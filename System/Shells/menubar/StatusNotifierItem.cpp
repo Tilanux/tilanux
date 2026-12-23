@@ -2,13 +2,13 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "shell/menubar/StatusNotifierItem.h"
+#include "Shells/menubar/StatusNotifierItem.h"
 
 #include <chrono>
 #include <filesystem>
 
-#include "shell/common/TaskManager.h"
-#include "shell/menubar/DBusMenu.h"
+#include "Shells/common/TaskManager.h"
+#include "Shells/menubar/DBusMenu.h"
 
 namespace tilanux::shell {
 

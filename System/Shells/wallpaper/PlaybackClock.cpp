@@ -3,7 +3,7 @@
 //
 // Part of Tilanux. See LICENSE and NOTICE at the repository root.
 
-#include "shell/wallpaper/PlaybackClock.h"
+#include "Shells/wallpaper/PlaybackClock.h"
 
 #include <algorithm>
 #include <cmath>

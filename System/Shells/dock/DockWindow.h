@@ -19,13 +19,13 @@
 #include "base/ThreadPool.h"
 #include "base/Timer.h"
 #include "render/Glass.h"
-#include "shell/dock/DockIcon.h"
-#include "shell/dock/DockMagnification.h"
-#include "shell/dock/DockMetrics.h"
-#include "shell/dock/MinimizedWindows.h"
+#include "Shells/dock/DockIcon.h"
+#include "Shells/dock/DockMagnification.h"
+#include "Shells/dock/DockMetrics.h"
+#include "Shells/dock/MinimizedWindows.h"
 #include "ui/Bitmap.h"
 #include "ui/Geometry.h"
-#include "shell/Shell.h"
+#include "Shells/Shell.h"
 
 namespace tilanux::base::dbus {
 class Connection;

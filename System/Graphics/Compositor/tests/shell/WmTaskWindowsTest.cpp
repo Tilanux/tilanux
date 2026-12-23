@@ -15,7 +15,7 @@
 #include "LoopTestUtil.h"
 #include "scene/Node.h"
 #include "scene/Scene.h"
-#include "shell/common/WmTaskWindows.h"
+#include "Shells/common/WmTaskWindows.h"
 #include "ShmTestUtil.h"
 #include "wm/Activation.h"
 #include "wm/Window.h"

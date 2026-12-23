@@ -23,8 +23,8 @@ require, and the packaging states them per package.
 | MIT | The terminal; libghostty-vt (pinned) | `LICENSES/MIT.txt` |
 | GPL-3.0-only | The icon theme (WhiteSur upstream) | `LICENSES/GPL-3.0-only.txt` |
 | GPL-2.0-or-later | The Plymouth script themes | `LICENSES/GPL-2.0-or-later.txt` |
-| Public Domain, CC0-1.0, CC-BY-4.0, CC-BY-SA-4.0 | The wallpapers' photographs and videos (Wikimedia Commons), per file in `System/Library/Resources/Wallpapers/ATTRIBUTIONS.md` | `LICENSES/CC0-1.0.txt`, `LICENSES/CC-BY-4.0.txt`, `LICENSES/CC-BY-SA-4.0.txt` |
-| Unsplash License | The account pictures | `System/Library/Resources/Wallpapers/avatars/README.md` |
+| Public Domain, CC0-1.0, CC-BY-4.0, CC-BY-SA-4.0 | The wallpapers' photographs and videos (Wikimedia Commons), per file in `System/Resources/Wallpapers/ATTRIBUTIONS.md` | `LICENSES/CC0-1.0.txt`, `LICENSES/CC-BY-4.0.txt`, `LICENSES/CC-BY-SA-4.0.txt` |
+| Unsplash License | The account pictures | `System/Resources/Wallpapers/avatars/README.md` |
 | LGPL-2.1-or-later (system library, not shipped by Tilanux) | GStreamer, which the motion wallpaper decoding helper loads dynamically | Debian's `libgstreamer1.0-0` |
 | CC0-1.0 | AppStream metainfo (metadata) | `LICENSES/CC0-1.0.txt` |
 | LicenseRef-Tilanux-Proprietary | The independently authored original work: the PackageKit client, the motion wallpaper engine, the GRUB theme, the integration files, the packaging and distribution assembly, and the modifications to inherited files | `LICENSES/LicenseRef-Tilanux-Proprietary.txt` |

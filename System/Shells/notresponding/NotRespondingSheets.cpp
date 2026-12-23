@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "shell/notresponding/NotRespondingSheets.h"
+#include "Shells/notresponding/NotRespondingSheets.h"
 
 #include <algorithm>
 #include <cmath>
@@ -10,8 +10,8 @@
 #include "base/EventLoop.h"
 #include "base/I18n.h"
 #include "core/MainLoop.h"
-#include "shell/common/TaskManager.h"
-#include "shell/ShellWindow.h"
+#include "Shells/common/TaskManager.h"
+#include "Shells/ShellWindow.h"
 #include "ui/Application.h"
 #include "ui/DialogWindow.h"
 #include "platform/EmbeddedWindow.h"

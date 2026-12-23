@@ -10,7 +10,7 @@ that package ships.
 
 The original component boundaries and subsequent ownership changes are
 recorded in Documentation/PROVENANCE.md. Foundation, LaunchServices,
-CoreGraphics, TilanuxUI, WindowServer, SystemUIServer and FileServices
+CoreGraphics, TilanuxUI, the Compositor, the Shells and FileServices
 retain the notices of their source components. The reusable document
 cards derive from Text Editor and Preview. The SVG renderer derives
 from the toolkit icon loader, and the shared notification client from
@@ -28,13 +28,13 @@ Inherited source
   Documentation/PROVENANCE.md.
 - Code following Chromium (compositor, toolkit)
   Copyright The Chromium Authors. BSD-3-Clause
-  (System/Library/CoreServices/WindowServer/LICENSE.chromium). Files name their upstream path
+  (System/Graphics/Compositor/LICENSE.chromium). Files name their upstream path
   and revision.
-- Pointer acceleration curve (System/Library/CoreServices/WindowServer/src/input)
-  Copyright 1999-2009 Apple Inc. APSL-2.0 (System/Library/CoreServices/WindowServer/LICENSE.apsl).
+- Pointer acceleration curve (System/Graphics/Compositor/src/input)
+  Copyright 1999-2009 Apple Inc. APSL-2.0 (System/Graphics/Compositor/LICENSE.apsl).
 - Xwayland window manager and selection bridge, adapted from sommelier
   Copyright The ChromiumOS Authors. BSD-3-Clause
-  (System/Library/CoreServices/WindowServer/LICENSE.sommelier).
+  (System/Graphics/Compositor/LICENSE.sommelier).
 - Wayland protocol descriptions: each XML file carries its own holders and
   license (MIT, Expat or BSD-3-Clause).
 - Plymouth boot themes (Distribution/Boot/Plymouth): scripts derived from the Nitrux
@@ -46,15 +46,15 @@ Third-party works
 - WhiteSur icon theme, vinceliuice/WhiteSur-icon-theme tag v2025-02-10
   (commit 2c89011b43443adf512c4a59037f0513c784c422), installed as the
   "Tilanux" icon theme. GPL-3.0-only (LICENSES/GPL-3.0-only.txt);
-  System/Library/Resources/Icons/LICENSE and AUTHORS.
-- Wallpapers (System/Library/Resources/Wallpapers): photographs and videos from Wikimedia
+  System/Resources/Icons/LICENSE and AUTHORS.
+- Wallpapers (System/Resources/Wallpapers): photographs and videos from Wikimedia
   Commons under Public Domain, CC0-1.0, CC-BY-4.0 and CC-BY-SA-4.0
-  (LICENSES/), each credited in System/Library/Resources/Wallpapers/ATTRIBUTIONS.md. The
+  (LICENSES/), each credited in System/Resources/Wallpapers/ATTRIBUTIONS.md. The
   CC BY-SA 4.0 works were cropped, scaled and, for the videos,
   transcoded; those adaptations are licensed under CC BY-SA 4.0 by their
   terms, and no reservation of rights in LICENSE extends to them.
-- Account pictures (System/Library/Resources/Wallpapers/avatars): photographs used under
-  the Unsplash License, credited in System/Library/Resources/Wallpapers/avatars/README.md.
+- Account pictures (System/Resources/Wallpapers/avatars): photographs used under
+  the Unsplash License, credited in System/Resources/Wallpapers/avatars/README.md.
 - Skia (Google, BSD-3-Clause), PDFium (BSD-3-Clause, with its bundled
   third-party code under their notices) and libghostty-vt (MIT) are
   fetched at pinned revisions by their scripts and are not committed;

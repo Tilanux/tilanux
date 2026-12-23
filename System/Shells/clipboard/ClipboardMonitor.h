@@ -11,7 +11,7 @@
 
 #include "base/Signal.h"
 #include "base/Timer.h"
-#include "shell/clipboard/ClipboardStore.h"
+#include "Shells/clipboard/ClipboardStore.h"
 
 namespace tilanux::clipboard {
 class DataSource;

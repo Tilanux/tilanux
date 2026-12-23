@@ -1,7 +1,9 @@
 #!/usr/bin/make -f
 
+# The source tree keeps the repository-relative paths of the compositor
+# and the shells it compiles; the compositor is the CMake source root.
 %:
-	dh $@
+	dh $@ --sourcedirectory=System/Graphics/Compositor
 
 # The test suite needs GoogleTest and GPU pixel tests; it runs in development
 # builds, not in the package build.

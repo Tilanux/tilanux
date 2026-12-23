@@ -5,16 +5,16 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "shell/controlcenter/StatusPanel.h"
+#include "Shells/controlcenter/StatusPanel.h"
 
 #include <algorithm>
 #include <cmath>
 #include <utility>
 
 #include "base/I18n.h"
-#include "shell/controlcenter/LevelSlider.h"
-#include "shell/controlcenter/PanelStyle.h"
-#include "shell/controlcenter/Tiles.h"
+#include "Shells/controlcenter/LevelSlider.h"
+#include "Shells/controlcenter/PanelStyle.h"
+#include "Shells/controlcenter/Tiles.h"
 #include "ui/Animation.h"
 #include "ui/Icon.h"
 #include "ui/Keys.h"
