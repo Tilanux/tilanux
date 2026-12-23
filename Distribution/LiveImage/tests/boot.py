@@ -145,10 +145,10 @@ def handoff(seat):
     seat.wait("disk-utility", "Capacity")
     seat.key("ctrl-q")
     seat.wait("return", "Try Tilanux")
+    # The installation bar's Terminal heading opens Terminal without a menu.
+    # The heading is always on the bar, so the active application decides.
     seat.click(250, 12)
-    seat.wait("utilities-menu", "Terminal")
-    seat.click(275, 40)
-    seat.wait("terminal", "Terminal", bar=True)
+    seat.wait("terminal", "Terminal", bar=True, exclude="Installer")
     original = seat.report_processes("before")
     # Simulate unexpected frontend loss before any disk operation.
     seat.type_text("killall tilanux-installer")
@@ -168,11 +168,19 @@ def handoff(seat):
         raise RuntimeError("Compositor, session or Terminal restarted")
     seat.capture()
     seat.screen.save(EVIDENCE / "continuity.png")
+    # Opened again from the desktop, the running installer restores the
+    # installation presentation at its chooser; Try Tilanux returns to the
+    # same desktop session.
     seat.type_text("tilanux-installer")
     seat.key("ret")
-    seat.wait("relaunch", "Choose a Disk")
-    seat.key("ctrl-q")
+    seat.wait("restored", "Try Tilanux", exclude="Choose a Disk")
+    seat.key("down")
+    seat.key("ret")
+    seat.wait("returned", "tilanux-compositor", exclude="Try Tilanux")
+    seat.center_click(0, 0)
     seat.wait("returned-terminal", "Terminal", bar=True)
+    if original != seat.report_processes("returned"):
+        raise RuntimeError("Compositor, session or Terminal restarted")
 
 
 def live(seat, manual, password):
