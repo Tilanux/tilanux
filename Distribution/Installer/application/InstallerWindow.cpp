@@ -131,8 +131,8 @@ void InstallerWindow::fitWindow(SizeF preferred)
 
 void InstallerWindow::requestInstallation()
 {
-    if (m_window.isHidden())
-        m_window.show();
+    // Nothing on a window already shown.
+    m_window.show();
     // Refused while the desktop is shown: the shell raises the window as it
     // commits the installation presentation.
     m_window.activate();

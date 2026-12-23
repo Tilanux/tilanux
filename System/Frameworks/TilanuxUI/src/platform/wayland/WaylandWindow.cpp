@@ -200,6 +200,14 @@ void WaylandWindow::show(int width, int height)
             m_shell->setInputTransparent(true);
     }
     m_shell->map();
+    // The xdg-activation token the process was started with belongs to its
+    // first ordinary toplevel, as its launcher asked; the compositor holds it
+    // until the surface maps. Taken once: popups, status items and surfaces
+    // on another connection never present it.
+    if (!m_parent && !m_statusItem && m_connection == &Application::instance()->connection()) {
+        if (const std::string token = Application::instance()->takeActivationToken(); !token.empty())
+            m_connection->activateWithToken(m_shell.get(), token);
+    }
 }
 
 void WaylandWindow::setPopupPlacement(const PopupPlacement& placement, int width, int height)
