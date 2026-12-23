@@ -99,9 +99,9 @@ AppMenusModel::~AppMenusModel()
 
 void AppMenusModel::setInstallationCommands(std::optional<InstallationCommands> commands)
 {
-    const bool switching = commands.has_value() != m_installation.has_value();
-    m_installation = std::move(commands);
-    if (m_installation && !m_windows) {
+    const bool switching = commands.has_value() != m_installationCommands.has_value();
+    m_installationCommands = std::move(commands);
+    if (m_installationCommands && !m_windows) {
         m_windows = std::make_unique<ui::Menu>();
         m_windows->onClosed = [this] { menuClosed(); };
         m_windows->onAboutToShow = [this] {
@@ -168,11 +168,11 @@ void AppMenusModel::buildUserMenu()
     ui::Menu &menu = *m_userMenu;
     Shell *shell = m_shell;
     menu.addItem(tr("About Tilanux"), [shell] { shell->launcher().launchSystem("tilanux-system-information"); });
-    if (m_installation) {
+    if (m_installationCommands) {
         menu.addSeparator();
         const auto attempt = menu.addItem(tr("Try Tilanux"), [this] {
-            if (!m_busy && m_installation && m_installation->tryDesktop)
-                m_installation->tryDesktop();
+            if (!m_busy && m_installationCommands && m_installationCommands->tryDesktop)
+                m_installationCommands->tryDesktop();
         });
         menu.addSeparator();
         auto *power = m_power;
@@ -226,7 +226,7 @@ void AppMenusModel::retranslate()
     buildUserMenu();
     m_applicationRowMenu->close();
     m_applicationMenu->retranslate();
-    if (m_installation)
+    if (m_installationCommands)
         updateRows();
 }
 
@@ -287,7 +287,7 @@ void AppMenusModel::updateShown()
 {
     compositor::MenuModel *shown = m_applicationMenu->menu();
     if (m_desktop)
-        shown = m_installation ? nullptr : m_desktopMainMenu.get();
+        shown = m_installationCommands ? nullptr : m_desktopMainMenu.get();
 
     // The previous menu's popups go after the view closed the open one: closing
     // a menu reaches the window manager, which may call back into here.
@@ -331,7 +331,7 @@ void AppMenusModel::updateRows()
     std::vector<Row> rows;
     rows.push_back({Kind::User, {}, -1});
     // In installation, the desktop in front names no application.
-    const std::string title = m_installation && m_desktop ? std::string() : m_applicationMenu->title();
+    const std::string title = m_installationCommands && m_desktop ? std::string() : m_applicationMenu->title();
     if (!title.empty()) {
         rows.push_back({Kind::Application, title, -1});
         if (m_shown) {
@@ -341,16 +341,16 @@ void AppMenusModel::updateRows()
                     continue;
                 if (item->role == compositor::MenuItem::Role::Application && rows[1].id < 0) {
                     rows[1].id = child;
-                    if (m_installation && !item->label.empty())
+                    if (m_installationCommands && !item->label.empty())
                         rows[1].title = compositor::plainMenuLabel(item->label);
-                } else if (m_installation && item->role == compositor::MenuItem::Role::Windows)
+                } else if (m_installationCommands && item->role == compositor::MenuItem::Role::Windows)
                     rows.push_back({Kind::Windows, tr("Window"), child});
                 else
                     rows.push_back({Kind::Menu, compositor::plainMenuLabel(item->label), child});
             }
         }
     }
-    if (m_installation) {
+    if (m_installationCommands) {
         const auto beforeHelp = [&](const Row &row) {
             const auto *item = m_shown && row.id >= 0 ? m_shown->item(row.id) : nullptr;
             return item && item->role == compositor::MenuItem::Role::Help;
@@ -473,8 +473,8 @@ std::optional<size_t> AppMenusModel::rowOf(const ui::Menu *menu) const
 void AppMenusModel::trigger(size_t row)
 {
     if (row < m_rows.size() && m_rows[row].kind == Kind::Command) {
-        if (m_installation && m_installation->openTerminal)
-            m_installation->openTerminal();
+        if (m_installationCommands && m_installationCommands->openTerminal)
+            m_installationCommands->openTerminal();
         return;
     }
     if (row >= m_rows.size() || m_rows[row].kind != Kind::Menu || !m_shown)

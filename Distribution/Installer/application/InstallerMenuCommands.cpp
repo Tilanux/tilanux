@@ -109,7 +109,7 @@ void InstallerWindow::buildMenu()
         m_alert->show();
     });
     app->addSeparator();
-    // No Quit Installer: the shell's Try Tilanux is the one way to the desktop.
+    // No quit command: the shell's Try Tilanux is the one way to the desktop.
     const auto utilities = app->addItem(tr("Return to Utilities"), [this] { returnToUtilities(); });
     app->onAboutToShow = [this, app, utilities] {
         app->setItemEnabled(utilities, !busy() && m_workflow.step() != Step::Utilities);

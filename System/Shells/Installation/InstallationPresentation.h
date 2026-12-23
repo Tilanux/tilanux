@@ -55,12 +55,10 @@ public:
 
     // In the commit's turn, after the Installation scope is shown.
     void commit();
-    bool isCommitted() const { return m_committed; }
 
     // The installer is unavailable: Retry or Try Tilanux. `handoff` reports a
     // desktop that could not start.
     void showRecovery(bool handoff);
-    bool isRecoveryShown() const;
 
     // The bar's Terminal heading: a terminal over the installer, or an alert
     // when it cannot start.

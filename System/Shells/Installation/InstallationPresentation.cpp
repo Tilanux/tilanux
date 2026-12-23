@@ -169,11 +169,6 @@ void InstallationPresentation::retry()
     });
 }
 
-bool InstallationPresentation::isRecoveryShown() const
-{
-    return m_recovery && m_recovery->isShown();
-}
-
 void InstallationPresentation::present(ShellWindow &window, std::unique_ptr<ui::AlertView> alert)
 {
     const int width = int(alert->preferredWidth());

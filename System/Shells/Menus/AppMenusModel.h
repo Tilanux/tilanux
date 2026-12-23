@@ -84,7 +84,6 @@ public:
     // The command set of the presentation being committed: null gives the
     // desktop's. Rows and menus are rebuilt in this turn.
     void setInstallationCommands(std::optional<InstallationCommands> commands);
-    bool isInstallation() const { return m_installation.has_value(); }
     // An installation job that is not idle: power commands and Try Tilanux are
     // unavailable.
     void setBusy(bool busy);
@@ -102,7 +101,7 @@ public:
 private:
     void buildUserMenu();
     void fillWindows(ui::Menu &menu);
-    std::optional<InstallationCommands> m_installation;
+    std::optional<InstallationCommands> m_installationCommands;
     bool m_busy = false;
     std::unique_ptr<ui::Menu> m_windows;
     void retranslate();

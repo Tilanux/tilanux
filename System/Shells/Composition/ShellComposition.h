@@ -79,7 +79,6 @@ public:
     Wallpaper &wallpaper() const { return *m_wallpaper; }
     AppMenusView &menus() const { return *m_menus; }
     MenuBarWindow &bar() const { return *m_bar; }
-    ClipboardHistory &clipboardHistory() const { return *m_clipboard; }
     ShellTransition &transition() const { return *m_transition; }
     // Null unless the desktop is the committed presentation.
     DesktopPresentation *desktop() const;
