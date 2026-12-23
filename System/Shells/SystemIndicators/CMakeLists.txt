@@ -26,8 +26,10 @@ add_library(tilanux-shell-system-status STATIC
     WirelessStatus.cpp
     WirelessStatus.h
 )
+# DeviceUsage reads microphone and camera use from PipeWire itself.
+pkg_check_modules(SystemStatusPipeWire REQUIRED IMPORTED_TARGET libpipewire-0.3)
 target_link_libraries(tilanux-shell-system-status PUBLIC tilanux-shell-menu-items Tilanux::UPowerClient
-    Tilanux::PowerProfilesClient Tilanux::NetworkManagerClient)
+    Tilanux::PowerProfilesClient Tilanux::NetworkManagerClient PRIVATE PkgConfig::SystemStatusPipeWire)
 
 # The status items drawn in the menu bar.
 add_library(tilanux-shell-status-items STATIC
