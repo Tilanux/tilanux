@@ -103,6 +103,7 @@ private:
     std::unique_ptr<InstallationPresentation> m_installation;
     std::unique_ptr<DesktopPresentation> m_desktop;
     base::Subscription m_readiness;
+    base::Subscription m_wallpaperReadiness;
     // Requests joined to the pending generation, answered at its commit or abort.
     std::vector<base::dbus::MethodCall> m_waiters;
     // Detects a destination that never became ready; it never orders anything.

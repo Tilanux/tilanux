@@ -81,7 +81,15 @@ public:
     base::Signal<> backgroundChanged;
 
     WallpaperCache &cache() { return m_cache; }
+    // The installation presentation shows a softened, still picture. Its
+    // softened form is computed once per picture and output size and kept
+    // across presentation switches, so returning never decodes again.
     void setStaticPresentation(bool enabled);
+    // Softens what is on screen ahead of a switch to the static presentation.
+    void prepareStaticPresentation();
+    // Every shown picture has its softened form, so the switch swaps at once.
+    bool isStaticPresentationPrepared() const;
+    base::Signal<> staticPresentationPrepared;
     MotionWallpaper &motion() { return *m_motion; }
 
     // Invalid while nothing is judged.
@@ -106,6 +114,8 @@ private:
 
     void updateOutputs();
     void reload(Screen &screen);
+    bool hasSoftened(const Screen &screen) const;
+    static ui::Bitmap soften(const ui::Bitmap &image, const base::Rect &bounds);
     void tryCommit(Screen &screen);
     void decoded(Screen &screen, const ui::Bitmap &image);
     void updateShownPictures();

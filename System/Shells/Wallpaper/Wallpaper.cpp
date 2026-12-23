@@ -118,7 +118,18 @@ struct Wallpaper::Screen {
     ui::Bitmap pendingImage;
     base::Job sampling;
     base::Job filtering;
-    ui::Bitmap original;
+    // The static presentation's softened picture and the sharp one it came
+    // from, kept across presentation switches for `path` at `size`. Pending
+    // belongs to the picture being decoded, shown to the one on screen.
+    struct Softened {
+        std::string path;
+        base::Size size;
+        ui::Bitmap sharp;
+        ui::Bitmap soft;
+    };
+    Softened pendingSoftened;
+    Softened softened;
+    bool showingSoft = false;
     std::string shownPath;
     base::Size shownSize;
     bool showingImage = false;
@@ -260,12 +271,66 @@ void Wallpaper::setStaticPresentation(bool enabled)
     m_static = enabled;
     m_motion->setAsset(!enabled && m_background.type == 0 ? m_background.motion : std::string());
     for (auto &screen : m_screens) {
-        if (!enabled && !screen->original.isNull()) {
-            screen->node->setPicture(screen->original);
-            screen->original = {};
-        }
         reload(*screen);
+        // The picture on screen stays decoded: only its softened form swaps.
+        if (!screen->showingImage)
+            continue;
+        if (enabled && hasSoftened(*screen)) {
+            screen->node->setPicture(screen->softened.soft);
+            screen->showingSoft = true;
+        } else if (!enabled && screen->showingSoft) {
+            screen->node->setPicture(screen->softened.sharp);
+            screen->showingSoft = false;
+        }
     }
+    // A picture never softened yet softens now and swaps in when done.
+    if (enabled)
+        prepareStaticPresentation();
+}
+
+bool Wallpaper::hasSoftened(const Screen &screen) const
+{
+    return screen.softened.path == screen.shownPath && screen.softened.size == screen.shownSize
+            && !screen.softened.soft.isNull();
+}
+
+bool Wallpaper::isStaticPresentationPrepared() const
+{
+    if (!isReady())
+        return false;
+    return std::all_of(m_screens.begin(), m_screens.end(), [this](const std::unique_ptr<Screen> &screen) {
+        return !screen->showingImage || screen->showingColor || hasSoftened(*screen);
+    });
+}
+
+void Wallpaper::prepareStaticPresentation()
+{
+    for (const std::unique_ptr<Screen> &pointer : m_screens) {
+        Screen &screen = *pointer;
+        // A picture still decoding softens on arrival while static.
+        const bool decoding = screen.pendingPath != screen.shownPath || screen.pendingSize != screen.shownSize;
+        if (!screen.showingImage || screen.showingColor || decoding || hasSoftened(screen)
+            || screen.filtering.isPending())
+            continue;
+        const ui::Bitmap sharp = screen.showingSoft ? screen.softened.sharp : screen.node->picture();
+        if (sharp.isNull())
+            continue;
+        const base::Rect bounds = screen.output.bounds;
+        screen.filtering = base::ThreadPool::global().run([sharp, bounds] { return soften(sharp, bounds); },
+                [this, &screen, sharp, path = screen.shownPath, size = screen.shownSize](const ui::Bitmap &soft) {
+                    if (path != screen.shownPath || size != screen.shownSize)
+                        return;
+                    // A softening that fails leaves the sharp picture in its place.
+                    screen.softened = {path, size, sharp, soft.isNull() ? sharp : soft};
+                    if (m_static && screen.showingImage) {
+                        screen.node->setPicture(screen.softened.soft);
+                        screen.showingSoft = true;
+                    }
+                    staticPresentationPrepared();
+                });
+    }
+    if (isStaticPresentationPrepared())
+        staticPresentationPrepared();
 }
 
 void Wallpaper::setBackground(const Background &background)
@@ -399,6 +464,7 @@ void Wallpaper::reload(Screen &screen)
     screen.filtering.cancel();
     screen.pendingDone = false;
     screen.pendingImage = {};
+    screen.pendingSoftened = {};
     if (!m_hasBackground)
         return;
 
@@ -410,7 +476,9 @@ void Wallpaper::reload(Screen &screen)
         screen.shownSize = {};
         screen.showingImage = false;
         screen.showingColor = true;
-        screen.original = {};
+        screen.softened = {};
+        screen.pendingSoftened = {};
+        screen.showingSoft = false;
         screen.node->setPicture({});
         screen.node->setColor(opaqueColor(background.color));
         if (screen.output.primary)
@@ -440,7 +508,7 @@ std::string Wallpaper::sampleKey(const std::string &path, const base::Size &size
 
 // A separable binomial blur on a quarter-size cover crop. The compositor
 // can keep the original poster for handoff without another full-size copy.
-static ui::Bitmap soften(const ui::Bitmap &image, const base::Rect &bounds)
+ui::Bitmap Wallpaper::soften(const ui::Bitmap &image, const base::Rect &bounds)
 {
     const auto small = image.scaled(std::max(1, bounds.width() / 4), std::max(1, bounds.height() / 4));
     if (small.isNull())
@@ -480,8 +548,8 @@ void Wallpaper::decoded(Screen &screen, const ui::Bitmap &image)
         screen.filtering = base::ThreadPool::global().run([image, bounds] {
             return soften(image, bounds);
         }, [this, &screen, image](const ui::Bitmap &soft) {
-            screen.original = image;
-            screen.pendingImage = soft.isNull() ? image : soft;
+            screen.pendingSoftened = {screen.pendingPath, screen.pendingSize, image, soft.isNull() ? image : soft};
+            screen.pendingImage = screen.pendingSoftened.soft;
             screen.pendingDone = true;
             tryCommit(screen);
         });
@@ -539,6 +607,11 @@ void Wallpaper::tryCommit(Screen &screen)
         screen.shownPath = screen.pendingPath;
         screen.shownSize = screen.pendingSize;
         screen.pendingImage = {};
+        const bool softened = screen.pendingSoftened.path == screen.shownPath
+                && screen.pendingSoftened.size == screen.shownSize;
+        screen.softened = softened ? std::move(screen.pendingSoftened) : Screen::Softened {};
+        screen.pendingSoftened = {};
+        screen.showingSoft = softened;
     }
     screen.showingImage = true;
     screen.showingColor = false;

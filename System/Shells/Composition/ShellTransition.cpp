@@ -92,6 +92,7 @@ ShellTransition::~ShellTransition()
     m_weak.invalidateWeakPtrs();
     m_deadline.stop();
     m_readiness.reset();
+    m_wallpaperReadiness.reset();
     finishWaiters(false);
     m_subscriptions.clear();
     if (m_liveShell) {
@@ -178,6 +179,10 @@ void ShellTransition::begin(Destination destination, uint32_t generation)
         }};
         m_installation = std::make_unique<InstallationPresentation>(m_shell, std::move(services));
         m_readiness = m_installation->readinessChanged.connect(ready);
+        // The softened picture is ready before the switch, so the first
+        // installation frame already shows it.
+        m_wallpaperReadiness = m_components.wallpaper.staticPresentationPrepared.connect(ready);
+        m_components.wallpaper.prepareStaticPresentation();
         m_installation->prepare(generation, !startup);
         // The installer restores its workflow and answers installationPrepared.
         if (!startup && m_liveShell)
@@ -203,8 +208,9 @@ void ShellTransition::readinessChanged(uint32_t generation)
     const std::optional<Destination> destination = m_model.pendingDestination();
     if (!destination || m_model.pending() != generation)
         return;
-    const bool ready = *destination == Destination::Desktop ? m_desktop && m_desktop->isReady()
-                                                            : m_installation && m_installation->isReady();
+    const bool ready = *destination == Destination::Desktop
+            ? m_desktop && m_desktop->isReady()
+            : m_installation && m_installation->isReady() && m_components.wallpaper.isStaticPresentationPrepared();
     if (!ready)
         return;
     const TransitionDecision decision = m_model.ready(generation);
@@ -254,6 +260,7 @@ void ShellTransition::commit(Destination destination, uint32_t generation)
 {
     m_deadline.stop();
     m_readiness.reset();
+    m_wallpaperReadiness.reset();
     applyPolicy(destination);
     // 4. Focus: the scope change gave it to the most recent window in scope.
     if (destination == Destination::Installation)
@@ -289,6 +296,7 @@ void ShellTransition::abort(uint32_t generation)
         return;
     m_deadline.stop();
     m_readiness.reset();
+    m_wallpaperReadiness.reset();
     if (*destination == Destination::Desktop) {
         // Unregisters its services and tells Files to drop its surface.
         m_desktop.reset();
