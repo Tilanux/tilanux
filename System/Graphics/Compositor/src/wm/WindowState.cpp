@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "wm/WindowState.h"
 
@@ -90,7 +93,9 @@ void WindowState::onEvent(const WMEvent &event)
         enterState(WindowStateType::Maximized);
         break;
     case WMEventType::Minimize:
-        enterState(WindowStateType::Minimized);
+        // A utility stack window stays over the window it serves.
+        if (!m_window->isInUtilityStack())
+            enterState(WindowStateType::Minimized);
         break;
     case WMEventType::Fullscreen:
         enterState(WindowStateType::Fullscreen);
@@ -117,9 +122,12 @@ void WindowState::onEvent(const WMEvent &event)
         const auto &setBounds = static_cast<const SetBoundsWMEvent &>(event);
         if (isNormal()) {
             base::Rect bounds = setBounds.requestedBounds();
-            adjustBoundsToEnsureMinimumVisibility(
-                    m_window->manager()->visibleAreaFor(m_window, bounds), &bounds,
-                    m_window->manager()->workAreaFor(m_window, bounds));
+            const base::Rect workArea = m_window->manager()->workAreaFor(m_window, bounds);
+            if (m_window->isInUtilityStack() && !workArea.isEmpty())
+                adjustBoundsToFit(workArea, &bounds);
+            else
+                adjustBoundsToEnsureMinimumVisibility(
+                        m_window->manager()->visibleAreaFor(m_window, bounds), &bounds, workArea);
             setBoundsDirect(bounds);
         } else if (isMinimized()) {
             m_restoreBounds = setBounds.requestedBounds();

@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "wm/Window.h"
 #include "display/DisplayManager.h"
@@ -423,6 +426,44 @@ void Window::setDeskHidden(bool hidden)
     m_deskHidden = hidden;
     forEachObserver(this, m_observers, [this](WindowObserver *observer) {
         observer->onWindowDeskHiddenChanged(this);
+    });
+    onEffectiveVisibilityChanged(wasVisible);
+}
+
+void Window::setPresentationScope(PresentationScope scope)
+{
+    assignPresentationScope(scope);
+    if (m_manager)
+        m_manager->updatePresentation(this);
+}
+
+void Window::assignPresentationScope(PresentationScope scope)
+{
+    m_presentationScope = scope;
+    for (Window *child : m_transientChildren)
+        child->assignPresentationScope(scope);
+}
+
+void Window::assignUtilityStack(bool member)
+{
+    if (member != m_inUtilityStack) {
+        m_inUtilityStack = member;
+        forEachObserver(this, m_observers, [this](WindowObserver *observer) {
+            observer->onWindowUtilityStackChanged(this);
+        });
+    }
+    for (Window *child : std::vector<Window *>(m_transientChildren))
+        child->assignUtilityStack(member);
+}
+
+void Window::setOutsidePresentation(bool outside)
+{
+    if (outside == m_outsidePresentation)
+        return;
+    const bool wasVisible = isVisible();
+    m_outsidePresentation = outside;
+    forEachObserver(this, m_observers, [this](WindowObserver *observer) {
+        observer->onWindowPresentationChanged(this);
     });
     onEffectiveVisibilityChanged(wasVisible);
 }

@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "wm/overview/OverviewController.h"
 
@@ -422,7 +425,7 @@ void OverviewController::updateNodes(bool animate)
         for (Window *window : windows) {
             if (window->isShellWindow() || layerFor(window) != StackingLayer::Normal
                 || window->state()->isMinimized() || window->isHidden() || !animationOf(window)
-                || !window->targetVisibility())
+                || !window->targetVisibility() || !window->isInActivePresentation())
                 continue;
             const Desk *desk = desks->deskOf(transientRoot(window));
             for (size_t index = 0; index < contents.size(); ++index) {

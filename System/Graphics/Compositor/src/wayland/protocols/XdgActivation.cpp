@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "wayland/protocols/XdgActivation.h"
 
@@ -13,6 +16,7 @@
 #include "wayland/ResourceReference.h"
 #include "wayland/SerialTracker.h"
 #include "wayland/ServerUtil.h"
+#include "wm/UtilityStack.h"
 #include "wm/Window.h"
 #include "wm/WindowManager.h"
 #include "wm/WindowState.h"
@@ -138,7 +142,7 @@ WaylandXdgActivation::WaylandXdgActivation(wm::WindowManager *manager, WaylandSe
 
 WaylandXdgActivation::~WaylandXdgActivation()
 {
-    for (const auto &[surface, deadline] : m_pending)
+    for (const auto &[surface, grant] : m_pending)
         surface->removeSurfaceObserver(this);
 }
 
@@ -146,10 +150,10 @@ void WaylandXdgActivation::prune()
 {
     const auto now = Clock::now();
     std::erase_if(m_tokens, [now](const auto &entry) {
-        return entry.second <= now;
+        return entry.second.deadline <= now;
     });
     for (auto it = m_pending.begin(); it != m_pending.end();) {
-        if (it->second <= now) {
+        if (it->second.deadline <= now) {
             it->first->removeSurfaceObserver(this);
             it = m_pending.erase(it);
         } else {
@@ -178,25 +182,30 @@ std::string WaylandXdgActivation::createToken(wl_client *client, wl_resource *se
             return token;
     }
     if (m_seat->serialTracker->consumeActivationSerial(serial, client))
-        m_tokens.emplace(token, Clock::now() + kTokenLifetime);
+        m_tokens.emplace(token, Grant {Clock::now() + kTokenLifetime});
     return token;
 }
 
-std::string WaylandXdgActivation::createShellToken()
+std::string WaylandXdgActivation::createShellToken(ShellTokenUse use)
 {
     prune();
     const auto token = base::Uuid::generate().toString();
     if (m_tokens.size() < kMaxTokens)
-        m_tokens.emplace(token, Clock::now() + kTokenLifetime);
+        m_tokens.emplace(token, Grant {Clock::now() + kTokenLifetime, use});
     return token;
 }
 
-bool WaylandXdgActivation::activateMapped(compositor::Surface *surface)
+bool WaylandXdgActivation::activateMapped(compositor::Surface *surface, ShellTokenUse use)
 {
     auto *window = m_manager->windowForSurface(surface);
     if (!window)
         return false;
-    if (window->rootSurface() == surface && !window->isPopup() && !window->isShellWindow()) {
+    if (window->rootSurface() != surface || window->isPopup() || window->isShellWindow())
+        return true;
+    if (use == ShellTokenUse::JoinUtilityStack)
+        m_manager->utilityStack()->add(window);
+    // Outside the presentation nothing about the window changes, hidden or minimized.
+    if (m_manager->hasWindow(window) && window->isInActivePresentation()) {
         // Switching to a hidden application brings all of its windows back.
         m_manager->unhideApplication(window);
         window->setHidden(false);
@@ -213,11 +222,11 @@ void WaylandXdgActivation::activate(const char *token, compositor::Surface *surf
     const auto it = m_tokens.find(token);
     if (it == m_tokens.end())
         return;
-    const auto deadline = it->second;
+    const Grant grant = it->second;
     m_tokens.erase(it);
-    if (!surface || activateMapped(surface) || m_pending.size() >= kMaxTokens)
+    if (!surface || activateMapped(surface, grant.use) || m_pending.size() >= kMaxTokens)
         return;
-    m_pending[surface] = deadline;
+    m_pending[surface] = grant;
     surface->addSurfaceObserver(this);
 }
 
@@ -230,7 +239,8 @@ void WaylandXdgActivation::onSurfaceDestroying(compositor::Surface *surface)
 void WaylandXdgActivation::onSurfaceCommit(compositor::Surface *surface)
 {
     prune();
-    if (m_pending.contains(surface) && activateMapped(surface))
+    const auto it = m_pending.find(surface);
+    if (it != m_pending.end() && activateMapped(surface, it->second.use))
         onSurfaceDestroying(surface);
 }
 

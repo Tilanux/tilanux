@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_WM_WINDOW_OBSERVER_H_
 #define TILANUX_WM_WINDOW_OBSERVER_H_
@@ -38,6 +41,9 @@ public:
 
     virtual void onWindowHiddenChanged(Window* window) { }
     virtual void onWindowDeskHiddenChanged(Window* window) { }
+    // Window::isInActivePresentation() changed.
+    virtual void onWindowPresentationChanged(Window* window) { }
+    virtual void onWindowUtilityStackChanged(Window* window) { }
 
     virtual void onWindowMinimizedSnapshotChanged(Window* window) { }
 

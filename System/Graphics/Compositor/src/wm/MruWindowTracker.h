@@ -4,6 +4,9 @@
 //
 // Upstream: chromium/src/ash/wm/mru_window_tracker.h
 // Revision: 8abbac30b9cf2fe976422c58c000c94685648b65
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_WM_MRU_WINDOW_TRACKER_H_
 #define TILANUX_WM_MRU_WINDOW_TRACKER_H_
@@ -34,6 +37,9 @@ public:
     WindowList buildMruWindowList() const;
 
     WindowList buildWindowListForCycling() const;
+
+    // The most recently active window that is visible and can be activated, or null.
+    Window *mostRecentActivatableWindow() const;
 
     void onWindowActivated(Window *gainedActive, Window *lostActive) override;
 

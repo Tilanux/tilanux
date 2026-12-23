@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_WM_STACKING_H_
 #define TILANUX_WM_STACKING_H_
@@ -15,16 +18,19 @@ class Window;
 enum class StackingLayer {
     Desktop = 0,
     Normal = 1,
-    AlwaysOnTop = 2,
-    DesktopPopup = 3,
-    Panel = 4,
-    Launchpad = 5,
-    Dock = 6,
-    AboveDock = 7,
-    Notification = 8,
-    Osd = 9,
-    Picker = 10,
-    Capture = 11,
+    // Utility stack windows: above the ordinary windows they sit over, below
+    // every always-on-top and system window.
+    UtilityStack = 2,
+    AlwaysOnTop = 3,
+    DesktopPopup = 4,
+    Panel = 5,
+    Launchpad = 6,
+    Dock = 7,
+    AboveDock = 8,
+    Notification = 9,
+    Osd = 10,
+    Picker = 11,
+    Capture = 12,
 };
 
 // A panel whose behavior is WindowsCanCover drops into the normal layer.

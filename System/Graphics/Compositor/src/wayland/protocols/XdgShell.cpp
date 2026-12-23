@@ -4,6 +4,9 @@
 //
 // Upstream: chromium/src/components/exo/wayland/xdg_shell.cc
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "wayland/protocols/XdgShell.h"
 
@@ -27,6 +30,7 @@
 #include "wayland/protocols/WindowHints.h"
 #include "wayland/protocols/XdgPositioner.h"
 #include "wayland/protocols/WlOutput.h"
+#include "wayland/SecurityDelegate.h"
 #include "wayland/SerialTracker.h"
 #include "wayland/ServerUtil.h"
 #include "wm/ShellSurface.h"
@@ -302,7 +306,7 @@ void addToplevelState(wl_array* states, xdg_toplevel_state state)
 
 // Wraps the shell surface so the case where the xdg_surface resource is
 // destroyed before the toplevel resource stays survivable.
-void sendWmCapabilities(wl_resource* toplevel, bool maximizable)
+void sendWmCapabilities(wl_resource* toplevel, bool maximizable, bool minimizable)
 {
     wl_array capabilities;
     wl_array_init(&capabilities);
@@ -312,7 +316,8 @@ void sendWmCapabilities(wl_resource* toplevel, bool maximizable)
     if (maximizable)
         add(XDG_TOPLEVEL_WM_CAPABILITIES_MAXIMIZE);
     add(XDG_TOPLEVEL_WM_CAPABILITIES_FULLSCREEN);
-    add(XDG_TOPLEVEL_WM_CAPABILITIES_MINIMIZE);
+    if (minimizable)
+        add(XDG_TOPLEVEL_WM_CAPABILITIES_MINIMIZE);
     xdg_toplevel_send_wm_capabilities(toplevel, &capabilities);
     wl_array_release(&capabilities);
 }
@@ -339,10 +344,10 @@ public:
                 const int version = wl_resource_get_version(toplevel);
                 if (version >= XDG_TOPLEVEL_WM_CAPABILITIES_SINCE_VERSION) {
                     // No window menu: show_window_menu does nothing yet.
-                    const int capabilities = state.maximizable ? 1 : 0;
+                    const int capabilities = (state.maximizable ? 1 : 0) | (state.minimizable ? 2 : 0);
                     if (capabilities != *sentCapabilities) {
                         *sentCapabilities = capabilities;
-                        sendWmCapabilities(toplevel, state.maximizable);
+                        sendWmCapabilities(toplevel, state.maximizable, state.minimizable);
                     }
                 }
                 // Some toolkits drop the xdg resizing state; window hints carry it too.
@@ -891,6 +896,9 @@ void xdg_wm_base_get_xdg_surface(wl_client* client, wl_resource* resource, uint3
     pid_t pid = 0;
     wl_client_get_credentials(client, &pid, nullptr, nullptr);
     shellSurface->setProcessId(pid);
+    // Decided from the kernel's view of the client, never from what it says of itself.
+    if (shell->security() && shell->security()->isSystemDialogClient(client))
+        shellSurface->setPresentationScope(wm::PresentationScope::System);
 
     // The role itself is only taken by get_toplevel or get_popup; until then
     // the surface is an xdg_surface with nothing to show.

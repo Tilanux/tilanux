@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "wm/Types.h"
 
@@ -48,6 +51,19 @@ const char* toString(WindowRole role)
         return "sheet";
     case WindowRole::Picker:
         return "picker";
+    }
+    return "unknown";
+}
+
+const char* toString(PresentationScope scope)
+{
+    switch (scope) {
+    case PresentationScope::Desktop:
+        return "desktop";
+    case PresentationScope::Installation:
+        return "installation";
+    case PresentationScope::System:
+        return "system";
     }
     return "unknown";
 }

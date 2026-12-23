@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "wayland/SecurityDelegate.h"
 
@@ -88,6 +91,11 @@ bool ExecutableSecurityDelegate::canCaptureOutputs(const wl_client *client) cons
 bool ExecutableSecurityDelegate::showsSystemDialogs(int64_t pid) const
 {
     return runsOneOf(static_cast<pid_t>(pid), m_systemDialogClients);
+}
+
+bool ExecutableSecurityDelegate::isSystemDialogClient(const wl_client *client) const
+{
+    return runsOneOf(client, m_systemDialogClients);
 }
 
 bool ExecutableSecurityDelegate::canControlComputer(const wl_client *client) const

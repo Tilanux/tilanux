@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "Shells/Hosting/ShellWindow.h"
 
@@ -112,6 +115,8 @@ ShellWindow::ShellWindow(Shell *shell, wm::WindowRole role)
 {
     m_metadata.focusPolicy =
             role == wm::WindowRole::Osd ? wm::FocusPolicy::NoFocus : wm::FocusPolicy::Normal;
+    // The shell's own surfaces: menu bar, notifications, OSD, prompts and the like.
+    m_metadata.presentationScope = wm::PresentationScope::System;
     m_shellSurface->setToplevel();
     const std::shared_ptr<bool> alive = m_alive;
     m_shellSurface->setCloseCallback([this, alive] {
@@ -228,6 +233,12 @@ void ShellWindow::setProtectedFromControl(bool protectedFromControl)
 void ShellWindow::setEdgeReach(int reach)
 {
     m_metadata.edgeReach = reach;
+    applyMetadata();
+}
+
+void ShellWindow::setPresentationScope(wm::PresentationScope scope)
+{
+    m_metadata.presentationScope = scope;
     applyMetadata();
 }
 

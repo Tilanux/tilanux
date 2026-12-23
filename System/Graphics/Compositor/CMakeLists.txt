@@ -481,6 +481,8 @@ add_library(tilanux-wm STATIC
     src/wm/Activation.h
     src/wm/TransientManager.cpp
     src/wm/TransientManager.h
+    src/wm/UtilityStack.cpp
+    src/wm/UtilityStack.h
     src/wm/WindowModalityController.cpp
     src/wm/WindowModalityController.h
     src/wm/WindowPositioner.cpp

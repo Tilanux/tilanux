@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "wm/ToplevelEventHandler.h"
 
@@ -87,6 +90,9 @@ bool ToplevelEventHandler::beginDrag(Window *window, ResizeEdge edge,
 
     WindowState *state = window->state();
     if (state->isMinimized() || state->isFullscreen())
+        return false;
+    // A utility stack window keeps its place; only its size follows the pointer.
+    if (edge == ResizeEdge::None && window->isInUtilityStack())
         return false;
 
     base::Rect restoreBounds;

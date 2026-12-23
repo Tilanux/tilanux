@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -23,6 +26,13 @@ namespace tilanux::wayland {
 
 struct WaylandSeat;
 
+// What a shell token grants the window that presents it.
+enum class ShellTokenUse {
+    Activate,
+    // Also joins the window manager's utility stack: the only way in.
+    JoinUtilityStack,
+};
+
 // Keep alive until all display clients have been destroyed.
 class WaylandXdgActivation final : public compositor::SurfaceObserver
 {
@@ -36,7 +46,7 @@ public:
                             wl_resource *surface, bool surfaceWasSet);
     // A token for a program the compositor's own shell starts on the user's
     // input to it, which the shell vouches for.
-    std::string createShellToken();
+    std::string createShellToken(ShellTokenUse use = ShellTokenUse::Activate);
     void activate(const char *token, compositor::Surface *surface);
     void onSurfaceDestroying(compositor::Surface *surface) override;
     void onSurfaceCommit(compositor::Surface *surface) override;
@@ -44,12 +54,16 @@ public:
 private:
     using Clock = std::chrono::steady_clock;
     void prune();
-    bool activateMapped(compositor::Surface *surface);
+    struct Grant {
+        Clock::time_point deadline;
+        ShellTokenUse use = ShellTokenUse::Activate;
+    };
+    bool activateMapped(compositor::Surface *surface, ShellTokenUse use);
 
     wm::WindowManager *m_manager;
     WaylandSeat *m_seat;
-    std::map<std::string, Clock::time_point> m_tokens;
-    std::map<compositor::Surface *, Clock::time_point> m_pending;
+    std::map<std::string, Grant> m_tokens;
+    std::map<compositor::Surface *, Grant> m_pending;
 };
 
 wl_global *createXdgActivationGlobal(wl_display *display, WaylandXdgActivation *activation);

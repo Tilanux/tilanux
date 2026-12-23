@@ -759,6 +759,9 @@ void CompositorShell::initShell()
     if (m_globals && m_globals->xdgActivation()) {
         wayland::WaylandXdgActivation *activation = m_globals->xdgActivation();
         environment.createActivationToken = [activation] { return activation->createShellToken(); };
+        environment.createUtilityStackToken = [activation] {
+            return activation->createShellToken(wayland::ShellTokenUse::JoinUtilityStack);
+        };
     }
     environment.theme = &m_decorationTheme;
     environment.shortcutText = [this](const std::string &key, uint32_t modifiers, bool activeWindow) {

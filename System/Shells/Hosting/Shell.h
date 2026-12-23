@@ -79,6 +79,8 @@ struct ShellEnvironment {
     std::string servicesSettings;
     // May be null.
     std::function<std::string()> createActivationToken;
+    // May be null. A token whose window joins the window manager's utility stack.
+    std::function<std::string()> createUtilityStackToken;
     // Null where there is no keyboard.
     std::function<std::string(const std::string &key, uint32_t modifiers, bool activeWindow)> shortcutText;
 };
@@ -130,6 +132,9 @@ public:
     TaskWindows &taskWindows();
     TaskManager &tasks();
     base::ApplicationLauncher &launcher();
+    // Empty when there is no activation protocol. Hand it to the launch whose
+    // first window is to join the window manager's utility stack.
+    std::string createUtilityStackToken() const;
     ApplicationBadges &badges();
     void openSettings(const std::vector<std::string> &arguments = {});
     // Tests hand in their own before the first use.

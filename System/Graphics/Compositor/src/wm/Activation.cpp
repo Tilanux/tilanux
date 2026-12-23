@@ -4,6 +4,9 @@
 //
 // Upstream: chromium/src/ui/wm/core/focus_controller.* and base_focus_rules.*
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "wm/Activation.h"
 
@@ -36,6 +39,9 @@ bool Activation::canActivate(const Window *window) const
     if (window->role() == WindowRole::Capture || window->role() == WindowRole::Picker)
         return false;
     if (window->isDragPreview())
+        return false;
+    // Refused outright: a request from outside the presentation leaves the focus where it is.
+    if (!window->isInActivePresentation())
         return false;
     // A window on an inactive desk counts as visible: activating it switches to its desk.
     if (!window->targetVisibility() || window->state()->isMinimized())

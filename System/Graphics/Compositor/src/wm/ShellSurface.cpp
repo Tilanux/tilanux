@@ -5,6 +5,9 @@
 // Upstream: chromium/src/components/exo/shell_surface_base.cc
 //           chromium/src/components/exo/shell_surface.cc
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "wm/ShellSurface.h"
 
@@ -645,6 +648,20 @@ void ShellSurface::onWindowDeskHiddenChanged(Window *window)
     configure();
 }
 
+void ShellSurface::onWindowPresentationChanged(Window *window)
+{
+    if (window != m_window)
+        return;
+    configure();
+}
+
+void ShellSurface::onWindowUtilityStackChanged(Window *window)
+{
+    if (window != m_window)
+        return;
+    configure();
+}
+
 void ShellSurface::onWindowStateTypeChanged(Window *window, WindowStateType oldType)
 {
     if (window != m_window)
@@ -722,8 +739,10 @@ void ShellSurface::configure()
         state.resizing = m_window->isResizing();
         state.activated = m_window->isActive();
         state.maximizable = m_window->isResizable();
+        state.minimizable = !m_window->isInUtilityStack();
         state.suspended = m_window->stateType() == WindowStateType::Minimized
-                || m_window->isHidden() || m_window->isDeskHidden();
+                || m_window->isHidden() || m_window->isDeskHidden()
+                || !m_window->isInActivePresentation();
         if (state.resizing && m_manager->eventHandler()->draggedWindow() == m_window)
             resizeEdge = m_manager->eventHandler()->draggedEdge();
     } else {
@@ -796,6 +815,7 @@ void ShellSurface::mapToplevel()
     init.title = m_title;
     init.applicationId = m_applicationId;
     init.processId = m_processId;
+    init.presentationScope = m_presentationScope;
     init.decorated = decorationMode() == DecorationMode::ServerSide;
     init.minimumSize = m_minimumSize.isEmpty() ? base::Size(1, 1) : m_minimumSize;
     init.maximumSize = m_maximumSize;

@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_WM_TYPES_H_
 #define TILANUX_WM_TYPES_H_
@@ -51,6 +54,15 @@ enum class WindowRole {
     Sheet,
     // A chooser, such as the clipboard history; only borrows the keyboard.
     Picker,
+};
+
+// Which presentation of the session a window belongs to. A window outside the
+// active scope stays mapped but is out of view, input, focus and listings;
+// a System window is part of every presentation.
+enum class PresentationScope {
+    Desktop,
+    Installation,
+    System,
 };
 
 // A Panel or Dock still receives pointer input; only activation is refused.
@@ -166,6 +178,7 @@ inline base::Point centerPixel(const base::Rect& rect)
 
 const char* toString(WindowStateType type);
 const char* toString(WindowRole role);
+const char* toString(PresentationScope scope);
 const char* toString(ResizeEdge edge);
 
 } // namespace tilanux::wm

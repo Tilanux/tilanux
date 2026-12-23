@@ -6,6 +6,9 @@
 //           chromium/src/components/exo/shell_surface.{h,cc}
 //           chromium/src/components/exo/xdg_shell_surface.{h,cc}
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_WM_SHELL_SURFACE_H_
 #define TILANUX_WM_SHELL_SURFACE_H_
@@ -61,6 +64,8 @@ public:
         base::Size bounds {0, 0};
         // Maximize is offered only to a resizable window.
         bool maximizable = true;
+        // Not offered to a utility stack window.
+        bool minimizable = true;
         bool suspended = false;
     };
 
@@ -153,6 +158,8 @@ public:
     void setProcessId(int64_t pid) { m_processId = pid; }
 
     int64_t processId() const { return m_processId; }
+    // The scope the toplevel maps in, decided by who the client is.
+    void setPresentationScope(PresentationScope scope) { m_presentationScope = scope; }
 
     // Pending until the next commit, like the geometry.
     void setMinimumSize(const base::Size &size);
@@ -204,6 +211,8 @@ public:
     void onWindowFrameChanged(Window *window) override;
     void onWindowHiddenChanged(Window *window) override;
     void onWindowDeskHiddenChanged(Window *window) override;
+    void onWindowPresentationChanged(Window *window) override;
+    void onWindowUtilityStackChanged(Window *window) override;
     void onWindowDestroying(Window *window) override;
 
 private:
@@ -300,6 +309,7 @@ private:
     std::string m_title;
     std::string m_applicationId;
     int64_t m_processId = 0;
+    PresentationScope m_presentationScope = PresentationScope::Desktop;
 
     base::Rect m_geometry;
     base::Rect m_pendingGeometry;

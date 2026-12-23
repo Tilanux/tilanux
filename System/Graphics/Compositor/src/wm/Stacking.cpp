@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "wm/Stacking.h"
 
@@ -52,6 +55,9 @@ StackingLayer layerFor(const Window *window)
             return StackingLayer::AboveDock;
         return parentLayer;
     }
+    // Ahead of the client's own hints, which must not lift it over system windows.
+    if (window->isInUtilityStack() && window->role() == WindowRole::Normal)
+        return StackingLayer::UtilityStack;
     if (window->isAboveDock() && window->role() == WindowRole::Normal)
         return StackingLayer::AboveDock;
     if (window->isAlwaysOnTop() && window->role() == WindowRole::Normal)

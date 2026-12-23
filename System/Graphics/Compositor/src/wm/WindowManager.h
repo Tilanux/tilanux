@@ -13,6 +13,7 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <utility>
@@ -62,6 +63,7 @@ class ShellSurface;
 class StatusItems;
 class ToplevelEventHandler;
 class TransientManager;
+class UtilityStack;
 class Window;
 
 struct ShellWindowMetadata {
@@ -75,6 +77,9 @@ struct ShellWindowMetadata {
     uint64_t parentWindow = 0;
     bool protectedFromControl = false;
     int edgeReach = 0;
+    // Unset leaves the window's scope alone, as does a transient parent, which
+    // the window follows instead.
+    std::optional<PresentationScope> presentationScope;
 };
 
 // The app id and pid must be set here: the task list reads them only from windowAdded.
@@ -93,6 +98,8 @@ struct WindowInit {
     // Cascades from the application's most recent window instead of centering.
     bool positionManaged = false;
     bool modal = false;
+    // A transient parent's scope takes precedence.
+    PresentationScope presentationScope = PresentationScope::Desktop;
     // Empty means outputForNewWindow().
     base::Rect output;
     std::function<void()> closeCallback;
@@ -157,6 +164,24 @@ public:
     StatusItems *statusItems() const { return m_statusItems.get(); }
 
     ToplevelEventHandler *eventHandler() { return m_eventHandler.get(); }
+
+    UtilityStack *utilityStack() const { return m_utilityStack.get(); }
+
+    // Windows outside the active scope stay mapped with their geometry,
+    // stacking, hide, minimize and desk state, and are left out of the scene,
+    // input, focus, activation and every window list. Desktop by default.
+    PresentationScope activePresentationScope() const { return m_activePresentationScope; }
+
+    // Ends overview, show desktop, drags and popup grabs, then gives the focus
+    // to the most recently active window inside `scope`, or to none. System is
+    // part of every scope and cannot be the active one.
+    void setActivePresentationScope(PresentationScope scope);
+
+    // System, or the active scope.
+    bool inActivePresentation(const Window &window) const;
+
+    // Applies the active scope to `window` and its transient descendants.
+    void updatePresentation(Window *window);
 
     // Sizes are of the client area; an empty `init.requestedSize` uses the surface's.
     Window *createWindow(compositor::Surface *rootSurface, const WindowInit &init = {});
@@ -334,6 +359,8 @@ public:
     base::Signal<Window *> windowAdded;
     base::Signal<Window *> windowRemoved;
     base::Signal<Window *> activeWindowChanged;
+    // After every window follows the new scope and the focus has moved.
+    base::Signal<PresentationScope> activePresentationScopeChanged;
     // Every pointer motion, before any drag, grab or frame takes it.
     base::Signal<const base::PointF &> pointerMoved;
     base::Signal<> pointerTargetsChanged;
@@ -404,6 +431,9 @@ private:
     std::unique_ptr<OverviewController> m_overview;
     std::unique_ptr<ShowDesktopController> m_showDesktop;
     std::unique_ptr<StatusItems> m_statusItems;
+    // Outlives every window: destroyWindow() reports to it.
+    std::unique_ptr<UtilityStack> m_utilityStack;
+    PresentationScope m_activePresentationScope = PresentationScope::Desktop;
     std::vector<scene::Node *> m_deskOverlays;
     bool m_dockTransitionsAbovePanels = true;
     std::unique_ptr<ToplevelEventHandler> m_eventHandler;

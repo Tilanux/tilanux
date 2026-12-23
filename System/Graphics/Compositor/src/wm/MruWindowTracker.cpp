@@ -4,6 +4,9 @@
 //
 // Upstream: chromium/src/ash/wm/mru_window_tracker.cc
 // Revision: 8abbac30b9cf2fe976422c58c000c94685648b65
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "wm/MruWindowTracker.h"
 
@@ -22,6 +25,9 @@ bool canIncludeWindowInMruList(const Window *window)
     if (window->focusPolicy() == FocusPolicy::NoFocus)
         return false;
     if (window->transientParent())
+        return false;
+    // Outside the active presentation a window is in no list at all.
+    if (!window->isInActivePresentation())
         return false;
     return window->targetVisibility() || window->state()->isMinimized() || window->isHidden();
 }
@@ -68,6 +74,24 @@ MruWindowTracker::WindowList MruWindowTracker::buildWindowListForCycling() const
                 && !m_manager->activation()->canActivate(window);
     });
     return windows;
+}
+
+Window *MruWindowTracker::mostRecentActivatableWindow() const
+{
+    const Activation *activation = m_manager->activation();
+    const auto usable = [activation](const Window *window) {
+        return window->isVisible() && activation->canActivate(window);
+    };
+    // The tracked list holds transients and sheets too, so a dialog gets its focus back.
+    for (auto it = m_mruWindows.rbegin(); it != m_mruWindows.rend(); ++it) {
+        if (usable(*it))
+            return *it;
+    }
+    for (Window *window : buildMruWindowList()) {
+        if (usable(window))
+            return window;
+    }
+    return nullptr;
 }
 
 void MruWindowTracker::onWindowActivated(Window *gainedActive, Window *)

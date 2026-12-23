@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_SHELL_COMMON_WM_TASK_WINDOWS_H_
 #define TILANUX_SHELL_COMMON_WM_TASK_WINDOWS_H_
@@ -19,7 +22,7 @@ class WindowManager;
 
 namespace tilanux::shell {
 
-// Shell windows and popups are left out.
+// Shell windows, popups and windows outside the active presentation are left out.
 class WmTaskWindows : public TaskWindows, private wm::WindowObserver, private compositor::SurfaceObserver
 {
 public:
@@ -45,6 +48,7 @@ public:
 private:
     void observe(wm::Window *window);
     void forget(wm::Window *window);
+    void withdraw(uint64_t id);
     void refresh(wm::Window *window);
     void updateActiveWindow();
     wm::Window *resolve(uint64_t id) const;
@@ -58,6 +62,7 @@ private:
     void onWindowApplicationIdChanged(wm::Window *window) override;
     void onWindowTitleChanged(wm::Window *window) override;
     void onWindowHiddenChanged(wm::Window *window) override;
+    void onWindowPresentationChanged(wm::Window *window) override;
     void onWindowMinimizedSnapshotChanged(wm::Window *window) override;
     void onWindowMinimizeLanded(wm::Window *window) override;
     void onWindowDestroying(wm::Window *window) override;

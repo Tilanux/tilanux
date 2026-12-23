@@ -126,6 +126,12 @@ TaskManager &Shell::tasks()
     return *m_tasks;
 }
 
+std::string Shell::createUtilityStackToken() const
+{
+    return m_environment.createUtilityStackToken ? m_environment.createUtilityStackToken()
+                                                 : std::string();
+}
+
 base::ApplicationLauncher &Shell::launcher()
 {
     if (!m_launcher)

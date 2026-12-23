@@ -4,6 +4,9 @@
 //
 // Upstream: chromium/src/components/exo/wayland/xdg_shell.h
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_WAYLAND_PROTOCOLS_XDG_SHELL_H_
 #define TILANUX_WAYLAND_PROTOCOLS_XDG_SHELL_H_
@@ -31,6 +34,7 @@ class WindowManager;
 
 namespace tilanux::wayland {
 
+class SecurityDelegate;
 class SerialTracker;
 
 // Version 6: configure_bounds, wm_capabilities and the suspended state.
@@ -52,6 +56,11 @@ public:
     input::Seat* seat() const { return m_seat; }
     SerialTracker* serialTracker() const { return m_serialTracker; }
 
+    // Null treats every client as an application. A system dialog client's
+    // toplevels map in the System presentation scope.
+    const SecurityDelegate* security() const { return m_security; }
+    void setSecurity(const SecurityDelegate* security) { m_security = security; }
+
     int pingTimeout() const { return m_pingTimeoutMs; }
 
     void setPingTimeout(int milliseconds) { m_pingTimeoutMs = milliseconds; }
@@ -66,6 +75,7 @@ private:
     wm::WindowManager* m_windowManager = nullptr;
     input::Seat* m_seat = nullptr;
     SerialTracker* m_serialTracker = nullptr;
+    const SecurityDelegate* m_security = nullptr;
     int m_pingTimeoutMs = kXdgPingTimeoutMs;
     std::vector<wl_resource*> m_xdgSurfaces;
 };

@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_WAYLAND_SECURITY_DELEGATE_H_
 #define TILANUX_WAYLAND_SECURITY_DELEGATE_H_
@@ -23,6 +26,9 @@ public:
     // Whether the process's toplevels are the session's own dialogs, stacked
     // above every application window.
     virtual bool showsSystemDialogs(int64_t pid) const = 0;
+    // The same programs, judged by the client's socket credentials. Their
+    // toplevels are system surfaces, shown in every presentation scope.
+    virtual bool isSystemDialogClient(const wl_client *) const { return false; }
     // The computer-use service, which may ask the user to let an agent drive
     // the seat, and reads the screen while it does.
     virtual bool canControlComputer(const wl_client *) const { return false; }
@@ -47,6 +53,7 @@ public:
     bool canManageClipboard(const wl_client *client) const override;
     bool canCaptureOutputs(const wl_client *client) const override;
     bool showsSystemDialogs(int64_t pid) const override;
+    bool isSystemDialogClient(const wl_client *client) const override;
     bool canControlComputer(const wl_client *client) const override;
     bool canPlaceWindows(const wl_client *client) const override;
     // The same programs as place their windows.

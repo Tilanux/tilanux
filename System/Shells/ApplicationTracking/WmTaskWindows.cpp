@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "Shells/ApplicationTracking/WmTaskWindows.h"
 
@@ -146,13 +149,17 @@ void WmTaskWindows::forget(wm::Window *window)
         m_surfaces.erase(surface);
     }
 
-    const uint64_t id = window->id();
-    if (m_windows.erase(id)) {
-        std::erase(m_order, id);
-        std::erase(m_history, id);
-        windowRemoved(id);
-    }
+    withdraw(window->id());
     updateActiveWindow();
+}
+
+void WmTaskWindows::withdraw(uint64_t id)
+{
+    if (!m_windows.erase(id))
+        return;
+    std::erase(m_order, id);
+    std::erase(m_history, id);
+    windowRemoved(id);
 }
 
 TaskWindow WmTaskWindows::describe(wm::Window *window) const
@@ -186,10 +193,21 @@ void WmTaskWindows::refresh(wm::Window *window)
     const uint64_t id = window->id();
     const auto it = m_windows.find(id);
 
+    // Outside the active presentation it is no window of the shell's: not on
+    // the task list, in window menus or among the running applications.
+    if (!window->isInActivePresentation()) {
+        if (it != m_windows.end()) {
+            withdraw(id);
+            updateActiveWindow();
+        }
+        return;
+    }
+
     TaskWindow info = describe(window);
     if (it == m_windows.end()) {
         m_windows.emplace(id, std::move(info));
-        m_order.push_back(id);
+        // Identifiers grow, so a window back in the presentation regains its place.
+        m_order.insert(std::upper_bound(m_order.begin(), m_order.end(), id), id);
         windowAdded(id);
         updateActiveWindow();
         return;
@@ -282,6 +300,11 @@ void WmTaskWindows::onWindowTitleChanged(wm::Window *window)
 }
 
 void WmTaskWindows::onWindowHiddenChanged(wm::Window *window)
+{
+    refresh(window);
+}
+
+void WmTaskWindows::onWindowPresentationChanged(wm::Window *window)
 {
     refresh(window);
 }

@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "wayland/ProtocolGlobals.h"
 
@@ -89,6 +92,7 @@ bool ProtocolGlobals::registerCoreGlobals()
     m_xdgActivation = std::make_unique<WaylandXdgActivation>(m_deps.windowManager, m_seat.get());
     m_xdgShell = std::make_unique<WaylandXdgShell>(m_deps.compositor, m_deps.windowManager,
                                                    m_deps.seat, m_deps.server->serialTracker());
+    m_xdgShell->setSecurity(m_deps.security);
 
     if (!createCompositorGlobal(display, m_deps.compositor) || !createSubcompositorGlobal(display)
         || !createShmGlobal(display, m_deps.compositor)

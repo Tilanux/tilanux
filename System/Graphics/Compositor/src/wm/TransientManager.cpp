@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "wm/TransientManager.h"
 
@@ -37,14 +40,19 @@ bool TransientManager::setTransientParent(Window *child, Window *parent)
     }
 
     child->m_transientParent = parent;
-    if (parent)
+    if (parent) {
         parent->m_transientChildren.push_back(child);
+        // Before observers see the new parent: a child shows wherever its parent does.
+        child->assignPresentationScope(parent->m_presentationScope);
+        child->assignUtilityStack(parent->m_inUtilityStack);
+    }
 
     for (WindowObserver *observer : std::vector<WindowObserver *>(child->m_observers)) {
         if (child->hasObserver(observer))
             observer->onWindowTransientParentChanged(child, oldParent);
     }
     if (child->manager()->hasWindow(child)) {
+        child->manager()->updatePresentation(child);
         child->manager()->restackScene();
         child->manager()->onWindowModalityInputsChanged(child);
     }
