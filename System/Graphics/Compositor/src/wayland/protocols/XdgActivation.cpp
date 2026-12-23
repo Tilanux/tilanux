@@ -26,6 +26,10 @@ namespace {
 
 constexpr size_t kMaxTokens = 128;
 constexpr auto kTokenLifetime = std::chrono::seconds(10);
+// A utility started from the installation presentation may cold-start from the
+// live medium's SquashFS before its first window maps. The token still admits
+// only the one window that presents it first.
+constexpr auto kUtilityStackTokenLifetime = std::chrono::seconds(60);
 
 struct TokenRequest {
     WaylandXdgActivation *activation;
@@ -191,7 +195,10 @@ std::string WaylandXdgActivation::createShellToken(ShellTokenUse use)
     prune();
     const auto token = base::Uuid::generate().toString();
     if (m_tokens.size() < kMaxTokens)
-        m_tokens.emplace(token, Grant {Clock::now() + kTokenLifetime, use});
+        m_tokens.emplace(token, Grant {Clock::now()
+                                               + (use == ShellTokenUse::JoinUtilityStack ? kUtilityStackTokenLifetime
+                                                                                         : kTokenLifetime),
+                                       use});
     return token;
 }
 
