@@ -10,7 +10,7 @@
 #include "base/File.h"
 #include "base/JSON.h"
 #include "base/Process.h"
-#include "common/Environment.h"
+#include "SessionEnvironment/Environment.h"
 #include "TestUtil.h"
 #include "XwaylandEnvironment.h"
 

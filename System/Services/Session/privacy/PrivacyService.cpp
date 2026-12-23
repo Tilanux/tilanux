@@ -4,7 +4,7 @@
 #include "PrivacyService.h"
 
 #include "base/Logging.h"
-#include "common/DetachedCall.h"
+#include "SessionEnvironment/DetachedCall.h"
 
 #include <cerrno>
 #include <cstring>

@@ -15,7 +15,7 @@
 #include "base/File.h"
 #include "base/Locale.h"
 #include "base/Settings.h"
-#include "common/LanguageEnvironment.h"
+#include "SessionEnvironment/LanguageEnvironment.h"
 #include "locale/Language.h"
 #include "support/Wait.h"
 

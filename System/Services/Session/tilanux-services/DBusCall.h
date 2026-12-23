@@ -8,7 +8,7 @@
 #include <string>
 
 #include "base/DBus.h"
-#include "common/DetachedCall.h"
+#include "SessionEnvironment/DetachedCall.h"
 
 namespace services {
 

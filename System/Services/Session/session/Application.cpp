@@ -13,8 +13,8 @@
 #include "base/Process.h"
 #include "base/SessionLanguage.h"
 #include "base/Strings.h"
-#include "common/Environment.h"
-#include "common/LanguageEnvironment.h"
+#include "SessionEnvironment/Environment.h"
+#include "SessionEnvironment/LanguageEnvironment.h"
 #include "Logs.h"
 #include "Power.h"
 

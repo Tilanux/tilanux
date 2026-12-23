@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-#include "common/Environment.h"
+#include "SessionEnvironment/Environment.h"
 
 // The locale variables an application is started with, from the languages the
 // user picked in the services' settings.

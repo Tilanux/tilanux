@@ -96,7 +96,7 @@ target_link_libraries(${TARGET} PRIVATE
         Tilanux::DisplayClient
         Tilanux::PackageKitClient
         Tilanux::PowerProfilesClient
-        tilanux-core-common
+        tilanux-session-environment
         tilanux-clipboard-backend
         tilanux-idle-backend
         PkgConfig::ServicesSystemd

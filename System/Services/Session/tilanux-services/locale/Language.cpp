@@ -13,8 +13,8 @@
 #include "base/Locale.h"
 #include "base/SessionLanguage.h"
 #include "base/Strings.h"
-#include "common/Environment.h"
-#include "common/LanguageEnvironment.h"
+#include "SessionEnvironment/Environment.h"
+#include "SessionEnvironment/LanguageEnvironment.h"
 
 using namespace tilanux::base;
 using namespace tilanux::base::strings;

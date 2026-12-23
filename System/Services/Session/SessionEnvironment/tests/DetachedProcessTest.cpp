@@ -4,7 +4,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "common/Environment.h"
+#include "SessionEnvironment/Environment.h"
 #include "base/Process.h"
 
 #include "base/EventLoop.h"

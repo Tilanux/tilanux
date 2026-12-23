@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "common/ProxySettings.h"
+#include "SessionEnvironment/ProxySettings.h"
 
 #include "base/Strings.h"
 #include "base/URL.h"
-#include "common/GsettingsKeyfile.h"
+#include "SessionEnvironment/GsettingsKeyfile.h"
 
 namespace tilanux::core {
 

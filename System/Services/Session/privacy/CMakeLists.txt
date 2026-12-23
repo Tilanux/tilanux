@@ -14,7 +14,7 @@ set(SOURCES
 add_executable(${TARGET} ${SOURCES})
 target_link_libraries(${TARGET}
     Tilanux::Foundation
-    tilanux-core-common
+    tilanux-session-environment
 )
 
 configure_file(org.tilanux.Privacy.service.in org.tilanux.Privacy.service @ONLY)

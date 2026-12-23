@@ -15,7 +15,7 @@ find_package(TilanuxUI REQUIRED)
 include(GNUInstallDirs)
 include_directories("${CMAKE_CURRENT_SOURCE_DIR}")
 
-add_subdirectory(common)
+add_subdirectory(SessionEnvironment)
 add_subdirectory(ApplicationRuntime)
 add_subdirectory(ApplicationFolders)
 add_subdirectory(locales)

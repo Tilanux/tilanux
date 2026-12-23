@@ -10,13 +10,13 @@ enable_testing()
 
 set(SESSION_DIR ${CMAKE_CURRENT_SOURCE_DIR}/..)
 set(CORE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../..)
-add_subdirectory(${CORE_DIR}/common ${CMAKE_CURRENT_BINARY_DIR}/common)
+add_subdirectory(${CORE_DIR}/SessionEnvironment ${CMAKE_CURRENT_BINARY_DIR}/SessionEnvironment)
 
 function(session_test name)
     cmake_parse_arguments(arg "" "" "SOURCES" ${ARGN})
     add_executable(${name}-test ${arg_SOURCES})
     target_include_directories(${name}-test PRIVATE ${SESSION_DIR} ${CMAKE_CURRENT_SOURCE_DIR})
-    target_link_libraries(${name}-test PRIVATE tilanux-core-common Tilanux::LaunchServices GTest::gtest)
+    target_link_libraries(${name}-test PRIVATE tilanux-session-environment Tilanux::LaunchServices GTest::gtest)
     add_test(NAME ${name} COMMAND ${name}-test)
 endfunction()
 

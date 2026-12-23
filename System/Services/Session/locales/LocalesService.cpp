@@ -7,7 +7,7 @@
 #include "base/File.h"
 #include "base/Logging.h"
 #include "base/Strings.h"
-#include "common/DetachedCall.h"
+#include "SessionEnvironment/DetachedCall.h"
 
 #include <cerrno>
 #include <cstring>

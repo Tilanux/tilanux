@@ -3,7 +3,7 @@
 
 #include "AppRuntime.h"
 
-#include "common/DetachedCall.h"
+#include "SessionEnvironment/DetachedCall.h"
 
 #include "base/DBus.h"
 #include "base/EventLoop.h"

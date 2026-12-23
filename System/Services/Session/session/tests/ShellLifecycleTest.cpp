@@ -13,7 +13,7 @@
 #include <gtest/gtest.h>
 
 #include "base/Process.h"
-#include "common/Environment.h"
+#include "SessionEnvironment/Environment.h"
 #include "ShellConnection.h"
 #include "ShellProcess.h"
 #include "TestUtil.h"

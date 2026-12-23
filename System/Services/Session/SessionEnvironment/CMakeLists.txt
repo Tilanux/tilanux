@@ -2,9 +2,9 @@
 # variables every application is started with, the GSettings keyfile and the
 # runtime's client, and calls whose pending reply nobody keeps.
 pkg_check_modules(ICU REQUIRED IMPORTED_TARGET icu-uc)
-pkg_check_modules(CommonSystemd REQUIRED IMPORTED_TARGET libsystemd)
+pkg_check_modules(EnvironmentSystemd REQUIRED IMPORTED_TARGET libsystemd)
 
-add_library(tilanux-core-common STATIC
+add_library(tilanux-session-environment STATIC
     DetachedCall.cpp
     DetachedCall.h
     Environment.cpp
@@ -18,8 +18,8 @@ add_library(tilanux-core-common STATIC
     RuntimeClient.cpp
     RuntimeClient.h
 )
-target_include_directories(tilanux-core-common PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
-target_link_libraries(tilanux-core-common
+target_include_directories(tilanux-session-environment PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
+target_link_libraries(tilanux-session-environment
     PUBLIC Tilanux::Foundation
-    PRIVATE PkgConfig::ICU PkgConfig::CommonSystemd
+    PRIVATE PkgConfig::ICU PkgConfig::EnvironmentSystemd
 )

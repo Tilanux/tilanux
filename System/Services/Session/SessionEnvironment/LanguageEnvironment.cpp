@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "common/LanguageEnvironment.h"
+#include "SessionEnvironment/LanguageEnvironment.h"
 
 #include "base/File.h"
 #include "base/Locale.h"

@@ -5,7 +5,7 @@
 
 #include "base/Logging.h"
 #include "base/UUID.h"
-#include "common/DetachedCall.h"
+#include "SessionEnvironment/DetachedCall.h"
 
 #include <cerrno>
 #include <cstring>

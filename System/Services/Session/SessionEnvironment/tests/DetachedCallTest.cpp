@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "common/DetachedCall.h"
+#include "SessionEnvironment/DetachedCall.h"
 
 #include "base/DBus.h"
 #include "base/EventLoop.h"

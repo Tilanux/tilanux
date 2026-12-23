@@ -23,7 +23,7 @@
 #include "base/I18n.h"
 #include "base/Paths.h"
 #include "base/Strings.h"
-#include "common/RuntimeClient.h"
+#include "SessionEnvironment/RuntimeClient.h"
 
 #include "AutostartEntries.h"
 #include "CompositorProcess.h"

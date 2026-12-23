@@ -9,7 +9,7 @@
 #include <string>
 #include <vector>
 
-#include "common/Environment.h"
+#include "SessionEnvironment/Environment.h"
 
 // The session's application runtime, org.tilanux.AppRuntime, as the other
 // core processes use it. Shutdown calls block for at most five seconds.

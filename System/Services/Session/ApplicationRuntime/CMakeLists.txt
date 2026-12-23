@@ -15,7 +15,7 @@ set(SOURCES
 
 add_executable(${TARGET} ${SOURCES})
 target_link_libraries(${TARGET}
-    tilanux-core-common
+    tilanux-session-environment
     Tilanux::LaunchServices
     PkgConfig::Systemd
 )

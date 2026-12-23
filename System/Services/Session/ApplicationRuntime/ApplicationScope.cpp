@@ -5,7 +5,7 @@
 
 #include "base/DBus.h"
 #include "base/Logging.h"
-#include "common/DetachedCall.h"
+#include "SessionEnvironment/DetachedCall.h"
 
 #include <cstdio>
 #include <string_view>

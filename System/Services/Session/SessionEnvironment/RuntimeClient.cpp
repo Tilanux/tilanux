@@ -4,12 +4,12 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "common/RuntimeClient.h"
+#include "SessionEnvironment/RuntimeClient.h"
 
 #include "base/Process.h"
-#include "common/DetachedCall.h"
-#include "common/LanguageEnvironment.h"
-#include "common/ProxySettings.h"
+#include "SessionEnvironment/DetachedCall.h"
+#include "SessionEnvironment/LanguageEnvironment.h"
+#include "SessionEnvironment/ProxySettings.h"
 
 #include "base/DBus.h"
 

@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 
-#include "common/Environment.h"
+#include "SessionEnvironment/Environment.h"
 
 namespace tilanux::core {
 

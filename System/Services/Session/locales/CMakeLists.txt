@@ -10,7 +10,7 @@ set(SOURCES
 add_executable(${TARGET} ${SOURCES})
 target_link_libraries(${TARGET}
     Tilanux::Foundation
-    tilanux-core-common
+    tilanux-session-environment
 )
 
 configure_file(org.tilanux.Locales.service.in org.tilanux.Locales.service @ONLY)

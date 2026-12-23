@@ -10,7 +10,7 @@
 #include "base/Settings.h"
 #include "base/Strings.h"
 #include "base/URL.h"
-#include "common/GsettingsKeyfile.h"
+#include "SessionEnvironment/GsettingsKeyfile.h"
 #include "Log.h"
 
 using namespace tilanux::base;

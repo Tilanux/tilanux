@@ -8,7 +8,7 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(Systemd REQUIRED IMPORTED_TARGET libsystemd)
 set(SERVICE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../../ApplicationFolders)
 add_executable(applications_folder_test ApplicationsFolderTest.cpp ${SERVICE_DIR}/ApplicationsFolderService.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../common/DetachedCall.cpp)
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../SessionEnvironment/DetachedCall.cpp)
 target_include_directories(applications_folder_test PRIVATE ${SERVICE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/../..)
 target_link_libraries(applications_folder_test PRIVATE Tilanux::Foundation PkgConfig::Systemd GTest::gtest_main)
 enable_testing()

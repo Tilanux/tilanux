@@ -11,7 +11,7 @@ pkg_check_modules(Fontconfig REQUIRED IMPORTED_TARGET fontconfig)
 find_program(DBUS_RUN_SESSION dbus-run-session REQUIRED)
 set(CORE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../..)
 set(SERVICE_DIR ${CORE_DIR}/tilanux-services)
-add_subdirectory(${CORE_DIR}/common ${CMAKE_CURRENT_BINARY_DIR}/common)
+add_subdirectory(${CORE_DIR}/SessionEnvironment ${CMAKE_CURRENT_BINARY_DIR}/SessionEnvironment)
 file(READ ${SERVICE_DIR}/appearance/fontconfig.conf FONTCONFIG_TEMPLATE)
 configure_file(${SERVICE_DIR}/appearance/fontconfig_template.h.in ${CMAKE_CURRENT_BINARY_DIR}/fontconfig_template.h @ONLY)
 add_executable(language_service_test LanguageServiceTest.cpp
@@ -20,7 +20,7 @@ add_executable(language_service_test LanguageServiceTest.cpp
     ${SERVICE_DIR}/Notification.cpp)
 target_include_directories(language_service_test PRIVATE ${SERVICE_DIR} ${CORE_DIR} ${CMAKE_CURRENT_BINARY_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/..)
-target_link_libraries(language_service_test PRIVATE tilanux-core-common Tilanux::Foundation GTest::gtest_main
+target_link_libraries(language_service_test PRIVATE tilanux-session-environment Tilanux::Foundation GTest::gtest_main
     PkgConfig::Systemd PkgConfig::Icu PkgConfig::Fontconfig)
 enable_testing()
 add_test(NAME language_service_test COMMAND ${DBUS_RUN_SESSION} -- $<TARGET_FILE:language_service_test>)

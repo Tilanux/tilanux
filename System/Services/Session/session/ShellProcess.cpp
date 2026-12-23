@@ -5,7 +5,7 @@
 
 #include <unistd.h>
 
-#include "common/Environment.h"
+#include "SessionEnvironment/Environment.h"
 #include "JournalStream.h"
 #include "Logs.h"
 #include "ShellConnection.h"

@@ -13,7 +13,7 @@
 
 #include <algorithm>
 
-#include "common/LanguageEnvironment.h"
+#include "SessionEnvironment/LanguageEnvironment.h"
 #include "tilanux/powerprofiles/PowerProfiles.h"
 #include "ui/Theme.h"
 

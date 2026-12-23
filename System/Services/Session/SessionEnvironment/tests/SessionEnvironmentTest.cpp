@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "common/GsettingsKeyfile.h"
-#include "common/LanguageEnvironment.h"
-#include "common/ProxySettings.h"
+#include "SessionEnvironment/GsettingsKeyfile.h"
+#include "SessionEnvironment/LanguageEnvironment.h"
+#include "SessionEnvironment/ProxySettings.h"
 
 #include "base/File.h"
 

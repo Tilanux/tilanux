@@ -5,8 +5,8 @@
 
 #include <filesystem>
 
-#include "common/GsettingsKeyfile.h"
-#include "common/ProxySettings.h"
+#include "SessionEnvironment/GsettingsKeyfile.h"
+#include "SessionEnvironment/ProxySettings.h"
 
 using namespace std::chrono_literals;
 using namespace tilanux::base;

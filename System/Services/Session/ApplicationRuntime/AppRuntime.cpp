@@ -17,7 +17,7 @@
 #include "base/Process.h"
 #include <memory>
 #include "base/Strings.h"
-#include "common/RuntimeClient.h"
+#include "SessionEnvironment/RuntimeClient.h"
 
 #include <algorithm>
 #include <filesystem>
