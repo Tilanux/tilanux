@@ -22,6 +22,17 @@ std::optional<std::vector<TargetPartition>> createPartitions(InstallationCommand
                                                              const installer::PartitionPlan& plan)
 {
     const uint64_t sector = plan.layout().sectorSize;
+    if (sector == 0) {
+        commands.fail("The disk's sector size is unknown.");
+        return std::nullopt;
+    }
+    // Checked before the first write: sfdisk takes whole sectors.
+    for (const installer::PlannedPartition& partition : plan.partitions()) {
+        if (partition.isNew() && (partition.start % sector || partition.size % sector || partition.size == 0)) {
+            commands.fail("A planned partition does not fit the disk's sectors. Review the partitions again.");
+            return std::nullopt;
+        }
+    }
     if (plan.hasNewTable()) {
         if (!commands.exec({"wipefs", "--all", "--force", disk})
             || !commands.exec({"sfdisk", "--wipe", "always", disk}, "label: gpt\n"))

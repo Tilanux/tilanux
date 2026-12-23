@@ -17,14 +17,26 @@ using tilanux::i18n::tr;
 
 static constexpr char kBiosBootType[] = "21686148-6449-6e6f-744e-656564454649";
 
+// Values within a MiB of the top of the range round down instead of
+// wrapping; no disk is that large, so they only ever reject a region.
 static uint64_t alignUp(uint64_t value)
 {
+    if (value > UINT64_MAX - (installer::kMiB - 1))
+        return UINT64_MAX / installer::kMiB * installer::kMiB;
     return (value + installer::kMiB - 1) / installer::kMiB * installer::kMiB;
 }
 
 static uint64_t alignDown(uint64_t value)
 {
     return value / installer::kMiB * installer::kMiB;
+}
+
+// The first byte after the partition; empty when start + size overflows.
+static std::optional<uint64_t> endOf(uint64_t start, uint64_t size)
+{
+    if (size > UINT64_MAX - start)
+        return std::nullopt;
+    return start + size;
 }
 
 static bool isDirectory(const std::string& mountPoint)
@@ -98,7 +110,7 @@ std::optional<DiskLayout> layoutFromMap(const dbus::VariantMap& map)
     layout.size = value<uint64_t>(map, "size");
     layout.sectorSize = value<uint64_t>(map, "sectorSize", 512);
     layout.table = value<std::string>(map, "table");
-    if (layout.disk.empty() || layout.size == 0 || layout.sectorSize == 0)
+    if (layout.disk.empty() || layout.size == 0 || layout.sectorSize < 512 || kMiB % layout.sectorSize)
         return std::nullopt;
     for (const dbus::VariantMap& entry : value<std::vector<dbus::VariantMap>>(map, "partitions")) {
         ExistingPartition partition;
@@ -106,6 +118,9 @@ std::optional<DiskLayout> layoutFromMap(const dbus::VariantMap& map)
         partition.path = value<std::string>(entry, "path");
         partition.start = value<uint64_t>(entry, "start");
         partition.size = value<uint64_t>(entry, "size");
+        if (partition.number <= 0 || partition.size == 0 || partition.start >= layout.size
+            || partition.size > layout.size - partition.start)
+            return std::nullopt;
         partition.type = value<std::string>(entry, "type");
         partition.fsType = value<std::string>(entry, "fsType");
         partition.label = value<std::string>(entry, "label");
@@ -256,6 +271,24 @@ std::string PartitionPlan::problem(bool uefi) const
         return tr("The disk has no partition table. Create one first.");
     if (table() == "dos" && m_partitions.size() > 4)
         return tr("A disk with an MBR partition table holds at most four partitions.");
+
+    // Every partition inside the disk; every new one on whole MiBs, inside
+    // the usable space and apart from all others. No sum may wrap.
+    for (const PlannedPartition& partition : m_partitions) {
+        const std::optional<uint64_t> end = endOf(partition.start, partition.size);
+        if (!end || partition.size == 0 || *end > m_layout.size)
+            return tr("A partition lies outside the disk. Review the partitions again.");
+        if (!partition.isNew())
+            continue;
+        if (partition.start % kMiB || partition.size % kMiB || partition.start < firstUsable()
+            || *end > lastUsable())
+            return tr("A partition lies outside the disk. Review the partitions again.");
+        for (const PlannedPartition& other : m_partitions) {
+            const std::optional<uint64_t> otherEnd = endOf(other.start, other.size);
+            if (&other != &partition && (!otherEnd || (other.start < *end && partition.start < *otherEnd)))
+                return tr("Two partitions overlap. Review the partitions again.");
+        }
+    }
 
     std::set<std::string> used;
     const PlannedPartition* root = nullptr;
