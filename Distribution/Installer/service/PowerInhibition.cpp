@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
-#include "KeepAwake.h"
+#include "PowerInhibition.h"
 
 #include "base/Logging.h"
 
@@ -16,12 +19,12 @@ static const tilanux::base::LogCategory kLog("tilanux.installer");
 // calls, and handle-lid-switch keeps logind's own lid action from sleeping.
 static constexpr char kWhat[] = "sleep:idle:handle-lid-switch";
 
-KeepAwake::KeepAwake(dbus::Connection* bus)
+PowerInhibition::PowerInhibition(dbus::Connection* bus)
     : m_logind(bus, "org.freedesktop.login1", "/org/freedesktop/login1", "org.freedesktop.login1.Manager")
 {
 }
 
-void KeepAwake::hold()
+void PowerInhibition::hold()
 {
     m_wanted = true;
     if (m_inhibitor.isValid() || !m_inhibiting.isNull() || !m_logind.isValid())
@@ -43,7 +46,7 @@ void KeepAwake::hold()
             std::string("block"));
 }
 
-void KeepAwake::release()
+void PowerInhibition::release()
 {
     m_wanted = false;
     m_inhibitor = dbus::UnixFd();

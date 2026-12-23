@@ -3,8 +3,8 @@
 
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 
-#include "KeepAwake.h"
-#include "Backend.h"
+#include "InstallationClient.h"
+#include "PowerInhibition.h"
 
 #include "base/DBus.h"
 #include "base/EventLoop.h"
@@ -93,7 +93,7 @@ static bool runUntil(base::EventLoop& loop, const std::function<bool()>& done)
 
 // One test: the fake takes logind's name, which tests run side by side on the
 // same bus could not share.
-TEST(KeepAwake, holdsSleepIdleAndTheLidUntilReleased)
+TEST(PowerInhibition, holdsSleepIdleAndTheLidUntilReleased)
 {
     base::EventLoop loop;
     FakeLogind logind(&loop);
@@ -103,7 +103,7 @@ TEST(KeepAwake, holdsSleepIdleAndTheLidUntilReleased)
     std::unique_ptr<base::dbus::Connection> bus =
             base::dbus::Connection::open(base::dbus::Connection::Bus::Session, &loop);
     ASSERT_TRUE(bus);
-    KeepAwake keepAwake(bus.get());
+    PowerInhibition keepAwake(bus.get());
 
     keepAwake.hold();
     ASSERT_TRUE(runUntil(loop, [&] { return keepAwake.isHeld(); }));
@@ -124,7 +124,7 @@ TEST(KeepAwake, holdsSleepIdleAndTheLidUntilReleased)
     EXPECT_FALSE(keepAwake.isHeld());
 }
 
-TEST(Backend, reconcilesWithoutReplaying)
+TEST(InstallationClient, reconcilesWithoutReplaying)
 {
     namespace dbus = base::dbus;
     base::EventLoop loop;
@@ -174,7 +174,7 @@ TEST(Backend, reconcilesWithoutReplaying)
         success ? ++successes : ++failures;
     };
     {
-        Backend backend(client.get(), client.get());
+        InstallationClient backend(client.get(), client.get());
         backend.onFinished = finished;
         ASSERT_TRUE(runUntil(loop, [&] { return queries > 0; }));
         backend.install(options);
@@ -197,7 +197,7 @@ TEST(Backend, reconcilesWithoutReplaying)
         pending.reset();
     }
     ASSERT_TRUE(runUntil(loop, [&] { return inhibitors == 0; }));
-    Backend reopened(client.get(), client.get());
+    InstallationClient reopened(client.get(), client.get());
     reopened.onFinished = finished;
     double seen = 0;
     reopened.onProgress = [&](const std::string&, double value) { seen = value; };

@@ -4,7 +4,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "Installer.h"
+#include "InstallationRequest.h"
 
 #include "base/File.h"
 #include "base/Strings.h"

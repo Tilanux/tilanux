@@ -1,8 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
-#include "Languages.h"
+#include "LanguageConfiguration.h"
 
+#include "base/DBus.h"
 #include "base/Locale.h"
 #include "base/Paths.h"
 #include "base/Settings.h"
@@ -85,4 +89,14 @@ std::string sessionLanguage(const std::string& servicesConfig)
 std::string sessionLanguage()
 {
     return sessionLanguage(tilanux::base::paths::tilanuxConfig("services"));
+}
+
+bool requestSessionLanguage(tilanux::base::dbus::Connection* sessionBus, const InstallerLanguage& language)
+{
+    if (!sessionBus)
+        return false;
+    const tilanux::base::dbus::Proxy service(sessionBus, "org.tilanux.Services", "/org/tilanux/Services/Language",
+                                             "org.tilanux.Services.Language");
+    const std::vector<std::string> languages {language.code};
+    return service.send("setPreferredLanguagesQuietly", languages);
 }

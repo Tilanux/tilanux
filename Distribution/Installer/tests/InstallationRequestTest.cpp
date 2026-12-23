@@ -4,7 +4,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "common/Installer.h"
+#include "contracts/InstallationRequest.h"
 #include "tilanux/accounts/AccountValidation.h"
 
 #include <filesystem>

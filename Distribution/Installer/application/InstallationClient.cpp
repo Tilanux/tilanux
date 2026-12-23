@@ -4,7 +4,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "Backend.h"
+#include "InstallationClient.h"
 
 #include "base/I18n.h"
 #include "base/LiveSessionReservation.h"
@@ -18,7 +18,7 @@
 namespace dbus = tilanux::base::dbus;
 using tilanux::i18n::tr;
 
-Backend::Backend(dbus::Connection* systemBus, dbus::Connection* sessionBus)
+InstallationClient::InstallationClient(dbus::Connection* systemBus, dbus::Connection* sessionBus)
     : m_bus(systemBus)
 {
     if (sessionBus)
@@ -68,19 +68,19 @@ Backend::Backend(dbus::Connection* systemBus, dbus::Connection* sessionBus)
     });
 }
 
-Backend::~Backend()
+InstallationClient::~InstallationClient()
 {
     keepDisplayOn(false);
 }
 
-void Backend::waiting()
+void InstallationClient::waiting()
 {
     m_uncertain = true;
     if (onProgress)
         onProgress({}, 0);
 }
 
-void Backend::reconcile()
+void InstallationClient::reconcile()
 {
     if (!m_proxy)
         return;
@@ -115,7 +115,7 @@ void Backend::reconcile()
     });
 }
 
-void Backend::loadDisks(std::function<void(std::vector<DiskInfo> disks, std::string error)> done)
+void InstallationClient::loadDisks(std::function<void(std::vector<DiskInfo> disks, std::string error)> done)
 {
     if (!m_proxy) {
         done({}, tr("The system bus cannot be reached."));
@@ -145,7 +145,7 @@ void Backend::loadDisks(std::function<void(std::vector<DiskInfo> disks, std::str
     });
 }
 
-void Backend::loadLayout(const std::string& disk,
+void InstallationClient::loadLayout(const std::string& disk,
                          std::function<void(installer::DiskLayout layout, std::vector<std::string> fileSystems,
                                             std::string error)> done)
 {
@@ -177,7 +177,7 @@ void Backend::loadLayout(const std::string& disk,
     });
 }
 
-void Backend::install(const installer::Options& options)
+void InstallationClient::install(const installer::Options& options)
 {
     if (m_running)
         return;
@@ -209,7 +209,7 @@ void Backend::install(const installer::Options& options)
     }, installer::toMap(options));
 }
 
-void Backend::finish(bool success, const std::string& error)
+void InstallationClient::finish(bool success, const std::string& error)
 {
     m_query.reset();
     m_installCall.reset();
@@ -221,7 +221,7 @@ void Backend::finish(bool success, const std::string& error)
         onFinished(success, error);
 }
 
-void Backend::keepDisplayOn(bool on)
+void InstallationClient::keepDisplayOn(bool on)
 {
     if (!m_screenSaver)
         return;

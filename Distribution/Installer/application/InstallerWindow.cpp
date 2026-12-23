@@ -6,6 +6,7 @@
 
 #include "InstallerWindow.h"
 
+#include "LanguageConfiguration.h"
 #include "views/InstallerFrame.h"
 #include "pages/Pages.h"
 #include "pages/PartitionPage.h"
@@ -33,8 +34,9 @@ static const tilanux::base::LogCategory kLog("tilanux.installer");
 
 static constexpr double kSlide = 28;
 
-InstallerWindow::InstallerWindow(Backend& backend)
-    : m_backend(backend)
+InstallerWindow::InstallerWindow(InstallationClient& client)
+    : m_client(client)
+    , m_destinations(client)
 {
     m_window.setTitle(tr("Install Tilanux"));
     m_window.setBackgroundColor(ColorId::SecondBackground);
@@ -60,7 +62,7 @@ InstallerWindow::InstallerWindow(Backend& backend)
     m_window.setContentView(std::move(root));
 
     m_root->onContinue = [this] {
-        if (m_step != Step::Summary || m_root->primary->hasFocus())
+        if (m_workflow.step() != Step::Summary || m_root->primary->hasFocus())
             primaryClicked();
     };
     m_root->primary->onClicked = [this] { primaryClicked(); };
@@ -69,20 +71,20 @@ InstallerWindow::InstallerWindow(Backend& backend)
     m_language->onSelectionChanged = [this] { languageChosen(); };
     m_languageChanged = Application::instance()->languageChanged.connect([this] { retranslate(); });
 
-    m_backend.onStorageChanged = [this] { refreshStorage(); };
-    m_backend.onProgress = [this](const std::string& stage, double fraction) {
-        m_progress->setDestination(m_backend.destination());
-        m_progress->setProgress(stage, fraction, m_backend.uncertain());
-        if (m_step != Step::Progress)
+    m_client.onStorageChanged = [this] { refreshStorage(); };
+    m_client.onProgress = [this](const std::string& stage, double fraction) {
+        m_progress->setDestination(m_client.destination());
+        m_progress->setProgress(stage, fraction, m_client.uncertain());
+        if (m_workflow.step() != Step::Progress)
             showStep(Step::Progress);
         else
             updateButtons();
     };
-    m_backend.onFinished = [this](bool success, const std::string& error) { finished(success, error); };
+    m_client.onFinished = [this](bool success, const std::string& error) { finished(success, error); };
 
     // Stopping half way would leave the disk unusable.
     m_window.onCloseRequested = [this] {
-        if (m_initial && m_step >= Step::Disk && m_step < Step::Progress)
+        if (m_initial && InstallationWorkflow::configures(m_workflow.step()))
             returnToUtilities();
         else
             requestQuit();
@@ -97,9 +99,9 @@ InstallerWindow::InstallerWindow(Backend& backend)
 
 InstallerWindow::~InstallerWindow()
 {
-    m_backend.onStorageChanged = {};
-    m_backend.onProgress = {};
-    m_backend.onFinished = {};
+    m_client.onStorageChanged = {};
+    m_client.onProgress = {};
+    m_client.onFinished = {};
     m_window.setMainMenu(nullptr);
 }
 
@@ -121,15 +123,15 @@ void InstallerWindow::fitWindow(SizeF preferred)
 void InstallerWindow::openLive(bool desktop)
 {
     m_initial = !desktop;
-    if (desktop && !m_backend.isRunning() && m_step != Step::Result) {
+    if (desktop && !m_client.isRunning() && m_workflow.step() != Step::Result) {
         m_window.setMaximumSize({0, 0});
         showStep(Step::Disk);
         loadDisks();
     }
     m_window.onActiveChanged = [this, wasActive = false]() mutable {
         if (m_window.isActive() && wasActive && !m_switching) {
-            if (m_backend.isRunning())
-                m_backend.reconcile();
+            if (m_client.isRunning())
+                m_client.reconcile();
             else
                 refreshStorage();
         }
@@ -150,7 +152,7 @@ void InstallerWindow::buildPages()
     m_result = pages->addChild<ResultPage>();
 
     m_utilities->onActivated = [this] {
-        if (m_step == Step::Utilities)
+        if (m_workflow.step() == Step::Utilities)
             primaryClicked();
     };
     m_disk->onSelectionChanged = [this] { updateButtons(); };
@@ -162,7 +164,7 @@ void InstallerWindow::buildPages()
 
 void InstallerWindow::retranslate()
 {
-    showStep(m_step);
+    showStep(m_workflow.step());
     m_window.setTitle(tr("Install Tilanux"));
     buildMenu();
     m_language->retranslate();
@@ -180,33 +182,27 @@ void InstallerWindow::retranslate()
 
     m_utilities->select(action);
     m_disk->takeStateFrom(*disk);
-    if (const DiskInfo* chosen = m_disk->selectedDisk(); chosen && m_manual)
+    if (const DiskInfo* chosen = m_disk->selectedDisk(); chosen && m_workflow.manual())
         m_partition->setLoading(diskName(*chosen) + " · " + chosen->path + " · " + formatSize(chosen->size));
     m_partition->takeStateFrom(*partition);
     m_account->retranslate();
     m_timeZone->takeStateFrom(*timeZone);
-    if (m_step == Step::Summary)
+    if (m_workflow.step() == Step::Summary)
         fillSummary();
     m_progress->takeStateFrom(*progress);
-    if (m_step == Step::Result) {
-        if (m_succeeded)
+    if (m_workflow.step() == Step::Result) {
+        if (m_workflow.succeeded())
             m_result->setSucceeded();
         else
-            m_result->setFailed(m_error);
+            m_result->setFailed(m_workflow.error());
     }
-    showStep(m_step);
+    showStep(m_workflow.step());
 }
 
 void InstallerWindow::languageChosen()
 {
-    // tilanux-services switches the whole session, this program included,
-    // whose languageChanged then calls retranslate(); quietly, as nothing
-    // here needs a restart.
-    dbus::Connection* bus = Application::instance()->sessionBus();
-    const dbus::Proxy service(bus, "org.tilanux.Services", "/org/tilanux/Services/Language",
-                              "org.tilanux.Services.Language");
-    const std::vector<std::string> languages {m_language->selectedLanguage().code};
-    if (!bus || !service.send("setPreferredLanguagesQuietly", languages))
+    // The session's languageChanged then calls retranslate().
+    if (!requestSessionLanguage(Application::instance()->sessionBus(), m_language->selectedLanguage()))
         CF_WARNING(kLog) << "tilanux-installer: cannot ask the session to change the language";
 }
 
@@ -244,7 +240,7 @@ Page* InstallerWindow::page(Step step) const
 
 void InstallerWindow::focusPage()
 {
-    switch (m_step) {
+    switch (m_workflow.step()) {
     case Step::Language:
         m_language->focusList();
         break;
@@ -279,14 +275,14 @@ void InstallerWindow::showStep(Step step)
     m_transition->stop();
     m_transition->onUpdate = {};
     m_transition->onFinished = {};
-    if (m_step != step) {
-        ++m_storageRequest;
+    if (m_workflow.step() != step) {
+        m_destinations.cancel();
         m_retrying = false;
         m_root->resetScroll();
-        if (step == Step::Partition || m_step == Step::Partition)
+        if (step == Step::Partition || m_workflow.step() == Step::Partition)
             fitWindow(step == Step::Partition ? SizeF {960, 650} : m_userSize);
     }
-    m_step = step;
+    m_workflow.setStep(step);
     for (const auto& child : m_root->pages->children()) {
         const bool active = child.get() == page(step);
         child->setVisible(active);
@@ -294,18 +290,17 @@ void InstallerWindow::showStep(Step step)
         child->setOpacity(1);
         child->setTransform({});
     }
-    m_root->setHeader(step != Step::Progress && (!m_initial || (step >= Step::Disk && step < Step::Progress)),
-                      !m_initial);
+    m_root->setHeader(step != Step::Progress && (!m_initial || InstallationWorkflow::configures(step)), !m_initial);
     updateButtons();
     focusPage();
 }
 
 void InstallerWindow::go(Step step)
 {
-    if (step == m_step)
+    if (step == m_workflow.step())
         return;
-    const double direction = step > m_step ? 1 : -1;
-    Page* leaving = page(m_step);
+    const double direction = step > m_workflow.step() ? 1 : -1;
+    Page* leaving = page(m_workflow.step());
     Page* entering = page(step);
     showStep(step);
     if (!m_reduceMotion) {
@@ -346,7 +341,7 @@ void InstallerWindow::updateButtons()
     other->setVisible(false);
     other->setEnabled(true);
 
-    switch (m_step) {
+    switch (m_workflow.step()) {
     case Step::Language:
         back->setVisible(false);
         break;
@@ -369,12 +364,12 @@ void InstallerWindow::updateButtons()
         primary->setEnabled(m_timeZone->selectedZone());
         break;
     case Step::Summary:
-        primary->setText(m_manual ? tr("Install") : tr("Erase Disk and Install"));
+        primary->setText(m_workflow.manual() ? tr("Install") : tr("Erase Disk and Install"));
         primary->setDestructive(m_summary->erases());
-        primary->setEnabled(reviewReady());
+        primary->setEnabled(m_workflow.readyForReview(choices()));
         break;
     case Step::Progress:
-        primary->setVisible(m_backend.uncertain());
+        primary->setVisible(m_client.uncertain());
         primary->setText(tr("Check Status"));
         back->setVisible(false);
         break;
@@ -382,9 +377,9 @@ void InstallerWindow::updateButtons()
         back->setVisible(false);
         other->setVisible(true);
         // TRANSLATORS: After a successful installation: go on using the live system instead of restarting.
-        other->setText(m_succeeded ? tr("Keep Trying") : m_initial ? tr("Return to Utilities") : tr("Close"));
+        other->setText(m_workflow.succeeded() ? tr("Keep Trying") : m_initial ? tr("Return to Utilities") : tr("Close"));
         primary->setEnabled(!m_retrying && !m_switching);
-        primary->setText(m_succeeded ? tr("Restart Now") : tr("Try Again"));
+        primary->setText(m_workflow.succeeded() ? tr("Restart Now") : tr("Try Again"));
         break;
     }
     m_root->requestLayout();
@@ -392,14 +387,14 @@ void InstallerWindow::updateButtons()
 
 void InstallerWindow::launchDiskUtility()
 {
-    if (m_launching || m_step != Step::Utilities || m_backend.isRunning() || m_switching)
+    if (m_launching || m_workflow.step() != Step::Utilities || m_client.isRunning() || m_switching)
         return;
     m_launching = true;
     m_utilities->setFocus();
     m_window.requestActivationToken([weak = m_weak.getWeakPtr()](const std::string& token) {
         if (!weak)
             return;
-        if (weak->m_step != Step::Utilities || weak->m_switching || weak->m_backend.isRunning()) {
+        if (weak->m_workflow.step() != Step::Utilities || weak->m_switching || weak->m_client.isRunning()) {
             weak->m_launching = false;
             return;
         }
@@ -407,7 +402,7 @@ void InstallerWindow::launchDiskUtility()
             if (!weak)
                 return;
             weak->m_launching = false;
-            if (!started && weak->m_step == Step::Utilities && !weak->m_switching)
+            if (!started && weak->m_workflow.step() == Step::Utilities && !weak->m_switching)
                 weak->confirm(tr("Disk Utility could not start."), tr("Retry"), [weak] {
                     if (weak)
                         weak->launchDiskUtility();
@@ -418,17 +413,19 @@ void InstallerWindow::launchDiskUtility()
 
 void InstallerWindow::primaryClicked()
 {
-    if (m_step == Step::Progress && m_backend.uncertain()) {
-        m_backend.reconcile();
+    if (m_workflow.step() == Step::Progress && m_client.uncertain()) {
+        m_client.reconcile();
         return;
     }
-    if (m_switching || m_transition->isRunning() || m_backend.isRunning() || (m_alert && m_alert->window()))
+    if (m_switching || m_transition->isRunning() || m_client.isRunning() || (m_alert && m_alert->window()))
         return;
     if (!m_root->primary->isEnabled() || !m_root->primary->isVisible())
         return;
-    switch (m_step) {
+    switch (m_workflow.step()) {
     case Step::Language:
-        go(Step::Utilities);
+    case Step::Partition:
+    case Step::Account:
+        go(m_workflow.next());
         break;
     case Step::Utilities:
         switch (m_utilities->selection()) {
@@ -444,22 +441,16 @@ void InstallerWindow::primaryClicked()
         }
         break;
     case Step::Disk:
-        m_manual = false;
-        go(Step::Account);
-        break;
-    case Step::Partition:
-        go(Step::Account);
-        break;
-    case Step::Account:
-        go(Step::TimeZone);
+        m_workflow.setManual(false);
+        go(m_workflow.next());
         break;
     case Step::TimeZone:
-        if (!reviewReady()) {
+        if (!m_workflow.readyForReview(choices())) {
             go(Step::Disk);
             break;
         }
         fillSummary();
-        go(Step::Summary);
+        go(m_workflow.next());
         break;
     case Step::Summary:
         install();
@@ -467,7 +458,7 @@ void InstallerWindow::primaryClicked()
     case Step::Progress:
         break;
     case Step::Result:
-        if (m_succeeded)
+        if (m_workflow.succeeded())
             restart();
         else
             retry();
@@ -477,48 +468,25 @@ void InstallerWindow::primaryClicked()
 
 void InstallerWindow::backClicked()
 {
-    if (m_switching || m_transition->isRunning() || m_backend.isRunning() || (m_alert && m_alert->window()))
+    if (m_switching || m_transition->isRunning() || m_client.isRunning() || (m_alert && m_alert->window()))
         return;
-    switch (m_step) {
-    case Step::Language:
-    case Step::Progress:
-    case Step::Result:
-        break;
-    case Step::Utilities:
-        go(Step::Language);
-        break;
-    case Step::Disk:
-        go(Step::Utilities);
-        break;
-    case Step::Partition:
-        go(Step::Disk);
-        break;
-    case Step::Account:
-        go(m_manual ? Step::Partition : Step::Disk);
-        break;
-    case Step::TimeZone:
-        go(Step::Account);
-        break;
-    case Step::Summary:
-        go(Step::TimeZone);
-        break;
-    }
+    go(m_workflow.previous());
 }
 
 void InstallerWindow::otherClicked()
 {
-    if (m_switching || m_transition->isRunning() || m_backend.isRunning() || (m_alert && m_alert->window()))
+    if (m_switching || m_transition->isRunning() || m_client.isRunning() || (m_alert && m_alert->window()))
         return;
-    switch (m_step) {
+    switch (m_workflow.step()) {
     case Step::Result:
-        if (!m_succeeded && m_initial)
+        if (!m_workflow.succeeded() && m_initial)
             go(Step::Utilities);
         else
             tryDesktop();
         break;
     case Step::Disk:
         if (m_disk->selectedDisk()) {
-            m_manual = true;
+            m_workflow.setManual(true);
             go(Step::Partition);
         }
         break;
@@ -536,39 +504,32 @@ void InstallerWindow::invalidateDestination()
 
 void InstallerWindow::refreshStorage()
 {
-    if (m_step == Step::Disk) {
+    const Step step = m_workflow.step();
+    if (step == Step::Disk) {
         loadDisks();
         return;
     }
-    if (m_step < Step::Partition || m_step > Step::Summary || !m_disk->selectedDisk())
+    if (step < Step::Partition || step > Step::Summary || !m_disk->selectedDisk())
         return;
-    const auto target = *m_disk->selectedDisk();
-    m_backend.loadDisks([this, weak = m_weak.getWeakPtr(), target, request = ++m_storageRequest](
-                                std::vector<DiskInfo> disks, std::string error) {
-        if (!weak || request != m_storageRequest)
-            return;
-        if (!error.empty() || std::find(disks.begin(), disks.end(), target) == disks.end())
+    m_destinations.listDisks([this, target = *m_disk->selectedDisk()](std::vector<DiskInfo> disks, std::string error) {
+        if (!error.empty() || !DestinationDiscovery::offers(disks, target))
             invalidateDestination();
-        else if (m_step == Step::Partition && m_partition->loading())
+        else if (m_workflow.step() == Step::Partition && m_partition->loading())
             loadLayout();
     });
 }
 
 void InstallerWindow::loadDisks()
 {
-    const auto request = ++m_storageRequest;
     m_disk->setLoading();
     updateButtons();
-    m_backend.loadDisks([this, weak = m_weak.getWeakPtr(), request](std::vector<DiskInfo> disks, std::string error) {
-        if (!weak || request != m_storageRequest || m_step != Step::Disk)
+    m_destinations.listDisks([this](std::vector<DiskInfo> disks, std::string error) {
+        if (m_workflow.step() != Step::Disk)
             return;
         if (!error.empty())
             m_disk->setError(error);
         else {
-            const auto& draft = m_partition->plan().layout();
-            if (!draft.disk.empty() && std::none_of(disks.begin(), disks.end(), [&draft](const DiskInfo& disk) {
-                    return disk.path == draft.disk && disk.snapshot == draft.snapshot;
-                }))
+            if (!DestinationDiscovery::keepsDraft(disks, m_partition->plan().layout()))
                 m_partition->discardDraft();
             m_disk->setDisks(std::move(disks));
         }
@@ -576,31 +537,27 @@ void InstallerWindow::loadDisks()
     });
 }
 
-bool InstallerWindow::reviewReady() const
+InstallationWorkflow::Choices InstallerWindow::choices() const
 {
-    const auto* disk = m_disk->selectedDisk();
-    const auto* zone = m_timeZone->selectedZone();
-    return disk && !disk->path.empty() && zone && !zone->id.empty() && m_account->isComplete()
-            && (m_manual ? m_partition->isComplete() && m_partition->plan().layout().disk == disk->path
-                                  && m_partition->plan().layout().snapshot == disk->snapshot
-                         : disk->automatic());
+    return {
+            .disk = m_disk->selectedDisk(),
+            .zone = m_timeZone->selectedZone(),
+            .accountComplete = m_account->isComplete(),
+            .partitions = &m_partition->plan(),
+            .partitionsComplete = m_partition->isComplete(),
+    };
 }
 
 void InstallerWindow::fillSummary()
 {
-    if (!reviewReady())
+    const InstallationWorkflow::Choices chosen = choices();
+    if (!m_workflow.readyForReview(chosen))
         return;
-    m_review = {};
-    m_account->fillProfile(m_review);
-    const auto& target = *m_disk->selectedDisk();
-    m_review.disk = target.path;
-    m_review.snapshot = target.snapshot;
-    m_review.manual = m_manual;
-    if (m_manual)
-        m_review.partitioning = m_partition->plan().toMap();
-    m_review.timeZone = m_timeZone->selectedZone()->id;
-    m_review.language = m_language->selectedLanguage().locale;
-    m_summary->setSummary(m_review, target, *m_timeZone->selectedZone(), m_manual ? &m_partition->plan() : nullptr);
+    installer::Options profile;
+    m_account->fillProfile(profile);
+    m_workflow.review(std::move(profile), chosen, m_language->selectedLanguage().locale);
+    m_summary->setSummary(m_workflow.reviewed(), *chosen.disk, *chosen.zone,
+                          m_workflow.manual() ? &m_partition->plan() : nullptr);
 }
 
 void InstallerWindow::loadLayout()
@@ -610,17 +567,15 @@ void InstallerWindow::loadLayout()
         go(Step::Disk);
         return;
     }
-    // Read again each time: the disk may have changed since.
     m_partition->setLoading(diskName(*disk) + " · " + disk->path + " · " + formatSize(disk->size));
     updateButtons();
-    m_backend.loadLayout(disk->path, [this, weak = m_weak.getWeakPtr(), target = *disk, request = ++m_storageRequest](
-            installer::DiskLayout layout, std::vector<std::string> fileSystems, std::string error) {
-        if (!weak || request != m_storageRequest || m_step != Step::Partition || !m_disk->selectedDisk()
-            || *m_disk->selectedDisk() != target)
+    m_destinations.loadLayout(*disk, [this, target = *disk](installer::DiskLayout layout,
+                                                            std::vector<std::string> fileSystems, std::string error) {
+        if (m_workflow.step() != Step::Partition || !m_disk->selectedDisk() || *m_disk->selectedDisk() != target)
             return;
         if (!error.empty())
             m_partition->setError(error);
-        else if (layout.disk != target.path || layout.snapshot != target.snapshot || layout.size != target.size)
+        else if (!DestinationDiscovery::describes(layout, target))
             invalidateDestination();
         else
             m_partition->setLayout(std::move(layout), std::move(fileSystems));
@@ -630,25 +585,22 @@ void InstallerWindow::loadLayout()
 
 void InstallerWindow::install()
 {
-    if (!reviewReady() || m_backend.isRunning())
+    if (!m_workflow.readyForReview(choices()) || m_client.isRunning())
         return;
-    const auto& disk = *m_disk->selectedDisk();
-    if (m_review.disk != disk.path || m_review.snapshot != disk.snapshot || m_review.manual != m_manual
-        || m_review.manual == m_review.partitioning.empty()) {
+    if (!m_workflow.reviewInstallable(*m_disk->selectedDisk())) {
         invalidateDestination();
         return;
     }
-    auto options = m_review;
+    auto options = m_workflow.reviewed();
     m_account->fillPassword(options);
     m_account->clearPasswords();
-    m_backend.install(options);
+    m_client.install(options);
 }
 
 void InstallerWindow::finished(bool success, const std::string& error)
 {
     m_account->clearPasswords();
-    m_succeeded = success;
-    m_error = error;
+    m_workflow.finish(success, error);
     if (success)
         m_result->setSucceeded();
     else
@@ -666,26 +618,18 @@ void InstallerWindow::retry()
     }
     m_retrying = true;
     updateButtons();
-    m_backend.loadDisks([this, weak = m_weak.getWeakPtr(), target = *m_disk->selectedDisk(),
-                         request = ++m_storageRequest](std::vector<DiskInfo> disks, std::string error) {
-        if (!weak || request != m_storageRequest || m_step != Step::Result)
+    m_destinations.listDisks([this, target = *m_disk->selectedDisk()](std::vector<DiskInfo> disks, std::string error) {
+        if (m_workflow.step() != Step::Result)
             return;
         m_retrying = false;
-        if (!error.empty() || std::find(disks.begin(), disks.end(), target) == disks.end()
-            || target.path != m_review.disk || target.snapshot != m_review.snapshot) {
+        if (!error.empty() || !DestinationDiscovery::offers(disks, target) || !m_workflow.reviewedDestination(target)) {
             invalidateDestination();
             return;
         }
-        if (m_manual && !m_partition->isComplete())
-            go(Step::Partition);
-        else if (!m_account->isComplete())
-            go(Step::Account);
-        else if (!m_timeZone->selectedZone())
-            go(Step::TimeZone);
-        else {
+        const Step resume = m_workflow.firstIncomplete(choices());
+        if (resume == Step::Summary)
             fillSummary();
-            go(Step::Summary);
-        }
+        go(resume);
     });
 }
 
@@ -703,7 +647,7 @@ void InstallerWindow::restart()
         m_switching = false;
         updateButtons();
         confirm(tr("The computer could not restart."), tr("Retry"), [this] {
-            if (m_step == Step::Result && m_succeeded && !m_switching)
+            if (m_workflow.step() == Step::Result && m_workflow.succeeded() && !m_switching)
                 restart();
         });
     };

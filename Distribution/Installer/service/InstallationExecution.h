@@ -4,21 +4,23 @@
 
 #pragma once
 
-#include "common/Installer.h"
-#include "common/Partitioning.h"
+#include "InstallationCommands.h"
+#include "TargetMounts.h"
 
-#include <cstdio>
+#include "contracts/InstallationRequest.h"
+#include "contracts/PartitionPlan.h"
+
 #include <functional>
+#include <optional>
 #include <string>
 #include <string_view>
-#include <vector>
 
 // Puts the live system on a disk: partitions it as planned, formats and mounts
 // the partitions, copies the live image, sets up the user and the machine,
 // swaps the live packages for a boot loader and unmounts everything again.
 // Runs commands one after the other and blocks, so it belongs on a thread of
 // its own.
-class InstallJob
+class InstallationExecution
 {
 public:
     struct Paths
@@ -33,68 +35,29 @@ public:
         bool nvram = true;
     };
 
-    InstallJob(Paths paths, installer::Options options, installer::PartitionPlan plan);
-    ~InstallJob();
+    InstallationExecution(Paths paths, installer::Options options, installer::PartitionPlan plan);
 
-    InstallJob(const InstallJob&) = delete;
-    InstallJob& operator=(const InstallJob&) = delete;
+    InstallationExecution(const InstallationExecution&) = delete;
+    InstallationExecution& operator=(const InstallationExecution&) = delete;
 
-    // A stage of installer.h and the fraction done of the whole.
+    // A stage of InstallationRequest.h and the fraction done of the whole.
     std::function<void(const std::string& stage, double fraction)> onProgress;
 
     // Empty when the system was installed, what went wrong otherwise.
     std::string run();
 
-    // Sets the system below the root to start in the locale, once locale-gen
-    // has made it.
-    static bool writeLanguage(const std::string& root, const std::string& locale);
-
 private:
+    // The stages in order; false at the first that fails.
     bool install();
-    bool releaseDisk();
-    bool partition();
-    bool mountChrootFileSystems();
-    bool configure();
-    bool createUser();
-    bool setUserPicture();
-    bool removeLivePackages();
-    bool installBootloader();
-    bool installPackagesFromMedium(const std::vector<std::string>& packages);
-    void copyLog();
-    bool unmountAll();
-
-    // The program with its arguments, its input on stdin; except for password handling, every line it
-    // writes to stdout or stderr is logged and passed to `line`.
-    bool exec(const std::vector<std::string>& command, const std::string& input = {},
-              const std::function<void(std::string_view line)>& line = {}, std::string* output = nullptr);
-    bool chroot(std::vector<std::string> command, const std::string& input = {}, std::string* output = nullptr);
-    bool mount(std::vector<std::string> arguments, const std::string& mountPoint);
-    std::vector<std::string> missingPackages(const std::vector<std::string>& packages);
-    std::string uuidOf(const std::string& device);
-    bool writeFile(const std::string& path, const std::string& contents, unsigned mode = 0644);
-    std::string inTarget(const std::string& path) const { return m_paths.target + path; }
-
     void progress(const char* stage, double fraction);
-    bool fail(std::string message);
-    void log(std::string_view text);
-
-    // A partition the system mounts or swaps to.
-    struct Target
-    {
-        std::string device;
-        std::string mountPoint;
-        std::string fsType;
-        bool format = false;
-    };
 
     Paths m_paths;
     installer::Options m_options;
     installer::PartitionPlan m_plan;
-    bool m_uefi = false;
-    // The EFI system partition was formatted, so nothing else boots from it.
-    bool m_freshEsp = false;
-    std::vector<Target> m_targets;
-    std::vector<std::string> m_mounts;
-    std::string m_error;
-    std::FILE* m_log = nullptr;
+    InstallationCommands m_commands;
+    // Runs its commands through m_commands, so it is declared after it.
+    TargetMounts m_mounts;
 };
+
+// A percentage line of unsquashfs -percentage, as a fraction.
+std::optional<double> unsquashfsProgress(std::string_view line);

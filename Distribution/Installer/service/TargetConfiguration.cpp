@@ -1,27 +1,101 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
-#include "Plan.h"
+#include "TargetConfiguration.h"
 
-#include "common/Partitioning.h"
+#include "InstallationCommands.h"
+#include "TargetMounts.h"
 
+#include "contracts/InstallationRequest.h"
+#include "contracts/PartitionPlan.h"
+
+#include "base/File.h"
 #include "base/Strings.h"
 
-#include <algorithm>
-#include <set>
+#include <filesystem>
+#include <optional>
+#include <sys/stat.h>
 
+namespace file = tilanux::base::file;
+namespace fs = std::filesystem;
 namespace strings = tilanux::base::strings;
 
-namespace plan {
+bool configureTarget(InstallationCommands& commands, const installer::Options& options,
+                     const std::vector<TargetPartition>& partitions)
+{
+    std::vector<FileSystemMount> mounts;
+    for (const TargetPartition& partition : partitions) {
+        const std::string uuid = commands.uuidOf(partition.device);
+        if (uuid.empty())
+            return commands.fail("The file system on " + partition.device + " has no UUID.");
+        mounts.push_back({uuid, partition.mountPoint, partition.fsType});
+    }
+    if (!commands.writeFile(commands.inTarget("/etc/fstab"), fstab(mounts))
+        || !commands.writeFile(commands.inTarget("/etc/hostname"), options.hostName + '\n')
+        || !commands.writeFile(commands.inTarget("/etc/hosts"), hosts(options.hostName)))
+        return false;
 
-std::string fstab(const std::vector<Mount>& mounts)
+    std::error_code error;
+    fs::remove(commands.inTarget("/etc/localtime"), error);
+    fs::create_symlink("/usr/share/zoneinfo/" + options.timeZone, commands.inTarget("/etc/localtime"), error);
+    if (error)
+        return commands.fail("Cannot set the time zone: " + error.message());
+
+    // The language and keyboard the live system was started with, then the
+    // language chosen.
+    for (const char* path : {"/etc/default/locale", "/etc/locale.gen", "/etc/default/keyboard"}) {
+        if (fs::exists(path))
+            fs::copy_file(path, commands.inTarget(path), fs::copy_options::overwrite_existing, error);
+    }
+    if (!options.language.empty() && !writeLanguage(commands.target(), options.language))
+        return commands.fail("Cannot set the language to " + options.language + '.');
+    if (fs::exists(commands.inTarget("/usr/sbin/locale-gen")) && !commands.chroot({"locale-gen"}))
+        return false;
+
+    // A machine of its own, not the live image's.
+    fs::remove(commands.inTarget("/etc/machine-id"), error);
+    fs::remove(commands.inTarget("/var/lib/dbus/machine-id"), error);
+    if (!commands.exec({"systemd-machine-id-setup", "--root=" + commands.target()}))
+        return false;
+    if (fs::exists(commands.inTarget("/var/lib/dbus")))
+        fs::create_symlink("/etc/machine-id", commands.inTarget("/var/lib/dbus/machine-id"), error);
+
+    // Networks joined while trying the system, Wi-Fi passwords included.
+    const std::string connections = "/etc/NetworkManager/system-connections";
+    if (fs::is_directory(connections) && fs::is_directory(commands.inTarget(connections))) {
+        for (const auto& entry : fs::directory_iterator(connections, error)) {
+            const std::string destination = commands.inTarget(connections) + '/' + entry.path().filename().string();
+            if (entry.is_regular_file()
+                && fs::copy_file(entry.path(), destination, fs::copy_options::overwrite_existing, error))
+                ::chmod(destination.c_str(), 0600);
+        }
+    }
+    return true;
+}
+
+bool writeLanguage(const std::string& root, const std::string& locale)
+{
+    const std::string defaultLocalePath = root + "/etc/default/locale";
+    const std::string localeGenPath = root + "/etc/locale.gen";
+    if (!file::writeAtomically(defaultLocalePath, defaultLocale(file::read(defaultLocalePath).value_or(""), locale))
+        || !file::writeAtomically(localeGenPath, localeGen(file::read(localeGenPath).value_or(""), locale)))
+        return false;
+    ::chmod(defaultLocalePath.c_str(), 0644);
+    ::chmod(localeGenPath.c_str(), 0644);
+    return true;
+}
+
+std::string fstab(const std::vector<FileSystemMount>& mounts)
 {
     std::string text = "# <file system> <mount point> <type> <options> <dump> <pass>\n";
     std::vector<std::string> mountPoints;
-    for (const Mount& mount : mounts)
+    for (const FileSystemMount& mount : mounts)
         mountPoints.push_back(mount.mountPoint);
     for (const size_t index : mountOrder(mountPoints)) {
-        const Mount& mount = mounts[index];
+        const FileSystemMount& mount = mounts[index];
         const std::string device = "UUID=" + mount.uuid;
         if (mount.mountPoint == installer::kMountSwap) {
             text += device + " none swap sw 0 0\n";
@@ -34,29 +108,6 @@ std::string fstab(const std::vector<Mount>& mounts)
         }
     }
     return text;
-}
-
-std::string newPartition(uint64_t startSector, uint64_t sizeSectors, const std::string& type, const std::string& name)
-{
-    std::string line = "start=" + std::to_string(startSector) + ", size=" + std::to_string(sizeSectors) + ", type=" + type;
-    if (!name.empty())
-        line += ", name=\"" + name + '"';
-    return line + '\n';
-}
-
-std::vector<size_t> mountOrder(const std::vector<std::string>& mountPoints)
-{
-    const auto depth = [&mountPoints](size_t index) {
-        const std::string& mountPoint = mountPoints[index];
-        if (mountPoint == installer::kMountSwap)
-            return size_t(1000);
-        return mountPoint == "/" ? size_t(0) : size_t(std::count(mountPoint.begin(), mountPoint.end(), '/'));
-    };
-    std::vector<size_t> order(mountPoints.size());
-    for (size_t i = 0; i < order.size(); ++i)
-        order[i] = i;
-    std::stable_sort(order.begin(), order.end(), [&depth](size_t a, size_t b) { return depth(a) < depth(b); });
-    return order;
 }
 
 std::string hosts(const std::string& hostName)
@@ -105,96 +156,3 @@ std::string localeGen(std::string_view localeGenFile, const std::string& locale)
         text += locale + " UTF-8\n";
     return text;
 }
-
-std::string accountsServiceUser(const std::string& icon)
-{
-    return "[User]\n"
-           "Icon=" + icon + "\n"
-           "SystemAccount=false\n";
-}
-
-std::vector<std::string> existingGroups(std::string_view groupFile, const std::vector<std::string>& wanted)
-{
-    std::set<std::string> listed;
-    for (const std::string& line : strings::split(groupFile, '\n')) {
-        const size_t colon = line.find(':');
-        if (colon != std::string::npos)
-            listed.insert(line.substr(0, colon));
-    }
-    std::vector<std::string> groups;
-    for (const std::string& group : wanted) {
-        if (listed.contains(group))
-            groups.push_back(group);
-    }
-    return groups;
-}
-
-const std::vector<std::string>& userGroups()
-{
-    static const std::vector<std::string> groups {"sudo", "adm", "audio", "video", "plugdev", "netdev",
-                                                  "bluetooth", "lpadmin", "scanner", "cdrom", "dip"};
-    return groups;
-}
-
-const std::vector<std::string>& livePackages()
-{
-    static const std::vector<std::string> packages {
-            "live-boot",   "live-boot-doc", "live-boot-initramfs-tools", "live-config", "live-config-doc",
-            "live-config-systemd", "live-tools", "live-task-localisation", "live-task-recommended",
-            "tilanux-installer", "calamares", "calamares-settings-debian"};
-    return packages;
-}
-
-std::vector<std::string> installedPackages(std::string_view dpkgQueryOutput)
-{
-    std::vector<std::string> packages;
-    for (const std::string& line : strings::split(dpkgQueryOutput, '\n')) {
-        const std::vector<std::string> fields = strings::splitWhitespace(line);
-        if (fields.size() == 2 && fields[0] == "ii")
-            packages.push_back(fields[1].substr(0, fields[1].find(':')));
-    }
-    return packages;
-}
-
-std::vector<std::string> bootloaderPackages(bool uefi)
-{
-#if defined(__aarch64__)
-    (void)uefi;
-    return {"grub-efi-arm64"};
-#else
-    if (uefi)
-        return {"grub-efi-amd64"};
-    return {"grub-pc"};
-#endif
-}
-
-std::string efiTarget()
-{
-#if defined(__aarch64__)
-    return "arm64-efi";
-#else
-    return "x86_64-efi";
-#endif
-}
-
-std::optional<double> unsquashfsProgress(std::string_view line)
-{
-    const std::optional<int> percent = strings::toNumber<int>(strings::trimmed(line));
-    if (!percent || *percent < 0 || *percent > 100)
-        return std::nullopt;
-    return *percent / 100.0;
-}
-
-std::string codename(std::string_view osRelease)
-{
-    for (const std::string& line : strings::split(osRelease, '\n')) {
-        if (!line.starts_with("VERSION_CODENAME="))
-            continue;
-        std::string value = line.substr(17);
-        value.erase(std::remove(value.begin(), value.end(), '"'), value.end());
-        return value;
-    }
-    return {};
-}
-
-} // namespace plan

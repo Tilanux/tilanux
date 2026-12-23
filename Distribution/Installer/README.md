@@ -9,6 +9,26 @@ the first user and installs the boot loader. The work is done as root by
 `tilanux-installer-service`, a D-Bus activated system service, which only
 runs from a live medium.
 
+## Source layout
+
+- `application/`: `tilanux-installer`. The window and its pages present the
+  steps; `InstallationWorkflow` holds the step logic and the reviewed
+  choices, `DestinationDiscovery` the disks and layouts asked for,
+  `LanguageConfiguration` and `RegionalConfiguration` the languages and time
+  zones, and `InstallationClient` talks to the service and follows its job.
+- `contracts/`: the installation request and the disk layout and partition
+  plan that the application sends and the service checks, with their D-Bus
+  encoding.
+- `service/`: `tilanux-installer-service`. `InstallationRequestHandler`
+  publishes `org.tilanux.Installer`, checks and authorizes each request and
+  runs `InstallationExecution` on a thread of its own. The execution runs
+  the stages in order (target preparation, partition creation, target
+  mounts, target configuration, account creation, live package removal and
+  boot loader installation) through `InstallationCommands`, which logs every
+  command and refuses to run once the destination disk changes.
+- `data/`, `po/` and `tests/`: the desktop entries, the translations and the
+  tests.
+
 ## Dependencies
 
 The installer uses TilanuxUI; GoogleTest for the tests. At run time

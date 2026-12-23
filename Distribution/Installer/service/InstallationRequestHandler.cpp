@@ -4,9 +4,10 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "InstallerService.h"
+#include "InstallationRequestHandler.h"
 
-#include "Layout.h"
+#include "DiskLayoutReading.h"
+#include "PartitionCreation.h"
 
 #include "base/BlockDeviceLock.h"
 #include "base/EventLoop.h"
@@ -31,7 +32,7 @@ static constexpr char kAction[] = "org.tilanux.installer.install";
 // polkit's Subject: a kind and its details.
 using PolkitSubject = std::tuple<std::string, dbus::VariantMap>;
 
-InstallerService::InstallerService(Settings settings)
+InstallationRequestHandler::InstallationRequestHandler(Settings settings)
     : m_settings(std::move(settings))
 {
     m_idleTimer.setSingleShot(true);
@@ -43,16 +44,16 @@ InstallerService::InstallerService(Settings settings)
     m_idleTimer.start();
 }
 
-InstallerService::~InstallerService()
+InstallationRequestHandler::~InstallationRequestHandler()
 {
     if (m_thread.joinable())
         m_thread.join();
 }
 
-bool InstallerService::exportTo(dbus::Connection* bus)
+bool InstallationRequestHandler::exportTo(dbus::Connection* bus)
 {
     m_bus = bus;
-    m_keepAwake = std::make_unique<KeepAwake>(bus);
+    m_powerInhibition = std::make_unique<PowerInhibition>(bus);
     m_object = std::make_unique<dbus::Object>(bus, installer::kPath, installer::kInterface);
     m_object->addMethod(
             "GetDisks",
@@ -92,7 +93,7 @@ bool InstallerService::exportTo(dbus::Connection* bus)
     return m_object->publish();
 }
 
-std::vector<Disk> InstallerService::disks() const
+std::vector<Disk> InstallationRequestHandler::disks() const
 {
     if (m_settings.testDisks.empty())
         return listDisks("/sys", diskOfMount(m_settings.paths.medium));
@@ -110,7 +111,7 @@ std::vector<Disk> InstallerService::disks() const
     return disks;
 }
 
-void InstallerService::getLayout(dbus::MethodCall& call)
+void InstallationRequestHandler::getLayout(dbus::MethodCall& call)
 {
     m_idleTimer.start();
     std::string disk;
@@ -132,11 +133,11 @@ static bool storageIdle(dbus::Connection* bus, const std::string& disk)
     dbus::Proxy manager(bus, "org.freedesktop.UDisks2", "/org/freedesktop/UDisks2",
                         "org.freedesktop.DBus.ObjectManager");
     manager.setTimeout(std::chrono::seconds(5));
-    const auto objects = manager.call("GetManagedObjects").value<InstallerService::StorageObjects>();
-    return objects && InstallerService::jobsAllowInstallation(*objects, disk);
+    const auto objects = manager.call("GetManagedObjects").value<InstallationRequestHandler::StorageObjects>();
+    return objects && InstallationRequestHandler::jobsAllowInstallation(*objects, disk);
 }
 
-bool InstallerService::jobsAllowInstallation(const StorageObjects& objects, const std::string& disk)
+bool InstallationRequestHandler::jobsAllowInstallation(const StorageObjects& objects, const std::string& disk)
 {
     for (const auto& [path, interfaces] : objects) {
         const auto job = interfaces.find("org.freedesktop.UDisks2.Job");
@@ -167,7 +168,7 @@ bool InstallerService::jobsAllowInstallation(const StorageObjects& objects, cons
     return true;
 }
 
-void InstallerService::install(dbus::MethodCall& call)
+void InstallationRequestHandler::install(dbus::MethodCall& call)
 {
     m_idleTimer.start();
 
@@ -195,7 +196,7 @@ void InstallerService::install(dbus::MethodCall& call)
     m_error.clear();
     m_fraction = 0;
     m_destination = options->disk;
-    m_keepAwake->hold();
+    m_powerInhibition->hold();
     m_object->emitPropertiesChanged({"Running"});
     if (const std::string problem = checkOptions(*options, nullptr); !problem.empty()) {
         call.replyError("org.freedesktop.DBus.Error.InvalidArgs", problem);
@@ -240,7 +241,7 @@ void InstallerService::install(dbus::MethodCall& call)
             std::chrono::minutes(5));
 }
 
-std::string InstallerService::checkOptions(const installer::Options& options, installer::PartitionPlan* planned) const
+std::string InstallationRequestHandler::checkOptions(const installer::Options& options, installer::PartitionPlan* planned) const
 {
     const std::vector<Disk> disks = this->disks();
     const auto disk = std::find_if(disks.begin(), disks.end(),
@@ -285,7 +286,7 @@ std::string InstallerService::checkOptions(const installer::Options& options, in
     return {};
 }
 
-void InstallerService::start(installer::Options options)
+void InstallationRequestHandler::start(installer::Options options)
 {
     if (!storageIdle(m_bus, options.disk)) {
         finished("Check Disk Utility for unfinished operations and retry.");
@@ -306,7 +307,7 @@ void InstallerService::start(installer::Options options)
     const tilanux::base::LoopHandle loop = tilanux::base::EventLoop::current()->handle();
     m_thread = std::thread([this, loop, paths = m_settings.paths, options = std::move(options),
                             plan = std::move(plan)]() mutable {
-        InstallJob job(std::move(paths), std::move(options), std::move(plan));
+        InstallationExecution job(std::move(paths), std::move(options), std::move(plan));
         job.onProgress = [this, loop](const std::string& stage, double fraction) {
             loop.post([this, stage, fraction] {
                 m_stage = stage;
@@ -319,7 +320,7 @@ void InstallerService::start(installer::Options options)
     });
 }
 
-void InstallerService::finished(const std::string& error)
+void InstallationRequestHandler::finished(const std::string& error)
 {
     if (m_thread.joinable())
         m_thread.join();
@@ -327,7 +328,7 @@ void InstallerService::finished(const std::string& error)
     m_session = {};
     m_phase = error.empty() ? "succeeded" : "failed";
     m_error = error;
-    m_keepAwake->release();
+    m_powerInhibition->release();
     if (!error.empty())
         CF_WARNING(kLog) << "tilanux-installer: installation failed:" << error;
     m_object->emitPropertiesChanged({"Running"});

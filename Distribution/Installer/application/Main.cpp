@@ -4,7 +4,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "Backend.h"
+#include "InstallationClient.h"
 #include "InstallerWindow.h"
 
 #include "base/CommandLine.h"
@@ -45,8 +45,8 @@ int main(int argc, char** argv)
         return 0;
     }
 
-    Backend backend(base::dbus::Connection::system(), bus);
-    InstallerWindow window(backend);
+    InstallationClient client(base::dbus::Connection::system(), bus);
+    InstallerWindow window(client);
 
     std::unique_ptr<base::dbus::Object> service;
     if (bus) {

@@ -12,571 +12,571 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: common/Partitioning.cpp
+#: contracts/PartitionPlan.cpp
 msgid "The disk has no partition table. Create one first."
 msgstr "Dysk nie ma tablicy partycji. Najpierw ją utwórz."
 
-#: common/Partitioning.cpp
+#: contracts/PartitionPlan.cpp
 msgid "A disk with an MBR partition table holds at most four partitions."
 msgstr "Dysk z tablicą partycji MBR może zawierać najwyżej cztery partycje."
 
-#: common/Partitioning.cpp
+#: contracts/PartitionPlan.cpp
 #, python-brace-format
 msgid "“{mount}” is not a mount point the system can use."
 msgstr "„{mount}” nie jest punktem montowania, którego system może użyć."
 
-#: common/Partitioning.cpp
+#: contracts/PartitionPlan.cpp
 #, python-brace-format
 msgid "Two partitions are given “{mount}”."
 msgstr "Dwie partycje mają punkt montowania „{mount}”."
 
-#: common/Partitioning.cpp
+#: contracts/PartitionPlan.cpp
 msgid "Only a disk with a GPT partition table needs a BIOS boot partition."
 msgstr "Partycji rozruchowej BIOS potrzebuje tylko dysk z tablicą partycji GPT."
 
-#: common/Partitioning.cpp
+#: contracts/PartitionPlan.cpp
 msgid "Only a new partition, or one made for it, can be the BIOS boot partition."
 msgstr "Partycją rozruchową BIOS może być tylko nowa partycja lub utworzona specjalnie w tym celu."
 
-#: common/Partitioning.cpp
+#: contracts/PartitionPlan.cpp
 #, python-brace-format
 msgid "The partition for “{mount}” must be formatted."
 msgstr "Partycja dla „{mount}” musi zostać sformatowana."
 
-#: common/Partitioning.cpp
+#: contracts/PartitionPlan.cpp
 #, python-brace-format
 msgid "“{type}” cannot be used for “{mount}”."
 msgstr "Systemu plików „{type}” nie można użyć dla „{mount}”."
 
-#: common/Partitioning.cpp
+#: contracts/PartitionPlan.cpp
 #, python-brace-format
 msgid "The partition for “{mount}” holds no file system; format it to use it there."
 msgstr "Partycja dla „{mount}” nie zawiera systemu plików; sformatuj ją, aby jej tam użyć."
 
-#: common/Partitioning.cpp
+#: contracts/PartitionPlan.cpp
 #, python-brace-format
 msgid "The partition for “{mount}” holds “{type}”; format it to use it there."
 msgstr "Partycja dla „{mount}” zawiera „{type}”; sformatuj ją, aby jej tam użyć."
 
-#: common/Partitioning.cpp
+#: contracts/PartitionPlan.cpp
 #, python-brace-format
 msgid "Choose a partition for the system: give one the mount point “{mount}”."
 msgstr "Wybierz partycję dla systemu: nadaj jednej z nich punkt montowania „{mount}”."
 
-#: common/Partitioning.cpp
+#: contracts/PartitionPlan.cpp
 #, python-brace-format
 msgid "The partition for “{mount}” needs at least {size} GB."
 msgstr "Partycja dla „{mount}” wymaga co najmniej {size} GB."
 
-#: common/Partitioning.cpp
+#: contracts/PartitionPlan.cpp
 #, python-brace-format
 msgid "Choose an EFI system partition: give one the mount point “{mount}”."
 msgstr "Wybierz partycję systemową EFI: nadaj jednej z nich punkt montowania „{mount}”."
 
-#: common/Partitioning.cpp
+#: contracts/PartitionPlan.cpp
 msgid "The EFI system partition needs at least 32 MB."
 msgstr "Partycja systemowa EFI wymaga co najmniej 32 MB."
 
-#: common/Partitioning.cpp
+#: contracts/PartitionPlan.cpp
 msgid "Add a 1 MB partition used as BIOS boot, for the boot loader."
 msgstr "Dodaj partycję 1 MB typu BIOS boot dla programu rozruchowego."
 
-#: src/Backend.cpp
+#: application/InstallationClient.cpp
 msgid "The installer service stopped unexpectedly."
 msgstr "Usługa instalatora nieoczekiwanie zakończyła działanie."
 
-#: src/Backend.cpp
+#: application/InstallationClient.cpp
 msgid "The system bus cannot be reached."
 msgstr "Nie można połączyć się z magistralą systemową."
 
-#: src/Backend.cpp
+#: application/InstallationClient.cpp
 msgid "The disks cannot be listed."
 msgstr "Nie można wyświetlić listy dysków."
 
-#: src/Backend.cpp
+#: application/InstallationClient.cpp
 msgid "The file systems cannot be listed."
 msgstr "Nie można wyświetlić listy systemów plików."
 
-#: src/Backend.cpp
+#: application/InstallationClient.cpp
 msgid "The partitions cannot be read."
 msgstr "Nie można odczytać partycji."
 
-#: src/Backend.cpp
+#: application/InstallationClient.cpp
 msgid "The live session is ending."
 msgstr "Sesja live jest kończona."
 
-#: src/InstallerMenu.cpp
+#: application/InstallerMenuCommands.cpp
 msgid "Quit Installer and try Tilanux?"
 msgstr "Zamknąć instalator i wypróbować Tilanux?"
 
-#: src/InstallerMenu.cpp src/pages/UtilitiesPage.cpp
+#: application/InstallerMenuCommands.cpp application/pages/UtilitiesPage.cpp
 msgid "Try Tilanux"
 msgstr "Wypróbuj Tilanux"
 
-#: src/InstallerMenu.cpp
+#: application/InstallerMenuCommands.cpp
 msgid "Leave installation and return to Utilities?"
 msgstr "Opuścić instalację i wrócić do narzędzi?"
 
-#: src/InstallerMenu.cpp src/InstallerWindow.cpp
+#: application/InstallerMenuCommands.cpp application/InstallerWindow.cpp
 msgid "Return to Utilities"
 msgstr "Wróć do narzędzi"
 
-#: src/InstallerMenu.cpp
+#: application/InstallerMenuCommands.cpp
 msgid "The live desktop could not start."
 msgstr "Nie udało się uruchomić pulpitu na żywo."
 
-#: src/InstallerMenu.cpp src/InstallerWindow.cpp
+#: application/InstallerMenuCommands.cpp application/InstallerWindow.cpp
 msgid "Retry"
 msgstr "Ponów próbę"
 
-#: src/InstallerMenu.cpp
+#: application/InstallerMenuCommands.cpp
 msgid "Tilanux Installer"
 msgstr "Instalator Tilanux"
 
-#: src/InstallerMenu.cpp
+#: application/InstallerMenuCommands.cpp
 msgid "About Tilanux Installer"
 msgstr "O instalatorze Tilanux"
 
-#: src/InstallerMenu.cpp src/pages/UtilitiesPage.cpp
+#: application/InstallerMenuCommands.cpp application/pages/UtilitiesPage.cpp
 msgid "Install Tilanux on this computer."
 msgstr "Zainstaluj Tilanux na tym komputerze."
 
-#: src/InstallerMenu.cpp
+#: application/InstallerMenuCommands.cpp
 msgid "OK"
 msgstr "OK"
 
-#: src/InstallerMenu.cpp
+#: application/InstallerMenuCommands.cpp
 msgid "Quit Installer"
 msgstr "Zamknij instalator"
 
-#: src/InstallerMenu.cpp
+#: application/InstallerMenuCommands.cpp
 msgid "Edit"
 msgstr "Edycja"
 
-#: src/InstallerMenu.cpp
+#: application/InstallerMenuCommands.cpp
 msgid "Undo"
 msgstr "Cofnij"
 
-#: src/InstallerMenu.cpp
+#: application/InstallerMenuCommands.cpp
 msgid "Redo"
 msgstr "Ponów"
 
-#: src/InstallerMenu.cpp
+#: application/InstallerMenuCommands.cpp
 msgid "Cut"
 msgstr "Wytnij"
 
-#: src/InstallerMenu.cpp
+#: application/InstallerMenuCommands.cpp
 msgid "Copy"
 msgstr "Kopiuj"
 
-#: src/InstallerMenu.cpp
+#: application/InstallerMenuCommands.cpp
 msgid "Paste"
 msgstr "Wklej"
 
-#: src/InstallerMenu.cpp
+#: application/InstallerMenuCommands.cpp
 msgid "Select All"
 msgstr "Zaznacz wszystko"
 
-#: src/InstallerWindow.cpp src/pages/UtilitiesPage.cpp
-#: src/views/InstallerFrame.cpp data/tilanux-installer.desktop
+#: application/InstallerWindow.cpp application/pages/UtilitiesPage.cpp
+#: application/views/InstallerFrame.cpp data/tilanux-installer.desktop
 #: data/tilanux-installer-autostart.desktop
 msgid "Install Tilanux"
 msgstr "Zainstaluj Tilanux"
 
-#: src/InstallerWindow.cpp
+#: application/InstallerWindow.cpp
 msgid "Continue"
 msgstr "Dalej"
 
-#: src/InstallerWindow.cpp
+#: application/InstallerWindow.cpp
 msgid "Back"
 msgstr "Wstecz"
 
 #. TRANSLATORS: A button: choose the partitions by hand instead of erasing the disk.
-#: src/InstallerWindow.cpp
+#: application/InstallerWindow.cpp
 msgid "Partition Manually"
 msgstr "Partycjonuj ręcznie"
 
-#: src/InstallerWindow.cpp
+#: application/InstallerWindow.cpp
 msgid "Install"
 msgstr "Zainstaluj"
 
-#: src/InstallerWindow.cpp
+#: application/InstallerWindow.cpp
 msgid "Erase Disk and Install"
 msgstr "Wymaż dysk i zainstaluj"
 
-#: src/InstallerWindow.cpp
+#: application/InstallerWindow.cpp
 msgid "Check Status"
 msgstr "Sprawdź stan"
 
 #. TRANSLATORS: After a successful installation: go on using the live system instead of restarting.
-#: src/InstallerWindow.cpp
+#: application/InstallerWindow.cpp
 msgid "Keep Trying"
 msgstr "Wypróbowuj dalej"
 
-#: src/InstallerWindow.cpp
+#: application/InstallerWindow.cpp
 msgid "Close"
 msgstr "Zamknij"
 
-#: src/InstallerWindow.cpp
+#: application/InstallerWindow.cpp
 msgid "Restart Now"
 msgstr "Uruchom ponownie"
 
-#: src/InstallerWindow.cpp
+#: application/InstallerWindow.cpp
 msgid "Try Again"
 msgstr "Spróbuj ponownie"
 
-#: src/InstallerWindow.cpp
+#: application/InstallerWindow.cpp
 msgid "Disk Utility could not start."
 msgstr "Nie udało się uruchomić narzędzia dyskowego."
 
-#: src/InstallerWindow.cpp
+#: application/InstallerWindow.cpp
 msgid "The computer could not restart."
 msgstr "Nie udało się ponownie uruchomić komputera."
 
-#: src/pages/AccountPage.cpp
+#: application/pages/AccountPage.cpp
 msgid "A user name starts with a lower-case letter and uses only a–z, 0–9, “-” and “_”."
 msgstr "Nazwa użytkownika zaczyna się małą literą i zawiera tylko a–z, 0–9, „-” i „_”."
 
-#: src/pages/AccountPage.cpp
+#: application/pages/AccountPage.cpp
 #, python-brace-format
 msgid "“{name}” is taken by the system. Choose another user name."
 msgstr "Nazwa „{name}” jest zajęta przez system. Wybierz inną nazwę użytkownika."
 
-#: src/pages/AccountPage.cpp
+#: application/pages/AccountPage.cpp
 msgid "A computer name uses only letters, digits and hyphens, and does not start or end with a hyphen."
 msgstr "Nazwa komputera zawiera tylko litery, cyfry i łączniki oraz nie zaczyna się ani nie kończy łącznikiem."
 
-#: src/pages/AccountPage.cpp
+#: application/pages/AccountPage.cpp
 msgid "Passwords cannot contain colons or line breaks."
 msgstr "Hasła nie mogą zawierać dwukropków ani znaków nowego wiersza."
 
-#: src/pages/AccountPage.cpp
+#: application/pages/AccountPage.cpp
 msgid "The passwords do not match."
 msgstr "Hasła nie są zgodne."
 
-#: src/pages/AccountPage.cpp
+#: application/pages/AccountPage.cpp
 msgid "Create Your Account"
 msgstr "Utwórz konto"
 
-#: src/pages/AccountPage.cpp
+#: application/pages/AccountPage.cpp
 msgid "This account can change settings and install software."
 msgstr "To konto może zmieniać ustawienia i instalować oprogramowanie."
 
-#: src/pages/AccountPage.cpp
+#: application/pages/AccountPage.cpp
 msgid "Account picture"
 msgstr "Obraz konta"
 
-#: src/pages/AccountPage.cpp
+#: application/pages/AccountPage.cpp
 msgid "Full name"
 msgstr "Imię i nazwisko"
 
-#: src/pages/AccountPage.cpp
+#: application/pages/AccountPage.cpp
 msgid "Account name"
 msgstr "Nazwa konta"
 
-#: src/pages/AccountPage.cpp
+#: application/pages/AccountPage.cpp
 msgid "Computer name"
 msgstr "Nazwa komputera"
 
-#: src/pages/AccountPage.cpp
+#: application/pages/AccountPage.cpp
 msgid "Password"
 msgstr "Hasło"
 
 #. TRANSLATORS: In an empty field that must be filled in.
-#: src/pages/AccountPage.cpp
+#: application/pages/AccountPage.cpp
 msgid "Required"
 msgstr "Wymagane"
 
 #. TRANSLATORS: In the empty field where the password is typed a second time.
-#: src/pages/AccountPage.cpp
+#: application/pages/AccountPage.cpp
 msgid "Verify"
 msgstr "Powtórz"
 
-#: src/pages/DiskPage.cpp
+#: application/pages/DiskPage.cpp
 msgid "Choose a Disk"
 msgstr "Wybierz dysk"
 
-#: src/pages/DiskPage.cpp
+#: application/pages/DiskPage.cpp
 msgid "Removable"
 msgstr "Wymienny"
 
-#: src/pages/DiskPage.cpp
+#: application/pages/DiskPage.cpp
 msgid "Internal"
 msgstr "Wewnętrzny"
 
-#: src/pages/DiskPage.cpp
+#: application/pages/DiskPage.cpp
 msgid "Unavailable"
 msgstr "Niedostępny"
 
-#: src/pages/DiskPage.cpp
+#: application/pages/DiskPage.cpp
 #, python-brace-format
 msgid "Too small, needs {size}"
 msgstr "Za mały, wymaga {size}"
 
-#: src/pages/DiskPage.cpp
+#: application/pages/DiskPage.cpp
 #, python-brace-format
 msgid "Automatic needs {size}"
 msgstr "Automatycznie od {size}"
 
-#: src/pages/DiskPage.cpp
+#: application/pages/DiskPage.cpp
 msgid "No disk was found to install on."
 msgstr "Nie znaleziono dysku, na którym można zainstalować system."
 
-#: src/pages/DiskPage.cpp
+#: application/pages/DiskPage.cpp
 #, python-brace-format
 msgid "The disks cannot be listed: {error}"
 msgstr "Nie można wyświetlić listy dysków: {error}"
 
-#: src/pages/DiskPage.cpp
+#: application/pages/DiskPage.cpp
 msgid "The disk changed or was removed. Select a disk again and review your changes."
 msgstr "Dysk zmieniono lub odłączono. Wybierz ponownie i sprawdź zmiany."
 
-#: src/pages/DiskPage.cpp
+#: application/pages/DiskPage.cpp
 msgid "Automatic installation erases the selected disk."
 msgstr "Automatyczna instalacja wymazuje wybrany dysk."
 
-#: src/pages/LanguagePage.cpp
+#: application/pages/LanguagePage.cpp
 msgid "Choose Your Language"
 msgstr "Wybierz język"
 
 #. TRANSLATORS: What a partition is used for: nothing.
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 msgid "Not used"
 msgstr "Nieużywana"
 
 #. TRANSLATORS: What a partition is used for; {mount} is "/".
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "{mount} (system)"
 msgstr "{mount} (system)"
 
 #. TRANSLATORS: What a partition is used for; {mount} is "/boot/efi".
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "{mount} (EFI system)"
 msgstr "{mount} (system EFI)"
 
 #. TRANSLATORS: What a partition is used for: swap space.
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 msgid "Swap"
 msgstr "Swap"
 
 #. TRANSLATORS: What a partition is used for: the boot loader on a computer without UEFI.
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 msgid "BIOS boot"
 msgstr "BIOS boot"
 
 #. TRANSLATORS: Marks a partition that exists and will be formatted.
-#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
+#: application/pages/PartitionPage.cpp application/pages/SummaryPage.cpp
 msgid "Format"
 msgstr "Formatowanie"
 
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 msgid "Free space"
 msgstr "Wolne miejsce"
 
-#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
+#: application/pages/PartitionPage.cpp application/pages/SummaryPage.cpp
 msgid "New partition"
 msgstr "Nowa partycja"
 
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 msgid "Size"
 msgstr "Rozmiar"
 
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 msgid "Use as"
 msgstr "Użyj jako"
 
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 msgid "File system"
 msgstr "System plików"
 
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 msgid "Format this partition"
 msgstr "Sformatuj tę partycję"
 
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 msgid "Cancel"
 msgstr "Anuluj"
 
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 msgid "Add"
 msgstr "Dodaj"
 
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 msgid "Save"
 msgstr "Zapisz"
 
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 msgid "Partition the Disk"
 msgstr "Partycjonowanie dysku"
 
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 msgid "New Partition Table"
 msgstr "Nowa tablica partycji"
 
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 msgid "Add…"
 msgstr "Dodaj…"
 
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 msgid "Edit…"
 msgstr "Edytuj…"
 
-#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
+#: application/pages/PartitionPage.cpp application/pages/SummaryPage.cpp
 msgid "Delete"
 msgstr "Usuń"
 
 #. TRANSLATORS: "Partition" is the header of the column of partition names.
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 msgid "Partition"
 msgstr "Partycja"
 
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "Nothing changes on {disk} until you install."
 msgstr "Do czasu instalacji na {disk} nic się nie zmieni."
 
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "The partitions cannot be read: {error}"
 msgstr "Nie można odczytać partycji: {error}"
 
-#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
+#: application/pages/PartitionPage.cpp application/pages/SummaryPage.cpp
 msgid "Installing will replace the partition table and erase all partitions."
 msgstr "Instalacja zastąpi tablicę i usunie wszystkie partycje."
 
-#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
+#: application/pages/PartitionPage.cpp application/pages/SummaryPage.cpp
 #, python-brace-format
 msgid "Installing will delete or format {partitions}."
 msgstr "Instalacja usunie lub sformatuje {partitions}."
 
-#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
+#: application/pages/PartitionPage.cpp application/pages/SummaryPage.cpp
 msgid "No existing partition is erased."
 msgstr "Żadna istniejąca partycja nie zostanie wymazana."
 
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 msgid "Create a new partition table?"
 msgstr "Utworzyć nową tablicę partycji?"
 
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "Every partition on {disk} will be deleted when Tilanux is installed."
 msgstr "Podczas instalacji Tilanux wszystkie partycje na {disk} zostaną usunięte."
 
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 msgid "Add Partition"
 msgstr "Dodaj partycję"
 
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 msgid "New Partition"
 msgstr "Nowa partycja"
 
-#: src/pages/ProgressPage.cpp
+#: application/pages/ProgressPage.cpp
 msgid "Installing Tilanux"
 msgstr "Instalowanie Tilanux"
 
-#: src/pages/ProgressPage.cpp
+#: application/pages/ProgressPage.cpp
 msgid "Keep the computer on until the installation is complete."
 msgstr "Nie wyłączaj komputera do zakończenia instalacji."
 
-#: src/pages/ProgressPage.cpp
+#: application/pages/ProgressPage.cpp
 msgid "Preparing the disk…"
 msgstr "Przygotowywanie dysku…"
 
-#: src/pages/ProgressPage.cpp
+#: application/pages/ProgressPage.cpp
 msgid "Waiting for the installer service…"
 msgstr "Oczekiwanie na usługę instalacji…"
 
-#: src/pages/ProgressPage.cpp
+#: application/pages/ProgressPage.cpp
 msgid "Waiting for authorization…"
 msgstr "Oczekiwanie na autoryzację…"
 
-#: src/pages/ProgressPage.cpp
+#: application/pages/ProgressPage.cpp
 msgid "Copying the system…"
 msgstr "Kopiowanie systemu…"
 
-#: src/pages/ProgressPage.cpp
+#: application/pages/ProgressPage.cpp
 msgid "Setting up your account and settings…"
 msgstr "Konfigurowanie konta i ustawień…"
 
-#: src/pages/ProgressPage.cpp
+#: application/pages/ProgressPage.cpp
 msgid "Installing the boot loader…"
 msgstr "Instalowanie programu rozruchowego…"
 
-#: src/pages/ProgressPage.cpp
+#: application/pages/ProgressPage.cpp
 msgid "Finishing…"
 msgstr "Kończenie…"
 
-#: src/pages/ResultPage.cpp
+#: application/pages/ResultPage.cpp
 msgid "Tilanux Is Installed"
 msgstr "Tilanux został zainstalowany"
 
-#: src/pages/ResultPage.cpp
+#: application/pages/ResultPage.cpp
 msgid "Restart the computer and remove the installation medium to start using Tilanux."
 msgstr "Uruchom ponownie komputer i wyjmij nośnik instalacyjny, aby zacząć korzystać z Tilanux."
 
-#: src/pages/ResultPage.cpp
+#: application/pages/ResultPage.cpp
 msgid "The Installation Failed"
 msgstr "Instalacja nie powiodła się"
 
-#: src/pages/ResultPage.cpp
+#: application/pages/ResultPage.cpp
 #, python-brace-format
 msgid "Tilanux could not be installed. The details are in {path}."
 msgstr "Nie można zainstalować Tilanux. Szczegóły znajdują się w {path}."
 
-#: src/pages/SummaryPage.cpp
+#: application/pages/SummaryPage.cpp
 msgid "Ready to Install"
 msgstr "Gotowe do instalacji"
 
-#: src/pages/SummaryPage.cpp
+#: application/pages/SummaryPage.cpp
 msgid "Check your choices. Go back to change any of them."
 msgstr "Sprawdź swoje wybory. Wróć, aby któryś z nich zmienić."
 
-#: src/pages/SummaryPage.cpp
+#: application/pages/SummaryPage.cpp
 #, python-brace-format
 msgid "Partitioned manually, {disk}"
 msgstr "Partycjonowanie ręczne, {disk}"
 
-#: src/pages/SummaryPage.cpp
+#: application/pages/SummaryPage.cpp
 msgid "Automatic"
 msgstr "Automatycznie"
 
-#: src/pages/SummaryPage.cpp
+#: application/pages/SummaryPage.cpp
 #, python-brace-format
 msgid "Everything on {disk} will be erased. This cannot be undone."
 msgstr "Wszystkie dane na {disk} zostaną wymazane. Tej operacji nie można cofnąć."
 
-#: src/pages/TimeZonePage.cpp
+#: application/pages/TimeZonePage.cpp
 msgid "Choose Your Time Zone"
 msgstr "Wybierz strefę czasową"
 
-#: src/pages/TimeZonePage.cpp
+#: application/pages/TimeZonePage.cpp
 msgid "The clock follows the time zone. You can change it later in Settings."
 msgstr "Zegar jest zgodny ze strefą czasową. Możesz ją później zmienić w Ustawieniach."
 
-#: src/pages/TimeZonePage.cpp
+#: application/pages/TimeZonePage.cpp
 msgid "Search for a city or country"
 msgstr "Wyszukaj miasto lub kraj"
 
 #. TRANSLATORS: Where the cities found would be listed, when the search finds none.
-#: src/pages/TimeZonePage.cpp
+#: application/pages/TimeZonePage.cpp
 msgid "No Results"
 msgstr "Brak wyników"
 
-#: src/pages/UtilitiesPage.cpp
+#: application/pages/UtilitiesPage.cpp
 msgid "Tilanux Utilities"
 msgstr "Narzędzia Tilanux"
 
-#: src/pages/UtilitiesPage.cpp
+#: application/pages/UtilitiesPage.cpp
 msgid "Explore the live desktop without installing."
 msgstr "Poznaj pulpit bez instalowania systemu."
 
-#: src/pages/UtilitiesPage.cpp
+#: application/pages/UtilitiesPage.cpp
 msgid "Disk Utility"
 msgstr "Narzędzie dyskowe"
 
-#: src/pages/UtilitiesPage.cpp
+#: application/pages/UtilitiesPage.cpp
 msgid "Inspect and manage storage devices."
 msgstr "Sprawdzaj urządzenia pamięci masowej i zarządzaj nimi."
 

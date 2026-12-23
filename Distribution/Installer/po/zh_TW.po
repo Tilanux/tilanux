@@ -12,571 +12,571 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: common/Partitioning.cpp
+#: contracts/PartitionPlan.cpp
 msgid "The disk has no partition table. Create one first."
 msgstr "磁碟沒有分割表。請先建立分割表。"
 
-#: common/Partitioning.cpp
+#: contracts/PartitionPlan.cpp
 msgid "A disk with an MBR partition table holds at most four partitions."
 msgstr "使用 MBR 分割表的磁碟最多只能有四個分割區。"
 
-#: common/Partitioning.cpp
+#: contracts/PartitionPlan.cpp
 #, python-brace-format
 msgid "“{mount}” is not a mount point the system can use."
 msgstr "「{mount}」不是系統可使用的掛載點。"
 
-#: common/Partitioning.cpp
+#: contracts/PartitionPlan.cpp
 #, python-brace-format
 msgid "Two partitions are given “{mount}”."
 msgstr "有兩個分割區都被指定為「{mount}」。"
 
-#: common/Partitioning.cpp
+#: contracts/PartitionPlan.cpp
 msgid "Only a disk with a GPT partition table needs a BIOS boot partition."
 msgstr "只有使用 GPT 分割表的磁碟才需要 BIOS 開機分割區。"
 
-#: common/Partitioning.cpp
+#: contracts/PartitionPlan.cpp
 msgid "Only a new partition, or one made for it, can be the BIOS boot partition."
 msgstr "只有新的分割區，或為此建立的分割區，才能作為 BIOS 開機分割區。"
 
-#: common/Partitioning.cpp
+#: contracts/PartitionPlan.cpp
 #, python-brace-format
 msgid "The partition for “{mount}” must be formatted."
 msgstr "「{mount}」的分割區必須格式化。"
 
-#: common/Partitioning.cpp
+#: contracts/PartitionPlan.cpp
 #, python-brace-format
 msgid "“{type}” cannot be used for “{mount}”."
 msgstr "「{type}」無法用於「{mount}」。"
 
-#: common/Partitioning.cpp
+#: contracts/PartitionPlan.cpp
 #, python-brace-format
 msgid "The partition for “{mount}” holds no file system; format it to use it there."
 msgstr "「{mount}」的分割區沒有檔案系統；請將它格式化後再使用。"
 
-#: common/Partitioning.cpp
+#: contracts/PartitionPlan.cpp
 #, python-brace-format
 msgid "The partition for “{mount}” holds “{type}”; format it to use it there."
 msgstr "「{mount}」的分割區為「{type}」；請將它格式化後再使用。"
 
-#: common/Partitioning.cpp
+#: contracts/PartitionPlan.cpp
 #, python-brace-format
 msgid "Choose a partition for the system: give one the mount point “{mount}”."
 msgstr "請選擇系統要使用的分割區：將其中一個的掛載點設為「{mount}」。"
 
-#: common/Partitioning.cpp
+#: contracts/PartitionPlan.cpp
 #, python-brace-format
 msgid "The partition for “{mount}” needs at least {size} GB."
 msgstr "「{mount}」的分割區至少需要 {size} GB。"
 
-#: common/Partitioning.cpp
+#: contracts/PartitionPlan.cpp
 #, python-brace-format
 msgid "Choose an EFI system partition: give one the mount point “{mount}”."
 msgstr "請選擇 EFI 系統分割區：將其中一個的掛載點設為「{mount}」。"
 
-#: common/Partitioning.cpp
+#: contracts/PartitionPlan.cpp
 msgid "The EFI system partition needs at least 32 MB."
 msgstr "EFI 系統分割區至少需要 32 MB。"
 
-#: common/Partitioning.cpp
+#: contracts/PartitionPlan.cpp
 msgid "Add a 1 MB partition used as BIOS boot, for the boot loader."
 msgstr "請加入一個用作 BIOS 開機的 1 MB 分割區，供開機載入程式使用。"
 
-#: src/Backend.cpp
+#: application/InstallationClient.cpp
 msgid "The installer service stopped unexpectedly."
 msgstr "安裝程式服務意外停止。"
 
-#: src/Backend.cpp
+#: application/InstallationClient.cpp
 msgid "The system bus cannot be reached."
 msgstr "無法連接系統匯流排。"
 
-#: src/Backend.cpp
+#: application/InstallationClient.cpp
 msgid "The disks cannot be listed."
 msgstr "無法列出磁碟。"
 
-#: src/Backend.cpp
+#: application/InstallationClient.cpp
 msgid "The file systems cannot be listed."
 msgstr "無法列出檔案系統。"
 
-#: src/Backend.cpp
+#: application/InstallationClient.cpp
 msgid "The partitions cannot be read."
 msgstr "無法讀取分割區。"
 
-#: src/Backend.cpp
+#: application/InstallationClient.cpp
 msgid "The live session is ending."
 msgstr "試用階段即將結束。"
 
-#: src/InstallerMenu.cpp
+#: application/InstallerMenuCommands.cpp
 msgid "Quit Installer and try Tilanux?"
 msgstr "結束安裝程式並試用 Tilanux？"
 
-#: src/InstallerMenu.cpp src/pages/UtilitiesPage.cpp
+#: application/InstallerMenuCommands.cpp application/pages/UtilitiesPage.cpp
 msgid "Try Tilanux"
 msgstr "試用 Tilanux"
 
-#: src/InstallerMenu.cpp
+#: application/InstallerMenuCommands.cpp
 msgid "Leave installation and return to Utilities?"
 msgstr "結束安裝並返回工具程式？"
 
-#: src/InstallerMenu.cpp src/InstallerWindow.cpp
+#: application/InstallerMenuCommands.cpp application/InstallerWindow.cpp
 msgid "Return to Utilities"
 msgstr "返回工具程式"
 
-#: src/InstallerMenu.cpp
+#: application/InstallerMenuCommands.cpp
 msgid "The live desktop could not start."
 msgstr "無法啟動即時桌面。"
 
-#: src/InstallerMenu.cpp src/InstallerWindow.cpp
+#: application/InstallerMenuCommands.cpp application/InstallerWindow.cpp
 msgid "Retry"
 msgstr "重試"
 
-#: src/InstallerMenu.cpp
+#: application/InstallerMenuCommands.cpp
 msgid "Tilanux Installer"
 msgstr "Tilanux 安裝程式"
 
-#: src/InstallerMenu.cpp
+#: application/InstallerMenuCommands.cpp
 msgid "About Tilanux Installer"
 msgstr "關於 Tilanux 安裝程式"
 
-#: src/InstallerMenu.cpp src/pages/UtilitiesPage.cpp
+#: application/InstallerMenuCommands.cpp application/pages/UtilitiesPage.cpp
 msgid "Install Tilanux on this computer."
 msgstr "在這部電腦上安裝 Tilanux。"
 
-#: src/InstallerMenu.cpp
+#: application/InstallerMenuCommands.cpp
 msgid "OK"
 msgstr "好"
 
-#: src/InstallerMenu.cpp
+#: application/InstallerMenuCommands.cpp
 msgid "Quit Installer"
 msgstr "結束安裝程式"
 
-#: src/InstallerMenu.cpp
+#: application/InstallerMenuCommands.cpp
 msgid "Edit"
 msgstr "編輯"
 
-#: src/InstallerMenu.cpp
+#: application/InstallerMenuCommands.cpp
 msgid "Undo"
 msgstr "還原"
 
-#: src/InstallerMenu.cpp
+#: application/InstallerMenuCommands.cpp
 msgid "Redo"
 msgstr "重做"
 
-#: src/InstallerMenu.cpp
+#: application/InstallerMenuCommands.cpp
 msgid "Cut"
 msgstr "剪下"
 
-#: src/InstallerMenu.cpp
+#: application/InstallerMenuCommands.cpp
 msgid "Copy"
 msgstr "複製"
 
-#: src/InstallerMenu.cpp
+#: application/InstallerMenuCommands.cpp
 msgid "Paste"
 msgstr "貼上"
 
-#: src/InstallerMenu.cpp
+#: application/InstallerMenuCommands.cpp
 msgid "Select All"
 msgstr "全選"
 
-#: src/InstallerWindow.cpp src/pages/UtilitiesPage.cpp
-#: src/views/InstallerFrame.cpp data/tilanux-installer.desktop
+#: application/InstallerWindow.cpp application/pages/UtilitiesPage.cpp
+#: application/views/InstallerFrame.cpp data/tilanux-installer.desktop
 #: data/tilanux-installer-autostart.desktop
 msgid "Install Tilanux"
 msgstr "安裝 Tilanux"
 
-#: src/InstallerWindow.cpp
+#: application/InstallerWindow.cpp
 msgid "Continue"
 msgstr "繼續"
 
-#: src/InstallerWindow.cpp
+#: application/InstallerWindow.cpp
 msgid "Back"
 msgstr "返回"
 
 #. TRANSLATORS: A button: choose the partitions by hand instead of erasing the disk.
-#: src/InstallerWindow.cpp
+#: application/InstallerWindow.cpp
 msgid "Partition Manually"
 msgstr "手動分割"
 
-#: src/InstallerWindow.cpp
+#: application/InstallerWindow.cpp
 msgid "Install"
 msgstr "安裝"
 
-#: src/InstallerWindow.cpp
+#: application/InstallerWindow.cpp
 msgid "Erase Disk and Install"
 msgstr "清除磁碟並安裝"
 
-#: src/InstallerWindow.cpp
+#: application/InstallerWindow.cpp
 msgid "Check Status"
 msgstr "檢查狀態"
 
 #. TRANSLATORS: After a successful installation: go on using the live system instead of restarting.
-#: src/InstallerWindow.cpp
+#: application/InstallerWindow.cpp
 msgid "Keep Trying"
 msgstr "繼續試用"
 
-#: src/InstallerWindow.cpp
+#: application/InstallerWindow.cpp
 msgid "Close"
 msgstr "關閉"
 
-#: src/InstallerWindow.cpp
+#: application/InstallerWindow.cpp
 msgid "Restart Now"
 msgstr "立即重新啟動"
 
-#: src/InstallerWindow.cpp
+#: application/InstallerWindow.cpp
 msgid "Try Again"
 msgstr "再試一次"
 
-#: src/InstallerWindow.cpp
+#: application/InstallerWindow.cpp
 msgid "Disk Utility could not start."
 msgstr "無法啟動磁碟工具程式。"
 
-#: src/InstallerWindow.cpp
+#: application/InstallerWindow.cpp
 msgid "The computer could not restart."
 msgstr "無法重新啟動電腦。"
 
-#: src/pages/AccountPage.cpp
+#: application/pages/AccountPage.cpp
 msgid "A user name starts with a lower-case letter and uses only a–z, 0–9, “-” and “_”."
 msgstr "使用者名稱須以小寫字母開頭，且只能使用 a–z、0–9、「-」和「_」。"
 
-#: src/pages/AccountPage.cpp
+#: application/pages/AccountPage.cpp
 #, python-brace-format
 msgid "“{name}” is taken by the system. Choose another user name."
 msgstr "「{name}」已被系統使用。請選擇其他使用者名稱。"
 
-#: src/pages/AccountPage.cpp
+#: application/pages/AccountPage.cpp
 msgid "A computer name uses only letters, digits and hyphens, and does not start or end with a hyphen."
 msgstr "電腦名稱只能使用字母、數字和連字號，且不能以連字號開頭或結尾。"
 
-#: src/pages/AccountPage.cpp
+#: application/pages/AccountPage.cpp
 msgid "Passwords cannot contain colons or line breaks."
 msgstr "密碼不能包含冒號或換行符號。"
 
-#: src/pages/AccountPage.cpp
+#: application/pages/AccountPage.cpp
 msgid "The passwords do not match."
 msgstr "密碼不相符。"
 
-#: src/pages/AccountPage.cpp
+#: application/pages/AccountPage.cpp
 msgid "Create Your Account"
 msgstr "建立您的帳號"
 
-#: src/pages/AccountPage.cpp
+#: application/pages/AccountPage.cpp
 msgid "This account can change settings and install software."
 msgstr "此帳號可以更改設定及安裝軟體。"
 
-#: src/pages/AccountPage.cpp
+#: application/pages/AccountPage.cpp
 msgid "Account picture"
 msgstr "帳號圖片"
 
-#: src/pages/AccountPage.cpp
+#: application/pages/AccountPage.cpp
 msgid "Full name"
 msgstr "全名"
 
-#: src/pages/AccountPage.cpp
+#: application/pages/AccountPage.cpp
 msgid "Account name"
 msgstr "帳號名稱"
 
-#: src/pages/AccountPage.cpp
+#: application/pages/AccountPage.cpp
 msgid "Computer name"
 msgstr "電腦名稱"
 
-#: src/pages/AccountPage.cpp
+#: application/pages/AccountPage.cpp
 msgid "Password"
 msgstr "密碼"
 
 #. TRANSLATORS: In an empty field that must be filled in.
-#: src/pages/AccountPage.cpp
+#: application/pages/AccountPage.cpp
 msgid "Required"
 msgstr "必填"
 
 #. TRANSLATORS: In the empty field where the password is typed a second time.
-#: src/pages/AccountPage.cpp
+#: application/pages/AccountPage.cpp
 msgid "Verify"
 msgstr "確認"
 
-#: src/pages/DiskPage.cpp
+#: application/pages/DiskPage.cpp
 msgid "Choose a Disk"
 msgstr "選擇磁碟"
 
-#: src/pages/DiskPage.cpp
+#: application/pages/DiskPage.cpp
 msgid "Removable"
 msgstr "可移除"
 
-#: src/pages/DiskPage.cpp
+#: application/pages/DiskPage.cpp
 msgid "Internal"
 msgstr "內建"
 
-#: src/pages/DiskPage.cpp
+#: application/pages/DiskPage.cpp
 msgid "Unavailable"
 msgstr "無法使用"
 
-#: src/pages/DiskPage.cpp
+#: application/pages/DiskPage.cpp
 #, python-brace-format
 msgid "Too small, needs {size}"
 msgstr "容量太小，需要 {size}"
 
-#: src/pages/DiskPage.cpp
+#: application/pages/DiskPage.cpp
 #, python-brace-format
 msgid "Automatic needs {size}"
 msgstr "自動安裝需要 {size}"
 
-#: src/pages/DiskPage.cpp
+#: application/pages/DiskPage.cpp
 msgid "No disk was found to install on."
 msgstr "找不到可安裝的磁碟。"
 
-#: src/pages/DiskPage.cpp
+#: application/pages/DiskPage.cpp
 #, python-brace-format
 msgid "The disks cannot be listed: {error}"
 msgstr "無法列出磁碟：{error}"
 
-#: src/pages/DiskPage.cpp
+#: application/pages/DiskPage.cpp
 msgid "The disk changed or was removed. Select a disk again and review your changes."
 msgstr "磁碟已變更或移除。請重新選擇並檢查變更。"
 
-#: src/pages/DiskPage.cpp
+#: application/pages/DiskPage.cpp
 msgid "Automatic installation erases the selected disk."
 msgstr "自動安裝會清除所選磁碟。"
 
-#: src/pages/LanguagePage.cpp
+#: application/pages/LanguagePage.cpp
 msgid "Choose Your Language"
 msgstr "選擇您的語言"
 
 #. TRANSLATORS: What a partition is used for: nothing.
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 msgid "Not used"
 msgstr "不使用"
 
 #. TRANSLATORS: What a partition is used for; {mount} is "/".
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "{mount} (system)"
 msgstr "{mount}（系統）"
 
 #. TRANSLATORS: What a partition is used for; {mount} is "/boot/efi".
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "{mount} (EFI system)"
 msgstr "{mount}（EFI 系統）"
 
 #. TRANSLATORS: What a partition is used for: swap space.
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 msgid "Swap"
 msgstr "交換空間"
 
 #. TRANSLATORS: What a partition is used for: the boot loader on a computer without UEFI.
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 msgid "BIOS boot"
 msgstr "BIOS 開機"
 
 #. TRANSLATORS: Marks a partition that exists and will be formatted.
-#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
+#: application/pages/PartitionPage.cpp application/pages/SummaryPage.cpp
 msgid "Format"
 msgstr "格式化"
 
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 msgid "Free space"
 msgstr "可用空間"
 
-#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
+#: application/pages/PartitionPage.cpp application/pages/SummaryPage.cpp
 msgid "New partition"
 msgstr "新的分割區"
 
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 msgid "Size"
 msgstr "大小"
 
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 msgid "Use as"
 msgstr "用途"
 
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 msgid "File system"
 msgstr "檔案系統"
 
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 msgid "Format this partition"
 msgstr "格式化此分割區"
 
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 msgid "Cancel"
 msgstr "取消"
 
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 msgid "Add"
 msgstr "加入"
 
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 msgid "Save"
 msgstr "儲存"
 
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 msgid "Partition the Disk"
 msgstr "分割磁碟"
 
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 msgid "New Partition Table"
 msgstr "新增分割表"
 
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 msgid "Add…"
 msgstr "加入…"
 
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 msgid "Edit…"
 msgstr "編輯…"
 
-#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
+#: application/pages/PartitionPage.cpp application/pages/SummaryPage.cpp
 msgid "Delete"
 msgstr "刪除"
 
 #. TRANSLATORS: "Partition" is the header of the column of partition names.
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 msgid "Partition"
 msgstr "分割區"
 
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "Nothing changes on {disk} until you install."
 msgstr "在您安裝之前，{disk} 不會有任何變更。"
 
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "The partitions cannot be read: {error}"
 msgstr "無法讀取分割區：{error}"
 
-#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
+#: application/pages/PartitionPage.cpp application/pages/SummaryPage.cpp
 msgid "Installing will replace the partition table and erase all partitions."
 msgstr "安裝將取代分割表並刪除所有分割區。"
 
-#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
+#: application/pages/PartitionPage.cpp application/pages/SummaryPage.cpp
 #, python-brace-format
 msgid "Installing will delete or format {partitions}."
 msgstr "安裝將刪除或格式化 {partitions}。"
 
-#: src/pages/PartitionPage.cpp src/pages/SummaryPage.cpp
+#: application/pages/PartitionPage.cpp application/pages/SummaryPage.cpp
 msgid "No existing partition is erased."
 msgstr "不會清除任何現有的分割區。"
 
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 msgid "Create a new partition table?"
 msgstr "要建立新的分割表嗎？"
 
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 #, python-brace-format
 msgid "Every partition on {disk} will be deleted when Tilanux is installed."
 msgstr "安裝 Tilanux 時，{disk} 上的所有分割區都將被刪除。"
 
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 msgid "Add Partition"
 msgstr "加入分割區"
 
-#: src/pages/PartitionPage.cpp
+#: application/pages/PartitionPage.cpp
 msgid "New Partition"
 msgstr "新的分割區"
 
-#: src/pages/ProgressPage.cpp
+#: application/pages/ProgressPage.cpp
 msgid "Installing Tilanux"
 msgstr "正在安裝 Tilanux"
 
-#: src/pages/ProgressPage.cpp
+#: application/pages/ProgressPage.cpp
 msgid "Keep the computer on until the installation is complete."
 msgstr "在安裝完成前，請保持電腦開機。"
 
-#: src/pages/ProgressPage.cpp
+#: application/pages/ProgressPage.cpp
 msgid "Preparing the disk…"
 msgstr "正在準備磁碟…"
 
-#: src/pages/ProgressPage.cpp
+#: application/pages/ProgressPage.cpp
 msgid "Waiting for the installer service…"
 msgstr "正在等待安裝服務…"
 
-#: src/pages/ProgressPage.cpp
+#: application/pages/ProgressPage.cpp
 msgid "Waiting for authorization…"
 msgstr "正在等待授權…"
 
-#: src/pages/ProgressPage.cpp
+#: application/pages/ProgressPage.cpp
 msgid "Copying the system…"
 msgstr "正在複製系統…"
 
-#: src/pages/ProgressPage.cpp
+#: application/pages/ProgressPage.cpp
 msgid "Setting up your account and settings…"
 msgstr "正在設定您的帳號與偏好設定…"
 
-#: src/pages/ProgressPage.cpp
+#: application/pages/ProgressPage.cpp
 msgid "Installing the boot loader…"
 msgstr "正在安裝開機載入程式…"
 
-#: src/pages/ProgressPage.cpp
+#: application/pages/ProgressPage.cpp
 msgid "Finishing…"
 msgstr "正在完成…"
 
-#: src/pages/ResultPage.cpp
+#: application/pages/ResultPage.cpp
 msgid "Tilanux Is Installed"
 msgstr "Tilanux 已安裝完成"
 
-#: src/pages/ResultPage.cpp
+#: application/pages/ResultPage.cpp
 msgid "Restart the computer and remove the installation medium to start using Tilanux."
 msgstr "請重新啟動電腦並移除安裝媒體，即可開始使用 Tilanux。"
 
-#: src/pages/ResultPage.cpp
+#: application/pages/ResultPage.cpp
 msgid "The Installation Failed"
 msgstr "安裝失敗"
 
-#: src/pages/ResultPage.cpp
+#: application/pages/ResultPage.cpp
 #, python-brace-format
 msgid "Tilanux could not be installed. The details are in {path}."
 msgstr "無法安裝 Tilanux。詳細資訊位於 {path}。"
 
-#: src/pages/SummaryPage.cpp
+#: application/pages/SummaryPage.cpp
 msgid "Ready to Install"
 msgstr "準備安裝"
 
-#: src/pages/SummaryPage.cpp
+#: application/pages/SummaryPage.cpp
 msgid "Check your choices. Go back to change any of them."
 msgstr "請確認您的選擇。返回上一步即可更改。"
 
-#: src/pages/SummaryPage.cpp
+#: application/pages/SummaryPage.cpp
 #, python-brace-format
 msgid "Partitioned manually, {disk}"
 msgstr "手動分割，{disk}"
 
-#: src/pages/SummaryPage.cpp
+#: application/pages/SummaryPage.cpp
 msgid "Automatic"
 msgstr "自動"
 
-#: src/pages/SummaryPage.cpp
+#: application/pages/SummaryPage.cpp
 #, python-brace-format
 msgid "Everything on {disk} will be erased. This cannot be undone."
 msgstr "{disk} 上的所有內容都將被清除。此操作無法還原。"
 
-#: src/pages/TimeZonePage.cpp
+#: application/pages/TimeZonePage.cpp
 msgid "Choose Your Time Zone"
 msgstr "選擇您的時區"
 
-#: src/pages/TimeZonePage.cpp
+#: application/pages/TimeZonePage.cpp
 msgid "The clock follows the time zone. You can change it later in Settings."
 msgstr "時鐘會依照時區顯示時間。您之後可以在「設定」中更改。"
 
-#: src/pages/TimeZonePage.cpp
+#: application/pages/TimeZonePage.cpp
 msgid "Search for a city or country"
 msgstr "搜尋城市或國家"
 
 #. TRANSLATORS: Where the cities found would be listed, when the search finds none.
-#: src/pages/TimeZonePage.cpp
+#: application/pages/TimeZonePage.cpp
 msgid "No Results"
 msgstr "沒有結果"
 
-#: src/pages/UtilitiesPage.cpp
+#: application/pages/UtilitiesPage.cpp
 msgid "Tilanux Utilities"
 msgstr "Tilanux 工具程式"
 
-#: src/pages/UtilitiesPage.cpp
+#: application/pages/UtilitiesPage.cpp
 msgid "Explore the live desktop without installing."
 msgstr "無需安裝即可體驗即時桌面。"
 
-#: src/pages/UtilitiesPage.cpp
+#: application/pages/UtilitiesPage.cpp
 msgid "Disk Utility"
 msgstr "磁碟工具程式"
 
-#: src/pages/UtilitiesPage.cpp
+#: application/pages/UtilitiesPage.cpp
 msgid "Inspect and manage storage devices."
 msgstr "檢查和管理儲存裝置。"
 

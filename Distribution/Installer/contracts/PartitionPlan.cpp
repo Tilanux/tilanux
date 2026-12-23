@@ -4,7 +4,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "Partitioning.h"
+#include "PartitionPlan.h"
 
 #include "base/I18n.h"
 

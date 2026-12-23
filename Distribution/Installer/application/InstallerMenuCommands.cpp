@@ -26,7 +26,7 @@ void InstallerWindow::confirm(std::string title, std::string action, std::functi
 
 void InstallerWindow::requestQuit()
 {
-    if (m_backend.isRunning() || m_step == Step::Progress || m_switching)
+    if (m_client.isRunning() || m_workflow.step() == Step::Progress || m_switching)
         return;
     if (m_initial)
         confirm(tr("Quit Installer and try Tilanux?"), tr("Try Tilanux"), [this] { tryDesktop(); });
@@ -36,14 +36,14 @@ void InstallerWindow::requestQuit()
 
 void InstallerWindow::returnToUtilities()
 {
-    if (m_backend.isRunning() || m_switching || m_step == Step::Progress || m_step == Step::Utilities)
+    if (m_client.isRunning() || m_switching || m_workflow.step() == Step::Progress || m_workflow.step() == Step::Utilities)
         return;
-    if (m_step == Step::Language)
+    if (m_workflow.step() == Step::Language)
         go(Step::Utilities);
     else
         confirm(tr("Leave installation and return to Utilities?"), tr("Return to Utilities"),
                 [this] {
-                    if (!m_backend.isRunning() && m_step != Step::Progress && !m_switching) {
+                    if (!m_client.isRunning() && m_workflow.step() != Step::Progress && !m_switching) {
                         m_account->clearPasswords();
                         go(Step::Utilities);
                     }
@@ -52,7 +52,7 @@ void InstallerWindow::returnToUtilities()
 
 void InstallerWindow::tryDesktop()
 {
-    if (m_backend.isRunning() || m_switching || m_step == Step::Progress)
+    if (m_client.isRunning() || m_switching || m_workflow.step() == Step::Progress)
         return;
     if (!m_initial) {
         Application::instance()->quit();
@@ -98,8 +98,8 @@ void InstallerWindow::buildMenu()
     const auto quit = app->addItem(tr("Quit Installer"), [this] { requestQuit(); });
     app->bindCommand(quit, 'q', ControlModifier);
     app->onAboutToShow = [this, app, utilities, quit] {
-        const bool available = !m_switching && !m_backend.isRunning() && m_step != Step::Progress;
-        app->setItemEnabled(utilities, available && m_step != Step::Utilities);
+        const bool available = !m_switching && !m_client.isRunning() && m_workflow.step() != Step::Progress;
+        app->setItemEnabled(utilities, available && m_workflow.step() != Step::Utilities);
         app->setItemEnabled(quit, available);
     };
 

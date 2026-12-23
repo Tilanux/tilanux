@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include "common/Partitioning.h"
+#include "contracts/PartitionPlan.h"
 
 #include <optional>
 #include <string>
@@ -31,9 +31,3 @@ uint64_t diskSequence(const std::string& disk, const std::string& sys = "/sys");
 // The disk as it is now; a disk without a partition table has none and no
 // partitions. Empty when the disk cannot be read.
 std::optional<installer::DiskLayout> readLayout(const std::string& disk, const std::string& sys = "/sys");
-
-// The file systems of installer::fileSystems() whose tools are installed.
-std::vector<std::string> availableFileSystems();
-
-// The program that makes the file system, with its arguments before the device.
-std::vector<std::string> mkfsCommand(const std::string& fsType, const std::string& label);

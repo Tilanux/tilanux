@@ -8,7 +8,7 @@
 
 #include "views/Page.h"
 
-#include "common/Partitioning.h"
+#include "contracts/PartitionPlan.h"
 
 #include <functional>
 #include <memory>

@@ -4,7 +4,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "Disks.h"
+#include "StorageDeviceDiscovery.h"
 
 #include "base/File.h"
 #include "base/Strings.h"

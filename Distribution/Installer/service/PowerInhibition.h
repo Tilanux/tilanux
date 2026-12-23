@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -7,13 +10,13 @@
 
 // Keeps the machine from sleeping, for idleness or with the lid closed, while
 // held: a logind block inhibitor, which goes with the process too.
-class KeepAwake
+class PowerInhibition
 {
 public:
-    explicit KeepAwake(tilanux::base::dbus::Connection* bus);
+    explicit PowerInhibition(tilanux::base::dbus::Connection* bus);
 
-    KeepAwake(const KeepAwake&) = delete;
-    KeepAwake& operator=(const KeepAwake&) = delete;
+    PowerInhibition(const PowerInhibition&) = delete;
+    PowerInhibition& operator=(const PowerInhibition&) = delete;
 
     void hold();
     void release();

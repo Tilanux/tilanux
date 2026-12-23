@@ -16,15 +16,15 @@ find_package(TilanuxUI REQUIRED)
 # system's account configuration.
 find_package(TilanuxClients REQUIRED COMPONENTS accounts)
 
-add_subdirectory(common)
-add_subdirectory(daemon)
-add_subdirectory(src)
+add_subdirectory(contracts)
+add_subdirectory(service)
+add_subdirectory(application)
 
 # The OS wordmark the installer shows is not its own asset: it is the shared
 # packaged /usr/share/tilanux/wordmark.png of tilanux-release, which the
 # package depends on.
 
-tilanux_add_translations(tilanux-installer SOURCES src common
+tilanux_add_translations(tilanux-installer SOURCES application contracts
                           DESKTOP_FILES data/tilanux-installer.desktop data/tilanux-installer-autostart.desktop)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tilanux-installer.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tilanux-installer-autostart.desktop

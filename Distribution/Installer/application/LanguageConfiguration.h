@@ -1,11 +1,18 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
 #include <string>
 #include <string_view>
 #include <vector>
+
+namespace tilanux::base::dbus {
+class Connection;
+}
 
 // A language the installer speaks, which the installed system starts in.
 struct InstallerLanguage
@@ -31,3 +38,8 @@ size_t installerLanguageFor(std::string_view code);
 // languages in the settings file, else the system's.
 std::string sessionLanguage(const std::string& servicesConfig);
 std::string sessionLanguage();
+
+// Asks tilanux-services to switch the whole session to the language, this
+// program included, quietly: nothing here needs a restart. False when the
+// request cannot be sent.
+bool requestSessionLanguage(tilanux::base::dbus::Connection* sessionBus, const InstallerLanguage& language);

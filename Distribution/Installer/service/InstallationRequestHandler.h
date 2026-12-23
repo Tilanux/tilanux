@@ -6,9 +6,9 @@
 
 #pragma once
 
-#include "Disks.h"
-#include "InstallJob.h"
-#include "KeepAwake.h"
+#include "InstallationExecution.h"
+#include "PowerInhibition.h"
+#include "StorageDeviceDiscovery.h"
 
 #include "base/DBus.h"
 #include "base/Timer.h"
@@ -23,18 +23,18 @@
 // org.tilanux.Installer: lists the disks the live system can go on and
 // installs it on one, for an active local session without a password. Works
 // only from a live medium.
-class InstallerService
+class InstallationRequestHandler
 {
 public:
     struct Settings
     {
-        InstallJob::Paths paths;
+        InstallationExecution::Paths paths;
         // Listed instead of the disks found, such as loop devices, for tests.
         std::vector<std::string> testDisks;
     };
 
-    explicit InstallerService(Settings settings);
-    ~InstallerService();
+    explicit InstallationRequestHandler(Settings settings);
+    ~InstallationRequestHandler();
 
     bool exportTo(tilanux::base::dbus::Connection* bus);
 
@@ -60,7 +60,7 @@ private:
     tilanux::base::Timer m_idleTimer;
     tilanux::base::dbus::Connection* m_bus = nullptr;
     std::unique_ptr<tilanux::base::dbus::Object> m_object;
-    std::unique_ptr<KeepAwake> m_keepAwake;
+    std::unique_ptr<PowerInhibition> m_powerInhibition;
     tilanux::base::dbus::PendingCall m_authorization;
     tilanux::base::dbus::UnixFd m_diskLock;
     bool active() const { return m_phase == "authorizing" || m_phase == "running"; }

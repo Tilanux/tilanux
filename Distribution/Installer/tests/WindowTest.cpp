@@ -4,7 +4,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "Backend.h"
+#include "InstallationClient.h"
 #include "views/Page.h"
 #include "InstallerWindow.h"
 #include "pages/Pages.h"
@@ -36,7 +36,7 @@ TEST(InstallerWindow, languages)
     char name[] = "installer-tests";
     char* argv[] = {name, nullptr};
     ui::Application app(argc, argv, ui::Application::Platform::Headless);
-    Backend backend(nullptr);
+    InstallationClient backend(nullptr);
     InstallerWindow window(backend);
     window.openLive(false);
     auto* frame = dynamic_cast<InstallerFrame*>(window.window().contentView());
@@ -232,7 +232,7 @@ TEST(InstallerWindow, workAreaChangesKeepNavigationReachable)
     char name[] = "installer-tests";
     char* argv[] = {name, nullptr};
     ui::Application app(argc, argv, ui::Application::Platform::Headless);
-    Backend backend(nullptr);
+    InstallationClient backend(nullptr);
     InstallerWindow window(backend);
     window.openLive(false);
     auto& surface = window.window();
@@ -270,13 +270,13 @@ TEST(InstallerWindow, workAreaChangesKeepNavigationReachable)
     }
 }
 
-TEST(InstallerWindow, releasingWindowDisconnectsBackendAndClosesModal)
+TEST(InstallerWindow, releasingWindowDisconnectsClientAndClosesModal)
 {
     int argc = 1;
     char name[] = "installer-tests";
     char* argv[] = {name, nullptr};
     ui::Application app(argc, argv, ui::Application::Platform::Headless);
-    Backend backend(nullptr);
+    InstallationClient backend(nullptr);
     const auto initial = app.windows().size();
     for (int cycle = 0; cycle < 3; ++cycle) {
         {
@@ -305,7 +305,7 @@ TEST(InstallerWindow, storageSelectionAndDraft)
     char name[] = "installer-tests";
     char* argv[] = {name, nullptr};
     ui::Application app(argc, argv, ui::Application::Platform::Headless);
-    Backend backend(nullptr);
+    InstallationClient backend(nullptr);
     InstallerWindow window(backend);
     window.showStep(InstallerWindow::Step::Disk);
     auto& frame = dynamic_cast<InstallerFrame&>(*window.window().contentView());
@@ -366,7 +366,7 @@ TEST(InstallerWindow, keyboardToReview)
     char name[] = "installer-tests";
     char* argv[] = {name, nullptr};
     ui::Application app(argc, argv, ui::Application::Platform::Headless);
-    Backend backend(nullptr);
+    InstallationClient backend(nullptr);
     InstallerWindow window(backend);
     window.openLive(false);
     auto& surface = window.window();
@@ -436,7 +436,7 @@ TEST(InstallerWindow, accountOverridesAndValidation)
     char name[] = "installer-tests";
     char* argv[] = {name, nullptr};
     ui::Application app(argc, argv, ui::Application::Platform::Headless);
-    Backend backend(nullptr);
+    InstallationClient backend(nullptr);
     InstallerWindow window(backend);
     auto& surface = window.window();
     surface.show();
@@ -511,7 +511,7 @@ TEST(InstallerWindow, rebootRefusalAndKeepTrying)
     ASSERT_TRUE(session.publish() && shell.publish());
     ASSERT_TRUE(service->requestName("org.tilanux.Session"));
     ASSERT_TRUE(service->requestName("org.tilanux.LiveShell"));
-    Backend backend(nullptr);
+    InstallationClient backend(nullptr);
     InstallerWindow window(backend);
     window.openLive(false);
     auto& surface = window.window();

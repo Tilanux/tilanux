@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "Languages.h"
+#include "LanguageConfiguration.h"
 
 #include "base/Locale.h"
 

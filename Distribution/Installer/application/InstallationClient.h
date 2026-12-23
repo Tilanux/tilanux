@@ -6,8 +6,10 @@
 
 #pragma once
 
-#include "common/Installer.h"
-#include "common/Partitioning.h"
+#include "DestinationDiscovery.h"
+
+#include "contracts/InstallationRequest.h"
+#include "contracts/PartitionPlan.h"
 
 #include "base/DBus.h"
 
@@ -17,26 +19,16 @@
 #include <string>
 #include <vector>
 
-struct DiskInfo
-{
-    std::string path;
-    std::string model;
-    uint64_t size = 0;
-    bool removable = false;
-    std::string snapshot;
-
-    bool operator==(const DiskInfo&) const = default;
-    bool automatic() const { return !snapshot.empty() && size >= installer::kMinimumDiskSize; }
-};
-
-// The installer service on the system bus, which does the work as root. While
-// it installs, the display stays on through the session's screen saver.
-class Backend
+// The installation service on the system bus, which does the work as root:
+// its disks and layouts, and the job it runs, followed through its signals
+// and reconciled with its state. While it installs, the display stays on
+// through the session's screen saver.
+class InstallationClient
 {
 public:
-    explicit Backend(tilanux::base::dbus::Connection* systemBus,
-                     tilanux::base::dbus::Connection* sessionBus = nullptr);
-    ~Backend();
+    explicit InstallationClient(tilanux::base::dbus::Connection* systemBus,
+                                tilanux::base::dbus::Connection* sessionBus = nullptr);
+    ~InstallationClient();
 
     // The disks, or the error that kept them back.
     void loadDisks(std::function<void(std::vector<DiskInfo> disks, std::string error)> done);

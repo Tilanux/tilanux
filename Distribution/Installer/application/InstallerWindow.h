@@ -6,11 +6,13 @@
 
 #pragma once
 
-#include "Backend.h"
+#include "DestinationDiscovery.h"
+#include "InstallationClient.h"
+#include "InstallationWorkflow.h"
 
 #include "base/Signal.h"
 #include "base/WeakPtr.h"
-#include "common/Installer.h"
+#include "contracts/InstallationRequest.h"
 #include "ui/Window.h"
 
 #include <memory>
@@ -37,19 +39,9 @@ class InstallerFrame;
 class InstallerWindow
 {
 public:
-    enum class Step {
-        Language,
-        Utilities,
-        Disk,
-        Partition,
-        Account,
-        TimeZone,
-        Summary,
-        Progress,
-        Result,
-    };
+    using Step = InstallationWorkflow::Step;
 
-    explicit InstallerWindow(Backend& backend);
+    explicit InstallerWindow(InstallationClient& client);
     ~InstallerWindow();
 
     tilanux::ui::Window& window() { return m_window; }
@@ -60,7 +52,7 @@ public:
 
     // Straight to the step, without the transition.
     void showStep(Step step);
-    Step step() const { return m_step; }
+    Step step() const { return m_workflow.step(); }
 
     LanguagePage* languagePage() const { return m_language; }
     UtilitiesPage* utilitiesPage() const { return m_utilities; }
@@ -76,7 +68,7 @@ private:
     void fitWindow(tilanux::ui::SizeF preferred);
     void focusPage();
     void launchDiskUtility();
-    bool reviewReady() const;
+    InstallationWorkflow::Choices choices() const;
 
     Page* page(Step step) const;
     // The language list and account fields live across translation changes.
@@ -94,11 +86,9 @@ private:
     void refreshStorage();
     void invalidateDestination();
     void loadDisks();
-    uint64_t m_storageRequest = 0;
     void loadLayout();
     void install();
     void retry();
-    installer::Options m_review;
     tilanux::base::dbus::PendingCall m_restart;
     bool m_retrying = false;
     void finished(bool success, const std::string& error);
@@ -108,7 +98,9 @@ private:
     void returnToUtilities();
     void confirm(std::string title, std::string action, std::function<void()> accepted);
 
-    Backend& m_backend;
+    InstallationClient& m_client;
+    DestinationDiscovery m_destinations;
+    InstallationWorkflow m_workflow;
     tilanux::ui::SizeF m_userSize;
     bool m_reduceMotion = false;
     bool m_initial = true;
@@ -128,12 +120,7 @@ private:
     SummaryPage* m_summary = nullptr;
     ProgressPage* m_progress = nullptr;
     ResultPage* m_result = nullptr;
-    Step m_step = Step::Language;
-    // The partitions are chosen by hand instead of erasing the disk.
-    bool m_manual = false;
     std::unique_ptr<tilanux::ui::Animation> m_transition;
-    bool m_succeeded = false;
-    std::string m_error;
     tilanux::base::Subscription m_languageChanged;
     tilanux::base::WeakPtrFactory<InstallerWindow> m_weak {this};
 };

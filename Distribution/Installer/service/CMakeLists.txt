@@ -1,19 +1,35 @@
 add_library(installer-service STATIC
-    Disks.cpp
-    Disks.h
-    InstallerService.cpp
-    InstallerService.h
-    InstallJob.cpp
-    InstallJob.h
-    KeepAwake.cpp
-    KeepAwake.h
-    Layout.cpp
-    Layout.h
-    Plan.cpp
-    Plan.h
+    AccountCreation.cpp
+    AccountCreation.h
+    BootloaderInstallation.cpp
+    BootloaderInstallation.h
+    DiskLayoutReading.cpp
+    DiskLayoutReading.h
+    InstallationCommands.cpp
+    InstallationCommands.h
+    InstallationExecution.cpp
+    InstallationExecution.h
+    InstallationRequestHandler.cpp
+    InstallationRequestHandler.h
+    LivePackageRemoval.cpp
+    LivePackageRemoval.h
+    PartitionCreation.cpp
+    PartitionCreation.h
+    PowerInhibition.cpp
+    PowerInhibition.h
+    StorageDeviceDiscovery.cpp
+    StorageDeviceDiscovery.h
+    TargetConfiguration.cpp
+    TargetConfiguration.h
+    TargetMounts.cpp
+    TargetMounts.h
+    TargetPackages.cpp
+    TargetPackages.h
+    TargetPreparation.cpp
+    TargetPreparation.h
 )
 target_include_directories(installer-service PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(installer-service PUBLIC installer-common PRIVATE Tilanux::AccountsClient)
+target_link_libraries(installer-service PUBLIC installer-contracts PRIVATE Tilanux::AccountsClient)
 
 add_executable(tilanux-installer-service Main.cpp)
 target_link_libraries(tilanux-installer-service PRIVATE installer-service)

@@ -8,7 +8,7 @@
 //   installer-capture DIR DATA_DIR [SCALE [dark]]
 // and prints each text that does not fit its place, for a run in another
 // language; the exit status is 2 when one does not.
-#include "Backend.h"
+#include "InstallationClient.h"
 #include "views/InstallerFrame.h"
 #include "InstallerWindow.h"
 #include "pages/Pages.h"
@@ -121,7 +121,7 @@ int main(int argc, char** argv)
     ui::Application app(argc, argv, ui::Application::Platform::Headless);
     i18n::setDomain("tilanux-installer");
     ui::Theme::setCurrent(dark ? ui::Theme::dark() : ui::Theme::light());
-    Backend backend(nullptr);
+    InstallationClient backend(nullptr);
     InstallerWindow window(backend);
     window.window().setScale(scale);
     const ui::SizeF size = window.window().size();

@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
-#include "InstallerService.h"
+#include "InstallationRequestHandler.h"
 
 #include "base/CommandLine.h"
 #include "base/DBus.h"
@@ -22,7 +25,7 @@ int main(int argc, char *argv[])
     tilanux::base::EventLoop loop;
     static const tilanux::base::LogCategory log("tilanux.installer");
 
-    InstallerService::Settings settings;
+    InstallationRequestHandler::Settings settings;
     if (parser.isSet("squashfs"))
         settings.paths.squashfs = parser.value("squashfs");
     if (parser.isSet("medium"))
@@ -30,7 +33,7 @@ int main(int argc, char *argv[])
     settings.testDisks = parser.values("test-disk");
     settings.paths.nvram = !parser.isSet("no-nvram");
 
-    InstallerService service(std::move(settings));
+    InstallationRequestHandler service(std::move(settings));
 
     tilanux::base::dbus::Connection *bus = tilanux::base::dbus::Connection::system(&loop);
     if (!bus || !service.exportTo(bus) || !bus->requestName(installer::kService)) {

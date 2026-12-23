@@ -6,13 +6,13 @@
 
 #pragma once
 
-#include "Backend.h"
+#include "DestinationDiscovery.h"
+#include "LanguageConfiguration.h"
+#include "RegionalConfiguration.h"
 #include "views/Page.h"
-#include "Languages.h"
-#include "TimeZones.h"
 
-#include "common/Installer.h"
-#include "common/Partitioning.h"
+#include "contracts/InstallationRequest.h"
+#include "contracts/PartitionPlan.h"
 
 #include <functional>
 #include <memory>

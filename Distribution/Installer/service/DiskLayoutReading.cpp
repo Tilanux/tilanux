@@ -4,7 +4,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "Layout.h"
+#include "DiskLayoutReading.h"
 
 #include "base/File.h"
 #include "base/JSON.h"
@@ -13,7 +13,6 @@
 #include "base/Strings.h"
 
 #include <chrono>
-#include <unistd.h>
 
 namespace json = tilanux::base::json;
 namespace strings = tilanux::base::strings;
@@ -145,35 +144,4 @@ std::optional<installer::DiskLayout> diskSnapshot(const std::string& disk, uint6
     layout.sequence = sequence;
     layout.snapshot = Hash::hashHex(std::to_string(sequence) + ":" + table + ":" + inventory, Hash::Algorithm::Sha256);
     return layout;
-}
-
-std::vector<std::string> availableFileSystems()
-{
-    std::vector<std::string> types;
-    for (const std::string& type : installer::fileSystems()) {
-        const std::string program = mkfsCommand(type, {}).front();
-        if (::access(("/usr/sbin/" + program).c_str(), X_OK) == 0 || ::access(("/sbin/" + program).c_str(), X_OK) == 0)
-            types.push_back(type);
-    }
-    return types;
-}
-
-std::vector<std::string> mkfsCommand(const std::string& fsType, const std::string& label)
-{
-    std::vector<std::string> command;
-    if (fsType == "ext4")
-        command = {"mkfs.ext4", "-F", "-q"};
-    else if (fsType == "btrfs")
-        command = {"mkfs.btrfs", "-f", "-q"};
-    else if (fsType == "xfs")
-        command = {"mkfs.xfs", "-f", "-q"};
-    else if (fsType == "vfat")
-        command = {"mkfs.vfat", "-F", "32"};
-    else
-        command = {"mkswap"};
-    if (!label.empty()) {
-        command.push_back(fsType == "vfat" ? "-n" : "-L");
-        command.push_back(label);
-    }
-    return command;
 }

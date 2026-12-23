@@ -4,8 +4,8 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "common/Partitioning.h"
-#include "Layout.h"
+#include "contracts/PartitionPlan.h"
+#include "DiskLayoutReading.h"
 
 #include <gtest/gtest.h>
 
