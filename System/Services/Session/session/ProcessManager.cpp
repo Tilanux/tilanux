@@ -6,7 +6,7 @@
 
 #include "ProcessManager.h"
 
-#include "base/BlockDeviceLock.h"
+#include "base/LiveSessionReservation.h"
 
 #include <algorithm>
 #include <chrono>

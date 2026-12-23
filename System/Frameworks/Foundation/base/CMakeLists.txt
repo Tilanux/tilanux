@@ -9,6 +9,7 @@ set(TILANUX_FOUNDATION_PUBLIC_HEADERS
     CommandLine.h
     DBus.h
     DBusTypes.h
+    DirectoryLock.h
     ElapsedTimer.h
     EventLoop.h
     File.h
@@ -20,6 +21,7 @@ set(TILANUX_FOUNDATION_PUBLIC_HEADERS
     LocalSocket.h
     Locale.h
     Logging.h
+    LiveSessionReservation.h
     LruCache.h
     Paths.h
     PendingCalls.h

@@ -6,8 +6,8 @@
 
 #include "Backend.h"
 
-#include "base/BlockDeviceLock.h"
 #include "base/I18n.h"
+#include "base/LiveSessionReservation.h"
 
 #include <chrono>
 #include <cmath>

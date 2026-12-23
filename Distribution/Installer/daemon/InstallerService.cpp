@@ -11,6 +11,7 @@
 #include "base/BlockDeviceLock.h"
 #include "base/EventLoop.h"
 #include "base/File.h"
+#include "base/LiveSessionReservation.h"
 #include "base/Logging.h"
 #include "base/Strings.h"
 
