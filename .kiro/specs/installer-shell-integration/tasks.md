@@ -40,38 +40,38 @@ Verification scope (maintainer decision): implementation tasks add no new test s
     - Update CMake, translations, packaging install paths and existing test source references.
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5_
 
-- [ ] 2. Installer shell integration, functional completion and installed-system isolation
-  - [ ] 2.1 Add Window_Manager presentation scope and utility stack mechanics
+- [x] 2. Installer shell integration, functional completion and installed-system isolation
+  - [x] 2.1 Add Window_Manager presentation scope and utility stack mechanics
     - Add `PresentationScope` on windows and an active scope on `WindowManager`, using an independent visibility flag. Filter hit testing, focus, activation, MRU, switcher, overview, task lists and window menus. Refuse activation from out-of-scope windows. Children inherit their parent's scope. Assign System scope to System_Surfaces by their trusted roles.
     - Add utility stack mechanics: membership through recorded shell activation tokens, `placeUtility` placement, stacking above the installer, move and minimize disabled, resize and maximize limited to the work area, focus return on close, and release of the constraints on Desktop commit.
     - _Requirements: 11.2, 12.1, 12.2, 12.3, 12.4, 12.5, 15.1, 15.2, 15.3, 15.5_
 
-  - [ ] 2.2 Implement reversible shell compositions and ShellTransition
+  - [x] 2.2 Implement reversible shell compositions and ShellTransition
     - Implement the `PresentationTransition` model and `ShellTransition` (generations, joined waiters, failure deadline used only for failure detection, the commit order from the design, deferred retirement).
     - Build `InstallationPresentation` (installer association with a PID start-time guard, installation menu commands, static wallpaper policy, recovery surface, `launchUtility`) and `DesktopPresentation` (Dock, Launchpad, clipboard picker, notification UI, desktop commands, Files surface request, readiness) with explicit prepare, commit and retire.
     - Keep the shared components in `ShellComposition` and move clipboard history storage there. Make `MenuBarWindow::setConfiguration` bidirectional and replace `AppMenusModel::setInstallation` with contextual command sets: no Utilities dropdown, a direct Terminal heading, Window limited to installation windows, Try Tilanux, Restart and Shut Down disabled unless the job is idle.
     - Route accelerators through `ShellComposition` and remove the captured `DesktopShell*`. Extend `org.tilanux.LiveShell` per the design, and remove `desktopActive`. Derive `JobState` from the service, adding a read-only `State` property only if `Running` cannot represent authorization.
     - _Requirements: 5.5, 7.1, 7.2, 7.3, 7.4, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 9.2, 9.4, 9.5, 9.6, 9.7, 10.2, 10.3, 11.3, 11.4, 11.5, 13.1, 13.2, 13.3, 13.4, 14.1, 14.2, 14.3, 14.4, 14.5, 14.7, 18.1, 19.1, 19.2, 19.3, 19.4_
 
-  - [ ] 2.3 Integrate the installer application with reversible presentation
+  - [x] 2.3 Integrate the installer application with reversible presentation
     - Converge all activation routes in `Main.cpp` on `requestInstallation()`, through the existing `org.tilanux.InstallerWindow` single instance. Remove `openLive` and the ordinary-window mode. On non-live systems, exit with a clear message.
     - Implement `InstallationWorkflow::restore`, the handling of `InstallationRequested` and `installationPrepared` after a frame commit, a storage refresh on restore, and the Result page after success.
     - In `tryDesktop`, confirm before abandoning configured choices and keep the process alive on success. Remove Quit Installer from the menu. Make Ctrl+Q and Ctrl+W follow the state-specific behavior. Launch Disk Utility through `launchUtility`, with failure alerts. Clear credentials on restore and on leaving the workflow.
     - Update existing installer window and compositor handoff tests whose expectations encode the superseded behavior (desktop relaunch now restores installation presentation).
     - _Requirements: 9.1, 9.3, 10.1, 10.4, 10.5, 10.6, 10.7, 11.1, 11.6, 14.6, 15.4, 15.7, 18.5, 23.6_
 
-  - [ ] 2.4 Harden the installation engine and isolate the installed system
+  - [x] 2.4 Harden the installation engine and isolate the installed system
     - In the Installation_Service: revalidate destination identity and layout immediately before destructive stages; use overflow-checked geometry arithmetic; check every subprocess exit status; give mounts, inhibitors and reservations RAII ownership; report partial target state truthfully; report success only after the final sync; enforce lock and reservation conflicts before writes.
     - Audit and correct isolation. Purge the `tilanux-installer` package contents (executables, launchers, autostart entries, D-Bus activation files, systemd units, polkit policy) from the target. Keep live-config overlay writes confined to the live system. Remove `/usr/lib/live`, the medium APT list and installation state and credentials. Publish no LiveShell object without `/run/live/medium`. Retain shared packages.
     - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5, 16.6, 16.7, 17.1, 17.2, 17.3, 17.4, 17.5, 18.2, 18.3, 18.4, 18.6, 19.5, 19.6_
 
-- [ ] 3. Cleanup, build verification and delivery
-  - [ ] 3.1 Clean up and update documentation
+- [x] 3. Cleanup, build verification and delivery
+  - [x] 3.1 Clean up and update documentation
     - Remove residue: one-way activation code, the desktop relaunch path, duplicate commands, obsolete flags and subscriptions, dead code, unused resources and translations, stale references, redundant targets and debugging code.
     - Update `Documentation/architecture.md`, `PROVENANCE.md`, `SDK.md` and steering to match the delivered organization.
     - _Requirements: 26.1, 26.2, 26.3, 26.4_
 
-  - [ ] 3.2 Build every component (syntax test)
+  - [x] 3.2 Build every component (syntax test)
     - Build all components in manifest order through the components workflow on the integration branch, plus packaging preflight. Fix every compile, link, CMake and packaging error. Report the run and its result.
     - _Requirements: 3.1, 3.2, 3.6_
 
@@ -87,7 +87,7 @@ Verification scope (maintainer decision): implementation tasks add no new test s
     - Adapt candidate workflows to integration-branch provenance without weakening checks. Build candidate packages and the ISO, then run the installation and reversible VM scenarios under BIOS and UEFI on disposable disks.
     - _Requirements: 24.1, 24.2, 24.3, 24.5, 25.1, 25.2, 25.3, 27.1, 27.2, 27.3_
 
-  - [ ] 3.6 Push and report
+  - [x] 3.6 Push and report
     - Push the integration branch without force. Report the commit, branch, what was built and run with results classified as passed, failed, skipped or unverified, and the verification that remains.
     - _Requirements: 1.3, 27.4, 27.5_
 
