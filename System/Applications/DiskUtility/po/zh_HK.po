@@ -84,12 +84,12 @@ msgstr "此磁碟上有正在進行的操作。"
 msgid "Nothing is restored onto the system's disk: the copy would bring another volume's identity, and the computer could start from the wrong one."
 msgstr "不會將任何內容還原到系統所在的磁碟：副本會帶來另一個卷宗的識別資料，電腦可能會從錯誤的卷宗啟動。"
 
-#: src/Actions.cpp src/dialogs/PartitionPlan.cpp
+#: src/Actions.cpp src/planning/PartitionPlan.cpp
 #: src/dialogs/VolumeActions.cpp
 msgid "A Master Boot Record holds at most four partitions."
 msgstr "主開機記錄最多只能容納四個分區。"
 
-#: src/Actions.cpp src/dialogs/PartitionPlan.cpp
+#: src/Actions.cpp src/planning/PartitionPlan.cpp
 #: src/dialogs/VolumeActions.cpp
 msgid "There is no free space for another partition."
 msgstr "沒有可用空間來加入分區。"
@@ -208,7 +208,7 @@ msgid "“{name}” could not be opened."
 msgstr "無法開啟「{name}」。"
 
 #: src/dialogs/DiskImages.cpp src/dialogs/NewImage.cpp
-#: src/dialogs/VolumeFormat.cpp
+#: src/planning/VolumeFormat.cpp
 msgid "Untitled"
 msgstr "未命名"
 
@@ -831,192 +831,192 @@ msgstr "「{name}」只完成了部分分區：「{step}」可能在失敗前已
 msgid "“{name}” was partitioned only in part: the first {count} steps were taken."
 msgstr "「{name}」僅完成部分分區：已執行前 {count} 個步驟。"
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 msgid "Encrypted volumes can't be resized here."
 msgstr "無法在此調整加密卷宗的大小。"
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 msgid "The partition has no filesystem that can be resized."
 msgstr "此分區沒有可調整大小的檔案系統。"
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 msgid "Checking whether the filesystem can be resized…"
 msgstr "正在檢查檔案系統能否調整大小…"
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 #, python-brace-format
 msgid "Resizing {format} needs {tool}, which is not installed."
 msgstr "調整 {format} 的大小需要 {tool}，但尚未安裝。"
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 #, python-brace-format
 msgid "{format} can't be resized."
 msgstr "無法調整 {format} 的大小。"
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 #, python-brace-format
 msgid "Unmount “{name}” to shrink it."
 msgstr "請卸載「{name}」以縮小它。"
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 #, python-brace-format
 msgid "Unmount “{name}” to grow it."
 msgstr "請卸載「{name}」以擴大它。"
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 #, python-brace-format
 msgid "Mount “{name}” to shrink it."
 msgstr "請掛載「{name}」以縮小它。"
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 #, python-brace-format
 msgid "Mount “{name}” to grow it."
 msgstr "請掛載「{name}」以擴大它。"
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 #, python-brace-format
 msgid "{format} can't shrink."
 msgstr "{format} 無法縮小。"
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 #, python-brace-format
 msgid "{format} can't grow."
 msgstr "{format} 無法擴大。"
 
-#: src/dialogs/PartitionPlan.cpp src/dialogs/VolumeActions.cpp
+#: src/planning/PartitionPlan.cpp src/dialogs/VolumeActions.cpp
 msgid "The partition map holds no more partitions."
 msgstr "分區表無法再容納更多分區。"
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 msgid "Extended partitions and the partitions inside them can't be changed here."
 msgstr "無法在此更改擴展分區及其中的分區。"
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 #, python-brace-format
 msgid "“{name}” is too small for {format}, which needs at least {size}."
 msgstr "「{name}」對 {format} 而言太小，{format} 至少需要 {size}。"
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 #, python-brace-format
 msgid "“{name}” can't be resized."
 msgstr "無法調整「{name}」的大小。"
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 #, python-brace-format
 msgid "“{name}” can't be smaller than {size}."
 msgstr "「{name}」不能小於 {size}。"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Unmount “{name}”"
 msgstr "卸載「{name}」"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Lock “{name}”"
 msgstr "鎖定「{name}」"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Delete “{name}”"
 msgstr "刪除「{name}」"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Shrink the filesystem of “{name}” to {size}"
 msgstr "將「{name}」的檔案系統縮小至 {size}"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Resize “{name}” to {size}"
 msgstr "將「{name}」的大小調整為 {size}"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Grow the filesystem of “{name}” to fill its partition"
 msgstr "擴大「{name}」的檔案系統以填滿其分區"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Create a {scheme} on “{name}”"
 msgstr "在「{name}」上建立{scheme}"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Erase “{name}” as encrypted {format}"
 msgstr "將「{name}」清除為加密的 {format}"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Erase “{name}” as {format}"
 msgstr "將「{name}」清除為 {format}"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Create “{name}”, encrypted {format}, {size}"
 msgstr "建立「{name}」，加密的 {format}，{size}"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Create “{name}”, {format}, {size}"
 msgstr "建立「{name}」，{format}，{size}"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Rename “{name}” to “{label}”"
 msgstr "將「{name}」重新命名為「{label}」"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Unmounting “{name}”…"
 msgstr "正在卸載「{name}」…"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Locking “{name}”…"
 msgstr "正在鎖定「{name}」…"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Deleting “{name}”…"
 msgstr "正在刪除「{name}」…"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Resizing the filesystem of “{name}”…"
 msgstr "正在調整「{name}」的檔案系統大小…"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Resizing “{name}”…"
 msgstr "正在調整「{name}」的大小…"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Creating the partition map on “{name}”…"
 msgstr "正在「{name}」上建立分區表…"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Erasing “{name}”…"
 msgstr "正在清除「{name}」…"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Creating “{name}”…"
 msgstr "正在建立「{name}」…"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Renaming “{name}”…"
 msgstr "正在重新命名「{name}」…"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "“{name}” is no longer the one the changes were made for."
 msgstr "「{name}」已不是準備這些更改時的那個裝置。"
 
-#: src/dialogs/PlanRunner.cpp src/images/Transfer.cpp
+#: src/execution/PlanRunner.cpp src/images/Transfer.cpp
 msgid "The disk was removed or replaced by another."
 msgstr "磁碟已被移除或被其他磁碟取代。"
 
@@ -1237,47 +1237,47 @@ msgstr "已刪除「{name}」。"
 msgid "“{name}” could not be deleted."
 msgstr "無法刪除「{name}」。"
 
-#: src/dialogs/VolumeFormat.cpp
+#: src/planning/VolumeFormat.cpp
 msgid "FAT32 (MS-DOS)"
 msgstr "FAT32 (MS-DOS)"
 
-#: src/dialogs/VolumeFormat.cpp src/udisks/Describe.cpp
+#: src/planning/VolumeFormat.cpp src/udisks/Describe.cpp
 #: src/udisks/Properties.cpp
 msgid "Swap"
 msgstr "交換空間"
 
-#: src/dialogs/VolumeFormat.cpp
+#: src/planning/VolumeFormat.cpp
 msgid "The name can't contain control characters."
 msgstr "名稱不能包含控制字元。"
 
-#: src/dialogs/VolumeFormat.cpp
+#: src/planning/VolumeFormat.cpp
 msgid "FAT32 names can only use unaccented letters, digits and simple punctuation."
 msgstr "FAT32 名稱只能使用不帶重音符號的字母、數字和簡單的標點符號。"
 
-#: src/dialogs/VolumeFormat.cpp
+#: src/planning/VolumeFormat.cpp
 #, python-brace-format
 msgid "FAT32 names can't contain “{character}”."
 msgstr "FAT32 名稱不能包含「{character}」。"
 
-#: src/dialogs/VolumeFormat.cpp
+#: src/planning/VolumeFormat.cpp
 #, python-brace-format
 msgid "{format} names can have at most {count} characters."
 msgstr "{format} 名稱最多只能有 {count} 個字元。"
 
-#: src/dialogs/VolumeFormat.cpp
+#: src/planning/VolumeFormat.cpp
 #, python-brace-format
 msgid "{format} names can have at most {count} bytes."
 msgstr "{format} 名稱最多只能有 {count} 個位元組。"
 
-#: src/dialogs/VolumeFormat.cpp
+#: src/planning/VolumeFormat.cpp
 msgid "Checking for its tools…"
 msgstr "正在檢查所需工具…"
 
-#: src/dialogs/VolumeFormat.cpp
+#: src/planning/VolumeFormat.cpp
 msgid "Its tools are not installed."
 msgstr "尚未安裝所需工具。"
 
-#: src/dialogs/VolumeFormat.cpp
+#: src/planning/VolumeFormat.cpp
 #, python-brace-format
 msgid "Needs {tool}, which is not installed."
 msgstr "需要 {tool}，但尚未安裝。"
@@ -1450,31 +1450,31 @@ msgstr "SD 卡"
 msgid "Disk Image"
 msgstr "磁碟映像檔"
 
-#: src/udisks/Guard.cpp
+#: src/execution/Guard.cpp
 msgid "The device is no longer available."
 msgstr "此裝置已無法使用。"
 
-#: src/udisks/Guard.cpp
+#: src/execution/Guard.cpp
 msgid "The disks of the running system could not be found."
 msgstr "找不到運行中系統所在的磁碟。"
 
-#: src/udisks/Guard.cpp
+#: src/execution/Guard.cpp
 msgid "The volume holds the running system."
 msgstr "此卷宗包含運行中的系統。"
 
-#: src/udisks/Guard.cpp
+#: src/execution/Guard.cpp
 msgid "The disk holds the running system."
 msgstr "此磁碟包含運行中的系統。"
 
-#: src/udisks/Operations.cpp
+#: src/execution/Operations.cpp
 msgid "Another operation on this disk is in progress."
 msgstr "此磁碟上的另一個操作正在進行。"
 
-#: src/udisks/Operations.cpp
+#: src/execution/Operations.cpp
 msgid "The disk is no longer available."
 msgstr "此磁碟已無法使用。"
 
-#: src/udisks/Operations.cpp
+#: src/execution/Operations.cpp
 msgid "The disk cannot be ejected."
 msgstr "無法退出此磁碟。"
 

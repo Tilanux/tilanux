@@ -84,12 +84,12 @@ msgstr "Na tomto disku probíhá operace."
 msgid "Nothing is restored onto the system's disk: the copy would bring another volume's identity, and the computer could start from the wrong one."
 msgstr "Na disk systému se nic neobnovuje: kopie by přinesla identitu jiného svazku a počítač by mohl nastartovat ze špatného."
 
-#: src/Actions.cpp src/dialogs/PartitionPlan.cpp
+#: src/Actions.cpp src/planning/PartitionPlan.cpp
 #: src/dialogs/VolumeActions.cpp
 msgid "A Master Boot Record holds at most four partitions."
 msgstr "Hlavní spouštěcí záznam pojme nejvýše čtyři oddíly."
 
-#: src/Actions.cpp src/dialogs/PartitionPlan.cpp
+#: src/Actions.cpp src/planning/PartitionPlan.cpp
 #: src/dialogs/VolumeActions.cpp
 msgid "There is no free space for another partition."
 msgstr "Pro další oddíl není volné místo."
@@ -208,7 +208,7 @@ msgid "“{name}” could not be opened."
 msgstr "„{name}“ nelze otevřít."
 
 #: src/dialogs/DiskImages.cpp src/dialogs/NewImage.cpp
-#: src/dialogs/VolumeFormat.cpp
+#: src/planning/VolumeFormat.cpp
 msgid "Untitled"
 msgstr "Bez názvu"
 
@@ -833,192 +833,192 @@ msgstr "„{name}“ byl rozdělen jen zčásti: krok „{step}“ jej mohl změ
 msgid "“{name}” was partitioned only in part: the first {count} steps were taken."
 msgstr "„{name}“ byl rozdělen jen zčásti: počet provedených kroků: {count}."
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 msgid "Encrypted volumes can't be resized here."
 msgstr "Velikost šifrovaných svazků zde nelze měnit."
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 msgid "The partition has no filesystem that can be resized."
 msgstr "Oddíl nemá systém souborů, jehož velikost lze změnit."
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 msgid "Checking whether the filesystem can be resized…"
 msgstr "Zjišťování, zda lze změnit velikost systému souborů…"
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 #, python-brace-format
 msgid "Resizing {format} needs {tool}, which is not installed."
 msgstr "Změna velikosti {format} vyžaduje {tool}, který není nainstalován."
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 #, python-brace-format
 msgid "{format} can't be resized."
 msgstr "Velikost {format} nelze změnit."
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 #, python-brace-format
 msgid "Unmount “{name}” to shrink it."
 msgstr "Chcete-li „{name}“ zmenšit, odpojte ho."
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 #, python-brace-format
 msgid "Unmount “{name}” to grow it."
 msgstr "Chcete-li „{name}“ zvětšit, odpojte ho."
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 #, python-brace-format
 msgid "Mount “{name}” to shrink it."
 msgstr "Chcete-li „{name}“ zmenšit, připojte ho."
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 #, python-brace-format
 msgid "Mount “{name}” to grow it."
 msgstr "Chcete-li „{name}“ zvětšit, připojte ho."
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 #, python-brace-format
 msgid "{format} can't shrink."
 msgstr "{format} nelze zmenšit."
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 #, python-brace-format
 msgid "{format} can't grow."
 msgstr "{format} nelze zvětšit."
 
-#: src/dialogs/PartitionPlan.cpp src/dialogs/VolumeActions.cpp
+#: src/planning/PartitionPlan.cpp src/dialogs/VolumeActions.cpp
 msgid "The partition map holds no more partitions."
 msgstr "Tabulka oddílů už další oddíly nepojme."
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 msgid "Extended partitions and the partitions inside them can't be changed here."
 msgstr "Rozšířené oddíly a oddíly v nich zde nelze měnit."
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 #, python-brace-format
 msgid "“{name}” is too small for {format}, which needs at least {size}."
 msgstr "„{name}“ je pro {format} příliš malý, vyžaduje alespoň {size}."
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 #, python-brace-format
 msgid "“{name}” can't be resized."
 msgstr "Velikost „{name}“ nelze změnit."
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 #, python-brace-format
 msgid "“{name}” can't be smaller than {size}."
 msgstr "„{name}“ nemůže být menší než {size}."
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Unmount “{name}”"
 msgstr "Odpojit „{name}“"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Lock “{name}”"
 msgstr "Zamknout „{name}“"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Delete “{name}”"
 msgstr "Smazat „{name}“"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Shrink the filesystem of “{name}” to {size}"
 msgstr "Zmenšit systém souborů „{name}“ na {size}"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Resize “{name}” to {size}"
 msgstr "Změnit velikost „{name}“ na {size}"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Grow the filesystem of “{name}” to fill its partition"
 msgstr "Zvětšit systém souborů „{name}“ na celý oddíl"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Create a {scheme} on “{name}”"
 msgstr "Vytvořit {scheme} na „{name}“"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Erase “{name}” as encrypted {format}"
 msgstr "Vymazat „{name}“ jako šifrovaný {format}"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Erase “{name}” as {format}"
 msgstr "Vymazat „{name}“ jako {format}"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Create “{name}”, encrypted {format}, {size}"
 msgstr "Vytvořit „{name}“, šifrovaný {format}, {size}"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Create “{name}”, {format}, {size}"
 msgstr "Vytvořit „{name}“, {format}, {size}"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Rename “{name}” to “{label}”"
 msgstr "Přejmenovat „{name}“ na „{label}“"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Unmounting “{name}”…"
 msgstr "Odpojování „{name}“…"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Locking “{name}”…"
 msgstr "Zamykání „{name}“…"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Deleting “{name}”…"
 msgstr "Mazání „{name}“…"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Resizing the filesystem of “{name}”…"
 msgstr "Změna velikosti systému souborů „{name}“…"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Resizing “{name}”…"
 msgstr "Změna velikosti „{name}“…"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Creating the partition map on “{name}”…"
 msgstr "Vytváření tabulky oddílů na „{name}“…"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Erasing “{name}”…"
 msgstr "Vymazávání „{name}“…"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Creating “{name}”…"
 msgstr "Vytváření „{name}“…"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Renaming “{name}”…"
 msgstr "Přejmenovávání „{name}“…"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "“{name}” is no longer the one the changes were made for."
 msgstr "„{name}“ už není zařízení, pro které byly změny připraveny."
 
-#: src/dialogs/PlanRunner.cpp src/images/Transfer.cpp
+#: src/execution/PlanRunner.cpp src/images/Transfer.cpp
 msgid "The disk was removed or replaced by another."
 msgstr "Disk byl odebrán nebo nahrazen jiným."
 
@@ -1239,47 +1239,47 @@ msgstr "Smazán „{name}“."
 msgid "“{name}” could not be deleted."
 msgstr "„{name}“ nelze smazat."
 
-#: src/dialogs/VolumeFormat.cpp
+#: src/planning/VolumeFormat.cpp
 msgid "FAT32 (MS-DOS)"
 msgstr "FAT32 (MS-DOS)"
 
-#: src/dialogs/VolumeFormat.cpp src/udisks/Describe.cpp
+#: src/planning/VolumeFormat.cpp src/udisks/Describe.cpp
 #: src/udisks/Properties.cpp
 msgid "Swap"
 msgstr "Swap"
 
-#: src/dialogs/VolumeFormat.cpp
+#: src/planning/VolumeFormat.cpp
 msgid "The name can't contain control characters."
 msgstr "Název nesmí obsahovat řídicí znaky."
 
-#: src/dialogs/VolumeFormat.cpp
+#: src/planning/VolumeFormat.cpp
 msgid "FAT32 names can only use unaccented letters, digits and simple punctuation."
 msgstr "Názvy FAT32 mohou obsahovat jen písmena bez diakritiky, číslice a jednoduchou interpunkci."
 
-#: src/dialogs/VolumeFormat.cpp
+#: src/planning/VolumeFormat.cpp
 #, python-brace-format
 msgid "FAT32 names can't contain “{character}”."
 msgstr "Názvy FAT32 nesmí obsahovat „{character}“."
 
-#: src/dialogs/VolumeFormat.cpp
+#: src/planning/VolumeFormat.cpp
 #, python-brace-format
 msgid "{format} names can have at most {count} characters."
 msgstr "Názvy {format} mohou mít nejvýše {count} znaků."
 
-#: src/dialogs/VolumeFormat.cpp
+#: src/planning/VolumeFormat.cpp
 #, python-brace-format
 msgid "{format} names can have at most {count} bytes."
 msgstr "Názvy {format} mohou mít nejvýše {count} bajtů."
 
-#: src/dialogs/VolumeFormat.cpp
+#: src/planning/VolumeFormat.cpp
 msgid "Checking for its tools…"
 msgstr "Hledání nástrojů…"
 
-#: src/dialogs/VolumeFormat.cpp
+#: src/planning/VolumeFormat.cpp
 msgid "Its tools are not installed."
 msgstr "Nástroje nejsou nainstalovány."
 
-#: src/dialogs/VolumeFormat.cpp
+#: src/planning/VolumeFormat.cpp
 #, python-brace-format
 msgid "Needs {tool}, which is not installed."
 msgstr "Vyžaduje {tool}, který není nainstalován."
@@ -1458,31 +1458,31 @@ msgstr "SD karta"
 msgid "Disk Image"
 msgstr "Obraz disku"
 
-#: src/udisks/Guard.cpp
+#: src/execution/Guard.cpp
 msgid "The device is no longer available."
 msgstr "Zařízení už není k dispozici."
 
-#: src/udisks/Guard.cpp
+#: src/execution/Guard.cpp
 msgid "The disks of the running system could not be found."
 msgstr "Disky běžícího systému nelze najít."
 
-#: src/udisks/Guard.cpp
+#: src/execution/Guard.cpp
 msgid "The volume holds the running system."
 msgstr "Na svazku je běžící systém."
 
-#: src/udisks/Guard.cpp
+#: src/execution/Guard.cpp
 msgid "The disk holds the running system."
 msgstr "Na disku je běžící systém."
 
-#: src/udisks/Operations.cpp
+#: src/execution/Operations.cpp
 msgid "Another operation on this disk is in progress."
 msgstr "Na tomto disku probíhá jiná operace."
 
-#: src/udisks/Operations.cpp
+#: src/execution/Operations.cpp
 msgid "The disk is no longer available."
 msgstr "Disk už není k dispozici."
 
-#: src/udisks/Operations.cpp
+#: src/execution/Operations.cpp
 msgid "The disk cannot be ejected."
 msgstr "Disk nelze vysunout."
 

@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include "dialogs/PlanRunner.h"
+#include "execution/PlanRunner.h"
 #include "udisks/Tree.h"
 
 #include <string>

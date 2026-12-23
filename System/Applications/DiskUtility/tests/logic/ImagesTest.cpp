@@ -4,7 +4,7 @@
 #include "FakeUdisks.h"
 
 #include "Application.h"
-#include "dialogs/VolumeFormat.h"
+#include "planning/VolumeFormat.h"
 #include "images/Formats.h"
 #include "images/ImageFile.h"
 #include "images/Progress.h"

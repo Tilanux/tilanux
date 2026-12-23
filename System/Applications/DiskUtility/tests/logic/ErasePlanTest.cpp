@@ -3,14 +3,14 @@
 
 #include "FakeUdisks.h"
 
-#include "dialogs/ErasePlan.h"
-#include "dialogs/PartitionPlan.h"
-#include "dialogs/PlanRunner.h"
-#include "dialogs/VolumeFormat.h"
+#include "planning/ErasePlan.h"
+#include "planning/PartitionPlan.h"
+#include "execution/PlanRunner.h"
+#include "planning/VolumeFormat.h"
 #include "udisks/Describe.h"
 #include "udisks/Identity.h"
 #include "udisks/Model.h"
-#include "udisks/Operations.h"
+#include "execution/Operations.h"
 
 #include "base/DBusTypes.h"
 #include "base/EventLoop.h"

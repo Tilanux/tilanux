@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "udisks/Guard.h"
+#include "execution/Guard.h"
 #include "udisks/Model.h"
 
 #include "base/I18n.h"

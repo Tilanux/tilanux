@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "dialogs/ErasePlan.h"
-#include "dialogs/PartitionPlan.h"
-#include "dialogs/VolumeFormat.h"
+#include "planning/ErasePlan.h"
+#include "planning/PartitionPlan.h"
+#include "planning/VolumeFormat.h"
 
 #include "udisks/Describe.h"
 #include "udisks/Model.h"

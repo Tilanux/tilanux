@@ -7,7 +7,7 @@
 #include "views/Context.h"
 
 #include "udisks/Errors.h"
-#include "udisks/Operations.h"
+#include "execution/Operations.h"
 
 #include "base/I18n.h"
 #include "ui/ColorProvider.h"

@@ -6,7 +6,7 @@
 #include "images/Copy.h"
 #include "udisks/Backend.h"
 #include "udisks/Identity.h"
-#include "udisks/Operations.h"
+#include "execution/Operations.h"
 
 #include "base/Signal.h"
 #include "base/WeakPtr.h"

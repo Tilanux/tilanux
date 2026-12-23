@@ -84,12 +84,12 @@ msgstr "이 디스크에서 작업이 진행 중입니다."
 msgid "Nothing is restored onto the system's disk: the copy would bring another volume's identity, and the computer could start from the wrong one."
 msgstr "시스템 디스크에는 아무것도 복원하지 않습니다. 사본이 다른 볼륨의 식별 정보를 가져와 컴퓨터가 잘못된 볼륨에서 시동할 수 있습니다."
 
-#: src/Actions.cpp src/dialogs/PartitionPlan.cpp
+#: src/Actions.cpp src/planning/PartitionPlan.cpp
 #: src/dialogs/VolumeActions.cpp
 msgid "A Master Boot Record holds at most four partitions."
 msgstr "마스터 부트 레코드에는 파티션을 최대 4개까지만 만들 수 있습니다."
 
-#: src/Actions.cpp src/dialogs/PartitionPlan.cpp
+#: src/Actions.cpp src/planning/PartitionPlan.cpp
 #: src/dialogs/VolumeActions.cpp
 msgid "There is no free space for another partition."
 msgstr "다른 파티션을 만들 여유 공간이 없습니다."
@@ -208,7 +208,7 @@ msgid "“{name}” could not be opened."
 msgstr "“{name}”을(를) 열 수 없습니다."
 
 #: src/dialogs/DiskImages.cpp src/dialogs/NewImage.cpp
-#: src/dialogs/VolumeFormat.cpp
+#: src/planning/VolumeFormat.cpp
 msgid "Untitled"
 msgstr "제목 없음"
 
@@ -831,192 +831,192 @@ msgstr "“{name}”의 파티션은 일부만 나뉘었습니다. “{step}” 
 msgid "“{name}” was partitioned only in part: the first {count} steps were taken."
 msgstr "“{name}”의 파티션 작업이 일부만 완료되었습니다: 처음 {count}단계가 진행되었습니다."
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 msgid "Encrypted volumes can't be resized here."
 msgstr "암호화된 볼륨은 여기에서 크기를 조절할 수 없습니다."
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 msgid "The partition has no filesystem that can be resized."
 msgstr "파티션에 크기를 조절할 수 있는 파일 시스템이 없습니다."
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 msgid "Checking whether the filesystem can be resized…"
 msgstr "파일 시스템의 크기를 조절할 수 있는지 확인하는 중…"
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 #, python-brace-format
 msgid "Resizing {format} needs {tool}, which is not installed."
 msgstr "{format}의 크기를 조절하려면 {tool}이(가) 필요하지만 설치되어 있지 않습니다."
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 #, python-brace-format
 msgid "{format} can't be resized."
 msgstr "{format}은(는) 크기를 조절할 수 없습니다."
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 #, python-brace-format
 msgid "Unmount “{name}” to shrink it."
 msgstr "줄이려면 “{name}”을(를) 마운트 해제하십시오."
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 #, python-brace-format
 msgid "Unmount “{name}” to grow it."
 msgstr "늘리려면 “{name}”을(를) 마운트 해제하십시오."
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 #, python-brace-format
 msgid "Mount “{name}” to shrink it."
 msgstr "줄이려면 “{name}”을(를) 마운트하십시오."
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 #, python-brace-format
 msgid "Mount “{name}” to grow it."
 msgstr "늘리려면 “{name}”을(를) 마운트하십시오."
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 #, python-brace-format
 msgid "{format} can't shrink."
 msgstr "{format}은(는) 줄일 수 없습니다."
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 #, python-brace-format
 msgid "{format} can't grow."
 msgstr "{format}은(는) 늘릴 수 없습니다."
 
-#: src/dialogs/PartitionPlan.cpp src/dialogs/VolumeActions.cpp
+#: src/planning/PartitionPlan.cpp src/dialogs/VolumeActions.cpp
 msgid "The partition map holds no more partitions."
 msgstr "파티션 맵에 파티션을 더 추가할 수 없습니다."
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 msgid "Extended partitions and the partitions inside them can't be changed here."
 msgstr "확장 파티션과 그 안의 파티션은 여기에서 변경할 수 없습니다."
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 #, python-brace-format
 msgid "“{name}” is too small for {format}, which needs at least {size}."
 msgstr "“{name}”이(가) {format}에 비해 너무 작습니다. {format}에는 최소 {size}이(가) 필요합니다."
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 #, python-brace-format
 msgid "“{name}” can't be resized."
 msgstr "“{name}”의 크기를 조절할 수 없습니다."
 
-#: src/dialogs/PartitionPlan.cpp
+#: src/planning/PartitionPlan.cpp
 #, python-brace-format
 msgid "“{name}” can't be smaller than {size}."
 msgstr "“{name}”은(는) {size}보다 작을 수 없습니다."
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Unmount “{name}”"
 msgstr "“{name}” 마운트 해제"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Lock “{name}”"
 msgstr "“{name}” 잠그기"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Delete “{name}”"
 msgstr "“{name}” 삭제"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Shrink the filesystem of “{name}” to {size}"
 msgstr "“{name}”의 파일 시스템을 {size}(으)로 축소"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Resize “{name}” to {size}"
 msgstr "“{name}”의 크기를 {size}(으)로 조절"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Grow the filesystem of “{name}” to fill its partition"
 msgstr "“{name}”의 파일 시스템을 파티션 크기에 맞게 확장"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Create a {scheme} on “{name}”"
 msgstr "“{name}”에 {scheme} 생성"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Erase “{name}” as encrypted {format}"
 msgstr "“{name}”을(를) 암호화된 {format}(으)로 지우기"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Erase “{name}” as {format}"
 msgstr "“{name}”을(를) {format}(으)로 지우기"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Create “{name}”, encrypted {format}, {size}"
 msgstr "“{name}” 생성, 암호화된 {format}, {size}"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Create “{name}”, {format}, {size}"
 msgstr "“{name}” 생성, {format}, {size}"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Rename “{name}” to “{label}”"
 msgstr "“{name}”의 이름을 “{label}”(으)로 변경"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Unmounting “{name}”…"
 msgstr "“{name}” 마운트 해제 중…"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Locking “{name}”…"
 msgstr "“{name}” 잠그는 중…"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Deleting “{name}”…"
 msgstr "“{name}” 삭제 중…"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Resizing the filesystem of “{name}”…"
 msgstr "“{name}”의 파일 시스템 크기 조절 중…"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Resizing “{name}”…"
 msgstr "“{name}” 크기 조절 중…"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Creating the partition map on “{name}”…"
 msgstr "“{name}”에 파티션 맵 생성 중…"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Erasing “{name}”…"
 msgstr "“{name}” 지우는 중…"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Creating “{name}”…"
 msgstr "“{name}” 생성 중…"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "Renaming “{name}”…"
 msgstr "“{name}” 이름 변경 중…"
 
-#: src/dialogs/PlanRunner.cpp
+#: src/execution/PlanRunner.cpp
 #, python-brace-format
 msgid "“{name}” is no longer the one the changes were made for."
 msgstr "“{name}”은(는) 변경을 준비했던 장치가 더 이상 아닙니다."
 
-#: src/dialogs/PlanRunner.cpp src/images/Transfer.cpp
+#: src/execution/PlanRunner.cpp src/images/Transfer.cpp
 msgid "The disk was removed or replaced by another."
 msgstr "디스크가 제거되었거나 다른 디스크로 교체되었습니다."
 
@@ -1237,47 +1237,47 @@ msgstr "“{name}”을(를) 삭제했습니다."
 msgid "“{name}” could not be deleted."
 msgstr "“{name}”을(를) 삭제할 수 없습니다."
 
-#: src/dialogs/VolumeFormat.cpp
+#: src/planning/VolumeFormat.cpp
 msgid "FAT32 (MS-DOS)"
 msgstr "FAT32 (MS-DOS)"
 
-#: src/dialogs/VolumeFormat.cpp src/udisks/Describe.cpp
+#: src/planning/VolumeFormat.cpp src/udisks/Describe.cpp
 #: src/udisks/Properties.cpp
 msgid "Swap"
 msgstr "스왑"
 
-#: src/dialogs/VolumeFormat.cpp
+#: src/planning/VolumeFormat.cpp
 msgid "The name can't contain control characters."
 msgstr "이름에 제어 문자를 포함할 수 없습니다."
 
-#: src/dialogs/VolumeFormat.cpp
+#: src/planning/VolumeFormat.cpp
 msgid "FAT32 names can only use unaccented letters, digits and simple punctuation."
 msgstr "FAT32 이름에는 악센트 없는 영문자, 숫자 및 간단한 문장 부호만 사용할 수 있습니다."
 
-#: src/dialogs/VolumeFormat.cpp
+#: src/planning/VolumeFormat.cpp
 #, python-brace-format
 msgid "FAT32 names can't contain “{character}”."
 msgstr "FAT32 이름에는 “{character}”을(를) 포함할 수 없습니다."
 
-#: src/dialogs/VolumeFormat.cpp
+#: src/planning/VolumeFormat.cpp
 #, python-brace-format
 msgid "{format} names can have at most {count} characters."
 msgstr "{format} 이름은 최대 {count}자까지 가능합니다."
 
-#: src/dialogs/VolumeFormat.cpp
+#: src/planning/VolumeFormat.cpp
 #, python-brace-format
 msgid "{format} names can have at most {count} bytes."
 msgstr "{format} 이름은 최대 {count}바이트까지 가능합니다."
 
-#: src/dialogs/VolumeFormat.cpp
+#: src/planning/VolumeFormat.cpp
 msgid "Checking for its tools…"
 msgstr "도구를 확인하는 중…"
 
-#: src/dialogs/VolumeFormat.cpp
+#: src/planning/VolumeFormat.cpp
 msgid "Its tools are not installed."
 msgstr "도구가 설치되어 있지 않습니다."
 
-#: src/dialogs/VolumeFormat.cpp
+#: src/planning/VolumeFormat.cpp
 #, python-brace-format
 msgid "Needs {tool}, which is not installed."
 msgstr "{tool}이(가) 필요하지만 설치되어 있지 않습니다."
@@ -1450,31 +1450,31 @@ msgstr "SD 카드"
 msgid "Disk Image"
 msgstr "디스크 이미지"
 
-#: src/udisks/Guard.cpp
+#: src/execution/Guard.cpp
 msgid "The device is no longer available."
 msgstr "장치를 더 이상 사용할 수 없습니다."
 
-#: src/udisks/Guard.cpp
+#: src/execution/Guard.cpp
 msgid "The disks of the running system could not be found."
 msgstr "실행 중인 시스템의 디스크를 찾을 수 없습니다."
 
-#: src/udisks/Guard.cpp
+#: src/execution/Guard.cpp
 msgid "The volume holds the running system."
 msgstr "이 볼륨에 실행 중인 시스템이 있습니다."
 
-#: src/udisks/Guard.cpp
+#: src/execution/Guard.cpp
 msgid "The disk holds the running system."
 msgstr "이 디스크에 실행 중인 시스템이 있습니다."
 
-#: src/udisks/Operations.cpp
+#: src/execution/Operations.cpp
 msgid "Another operation on this disk is in progress."
 msgstr "이 디스크에서 다른 작업이 진행 중입니다."
 
-#: src/udisks/Operations.cpp
+#: src/execution/Operations.cpp
 msgid "The disk is no longer available."
 msgstr "디스크를 더 이상 사용할 수 없습니다."
 
-#: src/udisks/Operations.cpp
+#: src/execution/Operations.cpp
 msgid "The disk cannot be ejected."
 msgstr "디스크를 추출할 수 없습니다."
 

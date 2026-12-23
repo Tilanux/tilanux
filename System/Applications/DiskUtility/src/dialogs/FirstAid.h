@@ -9,7 +9,7 @@
 #include "Actions.h"
 #include "dialogs/IdentityGuard.h"
 #include "udisks/Identity.h"
-#include "udisks/Operations.h"
+#include "execution/Operations.h"
 
 #include "base/Signal.h"
 

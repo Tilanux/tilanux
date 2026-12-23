@@ -3,9 +3,9 @@
 
 #pragma once
 
-#include "dialogs/ErasePlan.h"
+#include "planning/ErasePlan.h"
 #include "dialogs/IdentityGuard.h"
-#include "dialogs/VolumeFormat.h"
+#include "planning/VolumeFormat.h"
 #include "udisks/Tree.h"
 
 #include "base/Signal.h"

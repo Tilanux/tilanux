@@ -14,7 +14,7 @@
 #include "images/ImageFile.h"
 #include "udisks/Describe.h"
 #include "udisks/Model.h"
-#include "udisks/Operations.h"
+#include "execution/Operations.h"
 #include "views/Context.h"
 
 #include "base/EventLoop.h"

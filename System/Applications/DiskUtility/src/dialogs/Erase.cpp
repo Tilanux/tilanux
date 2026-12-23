@@ -5,13 +5,13 @@
 
 #include "dialogs/Cards.h"
 #include "dialogs/ChoiceButton.h"
-#include "dialogs/PartitionPlan.h"
-#include "dialogs/PlanRunner.h"
+#include "planning/PartitionPlan.h"
+#include "execution/PlanRunner.h"
 #include "views/Context.h"
 
 #include "udisks/Describe.h"
 #include "udisks/Model.h"
-#include "udisks/Operations.h"
+#include "execution/Operations.h"
 
 #include "base/I18n.h"
 #include "ui/ColorProvider.h"

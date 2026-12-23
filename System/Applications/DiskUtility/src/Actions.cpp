@@ -3,9 +3,9 @@
 
 #include "Actions.h"
 
-#include "udisks/Guard.h"
+#include "execution/Guard.h"
 #include "udisks/Model.h"
-#include "udisks/Operations.h"
+#include "execution/Operations.h"
 
 #include "base/I18n.h"
 

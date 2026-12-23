@@ -4,8 +4,8 @@
 #pragma once
 
 #include "dialogs/IdentityGuard.h"
-#include "dialogs/PartitionPlan.h"
-#include "dialogs/VolumeFormat.h"
+#include "planning/PartitionPlan.h"
+#include "planning/VolumeFormat.h"
 
 #include "base/Signal.h"
 

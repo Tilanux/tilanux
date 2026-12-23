@@ -17,7 +17,7 @@
 #include "dialogs/VolumeTools.h"
 #include "udisks/Describe.h"
 #include "udisks/Model.h"
-#include "udisks/Operations.h"
+#include "execution/Operations.h"
 
 #include "base/EventLoop.h"
 #include "base/I18n.h"

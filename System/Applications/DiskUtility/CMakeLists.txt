@@ -19,10 +19,9 @@ find_package(TilanuxUI REQUIRED)
 add_library(disk-utility-core STATIC
     src/Actions.cpp
     src/Application.cpp
-    src/dialogs/ErasePlan.cpp
-    src/dialogs/PartitionPlan.cpp
-    src/dialogs/PlanRunner.cpp
-    src/dialogs/VolumeFormat.cpp
+    src/execution/Guard.cpp
+    src/execution/Operations.cpp
+    src/execution/PlanRunner.cpp
     src/images/BlankImage.cpp
     src/images/Copy.cpp
     src/images/Formats.cpp
@@ -30,14 +29,15 @@ add_library(disk-utility-core STATIC
     src/images/Progress.cpp
     src/images/Size.cpp
     src/images/Transfer.cpp
+    src/planning/ErasePlan.cpp
+    src/planning/PartitionPlan.cpp
+    src/planning/VolumeFormat.cpp
     src/udisks/Bus.cpp
     src/udisks/Describe.cpp
     src/udisks/Errors.cpp
-    src/udisks/Guard.cpp
     src/udisks/Holders.cpp
     src/udisks/Identity.cpp
     src/udisks/Model.cpp
-    src/udisks/Operations.cpp
     src/udisks/Parse.cpp
     src/udisks/Properties.cpp
     src/udisks/Smart.cpp

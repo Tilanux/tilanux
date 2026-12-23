@@ -8,7 +8,7 @@
 #include "images/ImageFile.h"
 #include "images/Transfer.h"
 #include "udisks/Model.h"
-#include "udisks/Operations.h"
+#include "execution/Operations.h"
 #include "udisks/Tree.h"
 
 #include "base/EventLoop.h"

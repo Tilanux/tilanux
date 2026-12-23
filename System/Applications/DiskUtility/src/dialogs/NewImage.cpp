@@ -4,7 +4,7 @@
 #include "dialogs/NewImage.h"
 #include "dialogs/Cards.h"
 #include "dialogs/ChoiceButton.h"
-#include "dialogs/VolumeFormat.h"
+#include "planning/VolumeFormat.h"
 
 #include "images/ImageFile.h"
 #include "images/Size.h"

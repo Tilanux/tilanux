@@ -4,12 +4,12 @@
 #include "dialogs/Rename.h"
 
 #include "dialogs/Cards.h"
-#include "dialogs/VolumeFormat.h"
+#include "planning/VolumeFormat.h"
 #include "views/Context.h"
 
 #include "udisks/Describe.h"
 #include "udisks/Model.h"
-#include "udisks/Operations.h"
+#include "execution/Operations.h"
 
 #include "base/I18n.h"
 #include "ui/ColorProvider.h"

@@ -4,8 +4,8 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "udisks/Operations.h"
-#include "udisks/Guard.h"
+#include "execution/Operations.h"
+#include "execution/Guard.h"
 #include "udisks/Model.h"
 
 #include "base/BlockDeviceLock.h"

@@ -6,7 +6,7 @@
 #include "dialogs/ChoiceButton.h"
 #include "dialogs/Partition.h"
 #include "dialogs/PieChart.h"
-#include "dialogs/VolumeFormat.h"
+#include "planning/VolumeFormat.h"
 #include "udisks/Describe.h"
 #include "udisks/Model.h"
 #include "views/Context.h"
