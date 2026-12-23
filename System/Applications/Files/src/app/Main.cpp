@@ -6,6 +6,7 @@
 
 #include "app/Application.h"
 #include "core/Launcher.h"
+#include "desktop/DesktopSurface.h"
 
 #include "base/CommandLine.h"
 #include "base/DBus.h"
