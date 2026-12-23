@@ -8,8 +8,11 @@
 #include <algorithm>
 #include <functional>
 #include <filesystem>
+#include <sstream>
 #include <string>
 #include <string_view>
+#include <utility>
+#include <vector>
 #include <linux/input-event-codes.h>
 #include <sys/socket.h>
 #include <unistd.h>
@@ -683,6 +686,34 @@ TEST_P(LiveClients, InstallerUtilitiesAndHandoff)
     base::Process installer, utility, files;
     for (auto *process : {&installer, &utility, &files})
         process->setOutputForwarded(true);
+    std::vector<std::string> exits;
+    const std::pair<base::Process *, const char *> named[] {{&installer, "installer"}, {&utility, "utility"},
+                                                            {&files, "files"}};
+    for (const auto &entry : named) {
+        const char *label = entry.second;
+        entry.first->onFinished = [&exits, label](int code, bool crashed) {
+            exits.push_back(std::string(label) + (crashed ? " crashed " : " exited ") + std::to_string(code));
+        };
+    }
+    // What the window manager and the shell hold, for a failed expectation.
+    const auto describe = [&] {
+        std::ostringstream out;
+        out << "presentation " << shell::toString(composition->transition().state()) << ", wallpaper ready "
+            << composition->wallpaper().isReady() << ", installer pid "
+            << (installer.isRunning() ? installer.pid() : 0);
+        for (const auto &exit : exits)
+            out << "\n  " << exit;
+        for (const wm::Window *window : manager.windows())
+            out << "\n  window pid " << window->processId() << " app " << window->applicationId() << " role "
+                << int(window->role()) << " scope " << int(window->presentationScope()) << " mapped "
+                << window->targetVisibility() << " shown " << window->isInActivePresentation() << " stack "
+                << window->isInUtilityStack();
+        auto &tasks = shell->taskWindows();
+        const auto *current = tasks.window(tasks.activeWindow());
+        out << "\n  tasks " << tasks.windows().size() << ", active " << (current ? current->appId : "none")
+            << " pid " << (current ? current->pid : 0) << " menu " << bool(current && current->mainMenu);
+        return out.str();
+    };
     // The component container has no session runtime. This one starts what
     // the shell launches as the supervised runtime would, with the activation
     // token the shell gave: the installer for Retry, and the utilities the
@@ -713,7 +744,7 @@ TEST_P(LiveClients, InstallerUtilitiesAndHandoff)
     ASSERT_TRUE(runtime.publish());
     ASSERT_TRUE(session->requestName("org.tilanux.AppRuntime"));
     ASSERT_TRUE(installer.start("tilanux-installer", {"--autostart"}));
-    ASSERT_TRUE(test::runUntil([&] { return active(installer) && composition->readyForStartup(); }, 20s));
+    ASSERT_TRUE(test::runUntil([&] { return active(installer) && composition->readyForStartup(); }, 20s)) << describe();
     ASSERT_EQ(count(wm::WindowRole::Dock), 0);
     capture("first-frame");
     auto &menus = composition->menus();
@@ -750,7 +781,7 @@ TEST_P(LiveClients, InstallerUtilitiesAndHandoff)
     });
     ASSERT_NE(heading, headings.end());
     menus.model().trigger(size_t(heading - headings.begin()));
-    ASSERT_TRUE(test::runUntil([&] { return active(utility); }, 15s));
+    ASSERT_TRUE(test::runUntil([&] { return active(utility); }, 15s)) << describe();
     ASSERT_TRUE(mainWindowOf(utility));
     EXPECT_TRUE(mainWindowOf(utility)->isInUtilityStack());
     ASSERT_TRUE(test::runUntil([&] {
@@ -798,7 +829,7 @@ TEST_P(LiveClients, InstallerUtilitiesAndHandoff)
         ASSERT_TRUE(test::runUntil([&] {
             const auto *current = tasks.window(tasks.activeWindow());
             return current && current->appId == "tilanux-disk-utility";
-        }, 15s));
+        }, 15s)) << describe();
         ASSERT_TRUE(mainWindowOf(utility));
         EXPECT_TRUE(mainWindowOf(utility)->isInUtilityStack());
         capture("chooser-disk-utility");
@@ -821,22 +852,22 @@ TEST_P(LiveClients, InstallerUtilitiesAndHandoff)
     // The real Retry command starts the installer through the runtime.
     inputManager.onKey(std::chrono::steady_clock::now(), KEY_SPACE, true);
     inputManager.onKey(std::chrono::steady_clock::now(), KEY_SPACE, false);
-    ASSERT_TRUE(test::runUntil([&] { return active(installer) && composition->readyForStartup(); }, 15s));
+    ASSERT_TRUE(test::runUntil([&] { return active(installer) && composition->readyForStartup(); }, 15s)) << describe();
     capture("reopened");
     const auto attempt = [&] {
         return bus->emitSignal("/LiveShell", "org.tilanux.LiveShell", "TryRequested");
     };
     ASSERT_TRUE(attempt());
-    ASSERT_TRUE(test::runUntil([&] { return shell->taskWindows().windows().size() > 1; }, 15s));
+    ASSERT_TRUE(test::runUntil([&] { return shell->taskWindows().windows().size() > 1; }, 15s)) << describe();
     ASSERT_FALSE(composition->desktop());
     capture("handoff-failed");
     installer.terminate();
     ASSERT_TRUE(test::runUntil([&] { return !installer.isRunning() && recovered(); }));
     startFiles(files);
     ASSERT_TRUE(installer.start("tilanux-installer"));
-    ASSERT_TRUE(test::runUntil([&] { return active(installer) && composition->readyForStartup(); }, 15s));
+    ASSERT_TRUE(test::runUntil([&] { return active(installer) && composition->readyForStartup(); }, 15s)) << describe();
     ASSERT_TRUE(attempt());
-    ASSERT_TRUE(test::runUntil([&] { return composition->desktop() != nullptr; }, 15s));
+    ASSERT_TRUE(test::runUntil([&] { return composition->desktop() != nullptr; }, 15s)) << describe();
     ASSERT_EQ(count(wm::WindowRole::Panel), 1);
     ASSERT_EQ(count(wm::WindowRole::Dock), 1);
     EXPECT_EQ(desktopCount(), 1u);
@@ -866,7 +897,7 @@ TEST_P(LiveClients, InstallerUtilitiesAndHandoff)
         return !duplicate.isRunning() && active(installer)
                 && composition->transition().state() == shell::PresentationState::InstallationActive
                 && count(wm::WindowRole::Dock) == 0 && desktopHidden();
-    }, 15s));
+    }, 15s)) << describe();
     EXPECT_EQ(installer.pid(), installerPid);
     EXPECT_EQ(composition->desktop(), nullptr);
     ASSERT_TRUE(mainWindowOf(installer));
