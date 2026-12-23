@@ -45,7 +45,7 @@ import. The application launcher and pending D-Bus calls moved from the
 compositor. FileServices contains the mount and transfer services of the
 file manager import. Shared Wayland XML comes from the compositor and
 retains its wire names and versions. The system information utility derives
-from the Tilanux About window, with hardware formatting in CoreServices.
+from the Tilanux About window, with hardware formatting in SystemServices' SystemInformation.
 The Store appears in the import record only.
 
 Also imported:
@@ -68,7 +68,7 @@ component carries — is documented in `Documentation/UPSTREAM.md`.
 
 ## Shared system libraries
 
-The system information code in `System/Frameworks/SystemServices/CoreServices` derives from
+The system information code in `System/Frameworks/SystemServices/SystemInformation` derives from
 Settings' About page. Process identification originates in the compositor
 shell and System Monitor. The resource readers, including the NVIDIA
 interface, originate in System Monitor. The source notices and upstream

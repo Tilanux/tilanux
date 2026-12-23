@@ -18,8 +18,8 @@ include(CTest)
 include(TilanuxFrameworkHelpers)
 
 add_subdirectory(SystemConfiguration)
-add_subdirectory(CoreServices)
+add_subdirectory(SystemInformation)
 add_subdirectory(DocumentServices/Files)
 add_subdirectory(DocumentServices/PDF)
 
-tilanux_add_translations(tilanux-framework SOURCES SystemConfiguration common DocumentServices/Files CoreServices)
+tilanux_add_translations(tilanux-framework SOURCES SystemConfiguration Localization DocumentServices/Files SystemInformation)

@@ -1,13 +1,13 @@
-# Clients of system services, one library per directory, linking only
-# the toolkit's base library. They form the TilanuxClients package; a
-# consumer asks for them by directory name:
+# Clients of system services, grouped in one directory per domain, each
+# client one library linking only the toolkit's base library. They form
+# the TilanuxClients package; a consumer asks for a client by its name:
 #   find_package(TilanuxClients REQUIRED COMPONENTS appearance)
 #   target_link_libraries(app PRIVATE Tilanux::AppearanceClient)
 
 find_package(TilanuxFoundation REQUIRED)
 
 set(TILANUX_FRAMEWORK_CLIENTS "all" CACHE STRING
-    "The clients/ directories to build: all, or a list of their names")
+    "The domain directories to build: all, or a list of their names")
 
 # tilanux_add_client(<name> TARGET <Target> SOURCES ... HEADERS ... [LIBRARIES ...])
 # builds libtilanux-<name>-client as Tilanux::<Target>, its headers included

@@ -25,7 +25,7 @@ in Tilanux Framework, ICU and GoogleTest for tests.
 
 ## Open-source references
 
-`../../Frameworks/SystemServices/CoreServices/NvmlReader.cpp` reads NVIDIA cards through the driver's
+`../../Frameworks/SystemServices/SystemInformation/NvmlReader.cpp` reads NVIDIA cards through the driver's
 `libnvidia-ml.so.1` the way [Resources](https://gitlab.gnome.org/GNOME/Incubator/resources)
 (GPL-3.0) does: the library opened at run time, each card found by its PCI
 address, and the same NVML queries for activity, video encoder and decoder,

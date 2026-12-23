@@ -39,7 +39,7 @@ function(tilanux_framework_add_library library)
             $<BUILD_INTERFACE:${TILANUX_FRAMEWORK_INCLUDE_DIR}>
             $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
         PRIVATE
-            ${PROJECT_SOURCE_DIR}/common
+            ${PROJECT_SOURCE_DIR}/Localization
     )
     target_link_libraries(${library}
         PUBLIC ${arg_PUBLIC_LIBRARIES}

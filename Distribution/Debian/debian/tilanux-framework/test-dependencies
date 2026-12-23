@@ -5,7 +5,7 @@
 # them (it compiles with tests off).
 #
 # The framework's audio-client tests spawn their own private PipeWire and
-# WirePlumber daemons with test-local configurations (clients/audio/tests/):
+# WirePlumber daemons with test-local configurations (SystemConfiguration/Audio/tests/):
 # pipewire-bin carries /usr/bin/pipewire and /usr/bin/pw-cli, wireplumber
 # carries /usr/bin/wireplumber, and libspa-0.2-modules carries the SPA
 # plugins the tests' pipewire.conf names (audioconvert, support,

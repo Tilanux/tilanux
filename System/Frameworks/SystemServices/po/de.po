@@ -12,1465 +12,1465 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: clients/accounts/AccountsManager.cpp
+#: SystemConfiguration/Accounts/AccountsManager.cpp
 msgid "The accounts service cannot be reached"
 msgstr "Der Kontendienst ist nicht erreichbar"
 
-#: clients/accounts/AccountsManager.cpp
+#: SystemConfiguration/Accounts/AccountsManager.cpp
 msgid "Created user was removed"
 msgstr "Der erstellte Benutzer wurde entfernt"
 
 #. TRANSLATORS: a sound setting that failed, then why, such as "Set device volume: Permission denied".
-#: clients/audio/Backend.cpp
+#: SystemConfiguration/Audio/Backend.cpp
 #, python-brace-format
 msgid "{operation}: {error}"
 msgstr "{operation}: {error}"
 
-#: clients/audio/Backend.cpp
+#: SystemConfiguration/Audio/Backend.cpp
 msgid "Set device volume"
 msgstr "Gerätelautstärke festlegen"
 
-#: clients/audio/Backend.cpp
+#: SystemConfiguration/Audio/Backend.cpp
 msgid "Set audio properties"
 msgstr "Audioeigenschaften festlegen"
 
-#: clients/audio/Backend.cpp
+#: SystemConfiguration/Audio/Backend.cpp
 msgid "Set default device"
 msgstr "Standardgerät festlegen"
 
-#: clients/audio/Backend.cpp
+#: SystemConfiguration/Audio/Backend.cpp
 msgid "Set device profile"
 msgstr "Geräteprofil festlegen"
 
-#: clients/audio/Backend.cpp
+#: SystemConfiguration/Audio/Backend.cpp
 msgid "Set device route"
 msgstr "Geräteausgang festlegen"
 
-#: clients/audio/Backend.cpp
+#: SystemConfiguration/Audio/Backend.cpp
 msgid "Move audio stream"
 msgstr "Audiostream verschieben"
 
-#: clients/bluez/Manager.cpp
+#: SystemConfiguration/Bluetooth/Manager.cpp
 #, python-brace-format
 msgid "Cannot unblock Bluetooth: {error}"
 msgstr "Bluetooth kann nicht entsperrt werden: {error}"
 
-#: clients/bluez/Manager.cpp
+#: SystemConfiguration/Bluetooth/Manager.cpp
 msgid "The device didn't finish pairing in time. Try again."
 msgstr "Das Gerät hat das Koppeln nicht rechtzeitig abgeschlossen. Versuchen Sie es erneut."
 
-#: clients/bluez/Manager.cpp
+#: SystemConfiguration/Bluetooth/Manager.cpp
 msgid "The system D-Bus connection is unavailable."
 msgstr "Die System-D-Bus-Verbindung ist nicht verfügbar."
 
-#: clients/bluez/Manager.cpp
+#: SystemConfiguration/Bluetooth/Manager.cpp
 msgid "Bluetooth is blocked by a hardware switch."
 msgstr "Bluetooth ist durch einen Hardwareschalter blockiert."
 
-#: clients/bluez/Manager.cpp
+#: SystemConfiguration/Bluetooth/Manager.cpp
 msgid "The Bluetooth service is unavailable."
 msgstr "Der Bluetooth-Dienst ist nicht verfügbar."
 
-#: clients/bluez/Manager.cpp
+#: SystemConfiguration/Bluetooth/Manager.cpp
 msgid "Bluetooth couldn't complete the request."
 msgstr "Bluetooth konnte die Anfrage nicht ausführen."
 
-#: clients/bluez/Manager.cpp
+#: SystemConfiguration/Bluetooth/Manager.cpp
 msgid "This device is no longer available."
 msgstr "Dieses Gerät ist nicht mehr verfügbar."
 
-#: clients/bluez/Manager.cpp
+#: SystemConfiguration/Bluetooth/Manager.cpp
 msgid "The device is busy. Try again in a moment."
 msgstr "Das Gerät ist belegt. Versuchen Sie es gleich noch einmal."
 
-#: clients/bluez/Manager.cpp
+#: SystemConfiguration/Bluetooth/Manager.cpp
 msgid "Bluetooth isn't ready yet. Try again in a moment."
 msgstr "Bluetooth ist noch nicht bereit. Versuchen Sie es gleich noch einmal."
 
-#: clients/bluez/Manager.cpp
+#: SystemConfiguration/Bluetooth/Manager.cpp
 msgid "This device has no media player."
 msgstr "Dieses Gerät hat keinen Medienplayer."
 
-#: clients/bluez/Manager.cpp
+#: SystemConfiguration/Bluetooth/Manager.cpp
 msgid "Cannot export the Bluetooth pairing agent: no system bus."
 msgstr "Der Bluetooth-Kopplungsagent kann nicht bereitgestellt werden: kein Systembus."
 
-#: clients/bluez/Manager.cpp
+#: SystemConfiguration/Bluetooth/Manager.cpp
 msgid "Cannot export the Bluetooth pairing agent."
 msgstr "Der Bluetooth-Kopplungsagent kann nicht bereitgestellt werden."
 
-#: clients/bluez/Manager.cpp
+#: SystemConfiguration/Bluetooth/Manager.cpp
 msgid "Enter a PIN containing 1–16 bytes."
 msgstr "Geben Sie eine PIN mit 1–16 Byte ein."
 
-#: clients/bluez/Manager.cpp
+#: SystemConfiguration/Bluetooth/Manager.cpp
 msgid "Enter a passkey containing 1–6 digits."
 msgstr "Geben Sie einen Code mit 1–6 Ziffern ein."
 
-#: clients/bluez/Manager.cpp
+#: SystemConfiguration/Bluetooth/Manager.cpp
 #, python-brace-format
 msgid "Couldn't connect to {device}"
 msgstr "Verbindung mit {device} fehlgeschlagen"
 
-#: clients/bluez/Manager.cpp
+#: SystemConfiguration/Bluetooth/Manager.cpp
 msgid "Couldn't connect to the device"
 msgstr "Verbindung mit dem Gerät fehlgeschlagen"
 
-#: clients/bluez/Manager.cpp
+#: SystemConfiguration/Bluetooth/Manager.cpp
 #, python-brace-format
 msgid "Couldn't disconnect {device}"
 msgstr "{device} konnte nicht getrennt werden"
 
-#: clients/bluez/Manager.cpp
+#: SystemConfiguration/Bluetooth/Manager.cpp
 msgid "Couldn't disconnect the device"
 msgstr "Das Gerät konnte nicht getrennt werden"
 
-#: clients/bluez/Manager.cpp
+#: SystemConfiguration/Bluetooth/Manager.cpp
 #, python-brace-format
 msgid "Couldn't pair with {device}"
 msgstr "Koppeln mit {device} fehlgeschlagen"
 
-#: clients/bluez/Manager.cpp
+#: SystemConfiguration/Bluetooth/Manager.cpp
 msgid "Couldn't pair with the device"
 msgstr "Koppeln mit dem Gerät fehlgeschlagen"
 
-#: clients/bluez/Manager.cpp
+#: SystemConfiguration/Bluetooth/Manager.cpp
 #, python-brace-format
 msgid "Couldn't forget {device}"
 msgstr "{device} konnte nicht entfernt werden"
 
-#: clients/bluez/Manager.cpp
+#: SystemConfiguration/Bluetooth/Manager.cpp
 msgid "Couldn't forget the device"
 msgstr "Das Gerät konnte nicht entfernt werden"
 
-#: clients/bluez/Manager.cpp
+#: SystemConfiguration/Bluetooth/Manager.cpp
 msgid "Try again. If it keeps failing, turn the device off and on again."
 msgstr "Versuchen Sie es erneut. Wenn es weiterhin fehlschlägt, schalten Sie das Gerät aus und wieder ein."
 
-#: clients/bluez/Manager.cpp
+#: SystemConfiguration/Bluetooth/Manager.cpp
 msgid "The device didn't respond in time. Make sure it is turned on and nearby."
 msgstr "Das Gerät hat nicht rechtzeitig geantwortet. Stellen Sie sicher, dass es eingeschaltet und in der Nähe ist."
 
-#: clients/bluez/Manager.cpp
+#: SystemConfiguration/Bluetooth/Manager.cpp
 msgid "The device didn't respond. Make sure it is turned on, nearby, and not connected to another device."
 msgstr "Das Gerät antwortet nicht. Stellen Sie sicher, dass es eingeschaltet, in der Nähe und nicht mit einem anderen Gerät verbunden ist."
 
-#: clients/bluez/Manager.cpp
+#: SystemConfiguration/Bluetooth/Manager.cpp
 msgid "The device no longer recognizes this computer. Forget the device and pair it again."
 msgstr "Das Gerät erkennt diesen Computer nicht mehr. Entfernen Sie das Gerät und koppeln Sie es erneut."
 
-#: clients/bluez/Manager.cpp
+#: SystemConfiguration/Bluetooth/Manager.cpp
 msgid "Pairing failed. Make sure the code matches on both devices and try again."
 msgstr "Koppeln fehlgeschlagen. Stellen Sie sicher, dass der Code auf beiden Geräten übereinstimmt, und versuchen Sie es erneut."
 
-#: clients/bluez/Manager.cpp
+#: SystemConfiguration/Bluetooth/Manager.cpp
 msgid "The device declined the request."
 msgstr "Das Gerät hat die Anfrage abgelehnt."
 
-#: clients/bluez/Manager.cpp
+#: SystemConfiguration/Bluetooth/Manager.cpp
 msgid "The device refused the connection."
 msgstr "Das Gerät hat die Verbindung verweigert."
 
-#: clients/bluez/Manager.cpp
+#: SystemConfiguration/Bluetooth/Manager.cpp
 msgid "The device has no features this computer can use."
 msgstr "Das Gerät hat keine Funktionen, die dieser Computer nutzen kann."
 
-#: clients/bluez/Manager.cpp
+#: SystemConfiguration/Bluetooth/Manager.cpp
 msgid "Bluetooth is turned off."
 msgstr "Bluetooth ist ausgeschaltet."
 
-#: clients/bluez/Manager.cpp
+#: SystemConfiguration/Bluetooth/Manager.cpp
 msgid "Too many devices are connected. Disconnect one and try again."
 msgstr "Zu viele Geräte sind verbunden. Trennen Sie eines und versuchen Sie es erneut."
 
-#: clients/bluez/Manager.cpp
+#: SystemConfiguration/Bluetooth/Manager.cpp
 msgid "The device ended the connection."
 msgstr "Das Gerät hat die Verbindung beendet."
 
-#: clients/bluez/Manager.cpp
+#: SystemConfiguration/Bluetooth/Manager.cpp
 msgid "The connection was interrupted. Try again."
 msgstr "Die Verbindung wurde unterbrochen. Versuchen Sie es erneut."
 
-#: clients/display/DisplayClient.cpp
+#: SystemConfiguration/Displays/DisplayClient.cpp
 msgid "The display operation timed out."
 msgstr "Zeitüberschreitung beim Bildschirmvorgang."
 
-#: clients/display/DisplayClient.cpp
+#: SystemConfiguration/Displays/DisplayClient.cpp
 msgid "The display service restarted."
 msgstr "Der Bildschirmdienst wurde neu gestartet."
 
-#: clients/display/DisplayClient.cpp
+#: SystemConfiguration/Displays/DisplayClient.cpp
 msgid "Unexpected display state."
 msgstr "Unerwarteter Bildschirmzustand."
 
-#: clients/display/OutputModel.cpp
+#: SystemConfiguration/Displays/OutputModel.cpp
 msgid "Built-in Display"
 msgstr "Integrierter Bildschirm"
 
 #. TRANSLATORS: a monitor and the port it is plugged into, such as "DELL U2720Q (DP-1)".
-#: clients/display/OutputModel.cpp
+#: SystemConfiguration/Displays/OutputModel.cpp
 #, python-brace-format
 msgid "{name} ({connector})"
 msgstr "{name} ({connector})"
 
 #. TRANSLATORS: a screen resolution in pixels, such as "1920 × 1080".
-#: clients/display/OutputModel.cpp
+#: SystemConfiguration/Displays/OutputModel.cpp
 #, python-brace-format
 msgid "{width} × {height}"
 msgstr "{width} × {height}"
 
 #. TRANSLATORS: a refresh rate, such as "60.00 Hz".
-#: clients/display/OutputModel.cpp
+#: SystemConfiguration/Displays/OutputModel.cpp
 #, python-brace-format
 msgid "{rate} Hz"
 msgstr "{rate} Hz"
 
 #. TRANSLATORS: the choice that shows other content on this display instead of mirroring another one.
-#: clients/display/OutputModel.cpp
+#: SystemConfiguration/Displays/OutputModel.cpp
 msgid "Extend"
 msgstr "Erweitern"
 
-#: clients/display/Screen.cpp
+#: SystemConfiguration/Displays/Screen.cpp
 msgid "The display service is unavailable."
 msgstr "Der Bildschirmdienst ist nicht verfügbar."
 
-#: clients/display/Screen.cpp
+#: SystemConfiguration/Displays/Screen.cpp
 msgid "Displays changed. The previous draft was discarded."
 msgstr "Die Bildschirme haben sich geändert. Der vorherige Entwurf wurde verworfen."
 
-#: clients/networkmanager/Handler.cpp
+#: SystemConfiguration/Network/Handler.cpp
 msgid "The hotspot could not be started. The Wi-Fi adapter may not support it on this channel or with this password."
 msgstr "Der Hotspot konnte nicht gestartet werden. Der WLAN-Adapter unterstützt ihn möglicherweise nicht auf diesem Kanal oder mit diesem Passwort."
 
-#: clients/networkmanager/Handler.cpp
+#: SystemConfiguration/Network/Handler.cpp
 msgid "No Wi-Fi adapter can run a hotspot."
 msgstr "Kein WLAN-Adapter kann einen Hotspot betreiben."
 
-#: clients/networkmanager/Handler.cpp
+#: SystemConfiguration/Network/Handler.cpp
 msgid "No VPN plugin can read this file. Install the one for your VPN, for example network-manager-openvpn for OpenVPN."
 msgstr "Kein VPN-Plug-in kann diese Datei lesen. Installieren Sie das für Ihr VPN, zum Beispiel network-manager-openvpn für OpenVPN."
 
-#: clients/networkmanager/Handler.cpp
+#: SystemConfiguration/Network/Handler.cpp
 msgid "This file isn't a VPN configuration this system can read."
 msgstr "Diese Datei ist keine VPN-Konfiguration, die dieses System lesen kann."
 
-#: clients/networkmanager/Handler.cpp
+#: SystemConfiguration/Network/Handler.cpp
 msgid "nmcli, which reads VPN files, is not installed."
 msgstr "nmcli, das VPN-Dateien liest, ist nicht installiert."
 
-#: clients/networkmanager/Handler.cpp
+#: SystemConfiguration/Network/Handler.cpp
 msgid "The private key can't be read, so the file would be incomplete."
 msgstr "Der private Schlüssel kann nicht gelesen werden, daher wäre die Datei unvollständig."
 
-#: clients/networkmanager/Handler.cpp
+#: SystemConfiguration/Network/Handler.cpp
 msgid "The file can't be written."
 msgstr "Die Datei kann nicht geschrieben werden."
 
-#: clients/networkmanager/Handler.cpp
+#: SystemConfiguration/Network/Handler.cpp
 msgid "nmcli, which writes VPN files, is not installed."
 msgstr "nmcli, das VPN-Dateien schreibt, ist nicht installiert."
 
-#: clients/networkmanager/Handler.cpp
+#: SystemConfiguration/Network/Handler.cpp
 msgid "The VPN couldn't be written to a file."
 msgstr "Das VPN konnte nicht in eine Datei geschrieben werden."
 
-#: clients/networkmanager/IpUtils.cpp
+#: SystemConfiguration/Network/IpUtils.cpp
 msgid "Automatic (DHCP)"
 msgstr "Automatisch (DHCP)"
 
-#: clients/networkmanager/IpUtils.cpp clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/IpUtils.cpp SystemConfiguration/Network/VpnSchema.cpp
 msgid "Automatic"
 msgstr "Automatisch"
 
-#: clients/networkmanager/IpUtils.cpp
+#: SystemConfiguration/Network/IpUtils.cpp
 msgid "Manual"
 msgstr "Manuell"
 
-#: clients/networkmanager/IpUtils.cpp clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/IpUtils.cpp SystemConfiguration/Network/VpnSchema.cpp
 msgid "Off"
 msgstr "Aus"
 
-#: clients/networkmanager/IpUtils.cpp
+#: SystemConfiguration/Network/IpUtils.cpp
 msgid "DHCP Only"
 msgstr "Nur DHCP"
 
-#: clients/networkmanager/IpUtils.cpp
+#: SystemConfiguration/Network/IpUtils.cpp
 msgid "Link-Local Only"
 msgstr "Nur Link-Local"
 
-#: clients/networkmanager/IpUtils.cpp
+#: SystemConfiguration/Network/IpUtils.cpp
 msgid "Shared to Other Computers"
 msgstr "Für andere Computer freigegeben"
 
-#: clients/networkmanager/IpUtils.cpp
+#: SystemConfiguration/Network/IpUtils.cpp
 msgid "Left to the System"
 msgstr "Dem System überlassen"
 
-#: clients/networkmanager/IpUtils.cpp
+#: SystemConfiguration/Network/IpUtils.cpp
 #, python-brace-format
 msgid "{address} isn't an IPv4 address."
 msgstr "{address} ist keine IPv4-Adresse."
 
-#: clients/networkmanager/IpUtils.cpp
+#: SystemConfiguration/Network/IpUtils.cpp
 #, python-brace-format
 msgid "{address} isn't an IPv6 address."
 msgstr "{address} ist keine IPv6-Adresse."
 
-#: clients/networkmanager/IpUtils.cpp
+#: SystemConfiguration/Network/IpUtils.cpp
 #, python-brace-format
 msgid "{mask} isn't a subnet mask."
 msgstr "{mask} ist keine Subnetzmaske."
 
-#: clients/networkmanager/IpUtils.cpp
+#: SystemConfiguration/Network/IpUtils.cpp
 msgid "The prefix length must be a number from 1 to 128."
 msgstr "Die Präfixlänge muss eine Zahl von 1 bis 128 sein."
 
-#: clients/networkmanager/IpUtils.cpp
+#: SystemConfiguration/Network/IpUtils.cpp
 #, python-brace-format
 msgid "{address} isn't a router address."
 msgstr "{address} ist keine Routeradresse."
 
-#: clients/networkmanager/IpUtils.cpp
+#: SystemConfiguration/Network/IpUtils.cpp
 msgid "IPv4 name servers need IPv4 set to automatic or manual."
 msgstr "IPv4-Nameserver erfordern IPv4 auf „Automatisch“ oder „Manuell“."
 
-#: clients/networkmanager/IpUtils.cpp
+#: SystemConfiguration/Network/IpUtils.cpp
 msgid "IPv6 name servers need IPv6 set to automatic or manual."
 msgstr "IPv6-Nameserver erfordern IPv6 auf „Automatisch“ oder „Manuell“."
 
-#: clients/networkmanager/IpUtils.cpp
+#: SystemConfiguration/Network/IpUtils.cpp
 #, python-brace-format
 msgid "{address} isn't a name server address."
 msgstr "{address} ist keine Nameserveradresse."
 
-#: clients/networkmanager/IpUtils.cpp
+#: SystemConfiguration/Network/IpUtils.cpp
 msgid "Fill in the address and subnet mask."
 msgstr "Geben Sie Adresse und Subnetzmaske ein."
 
 #. TRANSLATORS: a network and the adapter it is on, such as "Home (wlan0)".
-#: clients/networkmanager/NetworkModel.cpp
+#: SystemConfiguration/Network/NetworkModel.cpp
 #, python-brace-format
 msgid "{name} ({device})"
 msgstr "{name} ({device})"
 
-#: clients/networkmanager/NetworkModel.cpp
+#: SystemConfiguration/Network/NetworkModel.cpp
 #, python-brace-format
 msgid "Install {package} to use this VPN."
 msgstr "Installieren Sie {package}, um dieses VPN zu verwenden."
 
-#: clients/networkmanager/NetworkModel.cpp
+#: SystemConfiguration/Network/NetworkModel.cpp
 msgid "Signing in to OpenConnect VPNs isn't supported yet."
 msgstr "Die Anmeldung bei OpenConnect-VPNs wird noch nicht unterstützt."
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Authentication methods"
 msgstr "Authentifizierungsmethoden"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Encryption and compression"
 msgstr "Verschlüsselung und Komprimierung"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Point-to-point encryption"
 msgstr "Punkt-zu-Punkt-Verschlüsselung"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Not required"
 msgstr "Nicht erforderlich"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Any"
 msgstr "Beliebig"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "128-bit"
 msgstr "128 Bit"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "40-bit"
 msgstr "40 Bit"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Stateful encryption"
 msgstr "Zustandsbehaftete Verschlüsselung"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "BSD compression"
 msgstr "BSD-Komprimierung"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Deflate compression"
 msgstr "Deflate-Komprimierung"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "TCP header compression"
 msgstr "TCP-Header-Komprimierung"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Link"
 msgstr "Verbindung"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Send PPP echo packets"
 msgstr "PPP-Echopakete senden"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Default"
 msgstr "Standard"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 #, python-brace-format
 msgid "DH group {number}"
 msgstr "DH-Gruppe {number}"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Server"
 msgstr "Server"
 
 #. TRANSLATORS: keep "host[:port[:proto]]" as it is; it is the syntax the field takes.
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "host[:port[:proto]], several separated by commas"
 msgstr "host[:port[:proto]], mehrere durch Kommas getrennt"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Sign in with"
 msgstr "Anmelden mit"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "User name and password"
 msgstr "Benutzername und Passwort"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Certificates"
 msgstr "Zertifikate"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "User name, password and certificates"
 msgstr "Benutzername, Passwort und Zertifikate"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Static key"
 msgstr "Statischer Schlüssel"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "User name"
 msgstr "Benutzername"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Password"
 msgstr "Passwort"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "CA certificate"
 msgstr "CA-Zertifikat"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "User certificate"
 msgstr "Benutzerzertifikat"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Private key"
 msgstr "Privater Schlüssel"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Private key password"
 msgstr "Passwort des privaten Schlüssels"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Key direction"
 msgstr "Schlüsselrichtung"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "None"
 msgstr "Keine"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Remote IP address"
 msgstr "Entfernte IP-Adresse"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Local IP address"
 msgstr "Lokale IP-Adresse"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "General"
 msgstr "Allgemein"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Port"
 msgstr "Port"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Use TCP"
 msgstr "TCP verwenden"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Device type"
 msgstr "Gerätetyp"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Device name"
 msgstr "Gerätename"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Tunnel MTU"
 msgstr "Tunnel-MTU"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "UDP fragment size"
 msgstr "UDP-Fragmentgröße"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Restrict TCP maximum segment size"
 msgstr "Maximale TCP-Segmentgröße begrenzen"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Path MTU discovery"
 msgstr "Path-MTU-Erkennung"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Never"
 msgstr "Nie"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "When possible"
 msgstr "Wenn möglich"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Always"
 msgstr "Immer"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Renegotiate every (seconds)"
 msgstr "Neu aushandeln alle (Sekunden)"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Compression"
 msgstr "Komprimierung"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Allow compression"
 msgstr "Komprimierung erlauben"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Incoming only"
 msgstr "Nur eingehend"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Both ways"
 msgstr "Beide Richtungen"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "No"
 msgstr "Nein"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Pick servers at random"
 msgstr "Server zufällig wählen"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Randomise server host names"
 msgstr "Server-Hostnamen zufällig variieren"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Allow pulled host names"
 msgstr "Übermittelte Hostnamen erlauben"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "IPv6 inside the tunnel"
 msgstr "IPv6 im Tunnel"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Accept the server from any address"
 msgstr "Server von jeder Adresse akzeptieren"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Send client details to the server"
 msgstr "Clientdetails an den Server senden"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Ping every (seconds)"
 msgstr "Ping alle (Sekunden)"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Exit without a ping after (seconds)"
 msgstr "Beenden ohne Ping nach (Sekunden)"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Restart without a ping after (seconds)"
 msgstr "Neustart ohne Ping nach (Sekunden)"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Connection timeout (seconds)"
 msgstr "Verbindungs-Timeout (Sekunden)"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Maximum routes"
 msgstr "Maximale Routen"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Security"
 msgstr "Sicherheit"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Cipher"
 msgstr "Chiffre"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Data ciphers"
 msgstr "Datenchiffren"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Data cipher fallback"
 msgstr "Ersatzchiffre für Daten"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Disable cipher negotiation"
 msgstr "Chiffre-Aushandlung deaktivieren"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "HMAC authentication"
 msgstr "HMAC-Authentifizierung"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Key size (bits)"
 msgstr "Schlüssellänge (Bit)"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Revocation list file"
 msgstr "Sperrlistendatei"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Revocation list directory"
 msgstr "Sperrlistenordner"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Server certificate name"
 msgstr "Name im Serverzertifikat"
 
 #. TRANSLATORS: keep the "name:", "subject:" and "name-prefix:" prefixes as they are.
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "name:vpn.example.com, subject:… or name-prefix:…"
 msgstr "name:vpn.example.com, subject:… oder name-prefix:…"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Server certificate usage"
 msgstr "Verwendung des Serverzertifikats"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Not checked"
 msgstr "Nicht geprüft"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Client"
 msgstr "Client"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Netscape certificate type"
 msgstr "Netscape-Zertifikatstyp"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "TLS authentication key"
 msgstr "TLS-Authentifizierungsschlüssel"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "TLS key direction"
 msgstr "TLS-Schlüsselrichtung"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "TLS encryption key"
 msgstr "TLS-Verschlüsselungsschlüssel"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "TLS encryption key (v2)"
 msgstr "TLS-Verschlüsselungsschlüssel (v2)"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Extra certificates"
 msgstr "Zusätzliche Zertifikate"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "TLS cipher"
 msgstr "TLS-Chiffre"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Minimum TLS version"
 msgstr "Minimale TLS-Version"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Or the highest the server supports"
 msgstr "Oder die höchste, die der Server unterstützt"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Maximum TLS version"
 msgstr "Maximale TLS-Version"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Proxy"
 msgstr "Proxy"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Proxy server"
 msgstr "Proxyserver"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Proxy port"
 msgstr "Proxyport"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Retry indefinitely"
 msgstr "Unbegrenzt wiederholen"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Proxy user name"
 msgstr "Proxy-Benutzername"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Proxy password"
 msgstr "Proxy-Passwort"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Group name"
 msgstr "Gruppenname"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Group password"
 msgstr "Gruppenpasswort"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Hybrid authentication"
 msgstr "Hybride Authentifizierung"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Domain"
 msgstr "Domäne"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Vendor"
 msgstr "Hersteller"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Application version"
 msgstr "Anwendungsversion"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Interface MTU"
 msgstr "Schnittstellen-MTU"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Weak encryption (single DES)"
 msgstr "Schwache Verschlüsselung (einfaches DES)"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "No encryption"
 msgstr "Keine Verschlüsselung"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Weak authentication"
 msgstr "Schwache Authentifizierung"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Weak encryption"
 msgstr "Schwache Verschlüsselung"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "NAT traversal"
 msgstr "NAT-Traversal"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "NAT-T when detected"
 msgstr "NAT-T bei Erkennung"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "NAT-T always"
 msgstr "NAT-T immer"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "IKE DH group"
 msgstr "IKE-DH-Gruppe"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Perfect forward secrecy"
 msgstr "Perfect Forward Secrecy"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "As the server says"
 msgstr "Wie vom Server vorgegeben"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Local port"
 msgstr "Lokaler Port"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Dead peer detection (seconds, 0 is off)"
 msgstr "Dead Peer Detection (Sekunden, 0 = aus)"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "NT domain"
 msgstr "NT-Domäne"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "IPsec tunnel to the server"
 msgstr "IPsec-Tunnel zum Server"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Server identity"
 msgstr "Serveridentität"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Machine authentication"
 msgstr "Geräteauthentifizierung"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Pre-shared key"
 msgstr "Pre-Shared Key"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Machine CA certificate"
 msgstr "CA-Zertifikat des Geräts"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Machine certificate"
 msgstr "Gerätezertifikat"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Machine private key"
 msgstr "Privater Schlüssel des Geräts"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Machine key password"
 msgstr "Passwort des Geräteschlüssels"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Phase 1 algorithms"
 msgstr "Algorithmen für Phase 1"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Phase 2 algorithms"
 msgstr "Algorithmen für Phase 2"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Phase 1 lifetime (seconds)"
 msgstr "Lebensdauer Phase 1 (Sekunden)"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Phase 2 lifetime (seconds)"
 msgstr "Lebensdauer Phase 2 (Sekunden)"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Force UDP encapsulation"
 msgstr "UDP-Kapselung erzwingen"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "IP compression"
 msgstr "IP-Komprimierung"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Use IKEv2"
 msgstr "IKEv2 verwenden"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Disable perfect forward secrecy"
 msgstr "Perfect Forward Secrecy deaktivieren"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Multilink MRRU"
 msgstr "Multilink-MRRU"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Use a random source port"
 msgstr "Zufälligen Quellport verwenden"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "PPP unit number"
 msgstr "PPP-Einheitennummer"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Server CA certificate"
 msgstr "CA-Zertifikat des Servers"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Revocation list"
 msgstr "Sperrliste"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Ignore certificate warnings"
 msgstr "Zertifikatswarnungen ignorieren"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "TLS hostname extension"
 msgstr "TLS-Hostnamenerweiterung"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Identity"
 msgstr "Identität"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Verify the server name by"
 msgstr "Servernamen prüfen anhand"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Nothing"
 msgstr "Keine Prüfung"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Subject"
 msgstr "Antragsteller"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Name"
 msgstr "Name"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Name suffix"
 msgstr "Namenssuffix"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Expected server name"
 msgstr "Erwarteter Servername"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Check key usage"
 msgstr "Schlüsselverwendung prüfen"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "User name and password (EAP)"
 msgstr "Benutzername und Passwort (EAP)"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Certificate"
 msgstr "Zertifikat"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Certificate (EAP-TLS)"
 msgstr "Zertifikat (EAP-TLS)"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Certificate and private key"
 msgstr "Zertifikat und privater Schlüssel"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Certificate and SSH agent"
 msgstr "Zertifikat und SSH-Agent"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Smart card"
 msgstr "Smartcard"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Certificate from"
 msgstr "Zertifikat aus"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "A file"
 msgstr "Einer Datei"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "The SSH agent"
 msgstr "Dem SSH-Agenten"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "A smart card"
 msgstr "Einer Smartcard"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Client identity"
 msgstr "Clientidentität"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Options"
 msgstr "Optionen"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Server port"
 msgstr "Serverport"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Request an inner IP address"
 msgstr "Innere IP-Adresse anfordern"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Enforce UDP encapsulation"
 msgstr "UDP-Kapselung erzwingen"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Custom algorithm proposals"
 msgstr "Eigene Algorithmusvorschläge"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "IKE proposal"
 msgstr "IKE-Vorschlag"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "ESP proposal"
 msgstr "ESP-Vorschlag"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Local traffic selectors"
 msgstr "Lokale Traffic-Selektoren"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Remote traffic selectors"
 msgstr "Entfernte Traffic-Selektoren"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Group password and user name (IKEv1)"
 msgstr "Gruppenpasswort und Benutzername (IKEv1)"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Certificate (IKEv2)"
 msgstr "Zertifikat (IKEv2)"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Certificate name"
 msgstr "Zertifikatsname"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Phase 1 lifetime"
 msgstr "Lebensdauer Phase 1"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Phase 2 lifetime"
 msgstr "Lebensdauer Phase 2"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Disable rekeying"
 msgstr "Neuverschlüsselung deaktivieren"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Authenticate by"
 msgstr "Authentifizieren mit"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "RSA signature"
 msgstr "RSA-Signatur"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Networks"
 msgstr "Netzwerke"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Local subnet"
 msgstr "Lokales Subnetz"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Remote subnet"
 msgstr "Entferntes Subnetz"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Allow narrowing"
 msgstr "Eingrenzung erlauben"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Mobility (MOBIKE)"
 msgstr "Mobilität (MOBIKE)"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Don't ask the server for an address"
 msgstr "Keine Adresse vom Server anfordern"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "IKE fragmentation"
 msgstr "IKE-Fragmentierung"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Forced"
 msgstr "Erzwungen"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "IPsec interface"
 msgstr "IPsec-Schnittstelle"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Dead peer detection"
 msgstr "Dead Peer Detection"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Delay (seconds)"
 msgstr "Verzögerung (Sekunden)"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Timeout (seconds)"
 msgstr "Timeout (Sekunden)"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Action"
 msgstr "Aktion"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Hold"
 msgstr "Halten"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Clear"
 msgstr "Trennen"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Restart"
 msgstr "Neu starten"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Server certificate"
 msgstr "Serverzertifikat"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Server CA"
 msgstr "Server-CA"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Send the certificate"
 msgstr "Zertifikat senden"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "If asked"
 msgstr "Auf Anfrage"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Accept certificates without the identity"
 msgstr "Zertifikate ohne die Identität akzeptieren"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Trusted certificate fingerprint"
 msgstr "Vertrauenswürdiger Zertifikatsfingerabdruck"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Realm"
 msgstr "Realm"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Ask for a one-time password"
 msgstr "Nach Einmalpasswort fragen"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Two-factor authentication"
 msgstr "Zwei-Faktor-Authentifizierung"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Key file"
 msgstr "Schlüsseldatei"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Netmask"
 msgstr "Netzmaske"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "IPv6 addresses too"
 msgstr "Auch IPv6-Adressen"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Remote IPv6 address"
 msgstr "Entfernte IPv6-Adresse"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Local IPv6 address"
 msgstr "Lokale IPv6-Adresse"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "IPv6 prefix"
 msgstr "IPv6-Präfix"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Remote user name"
 msgstr "Entfernter Benutzername"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Remote device number"
 msgstr "Entfernte Gerätenummer"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "TAP device"
 msgstr "TAP-Gerät"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "No default route"
 msgstr "Keine Standardroute"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Extra SSH options"
 msgstr "Zusätzliche SSH-Optionen"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Tunnel domain"
 msgstr "Tunneldomäne"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Name server"
 msgstr "Nameserver"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Fragment size"
 msgstr "Fragmentgröße"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Protocol"
 msgstr "Protokoll"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Cisco AnyConnect or openconnect"
 msgstr "Cisco AnyConnect oder openconnect"
 
 #. TRANSLATORS: keep "http://" and "socks://" as they are.
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "http://… or socks://…"
 msgstr "http://… oder socks://…"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "User agent"
 msgstr "User-Agent"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Reported operating system"
 msgstr "Gemeldetes Betriebssystem"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Linux 64-bit"
 msgstr "Linux 64-Bit"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Disable UDP (DTLS)"
 msgstr "UDP deaktivieren (DTLS)"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Refuse invalid server certificates"
 msgstr "Ungültige Serverzertifikate ablehnen"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Private key passphrase from the file system ID"
 msgstr "Passphrase des privaten Schlüssels aus der Dateisystem-ID"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Trojan"
 msgstr "Trojaner"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Run the server's compliance script"
 msgstr "Compliance-Skript des Servers ausführen"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Wrapper script"
 msgstr "Wrapper-Skript"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Software token"
 msgstr "Software-Token"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Token"
 msgstr "Token"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "RSA SecurID from ~/.stokenrc"
 msgstr "RSA SecurID aus ~/.stokenrc"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Token secret"
 msgstr "Token-Geheimnis"
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Enter the server."
 msgstr "Geben Sie den Server ein."
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Enter the group name."
 msgstr "Geben Sie den Gruppennamen ein."
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Enter the remote IP address."
 msgstr "Geben Sie die entfernte IP-Adresse ein."
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Enter the local IP address."
 msgstr "Geben Sie die lokale IP-Adresse ein."
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Enter the netmask."
 msgstr "Geben Sie die Netzmaske ein."
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "Enter the tunnel domain."
 msgstr "Geben Sie die Tunneldomäne ein."
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 #, python-brace-format
 msgid "Fill in “{field}”."
 msgstr "Füllen Sie „{field}“ aus."
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 msgid "This kind of VPN can't be set up by hand."
 msgstr "Diese Art von VPN kann nicht manuell eingerichtet werden."
 
-#: clients/networkmanager/VpnSchema.cpp
+#: SystemConfiguration/Network/VpnSchema.cpp
 #, python-brace-format
 msgid "{field} must be a number from {minimum} to {maximum}."
 msgstr "{field} muss eine Zahl von {minimum} bis {maximum} sein."
 
-#: clients/networkmanager/VpnUtils.cpp
+#: SystemConfiguration/Network/VpnUtils.cpp
 msgid "The network connection was interrupted."
 msgstr "Die Netzwerkverbindung wurde unterbrochen."
 
-#: clients/networkmanager/VpnUtils.cpp
+#: SystemConfiguration/Network/VpnUtils.cpp
 msgid "The VPN service stopped unexpectedly."
 msgstr "Der VPN-Dienst wurde unerwartet beendet."
 
-#: clients/networkmanager/VpnUtils.cpp
+#: SystemConfiguration/Network/VpnUtils.cpp
 msgid "The VPN service returned invalid configuration."
 msgstr "Der VPN-Dienst hat eine ungültige Konfiguration geliefert."
 
-#: clients/networkmanager/VpnUtils.cpp
+#: SystemConfiguration/Network/VpnUtils.cpp
 msgid "The connection attempt timed out."
 msgstr "Zeitüberschreitung beim Verbindungsversuch."
 
-#: clients/networkmanager/VpnUtils.cpp
+#: SystemConfiguration/Network/VpnUtils.cpp
 msgid "The VPN service did not start in time."
 msgstr "Der VPN-Dienst ist nicht rechtzeitig gestartet."
 
-#: clients/networkmanager/VpnUtils.cpp
+#: SystemConfiguration/Network/VpnUtils.cpp
 msgid "The VPN service failed to start."
 msgstr "Der VPN-Dienst konnte nicht gestartet werden."
 
-#: clients/networkmanager/VpnUtils.cpp
+#: SystemConfiguration/Network/VpnUtils.cpp
 msgid "Sign-in failed. Check the user name and password."
 msgstr "Anmeldung fehlgeschlagen. Prüfen Sie Benutzername und Passwort."
 
-#: clients/networkmanager/VpnUtils.cpp
+#: SystemConfiguration/Network/VpnUtils.cpp
 msgid "The VPN service reported an error."
 msgstr "Der VPN-Dienst hat einen Fehler gemeldet."
 
-#: clients/networkmanager/VpnUtils.cpp
+#: SystemConfiguration/Network/VpnUtils.cpp
 msgid "DNS tunnel (iodine)"
 msgstr "DNS-Tunnel (iodine)"
 
 #. TRANSLATORS: {key} is a WireGuard setting as written in the file, such as "PrivateKey".
-#: clients/networkmanager/VpnUtils.cpp
+#: SystemConfiguration/Network/VpnUtils.cpp
 #, python-brace-format
 msgid "Line {line} has an invalid {key}."
 msgstr "Zeile {line} enthält einen ungültigen Wert für {key}."
 
-#: clients/networkmanager/VpnUtils.cpp
+#: SystemConfiguration/Network/VpnUtils.cpp
 #, python-brace-format
 msgid "Line {line} isn't part of a WireGuard configuration."
 msgstr "Zeile {line} gehört nicht zu einer WireGuard-Konfiguration."
 
-#: clients/networkmanager/VpnUtils.cpp
+#: SystemConfiguration/Network/VpnUtils.cpp
 msgid "The configuration has no private key."
 msgstr "Die Konfiguration enthält keinen privaten Schlüssel."
 
-#: clients/networkmanager/VpnUtils.cpp
+#: SystemConfiguration/Network/VpnUtils.cpp
 msgid "A peer has no public key."
 msgstr "Ein Peer hat keinen öffentlichen Schlüssel."
 
-#: clients/networkmanager/VpnUtils.cpp
+#: SystemConfiguration/Network/VpnUtils.cpp
 msgid "Enter the private key."
 msgstr "Geben Sie den privaten Schlüssel ein."
 
-#: clients/networkmanager/VpnUtils.cpp
+#: SystemConfiguration/Network/VpnUtils.cpp
 msgid "The private key isn't a WireGuard key."
 msgstr "Der private Schlüssel ist kein WireGuard-Schlüssel."
 
-#: clients/networkmanager/VpnUtils.cpp
+#: SystemConfiguration/Network/VpnUtils.cpp
 #, python-brace-format
 msgid "{address} isn't an address with a prefix, like 10.0.0.2/24."
 msgstr "{address} ist keine Adresse mit Präfix wie 10.0.0.2/24."
 
-#: clients/networkmanager/VpnUtils.cpp
+#: SystemConfiguration/Network/VpnUtils.cpp
 msgid "Enter the address."
 msgstr "Geben Sie die Adresse ein."
 
-#: clients/networkmanager/VpnUtils.cpp
+#: SystemConfiguration/Network/VpnUtils.cpp
 msgid "The listen port must be a number up to 65535."
 msgstr "Der Listen-Port muss eine Zahl bis 65535 sein."
 
-#: clients/networkmanager/VpnUtils.cpp
+#: SystemConfiguration/Network/VpnUtils.cpp
 msgid "The firewall mark must be a number."
 msgstr "Die Firewall-Markierung muss eine Zahl sein."
 
-#: clients/networkmanager/VpnUtils.cpp
+#: SystemConfiguration/Network/VpnUtils.cpp
 msgid "The MTU must be a number."
 msgstr "Die MTU muss eine Zahl sein."
 
-#: clients/networkmanager/VpnUtils.cpp
+#: SystemConfiguration/Network/VpnUtils.cpp
 msgid "Add the server as a peer."
 msgstr "Fügen Sie den Server als Peer hinzu."
 
-#: clients/networkmanager/VpnUtils.cpp
+#: SystemConfiguration/Network/VpnUtils.cpp
 msgid "A peer's public key isn't a WireGuard key."
 msgstr "Der öffentliche Schlüssel eines Peers ist kein WireGuard-Schlüssel."
 
-#: clients/networkmanager/VpnUtils.cpp
+#: SystemConfiguration/Network/VpnUtils.cpp
 msgid "A peer's preshared key isn't a WireGuard key."
 msgstr "Der Preshared Key eines Peers ist kein WireGuard-Schlüssel."
 
-#: clients/networkmanager/VpnUtils.cpp
+#: SystemConfiguration/Network/VpnUtils.cpp
 #, python-brace-format
 msgid "{address} isn't a network, like 10.0.0.0/24."
 msgstr "{address} ist kein Netzwerk wie 10.0.0.0/24."
 
-#: clients/networkmanager/VpnUtils.cpp
+#: SystemConfiguration/Network/VpnUtils.cpp
 msgid "The keepalive must be a number of seconds up to 65535."
 msgstr "Das Keepalive muss eine Sekundenzahl bis 65535 sein."
 
 #. TRANSLATORS: a Wi-Fi network's security type.
-#: clients/networkmanager/WifiUtils.cpp
+#: SystemConfiguration/Network/WifiUtils.cpp
 msgid "Insecure"
 msgstr "Unsicher"
 
-#: clients/networkmanager/WifiUtils.cpp
+#: SystemConfiguration/Network/WifiUtils.cpp
 msgid "Dynamic WEP"
 msgstr "Dynamisches WEP"
 
 #. TRANSLATORS: a Wi-Fi network's security type.
-#: clients/networkmanager/WifiUtils.cpp
+#: SystemConfiguration/Network/WifiUtils.cpp
 msgid "Unknown"
 msgstr "Unbekannt"
 
 #. TRANSLATORS: why a folder can't be listed, then the folder, such as "Permission denied: /root".
-#: files/DirectoryLister.cpp
+#: DocumentServices/Files/DirectoryLister.cpp
 #, python-brace-format
 msgid "{error}: {path}"
 msgstr "{error}: {path}"
 
-#: files/FileWatcher.cpp
+#: DocumentServices/Files/FileWatcher.cpp
 #, python-brace-format
 msgid "Cannot watch {paths}; polling for changes"
 msgstr "{paths} kann nicht überwacht werden; Änderungen werden abgefragt"
 
 #. TRANSLATORS: the file an operation failed on, then why, such as "/tmp/a.txt: Permission denied".
-#: files/Task.cpp
+#: DocumentServices/Files/Task.cpp
 #, python-brace-format
 msgid "{path}: {error}"
 msgstr "{path}: {error}"
 
-#: files/Trash.cpp
+#: DocumentServices/Files/Trash.cpp
 msgid "The original location is not known"
 msgstr "Der ursprüngliche Ort ist nicht bekannt"
 
-#: files/Trash.cpp
+#: DocumentServices/Files/Trash.cpp
 msgid "The original location is outside the volume it was deleted on"
 msgstr "Der ursprüngliche Ort liegt außerhalb des Volumes, auf dem gelöscht wurde"
 
 #. TRANSLATORS: a disk without a label, named by its size, such as "16 GB Volume".
-#: files/VolumeManager.cpp
+#: DocumentServices/Files/VolumeManager.cpp
 #, python-brace-format
 msgid "{size} Encrypted Volume"
 msgstr "Verschlüsseltes Volume ({size})"
 
-#: files/VolumeManager.cpp
+#: DocumentServices/Files/VolumeManager.cpp
 #, python-brace-format
 msgid "{size} Volume"
 msgstr "Volume ({size})"
 
-#: files/VolumeManager.cpp
+#: DocumentServices/Files/VolumeManager.cpp
 msgid "The device is locked."
 msgstr "Das Gerät ist gesperrt."
 
-#: files/VolumeManager.cpp
+#: DocumentServices/Files/VolumeManager.cpp
 msgid "The device does not support this operation."
 msgstr "Das Gerät unterstützt diesen Vorgang nicht."
 
-#: files/VolumeManager.cpp
+#: DocumentServices/Files/VolumeManager.cpp
 msgid "A device operation is already in progress."
 msgstr "Es läuft bereits ein Gerätevorgang."
 
-#: files/VolumeManager.cpp
+#: DocumentServices/Files/VolumeManager.cpp
 msgid "The device is no longer available."
 msgstr "Das Gerät ist nicht mehr verfügbar."

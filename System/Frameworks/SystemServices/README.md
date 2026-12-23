@@ -3,15 +3,17 @@
 Shared system APIs for Tilanux components and applications, on the
 Foundation.
 
-- `SystemConfiguration/`: clients of system services (accounts, appearance, audio,
-  BlueZ, display, NetworkManager, power profiles, time and date, UPower), one
-  library each, in the `TilanuxClients` package.
+- `SystemConfiguration/`: clients of system services, one directory per
+  domain (`Accounts`, `Appearance`, `Audio`, `Bluetooth`, `DateTime`,
+  `Displays`, `Fingerprint`, `Network`, `Packages`, `Power`), one library per
+  client, in the `TilanuxClients` package. `Power` holds the UPower and
+  power-profiles clients.
 - `DocumentServices/Files/`: file listing, MIME types, operations, trash, volumes and
   thumbnails, in the `TilanuxFiles` package.
 - `DocumentServices/PDF/`: PDF documents (pages, rendering, text, search, links, outline)
   read with [PDFium](https://pdfium.googlesource.com/pdfium/), in the
   `TilanuxPdf` package.
-- `CoreServices/` provides two libraries in `TilanuxSystem`. Link `Tilanux::System`
+- `SystemInformation/` provides two libraries in `TilanuxSystem`. Link `Tilanux::System`
   for machine and process identity, or `Tilanux::Resources` for resource
   snapshots. The reader keeps the previous sample to calculate rates.
   Use one reader per sampling stream on a worker thread. Check the snapshot

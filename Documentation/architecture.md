@@ -464,7 +464,7 @@ applications render text the way Tilanux does.
 
 ### tilanux-framework
 
-SystemConfiguration, DocumentServices and CoreServices build on Foundation.
+SystemConfiguration, DocumentServices and SystemInformation build on Foundation.
 The installed interfaces are grouped into four CMake packages.
 
 - `TilanuxClients`: one small library per system service, asked for by name:
@@ -520,7 +520,7 @@ Calculator support independent invocations.
 
 - **Files** shares its browser with the portal chooser. FileServices owns
   mount requests and file operations that can outlive a browser window.
-- **System Information** reads hardware through CoreServices and opens
+- **System Information** reads hardware through SystemInformation and opens
   the About page of System Settings through its installed desktop identity.
 - **Activity Monitor** uses the resource readers, per-process start times
   and timestamped graph samples. Invalid counter intervals have no rate.
