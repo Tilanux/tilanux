@@ -13,7 +13,7 @@ inclusion: always
 
 ## Execution environment
 
-- The workstation lacks CMake, Clang, Cppcheck, QEMU and `/dev/kvm`, and has 4 CPUs and 3 GB RAM. Run builds, tests, analysis, sanitizers, fuzzing and VM scenarios by dispatching the GitHub Actions workflows (`components.yml`, `diagnostics.yml`, `build.yml`, `live-iso.yml`, `candidate-vm.yml`) on the integration branch with `gh`. Then inspect logs and artifacts.
+- The workstation lacks CMake, Clang, Cppcheck, QEMU and `/dev/kvm`, and has 4 CPUs and 3 GB RAM. Run builds, and any optional test or VM runs, by dispatching the GitHub Actions workflows (`components.yml`, `build.yml`, `live-iso.yml`, `candidate-vm.yml`) on the integration branch with `gh`. Then inspect logs and artifacts.
 - Do not rebuild the ISO for small internal changes. Reuse an artifact only when its provenance matches the commit under test.
 
 ## Storage and security safety
@@ -25,11 +25,8 @@ inclusion: always
 
 ## Verification standards
 
-- A task is complete only when its intended tests actually ran and passed. A successful configure, compile, package, ISO build, screenshot or single crash-free run is not enough.
-- Fix the underlying defect and add regression coverage. Do not weaken assertions, disable tests, globally suppress diagnostics or sanitizer reports, exclude files without justification, add delays, or wrap undefined behavior in handlers.
-- Static analysis is measured against the `e8783bbd` baseline. Report new findings separately and use correctness-relevant checks only.
-- Run ASan+UBSan (with LSan) and TSan separately. Report coverage only for code that was instrumented and executed. Never ship instrumented packages.
-- Fuzz targets use in-memory inputs only. Commit reproducers as fixtures.
-- Shell lifecycle verification includes at least 20 bidirectional transitions with resource-growth monitoring.
-- VM verification uses the normally built candidate ISO from the exact commit. Process continuity is proven from guest-side identifiers, not screenshots.
-- Classify every reported case as passed, failed, skipped or unverified. Never fabricate hardware evidence, and never claim the system is bug-free. List the remaining physical-hardware checks explicitly.
+- Scope (maintainer decision): implementation tasks add no new test suites, property tests, fuzz targets, static-analysis or sanitizer infrastructure.
+- Keep existing tests valid. Update their source references when files move, and update expectations only where they encode superseded behavior. Do not delete or weaken existing tests to get a pass.
+- The mandatory final check is a full build of every component through the components workflow, plus packaging preflight. Fix the underlying cause of every build error.
+- Existing test suites, lifecycle stress testing and candidate ISO VM verification are optional and run only on request.
+- Classify every reported case as passed, failed, skipped or unverified. Report anything not run as unverified. Never fabricate hardware evidence, and never claim the system is bug-free.

@@ -8,7 +8,7 @@ The work has three parts:
 
 1. **Source organization.** `System/Library` is dissolved into responsibility-named branches. The embedded shell leaves the compositor tree and becomes `System/Shells`. Misplaced responsibilities are corrected in Foundation, TilanuxUI, SystemServices, the installer and the native applications. Packages, executables, identifiers and SDK include paths stay unchanged.
 2. **Reversible presentation.** A small `ShellTransition` owns an explicit presentation state. `InstallationPresentation` and `DesktopPresentation` become independently owned compositions that are prepared, committed and retired in both directions inside the one live session and the one compositor. The Window_Manager gains presentation scoping, which hides out-of-scope windows without closing them, and a trusted installation utility stack.
-3. **Verification and delivery.** The existing Developer/Tools, GoogleTest, GPU shell tests, packaging and QEMU workflows are extended with static analysis, sanitizers, fuzzing, property tests, lifecycle stress and the complete reversible VM scenario. These run against a candidate ISO built from the integration branch.
+3. **Build verification and delivery.** Every component is built through the components workflow on the integration branch. Existing test suites, lifecycle stress testing and candidate ISO VM verification are optional (see Testing Strategy).
 
 ### Established findings carried forward
 
@@ -23,7 +23,7 @@ The work has three parts:
 - TilanuxUI installs public headers at `include/tilanux-ui/<dir>` derived from source paths. CoreGraphics (`TilanuxUI/src/CoreGraphics`) shares the private Skia link inside the same CMake project.
 - `InstallJob::removeLivePackages` purges `live-boot*`, `live-config*`, `live-tools`, `live-task-*`, `tilanux-installer` and `calamares*`, then removes `/usr/lib/live`. `0087-tilanux-live-session` writes PAM and power overrides into the live overlay only.
 - `candidate-vm.yml` accepts only ISO runs with `head_branch == "main"`. `boot.py` couples manual partitioning to BIOS.
-- The local workstation lacks CMake, Clang, Cppcheck, QEMU and `/dev/kvm`, and has 4 CPUs and 3 GB RAM. Builds, analysis, sanitizers and VM runs therefore execute through GitHub Actions dispatched on the integration branch. The working tree contains pre-existing unstaged deletions of `.gitignore`, `.github/FUNDING.yml` and five workflows. These deletions are not part of this work and are never staged.
+- The local workstation lacks CMake, Clang, Cppcheck, QEMU and `/dev/kvm`, and has 4 CPUs and 3 GB RAM. Builds and any optional test runs therefore execute through GitHub Actions dispatched on the integration branch. The working tree contains pre-existing unstaged deletions of `.gitignore`, `.github/FUNDING.yml` and five workflows. These deletions are not part of this work and are never staged.
 
 ### Key decisions
 
@@ -38,7 +38,7 @@ The work has three parts:
 | D7 | `PresentationTransition` is a pure value model (state, generation, pending waiters, decisions). `ShellTransition` applies its decisions to components. | The state rules can be property-tested deterministically without a GPU. There is no generic state-machine framework. | Encoding state in object existence. A framework. |
 | D8 | The installer keeps one process and one window. The compositor suspends the window through the scope. On return, the compositor emits `InstallationRequested(generation)`. The installer resets its workflow and answers `installationPrepared(generation)`, and the commit follows the installer's next frame. | Window continuity, observable readiness, stale-generation safety. | Re-launching the installer. Fixed delays. |
 | D9 | `org.tilanux.LiveShell` stays the live-only, installer-verified interface and is extended in place. It is published only while `/run/live/medium` exists. | Both ends are in this repository. No new service or process is needed. | A new D-Bus service. A generic shell-control interface. |
-| D10 | Property tests use RapidCheck (`librapidcheck-dev`, BSD-2-Clause, Debian) through `rc::gtest` as a test-only build dependency. Fuzzing uses Clang libFuzzer in the diagnostics workflow. | Established libraries available in Debian. GoogleTest is already in use. | A hand-written generator framework. |
+| D10 | No new test infrastructure is added. The final mandatory check is a full component build. | Maintainer decision to concentrate effort on implementation. | Property tests, fuzzing, static analysis and sanitizer workflows (withdrawn). |
 | D11 | After a successful installation in the session, the restored installation presentation shows the existing Result page (Restart Now / Keep Trying) instead of the chooser. | Avoids inviting a second installation onto the disk that was just deployed. The job state comes from the Installation_Service. | Always showing the chooser. |
 | D12 | The installation `Window` menu is retained and lists only installation-context windows. | The mandate does not list it for removal, and it gives a keyboard route between the installer and open utilities. | Removing it. |
 | D13 | Candidate workflows accept an integration-branch ISO only when the ISO run's `head_sha` equals the commit the verification run was dispatched on, and its branch equals that run's ref. | Strengthens provenance instead of weakening it. Production publication stays main-only. | Dropping the branch check. |
@@ -288,22 +288,15 @@ bool WindowManager::inActivePresentation(const Window&) const;    // System || s
 
 ## Testing Strategy
 
-The suites use GoogleTest and the existing fixtures (headless compositor, GPU shell tests, private D-Bus fixtures, fake UDisks), RapidCheck for properties, libFuzzer for decoders, and QEMU/KVM through `boot.py`.
+Verification scope is reduced by maintainer decision. No new test suites, property tests, fuzz targets, static-analysis or sanitizer infrastructure are added.
 
-- **Property tests (RapidCheck, ≥100 iterations each, tag `Feature: installer-shell-integration, Property N: …`)**: one test per property below. They cover the transition model, scope filtering (WindowManager fixture without GPU), utility stack trust, placement and focus, workflow restore, request and layout codecs, plan safety, live-package selection and account suggestion validity.
-- **Example tests**: menu command sets per presentation and job state; quit and close behavior per installer state; lock and reservation separation; LiveShell absence on non-live systems; utility constraints; launch failure; updated handoff expectation; Result page after success.
-- **Integration (GPU shell tests, extended `ShellGPUPixelTest`)**: every lifecycle case in Requirement 23.2 with post-transition assertions; a 20-cycle bidirectional stress test that samples RSS, FD count, thread count, Wayland surfaces, embedded surfaces, subscriptions, timers, shortcuts, D-Bus names, work areas and GPU texture counts after a warm-up cycle and fails on monotonic growth; runs under ASan+UBSan. Captures cover first frame, both presentations and mid-transition frames, compared for blank or flash frames.
-- **Fault injection**: the installation service orchestration runs behind its existing command-runner seam with failing stages, verifying cleanup, truthful partial-state reporting and no premature success.
-- **Static analysis**: a new dispatch-only `diagnostics.yml` builds compile databases through `Developer/Tools/build.sh` and runs `clang-tidy` (`clang-analyzer-*`, `bugprone-*`, `cert-err33-c`, selected `cppcoreguidelines` lifetime, `performance-*` correctness subsets), `cppcheck --enable=warning,performance,portability` and GCC `-fanalyzer` on installer, shells and storage code. It records the `e8783bbd` baseline and reports the difference.
-- **Sanitizers**: `build.sh --sanitize address,undefined` (LSan via ASan) and a separate `--sanitize thread` job for compositor, shells, installer, Session and storage tests. The `lsan-suppressions` entries are reviewed so each stays narrowly scoped to a verified external library.
-- **Fuzzing**: libFuzzer targets under each owning component's `tests/fuzz` for `optionsFromMap`, `layoutFromMap`/plan validation, `parseSfdisk`/lsblk JSON, D-Bus variant conversion, `base::Settings`/PropertyList parsing and desktop entry parsing, plus the existing `ProtocolFuzzer`. Corpora and reproducers are committed as fixtures.
-- **VM (`boot.py`, `candidate-vm.yml`)**: separate `firmware` and `partitioning` dimensions; scenarios `installation`, `reversible` and `failures`; disposable qcow2 disks with protected-partition fixtures and hashed contents; guest-side evidence of PIDs, start times, `XDG_SESSION_ID`, compositor instance ID and Wayland socket inode collected over the existing serial channel; installed-target inspection before boot; media-free boot, login and functional checks.
-- **Not property-tested**: source layout, packaging, UI rendering, IaC/workflow changes and side-effect-only service stages, which are covered by smoke checks, examples, integration and VM tests.
-
+- **Existing tests** stay valid. Their source references are updated when files move, and expectations that encode superseded behavior (desktop relaunch opening an ordinary installer window) are updated to the approved behavior.
+- **Mandatory final check**: every component builds in manifest order through the components workflow on the integration branch, and packaging preflight passes.
+- **Optional, on request**: existing component suites, the 20-cycle lifecycle stress test, and the candidate ISO with VM scenarios.
 
 ## Correctness Properties
 
-Each property maps to exactly one RapidCheck test that runs at least 100 iterations.
+These invariants guide the implementation and review. In the current scope they are not implemented as automated tests.
 
 ### Property 1: Transition model safety
 

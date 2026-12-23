@@ -8,6 +8,8 @@ The work evolves the existing Tilanux implementation on branch `integration/inst
 
 This specification supersedes conflicting instructions in `plan/implementation.txt`, `plan/design.txt`, `plan/tasks.txt` and `plan/rules.txt`. In particular, the earlier behavior in which the installer reopens as an ordinary desktop window and quits after a successful Try Tilanux handoff is withdrawn. Still-valid safety, licensing, installation and engineering rules from those files remain in force.
 
+Verification scope (maintainer decision, superseding the mandate's verification sections): Requirements 20, 21 and 22 (static analysis, sanitizers, fuzzing) are withdrawn. Requirements 23, 24 and 25 (lifecycle, stress and VM verification) are optional and run only on request, except 23.6, which keeps the existing handoff test valid. The mandatory final check is a full build of every component.
+
 Visual redesign is out of scope. Existing appearance is preserved except for the narrowly scoped presentation changes required here.
 
 ## Glossary

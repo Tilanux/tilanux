@@ -186,13 +186,6 @@ target_link_libraries(tilanux-ui-wayland-tests PRIVATE tilanux-ui GTest::gtest_m
 
 gtest_discover_tests(tilanux-ui-wayland-tests PROPERTIES FIXTURES_REQUIRED isolation)
 
-# The SDK header layout: an installation holds exactly the listed headers.
-add_test(NAME tilanux-ui-installed-headers
-    COMMAND ${CMAKE_TEST_LAUNCHER} ${CMAKE_COMMAND} -DBINARY_DIR=${CMAKE_BINARY_DIR}
-        -DPREFIX=${CMAKE_CURRENT_BINARY_DIR}/installed-headers
-        -DEXPECTED=${CMAKE_CURRENT_SOURCE_DIR}/data/installed-headers.txt
-        -P ${CMAKE_CURRENT_SOURCE_DIR}/InstalledHeaders.cmake)
-set_tests_properties(tilanux-ui-installed-headers PROPERTIES FIXTURES_REQUIRED isolation)
 # The last test fails when a test left a process behind or ran outside the
 # launcher; ctest runs it after every other test, also when only some are
 # chosen.

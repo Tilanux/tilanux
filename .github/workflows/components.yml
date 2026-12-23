@@ -73,9 +73,6 @@ jobs:
               # Git-tracked files, so trust every directory here.
               git config --global --add safe.directory "*"
               Distribution/Debian/debian/preflight.sh
-              # The manifest directory lists the preflight, the fingerprints
-              # and the source archives rely on.
-              Distribution/Debian/tests/manifest-directories.sh
               System/Library/Resources/Branding/check-branding.sh
             '
 

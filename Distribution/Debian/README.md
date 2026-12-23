@@ -74,7 +74,6 @@ first. Its tarball then keeps the directories' repository-relative paths,
 the vendor trees land under the root's path, its `debian/rules` passes
 `--sourcedirectory=<root>` to debhelper (the preflight checks it), and
 its fingerprint and stamp cover every listed directory.
-`tests/manifest-directories.sh` exercises both forms.
 
 tilanux-ghostty-vt, libghostty-vt as a static library that only the
 terminal's build uses, has no source directory: it is built from the
