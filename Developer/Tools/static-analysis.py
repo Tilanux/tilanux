@@ -159,33 +159,56 @@ def parse(output, directory, component, tool_of):
     return findings
 
 
+OUT_OF_MEMORY = re.compile(r"out of memory|std::bad_alloc|Cannot allocate memory")
+# Retrying out-of-memory units one at a time stops starting new attempts
+# after this long, per analyzer; the rest stay reported as failed.
+RETRY_BUDGET = 3600
+
+
+def available_memory():
+    try:
+        with open("/proc/meminfo") as file:
+            for line in file:
+                if line.startswith("MemAvailable:"):
+                    return int(line.split()[1]) * 1024
+    except OSError:
+        pass
+    return None
+
+
 def run_parallel(units, jobs, analyze):
-    results = []
+    """Analyzes the units in parallel, each within its memory share.
+
+    A unit that ran out of its share is analyzed again on its own with the
+    memory the machine has available, within the retry budget.
+    """
     with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
-        for result in pool.map(analyze, units):
-            results.append(result)
+        results = list(pool.map(lambda unit: analyze(unit, UNIT_MEMORY), units))
+    available = available_memory()
+    if available is None or available - RESERVED_MEMORY <= UNIT_MEMORY:
+        return results
+    started = time.monotonic()
+    for index, (unit, status, output, _) in enumerate(results):
+        if status in (0, None, "skipped") or not OUT_OF_MEMORY.search(output):
+            continue
+        if time.monotonic() - started > RETRY_BUDGET:
+            break
+        results[index] = analyze(unit, available - RESERVED_MEMORY)
     return results
 
 
 def parallel_jobs(requested):
     """The parallel analyses the CPUs and the available memory allow."""
-    available = None
-    try:
-        with open("/proc/meminfo") as file:
-            for line in file:
-                if line.startswith("MemAvailable:"):
-                    available = int(line.split()[1]) * 1024
-    except OSError:
-        pass
+    available = available_memory()
     if available is None:
         return requested
     return max(1, min(requested, (available - RESERVED_MEMORY) // UNIT_MEMORY))
 
 
-def execute(command, directory, timeout):
+def execute(command, directory, timeout, memory):
     started = time.monotonic()
     if shutil.which("prlimit"):
-        command = ["prlimit", f"--as={UNIT_MEMORY}", "--"] + command
+        command = ["prlimit", f"--as={memory}", "--"] + command
     try:
         completed = subprocess.run(command, cwd=directory, stdout=subprocess.PIPE,
                                    stderr=subprocess.STDOUT, text=True, errors="replace",
@@ -207,8 +230,8 @@ def run_clang_tidy(units, build, component, jobs, log):
             "--extra-arg=-Wno-ignored-optimization-argument"]
     base += [f"--extra-arg={flag}" for flag in COMPILER_WARNINGS]
 
-    def analyze(unit):
-        status, output, seconds = execute(base + [unit["file"]], unit["directory"], CLANG_TIDY_TIMEOUT)
+    def analyze(unit, memory):
+        status, output, seconds = execute(base + [unit["file"]], unit["directory"], CLANG_TIDY_TIMEOUT, memory)
         return unit, status, output, seconds
 
     findings, statuses = set(), []
@@ -249,12 +272,12 @@ def gcc_arguments(arguments, tool):
 
 
 def run_gcc(units, component, jobs, log, tool):
-    def analyze(unit):
+    def analyze(unit, memory):
         arguments = unit["arguments"]
         compiler = Path(arguments[0]).name
         if not re.fullmatch(r"(g\+\+|gcc|c\+\+|cc)(-\d+)?", compiler):
             return unit, "skipped", f"{compiler} is not GCC\n", 0.0
-        status, output, seconds = execute(gcc_arguments(arguments, tool), unit["directory"], GCC_TIMEOUT)
+        status, output, seconds = execute(gcc_arguments(arguments, tool), unit["directory"], GCC_TIMEOUT, memory)
         return unit, status, output, seconds
 
     def accepted(check):
@@ -286,7 +309,7 @@ def run_cppcheck(units, out, component, jobs, log):
                f"-j{jobs}", f"--template={template}", f"--output-file={raw}",
                f"--cppcheck-build-dir={out / 'cppcheck-build'}"]
     (out / "cppcheck-build").mkdir(exist_ok=True)
-    status, output, seconds = execute(command, out, CPPCHECK_TIMEOUT)
+    status, output, seconds = execute(command, out, CPPCHECK_TIMEOUT, UNIT_MEMORY)
     log.write(f"### cppcheck (exit {status}, {seconds:.0f} s)\n{output}\n")
     findings = set()
     if raw.exists():
