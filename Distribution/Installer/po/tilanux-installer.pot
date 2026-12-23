@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tilanux-installer\n"
 "Report-Msgid-Bugs-To: https://github.com/tilanux\n"
-"POT-Creation-Date: 2026-12-22 19:40+0530\n"
+"POT-Creation-Date: 2026-12-24 01:43+0530\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -11,75 +11,6 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-
-#: contracts/PartitionPlan.cpp
-msgid "The disk has no partition table. Create one first."
-msgstr ""
-
-#: contracts/PartitionPlan.cpp
-msgid "A disk with an MBR partition table holds at most four partitions."
-msgstr ""
-
-#: contracts/PartitionPlan.cpp
-#, python-brace-format
-msgid "“{mount}” is not a mount point the system can use."
-msgstr ""
-
-#: contracts/PartitionPlan.cpp
-#, python-brace-format
-msgid "Two partitions are given “{mount}”."
-msgstr ""
-
-#: contracts/PartitionPlan.cpp
-msgid "Only a disk with a GPT partition table needs a BIOS boot partition."
-msgstr ""
-
-#: contracts/PartitionPlan.cpp
-msgid "Only a new partition, or one made for it, can be the BIOS boot partition."
-msgstr ""
-
-#: contracts/PartitionPlan.cpp
-#, python-brace-format
-msgid "The partition for “{mount}” must be formatted."
-msgstr ""
-
-#: contracts/PartitionPlan.cpp
-#, python-brace-format
-msgid "“{type}” cannot be used for “{mount}”."
-msgstr ""
-
-#: contracts/PartitionPlan.cpp
-#, python-brace-format
-msgid "The partition for “{mount}” holds no file system; format it to use it there."
-msgstr ""
-
-#: contracts/PartitionPlan.cpp
-#, python-brace-format
-msgid "The partition for “{mount}” holds “{type}”; format it to use it there."
-msgstr ""
-
-#: contracts/PartitionPlan.cpp
-#, python-brace-format
-msgid "Choose a partition for the system: give one the mount point “{mount}”."
-msgstr ""
-
-#: contracts/PartitionPlan.cpp
-#, python-brace-format
-msgid "The partition for “{mount}” needs at least {size} GB."
-msgstr ""
-
-#: contracts/PartitionPlan.cpp
-#, python-brace-format
-msgid "Choose an EFI system partition: give one the mount point “{mount}”."
-msgstr ""
-
-#: contracts/PartitionPlan.cpp
-msgid "The EFI system partition needs at least 32 MB."
-msgstr ""
-
-#: contracts/PartitionPlan.cpp
-msgid "Add a 1 MB partition used as BIOS boot, for the boot loader."
-msgstr ""
 
 #: application/InstallationClient.cpp
 msgid "The installer service stopped unexpectedly."
@@ -582,6 +513,83 @@ msgstr ""
 
 #: application/pages/UtilitiesPage.cpp
 msgid "Inspect and manage storage devices."
+msgstr ""
+
+#: contracts/PartitionPlan.cpp
+msgid "The disk has no partition table. Create one first."
+msgstr ""
+
+#: contracts/PartitionPlan.cpp
+msgid "A disk with an MBR partition table holds at most four partitions."
+msgstr ""
+
+#: contracts/PartitionPlan.cpp
+msgid "A partition lies outside the disk. Review the partitions again."
+msgstr ""
+
+#: contracts/PartitionPlan.cpp
+msgid "Two partitions overlap. Review the partitions again."
+msgstr ""
+
+#: contracts/PartitionPlan.cpp
+#, python-brace-format
+msgid "“{mount}” is not a mount point the system can use."
+msgstr ""
+
+#: contracts/PartitionPlan.cpp
+#, python-brace-format
+msgid "Two partitions are given “{mount}”."
+msgstr ""
+
+#: contracts/PartitionPlan.cpp
+msgid "Only a disk with a GPT partition table needs a BIOS boot partition."
+msgstr ""
+
+#: contracts/PartitionPlan.cpp
+msgid "Only a new partition, or one made for it, can be the BIOS boot partition."
+msgstr ""
+
+#: contracts/PartitionPlan.cpp
+#, python-brace-format
+msgid "The partition for “{mount}” must be formatted."
+msgstr ""
+
+#: contracts/PartitionPlan.cpp
+#, python-brace-format
+msgid "“{type}” cannot be used for “{mount}”."
+msgstr ""
+
+#: contracts/PartitionPlan.cpp
+#, python-brace-format
+msgid "The partition for “{mount}” holds no file system; format it to use it there."
+msgstr ""
+
+#: contracts/PartitionPlan.cpp
+#, python-brace-format
+msgid "The partition for “{mount}” holds “{type}”; format it to use it there."
+msgstr ""
+
+#: contracts/PartitionPlan.cpp
+#, python-brace-format
+msgid "Choose a partition for the system: give one the mount point “{mount}”."
+msgstr ""
+
+#: contracts/PartitionPlan.cpp
+#, python-brace-format
+msgid "The partition for “{mount}” needs at least {size} GB."
+msgstr ""
+
+#: contracts/PartitionPlan.cpp
+#, python-brace-format
+msgid "Choose an EFI system partition: give one the mount point “{mount}”."
+msgstr ""
+
+#: contracts/PartitionPlan.cpp
+msgid "The EFI system partition needs at least 32 MB."
+msgstr ""
+
+#: contracts/PartitionPlan.cpp
+msgid "Add a 1 MB partition used as BIOS boot, for the boot loader."
 msgstr ""
 
 #: data/tilanux-installer.desktop

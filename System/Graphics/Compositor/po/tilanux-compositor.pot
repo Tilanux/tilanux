@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tilanux-compositor\n"
 "Report-Msgid-Bugs-To: https://github.com/tilanux\n"
-"POT-Creation-Date: 2026-11-18 12:59+0800\n"
+"POT-Creation-Date: 2026-12-24 01:43+0530\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -12,568 +12,6 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
-
-#: ../../Shells/SecurePresentation/AuthView.cpp
-msgid "User name"
-msgstr ""
-
-#: ../../Shells/SecurePresentation/AuthView.cpp
-msgid "Press Enter to unlock"
-msgstr ""
-
-#: ../../Shells/SecurePresentation/AuthView.cpp
-msgid "Enter Password"
-msgstr ""
-
-#: ../../Shells/SecurePresentation/AuthView.cpp
-msgid "Fingerprint or Password"
-msgstr ""
-
-#: ../../Shells/SecurePresentation/AuthView.cpp
-msgid "Password Required"
-msgstr ""
-
-#: src/auth/GreetdBackend.cpp
-msgid "Sign-in failed"
-msgstr ""
-
-#: src/auth/PamBackend.cpp
-msgid "Authentication timed out"
-msgstr ""
-
-#: src/auth/PamBackend.cpp
-msgid "Authentication service unavailable"
-msgstr ""
-
-#. TRANSLATORS: an image in the clipboard history and the time it was copied, such as "Image, 10:42:07".
-#: ../../Shells/Clipboard/ClipboardHistory.cpp
-#, python-brace-format
-msgid "Image, {time}"
-msgstr ""
-
-#: ../../Shells/Clipboard/ClipboardHistory.cpp
-#, python-brace-format
-msgid "{n} File"
-msgid_plural "{n} Files"
-msgstr[0] ""
-msgstr[1] ""
-
-#: ../../Shells/Desktop/ClipboardPickerView.cpp
-msgid "Clear the clipboard history?"
-msgstr ""
-
-#: ../../Shells/Desktop/ClipboardPickerView.cpp
-#: ../../Shells/SystemIndicators/controlcenter/PowerDialog.cpp
-#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
-#: ../../Shells/AuthorizationPrompts/SecretDialog.cpp
-msgid "Cancel"
-msgstr ""
-
-#: ../../Shells/Desktop/ClipboardPickerView.cpp
-#: ../../Shells/Notifications/NotificationControls.cpp
-msgid "Clear"
-msgstr ""
-
-#: ../../Shells/Desktop/ClipboardPickerView.cpp
-msgid "Search Clipboard"
-msgstr ""
-
-#: ../../Shells/Desktop/ClipboardPickerView.cpp
-msgid "Clipboard Is Empty"
-msgstr ""
-
-#: ../../Shells/Desktop/ClipboardPickerView.cpp
-msgid "No Results"
-msgstr ""
-
-#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
-#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
-msgid "Wi-Fi"
-msgstr ""
-
-#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
-#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
-msgid "Bluetooth"
-msgstr ""
-
-#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
-msgid "Dark Mode"
-msgstr ""
-
-#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
-msgid "Do Not Disturb"
-msgstr ""
-
-#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
-msgid "Camera"
-msgstr ""
-
-#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
-#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
-msgid "Microphone"
-msgstr ""
-
-#. TRANSLATORS: the title of the screen brightness slider.
-#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
-msgid "Display"
-msgstr ""
-
-#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
-#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
-msgid "Sound"
-msgstr ""
-
-#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
-msgid "Off"
-msgstr ""
-
-#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
-msgid "On"
-msgstr ""
-
-#: ../../Shells/SystemIndicators/controlcenter/PowerDialog.cpp
-msgid "Every application is asked to quit first, so you can save your work."
-msgstr ""
-
-#: ../../Shells/SystemIndicators/controlcenter/PowerDialog.cpp
-msgid "Restart now?"
-msgstr ""
-
-#: ../../Shells/SystemIndicators/controlcenter/PowerDialog.cpp
-msgid "Shut down now?"
-msgstr ""
-
-#: ../../Shells/SystemIndicators/controlcenter/PowerDialog.cpp
-msgid "Log out now?"
-msgstr ""
-
-#: ../../Shells/SystemIndicators/controlcenter/PowerDialog.cpp
-msgid "Restart"
-msgstr ""
-
-#: ../../Shells/SystemIndicators/controlcenter/PowerDialog.cpp
-msgid "Shut Down"
-msgstr ""
-
-#: ../../Shells/SystemIndicators/controlcenter/PowerDialog.cpp
-msgid "Log Out"
-msgstr ""
-
-#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
-msgid "Wi-Fi Settings"
-msgstr ""
-
-#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
-msgid "Hotspot"
-msgstr ""
-
-#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
-msgid "Sound Settings"
-msgstr ""
-
-#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
-msgid "No output device"
-msgstr ""
-
-#. TRANSLATORS: the heading above the list of sound output devices.
-#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
-msgid "Output"
-msgstr ""
-
-#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
-msgid "Bluetooth Settings"
-msgstr ""
-
-#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
-msgid "Power save"
-msgstr ""
-
-#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
-msgid "Balanced"
-msgstr ""
-
-#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
-msgid "Performance"
-msgstr ""
-
-#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
-msgid "Battery"
-msgstr ""
-
-#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
-msgid "Battery Settings"
-msgstr ""
-
-#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
-msgid "Power Mode"
-msgstr ""
-
-#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
-msgid "Power Source: Battery"
-msgstr ""
-
-#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
-msgid "Power Source: Power Adapter"
-msgstr ""
-
-#: ../../Shells/SystemIndicators/controlcenter/Tiles.cpp
-msgid "Not Playing"
-msgstr ""
-
-#. TRANSLATORS: {name} is an application's name, as in the other "is using" sentences.
-#: ../../Shells/SystemIndicators/controlcenter/Tiles.cpp
-#, python-brace-format
-msgid "{name} is using the camera and microphone and recording system audio"
-msgstr ""
-
-#: ../../Shells/SystemIndicators/controlcenter/Tiles.cpp
-#, python-brace-format
-msgid "{name} is using the camera and microphone"
-msgstr ""
-
-#: ../../Shells/SystemIndicators/controlcenter/Tiles.cpp
-#, python-brace-format
-msgid "{name} is using the camera and recording system audio"
-msgstr ""
-
-#: ../../Shells/SystemIndicators/controlcenter/Tiles.cpp
-#, python-brace-format
-msgid "{name} is using the microphone and recording system audio"
-msgstr ""
-
-#: ../../Shells/SystemIndicators/controlcenter/Tiles.cpp
-#, python-brace-format
-msgid "{name} is using the camera"
-msgstr ""
-
-#: ../../Shells/SystemIndicators/controlcenter/Tiles.cpp
-#, python-brace-format
-msgid "{name} is using the microphone"
-msgstr ""
-
-#: ../../Shells/SystemIndicators/controlcenter/Tiles.cpp
-#, python-brace-format
-msgid "{name} is recording system audio"
-msgstr ""
-
-#: ../../Shells/Desktop/dock/DockModel.cpp
-msgid "Apps"
-msgstr ""
-
-#: ../../Shells/Desktop/dock/DockWindow.cpp
-msgid "Trash"
-msgstr ""
-
-#: ../../Shells/Desktop/dock/DockWindow.cpp ../../Shells/Desktop/launchpad/LaunchpadView.cpp
-msgid "Remove from Dock"
-msgstr ""
-
-#: ../../Shells/Desktop/dock/DockWindow.cpp
-msgid "Keep in Dock"
-msgstr ""
-
-#: ../../Shells/Desktop/dock/DockWindow.cpp ../../Shells/Desktop/launchpad/LaunchpadView.cpp
-msgid "Open"
-msgstr ""
-
-#: ../../Shells/Desktop/dock/DockWindow.cpp ../../Shells/Menus/AppMenusModel.cpp
-msgid "Quit"
-msgstr ""
-
-#: ../../Shells/Desktop/dock/DockWindow.cpp
-msgid "Restore"
-msgstr ""
-
-#: ../../Shells/Desktop/dock/DockWindow.cpp ../../Shells/ScreenCapture/CaptureToolbar.cpp
-msgid "Close"
-msgstr ""
-
-#: ../../Shells/Desktop/dock/DockWindow.cpp
-msgid "Empty Trash"
-msgstr ""
-
-#: ../../Shells/Desktop/dock/DockWindow.cpp ../../Shells/Menus/MenuBarWindow.cpp
-msgid "Remove"
-msgstr ""
-
-#: ../../Shells/Desktop/launchpad/LaunchpadSearchField.cpp
-msgid "Search"
-msgstr ""
-
-#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
-msgid "New Folder"
-msgstr ""
-
-#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
-msgid "Not found"
-msgstr ""
-
-#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
-msgid "Rename"
-msgstr ""
-
-#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
-msgid "Ungroup"
-msgstr ""
-
-#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
-msgid "Move to Folder"
-msgstr ""
-
-#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
-msgid "Remove from Folder"
-msgstr ""
-
-#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
-msgid "Send to Desktop"
-msgstr ""
-
-#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
-msgid "Send to Dock"
-msgstr ""
-
-#: ../../Shells/Menus/AppMenusModel.cpp
-msgid "Suspend"
-msgstr ""
-
-#: ../../Shells/Menus/AppMenusModel.cpp
-#, python-brace-format
-msgid "Hide {name}"
-msgstr ""
-
-#: ../../Shells/Menus/AppMenusModel.cpp
-msgid "Hide Others"
-msgstr ""
-
-#: ../../Shells/Menus/ApplicationMenu.cpp
-#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
-msgid "Desktop"
-msgstr ""
-
-#: ../../Shells/Menus/MenuBarWindow.cpp
-msgid "Show Percentage"
-msgstr ""
-
-#. TRANSLATORS: {reason} is a sentence of its own, such as "The VPN service stopped."
-#: ../../Shells/SystemIndicators/VpnNotifier.cpp
-#, python-brace-format
-msgid "“{name}” could not connect. {reason}"
-msgstr ""
-
-#: ../../Shells/SystemIndicators/VpnNotifier.cpp
-msgid "VPN connection failed"
-msgstr ""
-
-#: ../../Shells/Notifications/NotificationCentre.cpp
-#, python-brace-format
-msgid "{n} more notification"
-msgid_plural "{n} more notifications"
-msgstr[0] ""
-msgstr[1] ""
-
-#: ../../Shells/Notifications/NotificationCentre.cpp
-msgid "Show Less"
-msgstr ""
-
-#: ../../Shells/Notifications/NotificationCentre.cpp
-msgid "Notification Center"
-msgstr ""
-
-#: ../../Shells/Notifications/NotificationCentre.cpp
-msgid "No Notifications"
-msgstr ""
-
-#: ../../Shells/Notifications/NotificationModels.cpp
-msgid "Now"
-msgstr ""
-
-#: ../../Shells/Notifications/NotificationModels.cpp
-#, python-brace-format
-msgid "{n} minute ago"
-msgid_plural "{n} minutes ago"
-msgstr[0] ""
-msgstr[1] ""
-
-#: ../../Shells/Notifications/NotificationModels.cpp
-#, python-brace-format
-msgid "{n} hour ago"
-msgid_plural "{n} hours ago"
-msgstr[0] ""
-msgstr[1] ""
-
-#: ../../Shells/Notifications/NotificationModels.cpp
-#, python-brace-format
-msgid "{n} day ago"
-msgid_plural "{n} days ago"
-msgstr[0] ""
-msgstr[1] ""
-
-#: ../../Shells/NotResponding/NotRespondingSheets.cpp
-#, python-brace-format
-msgid "“{name}” is not responding"
-msgstr ""
-
-#: ../../Shells/NotResponding/NotRespondingSheets.cpp
-msgid "You can wait for it to respond, or force quit it. Anything it has not saved will be lost."
-msgstr ""
-
-#: ../../Shells/NotResponding/NotRespondingSheets.cpp
-msgid "Force Quit"
-msgstr ""
-
-#: ../../Shells/NotResponding/NotRespondingSheets.cpp
-msgid "Wait"
-msgstr ""
-
-#: ../../Shells/ScreenCapture/CaptureNotifier.cpp
-msgid "Screen Recording"
-msgstr ""
-
-#: ../../Shells/ScreenCapture/CaptureNotifier.cpp data/tilanux-screenshot.desktop
-msgid "Screenshot"
-msgstr ""
-
-#: ../../Shells/ScreenCapture/CaptureNotifier.cpp
-msgid "Copied to the clipboard"
-msgstr ""
-
-#: ../../Shells/ScreenCapture/CaptureNotifier.cpp
-msgid "Taken from the command line"
-msgstr ""
-
-#: ../../Shells/ScreenCapture/CaptureNotifier.cpp
-msgid "Show in Folder"
-msgstr ""
-
-#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
-msgid "Capture Entire Screen"
-msgstr ""
-
-#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
-msgid "Capture Selected Window"
-msgstr ""
-
-#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
-msgid "Capture Selected Portion"
-msgstr ""
-
-#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
-msgid "Record Entire Screen"
-msgstr ""
-
-#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
-msgid "Record Selected Window"
-msgstr ""
-
-#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
-msgid "Record Selected Portion"
-msgstr ""
-
-#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
-msgid "Options"
-msgstr ""
-
-#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
-msgid "Capture"
-msgstr ""
-
-#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
-msgid "Record"
-msgstr ""
-
-#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
-msgid "Save to"
-msgstr ""
-
-#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
-msgid "Videos"
-msgstr ""
-
-#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
-msgid "Screenshots"
-msgstr ""
-
-#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
-msgid "Documents"
-msgstr ""
-
-#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
-msgid "Clipboard"
-msgstr ""
-
-#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
-msgid "Other Location…"
-msgstr ""
-
-#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
-msgid "Timer"
-msgstr ""
-
-#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
-msgctxt "timer"
-msgid "None"
-msgstr ""
-
-#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
-#, python-brace-format
-msgid "{n} Second"
-msgid_plural "{n} Seconds"
-msgstr[0] ""
-msgstr[1] ""
-
-#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
-msgctxt "microphone"
-msgid "None"
-msgstr ""
-
-#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
-msgid "Show Mouse Pointer"
-msgstr ""
-
-#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
-msgid "Remember Last Selection"
-msgstr ""
-
-#: ../../Shells/ScreenCapture/ScreenCapture.cpp
-msgid "Screen Recording Failed"
-msgstr ""
-
-#: ../../Shells/ScreenCapture/ScreenCapture.cpp
-msgid "Choose a Folder"
-msgstr ""
-
-#: ../../Shells/ScreenCapture/ScreenCapture.cpp
-msgid "Screenshot Failed"
-msgstr ""
-
-#: ../../Shells/ScreenCapture/ScreenCapture.cpp
-msgid "The screen could not be captured."
-msgstr ""
-
-#: ../../Shells/ScreenCapture/ScreenCapture.cpp
-msgid "The screenshot could not be copied."
-msgstr ""
-
-#: ../../Shells/ScreenCapture/ScreenCapture.cpp
-msgid "The screenshot could not be saved."
-msgstr ""
-
-#: ../../Shells/ScreenCapture/ScreenCapture.cpp
-#, python-brace-format
-msgid "{folder} cannot be written to."
-msgstr ""
-
-#: ../../Shells/ScreenCapture/ScreenRecording.cpp
-msgid "The screen recorder could not be started."
-msgstr ""
-
-#: ../../Shells/ScreenCapture/ScreenRecording.cpp
-msgid "The screen recorder crashed."
-msgstr ""
-
-#: ../../Shells/ScreenCapture/ScreenRecording.cpp
-msgid "The screen recorder failed."
-msgstr ""
 
 #: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 #, python-brace-format
@@ -627,6 +65,13 @@ msgstr ""
 
 #: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
 msgid "Decline"
+msgstr ""
+
+#: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
+#: ../../Shells/AuthorizationPrompts/SecretDialog.cpp
+#: ../../Shells/Desktop/ClipboardPickerView.cpp
+#: ../../Shells/SystemIndicators/controlcenter/PowerDialog.cpp
+msgid "Cancel"
 msgstr ""
 
 #: ../../Shells/AuthorizationPrompts/BluetoothPairingDialog.cpp
@@ -728,6 +173,660 @@ msgstr ""
 msgid "One-time password"
 msgstr ""
 
+#. TRANSLATORS: an image in the clipboard history and the time it was copied, such as "Image, 10:42:07".
+#: ../../Shells/Clipboard/ClipboardHistory.cpp
+#, python-brace-format
+msgid "Image, {time}"
+msgstr ""
+
+#: ../../Shells/Clipboard/ClipboardHistory.cpp
+#, python-brace-format
+msgid "{n} File"
+msgid_plural "{n} Files"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ../../Shells/Composition/ShellTransition.cpp
+msgid "Tilanux Installer"
+msgstr ""
+
+#: ../../Shells/Composition/ShellTransition.cpp
+msgid "Installer could not be shown."
+msgstr ""
+
+#: ../../Shells/Composition/ShellTransition.cpp
+msgid "Open Installer again to continue."
+msgstr ""
+
+#: ../../Shells/Desktop/ClipboardPickerView.cpp
+msgid "Clear the clipboard history?"
+msgstr ""
+
+#: ../../Shells/Desktop/ClipboardPickerView.cpp
+#: ../../Shells/Notifications/NotificationControls.cpp
+msgid "Clear"
+msgstr ""
+
+#: ../../Shells/Desktop/ClipboardPickerView.cpp
+msgid "Search Clipboard"
+msgstr ""
+
+#: ../../Shells/Desktop/ClipboardPickerView.cpp
+msgid "Clipboard Is Empty"
+msgstr ""
+
+#: ../../Shells/Desktop/ClipboardPickerView.cpp
+msgid "No Results"
+msgstr ""
+
+#: ../../Shells/Desktop/dock/DockModel.cpp
+msgid "Apps"
+msgstr ""
+
+#: ../../Shells/Desktop/dock/DockWindow.cpp
+msgid "Trash"
+msgstr ""
+
+#: ../../Shells/Desktop/dock/DockWindowInteraction.cpp
+#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
+msgid "Remove from Dock"
+msgstr ""
+
+#: ../../Shells/Desktop/dock/DockWindowInteraction.cpp
+msgid "Keep in Dock"
+msgstr ""
+
+#: ../../Shells/Desktop/dock/DockWindowInteraction.cpp
+#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
+msgid "Open"
+msgstr ""
+
+#: ../../Shells/Desktop/dock/DockWindowInteraction.cpp
+#: ../../Shells/Menus/AppMenusModel.cpp
+msgid "Quit"
+msgstr ""
+
+#: ../../Shells/Desktop/dock/DockWindowInteraction.cpp
+msgid "Restore"
+msgstr ""
+
+#: ../../Shells/Desktop/dock/DockWindowInteraction.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
+msgid "Close"
+msgstr ""
+
+#: ../../Shells/Desktop/dock/DockWindowInteraction.cpp
+msgid "Empty Trash"
+msgstr ""
+
+#: ../../Shells/Desktop/dock/DockWindowInteraction.cpp
+#: ../../Shells/Menus/MenuBarWindow.cpp
+msgid "Remove"
+msgstr ""
+
+#: ../../Shells/Desktop/launchpad/LaunchpadSearchField.cpp
+msgid "Search"
+msgstr ""
+
+#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
+msgid "New Folder"
+msgstr ""
+
+#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
+msgid "Not found"
+msgstr ""
+
+#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
+msgid "Rename"
+msgstr ""
+
+#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
+msgid "Ungroup"
+msgstr ""
+
+#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
+msgid "Move to Folder"
+msgstr ""
+
+#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
+msgid "Remove from Folder"
+msgstr ""
+
+#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
+msgid "Send to Desktop"
+msgstr ""
+
+#: ../../Shells/Desktop/launchpad/LaunchpadView.cpp
+msgid "Send to Dock"
+msgstr ""
+
+#: ../../Shells/Installation/InstallationPresentation.cpp
+msgid "Terminal could not be opened."
+msgstr ""
+
+#: ../../Shells/Installation/InstallationPresentation.cpp
+msgid "The desktop could not start."
+msgstr ""
+
+#: ../../Shells/Installation/InstallationPresentation.cpp
+msgid "Installer is unavailable."
+msgstr ""
+
+#: ../../Shells/Installation/InstallationPresentation.cpp
+msgid "Try opening Installer again or start the live desktop."
+msgstr ""
+
+#: ../../Shells/Installation/InstallationPresentation.cpp
+msgid "Retry"
+msgstr ""
+
+#: ../../Shells/Installation/InstallationPresentation.cpp
+#: ../../Shells/Menus/AppMenusModel.cpp
+msgid "Try Tilanux"
+msgstr ""
+
+#: ../../Shells/Installation/InstallationPresentation.cpp
+msgid "OK"
+msgstr ""
+
+#: ../../Shells/Menus/AppMenusModel.cpp
+msgid "Bring All to Front"
+msgstr ""
+
+#: ../../Shells/Menus/AppMenusModel.cpp
+msgid "About Tilanux"
+msgstr ""
+
+#: ../../Shells/Menus/AppMenusModel.cpp
+msgid "Restart…"
+msgstr ""
+
+#: ../../Shells/Menus/AppMenusModel.cpp
+msgid "Shut Down…"
+msgstr ""
+
+#: ../../Shells/Menus/AppMenusModel.cpp
+msgid "System Settings…"
+msgstr ""
+
+#: ../../Shells/Menus/AppMenusModel.cpp
+msgid "Suspend"
+msgstr ""
+
+#: ../../Shells/Menus/AppMenusModel.cpp
+msgid "Lock Screen"
+msgstr ""
+
+#: ../../Shells/Menus/AppMenusModel.cpp
+msgid "Log Out…"
+msgstr ""
+
+#: ../../Shells/Menus/AppMenusModel.cpp
+#, python-brace-format
+msgid "Hide {name}"
+msgstr ""
+
+#: ../../Shells/Menus/AppMenusModel.cpp
+msgid "Hide Others"
+msgstr ""
+
+#: ../../Shells/Menus/AppMenusModel.cpp
+msgid "Window"
+msgstr ""
+
+#: ../../Shells/Menus/AppMenusModel.cpp
+msgid "Terminal"
+msgstr ""
+
+#: ../../Shells/Menus/ApplicationMenu.cpp
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
+msgid "Desktop"
+msgstr ""
+
+#: ../../Shells/Menus/MenuBarWindow.cpp
+msgid "Show Percentage"
+msgstr ""
+
+#: ../../Shells/NotResponding/NotRespondingSheets.cpp
+#, python-brace-format
+msgid "“{name}” is not responding"
+msgstr ""
+
+#: ../../Shells/NotResponding/NotRespondingSheets.cpp
+msgid "You can wait for it to respond, or force quit it. Anything it has not saved will be lost."
+msgstr ""
+
+#: ../../Shells/NotResponding/NotRespondingSheets.cpp
+msgid "Force Quit"
+msgstr ""
+
+#: ../../Shells/NotResponding/NotRespondingSheets.cpp
+msgid "Wait"
+msgstr ""
+
+#: ../../Shells/Notifications/NotificationCard.cpp
+msgid "More…"
+msgstr ""
+
+#: ../../Shells/Notifications/NotificationCentre.cpp
+#, python-brace-format
+msgid "{n} more notification"
+msgid_plural "{n} more notifications"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ../../Shells/Notifications/NotificationCentre.cpp
+msgid "Show Less"
+msgstr ""
+
+#: ../../Shells/Notifications/NotificationCentre.cpp
+msgid "Notification Center"
+msgstr ""
+
+#: ../../Shells/Notifications/NotificationCentre.cpp
+msgid "No Notifications"
+msgstr ""
+
+#: ../../Shells/Notifications/NotificationControls.cpp
+msgid "Dismiss notification"
+msgstr ""
+
+#: ../../Shells/Notifications/NotificationModels.cpp
+msgid "Now"
+msgstr ""
+
+#: ../../Shells/Notifications/NotificationModels.cpp
+#, python-brace-format
+msgid "{n} minute ago"
+msgid_plural "{n} minutes ago"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ../../Shells/Notifications/NotificationModels.cpp
+#, python-brace-format
+msgid "{n} hour ago"
+msgid_plural "{n} hours ago"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ../../Shells/Notifications/NotificationModels.cpp
+#, python-brace-format
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ../../Shells/ScreenCapture/CaptureNotifier.cpp
+msgid "Screen Recording"
+msgstr ""
+
+#: ../../Shells/ScreenCapture/CaptureNotifier.cpp
+#: data/tilanux-screenshot.desktop
+msgid "Screenshot"
+msgstr ""
+
+#: ../../Shells/ScreenCapture/CaptureNotifier.cpp
+msgid "Copied to the clipboard"
+msgstr ""
+
+#: ../../Shells/ScreenCapture/CaptureNotifier.cpp
+msgid "Taken from the command line"
+msgstr ""
+
+#: ../../Shells/ScreenCapture/CaptureNotifier.cpp
+msgid "Show in Folder"
+msgstr ""
+
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
+msgid "Capture Entire Screen"
+msgstr ""
+
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
+msgid "Capture Selected Window"
+msgstr ""
+
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
+msgid "Capture Selected Portion"
+msgstr ""
+
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
+msgid "Record Entire Screen"
+msgstr ""
+
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
+msgid "Record Selected Window"
+msgstr ""
+
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
+msgid "Record Selected Portion"
+msgstr ""
+
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
+msgid "Options"
+msgstr ""
+
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
+msgid "Capture"
+msgstr ""
+
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
+msgid "Record"
+msgstr ""
+
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
+msgid "Save to"
+msgstr ""
+
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
+msgid "Videos"
+msgstr ""
+
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
+msgid "Screenshots"
+msgstr ""
+
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
+msgid "Documents"
+msgstr ""
+
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
+msgid "Clipboard"
+msgstr ""
+
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
+msgid "Other Location…"
+msgstr ""
+
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
+msgid "Timer"
+msgstr ""
+
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
+msgctxt "timer"
+msgid "None"
+msgstr ""
+
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
+#, python-brace-format
+msgid "{n} Second"
+msgid_plural "{n} Seconds"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
+#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
+msgid "Microphone"
+msgstr ""
+
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
+msgctxt "microphone"
+msgid "None"
+msgstr ""
+
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
+msgid "Show Mouse Pointer"
+msgstr ""
+
+#: ../../Shells/ScreenCapture/CaptureToolbar.cpp
+msgid "Remember Last Selection"
+msgstr ""
+
+#: ../../Shells/ScreenCapture/ScreenCapture.cpp
+msgid "Screen Recording Failed"
+msgstr ""
+
+#: ../../Shells/ScreenCapture/ScreenCapture.cpp
+msgid "Choose a Folder"
+msgstr ""
+
+#: ../../Shells/ScreenCapture/ScreenCapture.cpp
+msgid "Screenshot Failed"
+msgstr ""
+
+#: ../../Shells/ScreenCapture/ScreenCapture.cpp
+msgid "The screen could not be captured."
+msgstr ""
+
+#: ../../Shells/ScreenCapture/ScreenCapture.cpp
+msgid "The screenshot could not be copied."
+msgstr ""
+
+#: ../../Shells/ScreenCapture/ScreenCapture.cpp
+msgid "The screenshot could not be saved."
+msgstr ""
+
+#: ../../Shells/ScreenCapture/ScreenCapture.cpp
+#, python-brace-format
+msgid "{folder} cannot be written to."
+msgstr ""
+
+#: ../../Shells/ScreenCapture/ScreenRecording.cpp
+msgid "The screen recorder could not be started."
+msgstr ""
+
+#: ../../Shells/ScreenCapture/ScreenRecording.cpp
+msgid "The screen recorder crashed."
+msgstr ""
+
+#: ../../Shells/ScreenCapture/ScreenRecording.cpp
+msgid "The screen recorder failed."
+msgstr ""
+
+#: ../../Shells/SecurePresentation/AuthView.cpp
+msgid "User name"
+msgstr ""
+
+#: ../../Shells/SecurePresentation/AuthView.cpp
+msgid "Press Enter to unlock"
+msgstr ""
+
+#: ../../Shells/SecurePresentation/AuthView.cpp
+msgid "Enter Password"
+msgstr ""
+
+#: ../../Shells/SecurePresentation/AuthView.cpp
+msgid "Password Required"
+msgstr ""
+
+#: ../../Shells/SecurePresentation/AuthView.cpp
+msgid "Fingerprint or Password"
+msgstr ""
+
+#. TRANSLATORS: {reason} is a sentence of its own, such as "The VPN service stopped."
+#: ../../Shells/SystemIndicators/VpnNotifier.cpp
+#, python-brace-format
+msgid "“{name}” could not connect. {reason}"
+msgstr ""
+
+#: ../../Shells/SystemIndicators/VpnNotifier.cpp
+msgid "VPN connection failed"
+msgstr ""
+
+#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
+msgid "Wi-Fi"
+msgstr ""
+
+#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
+msgid "Bluetooth"
+msgstr ""
+
+#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
+msgid "Dark Mode"
+msgstr ""
+
+#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
+msgid "Do Not Disturb"
+msgstr ""
+
+#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
+msgid "Camera"
+msgstr ""
+
+#. TRANSLATORS: the title of the screen brightness slider.
+#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
+msgid "Display"
+msgstr ""
+
+#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
+msgid "Sound"
+msgstr ""
+
+#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
+msgid "Off"
+msgstr ""
+
+#: ../../Shells/SystemIndicators/controlcenter/ControlCenterView.cpp
+msgid "On"
+msgstr ""
+
+#: ../../Shells/SystemIndicators/controlcenter/PowerDialog.cpp
+msgid "Every application is asked to quit first, so you can save your work."
+msgstr ""
+
+#: ../../Shells/SystemIndicators/controlcenter/PowerDialog.cpp
+msgid "Restart now?"
+msgstr ""
+
+#: ../../Shells/SystemIndicators/controlcenter/PowerDialog.cpp
+msgid "Shut down now?"
+msgstr ""
+
+#: ../../Shells/SystemIndicators/controlcenter/PowerDialog.cpp
+msgid "Log out now?"
+msgstr ""
+
+#: ../../Shells/SystemIndicators/controlcenter/PowerDialog.cpp
+msgid "Restart"
+msgstr ""
+
+#: ../../Shells/SystemIndicators/controlcenter/PowerDialog.cpp
+msgid "Shut Down"
+msgstr ""
+
+#: ../../Shells/SystemIndicators/controlcenter/PowerDialog.cpp
+msgid "Log Out"
+msgstr ""
+
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
+msgid "Wi-Fi Settings"
+msgstr ""
+
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
+msgid "Known Networks"
+msgstr ""
+
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
+msgid "Other Networks"
+msgstr ""
+
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
+msgid "Hotspot"
+msgstr ""
+
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
+msgid "Sound Settings"
+msgstr ""
+
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
+msgid "No output device"
+msgstr ""
+
+#. TRANSLATORS: the heading above the list of sound output devices.
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
+msgid "Output"
+msgstr ""
+
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
+msgid "Bluetooth Settings"
+msgstr ""
+
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
+msgid "Power save"
+msgstr ""
+
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
+msgid "Balanced"
+msgstr ""
+
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
+msgid "Performance"
+msgstr ""
+
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
+msgid "Battery"
+msgstr ""
+
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
+msgid "Battery Settings"
+msgstr ""
+
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
+msgid "Power Mode"
+msgstr ""
+
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
+msgid "Power Source: Battery"
+msgstr ""
+
+#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
+msgid "Power Source: Power Adapter"
+msgstr ""
+
+#: ../../Shells/SystemIndicators/controlcenter/Tiles.cpp
+msgid "Not Playing"
+msgstr ""
+
+#. TRANSLATORS: {name} is an application's name, as in the other "is using" sentences.
+#: ../../Shells/SystemIndicators/controlcenter/Tiles.cpp
+#, python-brace-format
+msgid "{name} is using the camera and microphone and recording system audio"
+msgstr ""
+
+#: ../../Shells/SystemIndicators/controlcenter/Tiles.cpp
+#, python-brace-format
+msgid "{name} is using the camera and microphone"
+msgstr ""
+
+#: ../../Shells/SystemIndicators/controlcenter/Tiles.cpp
+#, python-brace-format
+msgid "{name} is using the camera and recording system audio"
+msgstr ""
+
+#: ../../Shells/SystemIndicators/controlcenter/Tiles.cpp
+#, python-brace-format
+msgid "{name} is using the microphone and recording system audio"
+msgstr ""
+
+#: ../../Shells/SystemIndicators/controlcenter/Tiles.cpp
+#, python-brace-format
+msgid "{name} is using the camera"
+msgstr ""
+
+#: ../../Shells/SystemIndicators/controlcenter/Tiles.cpp
+#, python-brace-format
+msgid "{name} is using the microphone"
+msgstr ""
+
+#: ../../Shells/SystemIndicators/controlcenter/Tiles.cpp
+#, python-brace-format
+msgid "{name} is recording system audio"
+msgstr ""
+
+#: src/auth/GreetdBackend.cpp
+msgid "Sign-in failed"
+msgstr ""
+
+#: src/auth/PamBackend.cpp
+msgid "Authentication timed out"
+msgstr ""
+
+#: src/auth/PamBackend.cpp
+msgid "Authentication service unavailable"
+msgstr ""
+
 #. TRANSLATORS: the name of a desk that has none of its own, such as "Desk 2".
 #: src/wm/overview/OverviewController.cpp
 #, python-brace-format
@@ -740,40 +839,4 @@ msgstr ""
 
 #: data/tilanux-screenshot.desktop
 msgid "screenshot;screen recording;capture;record;"
-msgstr ""
-
-#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
-msgid "Known Networks"
-msgstr ""
-
-#: ../../Shells/SystemIndicators/controlcenter/StatusPanel.cpp
-msgid "Other Networks"
-msgstr ""
-
-#: ../../Shells/Menus/AppMenusModel.cpp
-msgid "About Tilanux"
-msgstr ""
-
-#: ../../Shells/Menus/AppMenusModel.cpp
-msgid "System Settings…"
-msgstr ""
-
-#: ../../Shells/Menus/AppMenusModel.cpp
-msgid "Restart…"
-msgstr ""
-
-#: ../../Shells/Menus/AppMenusModel.cpp
-msgid "Shut Down…"
-msgstr ""
-
-#: ../../Shells/Menus/AppMenusModel.cpp
-msgid "Lock Screen"
-msgstr ""
-
-#: ../../Shells/Menus/AppMenusModel.cpp
-msgid "Log Out…"
-msgstr ""
-
-#: ../../Shells/Notifications/NotificationCard.cpp
-msgid "More…"
 msgstr ""
