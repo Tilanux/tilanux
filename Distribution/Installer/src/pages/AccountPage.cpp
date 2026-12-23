@@ -8,6 +8,7 @@
 
 #include "base/I18n.h"
 #include "base/Strings.h"
+#include "tilanux/accounts/AccountValidation.h"
 #include "ui/CellLayout.h"
 #include "ui/ColorProvider.h"
 #include "ui/DropDownPopup.h"
@@ -202,15 +203,15 @@ AccountPage::AccountPage()
 
     m_fullName.field->onTextEdited = [this] {
         if (!m_userNameEdited)
-            m_userName.field->setText(installer::suggestedUserName(m_fullName.field->text()));
+            m_userName.field->setText(tilanux::accounts::suggestedUserName(m_fullName.field->text()));
         if (!m_hostNameEdited)
-            m_hostName.field->setText(installer::suggestedHostName(m_userName.field->text()));
+            m_hostName.field->setText(tilanux::accounts::suggestedHostName(m_userName.field->text()));
         changed();
     };
     m_userName.field->onTextEdited = [this] {
         m_userNameEdited = true;
         if (!m_hostNameEdited)
-            m_hostName.field->setText(installer::suggestedHostName(m_userName.field->text()));
+            m_hostName.field->setText(tilanux::accounts::suggestedHostName(m_userName.field->text()));
         changed();
     };
     m_hostName.field->onTextEdited = [this] {
@@ -270,14 +271,14 @@ void AccountPage::choosePicture()
 std::string AccountPage::problem() const
 {
     const std::string& userName = m_userName.field->text();
-    if (!userName.empty() && !installer::isValidUserName(userName))
+    if (!userName.empty() && !tilanux::accounts::isValidUserName(userName))
         return tr("A user name starts with a lower-case letter and uses only a–z, 0–9, “-” and “_”.");
-    if (!userName.empty() && installer::isSystemAccount(userName))
+    if (!userName.empty() && tilanux::accounts::isSystemAccount(userName))
         return format(tr("“{name}” is taken by the system. Choose another user name."), {{"name", userName}});
     const std::string& hostName = m_hostName.field->text();
-    if (!hostName.empty() && !installer::isValidHostName(hostName))
+    if (!hostName.empty() && !tilanux::accounts::isValidHostName(hostName))
         return tr("A computer name uses only letters, digits and hyphens, and does not start or end with a hyphen.");
-    if (!m_password.field->text().empty() && !installer::isValidPassword(m_password.field->text()))
+    if (!m_password.field->text().empty() && !tilanux::accounts::isValidPassword(m_password.field->text()))
         return tr("Passwords cannot contain colons or line breaks.");
     const std::string& confirm = m_confirm->text();
     if (!confirm.empty() && confirm != m_password.field->text()

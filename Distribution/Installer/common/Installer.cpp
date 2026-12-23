@@ -90,53 +90,6 @@ std::optional<Options> optionsFromMap(const dbus::VariantMap& map)
     return options;
 }
 
-// A name the live image's system accounts take, which the installed system
-// has too.
-bool isSystemAccount(const std::string& name)
-{
-    const auto passwd = tilanux::base::file::read("/etc/passwd");
-    if (!passwd)
-        return true;
-    for (const std::string& line : strings::split(*passwd, '\n')) {
-        const std::vector<std::string> fields = strings::split(line, ':');
-        if (fields.size() < 3 || fields[0] != name)
-            continue;
-        const std::optional<unsigned> uid = strings::toNumber<unsigned>(fields[2]);
-        return !uid || *uid < 1000 || *uid == 65534;
-    }
-    return false;
-}
-
-bool isValidPassword(std::string_view password)
-{
-    return !password.empty() && password.find_first_of(":\r\n") == std::string_view::npos
-            && password.find('\0') == std::string_view::npos;
-}
-
-bool isValidUserName(std::string_view name)
-{
-    if (name.empty() || name.size() > 32)
-        return false;
-    if (!(name.front() >= 'a' && name.front() <= 'z') && name.front() != '_')
-        return false;
-    for (const char c : name) {
-        if (!isLowerAlnum(c) && c != '_' && c != '-')
-            return false;
-    }
-    return true;
-}
-
-bool isValidHostName(std::string_view name)
-{
-    if (name.empty() || name.size() > 63 || name.front() == '-' || name.back() == '-')
-        return false;
-    for (const char c : name) {
-        if (!isLowerAlnum(strings::toAsciiLower(c)) && c != '-')
-            return false;
-    }
-    return true;
-}
-
 bool isValidPictureName(std::string_view name)
 {
     return !name.empty() && name.size() <= 255 && name.front() != '.' && name.find('/') == std::string_view::npos
@@ -167,38 +120,6 @@ bool isValidTimeZone(const std::string& zone, const std::string& zoneinfo)
     }
     struct stat info {};
     return ::stat((zoneinfo + '/' + zone).c_str(), &info) == 0 && S_ISREG(info.st_mode);
-}
-
-std::string suggestedUserName(std::string_view fullName)
-{
-    const std::vector<std::string> words = strings::splitWhitespace(fullName);
-    if (words.empty())
-        return {};
-    std::string name;
-    for (const char c : words.front()) {
-        const char lower = strings::toAsciiLower(c);
-        if (!isLowerAlnum(lower))
-            return {};
-        name += lower;
-    }
-    return isValidUserName(name) ? name : std::string();
-}
-
-std::string suggestedHostName(std::string_view userName)
-{
-    if (userName.empty())
-        return {};
-    std::string name;
-    for (const char c : userName) {
-        if (isLowerAlnum(c) || c == '-')
-            name += c;
-    }
-    while (!name.empty() && name.front() == '-')
-        name.erase(0, 1);
-    if (name.empty())
-        return {};
-    name = name.substr(0, 60);
-    return name + "-pc";
 }
 
 } // namespace installer

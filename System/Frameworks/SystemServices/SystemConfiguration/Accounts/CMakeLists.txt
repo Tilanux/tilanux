@@ -1,6 +1,6 @@
 tilanux_add_client(accounts TARGET AccountsClient
-    SOURCES AccountPicture.cpp AccountsManager.cpp UserAccount.cpp
-    HEADERS AccountPicture.h AccountsManager.h UserAccount.h
+    SOURCES AccountPicture.cpp AccountValidation.cpp AccountsManager.cpp UserAccount.cpp
+    HEADERS AccountPicture.h AccountValidation.h AccountsManager.h UserAccount.h
 )
 
 if(BUILD_TESTING)

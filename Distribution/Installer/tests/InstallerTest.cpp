@@ -5,6 +5,7 @@
 // See LICENSE and NOTICE at the repository root.
 
 #include "common/Installer.h"
+#include "tilanux/accounts/AccountValidation.h"
 
 #include <filesystem>
 #include <fstream>
@@ -12,6 +13,7 @@
 #include <unistd.h>
 
 using namespace installer;
+using namespace tilanux::accounts;
 
 TEST(Installer, userNames)
 {

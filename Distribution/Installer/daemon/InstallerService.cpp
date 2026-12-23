@@ -14,6 +14,7 @@
 #include "base/LiveSessionReservation.h"
 #include "base/Logging.h"
 #include "base/Strings.h"
+#include "tilanux/accounts/AccountValidation.h"
 
 #include <algorithm>
 #include <filesystem>
@@ -267,13 +268,13 @@ std::string InstallerService::checkOptions(const installer::Options& options, in
         return problem;
     if (planned)
         *planned = std::move(*plan);
-    if (!installer::isValidUserName(options.userName) || installer::isSystemAccount(options.userName))
+    if (!tilanux::accounts::isValidUserName(options.userName) || tilanux::accounts::isSystemAccount(options.userName))
         return "Not a user name that can be used: " + options.userName;
-    if (!installer::isValidPassword(options.password))
+    if (!tilanux::accounts::isValidPassword(options.password))
         return "Not a password that can be set";
     if (strings::trimmed(options.fullName).empty() || !strings::isValidUtf8(options.fullName))
         return "Not a valid full name";
-    if (!installer::isValidHostName(options.hostName))
+    if (!tilanux::accounts::isValidHostName(options.hostName))
         return "Not a valid computer name: " + options.hostName;
     if (!installer::isValidTimeZone(options.timeZone))
         return "Not a time zone: " + options.timeZone;

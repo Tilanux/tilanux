@@ -12,6 +12,9 @@ include(GNUInstallDirs)
 include(CTest)
 
 find_package(TilanuxUI REQUIRED)
+# Account name, host name and password rules shared with the running
+# system's account configuration.
+find_package(TilanuxClients REQUIRED COMPONENTS accounts)
 
 add_subdirectory(common)
 add_subdirectory(daemon)

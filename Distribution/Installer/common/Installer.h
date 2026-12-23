@@ -50,12 +50,6 @@ struct Options
 tilanux::base::dbus::VariantMap toMap(const Options& options);
 std::optional<Options> optionsFromMap(const tilanux::base::dbus::VariantMap& map);
 
-bool isSystemAccount(const std::string& name);
-bool isValidPassword(std::string_view password);
-// A login name useradd takes with its default rules, lower case only.
-bool isValidUserName(std::string_view name);
-// One label of a host name: letters, digits and inner hyphens.
-bool isValidHostName(std::string_view name);
 // A locale the system can generate in UTF-8, as the SUPPORTED file lists it,
 // such as "de_DE.UTF-8".
 bool isValidLocale(const std::string& locale, const std::string& supported = "/usr/share/i18n/SUPPORTED");
@@ -63,10 +57,6 @@ bool isValidLocale(const std::string& locale, const std::string& supported = "/u
 bool isValidPictureName(std::string_view name);
 // An Area/Location name below `zoneinfo` that names a zone file.
 bool isValidTimeZone(const std::string& zone, const std::string& zoneinfo = "/usr/share/zoneinfo");
-// The first word of the full name in lower case, when it is plain ASCII;
-// empty otherwise.
-std::string suggestedUserName(std::string_view fullName);
-std::string suggestedHostName(std::string_view userName);
 
 // The disk size below which there is no room for the system and its updates.
 inline constexpr uint64_t kMinimumDiskSize = 16'000'000'000;

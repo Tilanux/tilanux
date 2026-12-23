@@ -13,7 +13,7 @@ add_library(installer-service STATIC
     Plan.h
 )
 target_include_directories(installer-service PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(installer-service PUBLIC installer-common)
+target_link_libraries(installer-service PUBLIC installer-common PRIVATE Tilanux::AccountsClient)
 
 add_executable(tilanux-installer-service Main.cpp)
 target_link_libraries(tilanux-installer-service PRIVATE installer-service)
