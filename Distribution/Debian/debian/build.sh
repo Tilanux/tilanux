@@ -359,8 +359,11 @@ for project in "${PROJECTS[@]}"; do
         exit 1
       fi
     done < "$vendor"
+    # The S flag keeps symlink targets as they are: they are relative to the
+    # link, so prefixing them would point them elsewhere and can overflow
+    # tar's link-name field.
     tar -rf "$OUT/${source}_$upstream.orig.tar" -C "$src" "${excludes[@]}" \
-      --owner=0 --group=0 --numeric-owner --transform="s|^|$source-$upstream/${root:+$root/}|" "${paths[@]}"
+      --owner=0 --group=0 --numeric-owner --transform="s|^|$source-$upstream/${root:+$root/}|S" "${paths[@]}"
   fi
   xz -T0 -f "$OUT/${source}_$upstream.orig.tar"
   tar -xf "$OUT/${source}_$upstream.orig.tar.xz" -C "$OUT"
