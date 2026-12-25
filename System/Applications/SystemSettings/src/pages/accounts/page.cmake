@@ -1,3 +1,3 @@
 find_package(TilanuxClients REQUIRED COMPONENTS accounts)
-find_library(SETTINGS_CRYPT_LIBRARY crypt REQUIRED)
-target_link_libraries(settings-core PUBLIC Tilanux::AccountsClient ${SETTINGS_CRYPT_LIBRARY})
+# Password hashing lives in the Accounts client now; the page links no crypt.
+target_link_libraries(settings-core PUBLIC Tilanux::AccountsClient)

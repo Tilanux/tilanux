@@ -6,13 +6,14 @@
 
 #include <algorithm>
 #include <memory>
+#include <optional>
 #include <unistd.h>
 
 #include "tilanux/accounts/AccountsManager.h"
+#include "tilanux/accounts/PasswordHash.h"
 #include "base/EventLoop.h"
 #include "base/I18n.h"
 #include "pages/accounts/AccountOrder.h"
-#include "pages/accounts/Password.h"
 #include "pages/accounts/PasswordChanger.h"
 #include "pages/accounts/PictureDialog.h"
 #include "pages/accounts/UserDetailsDialog.h"
@@ -123,7 +124,9 @@ private:
         m_changePassword = std::make_unique<ChangePasswordDialog>(
                 settingsWindow(), account->userName(), own ? std::make_unique<PasswordChanger>() : nullptr);
         m_changePassword->onPasswordSubmitted = [account](const std::string& password) {
-            account->setPassword(cryptPassword(password));
+            // Only set it when hashing succeeds, never a broken hash.
+            if (const std::optional<std::string> hashed = accounts::cryptPassword(password))
+                account->setPassword(*hashed);
         };
         m_changePassword->onClosed = [this] { dispose(m_changePassword); };
         m_changePassword->show();

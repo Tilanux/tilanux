@@ -41,7 +41,6 @@ endforeach()
 set(SETTINGS_CORE_PAGE_SOURCES
     about/DeviceName.cpp
     accounts/AccountOrder.cpp
-    accounts/Password.cpp
     accounts/PasswordChanger.cpp
     battery/Battery.cpp
     battery/BatteryHistory.cpp

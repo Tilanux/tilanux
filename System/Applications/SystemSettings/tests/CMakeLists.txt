@@ -4,6 +4,8 @@
 find_package(GTest REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(SETTINGS_TEST_SYSTEMD REQUIRED IMPORTED_TARGET libsystemd)
+# The accounts scenario test verifies a stored hash with crypt_r directly.
+find_library(SETTINGS_TEST_CRYPT_LIBRARY crypt REQUIRED)
 include(GoogleTest)
 
 # Test files start with their owning page's name, followed by the topic.
@@ -49,7 +51,7 @@ settings_page_tests(scenario_tests scenarios)
 add_executable(settings-scenario-tests scenarios/Main.cpp ${scenario_tests})
 target_compile_definitions(settings-scenario-tests PRIVATE SETTINGS_SOURCE_DIR="${PROJECT_SOURCE_DIR}/src")
 target_include_directories(settings-scenario-tests PRIVATE support)
-target_link_libraries(settings-scenario-tests PRIVATE settings-ui PkgConfig::SETTINGS_TEST_SYSTEMD GTest::gtest)
+target_link_libraries(settings-scenario-tests PRIVATE settings-ui PkgConfig::SETTINGS_TEST_SYSTEMD GTest::gtest ${SETTINGS_TEST_CRYPT_LIBRARY})
 set_target_properties(settings-scenario-tests PROPERTIES TEST_LAUNCHER "${SETTINGS_TEST_LAUNCHER}")
 gtest_discover_tests(settings-scenario-tests PROPERTIES LABELS scenario)
 

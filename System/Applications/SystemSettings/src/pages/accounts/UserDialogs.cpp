@@ -6,11 +6,13 @@
 
 #include "pages/accounts/UserDialogs.h"
 
+#include <optional>
+
 #include "base/I18n.h"
 #include "tilanux/accounts/AccountPicture.h"
 #include "tilanux/accounts/AccountValidation.h"
 #include "tilanux/accounts/AccountsManager.h"
-#include "pages/accounts/Password.h"
+#include "tilanux/accounts/PasswordHash.h"
 #include "ui/DialogWindow.h"
 #include "ui/CellLayout.h"
 #include "ui/TextField.h"
@@ -234,13 +236,20 @@ void AddUserDialog::add()
     if (!m_add->isEnabled())
         return;
     m_serviceError.clear();
-    const std::string password = m_password->text();
+    // Hash before creating the account, so a crypt failure never leaves an
+    // account the service made without a password it can use.
+    const std::optional<std::string> hashed = accounts::cryptPassword(m_password->text());
+    if (!hashed) {
+        m_serviceError = tr("The password could not be processed. Try again.");
+        update();
+        return;
+    }
     setWaiting(true);
     m_manager.createUser(m_name->text(), {},
                          m_type->currentIndex() == 1 ? accounts::UserAccount::Administrator
                                                      : accounts::UserAccount::Standard,
-                         [this, password](const accounts::AccountsManager::AccountPtr& account,
-                                          const std::string& error) {
+                         [this, hashed = *hashed](const accounts::AccountsManager::AccountPtr& account,
+                                                  const std::string& error) {
                              if (!account)
                                  m_serviceError = error;
                              setWaiting(false);
@@ -248,7 +257,7 @@ void AddUserDialog::add()
                                  return;
                              account->setPasswordMode(accounts::UserAccount::RegularPassword);
                              account->setIconFileName(accounts::randomPresetPicture());
-                             account->setPassword(cryptPassword(password));
+                             account->setPassword(hashed);
                              close();
                          });
 }

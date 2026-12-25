@@ -9,11 +9,13 @@ find_package(TilanuxFoundation REQUIRED)
 set(TILANUX_FRAMEWORK_CLIENTS "all" CACHE STRING
     "The domain directories to build: all, or a list of their names")
 
-# tilanux_add_client(<name> TARGET <Target> SOURCES ... HEADERS ... [LIBRARIES ...])
+# tilanux_add_client(<name> TARGET <Target> SOURCES ... HEADERS ...
+#     [LIBRARIES ...] [PRIVATE_LIBRARIES ...])
 # builds libtilanux-<name>-client as Tilanux::<Target>, its headers included
-# as <tilanux/<name>/...>.
+# as <tilanux/<name>/...>. LIBRARIES are public; PRIVATE_LIBRARIES are an
+# implementation detail the public headers do not expose.
 function(tilanux_add_client name)
-    cmake_parse_arguments(arg "" "TARGET" "SOURCES;HEADERS;LIBRARIES" ${ARGN})
+    cmake_parse_arguments(arg "" "TARGET" "SOURCES;HEADERS;LIBRARIES;PRIVATE_LIBRARIES" ${ARGN})
     tilanux_framework_add_library(tilanux-${name}-client
         TARGET ${arg_TARGET}
         MODULE ${name}
@@ -21,6 +23,7 @@ function(tilanux_add_client name)
         SOURCES ${arg_SOURCES}
         HEADERS ${arg_HEADERS}
         PUBLIC_LIBRARIES Tilanux::Foundation ${arg_LIBRARIES}
+        PRIVATE_LIBRARIES ${arg_PRIVATE_LIBRARIES}
     )
     tilanux_framework_export(TilanuxClients TilanuxClient${name}Targets)
 endfunction()
