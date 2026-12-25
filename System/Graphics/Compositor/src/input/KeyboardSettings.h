@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -44,6 +47,10 @@ public:
     // "layout" or "layout-variant", e.g. "de-neo"; the xkb default when the
     // user never picked one.
     std::string layout() const;
+
+    // Whether the account picked a layout of its own. False lets the
+    // compositor fall back to the system layout org.freedesktop.locale1 keeps.
+    bool hasConfiguredLayout() const { return !m_layout.empty(); }
 
     ShortcutConvention shortcutConvention() const { return m_shortcutConvention; }
 

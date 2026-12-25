@@ -51,6 +51,7 @@
 #include "input/CursorShape.h"
 #include "input/Drag.h"
 #include "input/KeyTranslator.h"
+#include "tilanux/locale/Locale.h"
 #include "ipc/DisplayConfigService.h"
 #include "render/EGLRenderer.h"
 #include "render/GLTexture.h"
@@ -418,6 +419,55 @@ void CompositorShell::initKeyboard()
 
     if (!m_options.noDrm && !m_options.login)
         m_keyboardSettings.registerService();
+
+    initSystemKeyboardLayout();
+}
+
+void CompositorShell::initSystemKeyboardLayout()
+{
+    // 14.7: a configured account layout wins; only without one does the
+    // compositor follow the system layout org.freedesktop.locale1 keeps.
+    if (m_keyboardSettings.hasConfiguredLayout())
+        return;
+
+    // The client reads locale1 once here at startup, off the input path; its
+    // PropertiesChanged signal arrives later on this loop. Null when the
+    // system bus is unreachable, which leaves the built-in xkb default.
+    m_systemLocale =
+            std::make_unique<locale::Locale>(base::dbus::Connection::system(core::mainLoop()));
+    if (!m_systemLocale->isAvailable()) {
+        m_systemLocale.reset();
+        return;
+    }
+
+    applySystemKeyboardLayout();
+
+    // 14.8: only the Setup session tracks later changes, so the Setup
+    // Assistant's input follows the layout the user just picked. Other roles
+    // read once and drop the client with its bus match.
+    if (m_options.role == core::SessionRole::Setup) {
+        m_inputSubscriptions.push_back(
+                m_systemLocale->changed.connect([this] { applySystemKeyboardLayout(); }));
+    } else {
+        m_systemLocale.reset();
+    }
+}
+
+void CompositorShell::applySystemKeyboardLayout()
+{
+    // A per-account layout set meanwhile takes precedence over the system one.
+    if (!m_systemLocale || m_keyboardSettings.hasConfiguredLayout())
+        return;
+
+    const std::string layout = m_systemLocale->keyboardLayout();
+    // Empty or malformed external data leaves the current keymap; xkb also
+    // rejects a layout it cannot compile, so this never clears a good keymap.
+    if (layout.empty() || layout.find_first_of(" \t\n") != std::string::npos)
+        return;
+
+    const std::string variant = m_systemLocale->keyboardVariant();
+    // The seat parses "layout-variant" as updateKeyboardLayout expects.
+    m_seat.setKeyboardLayout(variant.empty() ? layout : layout + '-' + variant);
 }
 
 void CompositorShell::initComputerControl()

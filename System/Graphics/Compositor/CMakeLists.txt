@@ -922,7 +922,7 @@ add_library(tilanux-auth STATIC
     src/auth/LoginSessions.cpp src/auth/LoginSessions.h
     src/auth/Secret.h)
 target_include_directories(tilanux-auth PUBLIC src)
-find_package(TilanuxClients REQUIRED COMPONENTS accounts)
+find_package(TilanuxClients REQUIRED COMPONENTS accounts locale)
 target_link_libraries(tilanux-auth PUBLIC tilanux-session PRIVATE Tilanux::AccountsClient)
 target_compile_definitions(tilanux-auth PRIVATE
     TILANUX_AUTH_HELPER="${CMAKE_INSTALL_FULL_LIBEXECDIR}/tilanux-auth-helper")
@@ -970,7 +970,8 @@ add_executable(tilanux-compositor
     src/CompositorShell.h
 )
 target_link_libraries(tilanux-compositor PRIVATE tilanux-display-runtime
-    tilanux-auth tilanux-switcher tilanux-shell-hosting tilanux-wayland-globals tilanux-headless)
+    tilanux-auth tilanux-switcher tilanux-shell-hosting tilanux-wayland-globals tilanux-headless
+    Tilanux::LocaleClient)
 target_compile_definitions(tilanux-compositor PRIVATE
     TILANUX_PORTAL_BACKEND="${CMAKE_INSTALL_FULL_LIBEXECDIR}/xdg-desktop-portal-tilanux"
     TILANUX_SCREEN_RECORDER="${CMAKE_INSTALL_FULL_LIBEXECDIR}/tilanux-screenrecorder")

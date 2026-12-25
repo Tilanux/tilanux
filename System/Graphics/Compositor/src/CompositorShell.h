@@ -66,6 +66,10 @@ class PermissionConsent;
 class RememberedApps;
 } // namespace computer_control
 
+namespace locale {
+class Locale;
+} // namespace locale
+
 namespace display {
 class CallbackNativeDisplayDelegate;
 class DisplayConfigurationController;
@@ -155,6 +159,11 @@ private:
     bool initWayland();
     bool initHeadless();
     void initKeyboard();
+    // 14.7: an account with no keyboard layout of its own follows the system
+    // layout org.freedesktop.locale1 reports. 14.8: the Setup session applies
+    // the system layout live as the user chooses it.
+    void initSystemKeyboardLayout();
+    void applySystemKeyboardLayout();
     void initComputerControl();
     void initAccelerators();
     bool initDrm();
@@ -280,6 +289,11 @@ private:
     session::ScreenSaverService m_screenSaver;
     session::SleepLock m_sleepLock;
     input::KeyboardSettings m_keyboardSettings;
+    // The system locale client, kept only when the account configured no
+    // layout and the system layout is followed; the Setup session also
+    // subscribes to its changes. Declared before m_inputSubscriptions so its
+    // change subscription disconnects before the client goes away.
+    std::unique_ptr<locale::Locale> m_systemLocale;
     std::vector<base::Subscription> m_inputSubscriptions;
     std::unique_ptr<wm::DemoController> m_demoController;
     // Drawn inside the surface container, above the desks' windows.
