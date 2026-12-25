@@ -55,13 +55,8 @@ TEST_F(TimeZoneMapFixture, AClickPicksTheZonesAroundIt)
     EXPECT_EQ(map.availableList(), std::vector<std::string>{"America/New_York"});
 }
 
-TEST_F(TimeZoneMapFixture, NamesAndSearch)
+TEST_F(TimeZoneMapFixture, Search)
 {
-    EXPECT_EQ(TimeZoneMap::localeTimeZoneName("America/Los_Angeles"), "Los Angeles");
-    EXPECT_EQ(TimeZoneMap::localeTimeZoneName("UTC"), "UTC");
-    EXPECT_EQ(TimeZoneMap::territoryName("US"), "United States");
-    EXPECT_EQ(TimeZoneMap::territoryName("SG"), "Singapore");
-
     // City first, then the id, then a match inside either, then the country.
     const auto newYork = map.search("new york");
     ASSERT_FALSE(newYork.empty());

@@ -10,6 +10,11 @@
 #include <string_view>
 #include <vector>
 
+// Task 5 note: this is the same zone.tab data the shared time-zone catalog
+// now owns (tilanux::timedate::TimeZoneCatalog in SystemConfiguration/DateTime,
+// built into Tilanux::TimeDateClient). When task 5 trims the installer, fold
+// this list and its search onto that one source rather than keeping a copy.
+
 struct TimeZone
 {
     // Such as "America/Argentina/Cordoba".

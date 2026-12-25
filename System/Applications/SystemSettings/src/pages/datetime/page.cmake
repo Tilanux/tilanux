@@ -1,4 +1,4 @@
 find_package(TilanuxClients REQUIRED COMPONENTS timedate)
-find_package(PkgConfig REQUIRED)
-pkg_check_modules(SettingsDateTimeIcu REQUIRED IMPORTED_TARGET icu-i18n icu-uc)
-target_link_libraries(settings-core PUBLIC Tilanux::TimeDateClient PkgConfig::SettingsDateTimeIcu)
+# The time-zone catalog and search live in the timedate client, which folds
+# case with ICU itself; the page needs no ICU of its own.
+target_link_libraries(settings-core PUBLIC Tilanux::TimeDateClient)

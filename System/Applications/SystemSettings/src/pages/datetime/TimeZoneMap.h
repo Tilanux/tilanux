@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -8,6 +11,7 @@
 
 #include "base/Geometry.h"
 #include "base/Signal.h"
+#include "tilanux/timedate/TimeZoneCatalog.h"
 
 namespace tilanux::timedate {
 class TimeDate;
@@ -15,8 +19,10 @@ class TimeDate;
 
 namespace settings {
 
-// Every zone of zone.tab placed on the world map, and the zones a click on
-// the map picks.
+// Every zone of the shared catalog placed on the world map, and the zones a
+// click on the map picks. The catalog and the search live once in the
+// SystemConfiguration time-zone client; this adds only the map's geometry and
+// the words that describe a zone against the one in use.
 class TimeZoneMap
 {
 public:
@@ -71,32 +77,16 @@ public:
     // The candidates of the last click or selection, sorted.
     const std::vector<std::string>& availableList() const { return m_currentList; }
 
-    // "America/Los_Angeles" reads "Los Angeles".
-    static std::string localeTimeZoneName(const std::string& id);
-    // The territory's English name, "United States" for "US".
-    static std::string territoryName(const std::string& code);
-    // The clock in the zone at the given UTC time, in the user's locale.
-    static std::string shortTime(const std::string& id, int64_t utcSeconds);
-
     tilanux::base::Signal<> availableListChanged;
     tilanux::base::Signal<> currentTimeZoneChanged;
 
 private:
-    struct Item
-    {
-        std::string country;
-        std::string timeZone;
-        double latitude = 0;
-        double longitude = 0;
-    };
-
     void setCurrentTimeZone(const std::string& id);
     int nearestIndex(int x, int y, int width, int height) const;
-    const Item* find(const std::string& id) const;
 
     tilanux::timedate::TimeDate& m_timeDate;
+    tilanux::timedate::TimeZoneCatalog m_catalog;
     tilanux::base::Subscription m_timeDateChanged;
-    std::vector<Item> m_list;
     std::string m_currentTimeZone;
     std::vector<std::string> m_currentList;
 };

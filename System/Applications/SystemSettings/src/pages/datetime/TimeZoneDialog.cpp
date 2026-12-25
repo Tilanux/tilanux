@@ -351,7 +351,7 @@ public:
         : m_dialog(dialog)
         , m_zone(std::move(zone))
     {
-        m_label = addChild<StyledLabel>(TimeZoneMap::localeTimeZoneName(m_zone));
+        m_label = addChild<StyledLabel>(timedate::TimeZoneCatalog::cityName(m_zone));
         m_label->setFontSize(kSmallFont);
         m_label->style = [this](StyledLabel& label) {
             const Theme& theme = Theme::current();
@@ -490,7 +490,7 @@ public:
 
     void setZone(const std::string& zone, PointF point, double areaWidth)
     {
-        m_label->setText(zone.empty() ? std::string() : TimeZoneMap::localeTimeZoneName(zone));
+        m_label->setText(zone.empty() ? std::string() : timedate::TimeZoneCatalog::cityName(zone));
         m_point = point;
         m_areaWidth = areaWidth;
         requestLayout();
