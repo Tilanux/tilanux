@@ -20,6 +20,14 @@ namespace tilanux::core {
 // is inferred from the filesystem.
 enum class SessionRole { Desktop, Login, Installation, Setup };
 
+// The lock screen, and its unlock password, exist only in the interactive
+// installed-system roles. Installation and Setup have no lock screen: their
+// sessions run without an account secret anyone at the keyboard knows.
+inline bool roleHasLockScreen(SessionRole role)
+{
+    return role == SessionRole::Desktop || role == SessionRole::Login;
+}
+
 struct CompositorOptions {
     // Empty after reporting a validation failure; exits for --help, --version and unknown options.
     static std::optional<CompositorOptions> parse(int argc, char **argv);

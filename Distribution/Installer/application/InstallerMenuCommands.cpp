@@ -31,15 +31,11 @@ void InstallerWindow::requestQuit()
 {
     if (busy())
         return;
-    if (InstallationWorkflow::configures(m_workflow.step())) {
+    // The installer is the whole installation session; there is nowhere to
+    // hand off to. From a configured step, go back to the chooser; otherwise
+    // closing does nothing.
+    if (InstallationWorkflow::configures(m_workflow.step()))
         returnToUtilities();
-        return;
-    }
-    // On the live system only Try Tilanux leaves the installer.
-    confirm(tr("Try Tilanux?"), tr("Try Tilanux"), [this] {
-        if (!busy())
-            handOff();
-    });
 }
 
 void InstallerWindow::returnToUtilities()
@@ -58,41 +54,6 @@ void InstallerWindow::returnToUtilities()
                 });
 }
 
-void InstallerWindow::tryDesktop()
-{
-    if (busy())
-        return;
-    if (InstallationWorkflow::configures(m_workflow.step())) {
-        confirm(tr("Leave installation and try Tilanux?"), tr("Try Tilanux"), [this] {
-            if (!busy())
-                handOff();
-        });
-        return;
-    }
-    handOff();
-}
-
-void InstallerWindow::handOff()
-{
-    m_switching = true;
-    m_window.contentView()->setEnabled(false);
-    m_liveShell.tryDesktop([this](bool committed) {
-        m_switching = false;
-        if (committed) {
-            // Out of view until installation is asked for again; what was
-            // chosen and typed is left now.
-            restoreWorkflow();
-            return;
-        }
-        m_window.contentView()->setEnabled(true);
-        focusPage();
-        confirm(tr("The live desktop could not start."), tr("Retry"), [this] {
-            if (!busy())
-                handOff();
-        });
-    });
-}
-
 void InstallerWindow::buildMenu()
 {
     m_window.setMainMenu(nullptr);
@@ -109,7 +70,7 @@ void InstallerWindow::buildMenu()
         m_alert->show();
     });
     app->addSeparator();
-    // No quit command: the shell's Try Tilanux is the one way to the desktop.
+    // No quit command: the installer is the whole installation session.
     const auto utilities = app->addItem(tr("Return to Utilities"), [this] { returnToUtilities(); });
     app->onAboutToShow = [this, app, utilities] {
         app->setItemEnabled(utilities, !busy() && m_workflow.step() != Step::Utilities);

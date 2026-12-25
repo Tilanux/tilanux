@@ -85,7 +85,6 @@ static void onTerminationSignal(int)
 
 Application::Application(int argc, char **argv, base::EventLoop &loop)
     : m_loop(loop)
-    , m_processManager(std::make_unique<ProcessManager>())
 {
     endSessionOnTerminationSignals();
 
@@ -95,8 +94,20 @@ Application::Application(int argc, char **argv, base::EventLoop &loop)
     base::CommandLineParser parser;
     parser.setApplicationDescription("Tilanux Session");
     parser.addHelpOption();
+    parser.addOption({"role",
+                      "Session role the manager runs: desktop, login, installation or setup.",
+                      "role", "desktop"});
 
     parser.process(argc, argv);
+
+    // The role the session manager was started with decides whether ending the
+    // session guards an in-flight installation; nothing is inferred from the
+    // filesystem. An unknown value falls back to the desktop role.
+    if (const std::optional<SessionRole> role = parseSessionRole(parser.value("role")))
+        m_role = *role;
+    else
+        CF_WARNING(sessionLog()) << "Unknown session --role; running as desktop";
+    m_processManager = std::make_unique<ProcessManager>(m_role);
 
     createConfigDirectory();
     initLanguage();
@@ -167,7 +178,9 @@ bool Application::suspend()
 
 void Application::requestEnd(std::function<void()> action, std::function<void()> denied)
 {
-    if (!std::filesystem::exists("/run/live/medium")) {
+    // Only the installation session refuses to end while an installation runs
+    // (Requirement 5.8); the desktop, login and setup roles end normally.
+    if (m_role != SessionRole::Installation) {
         action();
         return;
     }
@@ -187,7 +200,7 @@ void Application::requestEnd(std::function<void()> action, std::function<void()>
         }
         if (denied)
             denied();
-        CF_WARNING(sessionLog()) << "Cannot end the live session while installation may be in progress";
+        CF_WARNING(sessionLog()) << "Cannot end the installation session while installation may be in progress";
     });
 }
 

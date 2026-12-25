@@ -37,7 +37,7 @@ static constexpr double kSlide = 28;
 InstallerWindow::InstallerWindow(InstallationClient& client)
     : m_client(client)
     , m_destinations(client)
-    , m_liveShell(Application::instance()->sessionBus())
+    , m_launcher(Application::instance()->sessionBus())
 {
     m_window.setTitle(tr("Install Tilanux"));
     m_window.setBackgroundColor(ColorId::SecondBackground);
@@ -86,7 +86,7 @@ InstallerWindow::InstallerWindow(InstallationClient& client)
 
     // Stopping half way would leave the disk unusable.
     m_window.onCloseRequested = [this] { requestQuit(); };
-    // Back from a utility or the desktop, the disks may have changed.
+    // Back from a utility, the disks may have changed.
     m_window.onActiveChanged = [this, wasActive = false]() mutable {
         if (m_window.isActive() && wasActive && !m_switching) {
             if (m_client.isRunning())
@@ -96,8 +96,6 @@ InstallerWindow::InstallerWindow(InstallationClient& client)
         }
         wasActive = true;
     };
-    m_liveShell.onTryRequested = [this] { tryDesktop(); };
-    m_liveShell.onInstallationRequested = [this](uint32_t generation) { installationRequested(generation); };
 
     m_transition = std::make_unique<Animation>(&m_window);
     m_transition->setDuration(std::chrono::milliseconds(210));
@@ -129,45 +127,11 @@ void InstallerWindow::fitWindow(SizeF preferred)
         m_window.resize(limit);
 }
 
-void InstallerWindow::requestInstallation()
+void InstallerWindow::activateWindow()
 {
-    // Nothing on a window already shown.
+    // Nothing on a window already shown; a second launch brings it forward.
     m_window.show();
-    // Refused while the desktop is shown: the shell raises the window as it
-    // commits the installation presentation.
     m_window.activate();
-    m_liveShell.requestInstallation();
-}
-
-void InstallerWindow::installationRequested(uint32_t generation)
-{
-    m_requestedGeneration = generation;
-    // A job keeps its progress; the shell shows no desktop while one runs.
-    if (!m_client.isRunning() && !m_client.uncertain())
-        restoreWorkflow();
-    // A window outside the shown presentation receives no frame callbacks,
-    // so readiness cannot wait for one. Posted after the render the restore
-    // scheduled, the answer follows that frame's commit whenever the window
-    // may render. Only the latest generation is answered.
-    Application::instance()->loop().post([weak = m_weak.getWeakPtr(), generation] {
-        if (weak && weak->m_requestedGeneration == generation)
-            weak->m_liveShell.installationPrepared(generation);
-    });
-}
-
-void InstallerWindow::restoreWorkflow()
-{
-    // A sheet asked for before the desktop no longer applies.
-    m_alert.reset();
-    m_destinations.cancel();
-    m_account->clearPasswords();
-    m_partition->discardDraft();
-    m_disk->discardDisks();
-    const Step step = m_workflow.restore();
-    if (step == Step::Result)
-        m_result->setSucceeded();
-    m_window.contentView()->setEnabled(true);
-    showStep(step);
 }
 
 void InstallerWindow::buildPages()
@@ -399,9 +363,9 @@ void InstallerWindow::updateButtons()
         break;
     case Step::Result:
         back->setVisible(false);
-        other->setVisible(true);
-        // TRANSLATORS: After a successful installation: go on using the live system instead of restarting.
-        other->setText(m_workflow.succeeded() ? tr("Keep Trying") : tr("Return to Utilities"));
+        // Success offers only a restart; failure offers a way back to Utilities.
+        other->setVisible(!m_workflow.succeeded());
+        other->setText(tr("Return to Utilities"));
         primary->setEnabled(!m_retrying && !m_switching);
         primary->setText(m_workflow.succeeded() ? tr("Restart Now") : tr("Try Again"));
         break;
@@ -415,12 +379,23 @@ void InstallerWindow::launchDiskUtility()
         return;
     m_launching = true;
     m_utilities->setFocus();
-    // The shell opens it over the installer with a token of its own; an
-    // application launched from here would open on the hidden desktop.
-    m_liveShell.launchUtility("tilanux-disk-utility", [this](bool started) {
-        m_launching = false;
-        if (!started && m_workflow.step() == Step::Utilities && !m_switching)
-            confirm(tr("Disk Utility could not start."), tr("Retry"), [this] { launchDiskUtility(); });
+    // Launch through the session runtime, carrying the installer window's
+    // activation token so the Installation shell places Disk Utility over the
+    // installer; the shell owns the utility stacking.
+    m_window.requestActivationToken([weak = m_weak.getWeakPtr()](const std::string& token) {
+        if (!weak)
+            return;
+        weak->m_launcher.launchSystem("tilanux-disk-utility", {}, [weak](bool started) {
+            if (!weak)
+                return;
+            weak->m_launching = false;
+            if (!started && weak->m_workflow.step() == Step::Utilities && !weak->m_switching)
+                weak->confirm(tr("Disk Utility could not start."), tr("Retry"),
+                              [weak] {
+                                  if (weak)
+                                      weak->launchDiskUtility();
+                              });
+        }, token);
     });
 }
 
@@ -444,9 +419,6 @@ void InstallerWindow::primaryClicked()
         switch (m_utilities->selection()) {
         case UtilitiesPage::Action::Install:
             go(Step::Disk);
-            break;
-        case UtilitiesPage::Action::Try:
-            tryDesktop();
             break;
         case UtilitiesPage::Action::DiskUtility:
             launchDiskUtility();
@@ -492,10 +464,8 @@ void InstallerWindow::otherClicked()
         return;
     switch (m_workflow.step()) {
     case Step::Result:
-        if (m_workflow.succeeded())
-            tryDesktop();
-        else
-            go(Step::Utilities);
+        // The other button is shown only on failure; it returns to Utilities.
+        go(Step::Utilities);
         break;
     case Step::Disk:
         if (m_disk->selectedDisk()) {

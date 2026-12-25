@@ -160,17 +160,11 @@ int main(int argc, char** argv)
         capture(name, *alert);
         ui::TestInput::typeKey(*alert, ui::key::Escape);
     };
-    window.window().onCloseRequested();
-    captureAlert("0-quit");
     ui::TestDriver driver(window.window(), [](const auto& message) { report("0-about", message); });
     if (driver.chooseMenuItem(i18n::tr("Tilanux Installer"), i18n::tr("About Tilanux Installer")))
         captureAlert("0-about");
-    window.tryDesktop();
-    captureAlert("0-handoff-error");
     window.showStep(InstallerWindow::Step::Utilities);
     save("1-utilities");
-    window.utilitiesPage()->select(UtilitiesPage::Action::Try);
-    save("1-try");
     window.utilitiesPage()->select(UtilitiesPage::Action::DiskUtility);
     save("1-disk-utility");
     window.window().resize({560, 440});
@@ -411,7 +405,7 @@ int main(int argc, char** argv)
             {tr("Partition Manually"), tr("Back"), tr("Continue")},
             {tr("Back"), tr("Install")},
             {tr("Back"), tr("Erase Disk and Install")},
-            {tr("Keep Trying"), tr("Restart Now")},
+            {tr("Restart Now")},
             {tr("Return to Utilities"), tr("Try Again")},
     };
     for (const std::vector<std::string>& row : rows) {

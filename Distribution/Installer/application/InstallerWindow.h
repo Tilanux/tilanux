@@ -9,8 +9,8 @@
 #include "DestinationDiscovery.h"
 #include "InstallationClient.h"
 #include "InstallationWorkflow.h"
-#include "LiveShellClient.h"
 
+#include "base/AppLauncher.h"
 #include "base/Signal.h"
 #include "base/WeakPtr.h"
 #include "contracts/InstallationRequest.h"
@@ -46,18 +46,13 @@ public:
     ~InstallerWindow();
 
     tilanux::ui::Window& window() { return m_window; }
-    // Every way of starting or activating the installer ends here: the
-    // window is shown and the live shell asked for the installation
-    // presentation.
-    void requestInstallation();
-    // The live shell prepares the installation presentation for `generation`:
-    // the workflow is restored, and the shell told once the window drew it.
-    void installationRequested(uint32_t generation);
+    // Shows and raises the installer window; a second launch of the installer
+    // routes here to bring the running one forward.
+    void activateWindow();
     // Quit and close: ignored during a job or a transition; from a configured
-    // step, back to the chooser once confirmed; otherwise Try Tilanux offered.
+    // step, back to the chooser once confirmed; otherwise nothing, since the
+    // installer is the whole installation session.
     void requestQuit();
-    // Confirmed first when configured choices would be left.
-    void tryDesktop();
 
     // Straight to the step, without the transition.
     void showStep(Step step);
@@ -77,12 +72,9 @@ private:
     void fitWindow(tilanux::ui::SizeF preferred);
     void focusPage();
     void launchDiskUtility();
-    // A job runs or may run, the step shows its progress, or the
-    // presentation is changing.
+    // A job runs or may run, the step shows its progress, or a restart is
+    // under way.
     bool busy() const;
-    void handOff();
-    // Credentials, plan and devices discarded; the chooser or result shown.
-    void restoreWorkflow();
     InstallationWorkflow::Choices choices() const;
 
     Page* page(Step step) const;
@@ -119,9 +111,8 @@ private:
     tilanux::ui::SizeF m_userSize;
     bool m_reduceMotion = false;
     bool m_launching = false;
+    // A restart is being carried out: the result window stays while it runs.
     bool m_switching = false;
-    // The latest generation the live shell asked to be prepared.
-    uint32_t m_requestedGeneration = 0;
     std::unique_ptr<tilanux::ui::Menu> m_mainMenu;
     tilanux::ui::Window m_window;
     std::unique_ptr<tilanux::ui::AlertDialog> m_alert;
@@ -137,7 +128,8 @@ private:
     ResultPage* m_result = nullptr;
     std::unique_ptr<tilanux::ui::Animation> m_transition;
     tilanux::base::Subscription m_languageChanged;
-    // Destroyed before the pages its answers reach.
-    LiveShellClient m_liveShell;
+    // Launches installation utilities through the session runtime; the
+    // Installation shell stacks them over the installer window.
+    tilanux::base::ApplicationLauncher m_launcher;
     tilanux::base::WeakPtrFactory<InstallerWindow> m_weak {this};
 };

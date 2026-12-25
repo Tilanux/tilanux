@@ -68,9 +68,9 @@ TEST(InstallerWindow, languages)
     ui::TestInput::typeKey(surface, ui::key::Return);
     EXPECT_EQ(window.step(), InstallerWindow::Step::Utilities);
     ui::TestInput::typeKey(surface, ui::key::Down);
-    EXPECT_EQ(window.utilitiesPage()->selection(), UtilitiesPage::Action::Try);
+    EXPECT_EQ(window.utilitiesPage()->selection(), UtilitiesPage::Action::DiskUtility);
     app.setLanguageEnvironment({{"LANGUAGE", "ja"}});
-    EXPECT_EQ(window.utilitiesPage()->selection(), UtilitiesPage::Action::Try);
+    EXPECT_EQ(window.utilitiesPage()->selection(), UtilitiesPage::Action::DiskUtility);
     EXPECT_EQ(surface.focusView(), window.utilitiesPage());
     ui::TestInput::typeKey(surface, ui::key::Up);
     ui::KeyEvent repeat;
@@ -187,7 +187,7 @@ TEST(InstallerWindow, languages)
     window.showStep(InstallerWindow::Step::Utilities);
     surface.grab();
     const auto& rows = window.utilitiesPage()->content()->children();
-    ASSERT_EQ(rows.size(), 3u);
+    ASSERT_EQ(rows.size(), 2u);
     const auto point = rows.front()->mapToWindow({32, 32});
     ui::TestInput::click(surface, point);
     EXPECT_EQ(window.step(), InstallerWindow::Step::Utilities);
@@ -203,35 +203,20 @@ TEST(InstallerWindow, languages)
     ui::TestInput::typeKey(*app.windows().back(), ui::key::Return);
     EXPECT_EQ(window.step(), InstallerWindow::Step::Utilities);
     window.showStep(InstallerWindow::Step::Utilities);
+    // At the chooser there is nowhere to hand off to: closing does nothing and
+    // raises no dialog, since the installer is the whole installation session.
     ui::TestInput::typeKey(surface, 'w', ui::ControlModifier);
-    ASSERT_NE(app.windows().back(), &surface);
-    ui::TestInput::typeKey(*app.windows().back(), ui::key::Escape);
+    EXPECT_EQ(app.windows().back(), &surface);
     EXPECT_EQ(window.step(), InstallerWindow::Step::Utilities);
 
+    // During a job the installer refuses to close and keeps its progress.
     window.showStep(InstallerWindow::Step::Progress);
     ui::TestInput::typeKey(surface, 'w', ui::ControlModifier);
     window.requestQuit();
-    window.tryDesktop();
     EXPECT_EQ(window.step(), InstallerWindow::Step::Progress);
     EXPECT_FALSE(frame->primary->isVisible());
     EXPECT_FALSE(frame->back->isVisible());
     EXPECT_FALSE(frame->other->isVisible());
-
-    // Shown again after the desktop: the chooser, never destination
-    // selection, with no credentials, plan or device kept.
-    window.showStep(InstallerWindow::Step::Account);
-    window.diskPage()->setDisks({{"/dev/sdb", "Disk B", 128'000'000'000, false, "snapshot"}},
-                                DiskInfo{"/dev/sdb", "Disk B", 128'000'000'000, false, "snapshot"});
-    fields[3]->setText("ada");
-    fields[4]->setText("ada");
-    window.installationRequested(1);
-    EXPECT_EQ(window.step(), InstallerWindow::Step::Utilities);
-    EXPECT_TRUE(fields[3]->text().empty());
-    EXPECT_TRUE(fields[4]->text().empty());
-    EXPECT_FALSE(window.diskPage()->selectedDisk());
-    EXPECT_TRUE(window.partitionPage()->plan().partitions().empty());
-    EXPECT_TRUE(window.utilitiesPage()->isEnabled());
-    EXPECT_EQ(surface.focusView(), window.utilitiesPage());
 }
 
 TEST(InstallerWindow, workAreaChangesKeepNavigationReachable)
@@ -490,7 +475,7 @@ TEST(InstallerWindow, accountOverridesAndValidation)
     EXPECT_EQ(window.step(), InstallerWindow::Step::Utilities);
 }
 
-TEST(InstallerWindow, rebootRefusalAndKeepTrying)
+TEST(InstallerWindow, rebootRefusal)
 {
     namespace dbus = base::dbus;
     int argc = 1;
@@ -502,20 +487,13 @@ TEST(InstallerWindow, rebootRefusalAndKeepTrying)
     auto service = dbus::Connection::open(dbus::Connection::Bus::Session, &app.loop());
     ASSERT_TRUE(service && app.sessionBus());
     int restarts = 0;
-    int handoffs = 0;
     dbus::Object session(service.get(), "/Session", "org.tilanux.Session");
     session.addMethod("reboot", "", "", [&](dbus::MethodCall& call) {
         ++restarts;
         call.replyError("org.tilanux.Session.Error.RestartFailed", "Refused");
     });
-    dbus::Object shell(service.get(), "/LiveShell", "org.tilanux.LiveShell");
-    shell.addMethod("tryDesktop", [&] {
-        ++handoffs;
-        return true;
-    });
-    ASSERT_TRUE(session.publish() && shell.publish());
+    ASSERT_TRUE(session.publish());
     ASSERT_TRUE(service->requestName("org.tilanux.Session"));
-    ASSERT_TRUE(service->requestName("org.tilanux.LiveShell"));
     InstallationClient backend(nullptr);
     InstallerWindow window(backend);
     auto& surface = window.window();
@@ -527,21 +505,14 @@ TEST(InstallerWindow, rebootRefusalAndKeepTrying)
     frame.primary->onClicked();
     bool dismissed = false;
     const int check = app.loop().startTimer(std::chrono::milliseconds(10), true, [&] {
-        if (dismissed) {
-            // The installer outlives the handoff, its window kept for the
-            // installation presentation shown again.
-            if (handoffs == 1 && surface.contentView()->isEnabled())
-                app.quit(0);
-            return;
-        }
         if (app.windows().back() == &surface)
             return;
         dismissed = true;
+        // The refused restart leaves the result window, re-enabled, in place.
         ui::TestInput::typeKey(*app.windows().back(), ui::key::Escape);
         EXPECT_EQ(window.step(), InstallerWindow::Step::Result);
         EXPECT_TRUE(frame.primary->isEnabled());
-        frame.other->onClicked();
-        frame.other->onClicked();
+        app.quit(0);
     });
     const int timeout = app.loop().startTimer(std::chrono::seconds(5), false, [&] { app.quit(1); });
     EXPECT_EQ(app.run(), 0);
@@ -549,7 +520,6 @@ TEST(InstallerWindow, rebootRefusalAndKeepTrying)
     app.loop().stopTimer(timeout);
     EXPECT_TRUE(dismissed);
     EXPECT_EQ(restarts, 1);
-    EXPECT_EQ(handoffs, 1);
     EXPECT_EQ(window.step(), InstallerWindow::Step::Result);
     EXPECT_FALSE(surface.isHidden());
 }

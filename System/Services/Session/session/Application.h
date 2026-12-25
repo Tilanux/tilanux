@@ -17,6 +17,7 @@
 #include "base/Timer.h"
 
 #include "ProcessManager.h"
+#include "SessionRole.h"
 
 class Application
 {
@@ -46,6 +47,7 @@ private:
 
 private:
     tilanux::base::EventLoop& m_loop;
+    SessionRole m_role = SessionRole::Desktop;
     std::unique_ptr<ProcessManager> m_processManager;
     std::unique_ptr<tilanux::base::dbus::Object> m_sessionObject;
     std::unique_ptr<tilanux::base::SessionLanguage> m_language;

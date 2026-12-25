@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_SESSION_SESSION_CONTROLLER_H_
 #define TILANUX_SESSION_SESSION_CONTROLLER_H_
@@ -43,8 +46,11 @@ public:
         virtual void onSessionUnblocked() { }
     };
 
+    // lockingSupported is false for the roles that have no lock screen
+    // (Installation and Setup); requestLock then always refuses.
     explicit SessionController(SecureContainer *secure, Delegate *delegate = nullptr,
-                               SessionState initial = SessionState::Active);
+                               SessionState initial = SessionState::Active,
+                               bool lockingSupported = true);
     SessionController(const SessionController &) = delete;
     SessionController &operator=(const SessionController &) = delete;
     ~SessionController() override;
@@ -96,6 +102,7 @@ private:
     std::set<std::string, std::less<>> m_presentedOutputs;
     SessionState m_state = SessionState::Active;
     SessionState m_unlockingFrom = SessionState::Locked;
+    const bool m_lockingSupported = true;
 };
 
 } // namespace tilanux::session

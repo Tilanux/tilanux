@@ -13,9 +13,6 @@
 #include "ui/Application.h"
 
 #include <chrono>
-#include <clocale>
-#include <cstdio>
-#include <filesystem>
 #include <memory>
 
 using namespace tilanux;
@@ -26,28 +23,19 @@ static const char* const kPath = "/InstallerWindow";
 int main(int argc, char** argv)
 {
     base::CommandLineParser parser;
-    parser.setApplicationDescription("Installs Tilanux from the live system.");
+    parser.setApplicationDescription("Installs Tilanux from the installation environment.");
     parser.setApplicationVersion(INSTALLER_VERSION);
     parser.addHelpOption();
     parser.addVersionOption();
-    parser.addOption({"autostart", "Started with the session: only on a live system."});
+    parser.addOption({"autostart", "Started with the installation session."});
     parser.process(argc, argv);
-    // An installed system has no installer to show; it is not a desktop application.
-    if (!std::filesystem::exists("/run/live/medium")) {
-        if (parser.isSet("autostart"))
-            return 0;
-        std::setlocale(LC_ALL, "");
-        i18n::setDomain("tilanux-installer");
-        std::fprintf(stderr, "tilanux-installer: %s\n", i18n::tr("Tilanux can be installed only from the live system."));
-        return 1;
-    }
 
     ui::Application app(argc, argv);
     app.setApplicationId("tilanux-installer");
     i18n::setDomain("tilanux-installer");
 
-    // One installer per live session: a second start asks the first to
-    // show itself, which requests the installation presentation.
+    // One installer per installation session: a second start asks the first
+    // to bring its window forward.
     base::dbus::Connection* bus = app.sessionBus();
     if (bus && !bus->requestName(kService)) {
         base::dbus::Proxy running(bus, kService, kPath, kService);
@@ -62,11 +50,11 @@ int main(int argc, char** argv)
     std::unique_ptr<base::dbus::Object> service;
     if (bus) {
         service = std::make_unique<base::dbus::Object>(bus, kPath, kService);
-        service->addMethod("activateWindow", [&window] { window.requestInstallation(); });
+        service->addMethod("activateWindow", [&window] { window.activateWindow(); });
         service->publish();
     }
 
     auto quit = app.quitRequested.connect([&window] { window.requestQuit(); });
-    window.requestInstallation();
+    window.activateWindow();
     return app.run();
 }

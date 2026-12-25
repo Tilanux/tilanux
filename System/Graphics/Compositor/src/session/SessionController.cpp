@@ -1,11 +1,13 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "session/SessionController.h"
 
 #include <algorithm>
-#include <filesystem>
 
 #include "runtime/Logging.h"
 #include "display/DisplayTypes.h"
@@ -31,10 +33,11 @@ const char *toString(SessionState state)
 }
 
 SessionController::SessionController(SecureContainer *secure, Delegate *delegate,
-                                     SessionState initial)
+                                     SessionState initial, bool lockingSupported)
     : m_secure(secure)
     , m_delegate(delegate)
     , m_state(initial)
+    , m_lockingSupported(lockingSupported)
 {
     if (m_secure) {
         m_secure->setBlocked(isSessionBlocked(initial));
@@ -78,17 +81,10 @@ void SessionController::setState(SessionState state)
 
 bool SessionController::requestLock()
 {
-    // The live medium of an installer session logs its user in without a
-    // password, and its account has no secret anyone at the keyboard
-    // knows: a lock screen would trap the session for good. live-boot
-    // mounts the medium at /run/live/medium, which an installed system
-    // never has, so only the live session is affected; the display
-    // manager's automatic login is likewise written only at live boot.
-    static const bool liveMedium = [] {
-        std::error_code error;
-        return std::filesystem::exists("/run/live/medium", error);
-    }();
-    if (liveMedium)
+    // The Installation and Setup roles have no lock screen: their sessions run
+    // without an account secret anyone at the keyboard knows, so a lock would
+    // trap the session for good. The role, not the filesystem, decides this.
+    if (!m_lockingSupported)
         return false;
 
     // A lock asked for while an unlock is under way cancels it: the lock

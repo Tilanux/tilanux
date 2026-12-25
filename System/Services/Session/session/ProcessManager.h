@@ -17,6 +17,8 @@
 #include "base/Signal.h"
 #include "base/Timer.h"
 
+#include "SessionRole.h"
+
 class XwaylandEnvironment;
 class CompositorProcess;
 class ShellConnection;
@@ -27,7 +29,7 @@ struct Publisher;
 class ProcessManager
 {
 public:
-    ProcessManager();
+    explicit ProcessManager(SessionRole role = SessionRole::Desktop);
     ~ProcessManager();
 
     enum class Ending {
@@ -86,6 +88,7 @@ private:
     tilanux::base::Timer m_autostartTimer;
     tilanux::base::Timer m_exitTimer;
     std::vector<std::unique_ptr<Publisher>> m_publishers;
+    const SessionRole m_role;
     bool m_started = false;
     bool m_compositorReady = false;
     bool m_desktopStarted = false;

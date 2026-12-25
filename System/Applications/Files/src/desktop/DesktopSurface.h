@@ -8,8 +8,6 @@
 
 #include "core/Common.h"
 
-#include "base/DBus.h"
-
 #include <memory>
 
 namespace tilanux::ui {
@@ -21,13 +19,13 @@ namespace fm {
 class DesktopWindow;
 class FileManagerHost;
 
-// The desktop the session's file manager daemon draws: the trusted shell
-// connection the session hands it, the desktop window on it, and, on the
-// live medium, when the shell asks for that window.
+// The desktop the session's file manager daemon draws on the trusted shell
+// connection the session hands it over the desktop socket. The session's
+// Desktop-role shell is what asks for the desktop; no live concept remains.
 class DesktopSurface
 {
 public:
-    DesktopSurface(base::dbus::Connection* bus, FileManagerHost& host);
+    explicit DesktopSurface(FileManagerHost& host);
     ~DesktopSurface();
     DesktopSurface(const DesktopSurface&) = delete;
     DesktopSurface& operator=(const DesktopSurface&) = delete;
@@ -35,8 +33,7 @@ public:
     // Takes the session's trusted Wayland connection; false when the socket
     // offers no shell interface or a desktop exists already.
     bool connect(int socket);
-    // Shows the desktop on the trusted connection: at once on an installed
-    // system, and while org.tilanux.LiveShell requests it on the live medium.
+    // Maps the desktop on the trusted connection the session handed over.
     void follow();
     // An ordinary window of the output's size, without a trusted connection.
     void showWindow();
@@ -44,14 +41,10 @@ public:
 private:
     void show();
 
-    base::dbus::Connection* m_bus;
     FileManagerHost& m_host;
-    // Declared in this order so that the request subscriptions go first, then
-    // the window, then the connection it lives on.
+    // The window lives on the connection, so the connection outlives it.
     std::unique_ptr<ui::TrustedConnection> m_connection;
     std::unique_ptr<DesktopWindow> m_window;
-    base::dbus::Match m_requested;
-    base::dbus::PendingCall m_query;
 };
 
 } // namespace fm

@@ -21,7 +21,7 @@ set(TILANUX_FOUNDATION_PUBLIC_HEADERS
     LocalSocket.h
     Locale.h
     Logging.h
-    LiveSessionReservation.h
+    InstallationSessionReservation.h
     LruCache.h
     Paths.h
     PendingCalls.h

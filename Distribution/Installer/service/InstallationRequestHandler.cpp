@@ -13,7 +13,7 @@
 #include "base/BlockDeviceLock.h"
 #include "base/EventLoop.h"
 #include "base/File.h"
-#include "base/LiveSessionReservation.h"
+#include "base/InstallationSessionReservation.h"
 #include "base/Logging.h"
 #include "base/Strings.h"
 #include "tilanux/accounts/AccountValidation.h"
@@ -204,10 +204,13 @@ void InstallationRequestHandler::install(dbus::MethodCall& call)
         return;
     }
     if (m_settings.testDisks.empty()) {
-        m_session = tilanux::base::reserveLiveSession(false);
-        if (!m_session.isValid() || !std::filesystem::exists("/run/live/medium")) {
+        // Hold the installation session open across authorization and writes,
+        // and run only from the installation medium; the medium path comes
+        // from the configured payload location, not a desktop assumption.
+        m_session = tilanux::base::reserveInstallationSession(false);
+        if (!m_session.isValid() || !std::filesystem::exists(m_settings.paths.medium)) {
             m_session = {};
-            call.replyError("org.tilanux.Installer.Error.Busy", "A running live session is required.");
+            call.replyError("org.tilanux.Installer.Error.Busy", "The installation environment is required.");
             return;
         }
     }

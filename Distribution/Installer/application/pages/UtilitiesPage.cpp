@@ -108,8 +108,6 @@ UtilitiesPage::UtilitiesPage()
     setAccessibleName(tr("Tilanux Utilities"));
     content()->addChild<Row>(*this, Action::Install, "system-software-install", tr("Install Tilanux"),
                              tr("Install Tilanux on this computer."));
-    content()->addChild<Row>(*this, Action::Try, "desktop", tr("Try Tilanux"),
-                             tr("Explore the live desktop without installing."));
     content()->addChild<Row>(*this, Action::DiskUtility, "gnome-disks", tr("Disk Utility"),
                              tr("Inspect and manage storage devices."));
 }

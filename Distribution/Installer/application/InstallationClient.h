@@ -66,7 +66,6 @@ private:
     tilanux::base::dbus::NameWatch m_owner;
     tilanux::base::dbus::Match m_changed;
     tilanux::base::dbus::PendingCall m_query;
-    tilanux::base::dbus::UnixFd m_session;
     std::string m_destination;
     std::string m_rejection;
     bool m_uncertain = false;

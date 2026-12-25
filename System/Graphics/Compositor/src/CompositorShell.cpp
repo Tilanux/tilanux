@@ -13,7 +13,6 @@
 #include <algorithm>
 #include <cstdarg>
 #include <cstdio>
-#include <filesystem>
 #include <utility>
 
 #include "accelerators/AcceleratorConfiguration.h"
@@ -257,7 +256,6 @@ void CompositorShell::ComputerControlPolicy::onSessionStateChanged(session::Sess
 
 CompositorShell::CompositorShell(const CompositorOptions &options)
     : m_options(options)
-    , m_live(std::filesystem::exists("/run/live/medium"))
     , m_surfaceContainer(
               m_scene.root()->addChild(std::make_unique<scene::Node>("surfaces")))
     , m_inputMethodContainer(m_scene.root()->addChild(
@@ -292,14 +290,16 @@ CompositorShell::CompositorShell(const CompositorOptions &options)
     , m_sessionTeardown(&m_seat, &m_windowManager)
     , m_sessionController(&m_secureScene, &m_sessionTeardown,
                           options.role == SessionRole::Login ? session::SessionState::Login
-                                                             : session::SessionState::Active)
+                                                             : session::SessionState::Active,
+                          roleHasLockScreen(options.role))
     , m_authUi(&m_sessionController, m_seat.xkbTracker())
     , m_screenSaver(&m_sessionController)
     , m_sleepLock(&m_sessionController)
     , m_compositorInstanceId(base::Uuid::generate().toString())
 {
-    // The live medium is mounted there; its user was logged in without typing a password.
-    m_authUi.setPasswordRequired(!m_live);
+    // Only the Desktop and Login roles unlock with the account password; the
+    // Installation and Setup roles have no lock screen at all.
+    m_authUi.setPasswordRequired(roleHasLockScreen(m_options.role));
 
     // Before any output is up, so the preselected account's wallpaper is decoded first.
     if (m_options.login && !auth::lastLoginUser().empty())
@@ -771,11 +771,10 @@ void CompositorShell::initShell()
     bindings.accelerators = m_acceleratorController.get();
     bindings.acceleratorDelegate = m_acceleratorDelegate.get();
     bindings.keyboard = &m_keyboardSettings;
-    // The live medium still decides the presentation here; task 2.3 removes
-    // m_live and lets m_options.role drive it directly.
-    const SessionRole shellRole = m_live ? SessionRole::Installation : SessionRole::Desktop;
+    // The composition follows the role the compositor was started with; a Login
+    // role never reaches here (initShell returns above).
     shell::ComposedShell composed =
-            shell::composeShell(environment, screenCaptureServices(), shellRole, !m_options.noDrm, bindings);
+            shell::composeShell(environment, screenCaptureServices(), m_options.role, !m_options.noDrm, bindings);
     m_shell = std::move(composed.shell);
     m_composition = composed.composition;
     auto *wallpaper = &m_composition->wallpaper();
@@ -1220,7 +1219,10 @@ bool CompositorShell::initDisplay()
                 return m_secureScene.isWallpaperReady() && m_authUi.isPanelDrawn();
             })
                             : std::function<bool()>([this] { return m_composition && m_composition->readyForStartup(); }),
-            std::chrono::seconds(m_live && !m_options.login ? 30 : 5));
+            std::chrono::seconds(m_options.role == SessionRole::Installation
+                                                 || m_options.role == SessionRole::Setup
+                                         ? 30
+                                         : 5));
     if (!m_options.login && m_displayRuntime->isStartupCoverShowing()) {
         m_dockLayout.setSessionStarting(true);
         m_compositorSubscriptions.push_back(m_compositor.frameStarted.connect([this](double) {

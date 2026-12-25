@@ -6,7 +6,7 @@
 
 #include "ProcessManager.h"
 
-#include "base/LiveSessionReservation.h"
+#include "base/InstallationSessionReservation.h"
 
 #include <algorithm>
 #include <chrono>
@@ -95,11 +95,12 @@ static std::vector<std::string> splitCommand(const std::string &command)
     return arguments;
 }
 
-ProcessManager::ProcessManager()
+ProcessManager::ProcessManager(SessionRole role)
     : m_compositorProcess(std::make_unique<CompositorProcess>())
     , m_shellConnection(std::make_unique<ShellConnection>())
     , m_shellProcess(std::make_unique<ShellProcess>())
     , m_shellRestart(std::make_unique<RestartPolicy>("tilanux-filemanager", [this] { startShell(); }))
+    , m_role(role)
 {
     m_shellProcess->onFinished = [this](int code, bool crashed) {
         onShellFinished(code, crashed);
@@ -273,11 +274,14 @@ void ProcessManager::logout()
 
 void ProcessManager::endAfterApplications(Ending ending, std::function<bool()> then, std::function<void()> cancelled)
 {
+    // Only the installation session guards against ending mid-install: it takes
+    // the installation reservation exclusively, which the installation service
+    // holds shared while it works. The other roles end without the guard.
     dbus::UnixFd reservation;
-    const bool live = std::filesystem::exists("/run/live/medium");
-    if (live)
-        reservation = tilanux::base::reserveLiveSession(true);
-    if (m_ending || (live && !reservation.isValid())) {
+    const bool guardsInstallation = m_role == SessionRole::Installation;
+    if (guardsInstallation)
+        reservation = tilanux::base::reserveInstallationSession(true);
+    if (m_ending || (guardsInstallation && !reservation.isValid())) {
         if (cancelled)
             cancelled();
         return;

@@ -7,11 +7,9 @@
 #include "InstallationClient.h"
 
 #include "base/I18n.h"
-#include "base/LiveSessionReservation.h"
 
 #include <chrono>
 #include <cmath>
-#include <filesystem>
 #include <optional>
 #include <utility>
 
@@ -185,13 +183,6 @@ void InstallationClient::install(const installer::Options& options)
         finish(false, tr("The system bus cannot be reached."));
         return;
     }
-    if (std::filesystem::exists("/run/live/medium")) {
-        m_session = tilanux::base::reserveLiveSession(false);
-        if (!m_session.isValid()) {
-            finish(false, tr("The live session is ending."));
-            return;
-        }
-    }
     m_query.reset();
     m_destination = options.disk;
     m_running = true;
@@ -215,7 +206,6 @@ void InstallationClient::finish(bool success, const std::string& error)
     m_installCall.reset();
     m_running = false;
     m_uncertain = false;
-    m_session = {};
     keepDisplayOn(false);
     if (onFinished)
         onFinished(success, error);

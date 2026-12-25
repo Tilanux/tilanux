@@ -1,31 +1,26 @@
 # Tilanux Installer
 
-Installs Tilanux from the live system onto a disk. It starts with the live
-session in the compositor's installation presentation, with the choice to
-try the system first. On a system without `/run/live/medium` it exits with a
-message; the installed system does not ship it.
+Installs Tilanux onto a disk from the installation environment. The
+installation ISO boots straight into the installer: the compositor runs with
+`--role installation` and the installer is its one window, with no desktop
+presentation and no "Try Tilanux".
 
-The installer erases the chosen disk, copies the live image onto it, creates
-the first user and installs the boot loader. The work is done as root by
-`tilanux-installer-service`, a D-Bus activated system service, which only
-runs from a live medium.
+The installer erases the chosen disk, writes the system onto it, creates the
+first user and installs the boot loader. The work is done as root by
+`tilanux-installer-service`, a D-Bus activated system service, which runs only
+in the installation environment.
 
-## Live presentation
+## The installer window
 
-The live session has one compositor and one installer process with one
-window. Try Tilanux asks the shell for the desktop presentation through
-`org.tilanux.LiveShell`; the installer keeps running and its window is
-suspended while the desktop is shown. "Install Tilanux" in the launcher, or
-any other start, reaches the running installer through
-`org.tilanux.InstallerWindow` and requests the installation presentation
-again. The shell then emits `InstallationRequested`. The installer drops
-passwords, the partition plan and the disks it read, returns to its chooser
-(or to the result page after a successful installation), and answers
-`installationPrepared` for that generation. Disk Utility opens through
-`LiveShell.launchUtility`, so it joins the utility stack over the installer.
-The application menu has no quit command. Quit and close return to the
-chooser from a configured step and otherwise offer Try Tilanux. Neither does
-anything while a job runs or the presentation is changing.
+The installation session has one compositor, built for the Installation role,
+and one installer process with one window. "Install Tilanux" in the launcher,
+or any other start, reaches the running installer through
+`org.tilanux.InstallerWindow`, which brings its window forward. Disk Utility is
+launched through the session runtime, and the Installation shell stacks it over
+the installer window with a compositor-issued activation token. The application
+menu has no quit command: the installer is the whole installation session. Quit
+and close return to the chooser from a configured step and otherwise do nothing;
+neither acts while a job runs.
 
 ## Source layout
 

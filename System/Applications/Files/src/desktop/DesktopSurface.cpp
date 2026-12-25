@@ -10,13 +10,10 @@
 
 #include "platform/TrustedConnection.h"
 
-#include <filesystem>
-
 namespace fm {
 
-DesktopSurface::DesktopSurface(base::dbus::Connection* bus, FileManagerHost& host)
-    : m_bus(bus)
-    , m_host(host)
+DesktopSurface::DesktopSurface(FileManagerHost& host)
+    : m_host(host)
 {
 }
 
@@ -33,29 +30,7 @@ bool DesktopSurface::connect(int socket)
 
 void DesktopSurface::follow()
 {
-    if (!std::filesystem::exists("/run/live/medium")) {
-        show();
-        return;
-    }
-    if (!m_bus)
-        return;
-
-    // Subscribe before querying so a resident restart cannot miss the switch.
-    base::dbus::Proxy shell(m_bus, "org.tilanux.LiveShell", "/LiveShell", "org.tilanux.LiveShell");
-    m_requested = shell.onSignal("DesktopRequested", [this](const base::dbus::Message& message) {
-        bool requested = false;
-        if (!message.read(requested))
-            return;
-        m_query.reset();
-        if (requested)
-            show();
-        else
-            m_window.reset();
-    });
-    m_query = shell.callAsync("desktopRequested", [this](const base::dbus::Reply& reply) {
-        if (reply.value<bool>().value_or(false))
-            show();
-    });
+    show();
 }
 
 void DesktopSurface::show()

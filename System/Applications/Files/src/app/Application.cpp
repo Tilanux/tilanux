@@ -50,7 +50,7 @@ Application::Application(ui::Application& app, bool daemon, bool dbusActivated)
     , m_daemon(daemon)
     , m_dbusActivated(dbusActivated)
     , m_dialogs(std::make_unique<Dialogs>())
-    , m_desktop(std::make_unique<DesktopSurface>(m_bus, *this))
+    , m_desktop(std::make_unique<DesktopSurface>(*this))
 {
     m_dialogs->onChanged = [this] { scheduleIdleCheck(); };
     launcher::setActivationTokenSource([](std::function<void(const std::string&)> done) {

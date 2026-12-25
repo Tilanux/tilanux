@@ -58,7 +58,7 @@ private:
 class UtilitiesPage : public Page
 {
 public:
-    enum class Action { Install, Try, DiskUtility };
+    enum class Action { Install, DiskUtility };
 
     UtilitiesPage();
     Action selection() const { return m_selection; }
