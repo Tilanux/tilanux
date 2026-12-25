@@ -291,8 +291,8 @@ CompositorShell::CompositorShell(const CompositorOptions &options)
     , m_secureScene(m_secureContainer)
     , m_sessionTeardown(&m_seat, &m_windowManager)
     , m_sessionController(&m_secureScene, &m_sessionTeardown,
-                          options.login ? session::SessionState::Login
-                                        : session::SessionState::Active)
+                          options.role == SessionRole::Login ? session::SessionState::Login
+                                                             : session::SessionState::Active)
     , m_authUi(&m_sessionController, m_seat.xkbTracker())
     , m_screenSaver(&m_sessionController)
     , m_sleepLock(&m_sessionController)
@@ -772,9 +772,11 @@ void CompositorShell::initShell()
     bindings.acceleratorDelegate = m_acceleratorDelegate.get();
     bindings.keyboard = &m_keyboardSettings;
     bindings.securePresentation = [this] { return m_sessionController.isBlocked(); };
-    // The live medium decides the presentation; Shells/Composition owns that choice.
+    // The live medium still decides the presentation here; task 2.3 removes
+    // m_live and lets m_options.role drive it directly.
+    const SessionRole shellRole = m_live ? SessionRole::Installation : SessionRole::Desktop;
     shell::ComposedShell composed =
-            shell::composeShell(environment, screenCaptureServices(), m_live, !m_options.noDrm, bindings);
+            shell::composeShell(environment, screenCaptureServices(), shellRole, !m_options.noDrm, bindings);
     m_shell = std::move(composed.shell);
     m_composition = composed.composition;
     auto *wallpaper = &m_composition->wallpaper();

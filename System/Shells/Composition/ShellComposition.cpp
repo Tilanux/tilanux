@@ -7,6 +7,7 @@
 
 #include "Shells/Composition/ShellComposition.h"
 
+#include "CompositorOptions.h"
 #include "accelerators/AcceleratorController.h"
 #include "accelerators/AcceleratorDelegate.h"
 #include "base/DBus.h"
@@ -36,13 +37,13 @@
 
 namespace tilanux::shell {
 
-ComposedShell composeShell(const ShellEnvironment &environment, ScreenCaptureServices capture, bool liveMedium,
-                           bool publish, const CompositorBindings &bindings)
+ComposedShell composeShell(const ShellEnvironment &environment, ScreenCaptureServices capture,
+                           core::SessionRole role, bool publish, const CompositorBindings &bindings)
 {
     ComposedShell composed;
     composed.shell = std::make_unique<Shell>(environment);
     composed.composition = composed.shell->addComponent(
-            std::make_unique<ShellComposition>(*composed.shell, std::move(capture), liveMedium, publish));
+            std::make_unique<ShellComposition>(*composed.shell, std::move(capture), role, publish));
     composed.composition->bindCompositor(bindings);
     return composed;
 }
@@ -84,7 +85,7 @@ void ShellComposition::bindCompositor(const CompositorBindings &bindings)
     m_transition->setSecurePresentation(bindings.securePresentation);
 }
 
-ShellComposition::ShellComposition(Shell &shell, ScreenCaptureServices capture, bool liveMedium, bool publish)
+ShellComposition::ShellComposition(Shell &shell, ScreenCaptureServices capture, core::SessionRole role, bool publish)
     : m_shell(shell)
     , m_wallpaper(std::make_unique<Wallpaper>(&shell))
     , m_notifications(std::make_unique<Notifications>(shell.bus(), shell.applications(), &shell.tasks(),
@@ -93,6 +94,11 @@ ShellComposition::ShellComposition(Shell &shell, ScreenCaptureServices capture, 
     , m_sheets(std::make_unique<NotRespondingSheets>(&shell))
     , m_secrets(SecretPrompts::create(&shell))
 {
+    // Task 2.2 replaces this with one composition per role; for now the
+    // Installation role drives the installation presentation and every other
+    // role the desktop, reproducing the previous live-medium behaviour.
+    const bool liveMedium = role == core::SessionRole::Installation;
+
     capture.dock = [this] {
         DesktopPresentation *shown = m_transition ? desktop() : nullptr;
         return shown ? shown->captureDock() : std::nullopt;

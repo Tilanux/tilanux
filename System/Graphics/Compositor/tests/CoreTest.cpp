@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include <algorithm>
 #include <cstdlib>
@@ -85,6 +88,45 @@ TEST(CompositorOptionsTest, RejectsInvalidValues)
     EXPECT_FALSE(parse({"--ready-fd", "2"}));
     EXPECT_FALSE(parse({"--ready-fd", "x"}));
     EXPECT_TRUE(parse({"--headless-outputs", "0"}));
+    EXPECT_FALSE(parse({"--role", "bogus"}));
+}
+
+TEST(CompositorOptionsTest, SessionRoleDefaultsToDesktop)
+{
+    const auto defaults = parse({});
+    ASSERT_TRUE(defaults);
+    EXPECT_EQ(defaults->role, core::SessionRole::Desktop);
+    EXPECT_FALSE(defaults->login);
+}
+
+TEST(CompositorOptionsTest, ParsesEachRoleName)
+{
+    const auto installation = parse({"--role", "installation"});
+    ASSERT_TRUE(installation);
+    EXPECT_EQ(installation->role, core::SessionRole::Installation);
+    EXPECT_FALSE(installation->login);
+
+    const auto setup = parse({"--role", "setup"});
+    ASSERT_TRUE(setup);
+    EXPECT_EQ(setup->role, core::SessionRole::Setup);
+    EXPECT_FALSE(setup->login);
+
+    const auto roleLogin = parse({"--role", "login"});
+    ASSERT_TRUE(roleLogin);
+    EXPECT_EQ(roleLogin->role, core::SessionRole::Login);
+    EXPECT_TRUE(roleLogin->login);
+}
+
+TEST(CompositorOptionsTest, LoginFlagIsAnAliasForTheLoginRole)
+{
+    const auto login = parse({"--login"});
+    ASSERT_TRUE(login);
+    EXPECT_EQ(login->role, core::SessionRole::Login);
+    EXPECT_TRUE(login->login);
+
+    // --login agreeing with --role login is accepted; a contradiction is not.
+    EXPECT_TRUE(parse({"--role", "login", "--login"}));
+    EXPECT_FALSE(parse({"--role", "desktop", "--login"}));
 }
 
 TEST(CompositorOptionsTest, TakesTheReadyDescriptor)

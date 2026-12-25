@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #ifndef TILANUX_CORE_COMPOSITOR_OPTIONS_H_
 #define TILANUX_CORE_COMPOSITOR_OPTIONS_H_
@@ -13,6 +16,10 @@
 
 namespace tilanux::core {
 
+// How the compositor was started decides the shell it builds; no behaviour
+// is inferred from the filesystem.
+enum class SessionRole { Desktop, Login, Installation, Setup };
+
 struct CompositorOptions {
     // Empty after reporting a validation failure; exits for --help, --version and unknown options.
     static std::optional<CompositorOptions> parse(int argc, char **argv);
@@ -24,6 +31,8 @@ struct CompositorOptions {
     bool wmDemo = false;
     bool wmDemoScript = false;
     std::string shellControlSocket;
+    SessionRole role = SessionRole::Desktop;
+    // Kept in sync with role (login == role is Login) until --login is removed.
     bool login = false;
     // -1 when the session passed none.
     int readyFd = -1;

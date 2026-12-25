@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "CompositorOptions.h"
 
@@ -32,7 +35,13 @@ std::optional<CompositorOptions> CompositorOptions::parse(int argc, char **argv)
                       "Path of the control socket the session passes trusted shell connections "
                       "over.",
                       "path"});
-    parser.addOption({"login", "Start the internal login screen for greetd session handoff."});
+    parser.addOption({"role",
+                      "Session role the compositor builds its shell for: desktop, login, "
+                      "installation or setup.",
+                      "role", "desktop"});
+    parser.addOption({"login",
+                      "Alias for --role login during transition: start the internal login "
+                      "screen for greetd session handoff."});
     parser.addOption({"ready-fd", "Session startup notification file descriptor.", "fd"});
     parser.addOption({"clipboard-client",
                       "Executable permitted to manage clipboard contents; may be repeated.", "path"});
@@ -111,7 +120,33 @@ std::optional<CompositorOptions> CompositorOptions::parse(int argc, char **argv)
     options.wmDemo = parser.isSet("wm-demo");
     options.wmDemoScript = parser.isSet("wm-demo-script");
     options.shellControlSocket = parser.value("shell-control-socket");
-    options.login = parser.isSet("login");
+
+    const std::string roleName = parser.value("role");
+    SessionRole role = SessionRole::Desktop;
+    if (roleName == "desktop") {
+        role = SessionRole::Desktop;
+    } else if (roleName == "login") {
+        role = SessionRole::Login;
+    } else if (roleName == "installation") {
+        role = SessionRole::Installation;
+    } else if (roleName == "setup") {
+        role = SessionRole::Setup;
+    } else {
+        CF_CRITICAL(base::LogCategory::defaultCategory())
+                << "Invalid --role; expected desktop, login, installation or setup";
+        return std::nullopt;
+    }
+    // --login is a temporary alias for --role login; the two must agree.
+    if (parser.isSet("login")) {
+        if (parser.isSet("role") && role != SessionRole::Login) {
+            CF_CRITICAL(base::LogCategory::defaultCategory())
+                    << "--login conflicts with --role; --login is an alias for --role login";
+            return std::nullopt;
+        }
+        role = SessionRole::Login;
+    }
+    options.role = role;
+    options.login = role == SessionRole::Login;
     options.clipboardClients = parser.values("clipboard-client");
     options.captureClients = parser.values("capture-client");
     options.computerControlClients = parser.values("computer-control-client");

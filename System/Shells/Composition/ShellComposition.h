@@ -14,6 +14,10 @@
 #include "Shells/Hosting/Shell.h"
 #include "base/Signal.h"
 
+namespace tilanux::core {
+enum class SessionRole;
+}
+
 namespace tilanux::accelerators {
 class AcceleratorController;
 class DBusAcceleratorDelegate;
@@ -56,10 +60,11 @@ struct ComposedShell {
     ShellComposition *composition = nullptr;
 };
 
-// Builds the shell outside the greeter: the installation presentation on the
-// live medium, the desktop elsewhere.
-ComposedShell composeShell(const ShellEnvironment &environment, ScreenCaptureServices capture, bool liveMedium,
-                           bool publish, const CompositorBindings &bindings);
+// Builds the shell outside the greeter for the given role. For now the
+// Installation role builds the installation presentation and every other role
+// builds the desktop; task 2.2 replaces this with one composition per role.
+ComposedShell composeShell(const ShellEnvironment &environment, ScreenCaptureServices capture,
+                           core::SessionRole role, bool publish, const CompositorBindings &bindings);
 
 // Owns the components both presentations share (wallpaper, menu bar and its
 // indicators, notifications service, clipboard history, OSD, prompts,
@@ -67,9 +72,10 @@ ComposedShell composeShell(const ShellEnvironment &environment, ScreenCaptureSer
 class ShellComposition final : public Component
 {
 public:
-    // `liveMedium` starts in the installation presentation, which can move to
-    // the desktop and back; otherwise the desktop is committed at once.
-    ShellComposition(Shell &shell, ScreenCaptureServices capture, bool liveMedium, bool publish);
+    // The Installation role starts in the installation presentation, which can
+    // move to the desktop and back; every other role commits the desktop at
+    // once. Task 2.2 removes the presentation switch.
+    ShellComposition(Shell &shell, ScreenCaptureServices capture, core::SessionRole role, bool publish);
     ~ShellComposition() override;
 
     // Routes the compositor's shell accelerators here once. Each checks the
