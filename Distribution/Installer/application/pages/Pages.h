@@ -8,7 +8,6 @@
 
 #include "DestinationDiscovery.h"
 #include "LanguageConfiguration.h"
-#include "RegionalConfiguration.h"
 #include "views/Page.h"
 
 #include "contracts/InstallationRequest.h"
@@ -22,10 +21,7 @@
 
 namespace tilanux::ui {
 class BusyIndicator;
-class DropDownPopup;
 class ProgressBar;
-class SearchField;
-class TextField;
 }
 
 
@@ -133,107 +129,16 @@ private:
     bool m_loading = true;
 };
 
-// The first user and their picture, and the computer's name.
-class AccountPage : public Page
-{
-public:
-    AccountPage();
-    ~AccountPage() override;
-
-    // Everything filled in and valid.
-    bool isComplete() const;
-    void fill(installer::Options& options) const;
-    void focusFirstField();
-    void retranslate();
-    void fillPassword(installer::Options& options) const;
-    void clearPasswords();
-    double minimumContentWidth() const override { return 392; }
-    void fillProfile(installer::Options& options) const;
-
-    std::function<void()> onChanged;
-    // Enter in the last field.
-    std::function<void()> onAccepted;
-
-    double contentHeight(double) const override;
-
-protected:
-    void layoutContent() override;
-
-private:
-    class Form;
-    class PictureGrid;
-
-    struct Field
-    {
-        tilanux::ui::Label* caption;
-        tilanux::ui::TextField* field;
-    };
-
-    Field addField();
-    tilanux::ui::TextField* addTextField();
-    void choosePicture();
-    std::string problem() const;
-    void changed();
-
-    // Null without pictures to choose from.
-    AccountPicture* m_picture = nullptr;
-    std::unique_ptr<tilanux::ui::DropDownPopup> m_picker;
-    PictureGrid* m_grid = nullptr;
-    Form* m_card;
-    Field m_fullName;
-    Field m_userName;
-    Field m_hostName;
-    Field m_password;
-    tilanux::ui::TextField* m_confirm;
-    tilanux::ui::Label* m_message;
-    bool m_userNameEdited = false;
-    bool m_hostNameEdited = false;
-};
-
-// Searchable list of cities and countries.
-class TimeZonePage : public Page
-{
-public:
-    TimeZonePage();
-
-    // Null while none is chosen.
-    const TimeZone* selectedZone() const;
-    double minimumContentWidth() const override { return 344; }
-    void scrollToSelection();
-    void focusSearch();
-    // What the search field holds.
-    void setQuery(const std::string& query);
-    void takeStateFrom(const TimeZonePage& other);
-
-    std::function<void()> onSelectionChanged;
-
-    double contentHeight(double) const override;
-
-protected:
-    void layoutContent() override;
-
-private:
-    void select(int index);
-    void filter();
-
-    tilanux::ui::SearchField* m_search;
-    Card* m_card;
-    ChoiceList* m_list;
-    tilanux::ui::Label* m_empty;
-    std::vector<TimeZone> m_zones;
-    std::vector<size_t> m_shown;
-    int m_selected = -1;
-};
-
-// What is about to happen, before it does.
+// What is about to happen, before it does: the destination and the changes
+// installing makes to it. Account, language and time zone belong to the Setup
+// Assistant, not the installer, so the review does not show them.
 class SummaryPage : public Page
 {
 public:
     SummaryPage();
 
     // With a plan, the partitions chosen by hand; without, the disk erased.
-    void setSummary(const installer::Options& options, const DiskInfo& disk, const TimeZone& zone,
-                    const installer::PartitionPlan* plan);
+    void setSummary(const DiskInfo& disk, const installer::PartitionPlan* plan);
     // Installing erases data on the disk.
     double contentWidth() const override { return 592; }
     double minimumContentWidth() const override { return 352; }
@@ -247,8 +152,6 @@ protected:
 private:
     Card* m_card;
     SummaryItem* m_disk;
-    SummaryItem* m_account;
-    SummaryItem* m_zone;
     Callout* m_warning;
     bool m_erases = true;
 };

@@ -3,7 +3,6 @@
 
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 
-#include "AccountCreation.h"
 #include "InstallationExecution.h"
 #include "PartitionCreation.h"
 #include "StorageDeviceDiscovery.h"
@@ -64,18 +63,6 @@ TEST(Plan, mountOrder)
 {
     EXPECT_EQ(mountOrder({"/boot/efi", "swap", "/", "/boot", "/home"}),
               (std::vector<size_t> {2, 3, 4, 0, 1}));
-}
-
-TEST(Plan, groups)
-{
-    const std::string groups = "root:x:0:\nsudo:x:27:\naudio:x:29:\nnetdev:x:100:\n";
-    EXPECT_EQ(existingGroups(groups, userGroups()), (std::vector<std::string> {"sudo", "audio", "netdev"}));
-}
-
-TEST(Plan, accountsServiceUser)
-{
-    EXPECT_EQ(accountsServiceUser("/var/lib/AccountsService/icons/alice"),
-              "[User]\nIcon=/var/lib/AccountsService/icons/alice\nSystemAccount=false\n");
 }
 
 TEST(Plan, installedPackages)
@@ -150,7 +137,6 @@ TEST(InstallationExecution, missingOfflineImageFailsBeforeAccessingStorage)
     paths.squashfs = directory.path() + "/absent";
     installer::Options options;
     options.disk = directory.path() + "/unavailable";
-    options.password = "synthetic-password";
     InstallationExecution job(paths, options, {});
     std::vector<std::string> stages;
     job.onProgress = [&](const std::string& stage, double fraction) {
@@ -162,5 +148,4 @@ TEST(InstallationExecution, missingOfflineImageFailsBeforeAccessingStorage)
     const auto log = file::read(paths.log);
     ASSERT_TRUE(log);
     EXPECT_NE(log->find("Failed"), std::string::npos);
-    EXPECT_EQ(log->find(options.password), std::string::npos);
 }

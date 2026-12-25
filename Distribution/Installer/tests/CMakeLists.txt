@@ -7,11 +7,10 @@ add_executable(installer-tests
     LanguageConfigurationTest.cpp
     PartitionPlanTest.cpp
     PowerInhibitionTest.cpp
-    RegionalConfigurationTest.cpp
     StorageDeviceDiscoveryTest.cpp
     WindowTest.cpp
 )
-target_link_libraries(installer-tests PRIVATE installer-service installer-application Tilanux::AccountsClient GTest::gtest_main)
+target_link_libraries(installer-tests PRIVATE installer-service installer-application GTest::gtest_main)
 gtest_discover_tests(installer-tests)
 
 add_executable(installer-capture Capture.cpp)

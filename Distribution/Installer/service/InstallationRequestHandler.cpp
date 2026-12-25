@@ -6,7 +6,6 @@
 
 #include "InstallationRequestHandler.h"
 
-#include "AccountCreation.h"
 #include "DiskLayoutReading.h"
 #include "PartitionCreation.h"
 
@@ -16,7 +15,6 @@
 #include "base/InstallationSessionReservation.h"
 #include "base/Logging.h"
 #include "base/Strings.h"
-#include "tilanux/accounts/AccountValidation.h"
 
 #include <algorithm>
 #include <cerrno>
@@ -292,16 +290,11 @@ std::string InstallationRequestHandler::checkOptions(const installer::Options& o
         return problem;
     if (planned)
         *planned = std::move(*plan);
-    if (const std::string problem = accountProblem(options); !problem.empty())
-        return problem;
-    if (!tilanux::accounts::isValidHostName(options.hostName))
-        return "Not a valid computer name: " + options.hostName;
-    if (!installer::isValidTimeZone(options.timeZone))
-        return "Not a time zone: " + options.timeZone;
-    if (!options.language.empty() && !installer::isValidLocale(options.language))
-        return "Not a locale the system can use: " + options.language;
-    if (!options.picture.empty() && !installer::isValidPictureName(options.picture))
-        return "Not an account picture: " + options.picture;
+    // The request carries no account, password, picture, host name or time
+    // zone. The language is only a preselection hint for the Setup Assistant;
+    // it must still name a locale the system can generate.
+    if (!options.languageHint.empty() && !installer::isValidLocale(options.languageHint))
+        return "Not a locale the system can use: " + options.languageHint;
     return {};
 }
 

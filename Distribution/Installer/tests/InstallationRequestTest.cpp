@@ -4,113 +4,56 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "AccountCreation.h"
 #include "contracts/InstallationRequest.h"
-#include "tilanux/accounts/AccountValidation.h"
 
 #include <filesystem>
 #include <fstream>
 #include <gtest/gtest.h>
 #include <unistd.h>
-#include <vector>
 
 using namespace installer;
-using namespace tilanux::accounts;
-
-// The account of an installation request, as the service checks it before
-// creating it offline with useradd and chpasswd.
-TEST(Installer, accountRequests)
-{
-    const std::filesystem::path directory = std::filesystem::temp_directory_path()
-            / ("installer-accounts-" + std::to_string(::getpid()));
-    std::filesystem::create_directories(directory);
-    AccountDatabase database {(directory / "passwd").string(), (directory / "group").string()};
-    std::ofstream(database.passwd) << "root:x:0:0:root:/root:/bin/bash\n"
-                                      "messagebus:x:101:101::/nonexistent:/usr/sbin/nologin\n"
-                                      "user:x:1000:1000:Live session user,,,:/home/user:/bin/bash\n";
-    std::ofstream(database.group) << "root:x:0:\nsudo:x:27:user\nuser:x:1000:\n";
-
-    const Options valid {"/dev/sda", "Reion Wong", "reion", "secret", "reion-pc", "Asia/Singapore"};
-    EXPECT_EQ(accountProblem(valid, database), "");
-    Options options = valid;
-    options.userName = "_build-2";
-    EXPECT_EQ(accountProblem(options, database), "");
-    options.userName = std::string(32, 'a');
-    EXPECT_EQ(accountProblem(options, database), "");
-    options.password = "pässwörd with spaces";
-    EXPECT_EQ(accountProblem(options, database), "");
-
-    for (const std::string& name : std::vector<std::string> {"", "Reion", "2reion", "re ion", std::string(33, 'a'),
-                                                             "root", "messagebus", "nobody", "sudo"}) {
-        options = valid;
-        options.userName = name;
-        EXPECT_EQ(accountProblem(options, database), "Not a user name that can be used: " + name) << name;
-    }
-    for (const std::string& password : std::vector<std::string> {"", "pass:word", "two\nlines", "carriage\rreturn",
-                                                                 std::string("nul\0l", 5)}) {
-        options = valid;
-        options.password = password;
-        EXPECT_EQ(accountProblem(options, database), "Not a password that can be set");
-    }
-    options = valid;
-    options.fullName = "  ";
-    EXPECT_EQ(accountProblem(options, database), "Not a valid full name");
-    options.fullName = "\xff";
-    EXPECT_EQ(accountProblem(options, database), "Not a valid full name");
-
-    // Without its databases the service creates no account.
-    std::filesystem::remove_all(directory);
-    EXPECT_EQ(accountProblem(valid, database), "Not a user name that can be used: reion");
-}
-
-TEST(Installer, hostNames)
-{
-    EXPECT_TRUE(isValidHostName("reion-pc"));
-    EXPECT_TRUE(isValidHostName("Laptop2"));
-    EXPECT_FALSE(isValidHostName("-pc"));
-    EXPECT_FALSE(isValidHostName("pc-"));
-    EXPECT_FALSE(isValidHostName("my.pc"));
-    EXPECT_FALSE(isValidHostName(std::string(64, 'a')));
-}
-
-TEST(Installer, suggestions)
-{
-    EXPECT_EQ(suggestedUserName("Reion Wong"), "reion");
-    EXPECT_EQ(suggestedUserName("  Ada  "), "ada");
-    EXPECT_EQ(suggestedUserName("Zoë Smith"), "");
-    EXPECT_EQ(suggestedUserName("3D Artist"), "");
-    EXPECT_EQ(suggestedHostName("reion"), "reion-pc");
-    EXPECT_EQ(suggestedHostName("_x"), "x-pc");
-    EXPECT_EQ(suggestedHostName(""), "");
-}
-
-TEST(Installer, timeZones)
-{
-    EXPECT_TRUE(isValidTimeZone("Europe/Berlin"));
-    EXPECT_TRUE(isValidTimeZone("America/Argentina/Cordoba"));
-    EXPECT_TRUE(isValidTimeZone("Etc/UTC"));
-    EXPECT_FALSE(isValidTimeZone("UTC"));
-    EXPECT_FALSE(isValidTimeZone("../../etc/passwd"));
-    EXPECT_FALSE(isValidTimeZone("Europe/../Europe/Berlin"));
-    EXPECT_FALSE(isValidTimeZone("Europe/Nowhere"));
-}
 
 TEST(Installer, optionsRoundTrip)
 {
-    const Options options {"/dev/sda", "Reion Wong", "reion", "secret", "reion-pc", "Asia/Singapore"};
+    Options options;
+    options.disk = "/dev/sda";
+    options.snapshot = "revision";
+    options.languageHint = "de_DE.UTF-8";
+    options.keyboardHint = "de";
+    options.payloadPath = "/run/live/medium/system/filesystem.squashfs";
+    options.payloadDigest = "abc123";
     const std::optional<Options> back = optionsFromMap(toMap(options));
     ASSERT_TRUE(back);
     EXPECT_EQ(back->disk, options.disk);
-    EXPECT_EQ(back->fullName, options.fullName);
-    EXPECT_EQ(back->password, options.password);
-    EXPECT_EQ(back->timeZone, options.timeZone);
+    EXPECT_EQ(back->snapshot, options.snapshot);
+    EXPECT_EQ(back->languageHint, options.languageHint);
+    EXPECT_EQ(back->keyboardHint, options.keyboardHint);
+    EXPECT_EQ(back->payloadPath, options.payloadPath);
+    EXPECT_EQ(back->payloadDigest, options.payloadDigest);
+    EXPECT_FALSE(back->manual);
 
+    // disk and snapshot identify the reviewed destination and are required.
     tilanux::base::dbus::VariantMap partial = toMap(options);
-    partial.erase("hostName");
+    partial.erase("disk");
+    EXPECT_FALSE(optionsFromMap(partial));
+    partial = toMap(options);
+    partial.erase("snapshot");
     EXPECT_FALSE(optionsFromMap(partial));
     partial = toMap(options);
     partial["disk"] = tilanux::base::dbus::Variant(uint32_t(1));
     EXPECT_FALSE(optionsFromMap(partial));
+}
+
+TEST(Installer, carriesNoPersonalFields)
+{
+    Options options;
+    options.disk = "/dev/sda";
+    options.snapshot = "revision";
+    const tilanux::base::dbus::VariantMap map = toMap(options);
+    // The request carries no account, password, picture, host name, time zone
+    // or installed-system language.
+    for (const char* key : {"fullName", "userName", "password", "picture", "hostName", "timeZone", "language"})
+        EXPECT_FALSE(map.contains(key)) << key;
 }
 
 TEST(Installer, explicitManualMode)
@@ -131,37 +74,27 @@ TEST(Installer, explicitManualMode)
     EXPECT_FALSE(optionsFromMap(toMap(options)));
 }
 
-TEST(Installer, languageOption)
+TEST(Installer, hintsAndPayloadAreOptional)
 {
-    Options options {"/dev/sda", "Reion Wong", "reion", "secret", "reion-pc", "Asia/Singapore"};
-    EXPECT_FALSE(toMap(options).contains("language"));
-    EXPECT_EQ(optionsFromMap(toMap(options))->language, "");
+    Options options;
+    options.disk = "/dev/sda";
+    options.snapshot = "revision";
+    // Absent hints and payload serialise to nothing and parse back empty.
+    const tilanux::base::dbus::VariantMap map = toMap(options);
+    for (const char* key : {"languageHint", "keyboardHint", "payloadPath", "payloadDigest"})
+        EXPECT_FALSE(map.contains(key)) << key;
+    const std::optional<Options> back = optionsFromMap(map);
+    ASSERT_TRUE(back);
+    EXPECT_TRUE(back->languageHint.empty());
+    EXPECT_TRUE(back->keyboardHint.empty());
+    EXPECT_TRUE(back->payloadPath.empty());
+    EXPECT_TRUE(back->payloadDigest.empty());
 
-    options.language = "de_DE.UTF-8";
-    tilanux::base::dbus::VariantMap map = toMap(options);
-    EXPECT_EQ(optionsFromMap(map)->language, "de_DE.UTF-8");
-    map["language"] = tilanux::base::dbus::Variant(true);
-    EXPECT_FALSE(optionsFromMap(map));
-}
-
-TEST(Installer, pictureOption)
-{
-    Options options {"/dev/sda", "Reion Wong", "reion", "secret", "reion-pc", "Asia/Singapore"};
-    EXPECT_FALSE(toMap(options).contains("picture"));
-    EXPECT_EQ(optionsFromMap(toMap(options))->picture, "");
-
-    options.picture = "city-night.jpg";
-    tilanux::base::dbus::VariantMap map = toMap(options);
-    EXPECT_EQ(optionsFromMap(map)->picture, "city-night.jpg");
-    map["picture"] = tilanux::base::dbus::Variant(true);
-    EXPECT_FALSE(optionsFromMap(map));
-
-    EXPECT_TRUE(isValidPictureName("city-night.jpg"));
-    EXPECT_FALSE(isValidPictureName(""));
-    EXPECT_FALSE(isValidPictureName(".."));
-    EXPECT_FALSE(isValidPictureName(".hidden.jpg"));
-    EXPECT_FALSE(isValidPictureName("../../etc/shadow"));
-    EXPECT_FALSE(isValidPictureName("a/b.jpg"));
+    // A present hint of the wrong type is rejected.
+    options.languageHint = "de_DE.UTF-8";
+    tilanux::base::dbus::VariantMap wrong = toMap(options);
+    wrong["languageHint"] = tilanux::base::dbus::Variant(true);
+    EXPECT_FALSE(optionsFromMap(wrong));
 }
 
 TEST(Installer, locales)

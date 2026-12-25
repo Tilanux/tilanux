@@ -47,10 +47,8 @@ void InstallerWindow::returnToUtilities()
     else
         confirm(tr("Leave installation and return to Utilities?"), tr("Return to Utilities"),
                 [this] {
-                    if (!busy()) {
-                        m_account->clearPasswords();
+                    if (!busy())
                         go(Step::Utilities);
-                    }
                 });
 }
 

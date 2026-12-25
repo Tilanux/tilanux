@@ -215,70 +215,18 @@ int main(int argc, char** argv)
     const DiskInfo destination {"/dev/nvme0n1", "YMTC PC005 512GB", 512110190592, false, "snapshot"};
     window.diskPage()->setDisks({destination}, destination);
 
-    window.showStep(InstallerWindow::Step::Account);
-    save("3-account-empty");
-    for (const auto& view : window.accountPage()->children()) {
-        auto* picture = dynamic_cast<AccountPicture*>(view.get());
-        if (!picture)
-            continue;
-        picture->setFocus(ui::FocusReason::Keyboard);
-        ui::TestInput::typeKey(window.window(), ui::key::Space);
-        auto* picker = app.windows().back();
-        if (picker == &window.window()) {
-            report("3-account-picture", "missing picture picker");
-            break;
-        }
-        capture("3-account-picture", *picker);
-        ui::TestInput::typeKey(*picker, ui::key::Right);
-        ui::TestInput::typeKey(*picker, ui::key::Return);
-        window.accountPage()->focusFirstField();
-        break;
-    }
+    // Closing from a configured step offers a way back to the utilities.
+    window.showStep(InstallerWindow::Step::Disk);
     window.window().onCloseRequested();
     captureAlert("3-return");
-    window.accountPage()->focusFirstField();
-    ui::TestInput::typeText(window.window(), "Reion Wong");
-    ui::TestInput::typeKey(window.window(), ui::key::Tab);
-    ui::TestInput::typeKey(window.window(), 'a', ui::ControlModifier);
-    ui::TestInput::typeText(window.window(), "root");
-    save("3-account-reserved");
-    // Correct the reserved name in place and continue through the real form.
-    for (const auto* value : {"reion", "reion-pc", "sample", "sample"}) {
-        ui::TestInput::typeKey(window.window(), 'a', ui::ControlModifier);
-        ui::TestInput::typeText(window.window(), value);
-        ui::TestInput::typeKey(window.window(), ui::key::Tab);
-    }
-    if (!window.accountPage()->isComplete())
-        report("3-account", "could not prepare synthetic account");
-    save("3-account");
-    window.showStep(InstallerWindow::Step::TimeZone);
-    window.timeZonePage()->scrollToSelection();
-    save("4-timezone");
-    window.timeZonePage()->setQuery("san");
-    save("4-timezone-search");
-    window.timeZonePage()->setQuery("nowhere at all");
-    save("4-timezone-none");
-    window.timeZonePage()->setQuery({});
 
-    installer::Options options {"/dev/nvme0n1", "Reion Wong", "reion", {}, "reion-pc", "Asia/Singapore"};
-    const auto* language = std::getenv("LANGUAGE");
-    options.language = language ? installerLanguages()[installerLanguageFor(language)].locale
-                                : window.languagePage()->selectedLanguage().locale;
-    window.accountPage()->fillProfile(options);
-    const TimeZone singapore {"Asia/Singapore", "Singapore", "Singapore", "UTC+08:00"};
-    window.summaryPage()->setSummary(options, *window.diskPage()->selectedDisk(), singapore, nullptr);
+    window.summaryPage()->setSummary(*window.diskPage()->selectedDisk(), nullptr);
     window.showStep(InstallerWindow::Step::Summary);
     save("5-summary");
 
-    // The longest values a summary row may hold: a disk model of 40
-    // characters, a long full name, a computer name of 63 and a long zone.
+    // The longest disk model a summary row may hold: 40 characters.
     const DiskInfo longDisk {"/dev/nvme0n1", "Samsung SSD 990 PRO with Heatsink 4TB NV", 4000787030016, false, "snapshot"};
-    const TimeZone longZone {"America/Port_of_Spain", "Port of Spain", "Trinidad and Tobago", "UTC-04:00"};
-    installer::Options longOptions {"/dev/nvme0n1", "Maximilian Alexander Ferdinand von Habsburg", "maximilian",
-                                    {}, std::string(60, 'm') + "-pc", "America/Port_of_Spain"};
-    longOptions.picture = options.picture;
-    longOptions.language = options.language;
-    window.summaryPage()->setSummary(longOptions, longDisk, longZone, nullptr);
+    window.summaryPage()->setSummary(longDisk, nullptr);
     save("5-summary-long");
 
     window.showStep(InstallerWindow::Step::Disk);
@@ -351,21 +299,21 @@ int main(int argc, char** argv)
         if (partitions->entries()[i].partition >= 0)
             capture("3-dialog-planned-" + std::to_string(i), *partitions->openEditDialogForCapture());
     }
-    window.summaryPage()->setSummary(options, *window.diskPage()->selectedDisk(), singapore, &partitions->plan());
+    window.summaryPage()->setSummary(*window.diskPage()->selectedDisk(), &partitions->plan());
     window.showStep(InstallerWindow::Step::Summary);
     save("5-summary-manual");
 
-    window.summaryPage()->setSummary(longOptions, longDisk, longZone, &partitions->plan());
+    window.summaryPage()->setSummary(longDisk, &partitions->plan());
     window.showStep(InstallerWindow::Step::Summary);
     save("5-summary-long-manual");
     checkViewport(*window.summaryPage(), "5-summary-long-manual");
 
-    window.summaryPage()->setSummary(options, destination, singapore, &formatted);
+    window.summaryPage()->setSummary(destination, &formatted);
     window.showStep(InstallerWindow::Step::Summary);
     save("5-summary-format");
     checkViewport(*window.summaryPage(), "5-summary-format");
     auto replacement = installer::PartitionPlan::eraseDisk(layout, true);
-    window.summaryPage()->setSummary(options, destination, singapore, &replacement);
+    window.summaryPage()->setSummary(destination, &replacement);
     window.showStep(InstallerWindow::Step::Summary);
     save("5-summary-replace");
     checkViewport(*window.summaryPage(), "5-summary-replace");
@@ -415,13 +363,6 @@ int main(int argc, char** argv)
         if (total > kWindowWidth - 2 * kWindowMargin)
             report("buttons", "\"" + row.back() + "\" row needs " + std::to_string(int(total)));
     }
-    // Under the account form, two lines kept for them.
-    checkMessages("3-account-message",
-                  {tr("A user name starts with a lower-case letter and uses only a–z, 0–9, “-” and “_”."),
-                   format(tr("“{name}” is taken by the system. Choose another user name."), {{"name", "messagebus"}}),
-                   tr("A computer name uses only letters, digits and hyphens, and does not start or end with a hyphen."),
-                   tr("The passwords do not match.")},
-                  12, kContentWidth, 2);
     // Under the partition table, one line kept for them.
     checkMessages("3-partition-message",
                   {tr("The disk has no partition table. Create one first."),

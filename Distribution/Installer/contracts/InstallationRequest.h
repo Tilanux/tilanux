@@ -11,7 +11,6 @@
 #include <cstdint>
 #include <optional>
 #include <string>
-#include <string_view>
 
 namespace installer {
 
@@ -26,21 +25,23 @@ inline constexpr char kStageConfigure[] = "configure";
 inline constexpr char kStageBootloader[] = "bootloader";
 inline constexpr char kStageFinish[] = "finish";
 
-// Install requires an explicit mode and the snapshot the user reviewed.
+// Install requires an explicit mode and the snapshot the user reviewed. It
+// carries no account, password, picture, host name, time zone or installed-
+// system language: personalisation happens once, in the Setup Assistant of the
+// installed system.
 struct Options
 {
     std::string disk;
-    std::string fullName;
-    std::string userName;
-    std::string password;
-    std::string hostName;
-    std::string timeZone;
-    // The locale the installed system starts in, such as "de_DE.UTF-8";
-    // empty keeps the live system's.
-    std::string language;
-    // The file name of the preset the account's picture is; empty leaves the
-    // choice to the service.
-    std::string picture;
+    // The installer's own language and keyboard choices, recorded only as
+    // preselection hints for the Setup Assistant; the service applies neither
+    // to the target. Empty when not chosen. languageHint is a locale such as
+    // "de_DE.UTF-8".
+    std::string languageHint;
+    std::string keyboardHint;
+    // The system payload the service deploys and the SHA-256 digest it
+    // verifies against the on-medium manifest before the first write.
+    std::string payloadPath;
+    std::string payloadDigest;
     // Only manual installation carries a partition plan.
     tilanux::base::dbus::VariantMap partitioning;
     bool manual = false;
@@ -51,12 +52,8 @@ tilanux::base::dbus::VariantMap toMap(const Options& options);
 std::optional<Options> optionsFromMap(const tilanux::base::dbus::VariantMap& map);
 
 // A locale the system can generate in UTF-8, as the SUPPORTED file lists it,
-// such as "de_DE.UTF-8".
+// such as "de_DE.UTF-8". Used to validate the language hint.
 bool isValidLocale(const std::string& locale, const std::string& supported = "/usr/share/i18n/SUPPORTED");
-// A plain file name, as Options::picture is one.
-bool isValidPictureName(std::string_view name);
-// An Area/Location name below `zoneinfo` that names a zone file.
-bool isValidTimeZone(const std::string& zone, const std::string& zoneinfo = "/usr/share/zoneinfo");
 
 // The disk size below which there is no room for the system and its updates.
 inline constexpr uint64_t kMinimumDiskSize = 16'000'000'000;

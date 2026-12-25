@@ -6,7 +6,6 @@
 
 #include "InstallationExecution.h"
 
-#include "AccountCreation.h"
 #include "BootloaderInstallation.h"
 #include "LivePackageRemoval.h"
 #include "PartitionCreation.h"
@@ -100,8 +99,10 @@ bool InstallationExecution::install()
         return false;
 
     progress(installer::kStageConfigure, kCopied);
+    // The installer creates no account: personalisation and the first account
+    // are the Setup Assistant's, in the installed system.
     if (!m_mounts.mountChrootFileSystems(uefi && m_paths.nvram) || !configureTarget(m_commands, m_options, *partitions)
-        || !createAccount(m_commands, m_options) || !removeLivePackages(m_commands))
+        || !removeLivePackages(m_commands))
         return false;
 
     progress(installer::kStageBootloader, kConfigured);

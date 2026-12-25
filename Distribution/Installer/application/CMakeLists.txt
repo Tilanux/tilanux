@@ -13,9 +13,6 @@ add_library(installer-application STATIC
     InstallerWindow.h
     LanguageConfiguration.cpp
     LanguageConfiguration.h
-    RegionalConfiguration.cpp
-    RegionalConfiguration.h
-    pages/AccountPage.cpp
     pages/DiskPage.cpp
     pages/LanguagePage.cpp
     pages/Pages.h
@@ -24,7 +21,6 @@ add_library(installer-application STATIC
     pages/ProgressPage.cpp
     pages/ResultPage.cpp
     pages/SummaryPage.cpp
-    pages/TimeZonePage.cpp
     pages/UtilitiesPage.cpp
     views/Controls.cpp
     views/Controls.h
@@ -36,7 +32,7 @@ add_library(installer-application STATIC
 target_include_directories(installer-application PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_definitions(installer-application PRIVATE
     INSTALLER_DATA_DIR="${CMAKE_INSTALL_FULL_DATADIR}/tilanux-installer")
-target_link_libraries(installer-application PUBLIC installer-contracts Tilanux::UI PRIVATE Tilanux::AccountsClient PkgConfig::InstallerIcu)
+target_link_libraries(installer-application PUBLIC installer-contracts Tilanux::UI PRIVATE PkgConfig::InstallerIcu)
 
 add_executable(tilanux-installer Main.cpp)
 target_compile_definitions(tilanux-installer PRIVATE INSTALLER_VERSION="${PROJECT_VERSION}")

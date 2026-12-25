@@ -6,7 +6,6 @@
 
 #include "Controls.h"
 #include "ui/ListView.h"
-#include "ui/Keys.h"
 
 #include "ui/CellLayout.h"
 #include "ui/ColorProvider.h"
@@ -17,7 +16,6 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
-#include <filesystem>
 
 using namespace tilanux::ui;
 
@@ -34,7 +32,6 @@ static constexpr double kCalloutSign = 16;
 static constexpr double kCalloutSignGap = 10;
 // How far the cards' fill stands off the window's, of the theme's own step.
 static constexpr double kCardTint = 0.6;
-static constexpr char kAccountPictures[] = "/usr/share/tilanux/avatars";
 static constexpr char kWordmark[] = "/usr/share/tilanux/wordmark.png";
 static constexpr char kWarningSign[] =
         "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" viewBox=\"0 0 24 24\">"
@@ -61,23 +58,6 @@ void setDataDirectory(std::string directory)
 std::string wordmarkPath()
 {
     return kWordmark;
-}
-
-std::vector<std::string> accountPictures()
-{
-    std::vector<std::string> pictures;
-    std::error_code error;
-    for (const auto& entry : std::filesystem::directory_iterator(kAccountPictures, error)) {
-        if (entry.is_regular_file(error))
-            pictures.push_back(entry.path().string());
-    }
-    std::sort(pictures.begin(), pictures.end());
-    return pictures;
-}
-
-std::string accountPicturePath(const std::string& name)
-{
-    return std::string(kAccountPictures) + '/' + name;
 }
 
 Label* addLabel(View* parent, std::string text, double size, int weight)
@@ -274,74 +254,6 @@ void ChoiceRow::pointerRelease(const PointerEvent& event)
     // A list binds its rows again from the click, which replaces onClicked.
     if (const std::function<void()> clicked = onClicked; clicked && localRect().contains(event.position))
         clicked();
-}
-
-AccountPicture::AccountPicture(const std::string& file)
-{
-    setTracksHover(true);
-    setFile(file);
-}
-
-void AccountPicture::setFile(const std::string& file)
-{
-    if (file == m_file)
-        return;
-    m_file = file;
-    m_image = file.empty() ? Image() : Image::fromFile(file);
-    requestPaint();
-}
-
-void AccountPicture::setSelected(bool selected)
-{
-    m_selected = selected;
-    requestPaint();
-}
-
-void AccountPicture::paint(Painter& painter)
-{
-    const Theme& theme = Theme::current();
-    const RectF bounds = localRect();
-    const double radius = std::min(bounds.width, bounds.height) / 2;
-    if (m_image.isNull()) {
-        painter.fillEllipse(bounds, theme.text.withAlpha(0.08));
-    } else {
-        painter.save();
-        painter.clipRoundedRect(bounds, radius);
-        painter.drawImage(m_image, bounds);
-        painter.restore();
-    }
-    if (onClicked && (m_pressed || isHovered()))
-        painter.fillEllipse(bounds, Color::rgb(0x000000).withAlpha(m_pressed ? 0.2 : 0.1));
-    if (m_selected || hasVisibleFocus())
-        painter.strokeRoundedRect(bounds.adjusted(-3, -3, 3, 3), radius + 3, theme.highlight, painter.borderWidth(2));
-}
-
-bool AccountPicture::keyPress(const KeyEvent& event)
-{
-    if (!onClicked || (event.key != key::Space && event.key != key::Return && event.key != key::KeypadEnter))
-        return false;
-    if (!event.repeat)
-        onClicked();
-    return true;
-}
-
-void AccountPicture::hoverChanged()
-{
-    requestPaint();
-}
-
-void AccountPicture::pointerPress(const PointerEvent&)
-{
-    m_pressed = true;
-    requestPaint();
-}
-
-void AccountPicture::pointerRelease(const PointerEvent& event)
-{
-    m_pressed = false;
-    requestPaint();
-    if (localRect().contains(event.position) && onClicked)
-        onClicked();
 }
 
 SummaryItem::SummaryItem()

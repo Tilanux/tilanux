@@ -13,22 +13,12 @@
 #include "base/EventLoop.h"
 #include "platform/TestInput.h"
 #include "ui/Keys.h"
-#include "ui/SearchField.h"
 #include "pages/PartitionPage.h"
-#include "ui/TextField.h"
 #include "views/InstallerFrame.h"
 
 #include <gtest/gtest.h>
 
 using namespace tilanux;
-
-static void findFields(ui::View* view, std::vector<ui::TextField*>& fields)
-{
-    if (auto* field = dynamic_cast<ui::TextField*>(view))
-        fields.push_back(field);
-    for (const auto& child : view->children())
-        findFields(child.get(), fields);
-}
 
 TEST(InstallerWindow, languages)
 {
@@ -89,23 +79,12 @@ TEST(InstallerWindow, languages)
     ui::TestInput::configureBounds(surface, 1024, 742);
     surface.resize({kWindowWidth, kWindowHeight});
 
-    // What was chosen and typed stays when the pages are made again.
-    window.showStep(InstallerWindow::Step::Account);
+    // What was chosen stays when the pages are made again in another language.
+    window.showStep(InstallerWindow::Step::Disk);
     window.diskPage()->setDisks({{"/dev/sda", "Disk A", 64'000'000'000, false, "snapshot"},
                                  {"/dev/sdb", "Disk B", 128'000'000'000, false, "snapshot"}},
                                 DiskInfo{"/dev/sdb", "Disk B", 128'000'000'000, false, "snapshot"});
-    std::vector<ui::TextField*> fields;
-    findFields(window.accountPage(), fields);
-    ASSERT_EQ(fields.size(), 5u);
-    EXPECT_EQ(surface.focusView(), fields.front());
-    for (ui::TextField* field : fields)
-        field->setText("ada");
-    window.progressPage()->setProgress(installer::kStageCopy, 0.5);
-    installer::Options before;
-    window.accountPage()->fill(before);
-    EXPECT_TRUE(before.picture.empty() || installer::isValidPictureName(before.picture));
 
-    window.timeZonePage()->setQuery("sing");
     installer::DiskLayout layout;
     layout.snapshot = "snapshot";
     layout.disk = "/dev/sdb";
@@ -115,38 +94,22 @@ TEST(InstallerWindow, languages)
     ASSERT_FALSE(draft.freeRegions().empty());
     const auto region = draft.freeRegions().front();
     ASSERT_TRUE(draft.add(region.start, region.size, "/", "ext4"));
+    window.showStep(InstallerWindow::Step::Partition);
     window.partitionPage()->setPlanForCapture(draft);
     window.partitionPage()->select(0);
-    fields[1]->setFocus();
-    fields[1]->select(0, 2);
+
     const LanguagePage* language = window.languagePage();
     const DiskPage* disk = window.diskPage();
-    const std::string zone = window.timeZonePage()->selectedZone() ? window.timeZonePage()->selectedZone()->id : "";
     app.setLanguageEnvironment({{"LANGUAGE", "de"}});
 
-    EXPECT_EQ(window.step(), InstallerWindow::Step::Account);
+    EXPECT_EQ(window.step(), InstallerWindow::Step::Partition);
     EXPECT_EQ(window.languagePage(), language);
-    ASSERT_EQ(surface.focusView(), fields[1]);
-    EXPECT_EQ(fields[1]->selectedText(), "ad");
     EXPECT_NE(window.diskPage(), disk);
     ASSERT_TRUE(window.diskPage()->selectedDisk());
     EXPECT_EQ(window.diskPage()->selectedDisk()->path, "/dev/sdb");
-    installer::Options options;
-    window.accountPage()->fill(options);
-    EXPECT_EQ(options.fullName, "ada");
-    EXPECT_EQ(options.hostName, "ada");
     ASSERT_EQ(window.partitionPage()->plan().partitions().size(), 1u);
     EXPECT_EQ(window.partitionPage()->plan().partitions().front().mountPoint, "/");
     EXPECT_EQ(window.partitionPage()->selected(), 0);
-    std::vector<ui::TextField*> search;
-    findFields(window.timeZonePage(), search);
-    ASSERT_EQ(search.size(), 1u);
-    EXPECT_EQ(search.front()->text(), "sing");
-    EXPECT_EQ(options.userName, "ada");
-    EXPECT_EQ(options.password, "ada");
-    EXPECT_EQ(options.picture, before.picture);
-    EXPECT_TRUE(window.accountPage()->isComplete());
-    EXPECT_EQ(window.timeZonePage()->selectedZone() ? window.timeZonePage()->selectedZone()->id : "", zone);
     app.setLanguageEnvironment({{"LANGUAGE", ""}});
 
     // Summary text too long for its line wraps instead of being cut.
@@ -156,30 +119,28 @@ TEST(InstallerWindow, languages)
     item.setText("Ada", "ada · " + std::string(60, 'm') + "-pc");
     EXPECT_GT(item.heightForWidth(kContentWidth), SummaryItem::kHeight);
 
-    // The button at the left of the disk page leads to the partitions, and
-    // the way back from the account returns there.
-    window.showStep(InstallerWindow::Step::Disk);
-    window.window().grab();
+    // Manual partitioning is reached from the disk page and the review goes
+    // back to it; the automatic review goes straight from and back to the
+    // destination.
     const auto click = [&surface](ui::View* button) {
         ASSERT_TRUE(button->isVisible());
         ASSERT_TRUE(button->isEnabled());
         ui::TestInput::click(surface, button->mapToWindow({button->geometry().width / 2, button->geometry().height / 2}));
     };
+    window.diskPage()->setDisks({{"/dev/sdb", "Disk B", 128'000'000'000, false, "snapshot"}},
+                                DiskInfo{"/dev/sdb", "Disk B", 128'000'000'000, false, "snapshot"});
+    window.showStep(InstallerWindow::Step::Disk);
+    window.window().grab();
     click(frame->other);
     EXPECT_EQ(window.step(), InstallerWindow::Step::Partition);
-    window.showStep(InstallerWindow::Step::Account);
+    window.showStep(InstallerWindow::Step::Summary);
     window.window().grab();
     click(frame->back);
     EXPECT_EQ(window.step(), InstallerWindow::Step::Partition);
-    window.partitionPage()->setLayout(layout, {"ext4"});
-    ASSERT_EQ(window.partitionPage()->plan().partitions().size(), 1u);
-    EXPECT_EQ(window.partitionPage()->plan().partitions().front().mountPoint, "/");
-    // The automatic branch returns to destination selection.
     window.showStep(InstallerWindow::Step::Disk);
     window.window().grab();
     click(frame->primary);
-    EXPECT_EQ(window.step(), InstallerWindow::Step::Account);
-    window.showStep(InstallerWindow::Step::Account);
+    EXPECT_EQ(window.step(), InstallerWindow::Step::Summary);
     window.window().grab();
     click(frame->back);
     EXPECT_EQ(window.step(), InstallerWindow::Step::Disk);
@@ -231,8 +192,8 @@ TEST(InstallerWindow, workAreaChangesKeepNavigationReachable)
     surface.show();
     auto& frame = dynamic_cast<InstallerFrame&>(*surface.contentView());
     using Step = InstallerWindow::Step;
-    for (auto step : {Step::Language, Step::Utilities, Step::Disk, Step::Partition, Step::Account,
-                      Step::TimeZone, Step::Summary, Step::Progress, Step::Result}) {
+    for (auto step : {Step::Language, Step::Utilities, Step::Disk, Step::Partition,
+                      Step::Summary, Step::Progress, Step::Result}) {
         window.showStep(step);
         for (const auto area : {ui::SizeF{1024, 742}, ui::SizeF{600, 480}, ui::SizeF{1366, 742},
                                 ui::SizeF{1920, 1054}}) {
@@ -383,96 +344,19 @@ TEST(InstallerWindow, keyboardToReview)
     ui::TestInput::typeKey(surface, ui::key::Right);
     ASSERT_TRUE(window.diskPage()->selectedDisk());
     EXPECT_EQ(window.diskPage()->selectedDisk()->path, "/dev/sdb");
-    enter();
-    ASSERT_EQ(window.step(), InstallerWindow::Step::Account);
-    const auto* first = surface.focusView();
-    ui::KeyEvent held;
-    held.key = ui::key::Return;
-    held.repeat = true;
-    ui::TestInput::pressKey(surface, held);
-    EXPECT_EQ(surface.focusView(), first);
-    for (const auto* value : {"Ada Lovelace", "adal", "ada-pc", "sample", "sample"}) {
-        ui::TestInput::typeKey(surface, 'a', ui::ControlModifier);
-        ui::TestInput::typeText(surface, value);
-        enter();
-    }
-    ASSERT_EQ(window.step(), InstallerWindow::Step::TimeZone);
-    ui::TestInput::typeText(surface, "no such city");
-    EXPECT_FALSE(window.timeZonePage()->selectedZone());
-    ui::TestInput::typeKey(surface, 'a', ui::ControlModifier);
-    ui::TestInput::typeText(surface, "Singapore");
-    enter();
-    ASSERT_TRUE(window.timeZonePage()->selectedZone());
-    EXPECT_EQ(window.timeZonePage()->selectedZone()->id, "Asia/Singapore");
-    ui::TestInput::typeKey(surface, ui::key::Tab);
-    ui::TestInput::typeKey(surface, ui::key::Tab);
-    ui::TestInput::typeKey(surface, ui::key::Tab);
+    // Automatic installation reviews straight from the destination.
     enter();
     ASSERT_EQ(window.step(), InstallerWindow::Step::Summary);
+    // A held Return does not begin the installation.
     ui::KeyEvent repeated;
     repeated.key = ui::key::Return;
     repeated.repeat = true;
     ui::TestInput::pressKey(surface, repeated);
     EXPECT_EQ(window.step(), InstallerWindow::Step::Summary);
     EXPECT_FALSE(backend.isRunning());
-    EXPECT_EQ(surface.layoutDump().find("sample"), std::string::npos);
+    // Return on the focused Back button steps back to the destination.
     enter();
-    EXPECT_EQ(window.step(), InstallerWindow::Step::TimeZone);
-}
-
-TEST(InstallerWindow, accountOverridesAndValidation)
-{
-    int argc = 1;
-    char name[] = "installer-tests";
-    char* argv[] = {name, nullptr};
-    ui::Application app(argc, argv, ui::Application::Platform::Headless);
-    InstallationClient backend(nullptr);
-    InstallerWindow window(backend);
-    auto& surface = window.window();
-    surface.show();
-    window.showStep(InstallerWindow::Step::Account);
-    surface.grab();
-    ui::TestInput::setKeyboardFocus(surface, true);
-    std::vector<ui::TextField*> fields;
-    findFields(window.accountPage(), fields);
-    ASSERT_EQ(fields.size(), 5u);
-    auto type = [&](size_t index, const char* text) {
-        fields.at(index)->setFocus();
-        ui::TestInput::typeKey(surface, 'a', ui::ControlModifier);
-        ui::TestInput::typeText(surface, text);
-    };
-    type(0, "Ada Lovelace");
-    EXPECT_EQ(fields[1]->text(), "ada");
-    EXPECT_EQ(fields[2]->text(), "ada-pc");
-    type(1, "grace");
-    EXPECT_EQ(fields[2]->text(), "grace-pc");
-    type(2, "workstation");
-    type(0, "Grace Hopper");
-    EXPECT_EQ(fields[1]->text(), "grace");
-    EXPECT_EQ(fields[2]->text(), "workstation");
-    type(3, "a:b");
-    type(4, "a:b");
-    EXPECT_FALSE(window.accountPage()->isComplete());
-    type(3, "synthetic");
-    EXPECT_FALSE(window.accountPage()->isComplete());
-    type(4, "synthetic");
-    ASSERT_TRUE(window.accountPage()->isComplete());
-    type(1, "root");
-    EXPECT_FALSE(window.accountPage()->isComplete());
-    type(1, "grace");
-    type(0, "   ");
-    EXPECT_FALSE(window.accountPage()->isComplete());
-    type(0, "Grace Hopper");
-    installer::Options profile;
-    window.accountPage()->fillProfile(profile);
-    EXPECT_TRUE(profile.password.empty());
-    EXPECT_EQ(profile.hostName, "workstation");
-    backend.onFinished(false, "Authorization denied");
-    EXPECT_TRUE(fields[3]->text().empty());
-    EXPECT_TRUE(fields[4]->text().empty());
-    auto& frame = dynamic_cast<InstallerFrame&>(*surface.contentView());
-    frame.other->onClicked();
-    EXPECT_EQ(window.step(), InstallerWindow::Step::Utilities);
+    EXPECT_EQ(window.step(), InstallerWindow::Step::Disk);
 }
 
 TEST(InstallerWindow, rebootRefusal)

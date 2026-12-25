@@ -5,10 +5,13 @@ installation ISO boots straight into the installer: the compositor runs with
 `--role installation` and the installer is its one window, with no desktop
 presentation and no "Try Tilanux".
 
-The installer erases the chosen disk, writes the system onto it, creates the
-first user and installs the boot loader. The work is done as root by
-`tilanux-installer-service`, a D-Bus activated system service, which runs only
-in the installation environment.
+The installer erases the chosen disk, writes the system onto it and installs
+the boot loader. It creates no account and configures nothing personal: the
+first account, the time zone, the locale and the keyboard are the Setup
+Assistant's, in the installed system. The installer's own language choice
+travels with the request only as a preselection hint. The work is done as root
+by `tilanux-installer-service`, a D-Bus activated system service, which runs
+only in the installation environment.
 
 ## The installer window
 
@@ -25,10 +28,11 @@ neither acts while a job runs.
 ## Source layout
 
 - `application/`: `tilanux-installer`. The window and its pages present the
-  steps; `InstallationWorkflow` holds the step logic and the reviewed
-  choices, `DestinationDiscovery` the disks and layouts asked for,
-  `LanguageConfiguration` and `RegionalConfiguration` the languages and time
-  zones, and `InstallationClient` talks to the service and follows its job.
+  steps (language, utilities, destination, manual partitioning, review,
+  progress and result); `InstallationWorkflow` holds the step logic and the
+  reviewed choices, `DestinationDiscovery` the disks and layouts asked for,
+  `LanguageConfiguration` the installer's own language, and
+  `InstallationClient` talks to the service and follows its job.
 - `contracts/`: the installation request and the disk layout and partition
   plan that the application sends and the service checks, with their D-Bus
   encoding.
@@ -37,9 +41,9 @@ neither acts while a job runs.
   runs `InstallationExecution` on a thread of its own. The execution
   confirms that the destination's identity and layout are still the
   reviewed ones, then runs the stages in order (target preparation,
-  partition creation, target mounts, extraction of the live image, target
-  configuration, account creation, live package removal, boot loader
-  installation and the initramfs) through `InstallationCommands`, which logs
+  partition creation, target mounts, extraction of the system image, target
+  configuration, live package removal, boot loader installation and the
+  initramfs) through `InstallationCommands`, which logs
   every command, checks its exit status and refuses to run once the
   destination disk changes. A failure reports which parts of the disk may
   have been changed; nothing is rolled back. `TargetPackages` asks the

@@ -18,14 +18,16 @@ struct Options;
 
 class InstallationCommands;
 
-// Makes the copied live system the installed machine's own: its file systems,
-// name, time zone and language, a machine ID of its own, and the networks
-// joined while trying the system.
+// Makes the extracted system the installed machine's own: its file systems and
+// a machine ID of its own. It writes no account, host name, time zone, locale
+// or keyboard of the installation environment into the target; those are the
+// Setup Assistant's, in the installed system (8.2, 8.4).
 bool configureTarget(InstallationCommands& commands, const installer::Options& options,
                      const std::vector<TargetPartition>& partitions);
 
-// Sets the system below the root to start in the locale, once locale-gen
-// has made it.
+// Sets the system below the root to start in the locale, once locale-gen has
+// made it. The installer no longer calls this; the installed system's own
+// tooling configures the locale. Kept for that tooling and its tests.
 bool writeLanguage(const std::string& root, const std::string& locale);
 
 // One file system the installed system mounts, or swaps to.
@@ -39,8 +41,6 @@ struct FileSystemMount
 
 // The mounts by UUID, the root first.
 std::string fstab(const std::vector<FileSystemMount>& mounts);
-
-std::string hosts(const std::string& hostName);
 
 // /etc/default/locale with the system's language set to the locale, such as
 // "de_DE.UTF-8"; the variables of other categories stay.

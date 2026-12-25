@@ -7,7 +7,6 @@
 #pragma once
 
 #include "DestinationDiscovery.h"
-#include "RegionalConfiguration.h"
 
 #include "contracts/InstallationRequest.h"
 #include "contracts/PartitionPlan.h"
@@ -26,8 +25,6 @@ public:
         Utilities,
         Disk,
         Partition,
-        Account,
-        TimeZone,
         Summary,
         Progress,
         Result,
@@ -37,8 +34,6 @@ public:
     struct Choices
     {
         const DiskInfo* disk = nullptr;
-        const TimeZone* zone = nullptr;
-        bool accountComplete = false;
         // The partitions chosen by hand, used in manual mode.
         const installer::PartitionPlan* partitions = nullptr;
         bool partitionsComplete = false;
@@ -66,10 +61,10 @@ public:
     // Every choice is made, and partitions chosen by hand were drafted on the
     // chosen disk as it is now.
     bool readyForReview(const Choices& choices) const;
-    // Keeps what the summary shows: the account profile, without the
-    // password, with the destination, mode, zone and language chosen. Only
-    // once readyForReview().
-    void review(installer::Options profile, const Choices& choices, std::string language);
+    // Keeps what the installation request carries: the destination, the mode,
+    // the plan for a manual install, and the installer's language and keyboard
+    // preselection hints. Only once readyForReview().
+    void review(const Choices& choices, std::string languageHint, std::string keyboardHint);
     const installer::Options& reviewed() const { return m_review; }
     // The summary showed the disk as it is now.
     bool reviewedDestination(const DiskInfo& disk) const;
@@ -81,7 +76,7 @@ public:
     // destination, mode and plan, and returns the step to show, the chooser
     // or, when the installation service reported this session's installation
     // succeeded, the result; never a destination or later step. The pages
-    // keep the language and time zone.
+    // keep the chosen language.
     Step restore();
 
     void finish(bool success, std::string error);

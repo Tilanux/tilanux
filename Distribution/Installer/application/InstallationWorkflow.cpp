@@ -17,10 +17,6 @@ Step InstallationWorkflow::next() const
         return Step::Utilities;
     case Step::Disk:
     case Step::Partition:
-        return Step::Account;
-    case Step::Account:
-        return Step::TimeZone;
-    case Step::TimeZone:
         return Step::Summary;
     case Step::Utilities:
     case Step::Summary:
@@ -40,12 +36,8 @@ Step InstallationWorkflow::previous() const
         return Step::Utilities;
     case Step::Partition:
         return Step::Disk;
-    case Step::Account:
-        return m_manual ? Step::Partition : Step::Disk;
-    case Step::TimeZone:
-        return Step::Account;
     case Step::Summary:
-        return Step::TimeZone;
+        return m_manual ? Step::Partition : Step::Disk;
     case Step::Language:
     case Step::Progress:
     case Step::Result:
@@ -58,18 +50,13 @@ Step InstallationWorkflow::firstIncomplete(const Choices& choices) const
 {
     if (m_manual && !choices.partitionsComplete)
         return Step::Partition;
-    if (!choices.accountComplete)
-        return Step::Account;
-    if (!choices.zone)
-        return Step::TimeZone;
     return Step::Summary;
 }
 
 bool InstallationWorkflow::readyForReview(const Choices& choices) const
 {
     const DiskInfo* disk = choices.disk;
-    const TimeZone* zone = choices.zone;
-    if (!disk || disk->path.empty() || !zone || zone->id.empty() || !choices.accountComplete)
+    if (!disk || disk->path.empty())
         return false;
     if (!m_manual)
         return disk->automatic();
@@ -77,16 +64,16 @@ bool InstallationWorkflow::readyForReview(const Choices& choices) const
             && choices.partitions->layout().snapshot == disk->snapshot;
 }
 
-void InstallationWorkflow::review(installer::Options profile, const Choices& choices, std::string language)
+void InstallationWorkflow::review(const Choices& choices, std::string languageHint, std::string keyboardHint)
 {
-    m_review = std::move(profile);
+    m_review = {};
     m_review.disk = choices.disk->path;
     m_review.snapshot = choices.disk->snapshot;
     m_review.manual = m_manual;
     if (m_manual)
         m_review.partitioning = choices.partitions->toMap();
-    m_review.timeZone = choices.zone->id;
-    m_review.language = std::move(language);
+    m_review.languageHint = std::move(languageHint);
+    m_review.keyboardHint = std::move(keyboardHint);
 }
 
 bool InstallationWorkflow::reviewedDestination(const DiskInfo& disk) const

@@ -33,29 +33,16 @@ bool configureTarget(InstallationCommands& commands, const installer::Options& o
             return commands.fail("The file system on " + partition.device + " has no UUID.");
         mounts.push_back({uuid, partition.mountPoint, partition.fsType});
     }
-    if (!commands.writeFile(commands.inTarget("/etc/fstab"), fstab(mounts))
-        || !commands.writeFile(commands.inTarget("/etc/hostname"), options.hostName + '\n')
-        || !commands.writeFile(commands.inTarget("/etc/hosts"), hosts(options.hostName)))
+    if (!commands.writeFile(commands.inTarget("/etc/fstab"), fstab(mounts)))
         return false;
+
+    // No host name, time zone, locale or keyboard of the installation
+    // environment is written into the target: those belong to the Setup
+    // Assistant, configured once in the installed system (8.2, 8.4). The
+    // installer's language and keyboard travel in the request as hints only.
 
     std::error_code error;
-    fs::remove(commands.inTarget("/etc/localtime"), error);
-    fs::create_symlink("/usr/share/zoneinfo/" + options.timeZone, commands.inTarget("/etc/localtime"), error);
-    if (error)
-        return commands.fail("Cannot set the time zone: " + error.message());
-
-    // The language and keyboard the live system was started with, then the
-    // language chosen.
-    for (const char* path : {"/etc/default/locale", "/etc/locale.gen", "/etc/default/keyboard"}) {
-        if (fs::exists(path))
-            fs::copy_file(path, commands.inTarget(path), fs::copy_options::overwrite_existing, error);
-    }
-    if (!options.language.empty() && !writeLanguage(commands.target(), options.language))
-        return commands.fail("Cannot set the language to " + options.language + '.');
-    if (fs::exists(commands.inTarget("/usr/sbin/locale-gen")) && !commands.chroot({"locale-gen"}))
-        return false;
-
-    // A machine of its own, not the live image's.
+    // A machine of its own, not the image's.
     fs::remove(commands.inTarget("/etc/machine-id"), error);
     fs::remove(commands.inTarget("/var/lib/dbus/machine-id"), error);
     if (!commands.exec({"systemd-machine-id-setup", "--root=" + commands.target()}))
@@ -63,7 +50,9 @@ bool configureTarget(InstallationCommands& commands, const installer::Options& o
     if (fs::exists(commands.inTarget("/var/lib/dbus")))
         fs::create_symlink("/etc/machine-id", commands.inTarget("/var/lib/dbus/machine-id"), error);
 
-    // Networks joined while trying the system, Wi-Fi passwords included.
+    // task 5.4: the installation environment's network connections must not be
+    // written into the target (8.4). Removing this copy belongs with target
+    // initialisation and does not depend on the removed options.
     const std::string connections = "/etc/NetworkManager/system-connections";
     if (fs::is_directory(connections) && fs::is_directory(commands.inTarget(connections))) {
         for (const auto& entry : fs::directory_iterator(connections, error)) {
@@ -108,16 +97,6 @@ std::string fstab(const std::vector<FileSystemMount>& mounts)
         }
     }
     return text;
-}
-
-std::string hosts(const std::string& hostName)
-{
-    return "127.0.0.1\tlocalhost\n"
-           "127.0.1.1\t" + hostName + "\n"
-           "\n"
-           "::1\t\tlocalhost ip6-localhost ip6-loopback\n"
-           "ff02::1\t\tip6-allnodes\n"
-           "ff02::2\t\tip6-allrouters\n";
 }
 
 std::string defaultLocale(std::string_view defaultLocaleFile, const std::string& locale)

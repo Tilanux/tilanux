@@ -15,9 +15,10 @@
 #include <string>
 #include <string_view>
 
-// Puts the live system on a disk: partitions it as planned, formats and mounts
-// the partitions, copies the live image, sets up the user and the machine,
-// swaps the live packages for a boot loader and unmounts everything again.
+// Puts the system on a disk: partitions it as planned, formats and mounts the
+// partitions, extracts the system image, makes the target its own machine,
+// swaps the live packages for a boot loader and unmounts everything again. It
+// creates no account; that is the Setup Assistant's in the installed system.
 // Runs commands one after the other and blocks, so it belongs on a thread of
 // its own.
 class InstallationExecution

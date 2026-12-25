@@ -9,17 +9,10 @@
 #include "base/File.h"
 #include "base/Strings.h"
 
-#include <sys/stat.h>
-
 namespace dbus = tilanux::base::dbus;
 namespace strings = tilanux::base::strings;
 
 namespace installer {
-
-static bool isLowerAlnum(char c)
-{
-    return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9');
-}
 
 dbus::VariantMap toMap(const Options& options)
 {
@@ -27,16 +20,15 @@ dbus::VariantMap toMap(const Options& options)
             {"disk", dbus::Variant(options.disk)},
             {"manual", dbus::Variant(options.manual)},
             {"snapshot", dbus::Variant(options.snapshot)},
-            {"fullName", dbus::Variant(options.fullName)},
-            {"userName", dbus::Variant(options.userName)},
-            {"password", dbus::Variant(options.password)},
-            {"hostName", dbus::Variant(options.hostName)},
-            {"timeZone", dbus::Variant(options.timeZone)},
     };
-    if (!options.language.empty())
-        map["language"] = dbus::Variant(options.language);
-    if (!options.picture.empty())
-        map["picture"] = dbus::Variant(options.picture);
+    if (!options.languageHint.empty())
+        map["languageHint"] = dbus::Variant(options.languageHint);
+    if (!options.keyboardHint.empty())
+        map["keyboardHint"] = dbus::Variant(options.keyboardHint);
+    if (!options.payloadPath.empty())
+        map["payloadPath"] = dbus::Variant(options.payloadPath);
+    if (!options.payloadDigest.empty())
+        map["payloadDigest"] = dbus::Variant(options.payloadDigest);
     if (!options.partitioning.empty())
         map["partitioning"] = dbus::Variant(options.partitioning);
     return map;
@@ -45,14 +37,10 @@ dbus::VariantMap toMap(const Options& options)
 std::optional<Options> optionsFromMap(const dbus::VariantMap& map)
 {
     Options options;
+    // disk and snapshot identify the reviewed destination and are required.
     for (auto [key, value] : std::initializer_list<std::pair<const char*, std::string*>> {
                  {"disk", &options.disk},
                  {"snapshot", &options.snapshot},
-                 {"fullName", &options.fullName},
-                 {"userName", &options.userName},
-                 {"password", &options.password},
-                 {"hostName", &options.hostName},
-                 {"timeZone", &options.timeZone},
          }) {
         const auto found = map.find(key);
         if (found == map.end())
@@ -62,17 +50,19 @@ std::optional<Options> optionsFromMap(const dbus::VariantMap& map)
             return std::nullopt;
         *value = *text;
     }
-    if (const auto found = map.find("language"); found != map.end()) {
-        const std::optional<std::string> language = found->second.get<std::string>();
-        if (!language)
-            return std::nullopt;
-        options.language = *language;
-    }
-    if (const auto found = map.find("picture"); found != map.end()) {
-        const std::optional<std::string> picture = found->second.get<std::string>();
-        if (!picture)
-            return std::nullopt;
-        options.picture = *picture;
+    // The hints and the payload pair are optional.
+    for (auto [key, value] : std::initializer_list<std::pair<const char*, std::string*>> {
+                 {"languageHint", &options.languageHint},
+                 {"keyboardHint", &options.keyboardHint},
+                 {"payloadPath", &options.payloadPath},
+                 {"payloadDigest", &options.payloadDigest},
+         }) {
+        if (const auto found = map.find(key); found != map.end()) {
+            const std::optional<std::string> text = found->second.get<std::string>();
+            if (!text)
+                return std::nullopt;
+            *value = *text;
+        }
     }
     if (const auto found = map.find("partitioning"); found != map.end()) {
         const std::optional<dbus::VariantMap> partitioning = found->second.get<dbus::VariantMap>();
@@ -90,12 +80,6 @@ std::optional<Options> optionsFromMap(const dbus::VariantMap& map)
     return options;
 }
 
-bool isValidPictureName(std::string_view name)
-{
-    return !name.empty() && name.size() <= 255 && name.front() != '.' && name.find('/') == std::string_view::npos
-            && name.find('\0') == std::string_view::npos;
-}
-
 bool isValidLocale(const std::string& locale, const std::string& supported)
 {
     const std::optional<std::string> list = tilanux::base::file::read(supported);
@@ -104,22 +88,6 @@ bool isValidLocale(const std::string& locale, const std::string& supported)
             return true;
     }
     return false;
-}
-
-bool isValidTimeZone(const std::string& zone, const std::string& zoneinfo)
-{
-    if (zone.empty() || zone.front() == '/' || zone.find('/') == std::string::npos)
-        return false;
-    for (const std::string& part : strings::split(zone, '/')) {
-        if (part.empty() || part == "." || part == "..")
-            return false;
-        for (const char c : part) {
-            if (!isLowerAlnum(strings::toAsciiLower(c)) && c != '_' && c != '-' && c != '+')
-                return false;
-        }
-    }
-    struct stat info {};
-    return ::stat((zoneinfo + '/' + zone).c_str(), &info) == 0 && S_ISREG(info.st_mode);
 }
 
 } // namespace installer

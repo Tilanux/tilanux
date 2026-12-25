@@ -1,6 +1,4 @@
 add_library(installer-service STATIC
-    AccountCreation.cpp
-    AccountCreation.h
     BootloaderInstallation.cpp
     BootloaderInstallation.h
     DiskLayoutReading.cpp
@@ -29,7 +27,7 @@ add_library(installer-service STATIC
     TargetPreparation.h
 )
 target_include_directories(installer-service PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(installer-service PUBLIC installer-contracts Tilanux::AccountsClient)
+target_link_libraries(installer-service PUBLIC installer-contracts)
 
 add_executable(tilanux-installer-service Main.cpp)
 target_link_libraries(tilanux-installer-service PRIVATE installer-service)

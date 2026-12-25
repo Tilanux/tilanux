@@ -59,7 +59,6 @@ InstallerWindow::InstallerWindow(InstallationClient& client)
     auto root = std::make_unique<InstallerFrame>();
     m_root = root.get();
     m_language = m_root->pages->addChild<LanguagePage>();
-    m_account = m_root->pages->addChild<AccountPage>();
     buildPages();
     m_window.setContentView(std::move(root));
 
@@ -141,7 +140,6 @@ void InstallerWindow::buildPages()
     m_disk = pages->addChild<DiskPage>();
     m_partition = pages->addChild<PartitionPage>(std::filesystem::exists("/sys/firmware/efi"));
     m_partition->setWindow(&m_window);
-    m_timeZone = pages->addChild<TimeZonePage>();
     m_summary = pages->addChild<SummaryPage>();
     m_progress = pages->addChild<ProgressPage>();
     m_result = pages->addChild<ResultPage>();
@@ -152,9 +150,6 @@ void InstallerWindow::buildPages()
     };
     m_disk->onSelectionChanged = [this] { updateButtons(); };
     m_partition->onChanged = [this] { updateButtons(); };
-    m_account->onChanged = [this] { updateButtons(); };
-    m_account->onAccepted = [this] { primaryClicked(); };
-    m_timeZone->onSelectionChanged = [this] { updateButtons(); };
 }
 
 void InstallerWindow::retranslate()
@@ -168,9 +163,8 @@ void InstallerWindow::retranslate()
     const auto action = m_utilities->selection();
     const DiskPage* disk = m_disk;
     const PartitionPage* partition = m_partition;
-    const TimeZonePage* timeZone = m_timeZone;
     const ProgressPage* progress = m_progress;
-    for (View* page : std::initializer_list<View*> {m_utilities, m_disk, m_partition, m_timeZone, m_summary,
+    for (View* page : std::initializer_list<View*> {m_utilities, m_disk, m_partition, m_summary,
                                                     m_progress, m_result})
         previous.push_back(m_root->pages->takeChild(page));
     buildPages();
@@ -180,8 +174,6 @@ void InstallerWindow::retranslate()
     if (const DiskInfo* chosen = m_disk->selectedDisk(); chosen && m_workflow.manual())
         m_partition->setLoading(diskName(*chosen) + " · " + chosen->path + " · " + formatSize(chosen->size));
     m_partition->takeStateFrom(*partition);
-    m_account->retranslate();
-    m_timeZone->takeStateFrom(*timeZone);
     if (m_workflow.step() == Step::Summary)
         fillSummary();
     m_progress->takeStateFrom(*progress);
@@ -212,10 +204,6 @@ Page* InstallerWindow::page(Step step) const
         return m_disk;
     case Step::Partition:
         return m_partition;
-    case Step::Account:
-        return m_account;
-    case Step::TimeZone:
-        return m_timeZone;
     case Step::Summary:
         return m_summary;
     case Step::Progress:
@@ -237,12 +225,6 @@ void InstallerWindow::focusPage()
         break;
     case Step::Disk:
         m_disk->setFocus();
-        break;
-    case Step::Account:
-        m_account->focusFirstField();
-        break;
-    case Step::TimeZone:
-        m_timeZone->focusSearch();
         break;
     case Step::Partition:
         m_partition->focusList();
@@ -311,8 +293,12 @@ void InstallerWindow::go(Step step)
         loadDisks();
     if (step == Step::Partition)
         loadLayout();
-    if (step == Step::TimeZone)
-        m_timeZone->scrollToSelection();
+    if (step == Step::Summary) {
+        // The review shows the destination as it is now; the button follows
+        // whether the plan erases anything.
+        fillSummary();
+        updateButtons();
+    }
 }
 
 void InstallerWindow::updateButtons()
@@ -344,12 +330,6 @@ void InstallerWindow::updateButtons()
         break;
     case Step::Partition:
         primary->setEnabled(m_partition->isComplete());
-        break;
-    case Step::Account:
-        primary->setEnabled(m_account->isComplete());
-        break;
-    case Step::TimeZone:
-        primary->setEnabled(m_timeZone->selectedZone());
         break;
     case Step::Summary:
         primary->setText(m_workflow.manual() ? tr("Install") : tr("Erase Disk and Install"));
@@ -412,7 +392,6 @@ void InstallerWindow::primaryClicked()
     switch (m_workflow.step()) {
     case Step::Language:
     case Step::Partition:
-    case Step::Account:
         go(m_workflow.next());
         break;
     case Step::Utilities:
@@ -427,14 +406,6 @@ void InstallerWindow::primaryClicked()
         break;
     case Step::Disk:
         m_workflow.setManual(false);
-        go(m_workflow.next());
-        break;
-    case Step::TimeZone:
-        if (!m_workflow.readyForReview(choices())) {
-            go(Step::Disk);
-            break;
-        }
-        fillSummary();
         go(m_workflow.next());
         break;
     case Step::Summary:
@@ -524,8 +495,6 @@ InstallationWorkflow::Choices InstallerWindow::choices() const
 {
     return {
             .disk = m_disk->selectedDisk(),
-            .zone = m_timeZone->selectedZone(),
-            .accountComplete = m_account->isComplete(),
             .partitions = &m_partition->plan(),
             .partitionsComplete = m_partition->isComplete(),
     };
@@ -536,11 +505,10 @@ void InstallerWindow::fillSummary()
     const InstallationWorkflow::Choices chosen = choices();
     if (!m_workflow.readyForReview(chosen))
         return;
-    installer::Options profile;
-    m_account->fillProfile(profile);
-    m_workflow.review(std::move(profile), chosen, m_language->selectedLanguage().locale);
-    m_summary->setSummary(m_workflow.reviewed(), *chosen.disk, *chosen.zone,
-                          m_workflow.manual() ? &m_partition->plan() : nullptr);
+    // The installer's language is recorded only as a Setup Assistant hint; the
+    // installer selects no keyboard layout, so that hint stays empty.
+    m_workflow.review(chosen, m_language->selectedLanguage().locale, {});
+    m_summary->setSummary(*chosen.disk, m_workflow.manual() ? &m_partition->plan() : nullptr);
 }
 
 void InstallerWindow::loadLayout()
@@ -574,15 +542,11 @@ void InstallerWindow::install()
         invalidateDestination();
         return;
     }
-    auto options = m_workflow.reviewed();
-    m_account->fillPassword(options);
-    m_account->clearPasswords();
-    m_client.install(options);
+    m_client.install(m_workflow.reviewed());
 }
 
 void InstallerWindow::finished(bool success, const std::string& error)
 {
-    m_account->clearPasswords();
     m_workflow.finish(success, error);
     if (success)
         m_result->setSucceeded();

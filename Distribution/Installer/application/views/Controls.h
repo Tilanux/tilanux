@@ -48,11 +48,6 @@ void setDataDirectory(std::string directory);
 // tilanux-release at /usr/share/tilanux/wordmark.png.
 std::string wordmarkPath();
 
-// The account pictures the system comes with, by path and in order.
-std::vector<std::string> accountPictures();
-// The path of the one named, as Options::picture names it.
-std::string accountPicturePath(const std::string& name);
-
 tilanux::ui::Label* addLabel(tilanux::ui::View* parent, std::string text, double size = 0, int weight = 400);
 
 // The fill of cards and fields on the window's second background.
@@ -131,40 +126,6 @@ private:
     const tilanux::ui::View* m_card = nullptr;
     bool m_selected = false;
     bool m_separator = true;
-    bool m_pressed = false;
-};
-
-// An account picture, cut to a circle. With onClicked it is a button.
-class AccountPicture : public tilanux::ui::View
-{
-public:
-    explicit AccountPicture(const std::string& file = {});
-
-    void setFile(const std::string& file);
-    const std::string& file() const { return m_file; }
-    // A ring of the highlight around it, for the one chosen among several.
-    void setSelected(bool selected);
-
-    bool acceptsPointer() const override { return bool(onClicked); }
-    bool acceptsFocus() const override { return bool(onClicked); }
-    AccessibleRole accessibleRole() const override { return onClicked ? AccessibleRole::Button : AccessibleRole::Group; }
-    bool accessibleSelected() const override { return m_selected; }
-
-    std::function<void()> onClicked;
-
-protected:
-    bool keyPress(const tilanux::ui::KeyEvent& event) override;
-    void focusIn(tilanux::ui::FocusReason) override { requestPaint(); }
-    void focusOut() override { requestPaint(); }
-    void paint(tilanux::ui::Painter& painter) override;
-    void hoverChanged() override;
-    void pointerPress(const tilanux::ui::PointerEvent& event) override;
-    void pointerRelease(const tilanux::ui::PointerEvent& event) override;
-
-private:
-    std::string m_file;
-    tilanux::ui::Image m_image;
-    bool m_selected = false;
     bool m_pressed = false;
 };
 
