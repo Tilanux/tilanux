@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include <gtest/gtest.h>
 
@@ -31,6 +34,7 @@
 #include "scene/OverlayCandidate.h"
 #include "scene/Scene.h"
 #include "scene/SurfaceNode.h"
+#include "CompositorOptions.h"
 #include "session/SecureContainer.h"
 #include "session/SessionController.h"
 #include "session/SessionTeardown.h"
@@ -1091,6 +1095,49 @@ TEST_F(SessionLockTest, TheLoginScreenIsCoveredFromItsFirstFrame)
     const double now = steadyMs();
     EXPECT_TRUE(greeterScene.isSettled(now));
     EXPECT_EQ(1, greeterScene.sample(now, 16).backdrop);
+}
+
+// Whether a role has a lock screen is decided by the role, not the filesystem:
+// SessionController takes its lockingSupported flag from roleHasLockScreen.
+TEST_F(SessionLockTest, TheDesktopRoleLocksButInstallationAndSetupHaveNoLockScreen)
+{
+    // Desktop: the role has a lock screen, so a lock takes hold and the secure
+    // container comes on screen. (The unlock password is required of this lock
+    // in AuthControllerTest, which holds the AuthController seam.)
+    {
+        ASSERT_TRUE(core::roleHasLockScreen(core::SessionRole::Desktop));
+        scene::Node *node =
+                scene.root()->addChild(std::make_unique<scene::Node>("desktop-secure"));
+        session::SecureContainer desktopScene(node);
+        desktopScene.setOutputs({{kPrimaryName, kPrimary}});
+        session::SessionController desktop(&desktopScene, nullptr, SessionState::Active,
+                                           core::roleHasLockScreen(core::SessionRole::Desktop));
+        EXPECT_FALSE(desktopScene.node()->isVisible());
+        ASSERT_TRUE(desktop.requestLock());
+        desktop.notifyFramePresented();
+        EXPECT_EQ(SessionState::Locked, desktop.state());
+        EXPECT_TRUE(desktopScene.node()->isVisible());
+    }
+
+    // Installation and Setup: no lock screen. A lock is refused outright, the
+    // session stays active and unblocked, and the secure container never covers
+    // it. A presented frame cannot flip a session that never started locking.
+    for (core::SessionRole role : {core::SessionRole::Installation, core::SessionRole::Setup}) {
+        ASSERT_FALSE(core::roleHasLockScreen(role));
+        scene::Node *node =
+                scene.root()->addChild(std::make_unique<scene::Node>("role-secure"));
+        session::SecureContainer roleScene(node);
+        roleScene.setOutputs({{kPrimaryName, kPrimary}});
+        session::SessionController controller(&roleScene, nullptr, SessionState::Active,
+                                              core::roleHasLockScreen(role));
+        EXPECT_FALSE(controller.requestLock());
+        EXPECT_EQ(SessionState::Active, controller.state());
+        EXPECT_FALSE(controller.isBlocked());
+        EXPECT_FALSE(roleScene.node()->isVisible());
+        controller.notifyFramePresented();
+        EXPECT_EQ(SessionState::Active, controller.state());
+        EXPECT_FALSE(roleScene.node()->isVisible());
+    }
 }
 
 } // namespace

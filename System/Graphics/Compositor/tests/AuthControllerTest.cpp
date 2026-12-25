@@ -1,8 +1,12 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "auth/AuthController.h"
+#include "CompositorOptions.h"
 #include "FakeBackend.h"
 #include "TemporaryDirectory.h"
 
@@ -281,6 +285,33 @@ TEST(AuthControllerTest, APasswordStaysRequiredAtLoginAndWhereAsked)
     lock.unlockWithoutPassword();
     EXPECT_EQ(lock.state(), AuthController::Idle);
     EXPECT_EQ(lockBackend.acceptCount, 0);
+}
+
+// The unlock password requirement follows the session role, exactly as the
+// compositor wires it (setPasswordRequired(roleHasLockScreen(role))). The
+// Desktop and Login roles have a lock screen and require the password; the
+// Installation and Setup roles have no lock screen at all.
+TEST(AuthControllerTest, TheUnlockPasswordRequirementFollowsTheSessionRole)
+{
+    using tilanux::core::SessionRole;
+    using tilanux::core::roleHasLockScreen;
+    for (SessionRole role : {SessionRole::Desktop, SessionRole::Login, SessionRole::Installation,
+                             SessionRole::Setup}) {
+        FakeBackend backend;
+        AuthController lock(AuthController::Lock, &backend);
+        lock.setPasswordRequired(roleHasLockScreen(role));
+        EXPECT_EQ(lock.passwordRequired(), roleHasLockScreen(role));
+    }
+
+    // The Desktop lock requires the account password: an unlock attempt that
+    // carries none is refused and the backend is never asked to accept.
+    FakeBackend desktopBackend;
+    AuthController desktopLock(AuthController::Lock, &desktopBackend);
+    desktopLock.setPasswordRequired(roleHasLockScreen(SessionRole::Desktop));
+    ASSERT_TRUE(desktopLock.passwordRequired());
+    desktopLock.unlockWithoutPassword();
+    EXPECT_FALSE(desktopLock.succeeded());
+    EXPECT_EQ(desktopBackend.acceptCount, 0);
 }
 
 TEST(AuthControllerTest, TheLockOffersTheReaderAndAFingerUnlocksOnce)

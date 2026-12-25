@@ -6,6 +6,9 @@
 //           chromium/src/components/exo/xdg_shell_surface_unittest.cc, driven through a real
 //           libwayland-client connection rather than Exo's test client.
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "base/Geometry.h"
 #include "wayland/protocols/XdgActivation.h"
@@ -55,7 +58,9 @@
 #include "wayland/Server.h"
 #include "wm/Activation.h"
 #include "wm/ShellSurface.h"
+#include "wm/Stacking.h"
 #include "wm/ToplevelEventHandler.h"
+#include "wm/UtilityStack.h"
 #include "wm/Window.h"
 #include "wm/WindowManager.h"
 #include "wm/WindowModalityController.h"
@@ -2202,6 +2207,77 @@ TEST_F(XdgShellProtocolTest, ShellTokenRestoresAMinimizedWindowOnce)
         c.sync();
         check([&] {
             EXPECT_EQ(sourceWindow, windowManager.activation()->activeWindow());
+        });
+        xdg_activation_v1_destroy(activation);
+    });
+}
+
+// In the Installation role the installer window anchors a utility stack
+// (Disk Utility, Terminal) above it. A window joins that stack only by
+// presenting an activation token the compositor issued for the stack. The
+// admission is purely token-driven: no presentation scope, app id, title or
+// process takes part.
+TEST_F(XdgShellProtocolTest, TheUtilityStackAdmitsOnlyWindowsWithAUtilityStackToken)
+{
+    run([&](Client &c) {
+        c.makeMappedToplevel({600, 400});
+        wm::Window *installerWindow = nullptr;
+        check([&] {
+            installerWindow = windowManager.activation()->activeWindow();
+            ASSERT_NE(installerWindow, nullptr);
+            windowManager.utilityStack()->setAnchor(installerWindow);
+        });
+
+        // A window the shell brings forward with an ordinary activation token
+        // is activated but does not join the utility stack.
+        auto *plain = c.makeMappedToplevel({300, 200});
+        wm::Window *plainWindow = nullptr;
+        std::string activateToken;
+        check([&] {
+            plainWindow = windowManager.activation()->activeWindow();
+            activateToken = xdgActivation->createShellToken();
+        });
+        auto *activation = bindActivation(c);
+        xdg_activation_v1_activate(activation, activateToken.c_str(), plain->surface);
+        c.sync();
+        check([&] { EXPECT_FALSE(plainWindow->isInUtilityStack()); });
+
+        // A window presenting a utility-stack token joins the stack, lands in
+        // the utility-stack layer and sits above the installer.
+        auto *utility = c.makeMappedToplevel({300, 200});
+        wm::Window *utilityWindow = nullptr;
+        std::string joinToken;
+        check([&] {
+            utilityWindow = windowManager.activation()->activeWindow();
+            joinToken = xdgActivation->createShellToken(wayland::ShellTokenUse::JoinUtilityStack);
+        });
+        xdg_activation_v1_activate(activation, joinToken.c_str(), utility->surface);
+        c.sync();
+        check([&] {
+            EXPECT_TRUE(utilityWindow->isInUtilityStack());
+            EXPECT_EQ(wm::StackingLayer::UtilityStack, wm::layerFor(utilityWindow));
+            EXPECT_FALSE(installerWindow->isInUtilityStack());
+            const std::vector<wm::Window *> members = windowManager.utilityStack()->members();
+            ASSERT_EQ(members.size(), 1u);
+            EXPECT_EQ(members.front(), utilityWindow);
+            // windows() is bottom-to-top: the utility stacks above the installer.
+            const auto &order = windowManager.windows();
+            const auto installerAt = std::find(order.begin(), order.end(), installerWindow);
+            const auto utilityAt = std::find(order.begin(), order.end(), utilityWindow);
+            ASSERT_NE(installerAt, order.end());
+            ASSERT_NE(utilityAt, order.end());
+            EXPECT_LT(installerAt, utilityAt);
+        });
+
+        // A window presenting no token at all never joins the stack.
+        auto *stray = c.makeMappedToplevel({200, 150});
+        wm::Window *strayWindow = nullptr;
+        check([&] { strayWindow = windowManager.activation()->activeWindow(); });
+        xdg_activation_v1_activate(activation, "not-a-real-token", stray->surface);
+        c.sync();
+        check([&] {
+            EXPECT_FALSE(strayWindow->isInUtilityStack());
+            EXPECT_EQ(windowManager.utilityStack()->members().size(), 1u);
         });
         xdg_activation_v1_destroy(activation);
     });

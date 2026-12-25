@@ -458,6 +458,20 @@ TEST_P(CompositionPixels, SetupHasNoDesktopViewsOrTerminal)
     }));
 }
 
+TEST_P(CompositionPixels, OnlyTheDesktopRoleBuildsADesktopPresentationNotAnInstallationBar)
+{
+    auto *composition = compose(core::SessionRole::Desktop);
+    // The Desktop role is the one composition that owns the desktop
+    // presentation (Dock, Launchpad and the Files desktop surface); the
+    // Installation and Setup roles build an installation bar and none of it.
+    // (The Dock/Launchpad windows and their pixels are covered by
+    // DesktopStartup; here the invariant is the role -> composition choice.)
+    EXPECT_NE(composition->desktop(), nullptr);
+    EXPECT_FALSE(composition->bar().installation());
+    ASSERT_TRUE(test::runUntil([&] { return composition->wallpaper().isJudged(); },
+                               std::chrono::seconds(15)));
+}
+
 class DisplayChanges : public CompositionPixels
 {
 protected:
