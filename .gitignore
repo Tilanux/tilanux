@@ -88,3 +88,6 @@ __pycache__/
 # tracked build inputs, and System/Shells/AuthorizationPrompts/ is first-party source.)
 *.token
 .git-credentials
+
+# Kiro steering and spec files are local metadata
+/.kiro/
