@@ -18,9 +18,9 @@ packages=(
   libbz2-dev liblzma-dev liblzfse-dev
   libcrypt-dev libxcursor-dev libpcre2-dev gtk-update-icon-cache
 
-  # Tests: a private session bus, a locale, software rendering and the fonts the
-  # pixel and text tests compare against.
-  libgtest-dev dbus locales libegl-mesa0 libgl1-mesa-dri
+  # Tests: the unit and property frameworks, a private session bus, a locale,
+  # software rendering and the fonts the pixel and text tests compare against.
+  libgtest-dev librapidcheck-dev dbus locales libegl-mesa0 libgl1-mesa-dri
   fonts-noto-core fonts-noto-mono fonts-noto-ui-core fonts-noto-extra fonts-noto-cjk fonts-noto-color-emoji
   fonts-dejavu-core fonts-dejavu-mono fonts-inter
 )
