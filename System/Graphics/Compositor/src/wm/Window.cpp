@@ -430,20 +430,6 @@ void Window::setDeskHidden(bool hidden)
     onEffectiveVisibilityChanged(wasVisible);
 }
 
-void Window::setPresentationScope(PresentationScope scope)
-{
-    assignPresentationScope(scope);
-    if (m_manager)
-        m_manager->updatePresentation(this);
-}
-
-void Window::assignPresentationScope(PresentationScope scope)
-{
-    m_presentationScope = scope;
-    for (Window *child : m_transientChildren)
-        child->assignPresentationScope(scope);
-}
-
 void Window::assignUtilityStack(bool member)
 {
     if (member != m_inUtilityStack) {
@@ -454,18 +440,6 @@ void Window::assignUtilityStack(bool member)
     }
     for (Window *child : std::vector<Window *>(m_transientChildren))
         child->assignUtilityStack(member);
-}
-
-void Window::setOutsidePresentation(bool outside)
-{
-    if (outside == m_outsidePresentation)
-        return;
-    const bool wasVisible = isVisible();
-    m_outsidePresentation = outside;
-    forEachObserver(this, m_observers, [this](WindowObserver *observer) {
-        observer->onWindowPresentationChanged(this);
-    });
-    onEffectiveVisibilityChanged(wasVisible);
 }
 
 void Window::onEffectiveVisibilityChanged(bool wasVisible)

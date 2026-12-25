@@ -122,18 +122,8 @@ void AppMenusModel::setInstallationCommands(std::optional<InstallationCommands> 
     updateShown();
 }
 
-void AppMenusModel::setBusy(bool busy)
-{
-    if (busy == m_busy)
-        return;
-    m_busy = busy;
-    m_userMenu->close();
-    m_userMenu->clear();
-    buildUserMenu();
-}
-
-// The task list holds only windows of the presentation shown, so in
-// installation these are the installer and the utilities it opened.
+// The compositor process holds only its own role's windows, so these are the
+// installer and the utilities it opened, or the setup assistant's windows.
 void AppMenusModel::fillWindows(ui::Menu &menu)
 {
     auto &windows = m_shell->taskWindows();
@@ -169,54 +159,49 @@ void AppMenusModel::buildUserMenu()
     Shell *shell = m_shell;
     menu.addItem(tr("About Tilanux"), [shell] { shell->launcher().launchSystem("tilanux-system-information"); });
     if (m_installationCommands) {
-        menu.addSeparator();
-        const auto attempt = menu.addItem(tr("Try Tilanux"), [this] {
-            if (!m_busy && m_installationCommands && m_installationCommands->tryDesktop)
-                m_installationCommands->tryDesktop();
-        });
+        // The installation and setup Tilanux menu: About, Restart, Shut Down.
         menu.addSeparator();
         auto *power = m_power;
-        const auto restart = menu.addItem(tr("Restart…"), [this, power] {
-            if (!m_busy && power)
+        const auto restart = menu.addItem(tr("Restart…"), [power] {
+            if (power)
                 power->request(PowerActions::Reboot);
         });
-        const auto shutdown = menu.addItem(tr("Shut Down…"), [this, power] {
-            if (!m_busy && power)
+        const auto shutdown = menu.addItem(tr("Shut Down…"), [power] {
+            if (power)
                 power->request(PowerActions::Shutdown);
         });
-        menu.setItemEnabled(attempt, !m_busy);
-        menu.setItemEnabled(restart, power && !m_busy);
-        menu.setItemEnabled(shutdown, power && !m_busy);
+        menu.setItemEnabled(restart, power);
+        menu.setItemEnabled(shutdown, power);
         return;
     }
     menu.addItem(tr("System Settings…"), [shell] { shell->openSettings(); });
     menu.addSeparator();
     PowerActions *power = m_power;
-    const auto suspend = menu.addItem(tr("Suspend"), [this, power] {
-        if (power && !m_busy)
+    const auto suspend = menu.addItem(tr("Suspend"), [power] {
+        if (power)
             power->suspend();
     });
-    menu.setItemEnabled(suspend, power && !m_busy);
-    const auto restart = menu.addItem(tr("Restart…"), [this, power] {
-        if (power && !m_busy)
+    menu.setItemEnabled(suspend, power);
+    const auto restart = menu.addItem(tr("Restart…"), [power] {
+        if (power)
             power->request(PowerActions::Reboot);
     });
-    menu.setItemEnabled(restart, power && !m_busy);
-    const auto shutdown = menu.addItem(tr("Shut Down…"), [this, power] {
-        if (power && !m_busy)
+    menu.setItemEnabled(restart, power);
+    const auto shutdown = menu.addItem(tr("Shut Down…"), [power] {
+        if (power)
             power->request(PowerActions::Shutdown);
     });
-    menu.setItemEnabled(shutdown, power && !m_busy);
+    menu.setItemEnabled(shutdown, power);
     menu.addSeparator();
     menu.addItem(tr("Lock Screen"), [power] {
         if (power)
             power->lockScreen();
     });
-    const auto logout = menu.addItem(tr("Log Out…"), [this, power] {
-        if (power && !m_busy)
+    const auto logout = menu.addItem(tr("Log Out…"), [power] {
+        if (power)
             power->request(PowerActions::Logout);
     });
-    menu.setItemEnabled(logout, power && !m_busy);
+    menu.setItemEnabled(logout, power);
 }
 
 void AppMenusModel::retranslate()
@@ -357,9 +342,12 @@ void AppMenusModel::updateRows()
         };
         if (std::none_of(rows.begin(), rows.end(), [](const Row &row) { return row.kind == Kind::Windows; }))
             rows.insert(std::find_if(rows.begin(), rows.end(), beforeHelp), {Kind::Windows, tr("Window"), -1});
-        // A heading of its own, just before Window.
-        rows.insert(std::find_if(rows.begin(), rows.end(), [](const Row &row) { return row.kind == Kind::Windows; }),
-                    {Kind::Command, tr("Terminal"), -1});
+        // A heading of its own, just before Window. Only where a terminal is
+        // offered: the Setup role has none.
+        if (m_installationCommands->openTerminal)
+            rows.insert(std::find_if(rows.begin(), rows.end(),
+                                     [](const Row &row) { return row.kind == Kind::Windows; }),
+                        {Kind::Command, tr("Terminal"), -1});
     }
     if (rows == m_rows)
         return;

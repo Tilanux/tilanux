@@ -211,8 +211,7 @@ bool WaylandXdgActivation::activateMapped(compositor::Surface *surface, ShellTok
         return true;
     if (use == ShellTokenUse::JoinUtilityStack)
         m_manager->utilityStack()->add(window);
-    // Outside the presentation nothing about the window changes, hidden or minimized.
-    if (m_manager->hasWindow(window) && window->isInActivePresentation()) {
+    if (m_manager->hasWindow(window)) {
         // Switching to a hidden application brings all of its windows back.
         m_manager->unhideApplication(window);
         window->setHidden(false);

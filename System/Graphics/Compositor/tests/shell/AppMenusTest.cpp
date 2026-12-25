@@ -455,13 +455,11 @@ TEST_F(AppMenusTest, TheUserEntryAloneWithNothingFocusedAndNoDesktopMenu)
     EXPECT_EQ(2, view->entry(1)->leftInset());
 }
 
-TEST_F(AppMenusTest, LiveMenusReachTheEdgeAndReleaseTheGrab)
+TEST_F(AppMenusTest, InstallationMenusReachTheEdgeAndReleaseTheGrab)
 {
     bar->live = true;
-    int requests = 0;
     int terminals = 0;
-    view->model().setInstallationCommands(shell::AppMenusModel::InstallationCommands {
-            [&requests] { ++requests; }, [&terminals] { ++terminals; }});
+    view->model().setInstallationCommands(shell::AppMenusModel::InstallationCommands {[&terminals] { ++terminals; }});
     frame();
     // No Utilities dropdown: Terminal is a heading of its own, before Window.
     ASSERT_EQ(titles(), (std::vector<std::string> {"", "Terminal", "Window"}));
@@ -474,27 +472,18 @@ TEST_F(AppMenusTest, LiveMenusReachTheEdgeAndReleaseTheGrab)
     key(KEY_ESC);
     EXPECT_EQ(-1, view->currentIndex());
     EXPECT_TRUE(manager.popupGrabs().empty());
+    // The Terminal heading runs its command and opens no menu.
     click(entryCentre(1).x(), 0);
     EXPECT_EQ(1, terminals);
     EXPECT_EQ(-1, view->currentIndex());
     EXPECT_TRUE(manager.popupGrabs().empty());
 
+    // The Tilanux menu opens under its plate and releases the grab on close.
     click(0, 0);
     ASSERT_EQ(0, view->currentIndex());
-    key(KEY_DOWN);
-    key(KEY_DOWN);
-    key(KEY_ENTER);
-    EXPECT_EQ(1, requests);
-    EXPECT_TRUE(manager.popupGrabs().empty());
-
-    view->model().setBusy(true);
-    view->open(0, true);
-    frame();
-    key(KEY_DOWN);
-    key(KEY_DOWN);
-    key(KEY_ENTER);
-    EXPECT_EQ(1, requests);
-    view->close();
+    EXPECT_EQ(1u, manager.popupGrabs().size());
+    key(KEY_ESC);
+    EXPECT_EQ(-1, view->currentIndex());
     EXPECT_TRUE(manager.popupGrabs().empty());
 }
 

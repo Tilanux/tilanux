@@ -48,9 +48,10 @@ public:
         Menu,
     };
 
-    // What the bar offers while the installation presentation is shown.
+    // The installation or setup bar: the Tilanux menu, a Window menu and, when
+    // a terminal is offered, a Terminal heading. A null `openTerminal` builds
+    // the bar without the Terminal heading (the Setup role has no terminal).
     struct InstallationCommands {
-        std::function<void()> tryDesktop;
         std::function<void()> openTerminal;
     };
 
@@ -81,12 +82,9 @@ public:
     ui::Menu *menuAt(size_t row);
     std::optional<size_t> rowOf(const ui::Menu *menu) const;
     void trigger(size_t row);
-    // The command set of the presentation being committed: null gives the
-    // desktop's. Rows and menus are rebuilt in this turn.
+    // Selects the installation/setup bar (a value) or the desktop bar (null).
+    // Rows and menus are rebuilt in this turn.
     void setInstallationCommands(std::optional<InstallationCommands> commands);
-    // An installation job that is not idle: power commands and Try Tilanux are
-    // unavailable.
-    void setBusy(bool busy);
 
     bool isDesktop() const { return m_desktop; }
 
@@ -102,7 +100,6 @@ private:
     void buildUserMenu();
     void fillWindows(ui::Menu &menu);
     std::optional<InstallationCommands> m_installationCommands;
-    bool m_busy = false;
     std::unique_ptr<ui::Menu> m_windows;
     void retranslate();
     void fillApplicationMenu();

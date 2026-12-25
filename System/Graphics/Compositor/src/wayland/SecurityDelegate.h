@@ -26,9 +26,6 @@ public:
     // Whether the process's toplevels are the session's own dialogs, stacked
     // above every application window.
     virtual bool showsSystemDialogs(int64_t pid) const = 0;
-    // The same programs, judged by the client's socket credentials. Their
-    // toplevels are system surfaces, shown in every presentation scope.
-    virtual bool isSystemDialogClient(const wl_client *) const { return false; }
     // The computer-use service, which may ask the user to let an agent drive
     // the seat, and reads the screen while it does.
     virtual bool canControlComputer(const wl_client *) const { return false; }
@@ -53,7 +50,6 @@ public:
     bool canManageClipboard(const wl_client *client) const override;
     bool canCaptureOutputs(const wl_client *client) const override;
     bool showsSystemDialogs(int64_t pid) const override;
-    bool isSystemDialogClient(const wl_client *client) const override;
     bool canControlComputer(const wl_client *client) const override;
     bool canPlaceWindows(const wl_client *client) const override;
     // The same programs as place their windows.

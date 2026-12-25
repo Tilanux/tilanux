@@ -115,8 +115,6 @@ ShellWindow::ShellWindow(Shell *shell, wm::WindowRole role)
 {
     m_metadata.focusPolicy =
             role == wm::WindowRole::Osd ? wm::FocusPolicy::NoFocus : wm::FocusPolicy::Normal;
-    // The shell's own surfaces: menu bar, notifications, OSD, prompts and the like.
-    m_metadata.presentationScope = wm::PresentationScope::System;
     m_shellSurface->setToplevel();
     const std::shared_ptr<bool> alive = m_alive;
     m_shellSurface->setCloseCallback([this, alive] {
@@ -233,12 +231,6 @@ void ShellWindow::setProtectedFromControl(bool protectedFromControl)
 void ShellWindow::setEdgeReach(int reach)
 {
     m_metadata.edgeReach = reach;
-    applyMetadata();
-}
-
-void ShellWindow::setPresentationScope(wm::PresentationScope scope)
-{
-    m_metadata.presentationScope = scope;
     applyMetadata();
 }
 

@@ -40,9 +40,6 @@ bool Activation::canActivate(const Window *window) const
         return false;
     if (window->isDragPreview())
         return false;
-    // Refused outright: a request from outside the presentation leaves the focus where it is.
-    if (!window->isInActivePresentation())
-        return false;
     // A window on an inactive desk counts as visible: activating it switches to its desk.
     if (!window->targetVisibility() || window->state()->isMinimized())
         return false;

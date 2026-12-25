@@ -193,20 +193,10 @@ void WmTaskWindows::refresh(wm::Window *window)
     const uint64_t id = window->id();
     const auto it = m_windows.find(id);
 
-    // Outside the active presentation it is no window of the shell's: not on
-    // the task list, in window menus or among the running applications.
-    if (!window->isInActivePresentation()) {
-        if (it != m_windows.end()) {
-            withdraw(id);
-            updateActiveWindow();
-        }
-        return;
-    }
-
     TaskWindow info = describe(window);
     if (it == m_windows.end()) {
         m_windows.emplace(id, std::move(info));
-        // Identifiers grow, so a window back in the presentation regains its place.
+        // Identifiers grow, so a window keeps a stable place in the order.
         m_order.insert(std::upper_bound(m_order.begin(), m_order.end(), id), id);
         windowAdded(id);
         updateActiveWindow();
@@ -300,11 +290,6 @@ void WmTaskWindows::onWindowTitleChanged(wm::Window *window)
 }
 
 void WmTaskWindows::onWindowHiddenChanged(wm::Window *window)
-{
-    refresh(window);
-}
-
-void WmTaskWindows::onWindowPresentationChanged(wm::Window *window)
 {
     refresh(window);
 }

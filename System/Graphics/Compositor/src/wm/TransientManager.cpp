@@ -42,8 +42,7 @@ bool TransientManager::setTransientParent(Window *child, Window *parent)
     child->m_transientParent = parent;
     if (parent) {
         parent->m_transientChildren.push_back(child);
-        // Before observers see the new parent: a child shows wherever its parent does.
-        child->assignPresentationScope(parent->m_presentationScope);
+        // Before observers see the new parent: a child follows its parent.
         child->assignUtilityStack(parent->m_inUtilityStack);
     }
 
@@ -52,7 +51,6 @@ bool TransientManager::setTransientParent(Window *child, Window *parent)
             observer->onWindowTransientParentChanged(child, oldParent);
     }
     if (child->manager()->hasWindow(child)) {
-        child->manager()->updatePresentation(child);
         child->manager()->restackScene();
         child->manager()->onWindowModalityInputsChanged(child);
     }

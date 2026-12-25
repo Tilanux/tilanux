@@ -46,14 +46,6 @@ DesktopPresentation::DesktopPresentation(Shell &shell, Services services)
     m_notifications = std::make_unique<NotificationUi>(&shell, services.notifications);
     m_bar.addPanels(m_notifications.get());
 
-    // Prepared out of view: nothing of the desktop shows before the commit
-    // makes Desktop the active scope. Set in the turn the windows were made,
-    // before any output frame.
-    for (ShellWindow *window : {m_dock->window(), m_launchpad->window(), m_clipboard->window()}) {
-        if (window)
-            window->setPresentationScope(wm::PresentationScope::Desktop);
-    }
-
     if (services.publish) {
         // The names are released when Dock and Launchpad go, so a later
         // desktop registers them again.

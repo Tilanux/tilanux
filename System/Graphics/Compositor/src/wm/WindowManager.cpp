@@ -590,8 +590,6 @@ void WindowManager::setShellMetadata(compositor::Surface *surface,
                 attachSheet(window, metadata.parentWindow);
             else if (metadata.hasPosition)
                 window->setClientPosition(metadata.position);
-            if (metadata.presentationScope && !window->transientParent())
-                window->setPresentationScope(*metadata.presentationScope);
         }
     }
 }
@@ -620,7 +618,6 @@ Window *WindowManager::createWindow(compositor::Surface *rootSurface, const Wind
     window->setFocusPolicy(window->isPopup() ? FocusPolicy::NoFocus : init.focusPolicy);
     window->setResizable(!window->isPopup());
     window->setCloseCallback(init.closeCallback);
-    window->assignPresentationScope(init.presentationScope);
     window->setTransientParent(init.transientParent);
     window->setModal(init.modal);
     if (window->isPopup()) {
@@ -642,14 +639,10 @@ Window *WindowManager::createWindow(compositor::Surface *rootSurface, const Wind
         window->setEdgeReach(metadata->edgeReach);
         if (metadata->role == WindowRole::Sheet)
             attachSheet(window, metadata->parentWindow);
-        if (metadata->presentationScope && !window->transientParent())
-            window->assignPresentationScope(*metadata->presentationScope);
     }
 
     m_stackingOrder.push_back(window);
     insertIntoStackingOrder(window);
-    // Out of view from the start, so nothing outside the scope is ever drawn.
-    updatePresentation(window);
 
     // Before the first placement, so the frame is part of what gets placed.
     window->setDecorated(init.decorated && !window->isShellWindow() && !window->isPopup());
@@ -1064,54 +1057,6 @@ void WindowManager::onWindowVisibilityChanged(Window *window)
     pointerTargetsChanged();
 }
 
-bool WindowManager::inActivePresentation(const Window &window) const
-{
-    return window.presentationScope() == PresentationScope::System
-            || window.presentationScope() == m_activePresentationScope;
-}
-
-void WindowManager::updatePresentation(Window *window)
-{
-    if (!hasWindow(window))
-        return;
-    window->setOutsidePresentation(!inActivePresentation(*window));
-    // Copy: leaving the scope can run observers that change the children.
-    for (Window *child : std::vector<Window *>(window->transientChildren()))
-        updatePresentation(child);
-}
-
-void WindowManager::setActivePresentationScope(PresentationScope scope)
-{
-    if (scope == PresentationScope::System || scope == m_activePresentationScope)
-        return;
-    CF_DEBUG(cfCompositor) << "presentation scope:" << toString(m_activePresentationScope) << "->"
-                          << toString(scope);
-    m_activePresentationScope = scope;
-
-    // They arranged, held or grabbed windows of the outgoing scope.
-    if (m_overview->isActive())
-        m_overview->exitImmediately();
-    if (m_showDesktop->isActive())
-        m_showDesktop->exitImmediately();
-    cancelInteractions();
-    if (!m_popupGrabs.empty())
-        dismissPopupGrabs();
-
-    // Cleared first, so leaving windows hand activation to no window on the way.
-    if (Window *active = m_activation.activeWindow(); active && !inActivePresentation(*active))
-        m_activation.activate(nullptr);
-    for (Window *window : std::vector<Window *>(m_stackingOrder)) {
-        if (hasWindow(window))
-            window->setOutsidePresentation(!inActivePresentation(*window));
-    }
-    if (!m_activation.activeWindow())
-        m_activation.activate(m_mruTracker->mostRecentActivatableWindow());
-
-    if (m_compositor)
-        m_compositor->scheduleRepaint();
-    activePresentationScopeChanged(scope);
-}
-
 void WindowManager::onWindowTargetBoundsChanged(Window *window, const base::Rect &oldBounds,
                                                 const base::Rect &newBounds)
 {
@@ -1318,7 +1263,7 @@ void WindowManager::hideApplication(Window *window)
         return;
     const std::vector<Window *> windows = m_stackingOrder;
     for (Window *candidate : windows) {
-        if (candidate->isInActivePresentation() && belongsToApplication(candidate, window))
+        if (belongsToApplication(candidate, window))
             candidate->setHidden(true);
     }
 }
@@ -1329,8 +1274,7 @@ void WindowManager::unhideApplication(Window *window)
         return;
     const std::vector<Window *> windows = m_stackingOrder;
     for (Window *candidate : windows) {
-        if (candidate->isHidden() && candidate->isInActivePresentation()
-            && belongsToApplication(candidate, window))
+        if (candidate->isHidden() && belongsToApplication(candidate, window))
             candidate->setHidden(false);
     }
 }
@@ -1340,8 +1284,7 @@ void WindowManager::hideOtherApplications(Window *window)
     const bool keep = window && !window->skipTaskbar();
     const std::vector<Window *> windows = m_stackingOrder;
     for (Window *candidate : windows) {
-        if (candidate->skipTaskbar() || !candidate->isInActivePresentation()
-            || (keep && belongsToApplication(candidate, window)))
+        if (candidate->skipTaskbar() || (keep && belongsToApplication(candidate, window)))
             continue;
         candidate->setHidden(true);
     }

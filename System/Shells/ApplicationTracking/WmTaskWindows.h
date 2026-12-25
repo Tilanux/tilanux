@@ -62,7 +62,6 @@ private:
     void onWindowApplicationIdChanged(wm::Window *window) override;
     void onWindowTitleChanged(wm::Window *window) override;
     void onWindowHiddenChanged(wm::Window *window) override;
-    void onWindowPresentationChanged(wm::Window *window) override;
     void onWindowMinimizedSnapshotChanged(wm::Window *window) override;
     void onWindowMinimizeLanded(wm::Window *window) override;
     void onWindowDestroying(wm::Window *window) override;

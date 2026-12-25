@@ -55,19 +55,6 @@ const char* toString(WindowRole role)
     return "unknown";
 }
 
-const char* toString(PresentationScope scope)
-{
-    switch (scope) {
-    case PresentationScope::Desktop:
-        return "desktop";
-    case PresentationScope::Installation:
-        return "installation";
-    case PresentationScope::System:
-        return "system";
-    }
-    return "unknown";
-}
-
 const char* toString(ResizeEdge edge)
 {
     switch (edge) {

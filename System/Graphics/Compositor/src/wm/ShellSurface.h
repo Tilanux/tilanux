@@ -158,8 +158,6 @@ public:
     void setProcessId(int64_t pid) { m_processId = pid; }
 
     int64_t processId() const { return m_processId; }
-    // The scope the toplevel maps in, decided by who the client is.
-    void setPresentationScope(PresentationScope scope) { m_presentationScope = scope; }
 
     // Pending until the next commit, like the geometry.
     void setMinimumSize(const base::Size &size);
@@ -211,7 +209,6 @@ public:
     void onWindowFrameChanged(Window *window) override;
     void onWindowHiddenChanged(Window *window) override;
     void onWindowDeskHiddenChanged(Window *window) override;
-    void onWindowPresentationChanged(Window *window) override;
     void onWindowUtilityStackChanged(Window *window) override;
     void onWindowDestroying(Window *window) override;
 
@@ -309,7 +306,6 @@ private:
     std::string m_title;
     std::string m_applicationId;
     int64_t m_processId = 0;
-    PresentationScope m_presentationScope = PresentationScope::Desktop;
 
     base::Rect m_geometry;
     base::Rect m_pendingGeometry;

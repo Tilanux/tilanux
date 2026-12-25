@@ -3,10 +3,10 @@
 #
 # Part of Tilanux. See LICENSE and NOTICE at the repository root.
 #
-# The installation presentation and the live session's installer connection.
+# The Installation role's composition and its installer connection.
 add_library(tilanux-shell-installation STATIC
-    InstallationPresentation.cpp
-    InstallationPresentation.h
+    InstallationComposition.cpp
+    InstallationComposition.h
     InstallerConnection.cpp
     InstallerConnection.h
 )

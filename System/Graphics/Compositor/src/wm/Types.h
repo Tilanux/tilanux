@@ -56,15 +56,6 @@ enum class WindowRole {
     Picker,
 };
 
-// Which presentation of the session a window belongs to. A window outside the
-// active scope stays mapped but is out of view, input, focus and listings;
-// a System window is part of every presentation.
-enum class PresentationScope {
-    Desktop,
-    Installation,
-    System,
-};
-
 // A Panel or Dock still receives pointer input; only activation is refused.
 enum class FocusPolicy {
     Normal,
@@ -178,7 +169,6 @@ inline base::Point centerPixel(const base::Rect& rect)
 
 const char* toString(WindowStateType type);
 const char* toString(WindowRole role);
-const char* toString(PresentationScope scope);
 const char* toString(ResizeEdge edge);
 
 } // namespace tilanux::wm

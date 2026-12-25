@@ -1,18 +1,11 @@
 # Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 # See LICENSE and NOTICE at the repository root.
 #
-# Owns the components both presentations share, the transition between the
-# installation and desktop presentations, and builds the shell for the
-# compositor.
+# Owns the components every role shares and builds the one shell composition of
+# the compositor's role.
 add_library(tilanux-shell-composition STATIC
-    InstallationJobWatch.cpp
-    InstallationJobWatch.h
-    PresentationTransition.cpp
-    PresentationTransition.h
     ShellComposition.cpp
     ShellComposition.h
-    ShellTransition.cpp
-    ShellTransition.h
 )
 target_link_libraries(tilanux-shell-composition PUBLIC tilanux-shell-hosting PRIVATE
     tilanux-shell-wallpaper
@@ -20,6 +13,7 @@ target_link_libraries(tilanux-shell-composition PUBLIC tilanux-shell-hosting PRI
     tilanux-shell-clipboard
     tilanux-shell-desktop
     tilanux-shell-installation
+    tilanux-shell-setup
     tilanux-shell-not-responding
     tilanux-shell-screen-capture
     tilanux-shell-authorization-prompts

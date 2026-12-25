@@ -28,9 +28,8 @@ class NotificationUi;
 class Wallpaper;
 
 // The desktop composition: the Dock, Launchpad, the clipboard picker, the
-// desktop's notification UI and the Files desktop surface. It is made when a
-// transition to the desktop begins and destroyed when the desktop is retired;
-// its windows stay in the Desktop scope, out of view until it is committed.
+// desktop's notification UI and the Files desktop surface. Built once for the
+// Desktop role and owned by the shell composition.
 class DesktopPresentation
 {
 public:

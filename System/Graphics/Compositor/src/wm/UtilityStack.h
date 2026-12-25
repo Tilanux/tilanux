@@ -34,22 +34,18 @@ public:
     UtilityStack(const UtilityStack &) = delete;
     UtilityStack &operator=(const UtilityStack &) = delete;
 
-    // Null clears it. Members are placed over it, take its presentation scope
-    // when they join, and hand it the focus when the last of them closes.
+    // Null clears it. Members are placed over it and hand it the focus when the
+    // last of them closes.
     void setAnchor(Window *anchor);
 
     Window *anchor() const { return m_anchor; }
 
     // False for a popup, a shell window, a transient child, the anchor or a
-    // member. Joins with the anchor's scope, else the active one.
+    // member.
     bool add(Window *window);
 
     // Top-level members, bottom to top.
     std::vector<Window *> members() const;
-
-    // Members become ordinary Desktop windows in the normal layer. Apply in
-    // the same turn as the scope that shows them.
-    void release();
 
     // Called by WindowManager once `closing` is out of the stacking order.
     Window *focusAfterClosing() const;

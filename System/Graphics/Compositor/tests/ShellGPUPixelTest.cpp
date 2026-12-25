@@ -45,9 +45,9 @@
 #include "base/DBus.h"
 #include "LoopTestUtil.h"
 #include "ui/Theme.h"
+#include "CompositorOptions.h"
 #include "Shells/Desktop/DesktopPresentation.h"
 #include "Shells/Composition/ShellComposition.h"
-#include "Shells/Composition/ShellTransition.h"
 #include "Shells/Menus/MenuBarWindow.h"
 #include "Shells/Menus/AppMenusView.h"
 #include "Shells/Menus/BarItem.h"
@@ -339,14 +339,14 @@ protected:
         ui::Theme::setCurrent(ui::Theme::light());
     }
 
-    // `live` starts in the installation presentation, as on the live medium.
-    shell::ShellComposition *compose(bool live)
+    // Builds the one shell composition of `role`.
+    shell::ShellComposition *compose(core::SessionRole role)
     {
         shell::ScreenCaptureServices services;
         services.selection = seat.selection();
         auto *composition = shell->addComponent(std::make_unique<shell::ShellComposition>(
-                *shell, std::move(services), live, true));
-        if (live)
+                *shell, std::move(services), role, true));
+        if (role != core::SessionRole::Desktop)
             composition->bar().setInputSource(input::KeyboardSettings().layout());
         shell::Wallpaper::Background background;
         background.path = TILANUX_SOURCE_DIR "/../../Resources/Wallpapers/sources/default.jpg";
@@ -394,9 +394,9 @@ protected:
     }
 };
 
-TEST_P(CompositionPixels, DesktopViewsAreOptionalAndAddedOnlyOnce)
+TEST_P(CompositionPixels, InstallationHasNoDesktopViews)
 {
-    auto *composition = compose(true);
+    auto *composition = compose(core::SessionRole::Installation);
     checkNames(true, false);
     auto *bar = &composition->bar();
     ASSERT_TRUE(test::runUntil([&] { return composition->wallpaper().isJudged(); }, std::chrono::seconds(15)));
@@ -405,6 +405,7 @@ TEST_P(CompositionPixels, DesktopViewsAreOptionalAndAddedOnlyOnce)
     EXPECT_EQ(bar->statusItems(), nullptr);
     EXPECT_EQ(bar->volumeIcon(), nullptr);
     EXPECT_EQ(bar->bluetoothIcon(), nullptr);
+    EXPECT_TRUE(bar->installation());
     EXPECT_EQ(count(wm::WindowRole::Panel), 1);
     EXPECT_EQ(count(wm::WindowRole::Dock), 0);
     EXPECT_EQ(count(wm::WindowRole::Launchpad), 0);
@@ -428,42 +429,33 @@ TEST_P(CompositionPixels, DesktopViewsAreOptionalAndAddedOnlyOnce)
     menus.open(0);
     capture("power");
     menus.close();
-    menus.model().setBusy(true);
-    menus.open(0, true);
-    capture("power-busy");
-    menus.close();
-    menus.model().setBusy(false);
     EXPECT_TRUE(manager.popupGrabs().empty());
     ui::Theme::setCurrent(ui::Theme::dark());
     menus.open(2, true);
     capture("windows-dark");
     menus.close();
     ui::Theme::setCurrent(ui::Theme::light());
+}
 
-    // With no installer the live boot commits the recovery surface in its place.
-    ASSERT_TRUE(test::runUntil([&] { return composition->readyForStartup(); }, std::chrono::seconds(20)));
-    EXPECT_EQ(composition->transition().state(), shell::PresentationState::InstallationActive);
-    composition->transition().tryDesktop();
-    ASSERT_TRUE(test::runUntil([&] { return composition->desktop() != nullptr; }, std::chrono::seconds(15)));
-    auto &desktop = *composition->desktop();
-    composition->transition().tryDesktop();
-    EXPECT_EQ(&desktop, composition->desktop());
-    EXPECT_EQ(composition->transition().state(), shell::PresentationState::DesktopActive);
-    checkNames(true, true);
-    EXPECT_EQ(bar, &composition->bar());
-    EXPECT_EQ(count(wm::WindowRole::Panel), 1);
-    EXPECT_EQ(count(wm::WindowRole::Dock), 1);
-    EXPECT_EQ(count(wm::WindowRole::Launchpad), 1);
-    EXPECT_EQ(count(wm::WindowRole::Picker), 1);
-    ASSERT_TRUE(test::runUntil([&] {
-        auto dock = desktop.captureDock();
-        return dock && !dock->geometry.isEmpty() && shell->workArea(*shell->output({})).bottom() < bounds.bottom();
+TEST_P(CompositionPixels, SetupHasNoDesktopViewsOrTerminal)
+{
+    auto *composition = compose(core::SessionRole::Setup);
+    checkNames(true, false);
+    auto *bar = &composition->bar();
+    ASSERT_TRUE(test::runUntil([&] { return composition->wallpaper().isJudged(); }, std::chrono::seconds(15)));
+    EXPECT_EQ(composition->desktop(), nullptr);
+    EXPECT_TRUE(bar->installation());
+    EXPECT_EQ(count(wm::WindowRole::Dock), 0);
+    EXPECT_EQ(count(wm::WindowRole::Launchpad), 0);
+    EXPECT_EQ(count(wm::WindowRole::Picker), 0);
+    auto &menus = composition->menus();
+    // The setup bar carries the Window menu but no Terminal heading.
+    ASSERT_EQ(menus.model().rows().size(), 2u);
+    EXPECT_EQ(menus.model().rows()[1].kind, shell::AppMenusModel::Kind::Windows);
+    const auto &rows = menus.model().rows();
+    EXPECT_TRUE(std::none_of(rows.begin(), rows.end(), [](const auto &row) {
+        return row.kind == shell::AppMenusModel::Kind::Command;
     }));
-    EXPECT_FALSE(bar->installation());
-    EXPECT_NE(bar->tray(), nullptr);
-    EXPECT_NE(bar->statusItems(), nullptr);
-    EXPECT_EQ(shell->workArea(*shell->output({})).y(), shell::MenuBarWindow::kHeight);
-    capture("desktop");
 }
 
 class DisplayChanges : public CompositionPixels
@@ -510,7 +502,7 @@ TEST_P(DisplayChanges, RemovingPrimaryDismissesMenusAndTransfersReservation)
     ASSERT_TRUE(displays.installHardware({"instance", "seat0", 1, {a, b}}));
     ASSERT_TRUE(displays.installApplied({"instance", 1, 1, {}, {logical(a, left, true), logical(b, right, false)},
                                         {{b.sessionId, a.sessionId, display::LayoutEdge::Right, 0}}}));
-    auto *composition = compose(true);
+    auto *composition = compose(core::SessionRole::Installation);
     ASSERT_TRUE(test::runUntil([&] { return composition->wallpaper().isJudged(); }, std::chrono::seconds(15)));
     ASSERT_EQ(shell->outputs().size(), 2u);
     const int height = shell::MenuBarWindow::kInstallationHeight;
@@ -548,380 +540,6 @@ TEST_P(DisplayChanges, RemovingPrimaryDismissesMenusAndTransfersReservation)
 
 INSTANTIATE_TEST_SUITE_P(Standard, DisplayChanges, testing::Values(1.0));
 
-// Run in the disposable component container with the native clients installed.
-class LiveClients : public CompositionPixels
-{
-protected:
-    backend::HeadlessBackend clock {&compositor, 1};
-    input::InputManager inputManager {&seat};
-    wayland::Server server;
-    // The stand-in authorization prompt is trusted as the session's polkit
-    // agent is, so it maps in the System scope over either presentation.
-    static std::vector<std::string> systemDialogClients()
-    {
-        const char *prompt = std::getenv("TILANUX_TEST_AUTH_DIALOG");
-        return prompt ? std::vector<std::string> {prompt} : std::vector<std::string> {};
-    }
-    wayland::ExecutableSecurityDelegate security {{}, {}, systemDialogClients(), false};
-    wayland::ProtocolGlobals globals {{&server, &compositor, &seat, &inputManager, &manager,
-                                       nullptr, surfaces, &security}};
-    display::DisplayManager displays;
-    compositor::Output output;
-    wl_global *global = nullptr;
-
-    void SetUp() override
-    {
-        if (!std::getenv("TILANUX_TEST_LIVE_CLIENTS"))
-            GTEST_SKIP() << "Requires the isolated live component test container";
-        ASSERT_TRUE(std::filesystem::exists("/run/live/medium"));
-        display::DisplaySnapshot physical;
-        physical.sessionId = display::DisplayId("a");
-        physical.persistentKey = "edid-a";
-        physical.portKey = "port-a";
-        physical.connectorName = "a";
-        physical.devicePath = "/dev/dri/card0";
-        physical.physicalSizeMm = {600, 340};
-        physical.modes = {{bounds.size(), 60000, 148500, bounds.width() + 100, bounds.height() + 50, 0, "mode", true}};
-        physical.currentMode = physical.modes.front();
-        ASSERT_TRUE(displays.installHardware({"instance", "seat0", 1, {physical}}));
-        output.name = "out";
-        const display::LogicalDisplay logical {physical.sessionId, {physical.sessionId}, output.name,
-                                               bounds, bounds, output.scale, display::DisplayRotation::Normal, true};
-        ASSERT_TRUE(displays.installApplied({"instance", 1, 1, {}, {logical}, {}}));
-        manager.setDisplayManager(&displays);
-        // As the compositor issues them: windows activated with one join the
-        // utility stack over the installer.
-        utilityStackTokens = [this] {
-            wayland::WaylandXdgActivation *activation = globals.xdgActivation();
-            return activation ? activation->createShellToken(wayland::ShellTokenUse::JoinUtilityStack)
-                              : std::string();
-        };
-        CompositionPixels::SetUp();
-        inputManager.setBounds(bounds.size());
-        ASSERT_TRUE(server.addSocket());
-        ASSERT_TRUE(server.start());
-        ASSERT_TRUE(globals.initialize());
-        output.pixelSize = native;
-        output.refreshMilliHz = 60000;
-        global = wayland::createOutputGlobal(server.display(), &output);
-        ASSERT_TRUE(global);
-        clock.startClock();
-        ASSERT_EQ(setenv("EGL_PLATFORM", "wayland", 1), 0);
-        ASSERT_EQ(setenv("WAYLAND_DISPLAY", server.socketName().c_str(), 1), 0);
-    }
-
-    void TearDown() override
-    {
-        if (global) {
-            wl_display_destroy_clients(server.display());
-            wayland::removeOutputGlobal(global);
-            globals.shutdown();
-            setenv("EGL_PLATFORM", "surfaceless", 1);
-            unsetenv("WAYLAND_DISPLAY");
-        }
-        if (shell)
-            CompositionPixels::TearDown();
-        manager.setDisplayManager(nullptr);
-    }
-
-    bool recovered()
-    {
-        const auto ids = shell->taskWindows().windows();
-        return ids.size() == 1 && shell->taskWindows().window(ids.front())->skipTaskbar;
-    }
-
-    size_t desktopCount() const
-    {
-        const auto &windows = manager.windows();
-        return size_t(std::count_if(windows.begin(), windows.end(), [](const wm::Window *window) {
-            return window->role() == wm::WindowRole::Desktop;
-        }));
-    }
-
-    // The process's top-level window, mapped or not.
-    wm::Window *mainWindowOf(const base::Process &process) const
-    {
-        for (wm::Window *window : manager.windows()) {
-            if (process.isRunning() && window->processId() == process.pid() && window->role() == wm::WindowRole::Normal
-                && !window->isPopup() && !window->transientParent())
-                return window;
-        }
-        return nullptr;
-    }
-
-    size_t mainWindowCount(const base::Process &process) const
-    {
-        const auto &windows = manager.windows();
-        return size_t(std::count_if(windows.begin(), windows.end(), [&](const wm::Window *window) {
-            return window->processId() == process.pid() && window->role() == wm::WindowRole::Normal
-                    && !window->isPopup() && !window->transientParent();
-        }));
-    }
-
-    bool desktopHidden() const
-    {
-        const auto &windows = manager.windows();
-        return std::none_of(windows.begin(), windows.end(), [](const wm::Window *window) {
-            return window->role() == wm::WindowRole::Desktop && window->isInActivePresentation();
-        });
-    }
-
-    bool active(const base::Process &process)
-    {
-        auto &windows = shell->taskWindows();
-        auto *window = windows.window(windows.activeWindow());
-        return window && window->pid == process.pid() && window->mainMenu;
-    }
-
-    void startFiles(base::Process &files)
-    {
-        int pair[2];
-        ASSERT_EQ(socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, pair), 0);
-        auto *client = globals.privileged()->adoptShellConnection(pair[0]);
-        files.setInheritedFd(pair[1]);
-        const bool started = client && files.start("tilanux-filemanager", {"--daemon", "--desktop-socket",
-                                                         std::to_string(base::Process::kInheritedFd)});
-        close(pair[1]);
-        ASSERT_TRUE(started);
-    }
-};
-
-TEST_P(LiveClients, InstallerUtilitiesAndHandoff)
-{
-    using namespace std::chrono_literals;
-    auto *composition = compose(true);
-    base::Process installer, utility, files;
-    for (auto *process : {&installer, &utility, &files})
-        process->setOutputForwarded(true);
-    std::vector<std::string> exits;
-    const std::pair<base::Process *, const char *> named[] {{&installer, "installer"}, {&utility, "utility"},
-                                                            {&files, "files"}};
-    for (const auto &entry : named) {
-        const char *label = entry.second;
-        entry.first->onFinished = [&exits, label](int code, bool crashed) {
-            exits.push_back(std::string(label) + (crashed ? " crashed " : " exited ") + std::to_string(code));
-        };
-    }
-    // What the window manager and the shell hold, for a failed expectation.
-    const auto describe = [&] {
-        std::ostringstream out;
-        out << "presentation " << shell::toString(composition->transition().state()) << ", wallpaper ready "
-            << composition->wallpaper().isReady() << ", installer pid "
-            << (installer.isRunning() ? installer.pid() : 0);
-        for (const auto &exit : exits)
-            out << "\n  " << exit;
-        for (const wm::Window *window : manager.windows())
-            out << "\n  window pid " << window->processId() << " app " << window->applicationId() << " role "
-                << int(window->role()) << " scope " << int(window->presentationScope()) << " mapped "
-                << window->targetVisibility() << " shown " << window->isInActivePresentation() << " stack "
-                << window->isInUtilityStack();
-        auto &tasks = shell->taskWindows();
-        const auto *current = tasks.window(tasks.activeWindow());
-        out << "\n  tasks " << tasks.windows().size() << ", active " << (current ? current->appId : "none")
-            << " pid " << (current ? current->pid : 0) << " menu " << bool(current && current->mainMenu);
-        return out.str();
-    };
-    // The component container has no session runtime. This one starts what
-    // the shell launches as the supervised runtime would, with the activation
-    // token the shell gave: the installer for Retry, and the utilities the
-    // installation presentation opens over it.
-    using Connection = base::dbus::Connection;
-    auto session = Connection::open(Connection::Bus::Session, core::mainLoop());
-    ASSERT_TRUE(session);
-    base::dbus::Object runtime(session.get(), "/AppRuntime", "org.tilanux.AppRuntime");
-    runtime.addMethod("launchCommand", [&](const std::string &id, const std::vector<std::string> &command,
-                                           const std::string &, const std::string &token) -> uint32_t {
-        EXPECT_TRUE(id == "tilanux-installer" || id == "tilanux-terminal" || id == "tilanux-disk-utility") << id;
-        EXPECT_EQ(command, std::vector<std::string> {"/usr/bin/" + id});
-        base::Process &process = id == "tilanux-installer" ? installer : utility;
-        if (command != std::vector<std::string> {"/usr/bin/" + id} || process.isRunning())
-            return 0;
-        std::vector<std::string> environment;
-        for (char **entry = environ; *entry; ++entry) {
-            if (!std::string_view(*entry).starts_with("XDG_ACTIVATION_TOKEN="))
-                environment.emplace_back(*entry);
-        }
-        if (!token.empty())
-            environment.push_back("XDG_ACTIVATION_TOKEN=" + token);
-        process.setEnvironment(std::move(environment));
-        const bool started = process.start(command.front());
-        process.setEnvironment({});
-        return started ? uint32_t(process.pid()) : 0;
-    });
-    ASSERT_TRUE(runtime.publish());
-    ASSERT_TRUE(session->requestName("org.tilanux.AppRuntime"));
-    ASSERT_TRUE(installer.start("tilanux-installer", {"--autostart"}));
-    ASSERT_TRUE(test::runUntil([&] { return active(installer) && composition->readyForStartup(); }, 20s)) << describe();
-    ASSERT_EQ(count(wm::WindowRole::Dock), 0);
-    capture("first-frame");
-    auto &menus = composition->menus();
-    ASSERT_TRUE(test::runUntil([&] { return menus.model().count() >= 5; }));
-    EXPECT_EQ(menus.model().rows()[1].title, "Tilanux Installer");
-    menus.open(1, true);
-    capture("installer-menu");
-    menus.open(2, true);
-    capture("edit");
-    menus.close();
-    if (const auto *prompt = std::getenv("TILANUX_TEST_AUTH_DIALOG")) {
-        ASSERT_TRUE(utility.start(prompt));
-        auto &tasks = shell->taskWindows();
-        // A skip-taskbar prompt takes keyboard focus but leaves the active task unchanged.
-        const auto keyboardWindow = [&] { return manager.windowForSurface(seat.focusedSurface()); };
-        ASSERT_TRUE(test::runUntil([&] {
-            const auto *focused = keyboardWindow();
-            return focused && focused->processId() == utility.pid() && focused->skipTaskbar();
-        }, 15s));
-        EXPECT_TRUE(active(installer));
-        capture("authorization");
-        inputManager.onKey(std::chrono::steady_clock::now(), KEY_ESC, true);
-        inputManager.onKey(std::chrono::steady_clock::now(), KEY_ESC, false);
-        ASSERT_TRUE(test::runUntil([&] {
-            const auto *focused = keyboardWindow();
-            return !utility.isRunning() && active(installer) && focused && focused->processId() == installer.pid();
-        }));
-        EXPECT_EQ(tasks.windows().size(), 1u);
-    }
-    // Terminal through the bar's own Terminal heading, over the installer.
-    const auto &headings = menus.model().rows();
-    const auto heading = std::find_if(headings.begin(), headings.end(), [](const auto &row) {
-        return row.kind == shell::AppMenusModel::Kind::Command;
-    });
-    ASSERT_NE(heading, headings.end());
-    menus.model().trigger(size_t(heading - headings.begin()));
-    ASSERT_TRUE(test::runUntil([&] { return active(utility); }, 15s)) << describe();
-    ASSERT_TRUE(mainWindowOf(utility));
-    EXPECT_TRUE(mainWindowOf(utility)->isInUtilityStack());
-    ASSERT_TRUE(test::runUntil([&] {
-        const auto &rows = menus.model().rows();
-        return rows.size() > 1 && rows[1].title == "Terminal";
-    }));
-    capture("terminal");
-    const auto &rows = menus.model().rows();
-    const auto window = std::find_if(rows.begin(), rows.end(), [](const auto &row) {
-        return row.kind == shell::AppMenusModel::Kind::Windows;
-    });
-    ASSERT_NE(window, rows.end());
-    menus.open(int(window - rows.begin()), true);
-    capture("terminal-windows");
-    menus.close();
-    utility.terminate();
-    ASSERT_TRUE(test::runUntil([&] { return active(installer) && !utility.isRunning(); }));
-    if (std::filesystem::exists("/usr/bin/tilanux-disk-utility")) {
-        // Started without the shell's token it is a desktop application:
-        // out of view, below nothing, never above the installer.
-        ASSERT_TRUE(utility.start("tilanux-disk-utility"));
-        ASSERT_TRUE(test::runUntil([&] {
-            const wm::Window *started = mainWindowOf(utility);
-            return started && started->targetVisibility();
-        }, 15s));
-        EXPECT_FALSE(mainWindowOf(utility)->isInActivePresentation());
-        EXPECT_FALSE(mainWindowOf(utility)->isInUtilityStack());
-        EXPECT_TRUE(active(installer));
-        capture("disk-utility-untrusted");
-        utility.terminate();
-        ASSERT_TRUE(test::runUntil([&] { return active(installer) && !utility.isRunning(); }));
-    }
-    if (std::filesystem::exists("/usr/bin/tilanux-disk-utility")) {
-        // Exercise the chooser itself and verify the previous keyboard target
-        // by opening the quit sheet after the utility releases focus.
-        const auto key = [&](uint32_t code) {
-            inputManager.onKey(std::chrono::steady_clock::now(), code, true);
-            inputManager.onKey(std::chrono::steady_clock::now(), code, false);
-        };
-        key(KEY_ENTER);
-        key(KEY_DOWN);
-        key(KEY_DOWN);
-        key(KEY_ENTER);
-        auto &tasks = shell->taskWindows();
-        ASSERT_TRUE(test::runUntil([&] {
-            const auto *current = tasks.window(tasks.activeWindow());
-            return current && current->appId == "tilanux-disk-utility";
-        }, 15s)) << describe();
-        ASSERT_TRUE(mainWindowOf(utility));
-        EXPECT_TRUE(mainWindowOf(utility)->isInUtilityStack());
-        capture("chooser-disk-utility");
-        tasks.close(tasks.activeWindow());
-        ASSERT_TRUE(test::runUntil([&] { return active(installer) && tasks.windows().size() == 1; }, 15s));
-        capture("chooser-restored");
-        tasks.close(tasks.activeWindow());
-        ASSERT_TRUE(test::runUntil([&] { return tasks.windows().size() == 2; }));
-        capture("chooser-quit");
-        key(KEY_ESC);
-        ASSERT_TRUE(test::runUntil([&] { return active(installer) && tasks.windows().size() == 1; }));
-    }
-    installer.terminate();
-    ASSERT_TRUE(test::runUntil([&] { return !installer.isRunning() && composition->readyForStartup()
-                                         && recovered(); }));
-    capture("recovery");
-    ui::Theme::setCurrent(ui::Theme::dark());
-    capture("recovery-dark");
-    ui::Theme::setCurrent(ui::Theme::light());
-    // The real Retry command starts the installer through the runtime.
-    inputManager.onKey(std::chrono::steady_clock::now(), KEY_SPACE, true);
-    inputManager.onKey(std::chrono::steady_clock::now(), KEY_SPACE, false);
-    ASSERT_TRUE(test::runUntil([&] { return active(installer) && composition->readyForStartup(); }, 15s)) << describe();
-    capture("reopened");
-    const auto attempt = [&] {
-        return bus->emitSignal("/LiveShell", "org.tilanux.LiveShell", "TryRequested");
-    };
-    ASSERT_TRUE(attempt());
-    ASSERT_TRUE(test::runUntil([&] { return shell->taskWindows().windows().size() > 1; }, 15s)) << describe();
-    ASSERT_FALSE(composition->desktop());
-    capture("handoff-failed");
-    installer.terminate();
-    ASSERT_TRUE(test::runUntil([&] { return !installer.isRunning() && recovered(); }));
-    startFiles(files);
-    ASSERT_TRUE(installer.start("tilanux-installer"));
-    ASSERT_TRUE(test::runUntil([&] { return active(installer) && composition->readyForStartup(); }, 15s)) << describe();
-    ASSERT_TRUE(attempt());
-    ASSERT_TRUE(test::runUntil([&] { return composition->desktop() != nullptr; }, 15s)) << describe();
-    ASSERT_EQ(count(wm::WindowRole::Panel), 1);
-    ASSERT_EQ(count(wm::WindowRole::Dock), 1);
-    EXPECT_EQ(desktopCount(), 1u);
-    // The installer outlives Try Tilanux: one process, its window suspended
-    // out of the desktop and out of its task tracking.
-    const pid_t installerPid = installer.pid();
-    test::runFor(2s);
-    ASSERT_TRUE(installer.isRunning());
-    EXPECT_EQ(installer.pid(), installerPid);
-    ASSERT_TRUE(mainWindowOf(installer));
-    EXPECT_FALSE(mainWindowOf(installer)->isInActivePresentation());
-    EXPECT_FALSE(active(installer));
-    for (const auto id : shell->taskWindows().windows())
-        EXPECT_NE(shell->taskWindows().window(id)->pid, installerPid);
-    capture("handoff");
-    files.terminate();
-    ASSERT_TRUE(test::runUntil([&] { return !files.isRunning() && desktopCount() == 0; }));
-    startFiles(files);
-    ASSERT_TRUE(test::runUntil([&] { return desktopCount() == 1; }, 15s));
-    // Launched again from the desktop, the running installer restores the
-    // installation presentation: the same process and window, no second
-    // installer, the desktop out of view.
-    base::Process duplicate;
-    duplicate.setOutputForwarded(true);
-    ASSERT_TRUE(duplicate.start("tilanux-installer"));
-    ASSERT_TRUE(test::runUntil([&] {
-        return !duplicate.isRunning() && active(installer)
-                && composition->transition().state() == shell::PresentationState::InstallationActive
-                && count(wm::WindowRole::Dock) == 0 && desktopHidden();
-    }, 15s)) << describe();
-    EXPECT_EQ(installer.pid(), installerPid);
-    EXPECT_EQ(composition->desktop(), nullptr);
-    ASSERT_TRUE(mainWindowOf(installer));
-    EXPECT_TRUE(mainWindowOf(installer)->isInActivePresentation());
-    EXPECT_EQ(mainWindowCount(installer), 1u);
-    capture("desktop-relaunch");
-    // Started again while it is shown, it is only brought forward.
-    ASSERT_TRUE(duplicate.start("tilanux-installer"));
-    ASSERT_TRUE(test::runUntil([&] { return !duplicate.isRunning() && active(installer); }));
-    EXPECT_EQ(installer.pid(), installerPid);
-    EXPECT_EQ(composition->transition().state(), shell::PresentationState::InstallationActive);
-    EXPECT_EQ(count(wm::WindowRole::Dock), 0);
-    session->releaseName("org.tilanux.AppRuntime");
-}
-
-INSTANTIATE_TEST_SUITE_P(Integration, LiveClients, testing::Values(1.0));
-
 class DesktopStartup : public CompositionPixels
 {
 protected:
@@ -935,7 +553,7 @@ protected:
 
 TEST_P(DesktopStartup, DirectDesktopLaunch)
 {
-    auto *composition = compose(false);
+    auto *composition = compose(core::SessionRole::Desktop);
     auto *desktop = composition->desktop();
     ASSERT_NE(desktop, nullptr);
     checkNames(true, true);

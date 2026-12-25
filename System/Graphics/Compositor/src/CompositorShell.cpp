@@ -771,7 +771,6 @@ void CompositorShell::initShell()
     bindings.accelerators = m_acceleratorController.get();
     bindings.acceleratorDelegate = m_acceleratorDelegate.get();
     bindings.keyboard = &m_keyboardSettings;
-    bindings.securePresentation = [this] { return m_sessionController.isBlocked(); };
     // The live medium still decides the presentation here; task 2.3 removes
     // m_live and lets m_options.role drive it directly.
     const SessionRole shellRole = m_live ? SessionRole::Installation : SessionRole::Desktop;

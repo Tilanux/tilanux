@@ -33,6 +33,8 @@ class AppMenusView;
 class ClipboardHistory;
 class ControlCenter;
 class DesktopPresentation;
+class InstallationComposition;
+class InstallerConnection;
 class MenuBarWindow;
 class Notifications;
 class NotRespondingSheets;
@@ -40,7 +42,7 @@ class Osd;
 class SecretPrompts;
 class ScreenCapture;
 struct ScreenCaptureServices;
-class ShellTransition;
+class SetupComposition;
 class Wallpaper;
 
 // The compositor's parts the shell drives. Each outlives the shell.
@@ -48,8 +50,6 @@ struct CompositorBindings {
     accelerators::AcceleratorController *accelerators = nullptr;
     accelerators::DBusAcceleratorDelegate *acceleratorDelegate = nullptr;
     input::KeyboardSettings *keyboard = nullptr;
-    // True while the lock or login screen is shown.
-    std::function<bool()> securePresentation;
 };
 
 class ShellComposition;
@@ -60,40 +60,39 @@ struct ComposedShell {
     ShellComposition *composition = nullptr;
 };
 
-// Builds the shell outside the greeter for the given role. For now the
-// Installation role builds the installation presentation and every other role
-// builds the desktop; task 2.2 replaces this with one composition per role.
+// Builds the one shell composition of `role` outside the greeter: Desktop,
+// Installation or Setup. The role is fixed for the process's life; there is no
+// run-time switch between compositions. The Login role's greeter composes its
+// own shell and does not reach here.
 ComposedShell composeShell(const ShellEnvironment &environment, ScreenCaptureServices capture,
                            core::SessionRole role, bool publish, const CompositorBindings &bindings);
 
-// Owns the components both presentations share (wallpaper, menu bar and its
-// indicators, notifications service, clipboard history, OSD, prompts,
-// capture, not-responding sheets) and the transition between presentations.
+// Owns the components every role shares (wallpaper, menu bar and its
+// indicators, notifications service, clipboard history, OSD, prompts, capture,
+// not-responding sheets) and, for its role, the one composition built on them:
+// the desktop presentation, the installation composition, or the setup
+// composition.
 class ShellComposition final : public Component
 {
 public:
-    // The Installation role starts in the installation presentation, which can
-    // move to the desktop and back; every other role commits the desktop at
-    // once. Task 2.2 removes the presentation switch.
     ShellComposition(Shell &shell, ScreenCaptureServices capture, core::SessionRole role, bool publish);
     ~ShellComposition() override;
 
-    // Routes the compositor's shell accelerators here once. Each checks the
-    // committed presentation when it is invoked; none holds a presentation.
+    // Routes the compositor's shell accelerators here once.
     void bindCompositor(const CompositorBindings &bindings);
 
     Wallpaper &wallpaper() const { return *m_wallpaper; }
     AppMenusView &menus() const { return *m_menus; }
     MenuBarWindow &bar() const { return *m_bar; }
-    ShellTransition &transition() const { return *m_transition; }
-    // Null unless the desktop is the committed presentation.
-    DesktopPresentation *desktop() const;
-    // The startup cover may lift: a presentation is committed and the
-    // wallpaper is ready.
+    // Null unless the Desktop role is composed.
+    DesktopPresentation *desktop() const { return m_desktop.get(); }
+    // The startup cover may lift: the role's composition is ready and the
+    // wallpaper is drawn.
     bool readyForStartup() const;
 
 private:
     Shell &m_shell;
+    core::SessionRole m_role;
     std::unique_ptr<Wallpaper> m_wallpaper;
     std::unique_ptr<Notifications> m_notifications;
     std::unique_ptr<Osd> m_osd;
@@ -103,9 +102,12 @@ private:
     AppMenusView *m_menus = nullptr;
     std::unique_ptr<MenuBarWindow> m_bar;
     std::unique_ptr<ControlCenter> m_controls;
-    // The session's: it survives every switch of presentation.
     std::unique_ptr<ClipboardHistory> m_clipboard;
-    std::unique_ptr<ShellTransition> m_transition;
+    // Exactly one of these, by role.
+    std::unique_ptr<DesktopPresentation> m_desktop;
+    std::unique_ptr<InstallerConnection> m_installer;
+    std::unique_ptr<InstallationComposition> m_installation;
+    std::unique_ptr<SetupComposition> m_setup;
     accelerators::AcceleratorController *m_accelerators = nullptr;
     accelerators::DBusAcceleratorDelegate *m_acceleratorDelegate = nullptr;
     std::vector<base::Subscription> m_subscriptions;

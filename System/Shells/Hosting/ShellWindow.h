@@ -89,9 +89,6 @@ public:
     void setProtectedFromControl(bool protectedFromControl);
     // Set before the geometry it goes with.
     void setEdgeReach(int reach);
-    // System unless the owning component ties the window to one presentation.
-    // A sheet follows the window it hangs from instead.
-    void setPresentationScope(wm::PresentationScope scope);
     void setDialog(bool dialog);
     void setExclusiveZone(wm::ScreenEdge edge, int thickness, bool yieldsToMaximized = false);
     void clearExclusiveZone();

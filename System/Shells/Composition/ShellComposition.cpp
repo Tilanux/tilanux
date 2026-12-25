@@ -18,10 +18,12 @@
 #include "Shells/ApplicationTracking/TaskManager.h"
 #include "Shells/AuthorizationPrompts/SecretPrompts.h"
 #include "Shells/Clipboard/ClipboardHistory.h"
-#include "Shells/Composition/ShellTransition.h"
 #include "Shells/Desktop/DesktopPresentation.h"
 #include "Shells/Hosting/Shell.h"
 #include "Shells/Hosting/ShellWindow.h"
+#include "Shells/Installation/InstallationComposition.h"
+#include "Shells/Installation/InstallerConnection.h"
+#include "Shells/Menus/AppMenusModel.h"
 #include "Shells/Menus/AppMenusView.h"
 #include "Shells/Menus/MenuBar.h"
 #include "Shells/Menus/MenuBarWindow.h"
@@ -30,6 +32,7 @@
 #include "Shells/OnScreenDisplay/OSD.h"
 #include "Shells/ScreenCapture/ScreenCapture.h"
 #include "Shells/ScreenCapture/ScreenGrabber.h"
+#include "Shells/Setup/SetupComposition.h"
 #include "Shells/SystemIndicators/controlcenter/ControlCenter.h"
 #include "Shells/SystemIndicators/DeviceUsage.h"
 #include "Shells/SystemIndicators/VpnNotifier.h"
@@ -53,22 +56,23 @@ void ShellComposition::bindCompositor(const CompositorBindings &bindings)
     m_accelerators = bindings.accelerators;
     m_acceleratorDelegate = bindings.acceleratorDelegate;
     if (m_acceleratorDelegate) {
-        m_acceleratorDelegate->desktopShown = [this] { return desktop() != nullptr; };
+        m_acceleratorDelegate->desktopShown = [this] { return m_desktop != nullptr; };
         m_acceleratorDelegate->launchpadToggle = [this] {
-            if (DesktopPresentation *shown = desktop())
-                shown->toggleLaunchpad();
+            if (m_desktop)
+                m_desktop->toggleLaunchpad();
         };
         m_acceleratorDelegate->clipboardToggle = [this] {
-            if (DesktopPresentation *shown = desktop())
-                shown->toggleClipboard();
+            if (m_desktop)
+                m_desktop->toggleClipboard();
         };
     }
     if (m_accelerators) {
         m_accelerators->focusNotification = [this] {
-            if (DesktopPresentation *shown = desktop())
-                shown->focusNotification();
+            if (m_desktop)
+                m_desktop->focusNotification();
         };
-        // F10 opens the installation bar; on the desktop it stays the window's.
+        // F10 opens the installation or setup bar; on the desktop it stays the
+        // window's.
         m_accelerators->canFocusMenu = [this] { return m_bar->installation(); };
         m_accelerators->focusMenu = [this] {
             if (m_bar->installation())
@@ -82,11 +86,11 @@ void ShellComposition::bindCompositor(const CompositorBindings &bindings)
         m_subscriptions.push_back(keyboard->layoutChanged.connect(updateInput));
         updateInput();
     }
-    m_transition->setSecurePresentation(bindings.securePresentation);
 }
 
 ShellComposition::ShellComposition(Shell &shell, ScreenCaptureServices capture, core::SessionRole role, bool publish)
     : m_shell(shell)
+    , m_role(role)
     , m_wallpaper(std::make_unique<Wallpaper>(&shell))
     , m_notifications(std::make_unique<Notifications>(shell.bus(), shell.applications(), &shell.tasks(),
                                                        Notifications::Files::defaults(), &shell.launcher()))
@@ -94,13 +98,10 @@ ShellComposition::ShellComposition(Shell &shell, ScreenCaptureServices capture, 
     , m_sheets(std::make_unique<NotRespondingSheets>(&shell))
     , m_secrets(SecretPrompts::create(&shell))
 {
-    // Task 2.2 replaces this with one composition per role; for now the
-    // Installation role drives the installation presentation and every other
-    // role the desktop, reproducing the previous live-medium behaviour.
-    const bool liveMedium = role == core::SessionRole::Installation;
+    const bool desktop = role == core::SessionRole::Desktop;
 
     capture.dock = [this] {
-        DesktopPresentation *shown = m_transition ? desktop() : nullptr;
+        DesktopPresentation *shown = m_desktop.get();
         return shown ? shown->captureDock() : std::nullopt;
     };
     capture.desktop = [this](wm::Window *desktop, const std::string &output) {
@@ -113,8 +114,8 @@ ShellComposition::ShellComposition(Shell &shell, ScreenCaptureServices capture, 
             shell.bus(), shell.bus() ? base::dbus::Connection::system(core::mainLoop()) : nullptr,
             &shell.tasks(), preferencesFile("shell"));
     m_bar = std::make_unique<MenuBarWindow>(&shell, std::move(menu),
-                                            liveMedium ? MenuBarWindow::Configuration::Installation
-                                                       : MenuBarWindow::Configuration::Desktop);
+                                            desktop ? MenuBarWindow::Configuration::Desktop
+                                                    : MenuBarWindow::Configuration::Installation);
     auto *bar = m_bar.get();
     bar->setWallpaper(m_wallpaper.get());
     auto menus = std::make_unique<AppMenusView>(&shell, bar->appMenusHost());
@@ -143,10 +144,45 @@ ShellComposition::ShellComposition(Shell &shell, ScreenCaptureServices capture, 
     }
     m_clipboard = std::make_unique<ClipboardHistory>(shell.bus(), *shell.seat()->selection());
 
-    m_transition = std::make_unique<ShellTransition>(
-            shell,
-            ShellTransition::SharedComponents {*m_wallpaper, *m_notifications, *m_bar, *m_menus, *m_clipboard},
-            liveMedium, publish);
+    // One composition for the role. Installation and Setup show the softened
+    // wallpaper backdrop with banners suppressed; the desktop shows its own.
+    switch (role) {
+    case core::SessionRole::Desktop: {
+        m_wallpaper->setStaticPresentation(false);
+        // No requestDesktopSurface: on an installed system Files shows its
+        // desktop surface unasked.
+        DesktopPresentation::Services services {*m_wallpaper, *m_bar, *m_notifications, *m_clipboard, {}, publish};
+        m_desktop = std::make_unique<DesktopPresentation>(shell, std::move(services));
+        break;
+    }
+    case core::SessionRole::Installation: {
+        m_notifications->banners().setBannersSuppressed(true);
+        m_wallpaper->setStaticPresentation(true);
+        m_wallpaper->prepareStaticPresentation();
+        AppMenusModel::InstallationCommands commands;
+        commands.openTerminal = [this] {
+            if (m_installation)
+                m_installation->openTerminal();
+        };
+        m_menus->model().setInstallationCommands(std::move(commands));
+        m_installer = std::make_unique<InstallerConnection>(shell);
+        m_installation = std::make_unique<InstallationComposition>(shell, InstallationComposition::Services {*m_installer});
+        break;
+    }
+    case core::SessionRole::Setup: {
+        m_notifications->banners().setBannersSuppressed(true);
+        m_wallpaper->setStaticPresentation(true);
+        m_wallpaper->prepareStaticPresentation();
+        // The installation/setup bar without a Terminal heading: setup offers
+        // no terminal.
+        m_menus->model().setInstallationCommands(AppMenusModel::InstallationCommands {});
+        m_setup = std::make_unique<SetupComposition>(shell);
+        break;
+    }
+    case core::SessionRole::Login:
+        break;
+    }
+
     if (publish) {
         m_osd->registerService();
         screenshot->registerService();
@@ -171,8 +207,13 @@ ShellComposition::~ShellComposition()
         m_accelerators->focusMenu = {};
     }
     m_subscriptions.clear();
-    // The presentations go before the shared components they use.
-    m_transition.reset();
+    // The bar keeps no command of a composition that goes.
+    m_menus->model().setInstallationCommands(std::nullopt);
+    // The role compositions go before the shared components they use.
+    m_desktop.reset();
+    m_setup.reset();
+    m_installation.reset();
+    m_installer.reset();
     m_bar->onStopRecording = {};
     m_bar->setIndicators(nullptr);
     m_bar->removePanels(m_controls.get());
@@ -181,14 +222,21 @@ ShellComposition::~ShellComposition()
     m_capture.reset();
 }
 
-DesktopPresentation *ShellComposition::desktop() const
-{
-    return m_transition->desktop();
-}
-
 bool ShellComposition::readyForStartup() const
 {
-    return m_wallpaper->isReady() && m_transition->model().committed().has_value();
+    if (!m_wallpaper->isReady())
+        return false;
+    switch (m_role) {
+    case core::SessionRole::Desktop:
+        return m_desktop && m_desktop->isReady();
+    case core::SessionRole::Installation:
+        return m_wallpaper->isStaticPresentationPrepared() && m_installation && m_installation->isReady();
+    case core::SessionRole::Setup:
+        return m_wallpaper->isStaticPresentationPrepared() && m_setup && m_setup->isReady();
+    case core::SessionRole::Login:
+        break;
+    }
+    return true;
 }
 
 } // namespace tilanux::shell

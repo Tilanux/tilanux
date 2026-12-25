@@ -152,8 +152,6 @@ void InstallerConnection::windowAdded(wm::Window *window)
 {
     if (!isMainWindowCandidate(*window) || !runsInstaller(window->processId()))
         return;
-    // Hidden from the desktop from its first frame; dialogs follow it.
-    window->setPresentationScope(wm::PresentationScope::Installation);
     if (belongsToInstaller(*window))
         changed();
 }
@@ -175,8 +173,7 @@ wm::Window *InstallerConnection::window() const
     if (!manager || !m_process)
         return nullptr;
     for (wm::Window *window : manager->windows()) {
-        if (isMainWindowCandidate(*window) && window->targetVisibility()
-            && window->presentationScope() == wm::PresentationScope::Installation && belongsToInstaller(*window))
+        if (isMainWindowCandidate(*window) && window->targetVisibility() && belongsToInstaller(*window))
             return window;
     }
     return nullptr;

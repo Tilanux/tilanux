@@ -72,8 +72,6 @@ bool UtilityStack::add(Window *window)
         return false;
     const auto depth = uint32_t(members().size());
     window->assignUtilityStack(true);
-    window->setPresentationScope(m_anchor ? m_anchor->presentationScope()
-                                          : m_manager->activePresentationScope());
     restack(window);
     if (m_manager->hasWindow(window) && window->state()->isNormal()) {
         const Window *reference = m_anchor ? m_anchor : window;
@@ -92,17 +90,6 @@ std::vector<Window *> UtilityStack::members() const
             members.push_back(window);
     }
     return members;
-}
-
-void UtilityStack::release()
-{
-    for (Window *window : members()) {
-        if (!m_manager->hasWindow(window))
-            continue;
-        window->assignUtilityStack(false);
-        window->setPresentationScope(PresentationScope::Desktop);
-        restack(window);
-    }
 }
 
 Window *UtilityStack::focusAfterClosing() const

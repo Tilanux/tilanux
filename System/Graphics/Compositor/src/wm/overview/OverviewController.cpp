@@ -425,7 +425,7 @@ void OverviewController::updateNodes(bool animate)
         for (Window *window : windows) {
             if (window->isShellWindow() || layerFor(window) != StackingLayer::Normal
                 || window->state()->isMinimized() || window->isHidden() || !animationOf(window)
-                || !window->targetVisibility() || !window->isInActivePresentation())
+                || !window->targetVisibility())
                 continue;
             const Desk *desk = desks->deskOf(transientRoot(window));
             for (size_t index = 0; index < contents.size(); ++index) {

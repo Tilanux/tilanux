@@ -93,11 +93,6 @@ bool ExecutableSecurityDelegate::showsSystemDialogs(int64_t pid) const
     return runsOneOf(static_cast<pid_t>(pid), m_systemDialogClients);
 }
 
-bool ExecutableSecurityDelegate::isSystemDialogClient(const wl_client *client) const
-{
-    return runsOneOf(client, m_systemDialogClients);
-}
-
 bool ExecutableSecurityDelegate::canControlComputer(const wl_client *client) const
 {
     return m_captureEnabled && runsOneOf(client, m_computerControlClients);

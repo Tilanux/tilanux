@@ -21,15 +21,12 @@ namespace tilanux::shell {
 
 class Shell;
 
-// The live session's installer. It is the owner of org.tilanux.InstallerWindow
-// whose process the kernel reports running /usr/bin/tilanux-installer, pinned
-// by its start time against PID reuse; only that connection may drive the
-// LiveShell interface. Lives for the whole live session, across presentations.
-//
-// Every top-level window of a process running the installer executable is put
-// in the Installation scope when it maps, from the client's kernel
-// credentials, never from its app id or title. That only keeps the window out
-// of the desktop; it grants nothing.
+// The installation session's installer. It is the owner of
+// org.tilanux.InstallerWindow whose process the kernel reports running
+// /usr/bin/tilanux-installer, pinned by its start time against PID reuse. The
+// installer's main window is the anchor the utility stack keeps Terminal and
+// Disk Utility above. Identity comes from the client's kernel credentials,
+// never from its app id or title; it grants nothing.
 class InstallerConnection
 {
 public:

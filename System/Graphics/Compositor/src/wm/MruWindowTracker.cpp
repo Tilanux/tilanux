@@ -26,9 +26,6 @@ bool canIncludeWindowInMruList(const Window *window)
         return false;
     if (window->transientParent())
         return false;
-    // Outside the active presentation a window is in no list at all.
-    if (!window->isInActivePresentation())
-        return false;
     return window->targetVisibility() || window->state()->isMinimized() || window->isHidden();
 }
 

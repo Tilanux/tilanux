@@ -648,13 +648,6 @@ void ShellSurface::onWindowDeskHiddenChanged(Window *window)
     configure();
 }
 
-void ShellSurface::onWindowPresentationChanged(Window *window)
-{
-    if (window != m_window)
-        return;
-    configure();
-}
-
 void ShellSurface::onWindowUtilityStackChanged(Window *window)
 {
     if (window != m_window)
@@ -741,8 +734,7 @@ void ShellSurface::configure()
         state.maximizable = m_window->isResizable();
         state.minimizable = !m_window->isInUtilityStack();
         state.suspended = m_window->stateType() == WindowStateType::Minimized
-                || m_window->isHidden() || m_window->isDeskHidden()
-                || !m_window->isInActivePresentation();
+                || m_window->isHidden() || m_window->isDeskHidden();
         if (state.resizing && m_manager->eventHandler()->draggedWindow() == m_window)
             resizeEdge = m_manager->eventHandler()->draggedEdge();
     } else {
@@ -815,7 +807,6 @@ void ShellSurface::mapToplevel()
     init.title = m_title;
     init.applicationId = m_applicationId;
     init.processId = m_processId;
-    init.presentationScope = m_presentationScope;
     init.decorated = decorationMode() == DecorationMode::ServerSide;
     init.minimumSize = m_minimumSize.isEmpty() ? base::Size(1, 1) : m_minimumSize;
     init.maximumSize = m_maximumSize;

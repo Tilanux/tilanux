@@ -192,8 +192,8 @@ public:
     // Null unless decorated and a frame provider is installed.
     WindowFrame *frame() const { return m_frame.get(); }
 
-    // False while minimized, hidden, on an inactive desk or outside the active presentation.
-    bool isVisible() const { return m_visible && !m_deskHidden && !m_outsidePresentation; }
+    // False while minimized, hidden or on an inactive desk.
+    bool isVisible() const { return m_visible && !m_deskHidden; }
 
     // The window's own visibility, whatever its desk.
     bool targetVisibility() const { return m_visible; }
@@ -208,17 +208,7 @@ public:
 
     void setHidden(bool hidden);
 
-    PresentationScope presentationScope() const { return m_presentationScope; }
-
-    // Transient children follow; a child takes its parent's scope when
-    // attached and keeps it when detached.
-    void setPresentationScope(PresentationScope scope);
-
-    // False while outside the window manager's active presentation scope.
-    // Independent of hidden, minimized and desk state, which it never changes.
-    bool isInActivePresentation() const { return !m_outsidePresentation; }
-
-    // Inherited by transient children, like the presentation scope.
+    // Inherited by transient children.
     bool isInUtilityStack() const { return m_inUtilityStack; }
 
     // Multiplied by the client's own set_opacity.
@@ -314,11 +304,8 @@ private:
     friend class WindowState;
     friend class ToplevelEventHandler;
 
-    // Scope and membership of this window and its transient descendants,
-    // without the window manager's update.
-    void assignPresentationScope(PresentationScope scope);
+    // Utility-stack membership of this window and its transient descendants.
     void assignUtilityStack(bool member);
-    void setOutsidePresentation(bool outside);
     void setActiveInternal(bool active);
     void setResizingInternal(bool resizing);
     void setDraggedInternal(bool dragged);
@@ -372,8 +359,6 @@ private:
     bool m_visible = true;
     bool m_hidden = false;
     bool m_deskHidden = false;
-    PresentationScope m_presentationScope = PresentationScope::Desktop;
-    bool m_outsidePresentation = false;
     bool m_inUtilityStack = false;
     bool m_active = false;
     bool m_resizing = false;

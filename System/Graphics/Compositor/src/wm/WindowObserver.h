@@ -41,8 +41,6 @@ public:
 
     virtual void onWindowHiddenChanged(Window* window) { }
     virtual void onWindowDeskHiddenChanged(Window* window) { }
-    // Window::isInActivePresentation() changed.
-    virtual void onWindowPresentationChanged(Window* window) { }
     virtual void onWindowUtilityStackChanged(Window* window) { }
 
     virtual void onWindowMinimizedSnapshotChanged(Window* window) { }

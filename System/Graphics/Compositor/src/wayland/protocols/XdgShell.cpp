@@ -896,9 +896,6 @@ void xdg_wm_base_get_xdg_surface(wl_client* client, wl_resource* resource, uint3
     pid_t pid = 0;
     wl_client_get_credentials(client, &pid, nullptr, nullptr);
     shellSurface->setProcessId(pid);
-    // Decided from the kernel's view of the client, never from what it says of itself.
-    if (shell->security() && shell->security()->isSystemDialogClient(client))
-        shellSurface->setPresentationScope(wm::PresentationScope::System);
 
     // The role itself is only taken by get_toplevel or get_popup; until then
     // the surface is an xdg_surface with nothing to show.
