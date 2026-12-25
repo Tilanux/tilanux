@@ -1,0 +1,39 @@
+Source: tilanux-setup-assistant
+Section: admin
+Priority: optional
+Maintainer: Asaad Khan <developer.asaad@gmail.com>
+Build-Depends: cmake (>= 3.22),
+               debhelper-compat (= 13)
+Standards-Version: 4.7.2
+Homepage: https://github.com/Tilanux/tilanux
+
+Package: tilanux-setup-assistant
+Architecture: any
+Depends: adduser,
+         polkitd,
+         ${misc:Depends},
+         ${shlibs:Depends}
+Description: Tilanux first-boot setup state and assistant
+ The native first-boot Setup Assistant of the installed Tilanux system and the
+ tooling around the root-owned setup state that governs it.
+ .
+ This package ships the setup-state library and the tilanux-setup-state helper
+ over /var/lib/tilanux/setup-pending, whose presence is the single signal that
+ first-boot setup is pending. The installation service creates the state on the
+ target through this helper; the display manager removes it after a usable
+ account exists. Installing or upgrading the package never creates the state.
+ .
+ It creates the dedicated tilanux-setup system account (locked password, no
+ login shell) that runs setup, and installs the Polkit rules that authorize
+ that account, only from a local active session, for account administration,
+ locale, keyboard, time, host name, NetworkManager system connections and power
+ off or reboot.
+
+Package: tilanux-setup-assistant-dev
+Architecture: any
+Section: libdevel
+Depends: tilanux-setup-assistant (= ${binary:Version}),
+         ${misc:Depends}
+Description: Tilanux setup state development files
+ C++ headers and the CMake target for the setup-state library, so the display
+ manager can link Tilanux::SetupState to check and clear the setup state.

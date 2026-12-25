@@ -1,0 +1,13 @@
+tilanux-setup-assistant (1.0-1) UNRELEASED; urgency=medium
+
+  * Initial release. Introduces the first-boot setup state: the setup-state
+    library and the tilanux-setup-state helper over the root-owned
+    /var/lib/tilanux/setup-pending, created only when the installation
+    service invokes the helper and never by a maintainer script. Creates the
+    tilanux-setup system account (locked password, no login shell) that runs
+    setup, and ships the Polkit rules scoping that account to account
+    administration, locale, keyboard, time, host name, NetworkManager system
+    connections and power off or reboot, only from a local active session.
+    The Setup Assistant GUI application follows in a later change.
+
+ -- Asaad Khan <developer.asaad@gmail.com>  Fri, 26 Dec 2026 12:00:00 +0000

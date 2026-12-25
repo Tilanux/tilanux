@@ -1,0 +1,45 @@
+// Tilanux first-boot Setup Assistant privilege boundary.
+//
+// The dedicated tilanux-setup user runs the first-boot Setup Assistant and
+// nothing else. It is authorized only for the system configuration setup
+// performs -- account administration, system locale and keyboard, date and
+// time, host name, NetworkManager system connections, and power off / reboot
+// -- and only from a local, active session. There is no broader authority
+// and no global bypass: every other action and every other subject falls
+// through to the system's own policy.
+polkit.addRule(function(action, subject) {
+    if (subject.user != "tilanux-setup" || !subject.local || !subject.active)
+        return;
+
+    var allowed = {
+        // Create the first account and set its password and picture.
+        "org.freedesktop.accounts.user-administration": true,
+        // System locale and keyboard layout (org.freedesktop.locale1).
+        "org.freedesktop.locale1.set-locale": true,
+        "org.freedesktop.locale1.set-keyboard": true,
+        // Date, time and automatic time (org.freedesktop.timedate1).
+        "org.freedesktop.timedate1.set-time": true,
+        "org.freedesktop.timedate1.set-timezone": true,
+        "org.freedesktop.timedate1.set-ntp": true,
+        // Static host name (org.freedesktop.hostname1).
+        "org.freedesktop.hostname1.set-hostname": true,
+        "org.freedesktop.hostname1.set-static-hostname": true,
+        // Finish by powering off or rebooting (org.freedesktop.login1).
+        "org.freedesktop.login1.power-off": true,
+        "org.freedesktop.login1.power-off-multiple-sessions": true,
+        "org.freedesktop.login1.reboot": true,
+        "org.freedesktop.login1.reboot-multiple-sessions": true
+    };
+    if (allowed[action.id] === true)
+        return polkit.Result.YES;
+
+    // NetworkManager: connect during setup and store the chosen connection
+    // as a system connection available to every account.
+    if (action.id == "org.freedesktop.NetworkManager.settings.modify.system" ||
+        action.id == "org.freedesktop.NetworkManager.settings.modify.own" ||
+        action.id == "org.freedesktop.NetworkManager.network-control" ||
+        action.id == "org.freedesktop.NetworkManager.wifi.scan" ||
+        action.id == "org.freedesktop.NetworkManager.enable-disable-wifi" ||
+        action.id == "org.freedesktop.NetworkManager.enable-disable-network")
+        return polkit.Result.YES;
+});

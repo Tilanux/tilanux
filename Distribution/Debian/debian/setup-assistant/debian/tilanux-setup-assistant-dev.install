@@ -1,0 +1,3 @@
+usr/include/tilanux-setupstate
+usr/lib/*/cmake
+usr/lib/*/*.so
