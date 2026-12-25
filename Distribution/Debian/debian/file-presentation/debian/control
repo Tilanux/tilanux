@@ -1,0 +1,39 @@
+Source: tilanux-file-presentation
+Section: libs
+Priority: optional
+Maintainer: Asaad Khan <developer.asaad@gmail.com>
+Build-Depends: cmake,
+               debhelper-compat (= 13),
+               tilanux-platform-dev,
+               tilanux-framework-dev (>= 2.0~),
+               libicu-dev,
+               pkg-config
+Standards-Version: 4.7.2
+Homepage: https://github.com/Tilanux/tilanux
+
+Package: tilanux-file-presentation
+Architecture: any
+Depends: tilanux-file-services,
+         tilanux-ui1,
+         tilanux-framework (>= 2.0~),
+         ${misc:Depends},
+         ${shlibs:Depends}
+Breaks: tilanux-filemanager (<< 1.2~)
+Replaces: tilanux-filemanager (<< 1.2~)
+Description: Tilanux system file presentation
+ The resident process that owns the system file chooser
+ (org.tilanux.FileChooser), the Quick Look previews (org.tilanux.FilePreview)
+ and the desktop file surface, with the shared file-browsing library the
+ Files browser links. These capabilities are provided independently of the
+ optional Files application.
+
+Package: tilanux-file-presentation-dev
+Architecture: any
+Section: libdevel
+Depends: tilanux-file-presentation (= ${binary:Version}),
+         tilanux-framework-dev (>= 2.0~),
+         ${misc:Depends}
+Description: Tilanux file presentation development files
+ C++ headers and CMake targets for the shared file-browsing library:
+ listing, the folder model, thumbnails, file operations and the shared
+ file-browsing views and dialogs.

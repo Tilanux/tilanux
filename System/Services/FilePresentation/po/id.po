@@ -1,0 +1,1299 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: tilanux-filemanager\n"
+"Report-Msgid-Bugs-To: https://github.com/tilanux\n"
+"POT-Creation-Date: 2026-11-22 18:34+0800\n"
+"PO-Revision-Date: 2026-11-13 16:33+0800\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: id\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: daemon/ArchiveJob.cpp
+msgid "Unknown ZIP error"
+msgstr "Kesalahan ZIP tidak dikenal"
+
+#: daemon/ArchiveJob.cpp
+msgid "Password-protected RAR archives are not supported"
+msgstr "Arsip RAR yang dilindungi kata sandi tidak didukung"
+
+#: daemon/ArchiveJob.cpp
+msgid "Password-protected 7z archives are not supported"
+msgstr "Arsip 7z yang dilindungi kata sandi tidak didukung"
+
+#: daemon/ArchiveJob.cpp
+msgid "This kind of ZIP encryption is not supported"
+msgstr "Jenis enkripsi ZIP ini tidak didukung"
+
+#: daemon/ArchiveJob.cpp
+msgid "Password-protected archives of this format are not supported"
+msgstr "Arsip dengan format ini yang dilindungi kata sandi tidak didukung"
+
+#: daemon/ArchiveJob.cpp
+msgid "Unknown archive error"
+msgstr "Kesalahan arsip tidak dikenal"
+
+#: daemon/ArchiveJob.cpp
+msgid "Could not allocate memory for the archive"
+msgstr "Tidak dapat mengalokasikan memori untuk arsip"
+
+#: daemon/ArchiveJob.cpp
+msgid "The first part of this multi-part archive is missing"
+msgstr "Bagian pertama dari arsip multibagian ini tidak ada"
+
+#: daemon/ArchiveJob.cpp
+#, python-brace-format
+msgid "The source no longer exists: {path}"
+msgstr "Sumber sudah tidak ada: {path}"
+
+#: daemon/ArchiveJob.cpp
+#, python-brace-format
+msgid "Could not read symbolic link: {path}"
+msgstr "Tidak dapat membaca tautan simbolis: {path}"
+
+#: daemon/ArchiveJob.cpp
+#, python-brace-format
+msgid "The source is not a regular file: {path}"
+msgstr "Sumber bukan file biasa: {path}"
+
+#: daemon/ArchiveJob.cpp
+msgid "No files were selected"
+msgstr "Tidak ada file yang dipilih"
+
+#: daemon/ArchiveJob.cpp
+#, python-brace-format
+msgid "The destination folder does not exist: {path}"
+msgstr "Folder tujuan tidak ada: {path}"
+
+#: daemon/ArchiveJob.cpp
+msgid "Could not allocate memory for symbolic link"
+msgstr "Tidak dapat mengalokasikan memori untuk tautan simbolis"
+
+#: daemon/ArchiveJob.cpp
+#, python-brace-format
+msgid "Could not create {path}"
+msgstr "Tidak dapat membuat {path}"
+
+#: daemon/ArchiveJob.cpp
+#, python-brace-format
+msgid "Could not create {path}: {error}"
+msgstr "Tidak dapat membuat {path}: {error}"
+
+#: daemon/ArchiveJob.cpp
+msgid "Only one archive can be extracted at a time"
+msgstr "Hanya satu arsip yang dapat diekstrak dalam satu waktu"
+
+#: daemon/ArchiveJob.cpp
+msgid "Unrecognized archive format"
+msgstr "Format arsip tidak dikenali"
+
+#: daemon/ArchiveJob.cpp
+msgid "Could not create a temporary extraction folder"
+msgstr "Tidak dapat membuat folder ekstraksi sementara"
+
+#: daemon/ArchiveJob.cpp
+#, python-brace-format
+msgid "Unsafe path in archive: {path}"
+msgstr "Jalur tidak aman dalam arsip: {path}"
+
+#: daemon/ArchiveJob.cpp
+#, python-brace-format
+msgid "Hard links in archives are not supported: {path}"
+msgstr "Tautan keras dalam arsip tidak didukung: {path}"
+
+#: daemon/ArchiveJob.cpp
+#, python-brace-format
+msgid "Invalid symbolic link path in archive: {path}"
+msgstr "Jalur tautan simbolis tidak valid dalam arsip: {path}"
+
+#: daemon/ArchiveJob.cpp
+#, python-brace-format
+msgid "Invalid symbolic link target: {path}"
+msgstr "Target tautan simbolis tidak valid: {path}"
+
+#: daemon/ArchiveJob.cpp
+#, python-brace-format
+msgid "Special files in archives are not supported: {path}"
+msgstr "File khusus dalam arsip tidak didukung: {path}"
+
+#: daemon/ArchiveJob.cpp
+#, python-brace-format
+msgid "Could not create the parent folder for {path}"
+msgstr "Tidak dapat membuat folder induk untuk {path}"
+
+#: daemon/ArchiveJob.cpp
+#, python-brace-format
+msgid "Could not write {path}: {error}"
+msgstr "Tidak dapat menulis {path}: {error}"
+
+#: daemon/ArchiveJob.cpp
+#, python-brace-format
+msgid "Symbolic link parent in archive: {path}"
+msgstr "Induk berupa tautan simbolis dalam arsip: {path}"
+
+#: daemon/ArchiveJob.cpp
+#, python-brace-format
+msgid "Duplicate path in archive: {path}"
+msgstr "Jalur ganda dalam arsip: {path}"
+
+#: daemon/ArchiveJob.cpp
+#, python-brace-format
+msgid "Could not restore symbolic link: {path}"
+msgstr "Tidak dapat memulihkan tautan simbolis: {path}"
+
+#: daemon/FileOperationsService.cpp
+msgid "The task could not be published"
+msgstr "Tugas tidak dapat dipublikasikan"
+
+#: mountd/Apfs.cpp mountd/HfsPlus.cpp
+msgid "The volume in the disk image is damaged."
+msgstr "Volume dalam image disk rusak."
+
+#: mountd/Apfs.cpp mountd/DiskImageBackend.cpp
+msgid "The disk image holds no volume that can be opened."
+msgstr "Image disk tidak berisi volume yang dapat dibuka."
+
+#: mountd/Apfs.cpp mountd/DiskImage.cpp
+msgid "Encrypted disk images cannot be opened."
+msgstr "Image disk terenkripsi tidak dapat dibuka."
+
+#: mountd/DiskImage.cpp
+msgid "The file is not a disk image that can be opened."
+msgstr "File ini bukan image disk yang dapat dibuka."
+
+#: mountd/DiskImage.cpp
+msgid "Sparse disk images cannot be opened."
+msgstr "Image disk sparse tidak dapat dibuka."
+
+#: mountd/DiskImage.cpp
+msgid "Disk images split into several files cannot be opened."
+msgstr "Image disk yang terbagi menjadi beberapa file tidak dapat dibuka."
+
+#: mountd/DiskImage.cpp
+msgid "The disk image is damaged."
+msgstr "Image disk rusak."
+
+#: mountd/DiskImage.cpp
+msgid "The disk image uses a compression that cannot be read."
+msgstr "Image disk menggunakan kompresi yang tidak dapat dibaca."
+
+#: mountd/FuseMount.cpp
+#, python-brace-format
+msgid "Cannot create {path}"
+msgstr "Tidak dapat membuat {path}"
+
+#: mountd/FuseMount.cpp
+msgid "Cannot start the FUSE session"
+msgstr "Tidak dapat memulai sesi FUSE"
+
+#: mountd/FuseMount.cpp
+#, python-brace-format
+msgid "Cannot mount {path}"
+msgstr "Tidak dapat mengaitkan {path}"
+
+#: mountd/MountService.cpp
+#, python-brace-format
+msgid "“{path}” is not an absolute path."
+msgstr "“{path}” bukan jalur absolut."
+
+#: mountd/MountService.cpp
+#, python-brace-format
+msgid "“{location}” is not a location that can be connected to."
+msgstr "“{location}” bukan lokasi yang dapat dihubungkan."
+
+#: mountd/MountService.cpp
+#, python-brace-format
+msgid "Already connecting to “{location}”."
+msgstr "Sedang menghubungkan ke “{location}”."
+
+#: mountd/MtpBackend.cpp
+msgid "The device could not be opened. Unplug it and connect it again."
+msgstr "Perangkat tidak dapat dibuka. Cabut lalu sambungkan kembali."
+
+#: mountd/MtpBackend.cpp
+msgid "The device's files are not available. Unlock it and allow access to its data on its screen; if that does not help, choose file transfer in its USB settings."
+msgstr "File perangkat tidak tersedia. Buka kunci perangkat dan izinkan akses ke datanya di layarnya; jika tidak membantu, pilih transfer file di pengaturan USB-nya."
+
+#: mountd/SftpBackend.cpp
+msgid "Cannot start an SSH session"
+msgstr "Tidak dapat memulai sesi SSH"
+
+#: mountd/SmbBackend.cpp
+msgid "The share does not exist."
+msgstr "Folder bersama tidak ada."
+
+#: mountd/SmbBackend.cpp
+msgid "The server could not be reached."
+msgstr "Server tidak dapat dijangkau."
+
+#: src/app/Dialogs.cpp src/model/FolderModel.cpp
+msgid "Delete"
+msgstr "Hapus"
+
+#: src/app/Dialogs.cpp
+msgid "Do you want to delete it permanently?"
+msgstr "Apakah Anda ingin menghapusnya secara permanen?"
+
+#: src/app/Dialogs.cpp src/model/FolderModel.cpp
+msgid "Empty Trash"
+msgstr "Kosongkan Tempat Sampah"
+
+#: src/app/Dialogs.cpp
+msgid "Do you want to permanently delete all files from the Trash?"
+msgstr "Apakah Anda ingin menghapus semua file di Tempat Sampah secara permanen?"
+
+#: src/app/Dialogs.cpp
+msgid "Run Program"
+msgstr "Jalankan Program"
+
+#: src/app/Dialogs.cpp
+#, python-brace-format
+msgid "“{name}” is a program. Only run it if you trust where it came from."
+msgstr "“{name}” adalah program. Jalankan hanya jika Anda memercayai asalnya."
+
+#: src/app/Dialogs.cpp
+msgid "Run"
+msgstr "Jalankan"
+
+#: src/chooser/ChooserWindow.cpp src/model/Places.cpp src/views/Sidebar.cpp
+msgid "Favorites"
+msgstr "Favorit"
+
+#: src/chooser/ChooserWindow.cpp
+msgid "Save As:"
+msgstr "Simpan Sebagai:"
+
+#: src/chooser/ChooserWindow.cpp
+msgid "File Type:"
+msgstr "Jenis File:"
+
+#: src/chooser/ChooserWindow.cpp src/model/FolderModel.cpp
+msgid "New Folder"
+msgstr "Folder Baru"
+
+#: src/chooser/ChooserWindow.cpp src/dialogs/ArchivePasswordDialog.cpp
+#: src/dialogs/OpenWithDialog.cpp src/dialogs/ServerDialogs.cpp
+#: src/dialogs/UnlockDialog.cpp
+msgid "Cancel"
+msgstr "Batal"
+
+#: src/chooser/ChooserWindow.cpp
+msgid "Replace File?"
+msgstr "Ganti File?"
+
+#: src/chooser/ChooserWindow.cpp
+#, python-brace-format
+msgid "“{name}” already exists. Replace it?"
+msgstr "“{name}” sudah ada. Ganti?"
+
+#: src/chooser/ChooserWindow.cpp src/dialogs/IoTaskDialog.cpp
+msgid "Replace"
+msgstr "Ganti"
+
+#: src/chooser/ChooserWindow.cpp
+msgid "Device unavailable"
+msgstr "Perangkat tidak tersedia"
+
+#: src/chooser/ChooserWindow.cpp src/dialogs/IoTaskDialog.cpp
+#: src/views/Sidebar.cpp
+msgid "Close"
+msgstr "Tutup"
+
+#: src/chooser/ChooserWindow.cpp
+msgid "Folder name"
+msgstr "Nama folder"
+
+#: src/chooser/ChooserWindow.cpp
+msgid "Create"
+msgstr "Buat"
+
+#: src/chooser/FileChooser.cpp
+msgid "Save File"
+msgstr "Simpan File"
+
+#: src/chooser/FileChooser.cpp src/dialogs/OpenWithDialog.cpp
+#: src/model/FolderModel.cpp
+msgid "Open"
+msgstr "Buka"
+
+#: src/chooser/FileChooser.cpp
+msgid "Save"
+msgstr "Simpan"
+
+#: src/chooser/FileChooser.cpp
+msgid "Select Folder"
+msgstr "Pilih Folder"
+
+#: src/chooser/FileChooser.cpp
+msgid "Select a file"
+msgstr "Pilih file"
+
+#: src/chooser/FileChooser.cpp
+#, python-brace-format
+msgid "{n} item selected"
+msgid_plural "{n} items selected"
+msgstr[0] "{n} item dipilih"
+
+#: src/chooser/FileChooser.cpp
+msgid "This folder is unavailable or cannot be read."
+msgstr "Folder ini tidak tersedia atau tidak dapat dibaca."
+
+#: src/chooser/FileChooser.cpp
+msgid "The folder could not be created. Choose another name."
+msgstr "Folder tidak dapat dibuat. Pilih nama lain."
+
+#: src/chooser/FileChooser.cpp
+msgid "Enter a file name without slashes."
+msgstr "Masukkan nama file tanpa garis miring."
+
+#: src/chooser/FileChooser.cpp
+msgid "You do not have permission to save here."
+msgstr "Anda tidak memiliki izin untuk menyimpan di sini."
+
+#: src/chooser/FileChooser.cpp
+msgid "Choose a local file or folder."
+msgstr "Pilih file atau folder lokal."
+
+#: src/chooser/FileChooser.cpp
+msgid "The selected item is no longer available."
+msgstr "Item yang dipilih sudah tidak tersedia."
+
+#: src/chooser/FileChooser.cpp
+msgid "Select folders only."
+msgstr "Pilih folder saja."
+
+#: src/chooser/FileChooser.cpp
+msgid "Select files only."
+msgstr "Pilih file saja."
+
+#: src/chooser/FileChooser.cpp
+msgid "Select a file to open."
+msgstr "Pilih file untuk dibuka."
+
+#: src/chooser/FileChooser.cpp
+msgid "A suggested file name is invalid."
+msgstr "Nama file yang disarankan tidak valid."
+
+#: src/chooser/FileChooser.cpp
+msgid "No file names were provided."
+msgstr "Tidak ada nama file yang diberikan."
+
+#: src/core/Dates.cpp
+msgid "Now"
+msgstr "Sekarang"
+
+#: src/core/Dates.cpp
+#, python-brace-format
+msgid "{n} minute ago"
+msgid_plural "{n} minutes ago"
+msgstr[0] "{n} menit yang lalu"
+
+#: src/core/Dates.cpp
+#, python-brace-format
+msgid "{n} hour ago"
+msgid_plural "{n} hours ago"
+msgstr[0] "{n} jam yang lalu"
+
+#: src/core/Dates.cpp
+#, python-brace-format
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] "{n} hari yang lalu"
+
+#: src/core/Dates.cpp
+#, python-brace-format
+msgid "Today at {time}"
+msgstr "Hari ini pukul {time}"
+
+#: src/core/Dates.cpp
+#, python-brace-format
+msgid "Yesterday at {time}"
+msgstr "Kemarin pukul {time}"
+
+#: src/core/Mounts.cpp
+msgid "No session bus"
+msgstr "Tidak ada bus sesi"
+
+#: src/core/StandardFolders.cpp src/views/FolderWindow.cpp
+msgid "Home"
+msgstr "Beranda"
+
+#: src/core/StandardFolders.cpp src/desktop/DesktopWindow.cpp
+msgid "Desktop"
+msgstr "Desktop"
+
+#: src/core/StandardFolders.cpp
+msgid "Documents"
+msgstr "Dokumen"
+
+#: src/core/StandardFolders.cpp
+msgid "Downloads"
+msgstr "Unduhan"
+
+#: src/core/StandardFolders.cpp
+msgid "Music"
+msgstr "Musik"
+
+#: src/core/StandardFolders.cpp
+msgid "Pictures"
+msgstr "Gambar"
+
+#: src/core/StandardFolders.cpp
+msgid "Videos"
+msgstr "Video"
+
+#: src/core/StandardFolders.cpp
+msgid "Templates"
+msgstr "Templat"
+
+#: src/core/StandardFolders.cpp
+msgid "Public"
+msgstr "Publik"
+
+#: src/core/StandardFolders.cpp
+msgid "Applications"
+msgstr "Aplikasi"
+
+#: src/desktop/DesktopWindow.cpp src/views/FolderWindow.cpp
+msgid "File"
+msgstr "File"
+
+#: src/desktop/DesktopWindow.cpp src/views/FolderWindow.cpp
+msgid "New Window"
+msgstr "Jendela Baru"
+
+#: src/desktop/DesktopWindow.cpp src/views/FolderWindow.cpp
+msgid "Edit"
+msgstr "Edit"
+
+#: src/desktop/DesktopWindow.cpp src/views/FolderMenu.cpp
+#: src/views/FolderWindow.cpp
+msgid "Select All"
+msgstr "Pilih Semua"
+
+#: src/desktop/DesktopWindow.cpp src/views/FolderWindow.cpp
+msgid "View"
+msgstr "Tampilan"
+
+#: src/dialogs/ArchivePasswordDialog.cpp
+#, python-brace-format
+msgid "The password for “{name}” is incorrect. Try again."
+msgstr "Kata sandi untuk “{name}” salah. Coba lagi."
+
+#: src/dialogs/ArchivePasswordDialog.cpp
+#, python-brace-format
+msgid "Enter the password to extract “{name}”."
+msgstr "Masukkan kata sandi untuk mengekstrak “{name}”."
+
+#: src/dialogs/ArchivePasswordDialog.cpp src/dialogs/ServerDialogs.cpp
+msgid "Password"
+msgstr "Kata sandi"
+
+#: src/dialogs/ArchivePasswordDialog.cpp
+msgid "Extract"
+msgstr "Ekstrak"
+
+#: src/dialogs/ArchivePasswordDialog.cpp
+msgid "Password Required"
+msgstr "Kata Sandi Diperlukan"
+
+#: src/dialogs/IoTaskDialog.cpp
+msgid "Replace Item"
+msgstr "Ganti Item"
+
+#: src/dialogs/IoTaskDialog.cpp
+#, python-brace-format
+msgid "An older item named “{name}” already exists in this location."
+msgstr "Item lama bernama “{name}” sudah ada di lokasi ini."
+
+#: src/dialogs/IoTaskDialog.cpp
+#, python-brace-format
+msgid "A newer item named “{name}” already exists in this location."
+msgstr "Item yang lebih baru bernama “{name}” sudah ada di lokasi ini."
+
+#: src/dialogs/IoTaskDialog.cpp
+#, python-brace-format
+msgid "An item named “{name}” already exists in this location."
+msgstr "Item bernama “{name}” sudah ada di lokasi ini."
+
+#: src/dialogs/IoTaskDialog.cpp
+msgid "Do you want to replace it with the link you’re creating?"
+msgstr "Apakah Anda ingin menggantinya dengan tautan yang sedang Anda buat?"
+
+#: src/dialogs/IoTaskDialog.cpp
+msgid "Do you want to replace it with the newer one you’re moving?"
+msgstr "Apakah Anda ingin menggantinya dengan item lebih baru yang sedang Anda pindahkan?"
+
+#: src/dialogs/IoTaskDialog.cpp
+msgid "Do you want to replace it with the older one you’re moving?"
+msgstr "Apakah Anda ingin menggantinya dengan item lebih lama yang sedang Anda pindahkan?"
+
+#: src/dialogs/IoTaskDialog.cpp
+msgid "Do you want to replace it with the one you’re moving?"
+msgstr "Apakah Anda ingin menggantinya dengan item yang sedang Anda pindahkan?"
+
+#: src/dialogs/IoTaskDialog.cpp
+msgid "Do you want to replace it with the newer one you’re restoring?"
+msgstr "Apakah Anda ingin menggantinya dengan item lebih baru yang sedang Anda pulihkan?"
+
+#: src/dialogs/IoTaskDialog.cpp
+msgid "Do you want to replace it with the older one you’re restoring?"
+msgstr "Apakah Anda ingin menggantinya dengan item lebih lama yang sedang Anda pulihkan?"
+
+#: src/dialogs/IoTaskDialog.cpp
+msgid "Do you want to replace it with the one you’re restoring?"
+msgstr "Apakah Anda ingin menggantinya dengan item yang sedang Anda pulihkan?"
+
+#: src/dialogs/IoTaskDialog.cpp
+msgid "Do you want to replace it with the newer one you’re copying?"
+msgstr "Apakah Anda ingin menggantinya dengan item lebih baru yang sedang Anda salin?"
+
+#: src/dialogs/IoTaskDialog.cpp
+msgid "Do you want to replace it with the older one you’re copying?"
+msgstr "Apakah Anda ingin menggantinya dengan item lebih lama yang sedang Anda salin?"
+
+#: src/dialogs/IoTaskDialog.cpp
+msgid "Do you want to replace it with the one you’re copying?"
+msgstr "Apakah Anda ingin menggantinya dengan item yang sedang Anda salin?"
+
+#: src/dialogs/IoTaskDialog.cpp
+msgid "Apply to All"
+msgstr "Terapkan ke Semua"
+
+#: src/dialogs/IoTaskDialog.cpp src/dialogs/ProgressRow.cpp
+msgid "Stop"
+msgstr "Hentikan"
+
+#: src/dialogs/IoTaskDialog.cpp
+msgid "Skip"
+msgstr "Lewati"
+
+#: src/dialogs/IoTaskDialog.cpp
+msgid "Keep Both"
+msgstr "Simpan Keduanya"
+
+#: src/dialogs/IoTaskDialog.cpp
+#, python-brace-format
+msgid "Modifying “{name}” requires an administrator name and password."
+msgstr "Mengubah “{name}” memerlukan nama dan kata sandi administrator."
+
+#: src/dialogs/IoTaskDialog.cpp
+msgid "Authenticate"
+msgstr "Autentikasi"
+
+#: src/dialogs/IoTaskDialog.cpp
+#, python-brace-format
+msgid "Copying “{name}” to “{destination}”"
+msgstr "Menyalin “{name}” ke “{destination}”"
+
+#: src/dialogs/IoTaskDialog.cpp
+#, python-brace-format
+msgid "Copying {n} item to “{destination}”"
+msgid_plural "Copying {n} items to “{destination}”"
+msgstr[0] "Menyalin {n} item ke “{destination}”"
+
+#: src/dialogs/IoTaskDialog.cpp
+#, python-brace-format
+msgid "Moving “{name}” to “{destination}”"
+msgstr "Memindahkan “{name}” ke “{destination}”"
+
+#: src/dialogs/IoTaskDialog.cpp
+#, python-brace-format
+msgid "Moving {n} item to “{destination}”"
+msgid_plural "Moving {n} items to “{destination}”"
+msgstr[0] "Memindahkan {n} item ke “{destination}”"
+
+#: src/dialogs/IoTaskDialog.cpp
+#, python-brace-format
+msgid "Moving “{name}” to Trash"
+msgstr "Memindahkan “{name}” ke Tempat Sampah"
+
+#: src/dialogs/IoTaskDialog.cpp
+#, python-brace-format
+msgid "Moving {n} item to Trash"
+msgid_plural "Moving {n} items to Trash"
+msgstr[0] "Memindahkan {n} item ke Tempat Sampah"
+
+#: src/dialogs/IoTaskDialog.cpp
+#, python-brace-format
+msgid "Restoring “{name}”"
+msgstr "Memulihkan “{name}”"
+
+#: src/dialogs/IoTaskDialog.cpp
+#, python-brace-format
+msgid "Restoring {n} item"
+msgid_plural "Restoring {n} items"
+msgstr[0] "Memulihkan {n} item"
+
+#: src/dialogs/IoTaskDialog.cpp
+#, python-brace-format
+msgid "Deleting “{name}”"
+msgstr "Menghapus “{name}”"
+
+#: src/dialogs/IoTaskDialog.cpp
+#, python-brace-format
+msgid "Deleting {n} item"
+msgid_plural "Deleting {n} items"
+msgstr[0] "Menghapus {n} item"
+
+#: src/dialogs/IoTaskDialog.cpp
+msgid "Emptying Trash"
+msgstr "Mengosongkan Tempat Sampah"
+
+#: src/dialogs/IoTaskDialog.cpp
+#, python-brace-format
+msgid "Renaming “{name}” to “{destination}”"
+msgstr "Mengganti nama “{name}” menjadi “{destination}”"
+
+#: src/dialogs/IoTaskDialog.cpp
+#, python-brace-format
+msgid "Creating “{name}”"
+msgstr "Membuat “{name}”"
+
+#: src/dialogs/IoTaskDialog.cpp
+#, python-brace-format
+msgid "Creating links in “{destination}”"
+msgstr "Membuat tautan di “{destination}”"
+
+#: src/dialogs/IoTaskDialog.cpp
+#, python-brace-format
+msgid "Compressing to “{destination}”"
+msgstr "Mengompresi ke “{destination}”"
+
+#: src/dialogs/IoTaskDialog.cpp
+#, python-brace-format
+msgid "Extracting to “{destination}”"
+msgstr "Mengekstrak ke “{destination}”"
+
+#: src/dialogs/IoTaskDialog.cpp
+msgid "Preparing…"
+msgstr "Menyiapkan…"
+
+#: src/dialogs/IoTaskDialog.cpp
+msgid "About a second remaining"
+msgstr "Sekitar satu detik lagi"
+
+#: src/dialogs/IoTaskDialog.cpp
+#, python-brace-format
+msgid "About {n} second remaining"
+msgid_plural "About {n} seconds remaining"
+msgstr[0] "Sekitar {n} detik lagi"
+
+#: src/dialogs/IoTaskDialog.cpp
+msgid "About a minute remaining"
+msgstr "Sekitar satu menit lagi"
+
+#: src/dialogs/IoTaskDialog.cpp
+#, python-brace-format
+msgid "About {n} minute remaining"
+msgid_plural "About {n} minutes remaining"
+msgstr[0] "Sekitar {n} menit lagi"
+
+#: src/dialogs/IoTaskDialog.cpp
+msgid "Stopping…"
+msgstr "Menghentikan…"
+
+#: src/dialogs/IoTaskDialog.cpp
+msgid "Waiting for your choice"
+msgstr "Menunggu pilihan Anda"
+
+#: src/dialogs/IoTaskDialog.cpp
+msgid "Finishing…"
+msgstr "Menyelesaikan…"
+
+#: src/dialogs/IoTaskDialog.cpp
+msgid "Working…"
+msgstr "Memproses…"
+
+#: src/dialogs/IoTaskDialog.cpp
+#, python-brace-format
+msgid "Working on “{name}”…"
+msgstr "Memproses “{name}”…"
+
+#: src/dialogs/IoTaskDialog.cpp
+#, python-brace-format
+msgid "{processed} of {total}"
+msgstr "{processed} dari {total}"
+
+#: src/dialogs/IoTaskDialog.cpp
+#, python-brace-format
+msgid "{processed} of {n} item"
+msgid_plural "{processed} of {n} items"
+msgstr[0] "{processed} dari {n} item"
+
+#. TRANSLATORS: progress and the time left, such as "3 of 10 items — About a minute remaining".
+#: src/dialogs/IoTaskDialog.cpp
+#, python-brace-format
+msgid "{amount} — {remaining}"
+msgstr "{amount} — {remaining}"
+
+#: src/dialogs/IoTaskDialog.cpp
+#, python-brace-format
+msgid "“{name}” already exists in this location."
+msgstr "“{name}” sudah ada di lokasi ini."
+
+#: src/dialogs/OpenWithDialog.cpp
+msgid "Open With"
+msgstr "Buka Dengan"
+
+#: src/dialogs/OpenWithDialog.cpp
+msgid "No applications"
+msgstr "Tidak ada aplikasi"
+
+#: src/dialogs/OpenWithDialog.cpp
+msgid "Set as default"
+msgstr "Jadikan bawaan"
+
+#: src/dialogs/PropertiesDialog.cpp src/model/FolderModel.cpp
+msgid "Properties"
+msgstr "Properti"
+
+#: src/dialogs/PropertiesDialog.cpp
+#, python-brace-format
+msgid "{n} file"
+msgid_plural "{n} files"
+msgstr[0] "{n} file"
+
+#: src/dialogs/PropertiesDialog.cpp
+msgid "Type:"
+msgstr "Jenis:"
+
+#: src/dialogs/PropertiesDialog.cpp
+msgid "Location:"
+msgstr "Lokasi:"
+
+#: src/dialogs/PropertiesDialog.cpp
+msgid "Size:"
+msgstr "Ukuran:"
+
+#: src/dialogs/PropertiesDialog.cpp
+msgid "Calculating…"
+msgstr "Menghitung…"
+
+#: src/dialogs/PropertiesDialog.cpp
+msgid "Created:"
+msgstr "Dibuat:"
+
+#: src/dialogs/PropertiesDialog.cpp
+msgid "Modified:"
+msgstr "Diubah:"
+
+#: src/dialogs/PropertiesDialog.cpp
+msgid "Accessed:"
+msgstr "Diakses:"
+
+#. TRANSLATORS: example addresses; keep the two addresses as they are.
+#: src/dialogs/ServerDialogs.cpp
+msgid "smb://server/share or sftp://user@server"
+msgstr "smb://server/share atau sftp://user@server"
+
+#: src/dialogs/ServerDialogs.cpp
+msgid "Recent Servers"
+msgstr "Server Terbaru"
+
+#: src/dialogs/ServerDialogs.cpp src/views/Sidebar.cpp
+msgid "Connect"
+msgstr "Hubungkan"
+
+#: src/dialogs/ServerDialogs.cpp
+msgid "Connect to Server"
+msgstr "Hubungkan ke Server"
+
+#: src/dialogs/ServerDialogs.cpp
+#, python-brace-format
+msgid "The name or password for “{address}” is incorrect. Try again."
+msgstr "Nama atau kata sandi untuk “{address}” salah. Coba lagi."
+
+#: src/dialogs/ServerDialogs.cpp
+#, python-brace-format
+msgid "Enter your name and password for “{address}”."
+msgstr "Masukkan nama dan kata sandi Anda untuk “{address}”."
+
+#: src/dialogs/ServerDialogs.cpp
+msgid "Registered user"
+msgstr "Pengguna terdaftar"
+
+#: src/dialogs/ServerDialogs.cpp
+msgid "Guest"
+msgstr "Tamu"
+
+#: src/dialogs/ServerDialogs.cpp
+msgctxt "user name"
+msgid "Name"
+msgstr "Nama"
+
+#: src/dialogs/ServerDialogs.cpp
+msgid "Domain (optional)"
+msgstr "Domain (opsional)"
+
+#: src/dialogs/ServerDialogs.cpp
+msgid "Remember this password"
+msgstr "Ingat kata sandi ini"
+
+#: src/dialogs/UnlockDialog.cpp
+#, python-brace-format
+msgid "Enter the passphrase to unlock “{name}”."
+msgstr "Masukkan frasa sandi untuk membuka kunci “{name}”."
+
+#: src/dialogs/UnlockDialog.cpp
+msgid "Passphrase"
+msgstr "Frasa sandi"
+
+#: src/dialogs/UnlockDialog.cpp
+msgid "Unlock"
+msgstr "Buka Kunci"
+
+#: src/dialogs/UnlockDialog.cpp
+msgid "Unlocking…"
+msgstr "Membuka kunci…"
+
+#: src/dialogs/UnlockDialog.cpp
+msgid "Unlock failed."
+msgstr "Gagal membuka kunci."
+
+#: src/dialogs/UnlockDialog.cpp
+msgid "Unlock Volume"
+msgstr "Buka Kunci Volume"
+
+#: src/model/FolderModel.cpp src/preview/PreviewWindow.cpp
+#, python-brace-format
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] "{n} item"
+
+#: src/model/FolderModel.cpp
+msgid "Folder"
+msgstr "Folder"
+
+#: src/model/FolderModel.cpp
+msgid "Application"
+msgstr "Aplikasi"
+
+#: src/model/FolderModel.cpp src/model/Places.cpp src/views/FolderWindow.cpp
+msgid "Trash"
+msgstr "Tempat Sampah"
+
+#: src/model/FolderModel.cpp
+msgctxt "default file name"
+msgid "New Folder"
+msgstr "Folder Baru"
+
+#: src/model/FolderModel.cpp
+msgctxt "default file name"
+msgid "New Text"
+msgstr "Teks Baru"
+
+#: src/model/FolderModel.cpp
+msgid "Only local files can be compressed."
+msgstr "Hanya file lokal yang dapat dikompresi."
+
+#: src/model/FolderModel.cpp
+msgctxt "default file name"
+msgid "Archive"
+msgstr "Arsip"
+
+#: src/model/FolderModel.cpp
+msgctxt "default file name"
+msgid "Extracted"
+msgstr "Hasil Ekstrak"
+
+#: src/model/FolderModel.cpp
+msgid "Compressing canceled."
+msgstr "Kompresi dibatalkan."
+
+#: src/model/FolderModel.cpp
+msgid "Extracting canceled."
+msgstr "Ekstraksi dibatalkan."
+
+#: src/model/FolderModel.cpp
+msgid "Open with"
+msgstr "Buka dengan"
+
+#: src/model/FolderModel.cpp
+msgid "Show in Enclosing Folder"
+msgstr "Tampilkan di Folder Induk"
+
+#: src/model/FolderModel.cpp
+msgid "Compress"
+msgstr "Kompres"
+
+#: src/model/FolderModel.cpp
+msgid "Cut"
+msgstr "Potong"
+
+#: src/model/FolderModel.cpp
+msgid "Copy"
+msgstr "Salin"
+
+#: src/model/FolderModel.cpp
+msgid "Paste"
+msgstr "Tempel"
+
+#: src/model/FolderModel.cpp
+msgid "New Text"
+msgstr "Teks Baru"
+
+#: src/model/FolderModel.cpp
+msgid "Move To Trash"
+msgstr "Pindahkan ke Tempat Sampah"
+
+#: src/model/FolderModel.cpp
+msgid "Rename"
+msgstr "Ganti Nama"
+
+#: src/model/FolderModel.cpp
+msgid "Open in Terminal"
+msgstr "Buka di Terminal"
+
+#: src/model/FolderModel.cpp
+msgid "Set as Wallpaper"
+msgstr "Jadikan Wallpaper"
+
+#: src/model/FolderModel.cpp
+msgid "Change background"
+msgstr "Ubah latar belakang"
+
+#: src/model/FolderModel.cpp
+msgid "Restore"
+msgstr "Pulihkan"
+
+#: src/model/FolderModel.cpp
+msgid "Show Hidden Files"
+msgstr "Tampilkan File Tersembunyi"
+
+#: src/model/FolderModel.cpp src/views/PathBar.cpp src/views/Sidebar.cpp
+msgid "Open In New Window"
+msgstr "Buka di Jendela Baru"
+
+#: src/model/FolderModel.cpp src/views/FolderWindow.cpp src/views/PathBar.cpp
+#: src/views/Sidebar.cpp
+msgid "Open In New Tab"
+msgstr "Buka di Tab Baru"
+
+#: src/model/FolderModel.cpp
+msgid "Undo"
+msgstr "Urungkan"
+
+#: src/model/FolderModel.cpp
+msgid "Redo"
+msgstr "Ulangi"
+
+#: src/model/FolderModel.cpp
+#, python-brace-format
+msgid "Compress “{name}”"
+msgstr "Kompres “{name}”"
+
+#: src/model/FolderModel.cpp
+msgid "Compress Items"
+msgstr "Kompres Item"
+
+#: src/model/FolderModel.cpp
+msgid "Hide Hidden Files"
+msgstr "Sembunyikan File Tersembunyi"
+
+#: src/model/PathBarModel.cpp src/model/Places.cpp
+msgid "Computer"
+msgstr "Komputer"
+
+#: src/model/Places.cpp
+msgid "Locations"
+msgstr "Lokasi"
+
+#: src/model/Places.cpp
+msgid "Internal Drives"
+msgstr "Drive Internal"
+
+#: src/model/Places.cpp
+msgid "Network"
+msgstr "Jaringan"
+
+#: src/model/Places.cpp
+#, python-brace-format
+msgid "“{address}” is not a server address. Enter one such as smb://server/share or sftp://user@server."
+msgstr "“{address}” bukan alamat server. Masukkan alamat seperti smb://server/share atau sftp://user@server."
+
+#: src/model/Places.cpp
+msgid "It is in use. Close the files open there and try again."
+msgstr "Sedang digunakan. Tutup file yang terbuka di sana dan coba lagi."
+
+#: src/ops/Operations.cpp
+msgid "The file operations service stopped."
+msgstr "Layanan operasi file berhenti."
+
+#: src/ops/Operations.cpp
+msgid "The session bus cannot be reached."
+msgstr "Bus sesi tidak dapat dijangkau."
+
+#: src/preview/PreviewController.cpp
+msgid "Preview is unavailable for this location."
+msgstr "Pratinjau tidak tersedia untuk lokasi ini."
+
+#: src/preview/PreviewController.cpp
+msgid "This file is no longer available."
+msgstr "File ini sudah tidak tersedia."
+
+#. TRANSLATORS: the shown file's place among those previewed, such as "3 of 10".
+#: src/preview/PreviewWindow.cpp
+#, python-brace-format
+msgid "{index} of {count}"
+msgstr "{index} dari {count}"
+
+#. TRANSLATORS: on a previewed font file. "Install" adds the font to the user's fonts, "Remove" takes
+#. it out of them again, "Installed" says the font came with the system.
+#: src/preview/PreviewWindow.cpp
+msgid "Install"
+msgstr "Instal"
+
+#: src/preview/PreviewWindow.cpp
+msgid "Remove"
+msgstr "Hapus"
+
+#: src/preview/PreviewWindow.cpp
+msgid "Installed"
+msgstr "Terinstal"
+
+#: src/preview/PreviewWindow.cpp
+#, python-brace-format
+msgid "Open with {application}"
+msgstr "Buka dengan {application}"
+
+#. TRANSLATORS: a folder's size and how many items it holds, such as "4 KB, 3 items".
+#: src/preview/PreviewWindow.cpp
+#, python-brace-format
+msgid "{size}, {count}"
+msgstr "{size}, {count}"
+
+#: src/preview/PreviewWindow.cpp
+msgid "The rest of this file is not shown."
+msgstr "Sisa file ini tidak ditampilkan."
+
+#: src/preview/PreviewWindow.cpp
+msgid "This image could not be displayed."
+msgstr "Gambar ini tidak dapat ditampilkan."
+
+#: src/preview/PreviewWindow.cpp
+msgid "Quick Look"
+msgstr "Lihat Cepat"
+
+#: src/views/FolderMenu.cpp
+msgid "New Documents"
+msgstr "Dokumen Baru"
+
+#. TRANSLATORS: the last item of the Open with submenu, which lists every application.
+#: src/views/FolderMenu.cpp
+msgid "Other"
+msgstr "Lainnya"
+
+#: src/views/FolderPage.cpp
+msgid "No Results"
+msgstr "Tidak Ada Hasil"
+
+#: src/views/FolderPage.cpp
+#, python-brace-format
+msgid "Searching “{text}”"
+msgstr "Mencari “{text}”"
+
+#: src/views/FolderWindow.cpp
+msgid "Search:"
+msgstr "Cari:"
+
+#. TRANSLATORS: the folder a search looks in, in quotation marks.
+#: src/views/FolderWindow.cpp
+#, python-brace-format
+msgid "“{name}”"
+msgstr "“{name}”"
+
+#. TRANSLATORS: a button that empties the Trash.
+#: src/views/FolderWindow.cpp
+msgid "Empty"
+msgstr "Kosongkan"
+
+#: src/views/FolderWindow.cpp data/tilanux-filemanager.desktop
+msgid "Files"
+msgstr "File"
+
+#: src/views/FolderWindow.cpp
+msgid "Close Tab"
+msgstr "Tutup Tab"
+
+#: src/views/FolderWindow.cpp
+msgid "Browses and organizes your files."
+msgstr "Menjelajahi dan mengatur file Anda."
+
+#: src/views/FolderWindow.cpp
+msgid "About Files"
+msgstr "Tentang File"
+
+#: src/views/FolderWindow.cpp
+msgid "Hide Files"
+msgstr "Sembunyikan File"
+
+#: src/views/FolderWindow.cpp
+msgid "New Tab"
+msgstr "Tab Baru"
+
+#: src/views/FolderWindow.cpp
+msgid "Find"
+msgstr "Cari"
+
+#: src/views/FolderWindow.cpp
+msgid "Close Window"
+msgstr "Tutup Jendela"
+
+#: src/views/FolderWindow.cpp
+msgid "as Icons"
+msgstr "sebagai Ikon"
+
+#: src/views/FolderWindow.cpp
+msgid "as List"
+msgstr "sebagai Daftar"
+
+#: src/views/FolderWindow.cpp
+msgid "Sort By"
+msgstr "Urutkan Menurut"
+
+#: src/views/FolderWindow.cpp
+msgid "Refresh"
+msgstr "Segarkan"
+
+#: src/views/FolderWindow.cpp src/views/FolderListView.cpp
+msgid "Name"
+msgstr "Nama"
+
+#: src/views/FolderWindow.cpp src/views/FolderListView.cpp
+msgid "Original Location"
+msgstr "Lokasi Asal"
+
+#: src/views/FolderWindow.cpp src/views/FolderListView.cpp
+msgid "Date Deleted"
+msgstr "Tanggal Dihapus"
+
+#: src/views/FolderWindow.cpp
+msgid "Date"
+msgstr "Tanggal"
+
+#: src/views/FolderWindow.cpp
+msgid "Type"
+msgstr "Jenis"
+
+#: src/views/FolderWindow.cpp src/views/FolderListView.cpp
+msgid "Size"
+msgstr "Ukuran"
+
+#: src/views/FolderWindow.cpp
+msgid "Go"
+msgstr "Pergi"
+
+#: src/views/FolderWindow.cpp
+msgid "Back"
+msgstr "Kembali"
+
+#: src/views/FolderWindow.cpp
+msgid "Forward"
+msgstr "Maju"
+
+#: src/views/FolderWindow.cpp
+msgid "Enclosing Folder"
+msgstr "Folder Induk"
+
+#: src/views/FolderWindow.cpp
+msgid "Go to Location…"
+msgstr "Pergi ke Lokasi…"
+
+#: src/views/FolderWindow.cpp
+msgid "Connect to Server…"
+msgstr "Hubungkan ke Server…"
+
+#: src/views/FolderWindow.cpp
+msgid "Window"
+msgstr "Jendela"
+
+#: src/views/FolderWindow.cpp
+msgid "Minimize"
+msgstr "Minimalkan"
+
+#: src/views/FolderWindow.cpp
+msgid "Zoom"
+msgstr "Zoom"
+
+#: src/views/FolderWindow.cpp
+msgid "Show Previous Tab"
+msgstr "Tampilkan Tab Sebelumnya"
+
+#: src/views/FolderWindow.cpp
+msgid "Show Next Tab"
+msgstr "Tampilkan Tab Berikutnya"
+
+#: src/views/FolderListView.cpp
+msgid "Date Modified"
+msgstr "Tanggal Diubah"
+
+#: src/views/FolderListView.cpp
+msgid "Kind"
+msgstr "Jenis"
+
+#: src/views/PathBar.cpp
+msgid "Search or Enter Path"
+msgstr "Cari atau Masukkan Jalur"
+
+#: src/views/PreviewClient.cpp
+#, python-brace-format
+msgid "Could not open preview: {error}"
+msgstr "Tidak dapat membuka pratinjau: {error}"
+
+#: src/views/RenameEditor.cpp
+msgid "Choose a name other than . or .."
+msgstr "Pilih nama selain . atau .."
+
+#: src/views/RenameEditor.cpp
+msgid "Names cannot contain / or line breaks."
+msgstr "Nama tidak boleh berisi / atau baris baru."
+
+#: src/views/Sidebar.cpp
+msgid "Remove from Favorites"
+msgstr "Hapus dari Favorit"
+
+#: src/views/Sidebar.cpp
+msgid "Eject"
+msgstr "Keluarkan"
+
+#: src/views/Sidebar.cpp
+msgid "Unmount"
+msgstr "Lepas Kait"
+
+#: src/views/Sidebar.cpp
+msgid "Server Identity Changed"
+msgstr "Identitas Server Berubah"
+
+#: src/views/Sidebar.cpp
+msgid "Unknown Server"
+msgstr "Server Tidak Dikenal"
+
+#: src/views/Sidebar.cpp
+#, python-brace-format
+msgid "The identity of “{address}” is not the one it had before. Someone may be impersonating it. Connect only if its administrator changed its key."
+msgstr "Identitas “{address}” tidak sama dengan sebelumnya. Seseorang mungkin sedang menyamar sebagai server ini. Hubungkan hanya jika administratornya telah mengubah kuncinya."
+
+#: src/views/Sidebar.cpp
+#, python-brace-format
+msgid "The identity of “{address}” cannot be verified. Check that its key fingerprint is the one you expect before you connect."
+msgstr "Identitas “{address}” tidak dapat diverifikasi. Pastikan sidik jari kuncinya sesuai harapan Anda sebelum menghubungkan."
+
+#: src/views/Sidebar.cpp
+msgid "Connect Anyway"
+msgstr "Tetap Hubungkan"
+
+#: src/views/Sidebar.cpp
+msgid "Device operation failed"
+msgstr "Operasi perangkat gagal"
+
+#: data/tilanux-filemanager.desktop
+msgid "File Manager"
+msgstr "Pengelola File"
+
+#: data/tilanux-filemanager.desktop
+msgid "Browse and manage your files"
+msgstr "Jelajahi dan kelola file Anda"

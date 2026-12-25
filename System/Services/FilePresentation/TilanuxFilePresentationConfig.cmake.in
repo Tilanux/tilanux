@@ -1,0 +1,7 @@
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+find_dependency(TilanuxUI)
+find_dependency(TilanuxFiles)
+
+include("${CMAKE_CURRENT_LIST_DIR}/FilePresentationTargets.cmake")

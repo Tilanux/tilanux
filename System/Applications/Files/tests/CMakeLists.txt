@@ -12,26 +12,34 @@ find_program(FILE_OPERATIONS_DAEMON tilanux-filemanager-daemon
     PATHS ${CMAKE_INSTALL_FULL_LIBEXECDIR} REQUIRED)
 pkg_check_modules(LibArchive REQUIRED IMPORTED_TARGET libarchive)
 
-add_executable(filemanager-capture Capture.cpp)
-target_link_libraries(filemanager-capture PRIVATE fm-ui)
+# The desktop file surface lives in tilanux-file-presentation; the benches and
+# the drag and shortcut tests exercise it from its sources in the sibling
+# component, against the same shared library the browser links.
+set(FILE_PRESENTATION_SRC ${PROJECT_SOURCE_DIR}/../../Services/FilePresentation/src)
+add_library(fm-desktop-fixtures STATIC
+    ${FILE_PRESENTATION_SRC}/desktop/DesktopGridView.cpp
+    ${FILE_PRESENTATION_SRC}/desktop/DesktopSurface.cpp
+    ${FILE_PRESENTATION_SRC}/desktop/DesktopWindow.cpp
+)
+target_include_directories(fm-desktop-fixtures PUBLIC ${FILE_PRESENTATION_SRC})
+target_link_libraries(fm-desktop-fixtures PUBLIC fm-browser Tilanux::FilePresentation)
 
-# The models and the UI on a headless application, on a bus of their own.
-add_executable(filemanager-tests TestMain.cpp ChooserTest.cpp FolderModelTest.cpp PlacesTest.cpp PreviewTest.cpp
-    LauncherTest.cpp PositionerTest.cpp ShortcutTest.cpp HeaderTest.cpp GridColumnsTest.cpp
-    PreviewClientTest.cpp DropTest.cpp DSStoreTest.cpp DiskImageWindowTest.cpp)
+add_executable(filemanager-capture Capture.cpp)
+target_link_libraries(filemanager-capture PRIVATE fm-desktop-fixtures)
+
+# The browser models and views on a headless application, on a bus of their own.
+add_executable(filemanager-tests TestMain.cpp FolderModelTest.cpp GridColumnsTest.cpp HeaderTest.cpp
+    PreviewClientTest.cpp DropTest.cpp DiskImageWindowTest.cpp ShortcutTest.cpp)
 target_include_directories(filemanager-tests PRIVATE ${PROJECT_SOURCE_DIR}/../../Services/FileServices/tests)
 pkg_check_modules(FilemanagerTestSystemd REQUIRED IMPORTED_TARGET libsystemd)
-target_link_libraries(filemanager-tests PRIVATE fm-ui GTest::gtest PkgConfig::FilemanagerTestSystemd PkgConfig::LibArchive)
+target_link_libraries(filemanager-tests PRIVATE fm-desktop-fixtures GTest::gtest
+    PkgConfig::FilemanagerTestSystemd PkgConfig::LibArchive)
 target_compile_definitions(filemanager-tests PRIVATE
     FILEMANAGER_DAEMON="${FILE_OPERATIONS_DAEMON}")
 add_test(NAME filemanager
          COMMAND ${DBUS_RUN_SESSION_EXECUTABLE} --config-file=${CMAKE_CURRENT_SOURCE_DIR}/dbus-session.conf
                  -- $<TARGET_FILE:filemanager-tests>)
 
-# The listing benchmark: a folder listed and sorted, timed.
-add_executable(fmbench FMBench.cpp)
-target_link_libraries(fmbench PRIVATE fm-core)
-
 # The views' benchmark: scrolling and selecting in a headless window, timed.
 add_executable(viewbench ViewBench.cpp)
-target_link_libraries(viewbench PRIVATE fm-ui)
+target_link_libraries(viewbench PRIVATE fm-desktop-fixtures)

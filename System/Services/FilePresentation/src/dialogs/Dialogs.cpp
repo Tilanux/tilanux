@@ -4,7 +4,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "app/Dialogs.h"
+#include "dialogs/Dialogs.h"
 #include "core/Launcher.h"
 #include "core/StandardFolders.h"
 #include "dialogs/IoTaskDialog.h"

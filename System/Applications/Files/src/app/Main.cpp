@@ -5,8 +5,6 @@
 // See LICENSE and NOTICE at the repository root.
 
 #include "app/Application.h"
-#include "core/Launcher.h"
-#include "desktop/DesktopSurface.h"
 
 #include "base/CommandLine.h"
 #include "base/DBus.h"
@@ -15,9 +13,7 @@
 #include "base/Timer.h"
 #include "ui/Application.h"
 
-#include <climits>
 #include <cstdio>
-#include <cstdlib>
 #include <unistd.h>
 
 using namespace tilanux;
@@ -73,23 +69,7 @@ int main(int argc, char** argv)
     parser.addOption({"daemon", "Keep running for the session"});
     parser.addOption({std::vector<std::string> {"e", "empty-trash"}, "Empty Trash"});
     parser.addOption({std::vector<std::string> {"mtr", "move-to-trash"}, "Move To Trash"});
-    // The session hands the daemon its trusted Wayland connection for the desktop.
-    parser.addOption({"desktop-socket", "Show the desktop on this Wayland socket descriptor", "fd"});
-    parser.addOption({"desktop-window", "Show the desktop in an ordinary window"});
     parser.process(argc, argv);
-
-    // The session clears close-on-exec for the exec into this process only;
-    // set again before anything can start a program that would inherit it.
-    int desktopSocket = -1;
-    if (parser.isSet("desktop-socket")) {
-        const std::string value = parser.value("desktop-socket");
-        char* end = nullptr;
-        const long fd = std::strtol(value.c_str(), &end, 10);
-        if (!value.empty() && *end == '\0' && fd >= 0 && fd <= INT_MAX && fm::launcher::keepFromChildren(int(fd)))
-            desktopSocket = int(fd);
-        else
-            std::fprintf(stderr, "No desktop: %s is no open descriptor.\n", value.c_str());
-    }
 
     const bool daemon = parser.isSet("daemon");
     const bool dbusActivated = parser.isSet("dbus-activated");
@@ -112,14 +92,6 @@ int main(int argc, char** argv)
 
     if (daemon) {
         application.startDaemon();
-        if (desktopSocket >= 0) {
-            if (application.desktop().connect(desktopSocket))
-                application.desktop().follow();
-            else
-                std::fprintf(stderr, "No desktop: socket %d does not offer the shell interface.\n", desktopSocket);
-        } else if (parser.isSet("desktop-window") && !parser.isSet("desktop-socket")) {
-            application.desktop().showWindow();
-        }
         return app.run();
     }
 

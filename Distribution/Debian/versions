@@ -24,7 +24,8 @@ plymouth-theme                  1.1       Distribution/Boot/Plymouth
 tilanux-core                   1.0       System/Services/Session
 tilanux-dm                     1.0       System/Services/DisplayManager
 file-services                   1.0       System/Services/FileServices
-filemanager                     1.1       System/Applications/Files
+file-presentation               1.0       System/Services/FilePresentation
+filemanager                     1.2       System/Applications/Files
 tilanux-ghostty-vt             1.0.1     -
 terminal                        1.0       System/Applications/Terminal
 xdg-desktop-portal-tilanux     1.0       System/Services/DesktopPortals

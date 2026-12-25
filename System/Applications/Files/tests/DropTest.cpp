@@ -8,7 +8,6 @@
 #include "model/FolderModel.h"
 #include "model/Places.h"
 #include "ops/Operations.h"
-#include "views/FolderWindow.h"
 
 #include "base/DBus.h"
 #include "base/Process.h"
@@ -32,17 +31,16 @@ extern ui::Application* s_app;
 
 namespace {
 
-class WindowHost : public fm::FileManagerHost
+class WindowHost : public fm::FolderModelHost
 {
 public:
-    fm::FolderWindow* openFolderWindow(const fm::FolderPage::Start&, ui::Window*) override { return nullptr; }
     void openFolders(const std::vector<std::string>&) override {}
-    void showProperties(const fm::FileItemList&, ui::Window*) override {}
-    void showOpenWith(const std::string&, ui::Window*) override {}
-    void confirmDelete(const std::vector<std::string>&, ui::Window*) override {}
-    void confirmEmptyTrash(ui::Window*) override {}
-    void confirmLaunch(const std::string&, ui::Window*) override {}
-    void windowClosed(fm::FolderWindow*) override {}
+    void showProperties(const fm::FileItemList&) override {}
+    void showOpenWith(const std::string&) override {}
+    void confirmDelete(const std::vector<std::string>&) override {}
+    void confirmEmptyTrash() override {}
+    void confirmLaunch(const std::string&) override {}
+    void notify(const std::string&) override {}
 };
 
 // Another program's drag of files, with the action the compositor picked.

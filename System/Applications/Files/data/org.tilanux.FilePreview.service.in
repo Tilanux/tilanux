@@ -1,3 +1,0 @@
-[D-BUS Service]
-Name=org.tilanux.FilePreview
-Exec=@CMAKE_INSTALL_FULL_BINDIR@/tilanux-filemanager --dbus-activated

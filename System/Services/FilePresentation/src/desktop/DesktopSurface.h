@@ -17,15 +17,15 @@ class TrustedConnection;
 namespace fm {
 
 class DesktopWindow;
-class FileManagerHost;
+class FolderModelHost;
 
-// The desktop the session's file manager daemon draws on the trusted shell
+// The desktop the file-presentation daemon draws on the trusted shell
 // connection the session hands it over the desktop socket. The session's
 // Desktop-role shell is what asks for the desktop; no live concept remains.
 class DesktopSurface
 {
 public:
-    explicit DesktopSurface(FileManagerHost& host);
+    explicit DesktopSurface(FolderModelHost& host);
     ~DesktopSurface();
     DesktopSurface(const DesktopSurface&) = delete;
     DesktopSurface& operator=(const DesktopSurface&) = delete;
@@ -41,7 +41,7 @@ public:
 private:
     void show();
 
-    FileManagerHost& m_host;
+    FolderModelHost& m_host;
     // The window lives on the connection, so the connection outlives it.
     std::unique_ptr<ui::TrustedConnection> m_connection;
     std::unique_ptr<DesktopWindow> m_window;

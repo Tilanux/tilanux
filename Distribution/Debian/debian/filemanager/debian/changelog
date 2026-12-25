@@ -1,3 +1,12 @@
+tilanux-filemanager (1.2-1) UNRELEASED; urgency=medium
+
+  * Move the system file chooser, the Quick Look previews and the desktop
+    file surface into tilanux-file-presentation; the browser now links its
+    shared file-browsing library and depends on it. The system provides
+    these capabilities without requiring the Files application.
+
+ -- Asaad Khan <developer.asaad@gmail.com>  Thu, 25 Dec 2026 12:00:00 +0000
+
 tilanux-filemanager (1.1-1) UNRELEASED; urgency=medium
 
   * Depend on the independently activated file services.

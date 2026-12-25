@@ -12,7 +12,7 @@
 
 namespace fm {
 
-DesktopSurface::DesktopSurface(FileManagerHost& host)
+DesktopSurface::DesktopSurface(FolderModelHost& host)
     : m_host(host)
 {
 }

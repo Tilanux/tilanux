@@ -6,10 +6,7 @@
 
 #include "app/Application.h"
 
-#include "app/ChooserService.h"
-#include "app/Dialogs.h"
-#include "app/PreviewService.h"
-#include "desktop/DesktopSurface.h"
+#include "dialogs/Dialogs.h"
 #include "core/Launcher.h"
 #include "core/Lister.h"
 #include "core/Mounts.h"
@@ -41,7 +38,6 @@ namespace fm {
 static constexpr const char* kServiceName = "org.tilanux.FileManager";
 static constexpr const char* kFreedesktopServiceName = "org.freedesktop.FileManager1";
 static constexpr const char* kPreviewServiceName = "org.tilanux.FilePreview";
-static constexpr const char* kChooserServiceName = "org.tilanux.FileChooser";
 
 Application::Application(ui::Application& app, bool daemon, bool dbusActivated)
     : m_app(app)
@@ -50,7 +46,6 @@ Application::Application(ui::Application& app, bool daemon, bool dbusActivated)
     , m_daemon(daemon)
     , m_dbusActivated(dbusActivated)
     , m_dialogs(std::make_unique<Dialogs>())
-    , m_desktop(std::make_unique<DesktopSurface>(*this))
 {
     m_dialogs->onChanged = [this] { scheduleIdleCheck(); };
     launcher::setActivationTokenSource([](std::function<void(const std::string&)> done) {
@@ -83,8 +78,6 @@ Application::~Application()
 {
     *m_alive = false;
     m_windows.clear();
-    // Before the services and the notifications its window uses.
-    m_desktop.reset();
 }
 
 void Application::exportObjects()
@@ -130,20 +123,6 @@ bool Application::registerServices()
     // Queued: another file manager may hold it, and this one takes over when it goes.
     m_bus->requestName(kFreedesktopServiceName, 0);
 
-    // Only the instance that serves the file manager hosts the preview.
-    if (!m_preview) {
-        m_preview = std::make_unique<PreviewService>(m_bus);
-        m_preview->onVisibilityChanged = [this](bool) { scheduleIdleCheck(); };
-    }
-    m_bus->requestName(kPreviewServiceName);
-
-    // Only the session daemon serves the portal's dialogs; the session
-    // restarts it when it dies.
-    if (m_daemon) {
-        if (!m_chooser)
-            m_chooser = std::make_unique<ChooserService>(m_bus);
-        m_bus->requestName(kChooserServiceName);
-    }
     m_servicesRegistered = true;
     return true;
 }
@@ -153,8 +132,6 @@ void Application::unregisterServices()
     if (!m_servicesRegistered)
         return;
     m_bus->releaseName(kServiceName);
-    m_bus->releaseName(kPreviewServiceName);
-    m_bus->releaseName(kChooserServiceName);
     m_bus->releaseName(kFreedesktopServiceName);
     m_servicesRegistered = false;
 }
@@ -186,7 +163,7 @@ void Application::openFiles(const std::vector<std::string>& paths)
     std::vector<std::string> fonts;
     for (const std::string& path : paths) {
         const auto local = base::url::toLocalFile(FolderModel::resolve(path));
-        if (local && m_preview && isFontType(base::mime::typeForFile(*local))) {
+        if (local && isFontType(base::mime::typeForFile(*local))) {
             fonts.push_back(base::url::fromLocalFile(*local));
             continue;
         }
@@ -220,7 +197,19 @@ void Application::openFiles(const std::vector<std::string>& paths)
         openWindow(path);
     }
     if (!fonts.empty())
-        m_preview->show(fonts);
+        previewFiles(fonts);
+}
+
+// Quick Look belongs to tilanux-file-presentation; the browser asks it to
+// show font files as themselves over the session bus, starting it if needed.
+void Application::previewFiles(const std::vector<std::string>& urls)
+{
+    if (!m_bus || urls.empty())
+        return;
+    base::dbus::Message call = m_bus->newMethodCall(kPreviewServiceName, "/org/tilanux/FilePreview",
+                                                    kPreviewServiceName, "Open");
+    call.append(urls);
+    m_bus->send(call);
 }
 
 void Application::moveToTrash(const std::vector<std::string>& paths)
@@ -379,7 +368,7 @@ std::vector<std::string> Application::toUrls(const std::vector<std::string>& inp
 
 bool Application::isIdle() const
 {
-    return m_windows.empty() && m_diskImageReads.empty() && m_dialogs->isEmpty() && (!m_preview || !m_preview->isVisible())
+    return m_windows.empty() && m_diskImageReads.empty() && m_dialogs->isEmpty()
             && OperationsClient::instance().activeTaskCount() == 0;
 }
 

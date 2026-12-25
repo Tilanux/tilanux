@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "app/PreviewService.h"
 #include "core/PreviewKeys.h"
@@ -69,6 +72,14 @@ PreviewService::PreviewService(base::dbus::Connection* bus)
         call.read(source, key, modifiers);
         if (owns(source, call.message().sender()) && m_controller->isVisible())
             m_window->sendKey(previewkeys::fromWireKey(key), previewkeys::fromWireModifiers(modifiers));
+        call.reply();
+    });
+    // Files opened as themselves, with no file view behind them: the browser
+    // hands font files over here rather than hosting a preview of its own.
+    m_object.addMethod("Open", "as", "", [this](MethodCall& call) {
+        std::vector<std::string> urls;
+        call.read(urls);
+        show(urls);
         call.reply();
     });
     m_object.addMethod("IsVisible", "", "b", [this](MethodCall& call) { call.reply(m_controller->isVisible()); });

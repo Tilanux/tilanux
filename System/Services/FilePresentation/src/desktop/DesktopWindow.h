@@ -25,7 +25,6 @@ namespace fm {
 
 class DesktopGridView;
 class DesktopRoot;
-class FileManagerHost;
 class PreviewClient;
 
 // The desktop: the icons of ~/Desktop in a transparent window with the
@@ -36,7 +35,7 @@ class DesktopWindow : public FolderModelHost
 public:
     // Without a connection, an ordinary window of the output's size, for
     // trying the desktop out in a session that has one already.
-    DesktopWindow(ui::TrustedConnection* connection, FileManagerHost& host);
+    DesktopWindow(ui::TrustedConnection* connection, FolderModelHost& host);
     ~DesktopWindow() override;
 
     ui::Window* window() const { return m_window.get(); }
@@ -67,7 +66,7 @@ private:
     std::string layoutKey() const;
 
     ui::TrustedConnection* m_connection;
-    FileManagerHost& m_host;
+    FolderModelHost& m_host;
     std::unique_ptr<FolderModel> m_model;
     // The menu bar's File and Edit menus while the desktop is active.
     std::unique_ptr<ui::Menu> m_mainMenu;

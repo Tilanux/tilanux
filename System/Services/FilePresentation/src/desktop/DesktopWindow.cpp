@@ -10,8 +10,8 @@
 #include "dialogs/ArchivePasswordPrompt.h"
 #include "desktop/DesktopGridView.h"
 #include "ops/Operations.h"
+#include "model/FolderModel.h"
 #include "views/FolderMenu.h"
-#include "views/FolderWindow.h"
 #include "views/PreviewClient.h"
 #include "views/Style.h"
 
@@ -71,7 +71,7 @@ private:
     DesktopWindow* m_desktop;
 };
 
-DesktopWindow::DesktopWindow(ui::TrustedConnection* connection, FileManagerHost& host)
+DesktopWindow::DesktopWindow(ui::TrustedConnection* connection, FolderModelHost& host)
     : m_connection(connection)
     , m_host(host)
     , m_model(std::make_unique<FolderModel>(this, true))
@@ -444,27 +444,27 @@ void DesktopWindow::openDiskImageWindow(const std::string& path)
 
 void DesktopWindow::showProperties(const FileItemList& items)
 {
-    m_host.showProperties(items, nullptr);
+    m_host.showProperties(items);
 }
 
 void DesktopWindow::showOpenWith(const std::string& url)
 {
-    m_host.showOpenWith(url, nullptr);
+    m_host.showOpenWith(url);
 }
 
 void DesktopWindow::confirmDelete(const std::vector<std::string>& urls)
 {
-    m_host.confirmDelete(urls, nullptr);
+    m_host.confirmDelete(urls);
 }
 
 void DesktopWindow::confirmEmptyTrash()
 {
-    m_host.confirmEmptyTrash(nullptr);
+    m_host.confirmEmptyTrash();
 }
 
 void DesktopWindow::confirmLaunch(const std::string& path)
 {
-    m_host.confirmLaunch(path, nullptr);
+    m_host.confirmLaunch(path);
 }
 
 void DesktopWindow::notify(const std::string&)

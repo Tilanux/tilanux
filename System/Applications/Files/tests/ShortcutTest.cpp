@@ -7,7 +7,6 @@
 #include "desktop/DesktopWindow.h"
 #include "model/FolderModel.h"
 #include "views/FolderPage.h"
-#include "views/FolderWindow.h"
 #include "views/FolderView.h"
 #include "views/RenameEditor.h"
 
@@ -43,17 +42,16 @@ public:
     int properties = 0;
 };
 
-class WindowHost : public fm::FileManagerHost
+class WindowHost : public fm::FolderModelHost
 {
 public:
-    fm::FolderWindow* openFolderWindow(const fm::FolderPage::Start&, ui::Window*) override { return nullptr; }
     void openFolders(const std::vector<std::string>&) override {}
-    void showProperties(const fm::FileItemList&, ui::Window*) override {}
-    void showOpenWith(const std::string&, ui::Window*) override {}
-    void confirmDelete(const std::vector<std::string>&, ui::Window*) override {}
-    void confirmEmptyTrash(ui::Window*) override {}
-    void confirmLaunch(const std::string&, ui::Window*) override {}
-    void windowClosed(fm::FolderWindow*) override {}
+    void showProperties(const fm::FileItemList&) override {}
+    void showOpenWith(const std::string&) override {}
+    void confirmDelete(const std::vector<std::string>&) override {}
+    void confirmEmptyTrash() override {}
+    void confirmLaunch(const std::string&) override {}
+    void notify(const std::string&) override {}
 };
 
 // The session's keyboard settings, as org.tilanux.Keyboard1 publishes them.

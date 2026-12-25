@@ -26,13 +26,11 @@ class Application;
 namespace fm {
 
 class Dialogs;
-class PreviewService;
-class ChooserService;
-class DesktopSurface;
 
-// The file manager process: its windows, its D-Bus services
-// (org.tilanux.FileManager, org.freedesktop.FileManager1, Quick Look and,
-// for the session's daemon, the portal's file dialogs) and when it ends.
+// The file browser process: its windows, its D-Bus services
+// (org.tilanux.FileManager and org.freedesktop.FileManager1) and when it
+// ends. The system file chooser, the previews and the desktop file surface
+// are owned by tilanux-file-presentation, not by the browser.
 class Application : public FileManagerHost
 {
 public:
@@ -43,8 +41,6 @@ public:
     bool registerServices();
     // Serves the session from its start until it ends, with or without windows.
     void startDaemon();
-    // The desktop the session's daemon draws.
-    DesktopSurface& desktop() const { return *m_desktop; }
 
     void scheduleIdleCheck();
     int exitCode() const { return m_exitCode; }
@@ -82,6 +78,8 @@ private:
     void quitIfIdle();
     void scheduleHeapTrim();
     void takeNamesWhenFree();
+    // Hands font files to the preview service, which owns Quick Look.
+    void previewFiles(const std::vector<std::string>& urls);
 
     ui::Application& m_app;
     base::dbus::Connection* m_bus;
@@ -94,9 +92,6 @@ private:
     std::map<std::string, base::Job> m_diskImageReads;
     std::unique_ptr<base::dbus::Object> m_fileManager;
     std::unique_ptr<base::dbus::Object> m_freedesktop;
-    std::unique_ptr<PreviewService> m_preview;
-    std::unique_ptr<ChooserService> m_chooser;
-    std::unique_ptr<DesktopSurface> m_desktop;
     base::dbus::NameWatch m_nameWatch;
     bool m_quitPending = false;
     base::Timer m_heapTrim;
