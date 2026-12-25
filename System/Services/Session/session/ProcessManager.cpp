@@ -99,7 +99,7 @@ ProcessManager::ProcessManager(SessionRole role)
     : m_compositorProcess(std::make_unique<CompositorProcess>())
     , m_shellConnection(std::make_unique<ShellConnection>())
     , m_shellProcess(std::make_unique<ShellProcess>())
-    , m_shellRestart(std::make_unique<RestartPolicy>("tilanux-filemanager", [this] { startShell(); }))
+    , m_shellRestart(std::make_unique<RestartPolicy>("tilanux-file-presentation", [this] { startShell(); }))
     , m_role(role)
 {
     m_shellProcess->onFinished = [this](int code, bool crashed) {
@@ -249,7 +249,7 @@ void ProcessManager::startShell()
         return;
 
     m_shellRestart->started();
-    m_shellProcess->startForSession("tilanux-filemanager", m_waylandSocket,
+    m_shellProcess->startForSession("tilanux-file-presentation", m_waylandSocket,
                                     m_shellConnection->isConnected() ? m_shellConnection.get() : nullptr);
 }
 

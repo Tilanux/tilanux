@@ -22,7 +22,7 @@ using tilanux::i18n::tr;
 // What tilanux-session starts and restarts; tilanux-services cannot report itself.
 static const char *const s_sessionPrograms[] = {
         "tilanux-appruntime",
-        "tilanux-filemanager",
+        "tilanux-file-presentation",
         "tilanux-polkit-agent",
 };
 

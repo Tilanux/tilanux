@@ -40,7 +40,7 @@ static bool isExecutableFile(const std::string& path)
 
 bool isStartedBySession(const std::string& executable)
 {
-    static const char* const programs[] = {"tilanux-services", "tilanux-appruntime", "tilanux-filemanager",
+    static const char* const programs[] = {"tilanux-services", "tilanux-appruntime", "tilanux-file-presentation",
                                            "tilanux-compositor", "tilanux-polkit-agent", "xdg-user-dirs-update"};
     return std::find(std::begin(programs), std::end(programs), executable) != std::end(programs);
 }
