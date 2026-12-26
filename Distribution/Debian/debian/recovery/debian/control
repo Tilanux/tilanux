@@ -34,7 +34,18 @@ Description: Tilanux recovery protection: same-disk system rollback
  and @home excluded, or records why protection is unavailable;
  "tilanux-recovery disable" turns it off and keeps the snapshots;
  "tilanux-recovery status" reports the state, its reason and the retained
- snapshots. Installing or upgrading the package leaves protection disabled.
+ snapshots, and says when the system runs from a booted snapshot, which is
+ not a restoration. Installing or upgrading the package leaves protection
+ disabled.
+ .
+ The GRUB menu offers every retained snapshot in a submenu written by
+ grub-btrfs; starting one boots its own kernel and initramfs once and
+ changes nothing. "tilanux-recovery restore SNAPSHOT" makes the snapshot
+ the system: Timeshift replaces @ with it and keeps the replaced system as
+ a snapshot, @home is left unchanged, GRUB is reinstalled and its
+ configuration regenerated from the restored system, and the restoration
+ fails unless the restored menu starts @ from a kernel and initramfs that
+ exist in it. It takes effect at the next restart.
  .
  While protection is enabled, an APT hook takes one Timeshift snapshot of
  the system before dpkg changes packages, for APT's command-line tools and

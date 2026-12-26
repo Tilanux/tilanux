@@ -8,12 +8,14 @@
 //   tilanux-recovery status    state, reason, the last recorded decision (a
 //                              refused package change's reason) and the
 //                              retained snapshots
+//   tilanux-recovery restore SNAPSHOT
+//                              make a snapshot the system @ holds, reinstall
+//                              GRUB from it and check its menu (Restoration.h)
 //   tilanux-recovery snapshot  APT's pre-transaction hook (TransactionHook.h)
 //
-// enable, disable and snapshot need root; status lists the snapshots only
-// as root. `restore <snapshot>` is not part of this build and fails without
-// doing anything. There is no daemon and no schedule: nothing here runs
-// unless it is invoked.
+// enable, disable, restore and snapshot need root; status lists the
+// snapshots only as root. There is no daemon and no schedule: nothing here
+// runs unless it is invoked.
 //
 // The installer runs `enable` chrooted into the target, with /proc and the
 // target's file systems mounted, to record either protection or the reason
@@ -24,6 +26,7 @@
 #include "RecoveryConfiguration.h"
 #include "RecoveryLock.h"
 #include "RecoveryStatus.h"
+#include "Restoration.h"
 #include "SystemLayout.h"
 #include "Timeshift.h"
 #include "TransactionHook.h"
@@ -61,7 +64,8 @@ int usage(std::ostream& out)
            "  status             show whether protection is enabled, why, the last refused package change,\n"
            "                     and the retained snapshots\n"
            "  snapshot           run by APT before it changes packages; not for direct use\n"
-           "  restore SNAPSHOT   restore the system from a snapshot (not available in this build)\n";
+           "  restore SNAPSHOT   replace the system with a snapshot, reinstall GRUB from it, and check that\n"
+           "                     it starts; it takes effect at the next restart. /home is not changed.\n";
     return kUsage;
 }
 
@@ -196,6 +200,26 @@ Status printLastDecision()
     return Done{};
 }
 
+// Whether this system runs from a booted snapshot, which is never a
+// restoration: starting a snapshot from the snapshot menu changes nothing,
+// and the next normal start is from @ again.
+Status printRunningRoot()
+{
+    const auto layout = inspectSystemLayout();
+    if (!layout)
+        return Failure{"cannot inspect the running system: " + layout.error()};
+    const LayoutAssessment& assessment = layout.value().assessment;
+    if (assessment.root != RunningRoot::TimeshiftSnapshot)
+        return Done{};
+    const std::string which = assessment.bootedSnapshot.empty() ? std::string("a Timeshift snapshot")
+                                                                : "the Timeshift snapshot " + assessment.bootedSnapshot;
+    std::cout << "Running from " << which << ", not from @. Starting a snapshot does not restore it: only \""
+              << kProgram << " restore\" replaces @, and a restoration takes effect when the system next starts "
+                             "from @. While recovery protection is enabled, package changes are refused until "
+                             "then.\n";
+    return Done{};
+}
+
 int status()
 {
     auto configuration = readRecoveryConfiguration();
@@ -212,6 +236,8 @@ int status()
     if (!current.reason.empty())
         std::cout << "Reason: " << current.reason << "\n";
     if (const auto printed = printLastDecision(); !printed)
+        return fail(printed.error());
+    if (const auto printed = printRunningRoot(); !printed)
         return fail(printed.error());
 
     switch (current.state) {
@@ -238,6 +264,32 @@ int status()
     if (!snapshots)
         return fail("cannot list the retained snapshots: " + snapshots.error());
     printSnapshots(snapshots.value());
+    return kSuccess;
+}
+
+int restore(const std::string& name)
+{
+    if (!requireRoot("restore"))
+        return kFailure;
+    auto lock = RecoveryLock::acquire();
+    if (!lock)
+        return fail(lock.error());
+    const auto restored = restoreSnapshot(name);
+    if (!restored)
+        return fail("restoration of " + name + " failed: " + restored.error());
+
+    const RestorationResult& result = restored.value();
+    std::cout << "Restored the snapshot " << name << " to @, reinstalled GRUB from it, and checked that its menu "
+                 "starts it from its own kernel and initramfs.\n"
+                 "The restored system starts at the next restart; this running system is not changed.\n"
+                 "/home was not changed.\n";
+    if (result.replacedSnapshot.empty())
+        std::cout << "No snapshot holds the system @ held before.\n";
+    else
+        std::cout << "The system @ held before is kept as the snapshot " << result.replacedSnapshot << ".\n";
+    for (const std::string& note : result.notes)
+        std::cout << "Note: " << note << ".\n";
+    std::cout << kSnapshotScope;
     return kSuccess;
 }
 
@@ -282,8 +334,10 @@ int main(int argc, char** argv)
             return snapshot();
         return status();
     }
-    // Its implementation belongs to later work; it never pretends.
-    if (command == "restore")
-        return fail("restore is not implemented in this build; nothing was restored");
+    if (command == "restore") {
+        if (args.size() != 2)
+            return usage(std::cerr);
+        return restore(args[1]);
+    }
     return usage(std::cerr);
 }

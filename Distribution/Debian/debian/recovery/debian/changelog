@@ -9,8 +9,7 @@ tilanux-recovery (1.0-1) UNRELEASED; urgency=medium
     snapshots. Operations are serialized by /run/tilanux-recovery.lock and
     the last one is recorded in the world-readable
     /run/tilanux-recovery/status.json. Installing or upgrading the package
-    leaves protection disabled. Restoration is not part of this release
-    and fails explicitly.
+    leaves protection disabled.
   * Add the APT pre-transaction hook, /etc/apt/apt.conf.d/50tilanux-recovery
     (DPkg::Pre-Install-Pkgs, hook protocol version 3), which runs
     "tilanux-recovery snapshot": while protection is enabled it takes one
@@ -32,5 +31,18 @@ tilanux-recovery (1.0-1) UNRELEASED; urgency=medium
     status file as unprotected; it is not honoured from APT's
     configuration files, and it never applies to a booted snapshot.
     Depends on apt for apt-config.
+  * After regenerating the snapshot menu, check that grub.cfg loads
+    grub-btrfs.cfg and that it holds, for every retained snapshot, an entry
+    that boots that snapshot's own kernel and initramfs with it mounted as
+    the root; report every snapshot it does not offer.
+  * Add "restore SNAPSHOT": it runs Timeshift's BTRFS restore, confirms by
+    subvolume identity that @ is a new snapshot of the chosen one and that
+    /home's subvolume is unchanged, reinstalls GRUB chrooted into the
+    restored @ as debconf records it (grub-pc/install_devices on BIOS; the
+    removable-path and NVRAM answers on UEFI) and regenerates grub.cfg
+    there, and fails unless the restored menu's default entry starts @
+    from a kernel and initramfs present in it. Every failure states what
+    @, /home and the boot loader were left in. "status" says when the
+    system runs from a booted snapshot, which is not a restoration.
 
  -- Asaad Khan <developer.asaad@gmail.com>  Fri, 26 Dec 2026 12:00:00 +0000

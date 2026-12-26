@@ -25,6 +25,7 @@ add_library(recovery-protection STATIC
     src/AptHookPayload.cpp
     src/AtomicFile.cpp
     src/BootEntryCheck.cpp
+    src/BootloaderReinstallation.cpp
     src/BtrfsFileSystem.cpp
     src/CommandRunner.cpp
     src/DpkgStatus.cpp
@@ -32,6 +33,7 @@ add_library(recovery-protection STATIC
     src/RecoveryConfiguration.cpp
     src/RecoveryLock.cpp
     src/RecoveryStatus.cpp
+    src/Restoration.cpp
     src/RootFreeSpace.cpp
     src/ScopedMount.cpp
     src/SnapshotMenu.cpp
@@ -49,8 +51,8 @@ target_link_libraries(recovery-protection
     PRIVATE Tilanux::SetupState
 )
 
-# tilanux-recovery: the administrator's command (enable, disable, status)
-# and APT's pre-transaction hook (snapshot).
+# tilanux-recovery: the administrator's command (enable, disable, status,
+# restore) and APT's pre-transaction hook (snapshot).
 add_executable(tilanux-recovery src/Tool.cpp)
 target_link_libraries(tilanux-recovery PRIVATE recovery-protection)
 install(TARGETS tilanux-recovery RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})

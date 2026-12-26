@@ -14,6 +14,8 @@ Files: CMakeLists.txt
        src/AtomicFile.h
        src/BootEntryCheck.cpp
        src/BootEntryCheck.h
+       src/BootloaderReinstallation.cpp
+       src/BootloaderReinstallation.h
        src/BtrfsFileSystem.cpp
        src/BtrfsFileSystem.h
        src/CommandRunner.cpp
@@ -30,6 +32,8 @@ Files: CMakeLists.txt
        src/RecoveryLock.h
        src/RecoveryStatus.cpp
        src/RecoveryStatus.h
+       src/Restoration.cpp
+       src/Restoration.h
        src/RootFreeSpace.cpp
        src/RootFreeSpace.h
        src/ScopedMount.cpp
@@ -53,12 +57,14 @@ Files: CMakeLists.txt
        src/UnprotectedOverride.h
        tests/AptHookPayloadTest.cpp
        tests/BootEntryCheckTest.cpp
+       tests/BootloaderReinstallationTest.cpp
        tests/CMakeLists.txt
        tests/DpkgStatusTest.cpp
        tests/GrubFixtures.h
        tests/GrubMenuTest.cpp
        tests/RecoveryConfigurationTest.cpp
        tests/RecoveryStatusTest.cpp
+       tests/RestorationTest.cpp
        tests/RootFreeSpaceTest.cpp
        tests/SnapshotMenuTest.cpp
        tests/SnapshotPolicyTest.cpp
