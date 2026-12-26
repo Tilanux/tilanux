@@ -7,6 +7,17 @@ add_executable(setup-state-test SetupStateTest.cpp)
 target_link_libraries(setup-state-test PRIVATE Tilanux::SetupState)
 add_test(NAME SetupState.StateLifecycle COMMAND setup-state-test)
 set_tests_properties(SetupState.StateLifecycle PROPERTIES TIMEOUT 10)
+# is-pending answers each presence with its own exit status: 1 for an absent
+# state, 3 for one whose presence cannot be established (ENOTDIR: a path
+# component is a regular file). Nothing here runs as root or writes a state.
+add_test(NAME SetupState.ToolReportsAnAbsentState
+    COMMAND sh -c "\"$1\" is-pending --state-path /nonexistent-tilanux-test/setup-pending; test $? -eq 1"
+            sh $<TARGET_FILE:tilanux-setup-state>)
+add_test(NAME SetupState.ToolReportsAnUnknownState
+    COMMAND sh -c "\"$1\" is-pending --state-path /proc/self/status/setup-pending; test $? -eq 3"
+            sh $<TARGET_FILE:tilanux-setup-state>)
+set_tests_properties(SetupState.ToolReportsAnAbsentState SetupState.ToolReportsAnUnknownState
+    PROPERTIES TIMEOUT 10)
 
 # The offered-language catalog: unit tests and the Property 6 RapidCheck
 # test, against the catalog in the source tree and the SUPPORTED list of the

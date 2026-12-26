@@ -122,7 +122,8 @@ bool Daemon::start()
         return false;
     }
     // While setup is pending only the setup session may be shown.
-    if (m_setupState.isPending() && !uidOf(m_config.setupUser)) {
+    const setup::SetupPresence presence = m_setupState.presence().presence();
+    if (presence == setup::SetupPresence::Pending && !uidOf(m_config.setupUser)) {
         CF_CRITICAL(base::LogCategory::defaultCategory())
                 << "Setup is pending but there is no setup user" << m_config.setupUser;
         return false;
@@ -164,9 +165,10 @@ bool Daemon::start()
 
     // A run that ended mid-login may have left it in KD_GRAPHICS with nobody on it.
     restoreTextMode(m_config.sessionVt);
-    // While setup is pending the setup session takes the login screen's
-    // place, and automatic login is not even tried.
-    if (m_setupState.isPending() || !autologin())
+    // Automatic login only once setup is known to be complete: while setup is
+    // pending, or while that cannot be told, it is not even tried, and
+    // startGreeter decides what takes the login screen's place.
+    if (presence != setup::SetupPresence::NotPending || !autologin())
         startGreeter();
     return true;
 }
@@ -233,7 +235,19 @@ void Daemon::startGreeter()
     // Decided from the setup state at every start, never remembered: a setup
     // session that ends while setup is pending is followed by another, one
     // that ends after CompleteSetup by the login screen.
-    const bool setup = m_setupState.isPending();
+    const setup::SetupPresenceStatus presence = m_setupState.presence();
+    if (presence.presence() == setup::SetupPresence::Unknown) {
+        // Neither is started. The login screen would skip a setup that may
+        // be pending; the setup session would offer account administration
+        // on a system that may be configured. The decision is taken again
+        // with the restart backoff, and logged each time it cannot be.
+        CF_CRITICAL(base::LogCategory::defaultCategory())
+                << "Cannot tell whether setup is pending; starting neither the setup session nor the login screen:"
+                << presence.message();
+        restartGreeterLater();
+        return;
+    }
+    const bool setup = presence.presence() == setup::SetupPresence::Pending;
     const std::string &user = setup ? m_config.setupUser : m_config.greeterUser;
     const char *const name = setup ? "Setup session:" : "Login screen:";
     // The greeter socket belongs to whoever holds the login screen's place.
@@ -733,7 +747,7 @@ void Daemon::onSessionFinished()
         return;
     }
 
-    if (relogin && !m_setupState.isPending() && startAutologin())
+    if (relogin && m_setupState.presence().presence() == setup::SetupPresence::NotPending && startAutologin())
         return;
 
     // A crash, another desktop's own logout, or a session that failed before

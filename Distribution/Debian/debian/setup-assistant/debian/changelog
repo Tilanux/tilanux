@@ -9,5 +9,8 @@ tilanux-setup-assistant (1.0-1) UNRELEASED; urgency=medium
     administration, locale, keyboard, time, host name, NetworkManager system
     connections and power off or reboot, only from a local active session.
     The Setup Assistant GUI application follows in a later change.
+  * The setup-state library reports a state whose presence cannot be
+    established (any error but a missing file) as unknown rather than as
+    not pending, and "tilanux-setup-state is-pending" exits 3 for it.
 
  -- Asaad Khan <developer.asaad@gmail.com>  Fri, 26 Dec 2026 12:00:00 +0000

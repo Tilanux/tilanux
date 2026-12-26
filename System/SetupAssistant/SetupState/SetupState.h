@@ -56,6 +56,44 @@ private:
     std::error_code m_code;
 };
 
+// What a presence check of the state file established.
+enum class SetupPresence {
+    Pending,    // the file exists
+    NotPending, // the file does not exist (ENOENT)
+    // Presence could not be established (EACCES, EIO, ENOTDIR, ELOOP...).
+    // It is neither answer: a caller decides explicitly what is safe.
+    Unknown,
+};
+
+// The outcome of a presence check: the presence and, when it is Unknown,
+// the context and the system error that kept it from being established.
+class SetupPresenceStatus
+{
+public:
+    static SetupPresenceStatus pending() { return SetupPresenceStatus(SetupPresence::Pending, {}, {}); }
+    static SetupPresenceStatus notPending() { return SetupPresenceStatus(SetupPresence::NotPending, {}, {}); }
+    static SetupPresenceStatus unknown(std::string context, std::error_code code)
+    {
+        return SetupPresenceStatus(SetupPresence::Unknown, std::move(context), code);
+    }
+
+    SetupPresence presence() const { return m_presence; }
+    // Set only when the presence is Unknown.
+    std::error_code code() const { return m_code; }
+    // "context: reason" when the presence is Unknown; empty otherwise.
+    std::string message() const;
+
+private:
+    SetupPresenceStatus(SetupPresence presence, std::string context, std::error_code code)
+        : m_presence(presence), m_context(std::move(context)), m_code(code)
+    {
+    }
+
+    SetupPresence m_presence;
+    std::string m_context;
+    std::error_code m_code;
+};
+
 // The root-owned setup state as a file on the installed system. The object
 // is a thin handle over a path; it holds no descriptor and owns no process
 // resource. Creating and clearing the state, and reading its hints, require
@@ -77,8 +115,10 @@ public:
     // as root.
     SetupStateStatus setPending(const SetupHints& hints = {});
 
-    // Whether setup is pending: whether the state file exists.
-    bool isPending() const;
+    // Whether setup is pending: whether the state file exists. Only ENOENT
+    // means not pending; every other failure of the check is Unknown, so a
+    // caller never mistakes an unreadable state for a completed setup.
+    SetupPresenceStatus presence() const;
 
     // Remove the state file. The display manager calls this after it has
     // verified that a usable regular account exists. An already-absent file

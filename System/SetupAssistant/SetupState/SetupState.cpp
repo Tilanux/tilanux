@@ -59,6 +59,15 @@ std::string SetupStateStatus::message() const
     return m_context + ": " + m_code.message();
 }
 
+std::string SetupPresenceStatus::message() const
+{
+    if (m_presence != SetupPresence::Unknown)
+        return {};
+    if (m_context.empty())
+        return m_code.message();
+    return m_context + ": " + m_code.message();
+}
+
 SetupState::SetupState(std::string path)
     : m_path(std::move(path))
 {
@@ -111,9 +120,16 @@ SetupStateStatus SetupState::setPending(const SetupHints& hints)
     return SetupStateStatus::success();
 }
 
-bool SetupState::isPending() const
+SetupPresenceStatus SetupState::presence() const
 {
-    return ::access(m_path.c_str(), F_OK) == 0;
+    if (::access(m_path.c_str(), F_OK) == 0)
+        return SetupPresenceStatus::pending();
+    const std::error_code error = lastError();
+    // ENOENT: the file, or a directory above it, does not exist. A
+    // configured or upgraded system has no state file at all.
+    if (error == std::errc::no_such_file_or_directory)
+        return SetupPresenceStatus::notPending();
+    return SetupPresenceStatus::unknown(m_path, error);
 }
 
 SetupStateStatus SetupState::clear()

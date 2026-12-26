@@ -8,7 +8,9 @@
 
 #include <gtest/gtest.h>
 
+#include <cerrno>
 #include <string>
+#include <system_error>
 
 using namespace tilanux::recovery;
 
@@ -72,7 +74,12 @@ TEST(TransactionHookRefusal, EveryUnprotectableLayoutSaysTheOverrideDoesNotApply
 
 TEST(TransactionHookSetupState, AnUncheckableStateIsAFailure)
 {
-    // ENOTDIR: a path component is a file. SetupState::isPending() answers
-    // false here; the hook must not read that as "setup is complete".
-    EXPECT_FALSE(setupPending("/proc/self/status/setup-pending").ok());
+    // ENOTDIR: a path component is a file. SetupState reports that as an
+    // Unknown presence; the hook must not read it as "setup is complete",
+    // and its refusal names the path and the reason.
+    const auto uncheckable = setupPending("/proc/self/status/setup-pending");
+    ASSERT_FALSE(uncheckable.ok());
+    EXPECT_NE(uncheckable.error().find("/proc/self/status/setup-pending"), std::string::npos) << uncheckable.error();
+    EXPECT_NE(uncheckable.error().find(std::generic_category().message(ENOTDIR)), std::string::npos)
+            << uncheckable.error();
 }

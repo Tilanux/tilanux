@@ -18,17 +18,14 @@
 #include "SetupState.h"
 
 #include <algorithm>
-#include <cerrno>
 #include <charconv>
 #include <chrono>
 #include <cstdlib>
-#include <cstring>
 #include <optional>
 #include <set>
 #include <string_view>
 #include <syslog.h>
 #include <system_error>
-#include <unistd.h>
 #include <utility>
 #include <vector>
 
@@ -278,18 +275,18 @@ HookResult takeSnapshot(const RecoveryConfiguration& configuration, const std::s
 
 Outcome<bool> setupPending(const std::string& path)
 {
-    // SetupState owns what "pending" means. Its isPending() answers false
-    // for every failure of its presence check, not only for an absent file,
-    // so a false answer is confirmed here: only ENOENT means not pending.
-    if (setup::SetupState(path).isPending())
+    // SetupState owns what "pending" means, and tells a state it cannot
+    // check from an absent one.
+    const setup::SetupPresenceStatus status = setup::SetupState(path).presence();
+    switch (status.presence()) {
+    case setup::SetupPresence::Pending:
         return true;
-    if (::access(path.c_str(), F_OK) == 0)
-        return true;
-    const int error = errno;
-    if (error == ENOENT)
+    case setup::SetupPresence::NotPending:
         return false;
-    return Failure{"Cannot tell whether first-boot setup is pending: " + singleLine(path) + ": "
-                   + std::strerror(error) + "."};
+    case setup::SetupPresence::Unknown:
+        break;
+    }
+    return Failure{"Cannot tell whether first-boot setup is pending: " + singleLine(status.message()) + "."};
 }
 
 bool overridable(RefusalKind kind)

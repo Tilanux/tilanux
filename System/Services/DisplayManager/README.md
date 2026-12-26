@@ -51,6 +51,12 @@ service, which admits only that user, on the login screen's VT:
 `tilanux-wayland-session --role setup`. It owns the greeter socket while it
 runs. When it ends while setup is still pending it is started again with the
 login screen's backoff; without the setup state the login screen starts.
+Only a state file that does not exist (ENOENT) means setup is complete. When
+its presence cannot be established (EACCES, EIO, ENOTDIR...) the daemon starts
+neither the login screen, which could skip a pending setup, nor the setup
+session, which could offer account administration on a configured system;
+it logs the error, does not log anybody in automatically, and decides again
+with the login screen's backoff.
 The setup session's environment also carries the installer's language and
 keyboard preselection hints from the state's body
 (`TILANUX_SETUP_LANGUAGE_HINT`, `TILANUX_SETUP_KEYBOARD_HINT`), which only

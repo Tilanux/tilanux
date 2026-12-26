@@ -9,7 +9,8 @@
 // script.
 //
 //   tilanux-setup-state set-pending [--language L] [--keyboard K]
-//   tilanux-setup-state is-pending            exit 0 pending, 1 not pending
+//   tilanux-setup-state is-pending            exit 0 pending, 1 not pending,
+//                                             3 cannot tell (reason on stderr)
 //   tilanux-setup-state clear
 //   tilanux-setup-state hints                 prints the stored hints
 //
@@ -31,13 +32,14 @@ constexpr int kSuccess = 0;
 constexpr int kNotPending = 1; // is-pending only: the file is absent
 constexpr int kFailure = 1;    // an operation failed
 constexpr int kUsage = 2;
+constexpr int kUnknown = 3;    // is-pending only: presence cannot be established
 
 int usage(std::ostream& out)
 {
     out << "Usage: tilanux-setup-state <command> [options]\n"
            "Commands:\n"
            "  set-pending [--language L] [--keyboard K]   mark first-boot setup pending\n"
-           "  is-pending                                  exit 0 if pending, 1 if not\n"
+           "  is-pending                                  exit 0 if pending, 1 if not, 3 if unknown\n"
            "  clear                                       remove the setup state\n"
            "  hints                                       print the stored hints\n"
            "Options:\n"
@@ -103,8 +105,19 @@ int main(int argc, char** argv)
         }
         return kSuccess;
     }
-    if (command == "is-pending")
-        return state.isPending() ? kSuccess : kNotPending;
+    if (command == "is-pending") {
+        const auto status = state.presence();
+        switch (status.presence()) {
+        case tilanux::setup::SetupPresence::Pending:
+            return kSuccess;
+        case tilanux::setup::SetupPresence::NotPending:
+            return kNotPending;
+        case tilanux::setup::SetupPresence::Unknown:
+            break;
+        }
+        std::cerr << "tilanux-setup-state: cannot tell whether setup is pending: " << status.message() << "\n";
+        return kUnknown;
+    }
     if (command == "clear") {
         if (const auto status = state.clear(); !status) {
             std::cerr << "tilanux-setup-state: " << status.message() << "\n";

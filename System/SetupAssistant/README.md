@@ -14,7 +14,10 @@ behaviour is inferred from the wider filesystem.
 `SetupState/` holds the facility:
 
 - `libtilanux-setupstate` (`Tilanux::SetupState`) exposes `setPending(hints)`,
-  `isPending()`, `clear()` and `hints()`. Creation is atomic and happens
+  `presence()`, `clear()` and `hints()`. `presence()` answers `Pending`,
+  `NotPending` (only for ENOENT) or `Unknown` with the system error, so no
+  caller takes a state it cannot check for a completed setup;
+  `tilanux-setup-state is-pending` exits 0, 1 or 3 for them. Creation is atomic and happens
   exactly once (`O_CREAT | O_EXCL`, mode 0600); failures are reported, never
   silent. The optional body stores installer language/keyboard preselection
   hints only -- never a secret. Only root can read the body, so the display
