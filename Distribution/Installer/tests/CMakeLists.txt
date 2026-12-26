@@ -4,6 +4,7 @@ include(GoogleTest)
 add_executable(installer-tests
     InstallationExecutionTest.cpp
     InstallationRequestTest.cpp
+    InstallationSafetyTest.cpp
     LanguageConfigurationTest.cpp
     PageLayoutTest.cpp
     PartitionPlanTest.cpp

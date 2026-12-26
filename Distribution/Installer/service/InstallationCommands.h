@@ -16,14 +16,17 @@
 
 // Runs an installation's commands one after the other, in the installation's
 // own environment, and logs them. Every command but umount first checks that
-// the destination is still the disk that was reviewed. The last problem is
-// kept as the installation's error.
+// the destination is still the disk that was reviewed; a disk that was never
+// identified (sequence 0) is not one. The last problem is kept as the
+// installation's error.
 class InstallationCommands
 {
 public:
     // `target` is the root the system is installed below; `diskSequence` is
-    // the kernel's sequence number of `disk` when it was reviewed.
-    InstallationCommands(std::string target, std::string logPath, std::string disk, uint64_t diskSequence);
+    // the kernel's sequence number of `disk` when it was reviewed, as `sys`
+    // reports it.
+    InstallationCommands(std::string target, std::string logPath, std::string disk, uint64_t diskSequence,
+                         std::string sys = "/sys");
     ~InstallationCommands();
 
     InstallationCommands(const InstallationCommands&) = delete;
@@ -77,6 +80,7 @@ private:
     std::string m_logPath;
     std::string m_disk;
     uint64_t m_diskSequence = 0;
+    std::string m_sys;
     std::string m_error;
     std::FILE* m_log = nullptr;
 };

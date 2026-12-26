@@ -52,11 +52,12 @@ static std::string quoted(const std::vector<std::string>& command)
 }
 
 InstallationCommands::InstallationCommands(std::string target, std::string logPath, std::string disk,
-                                           uint64_t diskSequence)
+                                           uint64_t diskSequence, std::string sys)
     : m_target(std::move(target))
     , m_logPath(std::move(logPath))
     , m_disk(std::move(disk))
     , m_diskSequence(diskSequence)
+    , m_sys(std::move(sys))
 {
 }
 
@@ -126,7 +127,9 @@ bool InstallationCommands::run(const std::vector<std::string>& command, const st
 {
     if (command.empty())
         return fail("No command to run.");
-    if (command.front() != "umount" && diskSequence(m_disk) != m_diskSequence)
+    // diskSequence() is 0 for a disk that is gone, so a reviewed sequence of
+    // 0 would let every command through for a disconnected disk.
+    if (command.front() != "umount" && (m_diskSequence == 0 || diskSequence(m_disk, m_sys) != m_diskSequence))
         return fail("The destination disk was disconnected or replaced.");
     log("$ " + quoted(command) + '\n');
 
