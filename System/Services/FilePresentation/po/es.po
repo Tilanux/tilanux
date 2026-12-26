@@ -1311,3 +1311,15 @@ msgstr "Administrador de archivos"
 #: data/tilanux-filemanager.desktop
 msgid "Browse and manage your files"
 msgstr "Explora y administra tus archivos"
+
+#: src/app/Service.cpp
+msgid "Cannot Open Folder"
+msgstr ""
+
+#: src/app/Service.cpp
+msgid "Install the Files app to open folders."
+msgstr ""
+
+#: src/app/Service.cpp
+msgid "Files could not open the folder."
+msgstr ""

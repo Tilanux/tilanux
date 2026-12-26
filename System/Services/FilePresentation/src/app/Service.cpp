@@ -15,6 +15,7 @@
 #include "ops/Operations.h"
 
 #include "base/EventLoop.h"
+#include "base/I18n.h"
 #include "ui/Application.h"
 #include "ui/Window.h"
 
@@ -23,6 +24,8 @@
 #ifdef __GLIBC__
 #include <malloc.h>
 #endif
+
+using tilanux::i18n::tr;
 
 namespace fm {
 
@@ -129,7 +132,8 @@ void Service::takeNamesWhenFree()
 }
 
 // Opening a folder is the browser's job; ShowFolders is D-Bus activatable, so
-// an installed browser starts to answer it and an absent one simply does not.
+// an installed browser starts to answer it. The reply is awaited: without a
+// browser the bus refuses the call, and the user is told why nothing opened.
 void Service::openFolders(const std::vector<std::string>& paths)
 {
     if (!m_bus || paths.empty())
@@ -140,7 +144,24 @@ void Service::openFolders(const std::vector<std::string>& paths)
     base::dbus::Message call = m_bus->newMethodCall(kFreedesktopServiceName, "/org/freedesktop/FileManager1",
                                                     kFreedesktopServiceName, "ShowFolders");
     call.append(uris, std::string());
-    m_bus->send(call);
+    m_folderCalls.track([this, &call](std::function<void()> finished) {
+        return m_bus->callAsync(call, [this, finished](const base::dbus::Reply& reply) {
+            finished();
+            if (reply.isError())
+                reportFoldersNotOpened(reply.error());
+        });
+    });
+}
+
+void Service::reportFoldersNotOpened(const base::dbus::Error& error)
+{
+    // No installed package provides the browser's activatable name.
+    const bool noBrowser = error.name == "org.freedesktop.DBus.Error.ServiceUnknown"
+            || error.name == "org.freedesktop.DBus.Error.NameHasNoOwner";
+    m_notifications.post(m_app.applicationId(), "folder", tr("Cannot Open Folder"),
+                         noBrowser ? tr("Install the Files app to open folders.")
+                                   : tr("Files could not open the folder."),
+                         5000);
 }
 
 void Service::showProperties(const FileItemList& items)

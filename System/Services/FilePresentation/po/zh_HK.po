@@ -1297,3 +1297,15 @@ msgstr "檔案管理器"
 #: data/tilanux-filemanager.desktop
 msgid "Browse and manage your files"
 msgstr "瀏覽並管理你的檔案"
+
+#: src/app/Service.cpp
+msgid "Cannot Open Folder"
+msgstr ""
+
+#: src/app/Service.cpp
+msgid "Install the Files app to open folders."
+msgstr ""
+
+#: src/app/Service.cpp
+msgid "Files could not open the folder."
+msgstr ""

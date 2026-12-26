@@ -10,6 +10,7 @@
 #include "model/FolderModel.h"
 
 #include "base/DBus.h"
+#include "base/PendingCalls.h"
 #include "tilanux/system/Notifications.h"
 #include "base/Timer.h"
 
@@ -32,7 +33,8 @@ class DesktopSurface;
 // (org.tilanux.FileChooser), Quick Look (org.tilanux.FilePreview) and the
 // desktop file surface on the session's trusted connection. Opening a folder
 // from the desktop is handed to the Files browser over its stable service, so
-// the browser can be absent without stopping the chooser, preview or desktop.
+// the browser can be absent without stopping the chooser, preview or desktop;
+// a folder the browser does not open is reported to the user.
 class Service : public FolderModelHost
 {
 public:
@@ -64,6 +66,7 @@ private:
     void quitIfIdle();
     void scheduleHeapTrim();
     void takeNamesWhenFree();
+    void reportFoldersNotOpened(const base::dbus::Error& error);
 
     ui::Application& m_app;
     base::dbus::Connection* m_bus;
@@ -82,6 +85,9 @@ private:
     int m_exitCode = 0;
     std::vector<base::Subscription> m_subscriptions;
     std::shared_ptr<bool> m_alive = std::make_shared<bool>(true);
+    // The browser's ShowFolders replies; last, so they are dropped before
+    // anything their callbacks use.
+    base::PendingCalls m_folderCalls;
 };
 
 } // namespace fm
