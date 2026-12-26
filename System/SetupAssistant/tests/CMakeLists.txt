@@ -25,3 +25,32 @@ gtest_discover_tests(offered-languages-test)
 add_executable(setup-assistant-test PreselectionTest.cpp SetupWorkflowTest.cpp)
 target_link_libraries(setup-assistant-test PRIVATE setup-assistant-application GTest::gtest_main)
 gtest_discover_tests(setup-assistant-test)
+
+# The pages laid out headless in English and in "en_XA", a catalog made here
+# from the template that says every message twice: longer than a
+# translation is likely to be, and shown through the pages' own gettext
+# calls.
+find_program(SETUP_MSGEN msgen REQUIRED)
+find_program(SETUP_MSGFILTER msgfilter REQUIRED)
+find_program(SETUP_MSGFMT msgfmt REQUIRED)
+set(expanded_template ${PROJECT_SOURCE_DIR}/po/tilanux-setup-assistant.pot)
+set(expanded_english ${CMAKE_CURRENT_BINARY_DIR}/en_XA-english.po)
+set(expanded_po ${CMAKE_CURRENT_BINARY_DIR}/en_XA.po)
+set(expanded_catalogs ${CMAKE_CURRENT_BINARY_DIR}/locale)
+set(expanded_mo ${expanded_catalogs}/en_XA/LC_MESSAGES/tilanux-setup-assistant.mo)
+add_custom_command(OUTPUT ${expanded_mo}
+    COMMAND ${SETUP_MSGEN} --output-file=${expanded_english} ${expanded_template}
+    COMMAND ${SETUP_MSGFILTER} --keep-header --input=${expanded_english} --output-file=${expanded_po}
+            sed -e "s/.*/& &/"
+    COMMAND ${CMAKE_COMMAND} -E make_directory ${expanded_catalogs}/en_XA/LC_MESSAGES
+    COMMAND ${SETUP_MSGFMT} --output-file=${expanded_mo} ${expanded_po}
+    DEPENDS ${expanded_template}
+    VERBATIM)
+add_custom_target(setup-assistant-expanded-catalog DEPENDS ${expanded_mo})
+add_executable(setup-assistant-layout-test PageLayoutTest.cpp)
+target_compile_definitions(setup-assistant-layout-test PRIVATE
+    SETUP_TEST_CATALOGS="${expanded_catalogs}"
+    OFFERED_LANGUAGES_SOURCE="${PROJECT_SOURCE_DIR}/data/offered-languages")
+target_link_libraries(setup-assistant-layout-test PRIVATE setup-assistant-application GTest::gtest_main)
+add_dependencies(setup-assistant-layout-test setup-assistant-expanded-catalog)
+gtest_discover_tests(setup-assistant-layout-test)
