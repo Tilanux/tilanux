@@ -36,6 +36,13 @@ Comment: The motion wallpaper engine, original to Tilanux. The decoding
  (LGPL-2.1-or-later) dynamically and loads its plugins at run time; it
  contains no GStreamer or FFmpeg code.
 
+Files: System/Shells/Hosting/ProcessIdentity.cpp
+       System/Shells/Hosting/ProcessIdentity.h
+Copyright: 2026 Asaad Khan <developer.asaad@gmail.com>
+License: LicenseRef-Tilanux-Proprietary
+Comment: The process identity the installation and setup shells verify
+ their clients by, original to Tilanux.
+
 Files: System/Graphics/Compositor/src/input/PointerAcceleration.cpp
 Copyright: 1999-2009 Apple Inc.
            2026 Reion Wong <reionwong@gmail.com>
