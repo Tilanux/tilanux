@@ -9,7 +9,17 @@ tilanux-recovery (1.0-1) UNRELEASED; urgency=medium
     snapshots. Operations are serialized by /run/tilanux-recovery.lock and
     the last one is recorded in the world-readable
     /run/tilanux-recovery/status.json. Installing or upgrading the package
-    leaves protection disabled. Snapshot creation and restoration are not
-    part of this release and fail explicitly.
+    leaves protection disabled. Restoration is not part of this release
+    and fails explicitly.
+  * Add the APT pre-transaction hook, /etc/apt/apt.conf.d/50tilanux-recovery
+    (DPkg::Pre-Install-Pkgs, hook protocol version 3), which runs
+    "tilanux-recovery snapshot": while protection is enabled it takes one
+    Timeshift snapshot marked with the dpkg status digest before dpkg
+    runs, unless the transaction changes no package, targets a chroot or
+    another root, runs during first-boot setup or finds that state already
+    captured; it keeps the three newest automatic snapshots, never deletes
+    a manual one, regenerates the GRUB snapshot menu, and makes APT abort
+    when a protected change cannot be snapshotted. Depends on
+    tilanux-setup-assistant for the setup state.
 
  -- Asaad Khan <developer.asaad@gmail.com>  Fri, 26 Dec 2026 12:00:00 +0000

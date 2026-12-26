@@ -4,9 +4,14 @@ find_package(GTest REQUIRED)
 include(GoogleTest)
 
 add_executable(recovery-tests
+    AptHookPayloadTest.cpp
+    DpkgStatusTest.cpp
     RecoveryConfigurationTest.cpp
+    SnapshotPolicyTest.cpp
     SystemLayoutTest.cpp
     TimeshiftTest.cpp
+    TransactionHookTest.cpp
+    TransactionTargetTest.cpp
 )
 target_link_libraries(recovery-tests PRIVATE recovery-protection GTest::gtest_main)
 gtest_discover_tests(recovery-tests)

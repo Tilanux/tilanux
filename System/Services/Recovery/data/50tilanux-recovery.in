@@ -1,0 +1,21 @@
+// Copyright (c) 2026 Asaad Khan. All rights reserved.
+// Part of Tilanux. See LICENSE and NOTICE at the repository root.
+//
+// Tilanux recovery protection. Before dpkg changes any package, APT runs
+// "tilanux-recovery snapshot". While recovery protection is enabled it
+// takes a Timeshift snapshot of the system (the @ subvolume) and exits
+// unsuccessfully, which makes APT stop before dpkg, when it cannot. While
+// protection is disabled or unavailable it does nothing.
+// "tilanux-recovery status" shows the state.
+//
+// The test after "||" only lets APT proceed when the program is gone (the
+// package was removed and this conffile kept); a failure of the program
+// itself still stops APT.
+DPkg::Pre-Install-Pkgs {
+    "@CMAKE_INSTALL_FULL_BINDIR@/tilanux-recovery snapshot || [ ! -e @CMAKE_INSTALL_FULL_BINDIR@/tilanux-recovery ]";
+};
+
+// Version 3 of the hook protocol: the configuration and every package
+// action with versions and architectures, on the descriptor APT names in
+// APT_HOOK_INFO_FD. APT looks the version up by the command's first word.
+DPkg::Tools::Options::@CMAKE_INSTALL_FULL_BINDIR@/tilanux-recovery::Version "3";

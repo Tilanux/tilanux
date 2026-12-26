@@ -4,7 +4,8 @@ Priority: optional
 Maintainer: Asaad Khan <developer.asaad@gmail.com>
 Build-Depends: cmake (>= 3.22),
                debhelper-compat (= 13),
-               tilanux-foundation-dev
+               tilanux-foundation-dev,
+               tilanux-setup-assistant-dev
 Standards-Version: 4.7.2
 Homepage: https://github.com/Tilanux/tilanux
 Rules-Requires-Root: no
@@ -14,6 +15,7 @@ Architecture: any
 Depends: btrfs-progs,
          grub-btrfs,
          grub2-common,
+         tilanux-setup-assistant,
          timeshift,
          ${misc:Depends},
          ${shlibs:Depends}
@@ -32,3 +34,11 @@ Description: Tilanux recovery protection: same-disk system rollback
  "tilanux-recovery disable" turns it off and keeps the snapshots;
  "tilanux-recovery status" reports the state, its reason and the retained
  snapshots. Installing or upgrading the package leaves protection disabled.
+ .
+ While protection is enabled, an APT hook takes one Timeshift snapshot of
+ the system before dpkg changes packages, for APT's command-line tools and
+ PackageKit's APT backend alike, and keeps the three newest automatic
+ snapshots; manual snapshots are never deleted. No snapshot is taken in a
+ chroot, while first-boot setup is pending, or when the newest automatic
+ snapshot already holds the current package state. When a protected change
+ cannot be snapshotted, APT stops before dpkg runs.

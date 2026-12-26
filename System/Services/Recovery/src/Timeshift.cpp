@@ -22,6 +22,11 @@ constexpr size_t kDigestLength = 64;
 // Listing mounts the snapshot device and reads every snapshot's metadata;
 // a run this long has hung.
 constexpr std::chrono::seconds kListDeadline{300};
+// A Btrfs snapshot is a metadata operation, but Timeshift also mounts the
+// device, checks free space and rereads every snapshot; deleting waits for
+// the subvolume removal. Runs this long have hung.
+constexpr std::chrono::seconds kCreateDeadline{600};
+constexpr std::chrono::seconds kDeleteDeadline{600};
 
 bool isLowerHex(std::string_view text)
 {
@@ -258,6 +263,33 @@ Outcome<std::vector<TimeshiftSnapshot>> listTimeshiftSnapshots()
         return Failure{message};
     }
     return snapshots;
+}
+
+Status createTimeshiftSnapshot(std::string_view description)
+{
+    const auto run = runCommand(kTimeshiftProgram,
+                                {"--create", "--btrfs", "--comments", std::string(description), "--scripted"},
+                                kCreateDeadline);
+    if (!run)
+        return Failure{"cannot create a Timeshift snapshot: " + run.error()};
+    if (!run.value().succeeded())
+        return Failure{"cannot create a Timeshift snapshot: " + describeCommandFailure("timeshift --create", run.value())};
+    return Done{};
+}
+
+Status deleteTimeshiftSnapshot(std::string_view name)
+{
+    if (!isSnapshotName(name))
+        return Failure{"'" + singleLine(name) + "' does not name a Timeshift snapshot"};
+    const auto run = runCommand(kTimeshiftProgram,
+                                {"--delete", "--btrfs", "--snapshot", std::string(name), "--scripted"},
+                                kDeleteDeadline);
+    const std::string what = "cannot delete the snapshot " + std::string(name) + ": ";
+    if (!run)
+        return Failure{what + run.error()};
+    if (!run.value().succeeded())
+        return Failure{what + describeCommandFailure("timeshift --delete", run.value())};
+    return Done{};
 }
 
 std::string timeshiftConfiguration(std::string_view backupDeviceUuid)

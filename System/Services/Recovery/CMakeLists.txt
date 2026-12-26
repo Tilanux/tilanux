@@ -16,26 +16,42 @@ option(BUILD_TESTING "Build the test suite" OFF)
 include(CTest)
 
 find_package(TilanuxFoundation REQUIRED)
+find_package(TilanuxSetupState REQUIRED)
 
-# The recovery state, the storage layout check and the Timeshift and GRUB
-# drivers, linked by the command and by its tests. Not installed.
+# The recovery state, the storage layout check, the Timeshift and GRUB
+# drivers and the APT transaction hook, linked by the command and by its
+# tests. Not installed.
 add_library(recovery-protection STATIC
+    src/AptHookPayload.cpp
     src/AtomicFile.cpp
     src/CommandRunner.cpp
+    src/DpkgStatus.cpp
     src/RecoveryConfiguration.cpp
     src/RecoveryLock.cpp
     src/RecoveryStatus.cpp
     src/SnapshotMenu.cpp
+    src/SnapshotPolicy.cpp
     src/SystemLayout.cpp
     src/Timeshift.cpp
+    src/TransactionHook.cpp
+    src/TransactionTarget.cpp
 )
 target_include_directories(recovery-protection PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-target_link_libraries(recovery-protection PUBLIC Tilanux::Foundation)
+target_link_libraries(recovery-protection
+    PUBLIC Tilanux::Foundation
+    PRIVATE Tilanux::SetupState
+)
 
-# tilanux-recovery: the administrator's command (enable, disable, status).
+# tilanux-recovery: the administrator's command (enable, disable, status)
+# and APT's pre-transaction hook (snapshot).
 add_executable(tilanux-recovery src/Tool.cpp)
 target_link_libraries(tilanux-recovery PRIVATE recovery-protection)
 install(TARGETS tilanux-recovery RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+
+# The APT configuration that runs the hook, naming the installed command.
+configure_file(data/50tilanux-recovery.in ${CMAKE_CURRENT_BINARY_DIR}/50tilanux-recovery @ONLY)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/50tilanux-recovery
+    DESTINATION ${CMAKE_INSTALL_FULL_SYSCONFDIR}/apt/apt.conf.d)
 
 if(BUILD_TESTING)
     add_subdirectory(tests)

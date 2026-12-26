@@ -6,26 +6,30 @@
 //   tilanux-recovery enable    configure Timeshift and protect package changes
 //   tilanux-recovery disable   stop protecting package changes; keep snapshots
 //   tilanux-recovery status    state, reason and retained snapshots
+//   tilanux-recovery snapshot  APT's pre-transaction hook (TransactionHook.h)
 //
-// enable and disable need root; status lists the snapshots only as root.
-// `snapshot` (used by the APT transaction hook) and `restore <snapshot>` are
-// not part of this build and fail without doing anything. There is no
-// daemon and no schedule: nothing here runs unless it is invoked.
+// enable, disable and snapshot need root; status lists the snapshots only
+// as root. `restore <snapshot>` is not part of this build and fails without
+// doing anything. There is no daemon and no schedule: nothing here runs
+// unless it is invoked.
 //
 // The installer runs `enable` chrooted into the target, with /proc and the
 // target's file systems mounted, to record either protection or the reason
 // it is unavailable. Exit status: 0 success, 1 failure, 2 usage, and for
 // `enable` 3 when the layout is unsupported and that has been recorded; the
-// installer relies on these.
+// installer relies on these. `snapshot` exits 0 when APT may run dpkg and 1
+// when it must abort the transaction.
 #include "RecoveryConfiguration.h"
 #include "RecoveryLock.h"
 #include "RecoveryStatus.h"
 #include "SystemLayout.h"
 #include "Timeshift.h"
+#include "TransactionHook.h"
 
 #include <chrono>
 #include <iostream>
 #include <string>
+#include <string_view>
 #include <unistd.h>
 #include <vector>
 
@@ -53,6 +57,7 @@ int usage(std::ostream& out)
            "  enable             snapshot the system with Timeshift before every package change\n"
            "  disable            stop taking snapshots before package changes; keep existing ones\n"
            "  status             show whether protection is enabled, why, and the retained snapshots\n"
+           "  snapshot           run by APT before it changes packages; not for direct use\n"
            "  restore SNAPSHOT   restore the system from a snapshot (not available in this build)\n";
     return kUsage;
 }
@@ -205,6 +210,23 @@ int status()
     return kSuccess;
 }
 
+int snapshot()
+{
+    // APT runs its hooks as the user it runs as; only root changes packages.
+    if (!requireRoot("snapshot"))
+        return kFailure;
+    const HookResult result = runTransactionHook();
+    if (!result.message.empty()) {
+        std::string_view message = result.message;
+        while (!message.empty()) {
+            const auto end = message.find('\n');
+            std::cerr << kProgram << ": " << message.substr(0, end) << "\n";
+            message = end == std::string_view::npos ? std::string_view{} : message.substr(end + 1);
+        }
+    }
+    return result.verdict == HookVerdict::Proceed ? kSuccess : kFailure;
+}
+
 } // namespace
 
 int main(int argc, char** argv)
@@ -218,18 +240,18 @@ int main(int argc, char** argv)
         return kSuccess;
     }
 
-    if (command == "enable" || command == "disable" || command == "status") {
+    if (command == "enable" || command == "disable" || command == "status" || command == "snapshot") {
         if (args.size() != 1)
             return usage(std::cerr);
         if (command == "enable")
             return enable();
         if (command == "disable")
             return disable();
+        if (command == "snapshot")
+            return snapshot();
         return status();
     }
-    // Their implementations belong to later work; they never pretend.
-    if (command == "snapshot")
-        return fail("snapshot is not implemented in this build; no snapshot was taken");
+    // Its implementation belongs to later work; it never pretends.
     if (command == "restore")
         return fail("restore is not implemented in this build; nothing was restored");
     return usage(std::cerr);

@@ -7,10 +7,15 @@ Comment: The independently authored original work of the Tilanux distribution.
  either.
 
 Files: CMakeLists.txt
+       data/50tilanux-recovery.in
+       src/AptHookPayload.cpp
+       src/AptHookPayload.h
        src/AtomicFile.cpp
        src/AtomicFile.h
        src/CommandRunner.cpp
        src/CommandRunner.h
+       src/DpkgStatus.cpp
+       src/DpkgStatus.h
        src/Outcome.h
        src/RecoveryConfiguration.cpp
        src/RecoveryConfiguration.h
@@ -20,15 +25,26 @@ Files: CMakeLists.txt
        src/RecoveryStatus.h
        src/SnapshotMenu.cpp
        src/SnapshotMenu.h
+       src/SnapshotPolicy.cpp
+       src/SnapshotPolicy.h
        src/SystemLayout.cpp
        src/SystemLayout.h
        src/Timeshift.cpp
        src/Timeshift.h
        src/Tool.cpp
+       src/TransactionHook.cpp
+       src/TransactionHook.h
+       src/TransactionTarget.cpp
+       src/TransactionTarget.h
+       tests/AptHookPayloadTest.cpp
        tests/CMakeLists.txt
+       tests/DpkgStatusTest.cpp
        tests/RecoveryConfigurationTest.cpp
+       tests/SnapshotPolicyTest.cpp
        tests/SystemLayoutTest.cpp
        tests/TimeshiftTest.cpp
+       tests/TransactionHookTest.cpp
+       tests/TransactionTargetTest.cpp
        debian/*
 Copyright: 2026 Asaad Khan <developer.asaad@gmail.com>
 License: LicenseRef-Tilanux-Proprietary

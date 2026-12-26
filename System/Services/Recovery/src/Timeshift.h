@@ -58,6 +58,24 @@ Outcome<std::vector<TimeshiftSnapshot>> parseTimeshiftList(std::string_view outp
 // Runs `timeshift --list --scripted` and parses its report. Needs root.
 Outcome<std::vector<TimeshiftSnapshot>> listTimeshiftSnapshots();
 
+// Runs `timeshift --create --btrfs --comments <description> --scripted`: an
+// on-demand snapshot in BTRFS mode whatever the configuration's mode says,
+// with `description` as its comment (AppConsole.parse_arguments takes the
+// next argument verbatim). A non-zero exit is a failure. A zero exit does
+// not prove a snapshot: Timeshift 24.06.6 reports a created snapshot only by
+// its exit status, and Main.create_snapshot_for_tag ends the program with
+// exit_app()'s default status 0 when the snapshot device is unavailable or
+// not mounted. A caller that must know the snapshot exists confirms it in a
+// new listing. Needs root.
+Status createTimeshiftSnapshot(std::string_view description);
+
+// Runs `timeshift --delete --btrfs --snapshot <name> --scripted`. A
+// non-zero exit is a failure. Timeshift 24.06.6 exits 0 once it has found the
+// snapshot even when removing it fails (AppConsole.delete_snapshot ignores
+// the result of Snapshot.remove), so only a new listing shows that it is
+// gone. Needs root.
+Status deleteTimeshiftSnapshot(std::string_view name);
+
 // The Timeshift configuration tilanux-recovery owns: BTRFS mode on the file
 // system `backupDeviceUuid`, every schedule off, @home excluded from
 // snapshots and from restores, and no first-run wizard. Timeshift reads
