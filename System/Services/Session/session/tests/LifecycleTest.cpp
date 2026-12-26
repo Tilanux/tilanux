@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com> and Cutefish contributors
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include <cstdlib>
 #include <string>
@@ -39,10 +42,11 @@ TEST(SessionLifecycle, readyAndStop)
 {
     EventLoop loop;
     setenv("SESSION_TEST_CHILD", "ready", 1);
+    setenv("SESSION_TEST_ROLE", "desktop", 1);
     CompositorProcess process;
     Counts counts;
     track(process, counts);
-    process.start(selfPath(), "test-socket", "test-control");
+    process.start(selfPath(), SessionRole::Desktop, "test-socket", "test-control");
     ASSERT_TRUE(runUntil(loop, [&] { return counts.ready == 1; }));
     EXPECT_TRUE(process.isReady());
     process.stop();
@@ -55,10 +59,12 @@ TEST(SessionLifecycle, forwardsXwaylandReadinessPath)
 {
     EventLoop loop;
     setenv("SESSION_TEST_CHILD", "xwayland", 1);
+    setenv("SESSION_TEST_ROLE", "setup", 1);
     CompositorProcess process;
     Counts counts;
     track(process, counts);
-    process.start(selfPath(), "test-socket", "test-control", 1000, "/test-ready.json");
+    process.start(selfPath(), SessionRole::Setup, "test-socket", "test-control", 1000,
+                  "/test-ready.json");
     ASSERT_TRUE(runUntil(loop, [&] { return counts.ready == 1; }));
     process.stop();
 }
@@ -70,7 +76,7 @@ TEST(SessionLifecycle, startupFailure)
     CompositorProcess process;
     Counts counts;
     track(process, counts);
-    process.start(selfPath(), "test-socket", "test-control");
+    process.start(selfPath(), SessionRole::Desktop, "test-socket", "test-control");
     ASSERT_TRUE(runUntil(loop, [&] { return counts.failed == 1; }));
     EXPECT_FALSE(process.isReady());
 }
@@ -79,10 +85,11 @@ TEST(SessionLifecycle, timeout)
 {
     EventLoop loop;
     setenv("SESSION_TEST_CHILD", "hang", 1);
+    setenv("SESSION_TEST_ROLE", "login", 1);
     CompositorProcess process;
     Counts counts;
     track(process, counts);
-    process.start(selfPath(), "test-socket", "test-control", 30);
+    process.start(selfPath(), SessionRole::Login, "test-socket", "test-control", 30);
     ASSERT_TRUE(runUntil(loop, [&] { return counts.failed == 1; }));
     EXPECT_FALSE(process.isReady());
 }
@@ -93,7 +100,8 @@ TEST(SessionLifecycle, missingExecutable)
     CompositorProcess process;
     Counts counts;
     track(process, counts);
-    process.start("/does-not-exist/tilanux-compositor", "test-socket", "test-control");
+    process.start("/does-not-exist/tilanux-compositor", SessionRole::Desktop, "test-socket",
+                  "test-control");
     EXPECT_EQ(counts.failed, 1);
 }
 
@@ -103,10 +111,15 @@ static int runChild(const std::string& mode, int argc, char** argv)
     if (mode == "exit")
         return 1;
     // --socket <name> --ready-fd <fd> --shell-control-socket <path>
+    // [--xwayland-ready-file <path>] --role <role>
     const std::vector<std::string> arguments(argv, argv + argc);
-    if (arguments.size() != (mode == "xwayland" ? 9u : 7u) || arguments.at(2) != "test-socket"
+    if (arguments.size() != (mode == "xwayland" ? 11u : 9u) || arguments.at(2) != "test-socket"
         || arguments.at(6) != "test-control")
         return 2;
+    // The session's role reaches the compositor; it is never left to a default.
+    const char* role = std::getenv("SESSION_TEST_ROLE");
+    if (!role || arguments.at(arguments.size() - 2) != "--role" || arguments.back() != role)
+        return 5;
     if (mode == "xwayland"
         && (arguments.at(7) != "--xwayland-ready-file" || arguments.at(8) != "/test-ready.json"))
         return 4;

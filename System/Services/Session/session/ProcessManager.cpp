@@ -169,7 +169,7 @@ void ProcessManager::start()
     // manager gave up on it falls back to the login screen, which the live
     // medium must not. A compositor that crashes is caught by the exit
     // path, so a longer wait costs nothing on fast machines.
-    m_compositorProcess->start(kCompositor, m_waylandSocket, m_controlSocket, 150000,
+    m_compositorProcess->start(kCompositor, m_role, m_waylandSocket, m_controlSocket, 150000,
                                m_xwaylandEnvironment->readinessFile());
 }
 

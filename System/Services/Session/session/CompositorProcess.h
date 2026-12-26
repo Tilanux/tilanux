@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com> and Cutefish contributors
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -10,14 +13,18 @@
 #include "base/Process.h"
 #include "base/Timer.h"
 
+#include "SessionRole.h"
+
 // Session lifecycle only. No window-management or shell UI traffic crosses here.
 class CompositorProcess final
 {
 public:
     CompositorProcess();
     ~CompositorProcess();
-    void start(const std::string& program, const std::string& socket, const std::string& controlSocket,
-               int timeoutMs = 15000, const std::string& xwaylandReadyFile = {});
+    // The compositor builds the shell composition of `role` (--role).
+    void start(const std::string& program, SessionRole role, const std::string& socket,
+               const std::string& controlSocket, int timeoutMs = 15000,
+               const std::string& xwaylandReadyFile = {});
     void stop();
 
     bool isReady() const { return m_ready; }

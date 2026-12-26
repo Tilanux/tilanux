@@ -4,6 +4,7 @@
 #ifndef TILANUX_SESSION_SESSION_ROLE_H
 #define TILANUX_SESSION_SESSION_ROLE_H
 
+#include <cstdlib>
 #include <optional>
 #include <string_view>
 
@@ -29,6 +30,25 @@ inline std::optional<SessionRole> parseSessionRole(std::string_view name)
     if (name == "setup")
         return SessionRole::Setup;
     return std::nullopt;
+}
+
+// The name parseSessionRole reads, which is also the compositor's --role value.
+inline const char *sessionRoleName(SessionRole role)
+{
+    switch (role) {
+    case SessionRole::Desktop:
+        return "desktop";
+    case SessionRole::Login:
+        return "login";
+    case SessionRole::Installation:
+        return "installation";
+    case SessionRole::Setup:
+        return "setup";
+    }
+    // The switch covers every enumerator. Only a value cast from outside the
+    // enumeration reaches here, which is a programming error and never a role;
+    // abort rather than start a compositor with a guessed composition.
+    std::abort();
 }
 
 #endif // TILANUX_SESSION_SESSION_ROLE_H

@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com> and Cutefish contributors
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "CompositorProcess.h"
 
@@ -74,7 +77,7 @@ void CompositorProcess::readReady()
         onReady();
 }
 
-void CompositorProcess::start(const std::string& program, const std::string& socket,
+void CompositorProcess::start(const std::string& program, SessionRole role, const std::string& socket,
                               const std::string& controlSocket, int timeoutMs,
                               const std::string& xwaylandReadyFile)
 {
@@ -101,6 +104,10 @@ void CompositorProcess::start(const std::string& program, const std::string& soc
         arguments.push_back("--xwayland-ready-file");
         arguments.push_back(xwaylandReadyFile);
     }
+    // The session's role decides the compositor's shell composition; the
+    // compositor never infers it.
+    arguments.push_back("--role");
+    arguments.push_back(sessionRoleName(role));
     m_readWatch = tilanux::base::EventLoop::current()->watch(m_readFd, EPOLLIN, [this](uint32_t) {
         readReady();
     });
