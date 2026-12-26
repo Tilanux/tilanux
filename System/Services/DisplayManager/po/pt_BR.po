@@ -13,6 +13,14 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
 #: daemon/Daemon.cpp
+msgid "Setup is not complete"
+msgstr ""
+
+#: daemon/Daemon.cpp
+msgid "The setup session has already handed its login over"
+msgstr ""
+
+#: daemon/Daemon.cpp
 msgid "No session is being created"
 msgstr "Nenhuma sessão está sendo criada"
 
@@ -23,6 +31,10 @@ msgstr "Nenhuma mensagem de autenticação pendente"
 #: daemon/Daemon.cpp
 msgid "Not authenticated"
 msgstr "Não autenticado"
+
+#: daemon/Daemon.cpp
+msgid "The setup session can start only the default session"
+msgstr ""
 
 #: daemon/Daemon.cpp
 msgid "No such session"

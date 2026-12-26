@@ -42,6 +42,32 @@ Session=tilanux-wayland
 Relogin=true
 ```
 
+## First-boot setup
+
+While the root-owned setup state `/var/lib/tilanux/setup-pending` exists, the
+setup session takes the login screen's place and automatic login is ignored.
+It runs as the `tilanux-setup` system user through the `tilanux-dm-setup` PAM
+service, which admits only that user, on the login screen's VT:
+`tilanux-wayland-session --role setup`. It owns the greeter socket while it
+runs. When it ends while setup is still pending it is started again with the
+login screen's backoff; without the setup state the login screen starts.
+
+The setup session completes setup in this order:
+
+1. `org.tilanux.DisplayManager.CompleteSetup`. Only the setup session's uid,
+   as the bus reports it from the kernel, may call it. The daemon removes the
+   setup state only after it finds a regular account (1000 <= UID < 65534)
+   with a login shell from `/etc/shells` and a shadow password that is neither
+   empty nor locked; otherwise it refuses and setup stays pending.
+2. The handoff: one `create_session` on the greeter socket, authenticated by
+   PAM with the account's password like any login, then `start_session` of
+   the default session. The setup session ends once the account's session
+   holds its VT. A handoff that fails, is cancelled or disconnects is followed
+   by the login screen, since the setup state is already gone.
+
+Before `CompleteSetup` succeeds the setup session can log nobody in, and it
+hands over at most one login.
+
 ## Tests
 
 ```shell

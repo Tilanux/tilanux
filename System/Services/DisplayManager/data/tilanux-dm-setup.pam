@@ -1,0 +1,22 @@
+#%PAM-1.0
+# Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+# See LICENSE and NOTICE at the repository root.
+#
+# The first-boot setup session runs without authentication, as its own system
+# user, like the login screen. The display manager opens it only while the
+# setup state exists; this service admits that one user and nobody else, in
+# both stacks the display manager runs (it never calls auth for this login,
+# so the account stack is the binding check).
+auth    requisite       pam_succeed_if.so user = tilanux-setup quiet_success
+auth    required        pam_permit.so
+account requisite       pam_succeed_if.so user = tilanux-setup quiet_success
+@include common-account
+session [success=ok ignore=ignore module_unknown=ignore default=bad] pam_selinux.so close
+session optional        pam_keyinit.so force revoke
+session required        pam_limits.so
+session required        pam_loginuid.so
+@include common-session
+session [success=ok ignore=ignore module_unknown=ignore default=bad] pam_selinux.so open
+password        required pam_deny.so
+session required        pam_env.so
+session required        pam_env.so envfile=/etc/default/locale

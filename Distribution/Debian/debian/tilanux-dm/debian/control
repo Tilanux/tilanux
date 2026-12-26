@@ -6,7 +6,8 @@ Build-Depends: cmake (>= 3.22),
                debhelper-compat (= 13),
                tilanux-foundation-dev,
                libpam0g-dev,
-               libsystemd-dev
+               libsystemd-dev,
+               tilanux-setup-assistant-dev
 Standards-Version: 4.7.2
 Homepage: https://github.com/Tilanux/tilanux
 
@@ -16,6 +17,8 @@ Replaces: titanium-dm
 Architecture: any
 Depends: adduser,
          tilanux-compositor,
+         tilanux-core,
+         tilanux-setup-assistant,
          ${misc:Depends},
          ${shlibs:Depends}
 Description: Tilanux display manager

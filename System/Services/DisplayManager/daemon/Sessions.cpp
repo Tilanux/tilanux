@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com> and Cutefish contributors
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "Sessions.h"
 #include "Config.h"
@@ -204,6 +207,17 @@ std::vector<std::string> greeterEnvironment(int vt, const std::string &socket)
     return {
             "XDG_SESSION_TYPE=wayland",
             "XDG_SESSION_CLASS=greeter",
+            "XDG_SEAT=seat0",
+            "XDG_VTNR=" + std::to_string(vt),
+            "GREETD_SOCK=" + socket,
+    };
+}
+
+std::vector<std::string> setupEnvironment(int vt, const std::string &socket)
+{
+    return {
+            "XDG_SESSION_TYPE=wayland",
+            "XDG_SESSION_CLASS=user",
             "XDG_SEAT=seat0",
             "XDG_VTNR=" + std::to_string(vt),
             "GREETD_SOCK=" + socket,

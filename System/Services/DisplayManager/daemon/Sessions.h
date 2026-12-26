@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com> and Cutefish contributors
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -29,5 +32,8 @@ std::optional<SessionEntry> findSession(const std::vector<std::string> &director
 // For pam_systemd, set before pam_open_session (sddm's Display::startAuth).
 std::vector<std::string> sessionEnvironment(const SessionEntry &session, int vt);
 std::vector<std::string> greeterEnvironment(int vt, const std::string &socket);
+// The setup session's: a user-class session, so Polkit sees a local, active
+// subject, that hands its one login over through the greeter socket.
+std::vector<std::string> setupEnvironment(int vt, const std::string &socket);
 
 } // namespace dm

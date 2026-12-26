@@ -12,6 +12,14 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #: daemon/Daemon.cpp
+msgid "Setup is not complete"
+msgstr ""
+
+#: daemon/Daemon.cpp
+msgid "The setup session has already handed its login over"
+msgstr ""
+
+#: daemon/Daemon.cpp
 msgid "No session is being created"
 msgstr "Er wordt geen sessie aangemaakt"
 
@@ -22,6 +30,10 @@ msgstr "Er staat geen authenticatiebericht klaar"
 #: daemon/Daemon.cpp
 msgid "Not authenticated"
 msgstr "Niet geauthenticeerd"
+
+#: daemon/Daemon.cpp
+msgid "The setup session can start only the default session"
+msgstr ""
 
 #: daemon/Daemon.cpp
 msgid "No such session"

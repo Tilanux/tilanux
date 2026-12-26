@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com> and Cutefish contributors
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "GreeterServer.h"
 
@@ -36,6 +39,28 @@ bool GreeterServer::listen(const std::string &path, uid_t owner)
         return false;
 
     return ::chown(path.c_str(), owner, gid_t(-1)) == 0 && ::chmod(path.c_str(), 0600) == 0;
+}
+
+bool GreeterServer::setOwner(uid_t owner)
+{
+    if (owner == m_owner)
+        return true;
+
+    // On a failed chown the previous owner keeps the socket and its client.
+    if (::chown(m_path.c_str(), owner, gid_t(-1)) != 0)
+        return false;
+    m_owner = owner;
+
+    if (m_client) {
+        m_client->abort();
+        m_client.reset();
+        m_reader = FrameReader();
+        m_queued.clear();
+        m_waiting = false;
+        if (auto callback = onDisconnected)
+            callback();
+    }
+    return true;
 }
 
 void GreeterServer::accept(int fd)

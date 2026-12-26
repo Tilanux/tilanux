@@ -1,9 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com> and Cutefish contributors
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "Daemon.h"
 
 #include <algorithm>
+#include <cerrno>
+#include <cstring>
 #include <fcntl.h>
 #include <filesystem>
 #include <pwd.h>
@@ -17,6 +22,7 @@
 
 #include "Sessions.h"
 #include "Terminal.h"
+#include "UsableAccounts.h"
 
 using namespace tilanux;
 using tilanux::i18n::tr;
@@ -76,6 +82,7 @@ Daemon::Daemon(Config config)
     : m_config(std::move(config))
     , m_state(m_config.statePath)
     , m_backgrounds(m_config.backgroundDirectory)
+    , m_setupState(m_config.setupStatePath)
 {
     m_greeterRestart.setSingleShot(true);
     m_greeterRestart.onTimeout = [this] { startGreeter(); };
@@ -89,6 +96,7 @@ Daemon::Daemon(Config config)
     m_server.onCancelSession = [this] { cancelSession(); };
     m_server.onDisconnected = [this] {
         release(m_login);
+        endFailedHandoff();
     };
 }
 
@@ -113,6 +121,12 @@ bool Daemon::start()
         CF_CRITICAL(base::LogCategory::defaultCategory()) << "No login screen user" << m_config.greeterUser;
         return false;
     }
+    // While setup is pending only the setup session may be shown.
+    if (m_setupState.isPending() && !uidOf(m_config.setupUser)) {
+        CF_CRITICAL(base::LogCategory::defaultCategory())
+                << "Setup is pending but there is no setup user" << m_config.setupUser;
+        return false;
+    }
 
     std::error_code error;
     std::filesystem::create_directories(m_config.runtimeDirectory, error);
@@ -134,6 +148,8 @@ bool Daemon::start()
                             [this](base::dbus::MethodCall &call) { setBackgroundColor(call); });
         m_object->addMethod("SetLanguage", "a{ss}", "",
                             [this](base::dbus::MethodCall &call) { setLanguage(call); });
+        m_object->addMethod("CompleteSetup", "", "",
+                            [this](base::dbus::MethodCall &call) { completeSetup(call); });
     }
     if (!m_bus || !m_object->publish() || !m_bus->requestName("org.tilanux.DisplayManager"))
         CF_WARNING(base::LogCategory::defaultCategory())
@@ -148,7 +164,9 @@ bool Daemon::start()
 
     // A run that ended mid-login may have left it in KD_GRAPHICS with nobody on it.
     restoreTextMode(m_config.sessionVt);
-    if (!autologin())
+    // While setup is pending the setup session takes the login screen's
+    // place, and automatic login is not even tried.
+    if (m_setupState.isPending() || !autologin())
         startGreeter();
     return true;
 }
@@ -212,14 +230,43 @@ void Daemon::startGreeter()
     if (m_greeter || m_stopping)
         return;
 
+    // Decided from the setup state at every start, never remembered: a setup
+    // session that ends while setup is pending is followed by another, one
+    // that ends after CompleteSetup by the login screen.
+    const bool setup = m_setupState.isPending();
+    const std::string &user = setup ? m_config.setupUser : m_config.greeterUser;
+    const char *const name = setup ? "Setup session:" : "Login screen:";
+    // The greeter socket belongs to whoever holds the login screen's place.
+    const auto uid = uidOf(user);
+    if (!uid) {
+        CF_CRITICAL(base::LogCategory::defaultCategory()) << name << "no user" << user;
+        restartGreeterLater();
+        return;
+    }
+    if (!m_server.setOwner(*uid)) {
+        CF_CRITICAL(base::LogCategory::defaultCategory())
+                << name << "cannot hand the greeter socket to" << user << "-" << std::strerror(errno);
+        restartGreeterLater();
+        return;
+    }
+
     // Until the compositor draws, VT1 keeps the previous frame, not the console.
     setGraphicsMode(m_config.greeterVt);
     m_greeterExpected = false;
     m_greeterSpent = false;
+    if (setup)
+        m_setupSession = SetupSession {*uid, SetupHandoff::Refused};
+    else
+        m_setupSession.reset();
 
+    // The setup session is started like the login screen: the daemon's own
+    // command, without a login shell, which the setup user does not have.
+    std::vector<std::string> command = setup ? m_config.setupCommand : m_config.greeterCommand;
+    std::vector<std::string> environment = setup ? setupEnvironment(m_config.greeterVt, m_server.path())
+                                                 : greeterEnvironment(m_config.greeterVt, m_server.path());
     m_greeter = std::make_unique<HelperProcess>();
-    m_greeter->onAuthenticated = [this] {
-        m_greeter->start(m_config.greeterCommand, greeterEnvironment(m_config.greeterVt, m_server.path()));
+    m_greeter->onAuthenticated = [this, command = std::move(command), environment = std::move(environment)] {
+        m_greeter->start(command, environment);
     };
     m_greeter->onStarted = [this](const std::string &) {
         if (std::exchange(m_bootSplash, false))
@@ -227,12 +274,19 @@ void Daemon::startGreeter()
 
         showGreeter();
     };
-    m_greeter->onFailed = [](bool, const std::string &message) {
-        CF_WARNING(base::LogCategory::defaultCategory()) << "Login screen:" << message;
+    m_greeter->onFailed = [name](bool, const std::string &message) {
+        CF_WARNING(base::LogCategory::defaultCategory()) << name << message;
     };
     m_greeter->onFinished = [this] { onGreeterFinished(); };
 
-    m_greeter->login(m_config.greeterService, m_config.greeterUser, false, m_config.greeterVt);
+    // Neither logs in with a password; each PAM service admits its one user.
+    m_greeter->login(setup ? m_config.setupService : m_config.greeterService, user, false, m_config.greeterVt);
+}
+
+void Daemon::restartGreeterLater()
+{
+    ++m_greeterFailures;
+    m_greeterRestart.start(std::chrono::milliseconds(std::min(m_greeterFailures, 5) * 1000));
 }
 
 void Daemon::showGreeter()
@@ -286,6 +340,7 @@ void Daemon::returnToGreeter()
 void Daemon::onGreeterFinished()
 {
     release(m_greeter);
+    m_setupSession.reset();
     restoreTextMode(m_config.greeterVt);
     if (m_stopping)
         return;
@@ -300,13 +355,14 @@ void Daemon::onGreeterFinished()
         return;
     }
 
-    // Restart a login screen that died, with backoff, unless a session is up.
+    // Restart a login screen or setup session that died, with backoff, unless
+    // a session is up. A setup session that ends while setup is pending is
+    // started again; startGreeter decides from the setup state.
     replySwitchRequests(false);
     if (m_session)
         return;
 
-    ++m_greeterFailures;
-    m_greeterRestart.start(std::chrono::milliseconds(std::min(m_greeterFailures, 5) * 1000));
+    restartGreeterLater();
 }
 
 void Daemon::replySwitchRequests(bool switched)
@@ -405,8 +461,66 @@ void Daemon::setLanguage(base::dbus::MethodCall &call)
         call.replyError("org.freedesktop.DBus.Error.InvalidArgs", "Not a language environment that can be stored");
 }
 
+void Daemon::completeSetup(base::dbus::MethodCall &call)
+{
+    // The bus driver reports the caller's kernel credentials. Only the setup
+    // session this daemon started may complete setup, told by its uid, never
+    // by a name; root is refused as well. A caller gone before it is looked
+    // up is refused.
+    const base::dbus::Proxy driver(m_bus, "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus");
+    const std::optional<uint32_t> caller =
+            driver.call("GetConnectionUnixUser", call.message().sender()).value<uint32_t>();
+    if (!caller || !m_setupSession || !m_greeter || !m_greeter->hasStarted() || *caller != m_setupSession->uid) {
+        call.replyError("org.freedesktop.DBus.Error.AccessDenied", "Only the setup session can complete setup");
+        return;
+    }
+
+    // The state goes only once someone can log in; otherwise setup stays
+    // pending and the setup session is shown again at the next start.
+    switch (findUsableRegularAccount({m_config.passwdPath, m_config.shadowPath, m_config.shellsPath})) {
+    case UsableAccount::Found:
+        break;
+    case UsableAccount::None:
+        call.replyError("org.tilanux.DisplayManager.Error.NoUsableAccount",
+                        "No regular account with a login shell and a password exists; "
+                        "create one before completing setup");
+        return;
+    case UsableAccount::Unreadable:
+        call.replyError("org.freedesktop.DBus.Error.Failed",
+                        "The account databases cannot be read; setup stays pending");
+        return;
+    }
+
+    const setup::SetupStateStatus cleared = m_setupState.clear();
+    if (!cleared) {
+        CF_CRITICAL(base::LogCategory::defaultCategory()) << "Cannot complete setup:" << cleared.message();
+        call.replyError("org.freedesktop.DBus.Error.Failed",
+                        "The setup state cannot be removed; setup stays pending: " + cleared.message());
+        return;
+    }
+
+    if (m_setupSession->handoff == SetupHandoff::Refused)
+        m_setupSession->handoff = SetupHandoff::Permitted;
+    CF_INFO(base::LogCategory::defaultCategory()) << "Setup is complete; the setup session may hand its login over";
+    call.reply();
+}
+
 void Daemon::createSession(const std::string &username)
 {
+    // The setup session logs one account in, and only once CompleteSetup has
+    // removed the setup state. PAM authenticates it like any other login.
+    if (m_setupSession) {
+        if (m_setupSession->handoff == SetupHandoff::Refused) {
+            m_server.respond(GreeterServer::error(false, tr("Setup is not complete")));
+            return;
+        }
+        if (m_setupSession->handoff == SetupHandoff::Taken) {
+            m_server.respond(GreeterServer::error(false, tr("The setup session has already handed its login over")));
+            return;
+        }
+        m_setupSession->handoff = SetupHandoff::Taken;
+    }
+
     release(m_login);
     // A start still waiting for the previous session went with the login it was for.
     m_pendingStart.reset();
@@ -421,12 +535,16 @@ void Daemon::createSession(const std::string &username)
     };
     login->onFailed = [this, login](bool authentication, const std::string &message) {
         m_server.respond(GreeterServer::error(authentication, message));
-        if (m_login.get() == login)
+        if (m_login.get() == login) {
             release(m_login);
+            endFailedHandoff();
+        }
     };
     login->onFinished = [this, login] {
-        if (m_login.get() == login)
+        if (m_login.get() == login) {
             release(m_login);
+            endFailedHandoff();
+        }
     };
 
     login->login(m_config.sessionService, username, true, m_config.sessionVt);
@@ -450,14 +568,30 @@ void Daemon::startSession(const std::vector<std::string> &command, const std::ve
         return;
     }
 
+    // A handoff the setup session cannot start has failed: its login goes,
+    // and the login screen follows.
+    const auto refuse = [this](const std::string &description) {
+        m_server.respond(GreeterServer::error(false, description));
+        if (m_setupSession) {
+            release(m_login);
+            endFailedHandoff();
+        }
+    };
+
     PendingStart start;
     // The client's variables first: the session's own, set after, win.
     start.environment = environment;
 
+    // The setup session hands over to the account's normal desktop session.
+    if (m_setupSession && session != m_config.defaultSession) {
+        refuse(tr("The setup session can start only the default session"));
+        return;
+    }
+
     if (!session.empty()) {
         const auto entry = findSession(m_config.sessionDirectories, session);
         if (!entry) {
-            m_server.respond(GreeterServer::error(false, tr("No such session")));
+            refuse(tr("No such session"));
             return;
         }
 
@@ -472,7 +606,7 @@ void Daemon::startSession(const std::vector<std::string> &command, const std::ve
         const auto variables = sessionEnvironment(SessionEntry {}, m_config.sessionVt);
         start.environment.insert(start.environment.end(), variables.begin(), variables.end());
     } else {
-        m_server.respond(GreeterServer::error(false, tr("Nothing to start")));
+        refuse(tr("Nothing to start"));
         return;
     }
 
@@ -493,6 +627,20 @@ void Daemon::cancelSession()
     release(m_login);
     m_pendingStart.reset();
     m_server.respond(GreeterServer::success());
+    endFailedHandoff();
+}
+
+void Daemon::endFailedHandoff()
+{
+    // Only a login the setup session took that never became a session.
+    if (!m_setupSession || m_setupSession->handoff != SetupHandoff::Taken || m_greeterSpent || m_restartGreeter)
+        return;
+
+    // CompleteSetup removed the setup state before the login was asked for,
+    // so the setup session's replacement is the login screen.
+    CF_WARNING(base::LogCategory::defaultCategory()) << "The setup session's handoff failed; showing the login screen";
+    m_restartGreeter = true;
+    stopGreeter();
 }
 
 void Daemon::launchSession(PendingStart start)
@@ -582,7 +730,7 @@ void Daemon::onSessionFinished()
         return;
     }
 
-    if (relogin && startAutologin())
+    if (relogin && !m_setupState.isPending() && startAutologin())
         return;
 
     // A crash, another desktop's own logout, or a session that failed before

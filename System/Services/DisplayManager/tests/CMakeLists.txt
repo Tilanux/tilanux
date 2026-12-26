@@ -10,11 +10,12 @@ add_executable(dm-test
     ../daemon/HelperProcess.cpp
     ../daemon/Sessions.cpp
     ../daemon/State.cpp
+    ../daemon/UsableAccounts.cpp
 )
 target_compile_definitions(dm-test PRIVATE
     DM_HELPER_PATH="/nonexistent/tilanux-dm-helper"
     DM_SESSION_WRAPPER="/nonexistent/tilanux-dm-session"
 )
 target_include_directories(dm-test PRIVATE ${PROJECT_SOURCE_DIR})
-target_link_libraries(dm-test PRIVATE tilanux-dm-ipc GTest::gtest)
+target_link_libraries(dm-test PRIVATE tilanux-dm-ipc Tilanux::SetupState GTest::gtest)
 add_test(NAME dm COMMAND dm-test)

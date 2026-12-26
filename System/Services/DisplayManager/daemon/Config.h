@@ -1,10 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com> and Cutefish contributors
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
 #include <string>
 #include <vector>
+
+#include "SetupState.h"
 
 namespace dm {
 
@@ -25,6 +30,22 @@ struct Config {
     // The automatic login again whenever its session ends, rather than the
     // login screen; for the live medium, whose user knows no password.
     bool autologinRelogin = false;
+    // While the root-owned setup state exists, the setup session takes the
+    // login screen's place: it runs as `setupUser` through `setupService`, on
+    // the login screen's VT, and automatic login is ignored. The command is
+    // the daemon's own, like the login screen's, and never a wayland-sessions
+    // entry, which the login screen would offer to every user. None of the
+    // setup fields is read from the configuration file: the state path is the
+    // contract with the setup-state tooling, and only tests set them.
+    std::string setupUser = "tilanux-setup";
+    std::vector<std::string> setupCommand = {"/usr/bin/tilanux-wayland-session", "--role", "setup"};
+    std::string setupService = "tilanux-dm-setup";
+    std::string setupStatePath = tilanux::setup::kDefaultSetupStatePath;
+    // The account databases CompleteSetup reads for a usable regular account;
+    // the system's own outside tests.
+    std::string passwdPath = "/etc/passwd";
+    std::string shadowPath = "/etc/shadow";
+    std::string shellsPath = "/etc/shells";
     std::string statePath = "/var/lib/tilanux-dm/state.conf";
     std::string backgroundDirectory = "/var/lib/tilanux-dm/backgrounds";
     std::string runtimeDirectory = "/run/tilanux-dm";

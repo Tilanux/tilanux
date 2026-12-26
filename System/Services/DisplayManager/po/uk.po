@@ -13,6 +13,14 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
 #: daemon/Daemon.cpp
+msgid "Setup is not complete"
+msgstr ""
+
+#: daemon/Daemon.cpp
+msgid "The setup session has already handed its login over"
+msgstr ""
+
+#: daemon/Daemon.cpp
 msgid "No session is being created"
 msgstr "Жоден сеанс не створюється"
 
@@ -23,6 +31,10 @@ msgstr "Немає повідомлення автентифікації, що �
 #: daemon/Daemon.cpp
 msgid "Not authenticated"
 msgstr "Автентифікацію не виконано"
+
+#: daemon/Daemon.cpp
+msgid "The setup session can start only the default session"
+msgstr ""
 
 #: daemon/Daemon.cpp
 msgid "No such session"

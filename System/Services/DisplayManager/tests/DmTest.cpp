@@ -669,6 +669,8 @@ protected:
         config.sessionDirectories = {directory.path()};
         config.statePath = directory.path() + "/state.conf";
         config.runtimeDirectory = directory.path() + "/run";
+        // Absent: the machine's own setup state never decides what the tests start.
+        config.setupStatePath = directory.path() + "/setup-pending";
         daemon = std::make_unique<dm::Daemon>(config);
         ASSERT_TRUE(daemon->start());
         ASSERT_TRUE(greeter.connectToPath(config.runtimeDirectory + "/greeter.sock"));

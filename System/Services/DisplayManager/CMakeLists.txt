@@ -17,6 +17,8 @@ option(BUILD_TESTING "Build the test suite" OFF)
 include(CTest)
 
 find_package(TilanuxFoundation REQUIRED)
+# The setup state the daemon checks and, after CompleteSetup, removes.
+find_package(TilanuxSetupState REQUIRED)
 find_library(PAM_LIBRARY pam)
 if(NOT PAM_LIBRARY)
     message(FATAL_ERROR "tilanux-dm needs libpam")
@@ -38,12 +40,13 @@ add_executable(tilanux-dm
     daemon/Sessions.cpp
     daemon/State.cpp
     daemon/Terminal.cpp
+    daemon/UsableAccounts.cpp
 )
 target_compile_definitions(tilanux-dm PRIVATE
     DM_HELPER_PATH="${DM_HELPER_PATH}"
     DM_SESSION_WRAPPER="${DM_SESSION_WRAPPER}"
 )
-target_link_libraries(tilanux-dm PRIVATE tilanux-dm-ipc)
+target_link_libraries(tilanux-dm PRIVATE tilanux-dm-ipc Tilanux::SetupState)
 
 # No event loop and no threads: PAM modules and the session's fork run here.
 add_executable(tilanux-dm-helper helper/Main.cpp)
@@ -57,6 +60,8 @@ install(FILES data/tilanux-dm.pam DESTINATION ${CMAKE_INSTALL_FULL_SYSCONFDIR}/p
         RENAME tilanux-dm)
 install(FILES data/tilanux-dm-greeter.pam DESTINATION ${CMAKE_INSTALL_FULL_SYSCONFDIR}/pam.d
         RENAME tilanux-dm-greeter)
+install(FILES data/tilanux-dm-setup.pam DESTINATION ${CMAKE_INSTALL_FULL_SYSCONFDIR}/pam.d
+        RENAME tilanux-dm-setup)
 install(FILES data/org.tilanux.DisplayManager.conf
         DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/dbus-1/system.d)
 foreach(unit pipewire.socket pipewire.service pipewire-pulse.socket pipewire-pulse.service

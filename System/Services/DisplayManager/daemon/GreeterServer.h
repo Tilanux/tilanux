@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com> and Cutefish contributors
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -28,6 +31,10 @@ public:
 
     // Only `owner` may connect; the socket is chowned to it with mode 0600.
     bool listen(const std::string &path, uid_t owner);
+    // Hands the socket to another user: the login screen's or the setup
+    // session's, whichever holds the login screen's place. A client of the
+    // previous owner is disconnected.
+    bool setOwner(uid_t owner);
     std::string path() const { return m_path; }
 
     // Answers the request in flight.
