@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "tilanux/accounts/AccountsManager.h"
 
@@ -43,7 +46,8 @@ AccountsManager::AccountsManager(dbus::Connection* bus)
     const uint64_t id = startCall();
     m_calls[id] = m_service.callAsync("ListCachedUsers", [this, started, id](const dbus::Reply& reply) {
         if (reply.isError()) {
-            fprintf(stderr, "ListCachedUsers failed: %s\n", reply.error().message.c_str());
+            m_listingError = reply.error().message.empty() ? reply.error().name : reply.error().message;
+            fprintf(stderr, "ListCachedUsers failed: %s\n", m_listingError.c_str());
         } else {
             for (const dbus::ObjectPath& path : reply.value<std::vector<dbus::ObjectPath>>().value_or(
                          std::vector<dbus::ObjectPath>())) {

@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <functional>
 #include <map>
+#include <optional>
 #include <string>
 
 #include "base/DBus.h"
@@ -96,6 +97,14 @@ public:
     void setPassword(const std::string& hashed, const std::string& hint = {}, Completion done = {});
     void setPasswordHint(const std::string& hint);
 
+    // The appearance the account's sessions start in until it has an
+    // appearance setting of its own: the Setup Assistant's choice for the
+    // account it creates. AccountsService keeps it with the account in the
+    // org.tilanux.Accounts.InitialAppearance vendor extension this client
+    // installs; setting it for another account needs account
+    // administration. Reports to `done`.
+    void setInitialDarkMode(bool dark, Completion done);
+
     // After any value changed.
     base::Signal<> changed;
 
@@ -126,5 +135,13 @@ private:
     base::dbus::VariantMap m_pendingValues;
     std::map<std::string, int> m_pendingCalls;
 };
+
+// The initial appearance recorded for the account `uid`, as
+// UserAccount::setInitialDarkMode() sets it: true for dark. None when none
+// is recorded or the service cannot say. Waits for the service; for a
+// session process reading its own account before it starts serving, which
+// AccountsService allows without asking.
+std::optional<bool> readInitialDarkMode(int64_t uid,
+                                        base::dbus::Connection* bus = base::dbus::Connection::system());
 
 } // namespace tilanux::accounts

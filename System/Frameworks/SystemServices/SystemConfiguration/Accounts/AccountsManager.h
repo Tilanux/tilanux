@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
@@ -34,6 +37,10 @@ public:
     // listing answers.
     const std::vector<AccountPtr>& accounts() const { return m_accounts; }
     bool isLoaded() const { return m_loaded; }
+    // Why the first listing failed; empty before it answered and once it
+    // succeeded. After a failure accounts() holds only the accounts the
+    // service added since, so it does not say which accounts exist.
+    const std::string& listingError() const { return m_listingError; }
 
     // These wait for the service.
     AccountPtr findUserById(int64_t uid);
@@ -70,6 +77,7 @@ private:
     std::map<std::string, AccountPtr> m_byPath;
     std::vector<AccountPtr> m_accounts;
     bool m_loaded = false;
+    std::string m_listingError;
     // Increases with every request and every deletion, so a reply can tell
     // whether the account it names was deleted after it was asked for.
     uint64_t m_serial = 0;

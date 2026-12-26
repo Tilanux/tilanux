@@ -26,6 +26,11 @@ static constexpr const char* kUserInterface = "org.freedesktop.Accounts.User";
 static constexpr const char* kUserPathPrefix = "/org/freedesktop/Accounts/User";
 // A change may wait for a polkit password.
 static constexpr std::chrono::seconds kTimeout{120};
+static constexpr std::chrono::seconds kReadTimeout{5};
+static constexpr const char* kPropertiesInterface = "org.freedesktop.DBus.Properties";
+// The vendor extension org.tilanux.Accounts.InitialAppearance.xml declares.
+static constexpr const char* kInitialAppearanceInterface = "org.tilanux.Accounts.InitialAppearance";
+static constexpr const char* kInitialDarkMode = "DarkMode";
 
 static std::string userPath(int64_t uid)
 {
@@ -367,6 +372,29 @@ void UserAccount::setPassword(const std::string& hashed, const std::string& hint
     dbus::Message message = m_bus->newMethodCall(kService, m_path, kUserInterface, "SetPassword");
     message.append(hashed, hint);
     call(nullptr, std::move(message), std::move(done));
+}
+
+void UserAccount::setInitialDarkMode(bool dark, Completion done)
+{
+    if (!m_bus) {
+        unreachable(done);
+        return;
+    }
+    // A vendor extension has no setter methods: AccountsService takes the
+    // value through org.freedesktop.DBus.Properties on the account's object.
+    dbus::Message message = m_bus->newMethodCall(kService, m_path, kPropertiesInterface, "Set");
+    message.append(std::string(kInitialAppearanceInterface), std::string(kInitialDarkMode), dbus::Variant(dark));
+    call(nullptr, std::move(message), std::move(done));
+}
+
+std::optional<bool> readInitialDarkMode(int64_t uid, dbus::Connection* bus)
+{
+    if (!bus)
+        return std::nullopt;
+    dbus::Proxy account(bus, kService, userPath(uid), kInitialAppearanceInterface);
+    // Only detects a service that does not answer; reading needs no polkit.
+    account.setTimeout(kReadTimeout);
+    return account.property<bool>(kInitialDarkMode);
 }
 
 void UserAccount::setPasswordHint(const std::string& hint)

@@ -66,7 +66,11 @@ public:
         int32_t passwordMode = 0;
         int passwordModeCalls = 0;
         std::string iconFile = "/nonexistent/icon";
+        bool initialDarkMode = false;
         std::unique_ptr<Object> object;
+        // The org.tilanux.Accounts.InitialAppearance vendor extension, as
+        // AccountsService serves it once it is installed.
+        std::unique_ptr<Object> initialAppearance;
     };
 
     std::map<int64_t, User> users;
@@ -140,6 +144,17 @@ private:
         object.publish();
     }
 
+    void addInitialAppearance(int64_t uid)
+    {
+        User& user = users[uid];
+        user.initialAppearance = std::make_unique<Object>(m_connection, path(uid),
+                                                          "org.tilanux.Accounts.InitialAppearance");
+        user.initialAppearance->addProperty(
+                "DarkMode", [this, uid] { return users[uid].initialDarkMode; },
+                [this, uid](bool dark) { users[uid].initialDarkMode = dark; });
+        user.initialAppearance->publish();
+    }
+
     void run(std::promise<bool>& ready)
     {
         EventLoop loop;
@@ -153,6 +168,7 @@ private:
         m_connection = connection.get();
         addUser(1000, "reion", "Reion Wong");
         addUser(1001, "guest", "");
+        addInitialAppearance(1000);
 
         Object manager(m_connection, "/org/freedesktop/Accounts", "org.freedesktop.Accounts");
         manager.addMethod("ListCachedUsers", [this] {
@@ -265,6 +281,18 @@ TEST_F(AccountsTest, ListsAccountsAndReadsTheirValues)
     EXPECT_EQ(guest->iconFileName(), "");
     EXPECT_EQ(manager.findUserById(1001), guest);
     EXPECT_FALSE(manager.findUserById(4242));
+    EXPECT_EQ(manager.listingError(), "");
+}
+
+TEST_F(AccountsTest, AFailedListingSaysSo)
+{
+    // Nobody owns org.freedesktop.Accounts: an empty list must not read as
+    // "no accounts".
+    m_service.reset();
+    AccountsManager manager(bus());
+    ASSERT_TRUE(waitFor([&] { return manager.isLoaded(); }));
+    EXPECT_TRUE(manager.accounts().empty());
+    EXPECT_NE(manager.listingError(), "");
 }
 
 TEST_F(AccountsTest, ASetValueShowsUntilTheServiceAnswers)
@@ -431,4 +459,25 @@ TEST_F(AccountsTest, ChangesWithoutAServiceReportAnError)
     account.setIconFileName("/usr/share/pixmaps/faces/a.png", done);
     EXPECT_EQ(reports, 3);
     EXPECT_FALSE(error.empty());
+}
+
+TEST_F(AccountsTest, TheInitialAppearanceIsKeptWithTheAccount)
+{
+    // Without the extension the service cannot say.
+    EXPECT_EQ(readInitialDarkMode(1001, bus()), std::nullopt);
+    EXPECT_EQ(readInitialDarkMode(1000, bus()), std::optional<bool>(false));
+
+    UserAccount account(1000, bus());
+    std::string error = "unset";
+    account.setInitialDarkMode(true, [&](const std::string& message) { error = message; });
+    ASSERT_TRUE(waitFor([&] { return error != "unset"; }));
+    EXPECT_EQ(error, "");
+    EXPECT_TRUE(m_service->inService([&] { return m_service->users[1000].initialDarkMode; }));
+    EXPECT_EQ(readInitialDarkMode(1000, bus()), std::optional<bool>(true));
+
+    UserAccount guest(1001, bus());
+    error = "unset";
+    guest.setInitialDarkMode(true, [&](const std::string& message) { error = message; });
+    ASSERT_TRUE(waitFor([&] { return error != "unset"; }));
+    EXPECT_NE(error, "");
 }

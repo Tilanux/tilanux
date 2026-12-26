@@ -1,0 +1,26 @@
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<!--
+  Copyright (c) 2026 Asaad Khan. All rights reserved.
+  Part of Tilanux. See LICENSE and NOTICE at the repository root.
+
+  An AccountsService vendor extension: the appearance an account's sessions
+  start in until the account has an appearance setting of its own. The Setup
+  Assistant records it for the account it creates; the session's appearance
+  service reads its own account's value. AccountsService keeps it with the
+  account's other data, so no file in the account's home is written by
+  anyone but the account. Setting or reading another account's value takes
+  account administration; an account reads its own without asking, and sets
+  it as it sets its own data.
+-->
+<node>
+  <interface name="org.tilanux.Accounts.InitialAppearance">
+    <annotation name="org.freedesktop.Accounts.VendorExtension" value="true"/>
+    <annotation name="org.freedesktop.Accounts.Authentication.ChangeAny"
+                value="org.freedesktop.accounts.user-administration"/>
+    <annotation name="org.freedesktop.Accounts.Authentication.ReadAny"
+                value="org.freedesktop.accounts.user-administration"/>
+    <!-- True for the dark appearance, false for the light one. -->
+    <property name="DarkMode" type="b" access="readwrite"/>
+  </interface>
+</node>
