@@ -21,5 +21,16 @@ tilanux-recovery (1.0-1) UNRELEASED; urgency=medium
     a manual one, regenerates the GRUB snapshot menu, and makes APT abort
     when a protected change cannot be snapshotted. Depends on
     tilanux-setup-assistant for the setup state.
+  * Refuse a protected package change, before any snapshot, when the root
+    Btrfs file system has less free space than min_free_bytes, naming both
+    values; refuse package changes while the system runs from a snapshot
+    or from anything but @. Every refusal is recorded in the status file,
+    with the state "unknown" when the configuration cannot be read, and
+    "status" prints the last one. "-o Tilanux::Recovery::AllowUnprotected=true"
+    on one APT invocation lets a change whose snapshot cannot be taken
+    proceed without one, logged to the journal, the terminal and the
+    status file as unprotected; it is not honoured from APT's
+    configuration files, and it never applies to a booted snapshot.
+    Depends on apt for apt-config.
 
  -- Asaad Khan <developer.asaad@gmail.com>  Fri, 26 Dec 2026 12:00:00 +0000
