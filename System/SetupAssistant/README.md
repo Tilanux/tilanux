@@ -56,5 +56,21 @@ active session -- for account administration, system locale and keyboard, date
 and time, host name, NetworkManager system connections, and power off / reboot.
 Nothing broader; no global bypass.
 
-The Setup Assistant GUI application that this component will also host is added
-by a later task.
+## The assistant
+
+`tilanux-setup-assistant` (`src/`) runs as `tilanux-setup` in the Setup
+session; the session manager starts it only in that role and restarts it if
+it exits. Its steps are greeting and language, region and keyboard, network,
+local account, date and time, appearance and final configuration
+(`SetupWorkflow`). The network step is shown only while the system has a
+wired or wireless device, and Continue Without Network moves on from it.
+
+Each step applies its choice only when the user continues, through the
+shared system configuration clients: the Locale client (`locale1`, and the
+xkb layout catalog), the Network client (NetworkManager; a new Wi-Fi profile
+is a system connection), the shared account validation and the Hostname
+client (`hostname1`), TimeZoneCatalog and TimeDate (`timedate1`), and the
+session's appearance service. The window moves on only after the service
+reported success; a failure stays on the step and shows the service's error.
+The installer's hints preselect the language and keyboard layout without
+applying them. The gettext domain is `tilanux-setup-assistant` (`po/`).
