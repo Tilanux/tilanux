@@ -44,7 +44,15 @@ AppearancePage::AppearancePage(appearance::Appearance& appearance)
         m_applied = {};
         done(tr("The appearance service did not confirm the change."));
     };
-    m_changed = m_appearance.changed.connect([this] { settle(); });
+    // The service's values arrive once it is found; until the user chooses,
+    // the mode shown chosen is the one in use.
+    m_changed = m_appearance.changed.connect([this] {
+        if (!m_applied && !m_chosen && m_appearance.isAvailable() && m_appearance.darkMode() != m_dark) {
+            m_dark = m_appearance.darkMode();
+            m_list->reload();
+        }
+        settle();
+    });
     retranslate();
 }
 
@@ -111,6 +119,7 @@ void AppearancePage::select(bool dark)
     m_list->setFocus();
     if (dark == m_dark || m_applied)
         return;
+    m_chosen = true;
     m_dark = dark;
     m_list->reload();
     if (onChanged)

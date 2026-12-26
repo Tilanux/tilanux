@@ -289,6 +289,7 @@ private:
 
     appearance::Appearance& m_appearance;
     bool m_dark = false;
+    bool m_chosen = false;
     AppliedCallback m_applied;
     ui::AssistantCard* m_card;
     ui::ChoiceList* m_list;
