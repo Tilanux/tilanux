@@ -6,6 +6,9 @@
 
 find_package(GTest REQUIRED)
 include(GoogleTest)
+# The tests' libarchive and libsystemd come through pkg-config; the browser's
+# own build uses no pkg-config module, so the tests find it themselves.
+find_package(PkgConfig REQUIRED)
 
 find_program(DBUS_RUN_SESSION_EXECUTABLE dbus-run-session REQUIRED)
 find_program(FILE_OPERATIONS_DAEMON tilanux-filemanager-daemon
