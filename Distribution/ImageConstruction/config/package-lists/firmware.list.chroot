@@ -1,3 +1,6 @@
+# Firmware for graphics, audio, Wi-Fi and Bluetooth. Both payloads install
+# this list: build.sh reads it for the system payload as well as live-build
+# for the installation environment.
 firmware-linux-nonfree
 
 firmware-iwlwifi

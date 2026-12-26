@@ -17,7 +17,7 @@ the components carry no packaging of their own.
   build fingerprint; `debian/fingerprint.sh` is its CI entry point, and
   `debian/build-env.txt` pins the build container.
 
-The live ISO is assembled and released from the same repository
+The installation ISO is assembled and released from the same repository
 (`Distribution/ImageConstruction`), consuming the archive this packaging builds.
 
 Distribution runs entirely on GitHub infrastructure: Actions build the

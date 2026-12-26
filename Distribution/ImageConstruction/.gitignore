@@ -10,6 +10,9 @@ binary/
 *.zsync
 .DS_Store
 live-image-*
+# The system payload's working directory and the manifest copied beside the ISO.
+system-payload/
+*.payload.manifest
 # Written by lb config.
 config/binary
 config/bootstrap

@@ -1,8 +1,7 @@
 #!/bin/sh
-
 set -e
-
-# The boot menu uses the theme the installed system gets, from the package in
-# the live system. Binary hooks run in the image's directory.
+# The medium's boot menu uses the theme the installed system gets, from the
+# package in the installation environment. Binary hooks run in the image's
+# directory.
 mkdir -p boot/grub/themes
 cp -r ../chroot/usr/share/grub/themes/tilanux boot/grub/themes/

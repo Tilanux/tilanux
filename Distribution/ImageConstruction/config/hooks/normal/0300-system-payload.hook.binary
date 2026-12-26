@@ -1,0 +1,23 @@
+#!/bin/sh
+# Copyright (c) 2026 Asaad Khan. All rights reserved.
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+#
+# Puts the system payload on the medium beside, never inside, /live: its
+# SquashFS image, its manifest and the offline boot-loader pool, in system/,
+# where the installation service reads them
+# (Distribution/Installer/service/PayloadVerification.h). build.sh builds them
+# in system-payload/medium/system before live-build runs. Binary hooks run in
+# the image's directory, so they are linked in, not copied again.
+set -e
+
+source=../system-payload/medium/system
+for required in "$source/filesystem.squashfs" "$source/payload.manifest" "$source/offline-pool/dists"
+do
+	if [ ! -e "$required" ]
+	then
+		echo "The system payload was not built: $required is missing." >&2
+		exit 1
+	fi
+done
+rm -rf system
+cp -a --link "$source" system

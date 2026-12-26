@@ -1,0 +1,142 @@
+# The system payload: the operating system the installer deploys, and nothing
+# of the installation environment. build.sh installs these, the hardware
+# lists shared with the installation environment
+# (config/package-lists/firmware.list.chroot and hardware.list.chroot) and
+# their dependencies, without Recommends; the installed system's APT keeps
+# installing Recommends.
+#
+# The system
+tilanux-system
+# The defaults tilanux-system recommends, selected explicitly because the
+# build installs without Recommends. As Recommends of the metapackage each
+# stays independently removable on the installed system.
+tilanux-filemanager
+tilanux-terminal
+tilanux-text-editor
+tilanux-preview
+tilanux-video-player
+tilanux-calendar
+tilanux-calculator
+tilanux-clock
+tilanux-disk-utility
+tilanux-system-monitor
+tilanux-system-information
+firefox-esr
+tilanux-computer-use
+fonts-inter
+fonts-liberation
+fonts-noto-core
+fonts-noto-cjk
+fonts-noto-mono
+fonts-noto-color-emoji
+xwayland
+xdg-user-dirs
+# The kernel; the installation environment boots the same package
+#if ARCHITECTURES amd64
+linux-image-amd64
+#endif
+#if ARCHITECTURES arm64
+linux-image-arm64
+#endif
+# Administration, locales and the keyboard
+sudo
+locales
+keyboard-configuration
+# File systems of the installed layout: the Btrfs root and the EFI system
+# partition
+btrfs-progs
+dosfstools
+# Base
+apparmor
+ca-certificates
+libnss-myhostname
+libnss-systemd
+libpam-cap
+zstd
+bash-completion
+bind9-dnsutils
+curl
+file
+git
+htop
+jq
+lsof
+man-db
+nano
+openssh-client
+psmisc
+ripgrep
+unzip
+usbutils
+xz-utils
+zip
+# Time, for the automatic setting in Date & Time
+systemd-timesyncd
+# Thermals (zram swap is a dependency of tilanux-system, which configures it)
+#if ARCHITECTURES amd64
+thermald
+#endif
+# Motion wallpapers: the compositor's decoding helper demuxes with
+# qtdemux (good), parses with av1parse and decodes with the VA plugin
+# (bad). Recommends of tilanux-compositor.
+gstreamer1.0-plugins-base
+gstreamer1.0-plugins-good
+gstreamer1.0-plugins-bad
+# Network
+iw
+wireless-regdb
+wpasupplicant
+dnsmasq-base
+publicsuffix
+avahi-daemon
+libnss-mdns
+# Mobile broadband
+modemmanager
+usb-modeswitch
+ppp
+# Audio
+pipewire-audio
+alsa-ucm-conf
+alsa-topology-conf
+rtkit
+# Authorization
+pkexec
+# Software Update
+packagekit
+# Crash reports
+systemd-coredump
+# Input method
+fcitx5
+fcitx5-frontend-all
+fcitx5-config-qt
+# Qt and GTK applications
+qt6-wayland
+qt6-svg-plugins
+qtwayland5
+librsvg2-common
+at-spi2-core
+appmenu-gtk3-module
+# Disks and devices
+ntfs-3g
+exfatprogs
+systemd-cryptsetup
+libmtp-runtime
+usbmuxd
+# Utility
+fastfetch
+# The boot loader programs. The package that installs and updates the boot
+# loader (grub-pc or grub-efi-*) depends on the firmware of the computer the
+# system is installed on; the installer adds it from the medium's offline
+# pool (offline-pool.list).
+efibootmgr
+os-prober
+shim-signed
+#if ARCHITECTURES amd64
+grub-efi-amd64-bin
+grub-efi-amd64-signed
+grub-pc-bin
+#endif
+#if ARCHITECTURES arm64
+grub-efi-arm64-bin
+grub-efi-arm64-signed
+#endif

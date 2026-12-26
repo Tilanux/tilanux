@@ -1,0 +1,8 @@
+# What boots the installation environment from the medium: live-boot mounts
+# live/filesystem.squashfs as the root file system. live-build writes
+# live-boot, live-config and live-config-systemd here when the file is
+# absent; this list replaces that default. The installation environment does
+# not use live-config: its user, automatic login, sudo and Polkit rules come
+# from the tilanux-installation-environment package.
+live-boot
+systemd-sysv

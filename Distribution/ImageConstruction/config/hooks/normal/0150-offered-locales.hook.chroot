@@ -1,0 +1,52 @@
+#!/bin/sh
+# Copyright (c) 2026 Asaad Khan. All rights reserved.
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+#
+# Generates exactly the locales of the languages Tilanux offers, so every
+# language works offline: tilanux-setup-languages derives them from the Setup
+# Assistant's offered-language catalog, the one list of those languages. It
+# fails on a malformed catalog or a locale glibc does not offer in UTF-8, and
+# so does this hook. live-build runs it for the installation environment,
+# build.sh for the system payload.
+#
+# The selection goes through the locales package's own debconf questions, so
+# a later dpkg-reconfigure locales keeps it. en_US.UTF-8 is the default until
+# the Setup Assistant sets the system language.
+set -e
+
+default=en_US.UTF-8
+lines="$(tilanux-setup-languages locale-gen)"
+if [ -z "$lines" ]
+then
+	echo "tilanux-setup-languages offered no locale." >&2
+	exit 1
+fi
+if ! printf '%s\n' "$lines" | grep -qx "$default UTF-8"
+then
+	echo "The offered languages do not include the default locale $default." >&2
+	exit 1
+fi
+
+selection="$(printf '%s\n' "$lines" | paste -sd, - | sed 's/,/, /g')"
+debconf-set-selections << EOF
+locales locales/locales_to_be_generated multiselect $selection
+locales locales/default_environment_locale select $default
+EOF
+# The package's configuration reads an existing locale.gen in preference to
+# the selection; without one it writes locale.gen from the selection and runs
+# locale-gen.
+rm -f /etc/locale.gen
+DEBIAN_FRONTEND=noninteractive dpkg-reconfigure --frontend=noninteractive locales
+
+# Exactly the offered locales, each once, are what was generated.
+expected="$(printf '%s\n' "$lines" | awk '{ name = $1; sub(/\.UTF-8$/, ".utf8", name); print name }' | LC_ALL=C sort)"
+generated="$(localedef --list-archive | LC_ALL=C sort)"
+if [ "$expected" != "$generated" ]
+then
+	echo "The generated locales differ from the offered languages' locales." >&2
+	echo "Offered:" >&2
+	printf '%s\n' "$expected" >&2
+	echo "Generated:" >&2
+	printf '%s\n' "$generated" >&2
+	exit 1
+fi

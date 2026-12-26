@@ -1,7 +1,6 @@
 #!/bin/sh
-
 set -e
-
-# The package leaves the display manager disabled, for systems it is added to;
-# the live system and the systems installed from it start with it.
+# The package leaves the display manager disabled, for systems it is added to.
+# The installation environment and the system payload both start with it:
+# live-build runs this hook for the environment, build.sh for the payload.
 systemctl enable tilanux-dm.service

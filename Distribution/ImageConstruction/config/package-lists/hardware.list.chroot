@@ -1,0 +1,14 @@
+# Processor microcode, graphics and video decoding drivers. Both payloads
+# install this list: build.sh reads it for the system payload as well as
+# live-build for the installation environment, so the two drive the same
+# hardware.
+#if ARCHITECTURES amd64
+amd64-microcode
+intel-microcode
+#endif
+mesa-va-drivers
+mesa-vulkan-drivers
+#if ARCHITECTURES amd64
+intel-media-va-driver
+#endif
+va-driver-all

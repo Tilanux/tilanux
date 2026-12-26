@@ -1,0 +1,24 @@
+# The installation environment: what the medium boots to install Tilanux. It
+# is not the installed system, which is the separate system payload
+# (system/packages.list). live-build installs these with the firmware and
+# hardware lists and the boot list (live.list.chroot), without Recommends.
+#
+# The installer, the installation session and its user, automatic login, sudo
+# and Polkit rules, and the installation utilities
+tilanux-installation-environment
+# The installer's languages, the keyboard and host-name resolution
+locales
+keyboard-configuration
+libnss-myhostname
+# The installation session's wallpaper backdrop decodes motion wallpapers
+# (Recommends of tilanux-compositor)
+gstreamer1.0-plugins-base
+gstreamer1.0-plugins-good
+gstreamer1.0-plugins-bad
+# File systems Disk Utility formats and reads
+ntfs-3g
+exfatprogs
+# Diagnostics in Terminal
+nano
+pciutils
+usbutils
