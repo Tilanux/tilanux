@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include <gtest/gtest.h>
 
@@ -172,6 +175,57 @@ TEST(LayoutTest, DumpListsLogicalAndDeviceGeometry)
     EXPECT_EQ(window.layoutDump(),
               "Column \"content\" logical 0 0 21 21 device 0 0 32 32\n"
               "  test::Box \"box\" logical 5 5 11 11 device 8 8 16 16\n");
+}
+
+TEST(LayoutTest, DumpMarksLabelsWhoseTextDoesNotFit)
+{
+    Window window;
+    window.setScale(1.5);
+    auto content = std::make_unique<View>();
+    const std::string text = "Several words that will not fit on one line of a narrow label";
+    const auto add = [&content, &text](const std::string& name, bool wrap) {
+        Label* label = content->addChild<Label>(text);
+        label->setName(name);
+        label->setWrap(wrap);
+        return label;
+    };
+    Label* elided = add("elided", false);
+    Label* overflowing = add("overflowing", false);
+    overflowing->setElide(Label::Elide::None);
+    Label* wrapped = add("wrapped", true);
+    Label* shortened = add("shortened", true);
+    Label* limited = add("limited", true);
+    limited->setMaximumLineCount(2);
+    Label* hidden = add("hidden", false);
+    Label* fits = content->addChild<Label>("Fits");
+    fits->setName("fits");
+    host(window, std::move(content), {400, 400});
+
+    elided->setGeometry({0, 0, 80, elided->sizeHint().height});
+    overflowing->setGeometry({0, 30, 80, overflowing->sizeHint().height});
+    const double wrappedHeight = wrapped->heightForWidth(80);
+    ASSERT_GT(wrappedHeight, 2 * wrapped->sizeHint().height);
+    wrapped->setGeometry({100, 0, 80, wrappedHeight});
+    shortened->setGeometry({200, 0, 80, wrappedHeight / 2});
+    limited->setGeometry({300, 0, 80, limited->heightForWidth(80)});
+    hidden->setGeometry({0, 60, 80, hidden->sizeHint().height});
+    hidden->setVisible(false);
+    fits->setGeometry({0, 90, fits->sizeHint().width, fits->sizeHint().height});
+    window.grab();
+
+    const std::string dump = window.layoutDump();
+    const auto line = [&dump](const std::string& name) {
+        const size_t at = dump.find("\"" + name + "\"");
+        return at == std::string::npos ? std::string() : dump.substr(at, dump.find('\n', at) - at);
+    };
+    // Cut short by an ellipsis or a line limit, past the label's width or
+    // below its height.
+    for (const char* name : {"elided", "overflowing", "shortened", "limited"})
+        EXPECT_TRUE(line(name).ends_with(" clipped")) << name << "\n" << dump;
+    // Whole, in as many lines as the label holds; a hidden label shows nothing.
+    for (const char* name : {"wrapped", "fits"})
+        EXPECT_FALSE(line(name).ends_with(" clipped")) << name << "\n" << dump;
+    EXPECT_TRUE(line("hidden").ends_with(" hidden")) << dump;
 }
 
 TEST(LayoutTest, RequestLayoutLaysOutTheViewAndItsAncestorsOnly)

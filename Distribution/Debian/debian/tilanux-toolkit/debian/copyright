@@ -67,6 +67,7 @@ Files: System/Frameworks/TilanuxUI/src/appearance/AppearanceScope.h
        System/Frameworks/TilanuxUI/src/assistant/AssistantMetrics.cpp
        System/Frameworks/TilanuxUI/src/controls/ActionButton.cpp
        System/Frameworks/TilanuxUI/src/controls/ActionButton.h
+       System/Frameworks/TilanuxUI/tests/AssistantTest.cpp
        System/Graphics/CoreGraphics/CMakeLists.txt
        System/Graphics/CoreGraphics/ui/Svg.h
        System/Graphics/CoreGraphics/gpu/Texture.cpp

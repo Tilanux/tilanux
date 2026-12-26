@@ -47,6 +47,7 @@ add_executable(tilanux-ui-tests
     Main.cpp
     AboutDialogTest.cpp
     AnimationTest.cpp
+    AssistantTest.cpp
     Canvas2dTest.cpp
     BubbleShapeTest.cpp
     ClipboardTest.cpp

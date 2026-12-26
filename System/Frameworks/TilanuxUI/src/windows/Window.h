@@ -436,7 +436,9 @@ public:
     // Renders the content as of the given frame time (CLOCK_MONOTONIC, now
     // when 0), off screen.
     Image grab(uint64_t frameTimeNs = 0);
-    // Every view with its logical and device geometry, one per line.
+    // Every view with its logical and device geometry, one per line. A label
+    // that shows text which does not fit it (elided, or past its height or
+    // width) ends its line with "clipped".
     std::string layoutDump() const;
 
     const FrameStatistics& frameStatistics() const { return m_statistics; }

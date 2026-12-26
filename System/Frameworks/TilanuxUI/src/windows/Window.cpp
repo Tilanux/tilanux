@@ -720,28 +720,51 @@ Image Window::grab(uint64_t frameTimeNs)
     return image;
 }
 
+// Whether the text of a label that shows does not fit the label: cut short
+// by an ellipsis or a line limit, in more lines than its height holds, or on
+// one line wider than it. Within half a device pixel is the layout's rounding.
+static bool clipsText(const Label& label, double scale)
+{
+    if (label.text().empty())
+        return false;
+    const RectF& geometry = label.geometry();
+    const double tolerance = 0.5 / scale;
+    // Laid out at its own width first, so that isElided() answers for it.
+    label.lineCount();
+    if (label.isElided())
+        return true;
+    const SizeF natural = label.sizeHint();
+    const double height = label.heightForWidth(geometry.width);
+    const bool oneLine = height <= natural.height + tolerance;
+    return height > geometry.height + tolerance || (oneLine && natural.width > geometry.width + tolerance);
+}
+
 std::string Window::layoutDump() const
 {
     std::string dump;
-    const auto dumpView = [&](const auto& self, const View& view, PointF origin, int depth) -> void {
+    const auto dumpView = [&](const auto& self, const View& view, PointF origin, int depth, bool shown) -> void {
         const RectF& geometry = view.geometry();
         const PointF position = {origin.x + geometry.x, origin.y + geometry.y};
         const auto device = [this](double logical) { return long(std::lround(logical * m_scale)); };
         const long left = device(position.x);
         const long top = device(position.y);
+        shown = shown && view.isVisible();
+        const auto* label = dynamic_cast<const Label*>(&view);
+        const bool clipped = shown && label && clipsText(*label, m_scale);
         char line[256];
-        snprintf(line, sizeof(line), "%*s%s%s%s%s logical %g %g %g %g device %ld %ld %ld %ld%s\n",
+        snprintf(line, sizeof(line), "%*s%s%s%s%s logical %g %g %g %g device %ld %ld %ld %ld%s%s\n",
                  depth * 2, "", typeName(view).c_str(), view.name().empty() ? "" : " \"",
                  view.name().c_str(), view.name().empty() ? "" : "\"", geometry.x, geometry.y,
                  geometry.width, geometry.height, left, top,
                  device(position.x + geometry.width) - left,
-                 device(position.y + geometry.height) - top, view.isVisible() ? "" : " hidden");
+                 device(position.y + geometry.height) - top, view.isVisible() ? "" : " hidden",
+                 clipped ? " clipped" : "");
         dump += line;
         for (const auto& child : view.children())
-            self(self, *child, position, depth + 1);
+            self(self, *child, position, depth + 1, shown);
     };
     if (m_contentView)
-        dumpView(dumpView, *m_contentView, {}, 0);
+        dumpView(dumpView, *m_contentView, {}, 0, true);
     return dump;
 }
 
