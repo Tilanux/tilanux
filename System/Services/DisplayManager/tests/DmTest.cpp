@@ -52,6 +52,13 @@ using dm::Json;
 // after 300 ms, as when pam_open_session does; one holding "--end-after=N"
 // ends by itself N milliseconds after it started.
 static constexpr char kFakeHelper[] = "DM_TEST_FAKE_HELPER";
+// When set as well, the fake helper appends what it was asked to that file,
+// one line each: "login <service> <user> password|no-password" when asked
+// to log in, and "start <command...>" once it has reported the session
+// started (never for "--fail-open"). It is how the tests tell which PAM
+// service and command the daemon chose for the login screen's place and for
+// a login.
+static constexpr char kHelperLog[] = "DM_TEST_HELPER_LOG";
 
 static base::EventLoop *g_loop = nullptr;
 
@@ -73,11 +80,29 @@ static void writeLine(const Json &message)
         _exit(3);
 }
 
+// One line, in one write to an O_APPEND file, so helpers running at once
+// never interleave within a line.
+static void logRequest(const std::string &line)
+{
+    const char *path = getenv(kHelperLog);
+    if (!path)
+        return;
+    const int fd = open(path, O_WRONLY | O_APPEND | O_CREAT | O_CLOEXEC, 0600);
+    if (fd < 0)
+        _exit(4);
+    const std::string text = line + "\n";
+    if (write(fd, text.data(), text.size()) != ssize_t(text.size()))
+        _exit(4);
+    close(fd);
+}
+
 static int fakeHelper(const char *mode)
 {
     const auto login = dm::decodeLine(readLine());
     if (!login)
         return 2;
+    logRequest("login " + (*login)["service"].toString() + " " + (*login)["user"].toString()
+               + ((*login)["authenticate"].toBool() ? " password" : " no-password"));
 
     if ((*login)["authenticate"].toBool()) {
         const std::string user = (*login)["user"].toString();
@@ -99,6 +124,9 @@ static int fakeHelper(const char *mode)
     const auto start = dm::decodeLine(readLine());
     if (!start || !(*start)["cmd"].isArray() || (*start)["cmd"].toArray().empty())
         return 0;
+    std::string started = "start";
+    for (const Json &argument : (*start)["cmd"].toArray())
+        started += " " + argument.toString();
 
     int endAfter = -1;
     for (const Json &argument : (*start)["cmd"].toArray()) {
@@ -117,6 +145,9 @@ static int fakeHelper(const char *mode)
         signal(SIGTERM, [](int) { g_terminated = 1; });
 
     writeLine(Json::object({{"type", "started"}, {"pid", int64_t(getpid())}, {"session", "42"}}));
+    // Logged once the daemon's pipe holds the report, so a test that sees
+    // the line knows the daemon has only to read it.
+    logRequest(started);
 
     if (endAfter >= 0) {
         usleep(useconds_t(endAfter) * 1000);
@@ -1032,6 +1063,190 @@ TEST_F(DisplayManagerTest, SetupIsNeverConfiguredFromTheConfigurationFile)
     EXPECT_EQ(config.setupCommand, defaults.setupCommand);
     EXPECT_EQ(config.sessionService, "tilanux-dm");
     EXPECT_TRUE(config.autologinUser.empty());
+}
+
+// The automatic login of alice, which no test here may see.
+static constexpr char kAliceAutologin[] = "login tilanux-dm alice no-password";
+
+// The daemon deciding from a setup state of its own. The test's user stands
+// in for tilanux-setup as well as for the login screen's user, so the PAM
+// service the helper is asked for tells the setup session from the login
+// screen; the test is the setup shell on the greeter socket.
+class SetupLifecycleTest : public DaemonTest
+{
+protected:
+    void SetUp() override
+    {
+        DaemonTest::SetUp();
+        if (HasFatalFailure())
+            return;
+        me = config.greeterUser;
+        logPath = directory.path() + "/helper.log";
+        setenv(kHelperLog, logPath.c_str(), 1);
+        config.setupUser = me;
+        config.setupCommand = {"/bin/true", "--role", "setup"};
+        config.passwdPath = directory.path() + "/passwd";
+        config.shadowPath = directory.path() + "/shadow";
+        config.shellsPath = directory.path() + "/shells";
+        writeFile(config.shellsPath, "/bin/sh\n/bin/bash\n");
+        writeAccounts("", "");
+        writeFile(directory.path() + "/tilanux-wayland.desktop", "[Desktop Entry]\nName=Tilanux\nExec=/bin/sh\n");
+    }
+
+    void TearDown() override
+    {
+        DaemonTest::TearDown();
+        unsetenv(kHelperLog);
+    }
+
+    void writeAccounts(const std::string &passwd, const std::string &shadow)
+    {
+        writeFile(config.passwdPath, systemPasswd() + passwd);
+        writeFile(config.shadowPath, systemShadow() + shadow);
+    }
+
+    void writeUsableAccount()
+    {
+        writeAccounts("alice:x:1000:1000::/home/alice:/bin/bash\n", shadowLine("alice", kPasswordHash));
+    }
+
+    // A new daemon with `config`, the helper log empty, the greeter socket
+    // connected to it.
+    void restartDaemon()
+    {
+        std::filesystem::remove(logPath);
+        restart();
+        if (HasFatalFailure())
+            return;
+        reader = dm::FrameReader();
+        ASSERT_TRUE(greeter.connectToPath(config.runtimeDirectory + "/greeter.sock"));
+    }
+
+    // Setup pending, the daemon started, and its setup session up.
+    void enterSetup()
+    {
+        writeFile(config.setupStatePath, "language=en_US.UTF-8\n");
+        ASSERT_NO_FATAL_FAILURE(restartDaemon());
+        ASSERT_TRUE(waitFor(setupStarted()));
+        // The session's start report is in the daemon's pipe already; a
+        // few turns of the loop take it in.
+        runFor(100ms);
+    }
+
+    std::vector<std::string> requests() const
+    {
+        std::vector<std::string> lines;
+        const std::string text = base::file::read(logPath).value_or("");
+        size_t begin = 0;
+        while (begin < text.size()) {
+            const size_t end = text.find('\n', begin);
+            if (end == std::string::npos)
+                break;
+            lines.push_back(text.substr(begin, end - begin));
+            begin = end + 1;
+        }
+        return lines;
+    }
+
+    size_t count(const std::string &line) const
+    {
+        const auto lines = requests();
+        return size_t(std::count(lines.begin(), lines.end(), line));
+    }
+
+    bool waitFor(const std::string &line, std::chrono::milliseconds timeout = 5s)
+    {
+        return runUntil([&] { return count(line) > 0; }, timeout);
+    }
+
+    std::string setupLogin() const { return "login tilanux-dm-setup " + me + " no-password"; }
+    std::string setupStarted() const
+    {
+        std::string line = "start";
+        for (const std::string &argument : config.setupCommand)
+            line += " " + argument;
+        return line;
+    }
+    std::string loginScreen() const { return "login tilanux-dm-greeter " + me + " no-password"; }
+
+    void requestDefaultSession()
+    {
+        request(Json::object({{"type", "start_session"},
+                              {"cmd", Json::Array {}},
+                              {"env", Json::Array {}},
+                              {"session", config.defaultSession}}));
+    }
+
+    std::string me;
+    std::string logPath;
+};
+
+TEST_F(SetupLifecycleTest, ThePendingStateStartsTheSetupSessionAndIgnoresAutologin)
+{
+    config.autologinUser = "alice";
+    ASSERT_NO_FATAL_FAILURE(enterSetup());
+    runFor(1s);
+    EXPECT_EQ(count(setupLogin()), 1u);
+    EXPECT_EQ(count(loginScreen()), 0u);
+    EXPECT_EQ(count(kAliceAutologin), 0u);
+    // Automatic login was not even tried: its once-per-boot marker is not there.
+    EXPECT_FALSE(std::filesystem::exists(config.runtimeDirectory + "/autologin"));
+}
+
+TEST_F(SetupLifecycleTest, WithoutTheStateTheLoginScreenStarts)
+{
+    ASSERT_NO_FATAL_FAILURE(restartDaemon());
+    ASSERT_TRUE(waitFor(loginScreen()));
+    runFor(1s);
+    EXPECT_EQ(count(setupLogin()), 0u);
+}
+
+TEST_F(SetupLifecycleTest, AnUpgradedSystemShowsTheLoginScreen)
+{
+    // An installed system upgraded to these packages has neither the state
+    // nor its directory: setup was never pending there.
+    config.setupStatePath = directory.path() + "/var/lib/tilanux/setup-pending";
+    ASSERT_NO_FATAL_FAILURE(restartDaemon());
+    ASSERT_TRUE(waitFor(loginScreen()));
+    runFor(1s);
+    EXPECT_EQ(count(setupLogin()), 0u);
+    EXPECT_FALSE(std::filesystem::exists(directory.path() + "/var"));
+}
+
+TEST_F(SetupLifecycleTest, AStateThatCannotBeCheckedStartsNeitherAndIsDecidedAgain)
+{
+    // ENOTDIR: what should be the state's directory is a regular file.
+    const std::string blocked = directory.path() + "/blocked";
+    writeFile(blocked, "");
+    config.setupStatePath = blocked + "/setup-pending";
+    config.autologinUser = "alice";
+    ASSERT_NO_FATAL_FAILURE(restartDaemon());
+    runFor(1500ms);
+    // Neither the login screen nor the setup session, and no automatic login.
+    EXPECT_TRUE(requests().empty());
+    EXPECT_FALSE(std::filesystem::exists(config.runtimeDirectory + "/autologin"));
+
+    // Once the state can be checked, the decision taken again with the
+    // restart backoff follows it.
+    std::filesystem::remove(blocked);
+    std::filesystem::create_directory(blocked);
+    writeFile(config.setupStatePath, "language=en_US.UTF-8\n");
+    ASSERT_TRUE(waitFor(setupStarted(), 6s));
+    EXPECT_EQ(count(loginScreen()), 0u);
+    EXPECT_EQ(count(kAliceAutologin), 0u);
+}
+
+TEST_F(SetupLifecycleTest, ASetupSessionThatEndsWhilePendingIsStartedAgainWithBackoff)
+{
+    config.setupCommand = {"/bin/true", "--role", "setup", "--end-after=200"};
+    ASSERT_NO_FATAL_FAILURE(enterSetup());
+    // It ends 200 ms after it started; the next follows a second later, not at once.
+    runFor(700ms);
+    EXPECT_EQ(count(setupLogin()), 1u);
+    ASSERT_TRUE(runUntil([&] { return count(setupLogin()) == 2; }, 3s));
+    ASSERT_TRUE(runUntil([&] { return count(setupLogin()) == 3; }, 4s));
+    EXPECT_EQ(count(loginScreen()), 0u);
+    EXPECT_TRUE(std::filesystem::exists(config.setupStatePath));
 }
 
 int main(int argc, char **argv)
