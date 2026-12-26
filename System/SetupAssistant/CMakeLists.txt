@@ -86,6 +86,14 @@ install(TARGETS tilanux-setup-languages RUNTIME DESTINATION ${CMAKE_INSTALL_BIND
 install(FILES data/offered-languages
     DESTINATION ${CMAKE_INSTALL_DATADIR}/tilanux-setup-assistant)
 
+# The Setup Assistant application, a static library so its tests link what
+# the executable runs.
+add_library(setup-assistant-application STATIC
+    src/SetupWorkflow.cpp
+    src/SetupWorkflow.h
+)
+target_include_directories(setup-assistant-application PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
 # The setup user's privilege boundary (data/60-tilanux-setup.rules). The
 # tilanux-setup system account itself is created by the package's postinst.
 install(FILES data/60-tilanux-setup.rules

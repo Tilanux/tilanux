@@ -20,3 +20,8 @@ target_compile_definitions(offered-languages-test PRIVATE
     OFFERED_LANGUAGES_SOURCE="${PROJECT_SOURCE_DIR}/data/offered-languages")
 target_link_libraries(offered-languages-test PRIVATE tilanux-offered-languages GTest::gtest_main rapidcheck)
 gtest_discover_tests(offered-languages-test)
+
+# The step order of the assistant.
+add_executable(setup-workflow-test SetupWorkflowTest.cpp)
+target_link_libraries(setup-workflow-test PRIVATE setup-assistant-application GTest::gtest_main)
+gtest_discover_tests(setup-workflow-test)
