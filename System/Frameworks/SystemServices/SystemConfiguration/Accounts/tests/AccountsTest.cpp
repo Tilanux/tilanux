@@ -63,11 +63,16 @@ public:
         std::string realName;
         int32_t accountType = 0;
         std::string password;
+        int32_t passwordMode = 0;
+        int passwordModeCalls = 0;
+        std::string iconFile = "/nonexistent/icon";
         std::unique_ptr<Object> object;
     };
 
     std::map<int64_t, User> users;
     bool failSetRealName = false;
+    bool failSetPassword = false;
+    bool failSetIconFile = false;
     bool createAskedInteractively = false;
     bool setPasswordAskedInteractively = false;
 
@@ -85,7 +90,8 @@ private:
         object.addProperty("UserName", [this, uid] { return users[uid].name; });
         object.addProperty("RealName", [this, uid] { return users[uid].realName; });
         object.addProperty("AccountType", [this, uid] { return users[uid].accountType; });
-        object.addProperty("IconFile", [] { return std::string("/nonexistent/icon"); });
+        object.addProperty("IconFile", [this, uid] { return users[uid].iconFile; });
+        object.addProperty("PasswordMode", [this, uid] { return users[uid].passwordMode; });
         object.addMethod("SetRealName", "s", "", [this, uid](MethodCall& call) {
             std::string name;
             call.read(name);
@@ -103,8 +109,31 @@ private:
         object.addMethod("SetPassword", "ss", "", [this, uid](MethodCall& call) {
             std::string password, hint;
             call.read(password, hint);
-            users[uid].password = password;
             setPasswordAskedInteractively = call.message().allowsInteractiveAuthorization();
+            if (failSetPassword) {
+                call.replyError("org.freedesktop.Accounts.Error.PermissionDenied", "Not allowed");
+                return;
+            }
+            users[uid].password = password;
+            call.reply();
+        });
+        object.addMethod("SetPasswordMode", "i", "", [this, uid](MethodCall& call) {
+            int32_t mode = 0;
+            call.read(mode);
+            ++users[uid].passwordModeCalls;
+            users[uid].passwordMode = mode;
+            users[uid].object->emitSignal("Changed");
+            call.reply();
+        });
+        object.addMethod("SetIconFile", "s", "", [this, uid](MethodCall& call) {
+            std::string file;
+            call.read(file);
+            if (failSetIconFile) {
+                call.replyError("org.freedesktop.Accounts.Error.Failed", "Picture refused");
+                return;
+            }
+            users[uid].iconFile = file;
+            users[uid].object->emitSignal("Changed");
             call.reply();
         });
         object.addSignal("Changed", "");
@@ -311,4 +340,95 @@ TEST_F(AccountsTest, AFailedCreationReportsTheServicesMessage)
                        });
     ASSERT_TRUE(waitFor([&] { return done; }));
     EXPECT_EQ(error, "A user with name 'taken' already exists");
+}
+
+TEST_F(AccountsTest, PasswordChangesReportTheirCompletion)
+{
+    UserAccount account(1000, bus());
+    int reports = 0;
+    std::string error = "unset";
+    account.setPassword("$6$salt$hash", {}, [&](const std::string& message) {
+        ++reports;
+        error = message;
+    });
+    ASSERT_TRUE(waitFor([&] { return reports > 0; }));
+    EXPECT_EQ(error, "");
+    EXPECT_EQ(m_service->inService([&] { return m_service->users[1000].password; }), "$6$salt$hash");
+
+    m_service->inService([&] { m_service->failSetPassword = true; });
+    error = "unset";
+    account.setPassword("$6$salt$other", {}, [&](const std::string& message) {
+        ++reports;
+        error = message;
+    });
+    ASSERT_TRUE(waitFor([&] { return reports > 1; }));
+    EXPECT_EQ(error, "Not allowed");
+    EXPECT_EQ(m_service->inService([&] { return m_service->users[1000].password; }), "$6$salt$hash");
+    runFor(50ms);
+    EXPECT_EQ(reports, 2);
+}
+
+TEST_F(AccountsTest, APasswordModeNotReadYetIsStillSet)
+{
+    // Asked before the account's values arrive: the getter's fallback is the
+    // regular mode, which must not count as the account's.
+    UserAccount account(1000, bus());
+    m_service->inService([&] { m_service->users[1000].passwordMode = UserAccount::SetAtLogin; });
+    std::string error = "unset";
+    account.setPasswordMode(UserAccount::RegularPassword, [&](const std::string& message) { error = message; });
+    ASSERT_TRUE(waitFor([&] { return error != "unset"; }));
+    EXPECT_EQ(error, "");
+    EXPECT_EQ(m_service->inService([&] { return m_service->users[1000].passwordModeCalls; }), 1);
+    EXPECT_EQ(m_service->inService([&] { return m_service->users[1000].passwordMode; }),
+              int32_t(UserAccount::RegularPassword));
+
+    // Once the service reported the mode, asking for it again is done at once.
+    ASSERT_TRUE(waitFor([&] { return account.passwordMode() == UserAccount::RegularPassword; }));
+    runFor(50ms);
+    bool reported = false;
+    account.setPasswordMode(UserAccount::RegularPassword, [&](const std::string& message) {
+        EXPECT_EQ(message, "");
+        reported = true;
+    });
+    EXPECT_TRUE(reported);
+    runFor(50ms);
+    EXPECT_EQ(m_service->inService([&] { return m_service->users[1000].passwordModeCalls; }), 1);
+}
+
+TEST_F(AccountsTest, APictureChangeReportsTheServicesError)
+{
+    m_service->inService([&] { m_service->failSetIconFile = true; });
+    UserAccount account(1000, bus());
+    std::string error = "unset";
+    account.setIconFileName("/usr/share/pixmaps/faces/a.png", [&](const std::string& message) { error = message; });
+    ASSERT_TRUE(waitFor([&] { return error != "unset"; }));
+    EXPECT_EQ(error, "Picture refused");
+    EXPECT_EQ(m_service->inService([&] { return m_service->users[1000].iconFile; }), "/nonexistent/icon");
+
+    m_service->inService([&] { m_service->failSetIconFile = false; });
+    error = "unset";
+    account.setIconFileName("/usr/share/pixmaps/faces/a.png", [&](const std::string& message) { error = message; });
+    ASSERT_TRUE(waitFor([&] { return error != "unset"; }));
+    EXPECT_EQ(error, "");
+    EXPECT_EQ(m_service->inService([&] { return m_service->users[1000].iconFile; }), "/usr/share/pixmaps/faces/a.png");
+}
+
+TEST_F(AccountsTest, ChangesWithoutAServiceReportAnError)
+{
+    UserAccount account("/org/freedesktop/Accounts/User1000", nullptr);
+    int reports = 0;
+    std::string error;
+    const auto done = [&](const std::string& message) {
+        ++reports;
+        error = message;
+    };
+    account.setPassword("$6$salt$hash", {}, done);
+    EXPECT_EQ(reports, 1);
+    EXPECT_FALSE(error.empty());
+    account.setPasswordMode(UserAccount::RegularPassword, done);
+    EXPECT_EQ(reports, 2);
+    EXPECT_FALSE(error.empty());
+    account.setIconFileName("/usr/share/pixmaps/faces/a.png", done);
+    EXPECT_EQ(reports, 3);
+    EXPECT_FALSE(error.empty());
 }

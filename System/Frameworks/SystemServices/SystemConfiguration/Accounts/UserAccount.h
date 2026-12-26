@@ -1,9 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <string>
 
@@ -19,6 +23,12 @@ namespace tilanux::accounts {
 class UserAccount
 {
 public:
+    // How a change the service was asked for ended: the error it gave, empty
+    // once it accepted the change. It may run at once, when there is nothing
+    // to ask or no service to ask, or later from the event loop; it runs
+    // exactly once, and the account may be destroyed from it.
+    using Completion = std::function<void(const std::string& error)>;
+
     enum AccountType {
         Standard = 0,
         Administrator = 1,
@@ -52,7 +62,9 @@ public:
     int64_t loginFrequency() const;
     int64_t loginTime() const;
     PasswordMode passwordMode() const;
-    void setPasswordMode(PasswordMode mode);
+    // Reports to `done`. Asks the service unless the mode it reported is
+    // already `mode`; a value not read yet is never taken as the same.
+    void setPasswordMode(PasswordMode mode, Completion done = {});
     std::string passwordHint() const;
     bool isLocalAccount() const;
     bool isSystemAccount() const;
@@ -68,7 +80,8 @@ public:
     void setShell(const std::string& path);
     // Empty when the file is gone.
     std::string iconFileName() const;
-    void setIconFileName(const std::string& path);
+    // Reports to `done`, as setPasswordMode() does.
+    void setIconFileName(const std::string& path, Completion done = {});
     std::string email() const;
     void setEmail(const std::string& address);
     std::string language() const;
@@ -78,8 +91,9 @@ public:
     std::string xsession() const;
     void setXSession(const std::string& session);
 
-    // Takes the password already hashed, as crypt(3) gives it.
-    void setPassword(const std::string& hashed, const std::string& hint = {});
+    // Takes the password already hashed, as crypt(3) gives it, and reports
+    // to `done` once the service set it or refused.
+    void setPassword(const std::string& hashed, const std::string& hint = {}, Completion done = {});
     void setPasswordHint(const std::string& hint);
 
     // After any value changed.
@@ -88,9 +102,14 @@ public:
 private:
     void refresh();
     void applyValues(base::dbus::VariantMap values);
+    // Whether the value shown is the service's: it reported the property and
+    // no change of it is still in flight.
+    bool known(const char* property) const;
     // Calls a setter of the service; the value shows until the reply.
-    void update(const char* property, base::dbus::Variant value, const char* method);
-    void call(const char* property, base::dbus::Message message);
+    void update(const char* property, base::dbus::Variant value, const char* method, Completion done = {});
+    void call(const char* property, base::dbus::Message message, Completion done = {});
+    // Reports that the service cannot be asked.
+    static void unreachable(const Completion& done);
     template<typename T>
     T value(const char* property, const T& fallback) const;
 
