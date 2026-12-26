@@ -229,6 +229,7 @@ jobs:
           SOURCE_DESC: ${{ steps.candidate.outputs.source_desc }}
           VERSION: ${{ steps.build_iso.outputs.archive_version }}
           PACKAGE_RUN_ID: ${{ github.event.workflow_run.id || inputs.package_run_id }}
+          BUILD_ARCHIVE_URL: ${{ steps.candidate.outputs.url }}
         run: |
           set -euo pipefail
           sudo apt-get install -y -q --no-install-recommends p7zip-full squashfs-tools
@@ -353,7 +354,7 @@ jobs:
             usr/share/tilanux/wordmark.png \
             usr/share/plymouth/themes/tilanux-logo/logo.png \
             usr/share/plymouth/themes/tilanux-logo/tilanux-logo.script \
-            usr/share/keyrings/tilanux-archive-keyring.gpg \
+            usr/share/keyrings \
             etc/apt \
             etc/pam.d \
             etc/systemd/system \
@@ -362,7 +363,20 @@ jobs:
             usr/share/icons/Tilanux/apps/scalable/tilanux-clock.svg \
             usr/share/doc/tilanux-icon-theme/copyright \
             boot \
-            var/lib/dpkg/status >/dev/null
+            var/lib/dpkg \
+            var/lib/apt/lists \
+            etc/passwd etc/shadow etc/group etc/gshadow etc/subuid etc/subgid \
+            etc/sudoers etc/sudoers.d \
+            etc/polkit-1 usr/share/polkit-1 \
+            etc/tilanux-dm.conf \
+            usr/share/wayland-sessions usr/share/xsessions \
+            usr/share/dbus-1 \
+            usr/share/applications/tilanux-installer.desktop \
+            etc/xdg/autostart \
+            usr/lib/systemd/system/tilanux-installer.service \
+            usr/lib/live usr/bin/tilanux-installer usr/libexec/tilanux-installer-service \
+            var/lib/tilanux-installation \
+            etc/machine-id var/lib/dbus var/lib/systemd/random-seed >/dev/null
           unsquashfs -no-progress -f -d isoverify/environment-root "$environment" \
             usr/lib/os-release \
             etc/systemd/system \
@@ -410,6 +424,17 @@ jobs:
           [[ $booted -ge 1 && -f isoverify/live/vmlinuz-"$release" ]] \
             || { echo "The medium does not boot /live/vmlinuz-$release." >&2; exit 1; }
           echo "  ok   the medium boots the system payload's kernel binary ($booted image(s) under /live)."
+
+          # 6b. The medium's system payload is clean by construction, by the
+          #     rules build.sh applied before compressing it: no installer or
+          #     live package, user, sudo or Polkit rule, automatic login,
+          #     installation session or /usr/lib/live; a dpkg database of
+          #     exactly the installed packages; no APT lists, build-time
+          #     archive or machine identity; tilanux-system's essential
+          #     Depends and optional Recommends; file-presentation ownership.
+          #     dpkg --verify needs the whole root and ran in build.sh.
+          python3 "$build_dir/check-system-payload.py" isoverify/system-root \
+            --build-archive "$BUILD_ARCHIVE_URL"
 
           # 7. Tilanux and Debian identities of both images
           for root in isoverify/system-root isoverify/environment-root; do

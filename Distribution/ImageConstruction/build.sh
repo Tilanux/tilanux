@@ -15,7 +15,8 @@
 #    the hardware lists into a clean root; nothing of the installation
 #    environment is ever installed into it, so nothing is removed from it.
 #    Build-time state (the build's archive source, APT lists and caches, the
-#    machine identity, logs) is not left in it.
+#    machine identity, logs) is not left in it. check-system-payload.py fails
+#    the build unless the finished root is clean by those rules.
 # 2. The offline pool, system/offline-pool: the boot loader packages of
 #    system/offline-pool.list with the dependencies the payload lacks, as an
 #    APT repository the installer adds them from without a network.
@@ -73,7 +74,7 @@ if [[ ! "$REVISION" =~ ^[0-9a-f]{40}$ ]]; then
     echo "TILANUX_REVISION must name the source commit: 40 lower-case hexadecimal digits." >&2
     exit 1
 fi
-for tool in debootstrap mksquashfs apt-ftparchive lb findmnt; do
+for tool in debootstrap mksquashfs apt-ftparchive lb findmnt python3; do
     command -v "$tool" >/dev/null || {
         echo "Missing build tool: $tool" >&2
         exit 1
@@ -337,20 +338,14 @@ EOF
     rm -rf "$ROOT"/var/log/apt/* "$ROOT"/tmp/* "$ROOT"/var/tmp/* "$ROOT/root/.cache"
     rm -f "$ROOT"/var/log/dpkg.log "$ROOT"/var/log/alternatives.log "$ROOT"/var/log/bootstrap.log
 
-    # A clean package database: every package fully installed, none broken
-    # or half-configured, none removed with its configuration left.
-    local audit unclean
-    audit="$(in_payload dpkg --audit)"
-    unclean="$(in_payload dpkg-query -W -f='${db:Status-Abbrev} ${Package}\n' | awk '$1 != "ii"')"
-    if [[ -n "$audit" || -n "$unclean" ]]; then
-        echo "The system payload's package database is not clean:" >&2
-        printf '%s\n' "$audit" "$unclean" >&2
-        exit 1
-    fi
-    if [[ -e "$ROOT/usr/lib/live" ]]; then
-        echo "The system payload contains /usr/lib/live." >&2
-        exit 1
-    fi
+    # Clean by construction, checked before the payload is compressed: no
+    # installer or live package, user, rule, session or file; a package
+    # database that lists exactly the installed packages, with every listed
+    # file installed; no APT lists, build-time archive or machine identity;
+    # tilanux-system's essential and optional relations; and the file
+    # presentation's ownership. The ISO workflow checks the medium's payload
+    # again with the same rules.
+    python3 check-system-payload.py "$ROOT" --build-archive "$(archive_url)" --verify-files
 
     resolve_payload_kernel
 

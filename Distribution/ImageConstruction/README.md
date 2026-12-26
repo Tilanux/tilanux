@@ -40,10 +40,21 @@ Nothing of the installation environment is installed into it, so nothing is
 removed from it. It runs `config/hooks/normal/0100-tilanux-dm` (the display
 manager starts), `0150-offered-locales` and `system/hooks/*`, and copies
 `system/includes`. It is left without the build's archive source, APT lists
-and caches, a machine identity, or build logs; the build fails unless its
-package database is clean (every package installed, none half-configured,
-none removed with its configuration left) and it has exactly one kernel
-package. Its Debian sources are written to `/etc/apt/sources.list.d/debian.sources`;
+and caches, a machine identity, or build logs, and it has exactly one
+kernel package. Before it is compressed, `check-system-payload.py` fails the
+build when the payload contains an installer or live package (in any dpkg
+state), the installation user, a passwordless or installation sudo rule, an
+installation Polkit rule, a display-manager automatic login, an installation
+session entry, `/usr/lib/live` or an installer file; when its package
+database is not exactly the installed packages (every package fully
+installed, `dpkg --audit` silent, one file list per installed package,
+`dpkg --verify` silent); when it carries APT lists, an APT source other than
+Debian's mirrors and the published Tilanux archive, the build-time archive
+address or keyring, or a machine identity; when `tilanux-system` does not
+depend on every essential capability, depends on an optional application or
+does not recommend it; and when the file chooser, preview and desktop surface
+files are not owned by `tilanux-file-presentation` alone. The ISO workflow
+runs the same check on the payload the medium carries. Its Debian sources are written to `/etc/apt/sources.list.d/debian.sources`;
 its Tilanux source is the deb822 file `tilanux-system` ships.
 
 The offline pool holds the packages of `system/offline-pool.list` (`grub-pc`
