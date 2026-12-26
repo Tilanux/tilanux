@@ -71,6 +71,13 @@ static int execute(const std::string &program, const std::vector<std::string> &a
     return exitCode;
 }
 
+bool isSetupSessionCaller(std::optional<uid_t> caller, std::optional<uid_t> setupSession)
+{
+    // Root is refused even if the setup session were misconfigured to run as
+    // root: completing setup is the setup user's request alone.
+    return caller && setupSession && *caller != 0 && *caller == *setupSession;
+}
+
 // As GDM does: plymouth gives up the display with its splash left on screen.
 static bool bootSplashRunning()
 {
@@ -487,7 +494,10 @@ void Daemon::completeSetup(base::dbus::MethodCall &call)
     const base::dbus::Proxy driver(m_bus, "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus");
     const std::optional<uint32_t> caller =
             driver.call("GetConnectionUnixUser", call.message().sender()).value<uint32_t>();
-    if (!caller || !m_setupSession || !m_greeter || !m_greeter->hasStarted() || *caller != m_setupSession->uid) {
+    const std::optional<uid_t> setupSession = m_setupSession && m_greeter && m_greeter->hasStarted()
+            ? std::optional<uid_t>(m_setupSession->uid)
+            : std::nullopt;
+    if (!isSetupSessionCaller(caller, setupSession)) {
         call.replyError("org.freedesktop.DBus.Error.AccessDenied", "Only the setup session can complete setup");
         return;
     }

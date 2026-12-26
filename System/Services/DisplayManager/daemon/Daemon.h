@@ -26,6 +26,12 @@
 
 namespace dm {
 
+// Whether `caller`, the uid the bus reports from the kernel (none when it
+// cannot), may complete setup while `setupSession` is the uid of the setup
+// session the daemon started and shows (none when no setup session is up):
+// only that uid, and never root.
+bool isSetupSessionCaller(std::optional<uid_t> caller, std::optional<uid_t> setupSession);
+
 // Runs the login screen and the session on VTs of their own; see README.md.
 class Daemon
 {
@@ -51,6 +57,7 @@ public:
     // org.tilanux.DisplayManager.CompleteSetup: called by the setup session
     // once its account exists. Removes the setup state after verifying that a
     // usable regular account exists, then permits the session's one handoff.
+    // Only a caller isSetupSessionCaller accepts may call it.
     void completeSetup(tilanux::base::dbus::MethodCall &call);
 
 private:

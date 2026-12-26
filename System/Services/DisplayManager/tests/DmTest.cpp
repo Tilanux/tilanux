@@ -885,6 +885,21 @@ TEST_F(DaemonTest, AutologinToAMissingSessionLeavesTheLoginScreen)
     logIn("alice");
 }
 
+TEST(SetupCallerTest, OnlyTheSetupSessionsOwnUidMayCompleteSetup)
+{
+    // The uid the setup session runs as, as the bus reports the caller.
+    EXPECT_TRUE(dm::isSetupSessionCaller(uid_t(990), uid_t(990)));
+    // Any other user: the login screen's, a regular account's.
+    EXPECT_FALSE(dm::isSetupSessionCaller(uid_t(991), uid_t(990)));
+    EXPECT_FALSE(dm::isSetupSessionCaller(uid_t(1000), uid_t(990)));
+    // Root, even for a setup session that would run as root.
+    EXPECT_FALSE(dm::isSetupSessionCaller(uid_t(0), uid_t(990)));
+    EXPECT_FALSE(dm::isSetupSessionCaller(uid_t(0), uid_t(0)));
+    // A caller the bus cannot identify, or no setup session up.
+    EXPECT_FALSE(dm::isSetupSessionCaller(std::nullopt, uid_t(990)));
+    EXPECT_FALSE(dm::isSetupSessionCaller(uid_t(990), std::nullopt));
+}
+
 int main(int argc, char **argv)
 {
     if (const char *mode = getenv(kFakeHelper))
