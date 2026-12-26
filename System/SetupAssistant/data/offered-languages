@@ -1,0 +1,37 @@
+# Copyright (c) 2026 Asaad Khan. All rights reserved.
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+#
+# The languages Tilanux offers when it is set up: the Setup Assistant's
+# language step lists these, and the image builder generates exactly their
+# locales in the system payload (tilanux-setup-languages locale-gen), so
+# every offered language works offline.
+#
+# One language per line, three fields separated by a single tab:
+#   code     the session's language setting, <language>[_<Script>]_<TERRITORY>
+#   locale   the system locale, <language>_<TERRITORY>.UTF-8, of the same
+#            language and territory as the code; Debian's
+#            /usr/share/i18n/SUPPORTED must offer it in UTF-8
+#   name     the language in its own words, as the lists show it
+# Lines starting with "#" and empty lines are ignored. A code or a locale
+# appears once. Anything else is an error; the file is never guessed at.
+#
+# English first: it is the language chosen when nothing else matches.
+en_US	en_US.UTF-8	English
+es_ES	es_ES.UTF-8	Español
+pt_BR	pt_BR.UTF-8	Português (Brasil)
+fr_FR	fr_FR.UTF-8	Français
+de_DE	de_DE.UTF-8	Deutsch
+ru_RU	ru_RU.UTF-8	Русский
+ja_JP	ja_JP.UTF-8	日本語
+ko_KR	ko_KR.UTF-8	한국어
+it_IT	it_IT.UTF-8	Italiano
+pl_PL	pl_PL.UTF-8	Polski
+cs_CZ	cs_CZ.UTF-8	Čeština
+nl_NL	nl_NL.UTF-8	Nederlands
+tr_TR	tr_TR.UTF-8	Türkçe
+uk_UA	uk_UA.UTF-8	Українська
+id_ID	id_ID.UTF-8	Indonesia
+ms_MY	ms_MY.UTF-8	Melayu
+vi_VN	vi_VN.UTF-8	Tiếng Việt
+zh_Hans_CN	zh_CN.UTF-8	简体中文
+zh_Hant_TW	zh_TW.UTF-8	繁體中文

@@ -1,0 +1,5 @@
+# Packages the Setup Assistant's enabled test suites need beyond its
+# Build-Depends and the common build environment. The offered-language
+# property test checks the catalog against Debian's list of supported
+# locales, /usr/share/i18n/SUPPORTED, which the locales package ships.
+locales

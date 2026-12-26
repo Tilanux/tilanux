@@ -28,6 +28,25 @@ behaviour is inferred from the wider filesystem.
   package maintainer script creates it, so installing or upgrading a package
   never marks setup pending.
 
+## Offered languages
+
+`data/offered-languages`, installed as
+`/usr/share/tilanux-setup-assistant/offered-languages`, lists the languages
+the assistant offers: one line per language with the language code
+(`zh_Hans_CN`), the system locale (`zh_CN.UTF-8`) and the language's own name,
+separated by single tabs. `OfferedLanguages/OfferedLanguages.h` reads it
+strictly; any malformed line refuses the whole file.
+
+The image builder generates exactly these locales in the system payload:
+
+    tilanux-setup-languages locale-gen [--catalog F] [--supported F]
+
+prints the `locale.gen` line of every offered locale, once each, spelled as
+Debian's `/usr/share/i18n/SUPPORTED` spells it (`de_DE.UTF-8 UTF-8`, but
+`vi_VN UTF-8` for a locale whose only charset is UTF-8). It fails, printing
+nothing, if the catalog is malformed or the list does not offer a locale in
+UTF-8.
+
 ## Setup user and privilege boundary
 
 The `tilanux-setup-assistant` package creates the `tilanux-setup` system

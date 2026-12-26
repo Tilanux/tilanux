@@ -73,6 +73,19 @@ install(FILES
     ${CMAKE_CURRENT_BINARY_DIR}/TilanuxSetupStateConfigVersion.cmake
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/TilanuxSetupState)
 
+# The offered-language catalog (data/offered-languages) and its strict,
+# header-only reader. The assistant offers these languages; the image builder
+# runs tilanux-setup-languages to generate exactly their locales in the
+# system payload.
+add_library(tilanux-offered-languages INTERFACE)
+target_include_directories(tilanux-offered-languages INTERFACE
+    ${CMAKE_CURRENT_SOURCE_DIR}/OfferedLanguages)
+add_executable(tilanux-setup-languages OfferedLanguages/Tool.cpp)
+target_link_libraries(tilanux-setup-languages PRIVATE tilanux-offered-languages)
+install(TARGETS tilanux-setup-languages RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES data/offered-languages
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/tilanux-setup-assistant)
+
 # The setup user's privilege boundary (data/60-tilanux-setup.rules). The
 # tilanux-setup system account itself is created by the package's postinst.
 install(FILES data/60-tilanux-setup.rules
