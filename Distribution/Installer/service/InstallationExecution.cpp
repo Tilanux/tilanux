@@ -164,10 +164,7 @@ bool InstallationExecution::confirmDestination()
     // readLayout runs lsblk and sfdisk as Processes, which need an event loop
     // of this thread.
     tilanux::base::EventLoop loop;
-    const std::optional<installer::DiskLayout> layout = readLayout(m_options.disk);
-    const installer::DiskLayout& planned = m_plan.layout();
-    if (!layout || planned.snapshot.empty() || layout->sequence != planned.sequence || layout->size != planned.size
-        || layout->snapshot != planned.snapshot)
+    if (!isReviewedLayout(m_plan.layout(), readLayout(m_options.disk)))
         return m_commands.fail("The destination disk or its partitions changed after they were reviewed. "
                                "Select the destination again.");
     m_commands.log("The destination is as it was reviewed.\n");

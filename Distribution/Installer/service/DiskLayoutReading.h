@@ -26,6 +26,11 @@ void addFileSystems(installer::DiskLayout& layout, std::string_view lsblkJson);
 std::optional<installer::DiskLayout> diskSnapshot(const std::string& disk, uint64_t sequence,
                                                    const std::string& inventory, const std::string& table);
 
+// Whether the disk as read now is still the disk the plan was reviewed on:
+// the same kernel device generation, size and snapshot of its table and
+// file systems. A layout without a snapshot was never reviewed, and a disk
+// that cannot be read is not the reviewed one.
+bool isReviewedLayout(const installer::DiskLayout& reviewed, const std::optional<installer::DiskLayout>& current);
 uint64_t diskSequence(const std::string& disk, const std::string& sys = "/sys");
 
 // The disk as it is now; a disk without a partition table has none and no

@@ -38,7 +38,7 @@ License: BSD-3-Clause
 Files: service/org.tilanux.Installer.service.in service/tilanux-installer.service.in
        service/PayloadVerification.cpp service/PayloadVerification.h
        tests/PayloadVerificationTest.cpp tests/PageLayoutTest.cpp
-       tests/InstallationSafetyTest.cpp
+       tests/InstallationSafetyTest.cpp tests/PartitionPlanPropertyTest.cpp
 Copyright: 2026 Asaad Khan <developer.asaad@gmail.com>
 License: LicenseRef-Tilanux-Proprietary
  The independently authored original work of the Tilanux distribution,

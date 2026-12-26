@@ -85,6 +85,12 @@ void addFileSystems(installer::DiskLayout& layout, std::string_view lsblkJson)
         addDeviceFileSystems(layout, (*document)["blockdevices"]);
 }
 
+bool isReviewedLayout(const installer::DiskLayout& reviewed, const std::optional<installer::DiskLayout>& current)
+{
+    return current && !reviewed.snapshot.empty() && current->sequence == reviewed.sequence
+            && current->size == reviewed.size && current->snapshot == reviewed.snapshot;
+}
+
 uint64_t diskSequence(const std::string& disk, const std::string& sys)
 {
     const auto name = disk.substr(disk.rfind('/') + 1);
