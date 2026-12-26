@@ -109,8 +109,7 @@ msgid "Select All"
 msgstr ""
 
 #: application/InstallerWindow.cpp application/pages/UtilitiesPage.cpp
-#: application/views/InstallerFrame.cpp data/tilanux-installer.desktop
-#: data/tilanux-installer-autostart.desktop
+#: data/tilanux-installer.desktop data/tilanux-installer-autostart.desktop
 msgid "Install Tilanux"
 msgstr ""
 

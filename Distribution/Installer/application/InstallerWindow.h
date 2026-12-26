@@ -21,10 +21,11 @@
 namespace tilanux::ui {
 class Animation;
 class AlertDialog;
+class AssistantFrame;
+class AssistantPage;
 class Menu;
 }
 
-class Page;
 class LanguagePage;
 class UtilitiesPage;
 class DiskPage;
@@ -32,8 +33,6 @@ class PartitionPage;
 class SummaryPage;
 class ProgressPage;
 class ResultPage;
-
-class InstallerFrame;
 
 class InstallerWindow
 {
@@ -73,7 +72,7 @@ private:
     bool busy() const;
     InstallationWorkflow::Choices choices() const;
 
-    Page* page(Step step) const;
+    tilanux::ui::AssistantPage* page(Step step) const;
     // The language list and account fields live across translation changes.
     void buildPages();
     // The pages made again in the language now spoken, with what was chosen
@@ -112,7 +111,7 @@ private:
     std::unique_ptr<tilanux::ui::Menu> m_mainMenu;
     tilanux::ui::Window m_window;
     std::unique_ptr<tilanux::ui::AlertDialog> m_alert;
-    InstallerFrame* m_root = nullptr;
+    tilanux::ui::AssistantFrame* m_root = nullptr;
     LanguagePage* m_language = nullptr;
     UtilitiesPage* m_utilities = nullptr;
     DiskPage* m_disk = nullptr;

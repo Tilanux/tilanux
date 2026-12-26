@@ -4,11 +4,15 @@ pkg_check_modules(InstallerIcu REQUIRED IMPORTED_TARGET icu-uc icu-i18n)
 add_library(installer-application STATIC
     DestinationDiscovery.cpp
     DestinationDiscovery.h
+    DiskPresentation.cpp
+    DiskPresentation.h
     InstallationClient.cpp
     InstallationClient.h
     InstallationWorkflow.cpp
     InstallationWorkflow.h
     InstallerMenuCommands.cpp
+    InstallerResources.cpp
+    InstallerResources.h
     InstallerWindow.cpp
     InstallerWindow.h
     LanguageConfiguration.cpp
@@ -22,12 +26,6 @@ add_library(installer-application STATIC
     pages/ResultPage.cpp
     pages/SummaryPage.cpp
     pages/UtilitiesPage.cpp
-    views/Controls.cpp
-    views/Controls.h
-    views/InstallerFrame.cpp
-    views/InstallerFrame.h
-    views/Page.cpp
-    views/Page.h
 )
 target_include_directories(installer-application PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_definitions(installer-application PRIVATE

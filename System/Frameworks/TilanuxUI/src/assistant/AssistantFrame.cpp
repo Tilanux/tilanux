@@ -4,9 +4,8 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "InstallerFrame.h"
+#include "ui/AssistantFrame.h"
 
-#include "base/I18n.h"
 #include "ui/Keys.h"
 #include "ui/ScrollView.h"
 #include "ui/Window.h"
@@ -14,7 +13,9 @@
 
 #include <algorithm>
 
-using namespace tilanux::ui;
+namespace tilanux::ui {
+
+using namespace assistant;
 
 namespace {
 
@@ -26,7 +27,7 @@ public:
         double width = 0;
         for (const auto& page : children()) {
             if (page->isVisible())
-                width = std::max(width, static_cast<Page*>(page.get())->minimumContentWidth());
+                width = std::max(width, static_cast<AssistantPage*>(page.get())->minimumContentWidth());
         }
         return {width + 2 * kWindowMargin, 0};
     }
@@ -72,10 +73,11 @@ protected:
 
 } // namespace
 
-InstallerFrame::InstallerFrame()
+AssistantFrame::AssistantFrame()
 {
     m_header = addChild<WindowHeader>(window_controls::kDialogHeaderHeight);
     m_header->setContentUnderButtons(true);
+    m_header->setCloseOnly(true);
     m_title = m_header->setContent<Label>();
     m_title->setTextAlignment(Label::TextAlignment::Center);
     m_title->setWeight(600);
@@ -91,21 +93,24 @@ InstallerFrame::InstallerFrame()
     primary = addChild<NavigationButton>(std::string(), true);
 }
 
-void InstallerFrame::setHeader(bool visible)
+void AssistantFrame::setHeaderVisible(bool visible)
 {
-    m_title->setText(tilanux::i18n::tr("Install Tilanux"));
-    m_header->setCloseOnly(true);
     m_header->setVisible(visible);
     m_viewport->requestLayout();
     requestLayout();
 }
 
-void InstallerFrame::resetScroll()
+void AssistantFrame::setTitle(std::string title)
+{
+    m_title->setText(std::move(title));
+}
+
+void AssistantFrame::resetScroll()
 {
     m_viewport->setScrollPosition({});
 }
 
-bool InstallerFrame::keyPress(const KeyEvent& event)
+bool AssistantFrame::keyPress(const KeyEvent& event)
 {
     if ((event.key == key::PageUp || event.key == key::PageDown) && event.modifiers == NoModifier) {
         auto offset = m_viewport->scrollPosition();
@@ -126,13 +131,13 @@ bool InstallerFrame::keyPress(const KeyEvent& event)
     return true;
 }
 
-void InstallerFrame::pointerPress(const PointerEvent& event)
+void AssistantFrame::pointerPress(const PointerEvent& event)
 {
     if (event.button == MouseButton::Left && window())
         window()->startMove();
 }
 
-void InstallerFrame::layout()
+void AssistantFrame::layout()
 {
     const RectF inside = localRect();
     const double top = m_header->isVisible() ? m_header->sizeHint().height : 0;
@@ -164,3 +169,5 @@ void InstallerFrame::layout()
     const double bottom = primary->isVisible() ? y - height - 22 : inside.height;
     m_viewport->setGeometry({0, top, inside.width, std::max(0.0, bottom - top)});
 }
+
+} // namespace tilanux::ui

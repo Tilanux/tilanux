@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include "ui/AssistantMetrics.h"
 #include "ui/Image.h"
 #include "ui/Label.h"
 #include "ui/ListView.h"
@@ -15,67 +16,45 @@
 #include <memory>
 #include <optional>
 #include <string>
-#include <vector>
 
 namespace tilanux::ui {
+
 class Icon;
 class ThemeIcon;
-}
 
-// The width of every page's text and content.
-inline constexpr double kContentWidth = 480;
-// Preferred initial size in logical pixels.
-inline constexpr double kWindowWidth = 820;
-inline constexpr double kWindowHeight = 580;
-// From the window's edges to its buttons and to a page's icon.
-inline constexpr double kWindowMargin = 32;
-// The window's buttons, kWindowMargin from its bottom.
-inline constexpr double kButtonHeight = 36;
-// The icon above a page's title.
-inline constexpr double kIconSize = 64;
-// The radius of the cards, and the gap a row's background keeps to them.
-inline constexpr double kCardRadius = 12;
-inline constexpr double kCardInset = 4;
-// From a card's edges to the text and pictures on it.
-inline constexpr double kCardPadding = 20;
+namespace assistant {
 
-// The path of one of the installer's own files, such as
-// "tilanux-installer-autostart.desktop".
-std::string dataPath(const std::string& name);
-void setDataDirectory(std::string directory);
-
-// The Tilanux wordmark, the OS identity every program shares; packaged by
-// tilanux-release at /usr/share/tilanux/wordmark.png.
-std::string wordmarkPath();
-
-tilanux::ui::Label* addLabel(tilanux::ui::View* parent, std::string text, double size = 0, int weight = 400);
+Label* addLabel(View* parent, std::string text, double size = 0, int weight = 400);
 
 // The fill of cards and fields on the window's second background.
-tilanux::ui::Color cardColor();
+Color cardColor();
+
+} // namespace assistant
 
 // A raster picture, decoded once when it is created and drawn to fit the
 // view, its shape kept.
-class Picture : public tilanux::ui::View
+class AssistantPicture : public View
 {
 public:
-    explicit Picture(std::string path = {});
+    explicit AssistantPicture(std::string path = {});
 
 protected:
-    void paint(tilanux::ui::Painter& painter) override;
+    void paint(Painter& painter) override;
 
 private:
-    tilanux::ui::Image m_image;
+    Image m_image;
 };
 
-// A plate of cardColor() on the window, the rows of a list or a form on it.
-class Card : public tilanux::ui::View
+// A plate of assistant::cardColor() on the window, the rows of a list or a
+// form on it.
+class AssistantCard : public View
 {
 public:
     // Lines between rows of this height, from the rows' text edge.
     void setRowSeparators(double rowHeight);
 
 protected:
-    void paint(tilanux::ui::Painter& painter) override;
+    void paint(Painter& painter) override;
 
 private:
     double m_rowHeight = 0;
@@ -84,7 +63,7 @@ private:
 // A row of a card to choose: an icon and a title over a detail, with a check
 // mark at its end on the one chosen. It reaches the card's edges, and a line
 // parts it from the row under it.
-class ChoiceRow : public tilanux::ui::View
+class ChoiceRow : public View
 {
 public:
     ChoiceRow();
@@ -99,7 +78,7 @@ public:
     bool isSelected() const { return m_selected; }
     void setSeparatorVisible(bool visible);
     // The card it lies on, whose corners its pressed background keeps to.
-    void setCard(const tilanux::ui::View* card);
+    void setCard(const View* card);
 
     // With a title alone, and with a detail under it.
     static constexpr double kHeight = 44;
@@ -111,32 +90,66 @@ public:
 
 protected:
     void layout() override;
-    void paint(tilanux::ui::Painter& painter) override;
+    void paint(Painter& painter) override;
     void enabledChanged() override;
-    void pointerPress(const tilanux::ui::PointerEvent& event) override;
-    void pointerRelease(const tilanux::ui::PointerEvent& event) override;
+    void pointerPress(const PointerEvent& event) override;
+    void pointerRelease(const PointerEvent& event) override;
 
 private:
     double textLeft() const;
 
-    tilanux::ui::ThemeIcon* m_icon;
-    tilanux::ui::Label* m_title;
-    tilanux::ui::Label* m_detail;
-    tilanux::ui::Icon* m_check;
-    const tilanux::ui::View* m_card = nullptr;
+    ThemeIcon* m_icon;
+    Label* m_title;
+    Label* m_detail;
+    Icon* m_check;
+    const View* m_card = nullptr;
     bool m_selected = false;
     bool m_separator = true;
     bool m_pressed = false;
 };
 
+// An account picture, cut to a circle. With onClicked it is a button.
+class AccountPicture : public View
+{
+public:
+    explicit AccountPicture(const std::string& file = {});
+
+    void setFile(const std::string& file);
+    const std::string& file() const { return m_file; }
+    // A ring of the highlight around it, for the one chosen among several.
+    void setSelected(bool selected);
+
+    bool acceptsPointer() const override { return bool(onClicked); }
+    bool acceptsFocus() const override { return bool(onClicked); }
+    AccessibleRole accessibleRole() const override { return onClicked ? AccessibleRole::Button : AccessibleRole::Group; }
+    bool accessibleSelected() const override { return m_selected; }
+
+    std::function<void()> onClicked;
+
+protected:
+    bool keyPress(const KeyEvent& event) override;
+    void focusIn(FocusReason) override { requestPaint(); }
+    void focusOut() override { requestPaint(); }
+    void paint(Painter& painter) override;
+    void hoverChanged() override;
+    void pointerPress(const PointerEvent& event) override;
+    void pointerRelease(const PointerEvent& event) override;
+
+private:
+    std::string m_file;
+    Image m_image;
+    bool m_selected = false;
+    bool m_pressed = false;
+};
+
 // A row of the summary: a picture, a title and a line under it. Text too
 // long for one line wraps, and the row grows by its lines.
-class SummaryItem : public tilanux::ui::View
+class SummaryItem : public View
 {
 public:
     SummaryItem();
 
-    void setPicture(std::unique_ptr<tilanux::ui::View> picture);
+    void setPicture(std::unique_ptr<View> picture);
     void setText(std::string title, std::string detail);
     void setSeparatorVisible(bool visible);
     double heightForWidth(double width) const override;
@@ -147,20 +160,20 @@ public:
 
 protected:
     void layout() override;
-    void paint(tilanux::ui::Painter& painter) override;
+    void paint(Painter& painter) override;
 
 private:
     double textHeight(double width) const;
 
-    tilanux::ui::View* m_picture = nullptr;
-    tilanux::ui::Label* m_title;
-    tilanux::ui::Label* m_detail;
+    View* m_picture = nullptr;
+    Label* m_title;
+    Label* m_detail;
     bool m_separator = true;
 };
 
 // A line under a card that must not be missed: on a tint of red, a warning
 // sign before it. Not a warning, it is a plain centred line.
-class Callout : public tilanux::ui::View
+class Callout : public View
 {
 public:
     Callout();
@@ -170,36 +183,31 @@ public:
 
 protected:
     void layout() override;
-    void paint(tilanux::ui::Painter& painter) override;
+    void paint(Painter& painter) override;
 
 private:
-    tilanux::ui::Icon* m_sign;
-    tilanux::ui::Label* m_text;
+    Icon* m_sign;
+    Label* m_text;
     bool m_warning = true;
 };
 
-// "476.9 GB", in powers of ten as disks are sold; a line never breaks before
-// the unit.
-std::string formatSize(uint64_t bytes);
-
 // ScrollView clamps against the laid-out content, which a replacement list
 // does not have until its first layout.
-class ChoiceList final : public tilanux::ui::ListView
+class ChoiceList final : public ListView
 {
 public:
-    void restoreScroll(tilanux::ui::PointF offset);
+    void restoreScroll(PointF offset);
     void reveal(size_t row);
 
 protected:
     void layout() override;
 
 private:
-    std::optional<tilanux::ui::PointF> m_offset;
+    std::optional<PointF> m_offset;
     std::optional<size_t> m_reveal;
 };
 
-ChoiceList* addChoiceList(Card* card, double rowHeight);
+// A card's list of ChoiceRows, each rowHeight tall.
+ChoiceList* addChoiceList(AssistantCard* card, double rowHeight);
 
-struct DiskInfo;
-std::string diskName(const DiskInfo& disk);
-const char* diskIcon(const DiskInfo& disk);
+} // namespace tilanux::ui

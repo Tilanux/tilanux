@@ -6,11 +6,13 @@
 
 #pragma once
 
-#include "views/Controls.h"
+#include "ui/AssistantComponents.h"
 
-// A page of the installer: an icon, a title and a line under it, then the
+namespace tilanux::ui {
+
+// A page of an assistant: an icon, a title and a line under it, then the
 // page's content.
-class Page : public tilanux::ui::View
+class AssistantPage : public View
 {
 public:
     enum class Kind {
@@ -21,16 +23,16 @@ public:
         Hero,
     };
 
-    explicit Page(Kind kind = Kind::Task);
+    explicit AssistantPage(Kind kind = Kind::Task);
 
-    void setIcon(std::unique_ptr<tilanux::ui::View> icon, double width, double height);
+    void setIcon(std::unique_ptr<View> icon, double width, double height);
     void setThemeIcon(const std::string& name);
     void setTitle(std::string title);
     void setSubtitle(std::string subtitle);
 
     // Under the header, contentWidth() wide.
-    tilanux::ui::View* content() const { return m_content; }
-    virtual double contentWidth() const { return kContentWidth; }
+    View* content() const { return m_content; }
+    virtual double contentWidth() const { return assistant::kContentWidth; }
     virtual double minimumContentWidth() const { return contentWidth(); }
     virtual double contentHeight(double width) const = 0;
 
@@ -42,10 +44,12 @@ protected:
 
 private:
     Kind m_kind;
-    tilanux::ui::View* m_icon = nullptr;
+    View* m_icon = nullptr;
     double m_iconWidth = 0;
     double m_iconHeight = 0;
-    tilanux::ui::Label* m_title;
-    tilanux::ui::Label* m_subtitle;
-    tilanux::ui::View* m_content;
+    Label* m_title;
+    Label* m_subtitle;
+    View* m_content;
 };
+
+} // namespace tilanux::ui

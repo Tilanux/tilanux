@@ -6,37 +6,46 @@
 
 #pragma once
 
-#include "Page.h"
+#include "ui/AssistantPage.h"
 #include "ui/DialogWindow.h"
 
 namespace tilanux::ui {
+
 class ScrollView;
 class WindowHeader;
-}
 
-class InstallerFrame : public tilanux::ui::View
+// The centred assistant window's content: an optional header, the pages
+// (AssistantPages, one shown at a time) in a scrolling viewport, and the
+// navigation buttons, assistant::kWindowMargin from the bottom. Return
+// activates the focused back or other button, else onContinue; Page Up and
+// Page Down scroll the pages. The owner sets onContinue and the onClicked of
+// every button it shows.
+class AssistantFrame : public View
 {
 public:
-    InstallerFrame();
-    // The header only offers closing: the installer is never an ordinary
+    AssistantFrame();
+    // The header only offers closing: an assistant is never an ordinary
     // desktop window.
-    void setHeader(bool visible);
+    void setHeaderVisible(bool visible);
+    void setTitle(std::string title);
     void resetScroll();
     bool acceptsPointer() const override { return true; }
 
-    tilanux::ui::View* pages;
-    tilanux::ui::DialogButton* other;
-    tilanux::ui::DialogButton* back;
-    tilanux::ui::DialogButton* primary;
+    View* pages;
+    DialogButton* other;
+    DialogButton* back;
+    DialogButton* primary;
     std::function<void()> onContinue;
 
 protected:
-    bool keyPress(const tilanux::ui::KeyEvent& event) override;
-    void pointerPress(const tilanux::ui::PointerEvent& event) override;
+    bool keyPress(const KeyEvent& event) override;
+    void pointerPress(const PointerEvent& event) override;
     void layout() override;
 
 private:
-    tilanux::ui::WindowHeader* m_header;
-    tilanux::ui::Label* m_title;
-    tilanux::ui::ScrollView* m_viewport;
+    WindowHeader* m_header;
+    Label* m_title;
+    ScrollView* m_viewport;
 };
+
+} // namespace tilanux::ui

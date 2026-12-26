@@ -6,6 +6,8 @@
 
 #include "Pages.h"
 
+#include "DiskPresentation.h"
+
 #include "base/I18n.h"
 #include "base/Strings.h"
 #include "ui/Icon.h"
@@ -23,7 +25,7 @@ SummaryPage::SummaryPage()
 {
     setTitle(tr("Ready to Install"));
     setSubtitle(tr("Check your choices. Go back to change any of them."));
-    m_card = content()->addChild<Card>();
+    m_card = content()->addChild<AssistantCard>();
     m_disk = m_card->addChild<SummaryItem>();
     m_disk->setSeparatorVisible(false);
     m_warning = content()->addChild<Callout>();

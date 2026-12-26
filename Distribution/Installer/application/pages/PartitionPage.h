@@ -6,9 +6,8 @@
 
 #pragma once
 
-#include "views/Page.h"
-
 #include "contracts/PartitionPlan.h"
+#include "ui/AssistantPage.h"
 
 #include <functional>
 #include <memory>
@@ -39,7 +38,7 @@ struct PartitionColumns
 
 // The disk's partitions as they will be, edited by hand: a new partition
 // table, partitions added in free space or deleted, and what each is used for.
-class PartitionPage : public Page
+class PartitionPage : public tilanux::ui::AssistantPage
 {
 public:
     // One row: a planned partition or free space.
@@ -112,8 +111,8 @@ private:
     std::unique_ptr<tilanux::ui::AlertDialog> m_confirm;
 
     PartitionBar* m_bar;
-    Card* m_card;
-    ChoiceList* m_list;
+    tilanux::ui::AssistantCard* m_card;
+    tilanux::ui::ChoiceList* m_list;
     tilanux::ui::BusyIndicator* m_busy;
     tilanux::ui::DialogButton* m_newTable;
     tilanux::ui::DialogButton* m_add;

@@ -4,7 +4,7 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "Page.h"
+#include "ui/AssistantPage.h"
 
 #include "ui/CellLayout.h"
 #include "ui/Icon.h"
@@ -13,7 +13,9 @@
 #include <algorithm>
 #include <cmath>
 
-using namespace tilanux::ui;
+namespace tilanux::ui {
+
+using namespace assistant;
 
 // From the top of the window to a page's icon.
 static constexpr double kTopMargin = 28;
@@ -22,7 +24,7 @@ static constexpr double kContentGap = 20;
 // The column of titles and subtitles too long for kContentWidth.
 static constexpr double kWideColumnWidth = 720;
 
-Page::Page(Kind kind)
+AssistantPage::AssistantPage(Kind kind)
     : m_kind(kind)
 {
     const bool hero = kind == Kind::Hero;
@@ -37,7 +39,7 @@ Page::Page(Kind kind)
     m_content = addChild<View>();
 }
 
-void Page::setIcon(std::unique_ptr<View> icon, double width, double height)
+void AssistantPage::setIcon(std::unique_ptr<View> icon, double width, double height)
 {
     if (m_icon)
         takeChild(m_icon);
@@ -48,25 +50,25 @@ void Page::setIcon(std::unique_ptr<View> icon, double width, double height)
     requestLayout();
 }
 
-void Page::setThemeIcon(const std::string& name)
+void AssistantPage::setThemeIcon(const std::string& name)
 {
     setIcon(std::make_unique<ThemeIcon>(name, kIconSize), kIconSize, kIconSize);
 }
 
-void Page::setTitle(std::string title)
+void AssistantPage::setTitle(std::string title)
 {
     m_title->setText(std::move(title));
     requestLayout();
 }
 
-void Page::setSubtitle(std::string subtitle)
+void AssistantPage::setSubtitle(std::string subtitle)
 {
     m_subtitle->setText(std::move(subtitle));
     m_subtitle->setVisible(!m_subtitle->text().empty());
     requestLayout();
 }
 
-double Page::heightForWidth(double width) const
+double AssistantPage::heightForWidth(double width) const
 {
     const double column = std::min(kWideColumnWidth, width - 2 * kWindowMargin);
     double height = kTopMargin + m_title->heightForWidth(column);
@@ -78,7 +80,7 @@ double Page::heightForWidth(double width) const
     return height + (body > 0 ? kContentGap + body : 0);
 }
 
-void Page::layout()
+void AssistantPage::layout()
 {
     const double width = geometry().width;
     const double available = width - 2 * kWindowMargin;
@@ -111,3 +113,5 @@ void Page::layout()
     m_content->setGeometry({rounding::centeredStart(width, body), y, body, height});
     layoutContent();
 }
+
+} // namespace tilanux::ui

@@ -9,13 +9,14 @@
 // and prints each text that does not fit its place, for a run in another
 // language; the exit status is 2 when one does not.
 #include "InstallationClient.h"
-#include "views/InstallerFrame.h"
+#include "InstallerResources.h"
 #include "InstallerWindow.h"
 #include "pages/Pages.h"
 #include "pages/PartitionPage.h"
 
 #include "base/I18n.h"
 #include "ui/Application.h"
+#include "ui/AssistantFrame.h"
 #include "ui/Keys.h"
 #include "platform/TestDriver.h"
 #include "platform/TestInput.h"
@@ -35,6 +36,9 @@
 #include <vector>
 
 using namespace tilanux;
+using namespace tilanux::ui::assistant;
+using tilanux::ui::AssistantFrame;
+using tilanux::ui::AssistantPage;
 
 static int s_problems = 0;
 
@@ -81,7 +85,7 @@ static void checkFit(const std::string& state, const ui::View* view)
                        + " in " + describe(slot));
     if (control && outside())
         report(state, "control outside its parent at " + describe(slot));
-    if (const auto* page = dynamic_cast<const Page*>(view)) {
+    if (const auto* page = dynamic_cast<const AssistantPage*>(view)) {
         const ui::RectF content = page->content()->geometry();
         if (content.y + content.height > slot.height + 0.5)
             report(state, "content reaches into the buttons, bottom " + std::to_string(content.y + content.height));
@@ -143,13 +147,13 @@ int main(int argc, char** argv)
             report(name, "layout write failed");
     };
 
-    const auto checkViewport = [](const Page& page, const std::string& name) {
+    const auto checkViewport = [](const AssistantPage& page, const std::string& name) {
         const auto* host = page.parent();
         if (host && host->parent() && host->geometry().height > host->parent()->geometry().height + 0.5)
             report(name, "storage content extends below the viewport");
     };
 
-    auto& frame = dynamic_cast<InstallerFrame&>(*window.window().contentView());
+    auto& frame = dynamic_cast<AssistantFrame&>(*window.window().contentView());
     save("0-language");
     const auto captureAlert = [&](const std::string& name) {
         auto* alert = app.windows().back();

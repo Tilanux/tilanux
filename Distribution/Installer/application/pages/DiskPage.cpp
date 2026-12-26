@@ -6,6 +6,8 @@
 
 #include "Pages.h"
 
+#include "DiskPresentation.h"
+
 #include "base/I18n.h"
 #include "ui/CellLayout.h"
 #include "ui/Icon.h"
@@ -19,6 +21,7 @@
 #include <cmath>
 
 using namespace tilanux::ui;
+using namespace tilanux::ui::assistant;
 using tilanux::i18n::format;
 using tilanux::i18n::tr;
 
@@ -34,15 +37,7 @@ static constexpr double kTilePadding = 20;
 static constexpr double kTileTextInset = 16;
 static constexpr double kTileIconGap = 10;
 static constexpr double kTileTextGap = 3;
-std::string diskName(const DiskInfo& disk)
-{
-    return disk.model.empty() ? disk.path : disk.model;
-}
 
-const char* diskIcon(const DiskInfo& disk)
-{
-    return disk.removable ? "drive-harddisk-usb" : "drive-harddisk";
-}
 // A disk as a plate to choose: its icon over its name and its size.
 class DiskPage::Tile : public View
 {
@@ -156,7 +151,7 @@ DiskPage::DiskPage()
     setThemeIcon("drive-harddisk");
     setTitle(tr("Choose a Disk"));
     m_row = content()->addChild<View>();
-    m_card = content()->addChild<Card>();
+    m_card = content()->addChild<AssistantCard>();
     m_list = addChoiceList(m_card, kDiskRowHeight);
     m_list->bindItem = [this](View* item, size_t row) {
         auto* choice = static_cast<ChoiceRow*>(item);

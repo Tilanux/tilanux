@@ -178,8 +178,7 @@ msgid "Select All"
 msgstr "全選"
 
 #: application/InstallerWindow.cpp application/pages/UtilitiesPage.cpp
-#: application/views/InstallerFrame.cpp data/tilanux-installer.desktop
-#: data/tilanux-installer-autostart.desktop
+#: data/tilanux-installer.desktop data/tilanux-installer-autostart.desktop
 msgid "Install Tilanux"
 msgstr "安裝 Tilanux"
 

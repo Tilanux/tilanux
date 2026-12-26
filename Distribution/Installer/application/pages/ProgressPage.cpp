@@ -6,6 +6,8 @@
 
 #include "Pages.h"
 
+#include "InstallerResources.h"
+
 #include "base/I18n.h"
 #include "ui/CellLayout.h"
 #include "ui/ProgressBar.h"
@@ -15,6 +17,7 @@
 #include <cmath>
 
 using namespace tilanux::ui;
+using namespace tilanux::ui::assistant;
 using tilanux::i18n::tr;
 
 static constexpr double kWordmarkWidth = 240;
@@ -23,9 +26,9 @@ static constexpr double kProgressWidth = 320;
 static constexpr double kProgressHeight = 6;
 static constexpr double kProgressGap = 12;
 ProgressPage::ProgressPage()
-    : Page(Kind::Hero)
+    : AssistantPage(Kind::Hero)
 {
-    setIcon(std::make_unique<Picture>(wordmarkPath()), kWordmarkWidth, kWordmarkHeight);
+    setIcon(std::make_unique<AssistantPicture>(wordmarkPath()), kWordmarkWidth, kWordmarkHeight);
     setTitle(tr("Installing Tilanux"));
     m_bar = content()->addChild<ProgressBar>();
     m_stageText = addLabel(content(), {}, 13);

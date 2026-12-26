@@ -8,10 +8,10 @@
 
 #include "DestinationDiscovery.h"
 #include "LanguageConfiguration.h"
-#include "views/Page.h"
 
 #include "contracts/InstallationRequest.h"
 #include "contracts/PartitionPlan.h"
+#include "ui/AssistantPage.h"
 
 #include <functional>
 #include <memory>
@@ -26,7 +26,7 @@ class ProgressBar;
 
 
 // The languages, each in its own name; the one chosen is spoken from then on.
-class LanguagePage : public Page
+class LanguagePage : public tilanux::ui::AssistantPage
 {
 public:
     LanguagePage();
@@ -45,13 +45,13 @@ protected:
     void layoutContent() override;
 
 private:
-    Card* m_card;
-    ChoiceList* m_list;
+    tilanux::ui::AssistantCard* m_card;
+    tilanux::ui::ChoiceList* m_list;
     void select(size_t row);
     size_t m_selected = 0;
 };
 
-class UtilitiesPage : public Page
+class UtilitiesPage : public tilanux::ui::AssistantPage
 {
 public:
     enum class Action { Install, DiskUtility };
@@ -78,7 +78,7 @@ private:
 
 // The disks to install on, one chosen: side by side as tiles, or as a list
 // when there are more than fit.
-class DiskPage : public Page
+class DiskPage : public tilanux::ui::AssistantPage
 {
 public:
     DiskPage();
@@ -117,8 +117,8 @@ private:
 
     tilanux::ui::View* m_row;
     std::vector<Tile*> m_tiles;
-    Card* m_card;
-    ChoiceList* m_list;
+    tilanux::ui::AssistantCard* m_card;
+    tilanux::ui::ChoiceList* m_list;
     tilanux::ui::BusyIndicator* m_busy;
     tilanux::ui::Label* m_message;
     std::vector<DiskInfo> m_disks;
@@ -132,7 +132,7 @@ private:
 // What is about to happen, before it does: the destination and the changes
 // installing makes to it. Account, language and time zone belong to the Setup
 // Assistant, not the installer, so the review does not show them.
-class SummaryPage : public Page
+class SummaryPage : public tilanux::ui::AssistantPage
 {
 public:
     SummaryPage();
@@ -150,13 +150,13 @@ protected:
     void layoutContent() override;
 
 private:
-    Card* m_card;
-    SummaryItem* m_disk;
-    Callout* m_warning;
+    tilanux::ui::AssistantCard* m_card;
+    tilanux::ui::SummaryItem* m_disk;
+    tilanux::ui::Callout* m_warning;
     bool m_erases = true;
 };
 
-class ProgressPage : public Page
+class ProgressPage : public tilanux::ui::AssistantPage
 {
 public:
     ProgressPage();
@@ -181,7 +181,7 @@ private:
     double m_fraction = 0;
 };
 
-class ResultPage : public Page
+class ResultPage : public tilanux::ui::AssistantPage
 {
 public:
     ResultPage();
@@ -198,6 +198,6 @@ protected:
 private:
     void setBadge(const char* glyph, tilanux::ui::Color color);
 
-    Card* m_card;
+    tilanux::ui::AssistantCard* m_card;
     tilanux::ui::Label* m_error;
 };

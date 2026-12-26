@@ -4,20 +4,22 @@
 // Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
 // See LICENSE and NOTICE at the repository root.
 
-#include "Controls.h"
+#include "ui/AssistantComponents.h"
 #include "ui/ListView.h"
 
 #include "ui/CellLayout.h"
 #include "ui/ColorProvider.h"
 #include "ui/Icon.h"
+#include "ui/Keys.h"
 #include "ui/Painter.h"
 #include "ui/Theme.h"
 
 #include <algorithm>
 #include <cmath>
-#include <cstdio>
 
-using namespace tilanux::ui;
+namespace tilanux::ui {
+
+using namespace assistant;
 
 // A row's picture and the text beside it, and the title over the detail.
 static constexpr double kRowPictureGap = 12;
@@ -32,35 +34,13 @@ static constexpr double kCalloutSign = 16;
 static constexpr double kCalloutSignGap = 10;
 // How far the cards' fill stands off the window's, of the theme's own step.
 static constexpr double kCardTint = 0.6;
-static constexpr char kWordmark[] = "/usr/share/tilanux/wordmark.png";
 static constexpr char kWarningSign[] =
         "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" viewBox=\"0 0 24 24\">"
         "<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M10.27 3.9a2 2 0 0 1 3.46 0l8 13.9A2 2 0 0 1 20 20.8H4"
         "a2 2 0 0 1-1.73-3l8-13.9ZM12 8.5a1 1 0 0 0-1 1v4.2a1 1 0 0 0 2 0V9.5a1 1 0 0 0-1-1Zm0 7.4"
         "a1.15 1.15 0 1 0 0 2.3 1.15 1.15 0 0 0 0-2.3Z\"/></svg>";
 
-static std::string& dataDirectory()
-{
-    static std::string directory = INSTALLER_DATA_DIR;
-    return directory;
-}
-
-std::string dataPath(const std::string& name)
-{
-    return dataDirectory() + "/" + name;
-}
-
-void setDataDirectory(std::string directory)
-{
-    dataDirectory() = std::move(directory);
-}
-
-std::string wordmarkPath()
-{
-    return kWordmark;
-}
-
-Label* addLabel(View* parent, std::string text, double size, int weight)
+Label* assistant::addLabel(View* parent, std::string text, double size, int weight)
 {
     Label* label = parent->addChild<Label>(std::move(text));
     if (size > 0)
@@ -69,7 +49,7 @@ Label* addLabel(View* parent, std::string text, double size, int weight)
     return label;
 }
 
-Color cardColor()
+Color assistant::cardColor()
 {
     const Theme& theme = Theme::current();
     const Color window = theme.secondBackground;
@@ -80,8 +60,8 @@ Color cardColor()
     return {mixed(window.r, plate.r), mixed(window.g, plate.g), mixed(window.b, plate.b)};
 }
 
-Picture::Picture(std::string path)
-    : m_image(tilanux::ui::Image::fromFile(path))
+AssistantPicture::AssistantPicture(std::string path)
+    : m_image(Image::fromFile(path))
 {
 }
 
@@ -89,7 +69,7 @@ Picture::Picture(std::string path)
 // own fills snap to, so the picture's edges stay sharp at fractional scales.
 // The pixels are decoded once, at construction; the toolkit uploads and
 // caches the copy it draws by where the pixels are.
-void Picture::paint(Painter& painter)
+void AssistantPicture::paint(Painter& painter)
 {
     if (m_image.isNull())
         return;
@@ -110,13 +90,13 @@ void Picture::paint(Painter& painter)
                                 fitted.width / scale, fitted.height / scale});
 }
 
-void Card::setRowSeparators(double rowHeight)
+void AssistantCard::setRowSeparators(double rowHeight)
 {
     m_rowHeight = rowHeight;
     requestPaint();
 }
 
-void Card::paint(Painter& painter)
+void AssistantCard::paint(Painter& painter)
 {
     const RectF bounds = localRect();
     painter.fillRoundedRect(bounds, kCardRadius, cardColor(), themeCorners());
@@ -256,6 +236,74 @@ void ChoiceRow::pointerRelease(const PointerEvent& event)
         clicked();
 }
 
+AccountPicture::AccountPicture(const std::string& file)
+{
+    setTracksHover(true);
+    setFile(file);
+}
+
+void AccountPicture::setFile(const std::string& file)
+{
+    if (file == m_file)
+        return;
+    m_file = file;
+    m_image = file.empty() ? Image() : Image::fromFile(file);
+    requestPaint();
+}
+
+void AccountPicture::setSelected(bool selected)
+{
+    m_selected = selected;
+    requestPaint();
+}
+
+void AccountPicture::paint(Painter& painter)
+{
+    const Theme& theme = Theme::current();
+    const RectF bounds = localRect();
+    const double radius = std::min(bounds.width, bounds.height) / 2;
+    if (m_image.isNull()) {
+        painter.fillEllipse(bounds, theme.text.withAlpha(0.08));
+    } else {
+        painter.save();
+        painter.clipRoundedRect(bounds, radius);
+        painter.drawImage(m_image, bounds);
+        painter.restore();
+    }
+    if (onClicked && (m_pressed || isHovered()))
+        painter.fillEllipse(bounds, Color::rgb(0x000000).withAlpha(m_pressed ? 0.2 : 0.1));
+    if (m_selected || hasVisibleFocus())
+        painter.strokeRoundedRect(bounds.adjusted(-3, -3, 3, 3), radius + 3, theme.highlight, painter.borderWidth(2));
+}
+
+bool AccountPicture::keyPress(const KeyEvent& event)
+{
+    if (!onClicked || (event.key != key::Space && event.key != key::Return && event.key != key::KeypadEnter))
+        return false;
+    if (!event.repeat)
+        onClicked();
+    return true;
+}
+
+void AccountPicture::hoverChanged()
+{
+    requestPaint();
+}
+
+void AccountPicture::pointerPress(const PointerEvent&)
+{
+    m_pressed = true;
+    requestPaint();
+}
+
+void AccountPicture::pointerRelease(const PointerEvent& event)
+{
+    m_pressed = false;
+    requestPaint();
+    if (localRect().contains(event.position) && onClicked)
+        onClicked();
+}
+
 SummaryItem::SummaryItem()
 {
     m_title = addLabel(this, {}, 14, 500);
@@ -329,8 +377,8 @@ void SummaryItem::paint(Painter& painter)
 
 Callout::Callout()
 {
-    Icon::registerGlyph("installer-warning", kWarningSign);
-    m_sign = addChild<Icon>("installer-warning", kCalloutSign);
+    Icon::registerGlyph("assistant-warning", kWarningSign);
+    m_sign = addChild<Icon>("assistant-warning", kCalloutSign);
     m_sign->setColor(accent::red);
     m_text = addLabel(this, {}, 12);
     m_text->setWrap(true);
@@ -378,23 +426,6 @@ void Callout::paint(Painter& painter)
                                 themeCorners());
 }
 
-std::string formatSize(uint64_t bytes)
-{
-    static const char* const kUnits[] = {"B", "KB", "MB", "GB", "TB"};
-    double value = double(bytes);
-    size_t unit = 0;
-    while (value >= 1000 && unit + 1 < std::size(kUnits)) {
-        value /= 1000;
-        ++unit;
-    }
-    char text[32];
-    if (unit == 0 || value >= 100)
-        std::snprintf(text, sizeof text, "%.0f\u00a0%s", value, kUnits[unit]);
-    else
-        std::snprintf(text, sizeof text, "%.1f\u00a0%s", value, kUnits[unit]);
-    return text;
-}
-
 // A card's list of rows to choose from, as tall as each row.
 void ChoiceList::restoreScroll(PointF offset)
 {
@@ -421,7 +452,7 @@ void ChoiceList::layout()
     }
 }
 
-ChoiceList* addChoiceList(Card* card, double rowHeight)
+ChoiceList* addChoiceList(AssistantCard* card, double rowHeight)
 {
     card->setClipsChildren(true);
     card->setChildClipRadius(kCardRadius);
@@ -435,3 +466,5 @@ ChoiceList* addChoiceList(Card* card, double rowHeight)
     };
     return list;
 }
+
+} // namespace tilanux::ui

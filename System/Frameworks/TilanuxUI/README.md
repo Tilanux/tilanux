@@ -45,7 +45,10 @@ make
 
 `src/` is grouped by responsibility (`application`, `windows`, `controls`,
 `layout`, `containers`, `navigation`, `menus`, `presentation`, `text`,
-`input`, `appearance`, `drawing`, `animation`, `platform`). The header map in
+`input`, `appearance`, `drawing`, `animation`, `platform`, and `assistant`:
+the centred assistant frame, page, cards, choice and summary rows, account
+picture and the one window-sizing metric the installer and the Setup
+Assistant share). The header map in
 `src/CMakeLists.txt` stages each header at its include path (`ui/<Name>.h`,
 `platform/<Name>.h`) and installs it there, so the SDK paths do not follow
 the source layout. CoreGraphics is compiled from

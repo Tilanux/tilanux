@@ -22,7 +22,7 @@ LanguagePage::LanguagePage()
     setIcon(std::make_unique<ThemeIcon>("preferences-desktop-locale", 104), 104, 104);
 
     m_selected = installerLanguageFor(sessionLanguage());
-    m_card = content()->addChild<Card>();
+    m_card = content()->addChild<AssistantCard>();
     m_list = addChoiceList(m_card, ChoiceRow::kHeight);
     retranslate();
     m_list->bindItem = [this](View* item, size_t row) {

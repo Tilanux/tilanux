@@ -5,7 +5,6 @@
 // See LICENSE and NOTICE at the repository root.
 
 #include "InstallationClient.h"
-#include "views/Page.h"
 #include "InstallerWindow.h"
 #include "pages/Pages.h"
 
@@ -14,11 +13,14 @@
 #include "platform/TestInput.h"
 #include "ui/Keys.h"
 #include "pages/PartitionPage.h"
-#include "views/InstallerFrame.h"
+#include "ui/AssistantFrame.h"
 
 #include <gtest/gtest.h>
 
 using namespace tilanux;
+using namespace tilanux::ui::assistant;
+using tilanux::ui::AssistantFrame;
+using tilanux::ui::SummaryItem;
 
 TEST(InstallerWindow, languages)
 {
@@ -28,7 +30,7 @@ TEST(InstallerWindow, languages)
     ui::Application app(argc, argv, ui::Application::Platform::Headless);
     InstallationClient backend(nullptr);
     InstallerWindow window(backend);
-    auto* frame = dynamic_cast<InstallerFrame*>(window.window().contentView());
+    auto* frame = dynamic_cast<AssistantFrame*>(window.window().contentView());
     ASSERT_NE(frame, nullptr);
     EXPECT_EQ(window.window().size().width, kWindowWidth);
     EXPECT_EQ(window.window().size().height, kWindowHeight);
@@ -190,7 +192,7 @@ TEST(InstallerWindow, workAreaChangesKeepNavigationReachable)
     InstallerWindow window(backend);
     auto& surface = window.window();
     surface.show();
-    auto& frame = dynamic_cast<InstallerFrame&>(*surface.contentView());
+    auto& frame = dynamic_cast<AssistantFrame&>(*surface.contentView());
     using Step = InstallerWindow::Step;
     for (auto step : {Step::Language, Step::Utilities, Step::Disk, Step::Partition,
                       Step::Summary, Step::Progress, Step::Result}) {
@@ -260,7 +262,7 @@ TEST(InstallerWindow, storageSelectionAndDraft)
     InstallationClient backend(nullptr);
     InstallerWindow window(backend);
     window.showStep(InstallerWindow::Step::Disk);
-    auto& frame = dynamic_cast<InstallerFrame&>(*window.window().contentView());
+    auto& frame = dynamic_cast<AssistantFrame&>(*window.window().contentView());
     auto* page = window.diskPage();
     DiskInfo disk {"/dev/sda", "Same", installer::kMinimumDiskSize, false, "original"};
     DiskInfo other {"/dev/sdb", "Same", installer::kMinimumDiskSize, false, "other"};
@@ -382,7 +384,7 @@ TEST(InstallerWindow, rebootRefusal)
     InstallerWindow window(backend);
     auto& surface = window.window();
     surface.show();
-    auto& frame = dynamic_cast<InstallerFrame&>(*surface.contentView());
+    auto& frame = dynamic_cast<AssistantFrame&>(*surface.contentView());
     backend.onFinished(true, {});
     surface.grab();
     frame.primary->onClicked();

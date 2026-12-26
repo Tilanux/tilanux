@@ -70,6 +70,10 @@ add_subdirectory(${TILANUX_COREGRAPHICS_SOURCE_DIR} ${CMAKE_CURRENT_BINARY_DIR}/
 # responsibility while ui/<Name>.h and platform/<Name>.h stay the SDK's
 # include paths.
 set(TILANUX_UI_PUBLIC_HEADER_MAP
+    assistant/AssistantComponents.h      ui/AssistantComponents.h
+    assistant/AssistantFrame.h           ui/AssistantFrame.h
+    assistant/AssistantMetrics.h         ui/AssistantMetrics.h
+    assistant/AssistantPage.h            ui/AssistantPage.h
     controls/ActionButton.h              ui/ActionButton.h
     controls/FloatingCard.h              ui/FloatingCard.h
     presentation/AboutDialog.h           ui/AboutDialog.h
@@ -207,6 +211,10 @@ add_library(tilanux-ui SHARED
     platform/wayland/TextInput.cpp
     platform/wayland/ShellSurface.cpp
     platform/wayland/WaylandWindow.cpp
+    assistant/AssistantComponents.cpp
+    assistant/AssistantFrame.cpp
+    assistant/AssistantMetrics.cpp
+    assistant/AssistantPage.cpp
     controls/ActionButton.cpp
     controls/FloatingCard.cpp
     presentation/AboutDialog.cpp

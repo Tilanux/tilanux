@@ -6,6 +6,8 @@
 
 #include "PartitionPage.h"
 
+#include "DiskPresentation.h"
+
 #include "base/I18n.h"
 #include "base/Strings.h"
 #include "ui/CellLayout.h"
@@ -23,6 +25,7 @@
 #include <cstdio>
 
 using namespace tilanux::ui;
+using namespace tilanux::ui::assistant;
 using tilanux::i18n::format;
 using tilanux::i18n::tr;
 namespace strings = tilanux::base::strings;
@@ -524,7 +527,7 @@ PartitionPage::PartitionPage(bool uefi)
 {
     setTitle(tr("Partition the Disk"));
     m_bar = content()->addChild<PartitionBar>(*this);
-    m_card = content()->addChild<Card>();
+    m_card = content()->addChild<AssistantCard>();
     m_card->setClipsChildren(true);
     m_card->setChildClipRadius(kCardRadius);
     m_list = m_card->addChild<ChoiceList>();

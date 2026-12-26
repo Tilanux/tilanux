@@ -6,8 +6,8 @@
 
 #include "InstallerWindow.h"
 
+#include "DiskPresentation.h"
 #include "LanguageConfiguration.h"
-#include "views/InstallerFrame.h"
 #include "pages/Pages.h"
 #include "pages/PartitionPage.h"
 
@@ -18,6 +18,8 @@
 #include "base/Settings.h"
 #include "ui/Animation.h"
 #include "ui/Application.h"
+#include "ui/AssistantFrame.h"
+#include "ui/AssistantMetrics.h"
 #include "ui/ColorProvider.h"
 #include "ui/DialogWindow.h"
 #include "ui/Menu.h"
@@ -49,14 +51,14 @@ InstallerWindow::InstallerWindow(InstallationClient& client)
     };
     const tilanux::base::Settings settings(tilanux::base::paths::tilanuxConfig("services"));
     m_reduceMotion = settings.boolValue("Accessibility/reduceMotion");
-    m_userSize = {kWindowWidth, kWindowHeight};
+    m_userSize = assistantWindowSize(m_window.screenSize().width);
     m_window.resize(m_userSize);
     fitWindow(m_window.size());
     m_window.addShortcut(ControlModifier, 'w', [this] { requestQuit(); });
     m_window.addShortcut(ControlModifier, 'q', [this] { requestQuit(); });
     buildMenu();
 
-    auto root = std::make_unique<InstallerFrame>();
+    auto root = std::make_unique<AssistantFrame>();
     m_root = root.get();
     m_language = m_root->pages->addChild<LanguagePage>();
     buildPages();
@@ -193,7 +195,7 @@ void InstallerWindow::languageChosen()
         CF_WARNING(kLog) << "tilanux-installer: cannot ask the session to change the language";
 }
 
-Page* InstallerWindow::page(Step step) const
+AssistantPage* InstallerWindow::page(Step step) const
 {
     switch (step) {
     case Step::Language:
@@ -249,8 +251,12 @@ void InstallerWindow::showStep(Step step)
         m_destinations.cancel();
         m_retrying = false;
         m_root->resetScroll();
+        // The partition table wants more room than the other steps, and never
+        // less than the window has on them, which a wide output makes larger.
         if (step == Step::Partition || m_workflow.step() == Step::Partition)
-            fitWindow(step == Step::Partition ? SizeF {960, 650} : m_userSize);
+            fitWindow(step == Step::Partition
+                              ? SizeF {std::max(960.0, m_userSize.width), std::max(650.0, m_userSize.height)}
+                              : m_userSize);
     }
     m_workflow.setStep(step);
     for (const auto& child : m_root->pages->children()) {
@@ -260,7 +266,8 @@ void InstallerWindow::showStep(Step step)
         child->setOpacity(1);
         child->setTransform({});
     }
-    m_root->setHeader(InstallationWorkflow::configures(step));
+    m_root->setTitle(tr("Install Tilanux"));
+    m_root->setHeaderVisible(InstallationWorkflow::configures(step));
     updateButtons();
     focusPage();
 }
@@ -270,8 +277,8 @@ void InstallerWindow::go(Step step)
     if (step == m_workflow.step())
         return;
     const double direction = step > m_workflow.step() ? 1 : -1;
-    Page* leaving = page(m_workflow.step());
-    Page* entering = page(step);
+    AssistantPage* leaving = page(m_workflow.step());
+    AssistantPage* entering = page(step);
     showStep(step);
     if (!m_reduceMotion) {
         leaving->setVisible(true);

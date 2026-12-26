@@ -16,6 +16,7 @@
 #include <cmath>
 
 using namespace tilanux::ui;
+using namespace tilanux::ui::assistant;
 using tilanux::i18n::format;
 using tilanux::i18n::tr;
 
@@ -53,9 +54,9 @@ private:
 };
 
 ResultPage::ResultPage()
-    : Page(Kind::Hero)
+    : AssistantPage(Kind::Hero)
 {
-    m_card = content()->addChild<Card>();
+    m_card = content()->addChild<AssistantCard>();
     m_error = addLabel(m_card, {}, 12);
     m_error->setWrap(true);
     m_error->setWrapAnywhere(true);

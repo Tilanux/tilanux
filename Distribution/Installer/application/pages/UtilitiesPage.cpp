@@ -13,6 +13,7 @@
 #include <algorithm>
 
 using namespace tilanux::ui;
+using namespace tilanux::ui::assistant;
 using tilanux::i18n::tr;
 
 class UtilitiesPage::Row : public View
@@ -102,7 +103,7 @@ private:
 };
 
 UtilitiesPage::UtilitiesPage()
-    : Page(Kind::Hero)
+    : AssistantPage(Kind::Hero)
 {
     setTitle(tr("Tilanux Utilities"));
     setAccessibleName(tr("Tilanux Utilities"));
