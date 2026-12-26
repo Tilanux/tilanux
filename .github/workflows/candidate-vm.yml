@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       iso_run:
-        description: Successful Live ISO (test) run on main
+        description: Successful Live ISO (test) run on main or integration/installer-shell
         required: true
       scenario:
         type: choice
@@ -47,7 +47,9 @@ jobs:
           set -euo pipefail
           [[ "$RUN_ID" =~ ^[0-9]+$ ]]
           api="repos/$GITHUB_REPOSITORY/actions"
-          sha=$(gh api "$api/runs/$RUN_ID" --jq 'select(.path == ".github/workflows/live-iso.yml" and .head_branch == "main" and .conclusion == "success") | .head_sha')
+          # The ISO run's own head commit names the artifact and must be the
+          # candidate commit its provenance records.
+          sha=$(gh api "$api/runs/$RUN_ID" --jq 'select(.path == ".github/workflows/live-iso.yml" and (.head_branch == "main" or .head_branch == "integration/installer-shell") and .conclusion == "success") | .head_sha')
           [[ "$sha" =~ ^[a-f0-9]{40}$ ]]
           name="Tilanux-live-test-${sha:0:8}-amd64.iso"
           gh api "$api/runs/$RUN_ID/artifacts" > artifacts.json
@@ -57,6 +59,7 @@ jobs:
           done
           sha256sum -c SHA256SUMS
           grep -Fx "Candidate commit:    $sha" PROVENANCE.txt
+          grep -Fx "ISO source commit:   $sha" PROVENANCE.txt
           mv "$name" live.iso
       - name: Test offline candidate
         env:
