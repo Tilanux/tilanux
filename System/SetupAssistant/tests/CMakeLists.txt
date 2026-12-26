@@ -25,6 +25,12 @@ gtest_discover_tests(offered-languages-test)
 add_executable(setup-assistant-test PreselectionTest.cpp SetupWorkflowTest.cpp)
 target_link_libraries(setup-assistant-test PRIVATE setup-assistant-application GTest::gtest_main)
 gtest_discover_tests(setup-assistant-test)
+# The wiping password buffer, alone in its program: the program replaces the
+# array operator new and delete to read what a buffer frees.
+add_executable(setup-password-buffer-test PasswordBufferTest.cpp ${PROJECT_SOURCE_DIR}/src/PasswordBuffer.cpp)
+target_include_directories(setup-password-buffer-test PRIVATE ${PROJECT_SOURCE_DIR}/src)
+target_link_libraries(setup-password-buffer-test PRIVATE GTest::gtest_main)
+gtest_discover_tests(setup-password-buffer-test)
 
 # The pages laid out headless in English and in "en_XA", a catalog made here
 # from the template that says every message twice: longer than a

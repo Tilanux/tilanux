@@ -95,6 +95,8 @@ find_package(TilanuxClients REQUIRED
     COMPONENTS accounts appearance hostname locale networkmanager timedate)
 
 add_library(setup-assistant-application STATIC
+    src/PasswordBuffer.cpp
+    src/PasswordBuffer.h
     src/Preselection.cpp
     src/Preselection.h
     src/SetupAssistantWindow.cpp
