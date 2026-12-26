@@ -29,6 +29,7 @@ set(TILANUX_FOUNDATION_PUBLIC_HEADERS
     PropertyList.h
     Region.h
     SessionLanguage.h
+    SetupHandoff.h
     Settings.h
     Signal.h
     Strings.h
