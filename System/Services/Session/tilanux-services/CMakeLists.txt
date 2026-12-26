@@ -2,7 +2,7 @@ project(tilanux-services)
 set(TARGET tilanux-services)
 
 find_package(TilanuxUI REQUIRED)
-find_package(TilanuxClients REQUIRED COMPONENTS display packagekit powerprofiles)
+find_package(TilanuxClients REQUIRED COMPONENTS accounts display packagekit powerprofiles)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(ServicesSystemd REQUIRED IMPORTED_TARGET libsystemd)
 pkg_check_modules(ServicesFontconfig REQUIRED IMPORTED_TARGET fontconfig)
@@ -93,6 +93,7 @@ target_compile_definitions(${TARGET} PRIVATE
 
 target_link_libraries(${TARGET} PRIVATE
         Tilanux::UI
+        Tilanux::AccountsClient
         Tilanux::DisplayClient
         Tilanux::PackageKitClient
         Tilanux::PowerProfilesClient

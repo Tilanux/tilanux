@@ -391,8 +391,15 @@ std::optional<bool> readInitialDarkMode(int64_t uid, dbus::Connection* bus)
 {
     if (!bus)
         return std::nullopt;
-    dbus::Proxy account(bus, kService, userPath(uid), kInitialAppearanceInterface);
+    // AccountsService publishes an account's object once something looked
+    // the account up; FindUserById does, and names the object.
+    dbus::Proxy accounts(bus, kService, "/org/freedesktop/Accounts", "org.freedesktop.Accounts");
     // Only detects a service that does not answer; reading needs no polkit.
+    accounts.setTimeout(kReadTimeout);
+    const std::optional<dbus::ObjectPath> path = accounts.call("FindUserById", uid).value<dbus::ObjectPath>();
+    if (!path)
+        return std::nullopt;
+    dbus::Proxy account(bus, kService, path->path, kInitialAppearanceInterface);
     account.setTimeout(kReadTimeout);
     return account.property<bool>(kInitialDarkMode);
 }

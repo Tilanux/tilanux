@@ -12,8 +12,11 @@
 #include "WallpaperManager.h"
 
 #include <algorithm>
+#include <optional>
+#include <unistd.h>
 
 #include "SessionEnvironment/LanguageEnvironment.h"
+#include "tilanux/accounts/UserAccount.h"
 #include "tilanux/powerprofiles/PowerProfiles.h"
 #include "ui/Theme.h"
 
@@ -22,6 +25,8 @@ using namespace tilanux::base;
 static const std::string s_systemFontName = "Appearance/Font";
 static const std::string s_systemFixedFontName = "Appearance/FixedFont";
 static const std::string s_systemPointFontSize = "Appearance/FontSize";
+// The dark mode m_darkMode keeps, as its keys below name it.
+static const std::string s_darkModeName = "Appearance/DarkMode";
 
 ThemeManager::ThemeManager(Settings &settings, dbus::Connection *session, dbus::Connection *system)
     : m_settings(settings)
@@ -77,6 +82,14 @@ ThemeManager::ThemeManager(Settings &settings, dbus::Connection *session, dbus::
 
     if (!m_settings.contains(s_systemFontName))
         m_settings.setValue(s_systemFontName, "Inter");
+    // An account without an appearance setting of its own starts in the one
+    // recorded with the account, the Setup Assistant's choice for the account
+    // it created. Adopted once, before the service answers anyone, so the
+    // session's readers see the account's appearance from the service on.
+    if (!m_settings.contains(s_darkModeName)) {
+        if (const std::optional<bool> dark = tilanux::accounts::readInitialDarkMode(int64_t(getuid()), system))
+            m_settings.setValue(s_darkModeName, *dark);
+    }
     m_settings.sync();
 
     m_powerProfiles = std::make_unique<tilanux::powerprofiles::PowerProfiles>(system);
