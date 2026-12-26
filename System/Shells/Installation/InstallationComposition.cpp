@@ -3,12 +3,14 @@
 
 #include "Shells/Installation/InstallationComposition.h"
 
+#include "base/EventLoop.h"
 #include "base/I18n.h"
 #include "runtime/MainLoop.h"
 #include "scene/WindowAnimation.h"
 #include "Shells/Hosting/Shell.h"
 #include "Shells/Hosting/ShellWindow.h"
 #include "Shells/Installation/InstallerConnection.h"
+#include "platform/EmbeddedWindow.h"
 #include "ui/ColorProvider.h"
 #include "ui/DialogWindow.h"
 #include "ui/Label.h"
