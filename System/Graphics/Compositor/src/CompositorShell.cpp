@@ -818,6 +818,9 @@ void CompositorShell::initShell()
     environment.shortcutText = [this](const std::string &key, uint32_t modifiers, bool activeWindow) {
         return shortcutText(key, modifiers, activeWindow);
     };
+    // Only the Setup role hands a login over to the display manager.
+    if (m_options.role == SessionRole::Setup)
+        environment.greeterSocket = m_options.greeterSocket;
     shell::CompositorBindings bindings;
     bindings.accelerators = m_acceleratorController.get();
     bindings.acceleratorDelegate = m_acceleratorDelegate.get();

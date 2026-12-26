@@ -83,6 +83,9 @@ struct ShellEnvironment {
     std::function<std::string()> createUtilityStackToken;
     // Null where there is no keyboard.
     std::function<std::string(const std::string &key, uint32_t modifiers, bool activeWindow)> shortcutText;
+    // The display manager's greeter socket, for the Setup role's session
+    // handoff alone; empty in every other role.
+    std::string greeterSocket;
 };
 
 // Created by composeShell (Shells/Composition) outside the greeter.
@@ -109,6 +112,7 @@ public:
     wm::WindowManager *windowManager() const { return m_environment.windowManager; }
     input::Seat *seat() const { return m_environment.seat; }
     base::dbus::Connection *bus() const { return m_environment.bus; }
+    const std::string &greeterSocket() const { return m_environment.greeterSocket; }
     std::string shortcutText(const std::string &key, uint32_t modifiers, bool activeWindow) const
     {
         return m_environment.shortcutText ? m_environment.shortcutText(key, modifiers, activeWindow) : std::string();

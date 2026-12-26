@@ -176,7 +176,7 @@ ShellComposition::ShellComposition(Shell &shell, ScreenCaptureServices capture, 
         // The installation/setup bar without a Terminal heading: setup offers
         // no terminal.
         m_menus->model().setInstallationCommands(AppMenusModel::InstallationCommands {});
-        m_setup = std::make_unique<SetupComposition>(shell);
+        m_setup = std::make_unique<SetupComposition>(shell, shell.greeterSocket());
         break;
     }
     case core::SessionRole::Login:
