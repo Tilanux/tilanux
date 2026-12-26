@@ -36,6 +36,7 @@ add_library(recovery-protection STATIC
     src/Timeshift.cpp
     src/TransactionHook.cpp
     src/TransactionTarget.cpp
+    src/UnprotectedOverride.cpp
 )
 target_include_directories(recovery-protection PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(recovery-protection

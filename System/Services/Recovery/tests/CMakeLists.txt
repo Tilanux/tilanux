@@ -14,6 +14,7 @@ add_executable(recovery-tests
     TimeshiftTest.cpp
     TransactionHookTest.cpp
     TransactionTargetTest.cpp
+    UnprotectedOverrideTest.cpp
 )
 target_link_libraries(recovery-tests PRIVATE recovery-protection GTest::gtest_main)
 gtest_discover_tests(recovery-tests)

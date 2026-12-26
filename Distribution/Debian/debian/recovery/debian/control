@@ -12,7 +12,8 @@ Rules-Requires-Root: no
 
 Package: tilanux-recovery
 Architecture: any
-Depends: btrfs-progs,
+Depends: apt,
+         btrfs-progs,
          grub-btrfs,
          grub2-common,
          tilanux-setup-assistant,
