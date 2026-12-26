@@ -42,4 +42,10 @@ Description: Tilanux recovery protection: same-disk system rollback
  snapshots; manual snapshots are never deleted. No snapshot is taken in a
  chroot, while first-boot setup is pending, or when the newest automatic
  snapshot already holds the current package state. When a protected change
- cannot be snapshotted, APT stops before dpkg runs.
+ cannot be snapshotted, or the root file system has less free space than
+ the configured threshold, APT stops before dpkg runs and the reason is
+ recorded for Software Update and "tilanux-recovery status". Package
+ changes are refused while the system runs from a snapshot. An
+ administrator can let one APT invocation proceed without a snapshot with
+ "-o Tilanux::Recovery::AllowUnprotected=true", which is logged as
+ unprotected; it never applies to a system running from a snapshot.

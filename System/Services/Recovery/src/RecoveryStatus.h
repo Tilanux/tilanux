@@ -57,6 +57,8 @@ struct RecoveryStatusRecord
 // description). Text that is not valid UTF-8 is replaced, so the file is
 // always valid JSON.
 std::string serializeRecoveryStatus(const RecoveryStatusRecord& record);
+// The timestamp's form; empty if the time cannot be represented.
+std::string utcTimestamp(std::chrono::system_clock::time_point time);
 Status writeRecoveryStatus(const RecoveryStatusRecord& record, const std::string& path = kRecoveryStatusPath);
 
 // Reads a record strictly: an object with exactly those members, each of

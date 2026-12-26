@@ -5,7 +5,9 @@
 //
 //   tilanux-recovery enable    configure Timeshift and protect package changes
 //   tilanux-recovery disable   stop protecting package changes; keep snapshots
-//   tilanux-recovery status    state, reason and retained snapshots
+//   tilanux-recovery status    state, reason, the last recorded decision (a
+//                              refused package change's reason) and the
+//                              retained snapshots
 //   tilanux-recovery snapshot  APT's pre-transaction hook (TransactionHook.h)
 //
 // enable, disable and snapshot need root; status lists the snapshots only
@@ -56,7 +58,8 @@ int usage(std::ostream& out)
            "Commands:\n"
            "  enable             snapshot the system with Timeshift before every package change\n"
            "  disable            stop taking snapshots before package changes; keep existing ones\n"
-           "  status             show whether protection is enabled, why, and the retained snapshots\n"
+           "  status             show whether protection is enabled, why, the last refused package change,\n"
+           "                     and the retained snapshots\n"
            "  snapshot           run by APT before it changes packages; not for direct use\n"
            "  restore SNAPSHOT   restore the system from a snapshot (not available in this build)\n";
     return kUsage;
@@ -172,16 +175,44 @@ void printSnapshots(const std::vector<TimeshiftSnapshot>& snapshots)
     }
 }
 
+// The last decision recorded in this boot, from the world-readable status
+// file: a refused package change's reason above all, which is what
+// Software Update shows. Nothing when nothing was recorded.
+Status printLastDecision()
+{
+    const auto record = readRecoveryStatus();
+    if (!record)
+        return Failure{"cannot read the recovery status: " + record.error()};
+    if (!record.value())
+        return Done{};
+    const RecoveryStatusRecord& last = *record.value();
+    const std::string when = utcTimestamp(last.time);
+    if (last.decision == kRefusedDecision)
+        std::cout << "Last package change refused (" << when << "): " << last.reason << "\n";
+    else if (last.decision == kUnprotectedDecision)
+        std::cout << "Last package change made without a snapshot (" << when << "): " << last.reason << "\n";
+    else
+        std::cout << "Last recorded decision (" << when << "): " << last.decision << ". " << last.reason << "\n";
+    return Done{};
+}
+
 int status()
 {
     auto configuration = readRecoveryConfiguration();
-    if (!configuration)
-        return fail("cannot read the recovery configuration: " + configuration.error());
+    if (!configuration) {
+        // The hook refuses and records it then, so the record still helps.
+        std::cout << "Recovery protection: unknown\n";
+        const auto printed = printLastDecision();
+        return fail("cannot read the recovery configuration: " + configuration.error()
+                    + (printed ? std::string() : "; " + printed.error()));
+    }
     const RecoveryConfiguration& current = configuration.value();
 
     std::cout << "Recovery protection: " << protectionStateName(current.state) << "\n";
     if (!current.reason.empty())
         std::cout << "Reason: " << current.reason << "\n";
+    if (const auto printed = printLastDecision(); !printed)
+        return fail(printed.error());
 
     switch (current.state) {
     case ProtectionState::Unavailable:

@@ -75,6 +75,8 @@ std::string validUtf8(std::string_view text)
     return valid;
 }
 
+} // namespace
+
 std::string utcTimestamp(std::chrono::system_clock::time_point time)
 {
     const std::time_t seconds = std::chrono::system_clock::to_time_t(time);
@@ -85,6 +87,8 @@ std::string utcTimestamp(std::chrono::system_clock::time_point time)
     const size_t length = std::strftime(text, sizeof(text), "%Y-%m-%dT%H:%M:%SZ", &utc);
     return std::string(text, length);
 }
+
+namespace {
 
 std::string_view snapshotKindName(SnapshotKind kind)
 {
