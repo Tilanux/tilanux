@@ -41,7 +41,15 @@ struct LayoutAssessment
     LayoutSupport support = LayoutSupport::Unsupported;
     std::string reason; // why, in one sentence, for the configuration and `status`
     RunningRoot root = RunningRoot::Other;
+    // When the running root is a Timeshift snapshot: its name, if the root
+    // is the @ of a snapshot directory Timeshift names
+    // (timeshift-btrfs/snapshots/<name>/@ at the top level); empty otherwise.
+    std::string bootedSnapshot;
 };
+
+// The mount a path resolves to: of several mounts on one point, the last
+// one listed is on top. None when nothing is mounted there.
+const MountEntry* visibleMount(const std::vector<MountEntry>& mounts, std::string_view mountPoint);
 
 // Whether the mounts visible to this process support recovery protection.
 // It requires the root file system to be the Btrfs subvolume @, so Timeshift
@@ -55,12 +63,26 @@ struct LayoutAssessment
 // partition plan before installing; change both together.
 LayoutAssessment assessLayout(const std::vector<MountEntry>& mounts);
 
+// Whether `tilanux-recovery restore` can run on these mounts: the layout
+// protection needs, except that the running root may also be a Timeshift
+// snapshot (booted from the snapshot menu), since restoring is how such a
+// snapshot becomes the installed system. Restoration replaces @, not the
+// running root, so /home must also be outside @. Booted from a snapshot,
+// the result names it; a root below Timeshift's snapshot directory that is
+// not a snapshot's @ is unsupported.
+LayoutAssessment assessRestorationLayout(const std::vector<MountEntry>& mounts);
+
 struct SystemLayout
 {
     LayoutAssessment assessment;
     // The UUID of the root Btrfs file system, Timeshift's snapshot device;
     // set only when the layout is supported.
     std::string rootFileSystemUuid;
+    // The device the root file system is mounted from; set only when the
+    // layout is supported.
+    std::string rootDevice;
+    // Every mount visible to this process.
+    std::vector<MountEntry> mounts;
 };
 
 // The layout of the running system (or of the root directory this process
@@ -70,5 +92,7 @@ struct SystemLayout
 // from the process's root directory, with mount points relative to it, so a
 // chrooted process sees the target's mounts as the booted target will.
 Outcome<SystemLayout> inspectSystemLayout();
+// The same, assessed for restoration (assessRestorationLayout).
+Outcome<SystemLayout> inspectRestorationLayout();
 
 } // namespace tilanux::recovery

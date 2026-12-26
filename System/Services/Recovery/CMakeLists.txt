@@ -24,15 +24,18 @@ find_package(TilanuxSetupState REQUIRED)
 add_library(recovery-protection STATIC
     src/AptHookPayload.cpp
     src/AtomicFile.cpp
+    src/BtrfsFileSystem.cpp
     src/CommandRunner.cpp
     src/DpkgStatus.cpp
     src/RecoveryConfiguration.cpp
     src/RecoveryLock.cpp
     src/RecoveryStatus.cpp
     src/RootFreeSpace.cpp
+    src/ScopedMount.cpp
     src/SnapshotMenu.cpp
     src/SnapshotPolicy.cpp
     src/SystemLayout.cpp
+    src/TextFile.cpp
     src/Timeshift.cpp
     src/TransactionHook.cpp
     src/TransactionTarget.cpp

@@ -2,18 +2,13 @@
 // SPDX-License-Identifier: LicenseRef-Tilanux-Proprietary
 #include "SystemLayout.h"
 
+#include "BtrfsFileSystem.h"
 #include "RecoveryConfiguration.h"
+#include "Timeshift.h"
 
-#include <cerrno>
-#include <cstdio>
-#include <cstring>
-#include <fcntl.h>
 #include <fstream>
 #include <iterator>
-#include <linux/btrfs.h>
 #include <optional>
-#include <sys/ioctl.h>
-#include <unistd.h>
 #include <utility>
 
 namespace tilanux::recovery {
@@ -79,48 +74,75 @@ bool isDeviceNumber(std::string_view text)
     return colon != std::string_view::npos && isDigits(text.substr(0, colon)) && isDigits(text.substr(colon + 1));
 }
 
-// The mount a path resolves to: of several mounts on one point, the last
-// one listed is on top.
-const MountEntry* visibleMount(const std::vector<MountEntry>& mounts, std::string_view mountPoint)
+LayoutAssessment unsupported(RunningRoot root, std::string reason, std::string bootedSnapshot = {})
 {
-    const MountEntry* visible = nullptr;
-    for (const MountEntry& mount : mounts) {
-        if (mount.mountPoint == mountPoint)
-            visible = &mount;
+    return {LayoutSupport::Unsupported, std::move(reason), root, std::move(bootedSnapshot)};
+}
+
+// The name of the Timeshift snapshot whose @ the root mount `root` (its
+// mountinfo root, "/timeshift-btrfs/snapshots/<name>/@") is; empty for any
+// other path.
+std::string timeshiftSnapshotName(std::string_view root)
+{
+    constexpr std::string_view prefix = "/timeshift-btrfs/snapshots/";
+    constexpr std::string_view suffix = "/@";
+    if (!root.starts_with(prefix) || !root.ends_with(suffix) || root.size() < prefix.size() + suffix.size())
+        return {};
+    const std::string_view name = root.substr(prefix.size(), root.size() - prefix.size() - suffix.size());
+    return isSnapshotName(name) ? std::string(name) : std::string();
+}
+
+bool within(std::string_view path, std::string_view directory)
+{
+    return path == directory || (path.starts_with(directory) && path.size() > directory.size()
+                                 && path[directory.size()] == '/');
+}
+
+// Why a snapshot of the running root, whose mount is `root`, would not be
+// the whole system and nothing more; none when it would.
+std::optional<std::string> wholeSystemObstacle(const std::vector<MountEntry>& mounts, const MountEntry& root)
+{
+    for (const char* separate : {"/boot", "/usr", "/var", "/opt"}) {
+        if (visibleMount(mounts, separate))
+            return std::string(separate) + " is a separate mount, which a snapshot of @ would not contain.";
     }
-    return visible;
+
+    // Inside @, which a restoration replaces, or inside the running root.
+    const MountEntry* home = visibleMount(mounts, "/home");
+    const bool homeInsideRoot = !home
+        || (home->fileSystemType == "btrfs" && home->source == root.source
+            && (within(home->root, "/@") || within(home->root, root.root)));
+    if (homeInsideRoot)
+        return std::string("/home is part of @, so restoring a snapshot would also roll back the home directories.");
+    return std::nullopt;
 }
 
-LayoutAssessment unsupported(RunningRoot root, std::string reason)
-{
-    return {LayoutSupport::Unsupported, std::move(reason), root};
-}
+using Assessor = LayoutAssessment (*)(const std::vector<MountEntry>&);
 
-std::string formatUuid(const unsigned char (&bytes)[BTRFS_FSID_SIZE])
+Outcome<SystemLayout> inspect(Assessor assess)
 {
-    static_assert(BTRFS_FSID_SIZE == 16);
-    char text[37];
-    std::snprintf(text, sizeof(text),
-                  "%02x%02x%02x%02x-%02x%02x-%02x%02x-%02x%02x-%02x%02x%02x%02x%02x%02x",
-                  bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7],
-                  bytes[8], bytes[9], bytes[10], bytes[11], bytes[12], bytes[13], bytes[14], bytes[15]);
-    return text;
-}
+    std::ifstream in(kMountInfoPath, std::ios::binary);
+    if (!in)
+        return Failure{std::string("cannot read ") + kMountInfoPath + " (is /proc mounted?)"};
+    const std::string text{std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
+    if (in.bad())
+        return Failure{std::string("cannot read ") + kMountInfoPath};
+    auto mounts = parseMountInfo(text);
+    if (!mounts)
+        return Failure{std::string(kMountInfoPath) + ": " + mounts.error()};
 
-// The Btrfs file system UUID (what blkid reports, and Timeshift selects its
-// device by) of the file system holding the root directory.
-Outcome<std::string> rootFileSystemUuid()
-{
-    const int fd = ::open("/", O_RDONLY | O_DIRECTORY | O_CLOEXEC);
-    if (fd < 0)
-        return Failure{std::string("cannot open the root directory: ") + std::strerror(errno)};
-    btrfs_ioctl_fs_info_args info{};
-    const int result = ::ioctl(fd, BTRFS_IOC_FS_INFO, &info);
-    const int error = errno;
-    ::close(fd);
-    if (result != 0)
-        return Failure{std::string("cannot read the root Btrfs file system's UUID: ") + std::strerror(error)};
-    return formatUuid(info.fsid);
+    SystemLayout layout;
+    layout.assessment = assess(mounts.value());
+    if (layout.assessment.support == LayoutSupport::Supported) {
+        auto uuid = fileSystemUuid("/");
+        if (!uuid)
+            return Failure{"cannot read the root Btrfs file system's UUID: " + uuid.error()};
+        layout.rootFileSystemUuid = std::move(uuid).value();
+        // Supported means a visible Btrfs root.
+        layout.rootDevice = visibleMount(mounts.value(), "/")->source;
+    }
+    layout.mounts = std::move(mounts).value();
+    return layout;
 }
 
 } // namespace
@@ -169,7 +191,8 @@ LayoutAssessment assessLayout(const std::vector<MountEntry>& mounts)
                            "The root file system is " + singleLine(root->fileSystemType) + ", not Btrfs.");
     if (root->root.find(kSnapshotDirectory) != std::string::npos)
         return unsupported(RunningRoot::TimeshiftSnapshot,
-                           "The system is running from a Timeshift snapshot, not from the @ subvolume.");
+                           "The system is running from a Timeshift snapshot, not from the @ subvolume.",
+                           timeshiftSnapshotName(root->root));
     if (root->root == "/")
         return unsupported(RunningRoot::Other,
                            "The root file system is the top level of its Btrfs file system, not the @ subvolume.");
@@ -177,46 +200,50 @@ LayoutAssessment assessLayout(const std::vector<MountEntry>& mounts)
         return unsupported(RunningRoot::Other, "The root file system is the Btrfs subvolume "
                                                    + singleLine(root->root.substr(1)) + ", not @.");
 
-    for (const char* separate : {"/boot", "/usr", "/var", "/opt"}) {
-        if (visibleMount(mounts, separate))
-            return unsupported(RunningRoot::AtSubvolume, std::string(separate)
-                                                             + " is a separate mount, which a snapshot of @ would "
-                                                               "not contain.");
-    }
-
-    const MountEntry* home = visibleMount(mounts, "/home");
-    const bool homeInsideRoot = !home
-        || (home->fileSystemType == "btrfs" && home->source == root->source
-            && (home->root == "/@" || home->root.starts_with("/@/")));
-    if (homeInsideRoot)
-        return unsupported(RunningRoot::AtSubvolume,
-                           "/home is part of @, so restoring a snapshot would also roll back the home directories.");
+    if (auto obstacle = wholeSystemObstacle(mounts, *root))
+        return unsupported(RunningRoot::AtSubvolume, std::move(*obstacle));
 
     return {LayoutSupport::Supported, "The root file system is the Btrfs subvolume @, and /home is outside it.",
-            RunningRoot::AtSubvolume};
+            RunningRoot::AtSubvolume, {}};
+}
+
+LayoutAssessment assessRestorationLayout(const std::vector<MountEntry>& mounts)
+{
+    LayoutAssessment assessment = assessLayout(mounts);
+    if (assessment.root != RunningRoot::TimeshiftSnapshot)
+        return assessment;
+    // A Timeshift snapshot's root mount is a visible Btrfs mount.
+    const MountEntry& root = *visibleMount(mounts, "/");
+    if (assessment.bootedSnapshot.empty())
+        return unsupported(RunningRoot::TimeshiftSnapshot,
+                           "The system is running from the Btrfs subvolume " + singleLine(root.root.substr(1))
+                               + ", which is not the @ of a snapshot Timeshift names.");
+    if (auto obstacle = wholeSystemObstacle(mounts, root))
+        return unsupported(RunningRoot::TimeshiftSnapshot, std::move(*obstacle), assessment.bootedSnapshot);
+    return {LayoutSupport::Supported,
+            "The system is running from the Timeshift snapshot " + assessment.bootedSnapshot
+                + " of the Btrfs root file system, and /home is outside @.",
+            RunningRoot::TimeshiftSnapshot, assessment.bootedSnapshot};
+}
+
+const MountEntry* visibleMount(const std::vector<MountEntry>& mounts, std::string_view mountPoint)
+{
+    const MountEntry* visible = nullptr;
+    for (const MountEntry& mount : mounts) {
+        if (mount.mountPoint == mountPoint)
+            visible = &mount;
+    }
+    return visible;
 }
 
 Outcome<SystemLayout> inspectSystemLayout()
 {
-    std::ifstream in(kMountInfoPath, std::ios::binary);
-    if (!in)
-        return Failure{std::string("cannot read ") + kMountInfoPath + " (is /proc mounted?)"};
-    const std::string text{std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
-    if (in.bad())
-        return Failure{std::string("cannot read ") + kMountInfoPath};
-    auto mounts = parseMountInfo(text);
-    if (!mounts)
-        return Failure{std::string(kMountInfoPath) + ": " + mounts.error()};
+    return inspect(&assessLayout);
+}
 
-    SystemLayout layout;
-    layout.assessment = assessLayout(mounts.value());
-    if (layout.assessment.support == LayoutSupport::Supported) {
-        auto uuid = rootFileSystemUuid();
-        if (!uuid)
-            return Failure{uuid.error()};
-        layout.rootFileSystemUuid = std::move(uuid).value();
-    }
-    return layout;
+Outcome<SystemLayout> inspectRestorationLayout()
+{
+    return inspect(&assessRestorationLayout);
 }
 
 } // namespace tilanux::recovery

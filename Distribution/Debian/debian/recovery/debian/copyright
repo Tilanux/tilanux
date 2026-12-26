@@ -12,6 +12,8 @@ Files: CMakeLists.txt
        src/AptHookPayload.h
        src/AtomicFile.cpp
        src/AtomicFile.h
+       src/BtrfsFileSystem.cpp
+       src/BtrfsFileSystem.h
        src/CommandRunner.cpp
        src/CommandRunner.h
        src/DpkgStatus.cpp
@@ -26,12 +28,16 @@ Files: CMakeLists.txt
        src/RecoveryStatus.h
        src/RootFreeSpace.cpp
        src/RootFreeSpace.h
+       src/ScopedMount.cpp
+       src/ScopedMount.h
        src/SnapshotMenu.cpp
        src/SnapshotMenu.h
        src/SnapshotPolicy.cpp
        src/SnapshotPolicy.h
        src/SystemLayout.cpp
        src/SystemLayout.h
+       src/TextFile.cpp
+       src/TextFile.h
        src/Timeshift.cpp
        src/Timeshift.h
        src/Tool.cpp

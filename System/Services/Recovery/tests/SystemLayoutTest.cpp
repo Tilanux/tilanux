@@ -135,3 +135,75 @@ TEST(SystemLayout, NamesWhatTheRunningRootIs)
     for (const Case& c : cases)
         EXPECT_EQ(assess(c.text).root, c.root) << c.text;
 }
+
+TEST(SystemLayout, ABootedSnapshotIsNamed)
+{
+    const std::string home = "24 22 0:21 /@home /home rw shared:2 - btrfs /dev/vda2 rw,subvol=/@home\n";
+    EXPECT_EQ(assess("22 1 0:21 /timeshift-btrfs/snapshots/2026-12-26_12-00-00/@ / rw shared:1 - btrfs /dev/vda2 rw\n"
+                     + home)
+                  .bootedSnapshot,
+              "2026-12-26_12-00-00");
+    // Below Timeshift's directory, but not a snapshot's @ by Timeshift's name.
+    for (const char* root : {"/timeshift-btrfs/snapshots/latest/@", "/timeshift-btrfs/snapshots/2026-12-26_12-00-00/@/srv",
+                             "/timeshift-btrfs/snapshots/2026-12-26_12-00-00/@home"}) {
+        const LayoutAssessment assessment =
+            assess("22 1 0:21 " + std::string(root) + " / rw shared:1 - btrfs /dev/vda2 rw\n" + home);
+        EXPECT_EQ(assessment.root, RunningRoot::TimeshiftSnapshot) << root;
+        EXPECT_TRUE(assessment.bootedSnapshot.empty()) << root;
+    }
+    EXPECT_TRUE(assess(kInstalledLayout).bootedSnapshot.empty());
+}
+
+TEST(SystemLayout, RestorationRunsOnTheInstalledSystemAndOnABootedSnapshot)
+{
+    const auto assessRestoration = [](const std::string& text) {
+        const auto mounts = parseMountInfo(text);
+        EXPECT_TRUE(mounts.ok()) << mounts.error();
+        return mounts.ok() ? assessRestorationLayout(mounts.value()) : LayoutAssessment{};
+    };
+
+    const LayoutAssessment installed = assessRestoration(kInstalledLayout);
+    EXPECT_EQ(installed.support, LayoutSupport::Supported) << installed.reason;
+    EXPECT_EQ(installed.root, RunningRoot::AtSubvolume);
+
+    // Booted from the snapshot menu: restoring is how the snapshot becomes
+    // the installed system, so the layout check that refuses APT accepts it.
+    const std::string snapshotRoot =
+        "22 1 0:21 /timeshift-btrfs/snapshots/2026-12-26_12-00-00/@ / rw shared:1 - btrfs /dev/vda2 rw\n";
+    const std::string home = "24 22 0:21 /@home /home rw shared:2 - btrfs /dev/vda2 rw,subvol=/@home\n";
+    const LayoutAssessment booted = assessRestoration(snapshotRoot + home);
+    EXPECT_EQ(booted.support, LayoutSupport::Supported) << booted.reason;
+    EXPECT_EQ(booted.root, RunningRoot::TimeshiftSnapshot);
+    EXPECT_EQ(booted.bootedSnapshot, "2026-12-26_12-00-00");
+    EXPECT_NE(booted.reason.find("2026-12-26_12-00-00"), std::string::npos) << booted.reason;
+
+    struct Case
+    {
+        std::string text;
+        std::string reasonPart;
+    };
+    const Case refused[] = {
+        {"22 1 0:21 /timeshift-btrfs/snapshots/latest/@ / rw shared:1 - btrfs /dev/vda2 rw\n" + home,
+         "not the @ of a snapshot Timeshift names"},
+        {snapshotRoot + home + "26 22 8:3 / /boot rw shared:5 - ext4 /dev/vda3 rw\n", "/boot is a separate mount"},
+        // /home inside the @ a restoration replaces.
+        {snapshotRoot + "24 22 0:21 /@/home /home rw shared:2 - btrfs /dev/vda2 rw,subvol=/@\n", "/home is part of @"},
+        {snapshotRoot, "/home is part of @"},
+        {"22 1 0:21 /rootfs / rw shared:1 - btrfs /dev/vda2 rw,subvol=/rootfs\n" + home, "subvolume rootfs, not @"},
+        {"22 1 8:2 / / rw,relatime shared:1 - ext4 /dev/vda2 rw\n", "ext4, not Btrfs"},
+    };
+    for (const Case& c : refused) {
+        const LayoutAssessment assessment = assessRestoration(c.text);
+        EXPECT_EQ(assessment.support, LayoutSupport::Unsupported) << c.text;
+        EXPECT_NE(assessment.reason.find(c.reasonPart), std::string::npos) << assessment.reason;
+    }
+}
+
+TEST(SystemLayout, TheTransactionHookStillRefusesABootedSnapshot)
+{
+    const LayoutAssessment assessment =
+        assess("22 1 0:21 /timeshift-btrfs/snapshots/2026-12-26_12-00-00/@ / rw shared:1 - btrfs /dev/vda2 rw\n"
+               "24 22 0:21 /@home /home rw shared:2 - btrfs /dev/vda2 rw,subvol=/@home\n");
+    EXPECT_EQ(assessment.support, LayoutSupport::Unsupported);
+    EXPECT_EQ(assessment.root, RunningRoot::TimeshiftSnapshot);
+}
