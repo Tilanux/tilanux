@@ -1065,6 +1065,9 @@ TEST_F(DisplayManagerTest, SetupIsNeverConfiguredFromTheConfigurationFile)
     EXPECT_TRUE(config.autologinUser.empty());
 }
 
+// What the fake helper is asked for by the handoff's login: alice, through
+// the session service, with her password.
+static constexpr char kAliceLogin[] = "login tilanux-dm alice password";
 // The automatic login of alice, which no test here may see.
 static constexpr char kAliceAutologin[] = "login tilanux-dm alice no-password";
 
@@ -1247,6 +1250,203 @@ TEST_F(SetupLifecycleTest, ASetupSessionThatEndsWhilePendingIsStartedAgainWithBa
     ASSERT_TRUE(runUntil([&] { return count(setupLogin()) == 3; }, 4s));
     EXPECT_EQ(count(loginScreen()), 0u);
     EXPECT_TRUE(std::filesystem::exists(config.setupStatePath));
+}
+
+// CompleteSetup over a private bus standing in for the system bus: the
+// session bus dbus-run-session gives the tests. The bus reports the test's
+// own user as the caller, the setup session's.
+class CompleteSetupTest : public SetupLifecycleTest
+{
+protected:
+    void SetUp() override
+    {
+        const char *address = getenv("DBUS_SESSION_BUS_ADDRESS");
+        if (!address)
+            GTEST_SKIP() << "No session bus; run the tests in dbus-run-session";
+        SetupLifecycleTest::SetUp();
+        if (HasFatalFailure())
+            return;
+        // The daemon connects at its next start, the test's caller now.
+        setenv("DBUS_SYSTEM_BUS_ADDRESS", address, 1);
+        bus = base::dbus::Connection::open(base::dbus::Connection::Bus::System, g_loop);
+        ASSERT_TRUE(bus);
+    }
+
+    // The daemon's answer, or none when it gives none in time.
+    std::optional<base::dbus::Reply> completeSetup()
+    {
+        const base::dbus::Proxy manager(bus.get(), "org.tilanux.DisplayManager", "/org/tilanux/DisplayManager",
+                                        "org.tilanux.DisplayManager");
+        std::optional<base::dbus::Reply> reply;
+        const base::dbus::PendingCall pending =
+                manager.callAsync("CompleteSetup", [&reply](const base::dbus::Reply &answer) { reply = answer; });
+        runUntil([&] { return reply.has_value(); });
+        return reply;
+    }
+
+    // Setup pending with a usable account, and completed.
+    void completeWithAUsableAccount()
+    {
+        writeUsableAccount();
+        ASSERT_NO_FATAL_FAILURE(enterSetup());
+        const auto reply = completeSetup();
+        ASSERT_TRUE(reply);
+        ASSERT_FALSE(reply->isError()) << reply->error().name << ": " << reply->error().message;
+        ASSERT_FALSE(std::filesystem::exists(config.setupStatePath));
+    }
+
+    // After a handoff that failed: the login screen replaces the setup
+    // session, and setup is never entered again.
+    void expectTheLoginScreenInsteadOfSetup()
+    {
+        ASSERT_TRUE(waitFor(loginScreen()));
+        runFor(1500ms);
+        EXPECT_EQ(count(setupLogin()), 1u);
+        EXPECT_EQ(count(kAliceAutologin), 0u);
+        EXPECT_FALSE(std::filesystem::exists(config.setupStatePath));
+    }
+
+    std::unique_ptr<base::dbus::Connection> bus;
+};
+
+TEST_F(CompleteSetupTest, ACallerOtherThanTheSetupSessionIsRefused)
+{
+    // The login screen holds the place: no setup session is up, and a state
+    // that is pending meanwhile is not removed for its user.
+    writeUsableAccount();
+    ASSERT_NO_FATAL_FAILURE(restartDaemon());
+    ASSERT_TRUE(waitFor("start /bin/true"));
+    runFor(100ms);
+    writeFile(config.setupStatePath, "");
+    const auto reply = completeSetup();
+    ASSERT_TRUE(reply);
+    EXPECT_EQ(reply->error().name, "org.freedesktop.DBus.Error.AccessDenied");
+    EXPECT_TRUE(std::filesystem::exists(config.setupStatePath));
+}
+
+TEST_F(CompleteSetupTest, WithoutAUsableAccountSetupStaysPending)
+{
+    // Locked, empty and disabled passwords, a system account, no login shell.
+    writeAccounts("alice:x:1000:1000::/home/alice:/bin/bash\n"
+                  "bob:x:1001:1001::/home/bob:/bin/bash\n"
+                  "carol:x:1002:1002::/home/carol:/bin/bash\n"
+                  "svc:x:999:999::/var/lib/svc:/bin/bash\n"
+                  "dave:x:1003:1003::/home/dave:/usr/sbin/nologin\n",
+                  shadowLine("alice", std::string("!") + kPasswordHash) + shadowLine("bob", "")
+                          + shadowLine("carol", "*") + shadowLine("svc", kPasswordHash)
+                          + shadowLine("dave", kPasswordHash));
+    ASSERT_NO_FATAL_FAILURE(enterSetup());
+    const auto reply = completeSetup();
+    ASSERT_TRUE(reply);
+    EXPECT_EQ(reply->error().name, "org.tilanux.DisplayManager.Error.NoUsableAccount");
+    EXPECT_TRUE(std::filesystem::exists(config.setupStatePath));
+
+    // The setup session still logs nobody in.
+    request(Json::object({{"type", "create_session"}, {"username", "alice"}}));
+    EXPECT_EQ(response()["type"].toString(), "error");
+    EXPECT_EQ(count(kAliceLogin), 0u);
+}
+
+TEST_F(CompleteSetupTest, UnreadableAccountDatabasesKeepSetupPending)
+{
+    writeUsableAccount();
+    std::filesystem::remove(config.shadowPath);
+    ASSERT_NO_FATAL_FAILURE(enterSetup());
+    const auto reply = completeSetup();
+    ASSERT_TRUE(reply);
+    EXPECT_EQ(reply->error().name, "org.freedesktop.DBus.Error.Failed");
+    EXPECT_TRUE(std::filesystem::exists(config.setupStatePath));
+}
+
+TEST_F(CompleteSetupTest, CompletionRemovesTheStateAndPermitsExactlyOneHandoff)
+{
+    writeFile(directory.path() + "/tilanux-wayland.desktop",
+              "[Desktop Entry]\nName=Tilanux\nExec=/bin/sh --end-after=4000\n");
+    writeUsableAccount();
+    ASSERT_NO_FATAL_FAILURE(enterSetup());
+
+    // Before completion the setup session logs nobody in.
+    request(Json::object({{"type", "create_session"}, {"username", "alice"}}));
+    EXPECT_EQ(response()["type"].toString(), "error");
+    EXPECT_EQ(count(kAliceLogin), 0u);
+
+    const auto reply = completeSetup();
+    ASSERT_TRUE(reply);
+    ASSERT_FALSE(reply->isError()) << reply->error().name << ": " << reply->error().message;
+    EXPECT_FALSE(std::filesystem::exists(config.setupStatePath));
+
+    // One login, authenticated with the account's password by the session
+    // service like any other; a second is refused.
+    ASSERT_NO_FATAL_FAILURE(logIn("alice"));
+    EXPECT_EQ(count(kAliceLogin), 1u);
+    request(Json::object({{"type", "create_session"}, {"username", "alice"}}));
+    EXPECT_EQ(response()["type"].toString(), "error");
+    EXPECT_EQ(count(kAliceLogin), 1u);
+
+    requestDefaultSession();
+    ASSERT_EQ(response()["type"].toString(), "success");
+    ASSERT_TRUE(waitFor(std::string("start ") + DM_SESSION_WRAPPER + " /bin/sh --end-after=4000"));
+
+    // When the account's session ends, the login screen follows: never the
+    // setup session, and no automatic login.
+    ASSERT_TRUE(waitFor(loginScreen(), 10s));
+    runFor(1s);
+    EXPECT_EQ(count(setupLogin()), 1u);
+    EXPECT_EQ(count(kAliceAutologin), 0u);
+}
+
+TEST_F(CompleteSetupTest, AWrongPasswordShowsTheLoginScreen)
+{
+    ASSERT_NO_FATAL_FAILURE(completeWithAUsableAccount());
+    request(Json::object({{"type", "create_session"}, {"username", "alice"}}));
+    ASSERT_EQ(response()["type"].toString(), "auth_message");
+    request(Json::object({{"type", "post_auth_message_response"}, {"response", "wrong"}}));
+    const Json answer = response();
+    EXPECT_EQ(answer["type"].toString(), "error");
+    EXPECT_EQ(answer["error_type"].toString(), "auth_error");
+    expectTheLoginScreenInsteadOfSetup();
+}
+
+TEST_F(CompleteSetupTest, ACancelledHandoffShowsTheLoginScreen)
+{
+    ASSERT_NO_FATAL_FAILURE(completeWithAUsableAccount());
+    request(Json::object({{"type", "create_session"}, {"username", "alice"}}));
+    ASSERT_EQ(response()["type"].toString(), "auth_message");
+    request(Json::object({{"type", "cancel_session"}}));
+    EXPECT_EQ(response()["type"].toString(), "success");
+    expectTheLoginScreenInsteadOfSetup();
+}
+
+TEST_F(CompleteSetupTest, ASetupShellThatDisconnectsShowsTheLoginScreen)
+{
+    ASSERT_NO_FATAL_FAILURE(completeWithAUsableAccount());
+    request(Json::object({{"type", "create_session"}, {"username", "alice"}}));
+    ASSERT_EQ(response()["type"].toString(), "auth_message");
+    greeter.abort();
+    expectTheLoginScreenInsteadOfSetup();
+}
+
+TEST_F(CompleteSetupTest, ASessionOtherThanTheDefaultIsRefusedAndShowsTheLoginScreen)
+{
+    ASSERT_NO_FATAL_FAILURE(completeWithAUsableAccount());
+    ASSERT_NO_FATAL_FAILURE(logIn("alice"));
+    request(Json::object({{"type", "start_session"},
+                          {"cmd", Json::Array {Json("/bin/sh")}},
+                          {"env", Json::Array {}},
+                          {"session", "other"}}));
+    EXPECT_EQ(response()["type"].toString(), "error");
+    expectTheLoginScreenInsteadOfSetup();
+}
+
+TEST_F(CompleteSetupTest, ASessionThatFailsToOpenShowsTheLoginScreen)
+{
+    writeFile(directory.path() + "/tilanux-wayland.desktop",
+              "[Desktop Entry]\nName=Tilanux\nExec=/bin/sh --fail-open\n");
+    ASSERT_NO_FATAL_FAILURE(completeWithAUsableAccount());
+    ASSERT_NO_FATAL_FAILURE(logIn("alice"));
+    requestDefaultSession();
+    EXPECT_EQ(response()["type"].toString(), "success");
+    expectTheLoginScreenInsteadOfSetup();
 }
 
 int main(int argc, char **argv)
