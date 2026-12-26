@@ -14,4 +14,7 @@ views and dialogs). The Files browser (`tilanux-filemanager`) links this
 library and adds the browser window, its navigation and the
 `org.freedesktop.FileManager1` service; it is a recommendation, not a
 requirement, of the system. Removing it leaves the chooser, the previews and
-the desktop surface working.
+the desktop surface working. A folder opened from the desktop is handed to
+the browser over `org.freedesktop.FileManager1`; without the browser a
+notification asks to install Files. `tests/WithoutBrowserTest.cpp` checks
+all of this on a bus where the browser cannot run.

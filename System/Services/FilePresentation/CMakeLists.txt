@@ -87,6 +87,7 @@ target_link_libraries(filepresentation PUBLIC Tilanux::UI Tilanux::Files Tilanux
 add_library(fp-services STATIC
     src/app/ChooserService.cpp
     src/app/PreviewService.cpp
+    src/app/Service.cpp
     src/chooser/ChooserWindow.cpp
     src/chooser/FileChooser.cpp
     src/preview/PreviewController.cpp
@@ -95,16 +96,17 @@ add_library(fp-services STATIC
     src/desktop/DesktopSurface.cpp
     src/desktop/DesktopWindow.cpp
 )
-target_link_libraries(fp-services PUBLIC filepresentation PkgConfig::ICU)
+# Tilanux::System: the service posts notifications through its client.
+target_link_libraries(fp-services PUBLIC filepresentation Tilanux::System PkgConfig::ICU)
 
 # tilanux-file-presentation: the resident process owning the system file
 # chooser (org.tilanux.FileChooser), Quick Look (org.tilanux.FilePreview) and
-# the desktop file surface on the session's trusted connection.
+# the desktop file surface on the session's trusted connection. The process
+# composition (Service) lives in fp-services so the component tests run it.
 add_executable(tilanux-file-presentation
     src/app/Main.cpp
-    src/app/Service.cpp
 )
-target_link_libraries(tilanux-file-presentation PRIVATE fp-services Tilanux::System)
+target_link_libraries(tilanux-file-presentation PRIVATE fp-services)
 install(TARGETS tilanux-file-presentation RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
 # The capability's D-Bus activation: the chooser and the preview start on

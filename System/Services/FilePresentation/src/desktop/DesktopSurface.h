@@ -37,6 +37,8 @@ public:
     void follow();
     // An ordinary window of the output's size, without a trusted connection.
     void showWindow();
+    // The desktop once shown; null before. Owned by the surface.
+    DesktopWindow* window() const { return m_window.get(); }
 
 private:
     void show();

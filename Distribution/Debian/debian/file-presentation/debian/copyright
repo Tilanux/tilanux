@@ -42,6 +42,7 @@ License: BSD-3-Clause
 
 Files: data/org.tilanux.FileChooser.service.in data/org.tilanux.FilePreview.service.in
        data/60-tilanux-file-presentation.rules
+       tests/WithoutBrowserTest.cpp
 Copyright: 2026 Asaad Khan <developer.asaad@gmail.com>
 License: LicenseRef-Tilanux-Proprietary
  The independently authored original work of the Tilanux distribution,

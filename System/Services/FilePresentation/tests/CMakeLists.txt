@@ -31,6 +31,33 @@ add_test(NAME filepresentation
          COMMAND ${DBUS_RUN_SESSION_EXECUTABLE} --config-file=${CMAKE_CURRENT_SOURCE_DIR}/dbus-session.conf
                  -- $<TARGET_FILE:filepresentation-tests>)
 
+# Requirement 6.6: the chooser, the previews and the desktop surface with the
+# Files browser absent. The resident process's composition runs on a private
+# bus without service directories, where org.freedesktop.FileManager1 has no
+# owner and cannot be activated.
+add_executable(filepresentation-without-browser-tests WithoutBrowserTest.cpp)
+target_link_libraries(filepresentation-without-browser-tests PRIVATE fp-services GTest::gtest)
+add_test(NAME filepresentation-without-browser
+         COMMAND ${DBUS_RUN_SESSION_EXECUTABLE} --config-file=${CMAKE_CURRENT_SOURCE_DIR}/dbus-session.conf
+                 -- $<TARGET_FILE:filepresentation-without-browser-tests>)
+
+# The same requirement by construction: that suite and every library of this
+# component it links compile only this component's sources, so it builds
+# where the Files component is absent (file-presentation builds before
+# filemanager and does not build-depend on it).
+foreach(target filepresentation fp-services filepresentation-without-browser-tests)
+    get_target_property(sources ${target} SOURCES)
+    get_target_property(directory ${target} SOURCE_DIR)
+    foreach(source IN LISTS sources)
+        cmake_path(ABSOLUTE_PATH source BASE_DIRECTORY "${directory}" NORMALIZE OUTPUT_VARIABLE path)
+        cmake_path(IS_PREFIX PROJECT_SOURCE_DIR "${path}" NORMALIZE inside)
+        if(NOT inside)
+            message(FATAL_ERROR "${target} compiles ${path}, outside ${PROJECT_SOURCE_DIR}: "
+                                "file presentation must build without the Files component")
+        endif()
+    endforeach()
+endforeach()
+
 # The listing benchmark: a folder listed and sorted, timed.
 add_executable(fmbench FMBench.cpp)
 target_include_directories(fmbench PRIVATE ${PROJECT_SOURCE_DIR}/src)
