@@ -1,0 +1,27 @@
+Source: grub-btrfs
+Section: admin
+Priority: optional
+Maintainer: Asaad Khan <developer.asaad@gmail.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.2
+Homepage: https://github.com/Antynea/grub-btrfs
+Rules-Requires-Root: no
+
+Package: grub-btrfs
+Architecture: all
+Depends: btrfs-progs,
+         grub-common,
+         ${misc:Depends}
+Description: Btrfs snapshot entries in the GRUB menu
+ grub-btrfs adds a submenu to the GRUB boot menu that lists the Btrfs
+ snapshots of the root file system, Timeshift's among them, so the system
+ can be started from one of them. The submenu is written whenever the GRUB
+ configuration is regenerated, by update-grub or by running
+ /etc/grub.d/41_snapshots-btrfs on its own.
+ .
+ This is the upstream release v4.14, unmodified. The package holds the menu
+ generator, its configuration in /etc/default/grub-btrfs and its manual
+ page. The upstream grub-btrfsd daemon, which watches snapshot directories,
+ and its service files are not included: on Tilanux, tilanux-recovery
+ regenerates the menu itself after it creates, deletes or restores a
+ snapshot.

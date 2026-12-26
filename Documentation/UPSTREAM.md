@@ -32,7 +32,10 @@ Tilanux identity. The initial import's exact revisions are recorded in
 ## Pinned external sources
 
 Skia, PDFium and libghostty-vt are fetched reproducibly by their pinning
-scripts, never committed; see `ThirdParty/README.md`. Firefox ESR comes
+scripts, never committed; see `ThirdParty/README.md`. grub-btrfs
+(Antynea/grub-btrfs, GPL-3.0-only) is packaged unmodified from its v4.14
+release tarball, pinned by SHA-256 in
+`Distribution/Debian/debian/grub-btrfs/upstream`; Debian does not ship it. Firefox ESR comes
 from Debian's own archive. No Cutefish, TitaniumOS or other third-party
 binary archive is depended on anywhere.
 

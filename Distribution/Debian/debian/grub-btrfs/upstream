@@ -1,0 +1,7 @@
+# The grub-btrfs release v4.14 (tag commit
+# 2fcfbe967637166b88dadd49c834807243a941bf), as the tarball GitHub serves for
+# the tag; Debian does not package grub-btrfs. Upstream publishes no
+# signature for its releases, so the SHA-256 below is the check:
+# debian/build.sh refuses any tarball that does not match it.
+unsigned
+orig https://github.com/Antynea/grub-btrfs/archive/refs/tags/v4.14.tar.gz 4fe2f8a49b39e3e561fc51bbc5a0f81a7222c1e9ef8672e014e0ba3bedad20c6

@@ -1,0 +1,15 @@
+tilanux-recovery (1.0-1) UNRELEASED; urgency=medium
+
+  * Initial release. Introduces the tilanux-recovery command: "enable"
+    checks that the root file system is the Btrfs subvolume @ with /home
+    outside it and configures Timeshift in BTRFS mode with every schedule
+    off and @home excluded, or records in /etc/tilanux/recovery.conf why
+    protection is unavailable; "disable" turns protection off and keeps
+    the snapshots; "status" reports the state, its reason and the retained
+    snapshots. Operations are serialized by /run/tilanux-recovery.lock and
+    the last one is recorded in the world-readable
+    /run/tilanux-recovery/status.json. Installing or upgrading the package
+    leaves protection disabled. Snapshot creation and restoration are not
+    part of this release and fail explicitly.
+
+ -- Asaad Khan <developer.asaad@gmail.com>  Fri, 26 Dec 2026 12:00:00 +0000

@@ -1,0 +1,9 @@
+grub-btrfs (4.14-1) UNRELEASED; urgency=medium
+
+  * Package the upstream grub-btrfs release v4.14, unmodified, from the
+    tarball debian/grub-btrfs/upstream pins by SHA-256 (Debian does not
+    package grub-btrfs). Ship the snapshot menu generator, its
+    configuration and its manual page; leave out the grub-btrfsd daemon
+    and its service files, since tilanux-recovery regenerates the menu.
+
+ -- Asaad Khan <developer.asaad@gmail.com>  Fri, 26 Dec 2026 12:00:00 +0000

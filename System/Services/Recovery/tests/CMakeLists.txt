@@ -1,0 +1,12 @@
+# Copyright (c) 2026 Asaad Khan. All rights reserved.
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+find_package(GTest REQUIRED)
+include(GoogleTest)
+
+add_executable(recovery-tests
+    RecoveryConfigurationTest.cpp
+    SystemLayoutTest.cpp
+    TimeshiftTest.cpp
+)
+target_link_libraries(recovery-tests PRIVATE recovery-protection GTest::gtest_main)
+gtest_discover_tests(recovery-tests)

@@ -59,6 +59,14 @@ Third-party works
   third-party code under their notices) and libghostty-vt (MIT) are
   fetched at pinned revisions by their scripts and are not committed;
   their licenses ship with the packages that contain them.
+- grub-btrfs, Antynea/grub-btrfs release v4.14 (commit
+  2fcfbe967637166b88dadd49c834807243a941bf), Copyright Antynea, Pascal
+  Jaeger and the grub-btrfs contributors. GPL-3.0-only
+  (LICENSES/GPL-3.0-only.txt). Packaged unmodified as the grub-btrfs
+  package from the release tarball pinned by SHA-256 in
+  Distribution/Debian/debian/grub-btrfs/upstream; not committed. Its
+  LICENSE travels in its source package and its debian/copyright states
+  its holders.
 - AppStream metainfo files are CC0-1.0 (LICENSES/CC0-1.0.txt).
 
 System libraries

@@ -1,0 +1,22 @@
+#!/usr/bin/make -f
+PACKAGE = $(CURDIR)/debian/grub-btrfs
+
+%:
+	dh $@
+
+# Upstream's Makefile has only an install target, which insists on root and
+# regenerates the GRUB configuration of the machine it runs on. There is
+# nothing to compile; the files are installed here instead, exactly as that
+# target installs them. Its clean target deletes temp/, which the release
+# tarball ships, so nothing is cleaned either.
+override_dh_auto_build:
+override_dh_auto_test:
+override_dh_auto_clean:
+
+# The menu generator, its configuration and its manual page. grub-btrfsd,
+# its systemd and OpenRC files and the Arch Linux initcpio hook are left
+# out: no daemon runs for recovery.
+override_dh_auto_install:
+	install -D -m 755 41_snapshots-btrfs $(PACKAGE)/etc/grub.d/41_snapshots-btrfs
+	install -D -m 644 config $(PACKAGE)/etc/default/grub-btrfs/config
+	install -D -m 644 manpages/grub-btrfs.8.man $(PACKAGE)/usr/share/man/man8/grub-btrfs.8

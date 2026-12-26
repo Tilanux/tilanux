@@ -17,7 +17,7 @@
   inherited files by this project's work (the Silver design system, the
   boot experience, the identity migration
   itself).
-- **Third-party material** — Skia, PDFium, libghostty-vt, the WhiteSur
+- **Third-party material** — Skia, PDFium, libghostty-vt, grub-btrfs, the WhiteSur
   icon theme, the Wikimedia Commons wallpapers and the Unsplash account
   pictures, the Debian
   distribution underneath — belongs to its respective owners under its

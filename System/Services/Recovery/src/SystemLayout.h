@@ -1,0 +1,61 @@
+// SPDX-FileCopyrightText: 2026 Asaad Khan
+// SPDX-License-Identifier: LicenseRef-Tilanux-Proprietary
+#pragma once
+
+#include "Outcome.h"
+
+#include <string>
+#include <string_view>
+#include <vector>
+
+namespace tilanux::recovery {
+
+// One line of /proc/self/mountinfo, with its octal escapes decoded.
+struct MountEntry
+{
+    std::string root;           // the directory of the file system that is mounted; "/@" for subvol=@
+    std::string mountPoint;     // relative to this process's root directory
+    std::string fileSystemType; // "btrfs", "ext4", ...
+    std::string source;         // the device, "/dev/nvme0n1p2"
+
+    bool operator==(const MountEntry&) const = default;
+};
+
+// Every entry of a mountinfo text, in order. A malformed line is a failure.
+Outcome<std::vector<MountEntry>> parseMountInfo(std::string_view text);
+
+enum class LayoutSupport {
+    Supported,
+    Unsupported,
+};
+
+struct LayoutAssessment
+{
+    LayoutSupport support = LayoutSupport::Unsupported;
+    std::string reason; // why, in one sentence, for the configuration and `status`
+};
+
+// Whether the mounts visible to this process support recovery protection.
+// It requires the root file system to be the Btrfs subvolume @, so Timeshift
+// can snapshot and restore it, and that a snapshot of @ is the whole
+// system and nothing more: /boot, /usr, /var and /opt are not separate
+// mounts (a snapshot would miss them), and /home is mounted from outside
+// @ (a restoration would otherwise roll the home directories back with the
+// system). The layout the installer creates (@ at /, @home at /home)
+// satisfies it. Run from a booted Timeshift snapshot, it is unsupported.
+LayoutAssessment assessLayout(const std::vector<MountEntry>& mounts);
+
+struct SystemLayout
+{
+    LayoutAssessment assessment;
+    // The UUID of the root Btrfs file system, Timeshift's snapshot device;
+    // set only when the layout is supported.
+    std::string rootFileSystemUuid;
+};
+
+// The layout of the running system (or of the root directory this process
+// was started in: the installer runs it chrooted into the target with /proc
+// mounted and the target's file systems mounted beneath it).
+Outcome<SystemLayout> inspectSystemLayout();
+
+} // namespace tilanux::recovery

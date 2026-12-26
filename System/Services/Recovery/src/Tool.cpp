@@ -1,0 +1,234 @@
+// SPDX-FileCopyrightText: 2026 Asaad Khan
+// SPDX-License-Identifier: LicenseRef-Tilanux-Proprietary
+// tilanux-recovery: the administrator's command for the system's recovery
+// protection, a same-disk Btrfs rollback of the system through Timeshift.
+//
+//   tilanux-recovery enable    configure Timeshift and protect package changes
+//   tilanux-recovery disable   stop protecting package changes; keep snapshots
+//   tilanux-recovery status    state, reason and retained snapshots
+//
+// enable and disable need root; status lists the snapshots only as root.
+// `snapshot` (used by the APT transaction hook) and `restore <snapshot>` are
+// not part of this build and fail without doing anything. There is no
+// daemon and no schedule: nothing here runs unless it is invoked.
+//
+// The installer runs `enable` chrooted into the target, with /proc and the
+// target's file systems mounted, to record either protection or the reason
+// it is unavailable.
+#include "RecoveryConfiguration.h"
+#include "RecoveryLock.h"
+#include "RecoveryStatus.h"
+#include "SystemLayout.h"
+#include "Timeshift.h"
+
+#include <chrono>
+#include <iostream>
+#include <string>
+#include <unistd.h>
+#include <vector>
+
+using namespace tilanux::recovery;
+
+namespace {
+
+constexpr int kSuccess = 0;
+constexpr int kFailure = 1;
+constexpr int kUsage = 2;
+// enable only: the layout cannot be protected, and that has been recorded.
+constexpr int kUnavailable = 3;
+
+constexpr char kProgram[] = "tilanux-recovery";
+
+// What snapshots are and are not, in every report that mentions them.
+constexpr char kSnapshotScope[] =
+    "Snapshots are a same-disk rollback of the system (the @ subvolume); /home is not included.\n"
+    "They do not protect against disk failure, and they take disk space as the system changes.\n";
+
+int usage(std::ostream& out)
+{
+    out << "Usage: " << kProgram << " <command>\n"
+           "Commands:\n"
+           "  enable             snapshot the system with Timeshift before every package change\n"
+           "  disable            stop taking snapshots before package changes; keep existing ones\n"
+           "  status             show whether protection is enabled, why, and the retained snapshots\n"
+           "  restore SNAPSHOT   restore the system from a snapshot (not available in this build)\n";
+    return kUsage;
+}
+
+int fail(const std::string& message)
+{
+    std::cerr << kProgram << ": " << message << "\n";
+    return kFailure;
+}
+
+bool requireRoot(const std::string& command)
+{
+    if (::geteuid() == 0)
+        return true;
+    std::cerr << kProgram << ": " << command << " must be run as root\n";
+    return false;
+}
+
+Status recordStatus(const RecoveryConfiguration& configuration)
+{
+    RecoveryStatusRecord record;
+    record.state = configuration.state;
+    record.decision = std::string(protectionStateName(configuration.state));
+    record.reason = configuration.reason;
+    record.time = std::chrono::system_clock::now();
+    return writeRecoveryStatus(record);
+}
+
+int enable()
+{
+    if (!requireRoot("enable"))
+        return kFailure;
+    auto lock = RecoveryLock::acquire();
+    if (!lock)
+        return fail(lock.error());
+    auto current = readRecoveryConfiguration();
+    if (!current)
+        return fail("cannot read the recovery configuration: " + current.error());
+    auto layout = inspectSystemLayout();
+    if (!layout)
+        return fail("cannot inspect the storage layout: " + layout.error());
+
+    RecoveryConfiguration next = current.value();
+    next.reason = layout.value().assessment.reason;
+
+    if (layout.value().assessment.support != LayoutSupport::Supported) {
+        next.state = ProtectionState::Unavailable;
+        if (const auto written = writeRecoveryConfiguration(next); !written)
+            return fail("recovery protection is unavailable (" + next.reason
+                        + "), and that could not be recorded: " + written.error());
+        if (const auto recorded = recordStatus(next); !recorded)
+            return fail("recovery protection is unavailable and recorded so, but the status file could not be "
+                        "written: " + recorded.error());
+        std::cout << "Recovery protection is unavailable: " << next.reason << "\n";
+        return kUnavailable;
+    }
+
+    // Timeshift first: the transaction hook must never find protection
+    // enabled without the configuration it snapshots with.
+    if (const auto configured = writeTimeshiftConfiguration(layout.value().rootFileSystemUuid); !configured)
+        return fail("cannot configure Timeshift: " + configured.error() + "; recovery protection stays "
+                    + std::string(protectionStateName(current.value().state)));
+    next.state = ProtectionState::Enabled;
+    if (const auto written = writeRecoveryConfiguration(next); !written)
+        return fail("Timeshift is configured for Btrfs snapshots, but recovery protection could not be recorded as "
+                    "enabled: " + written.error() + "; it stays "
+                    + std::string(protectionStateName(current.value().state)));
+    if (const auto recorded = recordStatus(next); !recorded)
+        return fail("recovery protection is enabled, but the status file could not be written: " + recorded.error());
+
+    std::cout << "Recovery protection is enabled: a Timeshift snapshot of the system is taken before each "
+                 "package change.\n"
+              << kSnapshotScope;
+    return kSuccess;
+}
+
+int disable()
+{
+    if (!requireRoot("disable"))
+        return kFailure;
+    auto lock = RecoveryLock::acquire();
+    if (!lock)
+        return fail(lock.error());
+    auto current = readRecoveryConfiguration();
+    if (!current)
+        return fail("cannot read the recovery configuration: " + current.error());
+
+    RecoveryConfiguration next = current.value();
+    next.state = ProtectionState::Disabled;
+    next.reason = "Disabled by the administrator.";
+    if (const auto written = writeRecoveryConfiguration(next); !written)
+        return fail("cannot record recovery protection as disabled: " + written.error() + "; it stays "
+                    + std::string(protectionStateName(current.value().state)));
+    if (const auto recorded = recordStatus(next); !recorded)
+        return fail("recovery protection is disabled, but the status file could not be written: " + recorded.error());
+
+    std::cout << "Recovery protection is disabled: package changes are no longer preceded by a snapshot.\n"
+                 "Existing snapshots are kept; \"timeshift --list\" shows them.\n";
+    return kSuccess;
+}
+
+void printSnapshots(const std::vector<TimeshiftSnapshot>& snapshots)
+{
+    std::cout << "Retained snapshots: " << snapshots.size() << "\n";
+    for (const TimeshiftSnapshot& snapshot : snapshots) {
+        std::cout << "  " << snapshot.name << "  ";
+        if (snapshot.kind == SnapshotKind::Automatic)
+            std::cout << "automatic  taken before a package change\n";
+        else
+            std::cout << "manual     " << (snapshot.description.empty() ? "(no description)" : snapshot.description)
+                      << "\n";
+    }
+}
+
+int status()
+{
+    auto configuration = readRecoveryConfiguration();
+    if (!configuration)
+        return fail("cannot read the recovery configuration: " + configuration.error());
+    const RecoveryConfiguration& current = configuration.value();
+
+    std::cout << "Recovery protection: " << protectionStateName(current.state) << "\n";
+    if (!current.reason.empty())
+        std::cout << "Reason: " << current.reason << "\n";
+
+    switch (current.state) {
+    case ProtectionState::Unavailable:
+        std::cout << "Retained snapshots: none are taken on this layout.\n";
+        return kSuccess;
+    case ProtectionState::Disabled:
+        std::cout << "Retained snapshots: not listed while protection is disabled; \"timeshift --list\" shows any "
+                     "that exist.\n";
+        return kSuccess;
+    case ProtectionState::Enabled:
+        break;
+    }
+
+    std::cout << kSnapshotScope;
+    if (::geteuid() != 0) {
+        std::cout << "Retained snapshots: listing them needs root (sudo " << kProgram << " status).\n";
+        return kSuccess;
+    }
+    auto lock = RecoveryLock::acquire();
+    if (!lock)
+        return fail(lock.error());
+    auto snapshots = listTimeshiftSnapshots();
+    if (!snapshots)
+        return fail("cannot list the retained snapshots: " + snapshots.error());
+    printSnapshots(snapshots.value());
+    return kSuccess;
+}
+
+} // namespace
+
+int main(int argc, char** argv)
+{
+    const std::vector<std::string> args(argv + 1, argv + argc);
+    if (args.empty())
+        return usage(std::cerr);
+    const std::string& command = args.front();
+    if (command == "-h" || command == "--help") {
+        usage(std::cout);
+        return kSuccess;
+    }
+
+    if (command == "enable" || command == "disable" || command == "status") {
+        if (args.size() != 1)
+            return usage(std::cerr);
+        if (command == "enable")
+            return enable();
+        if (command == "disable")
+            return disable();
+        return status();
+    }
+    // Their implementations belong to later work; they never pretend.
+    if (command == "snapshot")
+        return fail("snapshot is not implemented in this build; no snapshot was taken");
+    if (command == "restore")
+        return fail("restore is not implemented in this build; nothing was restored");
+    return usage(std::cerr);
+}

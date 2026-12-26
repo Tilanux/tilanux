@@ -13,7 +13,9 @@
 # tilanux-desktop metapackage, has no source directory and is built from
 # its packaging alone. A package with a debian/<project>/upstream file,
 # such as tilanux-ghostty-vt, is built from the release tarballs it pins,
-# downloaded and checked against their SHA-256 and minisign signatures.
+# downloaded and checked against their SHA-256 and minisign signatures
+# (against the SHA-256 alone for a release its pins declare unsigned, such
+# as grub-btrfs).
 #
 # Snapshot versions and build fingerprints are derived by debian/libversion.sh,
 # content-addressed over each component's source-directory contents; see
@@ -157,23 +159,35 @@ mkdir -p "$OUT"
 # Downloads the tarballs debian/$1/upstream pins as the .orig tarballs of
 # $2 $3, unless they are there already, and checks each one: its SHA-256 and
 # its minisign signature with the pinned key. The line named orig is the main
-# tarball, each other line a component of its name.
+# tarball, each other line a component of its name. A release whose upstream
+# publishes no signatures (grub-btrfs) says so with a line reading
+# "unsigned" instead of a key, and is checked against its SHA-256 alone; a
+# pins file with neither, or with both, is refused.
 fetch_upstream() {
   local pins="$PACKAGING/debian/$1/upstream" source="$2" upstream="$3"
-  local key name url sha256 file
+  local key unsigned name url sha256 file
   key="$(awk '$1 == "minisign-key" { print $2 }' "$pins")"
-  command -v minisign >/dev/null || { echo "Error: $1 needs minisign to check its tarballs" >&2; exit 1; }
+  unsigned="$(awk '$1 == "unsigned" { print "yes" }' "$pins")"
+  if [[ -n "$key" && -n "$unsigned" ]] || [[ -z "$key" && -z "$unsigned" ]]; then
+    echo "Error: $pins must pin either a minisign-key or declare the release unsigned" >&2
+    exit 1
+  fi
+  if [[ -n "$key" ]]; then
+    command -v minisign >/dev/null || { echo "Error: $1 needs minisign to check its tarballs" >&2; exit 1; }
+  fi
   while read -r name url sha256; do
-    [[ -z "$name" || "$name" == \#* || "$name" == minisign-key ]] && continue
+    [[ -z "$name" || "$name" == \#* || "$name" == minisign-key || "$name" == unsigned ]] && continue
     file="$OUT/${source}_$upstream.orig.tar.gz"
     [[ "$name" == orig ]] || file="$OUT/${source}_$upstream.orig-$name.tar.gz"
     if ! echo "$sha256  $file" | sha256sum --check --quiet --status 2>/dev/null; then
       curl -fsSL -o "$file" "$url"
       echo "$sha256  $file" | sha256sum --check --quiet
     fi
-    curl -fsSL -o "$file.minisig" "$url.minisig"
-    minisign -Vq -P "$key" -m "$file" -x "$file.minisig"
-    rm -f "$file.minisig"
+    if [[ -n "$key" ]]; then
+      curl -fsSL -o "$file.minisig" "$url.minisig"
+      minisign -Vq -P "$key" -m "$file" -x "$file.minisig"
+      rm -f "$file.minisig"
+    fi
   done < "$pins"
 }
 
@@ -184,7 +198,7 @@ unpack_upstream() {
   mkdir -p "$tree"
   tar -xzf "$OUT/${source}_$upstream.orig.tar.gz" -C "$tree" --strip-components=1
   while read -r name _; do
-    [[ -z "$name" || "$name" == \#* || "$name" == minisign-key || "$name" == orig ]] && continue
+    [[ -z "$name" || "$name" == \#* || "$name" == minisign-key || "$name" == unsigned || "$name" == orig ]] && continue
     mkdir -p "$tree/$name"
     tar -xzf "$OUT/${source}_$upstream.orig-$name.tar.gz" -C "$tree/$name" --strip-components=1
   done < "$PACKAGING/debian/$project/upstream"

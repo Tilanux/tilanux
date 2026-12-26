@@ -1,0 +1,46 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: grub-btrfs
+Upstream-Contact: https://github.com/Antynea/grub-btrfs/issues
+Source: https://github.com/Antynea/grub-btrfs/archive/refs/tags/v4.14.tar.gz
+Comment: The upstream release v4.14 (tag commit
+ 2fcfbe967637166b88dadd49c834807243a941bf), packaged unmodified from the
+ tarball whose SHA-256 the Tilanux packaging pins in
+ Distribution/Debian/debian/grub-btrfs/upstream. Tilanux claims no part of
+ grub-btrfs. Upstream distributes it under the GNU General Public License
+ version 3, whose text it ships as LICENSE, and states no "or any later
+ version" permission.
+
+Files: *
+Copyright: Antynea and the grub-btrfs contributors
+License: GPL-3.0-only
+
+Files: grub-btrfsd
+       grub-btrfsd.initd
+       grub-btrfsd.confd
+Copyright: 2023 Pascal Jaeger
+License: GPL-3.0-only
+
+Files: manpages/*
+       temp/*
+Copyright: Pascal Jaeger and the grub-btrfs contributors
+License: GPL-3.0-only
+
+Files: debian/*
+Copyright: 2026 Asaad Khan <developer.asaad@gmail.com>
+License: GPL-3.0-only
+Comment: The packaging: the scripts that build and install grub-btrfs, and
+ therefore part of its corresponding source, are under grub-btrfs's own
+ license.
+
+License: GPL-3.0-only
+ This program is free software: you can redistribute it and/or modify it
+ under the terms of the GNU General Public License as published by the Free
+ Software Foundation, version 3.
+ .
+ This program is distributed in the hope that it will be useful, but
+ WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY
+ or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ more details.
+ .
+ On Debian systems, the complete text of the GNU General Public License
+ version 3 is in /usr/share/common-licenses/GPL-3.

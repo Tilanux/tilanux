@@ -84,6 +84,12 @@ The build needs `curl`, `minisign` and Zig 0.17 on `PATH`;
 `debian/tilanux-ghostty-vt/fetch-zig.sh` downloads the pinned Zig and
 checks it.
 
+grub-btrfs is built the same way from the upstream release tarball that
+`debian/grub-btrfs/upstream` pins by SHA-256. Upstream publishes no
+signatures, so its pins say `unsigned` instead of naming a key, and the
+checksum is the whole check; a pins file that names neither a key nor
+`unsigned` is refused.
+
 `debian/publish.sh trixie-nightly repo/` lays those packages out as the
 `trixie-nightly` suite of an APT repository under `repo/`; `--key FPR`
 signs it with that key (signing is the only way the script produces

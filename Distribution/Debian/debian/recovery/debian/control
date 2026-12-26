@@ -1,0 +1,34 @@
+Source: tilanux-recovery
+Section: admin
+Priority: optional
+Maintainer: Asaad Khan <developer.asaad@gmail.com>
+Build-Depends: cmake (>= 3.22),
+               debhelper-compat (= 13),
+               tilanux-foundation-dev
+Standards-Version: 4.7.2
+Homepage: https://github.com/Tilanux/tilanux
+Rules-Requires-Root: no
+
+Package: tilanux-recovery
+Architecture: any
+Depends: btrfs-progs,
+         grub-btrfs,
+         grub2-common,
+         timeshift,
+         ${misc:Depends},
+         ${shlibs:Depends}
+Description: Tilanux recovery protection: same-disk system rollback
+ Recovery protection lets an administrator return the system to the state
+ it had before a package change. Timeshift takes Btrfs snapshots of the
+ system's @ subvolume on the same disk; /home is not included, and nothing
+ is scheduled. A snapshot is a rollback point on this disk: it does not
+ protect against the disk failing, and it takes disk space as the system
+ changes after it.
+ .
+ This package ships the tilanux-recovery command. "tilanux-recovery enable"
+ checks that the root file system is the Btrfs subvolume @ with /home
+ outside it and configures Timeshift in BTRFS mode with every schedule off
+ and @home excluded, or records why protection is unavailable;
+ "tilanux-recovery disable" turns it off and keeps the snapshots;
+ "tilanux-recovery status" reports the state, its reason and the retained
+ snapshots. Installing or upgrading the package leaves protection disabled.

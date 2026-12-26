@@ -1,0 +1,42 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: tilanux-recovery
+Source: https://github.com/Tilanux/tilanux (System/Services/Recovery)
+Comment: The independently authored original work of the Tilanux distribution.
+ See LICENSE and NOTICE at https://github.com/Tilanux/tilanux. The package
+ drives Timeshift and grub-btrfs as separate programs; it contains no code of
+ either.
+
+Files: CMakeLists.txt
+       src/AtomicFile.cpp
+       src/AtomicFile.h
+       src/CommandRunner.cpp
+       src/CommandRunner.h
+       src/Outcome.h
+       src/RecoveryConfiguration.cpp
+       src/RecoveryConfiguration.h
+       src/RecoveryLock.cpp
+       src/RecoveryLock.h
+       src/RecoveryStatus.cpp
+       src/RecoveryStatus.h
+       src/SnapshotMenu.cpp
+       src/SnapshotMenu.h
+       src/SystemLayout.cpp
+       src/SystemLayout.h
+       src/Timeshift.cpp
+       src/Timeshift.h
+       src/Tool.cpp
+       tests/CMakeLists.txt
+       tests/RecoveryConfigurationTest.cpp
+       tests/SystemLayoutTest.cpp
+       tests/TimeshiftTest.cpp
+       debian/*
+Copyright: 2026 Asaad Khan <developer.asaad@gmail.com>
+License: LicenseRef-Tilanux-Proprietary
+ The independently authored original work of the Tilanux distribution,
+ under the Tilanux Proprietary License. Permission is granted to use,
+ copy, modify and distribute the software as part of the Tilanux
+ distribution and through its official channels, or for building,
+ studying and running it; redistribution as a standalone work or as part
+ of another distribution requires the copyright holder's written
+ permission. The complete text is LICENSES/LicenseRef-Tilanux-Proprietary.txt
+ in the Tilanux source repository.
