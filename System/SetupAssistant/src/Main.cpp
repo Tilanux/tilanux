@@ -6,6 +6,7 @@
 #include "SetupAssistantWindow.h"
 #include "SetupState.h"
 #include "base/CommandLine.h"
+#include "base/EventLoop.h"
 #include "base/I18n.h"
 #include "base/SetupHandoff.h"
 #include "ui/Application.h"
