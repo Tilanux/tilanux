@@ -3,6 +3,7 @@
 #include "RecoveryStatus.h"
 
 #include "AtomicFile.h"
+#include "FileDescriptor.h"
 
 #include "base/JSON.h"
 
@@ -27,24 +28,6 @@ constexpr char kUnknownState[] = "unknown";
 // UTF-8, which can triple it; a decision is one short word.
 constexpr size_t kMaximumReason = 4096;
 constexpr size_t kMaximumDecision = 64;
-
-// Closes the descriptor it owns.
-class Descriptor
-{
-public:
-    explicit Descriptor(int fd) : m_fd(fd) {}
-    ~Descriptor()
-    {
-        if (m_fd >= 0)
-            ::close(m_fd);
-    }
-    Descriptor(const Descriptor&) = delete;
-    Descriptor& operator=(const Descriptor&) = delete;
-    int get() const { return m_fd; }
-
-private:
-    int m_fd;
-};
 
 // The length of the well-formed UTF-8 sequence at the start of `text`, or 0.
 size_t utf8SequenceLength(std::string_view text)
@@ -295,8 +278,8 @@ Outcome<RecoveryStatusRecord> parseRecoveryStatus(std::string_view text)
 Outcome<std::optional<RecoveryStatusRecord>> readRecoveryStatus(const std::string& path)
 {
     // Never through a symbolic link: the writer only renames files here.
-    const Descriptor fd(::open(path.c_str(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK));
-    if (fd.get() < 0) {
+    const FileDescriptor fd(::open(path.c_str(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK));
+    if (!fd.isValid()) {
         const int error = errno;
         if (error == ENOENT)
             return std::optional<RecoveryStatusRecord>();

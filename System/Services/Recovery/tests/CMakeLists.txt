@@ -8,6 +8,7 @@ add_executable(recovery-tests
     DpkgStatusTest.cpp
     RecoveryConfigurationTest.cpp
     RecoveryStatusTest.cpp
+    RootFreeSpaceTest.cpp
     SnapshotPolicyTest.cpp
     SystemLayoutTest.cpp
     TimeshiftTest.cpp

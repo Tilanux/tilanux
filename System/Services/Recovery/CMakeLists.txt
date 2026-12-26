@@ -29,6 +29,7 @@ add_library(recovery-protection STATIC
     src/RecoveryConfiguration.cpp
     src/RecoveryLock.cpp
     src/RecoveryStatus.cpp
+    src/RootFreeSpace.cpp
     src/SnapshotMenu.cpp
     src/SnapshotPolicy.cpp
     src/SystemLayout.cpp

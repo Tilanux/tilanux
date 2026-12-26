@@ -16,6 +16,7 @@ Files: CMakeLists.txt
        src/CommandRunner.h
        src/DpkgStatus.cpp
        src/DpkgStatus.h
+       src/FileDescriptor.h
        src/Outcome.h
        src/RecoveryConfiguration.cpp
        src/RecoveryConfiguration.h
@@ -23,6 +24,8 @@ Files: CMakeLists.txt
        src/RecoveryLock.h
        src/RecoveryStatus.cpp
        src/RecoveryStatus.h
+       src/RootFreeSpace.cpp
+       src/RootFreeSpace.h
        src/SnapshotMenu.cpp
        src/SnapshotMenu.h
        src/SnapshotPolicy.cpp
@@ -41,6 +44,7 @@ Files: CMakeLists.txt
        tests/DpkgStatusTest.cpp
        tests/RecoveryConfigurationTest.cpp
        tests/RecoveryStatusTest.cpp
+       tests/RootFreeSpaceTest.cpp
        tests/SnapshotPolicyTest.cpp
        tests/SystemLayoutTest.cpp
        tests/TimeshiftTest.cpp
