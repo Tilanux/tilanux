@@ -7,6 +7,8 @@ add_library(tilanux-shell-hosting STATIC
     FileThread.cpp
     FileThread.h
     ListModel.h
+    ProcessIdentity.cpp
+    ProcessIdentity.h
     SenderFilter.h
     Shell.cpp
     Shell.h

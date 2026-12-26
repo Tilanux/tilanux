@@ -10,6 +10,7 @@
 #include <string>
 #include <vector>
 
+#include "Shells/Hosting/ProcessIdentity.h"
 #include "base/DBus.h"
 #include "base/Signal.h"
 
@@ -52,11 +53,6 @@ public:
     base::Signal<> changed;
 
 private:
-    struct Process {
-        uint32_t pid = 0;
-        uint64_t startTime = 0;
-    };
-
     struct Authorization {
         std::string sender;
         std::function<void(bool verified)> done;
@@ -74,7 +70,7 @@ private:
     base::dbus::PendingCall m_credentials;
     bool m_verifying = false;
     std::string m_owner;
-    std::optional<Process> m_process;
+    std::optional<ProcessIdentity> m_process;
     std::vector<Authorization> m_authorizations;
     std::vector<base::Subscription> m_subscriptions;
 };
