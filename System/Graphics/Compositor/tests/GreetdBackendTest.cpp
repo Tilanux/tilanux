@@ -30,9 +30,8 @@ TEST(GreetdBackendTest, CancellationAcknowledgementCannotAuthenticate)
     strcpy(address.sun_path, path.c_str());
     ASSERT_EQ(bind(server, reinterpret_cast<const sockaddr *>(&address), sizeof(address)), 0);
     ASSERT_EQ(listen(server, 1), 0);
-    setenv("GREETD_SOCK", path.c_str(), 1);
 
-    GreetdBackend backend;
+    GreetdBackend backend(path);
     AuthController controller(AuthController::Login, &backend);
     int successes = 0;
     auto succeeded = controller.authenticationSucceeded.connect([&] { ++successes; });
@@ -98,7 +97,6 @@ TEST(GreetdBackendTest, CancellationAcknowledgementCannotAuthenticate)
     send(Value::object({{"type", "error"}}));
     EXPECT_TRUE(test::runUntil([&] { return controller.failed(); }));
     EXPECT_EQ(successes, 0);
-    unsetenv("GREETD_SOCK");
     close(peer);
     close(server);
 }

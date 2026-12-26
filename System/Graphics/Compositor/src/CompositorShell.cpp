@@ -301,6 +301,7 @@ CompositorShell::CompositorShell(const CompositorOptions &options)
     // Only the Desktop and Login roles unlock with the account password; the
     // Installation and Setup roles have no lock screen at all.
     m_authUi.setPasswordRequired(roleHasLockScreen(m_options.role));
+    m_authUi.setGreeterSocket(m_options.greeterSocket);
 
     // Before any output is up, so the preselected account's wallpaper is decoded first.
     if (m_options.login && !auth::lastLoginUser().empty())

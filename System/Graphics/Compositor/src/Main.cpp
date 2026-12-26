@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include <csignal>
 #include <memory>
@@ -51,9 +54,11 @@ int main(int argc, char *argv[])
     // Outlives the shell, whose objects may watch, time or post on it.
     const tilanux::core::MainLoop mainLoop;
 
-    const auto options = tilanux::core::CompositorOptions::parse(argc, argv);
+    auto options = tilanux::core::CompositorOptions::parse(argc, argv);
     if (!options)
         return 1;
+    // Before anything is started: no child inherits the greeter socket.
+    options->greeterSocket = tilanux::core::takeGreeterSocket();
     if (!options->logRules.empty())
         tilanux::core::setLoggingRules(options->logRules);
     tilanux::scene::motion::setDurationScale(options->animationDurationScale);

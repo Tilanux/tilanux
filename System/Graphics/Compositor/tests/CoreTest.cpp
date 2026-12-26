@@ -142,6 +142,16 @@ TEST(CompositorOptionsTest, TakesTheReadyDescriptor)
     close(fds[1]);
 }
 
+// The greeter socket is taken out of the environment, so no program the
+// compositor starts inherits it.
+TEST(CompositorOptionsTest, TakesTheGreeterSocketOutOfTheEnvironment)
+{
+    setenv("GREETD_SOCK", "/run/tilanux-dm/greeter.sock", 1);
+    EXPECT_EQ(core::takeGreeterSocket(), "/run/tilanux-dm/greeter.sock");
+    EXPECT_EQ(std::getenv("GREETD_SOCK"), nullptr);
+    EXPECT_EQ(core::takeGreeterSocket(), "");
+}
+
 TEST(LoggingTest, RulesReachTheCategories)
 {
     EXPECT_TRUE(cfDrm.isEnabled(base::LogLevel::Info));

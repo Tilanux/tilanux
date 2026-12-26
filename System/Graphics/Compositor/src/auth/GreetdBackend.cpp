@@ -1,13 +1,17 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "auth/GreetdBackend.h"
 #include "runtime/MainLoop.h"
 #include "base/EventLoop.h"
 #include "base/I18n.h"
+#include <algorithm>
 #include <cerrno>
-#include <cstdlib>
+#include <cstdio>
 #include <cstring>
 #include <sys/epoll.h>
 #include <sys/socket.h>
@@ -28,10 +32,47 @@ base::json::Value stringArray(const std::vector<std::string> &strings)
     return base::json::Value(std::move(array));
 }
 
+// A JSON string as base::json writes one. `out` has room reserved for the
+// longest escaping, so appending never moves what it already holds.
+void appendJsonString(std::string &out, std::string_view text)
+{
+    out += '"';
+    for (const char c : text) {
+        switch (c) {
+        case '"':
+            out += "\\\"";
+            break;
+        case '\\':
+            out += "\\\\";
+            break;
+        case '\n':
+            out += "\\n";
+            break;
+        case '\r':
+            out += "\\r";
+            break;
+        case '\t':
+            out += "\\t";
+            break;
+        default:
+            if (static_cast<unsigned char>(c) < 0x20) {
+                char escape[8];
+                std::snprintf(escape, sizeof(escape), "\\u%04x", unsigned(static_cast<unsigned char>(c)));
+                out += escape;
+                explicit_bzero(escape, sizeof(escape));
+            } else {
+                out += c;
+            }
+        }
+    }
+    out += '"';
+}
+
 } // namespace
 
-GreetdBackend::GreetdBackend()
+GreetdBackend::GreetdBackend(std::string socketPath)
     : m_loop(*core::mainLoop())
+    , m_socketPath(std::move(socketPath))
     , m_timeout(&m_loop)
 {
     m_timeout.setSingleShot(true);
@@ -50,16 +91,15 @@ GreetdBackend::~GreetdBackend()
 
 void GreetdBackend::start()
 {
-    const char *path = getenv("GREETD_SOCK");
     sockaddr_un address {};
-    if (!path || !*path || strlen(path) >= sizeof(address.sun_path)) {
+    if (m_socketPath.empty() || m_socketPath.size() >= sizeof(address.sun_path)) {
         fail();
         return;
     }
     closeSocket();
     m_socket = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC | SOCK_NONBLOCK, 0);
     address.sun_family = AF_UNIX;
-    strcpy(address.sun_path, path);
+    std::memcpy(address.sun_path, m_socketPath.c_str(), m_socketPath.size() + 1);
     if (m_socket < 0
         || connect(m_socket, reinterpret_cast<const sockaddr *>(&address), sizeof(address)) != 0) {
         closeSocket();
@@ -122,17 +162,63 @@ void GreetdBackend::send(const base::json::Value &request)
     }
     std::string payload = request.serialize();
     const uint32_t length = uint32_t(payload.size());
-    m_output.append(reinterpret_cast<const char *>(&length), sizeof(length));
-    m_output += payload;
-    explicit_bzero(payload.data(), payload.size());
+    queue(std::string_view(reinterpret_cast<const char *>(&length), sizeof(length)));
+    queue(payload);
+    wipeString(payload);
     flush();
     m_timeout.start(std::chrono::milliseconds(30000));
 }
 
+void GreetdBackend::sendSecret()
+{
+    if (m_socket < 0) {
+        fail();
+        return;
+    }
+    static constexpr std::string_view kPrefix = "{\"response\":";
+    static constexpr std::string_view kSuffix = ",\"type\":\"post_auth_message_response\"}";
+    // Reserved for six bytes a character, the longest escape, so the frame
+    // is written into one allocation that is wiped below.
+    std::string frame;
+    frame.reserve(sizeof(uint32_t) + kPrefix.size() + 2 + 6 * m_pending.size() + kSuffix.size());
+    frame.append(sizeof(uint32_t), '\0');
+    frame += kPrefix;
+    appendJsonString(frame, std::string_view(m_pending.constData(), m_pending.size()));
+    frame += kSuffix;
+    m_pending.clear();
+    const uint32_t length = uint32_t(frame.size() - sizeof(uint32_t));
+    std::memcpy(frame.data(), &length, sizeof(length));
+    queue(frame);
+    wipeString(frame);
+    flush();
+    m_timeout.start(std::chrono::milliseconds(30000));
+}
+
+void GreetdBackend::queue(std::string_view frame)
+{
+    // Grown into new storage by hand: a string that reallocates itself frees
+    // the old storage with whatever secret it held.
+    if (m_output.size() + frame.size() > m_output.capacity()) {
+        std::string grown;
+        grown.reserve(std::max(2 * m_output.capacity(), m_output.size() + frame.size()));
+        grown.append(m_output);
+        wipeString(m_output);
+        m_output.swap(grown);
+    }
+    m_output.append(frame);
+}
+
+void GreetdBackend::clearOutput()
+{
+    wipeString(m_output);
+    m_outputSent = 0;
+}
+
 void GreetdBackend::flush()
 {
-    while (!m_output.empty() && m_socket >= 0) {
-        const ssize_t written = ::send(m_socket, m_output.data(), m_output.size(), MSG_NOSIGNAL);
+    while (m_outputSent < m_output.size() && m_socket >= 0) {
+        const ssize_t written = ::send(m_socket, m_output.data() + m_outputSent, m_output.size() - m_outputSent,
+                                       MSG_NOSIGNAL);
         if (written < 0 && errno == EINTR)
             continue;
         if (written < 0 && (errno == EAGAIN || errno == EWOULDBLOCK))
@@ -142,9 +228,11 @@ void GreetdBackend::flush()
             fail();
             return;
         }
-        explicit_bzero(m_output.data(), size_t(written));
-        m_output.erase(0, size_t(written));
+        m_outputSent += size_t(written);
     }
+    // Sent whole: the bytes, a secret among them perhaps, are wiped in place.
+    if (m_outputSent == m_output.size())
+        clearOutput();
     if (m_socket >= 0)
         m_loop.setWatchEvents(m_watch, m_output.empty() ? EPOLLIN : EPOLLIN | EPOLLOUT);
 }
@@ -228,9 +316,10 @@ void GreetdBackend::handleResponse(const base::json::Value &response)
     const std::string kind = response["auth_message_type"].toString();
     base::json::Value answer;
     if (kind == "secret" && !m_pending.isEmpty()) {
-        answer = base::json::Value(std::string_view(m_pending.constData(), m_pending.size()));
-        m_pending.clear();
-    } else if (kind == "visible") {
+        sendSecret();
+        return;
+    }
+    if (kind == "visible") {
         answer = m_userName;
     } else if (kind != "info" && kind != "error") {
         fail();
@@ -246,8 +335,7 @@ void GreetdBackend::closeSocket()
         m_loop.unwatch(std::exchange(m_watch, 0));
     if (m_socket >= 0)
         close(std::exchange(m_socket, -1));
-    explicit_bzero(m_output.data(), m_output.size());
-    m_output.clear();
+    clearOutput();
 }
 
 void GreetdBackend::fail()

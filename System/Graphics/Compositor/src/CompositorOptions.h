@@ -58,10 +58,18 @@ struct CompositorOptions {
     std::string xwaylandReadyFile;
     // base::logging rules, e.g. "tilanux.compositor.debug=true".
     std::string logRules;
+    // The display manager's greeter socket, from GREETD_SOCK; see
+    // takeGreeterSocket(). Empty when the compositor was given none.
+    std::string greeterSocket;
 
     bool demoEnabled() const { return wmDemo || wmDemoScript; }
 };
 
+// Reads GREETD_SOCK and removes it from this process's environment, before
+// the compositor starts anything: only the compositor's own greeter (the Login
+// role) and the Setup role's session handoff talk to the display manager's
+// greeter socket, and no program the compositor starts inherits its path.
+std::string takeGreeterSocket();
 // The screenshot tool and the recorder are not among them: anyone could run them.
 std::vector<std::string> captureExecutables(const CompositorOptions &options);
 

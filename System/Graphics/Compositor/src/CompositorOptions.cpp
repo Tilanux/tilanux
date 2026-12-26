@@ -7,6 +7,7 @@
 
 #include "CompositorOptions.h"
 
+#include <cstdlib>
 #include <fcntl.h>
 
 #include "base/CommandLine.h"
@@ -163,6 +164,14 @@ std::optional<CompositorOptions> CompositorOptions::parse(int argc, char **argv)
     options.logRules = parser.value("log-rules");
 
     return options;
+}
+
+std::string takeGreeterSocket()
+{
+    const char *value = std::getenv("GREETD_SOCK");
+    std::string socket = value ? value : "";
+    unsetenv("GREETD_SOCK");
+    return socket;
 }
 
 std::vector<std::string> captureExecutables(const CompositorOptions &options)
