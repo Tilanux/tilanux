@@ -20,7 +20,7 @@ tilanux-framework              2.0       System/Frameworks/SystemServices
 qt-plugins                      1.0       System/Compatibility/Qt
 icons                           1.0       System/Resources/Icons
 wallpapers                      1.0       System/Resources/Wallpapers
-plymouth-theme                  1.1       Distribution/Boot/Plymouth
+plymouth-theme                  1.2       Distribution/Boot/Plymouth
 tilanux-core                   1.0       System/Services/Session
 tilanux-dm                     1.0       System/Services/DisplayManager
 setup-assistant                 1.0       System/SetupAssistant

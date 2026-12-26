@@ -1,3 +1,25 @@
+tilanux-plymouth-theme (1.2-1) UNRELEASED; urgency=medium
+
+  * The GRUB defaults are the installed system's boot configuration, and
+    reach it only with this package: the installer deploys a separately
+    built system payload and runs update-grub in it, instead of copying a
+    live system that an image hook had edited.
+  * Enable os-prober (GRUB_DISABLE_OS_PROBER=false), so the boot menu lists
+    the other operating systems it finds, in place of the setting the
+    installer used to write into the target.
+  * Document what the hidden menu does in Debian's GRUB 2.12: Escape, F4
+    or a held Shift key shows it during the one-second hidden timeout;
+    on UEFI a held Shift counts only where the firmware reports
+    modifier-only key states. Correct the claim that a failed boot opens
+    the menu on the next boot: Debian's GRUB is built without recordfail.
+  * Keep Debian's "Loading Linux ..." lines in the entries. Debian builds
+    GRUB without quiet boot and offers no setting for them, and
+    /etc/grub.d/10_linux is a grub-common conffile that this package must
+    not edit.
+  * The Plymouth themes and the GRUB theme are unchanged.
+
+ -- Asaad Khan <developer.asaad@gmail.com>  Sat, 26 Dec 2026 21:00:00 +0530
+
 tilanux-plymouth-theme (1.1-1) UNRELEASED; urgency=medium
 
   * The package adopts the Tilanux identity: renamed from

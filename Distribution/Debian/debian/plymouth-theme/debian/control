@@ -17,4 +17,8 @@ Depends: plymouth,
 Description: Tilanux boot splash and boot menu themes
  The Plymouth boot splash of Tilanux: the logo on a dark background with a
  password prompt, and a plain text theme for consoles without graphics. Also
- the GRUB theme, which shows the boot menu entries on the same background.
+ the GRUB theme, which shows the boot menu entries on the same background,
+ and the GRUB defaults of the installed system: a boot menu hidden for one
+ second, shown when Escape is pressed or, where the firmware reports it, a
+ Shift key is held; entries for the other operating systems os-prober
+ finds; and a quiet kernel command line with the splash.
