@@ -214,6 +214,22 @@ SystemSubvolumeState classifySystemSubvolume(const RestorationIdentities& before
     return SystemSubvolumeState::Other;
 }
 
+Status checkRestoredBootMenu(const std::string& topLevel, std::string_view fileSystemUuid)
+{
+    const auto menu = readGrubMenuFile(topLevel, "@", kGrubMenuFile);
+    if (!menu)
+        return Failure{"its menu cannot be checked: " + menu.error()};
+    if (!menu.value())
+        return Failure{"the restored system has no " + std::string(kGrubMenuFile)};
+    const std::vector<std::string> problems = restoredMenuProblems(*menu.value(), topLevel, fileSystemUuid);
+    if (problems.empty())
+        return Done{};
+    std::string message = "the restored GRUB menu does not start it:";
+    for (const std::string& problem : problems)
+        message += "\n" + problem;
+    return Failure{message};
+}
+
 Outcome<RestorationResult> restoreSnapshot(std::string_view name)
 {
     if (!isSnapshotName(name))
@@ -289,21 +305,9 @@ Outcome<RestorationResult> restoreSnapshot(std::string_view name)
                        + "; the boot loader may not start the restored system, so do not restart before it is "
                          "reinstalled"};
 
-    const auto menu = readGrubMenuFile(top, "@", kGrubMenuFile);
-    if (!menu)
-        return Failure{"@ now holds the snapshot " + snapshotName + " and GRUB was reinstalled, but its menu cannot "
-                       "be checked: " + menu.error()};
-    if (!menu.value())
-        return Failure{"@ now holds the snapshot " + snapshotName + " and GRUB was reinstalled, but the restored "
-                       "system has no " + std::string(kGrubMenuFile)};
-    const std::vector<std::string> problems = restoredMenuProblems(*menu.value(), top, layout.rootFileSystemUuid);
-    if (!problems.empty()) {
-        std::string message = "@ now holds the snapshot " + snapshotName + " and " + kept
-            + ", but the restored GRUB menu does not start it:";
-        for (const std::string& problem : problems)
-            message += "\n" + problem;
-        return Failure{message};
-    }
+    if (const auto menu = checkRestoredBootMenu(top, layout.rootFileSystemUuid); !menu)
+        return Failure{"@ now holds the snapshot " + snapshotName + " and " + kept + ", and GRUB was reinstalled, but "
+                       + menu.error()};
 
     result.notes = checkSnapshotMenu(top, "@", after.value(), layout.rootFileSystemUuid);
     return result;

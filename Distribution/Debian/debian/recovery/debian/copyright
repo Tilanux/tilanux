@@ -67,11 +67,13 @@ Files: CMakeLists.txt
        tests/RestorationTest.cpp
        tests/RootFreeSpaceTest.cpp
        tests/SnapshotMenuTest.cpp
+       tests/SnapshotPolicyPropertyTest.cpp
        tests/SnapshotPolicyTest.cpp
        tests/SystemLayoutTest.cpp
        tests/TemporaryTree.h
        tests/TimeshiftTest.cpp
        tests/TransactionHookTest.cpp
+       tests/TransactionProtectionTest.cpp
        tests/TransactionTargetTest.cpp
        tests/UnprotectedOverrideTest.cpp
        debian/*

@@ -73,4 +73,11 @@ struct RestorationResult
 // lock. Needs root.
 Outcome<RestorationResult> restoreSnapshot(std::string_view name);
 
+// Step 5 alone, below `topLevel`, the mounted top level of the Btrfs file
+// system `fileSystemUuid`: the grub.cfg update-grub wrote in the restored @
+// exists, can be read and starts @ from a kernel and an initramfs in @
+// (restoredMenuProblems). Any other menu fails the restoration, with what
+// is wrong in it.
+Status checkRestoredBootMenu(const std::string& topLevel, std::string_view fileSystemUuid);
+
 } // namespace tilanux::recovery

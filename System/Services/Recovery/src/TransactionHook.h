@@ -3,9 +3,16 @@
 #pragma once
 
 #include "Outcome.h"
+#include "RecoveryStatus.h"
 #include "SystemLayout.h"
+#include "Timeshift.h"
+#include "UnprotectedOverride.h"
 
+#include <cstddef>
+#include <functional>
 #include <string>
+#include <string_view>
+#include <vector>
 
 namespace tilanux::recovery {
 
@@ -63,6 +70,43 @@ struct HookResult
 // failed, and lets one proceed without its snapshot only on the
 // administrator's override for that invocation. Needs root.
 HookResult runTransactionHook();
+
+// What the hook does outside itself once a transaction on a protected
+// system must be protected: Timeshift, the snapshot menu, APT's
+// configuration files, the journal and the status file. runTransactionHook
+// uses systemSnapshotOperations(); the component tests give a fake
+// Timeshift and a status file of their own.
+struct SnapshotOperations
+{
+    std::function<Outcome<std::vector<TimeshiftSnapshot>>()> listSnapshots;
+    std::function<Status(std::string_view description)> createSnapshot;
+    std::function<Status(std::string_view name)> deleteSnapshot;
+    std::function<Status()> regenerateSnapshotMenu;
+    // Why the regenerated menu does not offer every one of the snapshots.
+    std::function<std::vector<std::string>(const SystemLayout& layout,
+                                           const std::vector<TimeshiftSnapshot>& snapshots)>
+        checkSnapshotMenu;
+    // Whether APT's configuration files set Tilanux::Recovery::AllowUnprotected.
+    std::function<Outcome<bool>()> overrideInAptConfigurationFiles;
+    // A warning for the journal.
+    std::function<void(const std::string& message)> logWarning;
+    std::string statusPath = kRecoveryStatusPath;
+};
+
+// Timeshift, update-grub, apt-config, syslog and kRecoveryStatusPath.
+SnapshotOperations systemSnapshotOperations();
+
+// The last part of the hook, for a transaction on a protected system whose
+// every condition before the digest holds (it changes packages of the
+// running system on @, setup is complete, the free space suffices):
+// lists the snapshots, proceeds without one when the newest automatic
+// snapshot already holds the package state `digest`, and otherwise takes,
+// confirms and prunes one to `keepAutomatic` automatic snapshots and checks
+// the snapshot menu. A snapshot that cannot be taken or confirmed refuses
+// the transaction unless `request` and APT's configuration files allow it
+// to proceed unprotected. Every conclusion is recorded in the status file.
+HookResult protectTransaction(const SnapshotOperations& operations, const SystemLayout& layout,
+                              const std::string& digest, std::size_t keepAutomatic, UnprotectedOverride request);
 
 // Why the hook refuses a transaction on a protected system. It decides
 // whether Tilanux::Recovery::AllowUnprotected can lift the refusal.
