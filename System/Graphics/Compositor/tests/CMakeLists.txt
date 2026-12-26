@@ -321,6 +321,18 @@ set_tests_properties(switcher_gpu_pixel_test PROPERTIES ENVIRONMENT "LIBGL_ALWAY
 tilanux_add_test(auth_ui_test AuthUITest.cpp tilanux-shell-secure-presentation)
 target_compile_definitions(auth_ui_test PRIVATE TILANUX_PO_DIR="${PROJECT_SOURCE_DIR}/po")
 tilanux_add_test(greetd_backend_test GreetdBackendTest.cpp tilanux-auth)
+# The Setup shell's session handoff: a stand-in assistant the shell starts,
+# and a fake greeter in its own process holding the display manager's side.
+add_executable(setup-assistant-stand-in setup/AssistantStandIn.cpp)
+target_link_libraries(setup-assistant-stand-in PRIVATE Tilanux::Foundation)
+add_executable(setup-fake-greeter setup/FakeGreeter.cpp)
+target_link_libraries(setup-fake-greeter PRIVATE Tilanux::Foundation)
+tilanux_add_test(setup_handoff_test SetupHandoffTest.cpp tilanux-shell-setup)
+target_compile_definitions(setup_handoff_test PRIVATE
+    TILANUX_TEST_ASSISTANT_STAND_IN="$<TARGET_FILE:setup-assistant-stand-in>"
+    TILANUX_TEST_FAKE_GREETER="$<TARGET_FILE:setup-fake-greeter>")
+add_dependencies(setup_handoff_test setup-assistant-stand-in setup-fake-greeter)
+set_tests_properties(setup_handoff_test PROPERTIES TIMEOUT 90)
 tilanux_add_test(screen_saver_service_test ScreenSaverServiceTest.cpp tilanux-session)
 tilanux_add_test(applications_service_test ApplicationsServiceTest.cpp tilanux-session)
 
