@@ -7,6 +7,7 @@ add_executable(recovery-tests
     AptHookPayloadTest.cpp
     DpkgStatusTest.cpp
     RecoveryConfigurationTest.cpp
+    RecoveryStatusTest.cpp
     SnapshotPolicyTest.cpp
     SystemLayoutTest.cpp
     TimeshiftTest.cpp

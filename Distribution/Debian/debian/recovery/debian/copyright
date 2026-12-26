@@ -40,6 +40,7 @@ Files: CMakeLists.txt
        tests/CMakeLists.txt
        tests/DpkgStatusTest.cpp
        tests/RecoveryConfigurationTest.cpp
+       tests/RecoveryStatusTest.cpp
        tests/SnapshotPolicyTest.cpp
        tests/SystemLayoutTest.cpp
        tests/TimeshiftTest.cpp
