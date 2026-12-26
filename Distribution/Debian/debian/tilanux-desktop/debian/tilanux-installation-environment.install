@@ -1,0 +1,4 @@
+debian/installation-environment/sudoers.d/tilanux-installation etc/sudoers.d
+debian/installation-environment/60-tilanux-installation.rules usr/share/polkit-1/rules.d
+debian/installation-environment/tilanux-dm.conf etc
+debian/installation-environment/tilanux-installation.desktop usr/share/wayland-sessions

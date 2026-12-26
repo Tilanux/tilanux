@@ -3,3 +3,4 @@ debian/tilanux-nouveau-atomic.conf etc/modprobe.d
 debian/tilanux.sources etc/apt/sources.list.d
 debian/tilanux-mimeapps.list etc/xdg
 debian/flathub.flatpakrepo usr/share/flatpak/remotes.d
+debian/50-tilanux-zram.conf usr/lib/systemd/zram-generator.conf.d

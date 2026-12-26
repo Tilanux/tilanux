@@ -44,8 +44,7 @@ zip
 # Time, for the automatic setting in Date & Time
 systemd-timesyncd
 
-# Memory and thermals
-systemd-zram-generator
+# Thermals (zram swap is a dependency of tilanux-system, which configures it)
 #if ARCHITECTURES amd64
 thermald
 #endif

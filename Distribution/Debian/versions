@@ -45,6 +45,6 @@ preview                         1.0       System/Applications/Preview
 tilanux-compositor             1.0       System/Graphics/Compositor,System/Shells
 tilanux-computer-use           1.0       System/Services/ComputerUse
 tilanux-installer              1.1       Distribution/Installer
-tilanux-desktop                1.3       -
+tilanux-desktop                1.4       -
 tilanux-release                0.1.1     -
 tilanux-archive-keyring        1.1       -

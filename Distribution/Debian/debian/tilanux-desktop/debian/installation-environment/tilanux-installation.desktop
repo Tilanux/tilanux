@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Tilanux Installation
+Comment=Tilanux installation session
+Exec=/usr/bin/tilanux-wayland-session --role installation
+TryExec=/usr/bin/tilanux-installer
+Type=Application
+DesktopNames=Tilanux;
+X-GDM-SessionRegisters=true

@@ -1,3 +1,12 @@
+tilanux-system-information (1.0-2) UNRELEASED; urgency=medium
+
+  * Recommend System Settings instead of depending on it. System
+    Information runs on its own; System Settings opens behind More Info
+    and supplies the translations of its strings, and removing it no
+    longer removes System Information.
+
+ -- Asaad Khan <developer.asaad@gmail.com>  Sun, 27 Dec 2026 12:00:00 +0000
+
 tilanux-system-information (1.0-1) UNRELEASED; urgency=medium
 
   * Install System Information as a separate native utility.

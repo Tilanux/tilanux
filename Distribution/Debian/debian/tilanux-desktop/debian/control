@@ -20,34 +20,27 @@ Conflicts: titanium-desktop
 Replaces: titanium-desktop, tilanux-store, tilanux-desktop (<< 1.3)
 Architecture: all
 Depends: tilanux-archive-keyring,
-         tilanux-calculator,
-         tilanux-calendar,
-         tilanux-clock,
          tilanux-compositor,
          tilanux-core,
-         tilanux-disk-utility,
          tilanux-dm,
-         tilanux-filemanager,
          tilanux-framework,
          tilanux-foundation,
+         tilanux-file-presentation,
          tilanux-file-services,
          tilanux-icon-theme,
          tilanux-plymouth-theme,
-         tilanux-preview,
          tilanux-qt-plugins,
+         tilanux-recovery,
          tilanux-release,
          appstream,
          flatpak,
          packagekit,
          tilanux-settings,
-         tilanux-system-monitor,
-         tilanux-system-information,
-         tilanux-terminal,
-         tilanux-text-editor,
+         tilanux-setup-assistant,
          tilanux-ui1,
-         tilanux-video-player,
          tilanux-wallpapers,
          sound-theme-freedesktop,
+         systemd-zram-generator,
          xdg-desktop-portal-tilanux,
          ${misc:Depends}
 Recommends: firefox-esr,
@@ -56,11 +49,72 @@ Recommends: firefox-esr,
             fonts-noto-color-emoji,
             fonts-noto-core,
             fonts-noto-mono,
-            tilanux-computer-use
+            tilanux-calculator,
+            tilanux-calendar,
+            tilanux-clock,
+            tilanux-computer-use,
+            tilanux-disk-utility,
+            tilanux-filemanager,
+            tilanux-preview,
+            tilanux-system-information,
+            tilanux-system-monitor,
+            tilanux-terminal,
+            tilanux-text-editor,
+            tilanux-video-player
 Description: Tilanux system
- This metapackage installs the complete Tilanux desktop: the compositor and
- shell, the display manager, the system components and the applications.
- The web browser (Firefox ESR) and the agent-control server are recommended,
- not required: they ship preinstalled on the ISO, and each can be removed
- on its own without taking the desktop with it.
- It also makes Firefox show its menus in the global menu bar by default.
+ This metapackage installs the Tilanux operating system: the compositor and
+ shells, the session services, the display manager, the frameworks, the file
+ services and the system file presentation, the desktop portal, System
+ Settings, the first-boot Setup Assistant, recovery protection, the release
+ identity, the archive keyring and the themes and resources.
+ .
+ The applications (Files, Terminal, Text Editor, Preview, Video Player,
+ Calendar, Calculator, Clock, Disk Utility, Activity Monitor and System
+ Information), the web browser (Firefox ESR) and the agent-control server are
+ recommended, not required: each can be removed on its own without taking
+ the system with it. The system file chooser, previews and desktop file
+ surface stay available without Files.
+ .
+ The system swaps to compressed memory through zram, with no swap partition
+ or swap file. It also makes Firefox show its menus in the global menu bar
+ by default.
+
+Package: tilanux-installation-environment
+Architecture: all
+Conflicts: tilanux-system
+Depends: adduser,
+         fonts-inter,
+         fonts-noto-cjk,
+         fonts-noto-core,
+         fonts-noto-mono,
+         polkitd,
+         sudo,
+         tilanux-compositor,
+         tilanux-core,
+         tilanux-disk-utility,
+         tilanux-dm,
+         tilanux-foundation,
+         tilanux-framework,
+         tilanux-icon-theme,
+         tilanux-installer,
+         tilanux-plymouth-theme,
+         tilanux-release,
+         tilanux-terminal,
+         tilanux-ui1,
+         tilanux-wallpapers,
+         udisks2,
+         ${misc:Depends}
+Description: Tilanux installation environment
+ This metapackage composes the environment the Tilanux installation medium
+ boots: the compositor in its installation role, the session services, the
+ display manager, the installer application and installation service, and
+ the installation utilities Disk Utility and Terminal.
+ .
+ It creates the tilanux-installation system account, which has no password,
+ and logs it in automatically to the installation session. That account may
+ use sudo without a password and is authorized by Polkit, from a local active
+ session only, for udisks2, login1, NetworkManager and installer actions.
+ .
+ The package conflicts with tilanux-system, so it never becomes part of an
+ installed system. Do not install it on a system that is not an installation
+ medium.

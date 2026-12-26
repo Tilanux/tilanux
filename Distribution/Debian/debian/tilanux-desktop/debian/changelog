@@ -1,3 +1,41 @@
+tilanux-desktop (1.4) UNRELEASED; urgency=medium
+
+  * tilanux-system depends only on the essential system: the compositor,
+    the session services, the display manager, the frameworks, the file
+    services, tilanux-file-presentation, the desktop portal, System
+    Settings, tilanux-setup-assistant, tilanux-recovery, the release
+    identity, the archive keyring, the boot, icon and wallpaper resources
+    and the Qt integration. Files, Terminal, Text Editor, Preview, Video
+    Player, Calendar, Calculator, Clock, Disk Utility, Activity Monitor and
+    System Information move to Recommends, beside Firefox ESR and Computer
+    Use, so each can be removed without removing the system.
+  * An upgrade keeps every application it had. APT removes no package
+    because a Depends became a Recommends: autoremove treats recommended
+    packages as important (APT::AutoRemove::RecommendsImportant, true by
+    default), so the applications tilanux-system pulled in stay installed.
+    No relation of this package conflicts with, breaks or replaces one of
+    them, and the system file chooser, previews and desktop file surface
+    keep working without Files because tilanux-file-presentation provides
+    them. No transitional package is needed.
+  * Swap to compressed memory: tilanux-system depends on
+    systemd-zram-generator and ships
+    /usr/lib/systemd/zram-generator.conf.d/50-tilanux-zram.conf, one zram
+    swap device of the generator's default size. Debian's generator
+    configures no device on its own, and the installed system has no swap
+    partition or swap file, so no swap lives in a snapshotted subvolume.
+  * Add tilanux-installation-environment, the composition of the
+    installation medium: the installer and installation service, the
+    compositor, session services and display manager, Disk Utility,
+    Terminal and the resources they show. It creates the password-less
+    tilanux-installation system account, logs it in automatically to the
+    installation session (compositor role installation), and ships its
+    passwordless sudo rule and its Polkit rule for udisks2, login1,
+    NetworkManager and installer actions from a local active session. It
+    conflicts with tilanux-system, so none of this reaches an installed
+    system; it depends on no live-config or user-setup.
+
+ -- Asaad Khan <developer.asaad@gmail.com>  Sun, 27 Dec 2026 12:00:00 +0000
+
 tilanux-desktop (1.3) UNRELEASED; urgency=medium
 
   * Install the system product through tilanux-system.

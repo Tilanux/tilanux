@@ -27,12 +27,35 @@ everything into place. Nothing external is involved.
 
 ## System installation and upgrades
 
-`tilanux-system` installs the runtime, system applications, services and
-resources. Existing installations receive it through `tilanux-desktop`.
+`tilanux-system` installs the operating system. It depends only on the
+essential system: the compositor, session services, display manager,
+frameworks, file services, `tilanux-file-presentation`, the desktop
+portal, System Settings, `tilanux-setup-assistant`, `tilanux-recovery`,
+the release identity, the archive keyring, the boot, icon and wallpaper
+resources, the Qt integration and zram swap (`systemd-zram-generator`,
+configured by the package). The applications, Firefox ESR and Computer Use
+are recommended, so each can be removed without removing the system.
+Existing installations receive it through `tilanux-desktop`.
+
+An upgrade keeps the applications it had: APT removes no package because
+a Depends became a Recommends, and autoremove keeps recommended packages
+(`APT::AutoRemove::RecommendsImportant` is true by default).
+
+`tilanux-installation-environment` composes the installation medium: the
+installer and the installation service, the compositor, session services
+and display manager, Disk Utility and Terminal. It creates the
+password-less `tilanux-installation` account, logs it in automatically to
+the installation session, and ships its passwordless sudo rule and its
+scoped Polkit rule. It conflicts with `tilanux-system`, so it never
+becomes part of an installed system.
+
 The transitional `tilanux-toolkit` package pulls in `tilanux-ui1`, which
 depends on Foundation. The mount and operation daemons move from
-`tilanux-filemanager` to `tilanux-file-services`. Their D-Bus identities,
-configuration paths and executable locations stay unchanged.
+`tilanux-filemanager` to `tilanux-file-services`, and the system file
+chooser, previews and desktop file surface to `tilanux-file-presentation`;
+both declare versioned `Breaks` and `Replaces` on the older
+`tilanux-filemanager`. Their D-Bus identities, configuration paths and
+executable locations stay unchanged.
 
 Allow new dependencies during upgrades with `apt-get --with-new-pkgs upgrade`.
 After an interrupted upgrade, check `dpkg --audit`, finish pending package

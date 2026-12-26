@@ -1,4 +1,9 @@
 #!/usr/bin/make -f
-
 %:
 	dh $@
+
+# sudo reads a sudoers.d file only when root owns it and it is not writable
+# by others; 0440 is the mode sudo documents for it.
+override_dh_fixperms:
+	dh_fixperms
+	chmod 0440 debian/tilanux-installation-environment/etc/sudoers.d/tilanux-installation
