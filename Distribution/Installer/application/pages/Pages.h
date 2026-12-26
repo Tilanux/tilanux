@@ -129,9 +129,11 @@ private:
     bool m_loading = true;
 };
 
-// What is about to happen, before it does: the destination and the changes
-// installing makes to it. Account, language and time zone belong to the Setup
-// Assistant, not the installer, so the review does not show them.
+// What is about to happen, before it does: the destination, the changes
+// installing makes to it and, for a plan that rules them out, that system
+// snapshots will not be available and why. Account, language and time zone
+// belong to the Setup Assistant, not the installer, so the review does not
+// show them.
 class SummaryPage : public tilanux::ui::AssistantPage
 {
 public:
@@ -153,6 +155,8 @@ private:
     tilanux::ui::AssistantCard* m_card;
     tilanux::ui::SummaryItem* m_disk;
     tilanux::ui::Callout* m_warning;
+    // Shown only for a plan whose system cannot have recovery protection.
+    tilanux::ui::Callout* m_recovery;
     bool m_erases = true;
 };
 

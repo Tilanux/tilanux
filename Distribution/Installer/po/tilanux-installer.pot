@@ -460,6 +460,36 @@ msgid "Tilanux could not be installed. The details are in {path}."
 msgstr ""
 
 #: application/pages/SummaryPage.cpp
+#, python-brace-format
+msgid "“{mount}” is on a partition of its own, which a snapshot of the system would not include."
+msgstr ""
+
+#: application/pages/SummaryPage.cpp
+#, python-brace-format
+msgid "No partition is given “{mount}”."
+msgstr ""
+
+#: application/pages/SummaryPage.cpp
+#, python-brace-format
+msgid "Snapshots need the partition for “{mount}” to be formatted with Btrfs."
+msgstr ""
+
+#: application/pages/SummaryPage.cpp
+#, python-brace-format
+msgid "Snapshots need the partition for “{mount}” to be formatted by the installer."
+msgstr ""
+
+#: application/pages/SummaryPage.cpp
+#, python-brace-format
+msgid "Snapshots need the system in the Btrfs subvolume “{subvolume}”."
+msgstr ""
+
+#: application/pages/SummaryPage.cpp
+#, python-brace-format
+msgid "“{mount}” would be part of the system, so restoring a snapshot would also roll back your files."
+msgstr ""
+
+#: application/pages/SummaryPage.cpp
 msgid "Ready to Install"
 msgstr ""
 
@@ -479,6 +509,11 @@ msgstr ""
 #: application/pages/SummaryPage.cpp
 #, python-brace-format
 msgid "Everything on {disk} will be erased. This cannot be undone."
+msgstr ""
+
+#. TRANSLATORS: At the review of partitions chosen by hand; the reason follows as the next sentence.
+#: application/pages/SummaryPage.cpp
+msgid "System snapshots will not be available to undo a failed update."
 msgstr ""
 
 #: application/pages/TimeZonePage.cpp

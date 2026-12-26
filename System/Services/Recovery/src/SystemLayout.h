@@ -43,6 +43,8 @@ struct LayoutAssessment
 // @ (a restoration would otherwise roll the home directories back with the
 // system). The layout the installer creates (@ at /, @home at /home)
 // satisfies it. Run from a booted Timeshift snapshot, it is unsupported.
+// installer::PartitionPlan::recoveryObstacle applies the same rule to a
+// partition plan before installing; change both together.
 LayoutAssessment assessLayout(const std::vector<MountEntry>& mounts);
 
 struct SystemLayout

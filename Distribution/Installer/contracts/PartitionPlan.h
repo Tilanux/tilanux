@@ -27,6 +27,13 @@ inline constexpr uint64_t kEspSize = 512 * kMiB;
 inline constexpr char kMountSwap[] = "swap";
 inline constexpr char kMountBiosBoot[] = "bios-boot";
 
+// The subvolumes the installer creates in a Btrfs system partition it
+// formats: the system in @ and, unless /home has a partition of its own, the
+// home directories in @home beside it, so that a snapshot of @ holds the
+// system and nothing else.
+inline constexpr char kSystemSubvolume[] = "@";
+inline constexpr char kHomeSubvolume[] = "@home";
+
 // The mount points a partition can be given, in the order offered.
 const std::vector<std::string>& mountPoints();
 // The file systems a partition can be formatted with, in the order offered.
@@ -61,6 +68,15 @@ struct DiskLayout
 tilanux::base::dbus::VariantMap toMap(const DiskLayout& layout);
 std::optional<DiskLayout> layoutFromMap(const tilanux::base::dbus::VariantMap& map);
 
+// A top-level Btrfs subvolume and where it is mounted, by name.
+struct BtrfsSubvolume
+{
+    std::string name;
+    std::string mountPoint;
+
+    bool operator==(const BtrfsSubvolume&) const = default;
+};
+
 // One partition as it will be: one there now that is kept, or a new one.
 struct PlannedPartition
 {
@@ -79,8 +95,32 @@ struct PlannedPartition
     std::string label;
     std::string existingFsType;
     std::string type;
+    // The subvolumes to create in it and mount by name, in that order: set by
+    // the plan for a Btrfs system partition it formats, empty for any other.
+    std::vector<BtrfsSubvolume> subvolumes;
 
     bool isNew() const { return number == 0; }
+};
+
+// What keeps a plan's system from having recovery protection (system
+// snapshots that undo a failed update); None when nothing does.
+enum class RecoveryObstacle {
+    None,
+    // No partition is given "/".
+    NoSystemPartition,
+    // The partition for "/" has another file system.
+    SystemNotBtrfs,
+    // The partition for "/" is kept as it is rather than formatted.
+    SystemNotFormatted,
+    // "/" is not mounted from the subvolume @.
+    SystemNotInSubvolume,
+    // A directory a snapshot of @ must hold has a partition of its own.
+    SeparateBoot,
+    SeparateUsr,
+    SeparateVar,
+    SeparateOpt,
+    // /home is neither a partition of its own nor a subvolume beside @.
+    HomeInsideSystem,
 };
 
 // The changes to make to one disk, kept as the partitions it will have. Edits
@@ -96,8 +136,9 @@ public:
 
     PartitionPlan() = default;
     explicit PartitionPlan(DiskLayout layout);
-    // A new GPT table with an EFI system partition, or a BIOS boot partition,
-    // and the rest for the system.
+    // A new GPT table with a 512 MiB EFI system partition, or a 1 MiB BIOS
+    // boot partition, and the rest one Btrfs partition for the system with
+    // @ and @home. No swap partition: the installed system swaps to zram.
     static PartitionPlan eraseDisk(DiskLayout layout, bool uefi);
 
     const DiskLayout& layout() const { return m_layout; }
@@ -123,6 +164,11 @@ public:
     // What keeps the plan from being installed, for the user; empty when
     // nothing does.
     std::string problem(bool uefi) const;
+    // What keeps the installed system from having recovery protection; the
+    // same rule the Recovery component applies to the mounted system
+    // (tilanux::recovery::assessLayout), here applied to the plan.
+    RecoveryObstacle recoveryObstacle() const;
+    bool recoveryCapable() const { return recoveryObstacle() == RecoveryObstacle::None; }
     // The partitions that will be erased, by path or as "new partition".
     std::vector<std::string> erasedPartitions() const;
 
@@ -133,6 +179,9 @@ public:
 
 private:
     void sort();
+    // Sets each partition's subvolumes from the mount points; after every
+    // change to them.
+    void describeSubvolumes();
     uint64_t firstUsable() const;
     uint64_t lastUsable() const;
 

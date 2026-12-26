@@ -9,6 +9,9 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
+#include <utility>
+
 using namespace installer;
 
 static constexpr uint64_t kGB = 1'000'000'000;
@@ -39,7 +42,14 @@ TEST(Partitioning, eraseDisk)
     EXPECT_EQ(uefi.partitions()[1].start, kMiB + kEspSize);
     // Up to the last whole MiB before the backup GPT.
     EXPECT_EQ(uefi.partitions()[1].start + uefi.partitions()[1].size, (100 * kGB / kMiB - 1) * kMiB);
+    // One Btrfs partition for the system, @ and @home in it; no swap partition.
+    const std::vector<BtrfsSubvolume> systemAndHome {{kSystemSubvolume, "/"}, {kHomeSubvolume, "/home"}};
+    EXPECT_TRUE(uefi.partitions()[1].format);
+    EXPECT_EQ(uefi.partitions()[1].fsType, "btrfs");
+    EXPECT_EQ(uefi.partitions()[1].subvolumes, systemAndHome);
+    EXPECT_TRUE(uefi.partitions()[0].subvolumes.empty());
     EXPECT_EQ(uefi.problem(true), "");
+    EXPECT_EQ(uefi.recoveryObstacle(), RecoveryObstacle::None);
     EXPECT_EQ(uefi.erasedPartitions(), (std::vector<std::string> {"/dev/sda1", "/dev/sda2"}));
 
     const PartitionPlan bios = PartitionPlan::eraseDisk(windowsDisk(), false);
@@ -47,7 +57,135 @@ TEST(Partitioning, eraseDisk)
     EXPECT_EQ(bios.partitions()[0].mountPoint, kMountBiosBoot);
     EXPECT_EQ(bios.partitions()[0].size, kMiB);
     EXPECT_TRUE(bios.partitions()[0].fsType.empty());
+    EXPECT_EQ(bios.partitions()[1].mountPoint, "/");
+    EXPECT_EQ(bios.partitions()[1].start, 2 * kMiB);
+    EXPECT_EQ(bios.partitions()[1].fsType, "btrfs");
+    EXPECT_EQ(bios.partitions()[1].subvolumes, systemAndHome);
     EXPECT_EQ(bios.problem(false), "");
+    EXPECT_TRUE(bios.recoveryCapable());
+}
+
+// A manual plan beside Windows: the shared ESP and a new system partition.
+static PartitionPlan manualPlan(const std::string& rootFsType)
+{
+    PartitionPlan plan(windowsDisk());
+    EXPECT_TRUE(plan.assign(0, "/boot/efi", false, {}));
+    EXPECT_TRUE(plan.add(plan.freeRegions().front().start, 30 * kGB, "/", rootFsType));
+    return plan;
+}
+
+TEST(Partitioning, recoveryCapability)
+{
+    // Btrfs formatted by the installer: @ and @home.
+    PartitionPlan plan = manualPlan("btrfs");
+    EXPECT_EQ(plan.problem(true), "");
+    EXPECT_EQ(plan.recoveryObstacle(), RecoveryObstacle::None);
+
+    // Swap and /srv on partitions of their own do not matter.
+    ASSERT_TRUE(plan.add(plan.freeRegions().front().start, 8 * kGB, kMountSwap, "swap"));
+    ASSERT_TRUE(plan.add(plan.freeRegions().front().start, 4 * kGB, "/srv", "ext4"));
+    EXPECT_EQ(plan.problem(true), "");
+    EXPECT_TRUE(plan.recoveryCapable());
+
+    // /home on a partition of its own: no @home, still outside @.
+    ASSERT_TRUE(plan.assign(1, "/home", true, "ext4"));
+    EXPECT_EQ(plan.problem(true), "");
+    const auto root = std::find_if(plan.partitions().begin(), plan.partitions().end(),
+                                   [](const PlannedPartition& p) { return p.mountPoint == "/"; });
+    ASSERT_NE(root, plan.partitions().end());
+    EXPECT_EQ(root->subvolumes, (std::vector<BtrfsSubvolume> {{kSystemSubvolume, "/"}}));
+    EXPECT_EQ(plan.recoveryObstacle(), RecoveryObstacle::None);
+
+    // A directory a snapshot of @ must hold, on a partition of its own.
+    for (const auto& [mountPoint, obstacle] : {std::pair {"/boot", RecoveryObstacle::SeparateBoot},
+                                               std::pair {"/var", RecoveryObstacle::SeparateVar},
+                                               std::pair {"/opt", RecoveryObstacle::SeparateOpt}}) {
+        PartitionPlan separate = manualPlan("btrfs");
+        ASSERT_TRUE(separate.add(separate.freeRegions().front().start, 4 * kGB, mountPoint, "ext4"));
+        EXPECT_EQ(separate.problem(true), "");
+        EXPECT_EQ(separate.recoveryObstacle(), obstacle) << mountPoint;
+    }
+
+    // Another file system for the system, and none at all.
+    EXPECT_EQ(manualPlan("ext4").recoveryObstacle(), RecoveryObstacle::SystemNotBtrfs);
+    EXPECT_TRUE(manualPlan("ext4").partitions()[2].subvolumes.empty());
+    EXPECT_EQ(manualPlan("xfs").recoveryObstacle(), RecoveryObstacle::SystemNotBtrfs);
+    EXPECT_EQ(PartitionPlan(windowsDisk()).recoveryObstacle(), RecoveryObstacle::NoSystemPartition);
+
+    // An existing Btrfs kept as it is has no @ the installer made.
+    DiskLayout btrfsDisk = windowsDisk();
+    btrfsDisk.partitions[1].fsType = "btrfs";
+    PartitionPlan kept(btrfsDisk);
+    ASSERT_TRUE(kept.assign(1, "/", false, {}));
+    EXPECT_TRUE(kept.partitions()[1].subvolumes.empty());
+    EXPECT_EQ(kept.recoveryObstacle(), RecoveryObstacle::SystemNotFormatted);
+}
+
+TEST(Partitioning, subvolumesRoundTrip)
+{
+    namespace dbus = tilanux::base::dbus;
+    const PartitionPlan plan = manualPlan("btrfs");
+    const auto back = PartitionPlan::fromMap(plan.toMap(), windowsDisk());
+    ASSERT_TRUE(back);
+    ASSERT_EQ(back->partitions().size(), plan.partitions().size());
+    for (size_t i = 0; i < plan.partitions().size(); ++i)
+        EXPECT_EQ(back->partitions()[i].subvolumes, plan.partitions()[i].subvolumes);
+    EXPECT_TRUE(back->recoveryCapable());
+
+    const auto automatic = PartitionPlan::eraseDisk(windowsDisk(), true);
+    const auto replayed = PartitionPlan::fromMap(automatic.toMap(), windowsDisk());
+    ASSERT_TRUE(replayed);
+    EXPECT_EQ(replayed->partitions()[1].subvolumes, automatic.partitions()[1].subvolumes);
+
+    // The system partition's entry, its subvolumes replaced by `subvolumes`.
+    const auto withSubvolumes = [&plan](const dbus::Variant& subvolumes) {
+        auto map = plan.toMap();
+        auto entries = map.at("partitions").value<std::vector<dbus::VariantMap>>();
+        for (dbus::VariantMap& entry : entries) {
+            if (entry.at("mountPoint").value<std::string>() == "/")
+                entry["subvolumes"] = subvolumes;
+        }
+        map["partitions"] = dbus::Variant(entries);
+        return map;
+    };
+    const auto subvolume = [](std::string name, std::string mountPoint) {
+        return dbus::VariantMap {{"name", dbus::Variant(name)}, {"mountPoint", dbus::Variant(mountPoint)}};
+    };
+    const auto atRoot = subvolume(kSystemSubvolume, "/");
+    const auto atHome = subvolume(kHomeSubvolume, "/home");
+    using Entries = std::vector<dbus::VariantMap>;
+    EXPECT_TRUE(PartitionPlan::fromMap(withSubvolumes(dbus::Variant(Entries {atRoot, atHome})), windowsDisk()));
+
+    // Only the subvolumes the plan makes, exactly as it makes them.
+    const std::vector<Entries> invalid {
+            {},
+            {atRoot},
+            {atHome, atRoot},
+            {atRoot, atHome, atHome},
+            {atRoot, subvolume("@var", "/var")},
+            {atRoot, subvolume(kHomeSubvolume, "/srv")},
+            {subvolume(kSystemSubvolume, "/home"), atHome},
+            {atRoot, subvolume("../@home", "/home")},
+    };
+    for (const Entries& entries : invalid)
+        EXPECT_FALSE(PartitionPlan::fromMap(withSubvolumes(dbus::Variant(entries)), windowsDisk()));
+    auto extra = atHome;
+    extra["options"] = dbus::Variant(std::string("subvolid=5"));
+    EXPECT_FALSE(PartitionPlan::fromMap(withSubvolumes(dbus::Variant(Entries {atRoot, extra})), windowsDisk()));
+    auto untyped = atHome;
+    untyped["name"] = dbus::Variant(int32_t(5));
+    EXPECT_FALSE(PartitionPlan::fromMap(withSubvolumes(dbus::Variant(Entries {atRoot, untyped})), windowsDisk()));
+    EXPECT_FALSE(PartitionPlan::fromMap(withSubvolumes(dbus::Variant(std::string("@"))), windowsDisk()));
+
+    // Subvolumes for a partition that gets none.
+    auto map = plan.toMap();
+    auto entries = map.at("partitions").value<std::vector<dbus::VariantMap>>();
+    entries.front()["subvolumes"] = dbus::Variant(Entries {atRoot});
+    map["partitions"] = dbus::Variant(entries);
+    EXPECT_FALSE(PartitionPlan::fromMap(map, windowsDisk()));
+    entries.front().erase("subvolumes");
+    map["partitions"] = dbus::Variant(entries);
+    EXPECT_FALSE(PartitionPlan::fromMap(map, windowsDisk()));
 }
 
 TEST(Partitioning, besideWindows)
