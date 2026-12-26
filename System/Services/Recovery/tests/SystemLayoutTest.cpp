@@ -107,4 +107,31 @@ TEST(SystemLayout, HomeOnAnotherFileSystemIsOutsideTheSnapshot)
 TEST(SystemLayout, NoVisibleRootIsUnsupported)
 {
     EXPECT_EQ(assessLayout({}).support, LayoutSupport::Unsupported);
+    EXPECT_EQ(assessLayout({}).root, RunningRoot::Other);
+}
+
+TEST(SystemLayout, NamesWhatTheRunningRootIs)
+{
+    const std::string home =
+        "24 22 0:21 /@home /home rw,relatime shared:2 - btrfs /dev/vda2 rw,subvolid=257,subvol=/@home\n";
+    struct Case
+    {
+        std::string text;
+        RunningRoot root;
+    };
+    const Case cases[] = {
+        {kInstalledLayout, RunningRoot::AtSubvolume},
+        // Booted from the snapshot menu: grub-btrfs mounts the snapshot's @.
+        {"22 1 0:21 /timeshift-btrfs/snapshots/2026-12-26_12-00-00/@ / rw shared:1 - btrfs /dev/vda2 rw\n" + home,
+         RunningRoot::TimeshiftSnapshot},
+        {"22 1 0:21 /rootfs / rw shared:1 - btrfs /dev/vda2 rw,subvol=/rootfs\n" + home, RunningRoot::Other},
+        {"22 1 0:21 / / rw shared:1 - btrfs /dev/vda2 rw,subvolid=5,subvol=/\n" + home, RunningRoot::Other},
+        {"22 1 8:2 / / rw,relatime shared:1 - ext4 /dev/vda2 rw\n", RunningRoot::Other},
+        // @ itself, in a layout whose snapshot would not be the whole system.
+        {std::string(kInstalledLayout) + "26 22 8:3 / /boot rw shared:5 - ext4 /dev/vda3 rw\n",
+         RunningRoot::AtSubvolume},
+        {"22 1 0:21 /@ / rw shared:1 - btrfs /dev/vda2 rw,subvol=/@\n", RunningRoot::AtSubvolume},
+    };
+    for (const Case& c : cases)
+        EXPECT_EQ(assess(c.text).root, c.root) << c.text;
 }

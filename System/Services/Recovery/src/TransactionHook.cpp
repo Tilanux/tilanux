@@ -7,11 +7,13 @@
 #include "RecoveryConfiguration.h"
 #include "RecoveryLock.h"
 #include "RecoveryStatus.h"
+#include "RootFreeSpace.h"
 #include "SnapshotMenu.h"
 #include "SnapshotPolicy.h"
 #include "SystemLayout.h"
 #include "Timeshift.h"
 #include "TransactionTarget.h"
+#include "UnprotectedOverride.h"
 
 #include "SetupState.h"
 
@@ -24,6 +26,7 @@
 #include <optional>
 #include <set>
 #include <string_view>
+#include <syslog.h>
 #include <system_error>
 #include <unistd.h>
 #include <utility>
@@ -63,14 +66,21 @@ std::string joinLines(const std::vector<std::string>& lines)
     return text;
 }
 
-// Records a conclusion reached on a protected system for every user:
-// Software Update reads the reason of a refusal. A record that cannot be
-// written is reported with the conclusion and does not change it.
-std::string recordConclusion(const std::string& decision, const std::string& reason,
-                             std::optional<std::vector<TimeshiftSnapshot>> snapshots)
+// Where a refusal's record begins, so a reader that shows only the record
+// (Software Update) says what happened before why.
+constexpr char kStoppedPreamble[] = "Recovery protection stopped this package change before any package changed. ";
+
+constexpr char kStopsBeforeDpkg[] = " APT stops before dpkg changes any package.";
+
+// Records a conclusion for every user: Software Update reads the reason of
+// a refusal. `state` is absent when the configuration could not be read.
+// A record that cannot be written is reported with the conclusion and
+// does not change it.
+std::string recordConclusion(std::optional<ProtectionState> state, const std::string& decision,
+                             const std::string& reason, std::optional<std::vector<TimeshiftSnapshot>> snapshots)
 {
     RecoveryStatusRecord record;
-    record.state = ProtectionState::Enabled;
+    record.state = state;
     record.decision = decision;
     record.reason = reason;
     record.time = std::chrono::system_clock::now();
@@ -80,28 +90,98 @@ std::string recordConclusion(const std::string& decision, const std::string& rea
     return {};
 }
 
-// `reason` is one or more complete sentences.
-HookResult refuse(const std::string& reason)
+std::string recordConclusion(const std::string& decision, const std::string& reason,
+                             std::optional<std::vector<TimeshiftSnapshot>> snapshots)
+{
+    return recordConclusion(ProtectionState::Enabled, decision, reason, std::move(snapshots));
+}
+
+// Refuses on a protected system. `reason` is one or more complete
+// sentences; `advice` is for APT's terminal only, not for the record.
+HookResult refuse(const std::string& reason, const std::string& advice = {})
 {
     return {HookVerdict::Refuse,
             joinLines({"Recovery protection is enabled, but this package change cannot be protected. " + reason
-                           + " APT stops before dpkg changes any package.",
-                       recordConclusion("refused", reason, std::nullopt)})};
+                           + kStopsBeforeDpkg,
+                       advice, recordConclusion(kRefusedDecision, kStoppedPreamble + reason, std::nullopt)})};
 }
 
-// A decision other than Snapshot. Running from anything but @ on a
-// protected system refuses: the change could not be rolled back. Every
-// other one lets the transaction proceed without a snapshot.
+// Refuses because the recovery configuration cannot be read: whether
+// protection is enabled is unknown, and the record says so.
+HookResult refuseWithUnknownState(const std::string& reason)
+{
+    return {HookVerdict::Refuse,
+            joinLines({reason + kStopsBeforeDpkg,
+                       recordConclusion(std::nullopt, kRefusedDecision, kStoppedPreamble + reason, std::nullopt)})};
+}
+
+// To the journal, which keeps it past this boot; APT's terminal and the
+// status file have it too.
+void logToJournal(const std::string& message)
+{
+    ::openlog("tilanux-recovery", LOG_PID, LOG_USER);
+    ::syslog(LOG_WARNING, "%s", singleLine(message).c_str());
+    ::closelog();
+}
+
+// The administrator's override lifted a refusal: the transaction proceeds
+// without a snapshot and is logged as unprotected.
+HookResult proceedUnprotected(const std::string& reason)
+{
+    const std::string what = std::string("Tilanux::Recovery::AllowUnprotected is set for this APT invocation, so ")
+        + "this package change proceeds without a confirmed snapshot, unprotected: recovery protection may not be "
+          "able to roll it back.";
+    const std::string without = "Without the override it would have been stopped: " + reason;
+    logToJournal(what);
+    logToJournal(without);
+    return {HookVerdict::Proceed,
+            joinLines({"Warning: " + what, without,
+                       recordConclusion(kUnprotectedDecision,
+                                        "This package change proceeded without a confirmed snapshot, unprotected, "
+                                        "because "
+                                        "Tilanux::Recovery::AllowUnprotected was set for its APT invocation. "
+                                            + without,
+                                        std::nullopt)})};
+}
+
+// A refusal on a protected system once the invocation's override request
+// is known; only an overridable one is lifted by it, and only when it
+// comes from this invocation alone.
+HookResult concludeRefusal(RefusalKind kind, const std::string& reason, UnprotectedOverride request)
+{
+    const std::string option = kAllowUnprotectedOption;
+    if (!overridable(kind)) {
+        // The layout's reason says so itself.
+        if (request == UnprotectedOverride::Requested && kind != RefusalKind::UnprotectableLayout)
+            return refuse(reason + " " + option + " does not apply when this cannot be established.");
+        return refuse(reason);
+    }
+    if (request == UnprotectedOverride::NotRequested)
+        return refuse(reason, "An administrator can let this one package change proceed without a snapshot, "
+                              "unprotected: apt -o " + option + "=true ...");
+
+    const auto standing = unprotectedOverrideInAptConfigurationFiles();
+    if (!standing)
+        return refuse(reason + " " + option + " is set, but whether only for this APT invocation cannot be "
+                      "established (" + standing.error() + "), so it is not honoured.");
+    if (standing.value())
+        return refuse(reason + " " + option + " is set in APT's configuration files, where it would apply to every "
+                      "package change, so it is not honoured; it applies only on the command line of one APT "
+                      "invocation (apt -o " + option + "=true ...).");
+    return proceedUnprotected(reason);
+}
+
+// A decision that lets the transaction proceed without a snapshot.
 HookResult concludeWithoutSnapshot(SnapshotDecision decision, const std::string& reason,
                                    std::optional<std::vector<TimeshiftSnapshot>> snapshots = std::nullopt)
 {
     switch (decision) {
-    case SnapshotDecision::NotAtSubvolume:
-        return refuse(reason);
     case SnapshotDecision::Snapshot:
-        // The caller takes the snapshot; reaching this is a defect, and a
-        // defect must not let a protected change through.
-        return refuse("The transaction hook reached a snapshot decision without taking the snapshot.");
+    case SnapshotDecision::NotAtSubvolume:
+        // The caller takes the snapshot or refuses; reaching this is a
+        // defect, and a defect must not let a protected change through.
+        return refuse("The transaction hook concluded " + std::string(snapshotDecisionName(decision))
+                      + " without acting on it.");
     case SnapshotDecision::ProtectionOff:
     case SnapshotDecision::NoPackageChange:
     case SnapshotDecision::OtherRoot:
@@ -128,18 +208,23 @@ bool listed(const std::vector<TimeshiftSnapshot>& snapshots, const std::string& 
 // refuses the transaction; with the snapshot confirmed, the transaction is
 // protected, and a pruning or menu failure is reported with it.
 HookResult takeSnapshot(const RecoveryConfiguration& configuration, const std::string& digest,
-                        const std::vector<TimeshiftSnapshot>& before)
+                        const std::vector<TimeshiftSnapshot>& before, UnprotectedOverride request)
 {
     if (const auto created = createTimeshiftSnapshot(automaticSnapshotDescription(digest)); !created)
-        return refuse("Timeshift did not take the snapshot (" + created.error() + ").");
+        return concludeRefusal(RefusalKind::SnapshotUnavailable,
+                               "Timeshift did not take the snapshot (" + created.error() + ").", request);
     auto after = listTimeshiftSnapshots();
     if (!after)
-        return refuse("Timeshift reported a new snapshot, but the snapshot list cannot be read to confirm it ("
-                      + after.error() + ").");
+        return concludeRefusal(RefusalKind::SnapshotUnavailable,
+                               "Timeshift reported a new snapshot, but the snapshot list cannot be read to confirm "
+                               "it (" + after.error() + ").",
+                               request);
     const std::optional<TimeshiftSnapshot> snapshot = createdAutomaticSnapshot(before, after.value(), digest);
     if (!snapshot)
-        return refuse("Timeshift exited successfully, but it lists no new automatic snapshot of the current "
-                      "package state.");
+        return concludeRefusal(RefusalKind::SnapshotUnavailable,
+                               "Timeshift exited successfully, but it lists no new automatic snapshot of the current "
+                               "package state.",
+                               request);
 
     std::vector<std::string> problems;
     std::vector<TimeshiftSnapshot> retained = std::move(after).value();
@@ -207,6 +292,42 @@ Outcome<bool> setupPending(const std::string& path)
                    + std::strerror(error) + "."};
 }
 
+bool overridable(RefusalKind kind)
+{
+    switch (kind) {
+    case RefusalKind::SnapshotUnavailable:
+        return true;
+    case RefusalKind::Undetermined:
+    case RefusalKind::UnprotectableLayout:
+        return false;
+    }
+    return false;
+}
+
+std::string unprotectableLayoutReason(const LayoutAssessment& assessment)
+{
+    const std::string doesNotApply = " Tilanux::Recovery::AllowUnprotected does not apply.";
+    switch (assessment.root) {
+    case RunningRoot::TimeshiftSnapshot:
+        return assessment.reason
+            + " Package changes are refused here: they would change the snapshot, not the installed system, and "
+              "package scripts could rewrite the boot loader the installed system starts from. Restart into the "
+              "installed system, or restore the snapshot with tilanux-recovery restore, then change packages."
+            + doesNotApply;
+    case RunningRoot::Other:
+        return assessment.reason
+            + " Package changes are refused while the root file system is not the @ subvolume recovery protection "
+              "snapshots: they could not be rolled back. Restart into the installed system, then change packages."
+            + doesNotApply;
+    case RunningRoot::AtSubvolume:
+        break;
+    }
+    return assessment.reason
+        + " A snapshot of @ would not hold the whole system, so package changes are refused. Run tilanux-recovery "
+          "enable to check the layout again, or tilanux-recovery disable to change packages without snapshots."
+        + doesNotApply;
+}
+
 HookResult runTransactionHook()
 {
     const auto fd = hookInformationDescriptor();
@@ -228,16 +349,14 @@ HookResult runTransactionHook()
         const std::string reason = "The recovery lock cannot be taken (" + lock.error() + ").";
         if (unlocked)
             return refuse(reason);
-        return {HookVerdict::Refuse, "Whether this package change must be protected is unknown. " + reason
-                                         + " APT stops before dpkg changes any package."};
+        return refuseWithUnknownState("Whether this package change must be protected is unknown: the recovery "
+                                      "configuration cannot be read (" + unlocked.error() + "). " + reason);
     }
 
     const auto configuration = readRecoveryConfiguration();
     if (!configuration)
-        // The state is unknown, so the status file cannot state it.
-        return {HookVerdict::Refuse, "The recovery configuration cannot be read (" + configuration.error()
-                                         + "), so whether this package change must be protected is unknown. "
-                                           "APT stops before dpkg changes any package."};
+        return refuseWithUnknownState("The recovery configuration cannot be read (" + configuration.error()
+                                      + "), so whether this package change must be protected is unknown.");
 
     // The conditions in decideSnapshot's order. Each is established only
     // when every earlier one holds, and the first that does not decides.
@@ -251,38 +370,57 @@ HookResult runTransactionHook()
     const auto payload = parseAptHookPayload(information.value());
     if (!payload)
         return refuse("APT's hook information is not in the form APT writes (" + payload.error() + ").");
+    const auto requested = unprotectedOverride(payload.value());
+    if (!requested)
+        return refuse(requested.error());
+    const UnprotectedOverride request = requested.value();
+    const auto refusal = [request](RefusalKind kind, const std::string& reason) {
+        return concludeRefusal(kind, reason, request);
+    };
+
     conditions.changesPackages = !payload.value().actions.empty();
     if (!conditions.changesPackages)
         return concludeWithoutSnapshot(decideSnapshot(conditions), "APT runs dpkg for no package.");
 
     const auto target = assessTransactionTarget(payload.value(), dpkgEnvironment(), identifyFile);
     if (!target)
-        return refuse("Whether this package change targets the running system cannot be determined ("
-                      + target.error() + ").");
+        return refusal(RefusalKind::Undetermined,
+                       "Whether this package change targets the running system cannot be determined ("
+                           + target.error() + ").");
     conditions.targetsRunningSystem = target.value().target == TransactionTarget::RunningSystem;
     if (!conditions.targetsRunningSystem)
         return concludeWithoutSnapshot(decideSnapshot(conditions), target.value().reason);
 
     const auto pending = setupPending(setup::kDefaultSetupStatePath);
     if (!pending)
-        return refuse(pending.error());
+        return refusal(RefusalKind::Undetermined, pending.error());
     conditions.setupPending = pending.value();
     if (conditions.setupPending)
         return concludeWithoutSnapshot(decideSnapshot(conditions), "First-boot setup has not completed.");
 
     const auto layout = inspectSystemLayout();
     if (!layout)
-        return refuse("The storage layout cannot be inspected (" + layout.error() + ").");
+        return refusal(RefusalKind::Undetermined, "The storage layout cannot be inspected (" + layout.error() + ").");
     conditions.rootIsAtSubvolume = layout.value().assessment.support == LayoutSupport::Supported;
     if (!conditions.rootIsAtSubvolume)
-        return concludeWithoutSnapshot(decideSnapshot(conditions), layout.value().assessment.reason);
+        return refusal(RefusalKind::UnprotectableLayout, unprotectableLayoutReason(layout.value().assessment));
+
+    // Before the snapshot is attempted, and before the digest decides
+    // whether one is needed.
+    const auto available = rootFileSystemAvailableBytes();
+    if (!available)
+        return refusal(RefusalKind::SnapshotUnavailable,
+                       "The free space of the root file system cannot be measured (" + available.error() + ").");
+    const FreeSpaceAssessment space = assessFreeSpace(available.value(), configuration.value().minFreeBytes);
+    if (space.verdict != FreeSpace::Sufficient)
+        return refusal(RefusalKind::SnapshotUnavailable, space.reason);
 
     const auto digest = dpkgStatusDigest();
     if (!digest)
-        return refuse("The package state cannot be read (" + digest.error() + ").");
+        return refusal(RefusalKind::SnapshotUnavailable, "The package state cannot be read (" + digest.error() + ").");
     const auto before = listTimeshiftSnapshots();
     if (!before)
-        return refuse("The snapshots cannot be listed (" + before.error() + ").");
+        return refusal(RefusalKind::SnapshotUnavailable, "The snapshots cannot be listed (" + before.error() + ").");
     conditions.currentDigest = digest.value();
     const std::optional<TimeshiftSnapshot> newest = newestAutomaticSnapshot(before.value());
     if (newest)
@@ -291,7 +429,7 @@ HookResult runTransactionHook()
     // Every earlier condition holds, so only the digest decides.
     switch (const SnapshotDecision decision = decideSnapshot(conditions)) {
     case SnapshotDecision::Snapshot:
-        return takeSnapshot(configuration.value(), digest.value(), before.value());
+        return takeSnapshot(configuration.value(), digest.value(), before.value(), request);
     case SnapshotDecision::AlreadyCaptured:
         // AlreadyCaptured needs a newest automatic snapshot.
         return concludeWithoutSnapshot(decision,

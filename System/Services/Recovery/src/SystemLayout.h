@@ -29,10 +29,18 @@ enum class LayoutSupport {
     Unsupported,
 };
 
+// What the running root file system is, whatever the rest of the layout.
+enum class RunningRoot {
+    AtSubvolume,       // the Btrfs subvolume @
+    TimeshiftSnapshot, // a Timeshift snapshot, as after booting one from the snapshot menu
+    Other,             // another Btrfs subvolume, the top level, not Btrfs, or not visible
+};
+
 struct LayoutAssessment
 {
     LayoutSupport support = LayoutSupport::Unsupported;
     std::string reason; // why, in one sentence, for the configuration and `status`
+    RunningRoot root = RunningRoot::Other;
 };
 
 // Whether the mounts visible to this process support recovery protection.

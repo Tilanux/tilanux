@@ -91,9 +91,9 @@ const MountEntry* visibleMount(const std::vector<MountEntry>& mounts, std::strin
     return visible;
 }
 
-LayoutAssessment unsupported(std::string reason)
+LayoutAssessment unsupported(RunningRoot root, std::string reason)
 {
-    return {LayoutSupport::Unsupported, std::move(reason)};
+    return {LayoutSupport::Unsupported, std::move(reason), root};
 }
 
 std::string formatUuid(const unsigned char (&bytes)[BTRFS_FSID_SIZE])
@@ -163,20 +163,25 @@ LayoutAssessment assessLayout(const std::vector<MountEntry>& mounts)
 {
     const MountEntry* root = visibleMount(mounts, "/");
     if (!root)
-        return unsupported("The root mount is not visible.");
+        return unsupported(RunningRoot::Other, "The root mount is not visible.");
     if (root->fileSystemType != "btrfs")
-        return unsupported("The root file system is " + singleLine(root->fileSystemType) + ", not Btrfs.");
+        return unsupported(RunningRoot::Other,
+                           "The root file system is " + singleLine(root->fileSystemType) + ", not Btrfs.");
     if (root->root.find(kSnapshotDirectory) != std::string::npos)
-        return unsupported("The system is running from a Timeshift snapshot, not from the @ subvolume.");
+        return unsupported(RunningRoot::TimeshiftSnapshot,
+                           "The system is running from a Timeshift snapshot, not from the @ subvolume.");
     if (root->root == "/")
-        return unsupported("The root file system is the top level of its Btrfs file system, not the @ subvolume.");
+        return unsupported(RunningRoot::Other,
+                           "The root file system is the top level of its Btrfs file system, not the @ subvolume.");
     if (root->root != "/@")
-        return unsupported("The root file system is the Btrfs subvolume " + singleLine(root->root.substr(1))
-                           + ", not @.");
+        return unsupported(RunningRoot::Other, "The root file system is the Btrfs subvolume "
+                                                   + singleLine(root->root.substr(1)) + ", not @.");
 
     for (const char* separate : {"/boot", "/usr", "/var", "/opt"}) {
         if (visibleMount(mounts, separate))
-            return unsupported(std::string(separate) + " is a separate mount, which a snapshot of @ would not contain.");
+            return unsupported(RunningRoot::AtSubvolume, std::string(separate)
+                                                             + " is a separate mount, which a snapshot of @ would "
+                                                               "not contain.");
     }
 
     const MountEntry* home = visibleMount(mounts, "/home");
@@ -184,9 +189,11 @@ LayoutAssessment assessLayout(const std::vector<MountEntry>& mounts)
         || (home->fileSystemType == "btrfs" && home->source == root->source
             && (home->root == "/@" || home->root.starts_with("/@/")));
     if (homeInsideRoot)
-        return unsupported("/home is part of @, so restoring a snapshot would also roll back the home directories.");
+        return unsupported(RunningRoot::AtSubvolume,
+                           "/home is part of @, so restoring a snapshot would also roll back the home directories.");
 
-    return {LayoutSupport::Supported, "The root file system is the Btrfs subvolume @, and /home is outside it."};
+    return {LayoutSupport::Supported, "The root file system is the Btrfs subvolume @, and /home is outside it.",
+            RunningRoot::AtSubvolume};
 }
 
 Outcome<SystemLayout> inspectSystemLayout()
