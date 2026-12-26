@@ -200,12 +200,14 @@ bool listed(const std::vector<TimeshiftSnapshot>& snapshots, const std::string& 
 }
 
 // Takes the automatic snapshot of the package state `digest`, confirms it,
-// prunes the automatic snapshots beyond the configured number and
-// regenerates the snapshot menu. Only a snapshot that is not confirmed
-// refuses the transaction; with the snapshot confirmed, the transaction is
-// protected, and a pruning or menu failure is reported with it.
-HookResult takeSnapshot(const RecoveryConfiguration& configuration, const std::string& digest,
-                        const std::vector<TimeshiftSnapshot>& before, UnprotectedOverride request)
+// prunes the automatic snapshots beyond the configured number, regenerates
+// the snapshot menu and checks that it offers every retained snapshot.
+// Only a snapshot that is not confirmed refuses the transaction; with the
+// snapshot confirmed, the transaction is protected, and a pruning or menu
+// problem is reported with it.
+HookResult takeSnapshot(const RecoveryConfiguration& configuration, const SystemLayout& layout,
+                        const std::string& digest, const std::vector<TimeshiftSnapshot>& before,
+                        UnprotectedOverride request)
 {
     if (const auto created = createTimeshiftSnapshot(automaticSnapshotDescription(digest)); !created)
         return concludeRefusal(RefusalKind::SnapshotUnavailable,
@@ -241,10 +243,13 @@ HookResult takeSnapshot(const RecoveryConfiguration& configuration, const std::s
             failedDeletions.insert(name);
         }
     }
+    // Whether `retained` is what Timeshift holds now.
+    bool retainedKnown = true;
     if (!beyond.empty()) {
         // Timeshift exits 0 for a snapshot it found but failed to remove.
         auto relisted = listTimeshiftSnapshots();
         if (!relisted) {
+            retainedKnown = false;
             problems.push_back("cannot confirm which old automatic snapshots were deleted: " + relisted.error());
         } else {
             retained = std::move(relisted).value();
@@ -256,8 +261,14 @@ HookResult takeSnapshot(const RecoveryConfiguration& configuration, const std::s
         }
     }
 
-    if (const auto menu = regenerateSnapshotMenu(); !menu)
+    if (const auto menu = regenerateSnapshotMenu(); !menu) {
         problems.push_back(menu.error() + "; the boot menu may not offer the snapshot " + snapshot->name);
+    } else if (!retainedKnown) {
+        problems.push_back("the snapshot menu is not checked, since the retained snapshots are not known");
+    } else {
+        for (std::string& problem : checkRunningSnapshotMenu(layout, retained))
+            problems.push_back(std::move(problem));
+    }
 
     std::string reason = "Took the automatic snapshot " + snapshot->name + " before this package change.";
     std::vector<std::string> lines{"Took the Timeshift snapshot " + snapshot->name
@@ -309,7 +320,8 @@ std::string unprotectableLayoutReason(const LayoutAssessment& assessment)
         return assessment.reason
             + " Package changes are refused here: they would change the snapshot, not the installed system, and "
               "package scripts could rewrite the boot loader the installed system starts from. Restart into the "
-              "installed system, or restore the snapshot with tilanux-recovery restore, then change packages."
+              "installed system, or restore this snapshot with tilanux-recovery restore and restart, then change "
+              "packages."
             + doesNotApply;
     case RunningRoot::Other:
         return assessment.reason
@@ -426,7 +438,7 @@ HookResult runTransactionHook()
     // Every earlier condition holds, so only the digest decides.
     switch (const SnapshotDecision decision = decideSnapshot(conditions)) {
     case SnapshotDecision::Snapshot:
-        return takeSnapshot(configuration.value(), digest.value(), before.value(), request);
+        return takeSnapshot(configuration.value(), layout.value(), digest.value(), before.value(), request);
     case SnapshotDecision::AlreadyCaptured:
         // AlreadyCaptured needs a newest automatic snapshot.
         return concludeWithoutSnapshot(decision,

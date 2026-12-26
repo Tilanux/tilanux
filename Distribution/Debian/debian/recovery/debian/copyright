@@ -60,6 +60,7 @@ Files: CMakeLists.txt
        tests/RecoveryConfigurationTest.cpp
        tests/RecoveryStatusTest.cpp
        tests/RootFreeSpaceTest.cpp
+       tests/SnapshotMenuTest.cpp
        tests/SnapshotPolicyTest.cpp
        tests/SystemLayoutTest.cpp
        tests/TemporaryTree.h

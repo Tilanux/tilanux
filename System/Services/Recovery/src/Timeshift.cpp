@@ -189,6 +189,11 @@ bool isSnapshotName(std::string_view name)
     return true;
 }
 
+std::string timeshiftSnapshotSubvolume(std::string_view name)
+{
+    return "timeshift-btrfs/snapshots/" + std::string(name) + "/@";
+}
+
 bool isFilesystemUuid(std::string_view uuid)
 {
     static constexpr std::string_view pattern = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx";

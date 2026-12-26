@@ -11,6 +11,7 @@ add_executable(recovery-tests
     RecoveryConfigurationTest.cpp
     RecoveryStatusTest.cpp
     RootFreeSpaceTest.cpp
+    SnapshotMenuTest.cpp
     SnapshotPolicyTest.cpp
     SystemLayoutTest.cpp
     TimeshiftTest.cpp

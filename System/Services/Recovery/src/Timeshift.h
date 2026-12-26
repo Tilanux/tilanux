@@ -45,6 +45,11 @@ std::string automaticSnapshotDescription(std::string_view dpkgStatusDigest);
 std::string automaticSnapshotDigest(std::string_view description);
 
 bool isSnapshotName(std::string_view name);
+
+// Where Timeshift keeps the snapshot `name` of @ in BTRFS mode, as a path
+// from the top level of the file system: timeshift-btrfs/snapshots/<name>/@
+// (Main.create_snapshot_with_btrfs).
+std::string timeshiftSnapshotSubvolume(std::string_view name);
 bool isFilesystemUuid(std::string_view uuid);
 
 // Parses what `timeshift --list --scripted` printed in the C locale and its
