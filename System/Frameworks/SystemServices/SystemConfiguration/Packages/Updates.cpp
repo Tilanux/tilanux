@@ -1,9 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "tilanux/packagekit/Updates.h"
 
 #include <algorithm>
+#include <optional>
+#include <utility>
 
 using namespace tilanux::base::dbus;
 
@@ -45,8 +50,9 @@ Availability::Availability(Connection* bus, std::function<void(bool)> done)
     }, std::string(kService));
 }
 
-Updates::Updates(Connection* bus)
+Updates::Updates(Connection* bus, RecoveryStatusFile recoveryStatus)
     : m_bus(bus)
+    , m_recoveryStatus(std::move(recoveryStatus))
     , m_daemon(bus, kService, kPath, kService)
 {
 }
@@ -127,6 +133,10 @@ void Updates::follow(std::unique_ptr<Transaction> transaction)
 {
     m_phase = Phase::Downloading;
     m_progress = -1;
+    // For an update found already running, when it was found: a refusal
+    // recorded before then is not attributed to it, and PackageKit's own
+    // error stands.
+    m_updateStarted = std::chrono::system_clock::now();
     m_transaction = std::move(transaction);
     m_canCancel = m_transaction->canCancel();
     m_transaction->onChanged = [this] {
@@ -149,7 +159,12 @@ void Updates::follow(std::unique_ptr<Transaction> transaction)
             else
                 setState(State::Available);
         } else {
-            fail(result.error, false);
+            // Recovery protection's hook stops APT before dpkg; PackageKit
+            // then reports only that a subprocess failed, and the reason is
+            // in the hook's record.
+            const std::optional<std::string> refused = m_recoveryStatus.refusalOf(result.errorCode,
+                                                                                   m_updateStarted);
+            fail(refused.value_or(result.error), false);
         }
     };
     setState(State::Updating);

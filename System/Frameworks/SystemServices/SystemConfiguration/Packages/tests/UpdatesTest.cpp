@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include <gtest/gtest.h>
 
@@ -8,17 +11,21 @@
 #include <chrono>
 #include <cstdio>
 #include <cstring>
+#include <ctime>
 #include <fcntl.h>
+#include <fstream>
 #include <map>
 #include <memory>
 #include <optional>
 #include <string>
+#include <sys/stat.h>
 #include <tuple>
 #include <unistd.h>
 #include <utility>
 #include <vector>
 
 #include "base/EventLoop.h"
+#include "base/File.h"
 #include "tilanux/packagekit/Catalog.h"
 #include "tilanux/packagekit/Installer.h"
 #include "tilanux/packagekit/Operation.h"
@@ -119,6 +126,9 @@ public:
     bool holdUpdate = false;
     // Leaves an installation waiting for the password, as polkit does.
     bool holdAuthorization = false;
+    // Fails the update with this ErrorCode, as the daemon does when the
+    // transaction cannot be committed.
+    std::optional<std::pair<uint32_t, std::string>> updateError;
 
     // Every transaction method called, with its arguments.
     std::vector<std::string> calls;
@@ -290,6 +300,11 @@ private:
             m_transactions[path].role = 22;
             if (refuseAuthorization) {
                 object->emitSignal("ErrorCode", uint32_t(48), std::string("Failed to obtain authentication."));
+                finish(path, 2);
+                return;
+            }
+            if (updateError) {
+                object->emitSignal("ErrorCode", updateError->first, updateError->second);
                 finish(path, 2);
                 return;
             }
@@ -480,6 +495,100 @@ TEST_F(UpdatesTest, ADismissedPasswordPromptLeavesTheUpdatesAvailable)
     EXPECT_EQ(states.back(), Updates::State::Available);
     EXPECT_EQ(updates.error(), "");
     EXPECT_EQ(updates.packages().size(), 2u);
+}
+
+namespace {
+
+// The reason recovery protection's hook recorded when it stopped the update,
+// written as tilanux-recovery writes the status file.
+class RecoveryRecord
+{
+public:
+    RecoveryRecord() { EXPECT_TRUE(m_directory.isValid()); }
+
+    RecoveryStatusFile file() const { return {path(), ::geteuid()}; }
+
+    void write(const std::string& decision, std::chrono::system_clock::time_point time)
+    {
+        const std::time_t seconds = std::chrono::system_clock::to_time_t(time);
+        std::tm utc{};
+        ASSERT_NE(::gmtime_r(&seconds, &utc), nullptr);
+        char timestamp[32];
+        ASSERT_GT(std::strftime(timestamp, sizeof(timestamp), "%Y-%m-%dT%H:%M:%SZ", &utc), 0u);
+        {
+            std::ofstream out(path(), std::ios::binary | std::ios::trunc);
+            out << R"({"state":"enabled","decision":")" << decision << R"(","reason":")" << kRecoveryReason
+                << R"(","timestamp":")" << timestamp << "\"}\n";
+        }
+        ASSERT_EQ(::chmod(path().c_str(), 0644), 0);
+    }
+
+    static constexpr const char* kRecoveryReason =
+        "Recovery protection stopped this package change before any package changed. The root file system has "
+        "1.0 GiB (1073741824 bytes) free, less than the 4.0 GiB (4294967296 bytes) recovery protection keeps free "
+        "for a snapshot.";
+
+private:
+    std::string path() const { return m_directory.path() + "/status.json"; }
+
+    tilanux::base::file::TemporaryDirectory m_directory{"/tmp", "tilanux-updates-recovery-test"};
+};
+
+// PackageKit's APT backend, when the Pre-Install-Pkgs hook stopped APT.
+constexpr const char* kHookFailure =
+    "Error while running the transaction: \nE: Sub-process /usr/bin/tilanux-recovery snapshot || [ ! -e "
+    "/usr/bin/tilanux-recovery ] returned an error code (1)\nE: Failure running script /usr/bin/tilanux-recovery "
+    "snapshot || [ ! -e /usr/bin/tilanux-recovery ]";
+
+} // namespace
+
+TEST_F(UpdatesTest, AnUpdateRecoveryProtectionStoppedShowsItsReason)
+{
+    RecoveryRecord record;
+    m_fake->updateError = std::make_pair(kErrorTransactionError, std::string(kHookFailure));
+    Updates updates(bus(), record.file());
+    updates.load();
+    ASSERT_TRUE(settlesIn(updates, Updates::State::Available));
+
+    updates.update(true);
+    // The hook runs, and records its refusal, while the update runs.
+    record.write("refused", std::chrono::system_clock::now());
+    ASSERT_TRUE(settlesIn(updates, Updates::State::Error));
+    EXPECT_EQ(updates.error(), RecoveryRecord::kRecoveryReason);
+}
+
+TEST_F(UpdatesTest, OnlyARefusalOfThisUpdateReplacesPackageKitsError)
+{
+    RecoveryRecord record;
+    Updates updates(bus(), record.file());
+    updates.load();
+    ASSERT_TRUE(settlesIn(updates, Updates::State::Available));
+
+    // A refusal recorded before the update started was another transaction's.
+    m_fake->updateError = std::make_pair(kErrorTransactionError, std::string(kHookFailure));
+    record.write("refused", std::chrono::system_clock::now() - std::chrono::hours(1));
+    updates.update(true);
+    ASSERT_TRUE(settlesIn(updates, Updates::State::Error));
+    EXPECT_EQ(updates.error(), kHookFailure);
+
+    // A failure that is not the hook's keeps PackageKit's text, whatever
+    // the record says.
+    updates.load();
+    ASSERT_TRUE(settlesIn(updates, Updates::State::Available));
+    m_fake->updateError = std::make_pair(uint32_t(10), std::string("Failed to download packages"));
+    updates.update(true);
+    record.write("refused", std::chrono::system_clock::now());
+    ASSERT_TRUE(settlesIn(updates, Updates::State::Error));
+    EXPECT_EQ(updates.error(), "Failed to download packages");
+
+    // So does a hook that recorded something other than a refusal.
+    updates.load();
+    ASSERT_TRUE(settlesIn(updates, Updates::State::Available));
+    m_fake->updateError = std::make_pair(kErrorTransactionError, std::string(kHookFailure));
+    updates.update(true);
+    record.write("snapshot", std::chrono::system_clock::now());
+    ASSERT_TRUE(settlesIn(updates, Updates::State::Error));
+    EXPECT_EQ(updates.error(), kHookFailure);
 }
 
 TEST_F(UpdatesTest, AStoppedUpdateIsAvailableAgain)

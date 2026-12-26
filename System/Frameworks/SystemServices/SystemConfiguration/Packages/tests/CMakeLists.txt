@@ -1,7 +1,7 @@
 find_package(GTest REQUIRED)
 include(GoogleTest)
 
-add_executable(packagekit-client-tests UpdatesTest.cpp)
+add_executable(packagekit-client-tests RecoveryRefusalTest.cpp UpdatesTest.cpp)
 target_link_libraries(packagekit-client-tests PRIVATE Tilanux::PackageKitClient GTest::gtest_main)
 # On a session bus of its own without service files: some desktops install a
 # session service under PackageKit's name, which would answer the absent

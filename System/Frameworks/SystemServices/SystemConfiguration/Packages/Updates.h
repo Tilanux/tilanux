@@ -1,8 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #pragma once
 
+#include <chrono>
 #include <cstdint>
 #include <functional>
 #include <memory>
@@ -11,6 +15,7 @@
 
 #include "base/DBus.h"
 #include "base/Signal.h"
+#include "tilanux/packagekit/RecoveryRefusal.h"
 #include "tilanux/packagekit/Transaction.h"
 
 namespace tilanux::packagekit {
@@ -48,7 +53,10 @@ public:
         Installing,
     };
 
-    explicit Updates(base::dbus::Connection* bus = base::dbus::Connection::system());
+    // `recoveryStatus` is where recovery protection records why it refused
+    // a package change, and who must own the file.
+    explicit Updates(base::dbus::Connection* bus = base::dbus::Connection::system(),
+                     RecoveryStatusFile recoveryStatus = {});
     ~Updates();
 
     Updates(const Updates&) = delete;
@@ -65,7 +73,9 @@ public:
     int progress() const { return m_progress; }
     // While updating: whether cancel() can still stop it.
     bool canCancel() const { return m_canCancel; }
-    // In the Error state: PackageKit's own text, which may be empty.
+    // In the Error state: PackageKit's own text, which may be empty; or,
+    // when recovery protection refused the update before any package
+    // changed, the reason it recorded.
     const std::string& error() const { return m_error; }
 
     // Follows an update PackageKit is already running, as after this
@@ -102,9 +112,12 @@ private:
     void fail(const std::string& error, bool checked);
 
     base::dbus::Connection* m_bus;
+    RecoveryStatusFile m_recoveryStatus;
     base::dbus::Proxy m_daemon;
     std::unique_ptr<Transaction> m_transaction;
     base::dbus::PendingCall m_lookupCall;
+    // When the update followed now started, or was found running.
+    std::chrono::system_clock::time_point m_updateStarted;
     State m_state = State::Unknown;
     std::vector<Package> m_packages;
     Phase m_phase = Phase::Downloading;
