@@ -5,7 +5,9 @@ include(GoogleTest)
 
 add_executable(recovery-tests
     AptHookPayloadTest.cpp
+    BootEntryCheckTest.cpp
     DpkgStatusTest.cpp
+    GrubMenuTest.cpp
     RecoveryConfigurationTest.cpp
     RecoveryStatusTest.cpp
     RootFreeSpaceTest.cpp

@@ -24,9 +24,11 @@ find_package(TilanuxSetupState REQUIRED)
 add_library(recovery-protection STATIC
     src/AptHookPayload.cpp
     src/AtomicFile.cpp
+    src/BootEntryCheck.cpp
     src/BtrfsFileSystem.cpp
     src/CommandRunner.cpp
     src/DpkgStatus.cpp
+    src/GrubMenu.cpp
     src/RecoveryConfiguration.cpp
     src/RecoveryLock.cpp
     src/RecoveryStatus.cpp
