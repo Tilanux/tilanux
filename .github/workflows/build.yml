@@ -647,6 +647,36 @@ jobs:
                 exit 1
               }
               echo "Flathub preconfigured at /usr/share/flatpak/remotes.d/."
+              # The system swaps to zram through its own generator snippet.
+              [[ -f /usr/lib/systemd/zram-generator.conf.d/50-tilanux-zram.conf ]]
+              dpkg -s systemd-zram-generator >/dev/null
+              # The applications are recommended, not required: the clean
+              # install above, without Recommends, has the system file
+              # presentation and no Files, and removing Files again never
+              # removes anything else.
+              dpkg -s tilanux-file-presentation >/dev/null
+              if dpkg -s tilanux-filemanager >/dev/null 2>&1; then
+                echo "tilanux-system still requires Files." >&2
+                exit 1
+              fi
+              apt-get install -y --no-install-recommends tilanux-filemanager
+              removal="$(apt-get --simulate remove tilanux-filemanager)"
+              if awk "/^Remv / && \$2 != \"tilanux-filemanager\" { found = 1 } END { exit !found }" <<<"$removal"; then
+                echo "$removal" >&2
+                echo "Removing Files would remove more than Files." >&2
+                exit 1
+              fi
+              apt-get remove -y tilanux-filemanager
+              echo "Files is optional: the system stays when it is removed."
+              # The installation environment is its own composition and
+              # never shares a system with tilanux-system.
+              environment="$(apt-get --simulate install tilanux-installation-environment)"
+              grep -q "^Remv tilanux-system " <<<"$environment" || {
+                echo "$environment" >&2
+                echo "tilanux-installation-environment would be installed beside tilanux-system." >&2
+                exit 1
+              }
+              echo "tilanux-installation-environment excludes tilanux-system."
 
               # The system identifies as Tilanux on Debian trixie. The
               # os-release file is shell-sourceable, so its values are
