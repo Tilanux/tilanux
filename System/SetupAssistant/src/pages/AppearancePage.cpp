@@ -3,6 +3,7 @@
 
 #include "Pages.h"
 
+#include "FirstAccount.h"
 #include "base/I18n.h"
 #include "tilanux/appearance/Appearance.h"
 
@@ -16,8 +17,9 @@ namespace tilanux::setup {
 // Only detects a service that never reports the change.
 static constexpr std::chrono::milliseconds kAppliedDeadline {10000};
 
-AppearancePage::AppearancePage(appearance::Appearance& appearance)
+AppearancePage::AppearancePage(appearance::Appearance& appearance, FirstAccount& firstAccount)
     : m_appearance(appearance)
+    , m_firstAccount(firstAccount)
 {
     setThemeIcon("preferences-desktop-theme");
     m_dark = m_appearance.darkMode();
@@ -67,13 +69,28 @@ void AppearancePage::apply(AppliedCallback done)
         done(tr("The appearance service is not running."));
         return;
     }
+    // Then the account setup created: AccountsService keeps the choice with
+    // the account, and its first session adopts it.
+    const bool dark = m_dark;
+    AppliedCallback forAccount = [weak = m_weak.getWeakPtr(), dark, done = std::move(done)](const std::string& error) {
+        if (!weak)
+            return;
+        if (!error.empty()) {
+            done(error);
+            return;
+        }
+        weak->m_firstAccount.setInitialDarkMode(dark, [weak, done](const std::string& error) {
+            if (weak)
+                done(error);
+        });
+    };
     if (m_appearance.darkMode() == m_dark) {
-        done({});
+        forAccount({});
         return;
     }
     // The service owns the setting and reports it once changed; success is
     // only what it reports.
-    m_applied = std::move(done);
+    m_applied = std::move(forAccount);
     m_deadline.start(kAppliedDeadline);
     m_appearance.setDarkMode(m_dark);
     if (onChanged)

@@ -66,6 +66,14 @@ bool SetupWorkflow::back()
     return true;
 }
 
+bool SetupWorkflow::resume(SetupStep step)
+{
+    if (!shows(step))
+        return false;
+    m_step = step;
+    return true;
+}
+
 int SetupWorkflow::position() const
 {
     int position = 0;

@@ -68,9 +68,26 @@ wired or wireless device, and Continue Without Network moves on from it.
 Each step applies its choice only when the user continues, through the
 shared system configuration clients: the Locale client (`locale1`, and the
 xkb layout catalog), the Network client (NetworkManager; a new Wi-Fi profile
-is a system connection), the shared account validation and the Hostname
-client (`hostname1`), TimeZoneCatalog and TimeDate (`timedate1`), and the
-session's appearance service. The window moves on only after the service
-reported success; a failure stays on the step and shows the service's error.
+is a system connection), the Accounts client and the Hostname client
+(`hostname1`), TimeZoneCatalog and TimeDate (`timedate1`), and the session's
+appearance service. The window moves on only after the service reported
+success; a failure stays on the step and shows the service's error.
 The installer's hints preselect the language and keyboard layout without
 applying them. The gettext domain is `tilanux-setup-assistant` (`po/`).
+
+The account step creates the first account as an administrator through
+AccountsService (`FirstAccount`): the shared validation, the shared
+`cryptPassword`, `CreateUser`, then `SetPassword` and the regular password
+mode, each reporting its outcome. The appearance step applies the choice to
+the setup session and records it for that account in AccountsService's
+`org.tilanux.Accounts.InitialAppearance` vendor extension, which the
+account's first session adopts. The password stays in memory only, in a
+`PasswordBuffer` that is wiped when it is no longer needed.
+
+Each completed step and the account are recorded in
+`~/.local/state/tilanux-setup/progress.json` (`SetupProgress`), written
+atomically and read strictly; it never holds a password. A restarted
+assistant resumes at the first step not recorded complete and never creates
+a second account: a recorded account AccountsService lists is kept, one it
+no longer lists is created again, and a creation whose outcome was not
+recorded is settled by `settleRecordedAccount` (see `FirstAccount.h`).

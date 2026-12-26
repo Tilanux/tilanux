@@ -21,10 +21,18 @@ target_compile_definitions(offered-languages-test PRIVATE
 target_link_libraries(offered-languages-test PRIVATE tilanux-offered-languages GTest::gtest_main rapidcheck)
 gtest_discover_tests(offered-languages-test)
 
-# The assistant's step order and its preselection of the installer's hints.
-add_executable(setup-assistant-test PreselectionTest.cpp SetupWorkflowTest.cpp)
+# The assistant's step order, its preselection of the installer's hints, its
+# progress file, the step it resumes at and the rule that never creates a
+# second account.
+add_executable(setup-assistant-test PreselectionTest.cpp SetupProgressTest.cpp SetupWorkflowTest.cpp)
 target_link_libraries(setup-assistant-test PRIVATE setup-assistant-application GTest::gtest_main)
 gtest_discover_tests(setup-assistant-test)
+# The first account against a stand-in for org.freedesktop.Accounts. Each
+# case owns that name on the shared session bus, as the accounts client's
+# tests do.
+add_executable(setup-first-account-test FirstAccountTest.cpp)
+target_link_libraries(setup-first-account-test PRIVATE setup-assistant-application GTest::gtest_main)
+gtest_discover_tests(setup-first-account-test PROPERTIES RESOURCE_LOCK accounts-session-bus)
 # The wiping password buffer, alone in its program: the program replaces the
 # array operator new and delete to read what a buffer frees.
 add_executable(setup-password-buffer-test PasswordBufferTest.cpp ${PROJECT_SOURCE_DIR}/src/PasswordBuffer.cpp)

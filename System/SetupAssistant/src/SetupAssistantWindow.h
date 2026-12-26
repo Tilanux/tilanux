@@ -6,7 +6,9 @@
 #include <memory>
 #include <string>
 
+#include "FirstAccount.h"
 #include "OfferedLanguages.h"
+#include "SetupProgress.h"
 #include "SetupState.h"
 #include "SetupWorkflow.h"
 #include "base/Signal.h"
@@ -39,8 +41,10 @@ class FinalPage;
 
 // The Setup Assistant's one window: the step pages on the shared assistant
 // frame, Continue applying the step's choice through its system service and
-// moving on only once the service reported success, Back returning through
-// the steps shown. The window cannot be closed: setup ends by completing.
+// moving on only once the service reported success and the step was
+// recorded in Setup_Progress, Back returning through the steps shown. It
+// starts at the first step not recorded complete. The window cannot be
+// closed: setup ends by completing.
 class SetupAssistantWindow
 {
 public:
@@ -56,12 +60,22 @@ public:
     ui::Window& window() { return m_window; }
     void activateWindow();
     SetupStep step() const { return m_workflow.step(); }
+    // The account setup created and the password set for it, for the
+    // handoff.
+    FirstAccount& firstAccount() { return m_firstAccount; }
 
 private:
     SetupPage* page(SetupStep step) const;
     void fitWindow(ui::SizeF preferred);
     void updateNetworkDevices();
     void showStep(SetupStep step);
+    // Where a restarted assistant goes on: once the recorded account is
+    // settled, the first step not recorded complete.
+    void resume();
+    void resumeAt(SetupStep step);
+    // Records `step` complete; shows the error and returns false when that
+    // cannot be written.
+    bool record(SetupStep step);
     void go(SetupStep step);
     void updateButtons();
     void primaryClicked();
@@ -88,6 +102,10 @@ private:
     appearance::Appearance m_appearance;
     networkmanager::NetworkModel m_networks;
     networkmanager::Handler m_networkHandler;
+    // What setup completed, and the account it created; the pages hold
+    // references to the account, so both outlive them.
+    SetupProgressStore m_progress;
+    FirstAccount m_firstAccount;
 
     SetupWorkflow m_workflow;
     // A step's choice is being applied; nothing moves until it reports.

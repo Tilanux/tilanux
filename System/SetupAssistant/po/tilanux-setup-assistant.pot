@@ -285,3 +285,39 @@ msgstr ""
 #: data/tilanux-setup-assistant.desktop
 msgid "Set up Tilanux when it starts for the first time"
 msgstr ""
+
+#: src/FirstAccount.cpp
+msgid "The accounts service did not report the account."
+msgstr ""
+
+#: src/FirstAccount.cpp
+msgid "The accounts service cannot be reached."
+msgstr ""
+
+#: src/FirstAccount.cpp
+msgid "Setup cannot tell which account it created, so it creates no other account."
+msgstr ""
+
+#: src/FirstAccount.cpp
+msgid "The password could not be processed. Try again."
+msgstr ""
+
+#: src/FirstAccount.cpp
+msgid "The account has not been created yet. Go back to create it."
+msgstr ""
+
+#: src/SetupProgress.cpp
+msgid "Setup could not read its progress: {error}."
+msgstr ""
+
+#: src/SetupProgress.cpp
+msgid "Setup's progress file is not one setup wrote."
+msgstr ""
+
+#: src/SetupProgress.cpp
+msgid "Setup's progress is inconsistent and was not saved."
+msgstr ""
+
+#: src/SetupProgress.cpp
+msgid "Setup could not save its progress: {error}."
+msgstr ""

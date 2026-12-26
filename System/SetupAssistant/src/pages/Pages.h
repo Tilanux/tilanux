@@ -13,6 +13,7 @@
 #include "SetupState.h"
 #include "base/Signal.h"
 #include "base/Timer.h"
+#include "base/WeakPtr.h"
 #include "tilanux/locale/KeyboardLayouts.h"
 #include "tilanux/networkmanager/NetworkModel.h"
 #include "ui/AssistantPage.h"
@@ -42,6 +43,8 @@ class TextField;
 }
 
 namespace tilanux::setup {
+
+class FirstAccount;
 
 // Reports how applying a step ended: the error the system service gave,
 // empty once the service confirmed the change.
@@ -189,17 +192,21 @@ private:
 };
 
 // Local account: the person's name, the account name and password, and the
-// computer's name. The account fields are only checked here, with the
-// shared account validation; creating the account belongs to the account
-// creation step. Continuing sets the computer's static host name.
+// computer's name, checked with the shared account validation. Continuing
+// creates the administrator account through FirstAccount, unless it exists,
+// sets its password, then sets the computer's static host name. Once the
+// account exists its names are fixed, and a password is entered only to
+// change the one set.
 class AccountPage : public SetupPage
 {
 public:
-    explicit AccountPage(hostname::Hostname& hostname);
+    AccountPage(hostname::Hostname& hostname, FirstAccount& firstAccount);
 
     std::string fullName() const;
     std::string userName() const;
     std::string computerName() const;
+    // Shows the account FirstAccount found or created, and fixes its names.
+    void showAccount();
 
     bool canContinue() const override;
     void apply(AppliedCallback done) override;
@@ -217,6 +224,7 @@ private:
     void edited();
 
     hostname::Hostname& m_hostname;
+    FirstAccount& m_firstAccount;
     ui::TextField* m_fullName;
     ui::TextField* m_userName;
     ui::TextField* m_password;
@@ -227,6 +235,7 @@ private:
     bool m_userNameEdited = false;
     bool m_computerNameEdited = false;
     bool m_settingSuggestion = false;
+    base::WeakPtrFactory<AccountPage> m_weak {this};
 };
 
 // Date and time: the time zone, found by place, and automatic time where a
@@ -265,16 +274,18 @@ private:
     ui::Switch* m_automatic;
 };
 
-// Appearance: light or dark.
+// Appearance: light or dark, for the setup session and for the account
+// setup created, whose first session starts in it.
 class AppearancePage : public SetupPage
 {
 public:
-    explicit AppearancePage(appearance::Appearance& appearance);
+    AppearancePage(appearance::Appearance& appearance, FirstAccount& firstAccount);
 
     bool dark() const { return m_dark; }
 
     bool canContinue() const override;
-    // Done once the appearance service reports the mode chosen.
+    // Done once the appearance service reports the mode chosen and
+    // AccountsService recorded it for the account.
     void apply(AppliedCallback done) override;
     void retranslate() override;
     void focusFirst() override;
@@ -288,6 +299,7 @@ private:
     void settle();
 
     appearance::Appearance& m_appearance;
+    FirstAccount& m_firstAccount;
     bool m_dark = false;
     bool m_chosen = false;
     AppliedCallback m_applied;
@@ -295,6 +307,7 @@ private:
     ui::ChoiceList* m_list;
     base::Subscription m_changed;
     base::Timer m_deadline;
+    base::WeakPtrFactory<AppearancePage> m_weak {this};
 };
 
 // Final configuration: what setup configured, before setup completes.

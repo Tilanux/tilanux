@@ -35,9 +35,13 @@ static constexpr double kSlide = 28;
 SetupAssistantWindow::SetupAssistantWindow(OfferedLanguageCatalog catalog, SetupHints hints)
     : m_catalog(std::move(catalog))
     , m_hints(std::move(hints))
+    , m_firstAccount(base::dbus::Connection::system(), m_progress)
 {
     if (!m_catalog.ok())
         CF_WARNING(kLog) << "tilanux-setup-assistant:" << m_catalog.error;
+    // Says nothing about the account; the file holds no password.
+    if (const std::string error = m_progress.load(); !error.empty())
+        CF_WARNING(kLog) << "tilanux-setup-assistant: starting over:" << error;
 
     m_window.setTitle(tr("Set Up Tilanux"));
     m_window.setBackgroundColor(ColorId::SecondBackground);
@@ -61,9 +65,9 @@ SetupAssistantWindow::SetupAssistantWindow(OfferedLanguageCatalog catalog, Setup
     m_language = pages->addChild<LanguagePage>(m_locale, m_catalog, m_hints);
     m_region = pages->addChild<RegionPage>(m_locale, m_catalog, m_hints);
     m_network = pages->addChild<NetworkPage>(m_networks, m_networkHandler);
-    m_account = pages->addChild<AccountPage>(m_hostname);
+    m_account = pages->addChild<AccountPage>(m_hostname, m_firstAccount);
     m_dateTime = pages->addChild<DateTimePage>(m_timeDate, m_zones);
-    m_appearancePage = pages->addChild<AppearancePage>(m_appearance);
+    m_appearancePage = pages->addChild<AppearancePage>(m_appearance, m_firstAccount);
     m_final = pages->addChild<FinalPage>();
     m_window.setContentView(std::move(root));
 
@@ -87,7 +91,7 @@ SetupAssistantWindow::SetupAssistantWindow(OfferedLanguageCatalog catalog, Setup
     m_transition->setDuration(std::chrono::milliseconds(210));
     m_transition->setEasing(Animation::Easing::OutCubic);
 
-    showStep(SetupStep::Language);
+    resume();
 }
 
 SetupAssistantWindow::~SetupAssistantWindow()
@@ -155,6 +159,45 @@ SetupPage* SetupAssistantWindow::page(SetupStep step) const
 bool SetupAssistantWindow::busy() const
 {
     return m_applying || m_transition->isRunning() || (m_alert && m_alert->window());
+}
+
+void SetupAssistantWindow::resume()
+{
+    if (!m_progress.progress().account) {
+        resumeAt(resumeStep(m_progress.progress(), m_workflow));
+        return;
+    }
+    // The recorded account may be gone, which reopens its steps: nothing
+    // moves until AccountsService listed the accounts.
+    m_applying = true;
+    showStep(m_workflow.step());
+    m_firstAccount.settle([weak = m_weak.getWeakPtr()](const std::string& error) {
+        if (!weak)
+            return;
+        weak->m_applying = false;
+        weak->m_account->showAccount();
+        weak->resumeAt(resumeStep(weak->m_progress.progress(), weak->m_workflow));
+        // The account step settles again when it continues.
+        if (!error.empty())
+            weak->showError(error);
+    });
+}
+
+void SetupAssistantWindow::resumeAt(SetupStep step)
+{
+    if (!m_workflow.resume(step))
+        step = m_workflow.step();
+    showStep(step);
+}
+
+bool SetupAssistantWindow::record(SetupStep step)
+{
+    const std::string error = m_progress.record([step](SetupProgress& progress) { progress.complete(step); });
+    if (error.empty())
+        return true;
+    updateButtons();
+    showError(error);
+    return false;
 }
 
 void SetupAssistantWindow::showStep(SetupStep step)
@@ -257,6 +300,10 @@ void SetupAssistantWindow::primaryClicked()
             weak->showError(error);
             return;
         }
+        // Applied but not recorded: the step stays, and continuing again
+        // applies it again.
+        if (!weak->record(step))
+            return;
         if (step == SetupStep::Network)
             weak->m_continuedWithoutNetwork = false;
         weak->applied(step);
@@ -281,7 +328,7 @@ void SetupAssistantWindow::otherClicked()
     if (busy() || m_workflow.step() != SetupStep::Network)
         return;
     const std::optional<SetupStep> next = m_workflow.next();
-    if (next && m_workflow.advance(StepOutcome::ContinuedWithoutNetwork)) {
+    if (next && record(SetupStep::Network) && m_workflow.advance(StepOutcome::ContinuedWithoutNetwork)) {
         m_continuedWithoutNetwork = true;
         go(*next);
     }
@@ -340,7 +387,8 @@ void SetupAssistantWindow::fillSummary()
     summary.keyboard = m_region->layoutName();
     if (!m_continuedWithoutNetwork)
         summary.network = m_network->connectionName();
-    summary.account = m_account->fullName() + " (" + m_account->userName() + ")";
+    const std::string fullName = m_account->fullName();
+    summary.account = fullName.empty() ? m_account->userName() : fullName + " (" + m_account->userName() + ")";
     summary.computer = m_account->computerName();
     summary.timeZone = m_dateTime->zoneName();
     summary.appearance = m_appearancePage->dark() ? tr("Dark") : tr("Light");

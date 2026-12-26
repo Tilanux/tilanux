@@ -71,6 +71,9 @@ public:
     bool advance(StepOutcome outcome);
     // Moves to previous(); false, without moving, from the first step.
     bool back();
+    // Shows `step` at once, as a restarted assistant resumes at the step
+    // resumeStep() chose. Refused, returning false, for a step not shown.
+    bool resume(SetupStep step);
 
     // The position of the current step among the steps shown, from 0, and
     // their number, for a step indicator.

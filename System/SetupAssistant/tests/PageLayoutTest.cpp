@@ -9,7 +9,9 @@
 // label. The system services are never reached: the clients get no bus, and
 // nothing is applied.
 
+#include "FirstAccount.h"
 #include "OfferedLanguages.h"
+#include "SetupProgress.h"
 #include "SetupState.h"
 #include "pages/Pages.h"
 
@@ -117,6 +119,9 @@ TEST_P(SetupPageLayout, TextFitsEveryPage)
     const OfferedLanguageCatalog catalog = readOfferedLanguages(OFFERED_LANGUAGES_SOURCE);
     ASSERT_TRUE(catalog.ok()) << catalog.error;
     const SetupHints hints {"de_DE.UTF-8", "de"};
+    // Neither read nor written: nothing is applied. Both outlive the pages.
+    SetupProgressStore progress("/nonexistent/setup-assistant-layout-test/progress.json");
+    FirstAccount firstAccount(nullptr, progress);
 
     // The pages on the frame as the assistant's window holds them.
     ui::Window window;
@@ -125,9 +130,9 @@ TEST_P(SetupPageLayout, TextFitsEveryPage)
     auto* languagePage = frame.pages->addChild<LanguagePage>(localeClient, catalog, hints);
     auto* regionPage = frame.pages->addChild<RegionPage>(localeClient, catalog, hints);
     auto* networkPage = frame.pages->addChild<NetworkPage>(networks, networkHandler);
-    auto* accountPage = frame.pages->addChild<AccountPage>(hostnameClient);
+    auto* accountPage = frame.pages->addChild<AccountPage>(hostnameClient, firstAccount);
     auto* dateTimePage = frame.pages->addChild<DateTimePage>(timeDateClient, zones);
-    auto* appearancePage = frame.pages->addChild<AppearancePage>(appearanceClient);
+    auto* appearancePage = frame.pages->addChild<AppearancePage>(appearanceClient, firstAccount);
     auto* finalPage = frame.pages->addChild<FinalPage>();
     window.setContentView(std::move(content));
     frame.setHeaderVisible(false);

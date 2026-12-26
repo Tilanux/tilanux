@@ -3,6 +3,8 @@
 
 #include "Pages.h"
 
+#include "FirstAccount.h"
+#include "PasswordBuffer.h"
 #include "base/I18n.h"
 #include "tilanux/accounts/AccountValidation.h"
 #include "tilanux/hostname/Hostname.h"
@@ -22,8 +24,9 @@ static constexpr double kFieldGap = 10;
 static constexpr double kProblemGap = 12;
 static constexpr int kFieldCount = 5;
 
-AccountPage::AccountPage(hostname::Hostname& hostname)
+AccountPage::AccountPage(hostname::Hostname& hostname, FirstAccount& firstAccount)
     : m_hostname(hostname)
+    , m_firstAccount(firstAccount)
 {
     setThemeIcon("system-users");
     m_fullName = content()->addChild<TextField>();
@@ -87,9 +90,12 @@ std::string AccountPage::computerName() const
 
 std::string AccountPage::problem() const
 {
-    if (m_fullName->text().empty())
+    // The account exists: its names are AccountsService's now, and a password
+    // is only entered to change the one set.
+    const bool exists = m_firstAccount.exists();
+    if (!exists && m_fullName->text().empty())
         return tr("Enter your name.");
-    switch (accounts::checkNewUserName(m_userName->text())) {
+    switch (exists ? accounts::UserNameProblem::None : accounts::checkNewUserName(m_userName->text())) {
     case accounts::UserNameProblem::None:
         break;
     case accounts::UserNameProblem::Empty:
@@ -103,7 +109,8 @@ std::string AccountPage::problem() const
     case accounts::UserNameProblem::Reserved:
         return tr("The system uses this account name. Choose another.");
     }
-    switch (accounts::checkNewPassword(m_password->text())) {
+    const bool keepsPassword = exists && m_password->text().empty() && m_verify->text().empty();
+    switch (keepsPassword ? accounts::PasswordProblem::None : accounts::checkNewPassword(m_password->text())) {
     case accounts::PasswordProblem::None:
         break;
     case accounts::PasswordProblem::Empty:
@@ -142,9 +149,43 @@ void AccountPage::apply(AppliedCallback done)
         done(reason);
         return;
     }
-    // The account itself is created by the account-creation step; this step
-    // sets what it configures directly, the computer's name.
-    m_hostname.setStaticHostname(m_computerName->text(), std::move(done));
+    // The one copy of the password made here goes into the wiping buffer,
+    // and the copy is wiped as it goes.
+    std::string typed = m_password->text();
+    PasswordBuffer password = PasswordBuffer::take(typed);
+    m_firstAccount.create(m_userName->text(), m_fullName->text(), std::move(password),
+                          [weak = m_weak.getWeakPtr(), done = std::move(done)](const std::string& error) {
+                              if (!weak)
+                                  return;
+                              weak->showAccount();
+                              if (!error.empty()) {
+                                  done(error);
+                                  return;
+                              }
+                              // The account holds the password now; the
+                              // fields no longer need it.
+                              weak->m_password->setText({});
+                              weak->m_verify->setText({});
+                              weak->m_hostname.setStaticHostname(weak->m_computerName->text(), done);
+                          });
+}
+
+void AccountPage::showAccount()
+{
+    const bool exists = m_firstAccount.exists();
+    if (exists) {
+        m_settingSuggestion = true;
+        m_userNameEdited = true;
+        if (const std::string fullName = m_firstAccount.fullName(); !fullName.empty())
+            m_fullName->setText(fullName);
+        m_userName->setText(m_firstAccount.userName());
+        if (!m_computerNameEdited && !m_hostname.staticHostname().empty())
+            m_computerName->setText(m_hostname.staticHostname());
+        m_settingSuggestion = false;
+    }
+    m_fullName->setEnabled(!exists);
+    m_userName->setEnabled(!exists);
+    edited();
 }
 
 void AccountPage::retranslate()
@@ -166,7 +207,10 @@ void AccountPage::retranslate()
 
 void AccountPage::focusFirst()
 {
-    m_fullName->setFocus(FocusReason::Keyboard);
+    if (m_firstAccount.exists())
+        m_password->setFocus(FocusReason::Keyboard);
+    else
+        m_fullName->setFocus(FocusReason::Keyboard);
 }
 
 double AccountPage::contentHeight(double width) const
