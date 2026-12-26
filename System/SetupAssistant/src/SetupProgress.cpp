@@ -17,7 +17,6 @@
 #include <sys/stat.h>
 #include <utility>
 
-using tilanux::i18n::format;
 using tilanux::i18n::tr;
 namespace json = tilanux::base::json;
 
@@ -32,7 +31,7 @@ namespace {
 
 std::string withError(const char* message, int error)
 {
-    return format(message, {{"error", std::strerror(error)}});
+    return i18n::format(message, {{"error", std::strerror(error)}});
 }
 
 struct StepName
