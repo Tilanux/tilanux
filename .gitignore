@@ -73,7 +73,7 @@ Distribution/Debian/debian/titanium-ghostty-vt/zigdeps/
 *.tar.xz
 *.iso
 *.squashfs
-Distribution/LiveImage/.build/
+Distribution/ImageConstruction/.build/
 live-build/
 
 # Caches and logs

@@ -27,7 +27,7 @@ on:
       # such a push would trigger resolves no components and, worse,
       # cancels the real run in flight for the same branch.
       - Distribution/Debian/**
-      - Distribution/LiveImage/**
+      - Distribution/ImageConstruction/**
       - .github/**
   pull_request:
   workflow_dispatch:

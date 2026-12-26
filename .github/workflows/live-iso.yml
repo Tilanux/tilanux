@@ -6,7 +6,7 @@
 name: Live ISO (test)
 
 # Assembles a bootable hybrid AMD64 live test ISO using the native
-# Distribution/LiveImage/build.sh (Debian 13 / live-build) pipeline and uploads
+# Distribution/ImageConstruction/build.sh (Debian 13 / live-build) pipeline and uploads
 # it as a GitHub Actions artifact. This workflow NEVER creates tags,
 # NEVER publishes GitHub Releases, and NEVER overwrites an existing release.
 #
@@ -80,7 +80,7 @@ jobs:
           OVERRIDE_URL: ${{ inputs.archive_url }}
         run: |
           set -euo pipefail
-          keyring="$PWD/Distribution/LiveImage/config/archives/tilanux-archive-keyring.gpg"
+          keyring="$PWD/Distribution/ImageConstruction/config/archives/tilanux-archive-keyring.gpg"
           [[ -f "$keyring" ]] || { echo "Committed archive keyring missing." >&2; exit 1; }
 
           if [[ -n "$OVERRIDE_URL" ]]; then
@@ -179,7 +179,7 @@ jobs:
 
           # Verify the archive through normal signed APT and read the
           # release VERSION_ID carried by tilanux-release without altering it.
-          sudo install -m 644 Distribution/LiveImage/config/archives/tilanux-archive-keyring.gpg \
+          sudo install -m 644 Distribution/ImageConstruction/config/archives/tilanux-archive-keyring.gpg \
             /usr/share/keyrings/tilanux-archive-keyring.gpg
           echo "deb [signed-by=/usr/share/keyrings/tilanux-archive-keyring.gpg] $ARCHIVE_URL $SUITE main" \
             | sudo tee /etc/apt/sources.list.d/tilanux-live-check.list >/dev/null
@@ -198,7 +198,7 @@ jobs:
           echo "Verified signed candidate archive reports Tilanux $archive_version."
 
           docker run --rm --privileged --network=host \
-            -v "$PWD/Distribution/LiveImage:/work" \
+            -v "$PWD/Distribution/ImageConstruction:/work" \
             -w /work \
             -e TILANUX_ARCHIVE_URL="$ARCHIVE_URL" \
             -e TILANUX_VERSION="$archive_version" \
@@ -213,7 +213,7 @@ jobs:
                 python3
               ./build.sh "$ISO_NAME"
             '
-          sudo chown -R "$(id -u):$(id -g)" Distribution/LiveImage
+          sudo chown -R "$(id -u):$(id -g)" Distribution/ImageConstruction
 
       - name: Verify ISO contents and assemble artifact bundle
         id: verify
@@ -227,7 +227,7 @@ jobs:
           set -euo pipefail
           sudo apt-get install -y -q --no-install-recommends p7zip-full squashfs-tools
 
-          iso="Distribution/LiveImage/${ISO_NAME}.iso"
+          iso="Distribution/ImageConstruction/${ISO_NAME}.iso"
           [[ -f "$iso" ]] || { echo "Expected ISO missing: $iso" >&2; exit 1; }
 
           # 1. Bootable hybrid ISO structure (El Torito + DOS/MBR for USB)
@@ -268,7 +268,7 @@ jobs:
             || { echo "GRUB config carries no live command line." >&2; exit 1; }
           grep -q "source /boot/grub/config.cfg" isoverify/boot/grub/grub.cfg \
             || { echo "GRUB config does not load customized config.cfg." >&2; exit 1; }
-          cmp Distribution/LiveImage/config/bootloaders/grub-pc/config.cfg \
+          cmp Distribution/ImageConstruction/config/bootloaders/grub-pc/config.cfg \
               isoverify/boot/grub/config.cfg \
             || { echo "GRUB config.cfg does not match repository config." >&2; exit 1; }
           [[ -f isoverify/boot/grub/themes/tilanux/theme.txt ]] \
@@ -325,9 +325,9 @@ jobs:
               isoverify/root/usr/share/tilanux/wordmark.png
           cmp Distribution/Boot/Plymouth/tilanux-logo/logo.png \
               isoverify/root/usr/share/plymouth/themes/tilanux-logo/logo.png
-          cmp Distribution/LiveImage/config/includes.chroot/usr/lib/live/config/0086-tilanux-dm \
+          cmp Distribution/ImageConstruction/config/includes.chroot/usr/lib/live/config/0086-tilanux-dm \
               isoverify/root/usr/lib/live/config/0086-tilanux-dm
-          cmp Distribution/LiveImage/config/includes.chroot/usr/lib/live/config/0087-tilanux-live-session \
+          cmp Distribution/ImageConstruction/config/includes.chroot/usr/lib/live/config/0087-tilanux-live-session \
               isoverify/root/usr/lib/live/config/0087-tilanux-live-session
           [[ -L isoverify/root/etc/systemd/system/display-manager.service \
              || -L isoverify/root/etc/systemd/system/graphical.target.wants/tilanux-dm.service ]] \
@@ -437,7 +437,7 @@ jobs:
             || { echo "Live APT source does not point at https://tilanux.github.io/apt." >&2; exit 1; }
           grep -q "^Signed-By: /usr/share/keyrings/tilanux-archive-keyring.gpg$" isoverify/root/etc/apt/sources.list.d/tilanux.sources \
             || { echo "Live APT source is not keyring-pinned." >&2; exit 1; }
-          cmp Distribution/LiveImage/config/archives/tilanux-archive-keyring.gpg \
+          cmp Distribution/ImageConstruction/config/archives/tilanux-archive-keyring.gpg \
               isoverify/root/usr/share/keyrings/tilanux-archive-keyring.gpg
           if grep -rnE "127\.0\.0\.1|localhost:18080|:18080" isoverify/root/etc/apt/; then
             echo "Temporary build-time archive URL leaked into /etc/apt!" >&2

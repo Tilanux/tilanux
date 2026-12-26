@@ -32,7 +32,7 @@ repositories remain untouched as historical references.
 | `System/Resources/Wallpapers` | `TitaniumOS/wallpapers` | `b34cffad` | Adopt the Titanium identity |
 | `Distribution/Boot/Plymouth` | `TitaniumOS/plymouth-theme` | `75967329` | Show the supplied static metallic logo; fix the missing boot wordmark |
 | `Distribution/Debian` | `TitaniumOS/packaging` | `13f2a005` | Store 0.1.2: the description conversion corrected, not fatal |
-| `Distribution/LiveImage` | `TitaniumOS/titanium` (`iso/`) | `cd3cc5a1` | 0.2.1: the App Store startup-crash correction, and the record complete |
+| `Distribution/ImageConstruction` | `TitaniumOS/titanium` (`iso/`) | `cd3cc5a1` | 0.2.1: the App Store startup-crash correction, and the record complete |
 | `Website` | `TitaniumOS/titanium` (`website/`) | `cd3cc5a1` | 0.2.1: the App Store startup-crash correction, and the record complete |
 | `Documentation` | `TitaniumOS/titanium` (`docs/`) | `cd3cc5a1` | 0.2.1: the App Store startup-crash correction, and the record complete |
 

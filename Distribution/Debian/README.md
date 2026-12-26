@@ -18,7 +18,7 @@ the components carry no packaging of their own.
   `debian/build-env.txt` pins the build container.
 
 The live ISO is assembled and released from the same repository
-(`Distribution/LiveImage`), consuming the archive this packaging builds.
+(`Distribution/ImageConstruction`), consuming the archive this packaging builds.
 
 Distribution runs entirely on GitHub infrastructure: Actions build the
 packages, the archive host's Pages serves the public APT repository,
