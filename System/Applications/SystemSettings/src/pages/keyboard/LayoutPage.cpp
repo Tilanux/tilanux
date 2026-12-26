@@ -15,6 +15,7 @@
 #include "base/I18n.h"
 #include "pages/input/CheckRow.h"
 #include "pages/keyboard/Keyboard.h"
+#include "tilanux/locale/KeyboardLayouts.h"
 #include "ui/Label.h"
 #include "ui/ListView.h"
 #include "ui/CellLayout.h"
@@ -151,7 +152,7 @@ public:
         list->createItem = [] { return std::make_unique<CheckRow>(); };
         list->bindItem = [this](View* item, size_t row) {
             auto* check = static_cast<CheckRow*>(item);
-            const KeyboardLayout& layout = *m_shown[row];
+            const tilanux::locale::KeyboardLayout& layout = *m_shown[row];
             check->setViewIndex(m_layouts->list(), int(row));
             check->setText(layout.name);
             check->setChecked(layout.id == m_current);
@@ -175,7 +176,7 @@ private:
     {
         const std::string query = lowerCase(trimmed(m_search->text()));
         m_shown.clear();
-        for (const KeyboardLayout& layout : keyboardLayouts()) {
+        for (const tilanux::locale::KeyboardLayout& layout : tilanux::locale::keyboardLayouts()) {
             if (query.empty() || lowerCase(layout.name).find(query) != std::string::npos
                 || lowerCase(layout.id).find(query) != std::string::npos)
                 m_shown.push_back(&layout);
@@ -189,7 +190,7 @@ private:
     base::Subscription m_changed;
     SearchField* m_search;
     LayoutList* m_layouts;
-    std::vector<const KeyboardLayout*> m_shown;
+    std::vector<const tilanux::locale::KeyboardLayout*> m_shown;
     std::string m_current;
 };
 

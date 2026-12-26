@@ -4,6 +4,7 @@
 #include <gtest/gtest.h>
 
 #include "pages/keyboard/Keyboard.h"
+#include "tilanux/locale/KeyboardLayouts.h"
 #include "PageTest.h"
 #include "ui/Window.h"
 #include "window/SettingsWindow.h"
@@ -14,7 +15,7 @@ using settings::testing::windowRect;
 
 TEST(KeyboardLayoutPage, TheListFillsThePageBelowTheSearch)
 {
-    if (keyboardLayouts().empty())
+    if (tilanux::locale::keyboardLayouts().empty())
         GTEST_SKIP() << "no xkb rules file";
     SettingsWindow settingsWindow;
     Window& window = settingsWindow.window();

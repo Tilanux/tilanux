@@ -8,9 +8,9 @@
 #include <vector>
 
 #include "base/File.h"
-#include "pages/keyboard/Keyboard.h"
+#include "tilanux/locale/KeyboardLayouts.h"
 
-using namespace settings;
+using namespace tilanux::locale;
 
 static constexpr const char* kRules = R"(<?xml version="1.0" encoding="UTF-8"?>
 <xkbConfigRegistry version="1.1">
@@ -45,7 +45,7 @@ static constexpr const char* kRules = R"(<?xml version="1.0" encoding="UTF-8"?>
 
 TEST(KeyboardLayouts, ReadsLayoutsAndVariantsSortedByName)
 {
-    char path[] = "/tmp/settings-rules-XXXXXX";
+    char path[] = "/tmp/locale-client-rules-XXXXXX";
     const int fd = mkstemp(path);
     ASSERT_GE(fd, 0);
     close(fd);

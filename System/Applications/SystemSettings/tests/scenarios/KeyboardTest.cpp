@@ -4,6 +4,7 @@
 #include <gtest/gtest.h>
 
 #include "pages/keyboard/Keyboard.h"
+#include "tilanux/locale/KeyboardLayouts.h"
 #include "Scenario.h"
 
 using namespace tilanux::ui;
@@ -11,7 +12,7 @@ using namespace settings;
 
 TEST(KeyboardLayoutPage, FiltersByNameOrIdAndSaysWhenNothingMatches)
 {
-    if (keyboardLayouts().empty())
+    if (tilanux::locale::keyboardLayouts().empty())
         GTEST_SKIP() << "no xkb rules file";
     Scenario scenario("keyboard", "keyboardlayout");
     TestDriver& driver = scenario.driver;
