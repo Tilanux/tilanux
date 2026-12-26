@@ -17,6 +17,8 @@
 
 #include <gtest/gtest.h>
 
+#include <ctime>
+
 using namespace tilanux;
 using namespace tilanux::ui::assistant;
 using tilanux::ui::AssistantFrame;
@@ -129,6 +131,15 @@ TEST(InstallerWindow, languages)
         ASSERT_TRUE(button->isEnabled());
         ui::TestInput::click(surface, button->mapToWindow({button->geometry().width / 2, button->geometry().height / 2}));
     };
+    // Navigation is ignored while a page transition runs; two frames, the
+    // second after its 210 ms, finish one as on screen.
+    const auto finishTransition = [&surface] {
+        timespec clock {};
+        clock_gettime(CLOCK_MONOTONIC, &clock);
+        const uint64_t now = uint64_t(clock.tv_sec) * 1'000'000'000 + uint64_t(clock.tv_nsec);
+        surface.grab(now);
+        surface.grab(now + 240'000'000);
+    };
     window.diskPage()->setDisks({{"/dev/sdb", "Disk B", 128'000'000'000, false, "snapshot"}},
                                 DiskInfo{"/dev/sdb", "Disk B", 128'000'000'000, false, "snapshot"});
     window.showStep(InstallerWindow::Step::Disk);
@@ -143,7 +154,7 @@ TEST(InstallerWindow, languages)
     window.window().grab();
     click(frame->primary);
     EXPECT_EQ(window.step(), InstallerWindow::Step::Summary);
-    window.window().grab();
+    finishTransition();
     click(frame->back);
     EXPECT_EQ(window.step(), InstallerWindow::Step::Disk);
 
@@ -165,6 +176,10 @@ TEST(InstallerWindow, languages)
     ASSERT_NE(app.windows().back(), &surface);
     ui::TestInput::typeKey(*app.windows().back(), ui::key::Return);
     EXPECT_EQ(window.step(), InstallerWindow::Step::Utilities);
+    // The answered alerts' windows go on the next loop turn, as on Wayland
+    // before the next key arrives.
+    app.loop().dispatch();
+    EXPECT_EQ(app.windows().back(), &surface);
     window.showStep(InstallerWindow::Step::Utilities);
     // At the chooser there is nowhere to hand off to: closing does nothing and
     // raises no dialog, since the installer is the whole installation session.
@@ -237,6 +252,9 @@ TEST(InstallerWindow, releasingWindowDisconnectsClientAndClosesModal)
         {
             InstallerWindow window(backend);
             window.window().show();
+            // Closing raises a modal only from a configured step, where it
+            // asks to return to Utilities.
+            window.showStep(InstallerWindow::Step::Disk);
             window.requestQuit();
             auto* alert = app.windows().back();
             ASSERT_EQ(alert->transientParent(), &window.window());
