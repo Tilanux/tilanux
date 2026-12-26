@@ -127,25 +127,154 @@ TEST(Plan, writeLanguage)
     std::filesystem::remove_all(root);
 }
 
-TEST(InstallationExecution, missingOfflineImageFailsBeforeAccessingStorage)
+TEST(Plan, subvolumeMounts)
 {
-    namespace file = tilanux::base::file;
-    file::TemporaryDirectory directory("/tmp");
-    ASSERT_TRUE(directory.isValid());
+    TargetPartition esp {"/dev/vda1", "/boot/efi", "vfat", true, {}};
+    TargetPartition root {"/dev/vda2", "/", "btrfs", true, {{"@", "/"}, {"@home", "/home"}}};
+    TargetPartition swap {"/dev/vda3", "swap", "swap", true, {}};
+    const std::vector<TargetFileSystem> fileSystems = targetFileSystems({esp, root, swap});
+    EXPECT_EQ(fileSystems, (std::vector<TargetFileSystem> {{"/dev/vda1", "/boot/efi", "vfat", ""},
+                                                           {"/dev/vda2", "/", "btrfs", "@"},
+                                                           {"/dev/vda2", "/home", "btrfs", "@home"},
+                                                           {"/dev/vda3", "swap", "swap", ""}}));
+    // The system partition is mounted through its subvolumes only, by name.
+    EXPECT_EQ(mountArguments(fileSystems[1]),
+              (std::vector<std::string> {"-t", "btrfs", "-o", "subvol=@", "/dev/vda2"}));
+    EXPECT_EQ(mountArguments(fileSystems[2]),
+              (std::vector<std::string> {"-t", "btrfs", "-o", "subvol=@home", "/dev/vda2"}));
+    EXPECT_EQ(mountArguments(fileSystems[0]), (std::vector<std::string> {"/dev/vda1"}));
+    std::vector<std::string> mountPoints;
+    for (const TargetFileSystem& fileSystem : fileSystems)
+        mountPoints.push_back(fileSystem.mountPoint);
+    EXPECT_EQ(mountOrder(mountPoints), (std::vector<size_t> {1, 2, 0, 3}));
+
+    // A Btrfs "/" with /home on a partition of its own, and one kept as it is.
+    root.subvolumes = {{"@", "/"}};
+    const TargetPartition home {"/dev/vda4", "/home", "ext4", false, {}};
+    EXPECT_EQ(targetFileSystems({root, home}), (std::vector<TargetFileSystem> {{"/dev/vda2", "/", "btrfs", "@"},
+                                                                                {"/dev/vda4", "/home", "ext4", ""}}));
+    root.subvolumes.clear();
+    root.format = false;
+    EXPECT_EQ(mountArguments(targetFileSystems({root}).front()), (std::vector<std::string> {"/dev/vda2"}));
+}
+
+namespace {
+
+// A system payload and its manifest in a directory of their own, for the
+// installation's first stage. The destination disk does not exist: anything
+// past the verification fails at the destination check, before any write.
+struct PayloadFixture
+{
+    tilanux::base::file::TemporaryDirectory directory {"/tmp"};
     InstallationExecution::Paths paths;
-    paths.log = directory.path() + "/install.log";
-    paths.squashfs = directory.path() + "/absent";
     installer::Options options;
-    options.disk = directory.path() + "/unavailable";
-    InstallationExecution job(paths, options, {});
     std::vector<std::string> stages;
-    job.onProgress = [&](const std::string& stage, double fraction) {
-        EXPECT_LT(fraction, 1);
-        stages.push_back(stage);
-    };
-    EXPECT_NE(job.run().find(paths.squashfs), std::string::npos);
-    EXPECT_EQ(stages, std::vector<std::string> {installer::kStagePrepare});
-    const auto log = file::read(paths.log);
+
+    PayloadFixture()
+    {
+        paths.log = directory.path() + "/install.log";
+        paths.payload = directory.path() + "/filesystem.squashfs";
+        paths.manifest = directory.path() + "/payload.manifest";
+        paths.target = directory.path() + "/target";
+        paths.jobRecord = directory.path() + "/job";
+        options.disk = directory.path() + "/unavailable";
+    }
+
+    void write(const std::string& payload, const std::string& sha256)
+    {
+        namespace file = tilanux::base::file;
+        ASSERT_TRUE(file::writeAtomically(paths.payload, payload));
+        ASSERT_TRUE(file::writeAtomically(paths.manifest, "sha256=" + sha256 + "\nbytes=" + std::to_string(payload.size())
+                                                                  + "\nkernel_package=linux-image-amd64\n"
+                                                                    "kernel_version=6.12.43-1\n"
+                                                                    "revision=ed641ea80123456789abcdef0123456789abcdef\n"));
+    }
+
+    std::string run()
+    {
+        InstallationExecution job(paths, options, {});
+        job.onProgress = [this](const std::string& stage, double fraction) {
+            EXPECT_LT(fraction, 1);
+            stages.push_back(stage);
+        };
+        return job.run();
+    }
+
+    // The log records every command before it runs.
+    bool ranCommands() const
+    {
+        const std::optional<std::string> log = tilanux::base::file::read(paths.log);
+        return !log || log->starts_with("$ ") || log->find("\n$ ") != std::string::npos;
+    }
+};
+
+// SHA-256 of "abc", FIPS 180-4 example B.1.
+constexpr char kAbcDigest[] = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+
+} // namespace
+
+TEST(InstallationExecution, missingManifestFailsBeforeAccessingStorage)
+{
+    PayloadFixture fixture;
+    ASSERT_TRUE(fixture.directory.isValid());
+    const std::string report = fixture.run();
+    EXPECT_NE(report.find(fixture.paths.manifest), std::string::npos);
+    EXPECT_NE(report.find("installation medium is damaged"), std::string::npos);
+    EXPECT_NE(report.find("Nothing on " + fixture.options.disk + " was changed"), std::string::npos);
+    EXPECT_EQ(fixture.stages, std::vector<std::string> {installer::kStageVerify});
+    EXPECT_FALSE(fixture.ranCommands());
+    const auto log = tilanux::base::file::read(fixture.paths.log);
     ASSERT_TRUE(log);
     EXPECT_NE(log->find("Failed"), std::string::npos);
+}
+
+TEST(InstallationExecution, missingPayloadFailsBeforeAccessingStorage)
+{
+    PayloadFixture fixture;
+    ASSERT_TRUE(fixture.directory.isValid());
+    fixture.write("abc", kAbcDigest);
+    std::filesystem::remove(fixture.paths.payload);
+    const std::string report = fixture.run();
+    EXPECT_NE(report.find(fixture.paths.payload), std::string::npos);
+    EXPECT_NE(report.find("installation medium is damaged"), std::string::npos);
+    EXPECT_EQ(fixture.stages, std::vector<std::string> {installer::kStageVerify});
+    EXPECT_FALSE(fixture.ranCommands());
+}
+
+TEST(InstallationExecution, mismatchedPayloadIsRefusedBeforeTheFirstWrite)
+{
+    PayloadFixture fixture;
+    ASSERT_TRUE(fixture.directory.isValid());
+    // The manifest names "abc"; the medium holds something else.
+    fixture.write("abc", kAbcDigest);
+    ASSERT_TRUE(tilanux::base::file::writeAtomically(fixture.paths.payload, "abd"));
+    const std::string report = fixture.run();
+    EXPECT_NE(report.find("installation medium is damaged"), std::string::npos);
+    EXPECT_NE(report.find("SHA-256"), std::string::npos);
+    EXPECT_NE(report.find("Nothing on " + fixture.options.disk + " was changed"), std::string::npos);
+    // The disk was not even released, let alone confirmed or partitioned.
+    for (const std::string& stage : fixture.stages)
+        EXPECT_EQ(stage, installer::kStageVerify);
+    EXPECT_FALSE(fixture.ranCommands());
+    EXPECT_FALSE(std::filesystem::exists(fixture.paths.target));
+}
+
+TEST(InstallationExecution, verifiedPayloadLeadsToTheDestinationCheck)
+{
+    PayloadFixture fixture;
+    ASSERT_TRUE(fixture.directory.isValid());
+    fixture.write("abc", kAbcDigest);
+    const std::string report = fixture.run();
+    // Past verification, the reviewed destination is checked before the
+    // first write; this one does not exist.
+    EXPECT_EQ(report.find("damaged"), std::string::npos);
+    EXPECT_NE(report.find("changed after they were reviewed"), std::string::npos);
+    EXPECT_NE(report.find("Nothing on " + fixture.options.disk + " was changed"), std::string::npos);
+    ASSERT_FALSE(fixture.stages.empty());
+    EXPECT_EQ(fixture.stages.front(), installer::kStageVerify);
+    EXPECT_EQ(fixture.stages.back(), installer::kStagePrepare);
+    EXPECT_FALSE(fixture.ranCommands());
+    const auto log = tilanux::base::file::read(fixture.paths.log);
+    ASSERT_TRUE(log);
+    EXPECT_NE(log->find("The system payload matches its manifest."), std::string::npos);
 }

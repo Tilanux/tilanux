@@ -9,10 +9,10 @@ add_library(installer-service STATIC
     InstallationExecution.h
     InstallationRequestHandler.cpp
     InstallationRequestHandler.h
-    LivePackageRemoval.cpp
-    LivePackageRemoval.h
     PartitionCreation.cpp
     PartitionCreation.h
+    PayloadVerification.cpp
+    PayloadVerification.h
     PowerInhibition.cpp
     PowerInhibition.h
     StorageDeviceDiscovery.cpp

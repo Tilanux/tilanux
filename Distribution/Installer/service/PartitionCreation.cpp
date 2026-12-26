@@ -9,6 +9,7 @@
 #include "DiskLayoutReading.h"
 #include "InstallationCommands.h"
 #include "StorageDeviceDiscovery.h"
+#include "TargetMounts.h"
 
 #include "contracts/PartitionPlan.h"
 
@@ -89,12 +90,33 @@ std::optional<std::vector<TargetPartition>> createPartitions(InstallationCommand
             commands.fail("The kernel partition layout differs from the reviewed plan. Check " + device + ".");
             return std::nullopt;
         }
-        partitions.push_back({device, partition.mountPoint, partition.fsType, partition.format});
+        partitions.push_back({device, partition.mountPoint, partition.fsType, partition.format, partition.subvolumes});
     }
     return partitions;
 }
 
-bool formatPartitions(InstallationCommands& commands, const std::vector<TargetPartition>& partitions)
+// The subvolumes at the top level of the file system just made on the
+// partition. Their names come from the plan, which allows only @ and @home.
+static bool createSubvolumes(InstallationCommands& commands, TargetMounts& mounts, const TargetPartition& partition)
+{
+    if (!partition.format || partition.fsType != "btrfs")
+        return commands.fail("Subvolumes were planned on " + partition.device + ", which is not a new Btrfs file system.");
+    std::error_code error;
+    fs::create_directories(commands.target(), error);
+    if (error)
+        return commands.fail("Cannot create " + commands.target() + ": " + error.message());
+    // subvolid=5 is the top level, whatever the default subvolume.
+    if (!mounts.mount({"-t", "btrfs", "-o", "subvolid=5", partition.device}, commands.target()))
+        return false;
+    for (const installer::BtrfsSubvolume& subvolume : partition.subvolumes) {
+        if (!commands.exec({"btrfs", "subvolume", "create", commands.target() + '/' + subvolume.name}))
+            return false;
+    }
+    return mounts.unmountLast();
+}
+
+bool formatPartitions(InstallationCommands& commands, TargetMounts& mounts,
+                      const std::vector<TargetPartition>& partitions)
 {
     for (const TargetPartition& partition : partitions) {
         if (!fs::exists(partition.device))
@@ -107,6 +129,8 @@ bool formatPartitions(InstallationCommands& commands, const std::vector<TargetPa
         std::vector<std::string> command = mkfsCommand(partition.fsType, label);
         command.push_back(partition.device);
         if (!commands.exec(command))
+            return false;
+        if (!partition.subvolumes.empty() && !createSubvolumes(commands, mounts, partition))
             return false;
     }
     return true;

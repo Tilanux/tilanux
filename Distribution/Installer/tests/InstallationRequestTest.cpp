@@ -20,16 +20,12 @@ TEST(Installer, optionsRoundTrip)
     options.snapshot = "revision";
     options.languageHint = "de_DE.UTF-8";
     options.keyboardHint = "de";
-    options.payloadPath = "/run/live/medium/system/filesystem.squashfs";
-    options.payloadDigest = "abc123";
     const std::optional<Options> back = optionsFromMap(toMap(options));
     ASSERT_TRUE(back);
     EXPECT_EQ(back->disk, options.disk);
     EXPECT_EQ(back->snapshot, options.snapshot);
     EXPECT_EQ(back->languageHint, options.languageHint);
     EXPECT_EQ(back->keyboardHint, options.keyboardHint);
-    EXPECT_EQ(back->payloadPath, options.payloadPath);
-    EXPECT_EQ(back->payloadDigest, options.payloadDigest);
     EXPECT_FALSE(back->manual);
 
     // disk and snapshot identify the reviewed destination and are required.
@@ -54,6 +50,10 @@ TEST(Installer, carriesNoPersonalFields)
     // or installed-system language.
     for (const char* key : {"fullName", "userName", "password", "picture", "hostName", "timeZone", "language"})
         EXPECT_FALSE(map.contains(key)) << key;
+    // Nor does it name the payload to deploy or its digest: the service reads
+    // both from its own configuration and the medium's manifest.
+    for (const char* key : {"payloadPath", "payloadDigest"})
+        EXPECT_FALSE(map.contains(key)) << key;
 }
 
 TEST(Installer, explicitManualMode)
@@ -74,21 +74,19 @@ TEST(Installer, explicitManualMode)
     EXPECT_FALSE(optionsFromMap(toMap(options)));
 }
 
-TEST(Installer, hintsAndPayloadAreOptional)
+TEST(Installer, hintsAreOptional)
 {
     Options options;
     options.disk = "/dev/sda";
     options.snapshot = "revision";
-    // Absent hints and payload serialise to nothing and parse back empty.
+    // Absent hints serialise to nothing and parse back empty.
     const tilanux::base::dbus::VariantMap map = toMap(options);
-    for (const char* key : {"languageHint", "keyboardHint", "payloadPath", "payloadDigest"})
+    for (const char* key : {"languageHint", "keyboardHint"})
         EXPECT_FALSE(map.contains(key)) << key;
     const std::optional<Options> back = optionsFromMap(map);
     ASSERT_TRUE(back);
     EXPECT_TRUE(back->languageHint.empty());
     EXPECT_TRUE(back->keyboardHint.empty());
-    EXPECT_TRUE(back->payloadPath.empty());
-    EXPECT_TRUE(back->payloadDigest.empty());
 
     // A present hint of the wrong type is rejected.
     options.languageHint = "de_DE.UTF-8";

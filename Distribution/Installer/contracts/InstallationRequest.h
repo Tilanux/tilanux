@@ -18,7 +18,9 @@ inline constexpr char kService[] = "org.tilanux.Installer";
 inline constexpr char kPath[] = "/org/tilanux/Installer";
 inline constexpr char kInterface[] = "org.tilanux.Installer";
 
-// The stages Progress names, in order.
+// The stages Progress names, in order. In "verify" the service checks the
+// medium's system payload; nothing is written to the destination before it ends.
+inline constexpr char kStageVerify[] = "verify";
 inline constexpr char kStagePrepare[] = "prepare";
 inline constexpr char kStageCopy[] = "copy";
 inline constexpr char kStageConfigure[] = "configure";
@@ -28,7 +30,9 @@ inline constexpr char kStageFinish[] = "finish";
 // Install requires an explicit mode and the snapshot the user reviewed. It
 // carries no account, password, picture, host name, time zone or installed-
 // system language: personalisation happens once, in the Setup Assistant of the
-// installed system.
+// installed system. Nor does it name the system payload or its digest: the
+// service runs as root and takes both from its own configuration and the
+// medium's manifest, never from a client.
 struct Options
 {
     std::string disk;
@@ -38,10 +42,6 @@ struct Options
     // "de_DE.UTF-8".
     std::string languageHint;
     std::string keyboardHint;
-    // The system payload the service deploys and the SHA-256 digest it
-    // verifies against the on-medium manifest before the first write.
-    std::string payloadPath;
-    std::string payloadDigest;
     // Only manual installation carries a partition plan.
     tilanux::base::dbus::VariantMap partitioning;
     bool manual = false;

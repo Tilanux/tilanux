@@ -315,7 +315,7 @@ void InstallationRequestHandler::start(installer::Options options)
         return;
     }
     m_phase = "running";
-    m_stage = installer::kStagePrepare;
+    m_stage = installer::kStageVerify;
     m_object->emitPropertiesChanged({"Running"});
     if (m_thread.joinable())
         m_thread.join();

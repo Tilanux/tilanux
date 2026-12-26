@@ -107,6 +107,15 @@ bool InstallationCommands::exec(const std::vector<std::string>& command, const s
     return run(command, input, line, output, 0);
 }
 
+bool InstallationCommands::execWithFile(const std::vector<std::string>& command, int file,
+                                        const std::function<void(std::string_view line)>& line)
+{
+    // The standard streams are the command's own; the file is never one of them.
+    if (file <= STDERR_FILENO)
+        return fail("No file to give " + (command.empty() ? std::string("the command") : command.front()) + '.');
+    return run(command, {}, line, nullptr, 0, file);
+}
+
 bool InstallationCommands::chrootQuery(std::vector<std::string> command, std::string* output)
 {
     command.insert(command.begin(), {"chroot", m_target});
@@ -115,7 +124,7 @@ bool InstallationCommands::chrootQuery(std::vector<std::string> command, std::st
 
 bool InstallationCommands::run(const std::vector<std::string>& command, const std::string& input,
                                const std::function<void(std::string_view line)>& line, std::string* output,
-                               int highestSuccess)
+                               int highestSuccess, int file)
 {
     if (command.empty())
         return fail("No command to run.");
@@ -144,7 +153,11 @@ bool InstallationCommands::run(const std::vector<std::string>& command, const st
         ::dup2(in[0], STDIN_FILENO);
         ::dup2(out[1], STDOUT_FILENO);
         ::dup2(out[1], STDERR_FILENO);
-        ::close_range(3, ~0U, 0);
+        // The given file as descriptor 3, open across exec. dup2 onto the
+        // same number would keep close-on-exec, so that case clears it.
+        if (file >= 0 && (file == 3 ? ::fcntl(3, F_SETFD, 0) != 0 : ::dup2(file, 3) != 3))
+            ::_exit(127);
+        ::close_range(file >= 0 ? 4 : 3, ~0U, 0);
         ::execvpe(argv[0], argv.data(), const_cast<char* const*>(kEnvironment));
         ::_exit(127);
     }

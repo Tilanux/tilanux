@@ -427,6 +427,10 @@ msgid "Waiting for authorization…"
 msgstr ""
 
 #: application/pages/ProgressPage.cpp
+msgid "Checking the installation medium…"
+msgstr ""
+
+#: application/pages/ProgressPage.cpp
 msgid "Copying the system…"
 msgstr ""
 

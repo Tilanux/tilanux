@@ -38,12 +38,17 @@ neither acts while a job runs.
   encoding.
 - `service/`: `tilanux-installer-service`. `InstallationRequestHandler`
   publishes `org.tilanux.Installer`, checks and authorizes each request and
-  runs `InstallationExecution` on a thread of its own. The execution
-  confirms that the destination's identity and layout are still the
-  reviewed ones, then runs the stages in order (target preparation,
-  partition creation, target mounts, extraction of the system image, target
-  configuration, live package removal, boot loader installation and the
-  initramfs) through `InstallationCommands`, which logs
+  runs `InstallationExecution` on a thread of its own. The execution first
+  checks the medium's system payload (`system/filesystem.squashfs`) against
+  its manifest (`system/payload.manifest`, format in
+  `PayloadVerification.h`) and refuses a damaged medium before anything is
+  written. It then confirms that the destination's identity and layout are
+  still the reviewed ones and runs the stages in order (target preparation,
+  partition creation with the Btrfs subvolumes `@` and `@home`, target
+  mounts, extraction of the verified payload, target configuration, boot
+  loader installation and the initramfs). The payload holds the operating
+  system only, so nothing is removed from the target. The stages run
+  through `InstallationCommands`, which logs
   every command, checks its exit status and refuses to run once the
   destination disk changes. A failure reports which parts of the disk may
   have been changed; nothing is rolled back. `TargetPackages` asks the
@@ -54,7 +59,8 @@ neither acts while a job runs.
 ## Dependencies
 
 The installer uses TilanuxUI; GoogleTest for the tests. At run time
-the service needs util-linux, fdisk, e2fsprogs, dosfstools and squashfs-tools.
+the service needs util-linux, fdisk, e2fsprogs, btrfs-progs, dosfstools and
+squashfs-tools.
 
 ```sh
 sudo apt install cmake pkg-config libgtest-dev

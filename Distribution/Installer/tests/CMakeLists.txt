@@ -6,6 +6,7 @@ add_executable(installer-tests
     InstallationRequestTest.cpp
     LanguageConfigurationTest.cpp
     PartitionPlanTest.cpp
+    PayloadVerificationTest.cpp
     PowerInhibitionTest.cpp
     StorageDeviceDiscoveryTest.cpp
     WindowTest.cpp

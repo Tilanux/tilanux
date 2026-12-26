@@ -25,10 +25,6 @@ dbus::VariantMap toMap(const Options& options)
         map["languageHint"] = dbus::Variant(options.languageHint);
     if (!options.keyboardHint.empty())
         map["keyboardHint"] = dbus::Variant(options.keyboardHint);
-    if (!options.payloadPath.empty())
-        map["payloadPath"] = dbus::Variant(options.payloadPath);
-    if (!options.payloadDigest.empty())
-        map["payloadDigest"] = dbus::Variant(options.payloadDigest);
     if (!options.partitioning.empty())
         map["partitioning"] = dbus::Variant(options.partitioning);
     return map;
@@ -50,12 +46,10 @@ std::optional<Options> optionsFromMap(const dbus::VariantMap& map)
             return std::nullopt;
         *value = *text;
     }
-    // The hints and the payload pair are optional.
+    // The hints are optional.
     for (auto [key, value] : std::initializer_list<std::pair<const char*, std::string*>> {
                  {"languageHint", &options.languageHint},
                  {"keyboardHint", &options.keyboardHint},
-                 {"payloadPath", &options.payloadPath},
-                 {"payloadDigest", &options.payloadDigest},
          }) {
         if (const auto found = map.find(key); found != map.end()) {
             const std::optional<std::string> text = found->second.get<std::string>();

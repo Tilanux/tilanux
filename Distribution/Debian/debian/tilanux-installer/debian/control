@@ -18,6 +18,7 @@ Architecture: any
 Depends: tilanux-release,
          tilanux-framework (>= 2.0~),
          tilanux-ui1,
+         btrfs-progs,
          dosfstools,
          e2fsprogs,
          fdisk,
@@ -27,7 +28,8 @@ Depends: tilanux-release,
          ${misc:Depends},
          ${shlibs:Depends}
 Description: Tilanux installer
- Installs Tilanux from the live system onto a disk. It is meant for the live
- image only: installing the system removes it. The Tilanux wordmark it
+ Installs Tilanux onto a disk from the installation environment. It verifies
+ the installation medium's system payload against its manifest and deploys
+ it; the payload never contains the installer. The Tilanux wordmark it
  presents comes from the tilanux-release package's shared
  /usr/share/tilanux/wordmark.png.

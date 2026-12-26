@@ -6,16 +6,15 @@
 
 #pragma once
 
+#include "contracts/PartitionPlan.h"
+
 #include <cstdint>
 #include <optional>
 #include <string>
 #include <vector>
 
-namespace installer {
-class PartitionPlan;
-}
-
 class InstallationCommands;
+class TargetMounts;
 
 // A partition the installed system mounts or swaps to.
 struct TargetPartition
@@ -24,6 +23,10 @@ struct TargetPartition
     std::string mountPoint;
     std::string fsType;
     bool format = false;
+    // The plan's Btrfs subvolumes: when there are any, the partition is
+    // mounted only through them, each at its own mount point, and never
+    // from its top level.
+    std::vector<installer::BtrfsSubvolume> subvolumes;
 };
 
 // Writes the plan's partition table changes to the disk, then finds the
@@ -33,8 +36,10 @@ std::optional<std::vector<TargetPartition>> createPartitions(InstallationCommand
                                                              const installer::PartitionPlan& plan);
 
 // Every partition must have appeared; makes the file systems of those to be
-// formatted.
-bool formatPartitions(InstallationCommands& commands, const std::vector<TargetPartition>& partitions);
+// formatted and, in a new Btrfs file system, its subvolumes at the top level.
+// The top level is mounted at the target only while they are created.
+bool formatPartitions(InstallationCommands& commands, TargetMounts& mounts,
+                      const std::vector<TargetPartition>& partitions);
 
 // The EFI system partition is among those formatted, so nothing else boots
 // from it.

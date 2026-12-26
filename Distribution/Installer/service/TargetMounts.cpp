@@ -36,24 +36,56 @@ bool TargetMounts::mount(std::vector<std::string> arguments, const std::string& 
     return true;
 }
 
+bool TargetMounts::unmountLast()
+{
+    if (m_mountPoints.empty())
+        return m_commands.fail("Nothing is mounted to unmount.");
+    if (!m_commands.exec({"umount", m_mountPoints.back()}))
+        return false;
+    m_mountPoints.pop_back();
+    return true;
+}
+
 bool TargetMounts::mountPartitions(const std::vector<TargetPartition>& partitions)
 {
     std::error_code error;
     fs::create_directories(m_commands.target(), error);
+    const std::vector<TargetFileSystem> fileSystems = targetFileSystems(partitions);
     std::vector<std::string> mountPoints;
-    for (const TargetPartition& partition : partitions)
-        mountPoints.push_back(partition.mountPoint);
+    for (const TargetFileSystem& fileSystem : fileSystems)
+        mountPoints.push_back(fileSystem.mountPoint);
     for (const size_t index : mountOrder(mountPoints)) {
-        const TargetPartition& partition = partitions[index];
-        if (partition.mountPoint == installer::kMountSwap)
+        const TargetFileSystem& fileSystem = fileSystems[index];
+        if (fileSystem.mountPoint == installer::kMountSwap)
             continue;
         const std::string mountPoint
-                = partition.mountPoint == "/" ? m_commands.target() : m_commands.inTarget(partition.mountPoint);
+                = fileSystem.mountPoint == "/" ? m_commands.target() : m_commands.inTarget(fileSystem.mountPoint);
         fs::create_directories(mountPoint, error);
-        if (!mount({partition.device}, mountPoint))
+        if (!mount(mountArguments(fileSystem), mountPoint))
             return false;
     }
     return true;
+}
+
+std::vector<TargetFileSystem> targetFileSystems(const std::vector<TargetPartition>& partitions)
+{
+    std::vector<TargetFileSystem> fileSystems;
+    for (const TargetPartition& partition : partitions) {
+        if (partition.subvolumes.empty()) {
+            fileSystems.push_back({partition.device, partition.mountPoint, partition.fsType, {}});
+            continue;
+        }
+        for (const installer::BtrfsSubvolume& subvolume : partition.subvolumes)
+            fileSystems.push_back({partition.device, subvolume.mountPoint, partition.fsType, subvolume.name});
+    }
+    return fileSystems;
+}
+
+std::vector<std::string> mountArguments(const TargetFileSystem& fileSystem)
+{
+    if (fileSystem.subvolume.empty())
+        return {fileSystem.device};
+    return {"-t", fileSystem.fsType, "-o", "subvol=" + fileSystem.subvolume, fileSystem.device};
 }
 
 bool TargetMounts::mountChrootFileSystems(bool efiVariables)

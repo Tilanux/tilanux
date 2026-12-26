@@ -56,6 +56,8 @@ void ProgressPage::setProgress(const std::string& stage, double fraction, bool u
         text = tr("Waiting for the installer service…");
     else if (stage.empty())
         text = tr("Waiting for authorization…");
+    else if (stage == installer::kStageVerify)
+        text = tr("Checking the installation medium…");
     else if (stage == installer::kStageCopy)
         text = tr("Copying the system…");
     else if (stage == installer::kStageConfigure)

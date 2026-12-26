@@ -38,6 +38,12 @@ public:
     // writes to stdout or stderr is logged and passed to `line`. True only for exit status 0.
     bool exec(const std::vector<std::string>& command, const std::string& input = {},
               const std::function<void(std::string_view line)>& line = {}, std::string* output = nullptr);
+    // exec() with the open file `file` as the command's descriptor 3, which
+    // the command is given as kInheritedFile. It reopens that very file, so
+    // a path that comes to name another one meanwhile does not matter.
+    bool execWithFile(const std::vector<std::string>& command, int file,
+                      const std::function<void(std::string_view line)>& line = {});
+    static constexpr char kInheritedFile[] = "/proc/self/fd/3";
     // The command run inside the target.
     bool chroot(std::vector<std::string> command, const std::string& input = {}, std::string* output = nullptr);
     // A query run inside the target whose exit status 1 is an answer, such as
@@ -59,9 +65,11 @@ public:
     void clearError() { m_error.clear(); }
 
 private:
-    // exec() with exit statuses up to `highestSuccess` counted as success.
+    // exec() with exit statuses up to `highestSuccess` counted as success and,
+    // unless it is -1, `file` as the command's descriptor 3.
     bool run(const std::vector<std::string>& command, const std::string& input,
-             const std::function<void(std::string_view line)>& line, std::string* output, int highestSuccess);
+             const std::function<void(std::string_view line)>& line, std::string* output, int highestSuccess,
+             int file = -1);
 
     std::string m_target;
     std::string m_logPath;

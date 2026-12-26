@@ -7,7 +7,6 @@
 #include "InstallationExecution.h"
 
 #include "BootloaderInstallation.h"
-#include "LivePackageRemoval.h"
 #include "PartitionCreation.h"
 #include "TargetConfiguration.h"
 #include "DiskLayoutReading.h"
@@ -26,7 +25,8 @@ namespace fs = std::filesystem;
 namespace strings = tilanux::base::strings;
 
 // How much of the whole each stage has done when it ends.
-static constexpr double kPrepared = 0.04;
+static constexpr double kVerified = 0.06;
+static constexpr double kPrepared = 0.09;
 static constexpr double kCopied = 0.70;
 static constexpr double kConfigured = 0.82;
 static constexpr double kBootable = 0.92;
@@ -74,35 +74,44 @@ bool InstallationExecution::install()
 {
     const bool uefi = fs::exists("/sys/firmware/efi");
 
-    progress(installer::kStagePrepare, 0);
-    // The static image of the medium, never the live system's writable
-    // overlay: nothing the live session changed reaches the installed system.
-    if (!fs::exists(m_paths.squashfs))
-        return m_commands.fail("The live system image " + m_paths.squashfs + " is missing.");
-    // Swap and file systems the live session uses on the disk; releasing them
-    // changes nothing on it.
+    // The system payload, checked before anything is done to the destination
+    // disk (9.6, 9.7). It stays open from here on, and the extraction reads
+    // this descriptor: what is deployed is the file that was verified, even if
+    // its path came to name another one. Its content cannot change in between
+    // either: on the medium it lies on a read-only ISO 9660 file system.
+    progress(installer::kStageVerify, 0);
+    tilanux::base::dbus::UnixFd payload;
+    if (!openVerifiedPayload(payload))
+        return false;
+
+    progress(installer::kStagePrepare, kVerified);
+    // Swap and file systems the installation session uses on the disk;
+    // releasing them changes nothing on it.
     if (!releaseDestination(m_commands, m_options.disk) || !confirmDestination())
         return false;
     m_destinationWritten = true;
     const std::optional<std::vector<TargetPartition>> partitions
             = createPartitions(m_commands, m_options.disk, m_plan);
-    if (!partitions || !formatPartitions(m_commands, *partitions) || !m_mounts.mountPartitions(*partitions))
+    if (!partitions || !formatPartitions(m_commands, m_mounts, *partitions) || !m_mounts.mountPartitions(*partitions))
         return false;
 
-    // The live image, extracted onto the mounted partitions.
+    // The verified payload, extracted onto the mounted partitions; a Btrfs
+    // system lands in its subvolumes, not at the top level.
     progress(installer::kStageCopy, kPrepared);
     const auto copied = [this](std::string_view line) {
         if (const std::optional<double> fraction = unsquashfsProgress(line))
             progress(installer::kStageCopy, kPrepared + (kCopied - kPrepared) * *fraction);
     };
-    if (!m_commands.exec({"unsquashfs", "-f", "-percentage", "-d", m_paths.target, m_paths.squashfs}, {}, copied))
+    if (!m_commands.execWithFile({"unsquashfs", "-f", "-percentage", "-d", m_paths.target,
+                                  InstallationCommands::kInheritedFile},
+                                 payload.fd(), copied))
         return false;
 
     progress(installer::kStageConfigure, kCopied);
-    // The installer creates no account: personalisation and the first account
-    // are the Setup Assistant's, in the installed system.
-    if (!m_mounts.mountChrootFileSystems(uefi && m_paths.nvram) || !configureTarget(m_commands, m_options, *partitions)
-        || !removeLivePackages(m_commands))
+    // The payload holds the operating system only, so nothing is removed
+    // from the target. The installer creates no account: personalisation and
+    // the first account are the Setup Assistant's, in the installed system.
+    if (!m_mounts.mountChrootFileSystems(uefi && m_paths.nvram) || !configureTarget(m_commands, m_options, *partitions))
         return false;
 
     progress(installer::kStageBootloader, kConfigured);
@@ -123,6 +132,28 @@ bool InstallationExecution::install()
     return m_commands.copyLogToTarget() && m_commands.exec({"sync"});
 }
 
+bool InstallationExecution::openVerifiedPayload(tilanux::base::dbus::UnixFd& payload)
+{
+    const auto damaged = [this](const std::string& problem) {
+        return m_commands.fail("The installation medium is damaged: " + problem
+                               + " Use another copy of the installation medium.");
+    };
+    PayloadManifest manifest;
+    if (const std::string problem = readPayloadManifest(m_paths.manifest, manifest); !problem.empty())
+        return damaged(problem);
+    tilanux::base::dbus::UnixFd file;
+    if (const std::string problem = openPayload(m_paths.payload, file); !problem.empty())
+        return damaged(problem);
+    m_commands.log("Verifying the system payload " + m_paths.payload + " of revision " + manifest.revision + ", "
+                   + std::to_string(manifest.bytes) + " bytes, against " + m_paths.manifest + ".\n");
+    const auto verified = [this](double fraction) { progress(installer::kStageVerify, kVerified * fraction); };
+    if (const std::string problem = verifyPayload(file.fd(), manifest, verified); !problem.empty())
+        return damaged(problem);
+    m_commands.log("The system payload matches its manifest.\n");
+    payload = std::move(file);
+    return true;
+}
+
 bool InstallationExecution::confirmDestination()
 {
     // readLayout runs lsblk and sfdisk as Processes, which need an event loop
@@ -140,6 +171,8 @@ bool InstallationExecution::confirmDestination()
 
 static const char* stageDescription(std::string_view stage)
 {
+    if (stage == installer::kStageVerify)
+        return "checking the installation medium";
     if (stage == installer::kStageCopy)
         return "copying the system";
     if (stage == installer::kStageConfigure)
