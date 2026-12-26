@@ -29,7 +29,9 @@ struct Publisher;
 class ProcessManager
 {
 public:
-    explicit ProcessManager(SessionRole role = SessionRole::Desktop);
+    // `greeterSocket` is given to the compositor alone; empty for a role
+    // whose compositor hands no login over.
+    explicit ProcessManager(SessionRole role = SessionRole::Desktop, std::string greeterSocket = {});
     ~ProcessManager();
 
     enum class Ending {
@@ -89,6 +91,7 @@ private:
     tilanux::base::Timer m_exitTimer;
     std::vector<std::unique_ptr<Publisher>> m_publishers;
     const SessionRole m_role;
+    const std::string m_greeterSocket;
     bool m_started = false;
     bool m_compositorReady = false;
     bool m_desktopStarted = false;

@@ -10,8 +10,11 @@
 #include "JournalStream.h"
 
 #include <fcntl.h>
+#include <string_view>
 #include <sys/epoll.h>
 #include <unistd.h>
+
+extern char** environ;
 
 using namespace std::chrono_literals;
 
@@ -79,7 +82,7 @@ void CompositorProcess::readReady()
 
 void CompositorProcess::start(const std::string& program, SessionRole role, const std::string& socket,
                               const std::string& controlSocket, int timeoutMs,
-                              const std::string& xwaylandReadyFile)
+                              const std::string& xwaylandReadyFile, const std::string& greeterSocket)
 {
     if (m_process.isRunning() || m_readFd >= 0)
         return;
@@ -112,6 +115,17 @@ void CompositorProcess::start(const std::string& program, SessionRole role, cons
         readReady();
     });
     m_process.setInheritedFd(writeFd);
+    // The session's environment, which never holds the greeter socket, and
+    // for this one program the socket.
+    std::vector<std::string> environment;
+    if (!greeterSocket.empty()) {
+        for (char** entry = environ; *entry; ++entry) {
+            if (!std::string_view(*entry).starts_with("GREETD_SOCK="))
+                environment.emplace_back(*entry);
+        }
+        environment.push_back("GREETD_SOCK=" + greeterSocket);
+    }
+    m_process.setEnvironment(std::move(environment));
     const bool started = startWithOwnJournalStream(m_process, program, arguments);
     close(writeFd);
     if (!started) {

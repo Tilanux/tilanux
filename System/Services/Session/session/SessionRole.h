@@ -51,15 +51,16 @@ inline const char *sessionRoleName(SessionRole role)
     std::abort();
 }
 
-// The program a role's session exists to host, started once the compositor
-// is ready and restarted like the core processes: the Setup Assistant in the
-// Setup role. The other roles host none of their own; their applications
-// come from autostart.
-inline std::optional<std::string_view> sessionRoleProgram(SessionRole role)
+// Whether the role's compositor hands a login over to the display manager:
+// only the Setup shell's Session_Handoff does, so only the Setup role's
+// compositor is given the greeter socket (GREETD_SOCK). The session manager
+// keeps it out of its own environment, the D-Bus activation and systemd user
+// environments, and every other program it starts. The Setup shell also
+// starts the Setup Assistant itself; the session manager hosts no program of
+// a role.
+inline bool roleHandsOffSession(SessionRole role)
 {
-    if (role == SessionRole::Setup)
-        return "tilanux-setup-assistant";
-    return std::nullopt;
+    return role == SessionRole::Setup;
 }
 
 #endif // TILANUX_SESSION_SESSION_ROLE_H

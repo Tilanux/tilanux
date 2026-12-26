@@ -95,12 +95,13 @@ static std::vector<std::string> splitCommand(const std::string &command)
     return arguments;
 }
 
-ProcessManager::ProcessManager(SessionRole role)
+ProcessManager::ProcessManager(SessionRole role, std::string greeterSocket)
     : m_compositorProcess(std::make_unique<CompositorProcess>())
     , m_shellConnection(std::make_unique<ShellConnection>())
     , m_shellProcess(std::make_unique<ShellProcess>())
     , m_shellRestart(std::make_unique<RestartPolicy>("tilanux-file-presentation", [this] { startShell(); }))
     , m_role(role)
+    , m_greeterSocket(std::move(greeterSocket))
 {
     m_shellProcess->onFinished = [this](int code, bool crashed) {
         onShellFinished(code, crashed);
@@ -170,7 +171,7 @@ void ProcessManager::start()
     // medium must not. A compositor that crashes is caught by the exit
     // path, so a longer wait costs nothing on fast machines.
     m_compositorProcess->start(kCompositor, m_role, m_waylandSocket, m_controlSocket, 150000,
-                               m_xwaylandEnvironment->readinessFile());
+                               m_xwaylandEnvironment->readinessFile(), m_greeterSocket);
 }
 
 void ProcessManager::publishXwaylandEnvironment(bool startDesktop)
@@ -490,12 +491,6 @@ void ProcessManager::startDesktopProcess()
     // Without it every administrator prompt fails, so it is restarted as the
     // core processes are.
     startCoreProcess("tilanux-polkit-agent");
-    // The program the role hosts, the Setup Assistant in the Setup session:
-    // with the desktop processes, once tilanux-services, whose appearance
-    // and language services it uses, is up; restarted as the core processes
-    // are, so setup never loses its window.
-    if (const std::optional<std::string_view> program = sessionRoleProgram(m_role))
-        startCoreProcess(std::string(*program));
 
     // Auto start
     m_autostartTimer.start(100ms);

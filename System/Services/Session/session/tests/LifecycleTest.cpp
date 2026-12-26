@@ -69,6 +69,23 @@ TEST(SessionLifecycle, forwardsXwaylandReadinessPath)
     process.stop();
 }
 
+// The setup session's compositor alone is given the greeter socket, which
+// the session manager keeps out of its own environment.
+TEST(SessionLifecycle, givesTheGreeterSocketToTheCompositorAlone)
+{
+    EventLoop loop;
+    unsetenv("GREETD_SOCK");
+    setenv("SESSION_TEST_CHILD", "greeter", 1);
+    setenv("SESSION_TEST_ROLE", "setup", 1);
+    CompositorProcess process;
+    Counts counts;
+    track(process, counts);
+    process.start(selfPath(), SessionRole::Setup, "test-socket", "test-control", 1000, {}, "/run/test-greeter.sock");
+    ASSERT_TRUE(runUntil(loop, [&] { return counts.ready == 1; }));
+    process.stop();
+    EXPECT_EQ(std::getenv("GREETD_SOCK"), nullptr);
+}
+
 TEST(SessionLifecycle, startupFailure)
 {
     EventLoop loop;
@@ -123,7 +140,11 @@ static int runChild(const std::string& mode, int argc, char** argv)
     if (mode == "xwayland"
         && (arguments.at(7) != "--xwayland-ready-file" || arguments.at(8) != "/test-ready.json"))
         return 4;
-    if (mode == "ready" || mode == "xwayland") {
+    // The greeter socket only where the session gave it.
+    const char* greeter = std::getenv("GREETD_SOCK");
+    if (mode == "greeter" ? !greeter || std::string(greeter) != "/run/test-greeter.sock" : greeter != nullptr)
+        return 6;
+    if (mode == "ready" || mode == "xwayland" || mode == "greeter") {
         const int fd = std::atoi(arguments.at(4).c_str());
         if (write(fd, "R", 1) != 1)
             return 3;

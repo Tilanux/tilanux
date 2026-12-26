@@ -49,10 +49,20 @@ static bool isShellVariable(const std::string &name)
 
 static bool isSessionVariable(const std::string &name)
 {
-    // Check is variable is specific to session.
+    // Check is variable is specific to session. The greeter socket is the
+    // Setup role's compositor's alone and is never taken from systemd.
     return name == "DISPLAY" || name == "XAUTHORITY" || name == "WAYLAND_DISPLAY"
-            || name == "WAYLAND_SOCKET" || //
+            || name == "WAYLAND_SOCKET" || name == "GREETD_SOCK" || //
             name.starts_with("XDG_");
+}
+
+// Reads `name` and removes it from this process's environment.
+static std::string takeEnvironmentVariable(const char *name)
+{
+    const char *value = std::getenv(name);
+    std::string taken = value ? value : "";
+    unsetenv(name);
+    return taken;
 }
 
 static bool isInputMethodModuleVariable(const std::string &name)
@@ -86,6 +96,11 @@ static void onTerminationSignal(int)
 Application::Application(int argc, char **argv, base::EventLoop &loop)
     : m_loop(loop)
 {
+    // The display manager's greeter socket, out of the environment before
+    // anything is started or the environment reaches D-Bus and systemd: only
+    // the compositor of a role that hands a login over is given it.
+    const std::string greeterSocket = takeEnvironmentVariable("GREETD_SOCK");
+
     endSessionOnTerminationSignals();
 
     // connect to D-Bus and register as an object:
@@ -107,7 +122,8 @@ Application::Application(int argc, char **argv, base::EventLoop &loop)
         m_role = *role;
     else
         CF_WARNING(sessionLog()) << "Unknown session --role; running as desktop";
-    m_processManager = std::make_unique<ProcessManager>(m_role);
+    m_processManager =
+            std::make_unique<ProcessManager>(m_role, roleHandsOffSession(m_role) ? greeterSocket : std::string());
 
     createConfigDirectory();
     initLanguage();
@@ -310,7 +326,7 @@ bool Application::syncDBusEnvironment()
     // --all only adds variables, so values exported by an earlier login stay in systemd.
     const std::string systemctl = base::paths::findExecutable("systemctl");
     if (!systemctl.empty())
-        runSync(systemctl, {"--user", "unset-environment", "GTK_IM_MODULE", "QT_IM_MODULE", "LC_ALL"});
+        runSync(systemctl, {"--user", "unset-environment", "GTK_IM_MODULE", "QT_IM_MODULE", "LC_ALL", "GREETD_SOCK"});
 
     return exitCode == 0;
 }

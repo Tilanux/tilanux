@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Asaad Khan. All rights reserved.
 // Part of Tilanux. See LICENSE and NOTICE at the repository root.
 
-// The session's roles: their names round-trip, and only the Setup role hosts
-// a program of its own, the Setup Assistant.
+// The session's roles: their names round-trip, and only the Setup role's
+// compositor hands a login over, so only it is given the greeter socket.
 
 #include <gtest/gtest.h>
 
@@ -16,10 +16,10 @@ TEST(SessionRoleTest, NamesRoundTrip)
     EXPECT_FALSE(parseSessionRole("live"));
 }
 
-TEST(SessionRoleTest, OnlyTheSetupRoleHostsTheSetupAssistant)
+TEST(SessionRoleTest, OnlyTheSetupRoleHandsALoginOver)
 {
-    EXPECT_EQ(sessionRoleProgram(SessionRole::Setup), std::string_view("tilanux-setup-assistant"));
-    EXPECT_FALSE(sessionRoleProgram(SessionRole::Desktop));
-    EXPECT_FALSE(sessionRoleProgram(SessionRole::Login));
-    EXPECT_FALSE(sessionRoleProgram(SessionRole::Installation));
+    EXPECT_TRUE(roleHandsOffSession(SessionRole::Setup));
+    EXPECT_FALSE(roleHandsOffSession(SessionRole::Desktop));
+    EXPECT_FALSE(roleHandsOffSession(SessionRole::Login));
+    EXPECT_FALSE(roleHandsOffSession(SessionRole::Installation));
 }

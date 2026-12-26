@@ -21,10 +21,11 @@ class CompositorProcess final
 public:
     CompositorProcess();
     ~CompositorProcess();
-    // The compositor builds the shell composition of `role` (--role).
+    // The compositor builds the shell composition of `role` (--role). A
+    // non-empty `greeterSocket` reaches the compositor alone, as GREETD_SOCK.
     void start(const std::string& program, SessionRole role, const std::string& socket,
                const std::string& controlSocket, int timeoutMs = 15000,
-               const std::string& xwaylandReadyFile = {});
+               const std::string& xwaylandReadyFile = {}, const std::string& greeterSocket = {});
     void stop();
 
     bool isReady() const { return m_ready; }
