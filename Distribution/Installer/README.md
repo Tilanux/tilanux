@@ -45,14 +45,27 @@ neither acts while a job runs.
   written. It then confirms that the destination's identity and layout are
   still the reviewed ones and runs the stages in order (target preparation,
   partition creation with the Btrfs subvolumes `@` and `@home`, target
-  mounts, extraction of the verified payload, target configuration, boot
+  mounts, extraction of the verified payload, target initialisation, boot
   loader installation and the initramfs). The payload holds the operating
-  system only, so nothing is removed from the target. The stages run
-  through `InstallationCommands`, which logs
-  every command, checks its exit status and refuses to run once the
-  destination disk changes. A failure reports which parts of the disk may
-  have been changed; nothing is rolled back. `TargetPackages` asks the
-  target's dpkg and installs missing packages from the medium.
+  system only, so nothing is removed from the target. `TargetConfiguration`
+  initialises the target as a machine of its own: an fstab mounting every
+  file system by UUID and each Btrfs subvolume by name, a new machine ID,
+  the first-boot setup state through the target's own
+  `tilanux-setup-state set-pending` (with the installer's language and
+  keyboard as hints) and recovery protection through the target's own
+  `tilanux-recovery enable`, whose layout check must agree with the
+  reviewed plan. Nothing of the installation environment (network
+  connections, locale, keyboard, time zone, host name) is written into the
+  target. `BootloaderInstallation` records GRUB's debconf settings, installs
+  the platform's boot loader package from the medium's offline pool
+  (`system/offline-pool`, through `TargetPackages`) and runs the target's
+  `grub-install` and `update-grub`; the target's own `update-initramfs`
+  then regenerates its initramfs. The stages run through
+  `InstallationCommands`, which logs every command, checks its exit status
+  and refuses to run once the destination disk changes. Success is reported
+  only after every stage, the unmounting of every target mount and a final
+  sync. A failure reports which parts of the disk may have been changed;
+  nothing is rolled back.
 - `data/`, `po/` and `tests/`: the desktop entries, the translations and the
   tests.
 

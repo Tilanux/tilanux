@@ -11,6 +11,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <string_view>
 
 namespace installer {
 
@@ -39,7 +40,8 @@ struct Options
     // The installer's own language and keyboard choices, recorded only as
     // preselection hints for the Setup Assistant; the service applies neither
     // to the target. Empty when not chosen. languageHint is a locale such as
-    // "de_DE.UTF-8".
+    // "de_DE.UTF-8"; keyboardHint an XKB layout with an optional variant,
+    // "us" or "fr+oss", the form the setup state records.
     std::string languageHint;
     std::string keyboardHint;
     // Only manual installation carries a partition plan.
@@ -54,6 +56,12 @@ std::optional<Options> optionsFromMap(const tilanux::base::dbus::VariantMap& map
 // A locale the system can generate in UTF-8, as the SUPPORTED file lists it,
 // such as "de_DE.UTF-8". Used to validate the language hint.
 bool isValidLocale(const std::string& locale, const std::string& supported = "/usr/share/i18n/SUPPORTED");
+
+// An XKB layout name, optionally followed by '+' and a variant name, such as
+// "us", "de+nodeadkeys" or "us+dvorak-alt-intl": lower-case letters, digits,
+// and '_' (and '-' in the variant), the layout starting with a letter. Used to
+// validate the keyboard hint. Variant names contain '-', so '+' separates.
+bool isValidKeyboardLayout(std::string_view layout);
 
 // The disk size below which there is no room for the system and its updates.
 inline constexpr uint64_t kMinimumDiskSize = 16'000'000'000;

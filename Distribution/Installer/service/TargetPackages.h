@@ -6,7 +6,6 @@
 
 #pragma once
 
-#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -14,22 +13,13 @@
 class InstallationCommands;
 class TargetMounts;
 
-// The packages of the list that the installed system has; empty when dpkg
-// cannot be asked, with the reason as the commands' error.
-std::optional<std::vector<std::string>> installedInTarget(InstallationCommands& commands,
-                                                          const std::vector<std::string>& packages);
-// The packages of the list that the installed system lacks; empty when dpkg
-// cannot be asked.
-std::optional<std::vector<std::string>> missingPackages(InstallationCommands& commands,
-                                                        const std::vector<std::string>& packages);
-
-// The medium carries the packages the live system lacks, as a repository of
-// its own; nothing is downloaded. The medium is bound into the target for it.
-bool installPackagesFromMedium(InstallationCommands& commands, TargetMounts& mounts, const std::string& medium,
-                               const std::vector<std::string>& packages);
-
-// The installed packages of dpkg-query -W -f '${db:Status-Abbrev} ${Package}\n'.
-std::vector<std::string> installedPackages(std::string_view dpkgQueryOutput);
+// Installs the packages into the target from the medium's offline pool, its
+// only package source for the purpose; nothing is downloaded (9.10). The pool
+// is bound into the target's /run for it, and its source and package lists
+// stay there, so that none of them is left in the installed system. A pool
+// that is missing is a defective medium.
+bool installFromOfflinePool(InstallationCommands& commands, TargetMounts& mounts, const std::string& pool,
+                            const std::vector<std::string>& packages);
 
 // The VERSION_CODENAME of an os-release file.
 std::string codename(std::string_view osRelease);

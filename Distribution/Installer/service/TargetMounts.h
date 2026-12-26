@@ -60,8 +60,9 @@ public:
     // What programs run inside the target need: /proc, /sys, /dev, /run and,
     // when `efiVariables`, the firmware's variables for its boot entries.
     bool mountChrootFileSystems(bool efiVariables);
-    // The last mounted first; lazily where a file system stays busy. False
-    // when one could not be unmounted at all.
+    // The last mounted first; one that stays busy is detached lazily, so the
+    // rest can be unmounted, and makes the result false with the reason as
+    // the commands' error: a file system still in use is not unmounted.
     bool unmountAll();
 
 private:

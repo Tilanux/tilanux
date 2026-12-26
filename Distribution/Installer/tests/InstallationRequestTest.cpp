@@ -113,3 +113,15 @@ TEST(Installer, locales)
     EXPECT_TRUE(isValidLocale("ja_JP.UTF-8"));
     std::filesystem::remove_all(directory);
 }
+
+TEST(Installer, keyboardLayouts)
+{
+    for (const char* layout : {"us", "de", "latam", "epo", "us+dvorak-alt-intl", "fr+oss_latin9", "us+3l-cros",
+                               "de+nodeadkeys"})
+        EXPECT_TRUE(isValidKeyboardLayout(layout)) << layout;
+    for (const char* layout : {"", "US", "1us", "_us", "us-intl", "us+", "+intl", "us+-intl", "us+intl+x", "us,de",
+                               "us intl", "us\n", "--state-path", "nec_vndr/jp", "us+Intl", "us;rm"})
+        EXPECT_FALSE(isValidKeyboardLayout(layout)) << layout;
+    EXPECT_TRUE(isValidKeyboardLayout(std::string(64, 'a')));
+    EXPECT_FALSE(isValidKeyboardLayout(std::string(65, 'a')));
+}

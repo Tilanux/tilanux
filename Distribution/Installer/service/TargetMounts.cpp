@@ -113,8 +113,14 @@ bool TargetMounts::unmountAll()
 {
     bool released = true;
     for (auto it = m_mountPoints.rbegin(); it != m_mountPoints.rend(); ++it) {
-        if (!m_commands.exec({"umount", *it}) && !m_commands.exec({"umount", "--lazy", *it}))
-            released = false;
+        if (m_commands.exec({"umount", *it}))
+            continue;
+        // Detached so that the next mounts can go, but a file system still in
+        // use is not unmounted: an installation cannot succeed with it.
+        const std::string busy = m_commands.error();
+        m_commands.exec({"umount", "--lazy", *it});
+        m_commands.fail("Cannot unmount " + *it + ": " + busy);
+        released = false;
     }
     m_mountPoints.clear();
     return released;

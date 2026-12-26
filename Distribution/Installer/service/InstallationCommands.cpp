@@ -36,20 +36,14 @@ static const char* const kEnvironment[] = {
 // The lines kept for the error message of a command that failed.
 static constexpr size_t kErrorLines = 4;
 
-// The command as a shell would read it. The account's full name, which
-// useradd takes as its --comment, is private account data and stays out of
-// the log.
+// The command as a shell would read it. No installation command carries
+// account data: the installer creates no account.
 static std::string quoted(const std::vector<std::string>& command)
 {
     std::string text;
-    bool comment = false;
     for (const std::string& argument : command) {
         if (!text.empty())
             text += ' ';
-        if (std::exchange(comment, argument == "--comment")) {
-            text += "'[full name]'";
-            continue;
-        }
         const bool plain = !argument.empty()
                 && argument.find_first_of(" \t\n'\"\\$`*?&;|<>()") == std::string::npos;
         text += plain ? argument : '\'' + strings::replaceAll(argument, "'", "'\\''") + '\'';
@@ -116,15 +110,19 @@ bool InstallationCommands::execWithFile(const std::vector<std::string>& command,
     return run(command, {}, line, nullptr, 0, file);
 }
 
-bool InstallationCommands::chrootQuery(std::vector<std::string> command, std::string* output)
+std::optional<int> InstallationCommands::chrootExitStatus(std::vector<std::string> command, std::string* output)
 {
     command.insert(command.begin(), {"chroot", m_target});
-    return run(command, {}, {}, output, 1);
+    int exitStatus = -1;
+    // Every exit status counts as run; only one that cannot be had fails.
+    if (!run(command, {}, {}, output, 255, -1, &exitStatus))
+        return std::nullopt;
+    return exitStatus;
 }
 
 bool InstallationCommands::run(const std::vector<std::string>& command, const std::string& input,
                                const std::function<void(std::string_view line)>& line, std::string* output,
-                               int highestSuccess, int file)
+                               int highestSuccess, int file, int* exitStatus)
 {
     if (command.empty())
         return fail("No command to run.");
@@ -169,16 +167,15 @@ bool InstallationCommands::run(const std::vector<std::string>& command, const st
         return fail(std::string("Cannot start ") + command.front() + ": " + std::strerror(errno));
     }
 
-    // Small enough for the pipe: a password or a partition table.
+    // Small enough for the pipe: a partition table or debconf selections.
     const bool sent = input.empty()
             || file::writeWithoutSigpipe(in[1], input.data(), input.size()) == ssize_t(input.size());
     ::close(in[1]);
 
     std::string pending;
     std::vector<std::string> tail;
-    const bool secret = command.size() > 2 && command[0] == "chroot" && command[2] == "chpasswd";
     const auto takeLine = [&](std::string text) {
-        if (text.empty() || secret)
+        if (text.empty())
             return;
         log(text + '\n');
         if (output)
@@ -214,10 +211,12 @@ bool InstallationCommands::run(const std::vector<std::string>& command, const st
     }
     if (!sent)
         return fail("Could not send all input to " + command.front());
+    if (WIFEXITED(status) && exitStatus)
+        *exitStatus = WEXITSTATUS(status);
     if (WIFEXITED(status) && WEXITSTATUS(status) <= highestSuccess)
         return true;
 
-    std::string message = secret ? "Could not set the account password" : command.front() + " failed";
+    std::string message = command.front() + " failed";
     if (WIFEXITED(status))
         message += " with exit code " + std::to_string(WEXITSTATUS(status));
     if (!tail.empty())

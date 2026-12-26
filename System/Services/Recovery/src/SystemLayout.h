@@ -57,7 +57,10 @@ struct SystemLayout
 
 // The layout of the running system (or of the root directory this process
 // was started in: the installer runs it chrooted into the target with /proc
-// mounted and the target's file systems mounted beneath it).
+// mounted and the target's file systems mounted beneath it). That needs no
+// option: the kernel lists in /proc/self/mountinfo only the mounts reachable
+// from the process's root directory, with mount points relative to it, so a
+// chrooted process sees the target's mounts as the booted target will.
 Outcome<SystemLayout> inspectSystemLayout();
 
 } // namespace tilanux::recovery

@@ -291,10 +291,13 @@ std::string InstallationRequestHandler::checkOptions(const installer::Options& o
     if (planned)
         *planned = std::move(*plan);
     // The request carries no account, password, picture, host name or time
-    // zone. The language is only a preselection hint for the Setup Assistant;
-    // it must still name a locale the system can generate.
+    // zone. The language and keyboard are only preselection hints for the
+    // Setup Assistant; they must still name a locale the system can generate
+    // and a keyboard layout, since they become the target's setup state.
     if (!options.languageHint.empty() && !installer::isValidLocale(options.languageHint))
         return "Not a locale the system can use: " + options.languageHint;
+    if (!options.keyboardHint.empty() && !installer::isValidKeyboardLayout(options.keyboardHint))
+        return "Not a keyboard layout: " + options.keyboardHint;
     return {};
 }
 

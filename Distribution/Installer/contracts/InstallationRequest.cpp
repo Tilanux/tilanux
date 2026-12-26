@@ -84,4 +84,28 @@ bool isValidLocale(const std::string& locale, const std::string& supported)
     return false;
 }
 
+bool isValidKeyboardLayout(std::string_view layout)
+{
+    // Bounded like XKB's own names; nothing that a shell, a key=value line or
+    // an option parser would read as anything but a name.
+    static constexpr size_t kMaximumName = 64;
+    const auto isName = [](std::string_view name, bool variant) {
+        if (name.empty() || name.size() > kMaximumName)
+            return false;
+        if (!variant && !(name.front() >= 'a' && name.front() <= 'z'))
+            return false;
+        if (variant && name.front() == '-')
+            return false;
+        for (const char c : name) {
+            if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || (variant && c == '-')))
+                return false;
+        }
+        return true;
+    };
+    const size_t plus = layout.find('+');
+    if (plus == std::string_view::npos)
+        return isName(layout, false);
+    return isName(layout.substr(0, plus), false) && isName(layout.substr(plus + 1), true);
+}
+
 } // namespace installer

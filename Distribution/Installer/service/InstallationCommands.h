@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <functional>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -34,8 +35,8 @@ public:
     // The log so far, into the installed system's /var/log/installer.
     bool copyLogToTarget();
 
-    // The program with its arguments, its input on stdin; except for password handling, every line it
-    // writes to stdout or stderr is logged and passed to `line`. True only for exit status 0.
+    // The program with its arguments, its input on stdin; every line it writes to stdout or stderr is
+    // logged and passed to `line`. True only for exit status 0.
     bool exec(const std::vector<std::string>& command, const std::string& input = {},
               const std::function<void(std::string_view line)>& line = {}, std::string* output = nullptr);
     // exec() with the open file `file` as the command's descriptor 3, which
@@ -46,10 +47,10 @@ public:
     static constexpr char kInheritedFile[] = "/proc/self/fd/3";
     // The command run inside the target.
     bool chroot(std::vector<std::string> command, const std::string& input = {}, std::string* output = nullptr);
-    // A query run inside the target whose exit status 1 is an answer, such as
-    // dpkg-query for names that are not installed. Any other non-zero status,
-    // or a command that cannot run, is a failure.
-    bool chrootQuery(std::vector<std::string> command, std::string* output);
+    // A command run inside the target whose exit statuses each mean
+    // something to the caller: the status it exited with, or empty, with the
+    // reason as the error, when it could not be run or did not exit.
+    std::optional<int> chrootExitStatus(std::vector<std::string> command, std::string* output);
     // `path` is one of inTarget(); the error names it as the installed system
     // sees it.
     bool writeFile(const std::string& path, const std::string& contents, unsigned mode = 0644);
@@ -65,11 +66,12 @@ public:
     void clearError() { m_error.clear(); }
 
 private:
-    // exec() with exit statuses up to `highestSuccess` counted as success and,
-    // unless it is -1, `file` as the command's descriptor 3.
+    // exec() with exit statuses up to `highestSuccess` counted as success,
+    // unless it is -1 `file` as the command's descriptor 3, and the exit
+    // status, when the command exited, in `exitStatus`.
     bool run(const std::vector<std::string>& command, const std::string& input,
              const std::function<void(std::string_view line)>& line, std::string* output, int highestSuccess,
-             int file = -1);
+             int file = -1, int* exitStatus = nullptr);
 
     std::string m_target;
     std::string m_logPath;

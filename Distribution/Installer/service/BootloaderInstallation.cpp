@@ -9,27 +9,20 @@
 #include "InstallationCommands.h"
 #include "TargetPackages.h"
 
-#include "base/Strings.h"
-
+#include <algorithm>
 #include <filesystem>
 
 namespace fs = std::filesystem;
-namespace strings = tilanux::base::strings;
 
 bool installBootloader(InstallationCommands& commands, TargetMounts& mounts, const BootloaderTarget& target)
 {
-    // The live image carries the boot loader's programs; the packages that
-    // keep it up to date come from the medium's pool where it has one.
-    const std::optional<std::vector<std::string>> wanted = missingPackages(commands, bootloaderPackages(target.uefi));
-    if (!wanted)
+    // Before the package is installed: its maintainer scripts read them.
+    const std::string selections
+            = bootloaderSelections(target, target.uefi ? std::string() : persistentDiskPath(target.disk));
+    if (!selections.empty() && !commands.chroot({"debconf-set-selections"}, selections))
         return false;
-    const std::vector<std::string>& missing = *wanted;
-    if (!missing.empty() && fs::is_directory(target.medium + "/dists")) {
-        if (!installPackagesFromMedium(commands, mounts, target.medium, missing))
-            return false;
-    } else if (!missing.empty()) {
-        commands.log("The medium has no package pool; " + strings::join(missing, " ") + " stay uninstalled.\n");
-    }
+    if (!installFromOfflinePool(commands, mounts, target.offlinePool, bootloaderPackages(target.uefi)))
+        return false;
 
     std::vector<std::string> command;
     if (target.uefi) {
@@ -44,15 +37,7 @@ bool installBootloader(InstallationCommands& commands, TargetMounts& mounts, con
     } else {
         command = {"grub-install", "--target=i386-pc", "--recheck", target.disk};
     }
-    if (!commands.chroot(command))
-        return false;
-    // The boot menu lists the other systems on this computer.
-    std::error_code error;
-    fs::create_directories(commands.inTarget("/etc/default/grub.d"), error);
-    if (!commands.writeFile(commands.inTarget("/etc/default/grub.d/tilanux-installer.cfg"),
-                            "GRUB_DISABLE_OS_PROBER=false\n"))
-        return false;
-    return commands.chroot({"update-grub"});
+    return commands.chroot(command) && commands.chroot({"update-grub"});
 }
 
 std::vector<std::string> bootloaderPackages(bool uefi)
@@ -65,6 +50,37 @@ std::vector<std::string> bootloaderPackages(bool uefi)
         return {"grub-efi-amd64"};
     return {"grub-pc"};
 #endif
+}
+
+std::string bootloaderSelections(const BootloaderTarget& target, const std::string& biosDevice)
+{
+    const std::string package = bootloaderPackages(target.uefi).front();
+    if (!target.uefi)
+        return package + " grub-pc/install_devices multiselect " + biosDevice + '\n';
+    std::string text;
+    if (target.freshEsp)
+        text += package + " grub2/force_efi_extra_removable boolean true\n";
+    if (!target.nvram)
+        text += package + " grub2/update_nvram boolean false\n";
+    return text;
+}
+
+std::string persistentDiskPath(const std::string& disk, const std::string& byIdDirectory)
+{
+    std::error_code error;
+    const fs::path device = fs::canonical(disk, error);
+    if (error)
+        return disk;
+    std::vector<std::string> names;
+    for (const fs::directory_entry& entry : fs::directory_iterator(byIdDirectory, error)) {
+        std::error_code linkError;
+        const fs::path resolved = fs::canonical(entry.path(), linkError);
+        if (!linkError && resolved == device)
+            names.push_back(entry.path().string());
+    }
+    if (names.empty())
+        return disk;
+    return *std::min_element(names.begin(), names.end());
 }
 
 std::string efiTarget()

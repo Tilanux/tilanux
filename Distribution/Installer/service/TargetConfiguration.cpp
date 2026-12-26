@@ -10,71 +10,107 @@
 #include "TargetMounts.h"
 
 #include "contracts/InstallationRequest.h"
-#include "contracts/PartitionPlan.h"
 
-#include "base/File.h"
 #include "base/Strings.h"
 
 #include <filesystem>
+#include <map>
 #include <optional>
-#include <sys/stat.h>
+#include <unistd.h>
 
-namespace file = tilanux::base::file;
 namespace fs = std::filesystem;
 namespace strings = tilanux::base::strings;
 
-bool configureTarget(InstallationCommands& commands, const installer::Options& options,
-                     const std::vector<TargetPartition>& partitions)
+// The file systems exactly as the target is mounted from them, so that the
+// installed system mounts what was installed: each by UUID, a Btrfs
+// subvolume by name.
+static bool writeFstab(InstallationCommands& commands, const std::vector<TargetPartition>& partitions)
 {
+    std::map<std::string, std::string> uuids;
     std::vector<FileSystemMount> mounts;
-    for (const TargetPartition& partition : partitions) {
-        const std::string uuid = commands.uuidOf(partition.device);
-        if (uuid.empty())
-            return commands.fail("The file system on " + partition.device + " has no UUID.");
-        mounts.push_back({uuid, partition.mountPoint, partition.fsType});
+    for (const TargetFileSystem& fileSystem : targetFileSystems(partitions)) {
+        auto [found, added] = uuids.try_emplace(fileSystem.device);
+        if (added)
+            found->second = commands.uuidOf(fileSystem.device);
+        if (found->second.empty())
+            return commands.fail("The file system on " + fileSystem.device + " has no UUID.");
+        mounts.push_back({found->second, fileSystem.mountPoint, fileSystem.fsType, fileSystem.subvolume});
     }
-    if (!commands.writeFile(commands.inTarget("/etc/fstab"), fstab(mounts)))
-        return false;
+    return commands.writeFile(commands.inTarget("/etc/fstab"), fstab(mounts));
+}
 
-    // No host name, time zone, locale or keyboard of the installation
-    // environment is written into the target: those belong to the Setup
-    // Assistant, configured once in the installed system (8.2, 8.4). The
-    // installer's language and keyboard travel in the request as hints only.
-
-    std::error_code error;
-    // A machine of its own, not the image's.
-    fs::remove(commands.inTarget("/etc/machine-id"), error);
-    fs::remove(commands.inTarget("/var/lib/dbus/machine-id"), error);
-    if (!commands.exec({"systemd-machine-id-setup", "--root=" + commands.target()}))
+// The payload carries no machine ID, and any it has is removed first, so the
+// target's own systemd-machine-id-setup makes a new one and keeps nothing.
+static bool makeMachineIdentity(InstallationCommands& commands)
+{
+    for (const char* path : {"/etc/machine-id", "/var/lib/dbus/machine-id"}) {
+        std::error_code error;
+        fs::remove(commands.inTarget(path), error);
+        if (error)
+            return commands.fail(std::string("Cannot remove ") + path + " from the installed system: " + error.message());
+    }
+    if (!commands.chroot({"systemd-machine-id-setup"}))
         return false;
-    if (fs::exists(commands.inTarget("/var/lib/dbus")))
+    if (fs::is_directory(commands.inTarget("/var/lib/dbus"))) {
+        std::error_code error;
         fs::create_symlink("/etc/machine-id", commands.inTarget("/var/lib/dbus/machine-id"), error);
-
-    // task 5.4: the installation environment's network connections must not be
-    // written into the target (8.4). Removing this copy belongs with target
-    // initialisation and does not depend on the removed options.
-    const std::string connections = "/etc/NetworkManager/system-connections";
-    if (fs::is_directory(connections) && fs::is_directory(commands.inTarget(connections))) {
-        for (const auto& entry : fs::directory_iterator(connections, error)) {
-            const std::string destination = commands.inTarget(connections) + '/' + entry.path().filename().string();
-            if (entry.is_regular_file()
-                && fs::copy_file(entry.path(), destination, fs::copy_options::overwrite_existing, error))
-                ::chmod(destination.c_str(), 0600);
-        }
+        if (error)
+            return commands.fail("Cannot link /var/lib/dbus/machine-id in the installed system: " + error.message());
     }
     return true;
 }
 
-bool writeLanguage(const std::string& root, const std::string& locale)
+// A program of the target's own components that the installer must run; its
+// absence is a defect of the system payload, not a step to leave out.
+static bool requireTargetProgram(InstallationCommands& commands, const char* program)
 {
-    const std::string defaultLocalePath = root + "/etc/default/locale";
-    const std::string localeGenPath = root + "/etc/locale.gen";
-    if (!file::writeAtomically(defaultLocalePath, defaultLocale(file::read(defaultLocalePath).value_or(""), locale))
-        || !file::writeAtomically(localeGenPath, localeGen(file::read(localeGenPath).value_or(""), locale)))
+    if (::access(commands.inTarget(program).c_str(), X_OK) == 0)
+        return true;
+    return commands.fail(std::string("The system to install has no ") + program
+                         + "; the installation medium is defective. Use another installation medium.");
+}
+
+// The setup state is written by the target's own Setup Assistant tooling, the
+// only writer it has; the installer never writes the file itself (10.3).
+static bool markSetupPending(InstallationCommands& commands, const installer::Options& options)
+{
+    return requireTargetProgram(commands, kSetupStateTool) && commands.chroot(setupStateCommand(options));
+}
+
+// The target's own Recovery component classifies the target's mounted layout
+// from inside it: in a chroot, /proc/self/mountinfo lists only the mounts
+// below the root directory, relative to it. Its result must be the plan's.
+static bool configureRecovery(InstallationCommands& commands, installer::RecoveryObstacle obstacle)
+{
+    if (!requireTargetProgram(commands, kRecoveryTool))
         return false;
-    ::chmod(defaultLocalePath.c_str(), 0644);
-    ::chmod(localeGenPath.c_str(), 0644);
-    return true;
+    std::string output;
+    const std::optional<int> status = commands.chrootExitStatus({kRecoveryTool, "enable"}, &output);
+    if (!status)
+        return false;
+    const std::string report(strings::trimmed(output));
+    switch (recoveryOutcome(obstacle, *status)) {
+    case RecoveryOutcome::Protected:
+    case RecoveryOutcome::Unavailable:
+        return true;
+    case RecoveryOutcome::UnexpectedlyUnavailable:
+        return commands.fail("The reviewed partitions support system snapshots, but the installed system's recovery "
+                             "check finds its layout unsupported:\n" + report);
+    case RecoveryOutcome::UnexpectedlyProtected:
+        return commands.fail("The reviewed partitions do not support system snapshots, but the installed system's "
+                             "recovery check enabled them:\n" + report);
+    case RecoveryOutcome::Failed:
+        break;
+    }
+    return commands.fail(std::string(kRecoveryTool) + " enable failed with exit code " + std::to_string(*status)
+                         + (report.empty() ? std::string() : ":\n" + report));
+}
+
+bool configureTarget(InstallationCommands& commands, const installer::Options& options,
+                     const std::vector<TargetPartition>& partitions, installer::RecoveryObstacle recoveryObstacle)
+{
+    return writeFstab(commands, partitions) && makeMachineIdentity(commands) && markSetupPending(commands, options)
+            && configureRecovery(commands, recoveryObstacle);
 }
 
 std::string fstab(const std::vector<FileSystemMount>& mounts)
@@ -91,47 +127,34 @@ std::string fstab(const std::vector<FileSystemMount>& mounts)
         } else if (mount.fsType == "vfat") {
             text += device + ' ' + mount.mountPoint + " vfat umask=0077 0 1\n";
         } else {
-            // fsck checks ext4 only: the root first, the rest after it.
+            std::string fsOptions = "defaults,noatime";
+            if (!mount.subvolume.empty())
+                fsOptions += ",subvol=" + mount.subvolume;
+            // fsck checks ext4 only: the root first, the rest after it. Btrfs
+            // and XFS check themselves when mounted.
             const char* pass = mount.fsType != "ext4" ? "0" : mount.mountPoint == "/" ? "1" : "2";
-            text += device + ' ' + mount.mountPoint + ' ' + mount.fsType + " defaults,noatime 0 " + pass + '\n';
+            text += device + ' ' + mount.mountPoint + ' ' + mount.fsType + ' ' + fsOptions + " 0 " + pass + '\n';
         }
     }
     return text;
 }
 
-std::string defaultLocale(std::string_view defaultLocaleFile, const std::string& locale)
+std::vector<std::string> setupStateCommand(const installer::Options& options)
 {
-    std::string text = "LANG=" + locale + '\n';
-    for (const std::string& line : strings::split(defaultLocaleFile, '\n')) {
-        // Each of these would put the messages in another language.
-        if (line.empty() || line.starts_with("LANG=") || line.starts_with("LANGUAGE=") || line.starts_with("LC_ALL=")
-            || line.starts_with("LC_MESSAGES="))
-            continue;
-        text += line + '\n';
-    }
-    return text;
+    std::vector<std::string> command {kSetupStateTool, "set-pending"};
+    if (!options.languageHint.empty())
+        command.insert(command.end(), {"--language", options.languageHint});
+    if (!options.keyboardHint.empty())
+        command.insert(command.end(), {"--keyboard", options.keyboardHint});
+    return command;
 }
 
-std::string localeGen(std::string_view localeGenFile, const std::string& locale)
+RecoveryOutcome recoveryOutcome(installer::RecoveryObstacle obstacle, int enableExitStatus)
 {
-    const std::vector<std::string> entry {locale, "UTF-8"};
-    std::string_view body = localeGenFile;
-    if (body.ends_with('\n'))
-        body.remove_suffix(1);
-    std::string text;
-    bool enabled = false;
-    for (const std::string& line : body.empty() ? std::vector<std::string>() : strings::split(body, '\n')) {
-        std::string_view uncommented = line;
-        while (uncommented.starts_with('#'))
-            uncommented.remove_prefix(1);
-        if (!enabled && strings::splitWhitespace(uncommented) == entry) {
-            text += locale + " UTF-8\n";
-            enabled = true;
-            continue;
-        }
-        text += line + '\n';
-    }
-    if (!enabled)
-        text += locale + " UTF-8\n";
-    return text;
+    const bool capable = obstacle == installer::RecoveryObstacle::None;
+    if (enableExitStatus == kRecoveryEnabled)
+        return capable ? RecoveryOutcome::Protected : RecoveryOutcome::UnexpectedlyProtected;
+    if (enableExitStatus == kRecoveryUnavailable)
+        return capable ? RecoveryOutcome::UnexpectedlyUnavailable : RecoveryOutcome::Unavailable;
+    return RecoveryOutcome::Failed;
 }

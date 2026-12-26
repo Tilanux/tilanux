@@ -61,7 +61,7 @@ void ProgressPage::setProgress(const std::string& stage, double fraction, bool u
     else if (stage == installer::kStageCopy)
         text = tr("Copying the system…");
     else if (stage == installer::kStageConfigure)
-        text = tr("Setting up your account and settings…");
+        text = tr("Setting up the system…");
     else if (stage == installer::kStageBootloader)
         text = tr("Installing the boot loader…");
     else if (stage == installer::kStageFinish)

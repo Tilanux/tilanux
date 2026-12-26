@@ -435,7 +435,7 @@ msgid "Copying the system…"
 msgstr ""
 
 #: application/pages/ProgressPage.cpp
-msgid "Setting up your account and settings…"
+msgid "Setting up the system…"
 msgstr ""
 
 #: application/pages/ProgressPage.cpp

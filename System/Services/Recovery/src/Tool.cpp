@@ -14,7 +14,9 @@
 //
 // The installer runs `enable` chrooted into the target, with /proc and the
 // target's file systems mounted, to record either protection or the reason
-// it is unavailable.
+// it is unavailable. Exit status: 0 success, 1 failure, 2 usage, and for
+// `enable` 3 when the layout is unsupported and that has been recorded; the
+// installer relies on these.
 #include "RecoveryConfiguration.h"
 #include "RecoveryLock.h"
 #include "RecoveryStatus.h"

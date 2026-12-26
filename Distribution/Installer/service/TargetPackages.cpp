@@ -19,75 +19,49 @@ namespace file = tilanux::base::file;
 namespace fs = std::filesystem;
 namespace strings = tilanux::base::strings;
 
-std::optional<std::vector<std::string>> installedInTarget(InstallationCommands& commands,
-                                                          const std::vector<std::string>& packages)
-{
-    std::vector<std::string> query {"dpkg-query", "-W", "-f", "${db:Status-Abbrev} ${Package}\\n"};
-    query.insert(query.end(), packages.begin(), packages.end());
-    std::string output;
-    // Exit status 1: some of the names are unknown to dpkg, an answer.
-    if (!commands.chrootQuery(query, &output))
-        return std::nullopt;
-    return installedPackages(output);
-}
+// Inside the target, on the tmpfs TargetMounts::mountChrootFileSystems()
+// mounts on its /run.
+static constexpr char kPoolInTarget[] = "/run/tilanux-installer/offline-pool";
+static constexpr char kSourceListInTarget[] = "/run/tilanux-installer/offline-pool.list";
+static constexpr char kPackageListsInTarget[] = "/run/tilanux-installer/apt-lists";
 
-std::optional<std::vector<std::string>> missingPackages(InstallationCommands& commands,
-                                                        const std::vector<std::string>& packages)
+bool installFromOfflinePool(InstallationCommands& commands, TargetMounts& mounts, const std::string& pool,
+                            const std::vector<std::string>& packages)
 {
-    const std::optional<std::vector<std::string>> installed = installedInTarget(commands, packages);
-    if (!installed)
-        return std::nullopt;
-    std::vector<std::string> missing;
-    for (const std::string& package : packages) {
-        if (std::find(installed->begin(), installed->end(), package) == installed->end())
-            missing.push_back(package);
-    }
-    return missing;
-}
+    if (!fs::is_directory(pool + "/dists"))
+        return commands.fail("The installation medium has no boot loader packages at " + pool
+                             + "; it is defective. Use another installation medium.");
+    const std::string release = codename(file::read(commands.inTarget("/etc/os-release")).value_or(""));
+    if (release.empty())
+        return commands.fail("The installed system's /etc/os-release names no release.");
 
-bool installPackagesFromMedium(InstallationCommands& commands, TargetMounts& mounts, const std::string& medium,
-                               const std::vector<std::string>& packages)
-{
-    const std::string mountPoint = commands.inTarget("/run/live/medium");
     std::error_code error;
-    fs::create_directories(mountPoint, error);
-    if (!mounts.mount({"--bind", medium}, mountPoint))
+    for (const char* directory : {kPoolInTarget, kPackageListsInTarget}) {
+        fs::create_directories(commands.inTarget(directory), error);
+        if (error)
+            return commands.fail(std::string("Cannot create ") + directory + " in the installed system: "
+                                 + error.message());
+    }
+    if (!commands.writeFile(commands.inTarget(kSourceListInTarget),
+                            "deb [trusted=yes] file:" + std::string(kPoolInTarget) + ' ' + release + " main\n")
+        || !mounts.mount({"--bind", pool}, commands.inTarget(kPoolInTarget)))
         return false;
 
-    const std::string release = codename(file::read(commands.inTarget("/etc/os-release")).value_or(""));
-    const std::string list = "/etc/apt/sources.list.d/tilanux-installer-medium.list";
-    if (release.empty()
-        || !commands.writeFile(commands.inTarget(list), "deb [trusted=yes] file:/run/live/medium " + release + " main\n"))
-        return commands.fail("Cannot add the live medium's packages.");
-    const std::vector<std::string> onlyMedium {"-o", "Dir::Etc::SourceList=" + list, "-o", "Dir::Etc::SourceParts=-",
-                                               "-o", "APT::Get::List-Cleanup=0"};
-
+    // The pool is apt's only source, and neither its package lists nor a
+    // package cache built from them is written to the installed system.
+    const std::vector<std::string> onlyPool {"-o", std::string("Dir::Etc::SourceList=") + kSourceListInTarget,
+                                             "-o", "Dir::Etc::SourceParts=-",
+                                             "-o", std::string("Dir::State::Lists=") + kPackageListsInTarget,
+                                             "-o", "Dir::Cache::pkgcache=",
+                                             "-o", "Dir::Cache::srcpkgcache="};
     std::vector<std::string> update {"apt-get"};
-    update.insert(update.end(), onlyMedium.begin(), onlyMedium.end());
+    update.insert(update.end(), onlyPool.begin(), onlyPool.end());
     update.push_back("update");
     std::vector<std::string> install {"apt-get"};
-    install.insert(install.end(), onlyMedium.begin(), onlyMedium.end());
+    install.insert(install.end(), onlyPool.begin(), onlyPool.end());
     install.insert(install.end(), {"--yes", "--no-install-recommends", "install"});
     install.insert(install.end(), packages.begin(), packages.end());
-    const bool installed = commands.chroot(update) && commands.chroot(install);
-
-    fs::remove(commands.inTarget(list), error);
-    for (const auto& entry : fs::directory_iterator(commands.inTarget("/var/lib/apt/lists"), error)) {
-        if (entry.path().filename().string().starts_with("_run_live_medium_"))
-            fs::remove(entry.path(), error);
-    }
-    return installed;
-}
-
-std::vector<std::string> installedPackages(std::string_view dpkgQueryOutput)
-{
-    std::vector<std::string> packages;
-    for (const std::string& line : strings::split(dpkgQueryOutput, '\n')) {
-        const std::vector<std::string> fields = strings::splitWhitespace(line);
-        if (fields.size() == 2 && fields[0] == "ii")
-            packages.push_back(fields[1].substr(0, fields[1].find(':')));
-    }
-    return packages;
+    return commands.chroot(update) && commands.chroot(install) && mounts.unmountLast();
 }
 
 std::string codename(std::string_view osRelease)

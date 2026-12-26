@@ -57,7 +57,9 @@ std::string InstallationExecution::run()
     const bool unmounted = m_mounts.unmountAll();
     if (!installed && !failure.empty())
         m_commands.fail(failure);
-    if (installed && unmounted) {
+    // Success only once every stage is done, every target mount is gone and
+    // what was written is on the disk (9.9).
+    if (installed && unmounted && m_commands.exec({"sync"})) {
         m_commands.log("Installed.\n");
         progress(installer::kStageFinish, 1);
         return {};
@@ -110,8 +112,10 @@ bool InstallationExecution::install()
     progress(installer::kStageConfigure, kCopied);
     // The payload holds the operating system only, so nothing is removed
     // from the target. The installer creates no account: personalisation and
-    // the first account are the Setup Assistant's, in the installed system.
-    if (!m_mounts.mountChrootFileSystems(uefi && m_paths.nvram) || !configureTarget(m_commands, m_options, *partitions))
+    // the first account are the Setup Assistant's, in the installed system,
+    // which starts in it because the target's setup state is pending.
+    if (!m_mounts.mountChrootFileSystems(uefi && m_paths.nvram)
+        || !configureTarget(m_commands, m_options, *partitions, m_plan.recoveryObstacle()))
         return false;
 
     progress(installer::kStageBootloader, kConfigured);
@@ -120,16 +124,17 @@ bool InstallationExecution::install()
             .freshEsp = formatsEfiSystemPartition(*partitions),
             .nvram = m_paths.nvram,
             .disk = m_options.disk,
-            .medium = m_paths.medium,
+            .offlinePool = m_paths.medium + kOfflinePoolOnMedium,
     };
     if (!installBootloader(m_commands, m_mounts, bootloader))
         return false;
 
-    // The initramfs made again for the installed system's own configuration.
+    // The initramfs made again by the installed system's own initramfs-tools,
+    // for its installed kernel and its own configuration (7.6).
     progress(installer::kStageFinish, kBootable);
     if (!m_commands.chroot({"update-initramfs", "-u", "-k", "all"}))
         return false;
-    return m_commands.copyLogToTarget() && m_commands.exec({"sync"});
+    return m_commands.copyLogToTarget();
 }
 
 bool InstallationExecution::openVerifiedPayload(tilanux::base::dbus::UnixFd& payload)
