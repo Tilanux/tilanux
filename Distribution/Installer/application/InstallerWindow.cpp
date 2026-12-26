@@ -13,6 +13,7 @@
 
 #include "base/EventLoop.h"
 #include "base/I18n.h"
+#include "base/InstallationShell.h"
 #include "base/Logging.h"
 #include "base/Paths.h"
 #include "base/Settings.h"
@@ -39,7 +40,6 @@ static constexpr double kSlide = 28;
 InstallerWindow::InstallerWindow(InstallationClient& client)
     : m_client(client)
     , m_destinations(client)
-    , m_launcher(Application::instance()->sessionBus())
 {
     m_window.setTitle(tr("Install Tilanux"));
     m_window.setBackgroundColor(ColorId::SecondBackground);
@@ -364,26 +364,38 @@ void InstallerWindow::launchDiskUtility()
 {
     if (m_launching || m_workflow.step() != Step::Utilities || busy())
         return;
+    namespace shell = tilanux::base::installation_shell;
     m_launching = true;
     m_utilities->setFocus();
-    // Launch through the session runtime, carrying the installer window's
-    // activation token so the Installation shell places Disk Utility over the
-    // installer; the shell owns the utility stacking.
-    m_window.requestActivationToken([weak = m_weak.getWeakPtr()](const std::string& token) {
-        if (!weak)
-            return;
-        weak->m_launcher.launchSystem("tilanux-disk-utility", {}, [weak](bool started) {
-            if (!weak)
-                return;
-            weak->m_launching = false;
-            if (!started && weak->m_workflow.step() == Step::Utilities && !weak->m_switching)
-                weak->confirm(tr("Disk Utility could not start."), tr("Retry"),
-                              [weak] {
-                                  if (weak)
-                                      weak->launchDiskUtility();
-                              });
-        }, token);
-    });
+    // Only the Installation shell places a window in the utility stack over
+    // the installer, with a token it issues for that stack alone; a window
+    // started any other way opens as an ordinary window. So a refused or
+    // failed request is reported, never retried another way.
+    const auto failed = [this] {
+        m_launching = false;
+        if (m_workflow.step() == Step::Utilities && !m_switching)
+            confirm(tr("Disk Utility could not start."), tr("Retry"), [weak = m_weak.getWeakPtr()] {
+                if (weak)
+                    weak->launchDiskUtility();
+            });
+    };
+    dbus::Proxy installationShell(Application::instance()->sessionBus(), shell::kService, shell::kPath,
+                                  shell::kInterface);
+    m_utilityLaunch = installationShell.callAsync(
+            shell::kLaunchUtility,
+            [this, failed](const dbus::Reply& reply) {
+                if (reply.value<bool>().value_or(false)) {
+                    m_launching = false;
+                    return;
+                }
+                if (reply.error().isSet())
+                    CF_WARNING(kLog) << "The Installation shell did not open Disk Utility:" << reply.error().name
+                                     << reply.error().message;
+                failed();
+            },
+            std::string(shell::kDiskUtility));
+    if (m_utilityLaunch.isNull())
+        failed();
 }
 
 void InstallerWindow::primaryClicked()

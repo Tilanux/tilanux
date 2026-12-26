@@ -10,7 +10,7 @@
 #include "InstallationClient.h"
 #include "InstallationWorkflow.h"
 
-#include "base/AppLauncher.h"
+#include "base/DBus.h"
 #include "base/Signal.h"
 #include "base/WeakPtr.h"
 #include "contracts/InstallationRequest.h"
@@ -121,8 +121,8 @@ private:
     ResultPage* m_result = nullptr;
     std::unique_ptr<tilanux::ui::Animation> m_transition;
     tilanux::base::Subscription m_languageChanged;
-    // Launches installation utilities through the session runtime; the
-    // Installation shell stacks them over the installer window.
-    tilanux::base::ApplicationLauncher m_launcher;
+    // The Installation shell's launch of Disk Utility into the utility stack
+    // over this window (base/InstallationShell.h).
+    tilanux::base::dbus::PendingCall m_utilityLaunch;
     tilanux::base::WeakPtrFactory<InstallerWindow> m_weak {this};
 };

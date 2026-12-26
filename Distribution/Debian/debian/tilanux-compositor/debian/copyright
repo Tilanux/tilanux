@@ -56,6 +56,13 @@ License: LicenseRef-Tilanux-Proprietary
 Comment: The setup handoff test, its stand-in Setup Assistant and its fake
  greeter, original to Tilanux.
 
+Files: System/Graphics/Compositor/tests/InstallationUtilitiesTest.cpp
+       System/Graphics/Compositor/tests/installation/*
+Copyright: 2026 Asaad Khan <developer.asaad@gmail.com>
+License: LicenseRef-Tilanux-Proprietary
+Comment: The installation utility-stack test and its stand-in installer and
+ utility clients, original to Tilanux.
+
 Files: System/Graphics/Compositor/src/input/PointerAcceleration.cpp
 Copyright: 1999-2009 Apple Inc.
            2026 Reion Wong <reionwong@gmail.com>

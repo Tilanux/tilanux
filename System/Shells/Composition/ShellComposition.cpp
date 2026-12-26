@@ -166,7 +166,13 @@ ShellComposition::ShellComposition(Shell &shell, ScreenCaptureServices capture, 
         };
         m_menus->model().setInstallationCommands(std::move(commands));
         m_installer = std::make_unique<InstallerConnection>(shell);
-        m_installation = std::make_unique<InstallationComposition>(shell, InstallationComposition::Services {*m_installer});
+        InstallationComposition::Services services {*m_installer,
+                                                    [&shell](const std::string &id, std::string token,
+                                                             std::function<void(bool started)> done) {
+                                                        shell.launcher().launchSystem(id, {}, std::move(done),
+                                                                                      std::move(token));
+                                                    }};
+        m_installation = std::make_unique<InstallationComposition>(shell, std::move(services));
         break;
     }
     case core::SessionRole::Setup: {
@@ -190,6 +196,8 @@ ShellComposition::ShellComposition(Shell &shell, ScreenCaptureServices capture, 
         m_notifications->registerServices();
         bar->menuBar().registerServices();
         m_clipboard->registerService();
+        if (m_installation)
+            m_installation->registerService();
     }
 }
 

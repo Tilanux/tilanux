@@ -17,7 +17,6 @@ namespace dbus = base::dbus;
 namespace {
 
 constexpr char kInstallerWindow[] = "org.tilanux.InstallerWindow";
-constexpr char kInstallerExecutable[] = "/usr/bin/tilanux-installer";
 
 bool isMainWindowCandidate(const wm::Window &window)
 {
@@ -26,8 +25,9 @@ bool isMainWindowCandidate(const wm::Window &window)
 
 } // namespace
 
-InstallerConnection::InstallerConnection(Shell &shell)
+InstallerConnection::InstallerConnection(Shell &shell, std::string executable)
     : m_shell(shell)
+    , m_executable(std::move(executable))
 {
     if (wm::WindowManager *manager = shell.windowManager()) {
         m_subscriptions.push_back(manager->windowAdded.connect([this](wm::Window *window) { windowAdded(window); }));
@@ -98,7 +98,7 @@ void InstallerConnection::verified(uint32_t pid)
 {
     // Pinned by its start time: a PID reused later no longer matches the
     // window and caller checks.
-    const std::optional<ProcessIdentity> process = ProcessIdentity::pin(pid, kInstallerExecutable);
+    const std::optional<ProcessIdentity> process = ProcessIdentity::pin(pid, m_executable.c_str());
     if (!process)
         return;
     m_process = *process;
@@ -107,7 +107,7 @@ void InstallerConnection::verified(uint32_t pid)
 
 void InstallerConnection::windowAdded(wm::Window *window)
 {
-    if (!isMainWindowCandidate(*window) || !runsExecutable(window->processId(), kInstallerExecutable))
+    if (!isMainWindowCandidate(*window) || !runsExecutable(window->processId(), m_executable.c_str()))
         return;
     if (belongsToInstaller(*window))
         changed();

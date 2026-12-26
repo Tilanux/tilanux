@@ -331,11 +331,21 @@ protected:
             check(name, desktop);
     }
 
+    bool owned(const std::string &name)
+    {
+        base::dbus::Proxy daemon(bus, "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus");
+        bool result = false;
+        EXPECT_TRUE(daemon.call("NameHasOwner", name).read(result));
+        return result;
+    }
+
     void TearDown() override
     {
         ShellGpuPixels::TearDown();
-        if (bus)
+        if (bus) {
             checkNames(false, false);
+            EXPECT_FALSE(owned("org.tilanux.InstallationShell"));
+        }
         ui::Theme::setCurrent(ui::Theme::light());
     }
 
@@ -398,6 +408,8 @@ TEST_P(CompositionPixels, InstallationHasNoDesktopViews)
 {
     auto *composition = compose(core::SessionRole::Installation);
     checkNames(true, false);
+    // The installer's way to its utilities, in this role alone.
+    EXPECT_TRUE(owned("org.tilanux.InstallationShell"));
     auto *bar = &composition->bar();
     ASSERT_TRUE(test::runUntil([&] { return composition->wallpaper().isJudged(); }, std::chrono::seconds(15)));
     EXPECT_EQ(composition->desktop(), nullptr);
@@ -441,6 +453,7 @@ TEST_P(CompositionPixels, SetupHasNoDesktopViewsOrTerminal)
 {
     auto *composition = compose(core::SessionRole::Setup);
     checkNames(true, false);
+    EXPECT_FALSE(owned("org.tilanux.InstallationShell"));
     auto *bar = &composition->bar();
     ASSERT_TRUE(test::runUntil([&] { return composition->wallpaper().isJudged(); }, std::chrono::seconds(15)));
     EXPECT_EQ(composition->desktop(), nullptr);

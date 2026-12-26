@@ -18,9 +18,13 @@ only in the installation environment.
 The installation session has one compositor, built for the Installation role,
 and one installer process with one window. "Install Tilanux" in the launcher,
 or any other start, reaches the running installer through
-`org.tilanux.InstallerWindow`, which brings its window forward. Disk Utility is
-launched through the session runtime, and the Installation shell stacks it over
-the installer window with a compositor-issued activation token. The application
+`org.tilanux.InstallerWindow`, which brings its window forward. The installer
+asks the Installation shell for Disk Utility through
+`org.tilanux.InstallationShell.launchUtility` (`base/InstallationShell.h`). The
+shell answers only the verified installer process and starts Disk Utility with
+an activation token the compositor issues for the utility stack, so it opens
+over the installer window. A refused or failed request is reported to the user;
+the installer never starts Disk Utility another way. The application
 menu has no quit command: the installer is the whole installation session. Quit
 and close return to the chooser from a configured step and otherwise do nothing;
 neither acts while a job runs.

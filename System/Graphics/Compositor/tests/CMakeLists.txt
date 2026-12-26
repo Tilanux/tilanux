@@ -333,6 +333,17 @@ target_compile_definitions(setup_handoff_test PRIVATE
     TILANUX_TEST_FAKE_GREETER="$<TARGET_FILE:setup-fake-greeter>")
 add_dependencies(setup_handoff_test setup-assistant-stand-in setup-fake-greeter)
 set_tests_properties(setup_handoff_test PROPERTIES TIMEOUT 90)
+# The Installation role's utility stack: stand-in installer and utility
+# processes, real Wayland and D-Bus clients of the shell.
+add_executable(installation-client-stand-in installation/InstallationClientStandIn.cpp)
+target_link_libraries(installation-client-stand-in PRIVATE Tilanux::Foundation tilanux-protocols
+    PkgConfig::WaylandClient)
+tilanux_add_test(installation_utilities_test InstallationUtilitiesTest.cpp tilanux-shell-installation
+    tilanux-wayland-globals)
+target_compile_definitions(installation_utilities_test PRIVATE
+    TILANUX_TEST_INSTALLATION_CLIENT_STAND_IN="$<TARGET_FILE:installation-client-stand-in>")
+add_dependencies(installation_utilities_test installation-client-stand-in)
+set_tests_properties(installation_utilities_test PROPERTIES TIMEOUT 120)
 tilanux_add_test(screen_saver_service_test ScreenSaverServiceTest.cpp tilanux-session)
 tilanux_add_test(applications_service_test ApplicationsServiceTest.cpp tilanux-session)
 

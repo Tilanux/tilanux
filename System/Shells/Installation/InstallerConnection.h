@@ -27,11 +27,15 @@ class Shell;
 // /usr/bin/tilanux-installer, pinned by its start time against PID reuse. The
 // installer's main window is the anchor the utility stack keeps Terminal and
 // Disk Utility above. Identity comes from the client's kernel credentials,
-// never from its app id or title; it grants nothing.
+// never from its app id or title. Being the installer grants one thing: the
+// launch of an installation utility into that stack.
 class InstallerConnection
 {
 public:
-    explicit InstallerConnection(Shell &shell);
+    static constexpr char kExecutable[] = "/usr/bin/tilanux-installer";
+
+    // `executable` is the installer's; tests name a stand-in.
+    explicit InstallerConnection(Shell &shell, std::string executable = kExecutable);
     InstallerConnection(const InstallerConnection &) = delete;
     InstallerConnection &operator=(const InstallerConnection &) = delete;
     ~InstallerConnection();
@@ -66,6 +70,7 @@ private:
     bool belongsToInstaller(const wm::Window &window) const;
 
     Shell &m_shell;
+    const std::string m_executable;
     base::dbus::NameWatch m_watch;
     base::dbus::PendingCall m_credentials;
     bool m_verifying = false;
