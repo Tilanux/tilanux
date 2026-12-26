@@ -28,6 +28,16 @@
 #    live-boot and the same hardware lists), boots it with live-boot, and puts
 #    the system payload beside /live (config/hooks/normal/0300-system-payload).
 #
+# One kernel: the environment installs the Debian kernel package and version
+# the system payload resolved, and the medium boots that package's binary.
+# The build fails unless the payload owns exactly one kernel through
+# linux-image-<arch>, unless both images carry that package and version, one
+# module directory of its release and the same kernel binary byte for byte,
+# and unless every kernel the medium boots is that binary. It also fails when
+# a package of either selection cannot be resolved, and when a boot loader
+# package of the offline pool cannot be installed into the payload from the
+# pool alone.
+#
 # Both payloads install packages from the Tilanux archive named in
 # config/archives/tilanux.list.chroot, the public archive at
 # https://tilanux.github.io/apt, and Debian 13 trixie from DEBIAN_MIRROR and
@@ -81,6 +91,12 @@ ARCHIVE_KEYRING="tilanux-archive-keyring.gpg"
 PAYLOAD_WORK="$(pwd)/system-payload"
 ROOT="$PAYLOAD_WORK/rootfs"
 MEDIUM_SYSTEM="$PAYLOAD_WORK/medium/system"
+# A copy of the system payload's kernel binary, kept off the medium, which
+# the installation environment's and the medium's kernels must equal.
+PAYLOAD_KERNEL="$PAYLOAD_WORK/kernel/vmlinuz"
+# The chroot-only APT preference that pins the installation environment's
+# kernel to the system payload's (live-build removes it from the image).
+KERNEL_PIN="config/archives/tilanux-kernel.pref.chroot"
 archive_url() {
     awk '$1 == "deb" { if ($2 ~ /^\[/) print $3; else print $2; exit }' "$ARCHIVE_LIST"
 }
@@ -106,6 +122,23 @@ list_packages() {
         !skip { for (i = 1; i <= NF; i++) print $i }
         END { if (bad != "") { print "Unsupported package list line: " bad > "/dev/stderr"; exit 1 } }
     ' "$@"
+}
+# The fully installed packages of a dpkg status file, "name version" per line.
+installed_packages() {
+    awk 'BEGIN { RS = ""; FS = "\n" }
+        {
+            name = version = status = ""
+            for (i = 1; i <= NF; i++) {
+                if ($i ~ /^Package: /) name = substr($i, 10)
+                else if ($i ~ /^Version: /) version = substr($i, 10)
+                else if ($i ~ /^Status: /) status = substr($i, 9)
+            }
+            if (status == "install ok installed") print name, version
+        }' "$1"
+}
+# The installed Debian kernel image packages among installed_packages output.
+kernel_packages() {
+    awk '$1 ~ /^linux-image-[0-9]/' <<<"$1"
 }
 # A build-time archive address: the chroot-only list is rewritten to it, so
 # both payloads are built against exactly the archive the caller prepared,
@@ -173,6 +206,59 @@ run_payload_hook() {
     install -m 755 "$1" "$ROOT/run/tilanux-image/hook"
     in_payload /run/tilanux-image/hook
     rm -f "$ROOT/run/tilanux-image/hook"
+}
+
+# The system payload's kernel, the one kernel of both images: exactly one
+# installed Debian kernel image package, owned through the
+# linux-image-<arch> metapackage that APT upgrades it with, whose kernel
+# release names the package, the payload's only /boot/vmlinuz-<release> and
+# its only module directory. Sets KERNEL_PACKAGE and KERNEL_VERSION, which the
+# manifest records and the installation environment is pinned to, and
+# KERNEL_RELEASE, and keeps the binary as PAYLOAD_KERNEL.
+resolve_payload_kernel() {
+    local installed kernels release images modules meta depends
+    installed="$(installed_packages "$ROOT/var/lib/dpkg/status")"
+    kernels="$(kernel_packages "$installed")"
+    if [[ -z "$kernels" || "$(wc -l <<<"$kernels")" -ne 1 ]]; then
+        echo "The system payload must install exactly one kernel package, not:" >&2
+        printf '%s\n' "$kernels" >&2
+        exit 1
+    fi
+    KERNEL_PACKAGE="${kernels%% *}"
+    KERNEL_VERSION="${kernels#* }"
+    release="${KERNEL_PACKAGE#linux-image-}"
+    # live-build installs linux-image-<release> as <packages>-<flavour>, with
+    # the architecture's flavour (amd64, arm64).
+    if [[ "$release" != *-"$ARCH" ]]; then
+        echo "The kernel package $KERNEL_PACKAGE is not of the $ARCH flavour." >&2
+        exit 1
+    fi
+    images="$(in_payload dpkg-query -L "$KERNEL_PACKAGE" | awk '/^\/boot\/vmlinuz-[^\/]+$/')"
+    if [[ "$images" != "/boot/vmlinuz-$release" ]]; then
+        echo "The kernel package $KERNEL_PACKAGE does not install exactly /boot/vmlinuz-$release:" >&2
+        printf '%s\n' "$images" >&2
+        exit 1
+    fi
+    images="$(find "$ROOT/boot" -mindepth 1 -maxdepth 1 -name 'vmlinuz-*' -printf '%f\n')"
+    modules="$(find "$ROOT/usr/lib/modules" -mindepth 1 -maxdepth 1 -printf '%f\n')"
+    if [[ "$images" != "vmlinuz-$release" || "$modules" != "$release" ]]; then
+        echo "The system payload must carry only the kernel $release, not the images and module directories:" >&2
+        printf '%s\n' "$images" "$modules" >&2
+        exit 1
+    fi
+    meta="linux-image-$ARCH"
+    if ! awk -v meta="$meta" '$1 == meta { found = 1 } END { exit !found }' <<<"$installed"; then
+        echo "The system payload does not install $meta, through which APT upgrades its kernel." >&2
+        exit 1
+    fi
+    depends="$(in_payload dpkg-query -W -f='${Depends}' "$meta")"
+    if ! awk -v RS=', *' -v kernel="$KERNEL_PACKAGE" '$1 == kernel { found = 1 } END { exit !found }' <<<"$depends"; then
+        echo "The system payload's $meta does not own its kernel $KERNEL_PACKAGE (Depends: $depends)." >&2
+        exit 1
+    fi
+    KERNEL_RELEASE="$release"
+    install -D -m 644 "$ROOT/boot/vmlinuz-$KERNEL_RELEASE" "$PAYLOAD_KERNEL"
+    echo "System payload kernel: $KERNEL_PACKAGE $KERNEL_VERSION (release $KERNEL_RELEASE)."
 }
 
 build_system_payload() {
@@ -266,17 +352,7 @@ EOF
         exit 1
     fi
 
-    # The payload's kernel, which the manifest names.
-    local kernels
-    kernels="$(in_payload dpkg-query -W -f='${db:Status-Abbrev} ${Package} ${Version}\n' 'linux-image-[0-9]*' \
-        | awk '$1 == "ii" { print $2, $3 }')"
-    if [[ "$(wc -l <<<"$kernels")" -ne 1 || -z "$kernels" ]]; then
-        echo "The system payload must install exactly one kernel package, not:" >&2
-        printf '%s\n' "$kernels" >&2
-        exit 1
-    fi
-    KERNEL_PACKAGE="${kernels%% *}"
-    KERNEL_VERSION="${kernels#* }"
+    resolve_payload_kernel
 
     unmount_payload
     echo "Compressing the system payload."
@@ -334,6 +410,31 @@ build_offline_pool() {
     )
     echo "Offline pool:"
     ls -1 "$pool/pool/main"
+    verify_offline_pool "$pool" "$codename" "$packages"
+}
+
+# Fails unless each boot loader package of the pool installs into the system
+# payload with the pool as APT's only source, the way the installer installs
+# it (TargetPackages.cpp, installFromOfflinePool): apt resolves the install
+# from the pool alone, without a network.
+verify_offline_pool() {
+    local pool="$1" codename="$2" packages="$3" package
+    local work=/run/tilanux-image/offline-pool-check
+    mkdir -p "$ROOT$work/pool" "$ROOT$work/lists/partial"
+    printf 'deb [trusted=yes] file:%s/pool %s main\n' "$work" "$codename" > "$ROOT$work/sources.list"
+    mount --bind -o ro "$pool" "$ROOT$work/pool"
+    local only_pool=(-o "Dir::Etc::SourceList=$work/sources.list" -o Dir::Etc::SourceParts=-
+        -o "Dir::State::Lists=$work/lists" -o Dir::Cache::pkgcache= -o Dir::Cache::srcpkgcache=)
+    in_payload apt-get "${only_pool[@]}" update
+    while read -r package; do
+        echo "Checking that $package installs from the offline pool alone."
+        if ! in_payload apt-get "${only_pool[@]}" --simulate --no-install-recommends install "$package"; then
+            echo "The offline pool cannot install $package into the system payload." >&2
+            exit 1
+        fi
+    done <<<"$packages"
+    umount "$ROOT$work/pool"
+    rm -rf "${ROOT:?}$work"
 }
 
 # system/payload.manifest, exactly as PayloadVerification.h defines it.
@@ -357,11 +458,88 @@ write_payload_manifest() {
     cat "$MEDIUM_SYSTEM/payload.manifest"
 }
 
+# The environment's kernel is the system payload's kernel package, pinned to
+# its version: live-build installs <linux-packages>-<flavour>, which is
+# KERNEL_PACKAGE, and the chroot-only preference makes KERNEL_VERSION the
+# only version APT installs.
+pin_environment_kernel() {
+    cat > "$KERNEL_PIN" << EOF
+Package: $KERNEL_PACKAGE
+Pin: version $KERNEL_VERSION
+Pin-Priority: 1001
+EOF
+}
+
+# Fails unless the installation environment the medium carries installs its
+# whole package selection and exactly the system payload's kernel package
+# and version, has the payload's kernel release as its only module directory
+# and kernel image, and unless every kernel binary the medium boots is that
+# image, byte for byte the system payload's.
+verify_environment() {
+    local image=binary/live/filesystem.squashfs
+    local work="$PAYLOAD_WORK/environment"
+    [[ -f "$image" ]] || {
+        echo "live-build produced no installation environment image: $image" >&2
+        exit 1
+    }
+    rm -rf "$work"
+    unsquashfs -no-progress -d "$work" "$image" var/lib/dpkg/status boot >/dev/null
+
+    local installed package missing=()
+    installed="$(installed_packages "$work/var/lib/dpkg/status")"
+    while read -r package; do
+        awk -v package="$package" '$1 == package { found = 1 } END { exit !found }' <<<"$installed" \
+            || missing+=("$package")
+    done < <(list_packages config/package-lists/*.list.chroot)
+    if [[ ${#missing[@]} -ne 0 ]]; then
+        echo "The installation environment lacks packages of its selection: ${missing[*]}" >&2
+        exit 1
+    fi
+
+    local kernels images modules
+    kernels="$(kernel_packages "$installed")"
+    if [[ "$kernels" != "$KERNEL_PACKAGE $KERNEL_VERSION" ]]; then
+        echo "The installation environment's kernel packages are not the system payload's $KERNEL_PACKAGE $KERNEL_VERSION:" >&2
+        printf '%s\n' "$kernels" >&2
+        exit 1
+    fi
+    images="$(find "$work/boot" -mindepth 1 -maxdepth 1 -name 'vmlinuz-*' -printf '%f\n')"
+    modules="$(unsquashfs -l "$image" usr/lib/modules \
+        | awk -F/ '$1 == "squashfs-root" && $2 == "usr" && $3 == "lib" && $4 == "modules" && NF == 5 { print $5 }')"
+    if [[ "$images" != "vmlinuz-$KERNEL_RELEASE" || "$modules" != "$KERNEL_RELEASE" ]]; then
+        echo "The installation environment must carry only the kernel $KERNEL_RELEASE, not the images and module directories:" >&2
+        printf '%s\n' "$images" "$modules" >&2
+        exit 1
+    fi
+    if ! cmp "$work/boot/vmlinuz-$KERNEL_RELEASE" "$PAYLOAD_KERNEL"; then
+        echo "The installation environment's kernel binary differs from the system payload's." >&2
+        exit 1
+    fi
+
+    local booted=() kernel
+    mapfile -t booted < <(find binary/live -maxdepth 1 -name 'vmlinuz*' | sort)
+    if [[ ! -f "binary/live/vmlinuz-$KERNEL_RELEASE" || ! -f "binary/live/initrd.img-$KERNEL_RELEASE" ]]; then
+        echo "The medium does not boot the kernel $KERNEL_RELEASE with its initramfs from /live." >&2
+        exit 1
+    fi
+    for kernel in "${booted[@]}"; do
+        if ! cmp "$kernel" "$PAYLOAD_KERNEL"; then
+            echo "The medium's kernel $kernel differs from the system payload's." >&2
+            exit 1
+        fi
+    done
+    rm -rf "$work"
+    echo "One kernel: $KERNEL_PACKAGE $KERNEL_VERSION in both images; the medium boots ${booted[*]}, identical to the system payload's /boot/vmlinuz-$KERNEL_RELEASE."
+}
+
 build_system_payload
 
 # --- The installation environment and the medium -----------------------------
 
-lb clean --purge || true
+# Removes the previous build's chroot, binary tree and stages, so that
+# nothing of an earlier environment, or its kernel, is reused.
+lb clean --purge
+pin_environment_kernel
 lb config \
     --mode debian \
     --distribution "$DISTRIBUTION" \
@@ -376,6 +554,8 @@ lb config \
     --mirror-binary-security "$DEBIAN_SECURITY_MIRROR" \
     --apt-recommends false \
     --firmware-chroot false \
+    --linux-flavours "$ARCH" \
+    --linux-packages "linux-image-${KERNEL_RELEASE%-"$ARCH"}" \
     --debootstrap-options "--include=ca-certificates" \
     --bootappend-live "boot=live quiet loglevel=3 splash plymouth.force-scale=1 vt.global_cursor_default=0 nouveau.atomic=1" \
     --iso-application "Tilanux${VERSION:+ $VERSION}" \
@@ -386,6 +566,7 @@ if [[ ! -f "$ISO" ]]; then
     echo "Expected ISO was not produced: $ISO" >&2
     exit 1
 fi
+verify_environment
 mv "$ISO" "$NAME.iso"
 cp "$MEDIUM_SYSTEM/payload.manifest" "$NAME.payload.manifest"
 echo "==> $NAME.iso"

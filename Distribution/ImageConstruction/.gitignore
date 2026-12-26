@@ -22,3 +22,5 @@ config/source
 
 # The archive keyring package, fetched from the archive during the build
 config/archives/*.deb
+# The environment's kernel pin, written by build.sh from the system payload
+config/archives/tilanux-kernel.pref.chroot

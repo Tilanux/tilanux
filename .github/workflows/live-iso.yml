@@ -361,12 +361,55 @@ jobs:
             usr/share/icons/Tilanux/index.theme \
             usr/share/icons/Tilanux/apps/scalable/tilanux-clock.svg \
             usr/share/doc/tilanux-icon-theme/copyright \
+            boot \
             var/lib/dpkg/status >/dev/null
           unsquashfs -no-progress -f -d isoverify/environment-root "$environment" \
             usr/lib/os-release \
             etc/systemd/system \
             etc/tilanux-dm.conf \
+            boot \
             var/lib/dpkg/status >/dev/null
+
+          # 6a. One kernel: the manifest's kernel package and version are the
+          #     only kernel package of both images, both carry one module
+          #     directory and one image of its release, and every kernel the
+          #     medium boots from /live is byte for byte the payload's
+          kernel_package="$(sed -n 's/^kernel_package=//p' "$manifest")"
+          kernel_version="$(sed -n 's/^kernel_version=//p' "$manifest")"
+          release="${kernel_package#linux-image-}"
+          for image in system environment; do
+            root="isoverify/$image-root"
+            squashfs="$payload"
+            [[ $image == environment ]] && squashfs="$environment"
+            kernels="$(awk 'BEGIN { RS = ""; FS = "\n" }
+              { name = version = status = ""
+                for (i = 1; i <= NF; i++) {
+                  if ($i ~ /^Package: /) name = substr($i, 10)
+                  else if ($i ~ /^Version: /) version = substr($i, 10)
+                  else if ($i ~ /^Status: /) status = substr($i, 9)
+                }
+                if (status == "install ok installed" && name ~ /^linux-image-[0-9]/) print name, version }' \
+              "$root/var/lib/dpkg/status")"
+            [[ "$kernels" == "$kernel_package $kernel_version" ]] \
+              || { echo "The $image image's kernel packages are not $kernel_package $kernel_version: $kernels" >&2; exit 1; }
+            images="$(find "$root/boot" -mindepth 1 -maxdepth 1 -name 'vmlinuz-*' -printf '%f\n')"
+            modules="$(unsquashfs -l "$squashfs" usr/lib/modules \
+              | awk -F/ '$1 == "squashfs-root" && $2 == "usr" && $3 == "lib" && $4 == "modules" && NF == 5 { print $5 }')"
+            [[ "$images" == "vmlinuz-$release" && "$modules" == "$release" ]] \
+              || { echo "The $image image does not carry only the kernel $release: $images / $modules" >&2; exit 1; }
+            echo "  ok   $image image: $kernel_package $kernel_version, /boot/vmlinuz-$release, /usr/lib/modules/$release."
+          done
+          cmp isoverify/environment-root/boot/vmlinuz-"$release" isoverify/system-root/boot/vmlinuz-"$release" \
+            || { echo "The environment's kernel binary differs from the system payload's." >&2; exit 1; }
+          booted=0
+          for kernel in isoverify/live/vmlinuz*; do
+            cmp "$kernel" isoverify/system-root/boot/vmlinuz-"$release" \
+              || { echo "The medium boots $kernel, which differs from the system payload's kernel." >&2; exit 1; }
+            booted=$((booted + 1))
+          done
+          [[ $booted -ge 1 && -f isoverify/live/vmlinuz-"$release" ]] \
+            || { echo "The medium does not boot /live/vmlinuz-$release." >&2; exit 1; }
+          echo "  ok   the medium boots the system payload's kernel binary ($booted image(s) under /live)."
 
           # 7. Tilanux and Debian identities of both images
           for root in isoverify/system-root isoverify/environment-root; do

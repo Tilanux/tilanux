@@ -50,7 +50,28 @@ The offline pool holds the packages of `system/offline-pool.list` (`grub-pc`
 and `grub-efi-amd64` on amd64) and every dependency the payload lacks,
 downloaded by the payload's own APT, with an unsigned `Release` for the
 payload's release codename. The installer reads it as its only source,
-by file path (`TargetPackages.cpp`).
+by file path (`TargetPackages.cpp`). The build fails unless APT, with the
+pool as its only source, can install each of these packages into the
+finished payload (a simulated install, the installer's own command).
+
+## One kernel
+The system payload's kernel decides the kernel of the medium. The build
+fails unless the payload installs exactly one Debian kernel image package,
+owned through `linux-image-<arch>` so that APT upgrades it, whose release
+names its only `/boot/vmlinuz-<release>` and its only
+`/usr/lib/modules/<release>`. The manifest's `kernel_package` and
+`kernel_version` are that package and version.
+
+The installation environment installs the same package: live-build is
+configured with the architecture's flavour and
+`--linux-packages linux-image-<release without the flavour>`, and the
+chroot-only APT preference `config/archives/tilanux-kernel.pref.chroot`,
+written by `build.sh`, pins it to the payload's version. The medium boots
+the environment's kernel from `/live`, as live-build copies it. After
+live-build, the build fails unless the environment image installs its whole
+package selection and exactly the payload's kernel package and version, has
+the same single module directory, and its `/boot/vmlinuz-<release>` and every
+`live/vmlinuz*` of the medium are byte for byte the payload's kernel binary.
 
 ## Locales
 `config/hooks/normal/0150-offered-locales.hook.chroot` generates, in both
