@@ -16,14 +16,20 @@
 #include <functional>
 #include <optional>
 #include <poll.h>
+#include <memory>
 #include <pwd.h>
+#include <string>
+#include <string_view>
 #include <sys/stat.h>
 #include <unistd.h>
+#include <vector>
 
 #include "base/EventLoop.h"
 #include "base/File.h"
+#include "base/DBus.h"
 #include "base/LocalSocket.h"
 #include "base/Settings.h"
+#include "base/Strings.h"
 
 #include "ipc/Wire.h"
 #include "daemon/Backgrounds.h"
@@ -33,6 +39,7 @@
 #include "daemon/HelperProcess.h"
 #include "daemon/Sessions.h"
 #include "daemon/State.h"
+#include "daemon/UsableAccounts.h"
 
 using namespace tilanux;
 using namespace std::chrono_literals;
@@ -898,6 +905,133 @@ TEST(SetupCallerTest, OnlyTheSetupSessionsOwnUidMayCompleteSetup)
     // A caller the bus cannot identify, or no setup session up.
     EXPECT_FALSE(dm::isSetupSessionCaller(std::nullopt, uid_t(990)));
     EXPECT_FALSE(dm::isSetupSessionCaller(uid_t(990), std::nullopt));
+}
+
+// A shadow entry: the name, the password field, then the ageing fields.
+static std::string shadowLine(const std::string &name, const std::string &password)
+{
+    return name + ":" + password + ":20000:0:99999:7:::\n";
+}
+
+// Not a real hash: CompleteSetup reads only whether a password is set.
+static constexpr char kPasswordHash[] = "$y$j9T$fixture$fixture";
+
+// Root with a password, and the setup user as packaging creates it: neither
+// is an account the user can log in to after setup.
+static std::string systemPasswd()
+{
+    return "root:x:0:0:root:/root:/bin/bash\n"
+           "tilanux-setup:x:990:990::/var/lib/tilanux-setup:/usr/sbin/nologin\n";
+}
+
+static std::string systemShadow()
+{
+    return shadowLine("root", kPasswordHash) + shadowLine("tilanux-setup", "!*");
+}
+
+TEST_F(DisplayManagerTest, OnlyARegularAccountWithALoginShellAndAPasswordIsUsable)
+{
+    const dm::AccountDatabases databases {directory.path() + "/passwd", directory.path() + "/shadow",
+                                          directory.path() + "/shells"};
+    writeFile(databases.shells, "# /etc/shells: valid login shells\n/bin/sh\n/bin/bash\n/usr/sbin/nologin\n");
+    const auto usable = [&](const std::string &passwd, const std::string &shadow) {
+        writeFile(databases.passwd, systemPasswd() + passwd);
+        writeFile(databases.shadow, systemShadow() + shadow);
+        return dm::findUsableRegularAccount(databases);
+    };
+    const std::string alice = "alice:x:1000:1000::/home/alice:/bin/bash\n";
+
+    EXPECT_EQ(usable("", ""), dm::UsableAccount::None);
+    EXPECT_EQ(usable(alice, shadowLine("alice", kPasswordHash)), dm::UsableAccount::Found);
+    // A locked, disabled or empty password.
+    EXPECT_EQ(usable(alice, shadowLine("alice", std::string("!") + kPasswordHash)), dm::UsableAccount::None);
+    EXPECT_EQ(usable(alice, shadowLine("alice", "*")), dm::UsableAccount::None);
+    EXPECT_EQ(usable(alice, shadowLine("alice", "")), dm::UsableAccount::None);
+    // No shadow entry at all.
+    EXPECT_EQ(usable(alice, ""), dm::UsableAccount::None);
+    // A system account, and nobody.
+    EXPECT_EQ(usable("svc:x:999:999::/var/lib/svc:/bin/bash\n", shadowLine("svc", kPasswordHash)),
+              dm::UsableAccount::None);
+    EXPECT_EQ(usable("nobody:x:65534:65534::/nonexistent:/bin/bash\n", shadowLine("nobody", kPasswordHash)),
+              dm::UsableAccount::None);
+    // No login shell: nologin even where /etc/shells lists it, false, and a
+    // shell /etc/shells does not list.
+    for (const char *shell : {"/usr/sbin/nologin", "/bin/false", "/usr/bin/fish"})
+        EXPECT_EQ(usable(std::string("bob:x:1001:1001::/home/bob:") + shell + "\n", shadowLine("bob", kPasswordHash)),
+                  dm::UsableAccount::None)
+                << shell;
+
+    // A database that cannot be read concludes nothing.
+    writeFile(databases.passwd, systemPasswd() + alice);
+    std::filesystem::remove(databases.shadow);
+    EXPECT_EQ(dm::findUsableRegularAccount(databases), dm::UsableAccount::Unreadable);
+    writeFile(databases.shadow, systemShadow() + shadowLine("alice", kPasswordHash));
+    std::filesystem::remove(databases.shells);
+    EXPECT_EQ(dm::findUsableRegularAccount(databases), dm::UsableAccount::Unreadable);
+}
+
+// The rules of one stack ("auth", "account"...) of a PAM service file in the
+// source tree, in order, each split at white space; "include" selects the
+// @include lines. An optional rule's leading "-" names its stack too.
+static std::vector<std::vector<std::string>> pamRules(const std::string &service, const std::string &stack)
+{
+    std::vector<std::vector<std::string>> rules;
+    const std::optional<std::string> text = base::file::read(std::string(DM_TEST_DATA_DIR) + "/" + service);
+    EXPECT_TRUE(text) << service;
+    const std::string contents = text.value_or("");
+    for (const std::string_view line : base::strings::splitViews(contents, '\n')) {
+        std::vector<std::string> words = base::strings::splitWhitespace(line);
+        if (words.empty() || words.front().front() == '#')
+            continue;
+        const std::string &first = words.front();
+        const std::string type = first.front() == '-' ? first.substr(1) : first;
+        if (type == stack || (first == "@include" && stack == "include"))
+            rules.push_back(std::move(words));
+    }
+    return rules;
+}
+
+TEST(PamServiceTest, SetupAdmitsOnlyTheSetupUserAndEveryLoginNeedsAPassword)
+{
+    // The setup session's service: its first auth and first account rule
+    // admit tilanux-setup alone, before anything else runs.
+    for (const char *stack : {"auth", "account"}) {
+        const auto rules = pamRules("tilanux-dm-setup.pam", stack);
+        ASSERT_FALSE(rules.empty()) << stack;
+        EXPECT_EQ(rules.front(), (std::vector<std::string> {stack, "requisite", "pam_succeed_if.so", "user", "=",
+                                                            "tilanux-setup", "quiet_success"}))
+                << stack;
+    }
+
+    // The service every login and the setup handoff use: no rule of its
+    // auth stack lets anybody in without a password, and it authenticates
+    // through Debian's common-auth.
+    const auto auth = pamRules("tilanux-dm.pam", "auth");
+    EXPECT_FALSE(auth.empty());
+    for (const auto &rule : auth) {
+        EXPECT_EQ(std::count(rule.begin(), rule.end(), "pam_permit.so"), 0);
+        EXPECT_EQ(std::count(rule.begin(), rule.end(), "nullok"), 0);
+    }
+    const auto includes = pamRules("tilanux-dm.pam", "include");
+    EXPECT_EQ(std::count(includes.begin(), includes.end(), std::vector<std::string> {"@include", "common-auth"}), 1);
+}
+
+TEST_F(DisplayManagerTest, SetupIsNeverConfiguredFromTheConfigurationFile)
+{
+    // Whatever a configuration file says, the setup session runs as the
+    // setup user through its own PAM service, from the one state path, and
+    // nothing is logged in automatically unless the file asks for it.
+    writeFile(directory.path() + "/dm.conf",
+              "[Setup]\nUser=alice\nService=tilanux-dm-greeter\nStatePath=/tmp/setup-pending\nCommand=/bin/sh\n"
+              "[Greeter]\nVt=1\n");
+    const dm::Config config = dm::Config::load(directory.path() + "/dm.conf");
+    const dm::Config defaults {};
+    EXPECT_EQ(config.setupUser, "tilanux-setup");
+    EXPECT_EQ(config.setupService, "tilanux-dm-setup");
+    EXPECT_EQ(config.setupStatePath, tilanux::setup::kDefaultSetupStatePath);
+    EXPECT_EQ(config.setupCommand, defaults.setupCommand);
+    EXPECT_EQ(config.sessionService, "tilanux-dm");
+    EXPECT_TRUE(config.autologinUser.empty());
 }
 
 int main(int argc, char **argv)
