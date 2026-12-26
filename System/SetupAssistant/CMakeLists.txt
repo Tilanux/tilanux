@@ -101,12 +101,18 @@ add_library(setup-assistant-application STATIC
     src/PasswordBuffer.h
     src/Preselection.cpp
     src/Preselection.h
+    src/SessionHandoffClient.cpp
+    src/SessionHandoffClient.h
     src/SetupAssistantWindow.cpp
     src/SetupAssistantWindow.h
+    src/SetupCompletion.cpp
+    src/SetupCompletion.h
     src/SetupProgress.cpp
     src/SetupProgress.h
     src/SetupWorkflow.cpp
     src/SetupWorkflow.h
+    src/WelcomeView.cpp
+    src/WelcomeView.h
     src/pages/AccountPage.cpp
     src/pages/AppearancePage.cpp
     src/pages/DateTimePage.cpp

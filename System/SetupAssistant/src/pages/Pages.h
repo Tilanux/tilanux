@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "OfferedLanguages.h"
+#include "PasswordBuffer.h"
 #include "SetupState.h"
 #include "base/Signal.h"
 #include "base/Timer.h"
@@ -330,9 +331,17 @@ public:
     };
     void setSummary(const Summary& summary);
 
-    // Completing setup is requested from here once account creation and the
-    // handoff exist; until then this step applies nothing.
-    bool canContinue() const override { return false; }
+    // Whether setup can be completed from here: the window passes whether
+    // the Setup shell's handoff channel is available. When the password set
+    // for `userName` is no longer held, as after a restart, the page asks
+    // for it, for the handoff alone; it is never set or checked here.
+    void setCompletion(bool available, bool needsPassword, const std::string& userName);
+    // The password typed for the handoff, in a wiping buffer; the field is
+    // emptied.
+    PasswordBuffer takePassword();
+
+    bool canContinue() const override;
+    // Applies nothing: the window completes setup from this step.
     void apply(AppliedCallback done) override;
     void retranslate() override;
     void focusFirst() override;
@@ -344,9 +353,15 @@ protected:
     void layoutContent() override;
 
 private:
+    double itemsHeight(double width) const;
+
     Summary m_summary;
     ui::AssistantCard* m_card;
     std::vector<ui::SummaryItem*> m_items;
+    ui::TextField* m_password;
+    bool m_available = false;
+    bool m_needsPassword = false;
+    std::string m_userName;
 };
 
 } // namespace tilanux::setup

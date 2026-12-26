@@ -3,9 +3,11 @@
 
 #include "SetupAssistantWindow.h"
 
+#include "WelcomeView.h"
 #include "pages/Pages.h"
 
 #include "base/DBus.h"
+#include "base/EventLoop.h"
 #include "base/I18n.h"
 #include "base/Logging.h"
 #include "base/Paths.h"
@@ -32,11 +34,16 @@ static const base::LogCategory kLog("tilanux.setup-assistant");
 
 static constexpr double kSlide = 28;
 
-SetupAssistantWindow::SetupAssistantWindow(OfferedLanguageCatalog catalog, SetupHints hints)
+SetupAssistantWindow::SetupAssistantWindow(OfferedLanguageCatalog catalog, SetupHints hints, int handoffFd)
     : m_catalog(std::move(catalog))
     , m_hints(std::move(hints))
     , m_firstAccount(base::dbus::Connection::system(), m_progress)
+    , m_handoff(Application::instance()->loop(), handoffFd)
+    , m_completion(base::dbus::Connection::system())
 {
+    if (!m_handoff.isAvailable())
+        CF_WARNING(kLog) << "tilanux-setup-assistant: started without the Setup shell's handoff channel; "
+                            "setup cannot be completed";
     if (!m_catalog.ok())
         CF_WARNING(kLog) << "tilanux-setup-assistant:" << m_catalog.error;
     // Says nothing about the account; the file holds no password.
@@ -100,6 +107,11 @@ SetupAssistantWindow::~SetupAssistantWindow()
     m_transition->onUpdate = {};
     m_transition->onFinished = {};
     m_alert.reset();
+    if (m_welcome)
+        m_welcome->onFinished = {};
+    // Exiting before the handoff: no copy of the password outlives this.
+    m_signInPassword.wipe();
+    m_firstAccount.wipePassword();
 }
 
 void SetupAssistantWindow::activateWindow()
@@ -216,13 +228,20 @@ void SetupAssistantWindow::showStep(SetupStep step)
     }
     m_root->setTitle(tr("Set Up Tilanux"));
     m_root->setHeaderVisible(false);
-    if (step == SetupStep::Final)
+    if (step == SetupStep::Final) {
+        m_final->setCompletion(m_handoff.isAvailable(), m_firstAccount.password().empty(),
+                               m_firstAccount.userName());
         fillSummary();
+    }
     updateButtons();
-    if (step == SetupStep::Final)
-        m_root->back->setFocus(FocusReason::Keyboard);
-    else
+    if (step != SetupStep::Final)
         page(step)->focusFirst();
+    else if (m_final->canContinue())
+        m_root->primary->setFocus(FocusReason::Keyboard);
+    else if (m_handoff.isAvailable() && m_firstAccount.password().empty())
+        m_final->focusFirst();
+    else
+        m_root->back->setFocus(FocusReason::Keyboard);
 }
 
 void SetupAssistantWindow::go(SetupStep step)
@@ -262,10 +281,11 @@ void SetupAssistantWindow::updateButtons()
     DialogButton* primary = m_root->primary;
     DialogButton* back = m_root->back;
     DialogButton* other = m_root->other;
-    primary->setText(tr("Continue"));
+    // TRANSLATORS: The button on the final step that completes setup and signs the new account in.
+    primary->setText(step == SetupStep::Final ? tr("Start Using Tilanux") : tr("Continue"));
     primary->setDestructive(false);
-    // Completing setup is not offered until it can be carried out.
-    primary->setVisible(step != SetupStep::Final);
+    // Completing setup is not offered when it cannot be carried out.
+    primary->setVisible(step != SetupStep::Final || m_handoff.isAvailable());
     primary->setEnabled(!m_applying && page(step)->canContinue());
     back->setText(tr("Back"));
     back->setVisible(m_workflow.previous().has_value());
@@ -279,10 +299,16 @@ void SetupAssistantWindow::updateButtons()
 
 void SetupAssistantWindow::primaryClicked()
 {
+    if (m_completed)
+        return;
     const SetupStep step = m_workflow.step();
     SetupPage* current = page(step);
     if (busy() || !m_root->primary->isVisible() || !current->canContinue())
         return;
+    if (step == SetupStep::Final) {
+        complete();
+        return;
+    }
     m_applying = true;
     updateButtons();
     // The page may report at once, as a client does for a request it
@@ -297,7 +323,12 @@ void SetupAssistantWindow::primaryClicked()
         }
         if (!error.empty()) {
             weak->updateButtons();
-            weak->showError(error);
+            // The step stays, with the choice made; trying again applies it
+            // again.
+            weak->showError(error, [weak] {
+                if (weak)
+                    weak->primaryClicked();
+            });
             return;
         }
         // Applied but not recorded: the step stays, and continuing again
@@ -317,7 +348,7 @@ void SetupAssistantWindow::primaryClicked()
 
 void SetupAssistantWindow::backClicked()
 {
-    if (busy())
+    if (m_completed || busy())
         return;
     if (const std::optional<SetupStep> previous = m_workflow.previous(); previous && m_workflow.back())
         go(*previous);
@@ -325,7 +356,7 @@ void SetupAssistantWindow::backClicked()
 
 void SetupAssistantWindow::otherClicked()
 {
-    if (busy() || m_workflow.step() != SetupStep::Network)
+    if (m_completed || busy() || m_workflow.step() != SetupStep::Network)
         return;
     const std::optional<SetupStep> next = m_workflow.next();
     if (next && record(SetupStep::Network) && m_workflow.advance(StepOutcome::ContinuedWithoutNetwork)) {
@@ -353,15 +384,129 @@ void SetupAssistantWindow::applied(SetupStep step)
     }
 }
 
-void SetupAssistantWindow::showError(const std::string& error)
+void SetupAssistantWindow::showError(const std::string& error, std::function<void()> retry)
+{
+    alert(tr("The setting could not be applied."), error, std::move(retry));
+}
+
+void SetupAssistantWindow::alert(const std::string& title, const std::string& error, std::function<void()> retry)
 {
     if (m_alert && m_alert->window())
         return;
-    m_alert = std::make_unique<AlertDialog>(&m_window, tr("The setting could not be applied."), error,
-                                            AlertDialog::Purpose::Error);
-    m_alert->setCancelVisible(false);
-    m_alert->setConfirmText(tr("OK"));
+    m_alert = std::make_unique<AlertDialog>(&m_window, title, error, AlertDialog::Purpose::Error);
+    if (retry) {
+        m_alert->setConfirmText(tr("Try Again"));
+        m_alert->setCancelText(tr("Cancel"));
+        // Run from the loop: the alert is still finishing when it reports,
+        // and trying again may show another in its place.
+        m_alert->onAccepted = [retry = std::move(retry)] { Application::instance()->loop().post(retry); };
+    } else {
+        m_alert->setCancelVisible(false);
+        m_alert->setConfirmText(tr("OK"));
+    }
     m_alert->show();
+}
+
+void SetupAssistantWindow::complete()
+{
+    if (m_completed || busy() || m_workflow.step() != SetupStep::Final || !m_final->canContinue())
+        return;
+    // Only once every required step reported success (Requirement 13.9);
+    // otherwise the first one that did not is shown.
+    if (const std::optional<SetupStep> blocking = stepBlockingCompletion(m_progress.progress(), m_workflow)) {
+        resumeAt(*blocking);
+        alert(tr("Setup cannot finish yet."), tr("Complete this step first."), {});
+        return;
+    }
+    if (!m_firstAccount.exists()) {
+        resumeAt(SetupStep::Account);
+        alert(tr("Setup cannot finish yet."), tr("The account setup created cannot be found. Create it again."), {});
+        return;
+    }
+    if (!m_handoff.isAvailable())
+        return;
+    m_applying = true;
+    updateButtons();
+    m_completion.request([weak = m_weak.getWeakPtr()](const std::string& error) {
+        if (!weak)
+            return;
+        weak->m_applying = false;
+        if (!error.empty()) {
+            // Setup stays pending; the final step stays, and trying again
+            // asks the display manager again.
+            weak->updateButtons();
+            weak->alert(tr("Setup could not be completed."), error, [weak] {
+                if (weak)
+                    weak->complete();
+            });
+            return;
+        }
+        weak->completed();
+    });
+}
+
+void SetupAssistantWindow::completed()
+{
+    // The display manager removed the setup state: setup never starts again,
+    // and nothing here configures anything more. The steps go; only the
+    // password the handoff needs is kept, out of its field.
+    m_completed = true;
+    if (m_final->canContinue() && m_firstAccount.password().empty())
+        m_signInPassword = m_final->takePassword();
+    m_languageChanged = {};
+    m_networkClientChanged = {};
+    m_transition->stop();
+    m_transition->onUpdate = {};
+    m_transition->onFinished = {};
+    m_alert.reset();
+    m_root = nullptr;
+    m_language = nullptr;
+    m_region = nullptr;
+    m_network = nullptr;
+    m_account = nullptr;
+    m_dateTime = nullptr;
+    m_appearancePage = nullptr;
+    m_final = nullptr;
+    auto welcome = std::make_unique<WelcomeView>(&m_window, m_reduceMotion);
+    m_welcome = welcome.get();
+    m_window.setContentView(std::move(welcome));
+    // The welcome waits for nothing and reports nothing (Requirement 13.11);
+    // the handoff follows it.
+    m_welcome->onFinished = [this] { handOff(); };
+    m_welcome->start();
+}
+
+void SetupAssistantWindow::handOff()
+{
+    const PasswordBuffer& password = m_firstAccount.password().empty() ? m_signInPassword : m_firstAccount.password();
+    const bool sent = !password.empty()
+            && m_handoff.request(m_firstAccount.userName(), password.view(),
+                                 [weak = m_weak.getWeakPtr()](bool sessionStarted, const std::string& description) {
+                                     if (weak)
+                                         weak->handoffEnded(sessionStarted, description);
+                                 });
+    // Sent once, or not at all: no copy is kept either way.
+    m_signInPassword.wipe();
+    m_firstAccount.wipePassword();
+    if (!sent) {
+        // The shell never received the request, so it starts the assistant
+        // again, which asks for the password to sign in with.
+        CF_CRITICAL(kLog) << "tilanux-setup-assistant: cannot ask the Setup shell for the session handoff";
+        Application::instance()->quit(1);
+    }
+}
+
+void SetupAssistantWindow::handoffEnded(bool sessionStarted, const std::string& description)
+{
+    if (sessionStarted) {
+        CF_INFO(kLog) << "tilanux-setup-assistant: the account's session was started";
+        Application::instance()->quit(0);
+        return;
+    }
+    // The display manager shows the login screen in the setup session's
+    // place; the shell does not start the assistant again.
+    CF_WARNING(kLog) << "tilanux-setup-assistant: the session handoff failed:" << description;
+    Application::instance()->quit(1);
 }
 
 void SetupAssistantWindow::requestSessionLanguage(const std::string& code)
@@ -397,6 +542,8 @@ void SetupAssistantWindow::fillSummary()
 
 void SetupAssistantWindow::retranslate()
 {
+    if (m_completed)
+        return;
     m_window.setTitle(tr("Set Up Tilanux"));
     for (SetupStep step : kSetupStepOrder)
         page(step)->retranslate();

@@ -62,8 +62,9 @@ Nothing broader; no global bypass.
 ## The assistant
 
 `tilanux-setup-assistant` (`src/`) runs as `tilanux-setup` in the Setup
-session; the session manager starts it only in that role and restarts it if
-it exits. Its steps are greeting and language, region and keyboard, network,
+session; the Setup shell starts it, with its end of the shell's handoff
+channel as `--handoff-fd`, and restarts it if it exits before it asked for
+the handoff. Its steps are greeting and language, region and keyboard, network,
 local account, date and time, appearance and final configuration
 (`SetupWorkflow`). The network step is shown only while the system has a
 wired or wireless device, and Continue Without Network moves on from it.
@@ -74,7 +75,8 @@ xkb layout catalog), the Network client (NetworkManager; a new Wi-Fi profile
 is a system connection), the Accounts client and the Hostname client
 (`hostname1`), TimeZoneCatalog and TimeDate (`timedate1`), and the session's
 appearance service. The window moves on only after the service reported
-success; a failure stays on the step and shows the service's error.
+success; a failure stays on the step, shows the service's error and offers
+to try again.
 The installer's hints preselect the language and keyboard layout without
 applying them. The gettext domain is `tilanux-setup-assistant` (`po/`).
 
@@ -94,3 +96,17 @@ assistant resumes at the first step not recorded complete and never creates
 a second account: a recorded account AccountsService lists is kept, one it
 no longer lists is created again, and a creation whose outcome was not
 recorded is settled by `settleRecordedAccount` (see `FirstAccount.h`).
+
+Setup completes from the final step, and only once every required step is
+recorded complete with the account's uid (`stepBlockingCompletion`). The
+assistant calls `org.tilanux.DisplayManager.CompleteSetup`, which verifies a
+usable account and removes the setup state; a failure stays on the final
+step with the display manager's error and a retry. Once it succeeded the
+steps go and the multilingual welcome (`WelcomeView`) runs on its own; after
+it, the assistant sends the account name and password to the Setup shell
+over the handoff channel (`SessionHandoffClient`) and wipes the password. The
+shell authenticates the account through the display manager's greeter
+protocol and PAM; after a failure it ends the setup session and the display
+manager shows the login screen. A restarted assistant no longer holds the
+password and asks for it on the final step. SIGTERM, SIGHUP and SIGINT quit
+the loop, so the password is wiped on exit too.

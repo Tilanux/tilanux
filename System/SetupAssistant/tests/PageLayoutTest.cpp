@@ -144,24 +144,41 @@ TEST_P(SetupPageLayout, TextFitsEveryPage)
     frame.primary->setText(tr("Continue"));
     window.show();
 
-    const std::vector<std::pair<const char*, SetupPage*>> steps {
-            {"language", languagePage}, {"region", regionPage},         {"network", networkPage},
-            {"account", accountPage},   {"date and time", dateTimePage}, {"appearance", appearancePage},
-            {"final", finalPage},
+    // The final step twice: with the password set for the account held,
+    // and asking for it to sign in with, as after a restart.
+    struct Step
+    {
+        const char* name;
+        SetupPage* page;
+        bool signsIn = false;
     };
-    const auto show = [&](SetupPage* shown) {
-        for (const auto& [stepName, page] : steps) {
-            page->setVisible(page == shown);
-            page->setEnabled(page == shown);
+    const std::vector<Step> steps {
+            {"language", languagePage},
+            {"region", regionPage},
+            {"network", networkPage},
+            {"account", accountPage},
+            {"date and time", dateTimePage},
+            {"appearance", appearancePage},
+            {"final", finalPage},
+            {"final, signing in", finalPage, true},
+    };
+    const auto show = [&](const Step& step) {
+        SetupPage* shown = step.page;
+        if (shown == finalPage)
+            finalPage->setCompletion(true, step.signsIn, accountPage->userName());
+        for (const Step& other : steps) {
+            other.page->setVisible(other.page == shown);
+            other.page->setEnabled(other.page == shown);
         }
-        // The buttons each step shows.
+        // The buttons each step shows; the final one completes setup.
         frame.other->setVisible(shown == networkPage);
         frame.back->setVisible(shown != languagePage);
-        frame.primary->setVisible(shown != finalPage);
+        frame.primary->setVisible(true);
+        frame.primary->setText(shown == finalPage ? tr("Start Using Tilanux") : tr("Continue"));
     };
 
     // A name typed: the account's first problem shows under the fields.
-    show(accountPage);
+    show(steps[3]);
     window.resize({ui::assistant::kWindowWidth, ui::assistant::kWindowHeight});
     window.grab();
     ui::TestInput::setKeyboardFocus(window, true);
@@ -183,10 +200,11 @@ TEST_P(SetupPageLayout, TextFitsEveryPage)
         for (const double scale : kScales) {
             window.setScale(scale);
             window.resize(size);
-            for (const auto& [stepName, page] : steps) {
-                const std::string state = language + " " + stepName + " at " + std::to_string(int(size.width)) + "x"
+            for (const Step& step : steps) {
+                SetupPage* const page = step.page;
+                const std::string state = language + " " + step.name + " at " + std::to_string(int(size.width)) + "x"
                         + std::to_string(int(size.height)) + ", scale " + std::to_string(scale);
-                show(page);
+                show(step);
                 window.grab();
                 const std::string dump = window.layoutDump();
                 EXPECT_EQ(clippedLines(dump), "") << state << "\n" << dump;

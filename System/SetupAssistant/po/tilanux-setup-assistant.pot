@@ -105,6 +105,7 @@ msgstr ""
 
 #: src/pages/AccountPage.cpp
 #: src/pages/NetworkPage.cpp
+#: src/pages/FinalPage.cpp
 msgid "Password"
 msgstr ""
 
@@ -164,15 +165,16 @@ msgid "Set the time automatically"
 msgstr ""
 
 #: src/pages/FinalPage.cpp
-msgid "Setup cannot be completed yet."
-msgstr ""
-
-#: src/pages/FinalPage.cpp
 msgid "Ready to Finish"
 msgstr ""
 
 #: src/pages/FinalPage.cpp
 msgid "Review what setup configured."
+msgstr ""
+
+#. TRANSLATORS: {name} is the account name. The password signs the account in when setup finishes.
+#: src/pages/FinalPage.cpp
+msgid "Review what setup configured, then enter the password of {name} to sign in."
 msgstr ""
 
 #: src/pages/FinalPage.cpp
@@ -320,4 +322,45 @@ msgstr ""
 
 #: src/SetupProgress.cpp
 msgid "Setup could not save its progress: {error}."
+msgstr ""
+
+#. TRANSLATORS: The button on the final step that completes setup and signs the new account in.
+#: src/SetupAssistantWindow.cpp
+msgid "Start Using Tilanux"
+msgstr ""
+
+#: src/SetupAssistantWindow.cpp
+msgid "Try Again"
+msgstr ""
+
+#: src/SetupAssistantWindow.cpp
+msgid "Cancel"
+msgstr ""
+
+#: src/SetupAssistantWindow.cpp
+msgid "Setup cannot finish yet."
+msgstr ""
+
+#: src/SetupAssistantWindow.cpp
+msgid "Complete this step first."
+msgstr ""
+
+#: src/SetupAssistantWindow.cpp
+msgid "The account setup created cannot be found. Create it again."
+msgstr ""
+
+#: src/SetupAssistantWindow.cpp
+msgid "Setup could not be completed."
+msgstr ""
+
+#: src/SetupCompletion.cpp
+msgid "The system bus cannot be reached, so setup cannot be completed."
+msgstr ""
+
+#: src/SessionHandoffClient.cpp
+msgid "The setup session closed before it handed the session over."
+msgstr ""
+
+#: src/SessionHandoffClient.cpp
+msgid "The setup session answered with something that is not a reply."
 msgstr ""

@@ -38,6 +38,12 @@ gtest_discover_tests(offered-languages-test)
 add_executable(setup-assistant-test PreselectionTest.cpp SetupProgressTest.cpp SetupWorkflowTest.cpp)
 target_link_libraries(setup-assistant-test PRIVATE setup-assistant-application GTest::gtest_main)
 gtest_discover_tests(setup-assistant-test)
+# Completion only after every required step, and the assistant's end of the
+# Setup shell's handoff channel over a real socket pair.
+add_executable(setup-completion-test SetupCompletionTest.cpp)
+target_link_libraries(setup-completion-test PRIVATE setup-assistant-application GTest::gtest_main)
+gtest_discover_tests(setup-completion-test)
+
 # The first account against a stand-in for org.freedesktop.Accounts. Each
 # case owns that name on the shared session bus, as the accounts client's
 # tests do.

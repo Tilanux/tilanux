@@ -5,6 +5,7 @@
 
 #include "base/I18n.h"
 #include "ui/Icon.h"
+#include "ui/TextField.h"
 
 #include <iterator>
 #include <memory>
@@ -15,11 +16,46 @@ using tilanux::i18n::tr;
 
 namespace tilanux::setup {
 
+static constexpr double kFieldHeight = 30;
+static constexpr double kFieldGap = 16;
+
 FinalPage::FinalPage()
 {
     setThemeIcon("emblem-default");
     m_card = content()->addChild<AssistantCard>();
+    m_password = content()->addChild<TextField>();
+    // Typed only into this field, for the handoff; never written or logged.
+    m_password->setEchoMode(TextField::EchoMode::Password);
+    m_password->setVisible(false);
+    m_password->onTextChanged = [this] {
+        if (onChanged)
+            onChanged();
+    };
     retranslate();
+}
+
+void FinalPage::setCompletion(bool available, bool needsPassword, const std::string& userName)
+{
+    m_available = available;
+    m_needsPassword = available && needsPassword;
+    m_userName = userName;
+    m_password->setVisible(m_needsPassword);
+    m_password->setEnabled(m_needsPassword);
+    if (!m_needsPassword)
+        m_password->setText({});
+    retranslate();
+}
+
+PasswordBuffer FinalPage::takePassword()
+{
+    std::string typed = m_password->text();
+    m_password->setText({});
+    return PasswordBuffer::take(typed);
+}
+
+bool FinalPage::canContinue() const
+{
+    return m_available && (!m_needsPassword || !m_password->text().empty());
 }
 
 void FinalPage::setSummary(const Summary& summary)
@@ -30,15 +66,21 @@ void FinalPage::setSummary(const Summary& summary)
 
 void FinalPage::apply(AppliedCallback done)
 {
-    // Unreachable while canContinue() is false: completing setup needs the
-    // created account and the handoff, which this step does not have yet.
-    done(tr("Setup cannot be completed yet."));
+    done({});
 }
 
 void FinalPage::retranslate()
 {
     setTitle(tr("Ready to Finish"));
-    setSubtitle(tr("Review what setup configured."));
+    if (m_needsPassword) {
+        // TRANSLATORS: {name} is the account name. The password signs the account in when setup finishes.
+        setSubtitle(i18n::format(tr("Review what setup configured, then enter the password of {name} to sign in."),
+                                 {{"name", m_userName}}));
+    } else {
+        setSubtitle(tr("Review what setup configured."));
+    }
+    m_password->setPlaceholder(tr("Password"));
+    m_password->setAccessibleName(tr("Password"));
     const std::pair<const char*, std::string> rows[] = {
             {"preferences-desktop-locale", m_summary.language},
             {"preferences-desktop-keyboard", m_summary.region + (m_summary.keyboard.empty() ? "" : " · ")
@@ -68,9 +110,11 @@ void FinalPage::retranslate()
 
 void FinalPage::focusFirst()
 {
+    if (m_needsPassword)
+        m_password->setFocus(FocusReason::Keyboard);
 }
 
-double FinalPage::contentHeight(double width) const
+double FinalPage::itemsHeight(double width) const
 {
     double height = 0;
     for (const SummaryItem* item : m_items)
@@ -78,10 +122,17 @@ double FinalPage::contentHeight(double width) const
     return height;
 }
 
+double FinalPage::contentHeight(double width) const
+{
+    return itemsHeight(width) + (m_needsPassword ? kFieldGap + kFieldHeight : 0);
+}
+
 void FinalPage::layoutContent()
 {
     const RectF bounds = content()->localRect();
-    m_card->setGeometry(bounds);
+    const double items = itemsHeight(bounds.width);
+    m_card->setGeometry({0, 0, bounds.width, m_needsPassword ? items : bounds.height});
+    m_password->setGeometry({0, items + kFieldGap, bounds.width, kFieldHeight});
     double y = 0;
     for (SummaryItem* item : m_items) {
         const double height = item->heightForWidth(bounds.width);
