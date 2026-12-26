@@ -5,6 +5,8 @@
 
 #include <cstdio>
 
+#include "tilanux/locale/KeyboardLayouts.h"
+
 namespace settings {
 
 Keyboard::Keyboard()
