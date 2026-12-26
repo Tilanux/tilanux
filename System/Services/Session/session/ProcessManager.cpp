@@ -490,6 +490,12 @@ void ProcessManager::startDesktopProcess()
     // Without it every administrator prompt fails, so it is restarted as the
     // core processes are.
     startCoreProcess("tilanux-polkit-agent");
+    // The program the role hosts, the Setup Assistant in the Setup session:
+    // with the desktop processes, once tilanux-services, whose appearance
+    // and language services it uses, is up; restarted as the core processes
+    // are, so setup never loses its window.
+    if (const std::optional<std::string_view> program = sessionRoleProgram(m_role))
+        startCoreProcess(std::string(*program));
 
     // Auto start
     m_autostartTimer.start(100ms);

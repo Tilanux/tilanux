@@ -51,4 +51,15 @@ inline const char *sessionRoleName(SessionRole role)
     std::abort();
 }
 
+// The program a role's session exists to host, started once the compositor
+// is ready and restarted like the core processes: the Setup Assistant in the
+// Setup role. The other roles host none of their own; their applications
+// come from autostart.
+inline std::optional<std::string_view> sessionRoleProgram(SessionRole role)
+{
+    if (role == SessionRole::Setup)
+        return "tilanux-setup-assistant";
+    return std::nullopt;
+}
+
 #endif // TILANUX_SESSION_SESSION_ROLE_H

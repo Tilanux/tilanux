@@ -38,3 +38,5 @@ session_test(user-directories SOURCES UserDirectoriesTest.cpp ${SESSION_DIR}/Use
 target_link_libraries(user-directories-test PRIVATE GTest::gtest_main)
 session_test(restart-policy SOURCES RestartPolicyTest.cpp ${SESSION_DIR}/RestartPolicy.cpp)
 target_link_libraries(restart-policy-test PRIVATE GTest::gtest_main)
+session_test(session-role SOURCES SessionRoleTest.cpp)
+target_link_libraries(session-role-test PRIVATE GTest::gtest_main)
