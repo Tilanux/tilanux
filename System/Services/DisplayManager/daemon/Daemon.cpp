@@ -262,8 +262,11 @@ void Daemon::startGreeter()
     // The setup session is started like the login screen: the daemon's own
     // command, without a login shell, which the setup user does not have.
     std::vector<std::string> command = setup ? m_config.setupCommand : m_config.greeterCommand;
-    std::vector<std::string> environment = setup ? setupEnvironment(m_config.greeterVt, m_server.path())
-                                                 : greeterEnvironment(m_config.greeterVt, m_server.path());
+    // Only the setup session receives the installer's hints; the login
+    // screen never sees them.
+    std::vector<std::string> environment =
+            setup ? setupEnvironment(m_config.greeterVt, m_server.path(), m_setupState.hints())
+                  : greeterEnvironment(m_config.greeterVt, m_server.path());
     m_greeter = std::make_unique<HelperProcess>();
     m_greeter->onAuthenticated = [this, command = std::move(command), environment = std::move(environment)] {
         m_greeter->start(command, environment);

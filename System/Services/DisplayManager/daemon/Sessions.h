@@ -10,6 +10,8 @@
 #include <string>
 #include <vector>
 
+#include "SetupState.h"
+
 namespace dm {
 
 // One entry of wayland-sessions, as sddm and GDM offer it.
@@ -33,7 +35,9 @@ std::optional<SessionEntry> findSession(const std::vector<std::string> &director
 std::vector<std::string> sessionEnvironment(const SessionEntry &session, int vt);
 std::vector<std::string> greeterEnvironment(int vt, const std::string &socket);
 // The setup session's: a user-class session, so Polkit sees a local, active
-// subject, that hands its one login over through the greeter socket.
-std::vector<std::string> setupEnvironment(int vt, const std::string &socket);
+// subject, that hands its one login over through the greeter socket. It also
+// carries the installer's preselection hints, which only root can read from
+// the setup state, to the Setup Assistant running as the setup user.
+std::vector<std::string> setupEnvironment(int vt, const std::string &socket, const tilanux::setup::SetupHints &hints);
 
 } // namespace dm

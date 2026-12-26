@@ -5,6 +5,7 @@
 
 #include <array>
 #include <cerrno>
+#include <cstdlib>
 #include <fcntl.h>
 #include <filesystem>
 #include <fstream>
@@ -142,6 +143,30 @@ SetupHints SetupState::hints() const
         else if (key == "keyboard")
             hints.keyboard = std::move(value);
     }
+    return hints;
+}
+
+std::vector<std::string> hintEnvironment(const SetupHints& hints)
+{
+    std::vector<std::string> environment;
+    const std::string language = sanitizeValue(hints.language);
+    const std::string keyboard = sanitizeValue(hints.keyboard);
+    if (!language.empty())
+        environment.push_back(std::string(kLanguageHintVariable) + "=" + language);
+    if (!keyboard.empty())
+        environment.push_back(std::string(kKeyboardHintVariable) + "=" + keyboard);
+    return environment;
+}
+
+SetupHints hintsFromEnvironment()
+{
+    const auto variable = [](const char* name) {
+        const char* value = std::getenv(name);
+        return value ? sanitizeValue(value) : std::string();
+    };
+    SetupHints hints;
+    hints.language = variable(kLanguageHintVariable);
+    hints.keyboard = variable(kKeyboardHintVariable);
     return hints;
 }
 

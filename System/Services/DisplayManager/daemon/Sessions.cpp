@@ -213,15 +213,18 @@ std::vector<std::string> greeterEnvironment(int vt, const std::string &socket)
     };
 }
 
-std::vector<std::string> setupEnvironment(int vt, const std::string &socket)
+std::vector<std::string> setupEnvironment(int vt, const std::string &socket, const tilanux::setup::SetupHints &hints)
 {
-    return {
+    std::vector<std::string> environment {
             "XDG_SESSION_TYPE=wayland",
             "XDG_SESSION_CLASS=user",
             "XDG_SEAT=seat0",
             "XDG_VTNR=" + std::to_string(vt),
             "GREETD_SOCK=" + socket,
     };
+    for (std::string &variable : tilanux::setup::hintEnvironment(hints))
+        environment.push_back(std::move(variable));
+    return environment;
 }
 
 } // namespace dm

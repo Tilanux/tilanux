@@ -83,6 +83,43 @@ int main()
     check(plain.isPending(), "plain state should be pending");
     check(plain.hints().empty(), "plain state should carry no hints");
 
+    // The hints reach the setup session through its environment: what
+    // hintEnvironment produces, hintsFromEnvironment reads back, with control
+    // characters dropped on the way so no value can split into another.
+    using tilanux::setup::hintEnvironment;
+    using tilanux::setup::hintsFromEnvironment;
+    using tilanux::setup::kKeyboardHintVariable;
+    using tilanux::setup::kLanguageHintVariable;
+    ::unsetenv(kLanguageHintVariable);
+    ::unsetenv(kKeyboardHintVariable);
+    check(hintsFromEnvironment().empty(), "no variables should carry no hints");
+    check(hintEnvironment(SetupHints {}).empty(), "no hints should yield no variables");
+
+    SetupHints crafted;
+    crafted.language = "de_DE.UTF-8\n";
+    crafted.keyboard = "de\x1b+nodeadkeys";
+    const std::vector<std::string> environment = hintEnvironment(crafted);
+    check(environment.size() == 2, "two hints should yield two variables");
+    check(environment.size() == 2
+                  && environment[0] == std::string(kLanguageHintVariable) + "=de_DE.UTF-8"
+                  && environment[1] == std::string(kKeyboardHintVariable) + "=de+nodeadkeys",
+          "variables should carry the sanitized hints");
+    std::vector<std::string> storage = environment; // putenv keeps the pointer
+    for (std::string& variable : storage)
+        ::putenv(variable.data());
+    const SetupHints received = hintsFromEnvironment();
+    check(received.language == "de_DE.UTF-8", "language hint should round-trip the environment");
+    check(received.keyboard == "de+nodeadkeys", "keyboard hint should round-trip the environment");
+
+    SetupHints keyboardOnly;
+    keyboardOnly.keyboard = "us";
+    const std::vector<std::string> single = hintEnvironment(keyboardOnly);
+    check(single.size() == 1 && single[0] == std::string(kKeyboardHintVariable) + "=us",
+          "only the non-empty hint should become a variable");
+
+    ::unsetenv(kLanguageHintVariable);
+    ::unsetenv(kKeyboardHintVariable);
+
     std::error_code ec;
     fs::remove_all(dir, ec);
 

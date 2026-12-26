@@ -5,6 +5,7 @@
 
 #include <string>
 #include <system_error>
+#include <vector>
 
 namespace tilanux::setup {
 
@@ -57,8 +58,8 @@ private:
 
 // The root-owned setup state as a file on the installed system. The object
 // is a thin handle over a path; it holds no descriptor and owns no process
-// resource. Creating and clearing the state require root; checking presence
-// and reading hints do not.
+// resource. Creating and clearing the state, and reading its hints, require
+// root; checking presence does not.
 class SetupState
 {
 public:
@@ -85,12 +86,29 @@ public:
     SetupStateStatus clear();
 
     // The stored hints. Empty when the file is absent, carries no body, or
-    // cannot be read; reading never requires root and never fails loudly,
-    // because a missing hint only means nothing was preselected.
+    // cannot be read; it never fails loudly, because a missing hint only
+    // means nothing was preselected. The file is root's alone (mode 0600), so
+    // only root reads them here: the display manager does, and hands them to
+    // the setup session through hintEnvironment().
     SetupHints hints() const;
 
 private:
     std::string m_path;
 };
+
+// The setup session's environment variables that carry the hints from the
+// display manager, which reads the root-only state, to the Setup Assistant,
+// which runs as the setup user and cannot.
+inline constexpr char kLanguageHintVariable[] = "TILANUX_SETUP_LANGUAGE_HINT";
+inline constexpr char kKeyboardHintVariable[] = "TILANUX_SETUP_KEYBOARD_HINT";
+
+// "VARIABLE=value" for each non-empty hint, control characters dropped, for
+// the environment of the setup session. No hint yields no variable.
+std::vector<std::string> hintEnvironment(const SetupHints& hints);
+
+// The hints this process's environment carries, control characters dropped;
+// empty where none is set. The values are preselection only: the caller
+// still checks them against what it offers before showing them.
+SetupHints hintsFromEnvironment();
 
 } // namespace tilanux::setup

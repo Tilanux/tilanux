@@ -1,8 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com> and Cutefish contributors
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <chrono>
 #include <csignal>
 #include <cstdlib>
@@ -274,6 +278,37 @@ TEST(SessionTest, EnvironmentsCarryWhatPamSystemdReads)
     EXPECT_TRUE(contains(greeter, "XDG_SESSION_CLASS=greeter"));
     EXPECT_TRUE(contains(greeter, "XDG_VTNR=1"));
     EXPECT_TRUE(contains(greeter, "GREETD_SOCK=/run/x.sock"));
+}
+
+TEST(SessionTest, OnlyTheSetupSessionCarriesTheInstallerHints)
+{
+    const auto contains = [](const std::vector<std::string> &list, const std::string &value) {
+        return std::find(list.begin(), list.end(), value) != list.end();
+    };
+    const auto mentions = [](const std::vector<std::string> &list, const std::string &prefix) {
+        return std::any_of(list.begin(), list.end(),
+                           [&](const std::string &variable) { return variable.rfind(prefix, 0) == 0; });
+    };
+    const std::string language = std::string(tilanux::setup::kLanguageHintVariable) + "=";
+    const std::string keyboard = std::string(tilanux::setup::kKeyboardHintVariable) + "=";
+
+    tilanux::setup::SetupHints hints;
+    hints.language = "fr_FR.UTF-8";
+    hints.keyboard = "fr+oss";
+    const auto setup = dm::setupEnvironment(1, "/run/x.sock", hints);
+    EXPECT_TRUE(contains(setup, "XDG_SESSION_CLASS=user"));
+    EXPECT_TRUE(contains(setup, "GREETD_SOCK=/run/x.sock"));
+    EXPECT_TRUE(contains(setup, language + "fr_FR.UTF-8"));
+    EXPECT_TRUE(contains(setup, keyboard + "fr+oss"));
+
+    // A state without a body hints nothing, and the login screen never
+    // receives the hints at all.
+    const auto plain = dm::setupEnvironment(1, "/run/x.sock", {});
+    EXPECT_FALSE(mentions(plain, language));
+    EXPECT_FALSE(mentions(plain, keyboard));
+    const auto greeter = dm::greeterEnvironment(1, "/run/x.sock");
+    EXPECT_FALSE(mentions(greeter, language));
+    EXPECT_FALSE(mentions(greeter, keyboard));
 }
 
 TEST_F(DisplayManagerTest, StateRemembersTheLastLogin)

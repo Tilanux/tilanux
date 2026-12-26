@@ -17,7 +17,11 @@ behaviour is inferred from the wider filesystem.
   `isPending()`, `clear()` and `hints()`. Creation is atomic and happens
   exactly once (`O_CREAT | O_EXCL`, mode 0600); failures are reported, never
   silent. The optional body stores installer language/keyboard preselection
-  hints only -- never a secret.
+  hints only -- never a secret. Only root can read the body, so the display
+  manager reads `hints()` and passes them, through `hintEnvironment()`, to the
+  setup session's environment as `TILANUX_SETUP_LANGUAGE_HINT` and
+  `TILANUX_SETUP_KEYBOARD_HINT`; the assistant, running as `tilanux-setup`,
+  reads them back with `hintsFromEnvironment()`.
 - `tilanux-setup-state` is the root-run helper the installer invokes
   (`set-pending`) and the display manager may call (`clear`). It is the only
   program that ever creates the state, and only when explicitly invoked. No

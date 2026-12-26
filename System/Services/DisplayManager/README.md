@@ -51,6 +51,10 @@ service, which admits only that user, on the login screen's VT:
 `tilanux-wayland-session --role setup`. It owns the greeter socket while it
 runs. When it ends while setup is still pending it is started again with the
 login screen's backoff; without the setup state the login screen starts.
+The setup session's environment also carries the installer's language and
+keyboard preselection hints from the state's body
+(`TILANUX_SETUP_LANGUAGE_HINT`, `TILANUX_SETUP_KEYBOARD_HINT`), which only
+root can read; the login screen never receives them.
 
 The setup session completes setup in this order:
 
