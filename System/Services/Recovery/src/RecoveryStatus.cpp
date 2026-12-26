@@ -129,10 +129,10 @@ std::optional<std::chrono::system_clock::time_point> parseUtcTimestamp(std::stri
         + std::chrono::seconds(*second);
 }
 
-// The members of `object`, which must be exactly `required` and any of
-// `optional`, each once.
+// The members of `object`, which must be all of `required` and any of
+// `allowed`. (base::json keeps the last of repeated members.)
 Status checkMembers(const json::Value& object, std::initializer_list<std::string_view> required,
-                    std::initializer_list<std::string_view> optional, std::string_view what)
+                    std::initializer_list<std::string_view> allowed, std::string_view what)
 {
     std::set<std::string_view> seen;
     for (const json::Value::Member& member : object.toObject()) {
@@ -144,10 +144,9 @@ Status checkMembers(const json::Value& object, std::initializer_list<std::string
             }
             return false;
         };
-        if (!known(required) && !known(optional))
+        if (!known(required) && !known(allowed))
             return Failure{std::string(what) + " has the unknown member '" + singleLine(key) + "'"};
-        if (!seen.insert(key).second)
-            return Failure{std::string(what) + " has the member '" + key + "' twice"};
+        seen.insert(key);
     }
     for (const std::string_view name : required) {
         if (!seen.contains(name))

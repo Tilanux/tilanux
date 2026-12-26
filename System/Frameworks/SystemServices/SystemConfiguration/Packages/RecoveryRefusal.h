@@ -41,8 +41,8 @@ struct RecoveryRefusal
 };
 
 // The refusal a status text records. None unless the text is a well-formed
-// record (an object with exactly the members above, each of its type and
-// form) whose decision is "refused". The text is untrusted input.
+// record (an object with the members above and no other, each of its type
+// and form) whose decision is "refused". The text is untrusted input.
 std::optional<RecoveryRefusal> parseRecoveryRefusal(std::string_view text);
 
 // The status file and the owner it must have: root, which tilanux-recovery

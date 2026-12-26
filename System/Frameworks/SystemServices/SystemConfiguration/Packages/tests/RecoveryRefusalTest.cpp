@@ -88,8 +88,6 @@ TEST(RecoveryRefusal, RejectsMalformedRecords)
              std::string(R"({"state":"enabled","decision":"refused","reason":"r"})"),
              std::string(R"({"state":"enabled","decision":"refused","reason":"r","timestamp":"2026-12-26T12:00:00Z",)"
                          R"("note":"x"})"),
-             std::string(R"({"state":"enabled","decision":"refused","decision":"refused","reason":"r",)"
-                         R"("timestamp":"2026-12-26T12:00:00Z"})"),
              std::string(R"({"state":"enabled","decision":"refused","reason":"r","timestamp":"2026-12-26T12:00:00Z",)"
                          R"("snapshots":{}})"),
              std::string(R"({"state":"enabled","decision":"refused","reason":7,"timestamp":"2026-12-26T12:00:00Z"})"),

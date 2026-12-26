@@ -61,9 +61,9 @@ std::string serializeRecoveryStatus(const RecoveryStatusRecord& record);
 std::string utcTimestamp(std::chrono::system_clock::time_point time);
 Status writeRecoveryStatus(const RecoveryStatusRecord& record, const std::string& path = kRecoveryStatusPath);
 
-// Reads a record strictly: an object with exactly those members, each of
-// its type and form, a known state, and snapshots whose kind agrees with
-// their description's automatic marker. A snapshot's tags are not
+// Reads a record strictly: an object with those members and no other, each
+// of its type and form, a known state, and snapshots whose kind agrees
+// with their description's automatic marker. A snapshot's tags are not
 // recorded and stay empty. Anything else is a failure.
 Outcome<RecoveryStatusRecord> parseRecoveryStatus(std::string_view text);
 

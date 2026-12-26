@@ -9,6 +9,7 @@
 #include <set>
 #include <sys/stat.h>
 #include <unistd.h>
+#include <utility>
 
 #include "base/JSON.h"
 
@@ -101,7 +102,8 @@ bool isOneLine(std::string_view text)
     return true;
 }
 
-// Exactly these members, each once.
+// The record's members and no other. (base::json keeps the last of
+// repeated members.)
 bool hasRecordMembers(const json::Value& status)
 {
     std::set<std::string_view> seen;
@@ -109,8 +111,9 @@ bool hasRecordMembers(const json::Value& status)
         const std::string& key = member.first;
         const bool known = key == "state" || key == "decision" || key == "reason" || key == "timestamp"
             || key == "snapshots";
-        if (!known || !seen.insert(key).second)
+        if (!known)
             return false;
+        seen.insert(key);
     }
     for (const char* required : {"state", "decision", "reason", "timestamp"}) {
         if (!seen.contains(required))
