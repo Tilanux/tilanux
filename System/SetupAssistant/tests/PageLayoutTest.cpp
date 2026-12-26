@@ -28,7 +28,7 @@
 #include "ui/AssistantMetrics.h"
 #include "ui/DialogWindow.h"
 #include "ui/ScrollView.h"
-#include "ui/TestInput.h"
+#include "platform/TestInput.h"
 #include "ui/Window.h"
 
 #include <gtest/gtest.h>
