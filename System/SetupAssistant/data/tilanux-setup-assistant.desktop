@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Set Up Tilanux
+Comment=Set up Tilanux when it starts for the first time
+Exec=tilanux-setup-assistant
+TryExec=tilanux-setup-assistant
+Icon=preferences-system
+Terminal=false
+NoDisplay=true
+OnlyShowIn=Tilanux;

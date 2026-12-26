@@ -25,9 +25,7 @@ include(CTest)
 # first-boot setup is pending. The installation service sets it on the target
 # through the tilanux-setup-state helper; the display manager clears it (by
 # linking Tilanux::SetupState or running the helper) after verifying a usable
-# account. The native Setup Assistant GUI application that this component will
-# also host is added by a later task; only the state primitive, its tooling,
-# the setup user and the scoped Polkit rules live here now.
+# account.
 # ---------------------------------------------------------------------------
 add_library(tilanux-setupstate SHARED
     SetupState/SetupState.cpp
@@ -86,13 +84,56 @@ install(TARGETS tilanux-setup-languages RUNTIME DESTINATION ${CMAKE_INSTALL_BIND
 install(FILES data/offered-languages
     DESTINATION ${CMAKE_INSTALL_DATADIR}/tilanux-setup-assistant)
 
-# The Setup Assistant application, a static library so its tests link what
-# the executable runs.
+# ---------------------------------------------------------------------------
+# tilanux-setup-assistant: the native first-boot Setup Assistant, run by the
+# setup user in the Setup session. Each step applies its configuration
+# through the shared system configuration clients. A static library holds
+# the application, so its tests link what the executable runs.
+# ---------------------------------------------------------------------------
+find_package(TilanuxUI REQUIRED)
+find_package(TilanuxClients REQUIRED
+    COMPONENTS accounts appearance hostname locale networkmanager timedate)
+
 add_library(setup-assistant-application STATIC
+    src/Preselection.cpp
+    src/Preselection.h
+    src/SetupAssistantWindow.cpp
+    src/SetupAssistantWindow.h
     src/SetupWorkflow.cpp
     src/SetupWorkflow.h
+    src/pages/AccountPage.cpp
+    src/pages/AppearancePage.cpp
+    src/pages/DateTimePage.cpp
+    src/pages/FinalPage.cpp
+    src/pages/LanguagePage.cpp
+    src/pages/NetworkPage.cpp
+    src/pages/Pages.h
+    src/pages/RegionPage.cpp
 )
 target_include_directories(setup-assistant-application PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(setup-assistant-application PUBLIC
+    tilanux-offered-languages
+    Tilanux::SetupState
+    Tilanux::UI
+    Tilanux::AccountsClient
+    Tilanux::AppearanceClient
+    Tilanux::HostnameClient
+    Tilanux::LocaleClient
+    Tilanux::NetworkManagerClient
+    Tilanux::TimeDateClient
+)
+
+add_executable(tilanux-setup-assistant src/Main.cpp)
+target_compile_definitions(tilanux-setup-assistant PRIVATE SETUP_ASSISTANT_VERSION="${PROJECT_VERSION}")
+target_link_libraries(tilanux-setup-assistant PRIVATE setup-assistant-application)
+install(TARGETS tilanux-setup-assistant RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+
+# The gettext domain tilanux-setup-assistant (po/), and the desktop entry
+# that names the application id the Setup shell hosts.
+tilanux_add_translations(tilanux-setup-assistant SOURCES src
+                          DESKTOP_FILES data/tilanux-setup-assistant.desktop)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tilanux-setup-assistant.desktop
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 
 # The setup user's privilege boundary (data/60-tilanux-setup.rules). The
 # tilanux-setup system account itself is created by the package's postinst.

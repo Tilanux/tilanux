@@ -21,7 +21,7 @@ target_compile_definitions(offered-languages-test PRIVATE
 target_link_libraries(offered-languages-test PRIVATE tilanux-offered-languages GTest::gtest_main rapidcheck)
 gtest_discover_tests(offered-languages-test)
 
-# The step order of the assistant.
-add_executable(setup-workflow-test SetupWorkflowTest.cpp)
-target_link_libraries(setup-workflow-test PRIVATE setup-assistant-application GTest::gtest_main)
-gtest_discover_tests(setup-workflow-test)
+# The assistant's step order and its preselection of the installer's hints.
+add_executable(setup-assistant-test PreselectionTest.cpp SetupWorkflowTest.cpp)
+target_link_libraries(setup-assistant-test PRIVATE setup-assistant-application GTest::gtest_main)
+gtest_discover_tests(setup-assistant-test)

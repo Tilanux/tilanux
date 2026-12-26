@@ -3,7 +3,10 @@ Section: admin
 Priority: optional
 Maintainer: Asaad Khan <developer.asaad@gmail.com>
 Build-Depends: cmake (>= 3.22),
-               debhelper-compat (= 13)
+               debhelper-compat (= 13),
+               gettext,
+               tilanux-framework-dev (>= 2.0~),
+               tilanux-ui-dev
 Standards-Version: 4.7.2
 Homepage: https://github.com/Tilanux/tilanux
 
@@ -11,11 +14,24 @@ Package: tilanux-setup-assistant
 Architecture: any
 Depends: adduser,
          polkitd,
+         tilanux-framework (>= 2.0~),
+         tilanux-ui1,
+         tzdata,
+         xkb-data,
          ${misc:Depends},
          ${shlibs:Depends}
 Description: Tilanux first-boot setup state and assistant
  The native first-boot Setup Assistant of the installed Tilanux system and the
  tooling around the root-owned setup state that governs it.
+ .
+ tilanux-setup-assistant runs as the tilanux-setup user in the Setup session
+ and walks through language, region and keyboard, network, the first account,
+ date and time, and appearance. Each step applies its configuration through
+ the system services (locale1, hostname1, timedate1, NetworkManager and the
+ session's appearance service) only when the user continues. It offers the
+ languages of its offered-language catalog; tilanux-setup-languages derives
+ from that catalog the locales the image builder generates in the system
+ payload.
  .
  This package ships the setup-state library and the tilanux-setup-state helper
  over /var/lib/tilanux/setup-pending, whose presence is the single signal that

@@ -1,0 +1,287 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: tilanux-setup-assistant\n"
+"Report-Msgid-Bugs-To: https://github.com/tilanux\n"
+"POT-Creation-Date: 2026-01-01 00:00+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: src/SetupAssistantWindow.cpp
+#: data/tilanux-setup-assistant.desktop
+msgid "Set Up Tilanux"
+msgstr ""
+
+#: src/SetupAssistantWindow.cpp
+msgid "Continue"
+msgstr ""
+
+#: src/SetupAssistantWindow.cpp
+msgid "Back"
+msgstr ""
+
+#. TRANSLATORS: A button on the network step: go on to the next step without connecting.
+#: src/SetupAssistantWindow.cpp
+msgid "Continue Without Network"
+msgstr ""
+
+#: src/SetupAssistantWindow.cpp
+msgid "The setting could not be applied."
+msgstr ""
+
+#: src/SetupAssistantWindow.cpp
+msgid "OK"
+msgstr ""
+
+#: src/SetupAssistantWindow.cpp
+#: src/pages/AppearancePage.cpp
+msgid "Dark"
+msgstr ""
+
+#: src/SetupAssistantWindow.cpp
+#: src/pages/AppearancePage.cpp
+msgid "Light"
+msgstr ""
+
+#: src/pages/AccountPage.cpp
+msgid "Enter your name."
+msgstr ""
+
+#: src/pages/AccountPage.cpp
+msgid "Enter an account name."
+msgstr ""
+
+#: src/pages/AccountPage.cpp
+msgid "The account name is too long."
+msgstr ""
+
+#: src/pages/AccountPage.cpp
+msgid "The account name must start with a lower-case letter."
+msgstr ""
+
+#: src/pages/AccountPage.cpp
+msgid "The account name may hold only lower-case letters, digits, “-” and “_”."
+msgstr ""
+
+#: src/pages/AccountPage.cpp
+msgid "The system uses this account name. Choose another."
+msgstr ""
+
+#: src/pages/AccountPage.cpp
+msgid "Enter a password."
+msgstr ""
+
+#: src/pages/AccountPage.cpp
+msgid "The password holds a character that cannot be used."
+msgstr ""
+
+#: src/pages/AccountPage.cpp
+msgid "The passwords do not match."
+msgstr ""
+
+#: src/pages/AccountPage.cpp
+msgid "The computer name may hold only letters, digits and inner hyphens."
+msgstr ""
+
+#: src/pages/AccountPage.cpp
+msgid "Create Your Account"
+msgstr ""
+
+#: src/pages/AccountPage.cpp
+msgid "This account administers the computer. You sign in with its password."
+msgstr ""
+
+#: src/pages/AccountPage.cpp
+msgid "Full Name"
+msgstr ""
+
+#: src/pages/AccountPage.cpp
+msgid "Account Name"
+msgstr ""
+
+#: src/pages/AccountPage.cpp
+#: src/pages/NetworkPage.cpp
+msgid "Password"
+msgstr ""
+
+#: src/pages/AccountPage.cpp
+msgid "Verify Password"
+msgstr ""
+
+#: src/pages/AccountPage.cpp
+#: src/pages/FinalPage.cpp
+msgid "Computer Name"
+msgstr ""
+
+#: src/pages/AppearancePage.cpp
+msgid "The appearance service did not confirm the change."
+msgstr ""
+
+#: src/pages/AppearancePage.cpp
+msgid "The appearance service is not running."
+msgstr ""
+
+#: src/pages/AppearancePage.cpp
+msgid "Choose Your Look"
+msgstr ""
+
+#: src/pages/AppearancePage.cpp
+msgid "Light or dark, for windows, menus and the Dock."
+msgstr ""
+
+#: src/pages/AppearancePage.cpp
+#: src/pages/FinalPage.cpp
+msgid "Appearance"
+msgstr ""
+
+#: src/pages/DateTimePage.cpp
+msgid "Choose a time zone."
+msgstr ""
+
+#: src/pages/DateTimePage.cpp
+msgid "Date and Time"
+msgstr ""
+
+#: src/pages/DateTimePage.cpp
+msgid "Choose your time zone by a city near you."
+msgstr ""
+
+#: src/pages/DateTimePage.cpp
+msgid "Search for a city"
+msgstr ""
+
+#: src/pages/DateTimePage.cpp
+#: src/pages/FinalPage.cpp
+msgid "Time Zone"
+msgstr ""
+
+#: src/pages/DateTimePage.cpp
+msgid "Set the time automatically"
+msgstr ""
+
+#: src/pages/FinalPage.cpp
+msgid "Setup cannot be completed yet."
+msgstr ""
+
+#: src/pages/FinalPage.cpp
+msgid "Ready to Finish"
+msgstr ""
+
+#: src/pages/FinalPage.cpp
+msgid "Review what setup configured."
+msgstr ""
+
+#: src/pages/FinalPage.cpp
+msgid "Not connected"
+msgstr ""
+
+#: src/pages/FinalPage.cpp
+#: src/pages/LanguagePage.cpp
+msgid "Language"
+msgstr ""
+
+#: src/pages/FinalPage.cpp
+#: src/pages/RegionPage.cpp
+msgid "Region and Keyboard"
+msgstr ""
+
+#: src/pages/FinalPage.cpp
+msgid "Network"
+msgstr ""
+
+#: src/pages/FinalPage.cpp
+msgid "Account"
+msgstr ""
+
+#: src/pages/LanguagePage.cpp
+msgid "No language is chosen."
+msgstr ""
+
+#: src/pages/LanguagePage.cpp
+msgid "Welcome to Tilanux"
+msgstr ""
+
+#: src/pages/LanguagePage.cpp
+msgid "Choose the language Tilanux uses."
+msgstr ""
+
+#: src/pages/LanguagePage.cpp
+msgid "The list of languages could not be read."
+msgstr ""
+
+#: src/pages/NetworkPage.cpp
+msgid "Connected"
+msgstr ""
+
+#: src/pages/NetworkPage.cpp
+msgid "Connecting…"
+msgstr ""
+
+#: src/pages/NetworkPage.cpp
+msgid "Wired"
+msgstr ""
+
+#: src/pages/NetworkPage.cpp
+msgid "The network did not connect in time."
+msgstr ""
+
+#: src/pages/NetworkPage.cpp
+msgid "Choose a network to join."
+msgstr ""
+
+#: src/pages/NetworkPage.cpp
+#, python-brace-format
+msgid "Could not connect to {name}."
+msgstr ""
+
+#: src/pages/NetworkPage.cpp
+msgid "Connect to a Network"
+msgstr ""
+
+#: src/pages/NetworkPage.cpp
+msgid "A connection keeps the time and software up to date. You can also continue without one."
+msgstr ""
+
+#: src/pages/NetworkPage.cpp
+msgid "Networks"
+msgstr ""
+
+#: src/pages/NetworkPage.cpp
+msgid "No network is in range."
+msgstr ""
+
+#: src/pages/NetworkPage.cpp
+msgid "Network password"
+msgstr ""
+
+#: src/pages/RegionPage.cpp
+msgid "Choose a region and a keyboard layout."
+msgstr ""
+
+#: src/pages/RegionPage.cpp
+msgid "Choose how dates and numbers look, and the keyboard you type with."
+msgstr ""
+
+#: src/pages/RegionPage.cpp
+msgid "Region"
+msgstr ""
+
+#: src/pages/RegionPage.cpp
+msgid "Keyboard Layout"
+msgstr ""
+
+#: src/pages/RegionPage.cpp
+msgid "Search"
+msgstr ""
+
+#: src/pages/RegionPage.cpp
+msgid "Search keyboard layouts"
+msgstr ""
+
+#: data/tilanux-setup-assistant.desktop
+msgid "Set up Tilanux when it starts for the first time"
+msgstr ""
