@@ -133,6 +133,16 @@ private:
     FirstAccount m_firstAccount;
 
     SetupWorkflow m_workflow;
+    // The Setup shell's handoff channel and the display manager's
+    // CompleteSetup; each cancels what it has in flight when it goes.
+    SessionHandoffClient m_handoff;
+    DisplayManagerCompletion m_completion;
+    // The password a restarted assistant asked for on the final step, for
+    // the handoff only; wiped once the request is sent, and on exit.
+    PasswordBuffer m_signInPassword;
+    // The display manager completed setup: the steps are gone and nothing
+    // more is configured.
+    bool m_completed = false;
     // A step's choice is being applied; nothing moves until it reports.
     bool m_applying = false;
     bool m_continuedWithoutNetwork = false;
