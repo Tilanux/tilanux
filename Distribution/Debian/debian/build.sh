@@ -204,14 +204,59 @@ unpack_upstream() {
   done < "$PACKAGING/debian/$project/upstream"
 }
 
+# Reduces DEBS (an array of .deb paths, one source's binaries) to the set
+# that can be installed together. A binary whose Conflicts applies to a
+# sibling binary of the same set is mutually exclusive with it by design
+# (tilanux-installation-environment never shares a system with
+# tilanux-system), so it is left out of the shared installation and named;
+# the repository's Install job checks its own installation. Versioned
+# relations are evaluated, so only a conflict that applies excludes.
+co_installable() {
+  local -A version_of_binary=()
+  local deb kept=() relation name op required excluded
+  local versioned='\(([<>=]+)[[:space:]]*([^)[:space:]]+)[[:space:]]*\)'
+  for deb in "${DEBS[@]}"; do
+    version_of_binary["$(dpkg-deb -f "$deb" Package)"]="$(dpkg-deb -f "$deb" Version)"
+  done
+  for deb in "${DEBS[@]}"; do
+    excluded=
+    while read -r relation; do
+      [[ -n "$relation" ]] || continue
+      name="${relation%%[ (]*}"
+      name="${name%%:*}"
+      [[ -n "${version_of_binary[$name]:-}" ]] || continue
+      if [[ "$relation" =~ $versioned ]]; then
+        op="${BASH_REMATCH[1]}"
+        required="${BASH_REMATCH[2]}"
+        case "$op" in
+          "<<") op=lt ;; "<=") op=le ;; "=") op=eq ;; ">=") op=ge ;; ">>") op=gt ;;
+          *) echo "Error: $deb declares an invalid relation: Conflicts: $relation" >&2; exit 1 ;;
+        esac
+        dpkg --compare-versions "${version_of_binary[$name]}" "$op" "$required" || continue
+      fi
+      excluded="$name"
+      break
+    done < <(dpkg-deb -f "$deb" Conflicts | tr ',' '\n' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')
+    if [[ -n "$excluded" ]]; then
+      echo "==> $(dpkg-deb -f "$deb" Package) conflicts with $excluded of the same build; not installed beside it"
+    else
+      kept+=("$deb")
+    fi
+  done
+  (( ${#kept[@]} > 0 )) || { echo "Error: no binary of the set can be installed" >&2; exit 1; }
+  DEBS=("${kept[@]}")
+}
+
 # Installs the binary packages just built for $source $version.
 install_built() {
   [[ "$INSTALL" == true ]] || return 0
-  local debs=() deb
+  local deb
+  DEBS=()
   while read -r deb; do
-    [[ "$deb" == *-dbgsym_* ]] || debs+=("$deb")
+    [[ "$deb" == *-dbgsym_* ]] || DEBS+=("$deb")
   done < <(dcmd --deb "$OUT/${source}_${version}_$(dpkg-architecture -qDEB_HOST_ARCH).changes")
-  "${SUDO[@]}" apt-get install --yes --reinstall "${debs[@]}"
+  co_installable
+  "${SUDO[@]}" apt-get install --yes --reinstall "${DEBS[@]}"
 }
 
 # A reusable package set of the last publication: install its binaries and
@@ -224,22 +269,24 @@ resume() {
   # --resume was given, the binaries enter the install absolutely.
   rdir="$(cd "$rdir" && pwd)"
   [[ -f "$rdir/${source}_${version}.dsc" ]] || return 1
-  local debs=() deb
+  local deb
+  DEBS=()
   shopt -s nullglob
   # Every binary of the source at exactly the version the manifest calls
   # for, whatever the binary packages are named: a source's binaries do
   # not carry the source's name necessarily (tilanux-ghostty-vt's only
   # binary is tilanux-ghostty-vt-dev, for example).
   for deb in "$rdir"/*_"${version}"_*.deb; do
-    [[ "$deb" == *-dbgsym_* ]] || debs+=("$deb")
+    [[ "$deb" == *-dbgsym_* ]] || DEBS+=("$deb")
   done
   shopt -u nullglob
-  (( ${#debs[@]} > 0 )) || { echo "Error: $rdir has the source of $source $version but no binaries" >&2; exit 1; }
+  (( ${#DEBS[@]} > 0 )) || { echo "Error: $rdir has the source of $source $version but no binaries" >&2; exit 1; }
   if [[ "$INSTALL" == true ]]; then
+    co_installable
     # resume runs as an if condition, where set -e is suspended: a failed
     # install must fail the build here, at its cause, not at the first
     # package that needed these binaries.
-    if ! "${SUDO[@]}" apt-get install --yes --reinstall "${debs[@]}"; then
+    if ! "${SUDO[@]}" apt-get install --yes --reinstall "${DEBS[@]}"; then
       echo "Error: installing the reused binaries of $source $version failed" >&2
       exit 1
     fi
