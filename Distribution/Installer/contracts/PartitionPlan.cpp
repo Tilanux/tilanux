@@ -290,9 +290,13 @@ bool PartitionPlan::assign(size_t index, std::string mountPoint, bool format, st
         return false;
     PlannedPartition& partition = m_partitions[index];
     partition.mountPoint = std::move(mountPoint);
-    if (partition.mountPoint == kMountBiosBoot)
-        fsType.clear();
-    if (partition.isNew()) {
+    if (partition.mountPoint == kMountBiosBoot) {
+        // The boot loader writes its core image there raw: the plan neither
+        // formats it nor uses what it held, whatever the request says, so a
+        // plan sent and made again is the same plan.
+        partition.fsType.clear();
+        partition.format = false;
+    } else if (partition.isNew()) {
         partition.fsType = std::move(fsType);
         partition.format = !partition.fsType.empty();
     } else if (format && !partition.mountPoint.empty()) {
