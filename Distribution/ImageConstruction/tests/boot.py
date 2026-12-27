@@ -212,15 +212,14 @@ class Seat:
                         found.append(centre)
         return sorted(found, key=lambda point: (point[1], point[0]))
 
-    def click_text(self, name, phrase, *, last=False, timeout=30):
-        """Click where `phrase` reads: the topmost match, or with `last` the
-        bottom-most, where an assistant's navigation buttons are."""
+    def click_text(self, name, phrase, timeout=30):
+        """Click the topmost place where `phrase` reads."""
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             self.capture()
             found = self.locate(phrase)
             if found:
-                x, y = found[-1] if last else found[0]
+                x, y = found[0]
                 self.screen.save(EVIDENCE / ("click-" + name + ".png"))
                 self.click(x, y)
                 return
@@ -477,26 +476,31 @@ class Harness:
     def install(self):
         with Machine(self, "installation", medium=self.iso, helper=False) as boot:
             seat = boot.seat
+            # Return continues unless the focused control takes it: the
+            # language list, the utilities and the disk do not.
             seat.wait("installer-language", "Choose Your Language", 300)
-            seat.click_text("installer-language-continue", "Continue", last=True)
+            seat.key("ret")
             seat.wait("installer-utilities", "Tilanux Utilities")
-            seat.click_text("installer-utilities-continue", "Continue", last=True)
+            seat.key("ret")
             seat.wait("installer-disk", "Internal", 60)
             if self.layout == "manual":
                 self.partition(seat)
             else:
-                seat.click_text("installer-disk-continue", "Continue", last=True)
+                seat.key("ret")
             seat.wait("installer-review", "Ready to Install")
             if self.layout == "manual":
                 # Requirement 11.8: an ext4 root rules out snapshots, and the
                 # review says so.
                 seat.wait("installer-review-recovery", "snapshots will not be available")
-                seat.click_text("installer-install", "Install", last=True)
-            else:
-                seat.click_text("installer-install", "Erase Disk and Install", last=True)
+            # The review focuses Back; the install button follows it.
+            seat.key("tab")
+            seat.key("ret")
             seat.wait("installer-progress", "Installing Tilanux")
             seat.wait("installer-success", "Is Installed", 1500)
-            seat.click_text("installer-restart", "Restart Now", last=True)
+            # Restart Now is the last control: Shift+Tab reaches it from
+            # outside the focus chain or from its start.
+            seat.key("shift-tab")
+            seat.key("ret")
             boot.ended(300)
         self.report.check(f"{self.layout} installation on {self.firmware}", True)
 
@@ -528,17 +532,23 @@ class Harness:
         seat.key("shift-tab")
         seat.key("spc")
         seat.wait("partition-planned", "No existing partition is erased", exclude="Add Partition")
-        seat.click_text("partition-continue", "Continue", last=True)
+        # Focus is on the Add… button, which leaves Return to Continue.
+        seat.key("ret")
 
     # Installed system --------------------------------------------------
 
     def set_up(self, boot):
         """The first boot: the Setup Assistant, then the new account's desktop."""
         seat = boot.seat
+        # Return continues unless the focused control takes it, as a text
+        # field or a menu button does.
         seat.wait("setup-language", "Welcome to Tilanux", 300)
-        seat.click_text("setup-language-continue", "Continue", last=True)
+        seat.key("ret")
         seat.wait("setup-region", "Region and Keyboard")
-        seat.click_text("setup-region-continue", "Continue", last=True)
+        # The region's menu button is focused first; Shift+Tab wraps from it
+        # to Continue.
+        seat.key("shift-tab")
+        seat.key("ret")
         # No network device: the network step is left out (Requirement 13.2).
         seat.wait("setup-account", "Create Your Account")
         seat.type_text(FULL_NAME)
@@ -546,17 +556,22 @@ class Harness:
             seat.key("tab")
             seat.key("ctrl-a")
             seat.type_text(value)
-        seat.click_text("setup-account-continue", "Continue", last=True)
+        # After the computer name come Back and Continue.
+        seat.key("tab")
+        seat.key("tab")
+        seat.key("ret")
         seat.wait("setup-time", "Date and Time", 60)
         seat.type_text("singapore")
         seat.wait("setup-time-search", "Singapore")
-        # The list's row, below the search field.
-        seat.click_text("setup-time-zone", "Singapore", last=True)
-        seat.click_text("setup-time-continue", "Continue", last=True)
+        # The search field leads to the list; Home chooses its first city.
+        seat.key("tab")
+        seat.key("home")
+        seat.key("ret")
         seat.wait("setup-appearance", "Choose Your Look")
-        seat.click_text("setup-appearance-continue", "Continue", last=True)
+        seat.key("ret")
         seat.wait("setup-final", "Ready to Finish")
-        seat.click_text("setup-finish", "Start Using Tilanux", last=True)
+        # With the account's password still held, Start Using Tilanux is focused.
+        seat.key("ret")
         seat.wait("setup-desktop", "Desktop", 240, bar=True)
         self.report.check("first boot without the medium: Setup Assistant, account, handoff to the desktop", True)
 
