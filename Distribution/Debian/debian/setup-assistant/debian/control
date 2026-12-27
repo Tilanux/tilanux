@@ -14,6 +14,7 @@ Package: tilanux-setup-assistant
 Architecture: any
 Depends: adduser,
          polkitd,
+         tilanux-core,
          tilanux-framework (>= 2.0~),
          tilanux-ui1,
          tzdata,
@@ -27,8 +28,9 @@ Description: Tilanux first-boot setup state and assistant
  tilanux-setup-assistant runs as the tilanux-setup user in the Setup session
  and walks through language, region and keyboard, network, the first account,
  date and time, and appearance. Each step applies its configuration through
- the system services (locale1, hostname1, timedate1, NetworkManager and the
- session's appearance service) only when the user continues. It offers the
+ the system services (org.tilanux.Locales for the system locale and keyboard,
+ hostname1, timedate1, NetworkManager and the session's appearance service)
+ only when the user continues. It offers the
  languages of its offered-language catalog; tilanux-setup-languages derives
  from that catalog the locales the image builder generates in the system
  payload.

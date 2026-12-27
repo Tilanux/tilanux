@@ -14,9 +14,10 @@ polkit.addRule(function(action, subject) {
     var allowed = {
         // Create the first account and set its password and picture.
         "org.freedesktop.accounts.user-administration": true,
-        // System locale and keyboard layout (org.freedesktop.locale1).
-        "org.freedesktop.locale1.set-locale": true,
-        "org.freedesktop.locale1.set-keyboard": true,
+        // System locale and keyboard layout (org.tilanux.Locales; Debian
+        // keeps org.freedesktop.locale1 read-only).
+        "org.tilanux.locales.set-locale": true,
+        "org.tilanux.locales.set-keyboard": true,
         // Date, time and automatic time (org.freedesktop.timedate1).
         "org.freedesktop.timedate1.set-time": true,
         "org.freedesktop.timedate1.set-timezone": true,

@@ -15,4 +15,24 @@
       <allow_active>yes</allow_active>
     </defaults>
   </action>
+
+  <action id="org.tilanux.locales.set-locale">
+    <description>Set the system language and formats</description>
+    <message>Authentication is required to set the system language and formats</message>
+    <defaults>
+      <allow_any>auth_admin_keep</allow_any>
+      <allow_inactive>auth_admin_keep</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+
+  <action id="org.tilanux.locales.set-keyboard">
+    <description>Set the system keyboard layout</description>
+    <message>Authentication is required to set the system keyboard layout</message>
+    <defaults>
+      <allow_any>auth_admin_keep</allow_any>
+      <allow_inactive>auth_admin_keep</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
 </policyconfig>

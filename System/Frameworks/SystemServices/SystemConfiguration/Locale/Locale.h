@@ -15,12 +15,15 @@
 
 namespace tilanux::locale {
 
-// The system locale and keyboard as org.freedesktop.locale1 keeps them: the
-// locale variables (LANG and its per-category overrides) and the X11 keyboard
-// the compositor reads for an account with no layout of its own. Read when
-// made, so the first frame can show them, and kept up to date from the
-// service's PropertiesChanged. The Setup Assistant and System Settings share
-// it, so the language and keyboard are set the one way.
+// The system locale and keyboard: the locale variables (LANG and its
+// per-category overrides) and the X11 keyboard the compositor reads for an
+// account with no layout of its own. Read from org.freedesktop.locale1, which
+// reports Debian's /etc/locale.conf and /etc/default/keyboard, when made, so
+// the first frame can show them. Debian keeps locale1 read-only; the values
+// are set through org.tilanux.Locales, which writes those files the Debian
+// way and announces each change, after which they are read again. The Setup
+// Assistant and System Settings share it, so the language and keyboard are
+// set the one way.
 class Locale
 {
 public:
@@ -57,8 +60,8 @@ public:
     // Sets LANG to the locale, such as "en_US.UTF-8", and drops the
     // per-category overrides, which the language step chooses whole.
     void setLanguage(const std::string& locale, std::function<void(const std::string& error)> done = {});
-    // Sets the X11 layout the compositor reads and converts the console keymap
-    // to match. An empty or malformed layout is refused.
+    // Sets the system keyboard's X11 layout and variant, which the compositor
+    // reads. An empty or malformed layout is refused.
     void setKeyboardLayout(const std::string& layout, const std::string& variant = {},
                            std::function<void(const std::string& error)> done = {});
 
@@ -68,9 +71,13 @@ public:
 private:
     template<typename T>
     T value(const char* name, const T& fallback) const;
+    void reload();
 
     base::dbus::Proxy m_service;
+    base::dbus::Proxy m_configuration;
     base::dbus::Match m_propertiesMatch;
+    base::dbus::Match m_configurationMatch;
+    base::dbus::PendingCall m_reloadCall;
     base::dbus::PendingCall m_localeCall;
     base::dbus::PendingCall m_keyboardCall;
     base::dbus::VariantMap m_values;

@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "LocalesService.h"
 
@@ -8,13 +11,19 @@
 #include "base/Logging.h"
 #include "base/Strings.h"
 #include "SessionEnvironment/DetachedCall.h"
+#include "tilanux/locale/KeyboardLayouts.h"
 
+#include <algorithm>
+#include <array>
 #include <cerrno>
 #include <cstring>
 #include <fcntl.h>
 #include <locale.h>
 #include <map>
 #include <optional>
+#include <set>
+#include <string_view>
+#include <sys/stat.h>
 #include <tuple>
 #include <unistd.h>
 
@@ -24,6 +33,31 @@ namespace strings = tilanux::base::strings;
 static const tilanux::base::LogCategory kLog("tilanux.locales");
 
 static constexpr char kAction[] = "org.tilanux.locales.generate";
+static constexpr char kSetLocaleAction[] = "org.tilanux.locales.set-locale";
+static constexpr char kSetKeyboardAction[] = "org.tilanux.locales.set-keyboard";
+static constexpr char kChanged[] = "systemConfigurationChanged";
+
+// polkit's CheckAuthorization flag that lets it show a password dialog.
+static constexpr uint32_t kAllowUserInteraction = 1;
+
+// The categories the system locale may set; LC_ALL overrides them all and
+// belongs to no configuration file.
+static constexpr std::array<std::string_view, 13> kLocaleVariables = {
+        "LANG",     "LC_CTYPE", "LC_NUMERIC", "LC_TIME",      "LC_COLLATE",     "LC_MONETARY",      "LC_MESSAGES",
+        "LC_PAPER", "LC_NAME",  "LC_ADDRESS", "LC_TELEPHONE", "LC_MEASUREMENT", "LC_IDENTIFICATION"};
+
+// /etc/default/keyboard is sourced by shell scripts: only the characters xkb
+// names use.
+static bool isXkbName(std::string_view name)
+{
+    if (name.empty())
+        return false;
+    for (const char c : name) {
+        if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '-'))
+            return false;
+    }
+    return true;
+}
 
 // polkit's Subject: a kind and its details.
 using PolkitSubject = std::tuple<std::string, dbus::VariantMap>;
@@ -74,7 +108,7 @@ LocalesService::LocalesService(Paths paths, std::chrono::milliseconds idleTimeou
     m_idleTimer.setSingleShot(true);
     m_idleTimer.setInterval(idleTimeout);
     m_idleTimer.onTimeout = [this] {
-        if (m_jobs.empty() && !m_pendingAuthorizations && onIdle)
+        if (isIdle() && onIdle)
             onIdle();
     };
     m_idleTimer.start();
@@ -82,13 +116,53 @@ LocalesService::LocalesService(Paths paths, std::chrono::milliseconds idleTimeou
 
 LocalesService::~LocalesService() = default;
 
+bool LocalesService::isIdle() const
+{
+    return m_jobs.empty() && m_localeWrites.empty() && !m_pendingAuthorizations;
+}
+
 bool LocalesService::exportTo(dbus::Connection *bus)
 {
     m_bus = bus;
     m_object = std::make_unique<dbus::Object>(bus, "/org/tilanux/Locales", "org.tilanux.Locales");
     m_object->addMethod(
             "generate", "as", "", [this](dbus::MethodCall &call) { generate(call); }, {{"names"}, {}});
+    m_object->addMethod(
+            "setSystemLocale", "as", "", [this](dbus::MethodCall &call) { setSystemLocale(call); },
+            {{"assignments"}, {}});
+    m_object->addMethod(
+            "setSystemKeyboard", "ss", "", [this](dbus::MethodCall &call) { setSystemKeyboard(call); },
+            {{"layout", "variant"}, {}});
+    m_object->addSignal(kChanged, "");
     return m_object->publish();
+}
+
+void LocalesService::authorize(const dbus::MethodCall &call, const char *action, bool interactive,
+                               std::function<void(bool authorized)> done)
+{
+    dbus::Message check = m_bus->newMethodCall("org.freedesktop.PolicyKit1", "/org/freedesktop/PolicyKit1/Authority",
+                                               "org.freedesktop.PolicyKit1.Authority", "CheckAuthorization");
+    const PolkitSubject subject {"system-bus-name", {{"name", dbus::Variant(call.message().sender())}}};
+    check.append(subject, std::string(action), std::map<std::string, std::string>(),
+                 interactive ? kAllowUserInteraction : uint32_t(0), std::string());
+
+    ++m_pendingAuthorizations;
+    // A password dialog waits for the user as long as the caller does.
+    tilanux::core::callDetached(
+            m_bus, check,
+            [this, done = std::move(done)](const dbus::Reply &reply) {
+                --m_pendingAuthorizations;
+                m_idleTimer.start();
+
+                bool authorized = false;
+                std::tuple<bool, bool, std::map<std::string, std::string>> result;
+                if (reply.read(result))
+                    authorized = std::get<0>(result);
+                else
+                    CF_WARNING(kLog) << "tilanux-locales: polkit check failed:" << reply.error().message;
+                done(authorized);
+            },
+            interactive ? std::chrono::seconds(120) : std::chrono::seconds(30));
 }
 
 bool LocalesService::isSupported(const std::string &name) const
@@ -181,36 +255,16 @@ void LocalesService::generate(dbus::MethodCall &call)
         return;
     }
 
-    dbus::MethodCall request = call;
-    dbus::Message check = m_bus->newMethodCall("org.freedesktop.PolicyKit1", "/org/freedesktop/PolicyKit1/Authority",
-                                               "org.freedesktop.PolicyKit1.Authority", "CheckAuthorization");
-    const PolkitSubject subject {"system-bus-name", {{"name", dbus::Variant(call.message().sender())}}};
-    // 0: no interaction; a caller the policy does not allow outright is refused.
-    check.append(subject, std::string(kAction), std::map<std::string, std::string>(), uint32_t(0), std::string());
-
-    ++m_pendingAuthorizations;
-    tilanux::core::callDetached(
-            m_bus, check,
-            [this, request, names](const dbus::Reply &reply) mutable {
-                --m_pendingAuthorizations;
-                m_idleTimer.start();
-
-                bool authorized = false;
-                std::tuple<bool, bool, std::map<std::string, std::string>> result;
-                if (reply.read(result))
-                    authorized = std::get<0>(result);
-                else
-                    CF_WARNING(kLog) << "tilanux-locales: polkit check failed:" << reply.error().message;
-
-                if (!authorized) {
-                    request.replyError("org.freedesktop.DBus.Error.AccessDenied", "Not authorized to generate locales");
-                    return;
-                }
-                m_jobs.push_back({request, names});
-                if (m_jobs.size() == 1)
-                    runNext();
-            },
-            std::chrono::seconds(30));
+    // No interaction: a caller the policy does not allow outright is refused.
+    authorize(call, kAction, false, [this, request = call, names](bool authorized) mutable {
+        if (!authorized) {
+            request.replyError("org.freedesktop.DBus.Error.AccessDenied", "Not authorized to generate locales");
+            return;
+        }
+        m_jobs.push_back({request, names});
+        if (m_jobs.size() == 1)
+            runNext();
+    });
 }
 
 void LocalesService::runNext()
@@ -267,4 +321,210 @@ void LocalesService::finishJob(bool succeeded)
         job.call.replyError("org.tilanux.Locales.Error.Failed", "The locales could not be generated");
     m_idleTimer.start();
     runNext();
+}
+
+std::string LocalesService::checkSystemLocale(const std::vector<std::string> &assignments) const
+{
+    std::set<std::string, std::less<>> seen;
+    for (const std::string &assignment : assignments) {
+        const size_t equals = assignment.find('=');
+        if (equals == std::string::npos)
+            return "Each locale setting must read \"VARIABLE=value\"";
+        const std::string name = assignment.substr(0, equals);
+        const std::string value = assignment.substr(equals + 1);
+        if (std::find(kLocaleVariables.begin(), kLocaleVariables.end(), name) == kLocaleVariables.end())
+            return "Not a locale category of the system locale: " + name;
+        if (!seen.insert(name).second)
+            return "The locale sets " + name + " twice";
+        if (!isSupported(value) || !isGenerated(value))
+            return "The locale " + value + " is not available on this system";
+    }
+    if (!seen.contains("LANG"))
+        return "The system locale needs LANG";
+    return {};
+}
+
+void LocalesService::setSystemLocale(dbus::MethodCall &call)
+{
+    m_idleTimer.start();
+
+    std::vector<std::string> assignments;
+    if (!call.read(assignments)) {
+        call.replyError("org.freedesktop.DBus.Error.InvalidArgs", "Expected the locale assignments");
+        return;
+    }
+    if (const std::string problem = checkSystemLocale(assignments); !problem.empty()) {
+        call.replyError("org.freedesktop.DBus.Error.InvalidArgs", problem);
+        return;
+    }
+    const bool interactive = call.message().allowsInteractiveAuthorization();
+    authorize(call, kSetLocaleAction, interactive, [this, request = call, assignments](bool authorized) mutable {
+        if (!authorized) {
+            request.replyError("org.freedesktop.DBus.Error.AccessDenied", "Not authorized to set the system language");
+            return;
+        }
+        m_localeWrites.emplace_back(request, assignments);
+        if (m_localeWrites.size() == 1)
+            runNextLocaleWrite();
+    });
+}
+
+void LocalesService::runNextLocaleWrite()
+{
+    if (m_localeWrites.empty())
+        return;
+    // --reset: the assignments are the whole system locale; a category not
+    // named follows LANG.
+    std::vector<std::string> arguments {"--reset"};
+    const std::vector<std::string> &assignments = m_localeWrites.front().second;
+    arguments.insert(arguments.end(), assignments.begin(), assignments.end());
+
+    auto errors = std::make_shared<std::string>();
+    m_updateLocale = std::make_unique<tilanux::base::Process>();
+    m_updateLocale->onStandardError = [errors](std::string_view text) { errors->append(text); };
+    m_updateLocale->onFinished = [this, errors](int code, bool crashed) {
+        tilanux::base::EventLoop::current()->post([this, errors, code, crashed] {
+            m_updateLocale.reset();
+            dbus::MethodCall request = std::move(m_localeWrites.front().first);
+            m_localeWrites.pop_front();
+            m_idleTimer.start();
+            if (code != 0 || crashed) {
+                const std::string reason(strings::trimmed(*errors));
+                CF_WARNING(kLog) << "tilanux-locales: update-locale failed" << code << reason;
+                request.replyError("org.tilanux.Locales.Error.Failed",
+                                   reason.empty() ? "The system language could not be set" : reason);
+            } else {
+                configurationChanged();
+                request.reply();
+            }
+            runNextLocaleWrite();
+        });
+    };
+    if (!m_updateLocale->start(m_paths.updateLocale, arguments)) {
+        m_updateLocale.reset();
+        dbus::MethodCall request = std::move(m_localeWrites.front().first);
+        m_localeWrites.pop_front();
+        CF_WARNING(kLog) << "tilanux-locales: cannot run" << m_paths.updateLocale;
+        request.replyError("org.tilanux.Locales.Error.Failed", "update-locale could not be started");
+        runNextLocaleWrite();
+    }
+}
+
+std::string LocalesService::checkSystemKeyboard(const std::string &layout, const std::string &variant) const
+{
+    if (!isXkbName(layout) || (!variant.empty() && !isXkbName(variant)))
+        return "Not a keyboard layout name";
+    const std::string id = variant.empty() ? layout : layout + '-' + variant;
+    const std::vector<tilanux::locale::KeyboardLayout> layouts = tilanux::locale::readKeyboardLayouts(m_paths.xkbRules);
+    const bool listed = std::any_of(layouts.begin(), layouts.end(),
+                                    [&id](const tilanux::locale::KeyboardLayout &entry) { return entry.id == id; });
+    return listed ? std::string() : "Not a keyboard layout of this system: " + id;
+}
+
+bool LocalesService::writeSystemKeyboard(const std::string &layout, const std::string &variant,
+                                         std::string &error) const
+{
+    struct stat status = {};
+    mode_t mode = 0644;
+    std::vector<std::string> lines;
+    if (::stat(m_paths.keyboard.c_str(), &status) == 0) {
+        mode = status.st_mode & 07777;
+        const std::optional<std::string> contents = tilanux::base::file::read(m_paths.keyboard);
+        if (!contents) {
+            error = "Cannot read " + m_paths.keyboard;
+            return false;
+        }
+        lines = strings::split(*contents, '\n');
+        if (!lines.empty() && lines.back().empty())
+            lines.pop_back();
+    } else if (errno != ENOENT) {
+        error = "Cannot read " + m_paths.keyboard + ": " + std::strerror(errno);
+        return false;
+    }
+
+    const std::pair<const char *, std::string> values[] = {{"XKBLAYOUT", layout}, {"XKBVARIANT", variant}};
+    for (const auto &[name, value] : values) {
+        const std::string assignment = std::string(name) + "=\"" + value + '"';
+        const std::string prefix = std::string(name) + '=';
+        bool replaced = false;
+        for (std::string &line : lines) {
+            if (strings::trimmed(line).starts_with(prefix)) {
+                line = assignment;
+                replaced = true;
+            }
+        }
+        if (!replaced)
+            lines.push_back(assignment);
+    }
+
+    // Replaced whole and synced with its directory, so a reader never sees
+    // half of it and the next start finds it.
+    const std::string temporary = m_paths.keyboard + ".tilanux-new";
+    const int fd = ::open(temporary.c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600);
+    if (fd < 0) {
+        error = "Cannot write " + temporary + ": " + std::strerror(errno);
+        return false;
+    }
+    const std::string text = strings::join(lines, "\n") + '\n';
+    const bool written = ::write(fd, text.data(), text.size()) == ssize_t(text.size()) && ::fchmod(fd, mode) == 0
+            && ::fsync(fd) == 0;
+    const int savedErrno = errno;
+    ::close(fd);
+    if (!written || ::rename(temporary.c_str(), m_paths.keyboard.c_str()) != 0) {
+        error = "Cannot replace " + m_paths.keyboard + ": " + std::strerror(written ? errno : savedErrno);
+        ::unlink(temporary.c_str());
+        return false;
+    }
+    const size_t slash = m_paths.keyboard.rfind('/');
+    const std::string directory = slash == std::string::npos ? "." : m_paths.keyboard.substr(0, std::max<size_t>(slash, 1));
+    const int directoryFd = ::open(directory.c_str(), O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+    if (directoryFd < 0 || ::fsync(directoryFd) != 0) {
+        error = "Cannot sync " + directory + ": " + std::strerror(errno);
+        if (directoryFd >= 0)
+            ::close(directoryFd);
+        return false;
+    }
+    ::close(directoryFd);
+    return true;
+}
+
+void LocalesService::setSystemKeyboard(dbus::MethodCall &call)
+{
+    m_idleTimer.start();
+
+    std::string layout;
+    std::string variant;
+    if (!call.read(layout, variant)) {
+        call.replyError("org.freedesktop.DBus.Error.InvalidArgs", "Expected a layout and a variant");
+        return;
+    }
+    if (const std::string problem = checkSystemKeyboard(layout, variant); !problem.empty()) {
+        call.replyError("org.freedesktop.DBus.Error.InvalidArgs", problem);
+        return;
+    }
+    const bool interactive = call.message().allowsInteractiveAuthorization();
+    authorize(call, kSetKeyboardAction, interactive,
+              [this, request = call, layout, variant](bool authorized) mutable {
+                  if (!authorized) {
+                      request.replyError("org.freedesktop.DBus.Error.AccessDenied",
+                                         "Not authorized to set the system keyboard");
+                      return;
+                  }
+                  std::string error;
+                  if (!writeSystemKeyboard(layout, variant, error)) {
+                      CF_WARNING(kLog) << "tilanux-locales:" << error;
+                      request.replyError("org.tilanux.Locales.Error.Failed", error);
+                      return;
+                  }
+                  configurationChanged();
+                  request.reply();
+              });
+}
+
+// Before the reply, so a caller that reads locale1 once answered finds the
+// new values and every other client hears of them.
+void LocalesService::configurationChanged()
+{
+    if (m_object)
+        m_object->emitSignal(kChanged);
 }

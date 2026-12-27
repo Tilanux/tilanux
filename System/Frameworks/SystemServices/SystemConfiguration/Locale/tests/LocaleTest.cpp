@@ -10,6 +10,7 @@
 #include <chrono>
 #include <functional>
 #include <future>
+#include <mutex>
 #include <thread>
 #include <vector>
 
@@ -23,17 +24,19 @@ using namespace std::chrono_literals;
 
 namespace {
 
-// org.freedesktop.locale1 on the session bus, on a thread of its own.
-class FakeLocaled
+// org.freedesktop.locale1, read-only as Debian keeps it, and
+// org.tilanux.Locales, which writes what locale1 then reports, on the session
+// bus, on a thread of their own.
+class FakeLocaleServices
 {
 public:
-    FakeLocaled()
+    FakeLocaleServices()
     {
         std::promise<bool> ready;
         m_thread = std::thread([this, &ready] { run(ready); });
         m_ready = ready.get_future().get();
     }
-    ~FakeLocaled()
+    ~FakeLocaleServices()
     {
         m_handle.post([this] { m_loop->quit(); });
         m_thread.join();
@@ -41,10 +44,35 @@ public:
 
     bool isReady() const { return m_ready; }
     bool askedInteractively() const { return m_interactive; }
-    std::vector<std::string> lastLocale() const { return m_locale; }
-    std::string lastLayout() const { return m_layout; }
-    std::string lastVariant() const { return m_variant; }
-    bool lastConvert() const { return m_convert; }
+    bool localedWasAskedToWrite() const { return m_localedWrite; }
+    std::vector<std::string> lastLocale() const
+    {
+        std::lock_guard lock(m_mutex);
+        return m_locale;
+    }
+    std::string lastLayout() const
+    {
+        std::lock_guard lock(m_mutex);
+        return m_layout;
+    }
+    std::string lastVariant() const
+    {
+        std::lock_guard lock(m_mutex);
+        return m_variant;
+    }
+
+    // Another process set the keyboard: the files change and the service
+    // announces it, as org.tilanux.Locales does.
+    void changeKeyboardElsewhere(const std::string& layout)
+    {
+        m_handle.post([this, layout] {
+            {
+                std::lock_guard lock(m_mutex);
+                m_layout = layout;
+            }
+            m_configuration->emitSignal("systemConfigurationChanged");
+        });
+    }
 
 private:
     void run(std::promise<bool>& ready)
@@ -53,55 +81,71 @@ private:
         m_loop = &loop;
         m_handle = loop.handle();
         std::unique_ptr<Connection> connection = Connection::open(Connection::Bus::Session, &loop);
-        if (!connection || !connection->requestName("org.freedesktop.locale1")) {
+        if (!connection || !connection->requestName("org.freedesktop.locale1")
+            || !connection->requestName("org.tilanux.Locales")) {
             ready.set_value(false);
             return;
         }
-        Object object(connection.get(), "/org/freedesktop/locale1", "org.freedesktop.locale1");
-        object.addProperty("Locale", [this] { return m_locale; });
-        object.addProperty("X11Layout", [this] { return m_layout; });
-        object.addProperty("X11Variant", [this] { return m_variant; });
-        object.addProperty("X11Model", [] { return std::string(); });
-        object.addProperty("X11Options", [] { return std::string(); });
-        object.addProperty("VConsoleKeymap", [this] { return m_keymap; });
-        object.addMethod("SetLocale", "asb", "", [this, &object](MethodCall& call) {
+        Object localed(connection.get(), "/org/freedesktop/locale1", "org.freedesktop.locale1");
+        localed.addProperty("Locale", [this] { return lastLocale(); });
+        localed.addProperty("X11Layout", [this] { return lastLayout(); });
+        localed.addProperty("X11Variant", [this] { return lastVariant(); });
+        localed.addProperty("X11Model", [] { return std::string(); });
+        localed.addProperty("X11Options", [] { return std::string(); });
+        localed.addProperty("VConsoleKeymap", [] { return std::string(); });
+        // Debian's D-Bus policy refuses these to everyone.
+        for (const char* method : {"SetLocale", "SetX11Keyboard", "SetVConsoleKeyboard"}) {
+            localed.addMethod(method, "", "", [this](MethodCall& call) {
+                m_localedWrite = true;
+                call.replyError("org.freedesktop.DBus.Error.AccessDenied", "Rejected send message");
+            });
+        }
+
+        Object configuration(connection.get(), "/org/tilanux/Locales", "org.tilanux.Locales");
+        m_configuration = &configuration;
+        configuration.addSignal("systemConfigurationChanged", "");
+        configuration.addMethod("setSystemLocale", "as", "", [this, &configuration](MethodCall& call) {
             std::vector<std::string> locale;
-            bool interactive = false;
-            call.read(locale, interactive);
+            call.read(locale);
             m_interactive = call.message().allowsInteractiveAuthorization();
-            m_locale = locale;
-            object.emitPropertiesChanged({"Locale"});
+            {
+                std::lock_guard lock(m_mutex);
+                m_locale = locale;
+            }
+            configuration.emitSignal("systemConfigurationChanged");
             call.reply();
         });
-        object.addMethod("SetX11Keyboard", "ssssbb", "", [this, &object](MethodCall& call) {
-            std::string layout, model, variant, options;
-            bool convert = false, interactive = false;
-            call.read(layout, model, variant, options, convert, interactive);
+        configuration.addMethod("setSystemKeyboard", "ss", "", [this, &configuration](MethodCall& call) {
+            std::string layout, variant;
+            call.read(layout, variant);
             m_interactive = call.message().allowsInteractiveAuthorization();
             if (layout == "zz") {
-                call.replyError("org.freedesktop.locale1.Error", "Unknown layout");
+                call.replyError("org.freedesktop.DBus.Error.InvalidArgs", "Not a keyboard layout of this system: zz");
                 return;
             }
-            m_layout = layout;
-            m_variant = variant;
-            m_convert = convert;
-            m_keymap = convert ? layout : m_keymap;
+            {
+                std::lock_guard lock(m_mutex);
+                m_layout = layout;
+                m_variant = variant;
+            }
+            configuration.emitSignal("systemConfigurationChanged");
             call.reply();
-            object.emitPropertiesChanged({"X11Layout", "X11Variant", "VConsoleKeymap"});
         });
-        ready.set_value(object.publish());
+        ready.set_value(localed.publish() && configuration.publish());
         loop.run();
+        m_configuration = nullptr;
     }
 
     std::thread m_thread;
     EventLoop* m_loop = nullptr;
     LoopHandle m_handle;
+    Object* m_configuration = nullptr;
+    mutable std::mutex m_mutex;
     std::vector<std::string> m_locale{"LANG=en_SG.UTF-8"};
     std::string m_layout = "us";
     std::string m_variant;
-    std::string m_keymap = "us";
     std::atomic<bool> m_interactive = false;
-    std::atomic<bool> m_convert = false;
+    std::atomic<bool> m_localedWrite = false;
     bool m_ready = false;
 };
 
@@ -112,7 +156,7 @@ protected:
     {
         if (!Connection::session(&m_loop))
             GTEST_SKIP() << "No session bus; run the tests in dbus-run-session";
-        m_service = std::make_unique<FakeLocaled>();
+        m_service = std::make_unique<FakeLocaleServices>();
         ASSERT_TRUE(m_service->isReady());
     }
 
@@ -130,7 +174,7 @@ protected:
     }
 
     EventLoop m_loop;
-    std::unique_ptr<FakeLocaled> m_service;
+    std::unique_ptr<FakeLocaleServices> m_service;
 };
 
 } // namespace
@@ -154,9 +198,10 @@ TEST_F(LocaleTest, SetsTheLanguageAsLang)
     EXPECT_EQ(localed.localeVariable("LANG"), "de_DE.UTF-8");
     EXPECT_EQ(m_service->lastLocale(), (std::vector<std::string>{"LANG=de_DE.UTF-8"}));
     EXPECT_TRUE(m_service->askedInteractively());
+    EXPECT_FALSE(m_service->localedWasAskedToWrite());
 }
 
-TEST_F(LocaleTest, SetsTheKeyboardLayoutAndConvertsTheConsole)
+TEST_F(LocaleTest, SetsTheKeyboardLayout)
 {
     locale::Locale localed(Connection::session(&m_loop));
     std::string error = "unset";
@@ -164,9 +209,23 @@ TEST_F(LocaleTest, SetsTheKeyboardLayoutAndConvertsTheConsole)
     ASSERT_TRUE(waitFor([&] { return error != "unset"; }));
     EXPECT_EQ(error, "");
     EXPECT_EQ(localed.keyboardLayout(), "de");
+    EXPECT_EQ(localed.keyboardVariant(), "nodeadkeys");
     EXPECT_EQ(m_service->lastLayout(), "de");
     EXPECT_EQ(m_service->lastVariant(), "nodeadkeys");
-    EXPECT_TRUE(m_service->lastConvert());
+    EXPECT_TRUE(m_service->askedInteractively());
+    EXPECT_FALSE(m_service->localedWasAskedToWrite());
+}
+
+// The compositor follows the layout the Setup Assistant sets from another
+// process (Requirement 14.8).
+TEST_F(LocaleTest, ReadsAChangeAnotherProcessMadeAgain)
+{
+    locale::Locale localed(Connection::session(&m_loop));
+    int changes = 0;
+    base::Subscription subscription = localed.changed.connect([&] { ++changes; });
+    m_service->changeKeyboardElsewhere("fr");
+    ASSERT_TRUE(waitFor([&] { return localed.keyboardLayout() == "fr"; }));
+    EXPECT_GE(changes, 1);
 }
 
 TEST_F(LocaleTest, ReportsTheServiceError)
@@ -175,7 +234,8 @@ TEST_F(LocaleTest, ReportsTheServiceError)
     std::string error = "unset";
     localed.setKeyboardLayout("zz", {}, [&](const std::string& message) { error = message; });
     ASSERT_TRUE(waitFor([&] { return error != "unset"; }));
-    EXPECT_EQ(error, "Unknown layout");
+    EXPECT_EQ(error, "Not a keyboard layout of this system: zz");
+    EXPECT_EQ(localed.keyboardLayout(), "us");
 }
 
 TEST_F(LocaleTest, RejectsMalformedInputWithoutReachingTheService)
@@ -193,4 +253,5 @@ TEST_F(LocaleTest, RejectsMalformedInputWithoutReachingTheService)
     error = "unset";
     localed.setKeyboardLayout("", {}, [&](const std::string& message) { error = message; });
     EXPECT_FALSE(error.empty());
+    EXPECT_FALSE(m_service->askedInteractively());
 }

@@ -31,6 +31,8 @@ Replaces: titanium-core
 Architecture: any
 Depends: accountsservice,
          acl,
+         keyboard-configuration,
+         locales,
          packagekit,
          polkitd,
          gsettings-desktop-schemas,

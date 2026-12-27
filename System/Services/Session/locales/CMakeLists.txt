@@ -7,9 +7,13 @@ set(SOURCES
     Main.cpp
 )
 
+# The xkb layout catalog the system keyboard is checked against.
+find_package(TilanuxClients REQUIRED COMPONENTS locale)
+
 add_executable(${TARGET} ${SOURCES})
 target_link_libraries(${TARGET}
     Tilanux::Foundation
+    Tilanux::LocaleClient
     tilanux-session-environment
 )
 

@@ -1,0 +1,17 @@
+cmake_minimum_required(VERSION 3.22)
+project(locales_service_test LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(TilanuxUI REQUIRED)
+find_package(TilanuxClients REQUIRED COMPONENTS locale)
+find_package(GTest REQUIRED)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(Systemd REQUIRED IMPORTED_TARGET libsystemd)
+set(SERVICE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../../locales)
+add_executable(locales_service_test LocalesServiceTest.cpp ${SERVICE_DIR}/LocalesService.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../SessionEnvironment/DetachedCall.cpp)
+target_include_directories(locales_service_test PRIVATE ${SERVICE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/../..)
+target_link_libraries(locales_service_test PRIVATE Tilanux::Foundation Tilanux::LocaleClient PkgConfig::Systemd
+    GTest::gtest_main)
+enable_testing()
+add_test(NAME locales_service_test COMMAND locales_service_test)

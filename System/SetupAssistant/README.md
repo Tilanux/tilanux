@@ -70,8 +70,11 @@ local account, date and time, appearance and final configuration
 wired or wireless device, and Continue Without Network moves on from it.
 
 Each step applies its choice only when the user continues, through the
-shared system configuration clients: the Locale client (`locale1`, and the
-xkb layout catalog), the Network client (NetworkManager; a new Wi-Fi profile
+shared system configuration clients: the Locale client (it reads `locale1`,
+which Debian keeps read-only, and sets the system locale and keyboard
+through `org.tilanux.Locales`, which writes `/etc/locale.conf` with
+`update-locale` and `/etc/default/keyboard`; and the xkb layout catalog),
+the Network client (NetworkManager; a new Wi-Fi profile
 is a system connection), the Accounts client and the Hostname client
 (`hostname1`), TimeZoneCatalog and TimeDate (`timedate1`), and the session's
 appearance service. The window moves on only after the service reported

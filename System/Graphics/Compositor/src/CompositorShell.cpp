@@ -431,9 +431,10 @@ void CompositorShell::initSystemKeyboardLayout()
     if (m_keyboardSettings.hasConfiguredLayout())
         return;
 
-    // The client reads locale1 once here at startup, off the input path; its
-    // PropertiesChanged signal arrives later on this loop. Null when the
-    // system bus is unreachable, which leaves the built-in xkb default.
+    // The client reads locale1 once here at startup, off the input path; a
+    // change org.tilanux.Locales announces is read again later on this loop.
+    // Null when the system bus is unreachable, which leaves the built-in xkb
+    // default.
     m_systemLocale =
             std::make_unique<locale::Locale>(base::dbus::Connection::system(core::mainLoop()));
     if (!m_systemLocale->isAvailable()) {
