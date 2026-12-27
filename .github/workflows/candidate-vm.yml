@@ -40,7 +40,7 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo apt-get install -y --no-install-recommends qemu-system-x86 ovmf python3-pil tesseract-ocr fdisk \
-            dosfstools e2fsprogs xorriso
+            dosfstools e2fsprogs xorriso squashfs-tools
           sudo usermod -aG kvm "$USER"
       - name: Verify candidate origin and digest
         env:

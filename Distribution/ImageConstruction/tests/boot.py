@@ -55,6 +55,7 @@ BROKEN_MARKER = f"{BROKEN_PACKAGE}: the display manager is blocked"
 EXCLUDED_PACKAGES = ("tilanux-installer", "tilanux-installation-environment", "live-boot", "live-config",
                      "live-tools", "user-setup", "calamares")
 MiB = 1024**2
+MENU_BAR_HEIGHT = 26
 DISK_BYTES = 24 * 1024**3
 # The manual layouts: the protected ext4 partition, and on UEFI the existing
 # EFI system partition before it, as (start, size) in bytes.
@@ -75,13 +76,17 @@ class Report:
         self.summary = dict(firmware=firmware, layout=layout, harness_commit=os.environ.get("GITHUB_SHA", ""),
                             iso_commit="", checks=[], observations=[], failure="")
 
-    def check(self, name, passed, detail=""):
-        self.summary["checks"].append(dict(name=name, result="passed" if passed else "failed", detail=detail))
+    def check(self, name, passed, detail="", *, deferred=False):
+        """Record a check. A deferred failure lets the run go on, to gather the
+        rest of the evidence, and fails it at its end."""
+        self.summary["checks"].append(dict(name=name, result="passed" if passed else "failed", detail=detail,
+                                           deferred=deferred))
         print(("PASS " if passed else "FAIL ") + name + (": " + detail if detail else ""), flush=True)
         return passed
 
-    def require(self, stage):
-        failed = [c["name"] for c in self.summary["checks"] if c["result"] == "failed"]
+    def require(self, stage, *, final=False):
+        failed = [c["name"] for c in self.summary["checks"]
+                  if c["result"] == "failed" and (final or not c["deferred"])]
         if failed:
             raise RuntimeError(f"{stage}: failed checks: {', '.join(failed)}")
 
@@ -216,7 +221,8 @@ class Seat:
             for line in lines.values():
                 texts = [word[0] for word in line]
                 for start in range(len(texts) - len(words) + 1):
-                    if texts[start:start + len(words)] != words:
+                    # The shell's menu bar is not the application's content.
+                    if texts[start:start + len(words)] != words or line[start][2] < 2 * MENU_BAR_HEIGHT:
                         continue
                     part = line[start:start + len(words)]
                     left = min(word[1] for word in part)
@@ -263,6 +269,7 @@ class Seat:
         matched = False
         black = None
         text = ""
+        shown = start + 60
         while time.monotonic() < deadline:
             self.capture()
             visible = False
@@ -281,19 +288,25 @@ class Seat:
                     label = label.point(lambda value: 0 if value > 210 else 255).resize((320, 108))
                     text = recognize(label, "7").lower()
                 elif bar:
-                    text = self.text(region=(0, 0, 360, 26), scale=3, psm="7")
+                    text = self.text(region=(0, 0, 360, MENU_BAR_HEIGHT), scale=3, psm="7")
                 else:
                     # Bold titles read poorly at the screen's own size.
                     text = self.text(both=both, scale=2)
                 # Lines break where the layout wraps them.
                 text = " ".join(text.split())
+                if time.monotonic() >= shown:
+                    # What a long wait sees, once a minute, for the record.
+                    print(f"  {name} +{time.monotonic() - start:.0f}s: {text[:200]}", flush=True)
+                    shown = time.monotonic() + 60
                 visible = reads(phrase, text) and (not exclude or exclude not in text)
                 if visible and matched:
                     self.screen.save(EVIDENCE / (name + ".png"))
                     self.session = self.session or graphical
                     return
                 if failure and failure in text:
-                    break
+                    self.screen.save(EVIDENCE / ("failed-" + name + ".png"))
+                    (EVIDENCE / ("failed-" + name + ".txt")).write_text(text + "\n")
+                    raise RuntimeError(f"{name}: the screen reads {failure!r}: {text}")
             matched = visible
             time.sleep(0.4 if visible else 1)
         self.screen.save(EVIDENCE / ("timeout-" + name + ".png"))
@@ -551,25 +564,38 @@ class Harness:
         seat.key("shift-tab")
         seat.key("spc")
         seat.wait("partition-planned", "No existing partition is erased", exclude="Add Partition")
-        # Focus is on the Add… button, which leaves Return to Continue.
+        # Focus is on the Add… button, now disabled, which leaves Return to
+        # the assistant frame: Continue.
         seat.key("ret")
+        try:
+            seat.wait("installer-review", "Ready to Install", 20)
+            self.report.check("partition page: Return continues once the editor closed", True)
+        except TimeoutError:
+            # Recorded as a failure; the run goes on to gather the rest.
+            self.report.check("partition page: Return continues once the editor closed", False,
+                              "timeout-installer-review.png", deferred=True)
+            # Outside the focus chain, Shift+Tab reaches Continue.
+            seat.key("shift-tab")
+            seat.key("ret")
 
     # Installed system --------------------------------------------------
 
     def set_up(self, boot):
         """The first boot: the Setup Assistant, then the new account's desktop."""
         seat = boot.seat
+        # The assistant's alert when a system service refused a setting.
+        refused = "setting could not be applied"
         # Return continues unless the focused control takes it, as a text
         # field or a menu button does.
-        seat.wait("setup-language", "Welcome to Tilanux", 300)
+        seat.wait("setup-language", "Welcome to Tilanux", 300, failure=refused)
         seat.key("ret")
-        seat.wait("setup-region", "Region and Keyboard")
+        seat.wait("setup-region", "Region and Keyboard", failure=refused)
         # The region's menu button is focused first; Shift+Tab wraps from it
         # to Continue.
         seat.key("shift-tab")
         seat.key("ret")
         # No network device: the network step is left out (Requirement 13.2).
-        seat.wait("setup-account", "Create Your Account")
+        seat.wait("setup-account", "Create Your Account", failure=refused)
         seat.type_text(FULL_NAME)
         for value in (ACCOUNT, self.password, self.password, HOST_NAME):
             seat.key("tab")
@@ -579,19 +605,19 @@ class Harness:
         seat.key("tab")
         seat.key("tab")
         seat.key("ret")
-        seat.wait("setup-time", "Date and Time", 60)
+        seat.wait("setup-time", "Date and Time", 60, failure=refused)
         seat.type_text("singapore")
-        seat.wait("setup-time-search", "Singapore")
+        seat.wait("setup-time-search", "Singapore", failure=refused)
         # The search field leads to the list; Home chooses its first city.
         seat.key("tab")
         seat.key("home")
         seat.key("ret")
-        seat.wait("setup-appearance", "Choose Your Look")
+        seat.wait("setup-appearance", "Choose Your Look", failure=refused)
         seat.key("ret")
-        seat.wait("setup-final", "Ready to Finish")
+        seat.wait("setup-final", "Ready to Finish", failure=refused)
         # With the account's password still held, Start Using Tilanux is focused.
         seat.key("ret")
-        seat.wait("setup-desktop", "Desktop", 240, bar=True)
+        seat.wait("setup-desktop", "Desktop", 240, bar=True, failure=refused)
         self.report.check("first boot without the medium: Setup Assistant, account, handoff to the desktop", True)
 
     def log_in(self, boot, stage):
@@ -881,6 +907,7 @@ class Harness:
                 self.restart(boot, "poweroff")
         if self.layout == "automatic":
             self.recover(snapshot)
+        self.report.require("run", final=True)
 
 
 def payload_manifest(iso):
@@ -894,6 +921,18 @@ def payload_manifest(iso):
     return fields
 
 
+def payload_bus_policy(iso):
+    """The system payload's D-Bus system bus policy, copied into the evidence
+    from the checksummed ISO: what decides which calls the installed system's
+    clients may make."""
+    subprocess.run(["xorriso", "-osirrox", "on", "-indev", str(iso), "-extract", "/system/filesystem.squashfs",
+                    "payload.squashfs"], check=True, stderr=subprocess.DEVNULL)
+    target = EVIDENCE / "payload-bus-policy"
+    subprocess.run(["unsquashfs", "-no-progress", "-d", str(target), "payload.squashfs",
+                    "usr/share/dbus-1/system.conf", "usr/share/dbus-1/system.d", "etc/dbus-1"], check=True)
+    Path("payload.squashfs").unlink()
+
+
 def main(firmware, layout):
     if firmware not in ("uefi", "bios") or layout not in ("automatic", "manual"):
         raise SystemExit("usage: boot.py {uefi|bios} {automatic|manual}")
@@ -903,6 +942,7 @@ def main(firmware, layout):
     provenance = Path("PROVENANCE.txt").resolve(strict=True)
     with tempfile.TemporaryDirectory(dir=".") as work, contextlib.chdir(work):
         harness = Harness(firmware, layout, iso, payload, provenance)
+        payload_bus_policy(iso)
         try:
             harness.run()
         except BaseException as error:
