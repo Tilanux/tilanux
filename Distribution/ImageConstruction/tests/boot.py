@@ -283,7 +283,8 @@ class Seat:
                 elif bar:
                     text = self.text(region=(0, 0, 360, 26), scale=3, psm="7")
                 else:
-                    text = self.text(both=both)
+                    # Bold titles read poorly at the screen's own size.
+                    text = self.text(both=both, scale=2)
                 # Lines break where the layout wraps them.
                 text = " ".join(text.split())
                 visible = reads(phrase, text) and (not exclude or exclude not in text)
@@ -498,7 +499,7 @@ class Harness:
             # language list, the utilities and the disk do not.
             seat.wait("installer-language", "Choose Your Language", 300)
             seat.key("ret")
-            seat.wait("installer-utilities", "Tilanux Utilities")
+            seat.wait("installer-utilities", "Install Tilanux on this computer")
             seat.key("ret")
             seat.wait("installer-disk", "Internal", 60)
             if self.layout == "manual":
