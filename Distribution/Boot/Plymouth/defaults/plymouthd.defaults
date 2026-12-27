@@ -1,0 +1,13 @@
+# Copyright (c) 2026 Asaad Khan. All rights reserved.
+# Part of Tilanux. See LICENSE and NOTICE at the repository root.
+#
+# The Plymouth distribution defaults of Tilanux. tilanux-plymouth-theme
+# diverts Debian's /usr/share/plymouth/plymouthd.defaults to
+# plymouthd.defaults.debian and installs this file in its place; removing
+# the package restores Debian's. Only Theme differs from Debian's values.
+# An administrator's /etc/plymouth/plymouthd.conf, which this package never
+# edits, takes precedence: plymouth-set-default-theme writes there.
+[Daemon]
+Theme=tilanux-logo
+ShowDelay=0
+DeviceTimeout=8

@@ -1,9 +1,8 @@
 #!/bin/sh
-
 set -e
-
-if [ "$1" = remove ] && [ "$(plymouth-set-default-theme 2>/dev/null)" = tilanux-logo ]; then
+# Earlier versions selected the theme in /etc/plymouth/plymouthd.conf; an
+# explicit selection of a theme this removal deletes is reset there.
+if [ "$1" = remove ] && grep -q '^Theme=tilanux-logo$' /etc/plymouth/plymouthd.conf 2>/dev/null; then
 	plymouth-set-default-theme --reset
 fi
-
 #DEBHELPER#

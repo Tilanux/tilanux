@@ -1,17 +1,30 @@
 #!/bin/sh
-
 set -e
-
+# Debian's distribution defaults return before the initramfs is rebuilt
+# without this package's theme.
+remove_diversion() {
+	dpkg-divert --package tilanux-plymouth-theme --remove --rename \
+		--divert /usr/share/plymouth/plymouthd.defaults.debian /usr/share/plymouth/plymouthd.defaults
+}
+# An aborted unpack takes the diversion back when the version left in place
+# does not ship the defaults: a new installation, or an upgrade from a
+# version that selected the theme in plymouthd.conf instead.
+if [ "$1" = abort-install ]; then
+	remove_diversion
+fi
+if [ "$1" = abort-upgrade ] \
+	&& ! dpkg-query -L tilanux-plymouth-theme 2>/dev/null | grep -qx /usr/share/plymouth/plymouthd.defaults; then
+	remove_diversion
+fi
 if [ "$1" = remove ]; then
+	remove_diversion
 	if command -v update-initramfs >/dev/null 2>&1; then
 		update-initramfs -u
 	fi
 fi
-
 if [ "$1" = remove ] || [ "$1" = purge ]; then
 	if [ -e /boot/grub/grub.cfg ] && command -v update-grub >/dev/null 2>&1; then
 		update-grub
 	fi
 fi
-
 #DEBHELPER#

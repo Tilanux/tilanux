@@ -16,6 +16,12 @@ tilanux-plymouth-theme (1.2-1) UNRELEASED; urgency=medium
     GRUB without quiet boot and offers no setting for them, and
     /etc/grub.d/10_linux is a grub-common conffile that this package must
     not edit.
+  * Select the Tilanux theme through the distribution defaults: divert
+    Debian's /usr/share/plymouth/plymouthd.defaults and install Tilanux's
+    in its place, instead of rewriting plymouth's conffile
+    /etc/plymouth/plymouthd.conf with plymouth-set-default-theme. Removing
+    the package restores Debian's defaults; an aborted unpack takes the
+    diversion back.
   * The Plymouth themes and the GRUB theme are unchanged.
 
  -- Asaad Khan <developer.asaad@gmail.com>  Sat, 26 Dec 2026 21:00:00 +0530

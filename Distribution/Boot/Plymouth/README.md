@@ -43,6 +43,12 @@ The theme is the Plymouth script plugin (`tilanux-logo.script`):
   the same black background.
 - `defaults/tilanux-plymouth-theme.cfg` — the installed system's
   `/etc/default/grub.d` fragment, described below.
+- `defaults/plymouthd.defaults` — the Plymouth distribution defaults
+  that select `tilanux-logo`. The package diverts Debian's
+  `/usr/share/plymouth/plymouthd.defaults` to
+  `plymouthd.defaults.debian` and installs this one in its place, so it
+  never edits plymouth's conffile `/etc/plymouth/plymouthd.conf`, where
+  an administrator's `plymouth-set-default-theme` choice still wins.
 
 The sweep's easing curve is baked as a lookup table, since the script
 language has no bezier solver. The bar scales with the display height;

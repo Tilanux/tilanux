@@ -1,0 +1,10 @@
+#!/bin/sh
+# Divert Debian's Plymouth distribution defaults so this package can install
+# Tilanux's, which select the Tilanux theme, without overwriting a file owned
+# by plymouth or editing its conffile /etc/plymouth/plymouthd.conf.
+set -e
+if [ "$1" = install ] || [ "$1" = upgrade ]; then
+	dpkg-divert --package tilanux-plymouth-theme --add --rename \
+		--divert /usr/share/plymouth/plymouthd.defaults.debian /usr/share/plymouth/plymouthd.defaults
+fi
+#DEBHELPER#
