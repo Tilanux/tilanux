@@ -240,19 +240,27 @@ void GreetdBackend::flush()
 void GreetdBackend::readResponses()
 {
     char chunk[4096];
+    bool peerClosed = false;
     while (m_socket >= 0) {
         const ssize_t received = recv(m_socket, chunk, sizeof(chunk), 0);
         if (received < 0 && errno == EINTR)
             continue;
         if (received < 0 && (errno == EAGAIN || errno == EWOULDBLOCK))
             break;
-        if (received <= 0) {
+        if (received == 0) {
+            peerClosed = true;
+            break;
+        }
+        if (received < 0) {
             closeSocket();
             fail();
             return;
         }
         m_buffer.append(chunk, size_t(received));
     }
+    // Responses that arrived before the display manager closed the socket
+    // are its answers, the last one perhaps the started session's success;
+    // they are handled before the closure ends the conversation.
     while (m_buffer.size() >= 4) {
         uint32_t length;
         memcpy(&length, m_buffer.data(), 4);
@@ -262,16 +270,24 @@ void GreetdBackend::readResponses()
             return;
         }
         if (m_buffer.size() < 4 + size_t(length))
-            return;
+            break;
         const std::optional<base::json::Value> document =
                 base::json::Value::parse(std::string_view(m_buffer).substr(4, length));
         m_buffer.erase(0, 4 + size_t(length));
         m_timeout.stop();
         if (!document || !document->isObject()) {
+            if (peerClosed)
+                closeSocket();
             fail();
             return;
         }
         handleResponse(*document);
+    }
+    if (peerClosed && m_socket >= 0) {
+        closeSocket();
+        // A closure after the session started ends nothing: fail() leaves
+        // a complete conversation complete.
+        fail();
     }
 }
 
