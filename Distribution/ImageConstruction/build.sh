@@ -331,7 +331,9 @@ EOF
     # anew, logs and temporary files.
     rm -f "$ROOT/etc/apt/sources.list.d/tilanux-build.list"
     in_payload apt-get clean
-    rm -rf "$ROOT"/var/lib/apt/lists/* "$ROOT"/var/cache/apt/*.bin
+    # The lists, not the directories: apt ships var/lib/apt/lists/partial.
+    find "$ROOT/var/lib/apt/lists" -mindepth 1 ! -type d -delete
+    rm -f "$ROOT"/var/cache/apt/*.bin
     rm -f "$ROOT/usr/sbin/policy-rc.d" "$ROOT/etc/resolv.conf"
     rm -f "$ROOT/etc/machine-id" "$ROOT/var/lib/dbus/machine-id" "$ROOT/var/lib/systemd/random-seed"
     rm -f "$ROOT"/var/lib/dpkg/*-old "$ROOT"/var/cache/debconf/*-old
