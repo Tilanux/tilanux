@@ -8,8 +8,11 @@
 One run installs the ISO on a new disk image, with automatic Btrfs
 partitioning or with a manual layout that keeps a protected ext4 partition,
 boots the installed disk without the ISO into the Setup Assistant, creates
-the first account, reaches the desktop, and boots again to the login screen.
-After an automatic installation it then demonstrates recovery: a deliberately
+the first account, reaches the desktop, and boots again to the login screen,
+where the system locale and keyboard setup chose are checked in the files
+Debian reads. An automatic run first shuts the installation environment down
+from its Tilanux menu; a manual run first restarts the Setup session from
+its Tilanux menu. After an automatic installation it then demonstrates recovery: a deliberately
 broken test package installed through APT, the snapshot menu reached by
 holding Shift (or, where the firmware does not report Shift, by F4), the
 pre-transaction snapshot booted, `tilanux-recovery restore`, and a normal
@@ -47,6 +50,11 @@ ACCOUNT = "river"
 FULL_NAME = "river test"
 HOST_NAME = "teststation"
 TIME_ZONE = "Asia/Singapore"
+# The language step's first offer and the layout the region step chooses.
+SYSTEM_LOCALE = "en_US.UTF-8"
+KEYBOARD_LAYOUT, KEYBOARD_VARIANT = "us", "alt-intl"
+KEYBOARD_ID = f"{KEYBOARD_LAYOUT}-{KEYBOARD_VARIANT}"
+KEYBOARD_NAME = "alt. intl"
 HARNESS_LABEL = "TLXHARNESS"
 BROKEN_PACKAGE = "tilanux-recovery-test-broken"
 BROKEN_FILE = f"{BROKEN_PACKAGE}_1_all.deb"
@@ -202,8 +210,9 @@ class Seat:
             result += "\n" + recognize(ImageOps.invert(image), psm)
         return result.lower()
 
-    def locate(self, phrase):
-        """Centres of the places that read `phrase` on one line, top to bottom."""
+    def locate(self, phrase, *, bar=False):
+        """Centres of the places that read `phrase` on one line, top to bottom:
+        in the shell's menu bar with `bar`, else below it."""
         words = [token(word) for word in phrase.split()]
         gray = self.screen.convert("L")
         scaled = gray.resize((gray.width * 2, gray.height * 2), Image.LANCZOS)
@@ -222,7 +231,8 @@ class Seat:
                 texts = [word[0] for word in line]
                 for start in range(len(texts) - len(words) + 1):
                     # The shell's menu bar is not the application's content.
-                    if texts[start:start + len(words)] != words or line[start][2] < 2 * MENU_BAR_HEIGHT:
+                    in_bar = line[start][2] < 2 * MENU_BAR_HEIGHT
+                    if texts[start:start + len(words)] != words or in_bar != bar:
                         continue
                     part = line[start:start + len(words)]
                     left = min(word[1] for word in part)
@@ -234,12 +244,12 @@ class Seat:
                         found.append(centre)
         return sorted(found, key=lambda point: (point[1], point[0]))
 
-    def click_text(self, name, phrase, timeout=30):
-        """Click the topmost place where `phrase` reads."""
+    def click_text(self, name, phrase, timeout=30, *, bar=False):
+        """Click the topmost place where `phrase` reads, in the menu bar with `bar`."""
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             self.capture()
-            found = self.locate(phrase)
+            found = self.locate(phrase, bar=bar)
             if found:
                 x, y = found[0]
                 self.screen.save(EVIDENCE / ("click-" + name + ".png"))
@@ -505,7 +515,23 @@ class Harness:
 
     # Installation ------------------------------------------------------
 
+    def power_from_menu(self, boot, stage, item, title):
+        """Restart or shut down through the menu bar's Tilanux menu and its
+        confirmation, as a user would (Requirements 4.3 and 16.3)."""
+        seat = boot.seat
+        seat.click_text(stage + "-menu", "Tilanux", bar=True)
+        seat.click_text(stage + "-menu-" + token(item).replace(" ", "-"), item)
+        seat.wait(stage + "-power-dialog", title)
+        seat.key("ret")
+        boot.ended(300)
+        self.report.check(f"{stage}: {item} from the Tilanux menu ends the session and the machine", True)
+
     def install(self):
+        if self.layout == "automatic":
+            # Before anything is chosen, as a user who changed their mind.
+            with Machine(self, "installation-shut-down", medium=self.iso, helper=False) as boot:
+                boot.seat.wait("installer-language-first", "Choose Your Language", 300)
+                self.power_from_menu(boot, "installation-environment", "Shut Down", "Shut down now")
         with Machine(self, "installation", medium=self.iso, helper=False) as boot:
             seat = boot.seat
             # Return continues unless the focused control takes it: the
@@ -590,9 +616,17 @@ class Harness:
         seat.wait("setup-language", "Welcome to Tilanux", 300, failure=refused)
         seat.key("ret")
         seat.wait("setup-region", "Region and Keyboard", failure=refused)
-        # The region's menu button is focused first; Shift+Tab wraps from it
-        # to Continue.
-        seat.key("shift-tab")
+        # A layout other than the system's default, so that the evidence
+        # shows the Setup Assistant wrote it and that it survives a restart.
+        # Its variant keeps the US keys the harness types and moves only the
+        # dead keys to AltGr. The region's menu button is focused first; Tab
+        # leads to the layout search and on to its list, where Home chooses
+        # the first match.
+        seat.key("tab")
+        seat.type_text(KEYBOARD_ID)
+        seat.wait("setup-region-search", KEYBOARD_NAME, failure=refused)
+        seat.key("tab")
+        seat.key("home")
         seat.key("ret")
         # No network device: the network step is left out (Requirement 13.2).
         seat.wait("setup-account", "Create Your Account", failure=refused)
@@ -723,6 +757,7 @@ class Harness:
                      " ".join(sections["hostname"][1]))
         report.check(f"{stage}: time zone {TIME_ZONE}", sections["timezone"][1] == [TIME_ZONE],
                      " ".join(sections["timezone"][1]))
+        self.check_configuration(stage, sections)
         recovery = sections["recovery"][1]
         if self.layout == "automatic":
             report.check(f"{stage}: recovery protection enabled", "Recovery protection: enabled" in recovery,
@@ -732,6 +767,27 @@ class Harness:
             report.check(f"{stage}: recovery protection unavailable, with its reason",
                          "Recovery protection: unavailable" in recovery and bool(reason), " | ".join(recovery))
         report.require(stage)
+
+    def check_configuration(self, stage, sections):
+        """The system locale and keyboard the Setup Assistant set, in the files
+        Debian reads at every start and as locale1 reports them (Requirement 14.1)."""
+        report = self.report
+        locale = sections["locale-conf"][1]
+        report.check(f"{stage}: /etc/locale.conf sets LANG={SYSTEM_LOCALE}",
+                     sections["locale-conf"][0] == 0 and f"LANG={SYSTEM_LOCALE}" in locale, " | ".join(locale))
+        keyboard = sections["keyboard-file"][1]
+        report.check(f"{stage}: /etc/default/keyboard sets {KEYBOARD_ID}",
+                     sections["keyboard-file"][0] == 0 and f'XKBLAYOUT="{KEYBOARD_LAYOUT}"' in keyboard
+                     and f'XKBVARIANT="{KEYBOARD_VARIANT}"' in keyboard, " | ".join(keyboard))
+        links = sections["locale-links"][1]
+        report.check(f"{stage}: Debian's links to the locale and keyboard files are intact",
+                     sections["locale-links"][0] == 0 and links == ["../locale.conf", "default/keyboard"],
+                     " | ".join(links))
+        reported = sections["locale1"][1]
+        report.check(f"{stage}: locale1 reports the locale and keyboard set",
+                     sections["locale1"][0] == 0 and len(reported) == 3 and f'"LANG={SYSTEM_LOCALE}"' in reported[0]
+                     and reported[1] == f's "{KEYBOARD_LAYOUT}"' and reported[2] == f's "{KEYBOARD_VARIANT}"',
+                     " | ".join(reported))
 
     # Recovery ----------------------------------------------------------
 
@@ -891,6 +947,12 @@ class Harness:
         self.install()
         if self.layout == "manual":
             self.check_protected()
+            # Setup restarts at its first step, which is still pending
+            # (Requirement 13.6).
+            with Machine(self, "setup-restart") as boot:
+                boot.seat.wait("setup-language-first", "Welcome to Tilanux", 300,
+                               failure="setting could not be applied")
+                self.power_from_menu(boot, "setup", "Restart", "Restart now")
         with Machine(self, "first-boot") as boot:
             self.set_up(boot)
             self.terminal(boot, "first-boot")
@@ -900,6 +962,9 @@ class Harness:
             self.log_in(boot, "login")
             self.report.check("second boot: login screen, password, desktop", True)
             self.terminal(boot, "login")
+            # What setup configured is still there after the restart.
+            self.check_configuration("login", self.guest_evidence(boot, "login"))
+            self.report.require("login")
             if self.layout == "automatic":
                 snapshot = self.break_system(boot)
                 self.restart(boot)

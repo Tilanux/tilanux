@@ -50,6 +50,13 @@ evidence)
     section hostname hostnamectl hostname
     section timezone timedatectl show -p Timezone --value
     section locale localectl status
+    # The files the system locale and keyboard persist in, the links Debian
+    # keeps to them, and what locale1 reports from them.
+    section locale-conf cat /etc/locale.conf
+    section keyboard-file cat /etc/default/keyboard
+    section locale-links readlink /etc/default/locale /etc/vconsole.conf
+    section locale1 busctl get-property org.freedesktop.locale1 /org/freedesktop/locale1 \
+        org.freedesktop.locale1 Locale X11Layout X11Variant
     section recovery tilanux-recovery status
     section snapshot-menu grep -E '^[[:space:]]*(submenu|menuentry) ' /boot/grub/grub-btrfs.cfg
     section personal-file cat "/home/$account/after-snapshot.txt"
