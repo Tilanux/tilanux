@@ -38,8 +38,10 @@ EOF
 rm -f /etc/locale.gen
 DEBIAN_FRONTEND=noninteractive dpkg-reconfigure --frontend=noninteractive locales
 
-# Exactly the offered locales, each once, are what was generated.
-expected="$(printf '%s\n' "$lines" | awk '{ name = $1; sub(/\.UTF-8$/, ".utf8", name); print name }' | LC_ALL=C sort)"
+# Exactly the offered locales, each once, are what was generated. An entry
+# SUPPORTED lists without a codeset ("vi_VN UTF-8") is recorded by localedef
+# under its bare name and under the normalized codeset name (vi_VN.utf8).
+expected="$(printf '%s\n' "$lines" | awk '{ name = $1; if (sub(/\.UTF-8$/, ".utf8", name)) print name; else if (name ~ /\./) print name; else { print name; print name ".utf8" } }' | LC_ALL=C sort)"
 generated="$(localedef --list-archive | LC_ALL=C sort)"
 if [ "$expected" != "$generated" ]
 then
