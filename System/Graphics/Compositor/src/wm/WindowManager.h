@@ -208,6 +208,16 @@ public:
         m_applicationQuit = std::move(quit);
     }
 
+    // The windows of the program a session role hosts as the session itself,
+    // the installer or the Setup Assistant, which never close on request.
+    // Ending the session asks every other application to quit and then ends
+    // these with the session. Unset, there are none.
+    void setSessionWindows(std::function<bool(const Window *)> isSessionWindow)
+    {
+        m_isSessionWindow = std::move(isSessionWindow);
+    }
+    bool isSessionWindow(const Window *window) const { return m_isSessionWindow && m_isSessionWindow(window); }
+
     void forceQuit(Window *window);
 
     void setForceQuitProcess(std::function<void(int64_t pid)> forceQuit)
@@ -443,6 +453,7 @@ private:
     std::map<int32_t, Window *> m_frameTouches;
     std::function<void(int64_t pid)> m_terminateProcess;
     std::function<bool(Window *)> m_applicationQuit;
+    std::function<bool(const Window *)> m_isSessionWindow;
     std::function<std::string(const Window *)> m_applicationResolver;
     std::function<void(int64_t pid)> m_forceQuitProcess;
     std::function<bool(Window *)> m_notRespondingPrompt;

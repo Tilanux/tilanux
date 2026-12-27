@@ -27,10 +27,19 @@ SetupComposition::SetupComposition(Shell &shell, std::string greeterSocket)
     , m_session(shell.bus(), kSession, "/Session", kSession)
 {
     if (wm::WindowManager *manager = shell.windowManager()) {
+        m_windowManager = manager;
         m_subscriptions.push_back(manager->windowAdded.connect([this](wm::Window *window) { windowAdded(window); }));
         // The assistant may already be mapped when the composition is built.
         for (wm::Window *window : manager->windows())
             windowAdded(window);
+        // Setup ends by completing, never by closing the assistant's window:
+        // a restart or shut down asks the other applications to quit and
+        // ends the assistant with the session, which resumes setup at the
+        // next start (Requirement 13.6).
+        manager->setSessionWindows([this](const wm::Window *window) {
+            const std::optional<ProcessIdentity> &assistant = m_assistant.identity();
+            return assistant && assistant->matches(window->processId());
+        });
     }
     m_assistant.onHandoffRequested = [this](const std::string &userName, auth::Secret password,
                                             SetupAssistantProcess::Reply reply) {
@@ -52,6 +61,8 @@ SetupComposition::SetupComposition(Shell &shell, std::string greeterSocket)
 
 SetupComposition::~SetupComposition()
 {
+    if (m_windowManager)
+        m_windowManager->setSessionWindows({});
     m_services = {};
     m_subscriptions.clear();
     m_assistant.onHandoffRequested = {};

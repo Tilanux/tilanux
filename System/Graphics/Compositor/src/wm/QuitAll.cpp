@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include "wm/QuitAll.h"
 
@@ -68,9 +71,11 @@ bool QuitAll::start(std::function<void(const Result &)> done)
     return true;
 }
 
+// A session role's own program never closes on request; it ends with the
+// session, so waiting for it would only ever time out.
 bool QuitAll::isApplicationWindow(const Window *window) const
 {
-    return !window->transientParent() && !window->skipTaskbar();
+    return !window->transientParent() && !window->skipTaskbar() && !m_manager->isSessionWindow(window);
 }
 
 void QuitAll::ask(Window *window, int64_t now)

@@ -14,6 +14,7 @@
 
 namespace tilanux::wm {
 class Window;
+class WindowManager;
 }
 
 namespace tilanux::shell {
@@ -50,6 +51,8 @@ private:
     void handOff(const std::string &userName, auth::Secret password, SetupAssistantProcess::Reply reply);
     void handoffFailed(const std::string &description);
 
+    // Outlives the composition; told which windows are the session's own.
+    wm::WindowManager *m_windowManager = nullptr;
     SetupAssistantProcess m_assistant;
     SessionHandoff m_handoff;
     // The session manager, which ends the setup session after a failed

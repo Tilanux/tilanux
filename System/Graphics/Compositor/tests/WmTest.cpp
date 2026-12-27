@@ -1,6 +1,9 @@
 // Copyright 2026 Reion Wong <reionwong@gmail.com>
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+//
+// Modifications: Copyright (c) 2026 Asaad Khan. All rights reserved.
+// See LICENSE and NOTICE at the repository root.
 
 #include <algorithm>
 #include <optional>
@@ -346,6 +349,35 @@ TEST_F(QuitAllTest, AWindowOpenedMeanwhileIsAskedOnce)
     settle();
     ASSERT_TRUE(result);
     EXPECT_EQ(QuitAll::Outcome::Quit, result->outcome);
+}
+
+// The installer or the Setup Assistant never closes on request; it ends
+// with the session, so only the other applications are asked and waited for.
+TEST_F(QuitAllTest, TheSessionsOwnWindowIsNeitherAskedNorWaitedFor)
+{
+    Window *assistant = make("tilanux-setup-assistant", 30);
+    Window *information = make("tilanux-system-information", 31);
+    manager.setSessionWindows([](const Window *window) { return window->processId() == 30; });
+    start();
+    EXPECT_EQ(std::vector<std::string>({"tilanux-system-information"}), closed);
+
+    manager.destroyWindow(information);
+    settle();
+    ASSERT_TRUE(result);
+    EXPECT_EQ(QuitAll::Outcome::Quit, result->outcome);
+    EXPECT_FALSE(assistant->isHidden()) << "the session's window stays until the session ends";
+    manager.setSessionWindows({});
+}
+
+TEST_F(QuitAllTest, TheSessionsOwnWindowAloneEndsAtOnce)
+{
+    make("tilanux-installer", 40);
+    manager.setSessionWindows([](const Window *window) { return window->processId() == 40; });
+    start();
+    EXPECT_TRUE(closed.empty());
+    ASSERT_TRUE(result);
+    EXPECT_EQ(QuitAll::Outcome::Quit, result->outcome);
+    manager.setSessionWindows({});
 }
 
 TEST_F(WmTest, HideAndHideOthersActOnWholeApplications)

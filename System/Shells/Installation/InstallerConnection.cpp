@@ -35,6 +35,11 @@ InstallerConnection::InstallerConnection(Shell &shell, std::string executable)
             if (m_process && window->processId() == m_process->pid)
                 changed();
         }));
+        // The installer is the whole installation session and never closes
+        // on request. A restart or shut down, which the session manager
+        // allows only while no installation runs, asks the utilities to quit
+        // and ends the installer with the session.
+        manager->setSessionWindows([this](const wm::Window *window) { return belongsToInstaller(*window); });
     }
     if (dbus::Connection *bus = shell.bus())
         m_watch = bus->watchName(kInstallerWindow, [this](const std::string &owner) { ownerChanged(owner); });
@@ -42,6 +47,8 @@ InstallerConnection::InstallerConnection(Shell &shell, std::string executable)
 
 InstallerConnection::~InstallerConnection()
 {
+    if (wm::WindowManager *manager = m_shell.windowManager())
+        manager->setSessionWindows({});
     m_subscriptions.clear();
     m_credentials.reset();
     m_authorizations.clear();
