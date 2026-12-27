@@ -23,6 +23,7 @@ Every disk is an image file made here: no host device is ever attached.
 
 import contextlib
 import csv
+import difflib
 import hashlib
 import io
 import json
@@ -96,6 +97,21 @@ def recognize(image, psm, tsv=False):
     image.save("ocr.png")
     command = ["tesseract", "ocr.png", "stdout", "--psm", psm] + (["tsv"] if tsv else [])
     return subprocess.check_output(command, stderr=subprocess.DEVNULL, text=True)
+
+
+def reads(phrase, text):
+    """Whether `text` holds `phrase`, allowing for OCR misreading a letter or
+    two: some stretch of `text` as long as the phrase matches it at a ratio
+    of at least 0.88."""
+    if phrase in text:
+        return True
+    size = len(phrase)
+    matcher = difflib.SequenceMatcher(b=phrase, autojunk=False)
+    for start in range(max(1, len(text) - size + 1)):
+        matcher.set_seq1(text[start:start + size])
+        if matcher.ratio() >= 0.88:
+            return True
+    return False
 
 
 def token(text):
@@ -246,6 +262,7 @@ class Seat:
         deadline = start + timeout
         matched = False
         black = None
+        text = ""
         while time.monotonic() < deadline:
             self.capture()
             visible = False
@@ -269,7 +286,7 @@ class Seat:
                     text = self.text(both=both)
                 # Lines break where the layout wraps them.
                 text = " ".join(text.split())
-                visible = phrase in text and (not exclude or exclude not in text)
+                visible = reads(phrase, text) and (not exclude or exclude not in text)
                 if visible and matched:
                     self.screen.save(EVIDENCE / (name + ".png"))
                     self.session = self.session or graphical
@@ -279,6 +296,7 @@ class Seat:
             matched = visible
             time.sleep(0.4 if visible else 1)
         self.screen.save(EVIDENCE / ("timeout-" + name + ".png"))
+        (EVIDENCE / ("timeout-" + name + ".txt")).write_text(text + "\n")
         raise TimeoutError(name)
 
 
