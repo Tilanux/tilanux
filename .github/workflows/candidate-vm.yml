@@ -8,13 +8,14 @@ on:
       iso_run:
         description: Successful Live ISO (test) run on main or integration/installer-shell
         required: true
-      scenario:
-        type: choice
-        options: [installation, handoff]
-        default: installation
       firmware:
         type: choice
         options: [both, uefi, bios]
+        default: both
+      layout:
+        description: Automatic installs also run the recovery scenario
+        type: choice
+        options: [both, automatic, manual]
         default: both
 
 permissions:
@@ -27,8 +28,9 @@ jobs:
       fail-fast: false
       matrix:
         firmware: ${{ fromJSON(inputs.firmware == 'both' && '["uefi","bios"]' || format('["{0}"]', inputs.firmware)) }}
+        layout: ${{ fromJSON(inputs.layout == 'both' && '["automatic","manual"]' || format('["{0}"]', inputs.layout)) }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
         with:
@@ -37,7 +39,8 @@ jobs:
       - name: Prepare disposable VM
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y --no-install-recommends qemu-system-x86 ovmf python3-pil tesseract-ocr fdisk
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 ovmf python3-pil tesseract-ocr fdisk \
+            dosfstools e2fsprogs xorriso
           sudo usermod -aG kvm "$USER"
       - name: Verify candidate origin and digest
         env:
@@ -51,24 +54,29 @@ jobs:
           # candidate commit its provenance records.
           sha=$(gh api "$api/runs/$RUN_ID" --jq 'select(.path == ".github/workflows/live-iso.yml" and (.head_branch == "main" or .head_branch == "integration/installer-shell") and .conclusion == "success") | .head_sha')
           [[ "$sha" =~ ^[a-f0-9]{40}$ ]]
-          name="Tilanux-live-test-${sha:0:8}-amd64.iso"
+          name="Tilanux-live-test-${sha:0:8}-amd64"
           gh api "$api/runs/$RUN_ID/artifacts" > artifacts.json
-          for asset in "$name" SHA256SUMS PROVENANCE.txt; do
+          for asset in "$name.iso" "$name.system.packages" SHA256SUMS PROVENANCE.txt; do
             id=$(jq -er --arg n "$asset" '.artifacts[] | select(.name == $n) | .id' artifacts.json)
             gh api "$api/artifacts/$id/zip" > "$asset"
           done
           sha256sum -c SHA256SUMS
           grep -Fx "Candidate commit:    $sha" PROVENANCE.txt
           grep -Fx "ISO source commit:   $sha" PROVENANCE.txt
-          mv "$name" live.iso
+          mv "$name.iso" live.iso
+          mv "$name.system.packages" system.packages
+          # The harness may be newer than the ISO it tests; both are recorded.
+          echo "Harness commit:      $GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "ISO source commit:   $sha" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Test offline candidate
         env:
-          SCENARIO: ${{ inputs.scenario }}
-        run: sg kvm -c '/usr/bin/python3 Distribution/ImageConstruction/tests/boot.py ${{ matrix.firmware }} "$SCENARIO"'
+          FIRMWARE: ${{ matrix.firmware }}
+          LAYOUT: ${{ matrix.layout }}
+        run: sg kvm -c '/usr/bin/python3 Distribution/ImageConstruction/tests/boot.py "$FIRMWARE" "$LAYOUT"'
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: ${{ matrix.firmware }}-evidence
+          name: ${{ matrix.firmware }}-${{ matrix.layout }}-evidence
           path: |
             evidence/
             SHA256SUMS
